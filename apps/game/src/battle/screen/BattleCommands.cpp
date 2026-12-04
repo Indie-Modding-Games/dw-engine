@@ -57,7 +57,8 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
@@ -324,10 +325,11 @@ void shout(BattleScreenState& s, game::battle::Command command) {
   std::optional<screens::WindowFraction> node;
   double aspect = 1.0;
   if (s.desc.scene != nullptr) {
-    if (const std::optional<glm::vec2> shown = s.desc.scene->playerNodeOnWindow(ShoutNode)) {
+    if (const std::optional<glm::vec2> shown =
+            s.desc.scene->parts().battle.fighterViews.playerNodeOnWindow(ShoutNode)) {
       node = screens::WindowFraction{.x = shown->x, .y = shown->y};
     }
-    if (const render::MapCamera* camera = s.desc.scene->camera();
+    if (const render::MapCamera* camera = s.desc.scene->parts().view.camera.camera();
         camera != nullptr && camera->viewportSize().y > 0.0F) {
       aspect = static_cast<double>(camera->viewportSize().x) /
                static_cast<double>(camera->viewportSize().y);

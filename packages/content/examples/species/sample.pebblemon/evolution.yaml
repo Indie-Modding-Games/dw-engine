@@ -1,0 +1,5 @@
+# An edge into this species from the base game's rookie: active only while both are installed.
+from:
+  - species: agum
+    requires: { stats: { defense: 100, brains: 100 }, care_mistakes: { max: 3 }, weight: 25, battles: { min: 5 } }
+    priority: 40

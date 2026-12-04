@@ -34,10 +34,10 @@ game::story::BattleOutcome storyOutcome(game::battle::Outcome outcome) {
 // wild NPCs of one species) are each their own fighter. A battle with none predefined is the one
 // against the NPC the player talked to, which the story names, with the NPCs on screen that join
 // it; the others with its script id roll to join as any other.
-std::vector<std::size_t> enemyNpcs(BattleScreen& battle, const FieldScene& scene,
+std::vector<std::size_t> enemyNpcs(BattleScreen& battle, const FieldFeature& scene,
                                    const game::story::ScriptedBattle& request) {
   std::vector<std::size_t> npcs;
-  const auto& mapNpcs = scene.map().npcs;
+  const auto& mapNpcs = scene.queries().map().npcs;
   for (const std::int64_t enemy : request.enemies) {
     const std::int64_t slot = enemy - static_cast<std::int64_t>(game::field::FirstNpcInstance);
     if (slot >= 0 && std::cmp_less(slot, mapNpcs.size())) {
@@ -56,7 +56,7 @@ std::vector<std::size_t> enemyNpcs(BattleScreen& battle, const FieldScene& scene
 } // namespace
 
 void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
-                          const assets::DigimonTable* species, FieldScene& scene,
+                          const assets::DigimonTable* species, FieldFeature& scene,
                           StoryTournament& tournament) {
   if (const auto outcome = std::exchange(ended_, std::nullopt); outcome && storyBattle_) {
     storyBattle_ = false;
@@ -85,7 +85,7 @@ void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
 }
 
 void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battle,
-                               const assets::DigimonTable* species, const FieldScene& scene,
+                               const assets::DigimonTable* species, const FieldFeature& scene,
                                const game::story::ScriptedBattle& request) {
   const std::vector<std::size_t> npcs = enemyNpcs(battle, scene, request);
   if (holdBattles_) {
@@ -102,7 +102,7 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
     if (species == nullptr || npcs.empty()) {
       return core::fail("no enemy of the map's NPCs");
     }
-    auto battleRequest = mapBattleRequest(scene.field(), scene.map(), *species, npcs);
+    auto battleRequest = mapBattleRequest(scene.field(), scene.queries().map(), *species, npcs);
     if (!battleRequest) {
       return std::unexpected{battleRequest.error()};
     }

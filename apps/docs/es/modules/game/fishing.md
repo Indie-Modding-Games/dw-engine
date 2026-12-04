@@ -49,7 +49,7 @@ partner antes que el agua); así las tiradas de los peces van tras las del campo
 ## Cámara, sedal y serpiente marina
 
 La cámara de la pesca es la del original: `Fishing` guarda el centro de la vista en píxeles del fondo
-(`cameraCentre`) y la app centra ahí la cámara del mapa (`FieldScene::setCameraPixel`). Las funciones puras están en
+(`cameraCentre`) y la app centra ahí la cámara del mapa (`FieldCamera::setCameraPixel`). Las funciones puras están en
 `view.hpp`; la app dibuja el sedal y la serpiente con `ScenePrim` (`FishingScreen::showPrims`).
 
 | Regla | Decomp | Aquí | Test | Estado |

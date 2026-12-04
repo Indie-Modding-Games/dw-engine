@@ -17,7 +17,7 @@ namespace dwe::app {
                                                 const game::field::CharacterState& state);
 [[nodiscard]] game::field::CharacterState fieldStateOf(const game::coop::TrackedPose& pose);
 [[nodiscard]] scene::Motion sceneMotionOf(game::coop::Motion motion);
-// Where a pose puts a player arriving on its map (FieldScene::moveCoopSelf).
+// Where a pose puts a player arriving on its map (CoopViews::moveCoopSelf).
 [[nodiscard]] assets::SpawnPoint coopSpawnOf(const game::coop::PlayerPose& pose);
 
 // A message for one other player of the session.

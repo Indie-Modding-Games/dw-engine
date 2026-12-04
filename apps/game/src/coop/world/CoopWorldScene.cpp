@@ -7,7 +7,8 @@
 #include "coop/snapshot/CoopSnapshot.hpp"
 #include "coop/snapshot/CoopSnapshotInterpolation.hpp"
 #include "coop/world/CoopWorld.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 // The co-op shared world's side that needs the scene: kept out of coop_world.cpp so its logic
 // tests against a bare field.
@@ -16,19 +17,21 @@ namespace dwe::app {
 
 namespace coop = game::coop;
 
-void applyCoopMove(FieldScene& scene, CoopGuestWorld& guest, bool ownDeath) {
-  if (auto move = guest.apply(scene.field(), scene.movingCoopSelf() || ownDeath)) {
-    scene.moveCoopSelf(move->map, move->exit, move->at, move->reload, move->beside);
+void applyCoopMove(FieldFeature& scene, CoopGuestWorld& guest, bool ownDeath) {
+  if (auto move =
+          guest.apply(scene.field(), scene.parts().coop.coopViews.movingCoopSelf() || ownDeath)) {
+    scene.parts().coop.coopViews.moveCoopSelf(move->map, move->exit, move->at, move->reload,
+                                              move->beside);
   }
 }
 
-void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
+void presentCoopPlayers(FieldFeature& scene, const PresentedCoopWorld* world,
                         const CoopGuestWorld& guest, std::string_view hostPartner,
                         std::span<const coop::PlayerId> fighting) {
   const game::field::Field& field = scene.field();
   // Positions of another map are never drawn on this one (#356).
   const bool sameMap = world != nullptr && world->mapId == field.mapId() &&
-                       !field.mapChangePending() && !scene.movingCoopSelf();
+                       !field.mapChangePending() && !scene.parts().coop.coopViews.movingCoopSelf();
   std::set<coop::PlayerId> shown;
   if (sameMap) {
     const auto entityOf = [&](coop::PlayerId owner,
@@ -64,34 +67,35 @@ void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
       if (partner.empty() && owner == coop::HostPlayerId) {
         partner = std::string{hostPartner};
       }
-      if (auto presented = scene.presentCoopPlayer(owner, stateOf(owner, coop::EntityRole::Player),
-                                                   stateOf(owner, coop::EntityRole::Partner),
-                                                   partner, clipOf(owner, coop::EntityRole::Player),
-                                                   clipOf(owner, coop::EntityRole::Partner));
+      if (auto presented = scene.parts().coop.coopBodies.presentCoopPlayer(
+              owner, stateOf(owner, coop::EntityRole::Player),
+              stateOf(owner, coop::EntityRole::Partner), partner,
+              clipOf(owner, coop::EntityRole::Player), clipOf(owner, coop::EntityRole::Partner));
           !presented) {
         core::logWarning("coop: could not present player {}: {}", owner, presented.error().message);
       }
       shown.insert(owner);
     }
   }
-  for (const coop::PlayerId id : scene.coopPlayers()) {
+  for (const coop::PlayerId id : scene.parts().coop.coopViews.coopPlayers()) {
     if (shown.contains(id)) {
       continue;
     }
     if (guest.session().inSession(id)) {
-      (void)scene.presentCoopPlayer(id, std::nullopt);
+      (void)scene.parts().coop.coopBodies.presentCoopPlayer(id, std::nullopt);
     } else if (!guest.session().keepsBodies(id, fighting)) {
-      scene.removeCoopPlayer(id);
+      scene.parts().coop.coopBodies.removeCoopPlayer(id);
     }
   }
 }
 
-void applyCoopMapEdits(FieldScene& scene, std::span<const coop::WorldEdit> edits) {
+void applyCoopMapEdits(FieldFeature& scene, std::span<const coop::WorldEdit> edits) {
   for (const coop::WorldEdit& edit : edits) {
     if (edit.kind == coop::WorldEditKind::MapObject) {
-      scene.setMapObjectFlag(edit.key, edit.value);
+      scene.parts().maps.mapObjectModels.setMapObjectFlag(edit.key, edit.value);
     } else if (edit.kind == coop::WorldEditKind::MapBlock) {
-      scene.blockCells({.column = edit.key, .row = edit.value}, edit.width, edit.height);
+      scene.parts().maps.mapObjectModels.blockCells({.column = edit.key, .row = edit.value},
+                                                    edit.width, edit.height);
     }
   }
 }

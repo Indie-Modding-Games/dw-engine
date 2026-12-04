@@ -19,7 +19,8 @@
 #include <vector>
 
 #include "evolution/scene/EvolutionEffects.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/PlayEvents.hpp"
 #include "scene_prims.hpp"
 
@@ -52,7 +53,7 @@ constexpr std::size_t FirstNpc = 0;
 
 } // namespace
 
-BossArrivalScene::BossArrivalScene(FieldScene& scene, modules::EventBus* events)
+BossArrivalScene::BossArrivalScene(FieldFeature& scene, modules::EventBus* events)
     : scene_{&scene}, events_{events} {}
 
 void BossArrivalScene::startBuildup(const session::BossBuildupStarted& request) {
@@ -71,8 +72,8 @@ std::optional<scene::Entity> BossArrivalScene::boss() const {
 
 void BossArrivalScene::startArrival() {
   leaveMapIfChanged();
-  if (!character_ && !scene_->map().npcs.empty()) {
-    character_ = scene_->map().npcs.at(FirstNpc).scriptId;
+  if (!character_ && !scene_->queries().map().npcs.empty()) {
+    character_ = scene_->queries().map().npcs.at(FirstNpc).scriptId;
   }
   waiting_ = true;
   play(arrival_.startArrival());
@@ -114,7 +115,8 @@ void BossArrivalScene::advance(double seconds) {
   }
   const std::optional<scene::Entity> entity = boss();
   const glm::vec3 point =
-      entity ? scene_->world().registry().get<scene::Transform>(*entity).position : glm::vec3{0.0F};
+      entity ? scene_->queries().world().registry().get<scene::Transform>(*entity).position
+             : glm::vec3{0.0F};
   seconds_ += seconds;
   while (seconds_ >= OriginalFrameSeconds) {
     seconds_ -= OriginalFrameSeconds;
@@ -125,7 +127,7 @@ void BossArrivalScene::advance(double seconds) {
 
 std::optional<std::int32_t> BossArrivalScene::finishedAnimation() const {
   const std::optional<scene::Entity> entity = boss();
-  if (!entity || !character_ || !scene_->clipPlayedThrough(*entity)) {
+  if (!entity || !character_ || !scene_->parts().actors.actorAnimation.clipPlayedThrough(*entity)) {
     return std::nullopt;
   }
   return scene_->field().npcs().scriptedAnimationOf(static_cast<std::int32_t>(*character_));
@@ -147,7 +149,7 @@ void BossArrivalScene::play(const game::field::BossArrivalCues& cues) {
   }
   if (cues.bossSoundSlot) {
     if (const std::optional<scene::Entity> entity = boss()) {
-      scene_->setNpcSoundSlot(*entity, *cues.bossSoundSlot);
+      scene_->parts().actors.clipSounds.setNpcSoundSlot(*entity, *cues.bossSoundSlot);
     }
   }
   if (sound_ == nullptr) {
@@ -174,11 +176,12 @@ void BossArrivalScene::show() {
   if (entity && arrival_.bossHidden()) {
     hidden.push_back(*entity);
   }
-  scene_->setHiddenNpcs(std::move(hidden));
+  scene_->parts().actors.mapNpcActors.setHiddenNpcs(std::move(hidden));
   // EAB_renderBuildupRing and EAB_renderSpawnRing: turned half a turn, at the boss's place.
-  std::vector<FieldScene::PropPlace> rings;
+  std::vector<PropPlace> rings;
   if (entity) {
-    const glm::vec3 place = scene_->world().registry().get<scene::Transform>(*entity).position;
+    const glm::vec3 place =
+        scene_->queries().world().registry().get<scene::Transform>(*entity).position;
     const glm::mat4 turned = glm::rotate(glm::translate(glm::mat4{1.0F}, place),
                                          std::numbers::pi_v<float>, glm::vec3{0.0F, 1.0F, 0.0F});
     for (const auto& ring : arrival_.rings()) {
@@ -195,7 +198,7 @@ void BossArrivalScene::show() {
     }
   }
   if (auto id = assets::AssetId::parse(RingModel)) {
-    scene_->setPosedProps(*id, std::move(rings));
+    scene_->parts().maps.props.setPosedProps(*id, std::move(rings));
   }
   showStage(entity);
 }
@@ -207,8 +210,10 @@ std::optional<render::Camera> BossArrivalScene::orbitCamera(scene::Entity entity
   }
   // EAB_calculateCameraOrbit in the original's axes (y down), turned into world space: the boss's
   // root bone 100 up, the eye `distance` away at the angle plus the boss's facing, `height` up.
-  const scene::Transform& transform = scene_->world().registry().get<scene::Transform>(entity);
-  const glm::vec3 root = scene_->entityNodePoint(entity, 0).value_or(transform.position);
+  const scene::Transform& transform =
+      scene_->queries().world().registry().get<scene::Transform>(entity);
+  const glm::vec3 root =
+      scene_->parts().actors.actorPoses.entityNodePoint(entity, 0).value_or(transform.position);
   const glm::vec3 target = root + glm::vec3{0.0F, OrbitLookUp, 0.0F};
   const float angle = (static_cast<float>(orbit->angle) * 2.0F * std::numbers::pi_v<float> /
                        static_cast<float>(core::OriginalAnglePerTurn)) -
@@ -219,20 +224,20 @@ std::optional<render::Camera> BossArrivalScene::orbitCamera(scene::Entity entity
       core::fromOriginalAxes({distance * std::sin(angle), 0.0F, distance * std::cos(angle)}) +
       glm::vec3{0.0F, static_cast<float>(orbit->height), 0.0F};
   return render::Camera{.view = glm::lookAt(eye, target, glm::vec3{0.0F, 1.0F, 0.0F}),
-                        .projection = scene_->mapCamera().projection(),
+                        .projection = scene_->parts().view.camera.mapCamera().projection(),
                         .viewport = {}};
 }
 
 namespace {
 
 struct StagePaint {
-  FieldScene& scene;
+  FieldFeature& scene;
   const ScenePrimFrame& frame;
 };
 
 void addWiredBoss(FieldStage& stage, const StagePaint& paint, scene::Entity entity,
                   std::int32_t solidShares, ruleset::Random& random) {
-  const std::vector<BodyFace> faces = paint.scene.npcFaces(entity);
+  const std::vector<BodyFace> faces = paint.scene.parts().overlays.sceneImages.npcFaces(entity);
   std::vector<SortedPrim> wired;
   for (auto first = faces.begin(); first != faces.end();) {
     const auto last = std::find_if(first, faces.end(),
@@ -245,9 +250,9 @@ void addWiredBoss(FieldStage& stage, const StagePaint& paint, scene::Entity enti
                    .grey = grey,
                    .shade =
                        [&paint](const BodyFace& face) {
-                         return glm::vec4{paint.scene.modelLight(face.normal), 1.0F};
+                         return glm::vec4{paint.scene.parts().overlays.sceneImages.modelLight(face.normal), 1.0F};
                        }},
-                  paint.frame, paint.scene.whiteTexture(), wired);
+                  paint.frame, paint.scene.parts().overlays.sceneImages.whiteTexture(), wired);
     first = last;
   }
   std::vector<ScenePrim> sorted = sortedPrims(std::move(wired));
@@ -277,7 +282,7 @@ void addParticleLines(FieldStage& stage, const StagePaint& paint,
       continue;
     }
     ScenePrim line{
-        .shape = ScenePrim::Shape::Line, .color = colour, .texture = paint.scene.whiteTexture()};
+        .shape = ScenePrim::Shape::Line, .color = colour, .texture = paint.scene.parts().overlays.sceneImages.whiteTexture()};
     line.corners[0].clip = clipBehind(paint.frame.clip(from));
     line.corners[1].clip = clipBehind(paint.frame.clip(to));
     stage.prims.push_back(line);
@@ -298,7 +303,7 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
   if (arrival.flashes().empty()) {
     return;
   }
-  const std::optional<rhi::TextureId> glow = paint.scene.sceneImage(GlowImage);
+  const std::optional<rhi::TextureId> glow = paint.scene.parts().overlays.sceneImages.sceneImage(GlowImage);
   if (!glow) {
     return;
   }
@@ -313,7 +318,7 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
                                  .colorFrom = glm::ivec3{game::field::BossFlashGreyFrom},
                                  .colorTo = glm::ivec3{game::field::BossFlashGreyTo},
                                  .progress = flash.progress},
-                  paint.frame, paint.scene.mapCamera().desc().focalLength, *glow, flashes);
+                  paint.frame, paint.scene.parts().view.camera.mapCamera().desc().focalLength, *glow, flashes);
   }
   std::vector<ScenePrim> sorted = sortedPrims(std::move(flashes));
   stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());
@@ -353,12 +358,13 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
     stage.shownProps = {std::string{RingModel}};
   }
   stage.camera = entity ? orbitCamera(*entity) : std::nullopt;
-  const render::Camera seen =
-      stage.camera.value_or(render::Camera{.view = scene_->mapCamera().view(),
-                                           .projection = scene_->mapCamera().projection(),
-                                           .viewport = {}});
-  const ScenePrimFrame frame{
-      .view = seen.view, .projection = seen.projection, .pixelScale = scene_->mapCamera().scale()};
+  const render::Camera seen = stage.camera.value_or(
+      render::Camera{.view = scene_->parts().view.camera.mapCamera().view(),
+                     .projection = scene_->parts().view.camera.mapCamera().projection(),
+                     .viewport = {}});
+  const ScenePrimFrame frame{.view = seen.view,
+                             .projection = seen.projection,
+                             .pixelScale = scene_->parts().view.camera.mapCamera().scale()};
   // model.c: renderDigimon draws the boss (entity 2) with renderWireframed while
   // ENTITY1_WIREFRAME_TOTAL is not 16: of its faces, those of the solid shares textured, the
   // others as lines of one grey an object.
@@ -370,7 +376,7 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
   }
   addParticles(stage, {.scene = *scene_, .frame = frame}, arrival_);
   addFlashes(stage, {.scene = *scene_, .frame = frame}, arrival_);
-  addBlackout(stage, scene_->whiteTexture(), arrival_);
+  addBlackout(stage, scene_->parts().overlays.sceneImages.whiteTexture(), arrival_);
   scene_->setStage(stage);
   staged_ = true;
 }

@@ -21,6 +21,7 @@
 #include "coop/battles/BattleOffers.hpp"
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/world/CoopWorld.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -170,7 +171,7 @@ void endBattle(HostBattleState& s, PlaySession& play) {
     core::logInfo("coop: battle {} ended for player {}", end.end.battle, end.to);
     sendTo(s, end.to, std::move(end.end));
   }
-  play.scene().setBattlePartner(std::nullopt);
+  play.scene().parts().battle.fighters.setBattlePartner(std::nullopt);
 }
 
 void HostBattles::guestLeft(coop::PlayerId guest, PlaySession* play) {
@@ -358,7 +359,7 @@ coop::BattleFrame frameOf(HostBattleState& s, const PlaySession& play, coop::Pla
   }
   frame.throws = screen.coopView().coopThrows();
   s.cues.fill(frame);
-  for (const FieldScene::HeldFigure& held : play.scene().heldFigures()) {
+  for (const HeldFigure& held : play.scene().parts().battle.fighters.heldFigures()) {
     if (frame.figures.size() >= coop::MaxBattleFigures) {
       break;
     }

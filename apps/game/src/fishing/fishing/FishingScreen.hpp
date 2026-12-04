@@ -22,7 +22,7 @@ class StoryAdapter;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 inline constexpr std::string_view FishingHudDocument = "fishing_hud";
 
@@ -42,20 +42,20 @@ public:
   // Whether the player fishes or reads a fishing notice: the field waits meanwhile.
   [[nodiscard]] bool active() const { return controller_.active(); }
   // The player entered a map (checkFishingMap).
-  void enterMap(FieldScene& scene, std::string_view mapId);
+  void enterMap(FieldFeature& scene, std::string_view mapId);
   // Once per frame: tells the pause menu whether to offer fishing (getFishingAvailability).
   void update(bool fieldIdle);
   // One logic tick: the fishing runs at the original's 20 frames per second.
-  void tick(FieldScene& scene, const FishingButtons& buttons, double seconds);
+  void tick(FieldFeature& scene, const FishingButtons& buttons, double seconds);
   // One logic tick while the rod is away: the water of a fishing map runs as one of the field's
   // objects from the map's load (FISH_init adds FISH_tickFishingWorld and its drawing), so the fish
   // swim and show all the time, under the menus and in a battle too (BTL_battleTickFrame runs
   // tickObjects). Nothing while the fishing runs (tick does) or on a map without water; water
   // that went with the map still loaded (the partner's death) stops showing.
-  void tickWater(FieldScene& scene, double seconds);
+  void tickWater(FieldFeature& scene, double seconds);
   // The partner evolves (FISH_tickFishingWorld and its drawing skip PARTNER_STATE 13): the water
   // neither moves nor shows.
-  void hideWater(FieldScene& scene);
+  void hideWater(FieldFeature& scene);
   // The pause menu's fish, the bait menu's choice and the notices' answers.
   core::Result<void> addRoutes(auto& router) { return router.add(controller_); }
 
@@ -69,9 +69,9 @@ private:
     session::StoryAdapter* story;
   };
 
-  void frame(FieldScene& scene);
-  [[nodiscard]] game::fishing::FishingInput inputOf(const FieldScene& scene) const;
-  void follow(FieldScene& scene, const game::fishing::FishingOutput& out);
+  void frame(FieldFeature& scene);
+  [[nodiscard]] game::fishing::FishingInput inputOf(const FieldFeature& scene) const;
+  void follow(FieldFeature& scene, const game::fishing::FishingOutput& out);
   void noteCatches(const game::fishing::FishingOutput& out, glm::vec3 target);
   void showGauge();
 

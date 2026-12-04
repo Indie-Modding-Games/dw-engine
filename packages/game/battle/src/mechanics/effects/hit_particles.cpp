@@ -9,14 +9,6 @@ namespace {
 
 // libc rand(): 15 bits.
 constexpr std::uint32_t RandMask = 0x7FFF;
-// efe.c: createParticleFX: each flash is offset by rand() % 200 - 100 on each axis and sized
-// rand() % 170 + 250; a hit's third flash rand() % 200 + 300.
-constexpr std::int32_t SpreadRoll = 200;
-constexpr std::int32_t SpreadHalf = 100;
-constexpr std::int32_t FlashSizeRoll = 170;
-constexpr std::int32_t FlashSizeFrom = 250;
-constexpr std::int32_t HitSizeRoll = 200;
-constexpr std::int32_t HitSizeFrom = 300;
 constexpr std::size_t HitFlash = 2;
 // The frames a spark runs before it may end, by `count` (fx->timer).
 constexpr std::int32_t PlainTimer = 0x13;
@@ -63,15 +55,17 @@ void HitParticles::spawn(ruleset::Random& random, Spark spark, std::int32_t kind
     return;
   }
   SparkFx fx{.spark = spark, .kind = kind, .position = position, .fighter = fighter};
-  const auto spread = [&random] { return (rand(random) % SpreadRoll) - SpreadHalf; };
+  const auto spread = [&random] {
+    return (rand(random) % SparkRolls::SpreadRoll) - SparkRolls::SpreadHalf;
+  };
   fx.spread[0][0] = spread();
   fx.spread[1][0] = spread();
   fx.spread[2][0] = spread();
-  fx.spread[3][0] = (rand(random) % FlashSizeRoll) + FlashSizeFrom;
+  fx.spread[3][0] = (rand(random) % SparkRolls::FlashSizeRoll) + SparkRolls::FlashSizeFrom;
   fx.spread[0][1] = spread();
   fx.spread[1][1] = spread();
   fx.spread[2][1] = spread();
-  fx.spread[3][1] = (rand(random) % FlashSizeRoll) + FlashSizeFrom;
+  fx.spread[3][1] = (rand(random) % SparkRolls::FlashSizeRoll) + SparkRolls::FlashSizeFrom;
   switch (spark) {
   case Spark::Plain:
     fx.timer = PlainTimer;
@@ -81,7 +75,7 @@ void HitParticles::spawn(ruleset::Random& random, Spark spark, std::int32_t kind
     fx.spread[0][HitFlash] = spread();
     fx.spread[1][HitFlash] = spread();
     fx.spread[2][HitFlash] = spread();
-    fx.spread[3][HitFlash] = (rand(random) % HitSizeRoll) + HitSizeFrom;
+    fx.spread[3][HitFlash] = (rand(random) % SparkRolls::HitSizeRoll) + SparkRolls::HitSizeFrom;
     break;
   case Spark::Block:
     fx.timer = BlockTimer;

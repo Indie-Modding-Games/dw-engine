@@ -45,8 +45,9 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/FreeExploration.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "flow/options/NamingBox.hpp"
@@ -112,9 +113,11 @@ void wireStory(PlayParts& parts) {
   }
   session.attachField(parts.core.scene->field());
   // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
-  parts.core.game.systems.evolution->setDaytimeFade(
-      [&parts] { return parts.core.scene != nullptr && parts.core.scene->daytimeFadeRunning(); });
-  parts.core.game.systems.story->attachNpcs(&parts.core.scene->npcs());
+  parts.core.game.systems.evolution->setDaytimeFade([&parts] {
+    return parts.core.scene != nullptr &&
+           parts.core.scene->parts().look.timeOfDayLight.daytimeFadeRunning();
+  });
+  parts.core.game.systems.story->attachNpcs(&parts.core.scene->field().npcs());
   parts.story.storyLink = std::make_unique<StoryFieldLink>(
       *parts.core.game.systems.story, *parts.core.scene, &parts.core.composition.modules().events);
   parts.story.storyLink->setCoopMapGate(parts.coop.coopMapGate);
@@ -222,7 +225,9 @@ void wireScreens(PlayParts& parts) {
   }
   // A loaded game's partner may be another species than the game pack's partner model.
   parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.evolution);
-  if (auto shown = parts.core.scene->showPartnerSpecies(session.partnerView().species); !shown) {
+  if (auto shown = parts.core.scene->parts().actors.speciesModels.showPartnerSpecies(
+          session.partnerView().species);
+      !shown) {
     core::logWarning("{}",
                      core::formatMessage(messages::PartnerModelNotShown,
                                          session.partnerView().species, shown.error().message));
@@ -251,7 +256,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
       !start.load && !options.startMap && game->systems.scenes != nullptr
           ? game->systems.scenes->newGameStart()
           : std::nullopt;
-  auto scene = FieldScene::create(
+  auto scene = FieldFeature::create(
       *context.renderer, *context.files,
       {.startMap = savedPlace ? std::optional{savedPlace->map} : options.startMap,
        .startExit = options.startExit,
@@ -278,7 +283,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   if (savedPlace) {
     (*scene)->field().yieldPlayerToNpcsOnLoad();
   }
-  (*scene)->shareClock(start.coop());
+  (*scene)->parts().look.timeOfDayLight.shareClock(start.coop());
   const bool cleared = start.load.has_value() && session.gameCleared();
   auto play = std::make_unique<PlaySession>(
       Key{}, std::make_unique<PlayParts>(context, std::move(*game), std::move(*scene)));

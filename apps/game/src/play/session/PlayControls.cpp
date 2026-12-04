@@ -42,8 +42,9 @@
 #include "coop/world/CoopContacts.hpp"
 #include "core/ui/Messages.hpp"
 #include "curling/match/CurlingScreen.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "inventory/field_items/FieldItemsScreen.hpp"
@@ -128,7 +129,7 @@ core::Result<bool> PlayControls::previewMap(const std::string& mapId, std::strin
       }
     }
   }
-  auto previewed = parts_.core.scene->previewMap(mapId, std::move(patch));
+  auto previewed = parts_.core.scene->parts().maps.mapPreviewer.previewMap(mapId, std::move(patch));
   if (previewed && !*previewed) {
     playing::refreshMinimap(parts_);
   }
@@ -136,13 +137,14 @@ core::Result<bool> PlayControls::previewMap(const std::string& mapId, std::strin
 }
 
 core::Result<bool> PlayControls::clearPreview() {
-  const bool inPlace = parts_.core.scene->preview() && parts_.core.scene->preview()->onlyCollision;
-  if (parts_.core.scene->preview()) {
+  const bool inPlace = parts_.core.scene->parts().maps.mapPreviewer.preview() &&
+                       parts_.core.scene->parts().maps.mapPreviewer.preview()->onlyCollision;
+  if (parts_.core.scene->parts().maps.mapPreviewer.preview()) {
     if (auto editable = mapEditable(); !editable) {
       return std::unexpected{editable.error()};
     }
   }
-  auto cleared = parts_.core.scene->clearPreview();
+  auto cleared = parts_.core.scene->parts().maps.mapPreviewer.clearPreview();
   if (cleared && *cleared && inPlace) {
     playing::refreshMinimap(parts_);
   }
@@ -189,7 +191,7 @@ ControlLive PlayControls::live() const {
   live.mode = parts_.scenes.battleScreen.battle() != nullptr ? "battle" : "field";
   live.map = field.mapId();
   live.busy = playing::storyBusy(parts_);
-  if (const auto& preview = parts_.core.scene->preview()) {
+  if (const auto& preview = parts_.core.scene->parts().maps.mapPreviewer.preview()) {
     live.preview = preview->map;
   }
   const auto poseOf = [](glm::vec3 position, float yaw) {
@@ -197,18 +199,18 @@ ControlLive PlayControls::live() const {
   };
   live.player = poseOf(field.player().position, field.player().yaw);
   live.partner = poseOf(field.partner().position, field.partner().yaw);
-  const entt::registry& registry = parts_.core.scene->world().registry();
+  const entt::registry& registry = parts_.core.scene->queries().world().registry();
   live.npcs.reserve(field.npcs().bodies().size());
   for (const game::field::NpcBody& body : field.npcs().bodies()) {
     const auto& transform = registry.get<scene::Transform>(body.entity);
     live.npcs.push_back({.id = body.scriptId, .pose = poseOf(transform.position, transform.yaw)});
   }
-  for (const game::field::PlayerId id : parts_.core.scene->coopPlayers()) {
-    if (const auto drawn = parts_.core.scene->coopDrawnPose(id)) {
+  for (const game::field::PlayerId id : parts_.core.scene->parts().coop.coopViews.coopPlayers()) {
+    if (const auto drawn = parts_.core.scene->parts().coop.coopViews.coopDrawnPose(id)) {
       live.players.push_back({.id = id, .pose = poseOf(drawn->position, drawn->yaw)});
     }
   }
-  if (const render::MapCamera* camera = parts_.core.scene->camera();
+  if (const render::MapCamera* camera = parts_.core.scene->parts().view.camera.camera();
       camera != nullptr && camera->scale() > 0.0F) {
     const glm::vec2 size = camera->viewportSize() / camera->scale();
     live.view = ControlView{
@@ -227,7 +229,7 @@ core::Result<void> PlayControls::reloadMap(std::optional<std::int32_t> exit) {
       return reloaded;
     }
   }
-  return parts_.core.scene->reloadMap(exit);
+  return parts_.core.scene->parts().maps.mapEntry.reloadMap(exit);
 }
 
 StoryStateView PlayControls::storyStateView() const {
@@ -242,7 +244,7 @@ StoryStateView PlayControls::storyStateView() const {
       view.sections = runner->runningSectionLines();
     }
   }
-  if (const render::MapCamera* camera = parts_.core.scene->camera()) {
+  if (const render::MapCamera* camera = parts_.core.scene->parts().view.camera.camera()) {
     const render::MapCameraDesc& desc = camera->desc();
     view.camera = StoryCameraView{.eye = desc.eye,
                                   .target = desc.target,
@@ -280,7 +282,7 @@ TraceFrame PlayControls::traceFrame(std::uint64_t tick, const input::InputState&
       TraceCharacter{.position = field.player().position, .yaw = field.player().yaw, .id = {}};
   frame.partner =
       TraceCharacter{.position = field.partner().position, .yaw = field.partner().yaw, .id = {}};
-  const entt::registry& registry = parts_.core.scene->world().registry();
+  const entt::registry& registry = parts_.core.scene->queries().world().registry();
   for (const game::field::NpcBody& body : field.npcs().bodies()) {
     const auto& transform = registry.get<scene::Transform>(body.entity);
     frame.npcs.push_back(

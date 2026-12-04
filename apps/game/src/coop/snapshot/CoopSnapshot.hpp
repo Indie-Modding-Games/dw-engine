@@ -14,7 +14,7 @@ coopActionOf(std::optional<game::field::PlayedClip> clip);
 [[nodiscard]] std::optional<game::field::PlayedClip>
 playedClipOf(std::optional<game::coop::ActionClip> action);
 
-// What this game's own scenes play on its player and partner (FieldScene::playerHeldClip,
+// What this game's own scenes play on its player and partner (PlayerSceneClip::playerHeldClip,
 // partnerSceneClip: eating, sleeping, a praise, a toilet, fishing...); a script's clip goes first.
 struct CoopSceneClips {
   std::optional<game::field::PlayedClip> player;

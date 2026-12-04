@@ -12,6 +12,7 @@
 #include "autotest/StepContext.hpp"
 #include "autotest/steps/Steps.hpp"
 #include "core/ui/Messages.hpp"
+#include "field/scene/MapShown.hpp"
 
 namespace dwe::app {
 namespace {
@@ -151,7 +152,7 @@ struct Autotest::Run {
     StepProgress& begun = progress.emplace();
     begun.start = now;
     begun.startTick = ticks;
-    begun.mapSerial = host.scene != nullptr ? host.scene->mapSerial() : 0;
+    begun.mapSerial = host.scene != nullptr ? host.scene->queries().mapSerial() : 0;
     return begun;
   }
 

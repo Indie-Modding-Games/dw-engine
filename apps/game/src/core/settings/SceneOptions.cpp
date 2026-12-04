@@ -3,6 +3,7 @@
 #include <string>
 
 #include "field/input/MouseSteering.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -33,7 +34,7 @@ void SceneOptions::publish(std::optional<bool> routeWalksWithMouse) {
 void SceneOptions::chibiStyle(const ui::UiValue& value) {
   const ChibiMode mode = chibiMode_.change(value);
   if (PlaySession* play = context_.flow.playing()) {
-    play->scene().setChibiMode(mode);
+    play->scene().parts().actors.actorPoses.setChibiMode(mode);
   }
   context_.ui.setSetting(ChibiStyleSetting, std::string{chibiModeName(mode)});
 }
@@ -41,7 +42,7 @@ void SceneOptions::chibiStyle(const ui::UiValue& value) {
 void SceneOptions::changeHdScenery(const ui::UiValue& value) {
   const bool on = hdScenery_.change(value);
   if (PlaySession* play = context_.flow.playing()) {
-    play->scene().setHdScenery(on);
+    play->scene().parts().look.graphics.setHdScenery(on);
   }
   context_.ui.setSetting(HdScenerySetting, on);
 }
@@ -58,7 +59,8 @@ void SceneOptions::weather(const ui::UiValue& value) {
   if (const bool* shown = std::get_if<bool>(&value)) {
     settings.weather = *shown;
     graphics_.release(GraphicsKnob::Weather);
-    context_.keep([&](PlaySession& play) { play.scene().setWeatherEnabled(*shown); });
+    context_.keep(
+        [&](PlaySession& play) { play.scene().parts().look.weather.setWeatherEnabled(*shown); });
   }
   context_.ui.setSetting(WeatherSetting, settings.weather.value_or(settings.weatherDefault));
 }
@@ -66,7 +68,8 @@ void SceneOptions::weather(const ui::UiValue& value) {
 void SceneOptions::seasons(const ui::UiValue& value) {
   if (const bool* shown = std::get_if<bool>(&value)) {
     context_.config.settings.seasons = *shown;
-    context_.keep([&](PlaySession& play) { play.scene().setSeasonsEnabled(*shown); });
+    context_.keep(
+        [&](PlaySession& play) { play.scene().parts().look.seasons.setSeasonsEnabled(*shown); });
   }
   context_.ui.setSetting(SeasonsSetting, context_.config.settings.seasons.value_or(true));
 }

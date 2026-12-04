@@ -23,9 +23,9 @@
 #include "dev/tools/DevMenuScreen.hpp"
 #include "dev/tools/FreeExploration.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
+#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_hud.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -61,7 +61,7 @@
 namespace dwe::app {
 
 PlayCore::PlayCore(const PlayContext& playContext, GameStart started,
-                   std::unique_ptr<FieldScene> field)
+                   std::unique_ptr<FieldFeature> field)
     : context(playContext), game(std::move(started)), scene(std::move(field)),
       species(*playContext.files, *game.session),
       modeOptions(modeOf(playContext, *game.session), playContext.ui),
@@ -120,7 +120,7 @@ PlayStory::PlayStory(PlayCore& core)
                    .registry = core.game.systems.registry,
                    .species = core.species.table(),
                    .city = core.game.systems.city,
-                   .maps = core.scene->mapTable(),
+                   .maps = core.scene->queries().mapTable(),
                    .scenes = core.game.systems.scenes,
                    .events = &core.context.composition->modules().events}),
       evolutionScene({.session = core.game.session.get(),
@@ -219,7 +219,8 @@ PlayField::PlayField(PlayCore& core)
       curlingScreen(*core.game.systems.curling, *core.game.session, *core.context.ui,
                     core.game.session->sound(), &core.context.composition->modules().events) {}
 
-PlayParts::PlayParts(const PlayContext& context, GameStart game, std::unique_ptr<FieldScene> scene)
+PlayParts::PlayParts(const PlayContext& context, GameStart game,
+                     std::unique_ptr<FieldFeature> scene)
     : core(context, std::move(game), std::move(scene)), scenes(core),
       hud(core, scenes, [this] { flags.guardFactsChanged = true; }), story(core), menus(core),
       venues(core), field(core) {}

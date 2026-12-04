@@ -26,7 +26,8 @@ public:
   // How much the sleep's fade takes away from the screen, from 0 (nothing) to 1 (black).
   [[nodiscard]] float fadeLevel() const;
   void tick(double seconds);
-  void tickField(FieldScene& scene, float seconds, const std::optional<session::SoundCue>& arrived);
+  void tickField(FieldFeature& scene, float seconds,
+                 const std::optional<session::SoundCue>& arrived);
   void sleep();
   void wake();
   void sleepOnly();

@@ -20,7 +20,7 @@ class EventBus;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The app's side of the final boss's charge (story routine 40: eab.c: EAB_startBuildup) and arrival
 // (the partner's routine 8: EAB_tick, EAB_tickSpawn) over game::field::BossArrival, stepping once
@@ -32,7 +32,7 @@ class BossArrivalScene {
 public:
   // The scene must outlive this object. events: where the arrival's end is published
   // (PartnerSceneEnded); nullptr publishes nothing.
-  BossArrivalScene(FieldScene& scene, modules::EventBus* events);
+  BossArrivalScene(FieldFeature& scene, modules::EventBus* events);
 
   // Where the hum and the other sounds play; none plays without it.
   void setSound(game::story::SoundPort* sound) { sound_ = sound; }
@@ -59,7 +59,7 @@ private:
   void showStage(std::optional<scene::Entity> entity);
   [[nodiscard]] std::optional<render::Camera> orbitCamera(scene::Entity entity) const;
 
-  FieldScene* scene_;
+  FieldFeature* scene_;
   modules::EventBus* events_;
   game::story::SoundPort* sound_ = nullptr;
   game::field::BossArrival arrival_;

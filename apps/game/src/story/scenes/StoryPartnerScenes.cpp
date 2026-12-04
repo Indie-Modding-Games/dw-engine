@@ -28,7 +28,7 @@ void StoryPartnerScenes::onEvent(const PartnerSceneEnded& event) {
   }
 }
 
-void StoryPartnerScenes::update(session::StoryScenes& scenes, FieldScene& scene) {
+void StoryPartnerScenes::update(session::StoryScenes& scenes, FieldFeature& scene) {
   if (waits_.death && std::exchange(ended_.death, false)) {
     waits_.death = false;
     scenes.partnerSceneFinished();
@@ -58,7 +58,7 @@ void StoryPartnerScenes::update(session::StoryScenes& scenes, FieldScene& scene)
 }
 
 bool StoryPartnerScenes::play(game::story::PartnerScene partner, session::StoryScenes& scenes,
-                              FieldScene& scene) {
+                              FieldFeature& scene) {
   if (scenes.playsDeath() && screens_.death != nullptr && screens_.death->play(partner)) {
     waits_.death = true;
     return true;

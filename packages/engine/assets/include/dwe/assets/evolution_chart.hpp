@@ -15,6 +15,8 @@ struct ChartCell {
   std::string digimon;
   std::int32_t index = 0;
   std::int32_t x = 0, y = 0, u = 0, v = 0, palette = 0;
+  // The cell's own icon sheet (an installed species' icon), else the chart's image.
+  std::string image{};
 };
 struct EvolutionChart {
   std::string image;

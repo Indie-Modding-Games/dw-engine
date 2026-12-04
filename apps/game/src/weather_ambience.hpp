@@ -30,7 +30,7 @@ public:
   WeatherAmbience& operator=(WeatherAmbience&&) = delete;
 
   // One frame: the look shown, the seconds since the last and the seconds of weather animation
-  // (FieldScene::weatherSeconds, the clock the lightning flashes by).
+  // (FieldWeather::weatherSeconds, the clock the lightning flashes by).
   void update(const game::weather::WeatherLook& look, double seconds, double weatherSeconds);
   // Stops every voice.
   void stop();

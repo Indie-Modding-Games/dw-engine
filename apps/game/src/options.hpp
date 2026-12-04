@@ -31,6 +31,9 @@ struct Options {
   // Folders with more packs, such as mods (--mods, may repeat). The VFS stacks them by layer and
   // priority.
   std::vector<std::filesystem::path> mods;
+  // The folder of the installed species (--species, the launcher's <data>/species): each one mounts
+  // as a mod, and the game writes its load report there.
+  std::filesystem::path species;
   // Set by --dev-assets: also use the local assets of the dev assets config, with a banner on
   // screen (apps/docs/architecture/development-assets.md). Never on by default.
   bool devAssets = false;
@@ -183,7 +186,7 @@ struct Options {
 };
 
 inline constexpr std::string_view Usage =
-    "dwe-game [--content <folder>] [--mods <folder>]... [--dev-assets] [--ruleset <id>] [--battle classic|folder] [--story-stage <id>|all] "
+    "dwe-game [--content <folder>] [--mods <folder>]... [--species <folder>] [--dev-assets] [--ruleset <id>] [--battle classic|folder] [--story-stage <id>|all] "
     "[--saves <folder>] [--reports <folder>] [--versus-server <url>] [--size "
     "<width>x<height>] "
     "[--fullscreen] [--no-vsync] [--tuning] [--explore] [--chibi] [--start <map>[,<exit>]] [--time day|dusk|night] [--weather <kind>] [--season <season>] [--lang "

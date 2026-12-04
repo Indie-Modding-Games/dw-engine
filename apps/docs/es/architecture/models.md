@@ -99,7 +99,7 @@ El campo pide animaciones por nombre (`idle`, `walk`, `run`) y `CharacterModel::
 
 Los ids del compañero son los mismos para cualquier Digimon: cambiar de compañero es cambiar `model`. Así lo hace el
 juego cuando el compañero cambia de especie (evolución, forma virus o renacer, y al cargar una partida):
-`FieldScene::showPartnerSpecies` lo dibuja con `digimon/<especie>/model` del paquete base y las animaciones de
+`SpeciesModels::showPartnerSpecies` lo dibuja con `digimon/<especie>/model` del paquete base y las animaciones de
 `models/partner` (ver el [página de apps/game](../modules/apps/game.md)).
 
 En el original el movimiento sale de la animación (movimiento raíz). Medido sobre los modelos extraídos (lo comprueba

@@ -4,7 +4,7 @@
 #include <utility>
 
 #include "common.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 namespace {
@@ -14,10 +14,10 @@ constexpr double FadeEpsilon = 1e-4;
 
 } // namespace
 
-void MapChangeView::show(const FieldScene& scene, float fade) {
+void MapChangeView::show(const FieldFeature& scene, float fade) {
   showFade(fade);
   const auto named = scene.field().mapNameShown();
-  showTitleKey(named ? scene.nameKeyOf(*named) : std::string{});
+  showTitleKey(named ? scene.queries().nameKeyOf(*named) : std::string{});
 }
 
 void MapChangeView::showFade(double fade) {

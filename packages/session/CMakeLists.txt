@@ -126,6 +126,7 @@ if(TARGET dwe_session_tests)
                                                          DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
                                                          DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/apps/docs"
                                                          DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod"
+                                                         DWE_SPECIES_EXAMPLES="${PROJECT_SOURCE_DIR}/packages/content/examples/species"
                                                          DWE_SESSION_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
                                                          DWE_WRITTEN_STORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/written_story")
     # The field's test maps and rules.

@@ -14,7 +14,7 @@ constexpr std::int64_t NoOwner = 0xFF;
 
 } // namespace
 
-bool StoryShop::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool StoryShop::take(const session::StoryScreenRequest& request, const FieldFeature& scene) {
   const bool recycle = request.screen == session::StoryScreen::RecycleShop;
   if (request.screen != session::StoryScreen::Shop && !recycle) {
     return false;
@@ -22,7 +22,7 @@ bool StoryShop::take(const session::StoryScreenRequest& request, const FieldScen
   session::ShopVisit visit{
       .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = recycle};
   // scriptIdToEntityId: the keeper is the map's NPC with that script id, by its species.
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : scene.queries().map().npcs) {
     if (!visit.ownerless && npc.scriptId == request.first && npc.digimon) {
       visit.keeperSpecies = *npc.digimon;
     }

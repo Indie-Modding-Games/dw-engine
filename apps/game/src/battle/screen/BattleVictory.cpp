@@ -57,7 +57,8 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "play/PlayEvents.hpp"
 
@@ -121,8 +122,9 @@ void tickMatchEnd(BattleScreenState& s, double seconds) {
       music->playSong(*song);
     }
   }
-  if (s.victory.partnerPosing && s.desc.scene != nullptr && s.desc.scene->partnerClipFinished()) {
-    s.desc.scene->playPartnerClip(PartnerPoseClip);
+  if (s.victory.partnerPosing && s.desc.scene != nullptr &&
+      s.desc.scene->parts().actors.partnerSceneClip.partnerClipFinished()) {
+    s.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(PartnerPoseClip);
   }
   *s.victory.matchEndSeconds -= seconds;
   if (*s.victory.matchEndSeconds > 0.0) {
@@ -139,8 +141,8 @@ void startPoses(BattleScreenState& s) {
     openEndBox(s);
     return;
   }
-  s.desc.scene->playPlayerSceneClip(PlayerPoseClip);
-  s.desc.scene->playPartnerClip(PartnerPoseClip);
+  s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerPoseClip);
+  s.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(PartnerPoseClip);
   s.victory.playerPosing = true;
   s.victory.partnerPosing = true;
   s.victory.posesSeconds = 0.0;
@@ -152,15 +154,17 @@ void tickPoses(BattleScreenState& s, double seconds) {
   if (!s.victory.posesSeconds) {
     return;
   }
-  FieldScene& scene = *s.desc.scene;
+  FieldFeature& scene = *s.desc.scene;
   *s.victory.posesSeconds += seconds;
   const bool timedOut = *s.victory.posesSeconds >= PoseGuardSeconds;
-  if (s.victory.playerPosing && (scene.playerClipPlayedThrough() || timedOut)) {
+  if (s.victory.playerPosing &&
+      (scene.parts().actors.playerSceneClip.playerClipPlayedThrough() || timedOut)) {
     standPlayer(s);
     s.victory.playerPosing = false;
   }
-  if (s.victory.partnerPosing && (scene.partnerClipFinished() || timedOut)) {
-    scene.playPartnerClip(std::nullopt);
+  if (s.victory.partnerPosing &&
+      (scene.parts().actors.partnerSceneClip.partnerClipFinished() || timedOut)) {
+    scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
     s.victory.partnerPosing = false;
     standPartner(s, s.fight.partnerStance, "BTL_handleVictorySequence (battle_main.c:910)");
   }
@@ -178,7 +182,7 @@ void releasePoses(BattleScreenState& s) {
     standPlayer(s);
   }
   if (s.victory.partnerPosing) {
-    s.desc.scene->playPartnerClip(std::nullopt);
+    s.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   }
   s.victory.playerPosing = false;
   s.victory.partnerPosing = false;
@@ -246,7 +250,7 @@ void showResult(BattleScreenState& s, const game::battle::BattleResult& result) 
   }
   if (match) {
     if (s.fight.won && s.desc.scene != nullptr) {
-      s.desc.scene->playPartnerClip(PartnerPoseClip);
+      s.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(PartnerPoseClip);
       s.victory.partnerPosing = true;
     }
     s.victory.matchEndSeconds =
@@ -339,7 +343,7 @@ void finish(BattleScreenState& s) {
     }
     // No end box and no exit follow: the field takes the player back now.
     if (s.desc.scene != nullptr) {
-      s.desc.scene->playPlayerSceneClip(std::nullopt);
+      s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
     }
     return;
   }

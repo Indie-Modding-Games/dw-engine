@@ -25,7 +25,7 @@ inline constexpr std::uint64_t CoopLeadTicks = 3;
 inline constexpr std::uint64_t CoopLeadAloneTicks = 30;
 
 // Where the host put a guest's player and the field has yet to take it: on this map a place, on
-// another a map change that arrives at the host's spot (FieldScene::moveCoopSelf). `reload`: the
+// another a map change that arrives at the host's spot (CoopViews::moveCoopSelf). `reload`: the
 // host reloaded the group's map (a script's warp reset the room), so this game reloads too.
 // `beside`: the spot is the player this one goes to, so it stands next to it.
 struct CoopGuestMove {

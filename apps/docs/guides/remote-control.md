@@ -236,9 +236,9 @@ differences.
 - `apps/game/src/story_state_json.*`: the JSON of `story_state`.
 - `apps/game/src/map_debug_overlay.*`: the shapes of the map debug layer, which `debug::DebugUi::setShapes` draws
   (`packages/engine/debug/include/dwe/debug/overlay_shapes.hpp`).
-- `PlaySession::reloadMap`, `FieldScene::reloadMap`, `game::field::Field::reloadData`,
+- `PlaySession::reloadMap`, `MapEntry::reloadMap`, `game::field::Field::reloadData`,
   `session::StoryLuaHost::reloadScripts` and `assets::VirtualFileSystem::rescan`: the reload.
-- `PlaySession::previewMap`, `FieldScene::previewMap`, `game::field::Field::setCollision`,
+- `PlaySession::previewMap`, `MapPreviewer::previewMap`, `game::field::Field::setCollision`,
   `assets::mapPatchSections` and `assets::loadMapDocument` with extra patches: the preview.
 - `PlaySession::live`: the live state.
 - `apps/game/src/remote/ControlLink.cpp`: joins the channel to the game loop.

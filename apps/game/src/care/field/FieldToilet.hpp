@@ -13,7 +13,7 @@
 #include <cstdint>
 #include <optional>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -28,7 +28,7 @@ class FieldToilet {
 public:
   // Everything must outlive this object.
   FieldToilet(session::GameSession& session, const session::FieldItemsAdapter& fieldItems,
-              FieldScene& scene);
+              FieldFeature& scene);
 
   [[nodiscard]] bool active() const { return step_ != Step::None; }
 
@@ -55,7 +55,7 @@ private:
 
   session::GameSession* session_;
   const session::FieldItemsAdapter* fieldItems_;
-  FieldScene* scene_;
+  FieldFeature* scene_;
   Step step_ = Step::None;
   // The ruleset's toilet walk while the partner goes.
   const session::ToiletWalkRules* rules_ = nullptr;

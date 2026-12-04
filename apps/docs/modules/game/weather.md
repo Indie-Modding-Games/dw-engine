@@ -185,7 +185,7 @@ the option is changed and with `--weather`.
 
 ## Drawing (`apps/game`)
 
-- `FieldScene` (`field_scene_weather.cpp`) picks the area when each map loads, advances the fade every frame (the
+- `FieldWeather` (`field/weather/FieldWeather.cpp`) picks the area when each map loads, advances the fade every frame (the
   animation stops with pause, not in a battle: `sceneryMoves`) and passes the quads to `WeatherDrawer`.
 - `weatherQuads` (`weather_particles.cpp`) generates the quads statelessly, by hash of the particle number and its
   cycle: a dark gray veil for cloudy and rain, shadows of passing clouds (a repeating noise texture), sun heat by day,
@@ -214,7 +214,7 @@ the option is changed and with `--weather`.
   story fades and the UI.
 - It is not drawn with the map hidden, in story camera scenes or with the scenery hidden.
 - Where the map draws its own mist (Misty Trees, `overworld.c: renderMist`, `field_mist.cpp`), the weather's fog adds
-  nothing: no haze and no duller, paler scenery (`FieldScene::weather` leaves its `fog` at 0). The original's mist is
+  nothing: no haze and no duller, paler scenery (`FieldWeather::weather` leaves its `fog` at 0). The original's mist is
   already as thick as the area gets, and with both on the field and its battles were hard to read. The rest of a foggy
   weather (its clouds) still shows.
 
@@ -226,15 +226,15 @@ uses stand-ins that are read at run time (no audio in the repository): rain `sou
 hiss, looped with a 0.25 s crossfade), wind `sound/esall/011/sample_004`, every 3 to 8 s (up to half that with strong
 wind), and thunder `sound/esall/005/sample_006`, a long, low rumble, a bit slower. Each thunder comes from the same
 lightning that is seen (`lightningStrike`), 0.4 to 3.5 s later: the close ones sooner, louder and less deep. It follows
-the weather animation seconds (`FieldScene::weatherSeconds`), so it stops with pause and a jump (another map, a load)
+the weather animation seconds (`FieldWeather::weatherSeconds`), so it stops with pause and a jump (another map, a load)
 does not release old thunder. The audio API does not change the volume of a voice that is playing, so the rain loop is
 restarted in volume steps (`RainStep`). A pack can replace those clips with others.
 
 ## Interface for lighting
 
-`FieldScene::weather()` returns this frame's faded `WeatherLook` (read only): `cloudCover`, `rain`, `snow`, `sunshine`,
+`FieldWeather::weather()` returns this frame's faded `WeatherLook` (read only): `cloudCover`, `rain`, `snow`, `sunshine`,
 `fog`, `storm`, `wind`, `intensity()`. A light pass can use it to lower the sun or turn off the shadows under clouds
-without knowing the module or its rules. `FieldScene::weatherArea()` gives the area (`nullptr` with no weather).
+without knowing the module or its rules. `FieldWeather::weatherArea()` gives the area (`nullptr` with no weather).
 
 ## Option and debugging
 

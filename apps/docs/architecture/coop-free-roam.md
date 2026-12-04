@@ -60,7 +60,7 @@ Why not the host off-screen:
 
 | | Guest runs it (chosen) | Host runs every occupied map |
 |---|---|---|
-| Cost | None new on the host; the guest already runs its map | A second `Field`, `StoryAdapter` stage and NPC set per occupied map on the host; `FieldScene` and the story are single-map |
+| Cost | None new on the host; the guest already runs its map | A second `Field`, `StoryAdapter` stage and NPC set per occupied map on the host; `FieldFeature` and the story are single-map |
 | Latency | The guest's talks, touches and battles are local | Every talk and touch of a guest waits a round trip, as a remote screen |
 | Cheating | The guest could forge facts, as it can today on the host's map; the ledger takes only shared facts | Harder to forge, but the guest is already trusted with its partner, bag and training (ADR 0024) |
 | Determinism | Not needed: one game leads a map | Not needed either, but the host must run scripts it does not show |
@@ -338,7 +338,7 @@ hand-over, arrivals, empty map; a guest tells only its fought enemies and takes 
   lead's partner is shown as the lead's. Frames are trimmed to one datagram. An ask that reaches a game that no longer
   leads is refused `NotHere` and the asker fights it on its own.
 - **Allies and difficulty.** The lead places the other guests' partners from its field bodies, or from their drawn
-  poses when they are not in its field (`FieldScene::coopStandingOf`). The battle scales with the host's co-op
+  poses when they are not in its field (`CoopViews::coopStandingOf`). The battle scales with the host's co-op
   difficulty (a guest takes it from the lobby, `HostBattles::setSessionLevel`) and the guests on that map who do not
   fight help, as on the host's map (`CoopGuestWorld::playersOn`).
 - **The lead goes.** A follower drops the lead's battle (`GuestBattles::hostLeft`, as when the host leaves) once the
@@ -375,7 +375,7 @@ back, the relay only in free roam, a lost lead, refusal of an ask, guests that l
   (`WorldMapPlayer::canGo`): this player is in a free field (no battle, no map change, no death scene) and
   `coopTravelOpen` says that player stands on another map that is open to it (a group map only while the host is
   there; the host goes anywhere). The pick sends `world_map_go_to` with the id; `PlaySession` closes the map and keeps
-  it for `takeCoopGoTo`. The host goes there itself (`FieldScene::moveCoopSelf` to that player's newest pose); a guest
+  it for `takeCoopGoTo`. The host goes there itself (`CoopViews::moveCoopSelf` to that player's newest pose); a guest
   sends `TravelAsk` and the host, after checking the same rules against its own records (the asker reports a free
   field, no move of its is pending), puts it there with a correction (`CoopHostWorld::travel`). A refusal shows
   `online.coop.go_to_closed`. Either way the arriving game stands beside that player, not on it: the nearest free spot

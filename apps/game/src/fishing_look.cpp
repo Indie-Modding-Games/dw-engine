@@ -7,6 +7,7 @@
 
 #include "body_face.hpp"
 #include "evolution/scene/EvolutionEffects.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -24,11 +25,11 @@ constexpr float AmazingRodRows = 8.0F;
 constexpr float FullShade = 128.0F;
 
 // One sprite of the map's image at its corners, on its own palette.
-void addSprite(FieldScene& scene, const ScenePrimFrame& frame, std::string_view image,
+void addSprite(FieldFeature& scene, const ScenePrimFrame& frame, std::string_view image,
                const FishingSprite& sprite, const std::array<glm::vec3, 4>& corners,
                glm::vec4 color, ScenePrimBlend blend, std::vector<ScenePrim>& prims) {
-  const std::optional<rhi::TextureId> texture =
-      scene.sceneImage(std::format("{}?palette={}", image, sprite.palette));
+  const std::optional<rhi::TextureId> texture = scene.parts().overlays.sceneImages.sceneImage(
+      std::format("{}?palette={}", image, sprite.palette));
   if (!texture) {
     return;
   }
@@ -44,7 +45,7 @@ void addSprite(FieldScene& scene, const ScenePrimFrame& frame, std::string_view 
 
 // FISH_drawFishSprite: flat on the water, its head (the sprite's top) where it swims, drawn
 // subtractive by its shade.
-void addFish(FieldScene& scene, const ScenePrimFrame& frame, const game::fishing::Fishing& water,
+void addFish(FieldFeature& scene, const ScenePrimFrame& frame, const game::fishing::Fishing& water,
              const game::fishing::Fish& fish, bool struggling, std::vector<ScenePrim>& prims) {
   const game::fishing::FishingPlace& place = water.place();
   const std::optional<game::fishing::FishLook> look = game::fishing::fishLook(
@@ -63,9 +64,10 @@ void addFish(FieldScene& scene, const ScenePrimFrame& frame, const game::fishing
 
 // FISH_drawRodSegments: the model's four pieces at the first four joints, lit as the field's
 // models.
-void addRod(FieldScene& scene, const ScenePrimFrame& frame, const game::fishing::RodPose& pose,
+void addRod(FieldFeature& scene, const ScenePrimFrame& frame, const game::fishing::RodPose& pose,
             game::fishing::Rod rod, std::vector<ScenePrim>& prims) {
-  const std::vector<std::vector<BodyFace>>* pieces = scene.sceneModelFaces(RodModel);
+  const std::vector<std::vector<BodyFace>>* pieces =
+      scene.parts().overlays.sceneImages.sceneModelFaces(RodModel);
   if (pieces == nullptr) {
     return;
   }
@@ -77,9 +79,11 @@ void addRod(FieldScene& scene, const ScenePrimFrame& frame, const game::fishing:
     const glm::mat4& place = pose.joints.at(piece);
     const glm::mat3 turn{place};
     for (const BodyFace& face : pieces->at(piece)) {
-      ScenePrim prim{.shape = face.count == 4 ? ScenePrim::Shape::Quad : ScenePrim::Shape::Triangle,
-                     .color = glm::vec4{scene.modelLight(turn * face.normal), 1.0F},
-                     .texture = face.texture};
+      ScenePrim prim{
+          .shape = face.count == 4 ? ScenePrim::Shape::Quad : ScenePrim::Shape::Triangle,
+          .color =
+              glm::vec4{scene.parts().overlays.sceneImages.modelLight(turn * face.normal), 1.0F},
+          .texture = face.texture};
       float depth = 0.0F;
       for (std::size_t corner = 0; corner < face.count; ++corner) {
         const glm::vec3 world{place * glm::vec4{face.corners.at(corner), 1.0F}};
@@ -97,16 +101,17 @@ void addRod(FieldScene& scene, const ScenePrimFrame& frame, const game::fishing:
 
 } // namespace
 
-std::optional<game::fishing::RodPose> fishingRodPose(const FieldScene& scene,
+std::optional<game::fishing::RodPose> fishingRodPose(const FieldFeature& scene,
                                                      const game::fishing::Fishing& water) {
-  const std::optional<glm::mat4> hand = scene.playerNodeTransform(RodHandNode);
+  const std::optional<glm::mat4> hand =
+      scene.parts().actors.actorPoses.playerNodeTransform(RodHandNode);
   if (!hand) {
     return std::nullopt;
   }
   return game::fishing::rodPose(*hand, water.bobber(), game::fishing::rodBend(water.tension()));
 }
 
-void addFishingFish(FieldScene& scene, const game::fishing::Fishing& water,
+void addFishingFish(FieldFeature& scene, const game::fishing::Fishing& water,
                     const ScenePrimFrame& frame, std::vector<ScenePrim>& prims) {
   if (water.disabled()) {
     return;
@@ -119,7 +124,7 @@ void addFishingFish(FieldScene& scene, const game::fishing::Fishing& water,
   }
 }
 
-void addFishingRod(FieldScene& scene, const game::fishing::Fishing& water,
+void addFishingRod(FieldFeature& scene, const game::fishing::Fishing& water,
                    const ScenePrimFrame& frame, std::vector<ScenePrim>& prims) {
   // The rod and the bobber show from the moment the player holds the rod out.
   if (water.disabled() || !water.fishing() || !water.bobberShown()) {

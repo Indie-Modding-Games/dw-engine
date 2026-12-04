@@ -13,7 +13,7 @@ the left (an image from the player's own extracted content, local only; before e
 art), nearly black surfaces and a single accent color, teal, reserved for "Play", the active
 element and the focus ring.
 
-- **Sidebar** (narrow, on the left): the logo; "Home", "Games", "Images", "Add-ons" (opens Settings →
+- **Sidebar** (narrow, on the left): the logo; "Home", "Games", "Images", "Species", "Add-ons" (opens Settings →
   Add-ons) and "Settings"; below a line, the icons that add-ons add; at the very bottom, "About"
   (versions and keyboard). Each icon shows its name on mouse hover, when reached with the keyboard or controller, or when held
   on a touch screen (in a portrait phone the sidebar is a bar at the bottom with the names visible).
@@ -39,6 +39,8 @@ element and the focus ring.
 - **Images:** export the images from the player's disc, load improved versions in bulk (folder or `.zip`)
   or one by one in the list of maps and images, and turn them on or off (see
   [Custom images](#custom-images)).
+- **Species:** install species packages from a `.zip` (button or drag and drop), turn them on or off, change their
+  load order, remove them, and read what the game left out the last time it loaded them (see [Species](#species)).
 - **Games:** four cards: the base game, active, and three more in gray with "Coming soon" (card expansion,
   second part and third part).
 - An add-on's page takes the center of the screen when opened from its icon or from "Add-ons".
@@ -423,6 +425,7 @@ checking" mode).
 | `<data>/addon-storage/<id>.json` | Each add-on's store (256 KB at most). |
 | `<data>/custom-images/originals/`, `originals.stamp` | The images from the disc written by `dwx export-images`, and which game version and disc read they come from. |
 | `<data>/custom-images/pack/`, `state.json` | The player's image pack (`user` layer) and whether it is on. `incoming/` is the staging folder when copying. |
+| `<data>/species/<author.name>/`, `load_order.yaml`, `load_report.yaml` | The installed species, the ones on in load order (written by the launcher) and what the game left out (written by the game). `.staging/` is the staging folder when installing. |
 
 `DWE_LAUNCHER_GAME_DIR=<folder>` uses an already unpacked package (for example the one from `package_linux.sh`) instead of
 the installed versions: it is for testing without publishing anything.
@@ -730,6 +733,30 @@ starts the game with `--mods` pointing to it. The rules, the names and how the g
 
 The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_they_are_on` in `launch.rs`.
 
+## Species
+
+The Species section (`src-tauri/src/species/`, `src/species_commands.rs`, `ui/js/species/`) manages the species folders
+in `<data>/species/`. When that folder exists, "Play" adds `--species <data>/species` (games from 0.1.0-beta.1157, or a
+build that is not a version).
+
+- **Install:** `species_install` takes a `.zip` with the species folder at its root or as its only folder. It is
+  unpacked into `.staging/` with the add-ons' limits and checks (`src/safe_zip.rs`: no path that leaves the folder, no
+  links or backslashes) plus the game's: only `.yaml`, `.glb`, `.png` and `.ogg`, 64 MB and 256 files at most. Then
+  `species.yaml` must have `format: 1`, an `author.name` id equal to the folder's name and a level from 1 to 5, and
+  `model.glb` (binary glTF), `contract.yaml` and `text/en.yaml` must be there. The folder replaces an older one with the
+  same id and the id goes last in `load_order.yaml`.
+- **Load order:** `load_order.yaml` (`format: 1`, `enabled: [...]`) lists the species that are on, in order; a folder
+  it leaves out is installed but off. Without the file the game loads every folder by name, so the first write keeps
+  them all on. `species_set_enabled`, `species_move` and `species_remove` change it.
+- **The list:** `species_list` gives each species' name in the launcher's language (`text/<lang>.yaml`, else English),
+  level, place in the order, `requires`, what it requires that is off or missing and which installed species need it;
+  removing or turning off one that others need asks first and names them.
+- **Load report:** the game writes `load_report.yaml` (`notes` of kind `pruned`, `disabled`, `conflict` or `fallback`,
+  with what and why) each time it starts; the section shows it as is.
+
+The tests: `species/tests/` and `the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag` in
+`launch.rs`.
+
 ## To do
 
 - Test the launcher on a real Windows and everything on a Mac (the keyring, paths and each system's installer).
@@ -998,6 +1025,7 @@ start is a loop over `autostart::Step` that asks the state machine for the next 
 | `reports/` | The game's bug reports and the launcher's logs zipped for the share sheet (`cache/reports/`, kept 10 minutes). |
 | `addons/`, `addon_commands.rs` | Community add-ons (apps/docs/guides/launcher-addons.md): `addon.json`, safe unpacking, storage, `net.fetch` only to declared hosts, the `dweaddon` scheme with a strict CSP and the versioned bridge. Add-ons never reach a command: their iframes are sandboxed on another origin. |
 | `custom_images/`, `image_commands.rs`, `pak.rs` | The player's own images (apps/docs/guides/custom-images.md) and the one-file `.pak` reader the background uses. |
+| `species/`, `species_commands.rs`, `safe_zip.rs` | The installed species ([Species](#species)): install from a `.zip`, `load_order.yaml`, the list with its dependencies, the game's `load_report.yaml`; `safe_zip.rs` is the safe unpacking the add-ons share. |
 | `log.rs`, `links.rs`, `events/`, `layout.rs`, `blocking.rs` | The launcher's log (never a token), the built-in links (`DWE_LAUNCHER_LINKS`), the events sent to the page, the folder names and `blocking()`, which runs disk work off the async runtime. |
 
 ## Page modules
@@ -1023,8 +1051,9 @@ automatic start, add-ons, loose content, then the update and pack checks).
 | `game-exit/` | `exitText(exit)`: a rule table for the message after the game ends (advice, next step, graphics start, device lost, Windows hang, crash code). |
 | `autostart/` | Android's automatic start: the overlay, the run and the remembered flag. The flag's storage key is defined once, as `data-storage-key` on `#autostart` in `index.html`; `boot.js` reads it before the modules load so the overlay shows on the first frame. |
 | `input/` | `mode.js` (touch, pointer or pad, mirrored on `<html data-input>`), `keyboard.js`, `spatial-nav.js` (nearest control in a direction: forward distance plus 3x the sideways one, at least 2 px ahead; scrolls 140 px when nothing is further), `gamepad.js` (polling with a 0.55 dead zone, first repeat 380 ms, then 130 ms), `pad-actions.js` (the `PRESS` table: A, B, LB/RB, Y, X and the directions), `touch-hold.js` (a 500 ms hold shows an icon's label for 2.2 s) and `hints.js`. |
-| `views/` | `home/` (notice chain, main action table, action bar, pills, drop zone), `popups/` (a registry: configure menu, add-ons popover, news panel; outside click and Esc close them), `news/`, the sidebar, the games and add-on pages, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (a drop target table: Settings › Add-ons, Images, the disc) and `render-all.js`. |
+| `views/` | `home/` (notice chain, main action table, action bar, pills, drop zone), `popups/` (a registry: configure menu, add-ons popover, news panel; outside click and Esc close them), `news/`, the sidebar, the games and add-on pages, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (a drop target table: Settings › Add-ons, Images, Species, the disc) and `render-all.js`. |
 | `settings/sections/` | One file per Settings card (`{id, tab, order, title, fill, available?}`); `index.js` registers them in order. `settings.js` owns the dialog, the tab list and its keys. |
+| `species/` | The Species view: the install box, the rows (switch, order, remove with the species that need it) and the load report. |
 | `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | The privileged calls, the add-on host and bridge, the add-on manager, the Images view, the slots and the texts. A slot item is `{id, order, label?(), render(container, context), disabled?}`: the sidebar uses `label()` and `icon()`, a tab or a Settings section fills its panel, a news item fills one card (returning `false` hides it). |
 
 The styles are split the same way and linked from `index.html` in the cascade order the old single sheet had:

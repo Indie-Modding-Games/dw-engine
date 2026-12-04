@@ -16,8 +16,9 @@
 
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
+#include "field/FieldFeature.hpp"
 #include "field/SpeciesBox.hpp"
-#include "field_scene.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -82,33 +83,36 @@ float RulesetSpecies::scale(std::string_view species) const {
   return patch != nullptr ? patch->fieldScale.value_or(1.0F) : 1.0F;
 }
 
-void RulesetSpecies::attachTo(FieldScene& scene, const session::EvolutionAdapter* evolution) const {
-  scene.attachSpeciesRadius([this](std::string_view species) {
+void RulesetSpecies::attachTo(FieldFeature& scene,
+                              const session::EvolutionAdapter* evolution) const {
+  scene.parts().actors.speciesModels.attachSpeciesRadius([this](std::string_view species) {
     const auto* row = table_ ? table_->find(species) : nullptr;
     return row != nullptr ? static_cast<float>(row->radius) : 0.0F;
   });
-  scene.attachDrawnSpecies([evolution](std::string_view species) {
+  scene.parts().actors.speciesModels.attachDrawnSpecies([evolution](std::string_view species) {
     return evolution != nullptr ? evolution->drawnSpecies(species) : std::string{species};
   });
   attachShapes(scene);
   if (table_) {
-    scene.attachMapNpcs([this, pools = game::randomizer::stagePools(*table_, session_.roster())](
-                            std::string_view map, std::span<assets::MapNpc> npcs) {
-      game::randomizer::randomizeMapEnemies(session_.randomizer(), map, npcs, *table_, pools);
-    });
+    scene.parts().actors.speciesModels.attachMapNpcs(
+        [this, pools = game::randomizer::stagePools(*table_, session_.roster())](
+            std::string_view map, std::span<assets::MapNpc> npcs) {
+          game::randomizer::randomizeMapEnemies(session_.randomizer(), map, npcs, *table_, pools);
+        });
   }
-  scene.attachSound(session_.sound(),
-                    [this](std::string_view species) { return speciesBoxOf(table(), species); });
+  scene.parts().actors.clipSounds.attachSound(session_.sound(), [this](std::string_view species) {
+    return speciesBoxOf(table(), species);
+  });
 }
 
-void RulesetSpecies::attachShapes(FieldScene& scene) const {
+void RulesetSpecies::attachShapes(FieldFeature& scene) const {
   const ruleset::SpeciesExtra extra = speciesExtraOf(session_);
-  scene.attachSpeciesClips([extra](std::string_view species) {
+  scene.parts().actors.speciesModels.attachSpeciesClips([extra](std::string_view species) {
     const ruleset::SpeciesPatch* patch = extra.find(species);
-    return patch != nullptr ? FieldScene::ClipStandIns{patch->clips.begin(), patch->clips.end()}
-                            : FieldScene::ClipStandIns{};
+    return patch != nullptr ? ClipStandIns{patch->clips.begin(), patch->clips.end()}
+                            : ClipStandIns{};
   });
-  scene.attachSpeciesScale([extra](std::string_view species) {
+  scene.parts().actors.speciesModels.attachSpeciesScale([extra](std::string_view species) {
     const ruleset::SpeciesPatch* patch = extra.find(species);
     return patch != nullptr ? patch->fieldScale.value_or(1.0F) : 1.0F;
   });

@@ -1,0 +1,17 @@
+# A made-up species for the species folder format (apps/docs/modding/species.md): a champion that a rookie of the
+# base game can evolve into. Every value is invented.
+format: 1
+id: sample.pebblemon
+level: 4
+type: 1
+size: { radius: 90, height: 180 }
+stats: { hp: 900, mp: 600, offense: 110, defense: 160, speed: 80, brains: 120 }
+care:
+  hunger_hours: [7, 12, 18]
+  energy_cap: 60
+  energy_usage: 2
+  poop_timer: 20
+  poop_size: 6
+  favorite_food: meat
+  weight: 25
+  view: { x: 600, y: 200, z: -2000 }

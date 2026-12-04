@@ -13,7 +13,8 @@
 #include <vector>
 
 #include "battle_motion.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -89,13 +90,8 @@ std::optional<EffectMatrix> BattleEffectBodies::node(game::battle::FighterId fig
   if (!npc || !place || scene_ == nullptr || index < 0) {
     return std::nullopt;
   }
-  const assets::ModelData* model = scene_->fighterModel(*npc);
-  const std::optional<std::span<const assets::NodeTransform>> pose = scene_->fighterPose(*npc);
-  if (model == nullptr || !pose) {
-    return std::nullopt;
-  }
   const std::optional<std::vector<game::battle::BonePose>> chain =
-      boneChain(*model, *pose, static_cast<std::uint32_t>(scene_->fighterEffectJoint(*npc, index)));
+      scene_->parts().battle.fighterViews.fighterEffectChain(*npc, index);
   if (!chain) {
     return std::nullopt;
   }
@@ -110,13 +106,14 @@ std::optional<EffectMatrix> BattleEffectBodies::node(game::battle::FighterId fig
   if (!npc || scene_ == nullptr || index < 0 || clip < 0) {
     return std::nullopt;
   }
-  const assets::ModelData* model = scene_->fighterModel(*npc);
+  const assets::ModelData* model = scene_->parts().battle.fighterViews.fighterModel(*npc);
   if (model == nullptr) {
     return std::nullopt;
   }
   const std::optional<std::vector<game::battle::BonePose>> chain =
       clipBoneChain(*model, static_cast<std::uint32_t>(clip), frame,
-                    static_cast<std::uint32_t>(scene_->fighterEffectJoint(*npc, index)));
+                    static_cast<std::uint32_t>(
+                        scene_->parts().battle.fighterViews.fighterEffectJoint(*npc, index)));
   if (!chain) {
     return std::nullopt;
   }
@@ -129,7 +126,7 @@ BattleEffectBodies::clips(game::battle::FighterId fighter) const {
   if (!npc || scene_ == nullptr) {
     return std::nullopt;
   }
-  const assets::ModelData* model = scene_->fighterModel(*npc);
+  const assets::ModelData* model = scene_->parts().battle.fighterViews.fighterModel(*npc);
   if (model == nullptr) {
     return std::nullopt;
   }

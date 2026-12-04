@@ -1,7 +1,7 @@
 # game
 
 `dwe-game`, the game: it opens the window, mounts the packs, starts the game (`packages/session`), draws the field
-(`FieldScene`) and the screens (`ui/*` of the `game` package, with the view models of `packages/screens`) and runs the
+(`FieldFeature`) and the screens (`ui/*` of the `game` package, with the view models of `packages/screens`) and runs the
 autotests. The options, the controls and how the routes are run are in the
 [vertical slice guide](../../guides/vertical-slice.md); the UI and its commands, in
 [ui.md](../../architecture/ui.md).
@@ -29,7 +29,7 @@ animations of `models/partner` of the `game` pack, which have the same ids on al
 the game takes the partner's events every frame (`GameSession::takePartnerEvents`). The
 [evolution scene](#the-evolution-scene) and the one for [death and rebirth](#death-and-rebirth) keep their own and
 `showPartnerEvents` (`partner_events.cpp`) looks at the rest: `Evolved` (an evolution, the virus form or its return) and
-`Reborn` load the model of the new species (`FieldScene::showPartnerSpecies`) and `GotSick` appears in the
+`Reborn` load the model of the new species (`SpeciesModels::showPartnerSpecies`) and `GotSick` appears in the
 [award notice](#award-notice) (`AwardScreen::noteSickness`). The others are not visible on screen and are only written
 to the debug log. If the model of a species cannot be loaded, the partner keeps the one it had and the log
 warns about it.
@@ -54,12 +54,12 @@ Portable Potty is not eaten: the partner plays the toilet clip (`toilet_walk.par
 hand at once, where the original played the eating clip ([original bugs](../../architecture/game-variants.md#original-bugs)). While
 it lasts, death and evolution wait, because the player is not free. When the scene opens, the menu closes
 (`startFeedingItem` sets `IS_IN_MENU = 0`). Care scenes wait for a clip to finish its first loop, also
-if it loops (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); with a looping clip, the refusal
+if it loops (`PartnerSceneClip::partnerClipFinished`, `playerClipPlayedThrough`); with a looping clip, the refusal
 never ended. Without the ruleset's `feed` block, the bag uses
 the item right away, as before. The console's `use_item` also uses it right away. From when the player holds it out
 until frame 11 of the eating animation (or until the end of the refusal), the item's icon is shown facing the camera
 on node 9 of the player's model, without a shadow (`renderFeedingItem`, `addObject(0xfa7)`/`removeObject`;
-`FieldScene::setHeldItem`, `feed_item.hpp`; capture `w11-missing/shots/feed-item-after.png`).
+`ItemSprites::setHeldItem`, `feed_item.hpp`; capture `w11-missing/shots/feed-item-after.png`).
 
 Differences from the original:
 
@@ -70,7 +70,7 @@ Differences from the original:
 
 When stepping on an item on the ground, the player crouches to get it while the notice appears (`tamer.c: tamerTickPickupItem`,
 state 0: `startAnimation(ENTITY_TABLE[0], 0xc)`). The animation is `field_items.pickup_player_clip` (12 in the
-`original` ruleset) and `FieldItemsScreen::tick` sets it with `FieldScene::playPlayerSceneClip`. It plays once and stays on its
+`original` ruleset) and `FieldItemsScreen::tick` sets it with `PlayerSceneClip::playPlayerSceneClip`. It plays once and stays on its
 last frame until answered. On answering, the item goes into the bag (or stays, with a full bag, after the
 second notice, without changing animation) and the player walks again on the next tick (state 4: `tamerSetState(0)`,
 whose animation starts on the next frame). Without the key, the player just stands.
@@ -132,7 +132,7 @@ already next to the player (closer than 2.5 radii, `getPartnerTamerCloseness` 2)
 (pats it) and the partner does 0; when the player's ends (31 frames, 89 vblanks measured) the partner
 yawns with 11 (51 frames, 150 vblanks) and lies down with 9; the fade to black starts 5 frames before the
 end of 9 (57 vblanks after it starts). Animation 9 moves the partner toward the player through its root motion
-(`applyRootMomentum`: 70 units measured in the original and in dwe; `FieldScene::playPartnerClip(clip, true)`, which
+(`applyRootMomentum`: 70 units measured in the original and in dwe; `PartnerSceneClip::playPartnerClip(clip, true)`, which
 moves it through `Field::moveByClip` like the scripts' animations). The field
 goes on (the NPCs move) while they play their animations and during the two fades; it only waits with the sleep
 menu. The fade-in shows the partner standing (animation 0) and the player in the last pose of 8, until
@@ -189,7 +189,7 @@ The original's collision has wrong cells in 73 maps ([original bugs](../../archi
   - {map: <map id>, cell: [column, row], original: <value on the disc>, fixed: <value>, reason: "..."}
 ```
 
-`FieldScene` loads the list into `game::field::Field::setCollisionFixes`; `Field::enterMapAt` and
+`FieldFeature` loads the list into `game::field::Field::setCollisionFixes`; `Field::enterMapAt` and
 `Field::setCollision` apply it on top of the map's collision (`applyCollisionFixes`). A cell changes only while it
 holds `original`, so a mod or a disc with other data keeps its own value, and the field logs each skipped entry.
 `column` runs along x and `row` along the original's z, the same cells as `originalCellAt`; 0 is free, 128 is solid
@@ -204,7 +204,7 @@ An optional improvement, off by default, proposed by a tester so as not to alway
 settings) reaches `game::field::Field::setExtraToiletsOn`. The booths come from `field/extra_toilets.yaml` of the game
 pack (schema `field_extra_toilets.schema.json`). Each entry gives everything needed:
 
-- **The drawn booth.** `FieldScene::showExtraToilets` places it with `setProps`, the same path as the story's
+- **The drawn booth.** `FieldProps::showExtraToilets` places it with `setProps`, the same path as the story's
   objects: a 3D model in the map's scene, with depth in front of the characters and the background layers, and the
   map's light. The model is `props/toilet_booth`, ours: a low-poly wooden booth, open at the
   front, with the seat in view, a roof sloping backward and a plaque with a drawing of a toilet (no text). It is generated by `packages/tooling/art/make_toilet_booth.py` (standard
@@ -352,7 +352,7 @@ still at that distance never arrived and the scene did not end. When praising, `
 the partner 12, or 25 if the scolding comes right after a refusal or a poop on the ground
 (`ITEM_SCOLD_FLAG`). When the player's animation ends, the praise or scolding counts (`handlePraiseScold`: discipline and
 happiness), the player stands again and the scene ends when the partner's animation finishes its first
-loop. The sounds of those animations play like those of any field clip (`FieldScene::playClipSounds`). The
+loop. The sounds of those animations play like those of any field clip (`FieldCamera::playClipSounds`). The
 animations are in `field_items.praise_scold`; without that block, the praise or scolding counts as soon as the partner
 arrives, without animations, as before.
 
@@ -377,7 +377,7 @@ original (+3 in both measurements); dwe uses 0 (`care.yaml`, `boosted_scold_happ
 
 `FieldPoop` (`care/field/FieldPoop.cpp`) places on the map the piles the partner leaves (`partner_impl.c: createPoopPile`):
 with the field free, each pile pending in the session (`PoopAdapter`) goes to the cell in front of the partner according to
-where it is facing, or to a random neighboring one if there is already one. Every frame it passes the map's piles to `FieldScene::setProps`: the
+where it is facing, or to a random neighboring one if there is already one. Every frame it passes the map's piles to `FieldProps::setProps`: the
 model of `poop_piles.look.model` at the center of its cell, at the partner's height and at the scale of its size between
 `model_size` (`renderPoop`). Without the `poop_piles` section the piles are saved but not seen.
 
@@ -391,14 +391,14 @@ of `gomi02` (`ETCNA/TRY.TMD`) is not semi-transparent and does not change.
 `FieldStoryProps` (`field_story_props.cpp`) draws what the story puts on the field besides the map and its characters
 (`session/story_props.hpp`): the Drill Tunnel's cart in front of the partner, at its radius plus 100 and turned like it
 (`map_object.c: renderDirtCartModel`), the dirt pile of tunn05 at the scale of its size and the rock of tunn06, all
-with `FieldScene::setProps` (one set of places per model); it removes them on entering another map (`unloadMapParts`).
+with `FieldProps::setProps` (one set of places per model); it removes them on entering another map (`unloadMapParts`).
 It carries the fade to white of routines 45 and 46 (`game::field::WhiteFade`) at 20 frames per second and passes it to
 `render::ScreenFade::setWhiteness`; the tone comes from `Field`'s and goes back to it, because the original shares `FADE_PROGRESS`
 between fades, and a map change removes the white (`fadeToBlack` deletes object 4005).
 The final boss's arrival in routine 40 is passed to `BossArrivalScene` (`boss_arrival_scene.cpp`), which runs
-`game::field::BossArrival` at 20 frames per second: it removes the boss from what is drawn (`FieldScene::setHiddenNpcs`, the
+`game::field::BossArrival` at 20 frames per second: it removes the boss from what is drawn (`MapNpcActors::setHiddenNpcs`, the
 `isOnMap = 0` of `EAB_startBuildup`), draws the rings of `ETCHI/BOSS_EFE.TMD` turned half a turn where it is, at the
-scale of each frame and tinted to 0x3c/0x80 (`EAB_setModelColor`, with the tint of `FieldScene::PropPlace`), and sets
+scale of each frame and tinted to 0x3c/0x80 (`EAB_setModelColor`, with the tint of `PropPlace`), and sets
 the held hum of slot 8 (`playSound2(8, 0)`); on entering another map it removes everything.
 Partner routine 8 (player state 18 in the original) is played by the same `BossArrivalScene` from `StorySceneGlue`:
 the arrival sets a `FieldStage` with the screen subtracted to black (`EAB_renderFlash`, a subtractive quad in front of
@@ -409,11 +409,11 @@ and sounds 1, 2 and 3 of slot 8. When it ends it gives the scenery back and the 
 (`StoryScenes::partnerSceneFinished`). Test with the route `_work/routes-e2/boss-arrival/route-mgen99.yaml` (new game
 in mgen99 with all stages): load, arrival and battle against the boss.
 It moves the shake of routine 34 (`screen_shake.hpp`: `ScreenShake`) at 20 frames per second, passes it to the camera
-(`MapRenderer::setShake`) and draws its subtractive red square over the scene with `FieldScene::setStoryScreenPrims`
+(`MapRenderer::setShake`) and draws its subtractive red square over the scene with `StoryOverlay::setStoryScreenPrims`
 (in front of the map and the characters, behind the interface), and it carries a
-map sprite to a character's node (`spawnSpriteAtEntity`, with `FieldScene::entityNodePoint` and
+map sprite to a character's node (`spawnSpriteAtEntity`, with `ActorPoses::entityNodePoint` and
 `MapLayers::spriteSize`). The mood bubble of routine 28 (`mood_bubble.hpp`: `MoodBubble`) grows and rises at 20
-frames per second and is drawn with `FieldScene::setStorySprites`: an additive quad of the image
+frames per second and is drawn with `StoryOverlay::setStorySprites`: an additive quad of the image
 `map/<map>/texture4/000` at the species' condition point (`conditionFx` and `entityNodePoint`); with
 extracted content without `condition_fx` it does not appear. As in the original (`translateConditionFXToEntity` reads
 `CONDITION_FX_OFFSETS[getOriginalType(type)]`), a variant takes the point of its original type
@@ -549,8 +549,8 @@ Assumptions:
 ## Field effects
 
 `FieldEffects` (`field_effects.cpp`, with no engine state, with tests) runs the field's own effects one original frame at a
-time (the field's logic ticks, `transition.frameSeconds`) and `FieldScene` draws them with the same primitives as
-evolution (`field_scene_fx.cpp`). The textures are those of `ETCDAT/ETCTIM.BIN` with their STP bit
+time (the field's logic ticks, `transition.frameSeconds`) and `FieldFeature` draws them with the same primitives as
+evolution (`field/effects/FieldFx.cpp`). The textures are those of `ETCDAT/ETCTIM.BIN` with their STP bit
 (`stpSceneImage`): only texels with STP are added (`ScenePrim::stpMask`); the rest comes out opaque. Everything is cleared
 on changing maps.
 
@@ -571,7 +571,7 @@ on changing maps.
   on passing x 160, puts them at entry 10 of the order table (`MapDepthLayers::setOrderValue`) and hides them at
   60 frames.
 - Fog of Misty Trees and of two sewer screens (`overworld.c: renderMist`, which calls `renderMapOverlays` on
-  screens 115-119, 121, 0xa3 and 0xdc): `MistLayers` (`field_mist.cpp`) and `FieldScene::addMist`. Two layers of the
+  screens 115-119, 121, 0xa3 and 0xdc): `MistLayers` (`field_mist.cpp`) and `FieldMistLayer::addMist`. Two layers of the
   same image, the 256 x 200 texels of the 4-bit page at x 0x2c0 of VRAM (the map's second 4-bit image,
   or the only one in the sewer), stretched over the 320 x 240 screen and repeated: the back one (palette 0, tone
   0x96, B + F/4) moves with the camera and drifts 1 px to the left every two frames; the front one, mirrored
@@ -624,7 +624,7 @@ on the field (`item.c`, `addEntityText`) do not appear yet.
 Measured in the original (2026-10-31): the gym's clouds and sparks (`TRN_tickDefenseTraining`, state
 `trn_def_normal_bonus`) are created by a routine of the object list and `tickObjects` advances them the same frame, so
 they are drawn for the first time in state 1 (the spark shows its flash on the second drawn frame and lasts one fewer);
-a poop's cloud (`createPoopPile`) is drawn first in state 0. `FieldEffects::Birth` tells them apart. Same: particle
+a poop's cloud (`createPoopPile`) is drawn first in state 0. `FieldEffectBirth` tells them apart. Same: particle
 0 of the healing ring divides 512 by 0 (`512 / (i * 13 / 4)`); the original's code does not check the
 divisor (`div` without `break`) and the processor's division gives -1 with a positive dividend, which is what is taken. Same: the
 50 directions of the particles (`initializeParticleFX`) are those the original rolls at startup, measured in
@@ -639,7 +639,7 @@ Assumptions:
 
 Ground items and chests on changing maps (#176): `map.c: changeMap` deletes loose items and chests
 (`clearDroppedItems`, `unloadMap`) on loading the new map, before its header script, which places those of the new map.
-`PlaySession` calls `FieldItems::enterMap` with the new map right after `FieldScene::finishTick`, at the same point.
+`PlaySession` calls `FieldItems::enterMap` with the new map right after `FieldFeature::finishTick`, at the same point.
 Before, only `FieldItemsScreen::tick` did it, which does not run until the fade-in ends: during that fade
 `FieldItemsScreen::show` kept drawing the previous map's items and chests at their coordinates, on top of the new
 map. Test: `field_items_tests` "map.c changeMap: another map clears the last one's ground and chests, its own
@@ -657,7 +657,7 @@ arrow and "Let's go back" `DROPPED_ITEMS` is empty and the header places 3 (0, 1
 236 set, none. dwe already placed them on entering by walking and on loading a save, but
 `FieldItems::enterMap` only deleted on changing to another map: after each round the items of the previous roll
 stayed and the new one was added (two on the same cell, until the 11 slots were full and the following rolls lost).
-Now `PlaySession` calls `FieldItems::loadMap` with `FieldScene`'s load number (`mapSerial`), which deletes on
+Now `PlaySession` calls `FieldItems::loadMap` with `FieldFeature`'s load number (`mapSerial`), which deletes on
 every load, that of the same map included; `enterMap` still does not delete for whoever only names the map. Test:
 `field_items_tests` "map.c changeMap: a load of the same map clears the last load's ground and chests". Other maps with
 `spawn_item` in their header checked in dwe: mayo01, trop01, miha03 and dgha01 roll and place their items and chests.
@@ -727,7 +727,7 @@ measurement route and the traces stay outside the repository (`_work/tmp/w38-ui/
 ## First frame of a loaded game
 
 Loading a game stalled the first frames (#325): the status portrait and the characters the map brings
-on the first tick (`FieldScene::followNpcs`) doubled their textures on the spot, while the background was doubled on its
+on the first tick (`ActorAnimation::followNpcs`) doubled their textures on the spot, while the background was doubled on its
 thread. Now both use `ModelRenderer::setUpscaleInBackground`: smoothed textures at once and the doubled ones as
 soon as they are ready, like the background. Measured with a route that loads the game from the first stretch of the chain (`--load`,
 bridge) and opens the sheet, on the RTX 2060:
@@ -1091,7 +1091,7 @@ In battle the original moves the fighters and redraws the techniques' effects on
 second, one in every three game ticks): drawn where each frame leaves them, they advance in jumps even if the field
 glides. With smooth motion on, `battle_glide.hpp` glides them just like the field, one frame
 behind: `PoseGlide` takes each fighter (position and turn by the short way) from where it was drawn to the place
-of the new frame in 1/20 s (`FieldScene::holdFighter`, which advances with `settleActors` on each tick), and a jump of more
+of the new frame in 1/20 s (`FieldFighters::holdFighter`, which advances with `settleActors` on each tick), and a jump of more
 than 500 units in one frame is drawn at once; `blendEffects` glides the effects between the last two
 frames (each sprite's point, each model object's translation, each particle's ends),
 pairing each drawing with the one of the same order among those of its technique and its class; if a technique changed how many
@@ -1099,7 +1099,7 @@ it draws of a class, that frame is drawn as is. The shadows, the auras, the ring
 that hang from a fighter (`statusAnchor`, `nodePoint`) follow its glided place; the battle's logic
 (`BattleEffectBodies`, the flight probes) reads the frame's.
 
-The fighters' animations advance by whole ticks (60 per second, `FieldScene::runFighters`): at 120 images
+The fighters' animations advance by whole ticks (60 per second, `FieldFighters::runFighters`): at 120 images
 per second or more the body jumps from pose to pose. With smooth motion, `ClipTween` draws the clip at the time
 between the last two ticks according to the loop's alpha, one tick behind like the field: only the time within
 the clip that is playing now is blended, so a new clip, or the same one started again, is drawn from its start without
@@ -1108,7 +1108,7 @@ of the tick, which is what the logic reads (`fighterPose`, `fighterPlayedThrough
 particles of each spark: spread and color; the dust clouds: height, size and tone) and the status effects (the
 poison's bubbles, the objects that spin with confusion, the stun's signal when shrinking and the rings
 that fall from it, the disc and the trails of the buffs, the objects' shines) change once per battle frame;
-`FieldScene::setStatusVisuals` keeps those of the previous frame and they are drawn between the two, one frame
+`BattleVisuals::setStatusVisuals` keeps those of the previous frame and they are drawn between the two, one frame
 behind. Each thing is paired with the same one of the previous frame (same slot, same owner, one frame younger);
 what has just appeared, ended or jumped is drawn as is, with no trails. The drawings that change image (the
 spark's flash, the bubble's frame, the countdown's numbers) change on their frame. The finishing move's aura and the healing
@@ -1126,7 +1126,7 @@ drawn that fraction of a tick after the last (see `apps/docs/guides/remote-contr
 | Fighters' animations between ticks | The body changes pose on each frame | `ClipTween`: the clip at the time between the last two ticks, one tick behind; a new or restarted clip from its start; a scene clip put on top without `follow` (the victory pose) is drawn with the player (`ClipTween::follows`) | `battle_glide_tests.cpp` ("a held fighter's clip is drawn between its last two ticks…", "a fighter's new clip…", "a clip played over a held fighter…"); captures | Optional improvement (`smooth_motion`) |
 | Hit sparks and status effects between frames | Redrawn on each frame | Those of the previous frame paired by slot and owner (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` ("the status visuals' counts…", "a hit spark and a cloud…") | Optional improvement (`smooth_motion`) |
 | The battle's logic with and without smooth motion | | Same sequence of ticks: the per-tick hash of the battle and of what it reads from the drawing is the same on and off | `battle_glide_tests.cpp` ("smooth motion changes only the drawing…") | Same |
-| Thrown item in battle | Drawn at each frame's place of its flight | `FieldScene::setFlyingItem` glides it with its own `PoseGlide`, one frame behind like the fighters | `battle_glide_tests.cpp` ("smooth motion: a thrown item glides along its flight…") | Optional improvement (`smooth_motion`) |
+| Thrown item in battle | Drawn at each frame's place of its flight | `ItemSprites::setFlyingItem` glides it with its own `PoseGlide`, one frame behind like the fighters | `battle_glide_tests.cpp` ("smooth motion: a thrown item glides along its flight…") | Optional improvement (`smooth_motion`) |
 | Damage numbers (battle and field) | Rise and fall once per frame | Drawn between the last two frames' heights (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` publishes them again on each tick between battle frames | `damage_numbers_tests.cpp` ("smooth motion: a number is drawn between…"), `field_numbers_tests.cpp` ("smooth motion: a field number…") | Optional improvement (`smooth_motion`) |
 | Field particles: dust clouds, sparks, healing | Redrawn on each frame | `FieldEffects::progress` gives the share of the frame drawn; a cloud or spark older than its first frame is drawn one frame behind, a healing particle fades from the previous counter's shade | `field_effects_tests.cpp` ("smooth motion: the field's effects…", "…a healing particle fades…") | Optional improvement (`smooth_motion`) |
 | Butterfly over a confused partner | Jumps between the circle's points | Drawn between its last two points, on the partner's glided place; it stands still when the field is paused | `field_effects_tests.cpp` ("smooth motion: the butterfly circles…") | Optional improvement (`smooth_motion`) |
@@ -1167,7 +1167,7 @@ options (from the title or from the pause menu: Tab, "Options"; gamepad: Select)
 saved in the user's settings; `--chibi` on the command line also passes the originals through the detector (to
 debug; all come out "already chibi"). The origin comes from the pack that wins when resolving the model in the virtual
 file system (`isOriginalModel`): a model is from the original if that pack is the engine's and is in the base or remaster layer;
-one from the mods or user layer is external. `FieldScene::setChibiMode` applies it to the player, the partner, the field's
+one from the mods or user layer is external. `ActorPoses::setChibiMode` applies it to the player, the partner, the field's
 NPCs and the battle's fighters, which are the same field actors.
 
 Each external model leaves its decision in the log (info level; the originals in debug): shape, whether it is already chibi or is
@@ -1376,10 +1376,10 @@ chooses) and `the chart's outlook names the form the next check evolves the part
 An optional improvement, on by default (the American version left many map signs in Japanese): the
 signs painted on the backgrounds are written again in the player's language (module [signs](../engine/signs.md)). The
 `translated_signs` setting (row "Translated signs" of the pause menu's options,
-saved in the user's settings) reaches `FieldScene::setTranslatedSigns` from `PlaySession`; off, the map
+saved in the user's settings) reaches `FieldSigns::setTranslatedSigns` from `PlaySession`; off, the map
 shows the original textures.
 
-- **On entering a map.** `FieldScene::enterMap` keeps the map's images as they were read and paints the
+- **On entering a map.** `FieldMistLayer::enterMap` keeps the map's images as they were read and paints the
   signs of the language before `MapRenderer::setMap`.
 - **On changing the language or the option.** `finishTick` compares the key of what was painted (language, catalog revision and
   option) and, if it changed, uploads again the background and the sprites' textures (`MapRenderer::updateImages`) without
@@ -1511,7 +1511,7 @@ Off, the sheet and the lists look like the original.
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Eating the favorite: energy ×14/10, happiness +2 | `item.c: handleFood` | `applyFood` | `hunger_tests` | Same |
-| When hungry, eating enough or the favorite makes the partner celebrate (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` (`startAnimation` 0xb) | `answerHunger` emits `EventKind::Cheered`; `FeedScene::cheer` plays the `partner_cheer` clip of `field_items.yaml` once (`FieldScene::playPartnerClipOnce`); not in battle | `hunger_tests`: "a hungry partner cheers when it eats enough or its favourite food" | Same |
+| When hungry, eating enough or the favorite makes the partner celebrate (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` (`startAnimation` 0xb) | `answerHunger` emits `EventKind::Cheered`; `FeedScene::cheer` plays the `partner_cheer` clip of `field_items.yaml` once (`PartnerSceneClip::playPartnerClipOnce`); not in battle | `hunger_tests`: "a hungry partner cheers when it eats enough or its favourite food" | Same |
 | When not hungry, it refuses the favorite 20 % of the time; the mark lasts a single offer | `partner_impl.c: partnerWillRefuseItem` (clears `refusedFavFood` at the start) | `OriginalItemRefusal::refuses` | `hunger_tests`: "a partner that is not hungry refuses its favourite food 20 % of the times" | Same |
 | An item with a discipline check that passes the roll still goes to the favorite's check | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal::refuses` | `hunger_tests`: "an item past the discipline roll is still refused as an unwanted favourite" | Same |
 | Favorite food row on the sheet | Does not exist | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: "the status page names the partner's favourite food…"; route `route-favorite-food.yaml` (in both skins: the row, the text fits, it follows evolution and is hidden with the option off) | Improvement (option) |
@@ -1792,9 +1792,9 @@ settings) applies at once; off, the original's exact pixels are seen. The why an
 [High definition in the engine](../../architecture/high-definition.md#high-definition-in-the-engine).
 
 - **Where**: `hd_scenery_setting.hpp` (`startHdScenery`, `HdSceneryChanger`) reads and saves the setting; `PlaySession` passes
-  it to the scene at the start and `Game` on changing it (`FieldScene::setHdScenery` → `render::MapRenderer::setHdScenery`).
+  it to the scene at the start and `Game` on changing it (`FieldGraphics::setHdScenery` → `render::MapRenderer::setHdScenery`).
   The console and the routes change it with `hd_scenery("on")` / `hd_scenery("off")`. Every frame, `Game` puts the scene's
-  background pass (`FieldScene::hdSceneryScene`, nothing with the scenery hidden) in `FrameDesc::textureScenes`.
+  background pass (`FieldDrawers::hdSceneryScene`, nothing with the scenery hidden) in `FrameDesc::textureScenes`.
 - **Collisions**: the option only changes how the map is sampled on the GPU; the field (`packages/game/field`) does not see it.
 - **Options**: it is an entry of `ui/common/game_options.lua` in the "Graphics" tab (`tab = "graphics"`) of the
   [in-game options](#in-game-options).
@@ -1844,7 +1844,7 @@ original's drawings are seen. The console and the routes change it for the game 
 - **Where**: `sprite_characters.hpp` reads the table and computes the place: the feet are the center of the shadow, the foot
   of the first drawing or a given pixel (`feet`); `MapCamera::pickGround` takes them to the ground, at height `height` (a
   planter, a bed), and the model faces the camera unless the table gives `facing` (the stall's shopkeeper, 3584) or
-  `look_at`, a ground point in the original's units that it turns toward (`yawOfDirection`). `FieldScene` loads the
+  `look_at`, a ground point in the original's units that it turns toward (`yawOfDirection`). `FieldFeature` loads the
   model of each species on entering the map (`standInSpriteCharacters`) and draws it every frame with its rest
   (`drawSpriteCharacters`) while the first drawing is not hidden.
 - **Pose**: a drawing that does not show the character standing carries `animation` (the original's animation number) and
@@ -1866,10 +1866,10 @@ original's drawings are seen. The console and the routes change it for the game 
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| 3D characters | Prerendered drawings, map objects (`renderMapOverlays`, `buildMapOverlayPrim`), shown and hidden by the scripts (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `FieldScene::drawSpriteCharacters` draws the species' model with its rest where the drawing was; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (table with `additive`, pose, feet, place on the ground, when it is seen, setting); `map_layers_tests.cpp` ("an instance stood in for is not drawn…"); `in_game_options_tests.cpp`; before and after captures in `topn01`, `tend01`, `tend02`, `twna02`, `room08` and `twnb02` to `twnb09` | Improvement (option) |
+| 3D characters | Prerendered drawings, map objects (`renderMapOverlays`, `buildMapOverlayPrim`), shown and hidden by the scripts (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` draws the species' model with its rest where the drawing was; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (table with `additive`, pose, feet, place on the ground, when it is seen, setting); `map_layers_tests.cpp` ("an instance stood in for is not drawn…"); `in_game_options_tests.cpp`; before and after captures in `topn01`, `tend01`, `tend02`, `twna02`, `room08` and `twnb02` to `twnb09` | Improvement (option) |
 | Where the opening's babies look | Their drawings (`topn01`, objects 0 to 17) are turned toward the player who wakes up in the middle, lying at (266, −2330) when the scene starts (measured with the original: savestate `00_intro_arrival`; the left one is seen from the side looking right, the right one looking left, those below from behind). The script (193, section 0x36) turns none of them: they are not entities; it only turns entity 10 with `entity_look_at_entity` | All six carry `look_at: [266, -2330]` in `field/sprite_characters.yaml` and their models turn toward that point, like their drawings. Before they all looked at the camera | `sprite_characters_tests.cpp` ("a character with a point to look at faces it, not the camera", the pack's table); before/after captures and the original's | Same (with the option) |
 | The stall shopkeeper's pose | A prerendered drawing (map object, instance at pixel 279, 86 of `twnb02` to `twnb09`, 48×48 frames, 12 ticks each, the same day and night): lying face down on the rug, head toward the camera and to the right, next to the cash register | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` in the eight entries of `field/sprite_characters.yaml`; the model stays still on that tick. Before it floated standing with its rest in front of the rug | `sprite_characters_tests.cpp` ("a sprite character holds the pose its drawing shows…", the pack's table); the original's captures, before and after | Same (with the option) |
-| The opening celebration's sound | After the old man's first sentence the two entities that jump (10 and 12, clip 11) sound `playSound(3, 49)` from their animation (`tickAnimation`, instruction 0x4000), once per jump; the six drawn babies make no sound (they are map objects) and the script requests no sound (measured with the original: savestate `00_intro_arrival`, stop at `playSound`) | The same two calls, from the clip's sounds (`FieldScene::playClipSounds`, log `[port:anim] … playSound(3, 49)`); the babies' models make no sound, like their drawings | Opening route with the debug log | Same |
+| The opening celebration's sound | After the old man's first sentence the two entities that jump (10 and 12, clip 11) sound `playSound(3, 49)` from their animation (`tickAnimation`, instruction 0x4000), once per jump; the six drawn babies make no sound (they are map objects) and the script requests no sound (measured with the original: savestate `00_intro_arrival`, stop at `playSound`) | The same two calls, from the clip's sounds (`FieldCamera::playClipSounds`, log `[port:anim] … playSound(3, 49)`); the babies' models make no sound, like their drawings | Opening route with the debug log | Same |
 
 ## Widescreen pictures
 
@@ -2091,8 +2091,8 @@ on by default, like the other improvements that do not touch rules. They are cha
 (rows "Shadows", "Enhanced lighting", "Vivid colors") and in the title's with the original skin, apply at once
 and are saved in `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`; `GraphicsChanger`,
 `apps/game/src/core/display/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (and those of
-[sharpness](#hd-scenery): `scenery=`, `aa=`, `textures=`) changes them only for that run (captures and routes, which do not read the settings). `FieldScene` applies them in
-`field_scene_graphics.cpp`; how they are drawn: [render.md](../../architecture/render.md#light-and-color-pass).
+[sharpness](#hd-scenery): `scenery=`, `aa=`, `textures=`) changes them only for that run (captures and routes, which do not read the settings). `FieldFeature` applies them in
+`field/light/FieldGraphics.cpp`; how they are drawn: [render.md](../../architecture/render.md#light-and-color-pass).
 
 - Shadows: `round` is the original's round shadow under each character (player, partner and the map's NPCs;
   `drop_shadow.c: renderDropShadow`, which `model.c` calls for each character it draws), the size of its species and never
@@ -2635,7 +2635,7 @@ asks for to the host as a `BattleAsk`; the host checks it (`game::coop::BattleRe
 partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; `FieldScene::BattlePartner::CoopGuest`
 draws it on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3
 ticks, `BattleEnd`). The guest's field holds (`PlaySession::holdForCoopBattle`) and its actors take the frames'
-figures (`FieldScene::holdFighter`; the host's partner is `BattlePartner::CoopHost`). The `battle` document draws the
+figures (`FieldFighters::holdFighter`; the host's partner is `BattlePartner::CoopHost`). The `battle` document draws the
 fight as the host's own HUD in the player's skin (`coopBattleViewOf`, `GuestBattleHud::publish`): its own partner's
 card, the other partners as ally rows, the foes and its strip; the strip orders its partner, the charge cheers and the
 bag throws from its own bag. The `coop_battle` document is only the end box the starter closes. On the host,
@@ -2713,4 +2713,4 @@ does not cut the series for silence.
 | Abandoning and network failures | — (one console) | Messages by reason, timeouts of 10 s and 8 s, 30 s to open the route and rooms of 5 minutes | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Improvement (online) |
 | Versus demo | `VS_playDemo` only exists in the Japanese trial version | The title demo stays as it was, without network | — | Does not apply |
 | Arena loading | — (the original loads versus before its menu) | The versus screen opens without loading the arena (35 ms in Release; before, 1.7 s all at once). `VersusScreen` builds it while the players connect, one tick after the wait is seen (1.5 to 3 s in Release), and during the wait it loads the models of the other arenas, one per tick, so the battle does not wait for its own | — | Improvement (loading) |
-| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus/match/VersusArena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not sh
+| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus/match/VersusArena.hpp`) draws the chosen arena in its own `FieldFeature`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not sh

@@ -6,6 +6,8 @@
 #include <optional>
 #include <utility>
 
+#include "field/scene/FieldParts.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -23,7 +25,7 @@ constexpr std::int64_t PartnerBankSlot = 4;
 
 // The field's map change and fade in go on under the scene, as the original draws its fades on
 // every frame: the screen never stays black for the whole scene.
-void runFieldFade(FieldScene& scene, float seconds) {
+void runFieldFade(FieldFeature& scene, float seconds) {
   if (scene.field().mapChangePending()) {
     scene.tick({}, seconds);
     scene.finishTick();
@@ -37,7 +39,7 @@ void runFieldFade(FieldScene& scene, float seconds) {
 void stepGlowing(EvolutionParts& parts) {
   EvolutionRun& run = parts.run;
   if (run.frame >= run.rules.waitFrames) {
-    parts.desc.scene->playPartnerClip(run.rules.clips.ready);
+    parts.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.ready);
     core::logDebug("[port:evolution] tickEvoSequenceLoading (main/evl.c:47): evolving bubble "
                    "over {}",
                    run.drawn);
@@ -131,7 +133,7 @@ void EvolutionScene::start(const std::string& target) {
 }
 
 void EvolutionScene::approach(float seconds) {
-  FieldScene& scene = *parts_.desc.scene;
+  FieldFeature& scene = *parts_.desc.scene;
   game::field::Field& field = scene.field();
   if (std::exchange(parts_.run.approachPending, false)) {
     if (field.heldByScript()) {
@@ -172,11 +174,11 @@ void EvolutionScene::glow() {
   const EvolutionSceneDesc& desc = parts_.desc;
   // EVL_initEvoSequence: the order the bones break in, the squares on the partner's feet.
   run.effectSeed = run.effectSeed == 0 ? FirstEffectSeed : run.effectSeed + 1;
-  const FieldScene& field = *desc.scene;
-  parts_.effects.start(field.partnerBody().boneCount(), field.field().partner().position,
-                       run.effectSeed);
+  const FieldFeature& field = *desc.scene;
+  parts_.effects.start(field.parts().overlays.sceneImages.partnerBody().boneCount(),
+                       field.field().partner().position, run.effectSeed);
   // getEvoSequenceState: the idle clip, the scene's sound bank in slot 8.
-  desc.scene->playPartnerClip(run.rules.clips.idle);
+  desc.scene->parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.idle);
   desc.session->useSceneSounds(run.rules.soundBank);
   // getEvoSequenceState (main/evl.c:107): loadVLALL loads the new form's vball into slot 4 now,
   // but only reads its vlall: slot 3 keeps the old form's voices until the swap.
@@ -208,7 +210,7 @@ void EvolutionScene::tick(double seconds) {
 
 void EvolutionScene::step() {
   EvolutionRun& run = parts_.run;
-  FieldScene& scene = *parts_.desc.scene;
+  FieldFeature& scene = *parts_.desc.scene;
   if (run.phase == EvolutionPhase::Cancelling) {
     stepCancelling(parts_);
     return;
@@ -217,9 +219,9 @@ void EvolutionScene::step() {
     return;
   }
   // evl.c:376: the burst clip goes on with the ready one once it ends.
-  if (run.burstClipPlaying && scene.partnerClipFinished()) {
+  if (run.burstClipPlaying && scene.parts().actors.partnerSceneClip.partnerClipFinished()) {
     run.burstClipPlaying = false;
-    scene.playPartnerClip(run.rules.clips.ready);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.ready);
   }
   switch (run.phase) {
   case EvolutionPhase::Glowing:
@@ -239,7 +241,7 @@ void EvolutionScene::step() {
     break;
   case EvolutionPhase::Bursting:
     // evl.c:420: the effects of state 2 run before the camera and the growth.
-    parts_.effects.step(run.frame, scene.partnerBody());
+    parts_.effects.step(run.frame, scene.parts().overlays.sceneImages.partnerBody());
     playEffectSounds(parts_);
     stepBursting(parts_);
     if (run.phase == EvolutionPhase::Bursting) {
@@ -251,7 +253,8 @@ void EvolutionScene::step() {
     break;
   case EvolutionPhase::Finishing:
     run.waitFrames += 1;
-    if (scene.partnerClipFinished() || run.waitFrames >= ClipWaitGuardFrames) {
+    if (scene.parts().actors.partnerSceneClip.partnerClipFinished() ||
+        run.waitFrames >= ClipWaitGuardFrames) {
       finishEvolution(parts_);
       return;
     }
@@ -304,7 +307,7 @@ void finishEvolution(EvolutionParts& parts) {
   }
   desc.session->keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
   desc.session->keepPartnerSounds(PartnerBankSlot, std::nullopt);
-  desc.scene->playPartnerClip(std::nullopt);
+  desc.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   desc.scene->setStage({});
   // partnerTickEvolving (partner.c:780): and comes back.
   if (desc.fishing != nullptr) {

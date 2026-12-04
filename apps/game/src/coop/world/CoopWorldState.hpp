@@ -38,7 +38,7 @@ struct CoopWorldView {
   // Names the ground items on the wire.
   const assets::ItemTable* itemTable = nullptr;
   std::string mapId;
-  // Grows on every map load (FieldScene::mapSerial).
+  // Grows on every map load (FieldQueries::mapSerial).
   std::uint32_t mapSerial = 0;
   // The field stands on its map: no change fading out or waiting for its map.
   bool settled = false;

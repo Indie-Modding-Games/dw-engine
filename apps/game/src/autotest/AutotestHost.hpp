@@ -12,7 +12,7 @@
 #include <filesystem>
 #include <optional>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "frame_stats.hpp"
 
 namespace dwe::app {
@@ -24,7 +24,7 @@ struct AutotestHost {
   render::Renderer* renderer = nullptr;
   rhi::Device* device = nullptr;
   // The field of the game being played; nothing at the title screen.
-  const FieldScene* scene = nullptr;
+  const FieldFeature* scene = nullptr;
   const ui::Ui* ui = nullptr;
   const input::InputState* input = nullptr;
   FrameStats* stats = nullptr;

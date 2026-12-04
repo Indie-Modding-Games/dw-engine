@@ -16,7 +16,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 inline constexpr std::string_view JukeboxDocument = "jukebox";
 
@@ -43,7 +43,7 @@ public:
   [[nodiscard]] bool active() const;
   // Takes the story's Jukebox screen; false for any other screen. The owner is the map's NPC the
   // routine's variable names.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const FieldFeature& scene);
   // One jukebox_action of the document (up, down, confirm, cancel).
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends.

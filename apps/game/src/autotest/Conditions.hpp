@@ -26,7 +26,7 @@ namespace dwe::app {
 [[nodiscard]] bool inRange(std::string_view text, AutotestRange range);
 
 // Where the player is, for a failure's message.
-[[nodiscard]] std::string whereThePlayerIs(const FieldScene* scene);
+[[nodiscard]] std::string whereThePlayerIs(const FieldFeature* scene);
 
 [[nodiscard]] float groundDistance(glm::vec3 a, glm::vec3 b);
 

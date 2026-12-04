@@ -66,8 +66,9 @@ std::unique_ptr<CoopLink> CoopLink::create(Deps deps) {
                                       .ui = deps.ui,
                                       .zoneOf = [&flow](std::string_view mapId) {
                                         const PlaySession* play = flow.playing();
-                                        return play != nullptr ? play->scene().nameKeyOf(mapId)
-                                                               : std::string{};
+                                        return play != nullptr
+                                                   ? play->scene().queries().nameKeyOf(mapId)
+                                                   : std::string{};
                                       }});
   auto online = OnlineFeature::create({.files = deps.files,
                                        .options = deps.options,

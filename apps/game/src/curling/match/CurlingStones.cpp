@@ -17,7 +17,8 @@
 #include <utility>
 #include <vector>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -53,7 +54,7 @@ constexpr std::int32_t StraightHead = 0x800;
 constexpr float ColorOne = 128.0F;
 
 // A stone of the model: its object shown, the others hidden (one joint each).
-FieldScene::PropPlace stonePlace(glm::mat4 world, std::size_t object) {
+PropPlace stonePlace(glm::mat4 world, std::size_t object) {
   std::vector<glm::mat4> joints(game::curling::StoneModelObjects, glm::mat4{0.0F});
   joints.at(object) = glm::mat4{1.0F};
   return {.world = world, .joints = std::move(joints), .tint = glm::vec4{1.0F}};
@@ -107,15 +108,16 @@ std::optional<glm::mat4> rackPlace(const render::MapCamera& camera,
   return glm::scale(place, glm::vec3{pixels / *mapPixels * RackDepth});
 }
 
-glm::vec3 heldPoint(const FieldScene& scene, const game::curling::Match& match, std::size_t team,
+glm::vec3 heldPoint(const FieldFeature& scene, const game::curling::Match& match, std::size_t team,
                     const game::curling::Stone& stone, float ground) {
   const game::field::Field& field = scene.field();
   std::optional<glm::vec3> hand;
   if (team == game::curling::PlayerTeam) {
-    hand = scene.entityNodePoint(field.playerEntity(), CurlingPlayerHandNode);
+    hand = scene.parts().actors.actorPoses.entityNodePoint(field.playerEntity(),
+                                                           CurlingPlayerHandNode);
   } else if (match.opponent() == game::curling::Opponent::MetalMamemon) {
     if (const auto rival = field.npcs().entityOf(CurlingOpponentScriptId)) {
-      hand = scene.entityNodePoint(*rival, CurlingSecondOpponentHandNode);
+      hand = scene.parts().actors.actorPoses.entityNodePoint(*rival, CurlingSecondOpponentHandNode);
     }
   }
   if (!hand) {
@@ -124,11 +126,11 @@ glm::vec3 heldPoint(const FieldScene& scene, const game::curling::Match& match, 
   return glm::vec3{hand->x, hand->y - HeldDrop, hand->z};
 }
 
-std::optional<glm::mat4> stoneWorld(const FieldScene& scene, const game::curling::Match& match,
+std::optional<glm::mat4> stoneWorld(const FieldFeature& scene, const game::curling::Match& match,
                                     std::size_t team, const game::curling::Stone& stone,
                                     float ground) {
   if (stone.state < 0) {
-    return rackPlace(scene.mapCamera(), stone, ground);
+    return rackPlace(scene.parts().view.camera.mapCamera(), stone, ground);
   }
   if (stone.state == 0) {
     return turned(heldPoint(scene, match, team, stone, ground), 0);
@@ -136,9 +138,9 @@ std::optional<glm::mat4> stoneWorld(const FieldScene& scene, const game::curling
   return turned(curlingWorldPoint(stone.position.x, stone.position.z, ground), stone.spin);
 }
 
-std::vector<FieldScene::PropPlace> stonePlaces(const FieldScene& scene,
-                                               const game::curling::Match& match, float ground) {
-  std::vector<FieldScene::PropPlace> stones;
+std::vector<PropPlace> stonePlaces(const FieldFeature& scene, const game::curling::Match& match,
+                                   float ground) {
+  std::vector<PropPlace> stones;
   const auto& teams = match.teams();
   for (std::size_t team = 0; team < teams.size(); ++team) {
     for (std::size_t index = 0; index < teams[team].stones.size(); ++index) {
@@ -219,26 +221,26 @@ glm::vec3 curlingWorldPoint(std::int32_t x, std::int32_t z, float ground) {
   return world;
 }
 
-void showCurlingStones(FieldScene& scene, const game::curling::Match* match) {
+void showCurlingStones(FieldFeature& scene, const game::curling::Match* match) {
   const auto model = assets::AssetId::parse(StoneModel);
   if (!model) {
     return;
   }
   if (match == nullptr) {
-    scene.setPosedProps(*model, {});
-    scene.setPointQuads({});
+    scene.parts().maps.props.setPosedProps(*model, {});
+    scene.parts().overlays.storyOverlay.setPointQuads({});
     return;
   }
   const float ground = scene.field().player().position.y;
-  scene.setPosedProps(*model, stonePlaces(scene, *match, ground));
-  scene.setPointQuads(aimArrowQuads(*match, ground));
+  scene.parts().maps.props.setPosedProps(*model, stonePlaces(scene, *match, ground));
+  scene.parts().overlays.storyOverlay.setPointQuads(aimArrowQuads(*match, ground));
 }
 
-void clearCurlingStones(FieldScene& scene) {
+void clearCurlingStones(FieldFeature& scene) {
   if (const auto model = assets::AssetId::parse(StoneModel)) {
-    scene.setPosedProps(*model, {});
+    scene.parts().maps.props.setPosedProps(*model, {});
   }
-  scene.setPointQuads({});
+  scene.parts().overlays.storyOverlay.setPointQuads({});
 }
 
 } // namespace dwe::app

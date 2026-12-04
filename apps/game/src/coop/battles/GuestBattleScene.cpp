@@ -12,6 +12,7 @@
 #include <string>
 
 #include "coop/battles/BattleFigures.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "fighter_figure.hpp"
 #include "play/session/PlaySession.hpp"
 
@@ -27,9 +28,9 @@ constexpr std::int32_t GuestStunFrames = 0x7FFF;
 // The most frames one shown frame catches up.
 constexpr std::uint32_t MaxCatchUpFrames = 20;
 
-FieldScene::StatusBody bodyOf(const PlaySession& play, std::optional<std::int32_t> npc,
-                              const std::string& species) {
-  FieldScene::StatusBody body{.npc = npc, .height = 0, .radius = 0, .conditionFx = std::nullopt};
+StatusBody bodyOf(const PlaySession& play, std::optional<std::int32_t> npc,
+                  const std::string& species) {
+  StatusBody body{.npc = npc, .height = 0, .radius = 0, .conditionFx = std::nullopt};
   if (const assets::DigimonTable* table = play.speciesTable()) {
     if (const assets::DigimonRow* row = table->find(species)) {
       body.height = row->height;
@@ -54,7 +55,7 @@ void GuestBattleScene::start(PlaySession& play, const coop::BattleBegin& begin) 
     shown_.glowBodies.push_back(bodyOf(play, begin.enemyNpcs[enemy], speciesAt(enemy + 1)));
   }
   for (std::size_t ally = 0; ally < begin.allies.size(); ++ally) {
-    shown_.glowBodies.push_back(bodyOf(play, FieldScene::allyFighterSlot(begin.allies[ally]),
+    shown_.glowBodies.push_back(bodyOf(play, allyFighterSlot(begin.allies[ally]),
                                        speciesAt(1 + begin.enemyNpcs.size() + ally)));
   }
   shown_.throws.reset();
@@ -87,14 +88,14 @@ bool GuestBattleScene::show(PlaySession& play, bool duel) {
                                                 : std::optional<std::int32_t>{figure.slot};
     FighterFigure held = fighterOf(figure);
     held.soundSlot = shown_.sounds.slotOf(figure.slot);
-    static_cast<void>(play.scene().holdFighter(npc, held));
+    static_cast<void>(play.scene().parts().battle.fighters.holdFighter(npc, held));
   }
   const std::vector<coop::BattleFighterState>& fighters = followed_->fighters;
   for (std::size_t fighter = 0; fighter < fighters.size() && fighter < shown_.glowBodies.size();
        ++fighter) {
     if (fighters[fighter].ranOff) {
-      static_cast<void>(
-          play.scene().holdFighter(shown_.glowBodies[fighter].npc, FighterFigure{.ranOff = true}));
+      static_cast<void>(play.scene().parts().battle.fighters.holdFighter(
+          shown_.glowBodies[fighter].npc, FighterFigure{.ranOff = true}));
     }
   }
   followThrows(play, *frame, frames);
@@ -118,11 +119,13 @@ void GuestBattleScene::showStatuses(const coop::BattleFrame& frame) {
 
 void GuestBattleScene::followThrows(PlaySession& play, const coop::BattleFrame& frame,
                                     std::uint32_t frames) {
-  FieldScene& scene = play.scene();
+  FieldFeature& scene = play.scene();
   const CoopThrowFollower::Step step = shown_.throws.follow(frame.throws);
   for (const coop::PlayerId thrower : step.started) {
-    const bool playing = thrower == self() ? (scene.playPlayerSceneClip(PlayerThrowClip), true)
-                                           : scene.playCoopPlayerClip(thrower, PlayerThrowClip);
+    const bool playing =
+        thrower == self()
+            ? (scene.parts().actors.playerSceneClip.playPlayerSceneClip(PlayerThrowClip), true)
+            : scene.parts().coop.coopBodies.playCoopPlayerClip(thrower, PlayerThrowClip);
     if (playing && !std::ranges::contains(shown_.throwing, thrower)) {
       shown_.throwing.push_back(thrower);
     }
@@ -147,12 +150,12 @@ void GuestBattleScene::followThrows(PlaySession& play, const coop::BattleFrame& 
     body.combatant.height = shown_.glowBodies[landed.target].height;
     shown_.glows->addItemParticles(landed.target, body);
   }
-  scene.setStatusVisuals(shown_.glows, shown_.glowBodies);
+  scene.parts().battle.battleVisuals.setStatusVisuals(shown_.glows, shown_.glowBodies);
   showFlyingItem(play, step);
 }
 
 void GuestBattleScene::showFlyingItem(PlaySession& play, const CoopThrowFollower::Step& step) {
-  FieldScene& scene = play.scene();
+  FieldFeature& scene = play.scene();
   std::optional<FlyingItemSprite> item;
   const session::InventoryAdapter* inventory = play.coopInventory();
   if (step.shown && inventory != nullptr) {
@@ -164,47 +167,48 @@ void GuestBattleScene::showFlyingItem(PlaySession& play, const CoopThrowFollower
       at = glm::vec3{static_cast<float>(step.shown->x), static_cast<float>(step.shown->height),
                      static_cast<float>(step.shown->z)};
     } else if (step.shown->thrower == self()) {
-      at = scene.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
+      at = scene.parts().actors.actorPoses.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
     } else {
-      at = scene.coopPlayerNodePoint(step.shown->thrower, ThrowHandNode, glm::vec3{0.0F});
+      at = scene.parts().coop.coopViews.coopPlayerNodePoint(step.shown->thrower, ThrowHandNode,
+                                                            glm::vec3{0.0F});
     }
     if (icon && at) {
       item = FlyingItemSprite{.position = *at, .icon = icon->cell, .palette = icon->palette};
     }
   }
-  scene.setFlyingItem(item);
+  scene.parts().overlays.itemSprites.setFlyingItem(item);
 }
 
 void GuestBattleScene::stepThrowClips(PlaySession& play) {
-  FieldScene& scene = play.scene();
+  FieldFeature& scene = play.scene();
   std::erase_if(shown_.throwing, [&](coop::PlayerId id) {
     if (id == self()) {
-      if (!scene.playerClipPlayedThrough()) {
+      if (!scene.parts().actors.playerSceneClip.playerClipPlayedThrough()) {
         return false;
       }
-      scene.playPlayerSceneClip(std::nullopt);
+      scene.parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
       return true;
     }
-    if (!scene.coopPlayerClipPlayedThrough(id)) {
+    if (!scene.parts().coop.coopBodies.coopPlayerClipPlayedThrough(id)) {
       return false;
     }
-    static_cast<void>(scene.playCoopPlayerClip(id, std::nullopt));
+    static_cast<void>(scene.parts().coop.coopBodies.playCoopPlayerClip(id, std::nullopt));
     return true;
   });
 }
 
 void GuestBattleScene::stop(PlaySession& play) {
-  FieldScene& scene = play.scene();
+  FieldFeature& scene = play.scene();
   shown_.effects.stop(scene);
   for (const coop::PlayerId id : std::exchange(shown_.throwing, {})) {
     if (id == self()) {
-      scene.playPlayerSceneClip(std::nullopt);
+      scene.parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
     } else {
-      static_cast<void>(scene.playCoopPlayerClip(id, std::nullopt));
+      static_cast<void>(scene.parts().coop.coopBodies.playCoopPlayerClip(id, std::nullopt));
     }
   }
-  scene.setFlyingItem(std::nullopt);
-  scene.setStatusVisuals(std::nullopt, {});
+  scene.parts().overlays.itemSprites.setFlyingItem(std::nullopt);
+  scene.parts().battle.battleVisuals.setStatusVisuals(std::nullopt, {});
   shown_.glows.reset();
   shown_.glowBodies.clear();
   shown_.statuses.reset();
@@ -217,7 +221,7 @@ void GuestBattleScene::stop(PlaySession& play) {
 // player's.
 void GuestBattleScene::lookAtBattle(PlaySession& play, const coop::BattleFrame& frame,
                                     std::uint32_t frames) {
-  const render::MapCamera* camera = play.scene().camera();
+  const render::MapCamera* camera = play.scene().parts().view.camera.camera();
   const std::optional<glm::vec2> centre = coopFightCentre(frame.figures);
   if (camera == nullptr || !centre) {
     return;
@@ -230,12 +234,12 @@ void GuestBattleScene::lookAtBattle(PlaySession& play, const coop::BattleFrame& 
   const glm::vec2 from =
       shown_.fightCamera.value_or(camera->scroll() + (camera->visibleSize() * 0.5F));
   shown_.fightCamera = coopFollowFight(from, point->pixel, frames);
-  play.scene().setCameraPixel(shown_.fightCamera);
+  play.scene().parts().view.camera.setCameraPixel(shown_.fightCamera);
 }
 
 void GuestBattleScene::lookBack(PlaySession& play) {
   if (shown_.fightCamera) {
-    play.scene().setCameraPixel(std::nullopt);
+    play.scene().parts().view.camera.setCameraPixel(std::nullopt);
     shown_.fightCamera.reset();
   }
 }

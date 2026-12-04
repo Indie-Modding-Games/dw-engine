@@ -16,7 +16,7 @@ inline constexpr std::string_view SmoothMotionSetting = "smooth_motion";
 // The time in digits: a UI setting and the pause menu's command with the same name (true or false),
 // on by default. The field HUD (ui/hud) shows the game time as HH:MM under its dial clock with it.
 inline constexpr std::string_view DigitalTimeSetting = "digital_time";
-// The pause menu's "Translated signs" (FieldScene::setTranslatedSigns).
+// The pause menu's "Translated signs" (FieldSigns::setTranslatedSigns).
 inline constexpr std::string_view TranslatedSignsSetting = "translated_signs";
 // The status page's extras: a UI setting and the pause menu's command with the same name (true or
 // false), on by default. The partner's menu (ui/partner_menu) shows the tiredness bar and the care
@@ -98,8 +98,8 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 inline constexpr std::string_view BattleStartStanceSetting = "battle_start_stance";
 [[nodiscard]] game::battle::Stance startStanceOf(const std::optional<std::string>& saved);
 // The console's and the developer menu's warp("<map> [exit]"): the player goes to that map, at that
-// exit (0 when not given), as a script's map change takes him (FieldScene::startScriptedMapChange),
-// whatever the story. A debug aid.
+// exit (0 when not given), as a script's map change takes him
+// (game::field::Field::startScriptedMapChange), whatever the story. A debug aid.
 inline constexpr std::string_view WarpCommand = "warp";
 // The weather (an engine improvement, on unless turned off): a UI setting and the options'
 // command with the same name (true or false), on the title screen and in the game.

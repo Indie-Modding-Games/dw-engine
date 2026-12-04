@@ -18,7 +18,7 @@ class InputState;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The stones game the story starts (call_partner_routine 1: kar.c, the KAR overlay): the match runs
 // instead of the field at the original's 20 frames a second, the camera goes where the match sends
@@ -32,18 +32,18 @@ public:
                 game::story::SoundPort* sound, modules::EventBus* events);
 
   // KAR_start: a match from the start. False when there is none to play (no rules), logged.
-  bool start(FieldScene& scene);
+  bool start(FieldFeature& scene);
   [[nodiscard]] bool active() const { return running_; }
   // Once per engine tick: the arrows and the confirm button, kept until a match frame reads them.
   void press(const input::InputState& input);
   // One logic tick.
-  void tick(FieldScene& scene, double seconds);
+  void tick(FieldFeature& scene, double seconds);
 
 private:
-  void frame(FieldScene& scene);
-  void follow(FieldScene& scene, const game::curling::CurlingEvent& event);
+  void frame(FieldFeature& scene);
+  void follow(FieldFeature& scene, const game::curling::CurlingEvent& event);
   void stopRolling();
-  void end(FieldScene& scene);
+  void end(FieldFeature& scene);
 
   session::CurlingAdapter* curling_;
   session::GameSession* session_;

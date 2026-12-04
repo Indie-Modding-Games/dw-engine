@@ -15,7 +15,7 @@ class EventBus;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct BattleScreenDesc {
   session::GameSession* session = nullptr;
@@ -28,7 +28,7 @@ struct BattleScreenDesc {
   const game::battle::BattleGround* ground = nullptr;
   // Where the player and the partner strike the victory poses; it may be null (then the end box
   // opens with the poses' sound).
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   // For the fighters' names; it may be null.
   const assets::DigimonTable* species = nullptr;
   // The mounted packs, for the techniques' effect scripts; without them (or without sound) the

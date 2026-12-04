@@ -8,7 +8,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // Tells the HUD what the map change shows: how much the fade takes away and the key of the map name
 // it shows, which the HUD writes in the player's language.
@@ -20,7 +20,7 @@ public:
   }
 
   // Publishes the field's fade and map name key when they changed.
-  void show(const FieldScene& scene, float fade);
+  void show(const FieldFeature& scene, float fade);
 
 private:
   void showFade(double fade);

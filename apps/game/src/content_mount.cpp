@@ -1,5 +1,6 @@
 #include "content_mount.hpp"
 
+#include <SpeciesLoadReport.hpp>
 #include <dwe/assets/dev_asset_sources.hpp>
 #include <dwe/content/dev_assets.hpp>
 #include <dwe/content/user_data.hpp>
@@ -30,7 +31,19 @@ core::Result<std::unique_ptr<content::GameContent>> mountGameContent(const Optio
       core::logWarning("game: no UI addons from the user data folder: {}", folder.error().message);
     }
   }
-  return content::GameContent::mount(options.content, options.mods, devAssets, userData);
+  auto mounted = content::GameContent::mount(options.content, options.mods, devAssets, userData,
+                                             options.species);
+  if (mounted && (*mounted)->installedSpecies() != nullptr) {
+    const auto notes =
+        species::speciesLoadNotes(*(*mounted)->installedSpecies(), (*mounted)->files());
+    for (const species::CatalogNote& note : notes) {
+      core::logWarning("species: {}: {}", note.what, note.why);
+    }
+    if (auto written = species::writeSpeciesLoadReport(options.species, notes); !written) {
+      core::logWarning("{}", written.error().message);
+    }
+  }
+  return mounted;
 }
 
 } // namespace dwe::app

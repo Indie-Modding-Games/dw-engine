@@ -1,7 +1,7 @@
 # game
 
 `dwe-game`, el juego: abre la ventana, monta los paquetes, empieza la partida (`packages/session`), dibuja el campo
-(`FieldScene`) y las pantallas (`ui/*` del paquete `game`, con los modelos de vista de `packages/screens`) y corre los
+(`FieldFeature`) y las pantallas (`ui/*` del paquete `game`, con los modelos de vista de `packages/screens`) y corre los
 autotests. Las opciones, los controles y cómo se recorren las rutas están en la
 [guía de la prueba vertical](../../guides/vertical-slice.md); la UI y sus comandos, en
 [ui.md](../../architecture/ui.md).
@@ -29,7 +29,7 @@ animaciones de `models/partner` del paquete `game`, que tienen los mismos ids en
 el juego toma cada fotograma los eventos del compañero (`GameSession::takePartnerEvents`). La
 [escena de evolución](#la-escena-de-evolución) y la de [muerte y renacer](#muerte-y-renacer) se quedan los suyos y
 `showPartnerEvents` (`partner_events.cpp`) mira el resto: `Evolved` (una evolución, la forma virus o su vuelta) y
-`Reborn` cargan el modelo de la especie nueva (`FieldScene::showPartnerSpecies`) y `GotSick` sale en el
+`Reborn` cargan el modelo de la especie nueva (`SpeciesModels::showPartnerSpecies`) y `GotSick` sale en el
 [aviso de premio](#aviso-de-premio) (`AwardScreen::noteSickness`). Los demás no se ven en pantalla y solo se escriben
 en el log de depuración. Si el modelo de una especie no se puede cargar, el compañero sigue con el que tenía y el log
 lo avisa.
@@ -54,12 +54,12 @@ Portable Potty no se come: el compañero reproduce la animación del baño (`toi
 sale de la mano enseguida, donde el original ponía la de comer ([fallos del original](../../architecture/game-variants.md#fallos-del-original)). Mientras
 dura, la muerte y la evolución esperan, porque el jugador no está libre. Al abrir la escena se cierra el menú
 (`startFeedingItem` pone `IS_IN_MENU = 0`). Las escenas de cuidado esperan a que un clip acabe su primera vuelta, también
-si tiene bucle (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); con un clip en bucle, el rechazo no
+si tiene bucle (`PartnerSceneClip::partnerClipFinished`, `playerClipPlayedThrough`); con un clip en bucle, el rechazo no
 terminaba nunca. Sin el bloque `feed` del ruleset, la bolsa usa
 el objeto al momento, como antes. `use_item` de la consola también lo usa al momento. Desde que el jugador lo tiende
 hasta el cuadro 11 de la animación de comer (o hasta el final del rechazo), el icono del objeto sale de cara a la cámara
 en el nodo 9 del modelo del jugador, sin sombra (`renderFeedingItem`, `addObject(0xfa7)`/`removeObject`;
-`FieldScene::setHeldItem`, `feed_item.hpp`; captura `w11-missing/shots/feed-item-after.png`).
+`ItemSprites::setHeldItem`, `feed_item.hpp`; captura `w11-missing/shots/feed-item-after.png`).
 
 Diferencias con el original:
 
@@ -70,7 +70,7 @@ Diferencias con el original:
 
 Al pisar un objeto del suelo, el jugador se agacha a por él mientras sale el aviso (`tamer.c: tamerTickPickupItem`,
 estado 0: `startAnimation(ENTITY_TABLE[0], 0xc)`). La animación es `field_items.pickup_player_clip` (12 en el ruleset
-`original`) y la pone `FieldItemsScreen::tick` con `FieldScene::playPlayerSceneClip`. Se juega una vez y se queda en su
+`original`) y la pone `FieldItemsScreen::tick` con `PlayerSceneClip::playPlayerSceneClip`. Se juega una vez y se queda en su
 último cuadro hasta responder. Al responder, el objeto entra en la bolsa (o se queda, con la bolsa llena, tras el
 segundo aviso, sin cambiar de animación) y el jugador vuelve a andar en el tick siguiente (estado 4: `tamerSetState(0)`,
 cuya animación empieza en el fotograma siguiente). Sin la clave, el jugador se queda de pie.
@@ -133,7 +133,7 @@ ya junto al jugador (más cerca de 2,5 radios, `getPartnerTamerCloseness` 2), an
 (le da una palmada) y el compañero la 0; al acabar la del jugador (31 fotogramas, 89 vblanks medidos) el compañero
 bosteza con la 11 (51 fotogramas, 150 vblanks) y se acuesta con la 9; el fundido a negro empieza 5 fotogramas antes
 del final de la 9 (57 vblanks después de empezarla). La 9 lleva al compañero hacia el jugador por su movimiento raíz
-(`applyRootMomentum`: 70 unidades medidas en el original y en dwe; `FieldScene::playPartnerClip(clip, true)`, que
+(`applyRootMomentum`: 70 unidades medidas en el original y en dwe; `PartnerSceneClip::playPartnerClip(clip, true)`, que
 lo mueve por `Field::moveByClip` como las animaciones de los guiones). El campo
 sigue (los NPC se mueven) mientras ellos juegan sus animaciones y durante los dos fundidos; solo espera con el menú de
 dormir. El fundido de entrada enseña al compañero de pie (animación 0) y al jugador en la última pose de la 8, hasta
@@ -190,7 +190,7 @@ La colisión del original tiene celdas mal en 73 mapas ([fallos del original](..
   - {map: <id del mapa>, cell: [columna, fila], original: <valor en el disco>, fixed: <valor>, reason: "..."}
 ```
 
-`FieldScene` carga la lista en `game::field::Field::setCollisionFixes`; `Field::enterMapAt` y `Field::setCollision`
+`FieldFeature` carga la lista en `game::field::Field::setCollisionFixes`; `Field::enterMapAt` y `Field::setCollision`
 la aplican sobre la colisión del mapa (`applyCollisionFixes`). Una celda cambia solo mientras tiene `original`, así
 un mod o un disco con otros datos conserva su valor, y el campo registra cada entrada saltada. `columna` va a lo largo
 de x y `fila` a lo largo de la z del original, las mismas celdas que `originalCellAt`; 0 es libre, 128 es sólida y los
@@ -205,7 +205,7 @@ ajuste `extra_toilets` (fila «Baños extra», «Extra toilets» en inglés, pes
 usuario) llega a `game::field::Field::setExtraToiletsOn`. Las casetas salen de `field/extra_toilets.yaml` del paquete
 del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo necesario:
 
-- **La caseta dibujada.** `FieldScene::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
+- **La caseta dibujada.** `FieldProps::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
   historia: un modelo 3D en la escena del mapa, con profundidad frente a los personajes y a las capas del fondo, y la
   luz del mapa. El modelo es `props/toilet_booth`, nuestro: una caseta de madera de pocos polígonos, abierta por
   delante, con el asiento a la vista, tejado inclinado hacia atrás y una placa con un dibujo de un váter (sin texto). Lo genera `packages/tooling/art/make_toilet_booth.py` (solo biblioteca
@@ -358,7 +358,7 @@ a esa distancia no llegaba nunca y la escena no acababa. Al felicitar suena `pla
 el compañero la 12, o la 25 si el regaño llega justo después de un rechazo o de una caca en el suelo
 (`ITEM_SCOLD_FLAG`). Al acabar la animación del jugador cuenta el elogio o el regaño (`handlePraiseScold`: disciplina y
 felicidad), el jugador vuelve a estar de pie y la escena termina cuando la animación del compañero acaba su primera
-vuelta. Los sonidos de esas animaciones suenan como los de cualquier clip del campo (`FieldScene::playClipSounds`). Las
+vuelta. Los sonidos de esas animaciones suenan como los de cualquier clip del campo (`FieldCamera::playClipSounds`). Las
 animaciones están en `field_items.praise_scold`; sin ese bloque, el elogio o el regaño cuenta en cuanto el compañero
 llega, sin animaciones, como antes.
 
@@ -383,7 +383,7 @@ original (+3 en las dos medidas); dwe usa 0 (`care.yaml`, `boosted_scold_happine
 
 `FieldPoop` (`care/field/FieldPoop.cpp`) coloca en el mapa los montones que el compañero deja (`partner_impl.c: createPoopPile`):
 con el campo libre, cada montón pendiente de la sesión (`PoopAdapter`) va a la casilla delante del compañero según hacia
-dónde mira, o a una vecina al azar si ya hay uno. Cada fotograma pasa a `FieldScene::setProps` los montones del mapa: el
+dónde mira, o a una vecina al azar si ya hay uno. Cada fotograma pasa a `FieldProps::setProps` los montones del mapa: el
 modelo de `poop_piles.look.model` en el centro de su casilla, a la altura del compañero y a la escala de su tamaño entre
 `model_size` (`renderPoop`). Sin la sección `poop_piles` los montones se guardan pero no se ven.
 
@@ -397,14 +397,14 @@ gigante de `gomi02` (`ETCNA/TRY.TMD`) no es semitransparente y no cambia.
 `FieldStoryProps` (`field_story_props.cpp`) dibuja lo que la historia pone en el campo además del mapa y sus personajes
 (`session/story_props.hpp`): la vagoneta del Drill Tunnel delante del compañero, a su radio más 100 y girada como él
 (`map_object.c: renderDirtCartModel`), el montón de tierra de tunn05 a la escala de su tamaño y la roca de tunn06, todos
-con `FieldScene::setProps` (un juego de sitios por modelo); los quita al entrar en otro mapa (`unloadMapParts`).
+con `FieldProps::setProps` (un juego de sitios por modelo); los quita al entrar en otro mapa (`unloadMapParts`).
 Lleva el fundido a blanco de las rutinas 45 y 46 (`game::field::WhiteFade`) a 20 fotogramas por segundo y lo pasa a
 `render::ScreenFade::setWhiteness`; el tono sale del de `Field` y vuelve a él, porque el original comparte `FADE_PROGRESS`
 entre los fundidos, y un cambio de mapa quita el blanco (`fadeToBlack` borra el objeto 4005).
 La carga del jefe final de la rutina 40 la pasa a `BossArrivalScene` (`boss_arrival_scene.cpp`), que lleva
-`game::field::BossArrival` a 20 fotogramas por segundo: quita al jefe de lo dibujado (`FieldScene::setHiddenNpcs`, el
+`game::field::BossArrival` a 20 fotogramas por segundo: quita al jefe de lo dibujado (`MapNpcActors::setHiddenNpcs`, el
 `isOnMap = 0` de `EAB_startBuildup`), dibuja los anillos de `ETCHI/BOSS_EFE.TMD` girados media vuelta donde está, a la
-escala de cada fotograma y teñidos a 0x3c/0x80 (`EAB_setModelColor`, con el tinte de `FieldScene::PropPlace`), y pone
+escala de cada fotograma y teñidos a 0x3c/0x80 (`EAB_setModelColor`, con el tinte de `PropPlace`), y pone
 el zumbido retenido de la ranura 8 (`playSound2(8, 0)`); al entrar en otro mapa lo quita todo.
 La rutina de compañero 8 (el estado 18 del jugador en el original) la juega la misma `BossArrivalScene` desde `StorySceneGlue`:
 la llegada pone un `FieldStage` con la pantalla restada a negro (`EAB_renderFlash`, un cuadro sustractivo delante de
@@ -415,11 +415,11 @@ y los sonidos 1, 2 y 3 de la ranura 8. Al acabar devuelve el escenario y la hist
 (`StoryScenes::partnerSceneFinished`). Prueba con la ruta `_work/routes-e2/boss-arrival/route-mgen99.yaml` (partida
 nueva en mgen99 con todas las etapas): carga, llegada y combate contra el jefe.
 Mueve el temblor de la rutina 34 (`screen_shake.hpp`: `ScreenShake`) a 20 fotogramas por segundo, lo pasa a la cámara
-(`MapRenderer::setShake`) y dibuja su cuadrado rojo sustractivo sobre la escena con `FieldScene::setStoryScreenPrims`
+(`MapRenderer::setShake`) y dibuja su cuadrado rojo sustractivo sobre la escena con `StoryOverlay::setStoryScreenPrims`
 (delante del mapa y de los personajes, detrás de la interfaz), y lleva un
-sprite del mapa al nodo de un personaje (`spawnSpriteAtEntity`, con `FieldScene::entityNodePoint` y
+sprite del mapa al nodo de un personaje (`spawnSpriteAtEntity`, con `ActorPoses::entityNodePoint` y
 `MapLayers::spriteSize`). La burbuja de humor de la rutina 28 (`mood_bubble.hpp`: `MoodBubble`) crece y sube a 20
-fotogramas por segundo y se dibuja con `FieldScene::setStorySprites`: un cuadro aditivo de la imagen
+fotogramas por segundo y se dibuja con `StoryOverlay::setStorySprites`: un cuadro aditivo de la imagen
 `map/<mapa>/texture4/000` en el punto de condición de la especie (`conditionFx` y `entityNodePoint`); con
 un contenido extraído sin `condition_fx` no sale. Como en el original (`translateConditionFXToEntity` lee
 `CONDITION_FX_OFFSETS[getOriginalType(tipo)]`), una variante toma el punto de su tipo original
@@ -557,8 +557,8 @@ Suposiciones:
 ## Efectos del campo
 
 `FieldEffects` (`field_effects.cpp`, sin estado del motor, con pruebas) corre los efectos propios del campo un cuadro del
-original a la vez (los ticks lógicos del campo, `transition.frameSeconds`) y `FieldScene` los dibuja con las mismas
-primitivas que la evolución (`field_scene_fx.cpp`). Las texturas son las de `ETCDAT/ETCTIM.BIN` con su bit STP
+original a la vez (los ticks lógicos del campo, `transition.frameSeconds`) y `FieldFeature` los dibuja con las mismas
+primitivas que la evolución (`field/effects/FieldFx.cpp`). Las texturas son las de `ETCDAT/ETCTIM.BIN` con su bit STP
 (`stpSceneImage`): solo los téxeles con STP se suman (`ScenePrim::stpMask`); el resto sale opaco. Todo se borra al
 cambiar de mapa.
 
@@ -579,7 +579,7 @@ cambiar de mapa.
   al pasar de x 160, los pone en la entrada 10 de la tabla de orden (`MapDepthLayers::setOrderValue`) y los esconde a
   los 60 cuadros.
 - Niebla de Misty Trees y de dos pantallas de la cloaca (`overworld.c: renderMist`, que llama `renderMapOverlays` en
-  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`field_mist.cpp`) y `FieldScene::addMist`. Dos capas de la
+  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`field_mist.cpp`) y `FieldMistLayer::addMist`. Dos capas de la
   misma imagen, los 256 x 200 téxeles de la página de 4 bits en x 0x2c0 de la VRAM (la segunda imagen de 4 bits del
   mapa, o la única en la cloaca), estiradas sobre la pantalla de 320 x 240 y repetidas: la de atrás (paleta 0, tono
   0x96, B + F/4) se mueve con la cámara y deriva 1 px a la izquierda cada dos cuadros; la de delante, en espejo
@@ -632,7 +632,7 @@ en el campo (`item.c`, `addEntityText`) aún no salen.
 Medido en el original (2026-10-31): las nubes y chispas del gimnasio (`TRN_tickDefenseTraining`, estado
 `trn_def_normal_bonus`) las crea una rutina de la lista de objetos y `tickObjects` las avanza el mismo cuadro, así que
 se dibujan por primera vez en el estado 1 (la chispa enseña su destello en el segundo cuadro dibujado y dura uno menos);
-la nube de una caca (`createPoopPile`) se dibuja primero en el estado 0. `FieldEffects::Birth` lo distingue. Igual: la
+la nube de una caca (`createPoopPile`) se dibuja primero en el estado 0. `FieldEffectBirth` lo distingue. Igual: la
 partícula 0 del anillo de curación divide 512 entre 0 (`512 / (i * 13 / 4)`); el código del original no comprueba el
 divisor (`div` sin `break`) y la división del procesador da -1 con un dividendo positivo, que es lo que se toma. Igual: las
 50 direcciones de las partículas (`initializeParticleFX`) son las que el original tira al arrancar, medidas en
@@ -647,7 +647,7 @@ Suposiciones:
 
 Objetos del suelo y cofres al cambiar de mapa (#176): `map.c: changeMap` borra los objetos sueltos y los cofres
 (`clearDroppedItems`, `unloadMap`) al cargar el mapa nuevo, antes de su guion de cabecera, que pone los del mapa nuevo.
-`PlaySession` llama a `FieldItems::enterMap` con el mapa nuevo justo tras `FieldScene::finishTick`, en el mismo punto.
+`PlaySession` llama a `FieldItems::enterMap` con el mapa nuevo justo tras `FieldFeature::finishTick`, en el mismo punto.
 Antes solo lo hacía `FieldItemsScreen::tick`, que no corre hasta que acaba el fundido de entrada: durante ese fundido
 `FieldItemsScreen::show` seguía dibujando los objetos y cofres del mapa anterior en sus coordenadas, encima del mapa
 nuevo. Prueba: `field_items_tests` "map.c changeMap: another map clears the last one's ground and chests, its own
@@ -665,7 +665,7 @@ flecha y «Let's go back» `DROPPED_ITEMS` queda vacío y la cabecera pone 3 (0,
 236 puesto, ninguno. dwe ya los ponía al entrar andando y al cargar una partida, pero
 `FieldItems::enterMap` solo borraba al cambiar a otro mapa: tras cada vuelta los objetos de la tirada anterior se
 quedaban y la nueva se sumaba (dos en la misma casilla, hasta llenar los 11 huecos y perder las tiradas siguientes).
-Ahora `PlaySession` llama a `FieldItems::loadMap` con el número de carga de `FieldScene` (`mapSerial`), que borra en
+Ahora `PlaySession` llama a `FieldItems::loadMap` con el número de carga de `FieldFeature` (`mapSerial`), que borra en
 cada carga, la del mismo mapa incluida; `enterMap` sigue sin borrar para quien solo nombra el mapa. Prueba:
 `field_items_tests` "map.c changeMap: a load of the same map clears the last load's ground and chests". Otros mapas con
 `spawn_item` en su cabecera comprobados en dwe: mayo01, trop01, miha03 y dgha01 tiran y ponen sus objetos y cofres.
@@ -736,7 +736,7 @@ de medida y las trazas quedan fuera del repositorio (`_work/tmp/w38-ui/`).
 ## Primer fotograma de una partida cargada
 
 Cargar una partida paraba los primeros fotogramas (#325): el retrato del estado y los personajes que el mapa trae
-en el primer tick (`FieldScene::followNpcs`) doblaban sus texturas en el momento, mientras el fondo se doblaba en su
+en el primer tick (`ActorAnimation::followNpcs`) doblaban sus texturas en el momento, mientras el fondo se doblaba en su
 hilo. Ahora los dos usan `ModelRenderer::setUpscaleInBackground`: texturas suavizadas al momento y las dobladas en
 cuanto están, como el fondo. Medido con una ruta que carga la partida del primer tramo de la cadena (`--load`,
 puente) y abre la ficha, en la RTX 2060:
@@ -1100,7 +1100,7 @@ En combate el original mueve a los luchadores y redibuja los efectos de las téc
 segundo, uno de cada tres ticks del juego): dibujados donde los deja cada fotograma, avanzan a saltos aunque el campo
 se deslice. Con el movimiento suave encendido, `battle_glide.hpp` los desliza igual que al campo, un fotograma por
 detrás: `PoseGlide` lleva a cada luchador (posición y giro por el camino corto) desde donde se dibujaba hasta el sitio
-del fotograma nuevo en 1/20 s (`FieldScene::holdFighter`, que avanza con `settleActors` en cada tick), y un salto de más
+del fotograma nuevo en 1/20 s (`FieldFighters::holdFighter`, que avanza con `settleActors` en cada tick), y un salto de más
 de 500 unidades en un fotograma se dibuja de golpe; `blendEffects` desliza los efectos entre los dos últimos
 fotogramas (el punto de cada sprite, la traslación de cada objeto de modelo, los extremos de cada partícula),
 emparejando cada dibujo con el del mismo orden entre los de su técnica y su clase; si una técnica cambió cuántos
@@ -1108,7 +1108,7 @@ dibuja de una clase, ese fotograma se dibuja tal cual. Las sombras, las auras, l
 estado que cuelgan de un luchador (`statusAnchor`, `nodePoint`) siguen su sitio deslizado; la lógica del combate
 (`BattleEffectBodies`, las probetas de vuelo) lee el del fotograma.
 
-Las animaciones de los luchadores avanzan por ticks enteros (60 por segundo, `FieldScene::runFighters`): a 120 imágenes
+Las animaciones de los luchadores avanzan por ticks enteros (60 por segundo, `FieldFighters::runFighters`): a 120 imágenes
 por segundo o más el cuerpo salta de pose en pose. Con el movimiento suave, `ClipTween` dibuja el clip en el tiempo
 que hay entre los dos últimos ticks según el alfa del bucle, un tick por detrás como el campo: solo se mezcla el tiempo
 dentro del clip que suena ahora, así que un clip nuevo, o el mismo empezado otra vez, se dibuja desde su principio sin
@@ -1117,7 +1117,7 @@ del tick, que es lo que lee la lógica (`fighterPose`, `fighterPlayedThrough`). 
 partículas de cada chispa: separación y color; las nubes de polvo: altura, tamaño y tono) y los efectos de estado (las
 burbujas del veneno, los objetos que giran con la confusión, la señal del aturdimiento al encogerse y los anillos que
 caen de ella, el disco y las estelas de las mejoras, los brillos de los objetos) cambian una vez por fotograma de
-combate; `FieldScene::setStatusVisuals` guarda los del fotograma anterior y se dibujan entre los dos, un fotograma por
+combate; `BattleVisuals::setStatusVisuals` guarda los del fotograma anterior y se dibujan entre los dos, un fotograma por
 detrás. Cada cosa se empareja con la misma del fotograma anterior (misma ranura, mismo dueño, un fotograma más joven);
 lo que acaba de aparecer, termina o salta se dibuja tal cual, sin estelas. Los dibujos que cambian de imagen (el
 destello de la chispa, el cuadro de la burbuja, las cifras de la cuenta atrás) cambian en su fotograma. Quedan como el
@@ -1135,7 +1135,7 @@ dibuja esa fracción de tick después del último (ver `apps/docs/guides/remote-
 | Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio; un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `battle_glide_tests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
 | Chispas de los golpes y efectos de estado entre fotogramas | Se redibujan en cada fotograma | Los del fotograma anterior emparejados por ranura y dueño (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` («the status visuals' counts…», «a hit spark and a cloud…») | Mejora opcional (`smooth_motion`) |
 | La lógica del combate con y sin movimiento suave | | Misma secuencia de ticks: el hash por tick del combate y de lo que lee del dibujo es igual encendido y apagado | `battle_glide_tests.cpp` («smooth motion changes only the drawing…») | Igual |
-| Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `FieldScene::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `battle_glide_tests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |
+| Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `ItemSprites::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `battle_glide_tests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |
 | Números de daño (combate y campo) | Suben y bajan una vez por fotograma | Dibujados entre las alturas de los dos últimos fotogramas (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` los vuelve a publicar en cada tick entre fotogramas del combate | `damage_numbers_tests.cpp` («smooth motion: a number is drawn between…»), `field_numbers_tests.cpp` («smooth motion: a field number…») | Mejora opcional (`smooth_motion`) |
 | Partículas del campo: nubes de polvo, chispas, curación | Redibujadas en cada fotograma | `FieldEffects::progress` da la parte del fotograma dibujada; una nube o chispa más vieja que su primer fotograma se dibuja un fotograma por detrás, una partícula de curación se funde desde el tono del contador anterior | `field_effects_tests.cpp` («smooth motion: the field's effects…», «…a healing particle fades…») | Mejora opcional (`smooth_motion`) |
 | Mariposa sobre un compañero confundido | Salta entre los puntos del círculo | Dibujada entre sus dos últimos puntos, sobre el sitio deslizado del compañero; se queda quieta con el campo en pausa | `field_effects_tests.cpp` («smooth motion: the butterfly circles…») | Mejora opcional (`smooth_motion`) |
@@ -1176,7 +1176,7 @@ opciones (desde el título o desde el menú de pausa: Tab, «Opciones»; mando: 
 guarda en los ajustes del usuario; `--chibi` en la línea de órdenes pasa también los originales por el detector (para
 depurar; todos salen «chibi ya»). El origen sale del paquete que gana al resolver el modelo en el sistema de archivos
 virtual (`isOriginalModel`): un modelo es del original si ese paquete es del motor y está en la capa base o remaster;
-uno de la capa de mods o de usuario es externo. `FieldScene::setChibiMode` lo aplica al jugador, al compañero, a los
+uno de la capa de mods o de usuario es externo. `ActorPoses::setChibiMode` lo aplica al jugador, al compañero, a los
 PNJ del campo y a los luchadores del combate, que son los mismos actores del campo.
 
 Cada modelo externo deja en el registro (nivel info; los originales en debug) la decisión: forma, si ya es chibi o se
@@ -1387,10 +1387,10 @@ opción. Tests: `apps/game/tests/chart_requirements_tests.cpp` (rangos, filas y 
 Mejora opcional, encendida por defecto (la versión americana dejó muchos carteles de los mapas en japonés): los
 carteles pintados en los fondos se escriben otra vez en el idioma del jugador (módulo [signs](../engine/signs.md)). El
 ajuste `translated_signs` (fila «Carteles traducidos», «Translated signs» en inglés, de las opciones del menú de pausa,
-guardado en los ajustes del usuario) llega a `FieldScene::setTranslatedSigns` desde `PlaySession`; apagado, el mapa
+guardado en los ajustes del usuario) llega a `FieldSigns::setTranslatedSigns` desde `PlaySession`; apagado, el mapa
 muestra las texturas originales.
 
-- **Al entrar en un mapa.** `FieldScene::enterMap` guarda las imágenes del mapa tal como se leyeron y pinta los
+- **Al entrar en un mapa.** `FieldMistLayer::enterMap` guarda las imágenes del mapa tal como se leyeron y pinta los
   carteles del idioma antes de `MapRenderer::setMap`.
 - **Al cambiar el idioma o la opción.** `finishTick` compara la clave de lo pintado (idioma, revisión del catálogo y
   opción) y, si cambió, sube otra vez el fondo y las texturas de los sprites (`MapRenderer::updateImages`) sin
@@ -1524,7 +1524,7 @@ Apagada, la ficha y las listas se ven como en el original.
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Comer la favorita: energía ×14/10, felicidad +2 | `item.c: handleFood` | `applyFood` | `hunger_tests` | Igual |
-| Con hambre, comer bastante o la favorita hace celebrar al compañero (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` (`startAnimation` 0xb) | `answerHunger` emite `EventKind::Cheered`; `FeedScene::cheer` toca el clip `partner_cheer` de `field_items.yaml` una vez (`FieldScene::playPartnerClipOnce`); en combate no | `hunger_tests`: «a hungry partner cheers when it eats enough or its favourite food» | Igual |
+| Con hambre, comer bastante o la favorita hace celebrar al compañero (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` (`startAnimation` 0xb) | `answerHunger` emite `EventKind::Cheered`; `FeedScene::cheer` toca el clip `partner_cheer` de `field_items.yaml` una vez (`PartnerSceneClip::playPartnerClipOnce`); en combate no | `hunger_tests`: «a hungry partner cheers when it eats enough or its favourite food» | Igual |
 | Sin hambre, rechaza la favorita un 20 % de las veces; la marca dura un solo ofrecimiento | `partner_impl.c: partnerWillRefuseItem` (borra `refusedFavFood` al empezar) | `OriginalItemRefusal::refuses` | `hunger_tests`: «a partner that is not hungry refuses its favourite food 20 % of the times» | Igual |
 | Un objeto con chequeo de disciplina que pasa la tirada sigue al chequeo de la favorita | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal::refuses` | `hunger_tests`: «an item past the discipline roll is still refused as an unwanted favourite» | Igual |
 | Fila de la comida favorita en la ficha | No existe | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: «the status page names the partner's favourite food…»; ruta `route-favorite-food.yaml` (en las dos pieles: la fila, el texto cabe, sigue la evolución y se oculta con la opción apagada) | Mejora (opción) |
@@ -1808,9 +1808,9 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 [Alta definición en el motor](../../architecture/high-definition.md#alta-definición-en-el-motor).
 
 - **Dónde**: `hd_scenery_setting.hpp` (`startHdScenery`, `HdSceneryChanger`) lee y guarda el ajuste; `PlaySession` lo
-  pasa a la escena al empezar y `Game` al cambiarlo (`FieldScene::setHdScenery` → `render::MapRenderer::setHdScenery`).
+  pasa a la escena al empezar y `Game` al cambiarlo (`FieldGraphics::setHdScenery` → `render::MapRenderer::setHdScenery`).
   La consola y las rutas lo cambian con `hd_scenery("on")` / `hd_scenery("off")`. Cada frame, `Game` pone el pase del
-  fondo de la escena (`FieldScene::hdSceneryScene`, nada con el escenario oculto) en `FrameDesc::textureScenes`.
+  fondo de la escena (`FieldDrawers::hdSceneryScene`, nada con el escenario oculto) en `FrameDesc::textureScenes`.
 - **Colisiones**: la opción solo cambia cómo se muestrea el mapa en la GPU; el campo (`packages/game/field`) no la ve.
 - **Opciones**: es una entrada de `ui/common/game_options.lua` en la pestaña «Gráficos» (`tab = "graphics"`) de las
   [opciones en partida](#opciones-en-partida).
@@ -1860,7 +1860,7 @@ ven los dibujos del original. La consola y las rutas lo cambian para la partida 
 - **Dónde**: `sprite_characters.hpp` lee la tabla y calcula el sitio: los pies son el centro de la sombra, el pie
   del primer dibujo o un píxel dado (`feet`); `MapCamera::pickGround` los lleva al suelo, a la altura `height` (una
   jardinera, una cama), y el modelo mira a la cámara salvo que la tabla dé `facing` (el tendero del puesto, 3584) o
-  `look_at`, un punto del suelo en unidades del original hacia el que gira (`yawOfDirection`). `FieldScene` carga el
+  `look_at`, un punto del suelo en unidades del original hacia el que gira (`yawOfDirection`). `FieldFeature` carga el
   modelo de cada especie al entrar al mapa (`standInSpriteCharacters`) y lo dibuja cada frame con su reposo
   (`drawSpriteCharacters`) mientras el primer dibujo no esté oculto.
 - **Postura**: un dibujo que no muestra al personaje de pie lleva `animation` (el número de animación del original) y
@@ -1882,10 +1882,10 @@ ven los dibujos del original. La consola y las rutas lo cambian para la partida 
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `FieldScene::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `in_game_options_tests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
+| Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `in_game_options_tests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
 | Hacia dónde miran los bebés de la apertura | Sus dibujos (`topn01`, objetos 0 a 17) están girados hacia el jugador que despierta en medio, tumbado en (266, −2330) al empezar la escena (medido con el original: savestate `00_intro_arrival`; el de la izquierda se ve de lado mirando a la derecha, el de la derecha mirando a la izquierda, los de abajo de espaldas). El guion (193, sección 0x36) no gira a ninguno de ellos: no son entidades; solo gira a la entidad 10 con `entity_look_at_entity` | Los seis llevan `look_at: [266, -2330]` en `field/sprite_characters.yaml` y sus modelos giran hacia ese punto, como sus dibujos. Antes miraban todos a la cámara | `sprite_characters_tests.cpp` («a character with a point to look at faces it, not the camera», la tabla del pack); capturas antes/después y del original | Igual (con la opción) |
 | La postura del tendero del puesto | Un dibujo prerenderizado (objeto del mapa, instancia en el píxel 279, 86 de `twnb02` a `twnb09`, cuadros de 48×48, 12 ticks cada uno, igual de día y de noche): tumbado boca abajo sobre la alfombra, la cabeza hacia la cámara y a la derecha, junto a la caja registradora | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` en las ocho entradas de `field/sprite_characters.yaml`; el modelo se queda quieto en ese tick. Antes flotaba de pie con su reposo delante de la alfombra | `sprite_characters_tests.cpp` («a sprite character holds the pose its drawing shows…», la tabla del pack); capturas del original, antes y después | Igual (con la opción) |
-| El sonido de la celebración de la apertura | Tras la primera frase del anciano las dos entidades que saltan (10 y 12, clip 11) suenan `playSound(3, 49)` desde su animación (`tickAnimation`, instrucción 0x4000), una vez por salto; los seis bebés dibujados no suenan (son objetos del mapa) y el guion no pide ningún sonido (medido con el original: savestate `00_intro_arrival`, parada en `playSound`) | Las mismas dos llamadas, desde los sonidos del clip (`FieldScene::playClipSounds`, log `[port:anim] … playSound(3, 49)`); los modelos de los bebés no suenan, como sus dibujos | Ruta de la apertura con el log de depuración | Igual |
+| El sonido de la celebración de la apertura | Tras la primera frase del anciano las dos entidades que saltan (10 y 12, clip 11) suenan `playSound(3, 49)` desde su animación (`tickAnimation`, instrucción 0x4000), una vez por salto; los seis bebés dibujados no suenan (son objetos del mapa) y el guion no pide ningún sonido (medido con el original: savestate `00_intro_arrival`, parada en `playSound`) | Las mismas dos llamadas, desde los sonidos del clip (`FieldCamera::playClipSounds`, log `[port:anim] … playSound(3, 49)`); los modelos de los bebés no suenan, como sus dibujos | Ruta de la apertura con el log de depuración | Igual |
 
 ## Imágenes a pantalla ancha
 
@@ -2109,8 +2109,8 @@ encendidas por defecto, como las demás mejoras que no tocan reglas. Se cambian 
 (filas «Sombras», «Luz mejorada», «Colores vivos») y en las del título con el aspecto original, se aplican al momento
 y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`; `GraphicsChanger`,
 `apps/game/src/core/display/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (y las de
-[nitidez](#escenarios-en-alta-definición): `scenery=`, `aa=`, `textures=`) las cambia solo para esa ejecución (capturas y rutas, que no leen los ajustes). `FieldScene` las aplica en
-`field_scene_graphics.cpp`; cómo se dibujan: [render.md](../../architecture/render.md#paso-de-luz-y-color).
+[nitidez](#escenarios-en-alta-definición): `scenery=`, `aa=`, `textures=`) las cambia solo para esa ejecución (capturas y rutas, que no leen los ajustes). `FieldFeature` las aplica en
+`field/light/FieldGraphics.cpp`; cómo se dibujan: [render.md](../../architecture/render.md#paso-de-luz-y-color).
 
 - Sombras: `round` es la sombra redonda del original bajo cada personaje (jugador, compañero y NPC del mapa;
   `drop_shadow.c: renderDropShadow`, que `model.c` llama para cada personaje que dibuja), del tamaño de su especie y nunca
@@ -2666,7 +2666,7 @@ combate que pide su historia como un `BattleAsk`; el anfitrión lo comprueba (`g
 con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`;
 `FieldScene::BattlePartner::CoopGuest` lo dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate
 que corre (`BattleBegin`, un `BattleFrame` cada 3 ticks, `BattleEnd`). El campo del invitado se detiene
-(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldScene::holdFighter`; el
+(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldFighters::holdFighter`; el
 compañero del anfitrión es `BattlePartner::CoopHost`). El documento `battle` dibuja el combate como el HUD del propio
 anfitrión en la piel del jugador (`coopBattleViewOf`, `GuestBattleHud::publish`): la tarjeta de su compañero, los demás
 compañeros como filas de aliados, los enemigos y su tira; la tira da órdenes a su compañero, la carga anima y la bolsa
@@ -2746,7 +2746,7 @@ no cortan la serie por silencio.
 | Abandonar y fallos de red | — (una consola) | Mensajes por motivo, tiempos de 10 s y 8 s, 30 s para abrir la ruta y salas de 5 minutos | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Mejora (en línea) |
 | Demostración de versus | `VS_playDemo` solo existe en la versión de prueba japonesa | La demostración del título sigue como estaba, sin red | — | No aplica |
 | Carga de la arena | — (el original carga el versus antes de su menú) | La pantalla del versus abre sin cargar la arena (35 ms en Release; antes, 1,7 s de golpe). `VersusScreen` la construye mientras los jugadores se conectan, un tick después de que se vea la espera (1,5 a 3 s en Release), y en la espera carga los modelos de las otras arenas, uno por tick, para que el combate no espere al suyo | — | Mejora (carga) |
-| Combate en la arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Medido en el original (estado `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, la arena de la primera copa; en 40 vblanks las dos entidades cambian de animación (46 → 40 y 34 → 40) y de sitio | `VersusArena` (`versus/match/VersusArena.hpp`) dibuja la arena elegida en su propia `FieldScene`, la de los combates de la historia: el luchador del anfitrión como compañero y el del invitado como luchador de escenario, con sus clips, efectos de técnicas, estados y chispas (`battle_scene_view.hpp`) y la cámara del versus (`game::tournament::MatchCamera`). Antes del primer frame prepara cada combate igual en las dos máquinas, con lo que da solo el contenido (los clips de los modelos y los vuelos de los guiones de efecto); la cámara tira de sus propios números y las chispas del atacante no se comparten | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Igual |
+| Combate en la arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Medido en el original (estado `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, la arena de la primera copa; en 40 vblanks las dos entidades cambian de animación (46 → 40 y 34 → 40) y de sitio | `VersusArena` (`versus/match/VersusArena.hpp`) dibuja la arena elegida en su propia `FieldFeature`, la de los combates de la historia: el luchador del anfitrión como compañero y el del invitado como luchador de escenario, con sus clips, efectos de técnicas, estados y chispas (`battle_scene_view.hpp`) y la cámara del versus (`game::tournament::MatchCamera`). Antes del primer frame prepara cada combate igual en las dos máquinas, con lo que da solo el contenido (los clips de los modelos y los vuelos de los guiones de efecto); la cámara tira de sus propios números y las chispas del atacante no se comparten | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Igual |
 | Entrada y cartel | `vs_intro.c: VS__runIntro` (la entrada de la copa: cada luchador camina con sus datos y su música), `vs_combat.c: VS__combatSetup` (el cartel «BATTLE» sin las marcas de enfado, que estalla a los 60 frames, sonidos 0x16, 0x10 y 0x11, el clip 0x21) | `VersusArena`: `MatchIntro` de la copa y `BattleIntro` con `skipAnger` y `burstAfter(60)`; mientras se presenta, el flujo no avanza el lockstep (las dos máquinas esperan igual) y aceptar acorta la entrada | `vs_combat.c VS__combatSetup: a versus banner opens at once and bursts after 60`; el test de las dos máquinas | Igual |
 | Música | `vs_scene.c: VS_loadVSAssets`: el banco de cada arena (30, 32, 31) y sus pistas de entrada, combate, victoria y derrota | `SessionMusic` del versus con las pistas de `tournament.yaml` (`music_font` por arena) | — | Igual |
 | HUD del combate | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Medido en la captura `versus2-original-fight.png` | `ui/versus` (`#hud`) con los sprites de la historia (marco y iconos de BI_IN, «FINISH!!», «PUSH», BTLCOMND, el reloj de la copa) y la pieza 2P del reloj; las órdenes con los nombres del versus («Auto», «A la defensiva»). Diferencias: la tira del rival señala su orden actual (el cursor del otro no viaja por la red); el destello de las letras al llenarse no está y «!!» sale a la vez; el cuadro «PUSH» del lado local lleva la tecla del remate en vez del botón cuadrado; en una ventana ancha cada lado se queda en su borde a la distancia del original, como en la historia | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; el test de las dos máquinas (iconos, señalada, nombre) | Igual; Mejora (pantalla ancha) |

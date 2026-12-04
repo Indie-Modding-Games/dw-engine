@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "battle_scene_view.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "tournament_match_screen.hpp"
 #include "versus/match/VersusArenaDesc.hpp"
 
@@ -24,7 +24,7 @@ struct VersusArenaWorld {
   VersusArenaDesc desc;
   // The game clock the field stands in, before the field that reads it.
   std::unique_ptr<ruleset::GameClock> clock;
-  std::unique_ptr<FieldScene> scene;
+  std::unique_ptr<FieldFeature> scene;
   std::optional<session::SessionSound> sound;
   std::optional<session::SessionMusic> music;
   std::optional<TournamentMatchScreen> matchScreen;

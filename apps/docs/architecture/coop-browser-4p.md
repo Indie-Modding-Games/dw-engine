@@ -11,7 +11,7 @@ simulated on the host and the game traffic travels over WebRTC.
 
 The `apps/versus-signal` Worker only pairs one host and one guest through a short-lived code. It does not list rooms.
 `RtcPeerLink` stands for a single WebRTC pair, `CoopLink` only assigns remote player 1, and
-`FieldScene::addCoopGuest` adds a single actor. Changing the number in the UI or taking three sockets in the Worker
+`CoopBodies::addCoopGuest` adds a single actor. Changing the number in the UI or taking three sockets in the Worker
 would give a room the game cannot simulate.
 
 ## Contracts to build
@@ -41,7 +41,7 @@ room. Capacity is confirmed atomically when a seat is reserved and freed on leav
 | Client signaling | `packages/engine/net/include/dwe/net/signal.hpp`, `rtc_peer_link.hpp`, `src/signal.cpp`, `src/rtc_peer_link.cpp` | Directory DTO and async client, signaling routed per participant. Keep the WebRTC transport and the existing network errors. |
 | Co-op protocol | `packages/game/coop/include/dwe/game/coop/protocol.hpp`, `src/protocol.cpp`, `src/link.cpp` | New versioned protocol; `MaxPlayers=4`, explicit id assignment, identity and sender checked per link, lobby, ready and leave messages. No packet from an id other than the assigned one is taken. |
 | Runtime and app | `apps/game/src/coop_connection.*`, `coop_screen.*`, `coop_gameplay_bridge.*`, `coop_commands.*`, `game.cpp` | Ownership of three guest links, list and refresh, room state messages, reserve and leave, a handshake per guest and the state fanned out. The host starts only when every connected participant is ready with a valid profile. |
-| Simulation | `packages/game/field/include/dwe/game/field/field.hpp`, `src/field*`; `apps/game/src/field_scene.*`, `play_session.*` | Players indexed by `PlayerId`; safe add and remove of ids 1..3, separate commands, local camera and partners tied to their owner. World systems still run once a tick. |
+| Simulation | `packages/game/field/include/dwe/game/field/field.hpp`, `src/field*`; `apps/game/src/field/`, `play_session.*` | Players indexed by `PlayerId`; safe add and remove of ids 1..3, separate commands, local camera and partners tied to their owner. World systems still run once a tick. |
 | UI and text | `packages/content/packs/game/ui/main_menu/{document.rml,logic.lua,structure.rcss}`, `packages/content/packs/game/localization/{es,en}/main_menu.yaml` | Search screen, refresh, room rows, message, seats taken, state and errors, creating a room with a name and message, and the lobby for host and guests. Actions shown by role. |
 | Documentation | `apps/docs/architecture/multiplayer.md`, `apps/versus-signal/README.md`, `apps/docs/modules/services/versus-signal.md` | Topology, directory privacy, limits, coordinated deploy and the manual guide. |
 

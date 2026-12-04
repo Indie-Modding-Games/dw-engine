@@ -31,7 +31,7 @@ constexpr std::string_view SpeciesModelName = "/model";
 
 // new_game.c: loadNewGameScene: three flat lights (where they travel, in the original's axes, and
 // 8-bit colours where 256 is full) and the ambient 0x800, half of the GTE's 4096; as the field's
-// map lights (field_scene.cpp: mapLighting).
+// map lights (TimeOfDayLight.cpp: mapLighting).
 render::ModelLighting sceneLighting() {
   constexpr float Ambient = 0.5F;
   constexpr float Side = 30.0F;

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Species",
+  "description": "<author.name>/species.yaml of an installed species folder (apps/docs/modding/species.md): its id, level, stats and care. SpeciesFolder reads it (packages/engine/assets/species).",
+  "type": "object",
+  "required": ["format", "id", "level"],
+  "additionalProperties": false,
+  "$defs": {
+    "speciesId": { "type": "string", "pattern": "^[a-z0-9_]{1,64}\\.[a-z0-9_]{1,64}$" },
+    "stat": { "type": "integer", "minimum": 0 },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "z": { "type": "integer" } }
+    }
+  },
+  "properties": {
+    "format": { "description": "The folder format; this is version 1.", "const": 1 },
+    "id": { "description": "author.name: the folder's own name.", "$ref": "#/$defs/speciesId" },
+    "level": { "description": "1 Fresh, 2 In-Training, 3 Rookie, 4 Champion, 5 Ultimate.", "type": "integer", "minimum": 1, "maximum": 5 },
+    "type": { "description": "The species type, as the base table numbers it.", "type": "integer", "minimum": 0 },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "radius": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 } }
+    },
+    "stats": {
+      "description": "The stats an evolution into it raises toward.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": { "$ref": "#/$defs/stat" }, "mp": { "$ref": "#/$defs/stat" }, "offense": { "$ref": "#/$defs/stat" },
+        "defense": { "$ref": "#/$defs/stat" }, "speed": { "$ref": "#/$defs/stat" }, "brains": { "$ref": "#/$defs/stat" }
+      }
+    },
+    "care": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hunger_hours": { "type": "array", "maxItems": 8, "items": { "type": "integer", "minimum": -1, "maximum": 23 } },
+        "energy_cap": { "type": "integer", "minimum": 0 },
+        "energy_threshold": { "type": "integer", "minimum": 0 },
+        "energy_usage": { "type": "integer", "minimum": 0 },
+        "poop_timer": { "type": "integer", "minimum": 0 },
+        "poop_size": { "type": "integer", "minimum": 0 },
+        "favorite_food": { "type": "string" },
+        "sleep_cycle": { "type": "integer", "minimum": 0 },
+        "favored_region": { "type": "integer", "minimum": 0 },
+        "training_type": { "type": "integer", "minimum": 0 },
+        "weight": { "type": "integer", "minimum": 0 },
+        "view": { "$ref": "#/$defs/point" }
+      }
+    },
+    "moves": { "description": "Move ids, at most 16.", "type": "array", "maxItems": 16, "items": { "type": "string" } },
+    "requires": { "description": "Species it needs; it is left out without them.", "type": "array", "items": { "$ref": "#/$defs/speciesId" } }
+  }
+}

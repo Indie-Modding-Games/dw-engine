@@ -5,6 +5,7 @@
 #include "arena_lighting.hpp"
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "versus/match/VersusArenaState.hpp"
 
 namespace dwe::app::versus_arena {
@@ -126,7 +127,8 @@ void startWinnerPose(VersusArenaState& s) {
   s.show.poseLength = 0;
   const std::optional<std::int32_t> npc =
       *s.show.winner == 0 ? std::nullopt : std::optional<std::int32_t>{VersusRivalFighter};
-  if (const assets::ModelData* model = s.world.scene->fighterModel(npc)) {
+  if (const assets::ModelData* model =
+          s.world.scene->parts().battle.fighterViews.fighterModel(npc)) {
     const game::battle::FighterClips clips = battleClipsOf(*model);
     if (const auto found = clips.find(static_cast<std::int32_t>(WinnerPoseClip));
         found != clips.end()) {
@@ -144,7 +146,7 @@ void showScore(VersusArenaState& s, bool shown, bool last, std::optional<std::si
   }
   if (shown) {
     // The score screen hides the arena and its fighters; the next battle shows them again.
-    s.world.scene->clearStageFighters();
+    s.world.scene->parts().battle.stageFighters.clearStageFighters();
     s.world.drawn[1].clear();
     s.fight.figures.clear();
     s.show.letterSeconds = 0.0;

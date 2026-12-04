@@ -12,6 +12,7 @@
 #include <format>
 #include <memory>
 #include <ostream>
+#include <set>
 #include <string>
 #include <string_view>
 
@@ -59,6 +60,15 @@ EvolutionInputs randomInTraining(ruleset::Random& random) {
   return inputs;
 }
 
+// The state as the save writes it.
+std::string yamlText(const EvolutionState& state, const EvolutionTables& tables) {
+  const auto node = toYaml(state, tables);
+  REQUIRE_MESSAGE(node.has_value(), errorOf(node));
+  const auto text = core::emitYaml(*node);
+  REQUIRE_MESSAGE(text.has_value(), errorOf(text));
+  return *text;
+}
+
 } // namespace
 
 // --- The evolution state the save keeps ---
@@ -77,12 +87,9 @@ TEST_CASE("the evolution state goes to YAML by form id and back") {
   const EvolutionTables tables = TableFixture{}.build();
   EvolutionState state;
   state.raised = {TableFixture::index("species_b"), TableFixture::index("agum")};
-  const auto node = toYaml(state, tables);
-  REQUIRE_MESSAGE(node.has_value(), errorOf(node));
-  const auto text = core::emitYaml(*node);
-  REQUIRE_MESSAGE(text.has_value(), errorOf(text));
-  CHECK(text->contains("species_b"));
-  const auto parsed = core::parseYaml(*text);
+  const std::string text = yamlText(state, tables);
+  CHECK(text.contains("species_b"));
+  const auto parsed = core::parseYaml(text);
   REQUIRE_MESSAGE(parsed.has_value(), errorOf(parsed));
   const auto back = fromYaml(*parsed, tables);
   REQUIRE_MESSAGE(back.has_value(), errorOf(back));
@@ -101,6 +108,17 @@ TEST_CASE("a state with an unknown form or key is refused") {
   const auto backup = core::parseYaml("raised: []\nvirus_backup: {form: species_b}\n");
   REQUIRE(backup.has_value());
   CHECK_FALSE(fromYaml(*backup, tables).has_value());
+}
+
+TEST_CASE("a raised form of an installed species that is gone is kept for when it is back") {
+  const EvolutionTables tables = TableFixture{}.build();
+  const auto saved = core::parseYaml("raised: [agum, \"sample:pebblemon\"]\n");
+  REQUIRE(saved.has_value());
+  const auto state = fromYaml(*saved, tables);
+  REQUIRE_MESSAGE(state.has_value(), errorOf(state));
+  CHECK(state->raised == std::set<Species>{TableFixture::index("agum")});
+  CHECK(state->absent == std::set<std::string>{"sample:pebblemon"});
+  CHECK(yamlText(*state, tables).contains("sample:pebblemon"));
 }
 
 // --- Strategies and tuned values (R3.1) ---

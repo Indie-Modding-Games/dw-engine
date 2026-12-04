@@ -9,6 +9,7 @@
 
 #include "core/ui/Messages.hpp"
 #include "evolution/scene/EvolutionSteps.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -61,14 +62,14 @@ void showCamera(EvolutionParts& parts) {
 
 void startBurst(EvolutionParts& parts) {
   EvolutionRun& run = parts.run;
-  FieldScene& scene = *parts.desc.scene;
+  FieldFeature& scene = *parts.desc.scene;
   for (const std::int32_t sound : run.rules.burstSounds) {
     playEvolutionSound(parts, sound);
   }
-  scene.playPartnerClip(run.rules.clips.burst);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.burst);
   run.burstClipPlaying = true;
   // evl.c:419: the first bone breaks on the frame state 2 starts.
-  parts.effects.burst(run.frame, scene.partnerBody());
+  parts.effects.burst(run.frame, scene.parts().overlays.sceneImages.partnerBody());
   playEffectSounds(parts);
   run.setPhase(EvolutionPhase::Bursting);
 }
@@ -102,7 +103,7 @@ void stopEvolutionSounds(EvolutionParts& parts) {
 
 void stepDimming(EvolutionParts& parts) {
   EvolutionRun& run = parts.run;
-  FieldScene& scene = *parts.desc.scene;
+  FieldFeature& scene = *parts.desc.scene;
   const std::int32_t dimFrames = run.rules.dimFrames;
   parts.stage.sceneryDarkness =
       run.frame < dimFrames
@@ -165,10 +166,10 @@ void stepBursting(EvolutionParts& parts) {
 
 void drawNewForm(EvolutionParts& parts) {
   EvolutionRun& run = parts.run;
-  FieldScene& scene = *parts.desc.scene;
+  FieldFeature& scene = *parts.desc.scene;
   core::logDebug("[port:evolution] EVL_applyEvolution (evl.c:1332): draw {} at frame {}",
                  run.target, run.frame);
-  if (auto shown = scene.showPartnerSpecies(run.target); !shown) {
+  if (auto shown = scene.parts().actors.speciesModels.showPartnerSpecies(run.target); !shown) {
     core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown, run.target,
                                                shown.error().message));
   }
@@ -178,7 +179,7 @@ void drawNewForm(EvolutionParts& parts) {
   parts.stage.partnerScale = glm::vec3{1.0F};
   scene.setStage(parts.stage);
   run.burstClipPlaying = false;
-  scene.playPartnerClip(run.rules.clips.idle);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.idle);
 }
 
 void restoreScenery(EvolutionParts& parts) {
@@ -188,7 +189,7 @@ void restoreScenery(EvolutionParts& parts) {
   parts.desc.scene->setStage(parts.stage);
   parts.effects.clear();
   parts.desc.session->useSceneSounds(std::nullopt);
-  parts.desc.scene->playPartnerClip(parts.run.rules.clips.finish);
+  parts.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(parts.run.rules.clips.finish);
   parts.run.waitFrames = 0;
   parts.run.setPhase(EvolutionPhase::Finishing);
 }
@@ -200,19 +201,20 @@ void playEffectSounds(EvolutionParts& parts) {
 }
 
 void showEvolutionEffects(EvolutionParts& parts) {
-  FieldScene& scene = *parts.desc.scene;
+  FieldFeature& scene = *parts.desc.scene;
   FieldStage& stage = parts.stage;
   parts.effects.tickObjects();
-  const EvolutionBody& body = scene.partnerBody();
-  EvolutionView view{.frame = {},
-                     .focalLength = parts.camera.focalLength(),
-                     .images = {.white = scene.whiteTexture(),
-                                .glow = scene.sceneImage(GlowImage),
-                                .spark = scene.sceneImage(SparkImage)}};
+  const EvolutionBody& body = scene.parts().overlays.sceneImages.partnerBody();
+  EvolutionView view{
+      .frame = {},
+      .focalLength = parts.camera.focalLength(),
+      .images = {.white = scene.parts().overlays.sceneImages.whiteTexture(),
+                 .glow = scene.parts().overlays.sceneImages.sceneImage(GlowImage),
+                 .spark = scene.parts().overlays.sceneImages.sceneImage(SparkImage)}};
   if (stage.camera) {
     view.frame = {.view = stage.camera->view,
                   .projection = stage.camera->projection,
-                  .pixelScale = scene.mapCamera().scale()};
+                  .pixelScale = scene.parts().view.camera.mapCamera().scale()};
   }
   stage.prims = stage.camera ? parts.effects.draw(body, view) : std::vector<ScenePrim>{};
   stage.partnerLift = parts.effects.lift();

@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct GymScreenDesc {
   session::GameSession* session = nullptr;
@@ -21,7 +21,7 @@ struct GymScreenDesc {
   session::BattleAdapter* battle = nullptr;
   // The species' moves and specials, for the moves the brains course teaches; none teaches none.
   const assets::DigimonTable* species = nullptr;
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   ui::Ui* ui = nullptr;
 };
 

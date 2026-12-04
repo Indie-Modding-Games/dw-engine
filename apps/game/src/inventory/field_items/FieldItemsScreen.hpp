@@ -11,7 +11,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 inline constexpr std::string_view FieldItemNoticeDocument = "field_item_notice";
 // The console's and the scripts' drop_item("<item id>"): lays an item on the ground at the player's
@@ -60,7 +60,7 @@ public:
   // partnerSetState(1)).
   // A player the script holds picks nothing up (tamer.c: checkItemPickup runs from
   // tamerTickWalkingState only).
-  bool tick(FieldScene& scene, bool confirm, double seconds, bool walking = true);
+  bool tick(FieldFeature& scene, bool confirm, double seconds, bool walking = true);
 
   // Whether the confirm button is held this frame: a chest's notice reads the button held
   // (tamerTickTakeChest: POLLED_INPUT & CONFIRM_BUTTON).
@@ -79,7 +79,7 @@ public:
 
   // Hands the scene the items on the ground of the map shown, once a frame: those with an icon
   // (ItemEntry::icon) are drawn (item.c: renderDroppedItem), and the chests.
-  void show(FieldScene& scene) const;
+  void show(FieldFeature& scene) const;
 
 private:
   // `item` named under the words (none for an empty chest or an item gone).

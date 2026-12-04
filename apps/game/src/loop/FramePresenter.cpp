@@ -5,9 +5,9 @@
 
 #include "core/display/GraphicsOptions.hpp"
 #include "debug/MapOverlay.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
-#include "core/display/GraphicsOptions.hpp"
 #include "loop/FrameClock.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/PlatformShell.hpp"
@@ -72,15 +72,17 @@ FramePresenter::SceneDrawers FramePresenter::sceneDrawers(bool showingMovie) {
     return {.scene = movieDrawers_, .post = movie.postDrawer()};
   }
   if (PlaySession* play = deps_.flow.playing()) {
-    FieldScene& field = play->scene();
-    field.setGraphics(graphics);
-    return {.scene = field.drawers(), .post = field.postDrawer()};
+    FieldFeature& field = play->scene();
+    field.parts().look.graphics.setGraphics(graphics);
+    return {.scene = field.parts().view.drawers.drawers(),
+            .post = field.parts().look.graphics.postDrawer()};
   }
   if (NewGameInterview* interview = deps_.newGame.interview()) {
     return {.scene = interview->drawers()};
   }
-  if (FieldScene* arena = deps_.versus.screen().arenaScene()) {
-    return {.scene = arena->drawers(), .post = arena->postDrawer()};
+  if (FieldFeature* arena = deps_.versus.screen().arenaScene()) {
+    return {.scene = arena->parts().view.drawers.drawers(),
+            .post = arena->parts().look.graphics.postDrawer()};
   }
   return {};
 }
@@ -90,7 +92,7 @@ std::vector<render::TextureScene> FramePresenter::textureScenes(bool showingMovi
   PlaySession* play = deps_.flow.playing();
   if (!showingMovie && play != nullptr) {
     // HD scenery's background pass: what the scroll uncovered, before the scene pass reads it.
-    if (const auto hdPass = play->scene().hdSceneryScene()) {
+    if (const auto hdPass = play->scene().parts().view.drawers.hdSceneryScene()) {
       scenes.push_back(*hdPass);
     }
     deps_.figures.followPartner(*play, deps_.files, deps_.platform);

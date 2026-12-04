@@ -10,6 +10,8 @@
 #include <string_view>
 #include <utility>
 
+#include "field/scene/FieldParts.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -36,7 +38,7 @@ const assets::MapToilet* toiletOf(const assets::MapTable* table, std::string_vie
 } // namespace
 
 FieldToilet::FieldToilet(session::GameSession& session,
-                         const session::FieldItemsAdapter& fieldItems, FieldScene& scene)
+                         const session::FieldItemsAdapter& fieldItems, FieldFeature& scene)
     : session_{&session}, fieldItems_{&fieldItems}, scene_{&scene} {}
 
 float FieldToilet::frames(std::int32_t count) const {
@@ -57,7 +59,7 @@ bool FieldToilet::checkCell() {
   const game::field::ExtraToilet* extra = field.extraToiletAt(cell);
   extraPoints_ = extra != nullptr ? std::optional{extra->points()} : std::nullopt;
   const assets::MapToilet* toilet =
-      extraPoints_ ? &*extraPoints_ : toiletOf(scene_->mapTable(), field.mapId());
+      extraPoints_ ? &*extraPoints_ : toiletOf(scene_->queries().mapTable(), field.mapId());
   if (rules == nullptr || toilet == nullptr) {
     core::logDebug("[port:toilet] checkMapInteraction (tamer.c:689): toilet cell ({}, {}): no "
                    "toilet walk {}, the partner goes where it stands",
@@ -91,7 +93,7 @@ void FieldToilet::goNow() {
 }
 
 void FieldToilet::finish() {
-  scene_->playPartnerClip(std::nullopt);
+  scene_->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   scene_->field().holdForCare(false);
   step_ = Step::None;
   rules_ = nullptr;
@@ -114,15 +116,15 @@ bool FieldToilet::tick(float seconds) {
     return false;
   case Step::ToSecond:
     if (!field.partnerWalking()) {
-      scene_->playPartnerClip(rules_->partnerClip);
+      scene_->parts().actors.partnerSceneClip.playPartnerClip(rules_->partnerClip);
       step_ = Step::Going;
     }
     return false;
   case Step::Going:
     // Sub state 3: handleToilet once the clip ends; the camera goes back to the player.
-    if (scene_->partnerClipFinished()) {
+    if (scene_->parts().actors.partnerSceneClip.partnerClipFinished()) {
       session_->useToilet();
-      scene_->playPartnerClip(std::nullopt);
+      scene_->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
       field.panCameraByScript(field.player().position, frames(rules_->cameraFrames));
       field.walkPartnerTo(first_, scene::Motion::Walk);
       step_ = Step::Back;

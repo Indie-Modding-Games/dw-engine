@@ -13,6 +13,7 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -80,14 +81,14 @@ void CoopPeerSync::forget(const CoopPeer& peer, PlaySession* play) {
 // A battle under way may fight with a partner of theirs: those bodies go when it ends.
 void CoopPeerSync::dropBodies(PlaySession& play, game::field::PlayerId gone) {
   const bool battling = play.battleScreen().active();
-  for (const game::field::PlayerId id : play.scene().coopPlayers()) {
+  for (const game::field::PlayerId id : play.scene().parts().coop.coopViews.coopPlayers()) {
     if (ctx_.lobby.isHost() && id != gone) {
       continue;
     }
     if (battling) {
       ctx_.state.leftBodies.insert(id);
     } else {
-      play.scene().removeCoopPlayer(id);
+      play.scene().parts().coop.coopBodies.removeCoopPlayer(id);
     }
   }
 }
@@ -152,7 +153,7 @@ void CoopPeerSync::clearAfterGame(PlaySession* play) {
     ctx_.state.leftBodies.clear();
   } else if (!ctx_.state.leftBodies.empty() && !play->battleScreen().active()) {
     for (const game::field::PlayerId id : ctx_.state.leftBodies) {
-      play->scene().removeCoopPlayer(id);
+      play->scene().parts().coop.coopBodies.removeCoopPlayer(id);
     }
     ctx_.state.leftBodies.clear();
   }
@@ -313,17 +314,19 @@ bool CoopPeerSync::attach(CoopPeer& peer, PlaySession& play) {
   // In free roam the host's field holds only the guests on its map (#450).
   if (ctx_.state.hostWorld && !ctx_.state.hostWorld->bodyWanted(peer.id, field.mapId())) {
     if (field.player(peer.id) && !play.battleScreen().active()) {
-      play.scene().removeCoopPlayer(peer.id);
+      play.scene().parts().coop.coopBodies.removeCoopPlayer(peer.id);
     }
     return false;
   }
   const bool partnerMissing =
       !peer.partner.empty() &&
-      (!field.partner(peer.id) || play.scene().coopPartnerSpecies(peer.id) != peer.partner);
+      (!field.partner(peer.id) ||
+       play.scene().parts().coop.coopBodies.coopPartnerSpecies(peer.id) != peer.partner);
   if (field.player(peer.id) && !partnerMissing) {
     return false;
   }
-  if (auto added = play.scene().addCoopGuest(peer.id, peer.partner); !added) {
+  if (auto added = play.scene().parts().coop.coopBodies.addCoopGuest(peer.id, peer.partner);
+      !added) {
     core::logError("coop: could not add player {} to the field: {}", peer.id,
                    added.error().message);
     peer.attachFailed = &play;

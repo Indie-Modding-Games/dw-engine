@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <string_view>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "partner_walk_up.hpp"
 
 namespace dwe::app {
@@ -44,17 +44,17 @@ public:
   void update(bool fieldIdle);
 
   // One tick while the scene plays; true on the tick the partner is praised or scolded.
-  bool tick(FieldScene& scene, float seconds, const session::FieldItemsAdapter& fieldItems);
+  bool tick(FieldFeature& scene, float seconds, const session::FieldItemsAdapter& fieldItems);
 
 private:
   void call(bool scold);
   enum class Step : std::uint8_t { None, Walk, Gesture, Answer };
 
   // The partner is beside the player: the sounds and the clips start.
-  void gesture(FieldScene& scene, const session::FieldItemsRules* rules);
+  void gesture(FieldFeature& scene, const session::FieldItemsRules* rules);
   // handlePraiseScold.
   void apply();
-  void finish(FieldScene& scene);
+  void finish(FieldFeature& scene);
 
   session::GameSession* session_;
   ui::Ui* ui_;

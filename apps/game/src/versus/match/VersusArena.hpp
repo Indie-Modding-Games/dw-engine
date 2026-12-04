@@ -11,7 +11,7 @@
 #include <span>
 
 #include "core/display/GraphicsOptions.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "versus/match/VersusArenaDesc.hpp"
 #include "versus/match/VersusArenaState.hpp"
 #include "versus/match/VersusFlowDesc.hpp"
@@ -24,8 +24,8 @@ namespace dwe::app {
 // moving, turning and animating as the battle has it, the techniques' effects, the statuses and
 // hit sparks over them, and the arena's camera following them (the tournament's: the versus
 // overlay runs the same camera code). It draws on a field scene of its own, the one the battles of
-// the story are drawn on (field_scene.hpp, battle_scene_view.hpp), and shows the battle the flow
-// plays: it decides nothing of it.
+// the story are drawn on (field/FieldFeature.hpp, battle_scene_view.hpp), and shows the battle the
+// flow plays: it decides nothing of it.
 //
 // Around each battle it shows what the original does, at its 20 frames a second while the flow
 // holds the battle (presenting()): the fighters' entrance (vs_intro.c: VS__runIntro, the
@@ -66,7 +66,7 @@ public:
   }
   // Whether the score screen shows over a black screen (the arena hidden).
   [[nodiscard]] bool scoring() const { return state_.show.scoring; }
-  [[nodiscard]] FieldScene& scene() { return *state_.world.scene; }
+  [[nodiscard]] FieldFeature& scene() { return *state_.world.scene; }
   // Once per game tick: the fighters' clips run on.
   void tick(double seconds);
   // Once per drawn frame, before the scene is drawn: alpha between the last two ticks.
@@ -74,7 +74,7 @@ public:
 
 private:
   VersusArena(VersusArenaDesc desc, std::unique_ptr<ruleset::GameClock> clock,
-              std::unique_ptr<FieldScene> scene);
+              std::unique_ptr<FieldFeature> scene);
 
   VersusArenaState state_;
 };

@@ -44,7 +44,7 @@ struct AutotestCondition {
   // A setting with this value (setting: {battle.phase: end}), as expect_setting reads it.
   std::optional<std::pair<std::string, std::string>> setting;
   // The model the partner is drawn with (partner_model: digimon/species_b/model), as
-  // FieldScene::partnerModel gives it.
+  // SpeciesModels::partnerModel gives it.
   std::optional<std::string> partnerModel;
 };
 

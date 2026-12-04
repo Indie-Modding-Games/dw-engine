@@ -7,7 +7,7 @@
 #include <dwe/session/tournament_adapter.hpp>
 
 #include "battle/screen/BattleScreen.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"
 #include "tournament_match_screen.hpp"
@@ -58,27 +58,27 @@ public:
     return parts_.champion.show ? static_cast<float>(parts_.champion.show->blackout()) : 0.0F;
   }
   // Once per engine tick: the match's show runs at the original's 20 frames a second.
-  void tick(double seconds, BattleScreen& battle, FieldScene& scene);
+  void tick(double seconds, BattleScreen& battle, FieldFeature& scene);
   // Takes the story's Tournament screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request, session::StoryScenes& scenes,
-            FieldScene& scene);
+            FieldFeature& scene);
   // Whether a match of the tournament is on the battle screen: its outcome is the tournament's.
   [[nodiscard]] bool matchRunning() const { return parts_.flow.matchRunning; }
   // A match's outcome, once its battle screen closed.
   void matchOver(game::battle::Outcome outcome);
   // Starts the next match or ends the tournament.
-  void update(session::StoryScenes& scenes, BattleScreen& battle, FieldScene& scene);
+  void update(session::StoryScenes& scenes, BattleScreen& battle, FieldFeature& scene);
 
 private:
-  void end(session::StoryScenes& scenes, FieldScene& scene);
+  void end(session::StoryScenes& scenes, FieldFeature& scene);
   // STD_setCameraOrbit follows the fighters while a match runs; between them it stays.
-  void followFight(BattleScreen& battle, FieldScene& scene);
+  void followFight(BattleScreen& battle, FieldFeature& scene);
   // The board, the champion or the end once no match is due; false when a match is.
-  bool betweenMatches(session::StoryScenes& scenes, FieldScene& scene);
+  bool betweenMatches(session::StoryScenes& scenes, FieldFeature& scene);
   // The next match: its intro, or the fight at once.
-  void startNextMatch(session::StoryScenes& scenes, BattleScreen& battle, FieldScene& scene);
+  void startNextMatch(session::StoryScenes& scenes, BattleScreen& battle, FieldFeature& scene);
   // STD_runMatch after the intro: the battle with both fighters where the intro left them.
-  void startMatch(session::StoryScenes& scenes, BattleScreen& battle, FieldScene& scene);
+  void startMatch(session::StoryScenes& scenes, BattleScreen& battle, FieldFeature& scene);
 
   TournamentParts parts_;
 };
