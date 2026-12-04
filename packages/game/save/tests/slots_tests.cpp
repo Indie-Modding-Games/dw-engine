@@ -1,5 +1,5 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/slots.hpp>

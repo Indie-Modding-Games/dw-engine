@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreMath.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 
 #include <cstdint>
 #include <span>

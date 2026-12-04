@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FileSystem.hpp>
 #include <VideoPicture.hpp>
 #include <Y4mReader.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <cstddef>
 #include <memory>

@@ -24,11 +24,11 @@ with the same readers the game uses, so a pack that passes validation is a pack 
 - The `api` of each `pack.yaml`, with the game's manifest reader (`MAJOR.x` or `MAJOR.MINOR`; otherwise the pack is
   not mounted) and with the same compatibility check the game does (`assets::checkPackApi`): a different major
   version or a minor version newer than the engine's is a problem in the `pack.yaml`.
-- Each `.glb` model with `parseModel` (`packages/engine/assets/src/model_data.cpp`): nodes, a single skin, joints and
+- Each `.glb` model with `parseModel` (`packages/engine/assets/src/ModelData.cpp`): nodes, a single skin, joints and
   the weights of each vertex (which add up to 1 and name joints of the skin), embedded PNG images and the `extras` of
   each clip (`readClipExtras`: `ticksPerSecond`, `tickCount`, `loops`, `rootMotionNode`...).
-- Each `map/<id>/data.yaml` with `parseMapDocument` (`packages/engine/assets/src/map_document.cpp`).
-- `data/maps.yaml` with `parseMapTable` (`packages/engine/assets/src/map_table.cpp`).
+- Each `map/<id>/data.yaml` with `parseMapDocument` (`packages/engine/assets/src/MapDocument.cpp`).
+- `data/maps.yaml` with `parseMapTable` (`packages/engine/assets/src/MapTable.cpp`).
 - `data/digimon.yaml`, `data/raise.yaml`, `data/moves.yaml` and `data/evolution.yaml` with their readers
   (`parseDigimonTable`, `parseRaiseTable`, `parseMoveTable` and `parseEvolutionTable`, in `packages/engine/assets/src/`).
 - The data tables are read the way the game reads them: composed entry by entry with those of the packs below
@@ -37,7 +37,7 @@ with the same readers the game uses, so a pack that passes validation is a pack 
 - `data/items.yaml`, `data/item_effects.yaml`, `data/shops.yaml` and `data/new_game_stats.yaml` with their readers
   (`parseItemTable`, `parseItemEffectTable`, `parseShopTable` and `parseNewGameStats`, in `packages/engine/assets/src/`).
 - The texts, `localization/<language>/*.yaml` and `text/<language>/*.yaml`, with `parseTextTable`
-  (`packages/engine/assets/src/text_table.cpp`).
+  (`packages/engine/assets/src/TextTable.cpp`).
 
 Both YAML readers are strict: an extra or missing key makes the document fail even if it meets its schema. Each
 failure comes out as a problem with the file, the asset ID and the reason
@@ -50,13 +50,13 @@ failure comes out as a problem with the file, the asset ID and the reason
 | `pack.yaml` manifest | `packages/content/schemas/pack.schema.json`, [VFS](vfs.md) | Both | `id`, `version`, `layer: mods` and `dependencies` with `base` and `min_version`. Optional: `api` (`1.x` or `1.3`), the Lua API version that the pack's scripts require |
 | Asset ID rules | [VFS](vfs.md#asset-ids) | Both | The ID is the path without the extension; a file that does not give a valid ID makes the pack fail |
 | Layers and priority | [VFS](vfs.md) | Both | A `mods` pack wins over `base` by ID |
-| Content IDs and entry-based tables | [VFS](vfs.md#tables-by-entries), `packages/engine/assets/include/dwe/assets/content_id.hpp` | Both | The originals are named as before (`agum`, `twna01`); what a pack adds is named `<pack id>:<name>` and its assets go in `<type>/<pack id>/<name>/`. A table in a pack replaces, by `id`, the entries of those below and adds the new ones; a whole table (an edited copy of the base one) gives the same table as before |
+| Content IDs and entry-based tables | [VFS](vfs.md#tables-by-entries), `packages/engine/assets/src/ContentId.hpp` | Both | The originals are named as before (`agum`, `twna01`); what a pack adds is named `<pack id>:<name>` and its assets go in `<type>/<pack id>/<name>/`. A table in a pack replaces, by `id`, the entries of those below and adds the new ones; a whole table (an edited copy of the base one) gives the same table as before |
 | Digimon IDs | `apps/dwx/src/asset_names.cpp` (`digimonSlug`) | Studio | `SPCA` → `digimon/spca/...` |
 | Map IDs | `apps/dwx/src/asset_names.cpp`, from `MAP_ENTRIES` | Editor | The map folder is the first `MAP_ENTRIES` record that names the file |
 | `.glb` model | `packages/formats/src/model/gltf.cpp` (`writeModelGlb`), [models](../formats/models.md) | Studio | `bone_NN` nodes, a rigid skin, axes `(x, -y, -z)`, scale 4096 = 1 |
-| Animations | `packages/formats/src/model/animation.cpp`, [models](../formats/models.md#animations) | Studio | `anim_NN` with NN the id, one frame per tick at 20 per second, root motion on bone 0 and `extras` (`id`, `frameCount`, `hasScale`, `ticksPerSecond`, `tickCount`, `endsInLoop`, `rootMotionNode`, `loops`, `textureMoves`, `sounds`). The engine reads them in `packages/engine/assets/src/model_data.cpp` (`parseModel`, which calls `readClipExtras`) |
+| Animations | `packages/formats/src/model/animation.cpp`, [models](../formats/models.md#animations) | Studio | `anim_NN` with NN the id, one frame per tick at 20 per second, root motion on bone 0 and `extras` (`id`, `frameCount`, `hasScale`, `ticksPerSecond`, `tickCount`, `endsInLoop`, `rootMotionNode`, `loops`, `textureMoves`, `sounds`). The engine reads them in `packages/engine/assets/src/ModelData.cpp` (`parseModel`, which calls `readClipExtras`) |
 | Model contract | `packages/content/schemas/model_contract.schema.json`, `digimon/<slug>/contract.yaml` | Studio | What `dwx validate` requires of a model that replaces the original |
-| Map table `data/maps.yaml` | `packages/content/schemas/maps.schema.json`, `packages/engine/assets/src/map_table.cpp` | Editor | The editor only reads it, and only uses `maps[].index` and `maps[].id`; it does not write it. The engine's reader is strict about keys: an extra or missing key makes the table fail |
+| Map table `data/maps.yaml` | `packages/content/schemas/maps.schema.json`, `packages/engine/assets/src/MapTable.cpp` | Editor | The editor only reads it, and only uses `maps[].index` and `maps[].id`; it does not write it. The engine's reader is strict about keys: an extra or missing key makes the table fail |
 | Tables `data/digimon.yaml`, `data/skeletons.yaml` and `data/items.yaml` | `packages/content/schemas/digimon.schema.json`, `skeletons.schema.json`, `items.schema.json` | Editor | The editor reads them |
 | Map `data.yaml` | `packages/content/schemas/map.schema.json`, `packages/formats/src/map/map_yaml.cpp` (`mapToYaml`) | Editor | Fields, and also **the exact text**: the editor writes with the same rules as `emitYaml` (`packages/engine/core/src/CoreYaml.cpp`) |
 | Map backgrounds | [maps](../formats/maps.md) | Editor | `background_day.png`, `background_dusk.png`, `background_night.png` or `background_paletteN.png` |

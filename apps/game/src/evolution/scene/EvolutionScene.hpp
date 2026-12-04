@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/fishing_adapter.hpp>

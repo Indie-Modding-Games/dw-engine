@@ -1,5 +1,5 @@
+#include <ContentId.hpp>
 #include <CoreLog.hpp>
-#include <dwe/assets/content_id.hpp>
 #include <dwe/session/story_npcs.hpp>
 
 #include <cstddef>

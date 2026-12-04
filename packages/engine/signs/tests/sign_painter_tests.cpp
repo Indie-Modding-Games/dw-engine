@@ -1,9 +1,9 @@
+#include <FileSystem.hpp>
+#include <MapImages.hpp>
 #include <MapSigns.hpp>
 #include <SignFont.hpp>
 #include <SignsSignPainter.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

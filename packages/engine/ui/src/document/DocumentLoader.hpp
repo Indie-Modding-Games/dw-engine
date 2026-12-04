@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/asset_id.hpp>
 
 #include <string>
 #include <string_view>

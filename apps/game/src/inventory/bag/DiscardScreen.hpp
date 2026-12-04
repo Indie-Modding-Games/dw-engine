@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <DigimonTable.hpp>
 #include <InputState.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/discard_menu.hpp>
 #include <dwe/session/story_scenes.hpp>

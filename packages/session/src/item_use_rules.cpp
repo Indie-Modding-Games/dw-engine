@@ -1,5 +1,5 @@
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <ContentId.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/item_use_rules.hpp>
 #include <dwe/session/messages.hpp>
 

@@ -2,7 +2,7 @@
 
 // A row of NPCs on a test map, and the roster of a co-op host and two guests.
 
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/field/npcs.hpp>
 
 #include <doctest/doctest.h>

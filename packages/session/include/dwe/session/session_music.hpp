@@ -1,9 +1,9 @@
 #pragma once
 
+#include <AssetsMusic.hpp>
 #include <Audio.hpp>
 #include <SoundFont.hpp>
-#include <dwe/assets/music.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/jukebox.hpp>
 

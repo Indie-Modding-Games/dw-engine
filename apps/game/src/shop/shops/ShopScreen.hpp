@@ -2,8 +2,8 @@
 
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
 #include <InputState.hpp>
-#include <dwe/assets/digimon_table.hpp>
 
 #include "ShopController.hpp"
 #include "ShopFlow.hpp"

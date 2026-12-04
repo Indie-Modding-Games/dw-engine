@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/assets/dev_asset_sources.hpp>
+#include <DevAssetSources.hpp>
 
 #include <filesystem>
 #include <optional>

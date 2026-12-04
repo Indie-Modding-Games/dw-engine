@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
+#include <ContentId.hpp>
 #include <CoreLog.hpp>
 #include <MapSigns.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>

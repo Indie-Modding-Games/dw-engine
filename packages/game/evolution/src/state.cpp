@@ -1,4 +1,4 @@
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/evolution/messages.hpp>
 #include <dwe/game/evolution/state.hpp>
 #include <dwe/game/evolution/tables.hpp>

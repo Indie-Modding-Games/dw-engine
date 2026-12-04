@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FileSystem.hpp>
 #include <Platform.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/content/user_data.hpp>
 
 #include <cstdlib>

@@ -3,8 +3,8 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/session/battle_adapter.hpp>

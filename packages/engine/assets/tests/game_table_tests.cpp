@@ -1,10 +1,10 @@
+#include <DigimonTable.hpp>
+#include <EvolutionTable.hpp>
 #include <ExtractedContentPacks.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <MoveTable.hpp>
+#include <RaiseTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,4 +1,4 @@
-#include <dwe/assets/fishing_table.hpp>
+#include <FishingTable.hpp>
 #include <dwe/game/inventory/stacking.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/game_session.hpp>

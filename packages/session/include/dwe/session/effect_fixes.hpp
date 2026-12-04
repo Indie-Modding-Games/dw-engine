@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/effect_script.hpp>
+#include <EffectScript.hpp>
 
 #include <string_view>
 

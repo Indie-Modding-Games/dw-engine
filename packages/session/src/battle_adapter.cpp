@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <SpeciesExtra.hpp>
 #include <VersusProtocol.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/game/battle/messages.hpp>
 #include <dwe/game/battle/strategies.hpp>

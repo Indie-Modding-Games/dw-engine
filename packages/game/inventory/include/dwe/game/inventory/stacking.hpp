@@ -1,7 +1,7 @@
 #pragma once
 
+#include <ItemTable.hpp>
 #include <RulesetStrategy.hpp>
-#include <dwe/assets/item_table.hpp>
 
 #include <cstdint>
 #include <memory>

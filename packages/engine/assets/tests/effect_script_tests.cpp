@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/effect_script.hpp>
+#include <EffectScript.hpp>
 
 #include <doctest/doctest.h>
 

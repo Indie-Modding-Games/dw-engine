@@ -1,7 +1,7 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/items.hpp>
 #include <dwe/game/battle/player_retreat.hpp>

@@ -2,8 +2,8 @@
 
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/pack_manifest.hpp>
+#include <MapTable.hpp>
+#include <PackManifest.hpp>
 #include <dwe/formats/map/map_file.hpp>
 #include <dwe/formats/map/map_yaml.hpp>
 #include <dwe/formats/script/disassembly.hpp>

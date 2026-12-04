@@ -1,8 +1,8 @@
 #pragma once
 
+#include <ModelData.hpp>
 #include <RhiBindless.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/model_data.hpp>
 
 #include <glm/vec3.hpp>
 

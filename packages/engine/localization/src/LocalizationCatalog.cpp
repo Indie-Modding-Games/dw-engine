@@ -1,9 +1,9 @@
 #include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
+#include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/text_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <TextTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <charconv>

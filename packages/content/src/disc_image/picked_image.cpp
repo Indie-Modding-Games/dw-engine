@@ -1,6 +1,6 @@
 #include <CoreMessage.hpp>
+#include <FileSystem.hpp>
 #include <PlatformFileCopy.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/content/picked_image.hpp>
 
 #include <algorithm>

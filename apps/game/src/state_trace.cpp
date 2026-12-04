@@ -1,6 +1,6 @@
 #include "state_trace.hpp"
 
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <cmath>
 #include <format>

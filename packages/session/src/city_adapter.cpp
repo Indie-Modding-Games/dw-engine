@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/city_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>
 

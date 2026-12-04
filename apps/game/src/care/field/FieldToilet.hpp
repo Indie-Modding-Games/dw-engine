@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <MapTable.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/game_session.hpp>

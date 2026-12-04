@@ -1,12 +1,12 @@
 #pragma once
 
+#include <CardTable.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/fishing_table.hpp>
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/move_table.hpp>
+#include <DigimonTable.hpp>
+#include <FishingTable.hpp>
+#include <ItemEffectTable.hpp>
+#include <ItemTable.hpp>
+#include <MoveTable.hpp>
 #include <dwe/game/evolution/tables.hpp>
 #include <dwe/session/session_system.hpp>
 

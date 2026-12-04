@@ -1,10 +1,10 @@
 #pragma once
 
 #include <MapRenderer.hpp>
+#include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <memory>

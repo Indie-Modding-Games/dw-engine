@@ -3,7 +3,7 @@
 #include <AnimationPlayer.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <cstdint>

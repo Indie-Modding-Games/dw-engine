@@ -5,7 +5,7 @@
 #include <AnimationPlayer.hpp>
 #include <FixedStep.hpp>
 #include <GameClock.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 
 #include <doctest/doctest.h>
 

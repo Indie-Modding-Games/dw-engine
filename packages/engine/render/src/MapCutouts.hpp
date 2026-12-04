@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreMath.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/map_images.hpp>
+#include <IndexedImage.hpp>
+#include <MapImages.hpp>
 
 #include <array>
 #include <cstddef>

@@ -1,7 +1,7 @@
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/field.hpp>
 

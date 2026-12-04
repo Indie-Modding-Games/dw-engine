@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <DigimonTable.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/session/battle_effects.hpp>

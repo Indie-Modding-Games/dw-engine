@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <ModelData.hpp>
 #include <RenderCamera.hpp>
 #include <RenderDrawer.hpp>
 #include <Renderer.hpp>
@@ -10,7 +11,6 @@
 #include <SlotMap.hpp>
 #include <TextureUpscaleJob.hpp>
 #include <UpscaleCache.hpp>
-#include <dwe/assets/model_data.hpp>
 
 #include <array>
 #include <cstddef>

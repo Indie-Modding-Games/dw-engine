@@ -1,4 +1,4 @@
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/game/battle/messages.hpp>
 

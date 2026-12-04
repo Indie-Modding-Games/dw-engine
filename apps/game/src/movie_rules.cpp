@@ -1,7 +1,7 @@
 #include "movie_rules.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <array>
 #include <initializer_list>

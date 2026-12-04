@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <ItemTable.hpp>
 #include <dwe/session/map_head_lines.hpp>
 #include <dwe/session/session_system.hpp>
 

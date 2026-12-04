@@ -1,7 +1,7 @@
 #include "game_table_document.hpp"
 
-#include <dwe/assets/messages.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsMessages.hpp>
+#include <VirtualFileSystem.hpp>
 
 namespace dwe::assets {
 

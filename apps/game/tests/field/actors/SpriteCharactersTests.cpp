@@ -2,8 +2,8 @@
 // maps draw as sprites, where their models stand, and which sprites the models replace.
 
 #include <MapCamera.hpp>
+#include <MapDocument.hpp>
 #include <RenderMapLayers.hpp>
-#include <dwe/assets/map_document.hpp>
 
 #include <doctest/doctest.h>
 

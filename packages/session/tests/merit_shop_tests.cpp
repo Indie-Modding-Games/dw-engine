@@ -1,5 +1,5 @@
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <CardTable.hpp>
+#include <ItemTable.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

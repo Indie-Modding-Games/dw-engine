@@ -3,7 +3,7 @@
 // engine»).
 
 #include <MapCutouts.hpp>
-#include <dwe/assets/map_images.hpp>
+#include <MapImages.hpp>
 
 #include <doctest/doctest.h>
 

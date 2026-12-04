@@ -1,8 +1,8 @@
 #pragma once
 
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
 #include <ModelRenderer.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
 
 #include <cstdint>
 #include <map>

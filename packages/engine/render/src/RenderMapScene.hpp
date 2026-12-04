@@ -1,10 +1,10 @@
 #pragma once
 
+#include <AssetsMapPatch.hpp>
 #include <CoreError.hpp>
 #include <MapCamera.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/map_patch.hpp>
+#include <MapDocument.hpp>
+#include <MapImages.hpp>
 
 #include <cstddef>
 #include <cstdint>

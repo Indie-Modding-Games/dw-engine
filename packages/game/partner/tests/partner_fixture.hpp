@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FileSystem.hpp>
 #include <GameClock.hpp>
 #include <Ruleset.hpp>
 #include <StandInBasePacks.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/partner/rules.hpp>
 #include <dwe/game/partner/species.hpp>

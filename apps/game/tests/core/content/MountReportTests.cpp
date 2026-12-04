@@ -1,8 +1,8 @@
 // What the load report computes besides the mount (D11): the essential species of the game's own
 // packs and the mod maps' spawns of species that are not installed.
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

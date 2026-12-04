@@ -1,7 +1,7 @@
+#include <AssetId.hpp>
+#include <DigimonTable.hpp>
 #include <RulesetRandom.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/game/partner/species.hpp>
 #include <dwe/sim/headless_session.hpp>

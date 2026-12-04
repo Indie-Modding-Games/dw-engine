@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
 #include <RenderSceneLight.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <array>

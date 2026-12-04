@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/story/script_motion.hpp>
 
 #include <algorithm>

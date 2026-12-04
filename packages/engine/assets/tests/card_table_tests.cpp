@@ -1,4 +1,4 @@
-#include <dwe/assets/card_table.hpp>
+#include <CardTable.hpp>
 
 #include <doctest/doctest.h>
 

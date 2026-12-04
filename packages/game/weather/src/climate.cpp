@@ -1,6 +1,6 @@
+#include <AssetId.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/weather/climate.hpp>
 
 #include <algorithm>

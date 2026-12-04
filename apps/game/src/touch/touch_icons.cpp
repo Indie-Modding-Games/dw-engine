@@ -1,9 +1,9 @@
 #include "touch_icons.hpp"
 
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <ImageReference.hpp>
-#include <dwe/assets/asset_id.hpp>
 
 #include <algorithm>
 #include <cstddef>

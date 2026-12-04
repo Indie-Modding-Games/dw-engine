@@ -2,9 +2,9 @@
 
 #include <CoreYaml.hpp>
 #include <MapCamera.hpp>
+#include <MapDocument.hpp>
 #include <RenderMapLayers.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <cmath>
 #include <utility>

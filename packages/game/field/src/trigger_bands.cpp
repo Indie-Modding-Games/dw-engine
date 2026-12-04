@@ -1,9 +1,9 @@
+#include <AssetId.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <MapDocument.hpp>
+#include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/field/trigger_bands.hpp>
 
 #include <array>

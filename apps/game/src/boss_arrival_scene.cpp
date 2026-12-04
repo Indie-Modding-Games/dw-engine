@@ -1,10 +1,10 @@
 #include "boss_arrival_scene.hpp"
 
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <MapDocument.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/story/story_ports.hpp>
 

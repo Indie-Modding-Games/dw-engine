@@ -1,9 +1,9 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
 #include <UiSkin.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>

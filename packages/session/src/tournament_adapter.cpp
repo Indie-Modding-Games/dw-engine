@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/game/story/medals.hpp>
 #include <dwe/game/story/story_runner.hpp>
 #include <dwe/session/cards_adapter.hpp>

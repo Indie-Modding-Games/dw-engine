@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/simulation.hpp>
 #include <dwe/game/evolution/state.hpp>

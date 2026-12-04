@@ -1,10 +1,10 @@
+#include <AssetsLuaApi.hpp>
+#include <CatalogCache.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/assets/CatalogCache.hpp>
-#include <dwe/assets/dev_pack_selection.hpp>
-#include <dwe/assets/lua_api.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <DevPackSelection.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/content/team_packs.hpp>
 

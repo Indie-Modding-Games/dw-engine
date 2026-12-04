@@ -3,7 +3,7 @@
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 

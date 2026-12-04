@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/game/story/partner_routines.hpp>
 #include <dwe/game/story/screen_history.hpp>
 #include <dwe/game/story/story_battle.hpp>

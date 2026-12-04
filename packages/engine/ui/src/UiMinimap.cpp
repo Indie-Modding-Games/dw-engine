@@ -1,6 +1,6 @@
 #include <CoreCollisionTriggers.hpp>
+#include <MapDocument.hpp>
 #include <UiMinimap.hpp>
-#include <dwe/assets/map_document.hpp>
 
 #include <algorithm>
 #include <array>

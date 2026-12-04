@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/game/save/autosave.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/save/settings.hpp>

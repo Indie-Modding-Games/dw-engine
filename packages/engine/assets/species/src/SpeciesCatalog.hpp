@@ -1,11 +1,11 @@
 #pragma once
 
+#include <AssetsOriginalSpeciesTables.hpp>
 #include <CatalogNote.hpp>
 #include <CoreError.hpp>
 #include <SpeciesDefinition.hpp>
 #include <SpeciesHandle.hpp>
-#include <dwe/assets/OriginalSpeciesTables.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <functional>
 #include <map>

@@ -4,13 +4,13 @@
 // input that drives it.
 
 #include <ActionMap.hpp>
+#include <FileSystem.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <LogRing.hpp>
 #include <PlatformEvents.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

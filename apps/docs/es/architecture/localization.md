@@ -7,7 +7,7 @@ cambia sin reiniciar.
 ## Dónde vive
 
 `packages/engine/localization`, en la capa de **sistemas**, junto a `assets`, del que depende (y de `core`). La lectura y la
-comprobación de las tablas (`dwe/assets/text_table.hpp`) están en `assets`.
+comprobación de las tablas (`TextTable.hpp`) están en `assets`.
 
 - Tiene que estar por debajo de `ui` y `script` (servicios), que la usan, y al alcance de `packages/game/*`, que podrá pedir
   textos sin conocer la UI. Por eso no puede ser un servicio.

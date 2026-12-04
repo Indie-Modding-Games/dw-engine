@@ -1,12 +1,12 @@
 #include "present/MenuFigures.hpp"
 
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <Platform.hpp>
 #include <Ui.hpp>
 #include <UiRenderer.hpp>
 #include <UpscaleCache.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/partner/field_animation.hpp>
 
 #include <cstdlib>

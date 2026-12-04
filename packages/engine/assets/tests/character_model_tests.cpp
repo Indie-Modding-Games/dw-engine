@@ -1,5 +1,5 @@
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <CharacterModel.hpp>
+#include <ModelData.hpp>
 
 #include <doctest/doctest.h>
 

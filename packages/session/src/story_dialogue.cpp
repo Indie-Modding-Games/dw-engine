@@ -1,7 +1,7 @@
 #include <ApiRegistry.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_dialogue.hpp>
 #include <dwe/session/story_lua.hpp>

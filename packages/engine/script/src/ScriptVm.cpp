@@ -1,8 +1,8 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FileSystem.hpp>
 #include <ScriptApiVersion.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <sol/sol.hpp>
 

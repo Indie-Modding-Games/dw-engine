@@ -1,8 +1,8 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <InputState.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/session/item_keeper.hpp>
 
 #include <string_view>

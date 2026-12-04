@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <ItemTable.hpp>
 #include <Ruleset.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/item_table.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/game/inventory/rules.hpp>
 #include <dwe/game/inventory/stacking.hpp>

@@ -1,10 +1,10 @@
 #pragma once
 
+#include <AssetId.hpp>
+#include <AssetsImage.hpp>
+#include <AssetsTexture.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/texture.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <bit>

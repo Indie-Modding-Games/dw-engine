@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <filesystem>
 #include <string>

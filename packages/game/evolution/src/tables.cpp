@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/evolution/messages.hpp>
 #include <dwe/game/evolution/tables.hpp>
 

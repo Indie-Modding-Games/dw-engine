@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
+#include <AssetsPngOnlyImages.hpp>
 #include <CoreYaml.hpp>
 #include <UiTextFont.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/png_only_images.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cstddef>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/clip_motion.hpp>
+#include <ClipMotion.hpp>
 
 namespace dwe::game::battle {
 

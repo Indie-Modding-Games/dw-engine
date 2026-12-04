@@ -1,13 +1,13 @@
 #include "field/battle/FieldFighters.hpp"
 
+#include <AssetId.hpp>
+#include <ContentId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/grid.hpp>
 #include <dwe/game/field/rules.hpp>

@@ -102,16 +102,16 @@ copiar el mapa ([parches](../formats/maps.md#parches)).
 ## Tablas por entradas
 
 Las tablas de contenido no se sustituyen enteras: se **componen entrada a entrada**, para que un mod añada un Digimon
-o un mapa sin copiar la tabla (`readComposedTable`, `packages/engine/assets/include/dwe/assets/table_composition.hpp`). Hay seis
+o un mapa sin copiar la tabla (`readComposedTable`, `packages/engine/assets/src/TableComposition.hpp`). Hay seis
 clases de tabla: Digimon, raise, mapas, objetos, técnicas y evolución (`composedTableKinds`,
-`packages/engine/assets/include/dwe/assets/table_kinds.hpp`). De cada clase se componen su tabla de siempre (`data/digimon`,
+`packages/engine/assets/src/AssetsTableKinds.hpp`). De cada clase se componen su tabla de siempre (`data/digimon`,
 `data/raise`, `data/maps`, `data/items`, `data/moves` y `data/evolution`) y cualquier otra que un ruleset nombre con
 el rol de la clase en sus `tables` (`raise: data/hard_raise`). El juego y `dwx validate` componen las mismas
 (`composedTablesOf`). El resto de assets sigue la regla de la pila: gana el de más arriba.
 
 ### IDs de contenido
 
-Cada entrada se nombra por su id de contenido (`ContentId`, `packages/engine/assets/include/dwe/assets/content_id.hpp`):
+Cada entrada se nombra por su id de contenido (`ContentId`, `packages/engine/assets/src/ContentId.hpp`):
 
 - **Originales:** su nombre estable de siempre, sin espacio de nombres (`species_a`, `twna01`). Es el que ya escribe
   `dwx extract` y leen las herramientas, así que no cambia.

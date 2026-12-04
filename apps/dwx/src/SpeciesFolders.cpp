@@ -1,7 +1,7 @@
 #include "SpeciesFolders.hpp"
 
+#include <AssetsOriginalSpeciesTables.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/OriginalSpeciesTables.hpp>
 
 #include <algorithm>
 #include <charconv>

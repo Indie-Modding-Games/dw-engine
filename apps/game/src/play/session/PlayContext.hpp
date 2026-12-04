@@ -4,7 +4,7 @@
 #include <DebugUi.hpp>
 #include <Renderer.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
 
 #include <filesystem>

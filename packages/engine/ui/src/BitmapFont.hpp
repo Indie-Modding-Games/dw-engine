@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/image.hpp>
 
 #include <cstddef>
 #include <map>

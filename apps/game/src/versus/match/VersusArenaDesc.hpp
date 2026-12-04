@@ -1,11 +1,11 @@
 #pragma once
 
 #include <Audio.hpp>
+#include <DigimonTable.hpp>
 #include <GameClock.hpp>
 #include <Renderer.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/session/tournament_adapter.hpp>
 
 #include <cstdint>

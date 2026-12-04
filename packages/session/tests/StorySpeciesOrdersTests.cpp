@@ -1,6 +1,6 @@
+#include <FileSystem.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/story/npc_orders.hpp>
 #include <dwe/session/story_lua.hpp>
 

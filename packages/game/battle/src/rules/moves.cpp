@@ -1,5 +1,5 @@
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/move_table.hpp>
+#include <EntryClass.hpp>
+#include <MoveTable.hpp>
 #include <dwe/game/battle/messages.hpp>
 #include <dwe/game/battle/moves.hpp>
 

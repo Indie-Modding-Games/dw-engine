@@ -3,7 +3,7 @@
 #include "coop/trades/CoopTradeBag.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <ItemTable.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 
 #include <algorithm>

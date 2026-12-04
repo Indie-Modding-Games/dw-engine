@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/assets/fishing_table.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <FishingTable.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/fishing/fishing.hpp>
 #include <dwe/game/fishing/rules.hpp>
 #include <dwe/game/inventory/stacking.hpp>

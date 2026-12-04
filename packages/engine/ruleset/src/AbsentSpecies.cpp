@@ -1,6 +1,6 @@
+#include <ContentId.hpp>
 #include <CoreLog.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/content_id.hpp>
 
 #include <algorithm>
 #include <iterator>

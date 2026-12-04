@@ -1,7 +1,7 @@
 #pragma once
 
 #include <EventBus.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <cstdint>
 #include <functional>

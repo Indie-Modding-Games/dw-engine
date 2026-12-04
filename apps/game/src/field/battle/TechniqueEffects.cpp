@@ -1,8 +1,8 @@
 #include "field/battle/TechniqueEffects.hpp"
 
 #include <MapCamera.hpp>
+#include <MapImages.hpp>
 #include <MapRenderer.hpp>
-#include <dwe/assets/map_images.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 
 #include <glm/geometric.hpp>

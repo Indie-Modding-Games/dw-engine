@@ -1,5 +1,5 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/story/story_runner.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>

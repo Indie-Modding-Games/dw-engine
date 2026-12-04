@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
+#include <FileSystem.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/runner.hpp>
 #include <dwe/sim/simulation.hpp>

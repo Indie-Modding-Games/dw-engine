@@ -1,7 +1,7 @@
 #include "text_extractors.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/assets/text_table.hpp>
+#include <TextTable.hpp>
 #include <dwe/formats/exe/memory_image.hpp>
 #include <dwe/formats/image/png.hpp>
 #include <dwe/formats/image/tim.hpp>

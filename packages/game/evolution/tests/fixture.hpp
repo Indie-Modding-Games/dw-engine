@@ -1,12 +1,12 @@
 #pragma once
 
 #include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
+#include <EvolutionTable.hpp>
+#include <FileSystem.hpp>
+#include <MoveTable.hpp>
+#include <RaiseTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/raise_table.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/rules.hpp>
 #include <dwe/game/evolution/tables.hpp>

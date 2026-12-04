@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/move_table.hpp>
+#include <DigimonTable.hpp>
+#include <MoveTable.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/moves.hpp>

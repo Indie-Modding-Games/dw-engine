@@ -1,8 +1,8 @@
 #include <ActionMap.hpp>
+#include <DigimonTable.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
 #include <PlatformEvents.hpp>
-#include <dwe/assets/digimon_table.hpp>
 
 #include <doctest/doctest.h>
 

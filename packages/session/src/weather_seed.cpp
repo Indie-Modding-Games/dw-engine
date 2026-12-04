@@ -1,4 +1,4 @@
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/weather_seed.hpp>

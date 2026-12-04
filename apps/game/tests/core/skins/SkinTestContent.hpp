@@ -1,10 +1,10 @@
 #pragma once
 
+#include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
 #include <Ui.hpp>
 #include <UiSkin.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,6 +1,6 @@
+#include <AssetId.hpp>
 #include <RulesetMessages.hpp>
 #include <RulesetValues.hpp>
-#include <dwe/assets/asset_id.hpp>
 
 #include <algorithm>
 #include <cstddef>

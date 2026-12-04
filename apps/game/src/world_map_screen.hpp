@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Ui.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/script_warps.hpp>
 #include <dwe/screens/screen_settings.hpp>
 

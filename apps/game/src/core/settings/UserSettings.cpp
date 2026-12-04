@@ -2,9 +2,9 @@
 
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <Platform.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <format>
 #include <fstream>

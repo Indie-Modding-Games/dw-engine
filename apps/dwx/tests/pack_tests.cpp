@@ -1,4 +1,4 @@
-#include <dwe/assets/pak.hpp>
+#include <AssetsPak.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

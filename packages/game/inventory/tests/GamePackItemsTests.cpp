@@ -1,5 +1,5 @@
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <ItemEffectTable.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/inventory/item_effects.hpp>
 
 #include <doctest/doctest.h>

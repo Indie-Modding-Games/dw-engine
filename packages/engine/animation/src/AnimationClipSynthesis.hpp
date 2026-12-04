@@ -1,8 +1,8 @@
 #pragma once
 
+#include <AssetsPartnerClips.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/partner_clips.hpp>
+#include <ModelData.hpp>
 
 #include <cstdint>
 #include <functional>

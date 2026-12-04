@@ -3,9 +3,9 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
+#include <ItemTable.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/item_table.hpp>
 #include <dwe/game/shop_job/shop_job.hpp>
 #include <dwe/screens/screen_settings.hpp>
 

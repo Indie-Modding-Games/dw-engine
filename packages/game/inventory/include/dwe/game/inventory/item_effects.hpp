@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/assets/item_effect_table.hpp>
+#include <ItemEffectTable.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/game/inventory/rules.hpp>
 

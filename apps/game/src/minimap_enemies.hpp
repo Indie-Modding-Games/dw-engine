@@ -2,9 +2,9 @@
 
 #include <CoreMath.hpp>
 #include <CoreYaml.hpp>
+#include <MapDocument.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <functional>

@@ -297,7 +297,7 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 | `playBGM` (`script_interp.c:2587`), `resetBGM` (`:2377`), `handleMusicOverride` (`:1584`, modes 0 and 1) | `SessionMusic` (`packages/session`), behind the `MusicPort` port of `packages/game/story` |
 | `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `SessionMusic::playMusic`, `stopBgm` and `load` |
 | `seqPlay` (`sound.c:488`) and the sound library's sequencer | `audio::Audio::playMusic` → `MusicPlayer` (audio thread) with TinySoundFont |
-| The SMF and `font_meta.yaml` | `assets::readSong`, `assets::readMusicFont` (`packages/engine/assets/src/music.cpp`) |
+| The SMF and `font_meta.yaml` | `assets::readSong`, `assets::readMusicFont` (`packages/engine/assets/src/AssetsMusic.cpp`) |
 
 - **Like the original:** `set_bgm` restarts the song even if it is the same one (`playBGM` calls `stopBGM` before
   `playMusic`); `0xFF` stops the music; a track that the source does not have plays track 0; the source stays loaded between

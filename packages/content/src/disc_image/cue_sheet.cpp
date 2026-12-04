@@ -1,5 +1,5 @@
 #include <CoreMessage.hpp>
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 #include <dwe/content/cue_sheet.hpp>
 
 #include <fstream>

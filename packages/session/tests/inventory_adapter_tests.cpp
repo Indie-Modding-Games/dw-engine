@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/game/inventory/shop.hpp>
 #include <dwe/game/inventory/use.hpp>

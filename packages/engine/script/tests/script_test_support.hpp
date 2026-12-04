@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreLog.hpp>
+#include <FileSystem.hpp>
+#include <PackManifest.hpp>
 #include <ScriptApiVersion.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

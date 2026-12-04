@@ -3,9 +3,9 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <functional>

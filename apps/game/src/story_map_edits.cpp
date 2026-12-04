@@ -1,6 +1,6 @@
 #include "story_map_edits.hpp"
 
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/session/story_game_orders.hpp>
 #include <dwe/session/story_map_edits.hpp>
 

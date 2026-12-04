@@ -1,5 +1,5 @@
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <CardTable.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/inventory/merit_shop.hpp>
 
 #include <doctest/doctest.h>

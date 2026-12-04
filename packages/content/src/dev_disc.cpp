@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 #include <dwe/content/dev_disc.hpp>
 
 #include <array>

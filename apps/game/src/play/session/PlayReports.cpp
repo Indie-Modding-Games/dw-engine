@@ -1,7 +1,7 @@
 #include <CoreError.hpp>
+#include <MapDocument.hpp>
 #include <SceneComponents.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/field/field.hpp>

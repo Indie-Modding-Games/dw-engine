@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <FieldClock.hpp>
 #include <Renderer.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <memory>

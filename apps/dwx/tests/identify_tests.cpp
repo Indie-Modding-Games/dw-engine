@@ -1,5 +1,5 @@
+#include <FileSystem.hpp>
 #include <PlatformProcess.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/user_assets.hpp>
 

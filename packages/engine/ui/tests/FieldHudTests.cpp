@@ -1,14 +1,14 @@
 #include <ActionMap.hpp>
+#include <AssetsImage.hpp>
 #include <CoreLog.hpp>
+#include <FileSystem.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
 #include <UiContractEntry.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

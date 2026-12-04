@@ -1,7 +1,7 @@
 #pragma once
 
+#include <MapDocument.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/map_document.hpp>
 
 #include <glm/vec2.hpp>
 

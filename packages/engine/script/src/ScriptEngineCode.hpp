@@ -1,9 +1,9 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 
 namespace dwe::script {
 

@@ -1,6 +1,6 @@
 #include "field/SpeciesBox.hpp"
 
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 
 namespace dwe::app {
 

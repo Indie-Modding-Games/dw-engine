@@ -1,9 +1,9 @@
+#include <AssetsPak.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <RaiseTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/partner/rules.hpp>
 #include <dwe/game/partner/species.hpp>

@@ -1,8 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/image_replacement.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsImage.hpp>
+#include <AssetsImageReplacement.hpp>
+#include <FileSystem.hpp>
+#include <MapImages.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

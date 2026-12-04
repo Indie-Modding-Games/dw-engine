@@ -1,5 +1,5 @@
 #include <BirdTransportPort.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/session/story_scenes.hpp>
 
 #include <doctest/doctest.h>

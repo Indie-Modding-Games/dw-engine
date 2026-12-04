@@ -1,7 +1,7 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <EventBus.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>

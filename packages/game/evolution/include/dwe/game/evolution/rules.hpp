@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <EntryClass.hpp>
+#include <MoveTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/move_table.hpp>
 
 #include <cstdint>
 #include <functional>

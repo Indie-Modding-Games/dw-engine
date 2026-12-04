@@ -1,6 +1,6 @@
+#include <ClipMotion.hpp>
+#include <MapDocument.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/gym/course_flow.hpp>
 #include <dwe/game/gym/gym_rules.hpp>

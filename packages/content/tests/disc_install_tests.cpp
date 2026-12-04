@@ -1,9 +1,9 @@
+#include <AssetsExtractorVersion.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
 #include <PlatformAppFolders.hpp>
 #include <PlatformProcess.hpp>
-#include <dwe/assets/extractor_version.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/content/cue_sheet.hpp>
 #include <dwe/content/disc_install.hpp>
 #include <dwe/content/picked_image.hpp>

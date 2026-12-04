@@ -1,4 +1,4 @@
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/session_rules.hpp>
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Field map patch",
-  "description": "map/<id>/patch.yaml: a partial override of map/<id>/data (map.schema.json) that a higher pack ships instead of a copy of the whole map (packages/engine/assets/include/dwe/assets/map_patch.hpp). Each change names an entry of the data and gives only the fields it replaces, each one whole. The patches of the pack whose data wins and of every pack above it apply in stack order.",
+  "description": "map/<id>/patch.yaml: a partial override of map/<id>/data (map.schema.json) that a higher pack ships instead of a copy of the whole map (packages/engine/assets/src/AssetsMapPatch.hpp). Each change names an entry of the data and gives only the fields it replaces, each one whole. The patches of the pack whose data wins and of every pack above it apply in stack order.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

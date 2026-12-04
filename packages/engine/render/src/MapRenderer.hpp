@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
 #include <MapCamera.hpp>
@@ -11,7 +12,6 @@
 #include <Renderer.hpp>
 #include <RhiPipeline.hpp>
 #include <UpscaleCache.hpp>
-#include <dwe/assets/image.hpp>
 
 #include <array>
 #include <chrono>

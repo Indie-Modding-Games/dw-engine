@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <CoreError.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
@@ -10,8 +11,7 @@
 #include <UiMinimap.hpp>
 #include <UiTextFont.hpp>
 #include <UiTypes.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>

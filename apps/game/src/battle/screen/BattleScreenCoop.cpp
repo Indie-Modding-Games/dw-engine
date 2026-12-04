@@ -4,8 +4,8 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
 #include <dwe/screens/battle_intro.hpp>

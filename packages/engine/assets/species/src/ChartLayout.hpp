@@ -1,8 +1,8 @@
 #pragma once
 
+#include <DigimonTable.hpp>
+#include <EvolutionChart.hpp>
 #include <SpeciesCatalog.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_chart.hpp>
 
 #include <array>
 #include <cstdint>

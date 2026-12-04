@@ -1,5 +1,5 @@
+#include <DigimonTable.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/digimon_table.hpp>
 
 #include <doctest/doctest.h>
 

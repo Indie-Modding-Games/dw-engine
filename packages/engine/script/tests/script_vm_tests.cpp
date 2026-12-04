@@ -1,10 +1,10 @@
 #include <CoreLog.hpp>
+#include <FileSystem.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>

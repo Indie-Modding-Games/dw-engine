@@ -1,4 +1,4 @@
-#include <dwe/assets/asset_id.hpp>
+#include <AssetId.hpp>
 
 #include <doctest/doctest.h>
 

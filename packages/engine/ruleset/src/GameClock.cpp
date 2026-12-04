@@ -1,6 +1,6 @@
 #include <GameClock.hpp>
 #include <RulesetMessages.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cmath>

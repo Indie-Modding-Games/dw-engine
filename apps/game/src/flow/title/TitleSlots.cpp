@@ -1,9 +1,9 @@
 #include "flow/title/TitleSlots.hpp"
 
 #include <CoreLog.hpp>
+#include <DigimonTable.hpp>
+#include <MapTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/slot_names.hpp>

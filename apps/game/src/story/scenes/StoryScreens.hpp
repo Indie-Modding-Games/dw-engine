@@ -1,7 +1,7 @@
 #pragma once
 
 #include <BirdTransportPort.hpp>
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/item_keeper.hpp>

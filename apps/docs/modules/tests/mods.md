@@ -28,7 +28,7 @@ The two binary files are written by [`make_example_mod.py`](https://github.com/I
 - `model.glb`: a 4-vertex tetrahedron on a single bone (`bone_00`), in the units and axes of the `dwx` models
   (Y down), with an 8x8 PNG texture embedded. It has the animations `anim_00` to `anim_04` that the
   field asks of a partner, each a 2-tick sway at 20 ticks per second that ends in a loop (the
-  `extras` that `packages/engine/assets/src/model_data.cpp` reads). It meets `contract.yaml` (a root bone and those animations).
+  `extras` that `packages/engine/assets/src/ModelData.cpp` reads). It meets `contract.yaml` (a root bone and those animations).
 
 To change them, any other PNG or glTF that meets the same requirements will do; `dwx validate --with <base> --with packages/content/packs/game
 packages/testing/mods/example_mod` says whether the pack is still valid.

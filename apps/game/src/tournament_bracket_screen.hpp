@@ -1,7 +1,7 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/tournament/bracket_animation.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>

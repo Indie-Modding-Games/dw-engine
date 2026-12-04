@@ -1,6 +1,6 @@
 #include <ApiRegistry.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/story_api_names.hpp>
 #include <dwe/session/messages.hpp>

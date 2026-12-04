@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetsExtractorVersion.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/extractor_version.hpp>
 
 #include <chrono>
 #include <filesystem>

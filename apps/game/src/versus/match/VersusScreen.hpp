@@ -3,7 +3,7 @@
 #include <Audio.hpp>
 #include <Renderer.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <optional>
 #include <string_view>

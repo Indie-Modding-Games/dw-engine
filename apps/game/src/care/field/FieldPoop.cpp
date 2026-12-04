@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <MapDocument.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
 

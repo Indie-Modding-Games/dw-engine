@@ -2,9 +2,9 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <DigimonTable.hpp>
 #include <MapCamera.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 

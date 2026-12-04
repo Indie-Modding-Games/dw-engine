@@ -1,9 +1,9 @@
 #pragma once
 
+#include <ContentId.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/text_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <TextTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>

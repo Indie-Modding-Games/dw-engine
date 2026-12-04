@@ -1,6 +1,6 @@
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/assets/asset_id.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/session_music.hpp>
 

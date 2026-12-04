@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

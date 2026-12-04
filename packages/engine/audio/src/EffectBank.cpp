@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
+#include <AssetsSound.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <EffectBank.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/sound.hpp>
 
 #include <algorithm>
 #include <cmath>

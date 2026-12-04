@@ -1,8 +1,8 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
 
 #include <cstddef>
 #include <cstdint>

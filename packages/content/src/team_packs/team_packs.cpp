@@ -1,7 +1,7 @@
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
 #include <PlatformAppFolders.hpp>
 #include <PlatformProcess.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
 #include <dwe/content/team_packs.hpp>
 
 #include <format>

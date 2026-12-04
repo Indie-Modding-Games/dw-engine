@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/asset_id.hpp>
+#include <AssetId.hpp>
 
 #include <RmlUi/Core/StyleSheetContainer.h>
 

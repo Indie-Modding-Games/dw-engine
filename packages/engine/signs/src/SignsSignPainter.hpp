@@ -1,9 +1,9 @@
 #pragma once
 
+#include <IndexedImage.hpp>
+#include <MapImages.hpp>
 #include <SignFont.hpp>
 #include <SignOverlay.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/map_images.hpp>
 
 #include <cstdint>
 #include <functional>

@@ -1,9 +1,9 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
 #include <InputState.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/merit_shop.hpp>
 #include <dwe/session/story_scenes.hpp>

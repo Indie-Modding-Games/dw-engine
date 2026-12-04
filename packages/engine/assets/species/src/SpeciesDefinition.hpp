@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetsOriginalSpeciesTables.hpp>
 #include <SpeciesId.hpp>
-#include <dwe/assets/OriginalSpeciesTables.hpp>
 
 #include <array>
 #include <cstdint>

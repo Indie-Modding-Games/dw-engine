@@ -1,10 +1,10 @@
 #pragma once
 
+#include <AssetId.hpp>
+#include <DigimonTable.hpp>
 #include <ExtractedContentPacks.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <MoveTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

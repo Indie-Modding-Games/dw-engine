@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/item_table.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/screens/name_keys.hpp>

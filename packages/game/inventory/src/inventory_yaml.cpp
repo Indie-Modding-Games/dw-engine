@@ -1,4 +1,4 @@
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/inventory/inventory_yaml.hpp>
 
 #include <optional>

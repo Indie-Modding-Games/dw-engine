@@ -1,11 +1,11 @@
 #pragma once
 
+#include <AssetsMusic.hpp>
 #include <AudioMixing.hpp>
 #include <AudioOutput.hpp>
 #include <AudioVoice.hpp>
 #include <CoreError.hpp>
 #include <SoundFont.hpp>
-#include <dwe/assets/music.hpp>
 
 #include <array>
 #include <cstddef>

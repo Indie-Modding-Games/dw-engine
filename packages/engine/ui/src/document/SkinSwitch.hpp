@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <SkinCatalog.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <string>

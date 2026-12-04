@@ -1,7 +1,7 @@
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/session/map_head_lines.hpp>
 
 #include <algorithm>

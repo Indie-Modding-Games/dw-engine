@@ -1,12 +1,12 @@
 #pragma once
 
+#include <AssetId.hpp>
+#include <AssetsTableKinds.hpp>
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/localized_text.hpp>
-#include <dwe/assets/table_kinds.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <LocalizedText.hpp>
+#include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 
 #include <functional>
 #include <initializer_list>

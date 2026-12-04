@@ -1,4 +1,4 @@
-#include <dwe/assets/sound.hpp>
+#include <AssetsSound.hpp>
 #include <dwe/formats/audio/wav.hpp>
 
 #include <doctest/doctest.h>

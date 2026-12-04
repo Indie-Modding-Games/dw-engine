@@ -1,7 +1,7 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/shop_counter.hpp>

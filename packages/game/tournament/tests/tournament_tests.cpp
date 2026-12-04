@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 #include <dwe/game/tournament/tournament.hpp>
 
 #include <doctest/doctest.h>

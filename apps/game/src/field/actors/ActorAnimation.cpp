@@ -2,9 +2,9 @@
 
 #include <AnimationClipSampling.hpp>
 #include <CoreLog.hpp>
+#include <ModelData.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/model_data.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/partner/field_animation.hpp>
 

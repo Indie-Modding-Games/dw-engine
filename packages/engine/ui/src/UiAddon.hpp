@@ -1,8 +1,8 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
 #include <UiContractEntry.hpp>
-#include <dwe/assets/asset_id.hpp>
 
 #include <cstdint>
 #include <functional>

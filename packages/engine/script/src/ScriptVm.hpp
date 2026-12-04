@@ -1,13 +1,13 @@
 #pragma once
 
 #include <ApiRegistry.hpp>
+#include <AssetId.hpp>
 #include <BudgetStop.hpp>
 #include <CoreError.hpp>
 #include <HookRegistry.hpp>
 #include <ModEnvironment.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <chrono>
 #include <cstddef>

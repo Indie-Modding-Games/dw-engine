@@ -1,4 +1,4 @@
-#include <dwe/assets/card_table.hpp>
+#include <CardTable.hpp>
 #include <dwe/game/inventory/cards.hpp>
 
 #include <doctest/doctest.h>

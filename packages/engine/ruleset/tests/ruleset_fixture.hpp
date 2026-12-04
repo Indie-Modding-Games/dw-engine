@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

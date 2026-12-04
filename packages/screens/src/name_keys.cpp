@@ -1,8 +1,8 @@
+#include <AssetsSpeciesTablesPack.hpp>
+#include <ContentId.hpp>
 #include <LocalizationCatalog.hpp>
+#include <MapTable.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/assets/SpeciesTablesPack.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/screens/name_keys.hpp>
 
 #include <cstddef>

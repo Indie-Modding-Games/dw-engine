@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <JsonSchema.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/session_rules.hpp>
 

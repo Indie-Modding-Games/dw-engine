@@ -1,11 +1,11 @@
 #pragma once
 
+#include <AssetsSound.hpp>
 #include <Av1Reader.hpp>
 #include <CoreError.hpp>
 #include <VideoPicture.hpp>
+#include <VirtualFileSystem.hpp>
 #include <Y4mReader.hpp>
-#include <dwe/assets/sound.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
 
 #include <cstddef>
 #include <cstdint>

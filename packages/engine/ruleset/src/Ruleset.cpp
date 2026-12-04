@@ -1,11 +1,11 @@
+#include <AssetId.hpp>
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <GameClock.hpp>
+#include <PackManifest.hpp>
 #include <Ruleset.hpp>
 #include <RulesetMessages.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <charconv>

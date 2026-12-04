@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/lua_api.hpp>
+#include <AssetsLuaApi.hpp>
 
 namespace dwe::script {
 

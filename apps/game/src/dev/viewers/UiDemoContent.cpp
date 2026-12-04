@@ -1,9 +1,9 @@
 #include "UiDemoContent.hpp"
 
+#include <ContentId.hpp>
 #include <CoreLog.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/map_table.hpp>
+#include <MapTable.hpp>
 #include <dwe/content/team_packs.hpp>
 
 #include <optional>

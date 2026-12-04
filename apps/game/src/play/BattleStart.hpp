@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/screens/battle_intro.hpp>
 
 #include <string_view>

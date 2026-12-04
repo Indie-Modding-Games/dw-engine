@@ -1,12 +1,12 @@
 #pragma once
 
+#include <ClipMotion.hpp>
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/npcs.hpp>

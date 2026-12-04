@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 namespace dwe::assets {
 

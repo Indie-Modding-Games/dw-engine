@@ -4,9 +4,9 @@
 // made-up moves table with the moves the section names, and fighters to put in a battle.
 
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <MoveTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/move_table.hpp>
 #include <dwe/game/battle/battle.hpp>
 
 #include <doctest/doctest.h>

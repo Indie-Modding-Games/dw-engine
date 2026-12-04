@@ -1,5 +1,5 @@
+#include <AssetsMediaHeaders.hpp>
 #include <Av1Reader.hpp>
-#include <dwe/assets/media_headers.hpp>
 
 #include <aom/aom_decoder.h>
 #include <aom/aomdx.h>

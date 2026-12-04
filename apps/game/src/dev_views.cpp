@@ -1,8 +1,11 @@
 #include "dev_views.hpp"
 
 #include <ActionMap.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsPak.hpp>
 #include <CoreLog.hpp>
 #include <DebugUi.hpp>
+#include <FileSystem.hpp>
 #include <FixedStep.hpp>
 #include <InputState.hpp>
 #include <Platform.hpp>
@@ -10,10 +13,7 @@
 #include <Renderer.hpp>
 #include <RhiDevice.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/content/team_packs.hpp>
 
 #include <array>

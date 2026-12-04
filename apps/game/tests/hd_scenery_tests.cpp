@@ -3,8 +3,8 @@
 
 #include <MapCamera.hpp>
 #include <MapCutouts.hpp>
+#include <MapImages.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/map_images.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 

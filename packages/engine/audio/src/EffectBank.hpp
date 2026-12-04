@@ -4,8 +4,8 @@
 #include <AudioClip.hpp>
 #include <AudioVoice.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/sound_bank.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <SoundBank.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <memory>

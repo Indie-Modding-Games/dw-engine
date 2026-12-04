@@ -1,9 +1,9 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <Platform.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/content/dev_assets.hpp>
 #include <dwe/content/dev_disc.hpp>
 #include <dwe/content/user_data.hpp>

@@ -1,18 +1,18 @@
 #include "field/battle/StatusBillboards.hpp"
 
+#include <AssetId.hpp>
+#include <AssetsImage.hpp>
+#include <AssetsImagePalettes.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <IndexedImage.hpp>
 #include <MapCamera.hpp>
+#include <MapDocument.hpp>
+#include <MapImages.hpp>
 #include <MapRenderer.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/image_palettes.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
 

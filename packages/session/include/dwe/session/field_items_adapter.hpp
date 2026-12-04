@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <ItemTable.hpp>
+#include <MapDocument.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field_items.hpp>
 #include <dwe/game/randomizer/randomizer.hpp>
 #include <dwe/session/session_system.hpp>

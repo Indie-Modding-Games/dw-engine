@@ -1,11 +1,11 @@
 #include "model_viewer.hpp"
 
+#include <AssetsPak.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <FileSystem.hpp>
 #include <RenderCamera.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <chrono>

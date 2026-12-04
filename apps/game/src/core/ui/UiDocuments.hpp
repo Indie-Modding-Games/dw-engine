@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 namespace dwe::app {
 

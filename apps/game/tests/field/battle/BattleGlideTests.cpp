@@ -1,5 +1,5 @@
 #include <AnimationPlayer.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 #include <dwe/game/battle/items.hpp>
 
 #include <doctest/doctest.h>

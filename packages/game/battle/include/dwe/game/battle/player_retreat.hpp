@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/ground.hpp>
 #include <dwe/game/battle/rules.hpp>

@@ -3,11 +3,11 @@
 // session and systems, with a fast clock. It needs the user's extracted disc (DWE_CONTENT): the
 // species, the evolution charts and the map's fighters are the original's.
 
+#include <DigimonTable.hpp>
 #include <GameClock.hpp>
+#include <ItemTable.hpp>
+#include <MapDocument.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/combatant.hpp>

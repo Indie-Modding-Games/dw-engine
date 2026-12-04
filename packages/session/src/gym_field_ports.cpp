@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/session/gym_field_ports.hpp>
 
 #include <glm/geometric.hpp>

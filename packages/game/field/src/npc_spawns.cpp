@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 
 #include <algorithm>

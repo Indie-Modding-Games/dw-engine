@@ -1,7 +1,7 @@
 #include "tournament/medals/StoryTournament.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <cmath>
 #include <cstdint>

@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <RaiseTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <cstdint>

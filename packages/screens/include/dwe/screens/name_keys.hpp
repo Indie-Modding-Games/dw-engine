@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/map_table.hpp>
+#include <DigimonTable.hpp>
+#include <ItemTable.hpp>
+#include <MapTable.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
 

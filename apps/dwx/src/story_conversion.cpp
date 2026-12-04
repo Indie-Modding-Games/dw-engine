@@ -1,7 +1,7 @@
 #include "story_conversion.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 
 #include <charconv>
 #include <cstdio>

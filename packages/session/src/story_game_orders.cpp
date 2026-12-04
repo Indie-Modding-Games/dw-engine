@@ -2,7 +2,7 @@
 #include <CoreLog.hpp>
 #include <OriginalIndex.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/evolution/tables.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>

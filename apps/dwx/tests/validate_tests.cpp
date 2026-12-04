@@ -1,11 +1,11 @@
+#include <AssetId.hpp>
+#include <AssetsLuaApi.hpp>
+#include <AssetsPak.hpp>
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <JsonSchema.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/lua_api.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/text_table.hpp>
+#include <PackManifest.hpp>
+#include <TextTable.hpp>
 #include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/user_assets.hpp>

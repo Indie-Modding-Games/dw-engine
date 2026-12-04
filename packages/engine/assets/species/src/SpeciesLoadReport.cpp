@@ -1,6 +1,6 @@
+#include <DigimonTable.hpp>
 #include <SpeciesCatalog.hpp>
 #include <SpeciesLoadReport.hpp>
-#include <dwe/assets/digimon_table.hpp>
 
 #include <string_view>
 

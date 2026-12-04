@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <ClipMotion.hpp>
+#include <MapDocument.hpp>
 
 #include <array>
 #include <cstdint>

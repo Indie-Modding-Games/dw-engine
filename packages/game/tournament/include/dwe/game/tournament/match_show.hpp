@@ -1,7 +1,7 @@
 #pragma once
 
+#include <ClipMotion.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/clip_motion.hpp>
 #include <dwe/game/tournament/tournament.hpp>
 
 #include <array>

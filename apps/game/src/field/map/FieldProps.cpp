@@ -1,9 +1,9 @@
 #include "field/map/FieldProps.hpp"
 
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>

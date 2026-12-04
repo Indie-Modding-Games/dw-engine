@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FileSystem.hpp>
 #include <VideoPicture.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <cstddef>
 #include <cstdint>

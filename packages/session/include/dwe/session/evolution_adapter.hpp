@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/map_table.hpp>
+#include <MapTable.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/inputs.hpp>
 #include <dwe/game/evolution/result.hpp>

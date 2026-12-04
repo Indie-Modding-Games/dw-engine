@@ -1,7 +1,7 @@
 #include <CoreCollisionTriggers.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/script_warps.hpp>
 #include <dwe/game/field/trigger_bands.hpp>
 

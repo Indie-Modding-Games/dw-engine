@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/effect_script.hpp>
+#include <EffectScript.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/game/battle/state.hpp>
 

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/asset_id.hpp>
 #include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/formats/image/tim.hpp>
 

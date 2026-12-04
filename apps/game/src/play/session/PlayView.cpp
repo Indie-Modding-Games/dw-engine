@@ -1,8 +1,8 @@
 #include <CoreError.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
+#include <RaiseTable.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_adapter.hpp>

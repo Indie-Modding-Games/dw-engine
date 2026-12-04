@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <UpscaleCache.hpp>
-#include <dwe/assets/image.hpp>
 
 #include <chrono>
 #include <cstddef>

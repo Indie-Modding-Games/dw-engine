@@ -1,9 +1,9 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <CoreError.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <IndexedImage.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 
 #include <cstddef>

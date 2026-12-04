@@ -250,7 +250,7 @@ writes all of this at once ([New map](../modules/apps/mapper.md#new-map)); the s
 A package does not have to copy the whole `map/<id>/data` to change an exit or move an NPC: it can bring
 `map/<id>/patch.yaml` (`map/<package>/<name>/patch.yaml` for another package's map) with only what changes
 ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/map_patch.schema.json),
-`packages/engine/assets/include/dwe/assets/map_patch.hpp`):
+`packages/engine/assets/src/AssetsMapPatch.hpp`):
 
 ```yaml
 camera: {projection: 1900}       # the camera fields that change

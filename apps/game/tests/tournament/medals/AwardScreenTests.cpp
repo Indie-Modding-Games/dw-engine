@@ -1,10 +1,10 @@
+#include <AssetId.hpp>
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/save/storage.hpp>
 
 #include <doctest/doctest.h>

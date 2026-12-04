@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <NewGameStory.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/new_game_story.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/save/sections.hpp>
 #include <dwe/game/story/script_motion.hpp>

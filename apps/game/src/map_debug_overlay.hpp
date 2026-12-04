@@ -1,7 +1,7 @@
 #pragma once
 
+#include <MapDocument.hpp>
 #include <OverlayShapes.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/trigger_bands.hpp>
 
 #include <glm/vec2.hpp>

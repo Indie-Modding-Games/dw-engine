@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <UiTextFont.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 #include <string_view>

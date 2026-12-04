@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreMath.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <array>
 #include <functional>

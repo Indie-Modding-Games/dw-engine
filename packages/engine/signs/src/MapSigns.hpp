@@ -1,9 +1,9 @@
 #pragma once
 
+#include <MapImages.hpp>
 #include <SignFont.hpp>
 #include <SignOverlay.hpp>
 #include <SignsSignPainter.hpp>
-#include <dwe/assets/map_images.hpp>
 
 #include <functional>
 #include <map>

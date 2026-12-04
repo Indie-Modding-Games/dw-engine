@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CardTable.hpp>
 #include <CoreError.hpp>
 #include <Ruleset.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/card_table.hpp>
 
 #include <cstdint>
 #include <optional>

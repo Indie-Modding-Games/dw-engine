@@ -1,5 +1,5 @@
+#include <AssetId.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/assets/asset_id.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/text_keys.hpp>
 

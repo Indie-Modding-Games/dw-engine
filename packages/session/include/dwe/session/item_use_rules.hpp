@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <EntryClass.hpp>
+#include <ItemTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/item_table.hpp>
 #include <dwe/game/partner/state.hpp>
 
 #include <cstdint>

@@ -1,13 +1,13 @@
 #pragma once
 
+#include <AssetsNewGameStats.hpp>
 #include <CoreError.hpp>
 #include <GameClock.hpp>
+#include <MapDocument.hpp>
 #include <Ruleset.hpp>
 #include <RulesetRandom.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/new_game_stats.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/modes/game_mode.hpp>
 #include <dwe/game/partner/effects.hpp>

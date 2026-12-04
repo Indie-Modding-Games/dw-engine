@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/story/npc_orders.hpp>
 

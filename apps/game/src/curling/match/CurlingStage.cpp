@@ -2,7 +2,7 @@
 
 #include <CoreMath.hpp>
 #include <MapCamera.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <cmath>
 #include <cstddef>

@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
 #include <RulesetMessages.hpp>
 #include <RulesetSectionFile.hpp>
 #include <RulesetValues.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <algorithm>
 #include <cstddef>

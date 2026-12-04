@@ -1,5 +1,5 @@
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/digimon_table.hpp>
+#include <CardTable.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/game/inventory/card_shop.hpp>
 #include <dwe/session/card_shop.hpp>
 #include <dwe/session/cards_adapter.hpp>

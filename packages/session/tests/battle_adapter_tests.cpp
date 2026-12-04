@@ -1,7 +1,7 @@
-#include <dwe/assets/CatalogCache.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <CatalogCache.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/game/partner/events.hpp>

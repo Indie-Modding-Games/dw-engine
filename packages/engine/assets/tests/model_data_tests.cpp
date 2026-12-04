@@ -1,7 +1,7 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

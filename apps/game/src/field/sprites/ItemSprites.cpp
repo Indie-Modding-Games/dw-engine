@@ -1,12 +1,12 @@
 #include "field/sprites/ItemSprites.hpp"
 
+#include <AssetsImage.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <ImageReference.hpp>
+#include <MapImages.hpp>
 #include <MapRenderer.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

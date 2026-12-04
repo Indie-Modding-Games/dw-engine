@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/character_model.hpp>
+#include <CharacterModel.hpp>
 
 #include <cstdint>
 #include <functional>

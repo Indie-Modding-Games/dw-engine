@@ -1,6 +1,6 @@
 #include "FishingWaterPrims.hpp"
 
-#include <dwe/assets/fishing_table.hpp>
+#include <FishingTable.hpp>
 
 #include <array>
 #include <cstddef>

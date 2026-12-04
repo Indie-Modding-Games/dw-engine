@@ -1,6 +1,6 @@
 #include <CoreSha1.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/pack_manifest.hpp>
+#include <PackManifest.hpp>
 #include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/formats/disc/sector.hpp>
 #include <dwe/test_support/temp_folder.hpp>

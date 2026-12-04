@@ -1,7 +1,7 @@
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/media_headers.hpp>
-#include <dwe/assets/model.hpp>
-#include <dwe/assets/pak.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsMediaHeaders.hpp>
+#include <AssetsModel.hpp>
+#include <AssetsPak.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

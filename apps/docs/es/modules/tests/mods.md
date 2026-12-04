@@ -28,7 +28,7 @@ Los dos ficheros binarios los escribe [`make_example_mod.py`](https://github.com
 - `model.glb`: un tetraedro de 4 vértices sobre un solo hueso (`bone_00`), en las unidades y ejes de los modelos de
   `dwx` (Y hacia abajo), con una textura PNG de 8x8 incrustada. Tiene las animaciones `anim_00` a `anim_04` que el
   campo pide a un compañero, cada una un balanceo de 2 ticks a 20 ticks por segundo que acaba en un bucle (los
-  `extras` que lee `packages/engine/assets/src/model_data.cpp`). Cumple `contract.yaml` (un hueso raíz y esas animaciones).
+  `extras` que lee `packages/engine/assets/src/ModelData.cpp`). Cumple `contract.yaml` (un hueso raíz y esas animaciones).
 
 Para cambiarlos basta con otro PNG o glTF que cumpla lo mismo; `dwx validate --with <base> --with packages/content/packs/game
 packages/testing/mods/example_mod` dice si el paquete sigue valiendo.

@@ -1,14 +1,14 @@
+#include <AssetsNewGameStats.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/new_game_stats.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/shop_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <EntryClass.hpp>
+#include <FileSystem.hpp>
+#include <ItemEffectTable.hpp>
+#include <ItemTable.hpp>
+#include <MoveTable.hpp>
+#include <PackManifest.hpp>
+#include <ShopTable.hpp>
+#include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 
 #include <doctest/doctest.h>
 

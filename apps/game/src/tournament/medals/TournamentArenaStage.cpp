@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
 #include <MapCamera.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <string_view>
 #include <utility>

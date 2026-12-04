@@ -1,6 +1,6 @@
+#include <AssetsMediaHeaders.hpp>
 #include <AudioMixing.hpp>
 #include <SoundFont.hpp>
-#include <dwe/assets/media_headers.hpp>
 
 #include <tsf.h>
 

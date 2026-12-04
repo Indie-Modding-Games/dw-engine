@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <EvolutionTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 namespace dwe::ruleset {
 

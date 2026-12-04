@@ -1,4 +1,4 @@
-#include <dwe/assets/lua_api.hpp>
+#include <AssetsLuaApi.hpp>
 
 #include <doctest/doctest.h>
 

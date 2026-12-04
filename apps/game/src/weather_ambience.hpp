@@ -2,7 +2,7 @@
 
 #include <Audio.hpp>
 #include <AudioClip.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/weather/look.hpp>
 
 #include <cstdint>

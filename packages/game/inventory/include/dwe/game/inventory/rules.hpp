@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <ItemEffectTable.hpp>
+#include <ItemTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/item_table.hpp>
 
 #include <array>
 #include <cstdint>

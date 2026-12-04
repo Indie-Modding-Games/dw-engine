@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreLog.hpp>
+#include <MapDocument.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/script_warps.hpp>
 

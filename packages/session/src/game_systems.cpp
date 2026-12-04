@@ -1,7 +1,7 @@
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/asset_id.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/bird_transport.hpp>

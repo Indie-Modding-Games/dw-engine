@@ -1,11 +1,11 @@
 #include "map_reach.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/map_warps.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetId.hpp>
+#include <AssetsMapWarps.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <MapTable.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/grid.hpp>
 #include <dwe/game/field/npc_spawns.hpp>

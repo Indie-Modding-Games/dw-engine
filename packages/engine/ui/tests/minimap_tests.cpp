@@ -1,8 +1,8 @@
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
 #include <UiMinimap.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

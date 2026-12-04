@@ -1,16 +1,16 @@
 #include "export_images.hpp"
 
+#include <AssetsImage.hpp>
+#include <AssetsImagePalettes.hpp>
+#include <AssetsImageReplacement.hpp>
+#include <AssetsPak.hpp>
+#include <AssetsTexture.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/image_palettes.hpp>
-#include <dwe/assets/image_replacement.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/texture.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <IndexedImage.hpp>
+#include <MapTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <format>

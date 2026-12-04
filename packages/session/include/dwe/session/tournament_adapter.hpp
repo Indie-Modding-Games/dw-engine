@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/tournament/bracket_animation.hpp>
 #include <dwe/game/tournament/cup_extras.hpp>

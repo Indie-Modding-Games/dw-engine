@@ -1,7 +1,7 @@
 #pragma once
 
+#include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/effect_script.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 #include <dwe/game/battle/state.hpp>
 

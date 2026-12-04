@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <MoviePlayer.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cmath>

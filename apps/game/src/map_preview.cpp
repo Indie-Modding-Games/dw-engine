@@ -1,8 +1,8 @@
 #include "map_preview.hpp"
 
+#include <AssetsPak.hpp>
 #include <CoreLog.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/pak.hpp>
+#include <MapTable.hpp>
 
 #include <algorithm>
 #include <array>

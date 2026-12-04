@@ -1,9 +1,9 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetId.hpp>
+#include <AssetsPak.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <MoveTable.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

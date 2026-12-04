@@ -1,12 +1,12 @@
 #include <ActionMap.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <PlatformEvents.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

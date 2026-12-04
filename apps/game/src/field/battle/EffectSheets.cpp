@@ -1,13 +1,13 @@
 #include "field/battle/EffectSheets.hpp"
 
+#include <AssetId.hpp>
+#include <AssetsImage.hpp>
+#include <AssetsImagePalettes.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/image_palettes.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <IndexedImage.hpp>
+#include <MapImages.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>

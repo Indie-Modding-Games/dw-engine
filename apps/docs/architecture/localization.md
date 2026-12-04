@@ -7,7 +7,7 @@ changes without restarting.
 ## Where it lives
 
 `packages/engine/localization`, in the **systems** layer, next to `assets`, which it depends on (and `core`). Reading
-and checking the tables (`dwe/assets/text_table.hpp`) are in `assets`.
+and checking the tables (`TextTable.hpp`) are in `assets`.
 
 - It has to be below `ui` and `script` (services), which use it, and within reach of `packages/game/*`, which will be
   able to ask for texts without knowing the UI. That is why it cannot be a service.

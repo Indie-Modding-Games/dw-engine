@@ -1,10 +1,10 @@
+#include <AssetsExtractorVersion.hpp>
+#include <AssetsPak.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <PlatformProcess.hpp>
-#include <dwe/assets/extractor_version.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/content/cue_sheet.hpp>
 #include <dwe/content/disc_install.hpp>
 

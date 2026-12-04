@@ -1,10 +1,10 @@
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <ItemTable.hpp>
 #include <JsonSchema.hpp>
+#include <MapDocument.hpp>
 #include <Ruleset.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>

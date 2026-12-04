@@ -1,6 +1,6 @@
+#include <ContentId.hpp>
+#include <DigimonTable.hpp>
 #include <SpeciesId.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
 
 #include <algorithm>
 #include <format>

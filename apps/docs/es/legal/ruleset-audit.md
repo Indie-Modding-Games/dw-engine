@@ -767,7 +767,7 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `apps/dwx/src/audio_extractors.cpp` | huecos VAB, nota base, tipos con música de enemigo, pistas que suenan una vez | a | Formato del sonido. |
 | `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | unos 30 modelos → TIM, mapa o rutina donde los muestra el original | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por fichero (formato). |
 | `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | filas de CLUT, sectores por modelo, TIM apilados, rangos de relleno de `MMM.DAT` | a | Formato. |
-| `packages/engine/assets/include/dwe/assets/map_images.hpp`, `map_document.hpp` | páginas y filas de VRAM, orden del mapa, colisión 100 × 100, 3 luces, 10 warps | a | Formato. |
+| `packages/engine/assets/src/MapImages.hpp`, `map_document.hpp` | páginas y filas de VRAM, orden del mapa, colisión 100 × 100, 3 luces, 10 warps | a | Formato. |
 | `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
 | `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, plano cercano 100, paso de OT 16, 20 fps, fundido de 25 | a | Mecánica de presentación. |
 | `packages/engine/ruleset/src/GameClock.hpp: ClockRules` | 20 fps, 20 fotogramas por minuto, 30 días, 100 años, 8:00 | a | Repite `clock.yaml` como valores por defecto. |

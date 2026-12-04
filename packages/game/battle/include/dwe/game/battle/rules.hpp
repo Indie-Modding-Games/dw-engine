@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <EntryClass.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/entry_class.hpp>
 #include <dwe/game/battle/folder/rules.hpp>
 
 #include <array>

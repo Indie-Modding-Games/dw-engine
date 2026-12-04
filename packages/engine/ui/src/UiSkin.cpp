@@ -1,7 +1,7 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <UiSkin.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cmath>

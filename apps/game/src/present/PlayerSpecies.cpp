@@ -1,7 +1,7 @@
 #include "present/PlayerSpecies.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/game/field/rules.hpp>
 
 #include <format>

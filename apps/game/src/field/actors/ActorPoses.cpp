@@ -1,8 +1,8 @@
 #include "field/actors/ActorPoses.hpp"
 
+#include <ModelData.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/model_data.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

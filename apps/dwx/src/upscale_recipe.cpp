@@ -2,7 +2,7 @@
 
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <array>

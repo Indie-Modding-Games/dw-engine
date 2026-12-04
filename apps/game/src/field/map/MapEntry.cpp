@@ -1,17 +1,17 @@
 #include "field/map/MapEntry.hpp"
 
+#include <AssetsMapPatch.hpp>
+#include <AssetsMapWarps.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
 #include <CoreMessage.hpp>
 #include <LocalizationCatalog.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/map_warps.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/field.hpp>

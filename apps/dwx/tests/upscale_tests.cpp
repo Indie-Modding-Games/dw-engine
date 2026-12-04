@@ -1,8 +1,8 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <IndexedImage.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 

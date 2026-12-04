@@ -1,8 +1,8 @@
 #include <CoreLog.hpp>
+#include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

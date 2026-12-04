@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
 #include <InputKeys.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/field/grid.hpp>
 
 #include <array>

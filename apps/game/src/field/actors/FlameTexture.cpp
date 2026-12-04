@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 
 #include <charconv>
 #include <format>

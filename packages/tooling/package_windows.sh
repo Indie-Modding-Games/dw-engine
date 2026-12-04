@@ -156,7 +156,7 @@ package_no_disc_data "$stage" package_windows || exit 1
 cp "$root/packages/tooling/package/README-windows.md" "$stage/README.md"
 printf '%s\n' "$commit" >"$stage/VERSION"
 sed -n 's/^inline constexpr int ExtractorVersion = \([0-9]*\);.*/\1/p' \
-  "$root/packages/engine/assets/include/dwe/assets/extractor_version.hpp" \
+  "$root/packages/engine/assets/src/AssetsExtractorVersion.hpp" \
   >"$stage/EXTRACTOR_VERSION"
 [[ -s "$stage/EXTRACTOR_VERSION" ]] || {
   echo "package_windows: cannot read ExtractorVersion" >&2

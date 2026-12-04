@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/indexed_image.hpp>
+#include <AssetsImage.hpp>
+#include <FileSystem.hpp>
+#include <IndexedImage.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

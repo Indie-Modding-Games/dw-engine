@@ -1,14 +1,14 @@
+#include <AssetId.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapCamera.hpp>
+#include <MapDocument.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
 #include <dwe/game/battle/text_keys.hpp>

@@ -1,10 +1,10 @@
 #include "CurlingStones.hpp"
 
+#include <AssetId.hpp>
 #include <CoreMath.hpp>
 #include <CoreOriginalMath.hpp>
 #include <MapCamera.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

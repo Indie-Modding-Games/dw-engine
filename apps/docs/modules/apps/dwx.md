@@ -60,7 +60,7 @@ final name. On Windows a folder cannot be flushed, so there it relies on NTFS.
 
 ### When to bump `ExtractorVersion`
 
-`ExtractorVersion` (`packages/engine/assets/include/dwe/assets/extractor_version.hpp`, shared with the game) is the
+`ExtractorVersion` (`packages/engine/assets/src/AssetsExtractorVersion.hpp`, shared with the game) is the
 version of what `dwx extract` writes; the game reads the player's disc again when its installed content
 is of another version. **Bump it in the same commit
 that changes the output for the same disc**: a new or changed extractor, another name or format of a file, another

@@ -1,9 +1,9 @@
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/map_warps.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsMapPatch.hpp>
+#include <AssetsMapWarps.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

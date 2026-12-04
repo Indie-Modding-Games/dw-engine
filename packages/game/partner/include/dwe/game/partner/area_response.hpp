@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/partner/effects.hpp>
 
 #include <cstdint>

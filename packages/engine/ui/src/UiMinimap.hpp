@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/image.hpp>
+#include <AssetsImage.hpp>
 
 namespace dwe::assets {
 struct MapDocument;

@@ -11,13 +11,13 @@
 #include <Platform.hpp>
 #include <PlatformLocale.hpp>
 #include <PlatformWindow.hpp>
+#include <RaiseTable.hpp>
 #include <Renderer.hpp>
 #include <RhiDevice.hpp>
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
 #include <UiRenderer.hpp>
 #include <UiSkin.hpp>
-#include <dwe/assets/raise_table.hpp>
 
 #include <array>
 #include <chrono>

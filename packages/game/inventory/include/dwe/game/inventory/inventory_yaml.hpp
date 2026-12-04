@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 
 #include <cstdint>

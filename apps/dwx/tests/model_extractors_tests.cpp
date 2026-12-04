@@ -1,4 +1,4 @@
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 #include <dwe/formats/exe/tables.hpp>
 #include <dwe/formats/image/tim.hpp>
 #include <dwe/formats/model/tmd.hpp>

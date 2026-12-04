@@ -1,10 +1,10 @@
 #include "play/session/PlayHudMarks.hpp"
 
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/screens/partner_status_view.hpp>
 #include <dwe/screens/screen_settings.hpp>

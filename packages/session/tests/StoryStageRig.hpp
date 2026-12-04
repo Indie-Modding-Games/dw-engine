@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/partner/species.hpp>
 #include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/map_images.hpp>
+#include <IndexedImage.hpp>
+#include <MapImages.hpp>
 
 #include <cstddef>
 #include <cstdint>

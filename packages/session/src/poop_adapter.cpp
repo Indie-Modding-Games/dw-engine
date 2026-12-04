@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/save/sections.hpp>
 #include <dwe/session/game_session.hpp>

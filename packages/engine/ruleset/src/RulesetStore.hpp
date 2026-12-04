@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <string>

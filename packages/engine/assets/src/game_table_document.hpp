@@ -1,9 +1,9 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/table_composition.hpp>
+#include <TableComposition.hpp>
 
 #include <string_view>
 

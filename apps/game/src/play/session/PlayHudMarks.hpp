@@ -1,7 +1,7 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <UiMinimap.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <vector>

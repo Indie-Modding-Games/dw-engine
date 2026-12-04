@@ -1,8 +1,8 @@
 #include "field/actors/PartnerFollowLook.hpp"
 
 #include <CoreLog.hpp>
+#include <ModelData.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/model_data.hpp>
 #include <dwe/game/field/partner_follow.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/partner/field_animation.hpp>

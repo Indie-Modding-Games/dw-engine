@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetsMusic.hpp>
 #include <AudioMixing.hpp>
-#include <dwe/assets/music.hpp>
 
 #include <array>
 #include <cstddef>

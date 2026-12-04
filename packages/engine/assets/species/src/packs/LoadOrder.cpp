@@ -2,7 +2,7 @@
 
 #include <CoreYaml.hpp>
 #include <SpeciesPacks.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <format>

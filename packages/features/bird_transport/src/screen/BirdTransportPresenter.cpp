@@ -1,9 +1,9 @@
 #include "screen/BirdTransportPresenter.hpp"
 
+#include <DigimonTable.hpp>
 #include <LocalizationCatalog.hpp>
+#include <MapTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/bird_transport.hpp>
 #include <dwe/session/game_session.hpp>

@@ -1,4 +1,4 @@
-#include <dwe/assets/item_table.hpp>
+#include <ItemTable.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/session/evolution_adapter.hpp>

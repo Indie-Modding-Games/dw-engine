@@ -1,6 +1,6 @@
 #include <GameClock.hpp>
+#include <MapDocument.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/save/autosave.hpp>
 #include <dwe/game/save/storage.hpp>

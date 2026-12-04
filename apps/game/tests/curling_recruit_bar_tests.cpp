@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/assets/file_system.hpp>
 #include <dwe/game/curling/curling.hpp>
 
 #include <doctest/doctest.h>

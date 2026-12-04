@@ -2,8 +2,8 @@
 
 #include <CommandId.hpp>
 #include <CoreError.hpp>
+#include <ItemTable.hpp>
 #include <RouteTable.hpp>
-#include <dwe/assets/item_table.hpp>
 #include <dwe/game/inventory/use.hpp>
 
 #include <cstdint>

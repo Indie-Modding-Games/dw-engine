@@ -1,8 +1,8 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/ground.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/field_items_adapter.hpp>

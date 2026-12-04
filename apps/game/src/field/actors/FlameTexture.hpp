@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsImage.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>

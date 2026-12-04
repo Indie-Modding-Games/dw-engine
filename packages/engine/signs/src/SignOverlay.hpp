@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/assets/indexed_image.hpp>
+#include <IndexedImage.hpp>
 
 #include <array>
 #include <cstdint>

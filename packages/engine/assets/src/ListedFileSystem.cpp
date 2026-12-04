@@ -1,4 +1,4 @@
-#include <dwe/assets/ListedFileSystem.hpp>
+#include <ListedFileSystem.hpp>
 
 namespace dwe::assets {
 

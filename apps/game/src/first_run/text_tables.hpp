@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/text_table.hpp>
+#include <TextTable.hpp>
 
 #include <string_view>
 #include <vector>

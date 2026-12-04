@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/effect_script.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <EffectScript.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/game/battle/events.hpp>
 #include <dwe/game/battle/moves.hpp>

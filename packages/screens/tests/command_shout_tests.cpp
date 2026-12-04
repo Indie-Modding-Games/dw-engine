@@ -1,4 +1,4 @@
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/screens/command_shout.hpp>
 
 #include <doctest/doctest.h>

@@ -2,8 +2,8 @@
 
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/moves.hpp>
 

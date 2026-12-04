@@ -1,11 +1,11 @@
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
+#include <RaiseTable.hpp>
 #include <SceneComponents.hpp>
 #include <ScriptVm.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>

@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <EntryClass.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/battle/messages.hpp>
 #include <dwe/game/battle/rules.hpp>
 #include <dwe/game/battle/strategies.hpp>

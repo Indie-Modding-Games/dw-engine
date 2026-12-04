@@ -1,10 +1,10 @@
 #pragma once
+#include <DigimonTable.hpp>
+#include <EvolutionChart.hpp>
+#include <EvolutionTable.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_chart.hpp>
-#include <dwe/assets/evolution_table.hpp>
 
 namespace dwe::app {
 void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,

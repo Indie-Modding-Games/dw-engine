@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/item_effect_table.hpp>
+#include <ItemEffectTable.hpp>
 
 #include <cstdint>
 #include <optional>

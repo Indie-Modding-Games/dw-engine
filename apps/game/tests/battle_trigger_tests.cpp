@@ -1,6 +1,6 @@
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/npcs.hpp>
 

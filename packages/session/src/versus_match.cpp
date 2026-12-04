@@ -1,7 +1,7 @@
 #include <CoreSha1.hpp>
 #include <CoreYaml.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/versus_match.hpp>
 

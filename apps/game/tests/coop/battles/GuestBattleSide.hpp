@@ -4,7 +4,7 @@
 // guest's mirror of it and what the guest's HUD reads from it.
 
 #include <CoopProtocol.hpp>
-#include <dwe/assets/digimon_table.hpp>
+#include <DigimonTable.hpp>
 #include <dwe/game/coop/battle.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>

@@ -1,7 +1,7 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/card_shop.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

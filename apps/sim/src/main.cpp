@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/assets/dev_asset_sources.hpp>
+#include <DevAssetSources.hpp>
 #include <dwe/content/dev_assets.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/sim/messages.hpp>

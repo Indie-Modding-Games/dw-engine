@@ -1,8 +1,8 @@
 #include "field/map/FieldSigns.hpp"
 
 #include <LocalizationCatalog.hpp>
+#include <MapImages.hpp>
 #include <SignsSignPainter.hpp>
-#include <dwe/assets/map_images.hpp>
 
 #include <format>
 #include <string>

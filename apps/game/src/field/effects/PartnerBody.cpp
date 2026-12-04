@@ -1,8 +1,8 @@
 #include "field/effects/PartnerBody.hpp"
 
 #include <AnimationPlayer.hpp>
+#include <ModelData.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/model_data.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/matrix.hpp>

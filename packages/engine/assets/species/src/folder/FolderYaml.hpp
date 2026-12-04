@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <SpeciesDefinition.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <string_view>
 #include <utility>

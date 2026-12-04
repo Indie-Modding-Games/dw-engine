@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 
 #include <array>
 #include <cstddef>

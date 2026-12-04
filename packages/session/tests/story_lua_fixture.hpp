@@ -4,7 +4,7 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/story/section_host.hpp>
 #include <dwe/game/story/story_orders.hpp>
 #include <dwe/game/story/story_ports.hpp>

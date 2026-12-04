@@ -1,11 +1,11 @@
 #include <AnimationClipSampling.hpp>
 #include <AnimationClipSynthesis.hpp>
 #include <AnimationPlayer.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/partner_clips.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsPak.hpp>
+#include <AssetsPartnerClips.hpp>
+#include <CharacterModel.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

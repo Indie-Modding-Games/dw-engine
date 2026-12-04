@@ -1,9 +1,9 @@
 #include "care/field/FieldToilet.hpp"
 
 #include <CoreLog.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
 #include <dwe/game/partner/partner.hpp>
 
 #include <algorithm>

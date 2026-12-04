@@ -1,11 +1,11 @@
 #pragma once
 
+#include <AssetId.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
 #include <RhiDevice.hpp>
 #include <RhiTexture.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <vulkan/vulkan.h>
 

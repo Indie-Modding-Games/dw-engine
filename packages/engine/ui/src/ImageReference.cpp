@@ -1,11 +1,11 @@
+#include <AssetsImagePalettes.hpp>
+#include <AssetsImageReplacement.hpp>
+#include <AssetsTexture.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FileSystem.hpp>
 #include <ImageReference.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image_palettes.hpp>
-#include <dwe/assets/image_replacement.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/texture.hpp>
+#include <IndexedImage.hpp>
 
 #include <algorithm>
 #include <charconv>

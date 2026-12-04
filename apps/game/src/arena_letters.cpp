@@ -1,6 +1,6 @@
 #include "arena_letters.hpp"
 
-#include <dwe/assets/asset_id.hpp>
+#include <AssetId.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/mat3x3.hpp>

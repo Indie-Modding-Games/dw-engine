@@ -1,4 +1,4 @@
-#include <dwe/assets/asset_id.hpp>
+#include <AssetId.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/test_support/temp_folder.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/battle/messages.hpp>
 #include <dwe/game/battle/rules.hpp>
 

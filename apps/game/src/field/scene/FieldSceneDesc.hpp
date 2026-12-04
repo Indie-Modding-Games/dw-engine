@@ -1,9 +1,9 @@
 #pragma once
 
 #include <GameClock.hpp>
+#include <MapDocument.hpp>
 #include <RenderMapScene.hpp>
 #include <UpscaleCache.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/script_warps.hpp>
 

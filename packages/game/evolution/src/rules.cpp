@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
+#include <EntryClass.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/evolution/messages.hpp>
 #include <dwe/game/evolution/rules.hpp>
 #include <dwe/game/evolution/strategies.hpp>

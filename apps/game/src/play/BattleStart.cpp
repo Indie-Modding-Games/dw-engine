@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/battle/combatant.hpp>
 
 #include <glm/geometric.hpp>

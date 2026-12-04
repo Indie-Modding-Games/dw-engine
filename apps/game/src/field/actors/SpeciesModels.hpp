@@ -1,11 +1,11 @@
 #pragma once
 
+#include <AssetId.hpp>
+#include <AssetsPartnerClips.hpp>
 #include <CoreError.hpp>
+#include <MapDocument.hpp>
+#include <ModelData.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/partner_clips.hpp>
 #include <dwe/game/field/rules.hpp>
 
 #include <cstdint>

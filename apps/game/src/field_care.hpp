@@ -1,8 +1,8 @@
 #pragma once
 
+#include <DigimonTable.hpp>
+#include <ItemTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
 #include <dwe/game/carer/bins.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/field_items_adapter.hpp>

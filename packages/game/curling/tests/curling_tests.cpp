@@ -1,6 +1,6 @@
 #include <CoreOriginalMath.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 #include <dwe/game/curling/curling.hpp>
 
 #include <doctest/doctest.h>

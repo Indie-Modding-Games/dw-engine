@@ -1,7 +1,7 @@
 #include "battle_scene_view.hpp"
 
 #include <MapCamera.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/session/session_sound.hpp>
 
 #include <glm/common.hpp>

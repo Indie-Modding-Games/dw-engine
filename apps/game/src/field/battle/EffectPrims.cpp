@@ -1,10 +1,10 @@
 #include "field/battle/EffectPrims.hpp"
 
+#include <AssetsImage.hpp>
 #include <CoreLog.hpp>
 #include <MapCamera.hpp>
+#include <MapImages.hpp>
 #include <RhiTypes.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/map_images.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 
 #include <glm/mat4x4.hpp>

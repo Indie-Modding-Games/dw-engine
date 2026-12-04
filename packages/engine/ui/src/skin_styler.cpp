@@ -2,9 +2,9 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FileSystem.hpp>
 #include <ImageReference.hpp>
 #include <UiSpriteSheetRcss.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>

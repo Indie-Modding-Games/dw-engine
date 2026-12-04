@@ -1,6 +1,6 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/discard_menu.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>

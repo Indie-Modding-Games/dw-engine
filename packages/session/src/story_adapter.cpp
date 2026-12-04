@@ -3,8 +3,8 @@
 #include <OriginalIndex.hpp>
 #include <RulesetRandom.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/evolution/tables.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>

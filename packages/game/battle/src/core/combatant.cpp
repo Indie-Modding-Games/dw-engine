@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/messages.hpp>
 

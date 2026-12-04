@@ -1,8 +1,8 @@
 #pragma once
 
 #include <AnimationPlayer.hpp>
+#include <ModelData.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/model_data.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 

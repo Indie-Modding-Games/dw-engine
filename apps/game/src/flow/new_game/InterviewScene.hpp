@@ -2,12 +2,12 @@
 
 #include <AnimationPlayer.hpp>
 #include <CoreError.hpp>
+#include <ModelData.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderDrawer.hpp>
 #include <Renderer.hpp>
 #include <RhiTypes.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <glm/vec3.hpp>
 

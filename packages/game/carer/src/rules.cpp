@@ -1,6 +1,6 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/carer/carer.hpp>
 #include <dwe/game/carer/messages.hpp>
 

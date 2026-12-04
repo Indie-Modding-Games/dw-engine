@@ -1,12 +1,12 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <CoreError.hpp>
+#include <DevAssetSources.hpp>
+#include <FileSystem.hpp>
+#include <ListedFileSystem.hpp>
 #include <SpeciesPacks.hpp>
-#include <dwe/assets/ListedFileSystem.hpp>
-#include <dwe/assets/dev_asset_sources.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 
 #include <filesystem>

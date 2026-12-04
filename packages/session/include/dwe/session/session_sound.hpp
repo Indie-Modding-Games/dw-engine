@@ -2,8 +2,8 @@
 
 #include <Audio.hpp>
 #include <EffectBank.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <MapTable.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/story/story_ports.hpp>
 
 #include <array>

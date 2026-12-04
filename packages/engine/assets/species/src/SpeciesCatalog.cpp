@@ -1,6 +1,6 @@
+#include <AssetsSpeciesFiles.hpp>
+#include <AssetsSpeciesTablesPack.hpp>
 #include <SpeciesCatalog.hpp>
-#include <dwe/assets/SpeciesFiles.hpp>
-#include <dwe/assets/SpeciesTablesPack.hpp>
 
 #include <algorithm>
 #include <format>

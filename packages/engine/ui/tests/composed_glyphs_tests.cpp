@@ -1,5 +1,5 @@
+#include <AssetsImage.hpp>
 #include <BitmapFont.hpp>
-#include <dwe/assets/image.hpp>
 
 #include <doctest/doctest.h>
 

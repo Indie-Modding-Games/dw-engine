@@ -3,8 +3,8 @@
 #include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
 #include <DebugMessages.hpp>
+#include <FileSystem.hpp>
 #include <RulesetSectionFile.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <charconv>
 #include <cstddef>

@@ -1,5 +1,5 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/dev_asset_sources.hpp>
+#include <AssetId.hpp>
+#include <DevAssetSources.hpp>
 #include <dwe/content/dev_assets.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/content/user_ui_addons.hpp>

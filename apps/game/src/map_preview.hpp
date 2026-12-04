@@ -1,16 +1,16 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <FileSystem.hpp>
 #include <InputState.hpp>
 #include <MapRenderer.hpp>
 #include <PlatformEvents.hpp>
 #include <RenderDrawer.hpp>
 #include <RenderMapScene.hpp>
 #include <Renderer.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <filesystem>
 #include <memory>

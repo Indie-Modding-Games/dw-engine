@@ -1,7 +1,7 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/story/partner_routines.hpp>
 #include <dwe/session/fishing_adapter.hpp>

@@ -1,8 +1,8 @@
+#include <AssetsNewGameStats.hpp>
+#include <CatalogCache.hpp>
+#include <FileSystem.hpp>
 #include <GameClock.hpp>
-#include <dwe/assets/CatalogCache.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/new_game_stats.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/game/save/save_file.hpp>

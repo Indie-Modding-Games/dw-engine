@@ -4,9 +4,9 @@
 // fighters' stats are made up from their level unless the parameters give them.
 
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <MoveTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/move_table.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/moves.hpp>

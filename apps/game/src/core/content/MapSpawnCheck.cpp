@@ -1,9 +1,9 @@
 #include "MapSpawnCheck.hpp"
 
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
+#include <AssetsMapPatch.hpp>
+#include <ContentId.hpp>
+#include <DigimonTable.hpp>
+#include <MapDocument.hpp>
 
 #include <algorithm>
 #include <optional>

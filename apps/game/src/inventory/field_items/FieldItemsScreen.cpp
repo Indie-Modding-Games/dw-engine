@@ -1,10 +1,10 @@
 #include "inventory/field_items/FieldItemsScreen.hpp"
 
+#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <MapDocument.hpp>
 #include <Ui.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field_items.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/screens/name_keys.hpp>

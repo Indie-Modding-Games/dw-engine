@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <DevAssetSources.hpp>
 #include <PlatformProcess.hpp>
-#include <dwe/assets/dev_asset_sources.hpp>
 
 #include <filesystem>
 #include <functional>

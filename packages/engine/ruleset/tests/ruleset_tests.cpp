@@ -2,7 +2,7 @@
 #include <Ruleset.hpp>
 #include <RulesetStore.hpp>
 #include <RulesetStrategy.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FileSystem.hpp>
 #include <SkinCatalog.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <algorithm>
 #include <cstddef>

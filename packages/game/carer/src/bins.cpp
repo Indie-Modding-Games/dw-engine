@@ -1,8 +1,8 @@
+#include <AssetId.hpp>
 #include <CoreMath.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 #include <dwe/game/carer/bins.hpp>
 
 #include <algorithm>

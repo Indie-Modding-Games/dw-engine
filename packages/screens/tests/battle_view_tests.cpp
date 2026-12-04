@@ -1,5 +1,5 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
+#include <DigimonTable.hpp>
+#include <ItemTable.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/death_countdown.hpp>
 

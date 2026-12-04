@@ -1,4 +1,4 @@
-#include <dwe/assets/image.hpp>
+#include <AssetsImage.hpp>
 #include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 

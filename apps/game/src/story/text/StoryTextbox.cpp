@@ -1,7 +1,7 @@
 #include "story/text/StoryTextbox.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <glm/vec2.hpp>

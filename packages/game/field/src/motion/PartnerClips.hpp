@@ -1,7 +1,7 @@
 #pragma once
 
+#include <ClipMotion.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/assets/clip_motion.hpp>
 #include <dwe/game/field/rules.hpp>
 
 #include <cstdint>

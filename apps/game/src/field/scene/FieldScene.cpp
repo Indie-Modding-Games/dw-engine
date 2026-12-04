@@ -1,13 +1,13 @@
 #include "field/scene/FieldScene.hpp"
 
+#include <AssetsMapWarps.hpp>
 #include <CoreLog.hpp>
 #include <MapRenderer.hpp>
+#include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderSceneLight.hpp>
 #include <SceneComponents.hpp>
 #include <SceneGrade.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/map_warps.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/rules.hpp>

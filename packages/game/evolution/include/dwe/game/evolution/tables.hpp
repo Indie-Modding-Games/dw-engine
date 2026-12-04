@@ -1,12 +1,12 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <EvolutionTable.hpp>
+#include <ItemEffectTable.hpp>
+#include <MoveTable.hpp>
+#include <RaiseTable.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/raise_table.hpp>
 #include <dwe/game/evolution/inputs.hpp>
 
 #include <array>

@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/assets/yaml_reader.hpp>
+#include <YamlReader.hpp>
 #include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>
