@@ -6,17 +6,14 @@
 #include <dwe/input/input_state.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include <cstdint>
 #include <functional>
 #include <optional>
 #include <span>
-#include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 #include "coop/hud/CoopHud.hpp"
-#include "coop/trades/CoopTradeBag.hpp"
+#include "coop/trades/CoopTradeState.hpp"
 
 namespace dwe::app {
 
@@ -52,16 +49,12 @@ struct CoopTradeLink {
 // Either way each player's bag is changed by its own game only.
 class CoopTrades {
 public:
-  enum class Role : std::uint8_t { None, Host, Guest };
+  using Role = CoopTradeRole;
   // How a player is named in the document and the notices.
   using LabelOf = std::function<CoopPeerLabel(game::coop::PlayerId)>;
-  // A notice for the co-op HUD: its text key and the player it names.
-  struct Notice {
-    std::string key;
-    game::coop::PlayerId player = game::coop::HostPlayerId;
-  };
+  using Notice = CoopTradeNotice;
 
-  explicit CoopTrades(ui::Ui& ui) : ui_{&ui} {}
+  explicit CoopTrades(ui::Ui& ui) { state_.ui = &ui; }
 
   // Once per tick after the game's tick. `self` is this player's id. `links` are the host's, one
   // per guest (the broker's mail to a guest goes through its own, so any two players trade), or a
@@ -84,40 +77,14 @@ public:
   void hostLeft();
   // No game is played any more.
   void reset();
-  [[nodiscard]] std::optional<Notice> takeNotice() { return std::exchange(notice_, std::nullopt); }
+  [[nodiscard]] std::optional<Notice> takeNotice() {
+    return std::exchange(state_.notice, std::nullopt);
+  }
   // The player's side, for tests and the report.
-  [[nodiscard]] const std::optional<game::coop::TradeParty>& party() const { return party_; }
+  [[nodiscard]] const std::optional<game::coop::TradeParty>& party() const { return state_.party; }
 
 private:
-  // A player's trade message to the host's broker (the host's own, or one from the link).
-  void toBroker(game::coop::PlayerId from, const game::coop::Message& message);
-  void deliver(std::vector<game::coop::TradeMail> mails);
-  void fromParty(std::optional<game::coop::Message> message);
-  void flush(std::span<const CoopTradeLink> links);
-  void noticeOf(const game::coop::TradeClosed& closed);
-  void changeOffer(std::string_view item, std::int32_t step);
-  void publish(const PlaySession& play, const LabelOf& labelOf);
-  void hideDocument();
-  [[nodiscard]] std::optional<game::coop::PlayerId> nearest(const PlaySession& play) const;
-
-  ui::Ui* ui_;
-  Role role_ = Role::None;
-  game::coop::TradeBroker broker_;
-  std::vector<game::coop::TradePlace> world_;
-  std::optional<game::coop::TradeParty> party_;
-  InventoryTradeBag bag_;
-  // This player's own messages for the host's broker, sent on the next tick, and the host's mails
-  // for the other players.
-  std::vector<game::coop::Message> ownOut_;
-  std::vector<game::coop::TradeMail> outbox_;
-  // The other player of the trade on screen, which the notices name.
-  std::optional<game::coop::PlayerId> lastOther_;
-  std::optional<Notice> notice_;
-  // The trade whose ask was told while the player could not see it.
-  std::optional<std::uint32_t> invitedNotice_;
-  bool documentShown_ = false;
-  // The trade action was pressed and waits for the frame's askNearest.
-  bool askPressed_ = false;
+  CoopTradeState state_;
 };
 
 } // namespace dwe::app

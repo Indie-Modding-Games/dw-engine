@@ -100,83 +100,127 @@ const assets::ItemEntry* entryOf(const session::InventoryAdapter* inventory, std
   return handle ? &inventory->items().at(*handle) : nullptr;
 }
 
-} // namespace
-
-// ---- The trades ----
-
-void CoopTrades::tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
-                      coop::PlayerId self, std::span<const coop::TradePlace> world,
-                      const LabelOf& labelOf) {
-  if (role == Role::None || links.empty()) {
-    if (role_ != Role::None) {
-      reset();
+// The bag's items the document lists, each with what is left, what is on the table and whether it
+// can be traded; returns how many.
+std::size_t publishBag(screens::ScreenSettings& settings,
+                       const session::InventoryAdapter& inventory,
+                       std::span<const coop::TradeItem> own, const screens::NameKeys& names) {
+  std::size_t listed = 0;
+  std::vector<std::string> seen;
+  for (const auto& stack : inventory.inventory().slots()) {
+    if (!stack || stack->count <= 0) {
+      continue;
     }
+    const assets::ItemEntry& entry = inventory.items().at(stack->item);
+    if (std::ranges::contains(seen, entry.id)) {
+      continue;
+    }
+    seen.push_back(entry.id);
+    const std::int32_t total = inventory.inventory().totalOf(stack->item);
+    const std::int32_t onTable = offered(own, entry.id);
+    publishItem(settings, "coop_trade.bag", listed, &entry, entry.id, total - onTable, names);
+    settings.push_back({.name = screens::listEntryName("coop_trade.bag", listed, "offered"),
+                        .value = static_cast<double>(onTable)});
+    settings.push_back({.name = screens::listEntryName("coop_trade.bag", listed, "tradeable"),
+                        .value = tradeable(inventory, entry.id)});
+    ++listed;
+  }
+  return listed;
+}
+
+void hideDocument(CoopTradeState& s) {
+  if (!s.documentShown) {
     return;
   }
-  role_ = role;
-  world_.assign(world.begin(), world.end());
-  if (!party_ || party_->self() != self) {
-    party_.emplace(self);
-  }
-  bag_.attach(play.coopInventory());
+  s.documentShown = false;
+  s.ui->setSetting("coop_trade.shown", false);
+  s.ui->hide(CoopTradeDocument);
+}
 
+void noticeOf(CoopTradeState& s, const coop::TradeClosed& closed) {
+  const bool self = s.party && closed.by == s.party->self();
+  core::logInfo("coop: trade {} closed: {} (player {})", closed.trade,
+                noticeKey(closed.outcome, self), closed.by);
+  // A notice names the other player of the trade; its text says when it is about this one.
+  s.notice = CoopTradeNotice{.key = noticeKey(closed.outcome, self),
+                             .player = self || closed.outcome == coop::TradeOutcome::Done
+                                           ? s.lastOther.value_or(closed.by)
+                                           : closed.by};
+}
+
+void toBroker(CoopTradeState& s, coop::PlayerId from, const coop::Message& message);
+
+void deliver(CoopTradeState& s, std::vector<coop::TradeMail> mails) {
+  for (coop::TradeMail& mail : mails) {
+    if (s.party && mail.to == s.party->self()) {
+      // The host's own side: its replies go straight back to the broker.
+      for (const coop::Message& reply : s.party->receive(mail.message, s.bag)) {
+        toBroker(s, mail.to, reply);
+      }
+    } else {
+      s.outbox.push_back(std::move(mail));
+    }
+  }
+}
+
+// A player's trade message to the host's broker (the host's own, or one from the link).
+void toBroker(CoopTradeState& s, coop::PlayerId from, const coop::Message& message) {
+  deliver(s, s.broker.receive(from, message, s.world));
+}
+
+void fromParty(CoopTradeState& s, std::optional<coop::Message> message) {
+  if (message) {
+    s.ownOut.push_back(std::move(*message));
+  }
+}
+
+void receiveAsGuest(CoopTradeState& s, const coop::Message& message) {
+  for (coop::Message& reply : s.party->receive(message, s.bag)) {
+    fromParty(s, std::move(reply));
+  }
+}
+
+void receive(CoopTradeState& s, std::span<const CoopTradeLink> links) {
   for (const CoopTradeLink& link : links) {
     while (auto message = link.bridge->receiveTrade()) {
-      if (role_ == Role::Host) {
+      if (s.role == CoopTradeRole::Host) {
         // A guest speaks for itself only: the link says who sent it.
-        toBroker(link.player, *message);
+        toBroker(s, link.player, *message);
       } else {
-        for (coop::Message& reply : party_->receive(*message, bag_)) {
-          fromParty(std::move(reply));
-        }
+        receiveAsGuest(s, *message);
       }
     }
   }
-  // A battle of this player's own (a guest's solo one, or one it watches) calls its trade off.
-  const bool battling = play.battleScreen().active() || play.heldForCoopBattle();
-  if (battling && party_->state() && party_->state()->phase != coop::TradePhase::Executing) {
-    fromParty(party_->cancel());
-  }
-  if (role_ == Role::Host) {
-    deliver(broker_.tick(world_));
-  }
-  flush(links);
-  if (auto closed = party_->takeClosed()) {
-    noticeOf(*closed);
-  }
-  publish(play, labelOf);
 }
 
-bool CoopTrades::handle(const ui::UiCommand& command) {
-  const std::string_view name = command.name;
-  if (name != CoopTradeAnswerCommand && name != CoopTradeAddCommand &&
-      name != CoopTradeTakeCommand && name != CoopTradeConfirmCommand &&
-      name != CoopTradeCancelCommand) {
-    return false;
+void flush(CoopTradeState& s, std::span<const CoopTradeLink> links) {
+  const auto send = [&](coop::PlayerId to, const coop::Message& message) {
+    const auto link =
+        std::ranges::find_if(links, [&](const CoopTradeLink& each) { return each.player == to; });
+    if (link == links.end()) {
+      core::logWarning("coop: no link to player {} for a trade message", to);
+    } else if (auto sent = link->bridge->send(message); !sent) {
+      core::logWarning("coop: could not send a trade message: {}", sent.error().message);
+    }
+  };
+  for (const coop::Message& message : std::exchange(s.ownOut, {})) {
+    if (s.role == CoopTradeRole::Host) {
+      toBroker(s, s.party->self(), message);
+    } else {
+      send(coop::HostPlayerId, message);
+    }
   }
-  if (!party_) {
-    return true;
+  for (const coop::TradeMail& mail : std::exchange(s.outbox, {})) {
+    send(mail.to, mail.message);
   }
-  const bool yes = std::holds_alternative<bool>(command.value) && std::get<bool>(command.value);
-  const auto* item = std::get_if<std::string>(&command.value);
-  if (name == CoopTradeAnswerCommand) {
-    fromParty(party_->answer(yes));
-  } else if (name == CoopTradeConfirmCommand) {
-    fromParty(party_->confirm(yes));
-  } else if (name == CoopTradeCancelCommand) {
-    fromParty(party_->cancel());
-  } else if (item != nullptr) {
-    changeOffer(*item, name == CoopTradeAddCommand ? 1 : -1);
-  }
-  return true;
 }
 
-void CoopTrades::changeOffer(std::string_view item, std::int32_t step) {
-  const session::InventoryAdapter* inventory = bag_.inventory();
-  if (!party_ || !party_->state() || inventory == nullptr) {
+void changeOffer(CoopTradeState& s, std::string_view item, std::int32_t step) {
+  const session::InventoryAdapter* inventory = s.bag.inventory();
+  if (!s.party || !s.party->state() || inventory == nullptr) {
     return;
   }
-  std::vector<coop::TradeItem> offer = party_->ownOffer();
+  std::vector<coop::TradeItem> offer = s.party->ownOffer();
   auto found = std::ranges::find(offer, item, &coop::TradeItem::item);
   const std::int32_t now = found == offer.end() ? 0 : found->count;
   const auto handle = inventory->items().handleOf(item);
@@ -196,41 +240,16 @@ void CoopTrades::changeOffer(std::string_view item, std::int32_t step) {
   } else {
     return;
   }
-  fromParty(party_->offer(std::move(offer)));
+  fromParty(s, s.party->offer(std::move(offer)));
 }
 
-void CoopTrades::press(const input::InputState& input, const PlaySession& play) {
-  if (!party_ || role_ == Role::None || !input.wasPressed(CoopTradeAction) ||
-      !play.fieldRunning()) {
-    return;
-  }
-  if (party_->state() || party_->asking()) {
-    return;
-  }
-  // Who is near is read where the frame draws the players (askNearest), as the tag's hint is.
-  askPressed_ = true;
-}
-
-bool CoopTrades::askNearest(const PlaySession& play, coop::PlayerId tagged) {
-  const bool free = party_ && !party_->state() && !party_->asking() && play.fieldRunning();
-  const auto with = free ? nearest(play) : std::nullopt;
-  if (std::exchange(askPressed_, false) && free) {
-    if (with) {
-      fromParty(party_->ask(*with));
-      return false;
-    }
-    notice_ = Notice{.key = "coop_trade.notice.no_one_near", .player = party_->self()};
-  }
-  return with == tagged;
-}
-
-std::optional<coop::PlayerId> CoopTrades::nearest(const PlaySession& play) const {
+std::optional<coop::PlayerId> nearest(const CoopTradeState& s, const PlaySession& play) {
   const FieldScene& scene = play.scene();
   const auto own = scene.field().player();
   std::optional<coop::PlayerId> best;
   float bestDistance = CoopTradeReach;
   for (const game::field::PlayerId id : scene.coopPlayers()) {
-    if (party_ && id == party_->self()) {
+    if (s.party && id == s.party->self()) {
       continue;
     }
     const auto pose = scene.coopDrawnPose(id);
@@ -247,150 +266,38 @@ std::optional<coop::PlayerId> CoopTrades::nearest(const PlaySession& play) const
   return best;
 }
 
-void CoopTrades::playerLeft(coop::PlayerId player) {
-  if (role_ != Role::Host) {
+void publish(CoopTradeState& s, const PlaySession& play, const CoopTrades::LabelOf& labelOf) {
+  if (!s.party || (!s.party->state() && !s.party->asking())) {
+    hideDocument(s);
     return;
   }
-  std::erase_if(world_, [&](const coop::TradePlace& place) { return place.player == player; });
-  deliver(broker_.leave(player));
-  std::erase_if(outbox_, [&](const coop::TradeMail& mail) { return mail.to == player; });
-  if (party_) {
-    if (auto closed = party_->takeClosed()) {
-      noticeOf(*closed);
-    }
-  }
-}
-
-void CoopTrades::hostLeft() {
-  if (party_) {
-    party_->hostLeft();
-    static_cast<void>(party_->takeClosed());
-  }
-  ownOut_.clear();
-  hideDocument();
-}
-
-void CoopTrades::reset() {
-  role_ = Role::None;
-  broker_ = {};
-  world_.clear();
-  party_.reset();
-  bag_.attach(nullptr);
-  outbox_.clear();
-  ownOut_.clear();
-  invitedNotice_.reset();
-  askPressed_ = false;
-  hideDocument();
-}
-
-void CoopTrades::toBroker(coop::PlayerId from, const coop::Message& message) {
-  deliver(broker_.receive(from, message, world_));
-}
-
-void CoopTrades::deliver(std::vector<coop::TradeMail> mails) {
-  for (coop::TradeMail& mail : mails) {
-    if (party_ && mail.to == party_->self()) {
-      // The host's own side: its replies go straight back to the broker.
-      for (const coop::Message& reply : party_->receive(mail.message, bag_)) {
-        toBroker(mail.to, reply);
-      }
-    } else {
-      outbox_.push_back(std::move(mail));
-    }
-  }
-}
-
-void CoopTrades::fromParty(std::optional<coop::Message> message) {
-  if (message) {
-    ownOut_.push_back(std::move(*message));
-  }
-}
-
-void CoopTrades::flush(std::span<const CoopTradeLink> links) {
-  const auto send = [&](coop::PlayerId to, const coop::Message& message) {
-    const auto link =
-        std::ranges::find_if(links, [&](const CoopTradeLink& each) { return each.player == to; });
-    if (link == links.end()) {
-      core::logWarning("coop: no link to player {} for a trade message", to);
-    } else if (auto sent = link->bridge->send(message); !sent) {
-      core::logWarning("coop: could not send a trade message: {}", sent.error().message);
-    }
-  };
-  for (const coop::Message& message : std::exchange(ownOut_, {})) {
-    if (role_ == Role::Host) {
-      toBroker(party_->self(), message);
-    } else {
-      send(coop::HostPlayerId, message);
-    }
-  }
-  for (const coop::TradeMail& mail : std::exchange(outbox_, {})) {
-    send(mail.to, mail.message);
-  }
-}
-
-void CoopTrades::noticeOf(const coop::TradeClosed& closed) {
-  const bool self = party_ && closed.by == party_->self();
-  core::logInfo("coop: trade {} closed: {} (player {})", closed.trade,
-                noticeKey(closed.outcome, self), closed.by);
-  // A notice names the other player of the trade; its text says when it is about this one.
-  notice_ = Notice{.key = noticeKey(closed.outcome, self),
-                   .player = self || closed.outcome == coop::TradeOutcome::Done
-                                 ? lastOther_.value_or(closed.by)
-                                 : closed.by};
-}
-
-void CoopTrades::publish(const PlaySession& play, const LabelOf& labelOf) {
-  if (!party_ || (!party_->state() && !party_->asking())) {
-    hideDocument();
-    return;
-  }
-  const auto& state = party_->state();
-  const auto side = party_->side();
-  const coop::PlayerId other =
-      state && side ? state->players[1 - *side] : party_->askingWhom().value_or(coop::HostPlayerId);
-  lastOther_ = other;
+  const auto& state = s.party->state();
+  const auto side = s.party->side();
+  const coop::PlayerId other = state && side ? state->players[1 - *side]
+                                             : s.party->askingWhom().value_or(coop::HostPlayerId);
+  s.lastOther = other;
   const bool free = !play.coopBattleBlocked() && !play.heldForCoopBattle() &&
-                    (documentShown_ || !ui_->capturesInput());
+                    (s.documentShown || !s.ui->capturesInput());
   if (!free) {
     // An ask for this player waits until it can see it; the HUD tells it once.
     if (state && state->phase == coop::TradePhase::Asked && side == 1U &&
-        invitedNotice_ != state->trade) {
-      invitedNotice_ = state->trade;
-      notice_ = Notice{.key = "coop_trade.notice.invited", .player = other};
+        s.invitedNotice != state->trade) {
+      s.invitedNotice = state->trade;
+      s.notice = CoopTradeNotice{.key = "coop_trade.notice.invited", .player = other};
     }
-    hideDocument();
+    hideDocument(s);
     return;
   }
   const session::InventoryAdapter* inventory = play.coopInventory();
   const screens::NameKeys names = play.coopNameKeys();
   screens::ScreenSettings settings{
       {.name = "coop_trade.shown", .value = true},
-      {.name = "coop_trade.phase", .value = std::string{phaseName(*party_)}},
+      {.name = "coop_trade.phase", .value = std::string{phaseName(*s.party)}},
   };
   publishLabel(settings, labelOf ? labelOf(other) : CoopPeerLabel{});
-  const std::vector<coop::TradeItem>& own = party_->ownOffer();
-  std::size_t listed = 0;
-  if (inventory != nullptr) {
-    std::vector<std::string> seen;
-    for (const auto& stack : inventory->inventory().slots()) {
-      if (!stack || stack->count <= 0) {
-        continue;
-      }
-      const assets::ItemEntry& entry = inventory->items().at(stack->item);
-      if (std::ranges::contains(seen, entry.id)) {
-        continue;
-      }
-      seen.push_back(entry.id);
-      const std::int32_t total = inventory->inventory().totalOf(stack->item);
-      const std::int32_t onTable = offered(own, entry.id);
-      publishItem(settings, "coop_trade.bag", listed, &entry, entry.id, total - onTable, names);
-      settings.push_back({.name = screens::listEntryName("coop_trade.bag", listed, "offered"),
-                          .value = static_cast<double>(onTable)});
-      settings.push_back({.name = screens::listEntryName("coop_trade.bag", listed, "tradeable"),
-                          .value = tradeable(*inventory, entry.id)});
-      ++listed;
-    }
-  }
+  const std::vector<coop::TradeItem>& own = s.party->ownOffer();
+  const std::size_t listed =
+      inventory != nullptr ? publishBag(settings, *inventory, own, names) : 0;
   settings.push_back({.name = "coop_trade.bag_count", .value = static_cast<double>(listed)});
   const auto publishOffer = [&](std::string_view list, std::span<const coop::TradeItem> offer) {
     for (std::size_t index = 0; index < offer.size(); ++index) {
@@ -407,21 +314,138 @@ void CoopTrades::publish(const PlaySession& play, const LabelOf& labelOf) {
       {.name = "coop_trade.own_confirmed", .value = state && side && state->confirmed[*side]});
   settings.push_back({.name = "coop_trade.their_confirmed",
                       .value = state && side && state->confirmed[1 - *side]});
-  settings.push_back({.name = "coop_trade.can_confirm", .value = party_->canConfirm()});
-  screens::publish(*ui_, settings, CoopTradeRevisionSetting);
-  if (!documentShown_ || !ui_->isVisible(CoopTradeDocument)) {
-    ui_->show(CoopTradeDocument, true);
-    documentShown_ = true;
+  settings.push_back({.name = "coop_trade.can_confirm", .value = s.party->canConfirm()});
+  screens::publish(*s.ui, settings, CoopTradeRevisionSetting);
+  if (!s.documentShown || !s.ui->isVisible(CoopTradeDocument)) {
+    s.ui->show(CoopTradeDocument, true);
+    s.documentShown = true;
   }
 }
 
-void CoopTrades::hideDocument() {
-  if (!documentShown_) {
+} // namespace
+
+void CoopTrades::tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
+                      coop::PlayerId self, std::span<const coop::TradePlace> world,
+                      const LabelOf& labelOf) {
+  CoopTradeState& s = state_;
+  if (role == Role::None || links.empty()) {
+    if (s.role != Role::None) {
+      reset();
+    }
     return;
   }
-  documentShown_ = false;
-  ui_->setSetting("coop_trade.shown", false);
-  ui_->hide(CoopTradeDocument);
+  s.role = role;
+  s.world.assign(world.begin(), world.end());
+  if (!s.party || s.party->self() != self) {
+    s.party.emplace(self);
+  }
+  s.bag.attach(play.coopInventory());
+  receive(s, links);
+  // A battle of this player's own (a guest's solo one, or one it watches) calls its trade off.
+  const bool battling = play.battleScreen().active() || play.heldForCoopBattle();
+  if (battling && s.party->state() && s.party->state()->phase != coop::TradePhase::Executing) {
+    fromParty(s, s.party->cancel());
+  }
+  if (s.role == Role::Host) {
+    deliver(s, s.broker.tick(s.world));
+  }
+  flush(s, links);
+  if (auto closed = s.party->takeClosed()) {
+    noticeOf(s, *closed);
+  }
+  publish(s, play, labelOf);
+}
+
+bool CoopTrades::handle(const ui::UiCommand& command) {
+  CoopTradeState& s = state_;
+  const std::string_view name = command.name;
+  if (name != CoopTradeAnswerCommand && name != CoopTradeAddCommand &&
+      name != CoopTradeTakeCommand && name != CoopTradeConfirmCommand &&
+      name != CoopTradeCancelCommand) {
+    return false;
+  }
+  if (!s.party) {
+    return true;
+  }
+  const bool yes = std::holds_alternative<bool>(command.value) && std::get<bool>(command.value);
+  const auto* item = std::get_if<std::string>(&command.value);
+  if (name == CoopTradeAnswerCommand) {
+    fromParty(s, s.party->answer(yes));
+  } else if (name == CoopTradeConfirmCommand) {
+    fromParty(s, s.party->confirm(yes));
+  } else if (name == CoopTradeCancelCommand) {
+    fromParty(s, s.party->cancel());
+  } else if (item != nullptr) {
+    changeOffer(s, *item, name == CoopTradeAddCommand ? 1 : -1);
+  }
+  return true;
+}
+
+void CoopTrades::press(const input::InputState& input, const PlaySession& play) {
+  const CoopTradeState& s = state_;
+  if (!s.party || s.role == Role::None || !input.wasPressed(CoopTradeAction) ||
+      !play.fieldRunning()) {
+    return;
+  }
+  if (s.party->state() || s.party->asking()) {
+    return;
+  }
+  // Who is near is read where the frame draws the players (askNearest), as the tag's hint is.
+  state_.askPressed = true;
+}
+
+bool CoopTrades::askNearest(const PlaySession& play, coop::PlayerId tagged) {
+  CoopTradeState& s = state_;
+  const bool free = s.party && !s.party->state() && !s.party->asking() && play.fieldRunning();
+  const auto with = free ? nearest(s, play) : std::nullopt;
+  if (std::exchange(s.askPressed, false) && free) {
+    if (with) {
+      fromParty(s, s.party->ask(*with));
+      return false;
+    }
+    s.notice = Notice{.key = "coop_trade.notice.no_one_near", .player = s.party->self()};
+  }
+  return with == tagged;
+}
+
+void CoopTrades::playerLeft(coop::PlayerId player) {
+  CoopTradeState& s = state_;
+  if (s.role != Role::Host) {
+    return;
+  }
+  std::erase_if(s.world, [&](const coop::TradePlace& place) { return place.player == player; });
+  deliver(s, s.broker.leave(player));
+  std::erase_if(s.outbox, [&](const coop::TradeMail& mail) { return mail.to == player; });
+  if (!s.party) {
+    return;
+  }
+  if (auto closed = s.party->takeClosed()) {
+    noticeOf(s, *closed);
+  }
+}
+
+void CoopTrades::hostLeft() {
+  CoopTradeState& s = state_;
+  if (s.party) {
+    s.party->hostLeft();
+    static_cast<void>(s.party->takeClosed());
+  }
+  s.ownOut.clear();
+  hideDocument(s);
+}
+
+void CoopTrades::reset() {
+  CoopTradeState& s = state_;
+  s.role = Role::None;
+  s.broker = {};
+  s.world.clear();
+  s.party.reset();
+  s.bag.attach(nullptr);
+  s.outbox.clear();
+  s.ownOut.clear();
+  s.invitedNotice.reset();
+  s.askPressed = false;
+  hideDocument(s);
 }
 
 } // namespace dwe::app

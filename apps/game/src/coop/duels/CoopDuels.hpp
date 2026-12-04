@@ -5,16 +5,13 @@
 #include <dwe/input/input_state.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include <array>
-#include <cstdint>
 #include <functional>
 #include <optional>
 #include <span>
-#include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
+#include "coop/duels/CoopDuelState.hpp"
 #include "coop/hud/CoopHud.hpp"
 #include "coop/trades/CoopTrades.hpp"
 
@@ -41,14 +38,14 @@ inline constexpr std::string_view CoopDuelRevisionSetting = "coop_duel.revision"
 // challenger before asking, the challenged one before answering (it declines with the reason).
 class CoopDuels {
 public:
-  enum class Role : std::uint8_t { None, Host, Guest };
+  using Role = CoopDuelRole;
   using LabelOf = std::function<CoopPeerLabel(game::coop::PlayerId)>;
-  struct Notice {
-    std::string key;
-    game::coop::PlayerId player = game::coop::HostPlayerId;
-  };
+  using Notice = CoopDuelNotice;
 
-  CoopDuels(ui::Ui& ui, HostBattles& battles) : ui_{&ui}, battles_{&battles} {}
+  CoopDuels(ui::Ui& ui, HostBattles& battles) {
+    state_.ui = &ui;
+    state_.battles = &battles;
+  }
 
   // Once per tick after the battles' tick. `links` as for the trades. On the host `world` lists
   // every player of the session (where it stands, what keeps it from a duel).
@@ -64,49 +61,16 @@ public:
   // The guest: the host went.
   void hostLeft();
   void reset();
-  [[nodiscard]] std::optional<Notice> takeNotice() { return std::exchange(notice_, std::nullopt); }
-  [[nodiscard]] const std::optional<game::coop::DuelParty>& party() const { return party_; }
+  [[nodiscard]] std::optional<Notice> takeNotice() {
+    return std::exchange(state_.notice, std::nullopt);
+  }
+  [[nodiscard]] const std::optional<game::coop::DuelParty>& party() const { return state_.party; }
 
   // What keeps this player's own game from a duel now.
   [[nodiscard]] static game::coop::DuelBlock localBlock(const PlaySession& play);
 
 private:
-  void hostTick(PlaySession& play);
-  void toBroker(game::coop::PlayerId from, const game::coop::Message& message);
-  void deliver(std::vector<game::coop::DuelMail> mails);
-  void fromParty(std::optional<game::coop::Message> message);
-  void flush(std::span<const CoopTradeLink> links);
-  void noticeOf(const game::coop::DuelClosed& closed, bool watching);
-  void openMenu(const PlaySession& play);
-  void publish(const PlaySession& play, const LabelOf& labelOf);
-  void showDocument(bool captures);
-  void hideDocument();
-  [[nodiscard]] std::optional<game::coop::PlayerId> nearest(const PlaySession& play) const;
-
-  ui::Ui* ui_;
-  HostBattles* battles_;
-  PlaySession* play_ = nullptr;
-  Role role_ = Role::None;
-  game::coop::DuelBroker broker_;
-  std::vector<game::coop::DuelPlace> world_;
-  std::string arena_;
-  std::uint64_t ticks_ = 0;
-  std::optional<game::coop::DuelParty> party_;
-  std::vector<game::coop::Message> ownOut_;
-  std::vector<game::coop::DuelMail> outbox_;
-  std::optional<Notice> notice_;
-  // The other player of the menu, of the last challenge on screen, and when this player's
-  // challenge to answer reached it.
-  std::optional<game::coop::PlayerId> menuWith_;
-  std::optional<game::coop::PlayerId> lastOther_;
-  std::optional<std::pair<std::uint32_t, std::uint64_t>> invitedAt_;
-  // The duel between two guests the host's game runs and only watches, and its players.
-  std::optional<std::uint32_t> spectated_;
-  std::array<game::coop::PlayerId, 2> spectatedPlayers_{};
-  std::optional<bool> documentCaptures_;
-  // Whether this player's duel fought on the last tick: one that went then is its win.
-  bool wasFighting_ = false;
-  bool pressed_ = false;
+  CoopDuelState state_;
 };
 
 } // namespace dwe::app

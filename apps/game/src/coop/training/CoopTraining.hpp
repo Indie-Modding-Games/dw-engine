@@ -4,18 +4,14 @@
 #include <dwe/game/coop/training_session.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/session/game_session.hpp>
-#include <dwe/session/shared_clock.hpp>
 
-#include <array>
 #include <cstdint>
 #include <optional>
-#include <set>
 #include <span>
-#include <string>
 #include <string_view>
 
 #include "coop/bridge/CoopGameplayBridge.hpp"
-#include "coop/hud/CoopHud.hpp"
+#include "coop/training/CoopTrainingState.hpp"
 #include "gym_screen.hpp"
 
 namespace dwe::app {
@@ -36,12 +32,6 @@ inline constexpr std::string_view CoopLeadMinutesText = "online.coop.lead_minute
 struct CoopTrainingPeer {
   game::coop::PlayerId id = game::coop::GuestPlayerId;
   CoopGameplayBridge* bridge = nullptr;
-};
-
-// A notice of the training for this player's HUD: its text key and what {name} stands for.
-struct CoopTrainingNotice {
-  std::string text;
-  CoopPeerLabel label;
 };
 
 // Training in a shared world (#365, apps/docs/architecture/coop-training.md), an engine addition.
@@ -65,10 +55,10 @@ public:
                  bool asleep);
 
   // The host's weather roll, told with its clock (FieldScene::weatherRoll).
-  void shareWeather(game::weather::WeatherRoll roll) { weather_ = roll; }
+  void shareWeather(game::weather::WeatherRoll roll) { weather_.weather = roll; }
   // A guest's side: the host's roll once heard.
   [[nodiscard]] std::optional<game::weather::WeatherRoll> hostWeather() const {
-    return heardWeather_;
+    return weather_.heard;
   }
 
   // Whether that player's partner is on a course now, as the host's table says.
@@ -86,42 +76,13 @@ public:
 
   void want(std::string_view course) override;
   [[nodiscard]] Answer answer() override;
-  [[nodiscard]] std::uint8_t spot() const override { return client_.spot(); }
+  [[nodiscard]] std::uint8_t spot() const override { return state_.client.spot(); }
   void phase(game::coop::TrainingPhase phase) override;
-  [[nodiscard]] bool takeAbort() override { return client_.takeAbort(); }
+  [[nodiscard]] bool takeAbort() override { return state_.client.takeAbort(); }
 
 private:
-  void own(game::coop::PlayerId self, std::string_view course);
-  void follow(const session::GameSession& session, bool asleep);
-  void hostOwn();
-  void tellTable(std::span<const CoopTrainingPeer> guests, bool always);
-
-  session::WorldClockTeller teller_;
-  std::set<game::coop::PlayerId> clockTold_;
-  game::weather::WeatherRoll weather_;
-  std::optional<game::weather::WeatherRoll> toldWeather_;
-  std::optional<game::weather::WeatherRoll> heardWeather_;
-  // Each player's course, empty when it does not train.
-  std::array<std::string, game::coop::MaxPlayers> courses_{};
-  // The host's side: what it told each guest of each player's course.
-  std::array<std::array<std::string, game::coop::MaxPlayers>, game::coop::MaxPlayers> told_{};
-  // A guest's side: its own course as it last told the host.
-  std::string sent_;
-  bool sentOnce_ = false;
-  bool noticeShown_ = false;
-  bool noticeDue_ = false;
-
-  game::coop::TrainingHost host_;
-  game::coop::PlayerId self_ = game::coop::HostPlayerId;
-  game::coop::TrainingClient client_{game::coop::HostPlayerId};
-  std::set<game::coop::PlayerId> tableTold_;
-  double now_ = 0.0;
-  double tableSince_ = 0.0;
-  bool isHost_ = true;
-  std::int32_t lead_ = 0;
-  std::int32_t leadShown_ = 0;
-  bool awardSeen_ = false;
-  std::optional<CoopTrainingNotice> notice_;
+  CoopTrainingState state_;
+  CoopWeatherShare weather_;
 };
 
 } // namespace dwe::app
