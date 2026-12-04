@@ -1,9 +1,9 @@
 #pragma once
 
-#include "device_motion.hpp"
+#include "platform/DeviceMotion.hpp"
 #include "ds_panel/ds_panel.hpp"
 #include "touch/minimap_tap.hpp"
-#include "touch/touch_hud.hpp"
+#include "touch_hud/icons/TouchHud.hpp"
 
 namespace dwe::app {
 

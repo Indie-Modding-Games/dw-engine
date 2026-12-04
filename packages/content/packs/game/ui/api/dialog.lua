@@ -51,7 +51,7 @@ function dialog.answer(option)
   if not whole or option < 0 or option >= #options then
     return false, string.format("option must be a whole number from 0 to %d", #options - 1)
   end
-  ui.send("dialog_answer", options[option + 1].yes)
+  ui.send(commands.DialogAnswer, options[option + 1].yes)
   return true
 end
 
@@ -60,7 +60,7 @@ function dialog.cancel()
   if not dialog.is_open() then
     return false, "no dialog waits for an answer"
   end
-  ui.send("dialog_answer", false)
+  ui.send(commands.DialogAnswer, false)
   return true
 end
 

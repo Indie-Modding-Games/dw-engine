@@ -102,7 +102,7 @@ de la API (`battle`, `bag`...) llaman a las funciones de la API como el addon (`
 estas mandan con el `ui.send` global pasa por el mismo filtro. Una plantilla de un addon dentro de un documento del
 motor se rechaza.
 
-En el juego, `UiAddonChanger` (`apps/game/src/ui_addon_setting.hpp`) publica `ui_addon`, `ui_addons`,
+En el juego, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publica `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` y `ui_plugins.count`; las filas «Interfaz» y
 «Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que se guardan en los ajustes del usuario y
 se aplican al cerrar el menú. La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
@@ -664,7 +664,7 @@ y los ajustes y comandos que leen y envían son el contrato con el juego y no ca
 La navegación espacial (`nav: auto`) sí lee las cajas del aspecto: RmlUi solo pasa a la derecha a una caja cuyo borde
 izquierdo queda más allá del borde derecho de la actual, e igual hacia el otro lado. Donde las cajas de un aspecto
 pueden solaparse, la pantalla mueve el foco ella misma. La tira de órdenes de la batalla lo hace: izquierda y derecha
-van al icono más cercano cuyo centro queda hacia ese lado en pantalla (`ui/battle/logic.lua`), y pasado el último icono
+van al icono más cercano cuyo centro queda hacia ese lado en pantalla (`ui/battle/`), y pasado el último icono
 sigue la navegación por defecto. Las fichas del aspecto pixel son más anchas que el paso entre dos iconos, y sin esto el
 teclado y el mando no podían salir de la orden señalada, así que no se podía huir de una batalla salvaje
 (`battle_flee_tests.cpp` da Huir con las teclas en todos los aspectos).
@@ -913,7 +913,7 @@ deshacer cada regla moderna; una pantalla nueva que use `#panel` necesita esa cl
 ### La página de opciones para el dedo (disposición táctil)
 
 Con la familia del menú táctil (`ui.device() == "gamepad"` y `ui.gamepad_family() == "touch"`) y fuera de la pantalla
-inferior del formato DS (`data-panel`, que dimensiona `screen_fit.lua`), `pause_menu/logic.lua` (`touch_options_layout`,
+inferior del formato DS (`data-panel`, que dimensiona `screen_fit.lua`), `pause_menu/tabs.lua` (`touch_layout`,
 llamada por `refresh_option_hints` al abrir y en cada cambio de dispositivo) pone la clase `touch` en el `#panel` de la
 página de opciones. Las reglas viven una sola vez, en `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`,
 dos ids para vencer a los tamaños de los cuatro aspectos; los aspectos conservan colores, marcos y fuentes). Con mando o
@@ -986,7 +986,7 @@ los menús, `ui_skin.devvago`), en Opciones → Interfaz y en la caja del aspect
   las cajas se abren de golpe y la portada no se ensancha); el menú del compañero moderno, pero compacto
   (`pages: compact`) y con las barras de PV y PM de lo que queda (`pool: current`); la página del jugador con las
   pestañas mínimas (`tabs: minimal`) y las medallas en el perfil (`medals: profile`, que coloca las celdas en la caja
-  del perfil desde `pause_menu/logic.lua: refresh_medals`). El combate y lo demás, como el moderno.
+  del perfil desde `pause_menu/player.lua: refresh_medals`). El combate y lo demás, como el moderno.
 - Lo que no volvió: la pestaña «Evoluciones» del menú del compañero, que llevaba al árbol del menú de pausa y volvía.
   Necesitaba un comando y un ajuste propios del juego (`open_evolutions`, `pause_menu.evolutions`), que la API de la
   interfaz quitó en su 0.2.0. Por eso el árbol tiene su pestaña «Árbol» en la tira mínima, entre Jugador y

@@ -1,0 +1,282 @@
+#pragma once
+
+#include <dwe/core/error.hpp>
+
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace dwe::app {
+
+// What the player chose in the menus and the game keeps between runs, in settings.yaml in the
+// user's data folder.
+struct UserSettings {
+  // The language of the texts ("en", "es"); the system's when not chosen yet.
+  std::optional<std::string> language;
+  // The font of "original look" text (text_font: modern, original); the packs' default when not
+  // chosen yet.
+  std::optional<std::string> textFont;
+  // The skin of the UI (ui_skin: the id of a skin the packs offer); the packs' default when not
+  // chosen yet.
+  std::optional<std::string> uiSkin;
+  // The UI addon on (ui_addon: the id of a whole UI under ui/addons, default for the game's own);
+  // the game's own when not chosen yet (apps/docs/modding/ui-addons.md).
+  std::optional<std::string> uiAddon;
+  // Whether the UI plugins are on (ui_plugins: true, false); on when not chosen yet.
+  std::optional<bool> uiPlugins;
+  // Whether the HUD shows the minimap (minimap: auto, on, off); auto when not chosen yet.
+  std::optional<std::string> minimap;
+  // The minimap's size (minimap_size: small, medium, large; display_settings.hpp); medium when not
+  // chosen yet.
+  std::optional<std::string> minimapSize = std::nullopt;
+  // The display rows of the options page (display_settings.hpp): the window mode (fullscreen:
+  // true, false; a window when not chosen yet), vsync (vsync: true, false; on when not chosen yet)
+  // and the UI's scale (ui_scale: a factor, 1 the default size, kept within ui::Ui's range; 1 when
+  // not chosen yet). The command line's --fullscreen and --no-vsync win for their run.
+  std::optional<bool> fullscreen = std::nullopt;
+  std::optional<bool> vsync = std::nullopt;
+  std::optional<float> uiScale = std::nullopt;
+  // Free exploration (free_exploration: true, false): the scripts' map changes go anywhere they
+  // can, whatever the story; off when not chosen yet.
+  std::optional<bool> freeExploration = std::nullopt;
+  // Smooth motion (smooth_motion: true, false): the characters and the camera are drawn gliding
+  // between the original's 20 Hz frames; on when not chosen yet.
+  std::optional<bool> smoothMotion = std::nullopt;
+  // The save indicator (save_notice: true, false): a small figure and "Saving" in a corner while
+  // the game saves; on when not chosen yet.
+  std::optional<bool> saveNotice = std::nullopt;
+  // The autosave (autosave: true, false): the game saves by itself to the playthrough's slot when
+  // the ruleset says; on when not chosen yet. Off, only the player's own saves write.
+  std::optional<bool> autosave = std::nullopt;
+  // The time in digits (digital_time: true, false): a small box with the game time as HH:MM under
+  // the field HUD's dial clock; on when not chosen yet.
+  std::optional<bool> digitalTime = std::nullopt;
+  // Bulk trades (bulk_trades: true, false): the item trader and the card shop's packs ask how many
+  // at once; on when not chosen yet.
+  std::optional<bool> bulkTrades = std::nullopt;
+  // The evolution requirements on the chart (evolution_requirements: true, false); on when not
+  // chosen yet.
+  std::optional<bool> evolutionRequirements = std::nullopt;
+  // Translated signs (translated_signs: true, false): the signs painted in the maps are written in
+  // the player's language; on when not chosen yet.
+  std::optional<bool> translatedSigns = std::nullopt;
+  // 3D characters (model_characters: true, false): the characters some maps draw as sprites are
+  // drawn as their species' models; on when not chosen yet.
+  std::optional<bool> modelCharacters = std::nullopt;
+  // The status page's extras (status_extras: true, false): the partner's tiredness bar and its care
+  // mistakes, which the original keeps hidden; on when not chosen yet.
+  std::optional<bool> statusExtras = std::nullopt;
+  // The canonical stages (canonical_stages: true, false): the chart names the stages as the series
+  // does (Digi-Egg to Ultra) and draws a Mega box; off when not chosen yet.
+  std::optional<bool> canonicalStages = std::nullopt;
+  // The rare items (rare_items: true, false): the field's random item spots may lay a rare
+  // evolution item of the ruleset's rare_items section; off when not chosen yet.
+  std::optional<bool> rareItems = std::nullopt;
+  // What walks the player in the field (walk_control: keys, mouse; walk_control.hpp): the keyboard
+  // and the pad, or the mouse, never both; the keys when not chosen yet.
+  std::optional<std::string> walkControl = std::nullopt;
+  // Long names (long_names: true, false): the naming box takes names of up to LongNameLength
+  // letters (naming_box.hpp) instead of the ruleset's six; on when not chosen yet.
+  std::optional<bool> longNames = std::nullopt;
+  // The shop job's progress bar (shop_job_bar: true, false; shop_job_bar.hpp): the canyon shop's
+  // tally against the join while its job runs; on when not chosen yet.
+  std::optional<bool> shopJobBar = std::nullopt;
+  // Space after names (name_spacing: true, false; story_text_rows.hpp): a name a text inserts gets
+  // a space when the original's text runs it into the next word; on when not chosen yet.
+  std::optional<bool> nameSpacing = std::nullopt;
+  // Continuous music (continuous_music: true, false; session::SessionMusic::setContinuousMusic): a
+  // map whose song is the one playing lets it go on instead of playing it again from its start; on
+  // when not chosen yet.
+  std::optional<bool> continuousMusic = std::nullopt;
+  // The need bubble with several needs at once (need_bubble_stack: true, false; ui/hud): up to
+  // five of the partner's needs side by side in one balloon, the one that does harm soonest first,
+  // instead of the original's two taking turns; on when not chosen yet.
+  std::optional<bool> needBubbleStack = std::nullopt;
+  // The need meters on the field (need_meters: true, false; ui/hud): hunger, the toilet and
+  // tiredness as bars that fill as each need nears; on when not chosen yet.
+  std::optional<bool> needMeters = std::nullopt;
+  // The danger alert (danger_alert: true, false; danger_alert.hpp): a mark over each wild monster
+  // on the field that would crush the partner; on when not chosen yet.
+  std::optional<bool> dangerAlert = std::nullopt;
+  // Whether M opens the island map (world_map: true, false; world_map.hpp); on when not chosen.
+  std::optional<bool> worldMap = std::nullopt;
+  // The chibi style (chibi_style: off, external; an old all reads as external; chibi_style.hpp):
+  // whether models from elsewhere that are not chibi are drawn with the original's proportions.
+  std::optional<std::string> chibiStyle = std::nullopt;
+  // The enemies on the minimap (minimap_enemies: true, false; minimap_enemies.hpp): a dot for each
+  // NPC on the map that can start a battle; on when not chosen yet.
+  std::optional<bool> minimapEnemies = std::nullopt;
+  // The items on the minimap (minimap_items: true, false; minimap_items.hpp): a mark for each item
+  // lying on the map's ground; on when not chosen yet.
+  std::optional<bool> minimapItems = std::nullopt;
+  // The characters' shadows (shadows: off, round, sun; GraphicsOptions.hpp): none, the original's
+  // round ones, or those with a soft one cast by the sun; sun when not chosen.
+  std::optional<std::string> shadows = std::nullopt;
+  // Enhanced lighting (enhanced_lighting: true, false): the time of day's tint and the maps' point
+  // lights over the field; on when not chosen.
+  std::optional<bool> enhancedLighting = std::nullopt;
+  // Vivid colours (vivid_colors: true, false): vibrance, a gentle contrast and a soft bloom over
+  // the field; on when not chosen.
+  std::optional<bool> vividColors = std::nullopt;
+  // HD scenery's quality (scenery_quality: smooth, upscaled), antialiasing (antialiasing: true,
+  // false) and the models' textures (texture_filter: nearest, smooth, upscaled); the best when not
+  // chosen (GraphicsOptions.hpp).
+  std::optional<std::string> sceneryQuality = std::nullopt;
+  std::optional<bool> antialiasing = std::nullopt;
+  std::optional<std::string> textureFilter = std::nullopt;
+  std::optional<std::string> renderScale = std::nullopt;
+  std::optional<std::string> frameLimit = std::nullopt;
+  std::optional<bool> autoQuality = std::nullopt;
+  // Whether the field shows the weather (weather: true, false; game::weather, an engine
+  // improvement); on when not chosen.
+  std::optional<bool> weather = std::nullopt;
+  bool weatherDefault = true;
+  // Whether the field shows the seasons (seasons: true, false; game::weather, an engine
+  // improvement); on when not chosen.
+  std::optional<bool> seasons = std::nullopt;
+  // HD scenery (hd_scenery: true, false; hd_scenery_setting.hpp): the field's background and depth
+  // layers drawn smooth at the window's resolution instead of the original's pixels; on when not
+  // chosen yet.
+  std::optional<bool> hdScenery = std::nullopt;
+  // The music's and the effects' volumes (music_volume, effects_volume: a step from 0, silent, to
+  // VolumeSteps, the original's level; VolumeSetting.hpp), the full level when not chosen yet.
+  std::optional<int> musicVolume = std::nullopt;
+  std::optional<int> effectsVolume = std::nullopt;
+  // The sound chip's reverb (reverb: true, false; VolumeSetting.hpp): on, as the original plays
+  // every tone with its reverb bit through it; on when not chosen yet.
+  std::optional<bool> reverb = std::nullopt;
+  // Quick battles (battle_speed: normal, key, fast; battle_speed.hpp): fights at twice the speed,
+  // always or switched with a key; normal, the original's, when not chosen yet.
+  std::optional<std::string> battleSpeed = std::nullopt;
+  // Enemy life bars (enemy_hp_bars: true, false; BattleScreen::setEnemyHpBars): a bar over every
+  // enemy still standing in every fight, cups too, instead of the original's (a while after a wild
+  // enemy is hit, never in a cup); off when not chosen yet.
+  std::optional<bool> enemyHpBars = std::nullopt;
+  // Batch training (gym_sessions: 1 to 5; gym_batch.hpp): the sessions a course the story starts
+  // at a gym runs in a row; 1, the original's, when not chosen yet.
+  std::optional<int> gymSessions = std::nullopt;
+  // Quick battle start (quick_battle_start: true, false; BattleScreen::setQuickStart): a field
+  // fight starts the moment it triggers, without the original's opening; off when not chosen yet.
+  std::optional<bool> quickBattleStart = std::nullopt;
+  // The difficulty (difficulty: normal, easy, hard; rule_options.hpp): a level of the ruleset's
+  // difficulty section; normal, the original's, when not chosen yet.
+  std::optional<std::string> difficulty = std::nullopt;
+  // The shop job (shop_job_mode: improved, original; play_session.hpp): improved when not chosen
+  // yet.
+  std::optional<std::string> shopJobMode = std::nullopt;
+  // Co-op difficulty (coop_difficulty: off, standard, hard; play_session.hpp): standard when not
+  // chosen.
+  std::optional<std::string> coopDifficulty = std::nullopt;
+  std::optional<bool> coopOpenToJoin = std::nullopt;
+  // A guest's seat in the last co-op room it joined (coop_seat: "<code>:<key>"), so that a game
+  // restarted after a crash gets the same seat back (CoopConnection::SeatTicket).
+  std::optional<std::string> coopSeat = std::nullopt;
+  // The co-op room's roam (coop_roam: together, free; coop_screen.hpp): together when not chosen.
+  std::optional<std::string> coopRoam = std::nullopt;
+  // The roaming rares' chance (roaming_rare_chance: original, percent_5, percent_10, percent_25,
+  // percent_50; rule_options.hpp): percent_10 when not chosen.
+  std::optional<std::string> roamingRareChance = std::nullopt;
+  // The stance a Folder battle starts in (battle_start_stance: aggressive, hold, distance, guard;
+  // play_session.hpp): aggressive when not chosen.
+  std::optional<std::string> battleStartStance = std::nullopt;
+  // Skip the evolution (skip_evolution: true, false; EvolutionScene::skip): confirm or cancel ends
+  // the evolution's scene at once; off when not chosen yet.
+  std::optional<bool> skipEvolution = std::nullopt;
+  // Hold to cancel the evolution (hold_to_cancel_evolution: true, false; EvolutionScene::
+  // holdCancel): holding cancel stops an evolution the hours chose; on when not chosen yet.
+  std::optional<bool> holdToCancelEvolution = std::nullopt;
+  // The evolution timer info (evolution_timer_info: true, false): the hours left to the evolution
+  // check and the short-life warning on the partner page, the requirements and the field; on when
+  // not chosen yet.
+  std::optional<bool> evolutionTimerInfo = std::nullopt;
+  // Choose the egg after losing all lives (choose_egg_after_lives_lost: true, false;
+  // rule_options.hpp): life.rebirth.random_egg_without_lives off, so a partner reborn with no
+  // lives left comes from the egg the player takes in the egg box; off when not chosen yet.
+  std::optional<bool> chooseEggAfterLivesLost = std::nullopt;
+  // Random eligible evolution (random_eligible_evolution: true, false; rule_options.hpp): the
+  // natural check draws among every qualifying target; off when not chosen yet.
+  std::optional<bool> randomEligibleEvolution = std::nullopt;
+  // Generous talk range (generous_talk: true, false; game::field::Field::setGenerousTalk): a
+  // confirm reaches characters and signs a little further; off when not chosen yet.
+  std::optional<bool> generousTalk = std::nullopt;
+  // Extra toilets (extra_toilets: true, false; game::field::ExtraToilet): the toilet booths the
+  // game pack lists stand on their maps; off when not chosen yet.
+  std::optional<bool> extraToilets = std::nullopt;
+  // Poop cleanup (poop_cleanup: true, false; session::PoopCareAdapter): the bag and scoop, the
+  // bins and the carer score; on when not chosen yet.
+  std::optional<bool> poopCleanup = std::nullopt;
+  // Angemon's event zone (angemon_event_zone: true, false; session::StoryImprovement::AngemonZone):
+  // once Angemon's light is freed, his event also starts on the Ice Sanctuary ground floor's
+  // corridor, whatever way the player came in; on when not chosen yet.
+  std::optional<bool> angemonEventZone = std::nullopt;
+  // Whamon in the water (whamon_in_water: true, false; session::StoryImprovement::WhamonInWater):
+  // before the Ogremon event, Whamon waits in the water by its confirm cell at the Secret Beach
+  // Cave; on when not chosen yet.
+  std::optional<bool> whamonInWater = std::nullopt;
+  // Boosted techniques (boosted_techniques: true, false; session::BattleAdapter::setBoostedMoves):
+  // the partner hits harder and pays less MP with its species' boosted technique; on when not
+  // chosen yet.
+  std::optional<bool> boostedTechniques = std::nullopt;
+  // Shop extras (shop_extras: true, false; the shop document reads it): the focused item's
+  // description under a shop's list, the bag's count of each item and the money a trade leaves; off
+  // when not chosen yet.
+  std::optional<bool> shopExtras = std::nullopt;
+  // Favourite food (favorite_food: true, false; the partner menu and the shop read it): the status
+  // page names the partner's favourite food and the item lists mark it; on when not chosen yet.
+  std::optional<bool> favoriteFood = std::nullopt;
+  // Widescreen pictures (widescreen_pictures: true, false; the title's documents read it, and
+  // MovieScreen::setFillWindow): the title's pictures and the movies fill the window; on when not
+  // chosen yet.
+  std::optional<bool> widescreenPictures = std::nullopt;
+  // Developer tools (dev_tools: true, false; dev_tools.hpp): the debug console and the map
+  // overlay; when not chosen yet, on in a development build and off in a package.
+  std::optional<bool> devTools = std::nullopt;
+  // Whether the developer switches left the player's menus already (dev_options_moved: true;
+  // migrateDevOptions): the hidden developer menu holds them since.
+  std::optional<bool> devOptionsMoved = std::nullopt;
+  // The online profile (online_profile.hpp; kept here, not in a save, so it is the same whatever
+  // game is loaded): the name the other players see (online_name), the icon next to it
+  // (online_icon: an id of the fixed list) and the online versus record (online_wins,
+  // online_losses). A default name and icon when not chosen yet. Relay only (online_relay_only)
+  // connects online rooms through the signaling server's relay (TURN), never directly, so the
+  // other player never learns this machine's address; off when not chosen.
+  std::optional<std::string> onlineName = std::nullopt;
+  std::optional<std::string> onlineIcon = std::nullopt;
+  std::optional<int> onlineWins = std::nullopt;
+  std::optional<int> onlineLosses = std::nullopt;
+  std::optional<bool> onlineRelayOnly = std::nullopt;
+  // The launcher's own choices, kept so a save of the file does not lose them.
+  std::optional<bool> launcherAutoStart = std::nullopt;
+  std::optional<bool> launcherDownloadOnNotice = std::nullopt;
+  // The launcher's phone options
+  // (apps/docs/architecture/android.md#the-launchers-choices-in-settingsyaml).
+  std::optional<int> fpsLimit = std::nullopt;
+  std::optional<bool> lowPower = std::nullopt;
+  std::optional<int> refreshRate = std::nullopt;
+  std::optional<int> touchScale = std::nullopt;
+  std::optional<int> touchOpacity = std::nullopt;
+};
+
+// Reads the settings. Keys it does not know are left out, so an older game reads a newer file.
+core::Result<UserSettings> parseUserSettings(std::string_view yaml);
+
+// Writes the settings as YAML.
+core::Result<std::string> formatUserSettings(const UserSettings& settings);
+
+// The file the settings are kept in, or nothing (logged) when the system gives no data folder.
+std::optional<std::filesystem::path> userSettingsFile();
+
+// Reads the settings from a file: the defaults when it does not exist, and (logged) when it cannot
+// be read.
+UserSettings loadUserSettings(const std::filesystem::path& file);
+
+// Once per settings file, the developer switches a player turned on from the old options page
+// (free exploration, the developer tools) go off, as they now live in the hidden developer menu.
+// True when it changed the settings, which the caller then saves.
+bool migrateDevOptions(UserSettings& settings);
+
+// Writes the settings to a file, logging a failure.
+void saveUserSettings(const std::filesystem::path& file, const UserSettings& settings);
+
+} // namespace dwe::app

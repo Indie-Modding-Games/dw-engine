@@ -60,7 +60,7 @@ local function draw(document)
 end
 
 function close_end()
-  ui.send("coop_battle_close")
+  ui.send(commands.CoopBattleClose)
 end
 
 function on_show(document)

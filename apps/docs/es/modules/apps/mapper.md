@@ -543,7 +543,7 @@ herramienta en Rust. Sus tests comprueban esas reglas con packs sintéticos de i
   lista de herramientas, lecturas, una edición con `dry_run` que no cambia nada, la misma edición guardada en un mod
   nuevo y leída de vuelta por otro servidor, los errores, y un mapa nuevo planeado, creado y conectado.
 - **En vivo:** `mapper-live` habla con un juego falso (un servidor en un hilo que responde como
-  `remote_control.cpp`): las respuestas, los rechazos, el quinto cliente rechazado, que el enlace vuelve a conectar
+  `dev/control/RemoteControl.cpp`): las respuestas, los rechazos, el quinto cliente rechazado, que el enlace vuelve a conectar
   cuando el juego vuelve, que solo pide el registro cuando cambia y que al cerrarse quita la vista previa.
 - **Contenido real** (opcional): con `DWE_MAPPER_CONTENT=<carpeta de contenido>`, `tests/real_content.rs` lee todos los
   mapas, comprueba la colisión de ida y vuelta y que cada mapa sin parches se escribe igual byte a byte. Con `DWE_CAMERA_VECTORS=<ruta sin extensión>` compara además otros

@@ -105,22 +105,22 @@ end
 
 function challenge()
   if phase() == "menu" then
-    ui.send("coop_duel_challenge")
+    ui.send(commands.CoopDuelChallenge)
   end
 end
 
 function answer(accept)
   if phase() == "invited" then
-    ui.send("coop_duel_answer", accept)
+    ui.send(commands.CoopDuelAnswer, accept)
   end
 end
 
 function cancel_duel()
   local current = phase()
   if current == "invited" then
-    ui.send("coop_duel_answer", false)
+    ui.send(commands.CoopDuelAnswer, false)
   elseif current == "menu" or current == "asking" then
-    ui.send("coop_duel_cancel")
+    ui.send(commands.CoopDuelCancel)
   end
 end
 

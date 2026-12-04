@@ -9,7 +9,7 @@
 #include <string_view>
 
 #include "field_scene.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

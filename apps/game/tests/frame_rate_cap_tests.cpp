@@ -2,7 +2,7 @@
 
 #include "frame_rate_cap.hpp"
 #include "launcher_choices/launcher_choices.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

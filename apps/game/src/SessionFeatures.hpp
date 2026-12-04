@@ -6,9 +6,12 @@
 #include <OptionalPort.hpp>
 #include <dwe/core/error.hpp>
 
+#include <algorithm>
 #include <memory>
 #include <string_view>
 #include <vector>
+
+#include "core/ui/ScreenRoutes.hpp"
 
 namespace dwe::assets {
 struct DigimonTable;
@@ -65,6 +68,19 @@ public:
   core::Result<void> add(C& controller) {
     owners_.push_back(C::Name);
     return router_->add(controller);
+  }
+
+  // Adds the routes of screens that add their own (addRoutes(router)); end takes them out.
+  template <class... Screens>
+  core::Result<void> addScreens(Screens&... screens) {
+    const std::vector<std::string_view> before = router_->owners();
+    core::Result<void> added = addScreenRoutes(*router_, screens...);
+    for (const std::string_view owner : router_->owners()) {
+      if (std::ranges::find(before, owner) == before.end()) {
+        owners_.push_back(owner);
+      }
+    }
+    return added;
   }
 
   [[nodiscard]] features::bird_transport::BirdTransportPort& birdTransport() {

@@ -20,7 +20,7 @@ packages/content/packs/game/ui/
                              describes the original-look family (see apps/docs/architecture/ui.md)
   pause_menu/document.rml    the pause menu
   pause_menu/structure.rcss  its behavior in all looks: the lists wrap around
-  pause_menu/logic.lua
+  pause_menu/main.lua        its entry points; tabs.lua, options.lua, chart/... hold the rest
   sleep_menu/                the sleep menu (sleep, or save and sleep)
   save_slots/, dialog/       the cover's slot list and the save dialog
   hud/document.rml           the HUD with the minimap
@@ -83,9 +83,16 @@ the document's own, in the UI sandbox (no files, no `os`, no loading code). Even
 `element` and `document`:
 
 ```xml
-<button id="quit" onclick="ui.send('quit')" text-key="pause_menu.quit"></button>
+<button id="quit" onclick="ui.send(commands.Quit)" text-key="pause_menu.quit"></button>
 <button id="open-options" onclick="open_page(document, 'options')" text-key="pause_menu.options"></button>
 ```
+
+A long screen splits its logic into files in its folder (`pause_menu/`, `battle/`, `partner_menu/`). Each file
+defines one table named after the screen and the file (`pause_chart_layout` for `pause_menu/chart/layout.lua`), and
+`.luacheckrc` declares it. The document lists them with `<script src>` before `main.lua`, which keeps the functions
+the document and the game call by name (`on_show`, `on_action`, its markup's handlers). They all run in the
+document's environment, so a file reaches another through its table. What two screens share goes in `common/`
+(`common/battle/widgets.lua` for the battle and the versus HUD).
 
 A document carries no written text: the `text-key` attribute sets the text of that key in the game's language, on
 load and when the language changes. The keys are in `packages/content/packs/game/localization/<language>/` and each one has to

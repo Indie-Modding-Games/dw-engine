@@ -13,7 +13,7 @@
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/PlatformShell.hpp"
-#include "remote_control.hpp"
+#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

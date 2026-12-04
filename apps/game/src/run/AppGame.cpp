@@ -135,6 +135,10 @@ core::Result<void> addAppRoutes(AppGame& game) {
   if (auto added = game.routes.tools->addRoutes(game.composition->router()); !added) {
     return added;
   }
+  // One developer menu document: the title's screen closes it over a game too.
+  if (auto added = game.title->devMenu().addRoutes(game.composition->router()); !added) {
+    return added;
+  }
   return game.composition->router().add(*game.display);
 }
 

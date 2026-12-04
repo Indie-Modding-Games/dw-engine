@@ -63,7 +63,7 @@ end
 
 function on_action(_document, action)
   if action == "confirm" then
-    ui.send("award_notice_ok")
+    ui.send(commands.AwardNoticeOk)
     return true
   end
   return action == "cancel" or action == "menu"

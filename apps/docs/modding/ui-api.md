@@ -9,8 +9,10 @@ style of each screen, in [skins](skins.md).
 
 - A **setting** is a value that the game publishes and the document reads with `ui.setting("name")`. When it changes,
   the document receives `on_setting(document, name)`.
-- A **command** is what the document sends with `ui.send("name", value)` and the game handles: open a menu, use an
-  item, save. A command the game does not know is left in the log as a warning, not lost silently.
+- A **command** is what the document sends with `ui.send(commands.Name, value)` and the game handles: open a menu, use
+  an item, save; an option it changes goes as `ui.send(option_ids.Name, value)`. Both tables come from the contract
+  (`ui/api/commands.lua`), and the game's own documents never send a name written as a string. A command the game does
+  not know is left in the log as a warning, not lost silently.
 - A **state** is what the document reports with `ui.report("name", value)` and the game reads when it needs it: for
   example whether a page is showing a 3D model right now. The last value holds; it is not a request that the game
   handles once like a command.
@@ -1482,12 +1484,12 @@ UI API version: **0.41.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `ds_select` | command | — | Closes the panel and presses the pad's Select. |
-| `open_dev_menu` | command | — | Closes the panel and opens the developer menu over the game. |
 
 ### `dev_menu`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
+| `open_dev_menu` | command | — | Closes the touch console's settings panel and opens the developer menu over the game. |
 | `dev_menu_run` | command | text | A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game. |
 | `dev_menu_close` | command | yes/no | Closes the developer menu. |
 | `dev_tools` | option | yes/no | The developer tools: the hidden menu's switch. |

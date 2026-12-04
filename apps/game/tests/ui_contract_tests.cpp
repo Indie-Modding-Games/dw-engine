@@ -26,7 +26,8 @@ namespace {
 constexpr std::string_view GeneratedStart = "<!-- ui-api:generated -->";
 constexpr std::string_view GeneratedEnd = "<!-- /ui-api:generated -->";
 
-// A screen and the scripts its documents run: the logic and the common scripts it links.
+// A screen and the scripts its documents run: the logic and the common scripts it links. A name
+// that ends in / is a folder: every Lua file under it.
 struct ScreenScripts {
   std::string_view screen;
   std::array<std::string_view, 6> files;
@@ -36,10 +37,10 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "hud", .files = {"hud/presenter.lua", "hud/view.lua", "hud/document.rml"}},
     {.screen = "pause_menu",
      .files = {"common/ui_skin_choice.lua", "common/original_box.lua", "common/panel_enter.lua",
-               "common/game_options.lua", "pause_menu/logic.lua", "pause_menu/document.rml"}},
+               "common/game_options.lua", "pause_menu/", "pause_menu/document.rml"}},
     {.screen = "partner_menu",
      .files = {"common/original_box.lua", "common/panel_enter.lua", "common/bag_slot.lua",
-               "common/screen_fit.lua", "partner_menu/logic.lua", "partner_menu/document.rml"}},
+               "common/screen_fit.lua", "partner_menu/", "partner_menu/document.rml"}},
     {.screen = "skin_picker", .files = {"skin_picker/logic.lua", "skin_picker/document.rml"}},
     // The notices.
     {.screen = "pause_box", .files = {"pause_box/logic.lua", "pause_box/document.rml"}},
@@ -64,11 +65,11 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "care_hud", .files = {"care_hud/logic.lua", "care_hud/document.rml"}},
     {.screen = "care_achievements",
      .files = {"care_achievements/logic.lua", "care_achievements/document.rml"}},
-    {.screen = "battle", .files = {"battle/logic.lua", "battle/document.rml"}},
+    {.screen = "battle", .files = {"common/battle/", "battle/", "battle/document.rml"}},
     {.screen = "tournament_match",
      .files = {"tournament_match/logic.lua", "tournament_match/document.rml"}},
     {.screen = "versus",
-     .files = {"common/hud_digits.lua", "versus/logic.lua", "versus/document.rml"}},
+     .files = {"common/hud_digits.lua", "common/battle/", "versus/", "versus/document.rml"}},
     // The online rooms.
     {.screen = "online_rooms",
      .files = {"common/screen_fit.lua", "common/fit_text.lua", "common/text_field_prompts.lua",
@@ -85,11 +86,12 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
 });
 
 // The screens that read the game and ask it only through the UI API's namespaces: no ui.setting
-// or ui.send of their own.
+// or ui.send of their own (a name that ends in / is every Lua file under that folder).
 constexpr auto ApiOnlyScripts = std::to_array<std::string_view>({
-    "battle/logic.lua",
+    "battle/",
+    "common/battle/",
     "tournament_match/logic.lua",
-    "versus/logic.lua",
+    "versus/",
     "online_rooms/logic.lua",
     "online_rooms/document.rml",
     "online_room/logic.lua",
@@ -138,29 +140,10 @@ bool declared(std::string_view screen, std::string_view call, std::string_view n
 // A match of a regex with two groups in a script of a screen the contract covers.
 struct ScriptMatch {
   std::string_view screen;
-  std::string_view file;
+  std::string file;
   std::string first;
   std::string second;
 };
-
-std::vector<ScriptMatch> screenScriptMatches(const std::regex& pattern) {
-  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
-  std::vector<ScriptMatch> matches;
-  for (const ScreenScripts& screen : Screens) {
-    for (const std::string_view file :
-         std::views::filter(screen.files, [](std::string_view name) { return !name.empty(); })) {
-      const std::string text = readText(ui / file);
-      for (std::sregex_iterator found{text.begin(), text.end(), pattern};
-           found != std::sregex_iterator{}; ++found) {
-        matches.push_back({.screen = screen.screen,
-                           .file = file,
-                           .first = (*found)[1].str(),
-                           .second = (*found)[2].str()});
-      }
-    }
-  }
-  return matches;
-}
 
 // The files under `root` with an extension, sorted.
 std::vector<std::filesystem::path> filesUnder(const std::filesystem::path& root,
@@ -173,6 +156,44 @@ std::vector<std::filesystem::path> filesUnder(const std::filesystem::path& root,
   }
   std::ranges::sort(files);
   return files;
+}
+
+// The scripts an entry of a list names, relative to the pack's ui/ folder: the file itself, or
+// every Lua file under a folder.
+std::vector<std::string> scriptsOf(std::string_view entry) {
+  if (!entry.ends_with('/')) {
+    return {std::string{entry}};
+  }
+  const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
+  std::vector<std::string> scripts;
+  for (const std::filesystem::path& file : filesUnder(ui / entry, ".lua")) {
+    scripts.push_back(file.lexically_relative(ui).generic_string());
+  }
+  REQUIRE_MESSAGE(!scripts.empty(), entry);
+  return scripts;
+}
+
+void appendMatches(std::vector<ScriptMatch>& matches, std::string_view screen,
+                   const std::string& file, const std::regex& pattern) {
+  const std::string text = readText(std::filesystem::path{DWE_GAME_PACK} / "ui" / file);
+  for (std::sregex_iterator found{text.begin(), text.end(), pattern};
+       found != std::sregex_iterator{}; ++found) {
+    matches.push_back(
+        {.screen = screen, .file = file, .first = (*found)[1].str(), .second = (*found)[2].str()});
+  }
+}
+
+std::vector<ScriptMatch> screenScriptMatches(const std::regex& pattern) {
+  std::vector<ScriptMatch> matches;
+  for (const ScreenScripts& screen : Screens) {
+    for (const std::string_view entry :
+         std::views::filter(screen.files, [](std::string_view name) { return !name.empty(); })) {
+      for (const std::string& file : scriptsOf(entry)) {
+        appendMatches(matches, screen.screen, file, pattern);
+      }
+    }
+  }
+  return matches;
 }
 
 // The UI API's adapters: packages/content/packs/game/ui/api/<namespace>.lua.
@@ -220,6 +241,24 @@ ui::Skin readSkin(const std::filesystem::path& folder) {
   auto skin = ui::parseSkin(readText(folder / "skin.yaml"));
   REQUIRE_MESSAGE(skin.has_value(), folder.string());
   return std::move(*skin);
+}
+
+// The generated names a document sends with: `commands.BagUse`, `option_ids.Vsync` (the tables of
+// api/commands.lua, which contract.yaml generates).
+std::set<std::string> generatedSendNames(const std::filesystem::path& generated) {
+  const std::regex tableStart{R"(^(\w+) = \{)"};
+  const std::regex row{R"(^\s+(\w+) = ")"};
+  std::set<std::string> names;
+  std::string table;
+  std::istringstream lines{readText(generated)};
+  for (std::string line; std::getline(lines, line);) {
+    if (std::smatch found; std::regex_search(line, found, tableStart)) {
+      table = found[1].str();
+    } else if (std::regex_search(line, found, row)) {
+      names.insert(table + "." + found[1].str());
+    }
+  }
+  return names;
 }
 
 } // namespace
@@ -277,12 +316,13 @@ TEST_CASE("the battle's, the versus' and the story's screens read and ask the ga
           "the UI API") {
   const std::regex raw{R"(ui\.(setting|send|report)\s*\()"};
   const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
-  for (const std::string_view file : ApiOnlyScripts) {
-    const std::string text = readText(ui / file);
-    CHECK_MESSAGE(!std::regex_search(text, raw),
-                  std::format("{} reads a setting or sends a command of its own: it uses the UI "
-                              "API's namespaces only",
-                              file));
+  for (const std::string_view entry : ApiOnlyScripts) {
+    for (const std::string& file : scriptsOf(entry)) {
+      CHECK_MESSAGE(!std::regex_search(readText(ui / file), raw),
+                    std::format("{} reads a setting or sends a command of its own: it uses the UI "
+                                "API's namespaces only",
+                                file));
+    }
   }
 }
 
@@ -454,6 +494,28 @@ TEST_CASE("a skin only restyles: no markup, no Lua, and layout options the docum
                       std::format("skin {}: layout {}: {} is read by no script and styled by no "
                                   "sheet",
                                   skin.id, screen, option));
+      }
+    }
+  }
+}
+
+TEST_CASE("every interface sends commands by their generated names, never by a literal string") {
+  const std::filesystem::path generated =
+      std::filesystem::path{DWE_GAME_PACK} / "ui" / "api" / "commands.lua";
+  const std::set<std::string> names = generatedSendNames(generated);
+  REQUIRE_FALSE(names.empty());
+  const std::regex literal{R"(ui\.send\(\s*["'])"};
+  const std::regex constant{R"(\b(?:commands|option_ids)\.\w+)"};
+  for (const std::string_view extension : {".lua", ".rml"}) {
+    for (const std::filesystem::path& file : interfaceFiles(extension)) {
+      const std::string text = file == generated ? std::string{} : readText(file);
+      CHECK_MESSAGE(!std::regex_search(text, literal),
+                    std::format("{} sends a command by a literal name", file.string()));
+      for (std::sregex_iterator found{text.begin(), text.end(), constant};
+           found != std::sregex_iterator{}; ++found) {
+        CHECK_MESSAGE(
+            names.contains(found->str()),
+            std::format("{} sends {}, which contract.yaml lacks", file.string(), found->str()));
       }
     }
   }

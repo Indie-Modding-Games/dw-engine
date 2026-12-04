@@ -786,7 +786,7 @@ others fail with a clear error until someone fills in their addresses from the d
 | ~~`packages/content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 script warp (map, trigger, destination, flag) | **b** | D10. "Decided by the coordinator (2026-10-21)". **Deleted** in p4-scripted-warps (2026-10-21): replaced by `field/script_warps`, which `dwx` extracts from the user's disc. |
 | `packages/content/packs/game/models/partner.yaml`, `tamer.yaml` | animation ids 0 to 4 | a | Structure. |
 | `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Size. |
-| `packages/content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
+| `packages/content/packs/game/ui/battle/`, `ui/partner_menu/` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
 | `packages/content/packs/es-translation/text/es/*.yaml` | own translation, by block and index of the original, with the source text's SHA-1 | — | Outside this audit: derived text. "Decided by the coordinator (2026-10-21)": it moves to a separate content repository (package `p4-translation-split`). It does not count in the tally. |
 | Tests that repeat US addresses and counts (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | addresses, counts (44 items from 0x47) | a | Format (D9). |
 | `packages/content/schemas/*.json` | descriptions that cite decomp functions | a | No values. |

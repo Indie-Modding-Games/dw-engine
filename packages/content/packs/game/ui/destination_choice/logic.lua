@@ -82,12 +82,12 @@ end
 function choose(slot)
   local place = place_of(slot)
   if place ~= nil then
-    ui.send("choose_destination", place)
+    ui.send(commands.ChooseDestination, place)
   end
 end
 
 function stay()
-  ui.send("stay_here", true)
+  ui.send(commands.StayHere, true)
 end
 
 function turn(document, step)

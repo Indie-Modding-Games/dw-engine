@@ -8,7 +8,7 @@
 #include "flow/GameStarts.hpp"
 #include "net/CoopLink.hpp"
 #include "save_indicator.hpp"
-#include "ui_skin_setting.hpp"
+#include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::app {
 

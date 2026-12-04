@@ -134,12 +134,12 @@ end
 -- Asks the game to praise or scold the partner. Returns true when the request is queued; the
 -- game answers with partner.changed.
 function partner.praise()
-  ui.send("partner_praise")
+  ui.send(commands.PartnerPraise)
   return true
 end
 
 function partner.scold()
-  ui.send("partner_scold")
+  ui.send(commands.PartnerScold)
   return true
 end
 
@@ -148,7 +148,7 @@ function partner.toggle_technique(slot)
   if type(slot) ~= "number" or slot ~= math.floor(slot) or slot < 0 or slot > 255 then
     return false, "slot must be a whole number from 0 to 255"
   end
-  ui.send("partner_toggle_technique", slot)
+  ui.send(commands.PartnerToggleTechnique, slot)
   return true
 end
 

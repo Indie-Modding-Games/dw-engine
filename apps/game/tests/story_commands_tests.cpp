@@ -18,7 +18,7 @@
 #include <vector>
 
 #include "story_commands.hpp"
-#include "ui_addon_setting.hpp"
+#include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
 namespace {

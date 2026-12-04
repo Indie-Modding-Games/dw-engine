@@ -17,8 +17,9 @@ if (match.finished()) { /* match.result(): 2, 1 o 0 */ }
 - **Inicio**: el guion lo abre con `call_partner_routine(1)` al pisar la casilla de salida de la pista (frzl17,
   sección 0x33) después de hablar con el rival (variable 113 a 1, variable 122 con el rival: 0 el primero, 1 el
   segundo). El rival lleva al jugador a frzl17 por la salida 1, que lo deja encima de esa casilla: la partida
-  empieza al llegar, sin moverse. `session::CurlingAdapter` crea la partida y `apps/game/src/curling_screen.cpp` la juega en lugar del
-  campo.
+  empieza al llegar, sin moverse. `session::CurlingAdapter` crea la partida y `apps/game/src/curling/match/` la juega en lugar del campo
+  (`CurlingScreen` lleva la partida, `CurlingStage` mueve la cámara y los personajes, `CurlingStones` dibuja las
+  piedras y la flecha de apuntar, `CurlingHud` llena el documento).
 - **Controles** (teclado primero): Arriba/Abajo (W/S o flechas) eligen piedra y opción, Izquierda/Derecha (A/D o
   flechas) giran el tiro (Arriba/Abajo desplazan la vista mientras se apunta), Intro o Espacio confirman (piedra, dirección y fuerza cuando el indicador está donde se quiere).
   En mando, la cruceta y el botón de confirmar.

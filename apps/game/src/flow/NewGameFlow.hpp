@@ -10,10 +10,10 @@
 
 #include "app_flow.hpp"
 #include "commands/SharedCommandTargets.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "new_game_interview.hpp"
 #include "new_game_scene_rules.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

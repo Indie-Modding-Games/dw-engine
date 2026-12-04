@@ -11,11 +11,11 @@
 #include <optional>
 #include <string>
 
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "options.hpp"
 #include "platform/AutoQuality.hpp"
 #include "software_mode.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

@@ -5,8 +5,8 @@
 #include <dwe/ui/ui.hpp>
 
 #include "bulk_amount.hpp"
-#include "trade_screen.hpp"
-#include "user_settings.hpp"
+#include "coop/trades/TradeScreen.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

@@ -71,7 +71,7 @@ function pick(_document, entry)
   if entry == "versus" then
     -- The versus screen takes over; leaving it shows the title menu again.
     ui.hide(document_name)
-    ui.send("versus")
+    ui.send(commands.Versus)
   elseif entry == "rooms" then
     ui.hide(document_name)
     ui.show("online_rooms", true)

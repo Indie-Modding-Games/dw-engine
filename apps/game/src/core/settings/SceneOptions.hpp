@@ -8,9 +8,9 @@
 
 #include "chibi_style.hpp"
 #include "core/settings/OptionContext.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "hd_scenery_setting.hpp"
-#include "volume_setting.hpp"
+#include "core/settings/VolumeSetting.hpp"
 #include "walk_control.hpp"
 
 namespace dwe::app {

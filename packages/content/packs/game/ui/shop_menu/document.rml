@@ -17,7 +17,7 @@
 		</div>
 		<div id="panel">
 			<p id="line"></p>
-			<button id="next" onclick="ui.send('shop_next', true)" text-key="shop.next"></button>
+			<button id="next" onclick="ui.send(commands.ShopNext, true)" text-key="shop.next"></button>
 
 			<div id="choices">
 				<button id="choice-1" class="choice" onclick="choose(1)"></button>
@@ -38,7 +38,7 @@
 				<p id="page"></p>
 				<button id="previous" class="page-turn" onclick="turn(document, -1)"><span id="previous-label" class="page-turn-label"><span id="previous-text" text-key="shop.previous"></span></span></button>
 				<button id="next-page" class="page-turn" onclick="turn(document, 1)"><span id="next-page-label" class="page-turn-label"><span id="next-page-text" text-key="shop.next_page"></span></span></button>
-				<button id="list-back" class="back" onclick="ui.send('shop_back', true)" onfocus="row_focus(document, 0)" text-key="shop.back"></button>
+				<button id="list-back" class="back" onclick="ui.send(commands.ShopBack, true)" onfocus="row_focus(document, 0)" text-key="shop.back"></button>
 				<p id="list-description" class="hidden"></p>
 			</div>
 
@@ -49,11 +49,11 @@
 				<p id="amount-total"></p>
 				<p id="amount-owned" class="hidden"></p>
 				<p id="amount-after" class="hidden"></p>
-				<button id="amount-less" onclick="ui.send('shop_amount', -1)" text-key="shop.less"></button>
-				<button id="amount-more" onclick="ui.send('shop_amount', 1)" text-key="shop.more"></button>
-				<button id="amount-max" onclick="ui.send('shop_amount_max', true)" text-key="shop.max"></button>
-				<button id="amount-confirm" onclick="ui.send('shop_confirm', true)" text-key="common.accept"></button>
-				<button id="amount-back" class="back" onclick="ui.send('shop_back', true)" text-key="shop.back"></button>
+				<button id="amount-less" onclick="ui.send(commands.ShopAmount, -1)" text-key="shop.less"></button>
+				<button id="amount-more" onclick="ui.send(commands.ShopAmount, 1)" text-key="shop.more"></button>
+				<button id="amount-max" onclick="ui.send(commands.ShopAmountMax, true)" text-key="shop.max"></button>
+				<button id="amount-confirm" onclick="ui.send(commands.ShopConfirm, true)" text-key="common.accept"></button>
+				<button id="amount-back" class="back" onclick="ui.send(commands.ShopBack, true)" text-key="shop.back"></button>
 			</div>
 
 			<div id="prompts">

@@ -5,7 +5,7 @@
 #include <optional>
 
 #include "core/settings/UserConfig.hpp"
-#include "dev_menu_screen.hpp"
+#include "dev/tools/DevMenuScreen.hpp"
 #include "dev_tools.hpp"
 #include "title_screen.hpp"
 

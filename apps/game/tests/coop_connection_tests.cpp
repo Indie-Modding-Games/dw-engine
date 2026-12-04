@@ -36,10 +36,12 @@ public:
     return peer_->receive(lane);
   }
   void poll(dwe::net::Millis now) override { peer_->poll(now); }
-  dwe::net::PeerState state() const override { return peer_->state(); }
-  dwe::net::PeerFailure failure() const override { return peer_->failure(); }
-  std::optional<dwe::net::Millis> lastHeard() const override { return peer_->lastHeard(); }
-  std::string roomCode() const override { return peer_->roomCode(); }
+  [[nodiscard]] dwe::net::PeerState state() const override { return peer_->state(); }
+  [[nodiscard]] dwe::net::PeerFailure failure() const override { return peer_->failure(); }
+  [[nodiscard]] std::optional<dwe::net::Millis> lastHeard() const override {
+    return peer_->lastHeard();
+  }
+  [[nodiscard]] std::string roomCode() const override { return peer_->roomCode(); }
 
 private:
   dwe::net::LoopbackNetwork* network_;
@@ -157,7 +159,7 @@ TEST_CASE("the lobby leaves the link to the gameplay bridge once play owns it") 
   CHECK(guestOnHost.next(0).field.stick.y == -1.0F);
   const auto world = guest.presentedWorld(network.now());
   REQUIRE(world);
-  CHECK(world->entities.size() == 2);
+  CHECK(world.value_or(dwe::app::PresentedCoopWorld{}).entities.size() == 2);
 
   // Another room means another link: the bridge must drop the old one and the lobby reads again.
   const std::uint64_t played = hostRoom.linkGeneration();
@@ -192,10 +194,11 @@ TEST_CASE("the cooperative room's phase follows the link, the lobby and leaving"
   REQUIRE(host.host(true));
   // A public room is listed with the host's name as the directory takes it, its icon and key.
   REQUIRE(told.has_value());
-  CHECK(told->name == "Ana");
-  CHECK(told->icon == "crown");
-  CHECK(told->compat == "coop-test-content");
-  CHECK(told->mode == "campaign");
+  const dwe::net::PublicHost listed = told.value_or(dwe::net::PublicHost{});
+  CHECK(listed.name == "Ana");
+  CHECK(listed.icon == "crown");
+  CHECK(listed.compat == "coop-test-content");
+  CHECK(listed.mode == "campaign");
   REQUIRE(guest.join("TEST"));
   REQUIRE(guest.room() != nullptr);
   CHECK(guest.room()->phase() == RoomPhase::Connecting);
@@ -580,14 +583,14 @@ TEST_CASE("a guest's seat ticket survives a restart and takes it back to its sea
   room.start();
   CoopConnection& ana = *room.guests[0];
   REQUIRE(ana.seatTicket().has_value());
-  const std::string kept = seatTicketText(*ana.seatTicket());
+  const std::string kept = seatTicketText(ana.seatTicket().value_or(CoopConnection::SeatTicket{}));
   ana.close();
   room.run(5);
   CoopConnection& again = room.add("Guest1");
   const auto ticket = parseSeatTicket(kept);
   REQUIRE(ticket.has_value());
   CHECK(ticket == ana.seatTicket());
-  again.restoreSeatTicket(*ticket);
+  again.restoreSeatTicket(ticket.value_or(CoopConnection::SeatTicket{}));
   REQUIRE(again.join("TEST"));
   CHECK(again.returning());
   room.run(20);

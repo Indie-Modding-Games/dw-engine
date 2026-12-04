@@ -8,7 +8,7 @@
 
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
-#include "remote_control.hpp"
+#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

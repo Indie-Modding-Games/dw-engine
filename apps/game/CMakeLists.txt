@@ -58,7 +58,10 @@ dwe_add_app_core(game_core
         src/online/OnlineFeature.cpp
         src/versus/VersusFeature.cpp
         src/curling_recruit_bar.cpp
-        src/curling_screen.cpp
+        src/curling/match/CurlingHud.cpp
+        src/curling/match/CurlingScreen.cpp
+        src/curling/match/CurlingStage.cpp
+        src/curling/match/CurlingStones.cpp
         src/death_effects.cpp
         src/death_scene.cpp
         src/dev_assets_banner.cpp
@@ -101,7 +104,7 @@ dwe_add_app_core(game_core
         src/touch/minimap_tap.cpp
         src/touch/touch_action_rules.cpp
         src/touch/touch_controls_drawer.cpp
-        src/touch/touch_hud.cpp
+        src/touch_hud/icons/TouchHud.cpp
         src/touch/touch_icons.cpp
         src/touch/touch_pad_tap.cpp
         src/touch/touch_shapes.cpp
@@ -110,7 +113,7 @@ dwe_add_app_core(game_core
         src/android/android_activity.cpp
         src/android/device_sensors.cpp
         src/android/haptics.cpp
-        src/device_motion.cpp
+        src/platform/DeviceMotion.cpp
         src/frame_rate_cap.cpp
         src/text_input_focus.cpp
         src/launcher_hand_off.cpp
@@ -135,10 +138,8 @@ dwe_add_app_core(game_core
         src/core/settings/GameRuleOptions.cpp
         src/core/settings/SceneOptions.cpp
         src/core/settings/SettingsApply.cpp
-        src/core/ui/SkinCursor.cpp
         src/core/ui/UiDocuments.cpp
         src/core/ui/UiShell.cpp
-        src/core/ui/UiValueText.cpp
         src/debug/MapOverlay.cpp
         src/field/camera/MapChangeView.cpp
         src/field/SpeciesBox.cpp
@@ -190,10 +191,12 @@ dwe_add_app_core(game_core
         src/minimap_enemies.cpp
         src/minimap_items.cpp
         src/hd_scenery_setting.cpp
-        src/volume_setting.cpp
+        src/core/settings/VolumeSetting.cpp
         src/minimap_setting.cpp
         src/display_settings.cpp
-        src/graphics_options.cpp
+        src/core/display/GraphicsOptions.cpp
+        src/core/display/GraphicsChanger.cpp
+        src/core/display/GraphicsPresets.cpp
         src/software_mode.cpp
         src/walk_control.cpp
         src/battle_speed.cpp
@@ -232,7 +235,13 @@ dwe_add_app_core(game_core
         src/play_session_report.cpp
         src/play_session_coop.cpp
         src/play_session_duel.cpp
-        src/remote_control.cpp
+        src/dev/control/ControlHostCommands.cpp
+        src/dev/control/ControlKeys.cpp
+        src/dev/control/ControlOutbox.cpp
+        src/dev/control/ControlReplyFields.cpp
+        src/dev/control/ControlRequest.cpp
+        src/dev/control/ControlRequestFields.cpp
+        src/dev/control/RemoteControl.cpp
         src/bug_report.cpp
         src/bug_reporter.cpp
         src/story_scene_glue.cpp
@@ -248,22 +257,39 @@ dwe_add_app_core(game_core
         src/save_indicator.cpp
         src/save_machine.cpp
         src/save_machine_flow.cpp
-        src/gym_screen.cpp
-        src/card_shop_screen.cpp
-        src/merit_shop_screen.cpp
+        src/gym/training/GymBoxes.cpp
+        src/gym/training/GymCoopGate.cpp
+        src/gym/training/GymCourse.cpp
+        src/gym/training/GymPorts.cpp
+        src/gym/training/GymRewards.cpp
+        src/gym/training/GymScreen.cpp
+        src/shop/shops/CardShopScreen.cpp
+        src/shop/shops/CardShopPresenter.cpp
+        src/shop/shops/MeritShopPresenter.cpp
+        src/shop/shops/MeritShopScreen.cpp
         src/money_box_screen.cpp
         src/discard_screen.cpp
-        src/trade_screen.cpp
+        src/coop/trades/TradePresenter.cpp
+        src/coop/trades/TradeScreen.cpp
+        src/core/ui/PlayerName.cpp
+        src/core/ui/SkinCursor.cpp
+        src/core/ui/UiValueText.cpp
         src/Composition.cpp
         src/SessionLifecycle.cpp
         src/SessionFeatures.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
-        src/item_keeper_screen.cpp
-        src/jukebox_screen.cpp
-        src/shop_screen.cpp
-        src/dev_menu_screen.cpp
+        src/inventory/field_items/ItemKeeperPresenter.cpp
+        src/inventory/field_items/ItemKeeperScreen.cpp
+        src/inventory/field_items/KeeperListView.cpp
+        src/jukebox/music/JukeboxScreen.cpp
+        src/shop/shops/ShopScreen.cpp
+        src/shop/shops/ShopController.cpp
+        src/shop/shops/ShopFlow.cpp
+        src/shop/shops/ShopPresenter.cpp
+        src/shop/shops/ShopVisit.cpp
+        src/dev/tools/DevMenuScreen.cpp
         src/dev_tools.cpp
         src/sleep_screen.cpp
         src/sleep_steps.cpp
@@ -275,8 +301,8 @@ dwe_add_app_core(game_core
         src/story_stage.cpp
         src/story_map_edits.cpp
         src/egg_box_screen.cpp
-        src/shop_haggle_screen.cpp
-        src/shop_job_rules_panel.cpp
+        src/shop/shops/ShopHaggleScreen.cpp
+        src/shop_job/job/ShopJobRulesPanel.cpp
         src/story_gym.cpp
         src/story_naming.cpp
         src/story_item_keeper.cpp
@@ -289,8 +315,12 @@ dwe_add_app_core(game_core
         src/field_care.cpp
         src/field_items_screen.cpp
         src/field_numbers.cpp
-        src/award_screen.cpp
-        src/fishing_screen.cpp
+        src/tournament/medals/AwardScreen.cpp
+        src/fishing/fishing/FishingCameraView.cpp
+        src/fishing/fishing/FishingController.cpp
+        src/fishing/fishing/FishingNotices.cpp
+        src/fishing/fishing/FishingScreen.cpp
+        src/fishing/fishing/FishingWaterPrims.cpp
         src/fishing_look.cpp
         src/field_toilet.cpp
         src/field_poop.cpp
@@ -306,10 +336,16 @@ dwe_add_app_core(game_core
         src/title_screen.cpp
         src/new_game_mode.cpp
         src/new_game_randomizer.cpp
-        src/ui_demo.cpp
-        src/ui_addon_setting.cpp
-        src/ui_skin_setting.cpp
-        src/user_settings.cpp
+        src/dev/viewers/GamepadScript.cpp
+        src/dev/viewers/MinimapWalkers.cpp
+        src/dev/viewers/UiDemo.cpp
+        src/dev/viewers/UiDemoContent.cpp
+        src/dev/viewers/UiDemoFixtures.cpp
+        src/dev/viewers/UiDemoMenu.cpp
+        src/core/skins/UiAddonSetting.cpp
+        src/core/skins/UiSkinSetting.cpp
+        src/core/settings/UserSettings.cpp
+        src/core/settings/UserSettingsFields.cpp
         src/versus_arena.cpp
         src/versus_flow.cpp
         src/versus_loopback.cpp
@@ -392,11 +428,15 @@ endif()
 # The game's tests link its sources from game_core: the player's settings, the UI skin, the minimap, the save and
 # place debug commands, the state trace, the control channel, the save flows, the battle and the UI API's reference.
 if(BUILD_TESTING)
-    file(GLOB game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
+    file(GLOB_RECURSE game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
     add_executable(dwe_game_tests ${game_test_sources})
-    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay)
+    # lodepng: the UI tests' game pack fixture (packages/engine/ui/tests) draws its stand-in images.
+    find_package(lodepng CONFIG REQUIRED)
+    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay lodepng)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
-    target_include_directories(dwe_game_tests PRIVATE ${PROJECT_SOURCE_DIR}/packages/session/tests
+    # The tests' shared fixtures (pause_menu_ui.hpp...) for the tests in subfolders.
+    target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests
+                                                      ${PROJECT_SOURCE_DIR}/packages/session/tests
                                                       # The systems' made-up tables, as
                                                       # "packages/game/<system>/tests/fixture.hpp".
                                                       ${PROJECT_SOURCE_DIR})

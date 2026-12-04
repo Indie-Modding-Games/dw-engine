@@ -7,11 +7,11 @@
 #include <string>
 #include <string_view>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 
-// The options that set up the screen rather than a game (pause_menu/logic.lua: display_entries,
+// The options that set up the screen rather than a game (pause_menu/options.lua: display_entries,
 // and the minimap page's size): UI settings with the same name as the commands the options page,
 // the title's options and the minimap page send, saved with the user's settings like the rest.
 inline constexpr std::string_view FullscreenSetting = "fullscreen";

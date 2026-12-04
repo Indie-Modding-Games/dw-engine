@@ -10,8 +10,8 @@
 #include "game_audio.hpp"
 #include "language.hpp"
 #include "text_font_setting.hpp"
-#include "ui_addon_setting.hpp"
-#include "ui_skin_setting.hpp"
+#include "core/skins/UiAddonSetting.hpp"
+#include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::platform {
 class Platform;

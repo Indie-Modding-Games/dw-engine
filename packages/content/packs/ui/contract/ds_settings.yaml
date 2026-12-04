@@ -5,7 +5,3 @@ entries:
     name: "ds_select"
     value: None
     summary: "Closes the panel and presses the pad's Select."
-  - kind: Command
-    name: "open_dev_menu"
-    value: None
-    summary: "Closes the panel and opens the developer menu over the game."

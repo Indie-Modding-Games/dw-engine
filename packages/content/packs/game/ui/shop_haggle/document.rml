@@ -13,7 +13,7 @@
 			<div id="haggle-head">
 				<span id="haggle-title"></span>
 				<div id="haggle-summary"><span id="haggle-tally"></span><span id="haggle-next"></span></div>
-				<button id="haggle-rules" onclick="ui.send('shop_job_rules')"><span class="key" id="prompt-rules"></span><span text-key="shop_job.haggle.rules"></span></button>
+				<button id="haggle-rules" onclick="ui.send(commands.ShopJobRules)"><span class="key" id="prompt-rules"></span><span text-key="shop_job.haggle.rules"></span></button>
 			</div>
 			<div id="haggle-body">
 				<div id="haggle-side">

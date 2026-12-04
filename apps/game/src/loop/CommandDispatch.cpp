@@ -54,9 +54,6 @@ void CommandDispatch::addGameTakers() {
 }
 
 void CommandDispatch::addTitleTakers() {
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    return deps_.flow.playing() == nullptr && deps_.title.devMenu().handle(command);
-  });
   // With no game the options page's rows that only a game applies are kept for the next one.
   takers_.emplace_back([this](const ui::UiCommand& command) {
     return deps_.flow.playing() == nullptr &&

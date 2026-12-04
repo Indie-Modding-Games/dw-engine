@@ -11,7 +11,7 @@
 
 #include "online_profile.hpp"
 #include "online_signal_directory.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 using namespace dwe::app;
 

@@ -453,7 +453,7 @@
 
 /* The numbers over the fighters (utils2.c: drawEntityText): each anchored at its fighter's feet and moved from there
    by its transform, its digits 8 pixels square and 7 apart, left to right from the anchor. */
-/* The player's shout with a command (command_shout.c: BTL_renderCommandShout): logic.lua puts its centre where
+/* The player's shout with a command (command_shout.c: BTL_renderCommandShout): effects/shout.lua puts its centre where
    packages/screens (command_shout) says, from where the player's node 4 showed, and scales it from there; the black copy
    one pixel right and down is its shadow. */
 #shout-layer {
@@ -578,7 +578,7 @@
 	margin-left: -480dp;
 }
 
-/* Each piece sits at the banner's corner and moves by its transform (logic.lua: draw_piece). */
+/* Each piece sits at the banner's corner and moves by its transform (common/battle/widgets.lua: draw_piece). */
 .bp, .bs {
 	position: absolute;
 	left: 0;
@@ -600,7 +600,7 @@
 	background-color: #c0383880;
 }
 
-/* While the anger mark shows, the fight's panels are there but unseen (logic.lua: draw_intro). */
+/* While the anger mark shows, the fight's panels are there but unseen (effects/anger.lua: draw_intro). */
 #fight.veiled, #fight.veiled .command, #fight.veiled .command-frame {
 	opacity: 0;
 }
@@ -622,7 +622,7 @@
 
 
 /* The marks over the fighters of a cup match between two of the same species (std_main.c: STD_renderPlayerMarker):
-   a label with «1P» over the partner and «COM» over the rival, its bottom-left corner on the anchor logic.lua
+   a label with «1P» over the partner and «COM» over the rival, its bottom-left corner on the anchor fighters/panels.lua
    places. */
 #player-marks {
 	position: absolute;
@@ -865,7 +865,7 @@
 	display: none;
 }
 
-/* The Folder strip in three blocks, each button placed by logic.lua (lay_out_strip). */
+/* The Folder strip in three blocks, each button placed by commands/strip.lua (lay_out). */
 /* Grouped buttons are placed against the full-width #commands, not the row: a row sized by them would squeeze them. */
 #command-row.grouped {
 	position: static;

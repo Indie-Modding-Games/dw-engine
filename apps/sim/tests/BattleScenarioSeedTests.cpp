@@ -18,8 +18,9 @@ namespace dwe::sim {
 
 namespace {
 
-const std::filesystem::path DuelGolden =
-    std::filesystem::path{DWE_SIM_GOLDEN} / "battle-duel-runs.csv";
+std::filesystem::path duelGolden() {
+  return std::filesystem::path{DWE_SIM_GOLDEN} / "battle-duel-runs.csv";
+}
 
 template <typename T>
 std::string errorOf(const core::Result<T>& result) {
@@ -58,7 +59,7 @@ void updateGoldenWhenAsked(const std::string& runs) {
   if (std::getenv("DWE_UPDATE_GOLDEN") == nullptr) {
     return;
   }
-  std::ofstream{DuelGolden, std::ios::binary} << runs;
+  std::ofstream{duelGolden(), std::ios::binary} << runs;
 }
 
 } // namespace
@@ -67,7 +68,7 @@ TEST_CASE("the battle scenario's duel on stand-in fighters plays the runs of its
   constexpr std::uint64_t Seed = 42;
   const SimulationReport report = duel(1, Seed);
   updateGoldenWhenAsked(report.runsCsv);
-  const std::string golden = fileText(DuelGolden);
+  const std::string golden = fileText(duelGolden());
   REQUIRE_FALSE(golden.empty());
   CHECK(report.runsCsv == golden);
   CHECK(report.markdown.contains("| unfinished | 16 | 0 | 0 | 0 |"));

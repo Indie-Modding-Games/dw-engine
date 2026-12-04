@@ -650,7 +650,7 @@ body.layout-tabs-minimal #panel #player-tab-back { margin-left: auto; margin-rig
 /* Jugador: one screen for the profile and its trophies together (layout medals: profile). The
    shelf is an inset box of its own at the grid's lower right, the
    partner dashboard's style: a framed panel under the Medallas label and its count, five cells
-   wide by three high — pause_menu/logic.lua (refresh_medals) lays them out inside it — and the
+   wide by three high — pause_menu/player.lua (refresh_medals) lays them out inside it — and the
    picked medal's name on a line below. The classic full-page medal furniture (the title, the
    rules, the turning figure, the wide name box, the three description lines and the prompts)
    stays only for the looks that keep the Trophies as their own tab. The Trophies tab itself is

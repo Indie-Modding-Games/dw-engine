@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "field_scene.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "options.hpp"
 #include "versus_arena.hpp"
 #include "versus_flow.hpp"

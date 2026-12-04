@@ -19,7 +19,7 @@
 #include "new_game_randomizer.hpp"
 #include "options.hpp"
 #include "save_flow.hpp"
-#include "ui_skin_setting.hpp"
+#include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::app {
 

@@ -230,7 +230,7 @@ function versus.step(step)
   if not open() then
     return false, not_now
   end
-  ui.send("versus_action", step)
+  ui.send(commands.VersusAction, step)
   return true
 end
 
@@ -243,7 +243,7 @@ function versus.pick(row)
   if not open() then
     return false, not_now
   end
-  ui.send("versus_action", "pick:" .. row)
+  ui.send(commands.VersusAction, "pick:" .. row)
   return true
 end
 

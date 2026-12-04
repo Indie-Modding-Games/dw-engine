@@ -13,7 +13,7 @@
 #include "game_audio.hpp"
 #include "net/CoopLink.hpp"
 #include "play_session.hpp"
-#include "remote_control.hpp"
+#include "dev/control/RemoteControl.hpp"
 #include "shared_pause.hpp"
 
 namespace dwe::app {

@@ -45,7 +45,7 @@ local function close(document)
   end
   closed = true
   original_box.close(document, "box", original_box.player_rect(document), function()
-    ui.send("field_item_notice_closed")
+    ui.send(commands.FieldItemNoticeClosed)
   end)
 end
 
@@ -87,7 +87,7 @@ function answer(_document)
   if ui.setting("field_item_notice.answer") == "sound" then
     ui.cue("confirm")
   end
-  ui.send("field_item_notice_ok")
+  ui.send(commands.FieldItemNoticeOk)
 end
 
 function on_action(document, action)

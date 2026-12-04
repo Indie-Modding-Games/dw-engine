@@ -56,15 +56,15 @@ end
 function skin_focus(row)
   local skin = skins()[tonumber(row)]
   if skin ~= nil and skin ~= ui.setting("ui_skin") then
-    ui.send("ui_skin_preview", skin)
+    ui.send(commands.UiSkinPreview, skin)
   end
 end
 
 function choose(row)
   local skin = skins()[tonumber(row)]
   if skin ~= nil then
-    ui.send("ui_skin", skin)
-    ui.send("skin_picker_done")
+    ui.send(option_ids.UiSkin, skin)
+    ui.send(commands.SkinPickerDone)
   end
 end
 

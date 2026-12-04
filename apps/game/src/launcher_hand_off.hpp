@@ -3,7 +3,7 @@
 #include <optional>
 
 #include "options.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

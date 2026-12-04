@@ -2,7 +2,7 @@
 
 #include <dwe/session/story_scenes.hpp>
 
-#include "gym_screen.hpp"
+#include "gym/training/GymScreen.hpp"
 
 namespace dwe::app {
 

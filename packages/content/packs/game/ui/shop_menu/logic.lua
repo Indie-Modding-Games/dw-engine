@@ -263,21 +263,21 @@ local function refresh_prompts(document)
 end
 
 function choose(choice)
-  ui.send("shop_choice", choice - 1)
+  ui.send(commands.ShopChoice, choice - 1)
 end
 
 -- A row took the focus (slot 0: the back button): the game learns the row under the cursor, for
 -- pause's description box.
 function row_focus(document, slot)
   focused_row = slot > 0 and row_of(slot) or nil
-  ui.send("shop_cursor", focused_row or -1)
+  ui.send(commands.ShopCursor, focused_row or -1)
   draw_descriptions(document)
 end
 
 function pick(slot)
   local row = row_of(slot)
   if row ~= nil then
-    ui.send("shop_pick", row)
+    ui.send(commands.ShopPick, row)
   end
 end
 
@@ -325,7 +325,7 @@ function on_action(document, action)
   local current = phase()
   if current == "description" then
     if action == "confirm" or action == "cancel" then
-      ui.send("shop_back", true)
+      ui.send(commands.ShopBack, true)
     end
     return true
   end
@@ -342,7 +342,7 @@ function on_action(document, action)
     local step = number("shop.amount.step")
     local changes = { up = 1, down = -1, right = step, left = -step }
     if changes[action] ~= nil then
-      ui.send("shop_amount", changes[action])
+      ui.send(commands.ShopAmount, changes[action])
       return true
     end
   end

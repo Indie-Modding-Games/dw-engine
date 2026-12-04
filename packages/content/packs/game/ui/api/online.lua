@@ -23,51 +23,29 @@ local function flag(name)
   return ui.setting(name) == true
 end
 
+-- The words of a text, as a set.
+local function set_of(words)
+  local set = {}
+  for word in string.gmatch(words, "%S+") do
+    set[word] = true
+  end
+  return set
+end
+
 -- The error codes the game gives (the room's, the list's and the co-op link's) that have their own
 -- text; any other shows online.error.unknown, and its words stay in detail.
-local Errors = {
-  bad_code = true,
-  no_join_transport = true,
-  no_host_transport = true,
-  transport_unavailable = true,
-  rejected = true,
-  no_server = true,
-  server_unreachable = true,
-  wrong_code = true,
-  room_full = true,
-  room_closed = true,
-  signal_timeout = true,
-  no_direct_route = true,
-  connection_closed = true,
-  server_refused = true,
-  no_relay = true,
-  list_limit = true,
-  content_identity_unavailable = true,
-  ruleset_unavailable = true,
-  choose_saved_game = true,
-  host_save_map_mismatch = true,
-  no_answer = true,
-  silence = true,
-  protocol_mismatch = true,
-  version_mismatch = true,
-  content_mismatch = true,
-  busy = true,
-  damaged = true,
-  disconnected = true,
-  directory_unavailable = true,
-  unknown = true,
-}
+local Errors = set_of(
+  "bad_code no_join_transport no_host_transport transport_unavailable rejected no_server"
+    .. " server_unreachable wrong_code room_full room_closed signal_timeout no_direct_route"
+    .. " connection_closed server_refused no_relay list_limit content_identity_unavailable"
+    .. " ruleset_unavailable choose_saved_game host_save_map_mismatch no_answer silence"
+    .. " protocol_mismatch version_mismatch content_mismatch busy damaged disconnected"
+    .. " directory_unavailable unknown"
+)
 
 -- The notices of a step the game did not take (online.notice), with their own text.
-local Notices = {
-  room_gone = true,
-  room_full = true,
-  mode_unavailable = true,
-  bad_code = true,
-  not_ready = true,
-  sample_start = true,
-  name_empty = true,
-}
+local Notices =
+  set_of("room_gone room_full mode_unavailable bad_code not_ready sample_start name_empty")
 
 -- The text key of an error code ("" for none).
 function online.error_key(code)
@@ -86,6 +64,15 @@ function online.notice_key(code)
     return "online.notice." .. code
   end
   return online.error_key(code)
+end
+
+-- Sends the command with the value when the value has the type, else answers false and why.
+local function send_checked(command, value, kind, why)
+  if type(value) ~= kind then
+    return false, why
+  end
+  ui.send(command, value)
+  return true
 end
 
 -- The screens' state: open (the rooms screens are open), sample (showing sample rooms),
@@ -140,41 +127,29 @@ end
 
 -- Replaces the name being typed (an erased letter); online.save_name keeps it.
 function online.set_name_draft(value)
-  if type(value) ~= "string" then
-    return false, "value must be a string"
-  end
-  ui.send("online_profile_name", value)
-  return true
+  return send_checked(commands.OnlineProfileName, value, "string", "value must be a string")
 end
 
 -- Keeps the typed name as the profile's (notice name_empty when nothing is left of it).
 function online.save_name()
-  ui.send("online_profile_save")
+  ui.send(commands.OnlineProfileSave)
   return true
 end
 
 -- Changes the profile's icon.
 function online.set_icon(id)
-  if type(id) ~= "string" then
-    return false, "id must be a string"
-  end
-  ui.send("online_profile_icon", id)
-  return true
+  return send_checked(commands.OnlineProfileIcon, id, "string", "id must be a string")
 end
 
 -- Connects the next rooms through the server's relay only (true) or directly when possible (false).
 function online.set_relay_only(on)
-  if type(on) ~= "boolean" then
-    return false, "on must be a boolean"
-  end
-  ui.send("online_profile_relay", on)
-  return true
+  return send_checked(commands.OnlineProfileRelay, on, "boolean", "on must be a boolean")
 end
 
 -- Asks again for the room the player last asked for (hosting it, or joining it from the list or
 -- by its code), after a failure.
 function online.retry()
-  ui.send("online_retry")
+  ui.send(commands.OnlineRetry)
   return true
 end
 
@@ -293,6 +268,33 @@ function online.modes()
   return modes
 end
 
+-- A member of the room the player is in, and the name it was given ("" for none).
+local function member_of(index)
+  local prefix = "online.member." .. index .. "."
+  local is_host = flag(prefix .. "host")
+  local is_local = flag(prefix .. "local")
+  local name = shown_name(text(prefix .. "name"), text(prefix .. "name_key"))
+  local shown = name
+  if shown == "" and is_local then
+    shown = t("online.you")
+  elseif shown == "" and is_host then
+    shown = t("online.host_player")
+  elseif shown == "" then
+    -- Guests in the order they joined: the host is the first member.
+    shown = (string.gsub(t("online.guest_player"), "{number}", tostring(index)))
+  end
+  local icon = text(prefix .. "icon")
+  local member = {
+    name = shown,
+    icon = icon ~= "" and icon or "egg",
+    host = is_host,
+    ready = flag(prefix .. "ready"),
+    ["local"] = is_local,
+    arriving = flag(prefix .. "arriving"),
+  }
+  return member, name
+end
+
 -- The room the player is in, or nil: code, name, host (this player hosts it), listed (public) ,
 -- phase (connecting, open, connected, ready, playing, closed) and phase_key, mode and mode_key,
 -- capacity, error, error_key and detail (why it closed, and the game's own words), can_start (the
@@ -313,33 +315,13 @@ function online.room()
   local members = {}
   local host_name = ""
   for index = 0, whole("online.current.members") - 1 do
-    local prefix = "online.member." .. index .. "."
-    local is_host = flag(prefix .. "host")
-    local is_local = flag(prefix .. "local")
-    local name = shown_name(text(prefix .. "name"), text(prefix .. "name_key"))
-    if is_host then
+    local member, own_name = member_of(index)
+    if member.host then
       -- The room is named after its host as the list names it: the host's own profile name.
-      host_name = name ~= "" and name or (is_local and text("online.profile.name") or "")
+      host_name = own_name ~= "" and own_name
+        or (member["local"] and text("online.profile.name") or "")
     end
-    if name == "" then
-      if is_local then
-        name = t("online.you")
-      elseif is_host then
-        name = t("online.host_player")
-      else
-        -- Guests in the order they joined: the host is the first member.
-        name = (string.gsub(t("online.guest_player"), "{number}", tostring(index)))
-      end
-    end
-    local icon = text(prefix .. "icon")
-    table.insert(members, {
-      name = name,
-      icon = icon ~= "" and icon or "egg",
-      host = is_host,
-      ready = flag(prefix .. "ready"),
-      ["local"] = is_local,
-      arriving = flag(prefix .. "arriving"),
-    })
+    table.insert(members, member)
   end
   local phase = text("online.current.phase")
   local mode = text("online.current.mode")
@@ -376,18 +358,18 @@ end
 
 -- The rooms screens opened and closed: the game asks for the list on opening.
 function online.open()
-  ui.send("online_open")
+  ui.send(commands.OnlineOpen)
   return true
 end
 
 function online.close()
-  ui.send("online_close")
+  ui.send(commands.OnlineClose)
   return true
 end
 
 -- Asks for the room list again.
 function online.refresh()
-  ui.send("online_refresh")
+  ui.send(commands.OnlineRefresh)
   return true
 end
 
@@ -397,25 +379,17 @@ function online.edit(field)
   if field ~= nil and field ~= "filter" and field ~= "code" and field ~= "name" then
     return false, "field must be filter, code, name or nil"
   end
-  ui.send("online_field", field or "")
+  ui.send(commands.OnlineField, field or "")
   return true
 end
 
 -- Replaces what the filter or the code field holds (a pad's letters, an erased one).
 function online.set_filter(value)
-  if type(value) ~= "string" then
-    return false, "value must be a string"
-  end
-  ui.send("online_filter", value)
-  return true
+  return send_checked(commands.OnlineFilter, value, "string", "value must be a string")
 end
 
 function online.set_code(value)
-  if type(value) ~= "string" then
-    return false, "value must be a string"
-  end
-  ui.send("online_code", value)
-  return true
+  return send_checked(commands.OnlineCode, value, "string", "value must be a string")
 end
 
 -- The room steps are the co-op lobby's own commands (apps/game: CoopScreen), which the game hands
@@ -424,11 +398,7 @@ end
 -- Opens a room this player hosts: public (listed, anyone can join from the list) or private (only
 -- by its code).
 function online.host(public)
-  if type(public) ~= "boolean" then
-    return false, "public must be true or false"
-  end
-  ui.send("coop_host", public)
-  return true
+  return send_checked(commands.CoopHost, public, "boolean", "public must be true or false")
 end
 
 -- Joins a room of the list by its id.
@@ -436,7 +406,7 @@ function online.join(room_id)
   if type(room_id) ~= "string" or room_id == "" then
     return false, "room_id must be a room's id"
   end
-  ui.send("online_join", room_id)
+  ui.send(commands.OnlineJoin, room_id)
   return true
 end
 
@@ -446,26 +416,22 @@ function online.join_by_code(code)
     return false, "code must be a string or nil"
   end
   if code ~= nil and code ~= "" then
-    ui.send("coop_join", code)
+    ui.send(commands.CoopJoin, code)
   else
-    ui.send("online_join_code")
+    ui.send(commands.OnlineJoinCode)
   end
   return true
 end
 
 -- Joins the first open room of a mode that can be played, or answers quick = "none".
 function online.quick_match()
-  ui.send("online_quick")
+  ui.send(commands.OnlineQuick)
   return true
 end
 
 -- The host picks the room's mode (one of online.modes() that is available).
 function online.set_mode(id)
-  if type(id) ~= "string" then
-    return false, "id must be a mode's id"
-  end
-  ui.send("online_mode", id)
-  return true
+  return send_checked(commands.OnlineMode, id, "string", "id must be a mode's id")
 end
 
 -- A guest marks itself ready or not. Readying over the co-op link first asks which save it brings.
@@ -475,7 +441,7 @@ function online.set_ready(ready)
   end
   -- The lobby's coop_ready toggles.
   if ready ~= flag("online.current.ready") then
-    ui.send("coop_ready")
+    ui.send(commands.CoopReady)
   end
   return true
 end
@@ -483,11 +449,7 @@ end
 -- The host says whether its game, once under way, takes new players (true, the default) or only
 -- the guests coming back to their seat.
 function online.set_open_to_join(open)
-  if type(open) ~= "boolean" then
-    return false, "open must be true or false"
-  end
-  ui.send("online_open_to_join", open)
-  return true
+  return send_checked(commands.OnlineOpenToJoin, open, "boolean", "open must be true or false")
 end
 
 -- The host sets where the room's players may go before its game starts: "together" (the host's
@@ -496,35 +458,31 @@ function online.set_coop_roam(roam)
   if roam ~= "together" and roam ~= "free" then
     return false, "roam must be together or free"
   end
-  ui.send("online_coop_roam", roam)
+  ui.send(commands.OnlineCoopRoam, roam)
   return true
 end
 
 -- The host starts the room's game (it picks its save first).
 function online.start()
-  ui.send("coop_start")
+  ui.send(commands.CoopStart)
   return true
 end
 
 -- Leaves the room (the host closes it).
 function online.leave()
-  ui.send("online_leave")
+  ui.send(commands.OnlineLeave)
   return true
 end
 
 -- Clears the notice, the quick match's answer and a room that closed.
 function online.dismiss()
-  ui.send("online_dismiss")
+  ui.send(commands.OnlineDismiss)
   return true
 end
 
 -- Switches to the sample rooms and back, when online.state().sample_offered.
 function online.set_sample(on)
-  if type(on) ~= "boolean" then
-    return false, "on must be true or false"
-  end
-  ui.send("online_sample", on)
-  return true
+  return send_checked(commands.OnlineSample, on, "boolean", "on must be true or false")
 end
 
 -- online.changed: the list, the room or the screens' state changed.

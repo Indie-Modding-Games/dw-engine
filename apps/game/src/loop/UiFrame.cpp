@@ -8,7 +8,7 @@
 #include "flow/MovieFlow.hpp"
 #include "platform/PlatformShell.hpp"
 #include "platform/TouchControls.hpp"
-#include "ui_addon_setting.hpp"
+#include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
 

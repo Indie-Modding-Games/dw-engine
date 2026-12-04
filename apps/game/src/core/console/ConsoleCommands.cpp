@@ -2,8 +2,8 @@
 
 #include <utility>
 
-#include "graphics_options.hpp"
-#include "ui_addon_setting.hpp"
+#include "core/display/GraphicsOptions.hpp"
+#include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
 

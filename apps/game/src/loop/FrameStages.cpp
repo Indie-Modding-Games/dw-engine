@@ -40,7 +40,6 @@ CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
           .flow = game.flow,
           .coop = *game.coop,
           .settings = *game.settings,
-          .title = *game.title,
           .versus = *game.versus,
           .display = *game.display,
           .quit = game.composition->shared().quit};

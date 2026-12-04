@@ -9,8 +9,10 @@ una versión mayor, lo que no está puede cambiar sin aviso. Cómo se cargan y s
 
 - Un **ajuste** es un valor que el juego publica y el documento lee con `ui.setting("nombre")`. Cuando cambia, el
   documento recibe `on_setting(document, nombre)`.
-- Un **comando** es lo que el documento manda con `ui.send("nombre", valor)` y el juego atiende: abrir un menú, usar
-  un objeto, guardar. Un comando que el juego no conoce queda en el log como aviso, no se pierde en silencio.
+- Un **comando** es lo que el documento manda con `ui.send(commands.Nombre, valor)` y el juego atiende: abrir un menú,
+  usar un objeto, guardar; una opción que cambia va como `ui.send(option_ids.Nombre, valor)`. Las dos tablas salen del
+  contrato (`ui/api/commands.lua`), y los documentos del propio juego nunca mandan un nombre escrito como texto. Un
+  comando que el juego no conoce queda en el log como aviso, no se pierde en silencio.
 - Un **estado** es lo que el documento cuenta con `ui.report("nombre", valor)` y el juego lee cuando lo necesita:
   por ejemplo si una página enseña ahora un modelo en 3D. Vale el último valor; no es una petición que el juego
   atienda una vez como un comando.

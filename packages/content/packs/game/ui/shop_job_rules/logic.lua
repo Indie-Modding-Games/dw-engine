@@ -81,7 +81,7 @@ end
 
 function on_action(_document, action)
   if action == "confirm" or action == "cancel" or action == "menu" then
-    ui.send("shop_job_rules_close")
+    ui.send(commands.ShopJobRulesClose)
   end
   return true
 end

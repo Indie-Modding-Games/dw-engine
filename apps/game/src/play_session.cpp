@@ -57,6 +57,7 @@
 #include "common.hpp"
 #include "condition_point.hpp"
 #include "coop_battle_view.hpp"
+#include "core/ui/ScreenRoutes.hpp"
 #include "evolving_bubble.hpp"
 #include "gym_box_close.hpp"
 #include "hd_scenery_setting.hpp"
@@ -570,6 +571,14 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                                  fieldPoop_, fieldToilet_);
       !added) {
     core::logError("game: the play's routes: {}", added.error().message);
+  }
+  if (auto added =
+          composition_.session().addScreens(shopJobRules_, shopHaggleScreen_, shopScreen_,
+                                            itemKeeperScreen_, jukeboxScreen_, tradeScreen_,
+                                            cardShopScreen_, meritShopScreen_, awardScreen_,
+                                            fishingScreen_);
+      !added) {
+    core::logError("play: {}", added.error().message);
   }
   addSharedTargets();
   storyProps_.setSpecies(species_.table());
@@ -1474,7 +1483,7 @@ void PlaySession::goToPlayer(const ui::UiValue& player) {
 }
 
 bool PlaySession::handle(const ui::UiCommand& command) {
-  if (screensTake(command)) {
+  if (battleScreen_.handle(command) || freeExploration_.handle(command)) {
     return true;
   }
   if (command.name == SmoothMotionSetting) {
@@ -1689,15 +1698,6 @@ bool PlaySession::handle(const ui::UiCommand& command) {
   return false;
 }
 
-bool PlaySession::screensTake(const ui::UiCommand& command) {
-  return devMenu_.handle(command) || shopJobRules_.handle(command) ||
-         shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
-         itemKeeperScreen_.handle(command) || jukeboxScreen_.handle(command) ||
-         tradeScreen_.handle(command) || cardShopScreen_.handle(command) ||
-         meritShopScreen_.handle(command) || awardScreen_.handle(command) ||
-         fishingScreen_.handle(command) || battleScreen_.handle(command) ||
-         freeExploration_.handle(command);
-}
 
 void PlaySession::addSharedTargets() {
   SharedCommands& shared = composition_.shared();
@@ -1723,11 +1723,6 @@ bool PlaySession::answerStory(const ui::UiCommand& command) {
 }
 
 bool PlaySession::pressMenu() {
-  // The screens the routes do not reach yet keep the menu shut while they are open.
-  if (screensTake({.name = std::string{contract::commandName(contract::CommandId::OpenMenu)},
-                   .value = {}})) {
-    return true;
-  }
   // The walking state's tick (tamer.c:520).
   if (const std::string_view shutBy = menuShutBy(); !shutBy.empty()) {
     core::logDebug("[port:menu] walking state (tamer.c:520): the menu stays shut ({})", shutBy);

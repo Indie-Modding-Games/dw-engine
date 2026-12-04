@@ -8,7 +8,7 @@
 
 #include "core/ui/UiValueText.hpp"
 #include "messages.hpp"
-#include "ui_skin_setting.hpp"
+#include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::app {
 

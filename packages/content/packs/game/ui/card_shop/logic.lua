@@ -189,7 +189,7 @@ end
 
 -- Every button is the game's: the document neither moves a focus nor closes by itself.
 function on_action(_document, action)
-  ui.send("card_shop_action", action)
+  ui.send(commands.CardShopAction, action)
   return true
 end
 

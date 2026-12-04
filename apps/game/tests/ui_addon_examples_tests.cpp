@@ -18,6 +18,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <format>
@@ -30,7 +31,7 @@
 #include <utility>
 #include <vector>
 
-#include "ui_addon_setting.hpp"
+#include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
 namespace {
@@ -164,6 +165,25 @@ ui::UiAddon readExample(const Installed& installed, const std::filesystem::path&
   CHECK(found[0].folder == std::format("ui/addons/{}", example.filename().string()));
   REQUIRE_MESSAGE(found[0].addon.has_value(), found[0].addon.error().message);
   return *found[0].addon;
+}
+
+// A plugin written for one test: one document with this body, run by this logic.lua.
+std::filesystem::path writeProbePlugin(const std::filesystem::path& parent, std::string_view id,
+                                       std::string_view body, std::string_view logic) {
+  const std::filesystem::path probe = parent / id;
+  std::filesystem::create_directories(probe);
+  const auto write = [&](std::string_view name, std::string_view text) {
+    std::ofstream{probe / name, std::ios::binary} << text;
+  };
+  write("addon.yaml",
+        std::format("id: {}\nname: Probe\nversion: 1.0.0\nui_api: \"{}.{}\"\n"
+                    "type: plugin\ndocuments:\n  - document\n",
+                    id, ui::CurrentUiApiVersion.major, ui::CurrentUiApiVersion.minor));
+  write("document.rml",
+        std::format("<rml><head><script src=\"logic.lua\"></script></head><body>{}</body></rml>",
+                    body));
+  write("logic.lua", logic);
+  return probe;
 }
 
 } // namespace
@@ -404,18 +424,9 @@ TEST_CASE("the story log example keeps the last pages said, with their speakers"
 TEST_CASE("an addon's call of a story, dialog or naming action sends only what the game takes") {
   // A plugin that asks each box through its namespace's action, while the boxes wait for it.
   const test_support::TempFolder folder;
-  const std::filesystem::path probe = folder.path() / "api_probe";
-  std::filesystem::create_directories(probe);
-  const auto write = [&](std::string_view name, std::string_view text) {
-    std::ofstream{probe / name, std::ios::binary} << text;
-  };
-  write("addon.yaml", std::format("id: api_probe\nname: Probe\nversion: 1.0.0\nui_api: \"{}.{}\"\n"
-                                  "type: plugin\ndocuments:\n  - document\n",
-                                  ui::CurrentUiApiVersion.major, ui::CurrentUiApiVersion.minor));
-  write("document.rml", "<rml><head><script src=\"logic.lua\"></script></head><body>"
-                        "<p id=\"story\"></p><p id=\"dialog\"></p><p id=\"naming\"></p>"
-                        "</body></rml>");
-  write("logic.lua", R"(local function try(call)
+  const std::filesystem::path probe = writeProbePlugin(
+      folder.path(), "api_probe", R"(<p id="story"></p><p id="dialog"></p><p id="naming"></p>)",
+      R"(local function try(call)
   local ok, problem = pcall(call)
   return ok and "sent" or tostring(problem)
 end
@@ -451,6 +462,73 @@ end
   CHECK(ui->elementText(document, "dialog").contains("an addon may not send dialog_answer"));
   CHECK(ui->elementText(document, "naming").contains("an addon may not send naming_erase"));
   CHECK(ui->takeCommands().empty());
+}
+
+TEST_CASE("an addon may not reach the developer menu, while the game's own documents still can") {
+  const test_support::TempFolder folder;
+  const std::array names{std::string_view{"open_dev_menu"}, std::string_view{"dev_menu_run"},
+                         std::string_view{"dev_menu_close"}, std::string_view{"dev_tools"},
+                         std::string_view{"free_exploration"}};
+  std::string body;
+  std::string sends;
+  for (const std::string_view name : names) {
+    CAPTURE(name);
+    CHECK((contract::declaresName(ui::UiContractKind::Command, name) ||
+           contract::declaresName(ui::UiContractKind::Option, name)));
+    CHECK_FALSE(addonMaySend(name));
+    body += std::format("<p id=\"{}\"></p>", name);
+    sends += std::format("  document:get(\"{0}\"):set_text(try(\"{0}\"))\n", name);
+  }
+  const std::filesystem::path probe = writeProbePlugin(folder.path(), "dev_probe", body,
+                                                       std::format(R"(local function try(name)
+  local ok, problem = pcall(ui.send, name, true)
+  return ok and "sent" or tostring(problem)
+end
+function on_show(document)
+{}end
+)",
+                                                                   sends));
+  Installed installed{probe};
+  const ui::UiAddon addon = readExample(installed, probe);
+  const auto filtered = [&installed] {
+    auto ui = installed.createUi();
+    ui->setAddonCommandFilter([](std::string_view command) { return addonMaySend(command); });
+    return ui;
+  };
+
+  auto asAddon = filtered();
+  REQUIRE(asAddon->addUiPlugin(addon).has_value());
+  asAddon->update();
+  const std::string document = addon.id + ".document";
+  for (const std::string_view name : names) {
+    CAPTURE(name);
+    CHECK(asAddon->elementText(document, name)
+              .contains(std::format("an addon may not send {}", name)));
+  }
+  CHECK(asAddon->takeCommands().empty());
+  asAddon.reset();
+
+  // The same document in the game's own pack sends every one of them.
+  for (const char* file : {"document.rml", "logic.lua"}) {
+    installed.memory.addFile(std::filesystem::path{"packs/game/ui/dev_probe"} / file,
+                             readText(probe / file));
+  }
+  REQUIRE(installed.files->rescan());
+  const auto own = assets::AssetId::parse("ui/dev_probe/document");
+  REQUIRE(own.has_value());
+  auto asGame = filtered();
+  REQUIRE(asGame->loadDocument("dev_probe", *own));
+  asGame->show("dev_probe");
+  asGame->update();
+  std::vector<std::string> sent;
+  for (const ui::UiCommand& command : asGame->takeCommands()) {
+    sent.push_back(command.name);
+  }
+  for (const std::string_view name : names) {
+    CAPTURE(name);
+    CHECK(asGame->elementText("dev_probe", name) == "sent");
+    CHECK(std::ranges::contains(sent, name));
+  }
 }
 
 } // namespace dwe::app

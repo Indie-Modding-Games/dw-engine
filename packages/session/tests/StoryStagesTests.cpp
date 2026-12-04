@@ -71,7 +71,7 @@ std::string mapHead(std::string_view sections) {
                                         std::string{sections} + "\n} }\n");
 }
 
-const std::string QuietMapHead = mapHead("");
+const std::string quietMapHead = mapHead("");
 
 bool closedBefore(const StageRig& rig, std::string_view before, std::string_view from,
                   std::string_view to) {
@@ -109,7 +109,7 @@ TEST_CASE("E0, the opening: the new game's map head asks for the names and leave
 
 TEST_CASE("E1, the Native Forest: a resident joins the city and the game autosaves") {
   constexpr std::int32_t Resident = FirstRecruit + 3;
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   if story.trigger(203) then return ENDED end
   story.set_trigger(203)
@@ -126,7 +126,7 @@ TEST_CASE("E1, the Native Forest: a resident joins the city and the game autosav
 }
 
 TEST_CASE("E2, the jungle: a boss fight won lets its section go on") {
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.start_battle(0)
   if story.var(255) == 1 then story.set_trigger(600) end
@@ -168,7 +168,7 @@ TEST_CASE("E3, Mt. Panorama: a fight lost moves the script to the map head's def
 }
 
 TEST_CASE("E4, the Great Canyon: the bird's trips open their screen and the section waits for it") {
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.call_routine(10)
   story.set_trigger(600)
@@ -185,7 +185,7 @@ TEST_CASE("E4, the Great Canyon: the bird's trips open their screen and the sect
 
 TEST_CASE("E5, Freezeland: a fixed fight won makes the whale a resident") {
   constexpr std::int32_t Whale = FirstRecruit + 24;
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.set_trigger(1)
   story.start_battle(0)
@@ -218,7 +218,7 @@ function routines.at_0001()
 end
 return { script = 902, sections = { [1] = routines.at_0001 } }
 )lua");
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.set_var(40, 0)
   return story.jump_to_file(902, 1))lua")},
@@ -235,7 +235,7 @@ return { script = 902, sections = { [1] = routines.at_0001 } }
 }
 
 TEST_CASE("E7, the optional modules: a shopkeeper opens the shop, or the recycle shop") {
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.call_routine(8)
   return ENDED)lua")}};
@@ -251,7 +251,7 @@ TEST_CASE("E7, the optional modules: a shopkeeper opens the shop, or the recycle
 }
 
 TEST_CASE("E8, Mt. Infinity: the ending scene plays and the game ends") {
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   story.call_routine(53)
   return ENDED)lua")}};
@@ -267,7 +267,7 @@ TEST_CASE("E8, Mt. Infinity: the ending scene plays and the game ends") {
 }
 
 TEST_CASE("E9, the post-game: the way into the Back Dimension opens only after the ending") {
-  const TestPacks packs{{modulePath(MapHeadScript), QuietMapHead},
+  const TestPacks packs{{modulePath(MapHeadScript), quietMapHead},
                         {modulePath(EventScript), eventModule(R"lua(
   if story.var(16) == 0 then return ENDED end
   story.warp_to(180, 2, 0)

@@ -12,7 +12,7 @@
 #include "movie_rules.hpp"
 #include "movie_screen.hpp"
 #include "title_screen.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

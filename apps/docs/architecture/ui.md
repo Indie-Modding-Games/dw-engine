@@ -102,7 +102,7 @@ namespaces (`battle`, `bag`...) call the API functions as the addon (`Scripting:
 these send with the global `ui.send` goes through the same filter. An addon template inside an engine document
 is rejected.
 
-In the game, `UiAddonChanger` (`apps/game/src/ui_addon_setting.hpp`) publishes `ui_addon`, `ui_addons`,
+In the game, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publishes `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` and `ui_plugins.count`; the "Interface" and
 "Plugins" rows of Options → Interface send `ui_addon` and `ui_plugins`, which are stored in the user's settings and
 applied when the menu closes. The console and the routes use `ui_addon("id")`. If the addon cannot be set,
@@ -656,7 +656,7 @@ and the settings and commands they read and send are the contract with the game 
 Spatial navigation (`nav: auto`) still reads the skin's boxes: RmlUi only moves right to a box whose left edge is past
 the current one's right edge, and the same the other way. Where a skin's boxes may overlap, the screen moves the focus
 itself. The battle's command strip does: left and right go to the nearest icon whose middle stands that way on screen
-(`ui/battle/logic.lua`), and past the last icon the default navigation goes on. The pixel skin's tiles are wider than
+(`ui/battle/`), and past the last icon the default navigation goes on. The pixel skin's tiles are wider than
 the gap between two icons, and without this the keyboard and the gamepad could not leave the hovered command, so a wild
 battle could not be fled (`battle_flee_tests.cpp` gives Run with the keys in every skin).
 
@@ -903,7 +903,7 @@ undo each modern rule; a new screen that uses `#panel` needs that class in the o
 ### The options page for a finger (touch layout)
 
 With the touch menu's family (`ui.device() == "gamepad"` and `ui.gamepad_family() == "touch"`) and outside the DS format's
-lower screen (`data-panel`, which `screen_fit.lua` sizes), `pause_menu/logic.lua` (`touch_options_layout`, called by
+lower screen (`data-panel`, which `screen_fit.lua` sizes), `pause_menu/tabs.lua` (`touch_layout`, called by
 `refresh_option_hints` on opening and on each device change) puts the class `touch` on the options page's `#panel`. The
 rules for it live once, in `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`, two ids so they beat the
 four skins' sizes; the skins keep colours, frames and fonts). With a pad or the keyboard the page does not change.
@@ -975,7 +975,7 @@ art" — today `pixel` — (#310), his design stayed as a skin of its own with h
   boxes open at once and the title screen is not widened); the modern partner menu, but compact
   (`pages: compact`) and with HP and MP bars of what is left (`pool: current`); the player page with
   minimal tabs (`tabs: minimal`) and the medals in the profile (`medals: profile`, which places the cells in the profile
-  box from `pause_menu/logic.lua: refresh_medals`). Battle and the rest, like the modern one.
+  box from `pause_menu/player.lua: refresh_medals`). Battle and the rest, like the modern one.
 - What did not return: the partner menu's "Evolutions" tab, which led to the pause menu's tree and came back.
   It needed a command and a setting of the game's own (`open_evolutions`, `pause_menu.evolutions`), which the interface
   API removed in its 0.2.0. That is why the tree has its "Tree" tab in the minimal strip, between Player and

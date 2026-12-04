@@ -106,6 +106,6 @@ end
 
 -- Every button is the game's: the document neither moves a focus nor closes by itself.
 function on_action(_document, action)
-  ui.send("tournament_schedule_action", action)
+  ui.send(commands.TournamentScheduleAction, action)
   return true
 end

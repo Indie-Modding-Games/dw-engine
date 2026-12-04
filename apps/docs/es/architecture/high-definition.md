@@ -43,7 +43,7 @@ flowchart LR
 - Son filas de la pestaña «Gráficos» de las opciones ([game](../modules/apps/game.md#escenarios-en-alta-definición)), en
   partida y desde el título, y se aplican al instante. Se guardan en los ajustes del usuario.
 - `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled` cambia los tres últimos para una
-  ejecución (`graphics_options.hpp`); la consola y las rutas tienen `hd_scenery("on"|"off")`,
+  ejecución (`core/display/GraphicsOptions.hpp`); la consola y las rutas tienen `hd_scenery("on"|"off")`,
   `scenery_quality("smooth")`, `antialiasing("off")`, `texture_filter("nearest")`, `render_scale("75")` y
   `graphics_preset("performance"|"balanced"|"quality")`.
 - `texture_filter` llega a todos los modelos: el campo y el combate, y las figuras 3D de los menús. Con `upscaled`, un

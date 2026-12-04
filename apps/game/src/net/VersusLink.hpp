@@ -6,7 +6,7 @@
 
 #include "core/settings/UserConfig.hpp"
 #include "flow/PlayFlow.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "title_screen.hpp"
 #include "versus/VersusFeature.hpp"
 #include "versus_screen.hpp"

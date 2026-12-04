@@ -5,7 +5,7 @@
 
 #include "display_settings.hpp"
 #include "options.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

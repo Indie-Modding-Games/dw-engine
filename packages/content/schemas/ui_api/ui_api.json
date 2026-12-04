@@ -1185,10 +1185,10 @@
       {"name": "tournament_schedule_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
     ],
     "ds_settings": [
-      {"name": "ds_select", "kind": "command", "value": "none", "summary": "Closes the panel and presses the pad's Select."},
-      {"name": "open_dev_menu", "kind": "command", "value": "none", "summary": "Closes the panel and opens the developer menu over the game."}
+      {"name": "ds_select", "kind": "command", "value": "none", "summary": "Closes the panel and presses the pad's Select."}
     ],
     "dev_menu": [
+      {"name": "open_dev_menu", "kind": "command", "value": "none", "summary": "Closes the touch console's settings panel and opens the developer menu over the game."},
       {"name": "dev_menu_run", "kind": "command", "value": "text", "summary": "A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game."},
       {"name": "dev_menu_close", "kind": "command", "value": "boolean", "summary": "Closes the developer menu."},
       {"name": "dev_tools", "kind": "option", "value": "boolean", "summary": "The developer tools: the hidden menu's switch."},

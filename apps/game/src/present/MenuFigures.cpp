@@ -13,7 +13,7 @@
 #include <utility>
 
 #include "common.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "play_session.hpp"
