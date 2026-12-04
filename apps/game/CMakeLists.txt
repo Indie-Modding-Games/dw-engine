@@ -363,6 +363,7 @@ dwe_add_app_core(game_core
         src/tournament_bracket_screen.cpp
         src/tournament_match_screen.cpp
         src/tournament/bracket/TournamentScheduleScreen.cpp
+        src/tournament/bracket/TournamentScheduleTexts.cpp
         src/field_care.cpp
         src/inventory/field_items/FieldItemsScreen.cpp
         src/field_numbers.cpp

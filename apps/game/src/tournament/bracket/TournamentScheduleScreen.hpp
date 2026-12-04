@@ -1,42 +1,27 @@
 #pragma once
 
 #include <CommandId.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/game/tournament/tournament.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/session/tournament_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <cstdint>
-#include <optional>
-#include <string>
 #include <string_view>
-#include <vector>
 
 #include "core/ui/ActionMenuRoutes.hpp"
-#include "story_text_rows.hpp"
+#include "tournament/bracket/TournamentScheduleState.hpp"
+
+namespace dwe::input {
+class InputState;
+}
+namespace dwe::session {
+class StoryScenes;
+struct StoryScreenRequest;
+} // namespace dwe::session
 
 namespace dwe::app {
 
 class FieldScene;
 
 inline constexpr std::string_view TournamentScheduleDocument = "tournament_schedule";
-
-struct TournamentScheduleScreenDesc {
-  // They must outlive the screen; without a tournament adapter that has registration rules the
-  // story's routine 18 closes at once.
-  session::TournamentAdapter* tournament = nullptr;
-  session::GameSession* session = nullptr;
-  session::StoryAdapter* story = nullptr;
-  const assets::DigimonTable* species = nullptr;
-  ui::Ui* ui = nullptr;
-};
 
 // The registration at the arena's counter (call_routine 18 -> dget/dget.c: initTournamentSchedule,
 // tickTournamentSchedule, initTournamentInfo), on the tournament_schedule document: the five days'
@@ -49,7 +34,7 @@ class TournamentScheduleScreen
 public:
   explicit TournamentScheduleScreen(TournamentScheduleScreenDesc desc) : desc_(desc) {}
 
-  [[nodiscard]] bool active() const { return phase_ != Phase::Closed; }
+  [[nodiscard]] bool active() const { return state_.phase != SchedulePhase::Closed; }
   // Takes the story's TournamentSchedule screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
   // The document sends each button as one action; the game's menu does not open over it.
@@ -60,32 +45,14 @@ public:
   void update(session::StoryScenes& scenes);
 
 private:
-  enum class Phase : std::uint8_t { Closed, Schedule, Peek, Question, Choice };
-
   void actInSchedule(std::string_view action);
   void pick();
   void answer(std::size_t option);
   void close();
   void sound(std::int32_t sound) const;
-  [[nodiscard]] const std::optional<game::tournament::ScheduleCell>& cell() const;
-  [[nodiscard]] std::string partnerName() const;
-  [[nodiscard]] std::vector<TextRow> talkRows() const;
-  [[nodiscard]] std::vector<TextRow> infoRows() const;
-  [[nodiscard]] screens::ScreenSettings settings() const;
 
   TournamentScheduleScreenDesc desc_;
-  Phase phase_ = Phase::Closed;
-  game::tournament::Schedule schedule_;
-  std::size_t column_ = 0;
-  std::size_t row_ = 0;
-  // The cup picked and whether the partner is too strong for it (tournamentCheckFair).
-  std::int32_t cup_ = 0;
-  bool overlevel_ = false;
-  // The choice's cursor: 0 enter, 1 don't.
-  std::size_t choice_ = 0;
-  // The receptionist (variable 254's NPC), by species, for the name over its lines.
-  std::string owner_;
-  bool waiting_ = false;
+  ScheduleState state_;
 };
 
 } // namespace dwe::app
