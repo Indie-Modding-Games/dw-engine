@@ -112,18 +112,18 @@ dwe_add_app_core(game_core
         src/curling/match/CurlingScreen.cpp
         src/curling/match/CurlingStage.cpp
         src/curling/match/CurlingStones.cpp
-        src/death_effects.cpp
-        src/death_scene.cpp
+        src/death/death/DeathEffects.cpp
+        src/death/death/DeathScene.cpp
         src/dev_assets_banner.cpp
         src/dev_views.cpp
         src/ending_effects.cpp
         src/ending_scene.cpp
         src/device_names.cpp
-        src/evolution_effects.cpp
+        src/evolution/scene/EvolutionEffects.cpp
         src/field_effects.cpp
         src/field_mist.cpp
         src/flame_texture.cpp
-        src/evolution_scene.cpp
+        src/evolution/scene/EvolutionScene.cpp
         src/evolution_notice.cpp
         src/scene_sounds.cpp
         src/field_hud.cpp
@@ -251,21 +251,21 @@ dwe_add_app_core(game_core
         src/walk_control.cpp
         src/battle_speed.cpp
         src/gym_batch.cpp
-        src/title_options.cpp
+        src/flow/title/TitleOptions.cpp
         src/mode_options.cpp
-        src/free_exploration.cpp
+        src/dev/tools/FreeExploration.cpp
         src/game_saves.cpp
         src/model_viewer.cpp
         src/movie_drawer.cpp
         src/movie_rules.cpp
         src/movie_screen.cpp
         src/hangul_input.cpp
-        src/naming_box.cpp
-        src/new_game_interview.cpp
+        src/flow/options/NamingBox.cpp
+        src/flow/new_game/NewGameInterview.cpp
         src/new_game_scene_rules.cpp
         src/options.cpp
         src/partner_events.cpp
-        src/partner_menu.cpp
+        src/partner/menu/PartnerMenu.cpp
         src/player_chart.cpp
         src/player_city.cpp
         src/partner_portrait.cpp
@@ -281,10 +281,10 @@ dwe_add_app_core(game_core
         src/play/BattleStart.cpp
         src/partner/PartnerMenuController.cpp
         src/play/RulesetSpecies.cpp
-        src/play_session.cpp
-        src/play_session_report.cpp
-        src/play_session_coop.cpp
-        src/play_session_duel.cpp
+        src/play/session/PlaySession.cpp
+        src/play/session/PlaySessionReport.cpp
+        src/play/session/PlaySessionCoop.cpp
+        src/play/session/PlaySessionDuel.cpp
         src/dev/control/ControlHostCommands.cpp
         src/dev/control/ControlKeys.cpp
         src/dev/control/ControlOutbox.cpp
@@ -294,7 +294,7 @@ dwe_add_app_core(game_core
         src/dev/control/RemoteControl.cpp
         src/bug_report.cpp
         src/bug_reporter.cpp
-        src/story_scene_glue.cpp
+        src/story/scenes/StorySceneGlue.cpp
         src/save_command.cpp
         src/save_flow.cpp
         src/saves.cpp
@@ -305,8 +305,8 @@ dwe_add_app_core(game_core
         src/medal_figure.cpp
         src/save_figure.cpp
         src/save_indicator.cpp
-        src/save_machine.cpp
-        src/save_machine_flow.cpp
+        src/save/machine/SaveMachine.cpp
+        src/save/machine/SaveMachineFlow.cpp
         src/gym/training/GymBoxes.cpp
         src/gym/training/GymCoopGate.cpp
         src/gym/training/GymCourse.cpp
@@ -318,7 +318,7 @@ dwe_add_app_core(game_core
         src/shop/shops/MeritShopPresenter.cpp
         src/shop/shops/MeritShopScreen.cpp
         src/money_box_screen.cpp
-        src/discard_screen.cpp
+        src/inventory/bag/DiscardScreen.cpp
         src/coop/trades/TradePresenter.cpp
         src/coop/trades/TradeScreen.cpp
         src/core/ui/PlayerName.cpp
@@ -342,16 +342,16 @@ dwe_add_app_core(game_core
         src/shop/shops/ShopVisit.cpp
         src/dev/tools/DevMenuScreen.cpp
         src/dev_tools.cpp
-        src/sleep_screen.cpp
+        src/sleep/sleep/SleepScreen.cpp
         src/sleep_steps.cpp
         src/state_trace.cpp
-        src/story_field_link.cpp
-        src/story_commands.cpp
+        src/story/scenes/StoryFieldLink.cpp
+        src/story/commands/StoryCommands.cpp
         src/story_text_rows.cpp
-        src/story_textbox.cpp
+        src/story/text/StoryTextbox.cpp
         src/story_stage.cpp
         src/story_map_edits.cpp
-        src/egg_box_screen.cpp
+        src/care/feeding/EggBoxScreen.cpp
         src/shop/shops/ShopHaggleScreen.cpp
         src/shop_job/job/ShopJobRulesPanel.cpp
         src/story_gym.cpp
@@ -359,12 +359,12 @@ dwe_add_app_core(game_core
         src/story_item_keeper.cpp
         src/story_shop.cpp
         src/arena_letters.cpp
-        src/story_tournament.cpp
+        src/tournament/medals/StoryTournament.cpp
         src/tournament_bracket_screen.cpp
         src/tournament_match_screen.cpp
-        src/tournament_schedule_screen.cpp
+        src/tournament/bracket/TournamentScheduleScreen.cpp
         src/field_care.cpp
-        src/field_items_screen.cpp
+        src/inventory/field_items/FieldItemsScreen.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
         src/fishing/fishing/FishingCameraView.cpp
@@ -373,18 +373,18 @@ dwe_add_app_core(game_core
         src/fishing/fishing/FishingScreen.cpp
         src/fishing/fishing/FishingWaterPrims.cpp
         src/fishing_look.cpp
-        src/field_toilet.cpp
-        src/field_poop.cpp
+        src/care/field/FieldToilet.cpp
+        src/care/field/FieldPoop.cpp
         src/field_story_props.cpp
         src/boss_arrival_scene.cpp
         src/partner_walk_up.cpp
         src/partner_clip_fallbacks.cpp
-        src/praise_scold_call.cpp
+        src/partner/field/PraiseScoldCall.cpp
         src/rule_options.cpp
-        src/feed_scene.cpp
+        src/care/feeding/FeedScene.cpp
         src/test_scene.cpp
         src/text_font_setting.cpp
-        src/title_screen.cpp
+        src/flow/title/TitleScreen.cpp
         src/new_game_mode.cpp
         src/new_game_randomizer.cpp
         src/dev/viewers/GamepadScript.cpp

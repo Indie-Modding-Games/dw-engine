@@ -13,12 +13,12 @@
 #include "core/settings/SettingsApply.hpp"
 #include "field/input/MouseSteering.hpp"
 #include "flow/NewGameFlow.hpp"
+#include "flow/title/TitleScreen.hpp"
 #include "frame_stats.hpp"
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/TouchControls.hpp"
-#include "play_session.hpp"
-#include "title_screen.hpp"
+#include "play/session/PlaySession.hpp"
 #include "walk_control.hpp"
 
 namespace dwe::app {

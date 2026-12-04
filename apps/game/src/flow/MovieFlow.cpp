@@ -5,8 +5,8 @@
 #include <utility>
 
 #include "autotest/Autotest.hpp"
-#include "play_session.hpp"
-#include "title_options.hpp"
+#include "flow/title/TitleOptions.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

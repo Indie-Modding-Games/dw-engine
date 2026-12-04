@@ -19,13 +19,13 @@ class BattleOptions {
 public:
   explicit BattleOptions(BattleScreenState& state) : state_(&state) {}
 
-  // Enemy life bars (an engine improvement, play_session.hpp: EnemyHpBarsSetting): a bar over every
-  // enemy still standing for the whole fight, cups too. Off, the original's: a wild enemy's bar a
-  // while after it is hit (Battle::hpBarShown) and none in a cup.
+  // Enemy life bars (an engine improvement, play/session/PlaySession.hpp: EnemyHpBarsSetting): a
+  // bar over every enemy still standing for the whole fight, cups too. Off, the original's: a wild
+  // enemy's bar a while after it is hit (Battle::hpBarShown) and none in a cup.
   void setEnemyHpBars(bool always);
-  // Quick battle start (an engine improvement, play_session.hpp: QuickBattleStartSetting): a field
-  // fight starts on its first frame, without the original's opening (the anger marks, the banner
-  // and the player running back); a cup's match keeps its own.
+  // Quick battle start (an engine improvement, play/session/PlaySession.hpp:
+  // QuickBattleStartSetting): a field fight starts on its first frame, without the original's
+  // opening (the anger marks, the banner and the player running back); a cup's match keeps its own.
   void setQuickStart(bool quick) { state_->hud.quickStart = quick; }
   // Other players watch or fight it: no quick battle speed-up.
   void setCoopShared(bool shared) { state_->coop.shared = shared; }

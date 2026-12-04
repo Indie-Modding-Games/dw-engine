@@ -20,7 +20,8 @@ public:
 
   [[nodiscard]] BattleSpeedChanger& battleSpeed() { return battleSpeed_; }
   void changeBattleSpeed(const ui::UiValue& value);
-  // The shop job's mode (play_session.hpp): improved or original; anything else changes nothing.
+  // The shop job's mode (play/session/PlaySession.hpp): improved or original; anything else changes
+  // nothing.
   void changeShopJobMode(std::string_view mode);
   // The battle document's x2 plate, while x2 is switched on.
   void showBattleFast();

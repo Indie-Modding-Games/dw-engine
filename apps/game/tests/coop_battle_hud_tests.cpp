@@ -36,7 +36,7 @@
 #include "coop/battles/GuestBattleDocument.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 #include "packages/game/coop/tests/support/coop_room.hpp"
-#include "partner_menu.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace coop = dwe::game::coop;
 using dwe::game::battle::Battle;

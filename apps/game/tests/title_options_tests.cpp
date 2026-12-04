@@ -16,11 +16,11 @@
 #include <tuple>
 #include <vector>
 
+#include "core/settings/UserSettings.hpp"
 #include "danger_alert.hpp"
 #include "field_hud.hpp"
+#include "flow/title/TitleOptions.hpp"
 #include "pause_menu_ui.hpp"
-#include "title_options.hpp"
-#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {

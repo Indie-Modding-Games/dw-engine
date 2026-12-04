@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "../messages.hpp"
+#include "core/ui/Messages.hpp"
 
 #ifdef __ANDROID__
 #include <SDL3/SDL_system.h>

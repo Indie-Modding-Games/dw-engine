@@ -6,14 +6,14 @@
 
 #include "common.hpp"
 #include "debug/MapOverlay.hpp"
+#include "dev/control/RemoteControl.hpp"
 #include "dev_tools.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "flow/TitleFlow.hpp"
 #include "game_audio.hpp"
 #include "net/CoopLink.hpp"
-#include "play_session.hpp"
-#include "dev/control/RemoteControl.hpp"
+#include "play/session/PlaySession.hpp"
 #include "shared_pause.hpp"
 
 namespace dwe::app {

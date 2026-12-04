@@ -20,10 +20,10 @@ auto rival = dwe::game::tournament::makeRival(*rules, cupNumber, species, random
   cup (variable 3), the cup's lists in the active map's script and the city's residents (triggers 200 + species), and
   draws rivals and bracket.
 - **Registration**: script routine 18 (`call_routine(18)`, the lobby receptionist) opens
-  `apps/game/src/tournament_schedule_screen.cpp`: a five-day calendar with the open cups, the cup's text with P and,
+  `apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp`: a five-day calendar with the open cups, the cup's text with P and,
   on choosing one, the question and the choice to enter. `TournamentAdapter::openSchedule` builds the calendar
   (`buildSchedule`, `cupOpen`) and `TournamentAdapter::enter` leaves the registration (triggers and variables 2 to 4).
-- **Matches**: `apps/game/src/story_tournament.cpp` plays the three matches as `Tournament` battles with a clock
+- **Matches**: `apps/game/src/tournament/medals/StoryTournament.cpp` plays the three matches as `Tournament` battles with a clock
   (`BattleSetup::timeLimit`): no running away, no bag, no prizes or care at the end. They are played in the arena
   (`arena` section of the ruleset): `FieldScene` draws its model with its own camera (`FieldStage::view`,
   `render::MapRenderer::setStageCamera`) and the battle overrides its grid (`FieldStage::ground`).

@@ -45,7 +45,7 @@ El radio de colisión sí es el de la especie (el de la tabla de especies): `sho
 ## Dar un objeto en el campo
 
 Usar un objeto de la bolsa en el campo no lo aplica al momento: juega la escena del original (`game_menu.c:
-startFeedingItem`, `partner.c: partnerTickFeedItem`, en `feed_scene.cpp`). El menú se cierra y el jugador queda quieto
+startFeedingItem`, `partner.c: partnerTickFeedItem`, en `care/feeding/FeedScene.cpp`). El menú se cierra y el jugador queda quieto
 mientras el tiempo corre (`Field::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
 está lejos y se aleja si está cerca (`Field::walkPartnerToRange`, `checkEatDistance`). Esa distancia va por especie en
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). El jugador le tiende el objeto y suena el sonido. Pasado el
@@ -123,7 +123,7 @@ Diferencias con el original:
 
 ## Dormir
 
-«Dormir» del menú del campo juega la escena del original (`partner.c: partnerTickSleep`, en `sleep_screen.cpp` y
+«Dormir» del menú del campo juega la escena del original (`partner.c: partnerTickSleep`, en `sleep/sleep/SleepScreen.cpp` y
 `sleep_steps.cpp`); el guardado y los fundidos están en [guardar y cargar](../../architecture/save-and-load.md#36-dormir).
 
 Igual: el reloj se para y el jugador queda quieto (`Field::holdForCare`, estado 6 del jugador). Si el compañero no está
@@ -160,7 +160,7 @@ sigue andando contra la pared y aquí se para donde está y sigue la escena.
 ## El baño
 
 Si el jugador pisa la casilla del baño y el compañero tiene ganas, el compañero va al baño del mapa (`FieldToilet`, en
-`field_toilet.cpp`). Es la sección 0x4e2 del original: `call_partner_routine(0)` y `partner.c: tickPartnerToilet`. El
+`care/field/FieldToilet.cpp`). Es la sección 0x4e2 del original: `call_partner_routine(0)` y `partner.c: tickPartnerToilet`. El
 jugador queda quieto mientras corre el tiempo. La cámara va al baño en 20 cuadros. El compañero corre a los dos puntos
 del baño (`TOILET_DATA`, que el paquete base trae en `maps.yaml`, `toilets`) y hace allí la animación del baño. Al
 acabarla, el compañero hace sus necesidades (`handleToilet`), la cámara vuelve y el compañero vuelve andando al primer
@@ -346,7 +346,7 @@ original sea cual sea el ajuste. Solo cuenta el valor del anfitrión: su juego c
 ## Felicitar y regañar
 
 «Felicitar» y «Regañar» del menú del campo (Tab) juegan la escena del original (`partner.c: partnerTickPraiseScold`,
-`tamer.c: tamerTickPraiseScold`, en `praise_scold_call.cpp`). El menú se cierra, el jugador queda quieto mientras
+`tamer.c: tamerTickPraiseScold`, en `partner/field/PraiseScoldCall.cpp`). El menú se cierra, el jugador queda quieto mientras
 corre el tiempo y el compañero se acerca hasta quedar a su lado; los dos se miran. Como al dormir, el campo sujeta al
 jugador (`Field::holdForCare`) y, si el compañero no está ya a su lado, lo lleva andando en línea recta hasta menos de
 2,5 radios (`walkPartnerToRange`; `partner.c: partnerTickPraiseScold` estados 0 y 1, `getPartnerTamerCloseness` igual
@@ -380,7 +380,7 @@ original (+3 en las dos medidas); dwe usa 0 (`care.yaml`, `boosted_scold_happine
 
 ## Las cacas en el suelo
 
-`FieldPoop` (`field_poop.cpp`) coloca en el mapa los montones que el compañero deja (`partner_impl.c: createPoopPile`):
+`FieldPoop` (`care/field/FieldPoop.cpp`) coloca en el mapa los montones que el compañero deja (`partner_impl.c: createPoopPile`):
 con el campo libre, cada montón pendiente de la sesión (`PoopAdapter`) va a la casilla delante del compañero según hacia
 dónde mira, o a una vecina al azar si ya hay uno. Cada fotograma pasa a `FieldScene::setProps` los montones del mapa: el
 modelo de `poop_piles.look.model` en el centro de su casilla, a la altura del compañero y a la escala de su tamaño entre
@@ -440,10 +440,10 @@ dos escenas dejan correr el tiempo y cierran el menú de pausa.
 
 ## La escena de evolución
 
-`EvolutionScene` (`evolution_scene.cpp`) juega `evl.c: EVL_tickEvoSequence` cuadro a cuadro: el mapa, el jugador y los
+`EvolutionScene` (`evolution/scene/EvolutionScene.cpp`) juega `evl.c: EVL_tickEvoSequence` cuadro a cuadro: el mapa, el jugador y los
 demás se funden a negro en 0x20 cuadros (`EVL_fadeClutBank0/1`, `FieldStage::sceneryDarkness`, que oscurece el fondo,
 las capas y los modelos), la cámara gira alrededor del compañero y en el cuadro 0x6A empieza el estallido. Los efectos
-van en `EvolutionEffects` (`evolution_effects.cpp`, sin estado del motor, con pruebas) y se dibujan como primitivas del
+van en `EvolutionEffects` (`evolution/scene/EvolutionEffects.cpp`, sin estado del motor, con pruebas) y se dibujan como primitivas del
 original sobre la escena (`ScenePrimDrawer`, `scene_prims.cpp`):
 
 - Cuadrados verdes en el suelo a los pies del compañero, nueve de cada 18 cuadros (`EVL_D_80063F28`, `EVL_spawnParticle`,
@@ -599,7 +599,7 @@ cambiar de mapa.
 | Al entrar en un mapa | la cámara anterior (`CAMERA_X_PREVIOUS`) da un salto de fase; se envuelve un paso por cuadro | igual, con la cámara de dwe | Suposición (no medido) |
 
 - Reinicio de la animación de objetos del mapa (rutina 21, `overworld.c: resetMapObjectAnimation`):
-  `restartObjectAnimations` (`story_scene_glue.cpp`) pone a cero el reloj y el cuadro de los objetos 2D del mapa desde
+  `restartObjectAnimations` (`story/scenes/StorySceneGlue.cpp`) pone a cero el reloj y el cuadro de los objetos 2D del mapa desde
   la variable 247, tantos como dice la 248 (`MapDepthLayers::restartAnimation`). Las chispas de la descarga de
   `species_ak` (`gias02`, objeto 41) salen así desde su primer cuadro.
 - Cifras sobre el compañero en el campo (`entity_text.c: addEntityText`, `setCombatTextPosition`,
@@ -820,7 +820,7 @@ de huevo y confirmar elige uno; no se puede salir sin elegir. Lo que no está: l
 - Diferencia de 4 píxeles: en la captura del original el borde superior de la caja sale en la línea 46, no en la 50
   del rectángulo; dwe la pone en la 50.
 
-Los efectos de las dos escenas van en `DeathEffects` (`death_effects.cpp`, sin estado del motor, con pruebas) y se
+Los efectos de las dos escenas van en `DeathEffects` (`death/death/DeathEffects.cpp`, sin estado del motor, con pruebas) y se
 dibujan como primitivas sobre la escena (`ScenePrimDrawer`), con las piezas de la evolución (`addFlashPrims`,
 `addWiredFaces`, `SortedPrim`):
 
@@ -875,9 +875,9 @@ Suposiciones:
 
 ## La máquina de guardado
 
-`SaveMachine` (`save_machine.cpp`) abre la máquina de la casa del anciano cuando el guion llama a la rutina 48
+`SaveMachine` (`save/machine/SaveMachine.cpp`) abre la máquina de la casa del anciano cuando el guion llama a la rutina 48
 (`StorySceneGlue::takeSaveMachine`; el guion sigue al cerrarse) o con `save_machine("")`. `SaveMachineFlow`
-(`save_machine_flow.cpp`) lleva los menús de `main_menu.c: tickMainMenu` 0x3C a 0x46 sin interfaz: registrar al
+(`save/machine/SaveMachineFlow.cpp`) lleva los menús de `main_menu.c: tickMainMenu` 0x3C a 0x46 sin interfaz: registrar al
 compañero en una de las 39 ranuras (`session::BattleRegistry`), «¿Quieres guardar?», el aviso sin ranura (se cierra
 solo a los 0x79 cuadros del original) y el de por debajo de Novato. Guarda con `GameSaves`, como al dormir, y deshace el
 registro si el guardado no se escribe. Si se abre mientras una escena de cuidados retiene al jugador
@@ -935,7 +935,7 @@ la letra (un espacio no puede ser la primera); con el nombre lleno reescribe la 
 cancelar borra la última, y con el nombre lleno borra dos, como la versión americana; menú lleva a Aceptar, `alt`
 (el círculo del original, que aquí es el botón norte del mando) a Atrás, y `extra` (su cuadrado, el oeste del mando)
 borra todo el nombre. En el teclado `alt` y `extra` son letras del racimo `WASD` (`E` y `Q`) que al nombrar
-**escriben** en lugar de disparar la acción (`takeTyping` corre antes que `pressButtons`, `naming_box.cpp:137`), así
+**escriben** en lugar de disparar la acción (`takeTyping` corre antes que `pressButtons`, `flow/options/NamingBox.cpp:137`), así
 que esos dos atajos solo valen en el mando; en teclado se llega a «Atrás» con las flechas del grid. A la vez se
 puede teclear: las letras de la rejilla y el espacio se escriben (otra tecla suena rechazada) e Intro acepta el
 nombre si se ha tecleado algo desde el último movimiento del cursor. Por eso, con teclado, los avisos de la caja
@@ -1047,7 +1047,7 @@ borraban al empezar cada tick y se perdían en los cuadros que corren más de un
 
 ## Exploración libre
 
-`free_exploration.cpp` lleva la [exploración libre](../../architecture/script-warps.md#exploración-libre):
+`dev/tools/FreeExploration.cpp` lleva la [exploración libre](../../architecture/script-warps.md#exploración-libre):
 la enciende el ajuste `free_exploration` (menú de desarrollo, Ctrl+Shift+F9, guardado en los ajustes del usuario) o `--explore` (solo en
 esa ejecución). Cuando el campo para en una casilla con varios sitios (o en una de pisar cerrada por la historia),
 abre `ui/destination_choice` con los sitios (`exploration_place_name.N`, `exploration_place_map.N`,
@@ -1415,7 +1415,7 @@ piel y de dónde sale cada valor: [screens.md](screens.md#extras-de-la-ficha).
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `long_names` (fila «Nombres largos»,
 «Long names» en inglés, de las opciones del menú de pausa, guardado en los ajustes del usuario) llega como ajuste de la
 UI desde `PlaySession` (`LongNamesSetting`). Encendido, la caja de nombres (la de la entrevista y la de la rutina 32)
-admite hasta 12 letras (`LongNameLength`, `naming_box.hpp`); apagado, las 6 del original (`naming.length` de
+admite hasta 12 letras (`LongNameLength`, `flow/options/NamingBox.hpp`); apagado, las 6 del original (`naming.length` de
 `rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Doce es lo que cabe en la caja del nombre del
 original (149 píxeles, una letra cada 12), así que la caja de nombres no cambia de tamaño en ninguna piel. El cambio
 vale desde la siguiente caja que se abra; un nombre ya dado se queda como está.
@@ -1489,7 +1489,7 @@ distingue: el botón de menú sigue volviendo atrás como antes.
 
 Mejora opcional, apagada por defecto: el ajuste `shop_extras` (fila «Extras de la tienda», «Shop extras» en inglés,
 de la pestaña Interfaz de las opciones, guardado en los ajustes del usuario). Lo leen los documentos como ajuste de la
-UI; `Game` lo cambia en el título y en la partida (`changeUiToggle`, `title_options.cpp`). Encendido, la tienda
+UI; `Game` lo cambia en el título y en la partida (`changeUiToggle`, `flow/title/TitleOptions.cpp`). Encendido, la tienda
 enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada objeto en venta
 (`ShopCounter::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
 le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_after`). El dinero ya estaba siempre a la
@@ -2019,7 +2019,7 @@ lista desplaza con una barra visible.
 
 «Opciones» del menú del título abre esta misma página, con las mismas pestañas, filas, descripciones y teclas, sobre
 la imagen del título: el menú manda `title_options`, `TitleScreen` oculta su recuadro y muestra el menú de pausa con
-`pause_menu.at_title` y `pause_menu.start_page` = `options` (`apps/game/src/title_options.hpp`). Sin partida no hay
+`pause_menu.at_title` y `pause_menu.start_page` = `options` (`apps/game/src/flow/title/TitleOptions.hpp`). Sin partida no hay
 nada que guardar ni portada a la que volver, así que la barra de acciones solo tiene «Salir del juego», que cierra el
 juego al momento («Cierra el juego.», `pause_menu.help.quit_title`). Volver (Ctrl, Retroceso, clic derecho, Este o la
 fila «Volver») cierra la página, manda `title_options_back` y el título vuelve a su menú con el foco en «Opciones».

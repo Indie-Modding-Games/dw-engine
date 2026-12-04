@@ -31,8 +31,8 @@
 #include <vector>
 
 #include "battle_motion.hpp"
+#include "core/ui/Messages.hpp"
 #include "flame_texture.hpp"
-#include "messages.hpp"
 #include "partner_clip_fallbacks.hpp"
 
 namespace dwe::app {

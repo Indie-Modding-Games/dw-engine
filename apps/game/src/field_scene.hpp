@@ -52,13 +52,13 @@
 
 #include "battle_glide.hpp"
 #include "chibi_style.hpp"
-#include "evolution_effects.hpp"
+#include "core/display/GraphicsOptions.hpp"
+#include "evolution/scene/EvolutionEffects.hpp"
 #include "field_camera_follow.hpp"
 #include "field_clock.hpp"
 #include "field_effects.hpp"
 #include "field_mist.hpp"
 #include "fighter_figure.hpp"
-#include "core/display/GraphicsOptions.hpp"
 #include "place_command.hpp"
 #include "scene_effect.hpp"
 #include "scene_prims.hpp"
@@ -779,8 +779,8 @@ public:
   [[nodiscard]] game::field::FieldNpcs& npcs() { return field_->npcs(); }
   // The scene's entities, for the story's stage to read where an NPC stands.
   [[nodiscard]] const scene::World& world() const { return world_; }
-  // The story's side of the field (story_field_link.hpp): a script's map change, and whether the
-  // story runs the map's cells (Field::startScriptedMapChange, Field::setStoryCells).
+  // The story's side of the field (story/scenes/StoryFieldLink.hpp): a script's map change, and
+  // whether the story runs the map's cells (Field::startScriptedMapChange, Field::setStoryCells).
   void startScriptedMapChange(game::field::MapChange change, bool showName) {
     field_->startScriptedMapChange(std::move(change), showName);
   }

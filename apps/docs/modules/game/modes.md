@@ -48,7 +48,7 @@ const dwe::game::modes::GameMode* mode = catalog.defaultMode();   // folder, or 
 - **Catalog**: `ModeCatalog::load` reads each `modes/<folder>/mode`, checks that each of the mode's rulesets exists
   (`rules/<id>/ruleset`) and leaves out, with its reason in the log, the mode that cannot be read: a broken mod does not stop
   the game from starting. It sorts by `order` and then by id.
-- **New game**: the title screen (`apps/game/src/title_screen.cpp`, `NewGameModes`) shows the
+- **New game**: the title screen (`apps/game/src/flow/title/TitleScreen.cpp`, `NewGameModes`) shows the
   `ui/new_game_mode` list only if there is more than one mode; with one (a mod that replaces both), nothing is asked.
   This is the step that replaces the old "activate hidden content" question: choosing the mode when the save is created
   defines its type and writes `PlayStart::modeId`. The rules screen (`ui/new_game_rules`) still appears for a mode that

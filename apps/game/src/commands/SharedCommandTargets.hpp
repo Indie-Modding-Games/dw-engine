@@ -29,7 +29,8 @@ public:
 };
 
 // The story box's and the naming box's commands (story_advance, story_choose, story_cancel,
-// naming_write, naming_erase, naming_accept), as the boxes read them (story_commands.hpp).
+// naming_write, naming_erase, naming_accept), as the boxes read them
+// (story/commands/StoryCommands.hpp).
 class StoryTarget : public SharedCommandTarget {
 public:
   virtual bool answerStory(const ui::UiCommand& command) = 0;

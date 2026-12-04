@@ -7,7 +7,7 @@
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/lobby/CoopScreen.hpp"
 #include "coop/trades/CoopTrades.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "session_start.hpp"
 
 namespace dwe::app {

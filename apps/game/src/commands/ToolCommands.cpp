@@ -7,7 +7,7 @@
 #include "core/ui/UiShell.hpp"
 #include "dev_tools.hpp"
 #include "ds_panel/ds_panel_commands.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

@@ -3,8 +3,8 @@
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "flow/PlayFlow.hpp"
+#include "flow/title/TitleScreen.hpp"
 #include "loop/FrameClock.hpp"
-#include "title_screen.hpp"
 
 namespace dwe::app {
 

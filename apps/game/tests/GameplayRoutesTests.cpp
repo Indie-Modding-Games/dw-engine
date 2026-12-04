@@ -15,9 +15,9 @@
 #include "battle/BattleFightCommands.hpp"
 #include "flow/PlayFlow.hpp"
 #include "partner/PartnerMenuController.hpp"
-#include "partner_menu.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 #include "pause_menu_ui.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "routes/GameplayRoutes.hpp"
 
 namespace dwe::app {

@@ -4,7 +4,7 @@
 
 #include "field_scene.hpp"
 #include "map_debug_overlay.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

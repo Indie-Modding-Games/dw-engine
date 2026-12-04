@@ -5,7 +5,7 @@
 #include <utility>
 
 #include "autotest/Autotest.hpp"
-#include "naming_box.hpp"
+#include "flow/options/NamingBox.hpp"
 #include "options.hpp"
 
 namespace dwe::app {

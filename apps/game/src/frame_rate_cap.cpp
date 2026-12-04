@@ -6,8 +6,8 @@
 #include <algorithm>
 #include <string_view>
 
+#include "core/ui/Messages.hpp"
 #include "launcher_choices/launcher_choices.hpp"
-#include "messages.hpp"
 
 namespace dwe::app {
 

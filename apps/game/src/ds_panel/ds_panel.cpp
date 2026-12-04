@@ -8,8 +8,8 @@
 
 #include "../android/device_sensors.hpp"
 #include "../common.hpp"
-#include "../messages.hpp"
-#include "../play_session.hpp"
+#include "core/ui/Messages.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

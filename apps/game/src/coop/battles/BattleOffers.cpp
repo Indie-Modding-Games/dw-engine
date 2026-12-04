@@ -9,7 +9,7 @@
 
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/world/CoopWorld.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

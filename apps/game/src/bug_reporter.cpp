@@ -17,7 +17,7 @@
 
 #include "bug_report.hpp"
 #include "common.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "screenshot.hpp"
 
 namespace dwe::app {

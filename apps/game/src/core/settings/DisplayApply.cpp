@@ -6,8 +6,8 @@
 
 #include <format>
 
-#include "messages.hpp"
 #include "core/skins/UiSkinSetting.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 

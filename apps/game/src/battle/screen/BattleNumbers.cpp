@@ -56,9 +56,9 @@
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
+#include "core/ui/Messages.hpp"
 #include "field_scene.hpp"
-#include "messages.hpp"
-#include "partner_menu.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
 

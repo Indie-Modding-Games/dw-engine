@@ -4,14 +4,14 @@
 #include <format>
 #include <string_view>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
 namespace {
 
-// What the slot list will show of a saved slot (its summary); messages.hpp holds the rest of the
-// line.
+// What the slot list will show of a saved slot (its summary); core/ui/Messages.hpp holds the rest
+// of the line.
 constexpr std::string_view SummaryText =
     R"(; playthrough slot "{}", tamer "{}", partner "{}" "{}", map "{}")";
 

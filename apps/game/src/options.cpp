@@ -14,7 +14,7 @@
 #include <system_error>
 
 #include "core/display/GraphicsOptions.hpp"
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "software_mode.hpp"
 
 namespace dwe::app {

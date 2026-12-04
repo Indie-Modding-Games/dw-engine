@@ -14,7 +14,7 @@
 #include <variant>
 
 #include "coop/bridge/CoopGameplayBridge.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

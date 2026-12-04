@@ -220,7 +220,7 @@ ranura se retiró el 2026-10-30 (QA-M19): el combate abre la bolsa del campo con
 se regaña al compañero en el campo, junto a él (`partner.c: partnerTickPraiseScold`, `tamer.c: tamerTickPraiseScold`),
 no desde la ficha. Las entradas del menú del juego (`praise`, `scold`) ya juegan esa escena en el campo
 ([Felicitar y regañar](game.md#felicitar-y-regañar)). La pestaña del menú del compañero (`partner_praise`,
-`partner_scold`) se queda, sin escena; se quitará (TODO en `apps/game/src/partner_menu.hpp`).
+`partner_scold`) se queda, sin escena; se quitará (TODO en `apps/game/src/partner/menu/PartnerMenu.hpp`).
 
 ### Extras de la ficha
 

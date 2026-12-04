@@ -7,7 +7,7 @@
 #include <optional>
 #include <vector>
 
-#include "evolution_effects.hpp"
+#include "evolution/scene/EvolutionEffects.hpp"
 
 using dwe::app::BodyFace;
 using dwe::app::EvolutionBody;

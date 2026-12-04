@@ -11,9 +11,9 @@
 
 #include "FishingCameraView.hpp"
 #include "FishingWaterPrims.hpp"
+#include "core/ui/Messages.hpp"
 #include "field_scene.hpp"
 #include "fishing_look.hpp"
-#include "messages.hpp"
 
 namespace dwe::app {
 namespace {

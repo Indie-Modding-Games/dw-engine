@@ -20,10 +20,10 @@ auto rival = dwe::game::tournament::makeRival(*rules, cupNumber, species, random
   lee la copa (variable 3), las listas de la copa en el guion del mapa activo y los residentes de la ciudad
   (disparadores 200 + especie), y saca rivales y cuadro.
 - **Inscripción**: la rutina 18 del guion (`call_routine(18)`, recepcionista del vestíbulo) abre
-  `apps/game/src/tournament_schedule_screen.cpp`: calendario de cinco días con las copas abiertas, texto de la copa
+  `apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp`: calendario de cinco días con las copas abiertas, texto de la copa
   con P y, al elegir una, la pregunta y la elección de entrar. `TournamentAdapter::openSchedule` arma el calendario
   (`buildSchedule`, `cupOpen`) y `TournamentAdapter::enter` deja la inscripción (disparadores y variables 2 a 4).
-- **Combates**: `apps/game/src/story_tournament.cpp` juega los tres combates como batallas de tipo `Tournament` con
+- **Combates**: `apps/game/src/tournament/medals/StoryTournament.cpp` juega los tres combates como batallas de tipo `Tournament` con
   reloj (`BattleSetup::timeLimit`): sin huida, sin bolsa, sin premios ni cuidados al acabar. Se juegan en la arena
   (sección `arena` del ruleset): `FieldScene` dibuja su modelo con una cámara propia (`FieldStage::view`,
   `render::MapRenderer::setStageCamera`) y la batalla pisa su rejilla (`FieldStage::ground`).

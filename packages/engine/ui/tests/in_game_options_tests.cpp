@@ -112,8 +112,8 @@ void openOnOptions(Screen& screen) {
   screen.frames(20);
 }
 
-// As the title screen's Options entry opens it (apps/game/src/title_options.hpp): over the title,
-// with no game.
+// As the title screen's Options entry opens it (apps/game/src/flow/title/TitleOptions.hpp): over
+// the title, with no game.
 void openAtTitle(Screen& screen) {
   screen.ui->setSetting("pause_menu.at_title", true);
   screen.ui->setSetting("pause_menu.start_page", std::string{"options"});

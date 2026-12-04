@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 
-#include "field_items_screen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
 
 namespace dwe::app {
 namespace {

@@ -26,7 +26,7 @@ Además, dos reglas prácticas para el teclado:
   vecinos (`Q` `E` `R` `F` `C` `V` `X` `Z`, `Tab`, `Espacio`, `Shift`, `Ctrl`), no en filas de función ni en teclas
   de navegación del documento (`Inicio`, `Fin`, `Supr`, `RePág`).
 - **Cuidado con las teclas que escriben texto.** El mapa de acciones usa teclas sueltas, sin modificadores. La caja
-  de nombres (`naming_box.cpp`) procesa el texto **antes** que las acciones (`line 137`: *"its keys are also the
+  de nombres (`flow/options/NamingBox.cpp`) procesa el texto **antes** que las acciones (`line 137`: *"its keys are also the
   movement and confirm actions"*), así que una letra asignada a una acción **se escribirá** al nombrar y no
   disparará la acción en esa pantalla. Por eso `E`/`Q` no
   disparan `alt`/`extra` en esa caja (ver la nota bajo el mapa).
@@ -63,7 +63,7 @@ que muestran los avisos.
 | `debug_next_map` | N | — | — | Vistas de desarrollo. |
 
 > **Teclado y la caja de nombres.** `E`/`Q` son letras, así que al escribir un nombre se teclean y no disparan
-> `alt`/`extra` (el texto se procesa antes que las acciones, `naming_box.cpp:137`); esos atajos quedan solo en el
+> `alt`/`extra` (el texto se procesa antes que las acciones, `flow/options/NamingBox.cpp:137`); esos atajos quedan solo en el
 > mando.
 
 Los botones del mando se identifican por posición (`south`, `east`, `west`, `north`, `left_shoulder`,
@@ -121,7 +121,7 @@ En campo:
   directo a la página de opciones, y la cierra si ya estaba abierto en ella.
 - `cancel` (`Ctrl` en teclado, Este en mando) cierra el menú.
 
-En batalla (`packages/content/packs/game/ui/battle/main.lua:on_action` y `apps/game/src/play_session.cpp:pressBattle`):
+En batalla (`packages/content/packs/game/ui/battle/main.lua:on_action` y `apps/game/src/play/session/PlaySession.cpp:pressBattle`):
 
 - `confirm` elige el comando enfocado, carga el medidor del remate mientras dura el aura (fase `charging`) y
   avanza las cajas de texto del resultado.

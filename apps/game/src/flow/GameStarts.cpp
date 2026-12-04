@@ -4,7 +4,7 @@
 
 #include "autotest/Autotest.hpp"
 #include "net/CoopLink.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

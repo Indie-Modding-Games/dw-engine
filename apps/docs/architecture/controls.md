@@ -26,7 +26,7 @@ In addition, two practical rules for the keyboard:
   neighbors (`Q` `E` `R` `F` `C` `V` `X` `Z`, `Tab`, `Space`, `Shift`, `Ctrl`), not on function rows or on document
   navigation keys (`Home`, `End`, `Delete`, `PageUp`).
 - **Careful with keys that type text.** The action map uses single keys, with no modifiers. The name box
-  (`naming_box.cpp`) processes the text **before** the actions (`line 137`: *"its keys are also the
+  (`flow/options/NamingBox.cpp`) processes the text **before** the actions (`line 137`: *"its keys are also the
   movement and confirm actions"*), so a letter assigned to an action **will be typed** when naming and
   will not trigger the action on that screen. That is why `E`/`Q` do not
   trigger `alt`/`extra` in that box (see the note under the map).
@@ -63,7 +63,7 @@ one the prompts show.
 | `debug_next_map` | N | — | — | Development views. |
 
 > **Keyboard and the name box.** `E`/`Q` are letters, so when typing a name they are typed and do not trigger
-> `alt`/`extra` (the text is processed before the actions, `naming_box.cpp:137`); those shortcuts remain on the
+> `alt`/`extra` (the text is processed before the actions, `flow/options/NamingBox.cpp:137`); those shortcuts remain on the
 > gamepad only.
 
 Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `left_shoulder`,
@@ -121,7 +121,7 @@ In the field:
   directly to the options page, and closes it if it was already open on it.
 - `cancel` (`Ctrl` on the keyboard, East on the gamepad) closes the menu.
 
-In battle (`packages/content/packs/game/ui/battle/main.lua:on_action` and `apps/game/src/play_session.cpp:pressBattle`):
+In battle (`packages/content/packs/game/ui/battle/main.lua:on_action` and `apps/game/src/play/session/PlaySession.cpp:pressBattle`):
 
 - `confirm` chooses the focused command, charges the finisher meter while the aura lasts (`charging` phase) and
   advances the result text boxes.

@@ -51,7 +51,7 @@ normal game:
   ([field](../modules/game/field.md#positions)).
 - **Companion scenes without a scene of their own:** the companion's routine 5 (the opening one, which only the
   debug-room script calls) ends at once; a routine screen that the app does not have closes at once and the log says
-  so (`apps/game/src/story_scene_glue.cpp`).
+  so (`apps/game/src/story/scenes/StorySceneGlue.cpp`).
 - **31-day year when training:** the original advances the day with a 31-day year after training; the engine uses the
   clock, with 30. Decided that way ([partner](../modules/game/partner.md#parity-with-the-original)).
 

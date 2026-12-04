@@ -14,7 +14,7 @@
 
 #include "autotest/steps/Steps.hpp"
 #include "battle/screen/BattleScreen.hpp"
-#include "field_items_screen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
 #include "story_text_rows.hpp"
 #include "tournament_bracket_screen.hpp"
 

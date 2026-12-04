@@ -181,7 +181,7 @@ TEST_CASE("the pause menu's autosave row turns the autosave off and on and saves
   // On by default.
   CHECK(menu.ui->elementText("pause_menu", "autosave-value") == "Sí");
   std::ignore = menu.ui->takeCommands();
-  // A row of the Game tab; each press goes to the game as play_session.cpp routes it.
+  // A row of the Game tab; each press goes to the game as play/session/PlaySession.cpp routes it.
   const auto press = [&] {
     REQUIRE(
         menu.ui->callScript("pause_menu", "adjust", std::vector<std::string>{"", "autosave", "1"}));

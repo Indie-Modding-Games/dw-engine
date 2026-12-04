@@ -10,7 +10,7 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/battles/HostBattles.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 // The friendly duels the host runs (coop/duels/CoopDuels.hpp; coop-combat.md, "Friendly duels").
 // The host's own partner is always the duel's partner side when the host duels; between two guests

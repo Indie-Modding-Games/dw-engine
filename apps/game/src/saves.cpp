@@ -14,7 +14,7 @@
 
 #include "common.hpp"
 #include "content_mount.hpp"
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "slot_description.hpp"
 
 namespace dwe::app {

@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-// The arena of a tournament's match (story_tournament.hpp) and of a versus battle
+// The arena of a tournament's match (tournament/medals/StoryTournament.hpp) and of a versus battle
 // (versus_arena.hpp): where its points are in the battle and in the world, and what its cameras
 // read of the fighters.
 

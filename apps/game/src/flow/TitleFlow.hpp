@@ -7,7 +7,7 @@
 #include "core/settings/UserConfig.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "dev_tools.hpp"
-#include "title_screen.hpp"
+#include "flow/title/TitleScreen.hpp"
 
 namespace dwe::app {
 

@@ -11,8 +11,8 @@
 
 namespace dwe::app {
 
-// The 3D letters over an arena's match (story_tournament.hpp) and over a versus battle
-// (versus_arena.hpp): a model whose objects are the letters, posed in the eye's own space.
+// The 3D letters over an arena's match (tournament/medals/StoryTournament.hpp) and over a versus
+// battle (versus_arena.hpp): a model whose objects are the letters, posed in the eye's own space.
 struct LetterModel {
   std::string_view model;
   std::size_t objects = 0;

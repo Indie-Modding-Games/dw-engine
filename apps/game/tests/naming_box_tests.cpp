@@ -19,7 +19,7 @@
 #include <string_view>
 #include <variant>
 
-#include "naming_box.hpp"
+#include "flow/options/NamingBox.hpp"
 
 namespace dwe::app {
 namespace {

@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "saves.hpp"
 
 namespace dwe::app {

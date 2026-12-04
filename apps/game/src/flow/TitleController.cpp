@@ -2,8 +2,8 @@
 
 #include <dwe/core/log.hpp>
 
+#include "core/ui/Messages.hpp"
 #include "flow/TitleFlow.hpp"
-#include "messages.hpp"
 #include "present/MenuFigures.hpp"
 
 namespace dwe::app {

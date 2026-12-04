@@ -8,11 +8,11 @@
 #include <memory>
 #include <optional>
 
+#include "core/settings/UserSettings.hpp"
 #include "flow/PlayFlow.hpp"
+#include "flow/title/TitleScreen.hpp"
 #include "movie_rules.hpp"
 #include "movie_screen.hpp"
-#include "title_screen.hpp"
-#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

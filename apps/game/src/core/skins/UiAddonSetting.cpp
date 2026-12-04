@@ -15,8 +15,8 @@
 #include <utility>
 #include <variant>
 
-#include "messages.hpp"
-#include "story_commands.hpp"
+#include "core/ui/Messages.hpp"
+#include "story/commands/StoryCommands.hpp"
 
 namespace dwe::app {
 

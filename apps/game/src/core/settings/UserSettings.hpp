@@ -77,7 +77,7 @@ struct UserSettings {
   // and the pad, or the mouse, never both; the keys when not chosen yet.
   std::optional<std::string> walkControl = std::nullopt;
   // Long names (long_names: true, false): the naming box takes names of up to LongNameLength
-  // letters (naming_box.hpp) instead of the ruleset's six; on when not chosen yet.
+  // letters (flow/options/NamingBox.hpp) instead of the ruleset's six; on when not chosen yet.
   std::optional<bool> longNames = std::nullopt;
   // The shop job's progress bar (shop_job_bar: true, false; shop_job_bar.hpp): the canyon shop's
   // tally against the join while its job runs; on when not chosen yet.
@@ -162,11 +162,11 @@ struct UserSettings {
   // The difficulty (difficulty: normal, easy, hard; rule_options.hpp): a level of the ruleset's
   // difficulty section; normal, the original's, when not chosen yet.
   std::optional<std::string> difficulty = std::nullopt;
-  // The shop job (shop_job_mode: improved, original; play_session.hpp): improved when not chosen
-  // yet.
+  // The shop job (shop_job_mode: improved, original; play/session/PlaySession.hpp): improved when
+  // not chosen yet.
   std::optional<std::string> shopJobMode = std::nullopt;
-  // Co-op difficulty (coop_difficulty: off, standard, hard; play_session.hpp): standard when not
-  // chosen.
+  // Co-op difficulty (coop_difficulty: off, standard, hard; play/session/PlaySession.hpp): standard
+  // when not chosen.
   std::optional<std::string> coopDifficulty = std::nullopt;
   std::optional<bool> coopOpenToJoin = std::nullopt;
   // A guest's seat in the last co-op room it joined (coop_seat: "<code>:<key>"), so that a game
@@ -178,7 +178,7 @@ struct UserSettings {
   // percent_50; rule_options.hpp): percent_10 when not chosen.
   std::optional<std::string> roamingRareChance = std::nullopt;
   // The stance a Folder battle starts in (battle_start_stance: aggressive, hold, distance, guard;
-  // play_session.hpp): aggressive when not chosen.
+  // play/session/PlaySession.hpp): aggressive when not chosen.
   std::optional<std::string> battleStartStance = std::nullopt;
   // Skip the evolution (skip_evolution: true, false; EvolutionScene::skip): confirm or cancel ends
   // the evolution's scene at once; off when not chosen yet.
