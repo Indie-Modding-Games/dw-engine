@@ -34,7 +34,7 @@ public:
 private:
   using Handler = void (SceneOptions::*)(const ui::UiValue&);
   struct Route {
-    std::string_view option;
+    contract::OptionId option;
     Handler handler;
   };
 

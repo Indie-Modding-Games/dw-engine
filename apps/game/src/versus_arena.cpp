@@ -18,6 +18,7 @@
 #include "arena_lighting.hpp"
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "field/SpeciesBox.hpp"
 #include "field_clock.hpp"
 
 namespace dwe::app {
@@ -95,13 +96,8 @@ VersusArena::VersusArena(VersusArenaDesc desc, std::unique_ptr<ruleset::GameCloc
   if (desc_.audio != nullptr) {
     sound_.emplace(*desc_.audio, *desc_.files);
     sound_->attachPartner([this] { return drawn_[0]; });
-    scene_->attachSound(&*sound_, [species](std::string_view id) {
-      const auto* row = species != nullptr ? species->find(id) : nullptr;
-      return row != nullptr
-                 ? std::optional{FieldScene::SpeciesBox{.radius = static_cast<float>(row->radius),
-                                                        .height = static_cast<float>(row->height)}}
-                 : std::nullopt;
-    });
+    scene_->attachSound(&*sound_,
+                        [species](std::string_view id) { return speciesBoxOf(species, id); });
   }
   if (desc_.audio != nullptr) {
     music_.emplace(*desc_.audio, *desc_.files, session::MusicFacts{});

@@ -28,7 +28,7 @@ public:
 private:
   using Handler = void (GameRuleOptions::*)(const ui::UiValue&);
   struct Route {
-    std::string_view option;
+    contract::OptionId option;
     Handler handler;
   };
 

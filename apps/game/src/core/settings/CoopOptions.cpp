@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <string>
-#include <utility>
 
 #include "coop_screen.hpp"
 #include "rule_options.hpp"
@@ -18,19 +17,16 @@ void CoopOptions::publish() {
 }
 
 bool CoopOptions::apply(const ui::UiCommand& command) {
-  using Handler = void (CoopOptions::*)(const ui::UiValue&);
-  static constexpr std::array<std::pair<std::string_view, Handler>, 3> Routes{{
-      {CoopOpenToJoinSetting, &CoopOptions::coopOpenToJoin},
-      {CoopRoamSetting, &CoopOptions::coopRoam},
-      {CoopDifficultySetting, &CoopOptions::coopDifficulty},
+  struct Route {
+    contract::OptionId option;
+    void (CoopOptions::*handler)(const ui::UiValue&);
+  };
+  static constexpr std::array<Route, 3> Routes{{
+      {contract::OptionId::CoopOpenToJoin, &CoopOptions::coopOpenToJoin},
+      {contract::OptionId::CoopRoam, &CoopOptions::coopRoam},
+      {contract::OptionId::CoopDifficulty, &CoopOptions::coopDifficulty},
   }};
-  const auto route =
-      std::ranges::find(Routes, command.name, &std::pair<std::string_view, Handler>::first);
-  if (route == Routes.end()) {
-    return false;
-  }
-  (this->*route->second)(command.value);
-  return true;
+  return runRoute(*this, Routes, command);
 }
 
 void CoopOptions::coopOpenToJoin(const ui::UiValue& value) {

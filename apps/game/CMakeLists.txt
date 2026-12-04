@@ -141,6 +141,7 @@ dwe_add_app_core(game_core
         src/core/ui/UiValueText.cpp
         src/debug/MapOverlay.cpp
         src/field/camera/MapChangeView.cpp
+        src/field/SpeciesBox.cpp
         src/field/input/MouseSteering.cpp
         src/flow/GameStarts.cpp
         src/flow/MovieFlow.cpp
