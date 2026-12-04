@@ -2,8 +2,8 @@
 
 #include <ContentId.hpp>
 #include <CoreYaml.hpp>
+#include <PartnerFollow.hpp>
 #include <RenderCamera.hpp>
-#include <dwe/game/field/partner_follow.hpp>
 
 #include <cmath>
 #include <format>

@@ -2,8 +2,8 @@
 
 #include <CoreError.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_runner.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryRunner.hpp>
 
 #include <cstdint>
 #include <functional>

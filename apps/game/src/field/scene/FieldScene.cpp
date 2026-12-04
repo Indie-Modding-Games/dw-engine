@@ -2,17 +2,17 @@
 
 #include <AssetsMapWarps.hpp>
 #include <CoreLog.hpp>
+#include <FieldCollisionFixes.hpp>
+#include <FieldExtraToilets.hpp>
+#include <FieldRules.hpp>
+#include <FieldScriptWarps.hpp>
 #include <MapRenderer.hpp>
 #include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderSceneLight.hpp>
 #include <SceneComponents.hpp>
 #include <SceneGrade.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/game/weather/climate.hpp>
+#include <WeatherClimate.hpp>
 
 #include <format>
 #include <memory>

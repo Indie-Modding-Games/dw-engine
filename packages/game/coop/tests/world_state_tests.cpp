@@ -1,6 +1,6 @@
 #include <CoopProtocol.hpp>
+#include <CoopWorldState.hpp>
 #include <NetDatagram.hpp>
-#include <dwe/game/coop/world_state.hpp>
 
 #include <doctest/doctest.h>
 

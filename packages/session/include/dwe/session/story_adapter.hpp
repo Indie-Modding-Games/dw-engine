@@ -2,14 +2,14 @@
 
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
+#include <FieldNpcs.hpp>
 #include <NewGameStory.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/save/sections.hpp>
-#include <dwe/game/story/script_motion.hpp>
-#include <dwe/game/story/story_orders.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/game/story/story_state.hpp>
+#include <SaveSections.hpp>
+#include <ScriptMotion.hpp>
+#include <StoryOrders.hpp>
+#include <StoryRunner.hpp>
+#include <StoryState.hpp>
 #include <dwe/session/session_system.hpp>
 #include <dwe/session/story_dialogue.hpp>
 #include <dwe/session/story_flow.hpp>

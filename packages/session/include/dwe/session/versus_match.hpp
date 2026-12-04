@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <CoreError.hpp>
 #include <VersusProtocol.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/versus/series.hpp>
+#include <VersusSeries.hpp>
 
 #include <array>
 #include <cstdint>

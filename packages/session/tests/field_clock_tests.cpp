@@ -1,9 +1,9 @@
+#include <Field.hpp>
 #include <GameClock.hpp>
 #include <MapDocument.hpp>
+#include <SaveAutosave.hpp>
+#include <SaveStorage.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>

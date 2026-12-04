@@ -4,9 +4,9 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <Field.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <cstdint>
 #include <expected>

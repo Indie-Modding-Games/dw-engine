@@ -1,5 +1,5 @@
-#include <dwe/game/save/sections.hpp>
-#include <dwe/game/story/screen_history.hpp>
+#include <SaveSections.hpp>
+#include <ScreenHistory.hpp>
 #include <dwe/session/story_scenes.hpp>
 
 #include <doctest/doctest.h>

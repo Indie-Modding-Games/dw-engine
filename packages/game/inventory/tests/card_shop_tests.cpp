@@ -1,7 +1,7 @@
 #include <CardTable.hpp>
+#include <InventoryCardShop.hpp>
+#include <InventoryCards.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/inventory/card_shop.hpp>
-#include <dwe/game/inventory/cards.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,4 +1,4 @@
-#include <dwe/game/story/story_ports.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 

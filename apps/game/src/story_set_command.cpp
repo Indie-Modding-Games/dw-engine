@@ -1,6 +1,6 @@
 #include "story_set_command.hpp"
 
-#include <dwe/game/story/story_state.hpp>
+#include <StoryState.hpp>
 #include <dwe/session/cards_adapter.hpp>
 
 #include <charconv>

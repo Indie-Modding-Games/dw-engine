@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <StoryPorts.hpp>
 
 #include <array>
 #include <string_view>

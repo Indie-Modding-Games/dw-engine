@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/game/field/npc_spawns.hpp>
+#include <FieldNpcSpawns.hpp>
 
 #include <functional>
 #include <optional>

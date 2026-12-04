@@ -3,11 +3,11 @@
 #include <AnimationChibi.hpp>
 #include <AnimationPlayer.hpp>
 #include <CharacterModel.hpp>
+#include <Field.hpp>
 #include <ModelData.hpp>
 #include <ModelRenderer.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

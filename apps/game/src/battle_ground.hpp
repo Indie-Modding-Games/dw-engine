@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/ground.hpp>
+#include <BattleGround.hpp>
 
 #include <cstddef>
 #include <cstdint>

@@ -1,6 +1,6 @@
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/story/story_state_yaml.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveFile.hpp>
+#include <StoryStateYaml.hpp>
 #include <dwe/session/story_adapter.hpp>
 
 #include <doctest/doctest.h>

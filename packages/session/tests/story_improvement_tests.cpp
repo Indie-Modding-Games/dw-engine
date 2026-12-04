@@ -1,6 +1,6 @@
 #include <FileSystem.hpp>
+#include <StoryRunner.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/story/story_runner.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_motion_api.hpp>

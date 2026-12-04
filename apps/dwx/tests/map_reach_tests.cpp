@@ -1,8 +1,8 @@
 #include <AssetsPak.hpp>
+#include <FieldGrid.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/grid.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

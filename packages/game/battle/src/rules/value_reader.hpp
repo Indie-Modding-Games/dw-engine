@@ -1,9 +1,9 @@
 #pragma once
 
+#include <BattleMessages.hpp>
+#include <BattleRules.hpp>
 #include <CoreYaml.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/battle/messages.hpp>
-#include <dwe/game/battle/rules.hpp>
 
 #include <array>
 #include <cstddef>

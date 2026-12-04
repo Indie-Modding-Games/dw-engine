@@ -1,5 +1,5 @@
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/strategies.hpp>
+#include <EvolutionRules.hpp>
+#include <EvolutionStrategies.hpp>
 
 #include <doctest/doctest.h>
 

@@ -4,9 +4,9 @@
 #include <FileSystem.hpp>
 #include <GameContent.hpp>
 #include <Platform.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 #include <dwe/session/slot_names.hpp>
 
 #include <cstdlib>

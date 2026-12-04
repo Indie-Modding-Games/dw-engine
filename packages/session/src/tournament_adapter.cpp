@@ -3,8 +3,8 @@
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/game/story/medals.hpp>
-#include <dwe/game/story/story_runner.hpp>
+#include <StoryMedals.hpp>
+#include <StoryRunner.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

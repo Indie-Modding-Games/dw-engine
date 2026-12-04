@@ -1,4 +1,4 @@
-#include <dwe/game/gym/course_flow.hpp>
+#include <GymCourseFlow.hpp>
 
 #include <cstddef>
 #include <optional>

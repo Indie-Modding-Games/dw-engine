@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
-#include <dwe/game/shop_job/shop_job.hpp>
+#include <ShopJob.hpp>
 
 #include <doctest/doctest.h>
 

@@ -4,13 +4,13 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldRules.hpp>
 #include <MapCamera.hpp>
 #include <ModelData.hpp>
 #include <RenderMapLayers.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/inventory/inventory.hpp>
+#include <Inventory.hpp>
 
 #include <cmath>
 #include <cstddef>

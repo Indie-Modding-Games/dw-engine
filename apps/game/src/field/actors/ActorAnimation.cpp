@@ -2,11 +2,11 @@
 
 #include <AnimationClipSampling.hpp>
 #include <CoreLog.hpp>
+#include <Field.hpp>
+#include <FieldAnimation.hpp>
 #include <ModelData.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/partner/field_animation.hpp>
 
 #include <cstdint>
 #include <optional>

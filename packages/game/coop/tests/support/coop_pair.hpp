@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoopLink.hpp>
 #include <NetLoopback.hpp>
-#include <dwe/game/coop/link.hpp>
 
 #include <string>
 #include <vector>

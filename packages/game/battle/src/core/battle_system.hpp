@@ -1,8 +1,8 @@
 #pragma once
 
+#include <BattleState.hpp>
+#include <BattleSystemId.hpp>
 #include <CoreError.hpp>
-#include <dwe/game/battle/battle_system_id.hpp>
-#include <dwe/game/battle/state.hpp>
 
 #include <cstdint>
 #include <memory>

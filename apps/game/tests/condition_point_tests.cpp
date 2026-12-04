@@ -1,5 +1,5 @@
+#include <BattleRules.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/battle/rules.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/shop_job/shop_job.hpp>
+#include <ShopJob.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstddef>

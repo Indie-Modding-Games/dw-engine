@@ -4,8 +4,8 @@
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <RouteTable.hpp>
+#include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/medals_adapter.hpp>
 

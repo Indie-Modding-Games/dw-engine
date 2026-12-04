@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <BracketAnimation.hpp>
 #include <MapDocument.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/tournament/bracket_animation.hpp>
-#include <dwe/game/tournament/cup_extras.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
+#include <TournamentCupExtras.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/map_head_lines.hpp>
 #include <dwe/session/session_system.hpp>

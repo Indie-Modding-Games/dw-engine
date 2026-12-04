@@ -3,9 +3,9 @@
 #include <Audio.hpp>
 #include <CoreError.hpp>
 #include <LoadReport.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>
 

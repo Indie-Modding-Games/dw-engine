@@ -4,7 +4,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/inventory/inventory.hpp>
+#include <Inventory.hpp>
 #include <dwe/screens/bag_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/partner_status_view.hpp>

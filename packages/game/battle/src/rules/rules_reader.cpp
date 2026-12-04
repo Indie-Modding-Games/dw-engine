@@ -1,9 +1,9 @@
+#include <BattleMessages.hpp>
+#include <BattleRules.hpp>
+#include <BattleStrategies.hpp>
 #include <CoreYaml.hpp>
 #include <EntryClass.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/battle/messages.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/battle/strategies.hpp>
 
 #include <algorithm>
 #include <charconv>

@@ -2,8 +2,6 @@
 // difficulty"), an engine improvement: their stats, the floor of their hits, fixed fights and
 // the original ruleset's values changing nothing.
 
-#include <dwe/game/battle/enemy_difficulty.hpp>
-
 #include <doctest/doctest.h>
 
 #include <cstdint>
@@ -14,6 +12,7 @@
 #include <vector>
 
 #include "../fixture.hpp"
+#include "rules/BattleEnemyDifficulty.hpp"
 
 using namespace dwe::game::battle;
 using namespace battle_test;

@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/story/partner_routines.hpp>
-#include <dwe/game/story/screen_history.hpp>
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_battle.hpp>
+#include <PartnerRoutines.hpp>
+#include <ScreenHistory.hpp>
+#include <SectionHost.hpp>
+#include <StoryBattle.hpp>
 #include <dwe/session/session_system.hpp>
 #include <dwe/session/story_props.hpp>
 

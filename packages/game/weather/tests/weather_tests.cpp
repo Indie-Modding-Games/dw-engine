@@ -1,5 +1,5 @@
-#include <dwe/game/weather/climate.hpp>
-#include <dwe/game/weather/look.hpp>
+#include <WeatherClimate.hpp>
+#include <WeatherLook.hpp>
 
 #include <doctest/doctest.h>
 

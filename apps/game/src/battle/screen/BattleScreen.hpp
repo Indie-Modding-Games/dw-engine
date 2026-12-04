@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <CoreError.hpp>
 #include <Ui.hpp>
-#include <dwe/game/battle/battle.hpp>
 #include <dwe/session/battle_adapter.hpp>
 
 #include <cstdint>

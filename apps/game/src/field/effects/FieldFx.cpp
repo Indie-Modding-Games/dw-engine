@@ -1,9 +1,9 @@
 #include "field/effects/FieldFx.hpp"
 
+#include <HitParticles.hpp>
 #include <MapCamera.hpp>
 #include <MapTable.hpp>
 #include <RenderMapLayers.hpp>
-#include <dwe/game/battle/hit_particles.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

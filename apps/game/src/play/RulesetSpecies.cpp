@@ -2,9 +2,9 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <RandomizerMapEnemies.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/game/randomizer/map_enemies.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 

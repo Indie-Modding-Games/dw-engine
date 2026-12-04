@@ -2,9 +2,9 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
+#include <GameMode.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>

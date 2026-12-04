@@ -1,11 +1,10 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
 
 #include "core/battle_system.hpp"
+#include "folder/BattleFormulas.hpp"
 #include "folder/defense/defense.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"

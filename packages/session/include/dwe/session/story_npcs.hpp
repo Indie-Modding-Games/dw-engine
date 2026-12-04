@@ -1,8 +1,8 @@
 #pragma once
 
 #include <DigimonTable.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/story/npc_orders.hpp>
+#include <FieldNpcs.hpp>
+#include <NpcOrders.hpp>
 
 #include <array>
 #include <cstdint>

@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FieldItems.hpp>
 #include <ItemTable.hpp>
 #include <MapDocument.hpp>
+#include <Randomizer.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/field/field_items.hpp>
-#include <dwe/game/randomizer/randomizer.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <glm/vec3.hpp>

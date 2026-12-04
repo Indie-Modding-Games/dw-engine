@@ -1,7 +1,7 @@
 #pragma once
 
+#include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/game/story/story_ports.hpp>
 
 #include <cstddef>
 #include <string>

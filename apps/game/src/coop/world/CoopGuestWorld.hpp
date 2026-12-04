@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/game/field/field.hpp>
+#include <Field.hpp>
 
 #include <algorithm>
 #include <cstdint>

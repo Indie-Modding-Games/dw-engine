@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/game/story/dialogue.hpp>
+#include <StoryDialogue.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/map_head_lines.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/battle/battle.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/story_scenes.hpp>
 #include <dwe/session/tournament_adapter.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/partner/species.hpp>
+#include <PartnerSpecies.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>
 #include <dwe/sim/scenario.hpp>

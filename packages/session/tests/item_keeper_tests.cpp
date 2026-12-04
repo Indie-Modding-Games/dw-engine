@@ -1,5 +1,5 @@
+#include <Inventory.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/inventory.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

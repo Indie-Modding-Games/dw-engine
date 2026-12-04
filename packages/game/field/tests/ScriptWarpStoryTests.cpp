@@ -1,6 +1,6 @@
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/grid.hpp>
-#include <dwe/game/field/script_warps.hpp>
+#include <Field.hpp>
+#include <FieldGrid.hpp>
+#include <FieldScriptWarps.hpp>
 
 #include <doctest/doctest.h>
 

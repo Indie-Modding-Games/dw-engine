@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/game/save/sections.hpp>
+#include <SaveSections.hpp>
 
 #include <string_view>
 

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <SaveSlots.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/game/save/slots.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <optional>

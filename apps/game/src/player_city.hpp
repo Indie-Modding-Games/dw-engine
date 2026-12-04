@@ -1,6 +1,6 @@
 #pragma once
+#include <StoryProsperity.hpp>
 #include <Ui.hpp>
-#include <dwe/game/story/prosperity.hpp>
 
 #include <cstdint>
 #include <optional>

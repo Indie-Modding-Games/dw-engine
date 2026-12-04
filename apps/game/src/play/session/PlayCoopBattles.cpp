@@ -1,8 +1,8 @@
+#include <BattleMoves.hpp>
+#include <BattleState.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/game/field/field.hpp>
+#include <Field.hpp>
 #include <dwe/session/battle_adapter.hpp>
 
 #include <cmath>

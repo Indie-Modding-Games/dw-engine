@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Field.hpp>
 #include <Ui.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

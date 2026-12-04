@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/game/field/rules.hpp>
+#include <FieldRules.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include "death/death/DeathSteps.hpp"

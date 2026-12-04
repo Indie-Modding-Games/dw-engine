@@ -1,9 +1,9 @@
+#include <CoopLink.hpp>
+#include <CoopProfileTransfer.hpp>
 #include <CoopProtocol.hpp>
 #include <NetLoopback.hpp>
 #include <NetWire.hpp>
 #include <PeerLink.hpp>
-#include <dwe/game/coop/link.hpp>
-#include <dwe/game/coop/profile_transfer.hpp>
 
 #include <doctest/doctest.h>
 

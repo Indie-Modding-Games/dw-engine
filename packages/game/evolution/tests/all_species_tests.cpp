@@ -1,6 +1,6 @@
+#include <Evolution.hpp>
+#include <EvolutionStrategies.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/strategies.hpp>
 
 #include <doctest/doctest.h>
 

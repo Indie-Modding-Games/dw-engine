@@ -3,8 +3,8 @@
 #include <CoreLog.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
+#include <Partner.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/game/partner/partner.hpp>
 
 #include <algorithm>
 #include <string_view>

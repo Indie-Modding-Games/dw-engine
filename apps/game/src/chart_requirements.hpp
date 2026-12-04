@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/report.hpp>
-#include <dwe/game/evolution/strategies.hpp>
+#include <Evolution.hpp>
+#include <EvolutionReport.hpp>
+#include <EvolutionStrategies.hpp>
 
 #include <cstdint>
 #include <optional>

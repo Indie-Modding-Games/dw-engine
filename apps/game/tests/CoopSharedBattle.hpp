@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <BattleEvents.hpp>
+#include <CoopBattle.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/events.hpp>
-#include <dwe/game/coop/battle.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,6 +1,6 @@
-#include <dwe/game/save/migration.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/sections.hpp>
+#include <SaveFile.hpp>
+#include <SaveMigration.hpp>
+#include <SaveSections.hpp>
 
 #include <doctest/doctest.h>
 

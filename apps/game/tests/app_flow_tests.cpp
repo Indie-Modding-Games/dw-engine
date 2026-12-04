@@ -1,7 +1,7 @@
 #include <CoreError.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <SaveFile.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/session_system.hpp>

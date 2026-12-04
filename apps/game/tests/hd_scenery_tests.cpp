@@ -1,11 +1,11 @@
 // HD scenery (apps/docs/modules/apps/game.md, «HD scenery»): the setting, and that it
 // changes only the look of the field, never what the player walks into.
 
+#include <Field.hpp>
 #include <MapCamera.hpp>
 #include <MapCutouts.hpp>
 #include <MapImages.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

@@ -1,7 +1,7 @@
 #include "battle_ground.hpp"
 
+#include <FieldGrid.hpp>
 #include <MapCamera.hpp>
-#include <dwe/game/field/grid.hpp>
 
 #include <cmath>
 

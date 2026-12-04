@@ -1,12 +1,12 @@
 #include "play/session/PlayConsole.hpp"
 
+#include <BattleCombatant.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
+#include <Inventory.hpp>
 #include <Ui.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/inventory/inventory.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>

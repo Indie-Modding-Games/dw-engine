@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/state.hpp>
+#include <BattleState.hpp>
 #include <dwe/screens/field_hud_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>

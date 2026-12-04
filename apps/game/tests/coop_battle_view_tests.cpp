@@ -1,6 +1,6 @@
 #include <CoopProtocol.hpp>
+#include <FieldNpcs.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/npcs.hpp>
 #include <dwe/session/session_sound.hpp>
 
 #include <doctest/doctest.h>

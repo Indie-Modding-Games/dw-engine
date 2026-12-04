@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/state.hpp>
+#include <BattleState.hpp>
 
 #include <glm/vec3.hpp>
 

@@ -1,14 +1,14 @@
 #pragma once
 
 #include <FileSystem.hpp>
+#include <Inventory.hpp>
+#include <InventoryRules.hpp>
 #include <ItemEffectTable.hpp>
+#include <ItemEffects.hpp>
 #include <ItemTable.hpp>
 #include <Ruleset.hpp>
 #include <StandInBasePacks.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/item_effects.hpp>
-#include <dwe/game/inventory/rules.hpp>
 
 #include <doctest/doctest.h>
 

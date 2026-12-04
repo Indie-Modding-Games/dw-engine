@@ -1,14 +1,14 @@
 #pragma once
 
+#include <Inventory.hpp>
+#include <InventoryRules.hpp>
+#include <InventoryShop.hpp>
+#include <InventoryUse.hpp>
+#include <InventoryYaml.hpp>
 #include <ItemEffectTable.hpp>
+#include <ItemEffects.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/inventory_yaml.hpp>
-#include <dwe/game/inventory/item_effects.hpp>
-#include <dwe/game/inventory/rules.hpp>
-#include <dwe/game/inventory/shop.hpp>
-#include <dwe/game/inventory/use.hpp>
-#include <dwe/game/randomizer/randomizer.hpp>
+#include <Randomizer.hpp>
 #include <dwe/session/item_use_rules.hpp>
 #include <dwe/session/session_system.hpp>
 

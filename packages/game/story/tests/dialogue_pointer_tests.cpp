@@ -3,8 +3,8 @@
 // (apps/docs/modules/game/story.md, "The pointer in dialogues").
 
 #include <CoreError.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 

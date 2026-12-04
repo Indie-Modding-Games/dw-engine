@@ -1,6 +1,6 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 
-#include <dwe/game/battle/text_keys.hpp>
+#include <BattleTextKeys.hpp>
 #include <dwe/session/session_sound.hpp>
 
 #include <algorithm>

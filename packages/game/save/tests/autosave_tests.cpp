@@ -1,12 +1,12 @@
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/game/save/text_keys.hpp>
+#include <SaveAutosave.hpp>
+#include <SaveFile.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <SaveTextKeys.hpp>
 
 #include <doctest/doctest.h>
 

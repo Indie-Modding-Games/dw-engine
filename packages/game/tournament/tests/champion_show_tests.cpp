@@ -1,4 +1,4 @@
-#include <dwe/game/tournament/champion_show.hpp>
+#include <ChampionShow.hpp>
 
 #include <doctest/doctest.h>
 

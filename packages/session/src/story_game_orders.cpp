@@ -1,9 +1,9 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
+#include <EvolutionTables.hpp>
 #include <OriginalIndex.hpp>
 #include <ScriptVm.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/evolution/tables.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_game_orders.hpp>

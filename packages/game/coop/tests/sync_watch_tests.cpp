@@ -1,6 +1,6 @@
 // The shared world's sync diagnostics (#359): updates lost and late on their way, map changes and
 // divergences between the host's authority and what each guest holds.
-#include <dwe/game/coop/sync_watch.hpp>
+#include <CoopSyncWatch.hpp>
 
 #include <doctest/doctest.h>
 

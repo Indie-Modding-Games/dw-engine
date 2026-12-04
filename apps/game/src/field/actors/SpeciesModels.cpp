@@ -10,10 +10,10 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldRules.hpp>
 #include <ModelData.hpp>
 #include <SceneWorld.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <cstdint>
 #include <expected>

@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/use.hpp>
+#include <Inventory.hpp>
+#include <InventoryUse.hpp>
 #include <dwe/screens/bag_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/partner_status_view.hpp>

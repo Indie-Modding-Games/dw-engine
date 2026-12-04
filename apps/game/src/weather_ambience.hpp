@@ -3,7 +3,7 @@
 #include <Audio.hpp>
 #include <AudioClip.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/weather/look.hpp>
+#include <WeatherLook.hpp>
 
 #include <cstdint>
 #include <memory>

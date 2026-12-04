@@ -1,6 +1,6 @@
 #include <CoreStoryModules.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/game/story/partner_routines.hpp>
+#include <PartnerRoutines.hpp>
+#include <SaveAutosave.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,6 +1,6 @@
 #include <CardTable.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/inventory/card_shop.hpp>
+#include <InventoryCardShop.hpp>
 #include <dwe/session/card_shop.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>

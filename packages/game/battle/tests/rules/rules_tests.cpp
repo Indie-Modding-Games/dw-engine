@@ -1,4 +1,4 @@
-#include <dwe/game/battle/strategies.hpp>
+#include <BattleStrategies.hpp>
 
 #include <doctest/doctest.h>
 

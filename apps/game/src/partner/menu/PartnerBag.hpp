@@ -1,7 +1,7 @@
 #pragma once
 
+#include <InventoryUse.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/use.hpp>
 
 #include <cstddef>
 #include <optional>

@@ -2,9 +2,9 @@
 
 #include <CoreError.hpp>
 #include <GameClock.hpp>
+#include <PartnerEvents.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/save/sections.hpp>
+#include <SaveSections.hpp>
 
 #include <cstdint>
 

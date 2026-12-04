@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <CoopTrade.hpp>
 #include <Ui.hpp>
-#include <dwe/game/coop/trade.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -2,10 +2,10 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <Field.hpp>
+#include <FieldNpcs.hpp>
 #include <MapDocument.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/npcs.hpp>
 
 #include <cstdint>
 #include <string_view>

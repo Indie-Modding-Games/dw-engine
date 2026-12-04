@@ -1,12 +1,12 @@
 #include <CoreCollisionTriggers.hpp>
 #include <CoreMessage.hpp>
+#include <FieldRules.hpp>
+#include <FieldScriptWarps.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <NewGameStory.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/field/script_warps.hpp>
 
 #include <doctest/doctest.h>
 

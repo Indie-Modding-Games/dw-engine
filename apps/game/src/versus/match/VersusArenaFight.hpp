@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <BattleFlights.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/flights.hpp>
-#include <dwe/game/tournament/match_show.hpp>
+#include <TournamentMatchShow.hpp>
 #include <dwe/session/battle_effects.hpp>
 
 #include <array>

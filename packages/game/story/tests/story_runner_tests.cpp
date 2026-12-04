@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/game/story/story_runner.hpp>
+#include <StoryRunner.hpp>
 
 #include <doctest/doctest.h>
 

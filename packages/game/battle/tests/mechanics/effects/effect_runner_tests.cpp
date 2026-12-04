@@ -1,9 +1,9 @@
+#include <BattleFlights.hpp>
 #include <CoreOriginalMath.hpp>
 #include <CoreYaml.hpp>
+#include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/flights.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

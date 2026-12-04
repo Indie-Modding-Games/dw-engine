@@ -1,8 +1,8 @@
 #include <ClipMotion.hpp>
 #include <CoreLog.hpp>
+#include <Field.hpp>
+#include <FieldGrid.hpp>
 #include <MapDocument.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/grid.hpp>
 
 #include <algorithm>
 #include <array>

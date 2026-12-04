@@ -3,6 +3,7 @@
 #include <AssetId.hpp>
 #include <AssetsImage.hpp>
 #include <AssetsImagePalettes.hpp>
+#include <BattleState.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
@@ -12,9 +13,8 @@
 #include <MapImages.hpp>
 #include <MapRenderer.hpp>
 #include <SceneComponents.hpp>
+#include <StatusVisuals.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/game/battle/status_visuals.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>

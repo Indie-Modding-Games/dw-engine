@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopDuel.hpp>
 #include <CoopProtocol.hpp>
 #include <Ui.hpp>
-#include <dwe/game/coop/duel.hpp>
 
 #include <array>
 #include <cstdint>

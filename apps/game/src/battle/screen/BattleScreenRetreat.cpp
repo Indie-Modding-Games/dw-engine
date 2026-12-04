@@ -1,12 +1,12 @@
+#include <Battle.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
+#include <Field.hpp>
 #include <MapDocument.hpp>
+#include <PlayerRetreat.hpp>
 #include <Ui.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/player_retreat.hpp>
-#include <dwe/game/field/field.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/command_menu.hpp>

@@ -1,4 +1,4 @@
-#include <dwe/game/field/npc_spawns.hpp>
+#include <FieldNpcSpawns.hpp>
 
 #include <doctest/doctest.h>
 

@@ -3,28 +3,28 @@
 // session and systems, with a fast clock. It needs the user's extracted disc (DWE_CONTENT): the
 // species, the evolution charts and the map's fighters are the original's.
 
+#include <Battle.hpp>
+#include <BattleCombatant.hpp>
 #include <DigimonTable.hpp>
+#include <EvolutionInputs.hpp>
+#include <EvolutionResult.hpp>
+#include <EvolutionRules.hpp>
+#include <EvolutionTables.hpp>
+#include <FieldRules.hpp>
 #include <GameClock.hpp>
 #include <GameContent.hpp>
+#include <Inventory.hpp>
+#include <InventoryUse.hpp>
+#include <ItemEffect.hpp>
+#include <ItemEffects.hpp>
 #include <ItemTable.hpp>
 #include <MapDocument.hpp>
+#include <Partner.hpp>
+#include <PartnerEffects.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerState.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/evolution/inputs.hpp>
-#include <dwe/game/evolution/result.hpp>
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/tables.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/item_effect.hpp>
-#include <dwe/game/inventory/item_effects.hpp>
-#include <dwe/game/inventory/use.hpp>
-#include <dwe/game/partner/effects.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/partner/training_rules.hpp>
+#include <TrainingRules.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>

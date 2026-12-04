@@ -2,8 +2,8 @@
 
 #include <CoreError.hpp>
 #include <Ruleset.hpp>
+#include <StoryDialogue.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/story/dialogue.hpp>
 
 #include <glm/vec3.hpp>
 

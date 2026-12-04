@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/game/gym/gym_rules.hpp>
+#include <GymCourseFlow.hpp>
+#include <GymRules.hpp>
 #include <dwe/session/gym_field_ports.hpp>
 
 #include <cstdint>

@@ -1,5 +1,5 @@
 #include <CoreOriginalMath.hpp>
-#include <dwe/game/battle/hit_particles.hpp>
+#include <HitParticles.hpp>
 
 #include <algorithm>
 #include <array>

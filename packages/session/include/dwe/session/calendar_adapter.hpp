@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/story/new_day.hpp>
+#include <StoryNewDay.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

@@ -2,10 +2,10 @@
 // «Difficulty» and «Rule options»): the game pack's own difficulty levels and quirks,
 // applied to and taken back from a running game's ruleset.
 
+#include <BattleRules.hpp>
 #include <CoreYaml.hpp>
 #include <Ruleset.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/game/battle/rules.hpp>
 
 #include <doctest/doctest.h>
 

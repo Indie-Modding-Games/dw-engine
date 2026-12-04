@@ -4,11 +4,11 @@
 #include <ClipMotion.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <Field.hpp>
+#include <FieldNpcs.hpp>
+#include <FieldRules.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <algorithm>
 #include <cstddef>

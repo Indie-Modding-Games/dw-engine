@@ -1,5 +1,5 @@
+#include <CoopAuthority.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/coop/authority.hpp>
 
 #include <doctest/doctest.h>
 

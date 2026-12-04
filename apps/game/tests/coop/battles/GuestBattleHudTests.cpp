@@ -1,7 +1,7 @@
 // A guest's battle HUD reads as the host's: orders, gauge, plates, HP bars, status, strip and end
 // box.
 
-#include <dwe/game/battle/text_keys.hpp>
+#include <BattleTextKeys.hpp>
 
 #include <doctest/doctest.h>
 

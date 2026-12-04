@@ -1,6 +1,6 @@
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/flights.hpp>
-#include <dwe/game/battle/motion.hpp>
+#include <Battle.hpp>
+#include <BattleFlights.hpp>
+#include <BattleMotion.hpp>
 
 #include <doctest/doctest.h>
 

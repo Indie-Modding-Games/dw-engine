@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_runner.hpp>
+#include <SectionHost.hpp>
+#include <StoryRunner.hpp>
 
 #include <cstdint>
 

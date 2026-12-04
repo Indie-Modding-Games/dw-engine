@@ -1,6 +1,6 @@
+#include <Field.hpp>
 #include <MapDocument.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>

@@ -1,6 +1,6 @@
-#include <dwe/game/randomizer/run_settings.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <RunSettings.hpp>
+#include <SaveFile.hpp>
+#include <SaveStorage.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/slot_names.hpp>
 

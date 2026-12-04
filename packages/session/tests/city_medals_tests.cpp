@@ -1,5 +1,5 @@
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <PartnerState.hpp>
+#include <SaveStorage.hpp>
 #include <dwe/session/city_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/medals_adapter.hpp>

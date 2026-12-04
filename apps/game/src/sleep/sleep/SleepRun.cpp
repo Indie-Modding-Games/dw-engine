@@ -1,8 +1,8 @@
 #include "sleep/sleep/SleepRun.hpp"
 
+#include <CareRules.hpp>
 #include <CoreLog.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/partner/care_rules.hpp>
+#include <FieldRules.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>
 

@@ -1,10 +1,10 @@
 #pragma once
 
+#include <BattleRules.hpp>
 #include <DigimonTable.hpp>
+#include <Inventory.hpp>
 #include <ItemTable.hpp>
 #include <Ui.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/inventory/inventory.hpp>
 #include <dwe/screens/partner_status_view.hpp>
 #include <dwe/session/partner_moves.hpp>
 

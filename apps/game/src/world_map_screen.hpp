@@ -1,8 +1,8 @@
 #pragma once
 
+#include <FieldScriptWarps.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/script_warps.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <functional>

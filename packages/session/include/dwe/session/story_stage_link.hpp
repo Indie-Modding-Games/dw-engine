@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/story/script_motion.hpp>
+#include <ScriptMotion.hpp>
 
 #include <cstdint>
 #include <optional>

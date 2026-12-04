@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/battle/coop_scaling.hpp>
-#include <dwe/game/save/save_file.hpp>
+#include <CoopScaling.hpp>
+#include <SaveFile.hpp>
 
 #include <cstdint>
 #include <optional>

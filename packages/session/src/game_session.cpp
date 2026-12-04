@@ -1,9 +1,9 @@
 #include <CoreLog.hpp>
+#include <NeedDeadlines.hpp>
+#include <PartnerAreaResponse.hpp>
+#include <PartnerRules.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/partner/area_response.hpp>
-#include <dwe/game/partner/need_deadlines.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/save/settings.hpp>
+#include <SaveSettings.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/session_music.hpp>

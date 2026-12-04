@@ -1,8 +1,8 @@
 #include "save_sections.hpp"
 
 #include <CoreNumberText.hpp>
+#include <PartnerStateYaml.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/slot_names.hpp>
 

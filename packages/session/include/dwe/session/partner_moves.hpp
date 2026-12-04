@@ -1,11 +1,11 @@
 #pragma once
 
+#include <BattleCombatant.hpp>
+#include <BattleMoves.hpp>
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/battle/moves.hpp>
 
 #include <array>
 #include <cstdint>

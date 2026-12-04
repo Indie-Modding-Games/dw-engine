@@ -3,8 +3,8 @@
 #include <Audio.hpp>
 #include <EffectBank.hpp>
 #include <MapTable.hpp>
+#include <StoryPorts.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/story/story_ports.hpp>
 
 #include <array>
 #include <cstddef>

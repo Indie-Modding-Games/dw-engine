@@ -1,11 +1,11 @@
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
+#include <FieldNpcSpawns.hpp>
 #include <MapDocument.hpp>
 #include <RaiseTable.hpp>
 #include <ScriptVm.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>

@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
 #include <JsonSchema.hpp>
-#include <dwe/game/weather/climate.hpp>
+#include <WeatherClimate.hpp>
 
 #include <doctest/doctest.h>
 

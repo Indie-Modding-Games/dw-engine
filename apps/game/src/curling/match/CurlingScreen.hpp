@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/curling/curling.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <Curling.hpp>
+#include <StoryPorts.hpp>
 #include <dwe/session/curling_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 

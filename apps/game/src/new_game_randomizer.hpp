@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/randomizer/run_settings.hpp>
+#include <RunSettings.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <cstdint>

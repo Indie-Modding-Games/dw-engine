@@ -1,9 +1,9 @@
 #include "story/scenes/StoryFieldLink.hpp"
 
 #include <CoreLog.hpp>
+#include <Field.hpp>
 #include <MapTable.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/story/screen_history.hpp>
+#include <ScreenHistory.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_lock.hpp>
 

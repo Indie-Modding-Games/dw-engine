@@ -1,7 +1,7 @@
 #pragma once
 
+#include <FieldRules.hpp>
 #include <MapDocument.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <string>
 #include <string_view>

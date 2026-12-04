@@ -6,8 +6,8 @@
 #include <DigimonTable.hpp>
 #include <ItemTable.hpp>
 #include <RouteTable.hpp>
+#include <ShopJob.hpp>
 #include <Ui.hpp>
-#include <dwe/game/shop_job/shop_job.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/story_scenes.hpp>
 

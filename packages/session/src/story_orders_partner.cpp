@@ -1,7 +1,7 @@
+#include <BattleMoves.hpp>
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <PartnerState.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>

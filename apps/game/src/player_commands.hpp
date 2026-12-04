@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Field.hpp>
 #include <InputState.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <cstddef>
 #include <cstdint>

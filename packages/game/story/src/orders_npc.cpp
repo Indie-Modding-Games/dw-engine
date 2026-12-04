@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/game/story/npc_orders.hpp>
+#include <NpcOrders.hpp>
 
 #include <utility>
 

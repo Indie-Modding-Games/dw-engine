@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Fishing.hpp>
+#include <FishingRules.hpp>
 #include <FishingTable.hpp>
+#include <InventoryStacking.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/fishing/fishing.hpp>
-#include <dwe/game/fishing/rules.hpp>
-#include <dwe/game/inventory/stacking.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <array>

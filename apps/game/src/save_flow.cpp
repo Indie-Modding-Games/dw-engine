@@ -1,7 +1,7 @@
 #include "save_flow.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/game/modes/game_mode.hpp>
+#include <GameMode.hpp>
 
 #include <algorithm>
 #include <format>

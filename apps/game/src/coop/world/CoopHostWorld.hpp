@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoopAuthority.hpp>
 #include <CoopProtocol.hpp>
+#include <Field.hpp>
 #include <PeerLink.hpp>
-#include <dwe/game/coop/authority.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <cstdint>
 #include <functional>

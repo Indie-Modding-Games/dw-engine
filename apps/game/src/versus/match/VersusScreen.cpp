@@ -3,10 +3,10 @@
 #include <CoreLog.hpp>
 #include <RtcPeerLink.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/game/versus/network.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <VersusNetwork.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/slot_names.hpp>

@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/field/rules.hpp>
+#include <FieldRules.hpp>
 
 #include <format>
 #include <string_view>

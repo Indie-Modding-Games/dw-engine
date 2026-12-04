@@ -1,12 +1,12 @@
 dwe_add_module(field
     LAYER game
     SOURCES
-        src/rules.cpp
-        src/script_warps.cpp
-        src/npc_spawns.cpp
-        src/trigger_bands.cpp
-        src/grid.cpp
-        src/field.cpp
+        src/FieldRules.cpp
+        src/FieldScriptWarps.cpp
+        src/FieldNpcSpawns.cpp
+        src/TriggerBands.cpp
+        src/FieldGrid.cpp
+        src/Field.cpp
         src/map/MapEntry.cpp
         src/map/ScriptWarps.cpp
         src/motion/GroundMath.cpp
@@ -17,19 +17,19 @@ dwe_add_module(field
         src/motion/PartnerMotion.cpp
         src/motion/PlayerMotion.cpp
         src/triggers/Triggers.cpp
-        src/npcs.cpp
+        src/FieldNpcs.cpp
         src/field_script.cpp
         src/field_edits.cpp
         src/map/CollisionFixes.cpp
-        src/extra_toilets.cpp
+        src/FieldExtraToilets.cpp
         src/map_objects.cpp
-        src/field_items.cpp
+        src/FieldItems.cpp
         src/field_partner_call.cpp
         src/field_positions.cpp
-        src/player_trail.cpp
-        src/partner_follow.cpp
-        src/white_fade.cpp
-        src/boss_arrival.cpp
+        src/PlayerTrail.cpp
+        src/PartnerFollow.cpp
+        src/WhiteFade.cpp
+        src/BossArrival.cpp
     DEPS core assets scene
     TEST_LIBS dwe::ruleset)
 

@@ -2,9 +2,9 @@
 // over loopback links, a lead's battle reaches the other guest there through the host and its
 // commands come back; a follower drops a battle whose lead went.
 
+#include <Field.hpp>
 #include <NetLoopback.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <doctest/doctest.h>
 

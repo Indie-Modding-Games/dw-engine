@@ -32,7 +32,7 @@ from dwe's rulesets (`packages/content/packs/game/rules/original/battle.yaml`), 
   `START_BATTLE` → `startBattle` → `handleBattleStart` → `BTL_battleMain`.
 - **Enemy stats come from the placement, not the species.** HP, MP, Off, Def, Speed, Brains, moves, move weights
   (`movesPrio`) and the bits reward are per placement; only the drop item and its chance come from the species table.
-  dwe reads them the same way (`enemyFromMap` in `packages/game/battle/src/core/combatant.cpp`).
+  dwe reads them the same way (`enemyFromMap` in `packages/game/battle/src/core/BattleCombatant.cpp`).
 - **The curve is regional, not adaptive.** Nothing scales with the partner's level or progress. Median enemy Off by
   region: Native Forest 150, Gear Savanna 340, Factorial Town 530, Mt. Infinity 680, Back Dimension 700 (HP 3400–6100).
 - **Group size by join roll.** The touched enemy always fights; every other enemy on screen joins with a chance from a
@@ -467,7 +467,7 @@ contact reach only decides who starts the fight. Tournaments, the arena and vers
 
 `Field::touchNpcs` builds the player's box from `rules_.player.radius` (100 in
 `packages/content/packs/game/field/rules.yaml`) one frame ahead, and `FieldNpcs::touchFromPlayer`
-(`packages/game/field/src/npcs.cpp`) reports **the first** colliding autotalk NPC. Widening that box means the host, or
+(`packages/game/field/src/FieldNpcs.cpp`) reports **the first** colliding autotalk NPC. Widening that box means the host, or
 a guest standing near an enemy on the host's map, starts the battle sooner and can reach an NPC that was previously out
 of range; it does not increase the number of enemies in the battle. Group size comes from `rollJoiningEnemies`
 (`packages/game/battle/src/joining.cpp`), which reads `joining.chances` (3×3, plus `untypedChance`) and stops at

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/tournament/match_show.hpp>
+#include <TournamentMatchShow.hpp>
 #include <dwe/screens/battle_intro.hpp>
 
 #include <array>

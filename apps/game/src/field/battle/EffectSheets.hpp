@@ -2,9 +2,9 @@
 
 #include <AssetsImage.hpp>
 #include <CoreError.hpp>
+#include <EffectRunner.hpp>
 #include <IndexedImage.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
 
 #include <cstddef>
 #include <cstdint>

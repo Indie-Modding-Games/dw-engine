@@ -5,8 +5,8 @@
 #include <MapCamera.hpp>
 #include <MapRenderer.hpp>
 #include <RenderMapScene.hpp>
-#include <dwe/game/weather/climate.hpp>
-#include <dwe/game/weather/look.hpp>
+#include <WeatherClimate.hpp>
+#include <WeatherLook.hpp>
 
 #include <algorithm>
 #include <cstdint>

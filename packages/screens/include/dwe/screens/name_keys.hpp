@@ -1,10 +1,10 @@
 #pragma once
 
+#include <BattleMoves.hpp>
+#include <BattleState.hpp>
 #include <DigimonTable.hpp>
 #include <ItemTable.hpp>
 #include <MapTable.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/state.hpp>
 
 #include <cstddef>
 #include <cstdint>

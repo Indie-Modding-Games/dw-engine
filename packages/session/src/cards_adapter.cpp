@@ -1,8 +1,8 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <SaveSections.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/save/sections.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>
 

@@ -3,13 +3,13 @@
 
 #include <AssetsPak.hpp>
 #include <FileSystem.hpp>
+#include <Inventory.hpp>
 #include <ItemEffectTable.hpp>
+#include <ItemEffects.hpp>
 #include <ItemTable.hpp>
 #include <Ruleset.hpp>
 #include <ShopTable.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/item_effects.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

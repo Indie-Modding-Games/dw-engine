@@ -1,6 +1,6 @@
 #include <ItemEffectTable.hpp>
+#include <ItemEffects.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/item_effects.hpp>
 
 #include <doctest/doctest.h>
 

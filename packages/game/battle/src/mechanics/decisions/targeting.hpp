@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/strategies.hpp>
+#include <BattleStrategies.hpp>
 
 #include <cstdint>
 #include <optional>

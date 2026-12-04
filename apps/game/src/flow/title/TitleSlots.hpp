@@ -1,10 +1,10 @@
 #pragma once
 
+#include <ModeCatalog.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <memory>

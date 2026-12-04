@@ -4,11 +4,11 @@
 #include <ContentId.hpp>
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
+#include <Field.hpp>
+#include <FieldRules.hpp>
 #include <ModelRenderer.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <format>
 #include <string>

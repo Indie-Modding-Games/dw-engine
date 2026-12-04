@@ -2,11 +2,11 @@
 // host keeps saving its own game, and nothing of the guest (its body, its partner) ever reaches
 // that save, so the save loads in a single-player game as if the guest had never been there.
 
+#include <Field.hpp>
 #include <MapDocument.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>

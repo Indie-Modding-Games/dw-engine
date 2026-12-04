@@ -2,10 +2,10 @@
 
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <Field.hpp>
 #include <MapDocument.hpp>
+#include <PoopPiles.hpp>
 #include <SceneComponents.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
 
 #include <cmath>
 #include <optional>

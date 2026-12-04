@@ -2,9 +2,9 @@
 
 #include <CommandId.hpp>
 #include <CoreError.hpp>
+#include <InventoryUse.hpp>
 #include <ItemTable.hpp>
 #include <RouteTable.hpp>
-#include <dwe/game/inventory/use.hpp>
 
 #include <cstdint>
 #include <optional>

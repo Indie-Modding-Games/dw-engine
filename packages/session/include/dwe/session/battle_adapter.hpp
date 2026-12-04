@@ -1,14 +1,14 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <BattleCombatant.hpp>
+#include <BattleMoves.hpp>
+#include <BattleRules.hpp>
 #include <DigimonTable.hpp>
+#include <InventoryStacking.hpp>
+#include <InventoryUse.hpp>
 #include <MoveTable.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/inventory/stacking.hpp>
-#include <dwe/game/inventory/use.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <PartnerState.hpp>
 #include <dwe/session/partner_moves.hpp>
 #include <dwe/session/session_system.hpp>
 

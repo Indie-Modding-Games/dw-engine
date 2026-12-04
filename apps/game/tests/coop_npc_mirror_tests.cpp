@@ -1,7 +1,7 @@
 // The host's map NPCs on a guest's screen: where they stand and when they leave.
 
+#include <Field.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <doctest/doctest.h>
 

@@ -3,10 +3,10 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <FieldItems.hpp>
 #include <MapDocument.hpp>
+#include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/game/field/field_items.hpp>
-#include <dwe/game/story/story_ports.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>

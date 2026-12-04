@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopLink.hpp>
 #include <NetSignal.hpp>
 #include <RoomSession.hpp>
-#include <dwe/game/coop/link.hpp>
 
 #include <cstdint>
 #include <functional>

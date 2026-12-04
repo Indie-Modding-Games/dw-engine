@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Inventory.hpp>
+#include <ItemEffect.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
 

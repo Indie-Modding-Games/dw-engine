@@ -3,8 +3,8 @@
 #include <CardTable.hpp>
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
+#include <InventoryCards.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/inventory/cards.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

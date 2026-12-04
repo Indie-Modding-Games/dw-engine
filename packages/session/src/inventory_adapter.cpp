@@ -1,11 +1,11 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
+#include <InventoryStacking.hpp>
+#include <InventoryYaml.hpp>
+#include <Partner.hpp>
+#include <PartnerEffects.hpp>
+#include <SaveSections.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/inventory/inventory_yaml.hpp>
-#include <dwe/game/inventory/stacking.hpp>
-#include <dwe/game/partner/effects.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/save/sections.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

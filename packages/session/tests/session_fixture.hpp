@@ -2,11 +2,11 @@
 
 #include <CoreError.hpp>
 #include <FileSystem.hpp>
+#include <PartnerSpecies.hpp>
+#include <PartnerState.hpp>
+#include <SaveStorage.hpp>
 #include <StandInBasePacks.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>

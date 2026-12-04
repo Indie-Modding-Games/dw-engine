@@ -2,12 +2,12 @@
 
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
+#include <FieldAnimation.hpp>
 #include <Platform.hpp>
 #include <Ui.hpp>
 #include <UiRenderer.hpp>
 #include <UpscaleCache.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/partner/field_animation.hpp>
 
 #include <cstdlib>
 #include <utility>

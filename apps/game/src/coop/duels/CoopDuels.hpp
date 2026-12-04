@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <CoopDuel.hpp>
 #include <CoopProtocol.hpp>
 #include <InputState.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/game/coop/duel.hpp>
 
 #include <functional>
 #include <optional>

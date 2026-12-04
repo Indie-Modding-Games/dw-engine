@@ -1,6 +1,9 @@
 #include <AnimationClipSynthesis.hpp>
 #include <AssetsPak.hpp>
 #include <AssetsPartnerClips.hpp>
+#include <Battle.hpp>
+#include <BattleSimulation.hpp>
+#include <BattleStrategies.hpp>
 #include <CharacterModel.hpp>
 #include <DigimonTable.hpp>
 #include <FileSystem.hpp>
@@ -9,9 +12,6 @@
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/simulation.hpp>
-#include <dwe/game/battle/strategies.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

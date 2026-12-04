@@ -1,7 +1,7 @@
 #pragma once
 
+#include <EffectRunner.hpp>
 #include <ModelData.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
 
 #include <cstdint>
 #include <functional>

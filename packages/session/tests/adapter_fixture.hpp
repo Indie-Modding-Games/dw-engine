@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <PartnerSpecies.hpp>
+#include <SaveStorage.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/session_system.hpp>

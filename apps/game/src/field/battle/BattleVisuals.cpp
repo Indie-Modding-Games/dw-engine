@@ -1,6 +1,6 @@
 #include "field/battle/BattleVisuals.hpp"
 
-#include <dwe/game/battle/status_visuals.hpp>
+#include <StatusVisuals.hpp>
 
 #include <glm/vec3.hpp>
 

@@ -1,9 +1,9 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <FieldCollisionFixes.hpp>
 #include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
 
 #include <format>
 #include <utility>

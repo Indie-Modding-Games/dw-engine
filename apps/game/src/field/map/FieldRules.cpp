@@ -1,8 +1,8 @@
 #include "field/map/FieldRules.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
+#include <FieldCollisionFixes.hpp>
+#include <FieldExtraToilets.hpp>
 
 #include <utility>
 

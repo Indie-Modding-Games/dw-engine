@@ -7,10 +7,10 @@
 // it dies, and is then reborn as a baby.
 
 #include <GameClock.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/training_rules.hpp>
+#include <Partner.hpp>
+#include <PartnerRules.hpp>
+#include <PartnerSpecies.hpp>
+#include <TrainingRules.hpp>
 #include <dwe/session/session_rules.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/scenario.hpp>

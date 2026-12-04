@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/field/script_warps.hpp>
+#include <FieldScriptWarps.hpp>
 
 namespace dwe::session {
 

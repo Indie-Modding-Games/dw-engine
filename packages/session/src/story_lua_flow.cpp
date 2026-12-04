@@ -1,7 +1,7 @@
 #include <ApiRegistry.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/game/story/story_runner.hpp>
+#include <StoryRunner.hpp>
 #include <dwe/session/story_flow.hpp>
 #include <dwe/session/story_lua.hpp>
 

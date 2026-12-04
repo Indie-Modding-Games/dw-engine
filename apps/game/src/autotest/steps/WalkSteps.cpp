@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
+#include <FieldGrid.hpp>
 #include <InputKeys.hpp>
 #include <MapDocument.hpp>
-#include <dwe/game/field/grid.hpp>
 
 #include <array>
 #include <cassert>

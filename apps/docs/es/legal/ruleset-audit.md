@@ -771,11 +771,11 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
 | `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, plano cercano 100, paso de OT 16, 20 fps, fundido de 25 | a | Mecánica de presentación. |
 | `packages/engine/ruleset/src/GameClock.hpp: ClockRules` | 20 fps, 20 fotogramas por minuto, 30 días, 100 años, 8:00 | a | Repite `clock.yaml` como valores por defecto. |
-| `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | radio y velocidades de andar y correr por defecto | **b** | D11. «Decidido por el coordinador (2026-10-21)»: valores de una especie; la cabecera entra en el paso de D11 de la migración. |
-| `packages/game/field/include/dwe/game/field/rules.hpp` (el resto) | distancias en radios, fundidos, horas del día, luces por defecto | a | Repite la parte (a) de `field/rules.yaml`. |
+| `packages/game/field/src/FieldRules.hpp:27-29` | radio y velocidades de andar y correr por defecto | **b** | D11. «Decidido por el coordinador (2026-10-21)»: valores de una especie; la cabecera entra en el paso de D11 de la migración. |
+| `packages/game/field/src/FieldRules.hpp` (el resto) | distancias en radios, fundidos, horas del día, luces por defecto | a | Repite la parte (a) de `field/rules.yaml`. |
 | `packages/game/battle` (`combatant.hpp`, `state.hpp`, `moves.hpp`, `rules.hpp`, `battle.hpp`, `movement.cpp`, `targeting.cpp`, `original_partner_ai.cpp`, `fighter_actions.cpp`, `enemy_decisions.cpp`, `move_plans.cpp`) | 3 + 1 ranuras, 16 técnicas por especie, animación 0x2E, numeración de órdenes, bits de técnica, 7 especialidades, centinelas | a | Estructura y mecánica. |
-| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | bandas de orientación | a | Mecánica. |
-| `packages/game/evolution/include/dwe/game/evolution/tables.hpp` | centinela de requisito y bits 0x01/0x10 | a | Formato. |
+| `packages/game/partner/src/PoopPiles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | bandas de orientación | a | Mecánica. |
+| `packages/game/evolution/src/EvolutionTables.hpp` | centinela de requisito y bits 0x01/0x10 | a | Formato. |
 | `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field/light/TimeOfDayLight.cpp` | topes de barra 999 y 9999, color 255, luz ambiente 0,5 | a | Mecánica de presentación. |
 | `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | la energía y el peso que da la carne del original | **b** | Efecto de un objeto concreto copiado en C++ (`handleFood`). Destino: leerlo de `data/item_effects` o usar valores inventados. |
@@ -880,7 +880,7 @@ localizadores.
 | `inventory.yaml: effects.double_floppy` (D6) | ejecutable principal | `handleDoubleFloppy` (item.c) | constantes de código | `data/item_effects`, junto a `HEALING_VALUES` |
 | `inventory.yaml: effects.chip.tamer_level.items` (D7) | ejecutable principal | `handleChips` (item.c) | switch de constantes | `data/item_effects`: `chip_effect` |
 | ~~`field/warps.yaml: scripted_warps`~~ (D10) | el guion del mapa | — | `field/script_warps` (dwx) | borrado en p4-scripted-warps |
-| `field/rules.yaml` y `packages/game/field/include/dwe/game/field/rules.hpp:27-29`: radio y velocidades (D11) | ejecutable principal y los modelos | `DIGIMON_DATA.radius`; movimiento raíz de las animaciones | ya extraído | `data/digimon` y los modelos |
+| `field/rules.yaml` y `packages/game/field/src/FieldRules.hpp:27-29`: radio y velocidades (D11) | ejecutable principal y los modelos | `DIGIMON_DATA.radius`; movimiento raíz de las animaciones | ya extraído | `data/digimon` y los modelos |
 | Asserts de tests que repiten valores (b) (ver «Otras constantes») | — | — | — | valores inventados en los paquetes de sustitución, o pruebas con disco |
 
 Los símbolos y funciones de estas tablas se nombran solo para localizar los datos en el disco del usuario: ni el
@@ -1083,7 +1083,7 @@ commits**, como tarde en el segundo, porque el segundo borra las claves del YAML
 7. `apps/sim`: la carne del escenario de cuidado sale de `data/item_effects`.
 8. `data/maps: no_drops` (criterio 2).
 9. Las decisiones D1 a D11, de la más barata a la más cara: D4 (derivar), D3 (tablas de datos), D6, D7, D5 (primero
-   comprobar si `meals` se deriva), D2, D11 (también `packages/game/field/include/dwe/game/field/rules.hpp:27-29`), D1; D10
+   comprobar si `meals` se deriva), D2, D11 (también `packages/game/field/src/FieldRules.hpp:27-29`), D1; D10
    con los scripts Lua.
 10. Repaso final de los asserts de tests: ninguno repite ya un valor (b); los que queden pasan a valores inventados o a
     pruebas con disco.

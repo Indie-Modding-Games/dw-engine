@@ -1,9 +1,9 @@
 #include "play/session/PlayPresenter.hpp"
 
+#include <BattleCombatant.hpp>
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/game/battle/combatant.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>

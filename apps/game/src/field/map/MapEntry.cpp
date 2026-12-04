@@ -6,17 +6,17 @@
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
 #include <CoreMessage.hpp>
+#include <Field.hpp>
+#include <FieldCollisionFixes.hpp>
+#include <FieldExtraToilets.hpp>
+#include <FieldRules.hpp>
+#include <FieldScriptWarps.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <ModelRenderer.hpp>
 #include <RenderMapScene.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/field/script_warps.hpp>
 
 #include <glm/vec3.hpp>
 

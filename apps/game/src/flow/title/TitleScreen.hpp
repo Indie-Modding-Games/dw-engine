@@ -1,8 +1,8 @@
 #pragma once
 
+#include <ModeCatalog.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
 
 #include <optional>
 #include <string_view>

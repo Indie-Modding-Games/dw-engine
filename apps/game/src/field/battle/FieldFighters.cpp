@@ -5,12 +5,12 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
+#include <Field.hpp>
+#include <FieldGrid.hpp>
+#include <FieldRules.hpp>
 #include <MapDocument.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/grid.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <glm/vec2.hpp>
 

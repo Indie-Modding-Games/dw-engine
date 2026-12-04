@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/field/field.hpp>
+#include <Field.hpp>
 
 #include <glm/vec3.hpp>
 

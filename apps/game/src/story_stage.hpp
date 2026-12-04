@@ -2,8 +2,8 @@
 
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/story/script_motion.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <ScriptMotion.hpp>
+#include <StoryPorts.hpp>
 
 #include <optional>
 

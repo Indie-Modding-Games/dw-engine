@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/inventory/stacking.hpp>
+#include <Battle.hpp>
+#include <InventoryStacking.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_adapter.hpp>

@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <CoreError.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/versus/link.hpp>
+#include <VersusLink.hpp>
 #include <dwe/session/battle_adapter.hpp>
 
 #include <functional>

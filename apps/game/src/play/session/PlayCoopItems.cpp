@@ -1,4 +1,4 @@
-#include <dwe/game/battle/moves.hpp>
+#include <BattleMoves.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>

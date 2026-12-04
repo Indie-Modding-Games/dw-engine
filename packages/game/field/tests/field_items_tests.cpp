@@ -1,4 +1,4 @@
-#include <dwe/game/field/field_items.hpp>
+#include <FieldItems.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/vec3.hpp>

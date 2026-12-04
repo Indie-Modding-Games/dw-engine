@@ -4,7 +4,7 @@
 #include <CoreLog.hpp>
 #include <RtcPeerLink.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/versus/network.hpp>
+#include <VersusNetwork.hpp>
 #include <dwe/session/versus_match.hpp>
 
 #include <algorithm>

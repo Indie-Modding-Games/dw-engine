@@ -1,12 +1,12 @@
 #pragma once
 
+#include <Evolution.hpp>
+#include <EvolutionInputs.hpp>
+#include <EvolutionResult.hpp>
+#include <EvolutionState.hpp>
+#include <EvolutionTables.hpp>
 #include <MapTable.hpp>
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/inputs.hpp>
-#include <dwe/game/evolution/result.hpp>
-#include <dwe/game/evolution/state.hpp>
-#include <dwe/game/evolution/tables.hpp>
-#include <dwe/game/randomizer/randomizer.hpp>
+#include <Randomizer.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <PartnerState.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/partner/state.hpp>
 
 #include <cstdint>
 #include <string>

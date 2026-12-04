@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CareRules.hpp>
 #include <CoreYaml.hpp>
+#include <PartnerState.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/game/partner/state.hpp>
 
 #include <cstdint>
 #include <initializer_list>

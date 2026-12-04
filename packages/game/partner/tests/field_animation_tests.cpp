@@ -1,4 +1,4 @@
-#include <dwe/game/partner/field_animation.hpp>
+#include <FieldAnimation.hpp>
 
 #include <doctest/doctest.h>
 

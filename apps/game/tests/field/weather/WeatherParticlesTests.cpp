@@ -1,4 +1,4 @@
-#include <dwe/game/weather/look.hpp>
+#include <WeatherLook.hpp>
 
 #include <doctest/doctest.h>
 

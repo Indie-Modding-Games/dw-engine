@@ -2,10 +2,10 @@
 
 #include <AssetsImage.hpp>
 #include <CoreLog.hpp>
+#include <EffectRunner.hpp>
 #include <MapCamera.hpp>
 #include <MapImages.hpp>
 #include <RhiTypes.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>

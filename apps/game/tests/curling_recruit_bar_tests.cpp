@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
+#include <Curling.hpp>
 #include <FileSystem.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/curling/curling.hpp>
 
 #include <doctest/doctest.h>
 

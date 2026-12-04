@@ -226,7 +226,7 @@ Ported 41, partial 4, missing 60.
 | `VS_tickCameraIntro` | `vs/vs_camera.c:658` | missing (cited in docs) | Advances the versus introduction's camera sequence. | — |
 | `VS_startCameraIntro` | `vs/vs_camera.c:683` | missing (cited in docs) | Starts the camera pass between the versus fighters. | — |
 | `VS_applyEntityViewpoint` | `vs/vs_camera.c:755` | missing (cited in docs) | Versus camera anchored to the fighter's view. | — |
-| `VS__combatInit` | `vs/vs_combat.c:280` | partial | Prepares the versus match: damage, clock, markers and both fighters' records. | `packages/game/battle/src/core/battle.cpp:152` · without the player markers or the 3D HUD records; online versus is shown as a panel |
+| `VS__combatInit` | `vs/vs_combat.c:280` | partial | Prepares the versus match: damage, clock, markers and both fighters' records. | `packages/game/battle/src/core/Battle.cpp:152` · without the player markers or the 3D HUD records; online versus is shown as a panel |
 | `VS_setupDemoCombat` | `vs/vs_combat.c:449` | missing (cited in docs) | Prepares the demo's automatic match. | title demo: only the trial version's main calls it; this version's main plays the movie |
 | `VS_checkDemoEndCondition` | `vs/vs_combat.c:552` | missing (cited in docs) | Checks whether the demo ends by KO, time or a button. | title demo: only the trial version's main calls it; this version's main plays the movie |
 | `VS_cleanupDemoCombat` | `vs/vs_combat.c:750` | missing (cited in docs) | Closes the demo match and frees its objects. | title demo: only the trial version's main calls it; this version's main plays the movie |

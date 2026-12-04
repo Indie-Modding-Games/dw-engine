@@ -1,9 +1,9 @@
 #include <AssetId.hpp>
 #include <AssetsPak.hpp>
+#include <BattleSimulation.hpp>
 #include <DigimonTable.hpp>
 #include <FileSystem.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/simulation.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

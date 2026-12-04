@@ -3,9 +3,9 @@
 #include <CoreMath.hpp>
 #include <RenderMapScene.hpp>
 #include <Ruleset.hpp>
+#include <SaveSlots.hpp>
 #include <UiTextFont.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/weather/climate.hpp>
+#include <WeatherClimate.hpp>
 #include <dwe/session/story_scenes.hpp>
 
 #include <cstdint>

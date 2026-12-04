@@ -1,4 +1,4 @@
-#include <dwe/game/battle/messages.hpp>
+#include <BattleMessages.hpp>
 
 #include <string>
 

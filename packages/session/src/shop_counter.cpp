@@ -1,8 +1,8 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
+#include <Partner.hpp>
 #include <ShopTable.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/partner/partner.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/map_head_lines.hpp>

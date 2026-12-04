@@ -1,6 +1,6 @@
 #include "field/weather/WeatherNoise.hpp"
 
-#include <dwe/game/weather/climate.hpp>
+#include <WeatherClimate.hpp>
 
 #include <glm/common.hpp>
 

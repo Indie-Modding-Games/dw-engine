@@ -2,14 +2,14 @@
 
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
+#include <Evolution.hpp>
+#include <EvolutionRules.hpp>
 #include <EvolutionTable.hpp>
+#include <EvolutionTables.hpp>
 #include <FileSystem.hpp>
 #include <MoveTable.hpp>
 #include <RaiseTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/tables.hpp>
 
 #include <doctest/doctest.h>
 

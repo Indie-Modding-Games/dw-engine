@@ -1,7 +1,7 @@
 #pragma once
 
+#include <BattleRules.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/battle/rules.hpp>
 
 #include <string_view>
 

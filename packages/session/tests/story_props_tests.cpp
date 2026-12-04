@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
+#include <StoryState.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/story/story_state.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_lua.hpp>
 #include <dwe/session/story_props.hpp>

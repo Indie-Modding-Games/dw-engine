@@ -1,4 +1,4 @@
-#include <dwe/game/save/settings.hpp>
+#include <SaveSettings.hpp>
 #include <dwe/session/slot_names.hpp>
 
 #include <charconv>

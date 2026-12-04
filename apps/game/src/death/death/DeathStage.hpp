@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/partner/life_rules.hpp>
+#include <LifeRules.hpp>
 #include <dwe/screens/field_hud_view.hpp>
 
 #include <cstdint>

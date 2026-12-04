@@ -1,7 +1,7 @@
 // The guests' bodies in the host's field: driven from the states their owners report (smoothed, as
 // remote motion), put where the host goes, and corrected when refused too often.
 #include <CoreLog.hpp>
-#include <dwe/game/field/grid.hpp>
+#include <FieldGrid.hpp>
 
 #include <utility>
 

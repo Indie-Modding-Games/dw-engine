@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/curling/curling.hpp>
+#include <Curling.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

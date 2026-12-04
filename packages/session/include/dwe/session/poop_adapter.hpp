@@ -2,9 +2,9 @@
 
 #include <AssetId.hpp>
 #include <CoreError.hpp>
+#include <PartnerEvents.hpp>
+#include <PoopPiles.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

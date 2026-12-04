@@ -2,7 +2,7 @@
 
 #include <CoopProtocol.hpp>
 #include <CoreLog.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
+#include <ModeCatalog.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/session/field_facts.hpp>
 #include <dwe/session/game_session.hpp>

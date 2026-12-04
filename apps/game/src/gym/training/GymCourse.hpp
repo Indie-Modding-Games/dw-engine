@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/game/gym/gym_rules.hpp>
+#include <Field.hpp>
+#include <GymCourseFlow.hpp>
+#include <GymRules.hpp>
 
 #include <cstdint>
 #include <memory>

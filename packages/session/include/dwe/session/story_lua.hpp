@@ -2,17 +2,17 @@
 
 #include <ApiRegistry.hpp>
 #include <CoreError.hpp>
+#include <NpcOrders.hpp>
+#include <PartnerRoutines.hpp>
 #include <ScriptCoroutine.hpp>
-#include <dwe/game/story/npc_orders.hpp>
-#include <dwe/game/story/partner_routines.hpp>
-#include <dwe/game/story/script_motion.hpp>
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_battle.hpp>
-#include <dwe/game/story/story_orders.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/game/story/story_routines.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/game/story/story_task.hpp>
+#include <ScriptMotion.hpp>
+#include <SectionHost.hpp>
+#include <StoryBattle.hpp>
+#include <StoryOrders.hpp>
+#include <StoryPorts.hpp>
+#include <StoryRoutines.hpp>
+#include <StoryRunner.hpp>
+#include <StoryTask.hpp>
 
 #include <array>
 #include <cstddef>

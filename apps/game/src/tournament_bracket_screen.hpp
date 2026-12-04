@@ -1,8 +1,8 @@
 #pragma once
 
+#include <BracketAnimation.hpp>
 #include <DigimonTable.hpp>
 #include <Ui.hpp>
-#include <dwe/game/tournament/bracket_animation.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/tournament_adapter.hpp>

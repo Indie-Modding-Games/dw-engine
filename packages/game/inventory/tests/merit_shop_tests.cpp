@@ -1,6 +1,6 @@
 #include <CardTable.hpp>
+#include <InventoryMeritShop.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/merit_shop.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <DigimonTable.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerRoutines.hpp>
 #include <Ui.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/story/partner_routines.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>

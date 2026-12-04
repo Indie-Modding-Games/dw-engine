@@ -3,7 +3,7 @@
 Checked on 2026-11-27 against `wave/w135-integrate` (wave w146). "Before" is the state the wave found; "After" is the
 state on its branch. Design: [multiplayer](../multiplayer.md) §5.7, «Interpolation (#358)».
 
-Remote bodies are drawn in three places, all on the same `PoseTrack` (`packages/game/coop/src/authority.cpp`): the
+Remote bodies are drawn in three places, all on the same `PoseTrack` (`packages/game/coop/src/CoopAuthority.cpp`): the
 host draws each guest's player (`CoopHostWorld::tracks_`) and partner (`CoopHostWorld::partnerTracks_`,
 `CoopHostWorld::partnerAt`), and each guest draws every entity of the host's snapshots (`CoopSnapshotInterpolation`).
 The fixes below are in `PoseTrack` and `CoopSnapshotInterpolation`, so all three get them.

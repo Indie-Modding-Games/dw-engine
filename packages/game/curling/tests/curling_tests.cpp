@@ -1,7 +1,7 @@
 #include <CoreOriginalMath.hpp>
 #include <CoreYaml.hpp>
+#include <Curling.hpp>
 #include <FileSystem.hpp>
-#include <dwe/game/curling/curling.hpp>
 
 #include <doctest/doctest.h>
 

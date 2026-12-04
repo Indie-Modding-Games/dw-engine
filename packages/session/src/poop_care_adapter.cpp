@@ -1,11 +1,11 @@
+#include <CareRules.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <Evolution.hpp>
+#include <InventoryCards.hpp>
+#include <SaveSections.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/inventory/cards.hpp>
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/game/save/sections.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>

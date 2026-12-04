@@ -1,5 +1,5 @@
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/grid.hpp>
+#include <Field.hpp>
+#include <FieldGrid.hpp>
 
 #include <doctest/doctest.h>
 

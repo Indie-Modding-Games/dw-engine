@@ -1,10 +1,10 @@
 // Item trades between co-op players (#360) on two real bags: the broker and both players' sides
 // talk through the wire codec, as a host and a guest would, and each side swaps its own inventory.
+#include <CoopLink.hpp>
 #include <CoopProtocol.hpp>
+#include <CoopTrade.hpp>
+#include <Inventory.hpp>
 #include <NetLoopback.hpp>
-#include <dwe/game/coop/link.hpp>
-#include <dwe/game/coop/trade.hpp>
-#include <dwe/game/inventory/inventory.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/session_system.hpp>

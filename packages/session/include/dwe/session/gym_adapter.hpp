@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/gym/gym_rules.hpp>
+#include <GymRules.hpp>
 #include <dwe/session/session_system.hpp>
 
 namespace dwe::session {

@@ -1,5 +1,5 @@
+#include <BattleBoostedMoves.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/screens/partner_status_view.hpp>
 
 #include <doctest/doctest.h>

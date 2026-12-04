@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreOriginalMath.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
+#include <EffectRunner.hpp>
 
 #include <array>
 #include <cstdint>

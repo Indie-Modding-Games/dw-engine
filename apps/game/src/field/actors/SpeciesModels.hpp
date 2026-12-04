@@ -3,10 +3,10 @@
 #include <AssetId.hpp>
 #include <AssetsPartnerClips.hpp>
 #include <CoreError.hpp>
+#include <FieldRules.hpp>
 #include <MapDocument.hpp>
 #include <ModelData.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <cstdint>
 #include <functional>

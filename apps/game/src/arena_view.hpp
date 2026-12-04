@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <CoreOriginalMath.hpp>
 #include <MapDocument.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/tournament/match_show.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <glm/ext/vector_int3.hpp>
 #include <glm/vec3.hpp>

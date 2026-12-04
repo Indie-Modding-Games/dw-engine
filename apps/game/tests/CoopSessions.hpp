@@ -1,9 +1,9 @@
 #pragma once
 
 #include <EventBus.hpp>
+#include <SaveSettings.hpp>
+#include <SaveStorage.hpp>
 #include <Ui.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 

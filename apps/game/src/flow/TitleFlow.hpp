@@ -2,7 +2,7 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
+#include <ModeCatalog.hpp>
 
 #include <optional>
 

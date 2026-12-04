@@ -1,12 +1,12 @@
 #include <AssetId.hpp>
 #include <AssetsPak.hpp>
+#include <Evolution.hpp>
+#include <EvolutionSimulation.hpp>
 #include <FileSystem.hpp>
 #include <ItemEffectTable.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/simulation.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/story/prosperity.hpp>
+#include <StoryProsperity.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

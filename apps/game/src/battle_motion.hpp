@@ -1,8 +1,8 @@
 #pragma once
 
+#include <BattleMotion.hpp>
+#include <EffectRunner.hpp>
 #include <ModelData.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/motion.hpp>
 
 #include <cstdint>
 #include <optional>

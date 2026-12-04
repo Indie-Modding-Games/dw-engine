@@ -1,4 +1,4 @@
-#include <dwe/game/battle/battle.hpp>
+#include <Battle.hpp>
 #include <dwe/screens/death_countdown.hpp>
 
 #include <algorithm>

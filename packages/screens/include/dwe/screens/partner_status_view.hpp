@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/combatant.hpp>
+#include <BattleCombatant.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/partner_moves.hpp>

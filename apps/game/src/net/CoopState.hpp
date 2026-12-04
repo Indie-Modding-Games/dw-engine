@@ -1,7 +1,7 @@
 #pragma once
 
 #include <NetSignal.hpp>
-#include <dwe/game/save/save_file.hpp>
+#include <SaveFile.hpp>
 
 #include <cstdint>
 #include <map>

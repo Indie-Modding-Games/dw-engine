@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/battle/player_retreat.hpp>
+#include <BattleCombatant.hpp>
+#include <PlayerRetreat.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/command_menu.hpp>
 #include <dwe/screens/command_shout.hpp>

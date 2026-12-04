@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/tournament/match_show.hpp>
+#include <Battle.hpp>
+#include <BattleCombatant.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <cstdint>
 #include <optional>

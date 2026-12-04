@@ -1,9 +1,9 @@
+#include <Field.hpp>
+#include <FieldCollisionFixes.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <SceneWorld.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <doctest/doctest.h>
 

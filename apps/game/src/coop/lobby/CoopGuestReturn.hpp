@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <PartnerState.hpp>
+#include <SaveFile.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 
 #include <chrono>
 #include <cstdint>

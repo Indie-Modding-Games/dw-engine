@@ -1,10 +1,10 @@
 #include "coop/lobby/CoopGuestProfile.hpp"
 
 #include <CoopProtocol.hpp>
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/story/story_state_yaml.hpp>
+#include <GameMode.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveFile.hpp>
+#include <StoryStateYaml.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>

@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreLog.hpp>
+#include <Field.hpp>
+#include <FieldScriptWarps.hpp>
 #include <MapDocument.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/script_warps.hpp>
 
 #include <doctest/doctest.h>
 

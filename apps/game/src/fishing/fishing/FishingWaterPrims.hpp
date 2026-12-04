@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Fishing.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/fishing/fishing.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 
 #include "field/FieldFeature.hpp"

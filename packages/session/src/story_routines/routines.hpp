@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/story/story_routines.hpp>
+#include <StoryRoutines.hpp>
 #include <dwe/session/story_scenes.hpp>
 
 #include <cstdint>

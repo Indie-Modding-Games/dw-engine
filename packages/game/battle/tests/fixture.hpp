@@ -3,11 +3,11 @@
 // Shared helpers of the battle tests: the original battle section from the game pack, a small
 // made-up moves table with the moves the section names, and fighters to put in a battle.
 
+#include <Battle.hpp>
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 #include <MoveTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/battle/battle.hpp>
 
 #include <doctest/doctest.h>
 

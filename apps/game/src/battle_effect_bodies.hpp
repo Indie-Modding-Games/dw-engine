@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <BattleFlights.hpp>
+#include <BattleMotion.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/flights.hpp>
-#include <dwe/game/battle/motion.hpp>
+#include <EffectRunner.hpp>
 
 #include <cstdint>
 #include <optional>

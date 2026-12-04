@@ -1,9 +1,9 @@
 #pragma once
 
 #include <InputState.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <cstdint>

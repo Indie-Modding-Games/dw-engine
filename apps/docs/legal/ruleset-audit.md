@@ -771,11 +771,11 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
 | `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
 | `packages/engine/ruleset/src/GameClock.hpp: ClockRules` | 20 fps, 20 frames per minute, 30 days, 100 years, 8:00 | a | Repeats `clock.yaml` as default values. |
-| `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | default radius and walk and run speeds | **b** | D11. "Decided by the coordinator (2026-10-21)": values of a species; the header enters the D11 step of the migration. |
-| `packages/game/field/include/dwe/game/field/rules.hpp` (the rest) | distances in radii, fades, hours of the day, default lights | a | Repeats the (a) part of `field/rules.yaml`. |
+| `packages/game/field/src/FieldRules.hpp:27-29` | default radius and walk and run speeds | **b** | D11. "Decided by the coordinator (2026-10-21)": values of a species; the header enters the D11 step of the migration. |
+| `packages/game/field/src/FieldRules.hpp` (the rest) | distances in radii, fades, hours of the day, default lights | a | Repeats the (a) part of `field/rules.yaml`. |
 | `packages/game/battle` (`combatant.hpp`, `state.hpp`, `moves.hpp`, `rules.hpp`, `battle.hpp`, `movement.cpp`, `targeting.cpp`, `original_partner_ai.cpp`, `fighter_actions.cpp`, `enemy_decisions.cpp`, `move_plans.cpp`) | 3 + 1 slots, 16 techniques per species, animation 0x2E, numbering of commands, technique bits, 7 specialties, sentinels | a | Structure and mechanic. |
-| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | orientation bands | a | Mechanic. |
-| `packages/game/evolution/include/dwe/game/evolution/tables.hpp` | requirement sentinel and bits 0x01/0x10 | a | Format. |
+| `packages/game/partner/src/PoopPiles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | orientation bands | a | Mechanic. |
+| `packages/game/evolution/src/EvolutionTables.hpp` | requirement sentinel and bits 0x01/0x10 | a | Format. |
 | `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field/light/TimeOfDayLight.cpp` | bar caps 999 and 9999, color 255, ambient light 0.5 | a | Presentation mechanic. |
 | `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | the energy and weight the original's meat gives | **b** | Effect of a specific item copied into C++ (`handleFood`). Target: read it from `data/item_effects` or use invented values. |
@@ -879,7 +879,7 @@ None is copied here. "File" says which file of the user's disc it comes from (th
 | `inventory.yaml: effects.double_floppy` (D6) | main executable | `handleDoubleFloppy` (item.c) | code constants | `data/item_effects`, next to `HEALING_VALUES` |
 | `inventory.yaml: effects.chip.tamer_level.items` (D7) | main executable | `handleChips` (item.c) | constant switch | `data/item_effects`: `chip_effect` |
 | ~~`field/warps.yaml: scripted_warps`~~ (D10) | the map's script | — | `field/script_warps` (dwx) | deleted in p4-scripted-warps |
-| `field/rules.yaml` and `packages/game/field/include/dwe/game/field/rules.hpp:27-29`: radius and speeds (D11) | main executable and the models | `DIGIMON_DATA.radius`; root motion of the animations | already extracted | `data/digimon` and the models |
+| `field/rules.yaml` and `packages/game/field/src/FieldRules.hpp:27-29`: radius and speeds (D11) | main executable and the models | `DIGIMON_DATA.radius`; root motion of the animations | already extracted | `data/digimon` and the models |
 | Test asserts that repeat (b) values (see "Other constants") | — | — | — | invented values in the stand-in packs, or tests with a disc |
 
 The symbols and functions in these tables are named only to locate the data on the user's disc: neither the decomp's
@@ -1084,7 +1084,7 @@ in the second, because the second deletes the YAML keys they read. Order:
 7. `apps/sim`: the care scenario's meat comes from `data/item_effects`.
 8. `data/maps: no_drops` (criterion 2).
 9. Decisions D1 to D11, from the cheapest to the most expensive: D4 (derive), D3 (data tables), D6, D7, D5 (first
-   check whether `meals` is derived), D2, D11 (also `packages/game/field/include/dwe/game/field/rules.hpp:27-29`), D1;
+   check whether `meals` is derived), D2, D11 (also `packages/game/field/src/FieldRules.hpp:27-29`), D1;
    D10 with the Lua scripts.
 10. Final review of the test asserts: none repeats a (b) value any more; those that remain move to invented values or
     to tests with a disc.

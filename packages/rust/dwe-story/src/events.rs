@@ -2,7 +2,7 @@
 //! disparadores): entering it (`MAPHEAD`, script 0, section = the map's original index, whose
 //! `set_script` names the map's script, then that script's `0xFE`), stepping on a cell of the step
 //! band or pressing confirm on one of the confirm band (the map's script, section = the cell's
-//! value; packages/game/field/src/field.cpp: checkTriggers, checkConfirm) and talking to an NPC
+//! value; packages/game/field/src/Field.cpp: checkTriggers, checkConfirm) and talking to an NPC
 //! (section = its `script_id`). For each, the map changes its code makes (`warp_to`) with the
 //! conditions around them, read from the Lua as the game runs it (patches applied).
 

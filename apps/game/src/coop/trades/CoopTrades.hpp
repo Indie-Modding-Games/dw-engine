@@ -2,11 +2,11 @@
 
 #include <CommandId.hpp>
 #include <CoopProtocol.hpp>
+#include <CoopTrade.hpp>
 #include <InputState.hpp>
+#include <Inventory.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/game/coop/trade.hpp>
-#include <dwe/game/inventory/inventory.hpp>
 
 #include <functional>
 #include <optional>

@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/hit_particles.hpp>
+#include <EffectRunner.hpp>
+#include <HitParticles.hpp>
 
 #include <algorithm>
 #include <array>

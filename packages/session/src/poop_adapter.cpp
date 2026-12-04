@@ -1,9 +1,9 @@
+#include <CareRules.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <SaveSections.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/game/save/sections.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/poop_adapter.hpp>
 

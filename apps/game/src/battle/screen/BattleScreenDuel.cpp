@@ -2,14 +2,14 @@
 // apps/docs/architecture/coop-combat.md, "Friendly duels"): an engine addition, the original has no
 // online play. The battle is a versus match whose rival is the other player's partner; it ends
 // with no end box and nothing of it reaches the session.
+#include <Battle.hpp>
+#include <BattleTextKeys.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
+#include <PlayerRetreat.hpp>
 #include <Ui.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/player_retreat.hpp>
-#include <dwe/game/battle/text_keys.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/command_menu.hpp>

@@ -1,4 +1,4 @@
-#include <dwe/game/field/white_fade.hpp>
+#include <WhiteFade.hpp>
 
 #include <doctest/doctest.h>
 

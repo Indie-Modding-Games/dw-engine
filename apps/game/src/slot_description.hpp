@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/save/slots.hpp>
+#include <SaveSlots.hpp>
 
 #include <string>
 

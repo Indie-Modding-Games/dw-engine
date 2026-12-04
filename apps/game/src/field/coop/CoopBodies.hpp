@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Field.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <cstdint>
 #include <optional>

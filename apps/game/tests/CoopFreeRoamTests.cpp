@@ -2,7 +2,7 @@
 // guests, each a windowless game, linked over a simulated network and ticked as the game loop does.
 
 #include <CoopProtocol.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
+#include <PoopPiles.hpp>
 
 #include <doctest/doctest.h>
 

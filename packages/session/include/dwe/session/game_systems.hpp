@@ -3,11 +3,11 @@
 #include <CardTable.hpp>
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
+#include <EvolutionTables.hpp>
 #include <FishingTable.hpp>
 #include <ItemEffectTable.hpp>
 #include <ItemTable.hpp>
 #include <MoveTable.hpp>
-#include <dwe/game/evolution/tables.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <memory>

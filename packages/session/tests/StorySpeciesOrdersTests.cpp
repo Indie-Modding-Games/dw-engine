@@ -1,7 +1,7 @@
 #include <FileSystem.hpp>
+#include <NpcOrders.hpp>
 #include <OriginalIndex.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/story/npc_orders.hpp>
 #include <dwe/session/story_lua.hpp>
 
 #include <doctest/doctest.h>

@@ -3,7 +3,7 @@
 Checked on 2026-11-27 against `wave/w135-integrate` (wave w146). "Before" is the state the wave found; "After" is the
 state on its branch. Design: [multiplayer](../multiplayer.md) §5.9, «Sync diagnostics».
 
-The base came with #375: `SequenceWatch` and `SyncMonitor` (`packages/game/coop/src/sync_watch.cpp`), the console
+The base came with #375: `SequenceWatch` and `SyncMonitor` (`packages/game/coop/src/CoopSyncWatch.cpp`), the console
 command `coop_sync` and `CoopSync` (`apps/game/src/coop_sync.cpp`), the `SyncWatch` and `SyncReport` messages and the
 headless harness of `apps/game/tests/coop_sync_tests.cpp`.
 

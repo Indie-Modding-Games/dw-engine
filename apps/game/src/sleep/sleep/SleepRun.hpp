@@ -1,7 +1,7 @@
 #pragma once
 
+#include <FieldRules.hpp>
 #include <Ui.hpp>
-#include <dwe/game/field/rules.hpp>
 
 #include <optional>
 

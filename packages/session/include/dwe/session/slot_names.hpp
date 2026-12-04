@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/slots.hpp>
+#include <SaveFile.hpp>
+#include <SaveSlots.hpp>
 
 #include <optional>
 #include <string>

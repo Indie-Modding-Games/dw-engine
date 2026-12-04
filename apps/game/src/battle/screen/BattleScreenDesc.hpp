@@ -1,9 +1,9 @@
 #pragma once
 
+#include <BattleGround.hpp>
 #include <DigimonTable.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/ground.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/game_session.hpp>

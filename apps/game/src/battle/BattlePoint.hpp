@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/combatant.hpp>
+#include <BattleCombatant.hpp>
 
 #include <glm/vec3.hpp>
 

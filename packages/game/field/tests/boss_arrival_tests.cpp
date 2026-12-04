@@ -1,4 +1,4 @@
-#include <dwe/game/field/boss_arrival.hpp>
+#include <BossArrival.hpp>
 
 #include <doctest/doctest.h>
 

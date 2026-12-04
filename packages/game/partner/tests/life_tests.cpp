@@ -1,6 +1,6 @@
-#include <dwe/game/partner/messages.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/strategies.hpp>
+#include <Partner.hpp>
+#include <PartnerMessages.hpp>
+#include <PartnerStrategies.hpp>
 
 #include <doctest/doctest.h>
 

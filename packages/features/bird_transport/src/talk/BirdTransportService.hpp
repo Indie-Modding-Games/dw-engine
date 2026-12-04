@@ -2,7 +2,7 @@
 
 #include <BirdTransportOpening.hpp>
 #include <MenuAction.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <StoryPorts.hpp>
 
 #include <cstdint>
 #include <optional>

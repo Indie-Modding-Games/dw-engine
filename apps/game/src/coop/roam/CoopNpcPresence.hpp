@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/field/npc_spawns.hpp>
-#include <dwe/game/field/npcs.hpp>
+#include <FieldNpcSpawns.hpp>
+#include <FieldNpcs.hpp>
 
 #include <cstddef>
 #include <cstdint>

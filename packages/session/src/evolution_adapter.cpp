@@ -1,10 +1,10 @@
 #include <CoreLog.hpp>
+#include <EvolutionRules.hpp>
+#include <EvolutionStrategies.hpp>
 #include <GameClock.hpp>
+#include <Partner.hpp>
+#include <SaveSections.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/strategies.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/save/sections.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>

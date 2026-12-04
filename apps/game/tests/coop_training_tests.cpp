@@ -3,8 +3,8 @@
 // Everyone trains at once; the world's clock is the host's, runs only with real time, and every
 // guest's follows it; each player sees who trains.
 #include <NetLoopback.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/game/weather/climate.hpp>
+#include <SaveStorage.hpp>
+#include <WeatherClimate.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>

@@ -1,8 +1,8 @@
 #include "coop/lobby/CoopGuestReturn.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/settings.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveSettings.hpp>
 
 #include <format>
 #include <utility>

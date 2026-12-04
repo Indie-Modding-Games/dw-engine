@@ -1,9 +1,9 @@
 #include <CoreCollisionTriggers.hpp>
+#include <FieldScriptWarps.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
+#include <TriggerBands.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/game/field/trigger_bands.hpp>
 
 #include <doctest/doctest.h>
 

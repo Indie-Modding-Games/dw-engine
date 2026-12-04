@@ -2,10 +2,10 @@
 
 #include <Audio.hpp>
 #include <DebugUi.hpp>
+#include <ModeCatalog.hpp>
 #include <Renderer.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
 
 #include <filesystem>
 #include <memory>

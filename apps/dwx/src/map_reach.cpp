@@ -3,14 +3,14 @@
 #include <AssetId.hpp>
 #include <AssetsMapWarps.hpp>
 #include <DigimonTable.hpp>
+#include <FieldCollisionFixes.hpp>
+#include <FieldGrid.hpp>
+#include <FieldNpcSpawns.hpp>
+#include <FieldRules.hpp>
+#include <FieldScriptWarps.hpp>
 #include <FileSystem.hpp>
 #include <MapTable.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
-#include <dwe/game/field/grid.hpp>
-#include <dwe/game/field/npc_spawns.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/field/script_warps.hpp>
 
 #include <glm/vec2.hpp>
 

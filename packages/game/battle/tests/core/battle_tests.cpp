@@ -1,8 +1,8 @@
-#include <dwe/game/battle/boosted_moves.hpp>
-#include <dwe/game/battle/hit_particles.hpp>
-#include <dwe/game/battle/joining.hpp>
-#include <dwe/game/battle/simulation.hpp>
-#include <dwe/game/battle/text_keys.hpp>
+#include <BattleBoostedMoves.hpp>
+#include <BattleJoining.hpp>
+#include <BattleSimulation.hpp>
+#include <BattleTextKeys.hpp>
+#include <HitParticles.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <SaveSections.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/save/sections.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/game_session.hpp>

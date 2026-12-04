@@ -1,8 +1,8 @@
 #pragma once
 
+#include <ChampionShow.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/tournament/champion_show.hpp>
-#include <dwe/game/tournament/match_show.hpp>
+#include <TournamentMatchShow.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/tournament_adapter.hpp>
 

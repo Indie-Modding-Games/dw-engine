@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
+#include <PartnerStateYaml.hpp>
 
 #include <doctest/doctest.h>
 

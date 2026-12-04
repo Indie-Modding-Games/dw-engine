@@ -1,9 +1,8 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 
+#include "folder/BattleFormulas.hpp"
 #include "mechanics/movement/movement.hpp"
 
 namespace dwe::game::battle::folder {

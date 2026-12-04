@@ -4,11 +4,11 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
+#include <SectionHost.hpp>
+#include <StoryOrders.hpp>
+#include <StoryPorts.hpp>
+#include <StoryRunner.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_orders.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/game/story/story_runner.hpp>
 #include <dwe/session/story_lua.hpp>
 
 #include <doctest/doctest.h>

@@ -1,7 +1,7 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <Randomizer.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/randomizer/randomizer.hpp>
 
 #include <algorithm>
 #include <cstddef>

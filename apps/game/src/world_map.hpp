@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <FieldScriptWarps.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <UiWorldMap.hpp>
-#include <dwe/game/field/script_warps.hpp>
 
 #include <cstddef>
 #include <cstdint>

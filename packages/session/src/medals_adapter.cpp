@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <PartnerState.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/partner/state.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>

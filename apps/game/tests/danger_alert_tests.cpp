@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
 #include <MapDocument.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <PartnerState.hpp>
 #include <dwe/screens/field_hud_view.hpp>
 #include <dwe/session/partner_view.hpp>
 

@@ -1,12 +1,11 @@
 #include "folder/techniques/techniques.hpp"
 
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <cstdint>
 #include <optional>
 #include <utility>
 #include <vector>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
 

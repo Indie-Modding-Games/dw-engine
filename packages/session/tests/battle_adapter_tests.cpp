@@ -1,12 +1,12 @@
+#include <Battle.hpp>
+#include <BattleBoostedMoves.hpp>
 #include <CatalogCache.hpp>
 #include <DigimonTable.hpp>
 #include <FileSystem.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerState.hpp>
+#include <SaveAutosave.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/boosted_moves.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/autosave.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/evolution_adapter.hpp>

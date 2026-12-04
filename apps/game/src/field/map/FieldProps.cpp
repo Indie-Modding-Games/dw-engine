@@ -3,8 +3,8 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldExtraToilets.hpp>
 #include <ModelData.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
+#include <Inventory.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <PartnerState.hpp>
 #include <dwe/session/field_facts.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

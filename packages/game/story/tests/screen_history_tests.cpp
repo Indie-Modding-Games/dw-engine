@@ -1,4 +1,4 @@
-#include <dwe/game/story/screen_history.hpp>
+#include <ScreenHistory.hpp>
 
 #include <doctest/doctest.h>
 

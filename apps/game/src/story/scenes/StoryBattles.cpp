@@ -1,8 +1,8 @@
 #include "story/scenes/StoryBattles.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/npcs.hpp>
+#include <Field.hpp>
+#include <FieldNpcs.hpp>
 
 #include <cstddef>
 #include <cstdint>

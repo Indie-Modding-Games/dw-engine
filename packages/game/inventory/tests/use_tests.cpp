@@ -1,4 +1,4 @@
-#include <dwe/game/inventory/use.hpp>
+#include <InventoryUse.hpp>
 
 #include <doctest/doctest.h>
 

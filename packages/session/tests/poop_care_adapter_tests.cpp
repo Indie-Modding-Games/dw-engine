@@ -1,6 +1,6 @@
 #include <ItemTable.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/save/save_file.hpp>
+#include <PartnerEvents.hpp>
+#include <SaveFile.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/item_keeper.hpp>

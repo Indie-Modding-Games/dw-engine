@@ -1,7 +1,7 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
+#include <StoryState.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/story/story_state.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

@@ -1,5 +1,5 @@
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
+#include <PartnerEvents.hpp>
+#include <PoopPiles.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/poop_adapter.hpp>
 

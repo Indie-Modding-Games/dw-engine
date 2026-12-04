@@ -2,12 +2,12 @@
 #include <CatalogCache.hpp>
 #include <FileSystem.hpp>
 #include <GameClock.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerState.hpp>
+#include <SaveFile.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/partner_view.hpp>
 #include <dwe/session/slot_names.hpp>

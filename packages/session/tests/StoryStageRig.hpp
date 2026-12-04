@@ -1,8 +1,8 @@
 #pragma once
 
+#include <PartnerSpecies.hpp>
+#include <SaveStorage.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_lock.hpp>

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/game/coop/training_session.hpp>
-#include <dwe/game/weather/climate.hpp>
+#include <CoopTrainingSession.hpp>
+#include <WeatherClimate.hpp>
 #include <dwe/session/shared_clock.hpp>
 
 #include <array>

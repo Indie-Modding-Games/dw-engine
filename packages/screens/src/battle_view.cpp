@@ -1,5 +1,5 @@
+#include <BattleTextKeys.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/game/battle/text_keys.hpp>
 #include <dwe/screens/battle_view.hpp>
 
 #include <algorithm>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/effect_runner.hpp>
+#include <EffectRunner.hpp>
 
 #include <string>
 

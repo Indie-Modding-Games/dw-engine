@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/game/partner/effects.hpp>
-#include <dwe/game/partner/need_deadlines.hpp>
-#include <dwe/game/partner/need_gauges.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <CareRules.hpp>
+#include <NeedDeadlines.hpp>
+#include <NeedGauges.hpp>
+#include <Partner.hpp>
+#include <PartnerEffects.hpp>
+#include <PartnerSpecies.hpp>
+#include <PartnerState.hpp>
 
 #include <cstdint>
 #include <string>

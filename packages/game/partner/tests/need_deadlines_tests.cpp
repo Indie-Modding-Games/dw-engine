@@ -1,5 +1,5 @@
-#include <dwe/game/partner/need_deadlines.hpp>
-#include <dwe/game/partner/partner.hpp>
+#include <NeedDeadlines.hpp>
+#include <Partner.hpp>
 
 #include <doctest/doctest.h>
 

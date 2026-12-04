@@ -1,6 +1,6 @@
 #include "partner_set_command.hpp"
 
-#include <dwe/game/partner/partner.hpp>
+#include <Partner.hpp>
 
 #include <algorithm>
 #include <array>

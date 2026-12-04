@@ -1,4 +1,4 @@
-#include <dwe/game/partner/area_response.hpp>
+#include <PartnerAreaResponse.hpp>
 
 #include <doctest/doctest.h>
 

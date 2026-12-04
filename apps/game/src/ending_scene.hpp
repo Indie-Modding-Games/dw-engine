@@ -1,7 +1,7 @@
 #pragma once
 
 #include <DigimonTable.hpp>
-#include <dwe/game/story/partner_routines.hpp>
+#include <PartnerRoutines.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <cstdint>

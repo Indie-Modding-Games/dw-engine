@@ -3,9 +3,9 @@
 #include <CommandRouter.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
+#include <SaveStorage.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/save/storage.hpp>
 
 #include <doctest/doctest.h>
 

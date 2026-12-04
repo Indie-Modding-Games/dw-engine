@@ -3,8 +3,8 @@
 #include <CoreError.hpp>
 #include <EntryClass.hpp>
 #include <ItemTable.hpp>
+#include <PartnerState.hpp>
 #include <Ruleset.hpp>
-#include <dwe/game/partner/state.hpp>
 
 #include <cstdint>
 #include <string>

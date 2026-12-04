@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/game/inventory/card_shop.hpp>
-#include <dwe/game/inventory/merit_shop.hpp>
+#include <InventoryCardShop.hpp>
+#include <InventoryMeritShop.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/map_head_lines.hpp>
 #include <dwe/session/session_system.hpp>

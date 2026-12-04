@@ -2,8 +2,8 @@
 
 #include <CoreError.hpp>
 #include <EntryClass.hpp>
+#include <InventoryShop.hpp>
 #include <ItemTable.hpp>
-#include <dwe/game/inventory/shop.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

@@ -1,6 +1,6 @@
+#include <FieldScriptWarps.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
-#include <dwe/game/field/script_warps.hpp>
 
 #include <doctest/doctest.h>
 

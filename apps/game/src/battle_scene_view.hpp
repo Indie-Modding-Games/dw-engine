@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <DigimonTable.hpp>
+#include <EffectRunner.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/session/battle_effects.hpp>
 
 #include <cstdint>

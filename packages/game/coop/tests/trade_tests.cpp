@@ -1,7 +1,7 @@
+#include <CoopLink.hpp>
 #include <CoopProtocol.hpp>
+#include <CoopTrade.hpp>
 #include <NetLoopback.hpp>
-#include <dwe/game/coop/link.hpp>
-#include <dwe/game/coop/trade.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,5 +1,5 @@
 #include <CardTable.hpp>
-#include <dwe/game/inventory/cards.hpp>
+#include <InventoryCards.hpp>
 
 #include <doctest/doctest.h>
 

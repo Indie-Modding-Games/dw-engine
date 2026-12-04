@@ -1,5 +1,5 @@
 #include <FishingTable.hpp>
-#include <dwe/game/inventory/stacking.hpp>
+#include <InventoryStacking.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

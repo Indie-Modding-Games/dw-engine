@@ -3,10 +3,10 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <Field.hpp>
 #include <MapTable.hpp>
 #include <ModelData.hpp>
 #include <RenderMapLayers.hpp>
-#include <dwe/game/field/field.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

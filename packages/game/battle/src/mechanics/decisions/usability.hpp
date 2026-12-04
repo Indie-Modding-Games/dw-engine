@@ -1,7 +1,7 @@
 #pragma once
 
+#include <BattleStrategies.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/game/battle/strategies.hpp>
 
 #include <array>
 #include <cstddef>

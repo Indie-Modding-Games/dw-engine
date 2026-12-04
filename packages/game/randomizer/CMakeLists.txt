@@ -1,10 +1,10 @@
 dwe_add_module(randomizer
     LAYER game
     SOURCES
-        src/run_settings.cpp
-        src/randomizer.cpp
+        src/RunSettings.cpp
+        src/Randomizer.cpp
         src/rules.cpp
-        src/map_enemies.cpp
+        src/RandomizerMapEnemies.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack from the source tree.

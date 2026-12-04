@@ -1,9 +1,9 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
+#include <EvolutionTables.hpp>
+#include <NpcOrders.hpp>
+#include <StoryRunner.hpp>
 #include <YamlReader.hpp>
-#include <dwe/game/evolution/tables.hpp>
-#include <dwe/game/story/npc_orders.hpp>
-#include <dwe/game/story/story_runner.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/messages.hpp>

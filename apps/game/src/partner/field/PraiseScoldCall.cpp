@@ -1,7 +1,7 @@
 #include "partner/field/PraiseScoldCall.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/game/partner/partner.hpp>
+#include <Partner.hpp>
 
 #include "common.hpp"
 #include "field/scene/FieldParts.hpp"

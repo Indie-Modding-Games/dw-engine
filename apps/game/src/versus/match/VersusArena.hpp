@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <CoreError.hpp>
-#include <dwe/game/battle/battle.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <cstddef>
