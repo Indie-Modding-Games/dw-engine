@@ -18,9 +18,11 @@ dwe_add_module(battle
         src/rules/BattleMoves.cpp
         src/rules/rules_reader.cpp
         src/mechanics/actions/fighter_actions.cpp
+        src/mechanics/actions/FighterAttacks.cpp
         src/mechanics/animation/bone_matrix.cpp
         src/mechanics/animation/shown_clips.cpp
         src/mechanics/attacks/attack_hits.cpp
+        src/mechanics/attacks/HitLanding.cpp
         src/mechanics/attacks/flattened_shots.cpp
         src/mechanics/attacks/BattleFlights.cpp
         src/mechanics/decisions/enemy_decisions.cpp
@@ -36,7 +38,9 @@ dwe_add_module(battle
         src/mechanics/effects/effect_runner_quads.cpp
         src/mechanics/effects/effect_runner_subops.cpp
         src/mechanics/effects/HitParticles.cpp
+        src/mechanics/movement/Facings.cpp
         src/mechanics/movement/movement.cpp
+        src/mechanics/movement/StepBlocking.cpp
         src/mechanics/status/status_effects.cpp
         src/mechanics/status/StatusVisuals.cpp
         src/mechanics/status/status_visuals_effects.cpp
