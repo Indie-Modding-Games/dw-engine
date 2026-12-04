@@ -12,6 +12,7 @@
 #include "field/effects/FieldEffects.hpp"
 
 using dwe::app::FieldBattleParticles;
+using dwe::app::FieldEffectBirth;
 using dwe::app::FieldEffects;
 using dwe::app::FieldEffectView;
 using dwe::app::ObjectSmoke;
@@ -75,7 +76,7 @@ TEST_CASE("field effects: a cloud rises and fades over 14 frames, its size from 
   CHECK(prims.front().color.r == doctest::Approx(0.5F));
   CHECK(prims.front().corners[0].uv.x == doctest::Approx(96.0F / 256.0F));
   effects.tickFrame();
-  CHECK(effects.clouds().empty());
+  CHECK(effects.shown().clouds.empty());
   CHECK(effects.draw(view).empty());
 }
 
@@ -84,18 +85,18 @@ TEST_CASE("field effects: at most 60 clouds and 4 sparks at once") {
   for (int i = 0; i < 70; ++i) {
     effects.addCloud(i, Ahead);
   }
-  CHECK(effects.clouds().size() == 60);
+  CHECK(effects.shown().clouds.size() == 60);
   for (int i = 0; i < 6; ++i) {
     effects.addSpark(0, 0, {0, 0, Ahead}, 0);
   }
-  CHECK(effects.sparks().size() == 4);
+  CHECK(effects.shown().sparks.size() == 4);
   effects.removeClouds();
-  CHECK(effects.clouds().empty());
+  CHECK(effects.shown().clouds.empty());
   // An unknown kind or count makes none (createParticleFX's default cases).
   FieldEffects other{Seed};
   other.addSpark(7, 0, {0, 0, Ahead}, 0);
   other.addSpark(0, 3, {0, 0, Ahead}, 0);
-  CHECK(other.sparks().empty());
+  CHECK(other.shown().sparks.empty());
 }
 
 TEST_CASE("field effects: a gym spark flashes on its second frame and spreads 25 particles") {
@@ -116,9 +117,9 @@ TEST_CASE("field effects: a gym spark flashes on its second frame and spreads 25
   for (int frame = 3; frame < 0x12; ++frame) {
     effects.tickFrame();
   }
-  CHECK(effects.sparks().size() == 1);
+  CHECK(effects.shown().sparks.size() == 1);
   effects.tickFrame();
-  CHECK(effects.sparks().empty());
+  CHECK(effects.shown().sparks.empty());
 }
 
 TEST_CASE("field effects: a hit spark's particles spread along the original's directions") {
@@ -155,10 +156,10 @@ TEST_CASE("field effects: a gym's cloud and spark are first drawn a frame on, a 
   // is first drawn at state 0.
   const FieldEffectView view = viewOf();
   FieldEffects gym{Seed};
-  gym.addCloud(0, Ahead, FieldEffects::Birth::InObjects);
-  gym.addSpark(0, 0, {0, 0, Ahead}, 0, FieldEffects::Birth::InObjects);
-  CHECK(gym.clouds().front().state == 1);
-  CHECK(gym.sparks().front().state == 1);
+  gym.addCloud(0, Ahead, FieldEffectBirth::InObjects);
+  gym.addSpark(0, 0, {0, 0, Ahead}, 0, FieldEffectBirth::InObjects);
+  CHECK(gym.shown().clouds.front().state == 1);
+  CHECK(gym.shown().sparks.front().state == 1);
   // The spark's flash is on state 2: the next frame.
   CHECK(countTexture(gym.draw(view), 4) == 0);
   gym.tickFrame();
@@ -167,12 +168,12 @@ TEST_CASE("field effects: a gym's cloud and spark are first drawn a frame on, a 
   for (int frame = 2; frame < 0x12; ++frame) {
     gym.tickFrame();
   }
-  CHECK(gym.sparks().size() == 1);
+  CHECK(gym.shown().sparks.size() == 1);
   gym.tickFrame();
-  CHECK(gym.sparks().empty());
+  CHECK(gym.shown().sparks.empty());
   FieldEffects pile{Seed};
   pile.addCloud(0, Ahead);
-  CHECK(pile.clouds().front().state == 0);
+  CHECK(pile.shown().clouds.front().state == 0);
 }
 
 TEST_CASE("field effects: the healing spiral drops from over the head and lasts 44 frames") {
@@ -184,8 +185,8 @@ TEST_CASE("field effects: the healing spiral drops from over the head and lasts 
   CHECK_FALSE(effects.addHealing({100, 0, Ahead}, 200, 50, true));
   const FieldEffectView view = viewOf();
   effects.tickFrame();
-  REQUIRE(effects.healing());
-  const auto& spiral = effects.healing()->spiral;
+  REQUIRE(effects.shown().healing);
+  const auto& spiral = effects.shown().healing->spiral;
   CHECK(spiral[1].counter == 16);
   // Frame 1: a turn of 640 4096ths of the 60 radius, the height 270 * 19 / 20 down from the top.
   CHECK(spiral[1].position.y == -270 + 13);
@@ -198,9 +199,9 @@ TEST_CASE("field effects: the healing spiral drops from over the head and lasts 
   for (int frame = 1; frame < 43; ++frame) {
     effects.tickFrame();
   }
-  CHECK(effects.healing());
+  CHECK(effects.shown().healing);
   effects.tickFrame();
-  CHECK_FALSE(effects.healing());
+  CHECK_FALSE(effects.shown().healing);
 
   FieldEffects ringed{Seed};
   REQUIRE(ringed.addHealing({0, 0, Ahead}, 200, 50, true));
@@ -247,7 +248,7 @@ TEST_CASE("field effects: the butterfly flaps every 2 frames and waits in a menu
   REQUIRE(prims.size() == 1);
   CHECK(prims.front().corners[0].uv.x == doctest::Approx(16.0F / 256.0F));
   effects.tickFrame(true);
-  CHECK(effects.butterfly()->frame == 2);
+  CHECK(effects.shown().butterfly->frame == 2);
   effects.unsetButterfly();
   CHECK(effects.empty());
 }
@@ -288,7 +289,7 @@ TEST_CASE("smooth motion: the field's effects are drawn between their last two f
 
   // A gym's cloud is first drawn a frame on: that frame is drawn as it is.
   FieldEffects gym{Seed};
-  gym.addCloud(0, Ahead, FieldEffects::Birth::InObjects);
+  gym.addCloud(0, Ahead, FieldEffectBirth::InObjects);
   view.progress = 1.0F;
   const float first = widthOf(gym.draw(view).front());
   view.progress = 0.0F;

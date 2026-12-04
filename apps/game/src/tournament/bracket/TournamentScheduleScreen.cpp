@@ -8,7 +8,7 @@
 #include <dwe/session/tournament_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -21,7 +21,7 @@ constexpr std::size_t DontEnter = 1;
 } // namespace
 
 bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
-                                    const FieldScene& scene) {
+                                    const FieldFeature& scene) {
   if (request.screen != session::StoryScreen::TournamentSchedule) {
     return false;
   }
@@ -29,7 +29,7 @@ bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
   // setupBoxOrigin and showMapHeadTextbox read the receptionist from variable 254: the map's NPC
   // with that script id, by its species.
   state_.owner.clear();
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : scene.queries().map().npcs) {
     if (npc.scriptId == request.first && npc.digimon) {
       state_.owner = *npc.digimon;
     }

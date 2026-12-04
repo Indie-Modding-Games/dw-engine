@@ -19,7 +19,7 @@ struct StoryScreenRequest;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 inline constexpr std::string_view TournamentScheduleDocument = "tournament_schedule";
 
@@ -36,7 +36,7 @@ public:
 
   [[nodiscard]] bool active() const { return state_.phase != SchedulePhase::Closed; }
   // Takes the story's TournamentSchedule screen; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const FieldFeature& scene);
   // The document sends each button as one action; the game's menu does not open over it.
   void act(std::string_view action);
   // Once per frame: publishes the screen, and tells the story once it closed.

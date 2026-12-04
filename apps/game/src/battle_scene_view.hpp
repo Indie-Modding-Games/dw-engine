@@ -22,7 +22,7 @@ class MapCamera;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // How a battle shows on the field's scene, shared by the battles of the story
 // (battle/screen/BattleScreen.hpp) and of the versus (versus_arena.hpp): the fighters' places and
@@ -51,14 +51,14 @@ using ShotColumns = std::map<std::string, std::int32_t, std::less<>>;
 // battle_effect.c: BTL_renderEFEEngine: what the effects drew on the battle's last frame (none
 // without effects), and whether a technique hid the map's layer (only while `fighting`). `frames`
 // counts the battle frames the effects played.
-void showBattleEffects(FieldScene& scene, const session::BattleEffects* effects, bool fighting,
+void showBattleEffects(FieldFeature& scene, const session::BattleEffects* effects, bool fighting,
                        std::uint64_t frames);
 
 // battle_effect.c: the status visuals over the fighters (game::battle::StatusVisuals), with each
 // fighter's actor and its species' height and radius, the hit sparks, and the flattened fighters'
 // shots (BTL_renderAuraProjectile, each with the sprite of its shooter's original type); none
 // without a battle.
-void showBattleStatus(FieldScene& scene, const game::battle::Battle* battle,
+void showBattleStatus(FieldFeature& scene, const game::battle::Battle* battle,
                       const assets::DigimonTable* species, std::span<const std::int32_t> enemyNpcs,
                       const ShotColumns* shotColumns);
 

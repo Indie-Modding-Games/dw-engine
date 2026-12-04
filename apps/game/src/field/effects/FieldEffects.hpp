@@ -20,7 +20,7 @@ namespace dwe::app {
 using OriginalPoint = glm::ivec3;
 
 // The images the field's effects draw with, each keeping the original's STP bits
-// (FieldScene::stpSceneImage).
+// (SceneImages::stpSceneImage).
 struct FieldEffectImages {
   // ETCDAT/ETCTIM.BIN entry 2 (VRAM 768, 384; 256 x 48 texels): the clouds with palette 0 (CLUT
   // 192, 488), the particles with palette 1 (CLUT 192, 489).
@@ -133,6 +133,34 @@ struct FieldButterfly {
   bool moved = false;
 };
 
+// How a cloud or a spark comes: from a routine run by the original's object list (the gym's), so
+// tickObjects also runs it on the frame it is made and it is first drawn one frame on (state 1), or
+// from outside it (a pile of poop, createPoopPile), first drawn as made (state 0). Measured in the
+// original: TRN_tickDefenseTraining's clouds and sparks, and createPoopPile's cloud.
+enum class FieldEffectBirth : std::uint8_t { OutsideObjects, InObjects };
+
+// createParticleFX's colour of a kind (fx->r, g, b); none for an unknown kind.
+[[nodiscard]] std::optional<glm::ivec3> fieldSparkColor(std::int32_t kind);
+
+// tickCloudFX ends a cloud on its 14th frame; the healing spiral's and rings' particles are lit
+// for their first 17 and 5 frames (particle.c).
+inline constexpr std::int32_t CloudFrames = 0xE;
+inline constexpr std::int32_t SpiralLit = 17;
+inline constexpr std::int32_t RingLit = 5;
+
+// What the field's effects show now.
+struct FieldEffectsShown {
+  std::vector<FieldGlow> glows;
+  std::vector<FieldCloud> clouds;
+  std::vector<FieldSpark> sparks;
+  std::optional<FieldHealing> healing;
+  std::optional<FieldButterfly> butterfly;
+
+  [[nodiscard]] bool empty() const {
+    return clouds.empty() && sparks.empty() && !healing && !butterfly && glows.empty();
+  }
+};
+
 // The field's own effects, as the original's object list runs them a frame at a time: the clouds
 // (efe.c: createCloudFX, tickCloudFX, renderCloudFX), the sparks (createParticleFX, tickParticleFX,
 // renderParticleFX), the healing particles (particle.c) and the butterfly (butterfly.c).
@@ -141,32 +169,24 @@ public:
   // The particles spread along the 50 directions initializeParticleFX rolled at boot (measured).
   explicit FieldEffects(std::uint64_t seed);
 
-  // How a cloud or a spark comes: from a routine run by the original's object list (the gym's), so
-  // tickObjects also runs it on the frame it is made and it is first drawn one frame on (state 1),
-  // or from outside it (a pile of poop, createPoopPile), first drawn as made (state 0). Measured in
-  // the original: TRN_tickDefenseTraining's clouds and sparks, and createPoopPile's cloud.
-  enum class Birth : std::uint8_t { OutsideObjects, InObjects };
-
   // createCloudFX: at most 60 at once; the cloud's height is its own.
-  void addCloud(std::int32_t x, std::int32_t z, Birth birth = Birth::OutsideObjects);
+  void addCloud(std::int32_t x, std::int32_t z,
+                FieldEffectBirth birth = FieldEffectBirth::OutsideObjects);
   // removeAllCloudFX.
-  void removeClouds() { clouds_.clear(); }
-  // createParticleFX's colour of a kind (fx->r, g, b); none for an unknown kind.
-  [[nodiscard]] static std::optional<glm::ivec3> sparkColor(std::int32_t kind);
+  void removeClouds() { shown_.clouds.clear(); }
   // createParticleFX(kind, count, position, NULL, lifetime): at most 4 at once; an unknown kind or
   // count makes none.
   void addSpark(std::int32_t kind, std::int32_t mode, OriginalPoint position, std::int32_t lifetime,
-                Birth birth = Birth::OutsideObjects);
+                FieldEffectBirth birth = FieldEffectBirth::OutsideObjects);
   // addHealingParticleEffect: one at a time; `feet` is where the partner stands, `height` and
   // `radius` its species' (DIGIMON_DATA). False when one is already running.
   bool addHealing(OriginalPoint feet, std::int32_t height, std::int32_t radius, bool ring);
   // setButterfly and unsetButterfly: one at a time here (the partner's). None at first or after
   // clear() (butterfly.c: initializeButterfly).
   void setButterfly();
-  void unsetButterfly() { butterfly_.reset(); }
-  [[nodiscard]] bool hasButterfly() const { return butterfly_.has_value(); }
+  void unsetButterfly() { shown_.butterfly.reset(); }
   // The particles a scene draws this frame, in place of the last ones.
-  void setGlows(std::vector<FieldGlow> glows) { glows_ = std::move(glows); }
+  void setGlows(std::vector<FieldGlow> glows) { shown_.glows = std::move(glows); }
   // Everything gone (a map change: the original's objects of the field go with it).
   void clear();
 
@@ -179,30 +199,15 @@ public:
   [[nodiscard]] float progress(double ahead, double frameSeconds) const;
 
   // The frame's primitives, back to front: the clouds, the sparks' flashes and particles, the
-  // fighters' particles, the healing particles and the butterfly.
+  // fighters' particles, the healing particles and the butterfly (FieldEffectsDraw.cpp).
   [[nodiscard]] std::vector<ScenePrim> draw(const FieldEffectView& view) const;
 
-  [[nodiscard]] const std::vector<FieldCloud>& clouds() const { return clouds_; }
-  [[nodiscard]] const std::vector<FieldSpark>& sparks() const { return sparks_; }
-  [[nodiscard]] const std::optional<FieldHealing>& healing() const { return healing_; }
-  [[nodiscard]] const std::optional<FieldButterfly>& butterfly() const { return butterfly_; }
-  [[nodiscard]] bool empty() const {
-    return clouds_.empty() && sparks_.empty() && !healing_ && !butterfly_ && glows_.empty();
-  }
+  [[nodiscard]] const FieldEffectsShown& shown() const { return shown_; }
+  [[nodiscard]] bool empty() const { return shown_.empty(); }
 
 private:
-  // libc rand: 15 bits.
-  std::int32_t rand();
-  void tickHealing(FieldHealing& healing);
-
   ruleset::Random random_;
-  std::vector<FieldGlow> glows_;
-  std::vector<FieldCloud> clouds_;
-  std::vector<FieldSpark> sparks_;
-  // One effect at a time (NUM_HEALING_INSTANCES 1), none at the start (particle.c:
-  // initializeHealingParticles sets its frameId to -1).
-  std::optional<FieldHealing> healing_;
-  std::optional<FieldButterfly> butterfly_;
+  FieldEffectsShown shown_;
   double pending_ = 0.0;
 };
 

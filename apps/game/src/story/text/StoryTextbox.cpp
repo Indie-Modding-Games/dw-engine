@@ -12,7 +12,8 @@
 #include <string_view>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "story/commands/StoryCommands.hpp"
 
 namespace dwe::app {
@@ -46,9 +47,9 @@ std::string joinedRuns(const TextRow& row) {
   return text;
 }
 
-std::optional<glm::vec2> originOf(const DialogueView& view, const FieldScene& scene) {
+std::optional<glm::vec2> originOf(const DialogueView& view, const FieldFeature& scene) {
   if (view.originPoint) {
-    return scene.worldToWindowFraction(assets::toWorldPosition(
+    return scene.parts().view.camera.worldToWindowFraction(assets::toWorldPosition(
         glm::ivec3{static_cast<int>(view.originPoint->x), static_cast<int>(view.originPoint->y),
                    static_cast<int>(view.originPoint->z)}));
   }
@@ -57,13 +58,13 @@ std::optional<glm::vec2> originOf(const DialogueView& view, const FieldScene& sc
   }
   const std::int64_t character = *view.originCharacter;
   if (character == game::story::PlayerSpeaker) {
-    return scene.worldToWindowFraction(scene.field().player().position);
+    return scene.parts().view.camera.worldToWindowFraction(scene.field().player().position);
   }
   if (character == game::story::PartnerSpeaker) {
-    return scene.worldToWindowFraction(scene.field().partner().position);
+    return scene.parts().view.camera.worldToWindowFraction(scene.field().partner().position);
   }
   if (const assets::MapNpc* npc = storyCharacterOf(scene, character)) {
-    return scene.worldToWindowFraction(assets::toWorldPosition(npc->position));
+    return scene.parts().view.camera.worldToWindowFraction(assets::toWorldPosition(npc->position));
   }
   return std::nullopt;
 }
@@ -116,7 +117,7 @@ bool StoryTextbox::handle(const ui::UiCommand& command) {
   return true;
 }
 
-void StoryTextbox::update(const FieldScene& scene, const assets::DigimonTable* species) {
+void StoryTextbox::update(const FieldFeature& scene, const assets::DigimonTable* species) {
   publishView(scene, species);
   // Every frame, not with the view: a sized box's page stops waiting with no change to its view.
   const game::story::Dialogue& dialogue = story_->dialogue();
@@ -126,7 +127,7 @@ void StoryTextbox::update(const FieldScene& scene, const assets::DigimonTable* s
   ui_->setSetting(StoryPageSetting, static_cast<double>(dialogue.pagesShown()));
 }
 
-void StoryTextbox::publishView(const FieldScene& scene, const assets::DigimonTable* species) {
+void StoryTextbox::publishView(const FieldFeature& scene, const assets::DigimonTable* species) {
   const DialogueView& view = story_->dialogue().view();
   if (display_.published == view.revision) {
     return;

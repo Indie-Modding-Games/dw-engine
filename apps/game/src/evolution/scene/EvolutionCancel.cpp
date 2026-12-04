@@ -56,7 +56,7 @@ void commitHeld(EvolutionParts& parts) {
 }
 
 void stepCancelling(EvolutionParts& parts) {
-  FieldScene& scene = *parts.desc.scene;
+  FieldFeature& scene = *parts.desc.scene;
   game::field::Field& field = scene.field();
   const game::field::TransitionRules& transition = field.rules().transition;
   EvolutionCancel& cancel = parts.cancel;

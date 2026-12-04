@@ -47,7 +47,7 @@ public:
   // While the field runs for the sleep: ticks it with no input and the game time stopped, plays the
   // player's and the partner's clips, with `arrived`'s sound once the partner is beside the player,
   // and gives the two back to the field with the player's control.
-  void tickField(FieldScene& scene, float seconds,
+  void tickField(FieldFeature& scene, float seconds,
                  const std::optional<session::SoundCue>& arrived) {
     run_.tickField(scene, seconds, arrived);
   }

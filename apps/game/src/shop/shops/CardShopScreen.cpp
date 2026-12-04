@@ -23,7 +23,8 @@ constexpr std::int32_t AmountStep = 10;
 
 } // namespace
 
-bool CardShopScreen::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool CardShopScreen::take(const session::StoryScreenRequest& request,
+                          const features::field::FieldQueries& field) {
   const bool buying = request.screen == session::StoryScreen::CardBuy;
   const bool packs = request.screen == session::StoryScreen::CardPacks;
   if (!buying && !packs && request.screen != session::StoryScreen::CardSell) {
@@ -37,12 +38,12 @@ bool CardShopScreen::take(const session::StoryScreenRequest& request, const Fiel
   // openBuyCardMenu and openSellCardMenu read the keeper from variable 254: the map's NPC with
   // that script id, by its species.
   menu_.keeperSpecies.clear();
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : field.map().npcs) {
     if (npc.scriptId == request.first && npc.digimon) {
       menu_.keeperSpecies = *npc.digimon;
     }
   }
-  menu_.mapId = scene.map().id;
+  menu_.mapId = field.map().id;
   menu_.list = {};
   menu_.choice = Yes;
   menu_.picked.reset();

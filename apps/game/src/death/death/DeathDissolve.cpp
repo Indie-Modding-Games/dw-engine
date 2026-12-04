@@ -8,6 +8,7 @@
 #include <cstddef>
 
 #include "death/death/DeathSteps.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/PlayEvents.hpp"
 
 namespace dwe::app {
@@ -42,7 +43,7 @@ void enterBlack(DeathParts& parts) {
   // Phase 0 ends: the wake map, and the partner alone on black, still where it stood and seen
   // from where the old map's camera stood.
   DeathRun& run = parts.run;
-  FieldScene& scene = *parts.stage.desc().scene;
+  FieldFeature& scene = *parts.stage.desc().scene;
   game::field::Field& field = scene.field();
   const game::partner::DeathScene& rules = run.rules.death;
   parts.camera.captureMap(scene);
@@ -50,7 +51,8 @@ void enterBlack(DeathParts& parts) {
   run.savedYaw = field.partner().yaw;
   parts.stage.enterWakeMap(run.deathMap, run.rules.wakeMap.exit);
   field.placeAt(field.partnerEntity(), run.savedFeet, run.savedYaw);
-  scene.playPartnerClip(run.lives > 0 ? rules.clips.alive : rules.clips.lastLife);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(run.lives > 0 ? rules.clips.alive
+                                                                      : rules.clips.lastLife);
   // dooa.c:401: DOOA_setOtherEntitiesVisible(0), setMapLayerEnabled(0) and
   // DOOA_hideAllButPartner: the player and every NPC off the map (the partner goes at the vanish
   // frame), whoever was on it remembered for the rebirth.
@@ -67,7 +69,7 @@ void standForScene(DeathParts& parts) {
   // original puts it at 0xA0, 0x78, or 0xBC, 0x78 on the story map (dooa.c: DOOA_tickDissolve
   // phase 0, MAIN_D_80135350 and MAIN_D_80135354).
   DeathRun& run = parts.run;
-  FieldScene& scene = *parts.stage.desc().scene;
+  FieldFeature& scene = *parts.stage.desc().scene;
   game::field::Field& field = scene.field();
   parts.camera.captureCentred(scene, run.rules.wakeMap.startOffsetX(run.deathMap));
   run.savedFeet = glm::vec3{0.0F};
@@ -76,7 +78,7 @@ void standForScene(DeathParts& parts) {
   field.placeAt(field.partnerEntity(), run.savedFeet, run.sceneYaw);
   parts.camera.move(parts.stage, run.savedFeet, run.sceneYaw, 0, CameraSetTo, CameraSetAt);
   if (run.lives > 0) {
-    scene.playPartnerClip(run.rules.death.clips.burst);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(run.rules.death.clips.burst);
   }
 }
 
@@ -112,8 +114,8 @@ void squash(DeathParts& parts) {
 void vanish(DeathParts& parts) {
   const DeathRun& run = parts.run;
   const game::partner::DeathScene& rules = run.rules.death;
-  FieldScene& scene = *parts.stage.desc().scene;
-  scene.playPartnerClip(rules.clips.vanish);
+  FieldFeature& scene = *parts.stage.desc().scene;
+  scene.parts().actors.partnerSceneClip.playPartnerClip(rules.clips.vanish);
   parts.stage.stage().partnerHidden = true;
   parts.stage.stage().partnerScale = glm::vec3{1.0F};
   scene.field().placeAt(scene.field().partnerEntity(), run.savedFeet, run.sceneYaw);
@@ -192,7 +194,7 @@ void startDissolve(DeathParts& parts, bool livesLeft) {
   run.lives = livesLeft ? 1 : 0;
   if (livesLeft) {
     run.frame = 0;
-    desc.scene->playPartnerClip(rules.clips.alive);
+    desc.scene->parts().actors.partnerSceneClip.playPartnerClip(rules.clips.alive);
   } else {
     run.frame = rules.mapFrame;
     parts.stage.stage().partnerHidden = true;
@@ -222,9 +224,9 @@ void stepDissolve(DeathParts& parts) {
   if (run.frame > CameraBackTo) {
     stage.stage().camera.reset();
   }
-  FieldScene& scene = *stage.desc().scene;
+  FieldFeature& scene = *stage.desc().scene;
   parts.effects.dissolveStep(
-      run.frame, scene.partnerBody(),
+      run.frame, scene.parts().overlays.sceneImages.partnerBody(),
       {.feet = scene.field().partner().position, .height = stage.partnerHeight()});
   parts.effects.tickObjects();
   if (run.lives > 0) {

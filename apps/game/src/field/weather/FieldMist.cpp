@@ -89,61 +89,91 @@ std::optional<assets::Image> mistImage(const assets::MapImages& images, std::int
   return assets::applyPalette(picture, *colors);
 }
 
+namespace {
+
+constexpr glm::vec2 Screen{MistLayers::ScreenWidth, MistLayers::ScreenHeight};
+// The texels a quad spans: u 0 to 0xff of the page's 256, v 0 to 0xc8 of the picture's 200 rows.
+constexpr glm::vec2 UvSpan{static_cast<float>(MistLayers::TexelsWide) / 256.0F, 1.0F};
+constexpr float Tint = 128.0F;
+
+struct MistLayerLook {
+  rhi::TextureId texture;
+  float leftPhase = 0.0F;
+  bool mirrored = false;
+  float tint = 0.0F;
+  float strength = 0.0F;
+};
+
+// The first left (or top) edge of a repetition at or before `from`, `phase` being one of them.
+float firstEdge(float phase, float from, float period) {
+  return phase + (std::floor((from - phase) / period) * period);
+}
+
+// The quad at `corner` cut to the area, with its texels cut alike.
+void addMistQuad(std::vector<ScenePrim>& prims, const MistLayerLook& look, glm::vec2 corner,
+                 glm::vec2 areaMin, glm::vec2 areaMax) {
+  const glm::vec2 from = glm::max(corner, areaMin);
+  const glm::vec2 to = glm::min(corner + Screen, areaMax);
+  if (to.x <= from.x || to.y <= from.y) {
+    return;
+  }
+  glm::vec2 uvFrom = (from - corner) / Screen * UvSpan;
+  glm::vec2 uvTo = (to - corner) / Screen * UvSpan;
+  if (look.mirrored) {
+    // The front layer's left corners read u 0xff and its right ones u 0.
+    uvFrom.x = UvSpan.x - uvFrom.x;
+    uvTo.x = UvSpan.x - uvTo.x;
+  }
+  ScenePrim prim{.shape = ScenePrim::Shape::Quad,
+                 .color = glm::vec4{glm::vec3{look.tint / Tint}, look.strength},
+                 .texture = look.texture,
+                 .blend = ScenePrimBlend::Additive,
+                 .stpMask = true};
+  setQuadCorners(prim, glm::vec4{0.0F, 0.0F, 0.0F, 1.0F}, from, to, uvFrom, uvTo);
+  prims.push_back(prim);
+}
+
+void addMistLayer(std::vector<ScenePrim>& prims, const MistLayerLook& look, float topPhase,
+                  glm::vec2 areaMin, glm::vec2 areaMax) {
+  const float top0 = firstEdge(topPhase, areaMin.y, Screen.y);
+  const float left0 = firstEdge(look.leftPhase, areaMin.x, Screen.x);
+  for (float top = top0; top < areaMax.y; top += Screen.y) {
+    for (float left = left0; left < areaMax.x; left += Screen.x) {
+      addMistQuad(prims, look, glm::vec2{left, top}, areaMin, areaMax);
+    }
+  }
+}
+
+} // namespace
+
 std::vector<ScenePrim> mistPrims(const MistLayers& layers, const MistTextures& textures,
                                  glm::vec2 shift, glm::vec2 areaMin, glm::vec2 areaMax) {
   std::vector<ScenePrim> prims;
   if (areaMax.x <= areaMin.x || areaMax.y <= areaMin.y) {
     return prims;
   }
-  constexpr glm::vec2 Screen{MistLayers::ScreenWidth, MistLayers::ScreenHeight};
-  // The texels a quad spans: u 0 to 0xff of the page's 256, v 0 to 0xc8 of the picture's 200 rows.
-  constexpr glm::vec2 UvSpan{static_cast<float>(MistLayers::TexelsWide) / 256.0F, 1.0F};
-  constexpr float Tint = 128.0F;
-  // The first left (or top) edge of a repetition at or before `from`, `phase` being one of them.
-  const auto firstEdge = [](float phase, float from, float period) {
-    return phase + (std::floor((from - phase) / period) * period);
-  };
-  const auto addLayer = [&](rhi::TextureId texture, float leftPhase, bool mirrored, float tint,
-                            float strength) {
-    const glm::vec4 color{glm::vec3{tint / Tint}, strength};
-    const float top0 =
-        firstEdge(static_cast<float>(layers.rowsY()[0]) + shift.y, areaMin.y, Screen.y);
-    const float left0 = firstEdge(leftPhase, areaMin.x, Screen.x);
-    for (float top = top0; top < areaMax.y; top += Screen.y) {
-      for (float left = left0; left < areaMax.x; left += Screen.x) {
-        // The quad cut to the area, with its texels cut alike.
-        const glm::vec2 from = glm::max(glm::vec2{left, top}, areaMin);
-        const glm::vec2 to = glm::min(glm::vec2{left, top} + Screen, areaMax);
-        if (to.x <= from.x || to.y <= from.y) {
-          continue;
-        }
-        glm::vec2 uvFrom = (from - glm::vec2{left, top}) / Screen * UvSpan;
-        glm::vec2 uvTo = (to - glm::vec2{left, top}) / Screen * UvSpan;
-        if (mirrored) {
-          // The front layer's left corners read u 0xff and its right ones u 0.
-          uvFrom.x = UvSpan.x - uvFrom.x;
-          uvTo.x = UvSpan.x - uvTo.x;
-        }
-        ScenePrim prim{.shape = ScenePrim::Shape::Quad,
-                       .color = color,
-                       .texture = texture,
-                       .blend = ScenePrimBlend::Additive,
-                       .stpMask = true};
-        setQuadCorners(prim, glm::vec4{0.0F, 0.0F, 0.0F, 1.0F}, from, to, uvFrom, uvTo);
-        prims.push_back(prim);
-      }
-    }
-  };
+  const float topPhase = static_cast<float>(layers.rowsY()[0]) + shift.y;
   // B + F at 0x50 for the front layer, B + F / 4 at 0x96 for the back one (GetTPage modes 1 and 3).
   constexpr float Whole = 1.0F;
   constexpr float Quarter = 0.25F;
   if (textures.front) {
     const float right = static_cast<float>(layers.frontX()[0]) + shift.x;
-    addLayer(*textures.front, right - Screen.x, true, MistLayers::FrontTint, Whole);
+    addMistLayer(prims,
+                 {.texture = *textures.front,
+                  .leftPhase = right - Screen.x,
+                  .mirrored = true,
+                  .tint = MistLayers::FrontTint,
+                  .strength = Whole},
+                 topPhase, areaMin, areaMax);
   }
   if (textures.back) {
-    addLayer(*textures.back, static_cast<float>(layers.backX()[0]) + shift.x, false,
-             MistLayers::BackTint, Quarter);
+    addMistLayer(prims,
+                 {.texture = *textures.back,
+                  .leftPhase = static_cast<float>(layers.backX()[0]) + shift.x,
+                  .mirrored = false,
+                  .tint = MistLayers::BackTint,
+                  .strength = Quarter},
+                 topPhase, areaMin, areaMax);
   }
   return prims;
 }

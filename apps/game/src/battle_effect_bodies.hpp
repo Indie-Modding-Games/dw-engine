@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The battle's fighters as the techniques' effects read them (game::battle::EffectBodies): the
 // battle's places and facings, the species table's sizes, and the nodes of the models the field
@@ -23,7 +23,7 @@ class BattleEffectBodies final : public game::battle::EffectBodies,
 public:
   // All must outlive this; scene and species may be null (then the fighters stand at their places
   // with no nodes and no size).
-  BattleEffectBodies(const game::battle::Battle& battle, const FieldScene* scene,
+  BattleEffectBodies(const game::battle::Battle& battle, const FieldFeature* scene,
                      const assets::DigimonTable* species,
                      const std::vector<std::int32_t>& enemyNpcs)
       : battle_(&battle), scene_(scene), species_(species), enemyNpcs_(&enemyNpcs) {}
@@ -47,7 +47,7 @@ private:
   npcOf(game::battle::FighterId fighter) const;
 
   const game::battle::Battle* battle_;
-  const FieldScene* scene_;
+  const FieldFeature* scene_;
   const assets::DigimonTable* species_;
   const std::vector<std::int32_t>* enemyNpcs_;
 };

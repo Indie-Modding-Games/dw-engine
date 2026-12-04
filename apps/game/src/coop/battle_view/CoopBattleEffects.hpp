@@ -23,7 +23,7 @@ struct DigimonTable;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The guest's view of the host's battle runs the techniques' effects and the hit sparks itself
 // from the cues of the host's frames (apps/docs/architecture/coop-combat.md §7.2), on the bodies
@@ -38,14 +38,14 @@ public:
     const assets::DigimonTable* species = nullptr;
   };
 
-  void start(const game::coop::BattleBegin& begin, const Sources& sources, FieldScene& scene);
-  void follow(const game::coop::BattleFrame& frame, FieldScene& scene);
-  void stop(FieldScene& scene);
+  void start(const game::coop::BattleBegin& begin, const Sources& sources, FieldFeature& scene);
+  void follow(const game::coop::BattleFrame& frame, FieldFeature& scene);
+  void stop(FieldFeature& scene);
 
 private:
   class Bodies final : public game::battle::EffectBodies {
   public:
-    Bodies(const FieldScene& scene, std::vector<std::optional<std::int32_t>> npcs,
+    Bodies(const FieldFeature& scene, std::vector<std::optional<std::int32_t>> npcs,
            std::vector<game::battle::EffectBody> bodies)
         : scene_(&scene), npcs_(std::move(npcs)), bodies_(std::move(bodies)) {}
 
@@ -59,7 +59,7 @@ private:
     [[nodiscard]] std::vector<game::battle::Fighter> standing() const;
 
   private:
-    const FieldScene* scene_;
+    const FieldFeature* scene_;
     std::vector<std::optional<std::int32_t>> npcs_;
     std::vector<game::battle::EffectBody> bodies_;
   };

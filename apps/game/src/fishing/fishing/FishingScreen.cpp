@@ -12,7 +12,8 @@
 #include "FishingCameraView.hpp"
 #include "FishingWaterPrims.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "fishing_look.hpp"
 
 namespace dwe::app {
@@ -95,13 +96,13 @@ FishingScreen::FishingScreen(session::FishingAdapter& fishing,
             .story = story},
       controller_(fishing, inventory, ui) {}
 
-void FishingScreen::enterMap(FieldScene& scene, std::string_view mapId) {
+void FishingScreen::enterMap(FieldFeature& scene, std::string_view mapId) {
   deps_.fishing->enterMap(mapId);
-  scene.setPlayerClip(std::nullopt);
-  scene.setExtraMarkers({});
-  scene.setMinigamePrims({});
+  scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
+  scene.parts().overlays.storyOverlay.setExtraMarkers({});
+  scene.parts().overlays.storyOverlay.setMinigamePrims({});
   waterShown_ = false;
-  scene.setCameraPixel(std::nullopt);
+  scene.parts().view.camera.setCameraPixel(std::nullopt);
   // Leaving the map ends the fishing (FISH_deinitialize, FISH_endFishing): FISH_closeBaitMenuIfOpen
   // and FISH_shutdownTextBox.
   deps_.ui->hide(FishingBaitDocument);
@@ -123,7 +124,7 @@ void FishingScreen::update(bool fieldIdle) {
   }
 }
 
-void FishingScreen::tick(FieldScene& scene, const FishingButtons& buttons, double seconds) {
+void FishingScreen::tick(FieldFeature& scene, const FishingButtons& buttons, double seconds) {
   presses_.latch(buttons);
   game::fishing::Fishing* water = deps_.fishing->fishing();
   if (water == nullptr) {
@@ -134,7 +135,7 @@ void FishingScreen::tick(FieldScene& scene, const FishingButtons& buttons, doubl
     frameSeconds_ -= FishingFrameSeconds;
     if (!controller_.noticeShown()) {
       frame(scene);
-    } else if (const render::MapCamera* camera = scene.camera()) {
+    } else if (const render::MapCamera* camera = scene.parts().view.camera.camera()) {
       // FISH_scrollViewToTarget: the fishing waits on the notice while the view turns to it.
       water->scrollToNotice(controller_.notices().target(), FishingCameraView{*camera});
     }
@@ -144,18 +145,18 @@ void FishingScreen::tick(FieldScene& scene, const FishingButtons& buttons, doubl
   }
   showFishingCamera(scene, *water);
   // The fish, the rod and the bobber are drawn as the original's (showFishingWater).
-  scene.setExtraMarkers({});
+  scene.parts().overlays.storyOverlay.setExtraMarkers({});
   showFishingWater(scene, *deps_.fishing, deps_.inventory->items());
   waterShown_ = true;
   showGauge();
 }
 
-void FishingScreen::tickWater(FieldScene& scene, double seconds) {
+void FishingScreen::tickWater(FieldFeature& scene, double seconds) {
   if (deps_.fishing->fishing() == nullptr) {
     // The water went with the map still loaded (partnerTickDying: deinitializeFishing): its fish,
     // serpent and ripples leave the lake.
     if (waterShown_) {
-      scene.setMinigamePrims({});
+      scene.parts().overlays.storyOverlay.setMinigamePrims({});
       waterShown_ = false;
     }
     return;
@@ -172,17 +173,18 @@ void FishingScreen::tickWater(FieldScene& scene, double seconds) {
   waterShown_ = true;
 }
 
-void FishingScreen::hideWater(FieldScene& scene) {
+void FishingScreen::hideWater(FieldFeature& scene) {
   if (deps_.fishing->fishing() != nullptr) {
-    scene.setMinigamePrims({});
+    scene.parts().overlays.storyOverlay.setMinigamePrims({});
     waterShown_ = false;
   }
 }
 
-game::fishing::FishingInput FishingScreen::inputOf(const FieldScene& scene) const {
+game::fishing::FishingInput FishingScreen::inputOf(const FieldFeature& scene) const {
   const game::field::CharacterState& player = scene.field().player();
   const glm::vec3 facing = assets::forwardOfYaw(player.yaw);
-  const glm::vec3 hand = scene.playerNodePoint(HandNode, GripOffset)
+  const glm::vec3 hand = scene.parts()
+                             .actors.actorPoses.playerNodePoint(HandNode, GripOffset)
                              .value_or(player.position + glm::vec3{0.0F, HandHeight, 0.0F});
   const game::fishing::Fishing& water = *deps_.fishing->fishing();
   // FISH_updateRodPose: the line starts at the rod's tip.
@@ -198,7 +200,7 @@ game::fishing::FishingInput FishingScreen::inputOf(const FieldScene& scene) cons
           .turnRight = presses_.buttons.right,
           .lookUp = presses_.buttons.up,
           .lookDown = presses_.buttons.down,
-          .animationPlaying = scene.playerClipPlaying(),
+          .animationPlaying = scene.parts().actors.playerSceneClip.playerClipPlaying(),
           .lineStart = tip,
           .bobberRest = hand - glm::vec3{0.0F, BobberDrop, 0.0F},
           .baitHold = hand - glm::vec3{0.0F, BaitDrop, 0.0F},
@@ -208,8 +210,8 @@ game::fishing::FishingInput FishingScreen::inputOf(const FieldScene& scene) cons
           .hasBait = water.choosingBait() || !deps_.fishing->baits().empty()};
 }
 
-void FishingScreen::frame(FieldScene& scene) {
-  const render::MapCamera* camera = scene.camera();
+void FishingScreen::frame(FieldFeature& scene) {
+  const render::MapCamera* camera = scene.parts().view.camera.camera();
   if (camera == nullptr) {
     return;
   }
@@ -221,7 +223,7 @@ void FishingScreen::frame(FieldScene& scene) {
   follow(scene, out);
 }
 
-void FishingScreen::follow(FieldScene& scene, const game::fishing::FishingOutput& out) {
+void FishingScreen::follow(FieldFeature& scene, const game::fishing::FishingOutput& out) {
   float yaw = scene.field().player().yaw;
   if (out.playerTurn != 0) {
     yaw += assets::yawFromOriginal(out.playerTurn);
@@ -230,7 +232,7 @@ void FishingScreen::follow(FieldScene& scene, const game::fishing::FishingOutput
     yaw = assets::yawFromOriginal(*out.playerRotation);
   }
   if (yaw != scene.field().player().yaw) {
-    scene.setPlayerYaw(yaw);
+    scene.parts().actors.actorPoses.setPlayerYaw(yaw);
   }
   glm::vec3 catchTarget = deps_.fishing->fishing()->bobber();
   for (const FishingEvent& event : out.events) {
@@ -241,7 +243,7 @@ void FishingScreen::follow(FieldScene& scene, const game::fishing::FishingOutput
       }
       break;
     case FishingEventKind::Animation:
-      scene.setPlayerClip(static_cast<std::uint32_t>(event.value));
+      scene.parts().actors.playerSceneClip.setPlayerClip(static_cast<std::uint32_t>(event.value));
       break;
     case FishingEventKind::Message:
       controller_.notices().push(
@@ -258,7 +260,7 @@ void FishingScreen::follow(FieldScene& scene, const game::fishing::FishingOutput
       controller_.openBaitMenu();
       break;
     case FishingEventKind::Ended:
-      scene.setPlayerClip(std::nullopt);
+      scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
       break;
     case FishingEventKind::SeaSerpentLanded:
       // The fishing stays off on the map (setFishingDisabled).

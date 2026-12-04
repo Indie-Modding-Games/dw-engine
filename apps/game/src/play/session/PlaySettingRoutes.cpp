@@ -18,8 +18,9 @@
 #include "core/settings/OptionContext.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "flow/options/NamingBox.hpp"
@@ -167,14 +168,14 @@ void PlaySettingRoutes::longNames(const ui::UiValue& value) {
 
 void PlaySettingRoutes::modelCharacters(const ui::UiValue& value) {
   if (const bool* on = std::get_if<bool>(&value)) {
-    parts_.core.scene->setModelCharacters(*on);
+    parts_.core.scene->parts().actors.spriteStandIns.setModelCharacters(*on);
     shownFlag<contract::OptionId::ModelCharacters, &UserSettings::modelCharacters>(value);
   }
 }
 
 void PlaySettingRoutes::translatedSigns(const ui::UiValue& value) {
   if (const bool* translated = std::get_if<bool>(&value)) {
-    parts_.core.scene->setTranslatedSigns(*translated);
+    parts_.core.scene->parts().maps.signs.setTranslatedSigns(*translated);
     shownFlag<contract::OptionId::TranslatedSigns, &UserSettings::translatedSigns>(value);
   }
 }

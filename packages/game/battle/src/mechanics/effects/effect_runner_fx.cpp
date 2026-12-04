@@ -1,5 +1,6 @@
 #include <dwe/core/log.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
+#include <dwe/game/battle/hit_particles.hpp>
 
 #include <algorithm>
 #include <array>
@@ -47,19 +48,6 @@ constexpr std::int32_t StreakFar = 2;
 constexpr std::int32_t StreakTail = 7;
 constexpr std::int32_t StreakTrail = 5;
 constexpr std::int32_t DirectionShift = 8;
-
-// efe.c: tickCloudFX ends a cloud on its 14th frame; renderCloudFX's tables by frame (CLOUD_FX_U,
-// CLOUD_FX_Y: the height in the world, CLOUD_FX_SCALE, CLOUD_FX_COLOR).
-constexpr std::int32_t CloudFrames = 14;
-constexpr std::array<std::int32_t, CloudFrames> CloudU = {0x00, 0x00, 0x20, 0x20, 0x20, 0x40, 0x40,
-                                                          0x40, 0x40, 0x40, 0x60, 0x60, 0x60, 0x60};
-constexpr std::array<std::int32_t, CloudFrames> CloudY = {-50, -54, -58, -62, -66, -70, -74,
-                                                          -78, -82, -86, -90, -93, -96, -99};
-constexpr std::array<std::int32_t, CloudFrames> CloudScale = {
-    0x2000, 0x2ee0, 0x3840, 0x4000, 0x4000, 0x5000, 0x5000,
-    0x5000, 0x5000, 0x5400, 0x5800, 0x5c00, 0x6000, 0x6400};
-constexpr std::array<std::int32_t, CloudFrames> CloudShade = {
-    0x80, 0x80, 0x80, 0x80, 0x79, 0x73, 0x6c, 0x66, 0x60, 0x59, 0x53, 0x4c, 0x46, 0x40};
 
 // efe.c: EFECreateFlash takes these modes (a negative one places the flash on the screen; the
 // scripts use none).
@@ -214,7 +202,7 @@ void EffectRunner::tickFx() {
   // efe.c: tickCloudFX and tickEFEFlash, as world objects after the effect engine's: a frame
   // more, and the end on the last.
   for (std::optional<Cloud>& cloud : clouds_) {
-    if (cloud && ++cloud->state >= CloudFrames) {
+    if (cloud && ++cloud->state >= CloudFxFrames) {
       cloud.reset();
     }
   }
@@ -234,10 +222,10 @@ void EffectRunner::renderFx() {
     const auto state = static_cast<std::size_t>(cloud->state);
     draws_.push_back(
         {.slot = cloud->slot,
-         .shape = EffectCloud{.position = {.x = cloud->x, .y = CloudY.at(state), .z = cloud->z},
-                              .u = CloudU.at(state),
-                              .shade = CloudShade.at(state),
-                              .scale = CloudScale.at(state)}});
+         .shape = EffectCloud{.position = {.x = cloud->x, .y = CloudFxY.at(state), .z = cloud->z},
+                              .u = CloudFxU.at(state),
+                              .shade = CloudFxShade.at(state),
+                              .scale = CloudFxScale.at(state)}});
   }
   // efe.c: renderEFEFlash: the colour fades with _sin, the size goes from one to the other and
   // swells over its first frames.

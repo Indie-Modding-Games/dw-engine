@@ -57,7 +57,8 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/actors/FieldActor.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
@@ -245,10 +246,10 @@ core::Result<void> start(BattleScreenState& s, session::BattleRequest request,
   std::vector<std::int32_t> fighterNpcs = enemyNpcs;
   if (duelRival) {
     request.allies.clear();
-    fighterNpcs.push_back(FieldScene::allyFighterSlot(*duelRival));
+    fighterNpcs.push_back(allyFighterSlot(*duelRival));
   }
   for (const session::BattleAlly& ally : request.allies) {
-    fighterNpcs.push_back(FieldScene::allyFighterSlot(ally.owner));
+    fighterNpcs.push_back(allyFighterSlot(ally.owner));
   }
   auto battle = s.desc.battle->start(*s.desc.session, std::move(request));
   if (!battle) {

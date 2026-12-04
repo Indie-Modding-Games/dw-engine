@@ -19,7 +19,8 @@
 #include <utility>
 #include <vector>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -69,21 +70,21 @@ void playPickupSound(const FieldItemsParts::Deps& deps) {
 // tamerTickPickupItem and tamerTickTakeChest state 4: tamerSetState(0), and for a chest
 // partnerSetState(1) and setCameraFollowPlayer; the clips of the walk and the follow start on
 // the next frame.
-void releaseHold(FieldItemsParts::Hold& hold, FieldScene& scene) {
+void releaseHold(FieldItemsParts::Hold& hold, FieldFeature& scene) {
   if (std::exchange(hold.field, game::field::ItemHold::None) != game::field::ItemHold::None) {
     scene.field().holdForItem(game::field::ItemHold::None);
   }
   if (std::exchange(hold.playerClip, false)) {
-    scene.playPlayerSceneClip(std::nullopt);
+    scene.parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
   }
   if (std::exchange(hold.partnerClip, false)) {
-    scene.playPartnerClip(std::nullopt);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   }
 }
 
 // tamerTickPickupItem state 0: the player crouches for the item, the words are written, and the
 // box opens on the next frame (state 1).
-void offerGround(FieldItemsParts& parts, FieldScene& scene, std::size_t slot) {
+void offerGround(FieldItemsParts& parts, FieldFeature& scene, std::size_t slot) {
   parts.notice.slot = slot;
   parts.notice.step = FieldItemStep::GroundItem;
   parts.notice.boxDue = true;
@@ -93,7 +94,7 @@ void offerGround(FieldItemsParts& parts, FieldScene& scene, std::size_t slot) {
   if (const auto& rules = parts.deps.items->rules(); rules && rules->pickupPlayerClip) {
     core::logDebug("[port:field_items] tamerTickPickupItem (tamer.c:1417): startAnimation({})",
                    *rules->pickupPlayerClip);
-    scene.playPlayerSceneClip(rules->pickupPlayerClip);
+    scene.parts().actors.playerSceneClip.playPlayerSceneClip(rules->pickupPlayerClip);
     parts.hold.playerClip = true;
   }
 }
@@ -101,7 +102,7 @@ void offerGround(FieldItemsParts& parts, FieldScene& scene, std::size_t slot) {
 // tamerTickTakeChest state 0: the player stands on clip 0 turned to the chest, the partner stands
 // on its clip 0 (partnerSetState(0xb): partnerTickIdle), and from the next frame the drawer
 // slides out (state 1); the notice comes once it is out, at once for a taken chest's.
-void offerChest(FieldItemsParts& parts, FieldScene& scene, std::size_t slot,
+void offerChest(FieldItemsParts& parts, FieldFeature& scene, std::size_t slot,
                 const game::field::Chest& chest) {
   parts.notice.slot = slot;
   core::logDebug("[port:field_items] checkChestCollision (tamer.c:1287): chest {} taken {}", slot,
@@ -110,9 +111,9 @@ void offerChest(FieldItemsParts& parts, FieldScene& scene, std::size_t slot,
   parts.hold.field = game::field::ItemHold::Chest;
   field.holdForItem(parts.hold.field);
   field.turnPlayerTo(game::field::chestPlace(chest));
-  scene.playPlayerSceneClip(StandClip);
+  scene.parts().actors.playerSceneClip.playPlayerSceneClip(StandClip);
   parts.hold.playerClip = true;
-  scene.playPartnerClip(StandClip);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(StandClip);
   parts.hold.partnerClip = true;
   core::logDebug("[port:field_items] tamerTickTakeChest (tamer.c:1510): startAnimation(0), "
                  "partnerSetState(0xb), entityLookAtLocation");
@@ -131,7 +132,7 @@ FieldItemsScreen::FieldItemsScreen(session::FieldItemsAdapter& items,
              .hold = {},
              .coop = {}} {}
 
-bool FieldItemsScreen::tick(FieldScene& scene, bool confirm, double seconds, bool walking) {
+bool FieldItemsScreen::tick(FieldFeature& scene, bool confirm, double seconds, bool walking) {
   FieldItemsParts::Notice& notice = parts_.notice;
   if (active()) {
     notice.frameSeconds += seconds;
@@ -239,7 +240,7 @@ void FieldItemsScreen::publishReady() {
   }
 }
 
-void FieldItemsScreen::show(FieldScene& scene) const {
+void FieldItemsScreen::show(FieldFeature& scene) const {
   std::vector<GroundItemSprite> sprites;
   const assets::ItemTable& table = parts_.deps.inventory->items();
   for (const std::optional<game::field::GroundItem>& ground : parts_.deps.items->items().ground()) {
@@ -252,11 +253,11 @@ void FieldItemsScreen::show(FieldScene& scene) const {
           {.position = ground->position, .icon = icon->cell, .palette = icon->palette});
     }
   }
-  scene.setGroundItems(std::move(sprites));
+  scene.parts().overlays.itemSprites.setGroundItems(std::move(sprites));
   // map_object.c: renderChest draws each chest at its place turned by its rotation, and its drawer
   // (the second object, linked to the chest) moved along the chest's own z (the original's -z is
   // the world's +z: core::fromOriginalAxes).
-  std::vector<FieldScene::PropPlace> chests;
+  std::vector<PropPlace> chests;
   for (const std::optional<game::field::Chest>& chest : parts_.deps.items->items().chests()) {
     if (!chest) {
       continue;
@@ -273,7 +274,7 @@ void FieldItemsScreen::show(FieldScene& scene) const {
                       .tint = glm::vec4{1.0F}});
   }
   if (auto model = assets::AssetId::parse(ChestModel)) {
-    scene.setPosedProps(*model, std::move(chests));
+    scene.parts().maps.props.setPosedProps(*model, std::move(chests));
   }
 }
 

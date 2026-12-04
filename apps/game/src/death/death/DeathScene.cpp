@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "core/ui/Messages.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -62,7 +63,7 @@ void finishDeath(DeathParts& parts) {
   parts.stage.clearIris();
   run.baby.clear();
   desc.session->useSceneSounds(std::nullopt);
-  desc.scene->playPartnerClip(std::nullopt);
+  desc.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   parts.stage.stage() = {};
   parts.stage.show();
   run.fade = 0.0F;
@@ -179,7 +180,8 @@ void DeathScene::begin(const DeathPending& pending) {
   const std::optional<game::partner::LifeScenes>& scenes = desc.session->partnerRules().life.scenes;
   if (!scenes.has_value()) {
     // The scenes went from the ruleset since the event came: the baby is drawn at once.
-    if (!run.baby.empty() && !desc.scene->showPartnerSpecies(run.baby)) {
+    if (!run.baby.empty() &&
+        !desc.scene->parts().actors.speciesModels.showPartnerSpecies(run.baby)) {
       core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown, run.baby, ""));
     }
     return;
@@ -235,7 +237,8 @@ void DeathScene::step() {
     run.waitFrames += 1;
     parts_.effects.tickObjects();
     parts_.stage.showEffects(parts_.effects, parts_.camera.focal());
-    if (parts_.stage.desc().scene->partnerClipFinished() || run.waitFrames >= ClipWaitGuardFrames) {
+    if (parts_.stage.desc().scene->parts().actors.partnerSceneClip.partnerClipFinished() ||
+        run.waitFrames >= ClipWaitGuardFrames) {
       finishDeath(parts_);
     }
     break;

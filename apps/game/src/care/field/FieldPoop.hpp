@@ -10,8 +10,8 @@
 
 #include <cstdint>
 
+#include "field/FieldFeature.hpp"
 #include "field_pile_share.hpp"
-#include "field_scene.hpp"
 
 namespace dwe::app {
 
@@ -26,7 +26,7 @@ namespace dwe::app {
 class FieldPoop {
 public:
   // Everything must outlive this object.
-  FieldPoop(session::GameSession& session, session::PoopAdapter& poop, FieldScene& scene);
+  FieldPoop(session::GameSession& session, session::PoopAdapter& poop, FieldFeature& scene);
 
   [[nodiscard]] bool active() const { return scene_.step != Step::None; }
 
@@ -68,7 +68,7 @@ private:
   struct Deps {
     session::GameSession* session;
     session::PoopAdapter* poop;
-    FieldScene* field;
+    FieldFeature* field;
     session::PoopCareAdapter* care = nullptr;
   };
   // The scene on the way: its step and the pile the partner goes to eat.

@@ -9,7 +9,7 @@
 #include <string_view>
 
 #include "core/settings/UserSettings.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -32,7 +32,7 @@ inline constexpr std::string_view ExplorationPlaceMapPrefix = "exploration_place
 
 struct FreeExplorationDesc {
   ui::Ui* ui = nullptr;
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   // The player's settings, where the pause menu's choice is kept; they must outlive this.
   UserSettings* settings = nullptr;
   // Where the settings are saved; nothing for runs that must not touch them (autotests).

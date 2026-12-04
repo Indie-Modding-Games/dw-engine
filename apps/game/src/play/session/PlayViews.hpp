@@ -11,6 +11,7 @@
 #include "battle_speed.hpp"
 #include "bug_report.hpp"
 #include "coop/lobby/CoopGuestReturn.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "gym/training/GymGate.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -22,8 +23,8 @@ class PlayView {
 public:
   explicit PlayView(PlayParts& parts) : parts_(parts) {}
 
-  [[nodiscard]] FieldScene& scene() { return *parts_.core.scene; }
-  [[nodiscard]] const FieldScene& scene() const { return *parts_.core.scene; }
+  [[nodiscard]] FieldFeature& scene() { return *parts_.core.scene; }
+  [[nodiscard]] const FieldFeature& scene() const { return *parts_.core.scene; }
   // Counts a tick of play time (GameSession::countPlayTime, clock.c: tickPlaytime): the app calls
   // it on every tick of a played game but the paused ones and those of a movie, menus, battles and
   // scenes included.
@@ -58,7 +59,7 @@ public:
     return parts_.core.game.session->partner().state().species;
   }
   [[nodiscard]] std::string drawnPartnerSpecies() const {
-    return parts_.core.scene->drawnSpeciesOf(partnerSpecies());
+    return parts_.core.scene->parts().actors.speciesModels.drawnSpeciesOf(partnerSpecies());
   }
   [[nodiscard]] const game::partner::Conditions& partnerConditions() const {
     return parts_.core.game.session->partner().state().conditions;

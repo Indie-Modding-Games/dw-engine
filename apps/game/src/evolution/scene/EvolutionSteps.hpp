@@ -6,7 +6,8 @@
 #include "evolution/scene/EvolutionCamera.hpp"
 #include "evolution/scene/EvolutionEffects.hpp"
 #include "evolution/scene/EvolutionSceneState.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldStage.hpp"
 #include "scene_sounds.hpp"
 
 namespace dwe::app {

@@ -225,6 +225,9 @@ struct ClimateRules {
 [[nodiscard]] SeasonGrade seasonalGrade(const ClimateRules& rules, const ClimateArea& area,
                                         Season season);
 
+// splitmix64's mix of a value: the weather's hashes are made of it.
+[[nodiscard]] std::uint64_t splitmix(std::uint64_t value);
+
 // The weather's own random numbers: a hash of the seed, the area and the period (splitmix64), never
 // the game's random stream, so the original's roll order stays as it is.
 [[nodiscard]] std::uint64_t weatherRoll(std::uint64_t seed, std::string_view area,

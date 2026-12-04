@@ -2,7 +2,7 @@
 
 #include <dwe/session/game_session.hpp>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -24,7 +24,7 @@ public:
 
   // One field tick with no input while the partner walks up; true on the tick it arrives, when the
   // two have turned to each other. The game time runs with `clock`, and stands still without one.
-  bool tick(FieldScene& scene, float seconds, session::GameSession* clock);
+  bool tick(FieldFeature& scene, float seconds, session::GameSession* clock);
 
 private:
   bool walking_ = false;

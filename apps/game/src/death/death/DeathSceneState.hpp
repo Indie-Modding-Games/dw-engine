@@ -27,11 +27,11 @@ class Ui;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct DeathSceneDesc {
   session::GameSession* session = nullptr;
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   // The story's triggers and variables pick the wake map; nullptr wakes on the early one.
   const session::StoryAdapter* story = nullptr;
   // When the story plays the deaths (StoryScenes::playsDeath), the scenes start when it asks;

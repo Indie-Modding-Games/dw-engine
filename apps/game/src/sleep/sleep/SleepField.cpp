@@ -6,24 +6,25 @@
 
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner_walk_up.hpp"
 
 namespace dwe::app {
 namespace {
 
-void apply(FieldScene& scene, const SleepSteps::Order& order) {
+void apply(FieldFeature& scene, const SleepSteps::Order& order) {
   if (order.playerClip) {
-    scene.setPlayerClip(order.playerClip);
+    scene.parts().actors.playerSceneClip.setPlayerClip(order.playerClip);
   }
   if (order.partnerClip) {
-    scene.playPartnerClip(order.partnerClip, order.partnerMoves);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(order.partnerClip, order.partnerMoves);
   }
 }
 
 } // namespace
 
-SleepField::Change SleepField::tick(FieldScene& scene, float seconds, SleepPhase phase,
+SleepField::Change SleepField::tick(FieldFeature& scene, float seconds, SleepPhase phase,
                                     const std::optional<session::SoundCue>& arrived,
                                     session::GameSession& session) {
   if (std::exchange(pending_.wake, false)) {
@@ -32,8 +33,8 @@ SleepField::Change SleepField::tick(FieldScene& scene, float seconds, SleepPhase
   if (std::exchange(pending_.release, false)) {
     // partner.c:356-358: the partner's state 1 and the player's state 0: the two are the field's
     // again.
-    scene.setPlayerClip(std::nullopt);
-    scene.playPartnerClip(std::nullopt);
+    scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
     scene.field().holdForCare(false);
   }
   switch (phase) {
@@ -42,9 +43,9 @@ SleepField::Change SleepField::tick(FieldScene& scene, float seconds, SleepPhase
   case SleepPhase::Settling: {
     scene.tick({}, seconds);
     scene.finishTick();
-    const SleepSteps::Order order =
-        steps_.tick({.playerPlayedThrough = scene.playerClipPlayedThrough(),
-                     .partnerFramesLeft = scene.partnerClipFramesLeft()});
+    const SleepSteps::Order order = steps_.tick(
+        {.playerPlayedThrough = scene.parts().actors.playerSceneClip.playerClipPlayedThrough(),
+         .partnerFramesLeft = scene.parts().actors.partnerSceneClip.partnerClipFramesLeft()});
     apply(scene, order);
     return order.fadeOut ? Change::FadingOut : Change::None;
   }
@@ -63,7 +64,7 @@ SleepField::Change SleepField::tick(FieldScene& scene, float seconds, SleepPhase
   return Change::None;
 }
 
-SleepField::Change SleepField::walkUp(FieldScene& scene, float seconds,
+SleepField::Change SleepField::walkUp(FieldFeature& scene, float seconds,
                                       const std::optional<session::SoundCue>& arrived,
                                       session::GameSession& session) {
   game::field::Field& field = scene.field();

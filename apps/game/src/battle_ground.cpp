@@ -5,7 +5,8 @@
 
 #include <cmath>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -22,11 +23,11 @@ game::battle::ScreenPoint originalScreenPoint(const render::MapCamera& camera, g
 
 std::optional<game::battle::ScreenPoint>
 FieldBattleGround::screenPointOf(game::battle::Point ground, std::int32_t height) const {
-  const render::MapCamera* camera = scene_->camera();
+  const render::MapCamera* camera = scene_->parts().view.camera.camera();
   if (camera == nullptr) {
     return std::nullopt;
   }
-  const std::optional<glm::vec2> pixel = scene_->worldToWindow(
+  const std::optional<glm::vec2> pixel = scene_->parts().view.camera.worldToWindow(
       {static_cast<float>(ground.x), static_cast<float>(height), static_cast<float>(ground.z)});
   if (!pixel) {
     return std::nullopt;
@@ -36,13 +37,14 @@ FieldBattleGround::screenPointOf(game::battle::Point ground, std::int32_t height
 
 std::optional<game::battle::ScreenPoint>
 FighterGround::fighterNodeOnScreen(std::size_t fighter, std::uint32_t node) const {
-  const render::MapCamera* camera = scene_->camera();
+  const render::MapCamera* camera = scene_->parts().view.camera.camera();
   if (camera == nullptr || fighter > enemyNpcs_->size()) {
     return std::nullopt;
   }
   const std::optional<std::int32_t> npc =
       fighter == 0 ? std::nullopt : std::optional{(*enemyNpcs_)[fighter - 1]};
-  const std::optional<glm::vec2> fraction = scene_->fighterNodeOnWindow(npc, node);
+  const std::optional<glm::vec2> fraction =
+      scene_->parts().battle.fighterViews.fighterNodeOnWindow(npc, node);
   if (!fraction) {
     return std::nullopt;
   }
@@ -54,7 +56,7 @@ bool FieldBattleGround::blocksStep(game::battle::Point from, game::battle::Point
   // Only the line ahead of where the step ends counts, as in the original: a fighter whose edge
   // already overlaps a blocked cell may still step on to a free one.
   // A stage of its own (a tournament arena) brings its ground.
-  const std::optional<assets::MapCollision>& staged = scene_->stage().ground;
+  const std::optional<assets::MapCollision>& staged = scene_->parts().queries.stage().ground;
   return game::field::stepCollides(
       staged ? *staged : scene_->field().collision(),
       {static_cast<float>(from.x), 0.0F, static_cast<float>(from.z)},

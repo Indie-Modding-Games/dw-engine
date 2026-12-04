@@ -294,26 +294,67 @@ TEST_CASE("a hit spark and a cloud are drawn behind their frame only when they w
   CHECK(cloudBehind(&now, cloud, 0.5F) == doctest::Approx(0.0F));
 }
 
+struct GlideFigure {
+  std::unique_ptr<dwe::animation::AnimationPlayer> player;
+  std::optional<std::pair<std::int32_t, std::uint32_t>> clip;
+  PoseGlide glide;
+  ClipTween tween;
+};
+
+// One tick of a fighter's figure: its glide and clip follow the battle, and what the logic reads
+// of it is hashed.
+void holdFigure(GlideFigure& figure, const battle::Fighter& fighter,
+                const dwe::assets::ModelData& model, Hash& hash) {
+  figure.glide.advance(Tick);
+  figure.glide.moveTo({.position = {static_cast<float>(fighter.position.x), 0.0F,
+                                    static_cast<float>(fighter.position.z)},
+                       .yaw = 0.0F});
+  const std::pair shown{fighter.shown.clip, fighter.shown.starts};
+  if (figure.clip != shown) {
+    figure.clip = shown;
+    REQUIRE(figure.player->play(
+        model.clips[static_cast<std::size_t>(fighter.shown.clip) % model.clips.size()]));
+  }
+  hash.add(figure.player->time());
+  hash.add(static_cast<std::uint64_t>(figure.player->playedThrough()));
+  for (const dwe::assets::NodeTransform& node : figure.player->pose()) {
+    hash.add(node.translation.z);
+    hash.add(node.rotation.w);
+  }
+}
+
+// The figure drawn between the ticks; true when its pose differs from the tick's.
+bool drawBetween(GlideFigure& figure, const dwe::assets::ModelData& model, float alpha) {
+  figure.tween.pose(model, alpha);
+  static_cast<void>(figure.glide.drawn(static_cast<double>(alpha) * Tick));
+  return figure.tween.posed() &&
+         std::abs(jointZ(figure.tween.nodes()) - jointZ(figure.player->pose())) > 0.01F;
+}
+
+void drawSparks(const battle::HitParticles& now, const std::optional<battle::HitParticles>& last,
+                float alpha) {
+  const auto& sparks = now.sparkSlots();
+  for (std::size_t slot = 0; slot < sparks.size(); ++slot) {
+    if (sparks[slot] && last) {
+      static_cast<void>(sparkBehind(&*last, slot, *sparks[slot], alpha));
+    }
+  }
+}
+
 // The game's loop with the battle in it, as the scene draws it: 60 ticks a second, each running
-// the battle on (Battle::advance) and holding its fighters (FieldScene::holdFighter, runFighters),
-// and frames drawn at an uneven 144 a second that run the fighters' clips on (animateFighter)
-// and, with smooth motion, draw between the ticks (PoseGlide, ClipTween, blendEffects' and the
-// status visuals' helpers). Each tick hashes what the battle's logic reads: the battle's own
-// checksum and, from the drawing, the fighters' clip time and pose (fighterPlayedThrough,
-// fighterPose).
+// the battle on (Battle::advance) and holding its fighters (FieldFighters::holdFighter,
+// runFighters), and frames drawn at an uneven 144 a second that run the fighters' clips on
+// (animateFighter) and, with smooth motion, draw between the ticks (PoseGlide, ClipTween,
+// blendEffects' and the status visuals' helpers). Each tick hashes what the battle's logic reads:
+// the battle's own checksum and, from the drawing, the fighters' clip time and pose
+// (fighterPlayedThrough, fighterPose).
 std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween) {
   using namespace battle_test;
   const dwe::assets::ModelData model = twoClipModel();
   Battle fight = startBattle(
       duel(evenStats(2000, 120), evenStats(2000, 120), {"punch", "shot"}, {"punch"}), 3);
-  struct Figure {
-    std::unique_ptr<dwe::animation::AnimationPlayer> player;
-    std::optional<std::pair<std::int32_t, std::uint32_t>> clip;
-    PoseGlide glide;
-    ClipTween tween;
-  };
-  std::vector<Figure> figures(fight.state().fighters.size());
-  for (Figure& figure : figures) {
+  std::vector<GlideFigure> figures(fight.state().fighters.size());
+  for (GlideFigure& figure : figures) {
     figure.player = std::make_unique<dwe::animation::AnimationPlayer>(model);
   }
   std::optional<battle::HitParticles> lastSparks;
@@ -335,24 +376,7 @@ std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween) {
       Hash hash;
       hash.add(fight.checksum());
       for (std::size_t id = 0; id < figures.size(); ++id) {
-        Figure& figure = figures[id];
-        const battle::Fighter& fighter = fight.state().fighters[id];
-        figure.glide.advance(Tick);
-        figure.glide.moveTo({.position = {static_cast<float>(fighter.position.x), 0.0F,
-                                          static_cast<float>(fighter.position.z)},
-                             .yaw = 0.0F});
-        const std::pair shown{fighter.shown.clip, fighter.shown.starts};
-        if (figure.clip != shown) {
-          figure.clip = shown;
-          REQUIRE(figure.player->play(
-              model.clips[static_cast<std::size_t>(fighter.shown.clip) % model.clips.size()]));
-        }
-        hash.add(figure.player->time());
-        hash.add(static_cast<std::uint64_t>(figure.player->playedThrough()));
-        for (const dwe::assets::NodeTransform& node : figure.player->pose()) {
-          hash.add(node.translation.z);
-          hash.add(node.rotation.w);
-        }
+        holdFigure(figures[id], fight.state().fighters[id], model, hash);
       }
       due += Tick;
       ticks.push_back(hash.value);
@@ -360,25 +384,17 @@ std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween) {
     // The drawn frame.
     const auto alpha = static_cast<float>(accumulated / Tick);
     for (std::size_t id = 0; id < figures.size(); ++id) {
-      Figure& figure = figures[id];
+      GlideFigure& figure = figures[id];
       static_cast<void>(figure.player->advance(
           fight.state().fighters[id].shown.frozen ? 0.0F : static_cast<float>(due)));
       figure.tween.follow(*figure.player, due > 0.0, Tick);
       if (!smooth) {
         continue;
       }
-      figure.tween.pose(model, alpha);
-      static_cast<void>(figure.glide.drawn(static_cast<double>(alpha) * Tick));
-      if (figure.tween.posed() &&
-          std::abs(jointZ(figure.tween.nodes()) - jointZ(figure.player->pose())) > 0.01F) {
+      if (drawBetween(figure, model, alpha)) {
         ++*drawnBetween;
       }
-      const auto& sparks = fight.hitParticles().sparkSlots();
-      for (std::size_t slot = 0; slot < sparks.size(); ++slot) {
-        if (sparks[slot] && lastSparks) {
-          static_cast<void>(sparkBehind(&*lastSparks, slot, *sparks[slot], alpha));
-        }
-      }
+      drawSparks(fight.hitParticles(), lastSparks, alpha);
     }
     due = 0.0;
   }

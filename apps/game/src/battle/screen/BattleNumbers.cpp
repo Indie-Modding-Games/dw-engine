@@ -57,7 +57,8 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
@@ -124,7 +125,8 @@ void stepNumbers(BattleScreenState& s, const game::battle::BattleEvents& frame) 
       const std::optional<std::int32_t> npc =
           event.fighter == 0 ? std::nullopt
                              : std::optional<std::int32_t>{s.fight.fighterNpcs[event.fighter - 1]};
-      if (const std::optional<glm::vec2> shown = s.desc.scene->fighterFeetOnWindow(npc)) {
+      if (const std::optional<glm::vec2> shown =
+              s.desc.scene->parts().battle.fighterViews.fighterFeetOnWindow(npc)) {
         feet = screens::WindowFraction{.x = shown->x, .y = shown->y};
       }
     }
@@ -204,7 +206,8 @@ std::vector<screens::EnemyHpBar> enemyHpBarsOf(const BattleScreenState& s,
         continue;
       }
       const std::optional<glm::vec2> node =
-          s.desc.scene->fighterNodeOnWindow(s.fight.enemyNpcs[id - 1], HpBarNode);
+          s.desc.scene->parts().battle.fighterViews.fighterNodeOnWindow(s.fight.enemyNpcs[id - 1],
+                                                                        HpBarNode);
       if (!node) {
         continue;
       }
@@ -237,7 +240,8 @@ std::vector<screens::PlayerMarker> playerMarkersOf(const BattleScreenState& s,
   const std::array<std::optional<std::int32_t>, 2> npcs{std::nullopt, s.fight.enemyNpcs[0]};
   for (std::size_t id = 0; id < npcs.size(); ++id) {
     if (const std::optional<glm::vec2> node =
-            s.desc.scene->fighterNodeOnWindow(npcs.at(id), HpBarNode, half)) {
+            s.desc.scene->parts().battle.fighterViews.fighterNodeOnWindow(npcs.at(id), HpBarNode,
+                                                                          half)) {
       markers.push_back({.fighter = id, .anchor = {.x = node->x, .y = node->y}});
     }
   }
@@ -252,7 +256,8 @@ void anchorDeathCountdown(BattleScreenState& s, const render::MapCamera* camera,
     s.hud.deathCountdownAnchor.reset();
   } else if (!s.hud.deathCountdownAnchor && camera != nullptr && camera->viewportSize().y > 0.0F) {
     if (const std::optional<glm::vec2> node =
-            s.desc.scene->fighterNodeOnWindow(npcOfFighter(s, own), HpBarNode)) {
+            s.desc.scene->parts().battle.fighterViews.fighterNodeOnWindow(npcOfFighter(s, own),
+                                                                          HpBarNode)) {
       s.hud.deathCountdownAnchor = screens::deathCountdownAnchorOf(
           {.x = node->x, .y = node->y}, static_cast<double>(camera->viewportSize().x) /
                                             static_cast<double>(camera->viewportSize().y));
@@ -276,8 +281,9 @@ void anchorFinisherGauge(BattleScreenState& s, const render::MapCamera* camera,
     const float lift =
         static_cast<float>((row != nullptr ? row->height : 0) + screens::FinisherGaugeLift);
     if (const std::optional<glm::vec2> point =
-            s.desc.scene->worldToWindowFraction({static_cast<float>(partner.position.x), lift,
-                                                 static_cast<float>(partner.position.z)})) {
+            s.desc.scene->parts().view.camera.worldToWindowFraction(
+                {static_cast<float>(partner.position.x), lift,
+                 static_cast<float>(partner.position.z)})) {
       s.hud.finisherGaugeCorner = screens::finisherGaugeCornerOf(
           {.x = point->x, .y = point->y}, static_cast<double>(camera->viewportSize().x) /
                                               static_cast<double>(camera->viewportSize().y));
@@ -288,7 +294,8 @@ void anchorFinisherGauge(BattleScreenState& s, const render::MapCamera* camera,
 } // namespace
 
 void publishHpBars(BattleScreenState& s) {
-  const render::MapCamera* camera = s.desc.scene != nullptr ? s.desc.scene->camera() : nullptr;
+  const render::MapCamera* camera =
+      s.desc.scene != nullptr ? s.desc.scene->parts().view.camera.camera() : nullptr;
   const std::vector<screens::EnemyHpBar> bars = enemyHpBarsOf(s, camera);
   const std::vector<screens::PlayerMarker> markers = playerMarkersOf(s, camera);
   const game::battle::FighterId own = s.coop.localFighter.value_or(game::battle::PartnerId);
@@ -302,7 +309,7 @@ void publishHpBars(BattleScreenState& s) {
   if (s.fight.battle && camera != nullptr && camera->viewportSize().y > 0.0F) {
     stunAspect = static_cast<double>(camera->viewportSize().x) /
                  static_cast<double>(camera->viewportSize().y);
-    for (const glm::vec2 foot : s.desc.scene->stunSignsOnWindow()) {
+    for (const glm::vec2 foot : s.desc.scene->parts().battle.fighterViews.stunSignsOnWindow()) {
       stunSigns.push_back({.x = foot.x, .y = foot.y});
     }
   }

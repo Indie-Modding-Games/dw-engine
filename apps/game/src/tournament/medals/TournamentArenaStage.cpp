@@ -8,6 +8,7 @@
 #include "arena_letters.hpp"
 #include "arena_lighting.hpp"
 #include "arena_view.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "place_command.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"
@@ -16,8 +17,9 @@
 namespace dwe::app {
 namespace {
 
-void placeCharacter(FieldScene& scene, Placement::Who who, glm::vec2 ground, float yaw) {
-  scene.place(Placement{.who = who, .npc = 0, .ground = ground, .yaw = yaw, .clip = {}});
+void placeCharacter(FieldFeature& scene, Placement::Who who, glm::vec2 ground, float yaw) {
+  scene.parts().actors.mapNpcActors.place(
+      Placement{.who = who, .npc = 0, .ground = ground, .yaw = yaw, .clip = {}});
 }
 
 // The arena's stage seen from `eye` toward `target`.
@@ -37,7 +39,7 @@ FieldStage arenaStage(const TournamentParts& parts, glm::vec3 eye, glm::vec3 tar
 
 } // namespace
 
-void enterArena(TournamentParts& parts, FieldScene& scene) {
+void enterArena(TournamentParts& parts, FieldFeature& scene) {
   TournamentArena& arena = parts.arena;
   arena.stage.reset();
   auto found = parts.ports.tournament->arenaStage(scene.field().mapId());
@@ -52,7 +54,7 @@ void enterArena(TournamentParts& parts, FieldScene& scene) {
   arena.partnerBefore = scene.field().partner();
   auto model = assets::AssetId::parse(arena.stage->model);
   if (model) {
-    scene.setProps(*model, {glm::mat4{1.0F}});
+    scene.parts().maps.props.setProps(*model, {glm::mat4{1.0F}});
   }
   // removeMapEntities, ENTITY_TABLE[0]->isOnScreen = 0: the map's characters are gone and the
   // player hidden; it waits where the partner starts, so the partner does not wander off between
@@ -67,15 +69,15 @@ void enterArena(TournamentParts& parts, FieldScene& scene) {
   showArena(parts, scene, parts.show.turnCamera.view());
 }
 
-void leaveArena(TournamentParts& parts, FieldScene& scene) {
+void leaveArena(TournamentParts& parts, FieldFeature& scene) {
   TournamentArena& arena = parts.arena;
-  scene.clearStageFighters();
+  scene.parts().battle.stageFighters.clearStageFighters();
   if (!arena.stage) {
     return;
   }
   scene.setStage({});
   if (auto model = assets::AssetId::parse(arena.stage->model)) {
-    scene.setProps(*model, {});
+    scene.parts().maps.props.setProps(*model, {});
   }
   // STD_deinitializeTournament, reinitializeAfterTournament: the map as it was.
   placeCharacter(scene, Placement::Who::Player,
@@ -87,7 +89,7 @@ void leaveArena(TournamentParts& parts, FieldScene& scene) {
   arena.stage.reset();
 }
 
-void showArena(TournamentParts& parts, FieldScene& scene, game::tournament::ArenaPoint partner,
+void showArena(TournamentParts& parts, FieldFeature& scene, game::tournament::ArenaPoint partner,
                game::tournament::ArenaPoint rival) {
   const session::TournamentAdapter::ArenaStage& arena = *parts.arena.stage;
   const game::tournament::ArenaView view =
@@ -101,7 +103,8 @@ void showArena(TournamentParts& parts, FieldScene& scene, game::tournament::Aren
   scene.setStage(stage);
 }
 
-void showArena(TournamentParts& parts, FieldScene& scene, const game::tournament::ShowView& view) {
+void showArena(TournamentParts& parts, FieldFeature& scene,
+               const game::tournament::ShowView& view) {
   FieldStage stage = arenaStage(parts, worldOf(view.eye), worldOf(view.target),
                                 static_cast<float>(view.projection));
   if (parts.show.letters) {
@@ -118,7 +121,7 @@ void showArena(TournamentParts& parts, FieldScene& scene, const game::tournament
   showLetters(parts, scene, view);
 }
 
-void showLetters(TournamentParts& parts, FieldScene& scene,
+void showLetters(TournamentParts& parts, FieldFeature& scene,
                  const game::tournament::ShowView& view) {
   // Which letters show: a match's end's or the champion's title; the others' models pose nothing.
   std::optional<game::tournament::LetterScene> letters;
@@ -139,7 +142,7 @@ void showLetters(TournamentParts& parts, FieldScene& scene,
                   view);
 }
 
-void clearShow(TournamentParts& parts, FieldScene& scene) {
+void clearShow(TournamentParts& parts, FieldFeature& scene) {
   TournamentShow& show = parts.show;
   if (!show.letters && !show.endCamera && !show.camera && !show.timeUp && !show.view) {
     return;

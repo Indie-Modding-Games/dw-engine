@@ -14,7 +14,8 @@
 #include <utility>
 
 #include "condition_point.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -85,7 +86,7 @@ std::vector<FighterFigure> fighterFiguresOf(const game::battle::BattleState& sta
   return figures;
 }
 
-void showBattleEffects(FieldScene& scene, const session::BattleEffects* effects, bool fighting,
+void showBattleEffects(FieldFeature& scene, const session::BattleEffects* effects, bool fighting,
                        std::uint64_t frames) {
   std::vector<SceneEffect> shown;
   if (effects != nullptr) {
@@ -95,21 +96,22 @@ void showBattleEffects(FieldScene& scene, const session::BattleEffects* effects,
                        .palettes = effects->palettesOf(draw.slot)});
     }
   }
-  scene.setEffects(std::move(shown), frames);
-  scene.setMapLayerHidden(fighting && effects != nullptr && effects->mapHidden());
+  scene.parts().techniques.techniqueEffects.setEffects(std::move(shown), frames);
+  scene.parts().view.camera.setMapLayerHidden(fighting && effects != nullptr &&
+                                              effects->mapHidden());
 }
 
-void showBattleStatus(FieldScene& scene, const game::battle::Battle* battle,
+void showBattleStatus(FieldFeature& scene, const game::battle::Battle* battle,
                       const assets::DigimonTable* species, std::span<const std::int32_t> enemyNpcs,
                       const ShotColumns* shotColumns) {
   if (battle == nullptr) {
-    scene.setStatusVisuals(std::nullopt, {});
-    scene.setHitParticles(std::nullopt);
-    scene.setFlattenedShots({});
+    scene.parts().battle.battleVisuals.setStatusVisuals(std::nullopt, {});
+    scene.parts().battle.battleVisuals.setHitParticles(std::nullopt);
+    scene.parts().battle.battleVisuals.setFlattenedShots({});
     return;
   }
   const game::battle::BattleState& state = battle->state();
-  std::vector<FieldScene::ShotSprite> shots;
+  std::vector<ShotSprite> shots;
   for (const std::optional<game::battle::FlattenedShot>& shot : state.flattenedShots) {
     if (!shot || shot->attacker >= state.fighters.size() || shotColumns == nullptr) {
       continue;
@@ -128,10 +130,10 @@ void showBattleStatus(FieldScene& scene, const game::battle::Battle* battle,
          .facing = glm::length(facing) > 0.0F ? glm::normalize(facing) : glm::vec2{0.0F, 1.0F},
          .column = column->second});
   }
-  scene.setFlattenedShots(std::move(shots));
-  std::vector<FieldScene::StatusBody> bodies;
+  scene.parts().battle.battleVisuals.setFlattenedShots(std::move(shots));
+  std::vector<StatusBody> bodies;
   for (std::size_t id = 0; id < state.fighters.size(); ++id) {
-    FieldScene::StatusBody body;
+    StatusBody body;
     if (id > 0) {
       if (id > enemyNpcs.size()) {
         break;
@@ -156,8 +158,8 @@ void showBattleStatus(FieldScene& scene, const game::battle::Battle* battle,
     }
     bodies.push_back(body);
   }
-  scene.setStatusVisuals(battle->statusVisuals(), std::move(bodies));
-  scene.setHitParticles(battle->hitParticles());
+  scene.parts().battle.battleVisuals.setStatusVisuals(battle->statusVisuals(), std::move(bodies));
+  scene.parts().battle.battleVisuals.setHitParticles(battle->hitParticles());
 }
 
 } // namespace dwe::app

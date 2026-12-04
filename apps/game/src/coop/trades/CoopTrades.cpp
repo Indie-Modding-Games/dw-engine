@@ -14,6 +14,7 @@
 #include <variant>
 
 #include "coop/bridge/CoopGameplayBridge.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -238,15 +239,16 @@ void changeOffer(CoopTradeState& s, std::string_view item, std::int32_t step) {
 }
 
 std::optional<coop::PlayerId> nearest(const CoopTradeState& s, const PlaySession& play) {
-  const FieldScene& scene = play.scene();
+  const FieldFeature& scene = play.scene();
   const auto own = scene.field().player();
+  const CoopViews& views = scene.parts().coop.coopViews;
   std::optional<coop::PlayerId> best;
   float bestDistance = CoopTradeReach;
-  for (const game::field::PlayerId id : scene.coopPlayers()) {
+  for (const game::field::PlayerId id : views.coopPlayers()) {
     if (s.party && id == s.party->self()) {
       continue;
     }
-    const auto pose = scene.coopDrawnPose(id);
+    const auto pose = views.coopDrawnPose(id);
     if (!pose) {
       continue;
     }

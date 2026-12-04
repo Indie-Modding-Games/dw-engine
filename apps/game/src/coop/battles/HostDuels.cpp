@@ -10,6 +10,7 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/battles/HostBattles.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 // The friendly duels the host runs (coop/duels/CoopDuels.hpp; coop-combat.md, "Friendly duels").
@@ -95,7 +96,7 @@ void endDuel(HostBattleState& s, PlaySession& play, coop::PlayerId starter, coop
   }
   s.duelEnded = ended;
   s.duel.reset();
-  play.scene().setBattlePartner(std::nullopt);
+  play.scene().parts().battle.fighters.setBattlePartner(std::nullopt);
 }
 
 // A duelist commands its own partner and charges its own finisher; no items, cheers or orders.

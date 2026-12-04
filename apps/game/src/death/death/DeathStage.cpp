@@ -14,6 +14,7 @@
 
 #include "core/ui/Messages.hpp"
 #include "death/death/DeathEffects.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -66,7 +67,8 @@ screens::WindowFraction DeathStage::partnerPoint() const {
   if (row != nullptr) {
     middle.y += static_cast<float>(row->height) * PartnerMiddle;
   }
-  const std::optional<glm::vec2> fraction = desc_.scene->worldToWindowFraction(middle);
+  const std::optional<glm::vec2> fraction =
+      desc_.scene->parts().view.camera.worldToWindowFraction(middle);
   if (!fraction) {
     return WindowMiddle;
   }
@@ -78,12 +80,13 @@ void DeathStage::showIris(std::int32_t end, std::int32_t frame) {
   // than the partner (MURD_isDigimonLargerThanIris, DOOA_hasIrisClosed), the partner is drawn over
   // it (MURD_renderDigimon at entry 0x21).
   iris_.clear();
-  FieldScene& scene = *desc_.scene;
-  const std::optional<rhi::TextureId> spot = scene.sceneImage(GlowImageSource);
+  FieldFeature& scene = *desc_.scene;
+  const std::optional<rhi::TextureId> spot =
+      scene.parts().overlays.sceneImages.sceneImage(GlowImageSource);
   if (frame >= IrisUntil || !spot) {
     return;
   }
-  const render::MapCamera& map = scene.mapCamera();
+  const render::MapCamera& map = scene.parts().view.camera.mapCamera();
   const ScenePrimFrame prims{
       .view = map.view(), .projection = map.projection(), .pixelScale = map.scale()};
   const float height = partnerHeight();
@@ -114,9 +117,9 @@ void DeathStage::showIris(std::int32_t end, std::int32_t frame) {
 
 void DeathStage::showEffects(DeathEffects& effects, float focalLength) {
   // The body's bones the effects draw as wireframe are not drawn by the field.
-  FieldScene& scene = *desc_.scene;
+  FieldFeature& scene = *desc_.scene;
   stage_.partnerHiddenBones = 0;
-  const EvolutionBody& body = scene.partnerBody();
+  const EvolutionBody& body = scene.parts().overlays.sceneImages.partnerBody();
   if (effects.bodyShare() != FullShare) {
     for (std::uint32_t bone = 0; bone < body.boneCount() && bone < BitsPerMask; ++bone) {
       stage_.partnerHiddenBones |= std::uint64_t{1} << bone;
@@ -124,13 +127,13 @@ void DeathStage::showEffects(DeathEffects& effects, float focalLength) {
   }
   stage_.prims.clear();
   show();
-  const render::MapCamera& map = scene.mapCamera();
+  const render::MapCamera& map = scene.parts().view.camera.mapCamera();
   DeathView view{
       .frame = {.view = map.view(), .projection = map.projection(), .pixelScale = map.scale()},
       .focalLength = map.desc().focalLength,
-      .white = scene.whiteTexture(),
-      .glow = scene.sceneImage(GlowImageSource),
-      .spark = scene.sceneImage(SparkImageSource)};
+      .white = scene.parts().overlays.sceneImages.whiteTexture(),
+      .glow = scene.parts().overlays.sceneImages.sceneImage(GlowImageSource),
+      .spark = scene.parts().overlays.sceneImages.sceneImage(SparkImageSource)};
   if (stage_.camera) {
     view.frame.view = stage_.camera->view;
     view.frame.projection = stage_.camera->projection;
@@ -144,7 +147,7 @@ void DeathStage::showEffects(DeathEffects& effects, float focalLength) {
 
 std::optional<scene::Entity> DeathStage::wakeHost() const {
   // ENTITY_TABLE[2]: the map's first character.
-  const auto& npcs = desc_.scene->map().npcs;
+  const auto& npcs = desc_.scene->queries().map().npcs;
   if (npcs.empty()) {
     return std::nullopt;
   }
@@ -174,7 +177,7 @@ void DeathStage::enterWakeMap(std::int32_t map, std::int32_t exit) {
   // dooa.c:357 then calls setSomeDyingState (tamer state 6, partner state 8 sub state 2, the
   // camera put): the scene or the story's script already holds the player and the camera.
   core::logDebug("[port:death] changeToDeathMap (map.c:5420): map={} exit={}", map, exit);
-  if (auto entered = desc_.scene->enterOriginalMap(map, exit); !entered) {
+  if (auto entered = desc_.scene->parts().maps.mapEntry.enterOriginalMap(map, exit); !entered) {
     core::logWarning(
         "{}", core::formatMessage(messages::WakeMapNotEntered, map, entered.error().message));
   }

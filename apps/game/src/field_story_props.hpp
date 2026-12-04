@@ -22,7 +22,7 @@ class StoryScenes;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 class BossArrivalScene;
 
 // The app's side of the story's props (session/story_props.hpp): it draws the Drill Tunnel's dirt
@@ -40,7 +40,7 @@ class BossArrivalScene;
 class FieldStoryProps {
 public:
   // The scene must outlive this object.
-  explicit FieldStoryProps(FieldScene& scene);
+  explicit FieldStoryProps(FieldFeature& scene);
 
   // The species table, for where a character's mood bubble hangs (its condition point); without it
   // no bubble shows.
@@ -74,7 +74,7 @@ private:
   void clearMapParts();
   void advanceLids(double seconds);
 
-  FieldScene* scene_;
+  FieldFeature* scene_;
   std::string mapId_;
   // What the story asked for on this map; nothing until it loads them.
   std::optional<std::int32_t> cartModel_;

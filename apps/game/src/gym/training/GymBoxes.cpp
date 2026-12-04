@@ -10,7 +10,8 @@
 #include <format>
 #include <string>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -36,10 +37,10 @@ constexpr std::int32_t BoxCloseSound = 1;
 constexpr double ScreenLines = 240.0;
 constexpr double Middle = 0.5;
 
-std::optional<game::gym::Point> pixelsFromMiddle(const FieldScene& scene,
+std::optional<game::gym::Point> pixelsFromMiddle(const FieldFeature& scene,
                                                  std::optional<glm::vec2> fraction) {
   // getEntityScreenPos and worldPosToScreenPos: the original's pixels from the screen's middle.
-  const render::MapCamera* camera = scene.camera();
+  const render::MapCamera* camera = scene.parts().view.camera.camera();
   if (camera == nullptr || !fraction || camera->viewportSize().y <= 0.0F) {
     return std::nullopt;
   }
@@ -58,8 +59,8 @@ game::gym::BoxRect machineOnScreen(const GymScreenDesc& desc, const game::gym::C
   if (run == nullptr || !run->course().machine) {
     return square;
   }
-  const std::optional<glm::vec2> point =
-      desc.scene->worldToWindowFraction(session::gymWorldOf(*run->course().machine, 0.0F));
+  const std::optional<glm::vec2> point = desc.scene->parts().view.camera.worldToWindowFraction(
+      session::gymWorldOf(*run->course().machine, 0.0F));
   if (const auto at = pixelsFromMiddle(*desc.scene, point)) {
     square.x += at->x;
     square.y += at->z;
@@ -73,7 +74,8 @@ game::gym::BoxRect partnerOnScreen(const GymScreenDesc& desc) {
   game::gym::BoxRect square{
       .x = -GrowFromHalf, .y = -GrowFromHalf, .w = 2 * GrowFromHalf, .h = 2 * GrowFromHalf};
   if (const auto at = pixelsFromMiddle(
-          *desc.scene, desc.scene->fighterNodeOnWindow(std::nullopt, PartnerNode))) {
+          *desc.scene,
+          desc.scene->parts().battle.fighterViews.fighterNodeOnWindow(std::nullopt, PartnerNode))) {
     square.x += at->x;
     square.y += at->z;
   }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <FieldQueries.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/input/input_state.hpp>
@@ -12,7 +13,6 @@
 
 #include "TradeVisit.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
-#include "field_scene.hpp"
 
 namespace dwe::app {
 
@@ -45,7 +45,7 @@ public:
   [[nodiscard]] bool active() const { return visit_.phase != TradePhase::Closed; }
   // Takes the story's TradeShop screen, with the trader the operand (variable 254) names on the
   // map; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const features::field::FieldQueries& field);
   // One trade_action of the document (up, down, confirm, cancel and the amount's buttons).
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends.

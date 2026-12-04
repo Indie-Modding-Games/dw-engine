@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -35,7 +35,7 @@ public:
   explicit MoneyBoxScreen(MoneyBoxScreenDesc desc);
 
   // Takes the story's MoneyBox and CloseTextBox screens; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const FieldFeature& scene);
   [[nodiscard]] bool shown() const { return shown_; }
   void close();
 

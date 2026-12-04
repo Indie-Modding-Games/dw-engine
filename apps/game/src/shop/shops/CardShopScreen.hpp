@@ -1,5 +1,6 @@
 #pragma once
 
+#include <FieldQueries.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/session/card_shop.hpp>
@@ -14,7 +15,6 @@
 
 #include "CardShopMenu.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
-#include "field_scene.hpp"
 
 namespace dwe::app {
 
@@ -43,7 +43,7 @@ public:
   // Whether a menu is open: the field, the game time and the game's menu wait meanwhile.
   [[nodiscard]] bool active() const { return menu_.phase != CardShopPhase::Closed; }
   // Takes the story's CardBuy, CardSell and CardPacks screens; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const features::field::FieldQueries& field);
   // The document's button (card_shop_action) while a menu is open.
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends; in the amount box the

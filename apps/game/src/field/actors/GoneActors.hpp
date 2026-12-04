@@ -12,7 +12,7 @@ namespace dwe::app {
 // the NPCs the field holds, but an NPC can leave the map while the field does not tick: the battle
 // takes off the NPCs that ran off once its intro ends (battle_setup.c:316, scriptUnloadEntity
 // clears their entity slot), so until the field ticks again their actors stand for nothing, and
-// whoever walks the list first (FieldScene::releaseFighters at the battle's end) drops them.
+// whoever walks the list first (FieldFighters::releaseFighters at the battle's end) drops them.
 template <typename Actor, typename Gone>
 void dropGoneActors(std::vector<std::unique_ptr<Actor>>& actors, const scene::World& world,
                     Gone&& gone) {

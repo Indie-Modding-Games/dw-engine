@@ -10,7 +10,8 @@
 #include <span>
 
 #include "CurlingStones.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -23,7 +24,7 @@ constexpr std::int32_t ThrowerPlayer = 0;
 constexpr std::int32_t ThrowerOpponent = 1;
 constexpr std::int32_t ThrowerPartner = 2;
 
-std::optional<scene::Entity> characterOf(const FieldScene& scene, std::int32_t who) {
+std::optional<scene::Entity> characterOf(const FieldFeature& scene, std::int32_t who) {
   const game::field::Field& field = scene.field();
   switch (who) {
   case ThrowerPlayer:
@@ -47,7 +48,7 @@ std::optional<game::curling::Point> rinkPoint(std::optional<glm::vec3> point) {
 }
 
 // tickCameraMoveTo: the map's camera to the point, at once here.
-void moveCamera(FieldScene& scene, std::int32_t x, std::int32_t z) {
+void moveCamera(FieldFeature& scene, std::int32_t x, std::int32_t z) {
   game::field::Field& field = scene.field();
   const glm::vec3 ground = field.player().position;
   const glm::vec3 to = curlingWorldPoint(x, z, ground.y);
@@ -56,13 +57,13 @@ void moveCamera(FieldScene& scene, std::int32_t x, std::int32_t z) {
 
 } // namespace
 
-void CurlingStage::begin(FieldScene& scene) {
+void CurlingStage::begin(FieldFeature& scene) {
   shownRings_ = UnknownRings;
   showCurlingStones(scene, curling_->match());
   showRings(scene, 0);
 }
 
-void CurlingStage::apply(FieldScene& scene, const CurlingEvent& event) {
+void CurlingStage::apply(FieldFeature& scene, const CurlingEvent& event) {
   switch (event.kind) {
   case CurlingEvent::Kind::Camera:
     moveCamera(scene, event.a, event.b);
@@ -83,24 +84,26 @@ void CurlingStage::apply(FieldScene& scene, const CurlingEvent& event) {
   }
 }
 
-void CurlingStage::placeHands(FieldScene& scene) {
+void CurlingStage::placeHands(FieldFeature& scene) {
   const game::curling::Match* match = curling_->match();
   if (match == nullptr) {
     return;
   }
   const game::field::Field& field = scene.field();
-  const auto player = rinkPoint(scene.entityNodePoint(field.playerEntity(), CurlingPlayerHandNode));
+  const auto player = rinkPoint(
+      scene.parts().actors.actorPoses.entityNodePoint(field.playerEntity(), CurlingPlayerHandNode));
   // The first opponent holds its stone beside it on the ground (Match::placeHeldStone).
   std::optional<game::curling::Point> opponent;
   const auto rival = field.npcs().entityOf(CurlingOpponentScriptId);
   if (rival && match->opponent() == game::curling::Opponent::MetalMamemon) {
-    opponent = rinkPoint(scene.entityNodePoint(*rival, CurlingSecondOpponentHandNode));
+    opponent = rinkPoint(
+        scene.parts().actors.actorPoses.entityNodePoint(*rival, CurlingSecondOpponentHandNode));
   }
   curling_->setHands(player.value_or(game::curling::PlayerMark),
                      opponent.value_or(game::curling::OpponentMark));
 }
 
-void CurlingStage::faceCharacters(FieldScene& scene) const {
+void CurlingStage::faceCharacters(FieldFeature& scene) const {
   const game::curling::Match* match = curling_->match();
   if (match == nullptr) {
     return;
@@ -108,12 +111,12 @@ void CurlingStage::faceCharacters(FieldScene& scene) const {
   for (const std::int32_t who : {ThrowerPlayer, ThrowerOpponent, ThrowerPartner}) {
     const std::optional<std::int32_t> facing = match->facing(static_cast<std::size_t>(who));
     if (const std::optional<scene::Entity> entity = characterOf(scene, who); entity && facing) {
-      scene.setEntityYaw(*entity, assets::yawFromOriginal(*facing));
+      scene.parts().actors.actorPoses.setEntityYaw(*entity, assets::yawFromOriginal(*facing));
     }
   }
 }
 
-void CurlingStage::show(FieldScene& scene) {
+void CurlingStage::show(FieldFeature& scene) {
   const game::curling::Match* match = curling_->match();
   showCurlingStones(scene, match);
   if (match != nullptr) {
@@ -121,17 +124,17 @@ void CurlingStage::show(FieldScene& scene) {
   }
 }
 
-void CurlingStage::end(FieldScene& scene) {
+void CurlingStage::end(FieldFeature& scene) {
   showRings(scene, 0);
   clearCurlingStones(scene);
 }
 
-void CurlingStage::scroll(FieldScene& scene, std::int32_t dx, std::int32_t dy) {
+void CurlingStage::scroll(FieldFeature& scene, std::int32_t dx, std::int32_t dy) {
   // moveCameraByOffset: the view moves by background pixels and stays inside the background
   // (cameraIsAtEdge keeps cameraX in [0, width - 320]); the held camera moves to the ground point
   // that ends up in the centre.
   game::field::Field& field = scene.field();
-  const render::MapCamera& camera = scene.mapCamera();
+  const render::MapCamera& camera = scene.parts().view.camera.mapCamera();
   const glm::vec3 focus = field.scriptCamera().value_or(field.player().position);
   const std::optional<render::BackgroundPoint> at = camera.projectToBackground(focus);
   if (!at) {
@@ -146,7 +149,7 @@ void CurlingStage::scroll(FieldScene& scene, std::int32_t dx, std::int32_t dy) {
   }
 }
 
-void CurlingStage::showRings(FieldScene& scene, std::uint32_t lit) {
+void CurlingStage::showRings(FieldFeature& scene, std::uint32_t lit) {
   // KAR_updateRingMarkers: setMapObjectsFlag shows a lit ring's objects and hides the others.
   if (lit == shownRings_) {
     return;
@@ -155,13 +158,14 @@ void CurlingStage::showRings(FieldScene& scene, std::uint32_t lit) {
   for (std::size_t ring = 0; ring < rings.size(); ++ring) {
     const bool shown = ((lit >> ring) & 1U) != 0;
     for (const std::int32_t object : rings[ring].objects) {
-      scene.setMapObjectFlag(object, shown ? 0 : assets::MapObjectInstance::HiddenFlag);
+      scene.parts().maps.mapObjectModels.setMapObjectFlag(
+          object, shown ? 0 : assets::MapObjectInstance::HiddenFlag);
     }
   }
   shownRings_ = lit;
 }
 
-void CurlingStage::animate(FieldScene& scene, std::int32_t who, std::int32_t animation) {
+void CurlingStage::animate(FieldFeature& scene, std::int32_t who, std::int32_t animation) {
   // startAnimation on the throwers and the partner, held by the routine's script as the story's
   // clips are: the player and the partner until the script lets go, the opponent until its
   // animation goes back to 0 (StoryStage::animate).

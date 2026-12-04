@@ -19,6 +19,7 @@
 #include "autotest/StepNames.hpp"
 #include "common.hpp"
 #include "core/ui/Messages.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -72,7 +73,7 @@ std::optional<std::string> storySettingText(const game::story::StoryState& story
   return value ? std::optional<std::string>{std::to_string(*value)} : std::nullopt;
 }
 
-std::optional<std::string> fieldNpcText(const FieldScene& scene, std::string_view name) {
+std::optional<std::string> fieldNpcText(const FieldFeature& scene, std::string_view name) {
   if (!name.starts_with(FieldNpcSetting)) {
     return std::nullopt;
   }
@@ -173,7 +174,7 @@ bool hasCondition(const AutotestCondition& until) {
 }
 
 // The parts of the condition on the field, which only hold while a game is played.
-std::string unmetInField(const FieldScene& scene, const AutotestCondition& until) {
+std::string unmetInField(const FieldFeature& scene, const AutotestCondition& until) {
   const game::field::Field& field = scene.field();
   const glm::vec3 player = field.player().position;
   if (until.mapNameShown) {
@@ -191,8 +192,10 @@ std::string unmetInField(const FieldScene& scene, const AutotestCondition& until
                                             player.z - until.playerNear->y) > until.playerRadius) {
     return std::format("the player is not within {:.0f} of ({:.0f}, {:.0f})", until.playerRadius,
                        until.playerNear->x, until.playerNear->y);
-  } else if (until.partnerModel && scene.partnerModel().str() != *until.partnerModel) {
-    return std::format("the partner is drawn as {}, not {}", scene.partnerModel().str(),
+  } else if (until.partnerModel &&
+             scene.parts().actors.speciesModels.partnerModel().str() != *until.partnerModel) {
+    return std::format("the partner is drawn as {}, not {}",
+                       scene.parts().actors.speciesModels.partnerModel().str(),
                        *until.partnerModel);
   }
   return {};
@@ -250,7 +253,7 @@ bool inRange(std::string_view text, AutotestRange range) {
          number <= range.high;
 }
 
-std::string whereThePlayerIs(const FieldScene* scene) {
+std::string whereThePlayerIs(const FieldFeature* scene) {
   if (scene == nullptr) {
     return "at the title screen";
   }

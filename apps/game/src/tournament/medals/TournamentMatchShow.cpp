@@ -7,6 +7,7 @@
 #include "arena_letters.hpp"
 #include "arena_view.hpp"
 #include "battle/screen/BattleScreen.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_match_screen.hpp"
@@ -35,7 +36,7 @@ void playIntroSong(const TournamentParts& parts, std::int32_t turn) {
   session->music()->playSong({.font = *arena->musicFont, .track = track});
 }
 
-void introFrame(TournamentParts& parts, FieldScene& scene, bool confirm,
+void introFrame(TournamentParts& parts, FieldFeature& scene, bool confirm,
                 TournamentMatchView& shown) {
   TournamentShow& show = parts.show;
   game::tournament::MatchIntro& intro = *show.intro;
@@ -50,14 +51,15 @@ void introFrame(TournamentParts& parts, FieldScene& scene, bool confirm,
   for (std::size_t i = 0; i < 2; ++i) {
     const game::tournament::MatchIntro::Figure& figure = intro.figure(i);
     const game::battle::Point ground = battlePointOf(figure.position);
-    scene.holdFighter(i == 0 ? std::nullopt : std::optional{TournamentRivalFighter},
-                      FighterFigure{.x = static_cast<float>(ground.x),
-                                    .z = static_cast<float>(ground.z),
-                                    .yaw = assets::yawFromOriginal(figure.yaw),
-                                    .clip = figure.clip,
-                                    .starts = figure.starts});
+    scene.parts().battle.fighters.holdFighter(
+        i == 0 ? std::nullopt : std::optional{TournamentRivalFighter},
+        FighterFigure{.x = static_cast<float>(ground.x),
+                      .z = static_cast<float>(ground.z),
+                      .yaw = assets::yawFromOriginal(figure.yaw),
+                      .clip = figure.clip,
+                      .starts = figure.starts});
   }
-  scene.runFighters(TournamentShowFrameSeconds);
+  scene.parts().battle.fighters.runFighters(TournamentShowFrameSeconds);
   show.view = intro.view();
   if (!intro.done()) {
     const std::string& name = intro.turn() == 0 ? show.partnerName : show.rivalName;
@@ -211,7 +213,7 @@ void fightFrame(TournamentShow& show, BattleScreen& battle, bool confirm,
 
 } // namespace
 
-void showFrame(TournamentParts& parts, BattleScreen& battle, FieldScene& scene, bool confirm) {
+void showFrame(TournamentParts& parts, BattleScreen& battle, FieldFeature& scene, bool confirm) {
   TournamentShow& show = parts.show;
   if (parts.champion.show) {
     if (!parts.champion.show->done()) {

@@ -8,6 +8,7 @@
 
 #include "core/ui/Messages.hpp"
 #include "death/death/DeathSteps.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -33,10 +34,10 @@ void swapInBaby(DeathParts& parts) {
   // reincarnatePartner: the new baby at the map's origin; the scenery and the player come back
   // from black.
   const DeathRun& run = parts.run;
-  FieldScene& scene = *parts.stage.desc().scene;
+  FieldFeature& scene = *parts.stage.desc().scene;
   core::logDebug("[port:death] reincarnatePartner (dooa.c:1103): draw {}", run.baby);
   if (!run.baby.empty()) {
-    if (auto shown = scene.showPartnerSpecies(run.baby); !shown) {
+    if (auto shown = scene.parts().actors.speciesModels.showPartnerSpecies(run.baby); !shown) {
       core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown, run.baby,
                                                  shown.error().message));
     }
@@ -77,7 +78,7 @@ void stepRebirth(DeathParts& parts) {
   // baby (doo2.c).
   DeathRun& run = parts.run;
   DeathStage& stage = parts.stage;
-  FieldScene& scene = *stage.desc().scene;
+  FieldFeature& scene = *stage.desc().scene;
   const game::partner::DeathScene& rules = run.rules.death;
   if (run.reached(1) && run.baby.empty()) {
     pickEgg(parts);
@@ -102,9 +103,10 @@ void stepRebirth(DeathParts& parts) {
   }
   if (run.reached(rules.shownFrame)) {
     stage.stage() = {};
-    scene.playPartnerClip(rules.clips.reborn);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(rules.clips.reborn);
   }
-  parts.effects.rebirthStep(run.frame, run.eggSlot, scene.sceneModelFaces(EggModel));
+  parts.effects.rebirthStep(run.frame, run.eggSlot,
+                            scene.parts().overlays.sceneImages.sceneModelFaces(EggModel));
   parts.effects.tickObjects();
   // Each egg piece that breaks plays the sparkle (DOOA_tickRebirth: playSound(8, 7)).
   for (std::int32_t piece = parts.effects.takePieceBreaks(); piece > 0; --piece) {
@@ -112,7 +114,7 @@ void stepRebirth(DeathParts& parts) {
   }
   stage.showEffects(parts.effects, parts.camera.focal());
   if (run.reached(rules.finishFrame)) {
-    scene.playPartnerClip(rules.clips.finish);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(rules.clips.finish);
     run.waitFrames = 0;
     run.setPhase(DeathPhase::RebirthFinish);
   }

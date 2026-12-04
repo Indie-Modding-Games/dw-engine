@@ -25,7 +25,8 @@ constexpr std::int32_t Yes = 0;
 
 MeritShopScreen::MeritShopScreen(MeritShopScreenDesc desc) : desc_(desc) {}
 
-bool MeritShopScreen::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool MeritShopScreen::take(const session::StoryScreenRequest& request,
+                           const features::field::FieldQueries& field) {
   if (request.screen != session::StoryScreen::MeritShop) {
     return false;
   }
@@ -36,12 +37,12 @@ bool MeritShopScreen::take(const session::StoryScreenRequest& request, const Fie
   // openMeritShop reads the keeper from variable 254 (showMapHeadTextbox): the map's NPC with that
   // script id, by its species.
   visit_.keeperSpecies.clear();
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : field.map().npcs) {
     if (npc.scriptId == request.first && npc.digimon) {
       visit_.keeperSpecies = *npc.digimon;
     }
   }
-  visit_.mapId = scene.map().id;
+  visit_.mapId = field.map().id;
   visit_.list = {};
   visit_.choice = 0;
   visit_.card.reset();

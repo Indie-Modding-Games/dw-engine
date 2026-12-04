@@ -58,11 +58,11 @@ private:
 blendEffects(std::span<const SceneEffect> from, std::span<const SceneEffect> to, float progress);
 
 // A held fighter's clip between two ticks. The battle's clips run on by whole ticks
-// (FieldScene::runFighters), 60 a second, so at a higher display rate the fighters' bodies step
+// (FieldFighters::runFighters), 60 a second, so at a higher display rate the fighters' bodies step
 // from pose to pose. This draws the clip at the time between the last two ticks', one tick behind
 // as Field::drawnPose. Only the clip's time is mixed, inside the clip it plays now: a new clip, or
 // the same one started over, is drawn from its own start, never blended with the last one. The
-// player keeps the tick's time and pose, which the battle reads (FieldScene::fighterPose,
+// player keeps the tick's time and pose, which the battle reads (FighterViews::fighterPose,
 // fighterPlayedThrough).
 class ClipTween {
 public:

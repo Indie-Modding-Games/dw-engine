@@ -9,7 +9,8 @@
 #include <numbers>
 
 #include "evolution/scene/EvolutionPrims.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -20,8 +21,8 @@ float progress(std::int32_t from, std::int32_t to, std::int32_t frame) {
 
 } // namespace
 
-void EvolutionCamera::captureMap(const FieldScene& scene) {
-  const render::MapCamera& map = scene.mapCamera();
+void EvolutionCamera::captureMap(const FieldFeature& scene) {
+  const render::MapCamera& map = scene.parts().view.camera.mapCamera();
   map_ = {.eye = map.desc().eye,
           .target = map.desc().target,
           .projection = map.projection(),
@@ -32,7 +33,8 @@ void EvolutionCamera::captureMap(const FieldScene& scene) {
   recentre_ = 0.0F;
 }
 
-void EvolutionCamera::close(const EvolutionRun& run, EvolutionSize size, const FieldScene& scene) {
+void EvolutionCamera::close(const EvolutionRun& run, EvolutionSize size,
+                            const FieldFeature& scene) {
   const game::evolution::EvolutionSceneRules& sceneRules = run.rules;
   const game::evolution::EvolutionSceneCamera& rules = sceneRules.camera;
   const std::int32_t frame = run.frame;
@@ -61,13 +63,13 @@ void EvolutionCamera::close(const EvolutionRun& run, EvolutionSize size, const F
 }
 
 void EvolutionCamera::turn(std::int32_t step, const EvolutionRun& run, EvolutionSize size,
-                           const FieldScene& scene) {
+                           const FieldFeature& scene) {
   orbitAngle_ += step;
   camera_ = orbitAt(run.rules.camera, size, scene);
 }
 
 EvolutionOrbit EvolutionCamera::orbitAt(const game::evolution::EvolutionSceneCamera& rules,
-                                        EvolutionSize size, const FieldScene& scene) const {
+                                        EvolutionSize size, const FieldFeature& scene) const {
   // EVL_calculateCameraVectors (evl.c:834) in the original's axes (Y down), turned into world
   // space: the camera looks at half the partner's height from its root, from `distance` away at the
   // orbit angle plus the partner's facing, raised by rise plus twice the height.
@@ -85,8 +87,8 @@ EvolutionOrbit EvolutionCamera::orbitAt(const game::evolution::EvolutionSceneCam
   return {.eye = target + offset + rise, .target = target};
 }
 
-void EvolutionCamera::show(FieldStage& stage, const FieldScene& scene) const {
-  const render::MapCamera& map = scene.mapCamera();
+void EvolutionCamera::show(FieldStage& stage, const FieldFeature& scene) const {
+  const render::MapCamera& map = scene.parts().view.camera.mapCamera();
   const glm::vec2 visible = map.visibleSize();
   const glm::vec2 viewport = map.viewportSize();
   const float fovY = 2.0F * std::atan((visible.y / 2.0F) / focalLength_);

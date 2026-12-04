@@ -19,7 +19,7 @@
 #include "battle_trigger.hpp"
 #include "common.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "flow/title/TitleDocuments.hpp"
 #include "session_start.hpp"
 
@@ -50,7 +50,7 @@ SaveNames namesOf(const assets::VirtualFileSystem& files, const Options& options
   }
   if (auto table = assets::loadMapTable(files)) {
     auto maps = std::make_shared<const assets::MapTable>(std::move(*table));
-    names.map = [maps](std::string_view id) { return mapNameKeyOf(*maps, id); };
+    names.map = [maps](std::string_view id) { return screens::mapNameKeyOf(*maps, id); };
   }
   return names;
 }

@@ -45,7 +45,8 @@
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -64,22 +65,23 @@ constexpr float RunOffPace = 2.0F;
 constexpr double ExitGuardSeconds = 10.0;
 
 // The battle names the map's NPCs by slot (MapDocument::npcs index): NPCs can share a script id.
-const assets::MapNpc* recordOf(const FieldScene& scene, std::int32_t npc) {
-  const auto& records = scene.map().npcs;
+const assets::MapNpc* recordOf(const FieldFeature& scene, std::int32_t npc) {
+  const auto& records = scene.queries().map().npcs;
   return npc >= 0 && std::cmp_less(npc, records.size()) ? &records[static_cast<std::size_t>(npc)]
                                                         : nullptr;
 }
 
-std::optional<glm::vec3> positionOf(const FieldScene& scene, std::int32_t npc) {
+std::optional<glm::vec3> positionOf(const FieldFeature& scene, std::int32_t npc) {
   return npc >= 0 ? scene.field().npcs().positionAt(static_cast<std::size_t>(npc)) : std::nullopt;
 }
 
-auto npcSlots(const FieldScene& scene) {
-  return std::views::iota(std::int32_t{0}, static_cast<std::int32_t>(scene.map().npcs.size()));
+auto npcSlots(const FieldFeature& scene) {
+  return std::views::iota(std::int32_t{0},
+                          static_cast<std::int32_t>(scene.queries().map().npcs.size()));
 }
 
 // battle_main.c:944 and battle_setup.c:238: a leaver turns toward its record's flee point.
-void faceFleePoint(const FieldScene& scene, Leaver& leaver) {
+void faceFleePoint(const FieldFeature& scene, Leaver& leaver) {
   if (const assets::MapNpc* record = recordOf(scene, leaver.npc); record != nullptr) {
     const glm::vec3 flee = assets::toWorldPosition(record->flee);
     leaver.figure.yaw =
@@ -94,8 +96,8 @@ void walkForward(FighterFigure& figure, float step) {
 }
 
 // Every NPC a battle takes off stays off until the map loads again (isOnMap 0).
-bool unload(FieldScene& scene, std::int32_t npc) {
-  return npc >= 0 && scene.npcs().takeOffUntilReload(static_cast<std::size_t>(npc));
+bool unload(FieldFeature& scene, std::int32_t npc) {
+  return npc >= 0 && scene.field().npcs().takeOffUntilReload(static_cast<std::size_t>(npc));
 }
 
 } // namespace
@@ -105,7 +107,7 @@ namespace battle_steps {
 // map.c: entityIsOffScreen(entity, 0x140, 0xf0): no corner of the box its species' radius and
 // height make around it shows in the window.
 bool offScreen(const BattleScreenState& s, std::int32_t npc, float x, float z) {
-  const FieldScene& scene = *s.desc.scene;
+  const FieldFeature& scene = *s.desc.scene;
   const std::optional<glm::vec3> position = positionOf(scene, npc);
   const assets::MapNpc* record = recordOf(scene, npc);
   if (!position || record == nullptr) {
@@ -116,25 +118,13 @@ bool offScreen(const BattleScreenState& s, std::int32_t npc, float x, float z) {
                                       : nullptr;
   const float radius = row != nullptr ? static_cast<float>(row->radius) : 0.0F;
   const float height = row != nullptr ? static_cast<float>(row->height) : 0.0F;
-  constexpr std::array<std::pair<float, float>, 4> Quadrants{
-      {{1.0F, 1.0F}, {1.0F, -1.0F}, {-1.0F, 1.0F}, {-1.0F, -1.0F}}};
-  for (const float up : {0.0F, height}) {
-    for (const auto& [sideX, sideZ] : Quadrants) {
-      const std::optional<glm::vec2> fraction = scene.worldToWindowFraction(
-          {x + (radius * sideX), position->y + up, z + (radius * sideZ)});
-      if (fraction && fraction->x >= 0.0F && fraction->x <= 1.0F && fraction->y >= 0.0F &&
-          fraction->y <= 1.0F) {
-        return false;
-      }
-    }
-  }
-  return true;
+  return !scene.parts().view.camera.boxOnScreen({x, position->y, z}, radius, height);
 }
 
 std::vector<std::int32_t> npcsOnScreen(const BattleScreenState& s) {
   std::vector<std::int32_t> shown;
   // A stage that hides the map (a tournament arena: removeMapEntities) shows none of its NPCs.
-  if (s.desc.scene == nullptr || s.desc.scene->stage().sceneryHidden) {
+  if (s.desc.scene == nullptr || s.desc.scene->parts().queries.stage().sceneryHidden) {
     return shown;
   }
   for (const std::int32_t npc : npcSlots(*s.desc.scene)) {
@@ -156,7 +146,7 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
   if (s.desc.scene == nullptr || s.desc.species == nullptr || s.desc.battle == nullptr) {
     return joined;
   }
-  const FieldScene& scene = *s.desc.scene;
+  const FieldFeature& scene = *s.desc.scene;
   const game::field::Field& field = scene.field();
   const game::battle::BattleRules& rules = s.desc.battle->rules();
   const bool concave = std::ranges::contains(rules.joining.concaveMaps, field.mapId());
@@ -216,7 +206,9 @@ float walkSpeed(const BattleScreenState& s, std::int32_t npc) {
   if (const auto entity = npc >= 0
                               ? s.desc.scene->field().npcs().entityAt(static_cast<std::size_t>(npc))
                               : std::nullopt) {
-    if (const float speed = s.desc.scene->clipGroundSpeed(*entity, WalkClip); speed > 0.0F) {
+    if (const float speed =
+            s.desc.scene->parts().actors.actorAnimation.clipGroundSpeed(*entity, WalkClip);
+        speed > 0.0F) {
       return speed;
     }
   }
@@ -267,7 +259,7 @@ void startExit(BattleScreenState& s) {
     return;
   }
   for (Leaver& leaver : exit.leavers) {
-    s.desc.scene->holdFighter(leaver.npc, leaver.figure);
+    s.desc.scene->parts().battle.fighters.holdFighter(leaver.npc, leaver.figure);
   }
   s.leave.exit = std::move(exit);
 }
@@ -284,7 +276,7 @@ void startFlight(BattleScreenState& s) {
   // btl.c: handleBattleStart:251/277: an NPC off the screen as the battle starts leaves the map
   // (isOnMap = 0) until the map loads again. A stage that hides the map shows none of its NPCs
   // and keeps them.
-  if (!s.desc.scene->stage().sceneryHidden && !s.coop.npcsMirrored) {
+  if (!s.desc.scene->parts().queries.stage().sceneryHidden && !s.coop.npcsMirrored) {
     std::int32_t gone = 0;
     for (const std::int32_t npc : npcSlots(*s.desc.scene)) {
       if (std::ranges::contains(s.leave.onScreenAtStart, npc) ||
@@ -316,7 +308,7 @@ void startFlight(BattleScreenState& s) {
     leaver.figure.starts = 1;
     leaver.figure.pace = RunOffPace;
     leaver.walking = true;
-    s.desc.scene->holdFighter(npc, leaver.figure);
+    s.desc.scene->parts().battle.fighters.holdFighter(npc, leaver.figure);
     s.leave.fleers.push_back(leaver);
   }
   core::logDebug("[port:battle] BTL_handleBattleIntro (battle_setup.c:237): {} NPCs not fighting "
@@ -346,7 +338,8 @@ std::vector<screens::AngerAnchor> runOffAnchors(const BattleScreenState& s, floa
                                         : nullptr;
     glm::vec3 at = *position;
     at.y += (row != nullptr ? static_cast<float>(row->height) : 0.0F) + lift;
-    const std::optional<glm::vec2> fraction = s.desc.scene->worldToWindowFraction(at);
+    const std::optional<glm::vec2> fraction =
+        s.desc.scene->parts().view.camera.worldToWindowFraction(at);
     anchors.push_back(
         fraction ? screens::AngerAnchor{screens::WindowFraction{.x = fraction->x, .y = fraction->y}}
                  : std::nullopt);
@@ -367,7 +360,7 @@ bool stepFlight(BattleScreenState& s, double seconds) {
     if (!offScreen(s, leaver.npc, leaver.figure.x, leaver.figure.z)) {
       allOff = false;
     }
-    s.desc.scene->holdFighter(leaver.npc, leaver.figure);
+    s.desc.scene->parts().battle.fighters.holdFighter(leaver.npc, leaver.figure);
   }
   if (!allOff && s.leave.fleeSeconds >= ExitGuardSeconds) {
     core::logWarning("{}", core::formatMessage(messages::ExitTimedOut, ExitGuardSeconds));
@@ -393,13 +386,13 @@ void endFlight(BattleScreenState& s) {
 }
 
 void tickExit(BattleScreenState& s, double seconds) {
-  FieldScene& scene = *s.desc.scene;
+  FieldFeature& scene = *s.desc.scene;
   s.leave.exit->seconds += seconds;
   bool allOff = true;
   for (Leaver& leaver : s.leave.exit->leavers) {
     if (!leaver.walking) {
       // battle_main.c:943: the get-up has played (animFlag 1 off) before the walk starts.
-      if (scene.fighterPlayedThrough(leaver.npc, leaver.figure)) {
+      if (scene.parts().battle.fighterViews.fighterPlayedThrough(leaver.npc, leaver.figure)) {
         startWalk(s, leaver);
       }
     } else {
@@ -408,7 +401,7 @@ void tickExit(BattleScreenState& s, double seconds) {
     if (!offScreen(s, leaver.npc, leaver.figure.x, leaver.figure.z)) {
       allOff = false;
     }
-    scene.holdFighter(leaver.npc, leaver.figure);
+    scene.parts().battle.fighters.holdFighter(leaver.npc, leaver.figure);
   }
   if (!allOff && s.leave.exit->seconds < ExitGuardSeconds) {
     return;
@@ -428,8 +421,8 @@ void tickExit(BattleScreenState& s, double seconds) {
 void endExit(BattleScreenState& s) {
   if (s.desc.scene != nullptr) {
     // The player's battle stance gives way to the field's own clips.
-    s.desc.scene->playPlayerSceneClip(std::nullopt);
-    s.desc.scene->releaseFighters(s.fight.fixedFight);
+    s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
+    s.desc.scene->parts().battle.fighters.releaseFighters(s.fight.fixedFight);
     for (const std::int32_t npc : std::exchange(s.leave.onScreenAtStart, {})) {
       const bool enemy = std::ranges::contains(s.fight.enemyNpcs, npc);
       if ((s.fight.fixedFight && enemy) || (s.coop.npcsMirrored && !enemy)) {

@@ -30,8 +30,8 @@
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
+#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "flow/options/NamingBox.hpp"
@@ -120,9 +120,9 @@ bool paused(const PlayParts& parts) {
   return localScreensHoldWorld(open, parts.coop.worldShared) || playing::screenStops(parts);
 }
 
-FieldClock fieldClock(const PlayParts& parts) {
+features::field::FieldClock fieldClock(const PlayParts& parts) {
   const LocalScreens open = playing::localScreens(parts);
-  return fieldClockOf(
+  return features::field::fieldClockOf(
       {.gameMenu = localScreensHoldWorld(
            {.gameMenu = open.gameMenu, .partnerMenu = open.partnerMenu}, parts.coop.worldShared),
        .battle = parts.scenes.battleScreen.active() || parts.coop.coopBattleHold,

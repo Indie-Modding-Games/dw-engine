@@ -32,8 +32,9 @@
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution_notice.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "inventory/field_items/FieldItemsScreen.hpp"
@@ -158,7 +159,7 @@ void applyPlayOptions(PlayParts& parts) {
                                     std::string{coopLevelName(parts.rules.coopLevel)});
   parts.core.scene->field().setGenerousTalk(settings.generousTalk.value_or(false));
   parts.core.scene->field().setExtraToiletsOn(settings.extraToilets.value_or(false));
-  parts.core.scene->showExtraToilets();
+  parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.poopCare->active();
     parts.core.game.systems.poopCare->setEnabled(settings.poopCleanup.value_or(true));

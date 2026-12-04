@@ -9,13 +9,14 @@
 #include <string>
 
 #include "core/ui/Messages.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
 using game::partner::EventKind;
 
 void showPartnerEvents(std::span<const game::partner::PartnerEvent> events,
-                       const session::GameSession& session, FieldScene& scene) {
+                       const session::GameSession& session, FieldFeature& scene) {
   for (const game::partner::PartnerEvent& event : events) {
     switch (event.kind) {
     case EventKind::GotSick:
@@ -24,7 +25,7 @@ void showPartnerEvents(std::span<const game::partner::PartnerEvent> events,
     case EventKind::Evolved:
     case EventKind::Reborn: {
       const std::string species = session.partnerView().species;
-      if (auto shown = scene.showPartnerSpecies(species); !shown) {
+      if (auto shown = scene.parts().actors.speciesModels.showPartnerSpecies(species); !shown) {
         core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown, species,
                                                    shown.error().message));
       }
