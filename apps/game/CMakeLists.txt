@@ -278,6 +278,9 @@ dwe_add_app_core(game_core
         src/flow/options/NamingLetters.cpp
         src/flow/options/NamingEditor.cpp
         src/flow/new_game/NewGameInterview.cpp
+        src/flow/new_game/InterviewScene.cpp
+        src/flow/new_game/InterviewBox.cpp
+        src/flow/new_game/InterviewScript.cpp
         src/new_game_scene_rules.cpp
         src/options.cpp
         src/partner_events.cpp
