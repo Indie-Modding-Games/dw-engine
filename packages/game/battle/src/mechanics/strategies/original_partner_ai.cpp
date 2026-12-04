@@ -169,90 +169,111 @@ private:
     return randomUsableSlot(*view.random, marks);
   }
 
-  // battle_main.c: BTL_selectPartnerMove.
-  static MoveDecision yourCall(const BattleView& view,
-                               const std::array<bool, EquippedSlots>& usable) {
-    const Fighter& self = view.state->fighters.at(view.actor);
+  static bool emptySlot(const Fighter& self, std::size_t slot) {
+    return !self.moves.at(slot).has_value();
+  }
+
+  static const BattleMove& moveIn(const BattleView& view, const Fighter& self, std::size_t slot) {
+    return view.moves->at(*self.moves.at(slot));
+  }
+
+  // The weights of the charge mode: by power, even, or by MP cost.
+  static std::array<std::int32_t, TechniqueSlots>
+  chargeModeWeights(const BattleView& view, const Fighter& self,
+                    const std::array<bool, EquippedSlots>& usable) {
     const PartnerAiRules& rules = view.rules->partnerAi;
     std::array<std::int32_t, TechniqueSlots> weights{};
     Ranking ranking = unsortedRanking();
-    const auto empty = [&](std::size_t slot) { return !self.moves.at(slot).has_value(); };
-    const auto moveIn = [&](std::size_t slot) -> const BattleMove& {
-      return view.moves->at(*self.moves.at(slot));
-    };
-
+    const auto empty = [&](std::size_t slot) { return emptySlot(self, slot); };
     switch (self.chargeMode) {
     case ChargeMode::Aggressive:
       for (std::size_t slot = 0; slot < TechniqueSlots; ++slot) {
-        ranking.values.at(slot) = usable.at(slot) ? moveIn(slot).power : UnrankedHigh;
+        ranking.values.at(slot) = usable.at(slot) ? moveIn(view, self, slot).power : UnrankedHigh;
       }
       sortRanking(ranking, true);
       rankWeights(ranking, rules.powerWeights, usable, empty, rules.emptySlotWeight, weights);
       break;
     case ChargeMode::Normal:
       for (std::size_t slot = 0; slot < TechniqueSlots; ++slot) {
-        if (empty(slot)) {
-          weights.at(slot) += rules.emptySlotWeight;
-        }
-        if (usable.at(slot)) {
-          weights.at(slot) += rules.evenWeight;
-        }
+        weights.at(slot) +=
+            (empty(slot) ? rules.emptySlotWeight : 0) + (usable.at(slot) ? rules.evenWeight : 0);
       }
       break;
     case ChargeMode::Cautious:
       for (std::size_t slot = 0; slot < TechniqueSlots; ++slot) {
-        ranking.values.at(slot) = usable.at(slot) ? moveIn(slot).mpCost : UnrankedLowMp;
+        ranking.values.at(slot) = usable.at(slot) ? moveIn(view, self, slot).mpCost : UnrankedLowMp;
       }
       sortRanking(ranking, false);
       rankWeights(ranking, rules.mpWeights, usable, empty, rules.emptySlotWeight, weights);
       break;
     }
+    return weights;
+  }
 
+  // A cautious fighter low on HP weighs every usable move by its reach, the longest first.
+  static void weighByReach(const BattleView& view, const Fighter& self,
+                           const std::array<bool, EquippedSlots>& usable,
+                           std::array<std::int32_t, TechniqueSlots>& weights) {
+    Ranking reach = unsortedRanking();
+    for (std::size_t other = 0; other < TechniqueSlots; ++other) {
+      reach.values.at(other) = usable.at(other)
+                                   ? static_cast<std::int32_t>(std::min<std::int64_t>(
+                                         moveIn(view, self, other).distanceSquared, INT32_MAX))
+                                   : UnrankedHigh;
+    }
+    sortRanking(reach, true);
+    for (std::size_t place = 0; place < TechniqueSlots; ++place) {
+      const std::size_t key = reach.keys.at(place);
+      if (!emptySlot(self, key) && usable.at(key)) {
+        weights.at(key) = view.rules->partnerAi.reachWeights.at(reach.ranks.at(place));
+      }
+    }
+  }
+
+  // An area move: worth more against a crowd, or the reach decides for a cautious fighter low on
+  // HP.
+  static void weighAreaMove(const BattleView& view, const Fighter& self, std::size_t slot,
+                            const std::array<bool, EquippedSlots>& usable,
+                            std::array<std::int32_t, TechniqueSlots>& weights) {
+    const PartnerAiRules& rules = view.rules->partnerAi;
+    const std::int32_t living =
+        static_cast<std::int32_t>(view.state->remainingOthers(view.actor).size());
+    if (self.stats.brain >= rules.areaBrain && living >= rules.areaMinEnemies) {
+      weights.at(slot) +=
+          living * rules.areaWeightPerEnemy.at(static_cast<std::size_t>(self.chargeMode));
+      return;
+    }
+    const bool lowHp = self.hp * Hundred / std::max(1, self.stats.maxHp) < rules.lowHpPercent;
+    if (self.chargeMode == ChargeMode::Cautious && lowHp) {
+      weighByReach(view, self, usable, weights);
+    }
+  }
+
+  // battle_main.c: BTL_selectPartnerMove.
+  static MoveDecision yourCall(const BattleView& view,
+                               const std::array<bool, EquippedSlots>& usable) {
+    const Fighter& self = view.state->fighters.at(view.actor);
+    std::array<std::int32_t, TechniqueSlots> weights = chargeModeWeights(view, self, usable);
     const std::optional<std::int32_t> ownSpecial = firstSpecial(self);
     const std::int32_t targetSpecial =
         self.target ? firstSpecial(view.state->fighters.at(*self.target)).value_or(-1) : -1;
     for (std::size_t slot = 0; slot < TechniqueSlots; ++slot) {
-      if (empty(slot)) {
+      if (emptySlot(self, slot)) {
         continue;
       }
       if (!usable.at(slot)) {
         weights.at(slot) = 0;
         continue;
       }
-      const BattleMove& move = moveIn(slot);
+      const BattleMove& move = moveIn(view, self, slot);
       if (move.range == MoveRange::Self) {
         weights.at(slot) +=
             self.buffPriority + elementBonus(view, move.special, ownSpecial.value_or(-1));
         continue;
       }
       weights.at(slot) += elementBonus(view, move.special, targetSpecial);
-      if (move.range != MoveRange::Area) {
-        continue;
-      }
-      const std::int32_t living =
-          static_cast<std::int32_t>(view.state->remainingOthers(view.actor).size());
-      const bool crowd = self.stats.brain >= rules.areaBrain && living >= rules.areaMinEnemies;
-      if (crowd) {
-        weights.at(slot) +=
-            living * rules.areaWeightPerEnemy.at(static_cast<std::size_t>(self.chargeMode));
-        continue;
-      }
-      const bool lowHp = self.hp * Hundred / std::max(1, self.stats.maxHp) < rules.lowHpPercent;
-      if (self.chargeMode == ChargeMode::Cautious && lowHp) {
-        Ranking reach = unsortedRanking();
-        for (std::size_t other = 0; other < TechniqueSlots; ++other) {
-          reach.values.at(other) = usable.at(other)
-                                       ? static_cast<std::int32_t>(std::min<std::int64_t>(
-                                             moveIn(other).distanceSquared, INT32_MAX))
-                                       : UnrankedHigh;
-        }
-        sortRanking(reach, true);
-        for (std::size_t place = 0; place < TechniqueSlots; ++place) {
-          const std::size_t key = reach.keys.at(place);
-          if (!empty(key) && usable.at(key)) {
-            weights.at(key) = rules.reachWeights.at(reach.ranks.at(place));
-          }
-        }
+      if (move.range == MoveRange::Area) {
+        weighAreaMove(view, self, slot, usable, weights);
       }
     }
 

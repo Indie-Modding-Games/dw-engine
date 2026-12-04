@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 
+#include <cstdint>
 #include <memory>
 
 #include "core/battle_context.hpp"
@@ -12,6 +13,14 @@
 namespace dwe::game::battle {
 
 [[nodiscard]] std::unique_ptr<BattleSystem> makeClassicBattle();
+
+// The discipline a commanded fighter obeys with (vs_combat.c: VS_DISCIPLINE).
+[[nodiscard]] inline std::int32_t disciplineOf(const BattleContext& context, FighterId id) {
+  if (const AllyState* ally = context.state->allyOf(id)) {
+    return ally->condition.discipline;
+  }
+  return id == PartnerId ? context.condition->discipline : context.state->rival->discipline;
+}
 
 // strip.cpp: a command of the strip, the flee aside (battle_tick.c: handleCommands).
 core::Result<void> classicCommand(BattleContext& context, Command command, FighterId side);
