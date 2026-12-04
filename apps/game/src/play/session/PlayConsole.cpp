@@ -92,9 +92,10 @@ core::Result<void> learnMove(session::BattleAdapter* battle, const session::Game
   std::optional<std::size_t> place;
   if (gap != std::string_view::npos) {
     const std::string_view text = lesson.substr(gap + 1);
+    const char* const last = text.data() + text.size();
     std::size_t value = 0;
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-    if (error != std::errc{} || end != text.data() + text.size()) {
+    const std::from_chars_result read = std::from_chars(text.data(), last, value);
+    if (read.ec != std::errc{} || read.ptr != last) {
       return core::fail(core::formatMessage(messages::LearnMoveUsage, lesson));
     }
     place = value;

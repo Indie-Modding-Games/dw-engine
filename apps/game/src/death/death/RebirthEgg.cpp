@@ -8,6 +8,7 @@
 #include <span>
 
 #include "death/death/DeathGeometry.hpp"
+#include "evolution/scene/EvolutionPrims.hpp"
 
 namespace dwe::app {
 namespace {
@@ -24,9 +25,16 @@ constexpr std::int32_t StreaksUntil = 147;
 constexpr std::int32_t StreaksFrom = 5;
 constexpr std::int32_t StreaksFadeTo = 150;
 constexpr std::int32_t BreakFrom = 203;
-constexpr std::array<std::int8_t, 47> PieceTable{
-    -1, -1, -1, -1, 0,  -1, -1, -1, -1, -1, -1, -1, -1, -1, 1,  -1, -1, -1, -1, -1, -1, -1, -1, -1,
-    2,  -1, -1, -1, -1, -1, -1, -1, -1, -1, 3,  -1, -1, -1, -1, -1, -1, -1, -1, -1, 4,  5,  -1};
+// The piece that breaks on each frame of the table (frames 4, 14, 24, 34, 44 and 45); -1 none.
+constexpr std::array<std::int8_t, 47> PieceTable = [] {
+  std::array<std::int8_t, 47> table{};
+  table.fill(-1);
+  constexpr std::array<std::size_t, 6> BreakFrames{4, 14, 24, 34, 44, 45};
+  for (std::size_t piece = 0; piece < BreakFrames.size(); ++piece) {
+    table.at(BreakFrames.at(piece)) = static_cast<std::int8_t>(piece);
+  }
+  return table;
+}();
 constexpr std::int32_t PiecesPerEgg = 6;
 constexpr std::int32_t FullShare = 16;
 
@@ -50,9 +58,6 @@ constexpr std::int32_t StreakTo = 500;
 constexpr std::int32_t StreakJitter = 50;
 constexpr std::int32_t StreakGreyRoll = 128;
 constexpr std::int32_t StreakGreyMin = 10;
-constexpr glm::vec2 SparkImageSize{256.0F, 48.0F};
-constexpr std::array<glm::vec2, 3> SparkTexels{glm::vec2{95.0F, 32.0F}, glm::vec2{95.0F, 39.0F},
-                                               glm::vec2{48.0F, 32.0F}};
 
 void moveShard(EggShard& shard) {
   const std::array<glm::ivec3, 4> corners{
@@ -103,7 +108,7 @@ SortedPrim streakPrim(const ScenePrimFrame& frame, rhi::TextureId spark, ruleset
                 .blend = ScenePrimBlend::Additive};
   for (std::size_t corner = 0; corner < points.size(); ++corner) {
     ray.corners.at(corner) = {.clip = frame.clip(points.at(corner)),
-                              .uv = SparkTexels.at(corner) / SparkImageSize};
+                              .uv = SparkStreakTexels.at(corner) / SparkStreakImageSize};
   }
   return SortedPrim{.depth = meanPointDepth(frame, points), .prim = ray};
 }
@@ -195,7 +200,8 @@ void RebirthEgg::drawPieces(const ScenePrimFrame& frame, rhi::TextureId white,
       continue;
     }
     const std::int32_t grey = WireGreyMin + (deathRoll(random) % (WireGreyMax - WireGreyMin));
-    addWiredFaces(egg_->at(object), share_, grey, frame, white, out);
+    addWiredFaces(egg_->at(object), {.share = share_, .grey = grey, .shade = {}}, frame, white,
+                  out);
   }
 }
 

@@ -146,7 +146,8 @@ std::vector<ScenePrim> DeathEffects::draw(const EvolutionBody& body, const Death
   if (shards_.bodyShare() != FullShare) {
     for (std::uint32_t bone = 0; bone < body.boneCount(); ++bone) {
       const std::int32_t grey = WireGreyMin + (deathRoll(random_) % (WireGreyMax - WireGreyMin));
-      addWiredFaces(body.boneFaces(bone), shards_.bodyShare(), grey, frame, view.white, out);
+      addWiredFaces(body.boneFaces(bone), {.share = shards_.bodyShare(), .grey = grey, .shade = {}},
+                    frame, view.white, out);
     }
   }
   shards_.draw(frame, view.glow, out);

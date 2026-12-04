@@ -39,10 +39,10 @@ public:
   bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
   // The document sends each button as one action; the game's menu does not open over it.
   void act(std::string_view action);
-  // Once per engine tick: the pause key (P) shows the cup under the cursor.
-  void press(const input::InputState& input);
   // Once per frame: publishes the screen, and tells the story once it closed.
   void update(session::StoryScenes& scenes);
+  // Once per engine tick: the pause key (P) shows the cup under the cursor.
+  void press(const input::InputState& input);
 
 private:
   void actInSchedule(std::string_view action);

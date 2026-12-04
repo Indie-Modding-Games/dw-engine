@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "battle_trigger.hpp"
@@ -44,15 +45,6 @@
 #include "world_map_screen.hpp"
 
 namespace dwe::app {
-
-namespace {
-
-game::battle::Point battlePointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(world.z))};
-}
-
-} // namespace
 
 bool PlayCoopBattles::coopBattleBlocked() const {
   // A partner on a gym course is busy too: it trains on until its session ends (#365).

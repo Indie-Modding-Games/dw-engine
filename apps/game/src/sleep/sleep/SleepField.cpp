@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "field_scene.hpp"
+#include "partner_walk_up.hpp"
 
 namespace dwe::app {
 namespace {
@@ -71,10 +72,7 @@ SleepField::Change SleepField::walkUp(FieldScene& scene, float seconds,
     // unless the partner is beside the player already, walks it straight up to the player (clip
     // 2, looking at the player every frame) until getPartnerTamerCloseness gives 2.
     field.holdForCare(true, game::field::CareClock::Stops);
-    if (!field.partnerBeside()) {
-      const game::field::PartnerRules& rules = field.rules().partner;
-      field.walkPartnerToRange(rules.walkDistance * rules.mover.radius);
-    }
+    sendPartnerToPlayer(field);
   }
   scene.tick({}, seconds);
   scene.finishTick();

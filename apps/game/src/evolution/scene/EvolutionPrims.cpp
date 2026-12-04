@@ -160,20 +160,21 @@ void addFlashPrims(const EvolutionFlash& flash, const ScenePrimFrame& frame, flo
   }
 }
 
-void addWiredFaces(std::span<const BodyFace> faces, std::int32_t share, std::int32_t grey,
-                   const ScenePrimFrame& frame, rhi::TextureId white, std::vector<SortedPrim>& out,
-                   const std::function<glm::vec4(const BodyFace&)>& shade) {
+void addWiredFaces(std::span<const BodyFace> faces, const WireLook& look,
+                   const ScenePrimFrame& frame, rhi::TextureId white,
+                   std::vector<SortedPrim>& out) {
   const glm::vec3 eye = eyeOf(frame.view);
-  const glm::vec4 color{glm::vec3{static_cast<float>(grey) / LineColorOne}, 1.0F};
+  const glm::vec4 color{glm::vec3{static_cast<float>(look.grey) / LineColorOne}, 1.0F};
   for (const BodyFace& face : faces) {
     if (!facesCamera(face, eye)) {
       continue;
     }
     const float depth = bodyFaceDepth(frame, face);
-    if (WireTable.at(face.index & 0xF) < share) {
-      out.push_back(SortedPrim{.depth = depth,
-                               .prim = bodyFacePrim(frame, face, glm::vec3{0.0F},
-                                                    shade ? shade(face) : glm::vec4{1.0F})});
+    if (WireTable.at(face.index & 0xF) < look.share) {
+      out.push_back(
+          SortedPrim{.depth = depth,
+                     .prim = bodyFacePrim(frame, face, glm::vec3{0.0F},
+                                          look.shade ? look.shade(face) : glm::vec4{1.0F})});
       continue;
     }
     // LINE_F4: a triangle closed, a quad through 0 1 3 2.

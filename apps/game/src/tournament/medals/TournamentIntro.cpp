@@ -13,6 +13,7 @@
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "tournament/arena/ArenaFighters.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"
 
@@ -27,49 +28,9 @@ std::string podiumOf(std::string_view arenaModel) {
   return podium;
 }
 
-std::int32_t letterCount(std::string_view text) {
-  return static_cast<std::int32_t>(std::ranges::count_if(
-      text, [](char c) { return (static_cast<unsigned char>(c) & 0xC0U) != 0x80U; }));
-}
-
 std::string speciesName(const TournamentParts& parts, const std::string& id) {
   const screens::NameKeys names{parts.ports.species, nullptr, nullptr};
   return localization::tr(names.species(id));
-}
-
-// The pose at the end of the run: the clip of its first technique (stats.base.moves[0]).
-std::optional<std::uint32_t> poseClipOf(const game::battle::Combatant& fighter) {
-  if (!fighter.moves.front()) {
-    return std::nullopt;
-  }
-  const auto& list = fighter.speciesMoves;
-  const auto found = std::ranges::find(list, fighter.moves.front());
-  if (found == list.end()) {
-    return std::nullopt;
-  }
-  return static_cast<std::uint32_t>(game::battle::FirstMoveAnimation +
-                                    std::distance(list.begin(), found));
-}
-
-// An intro's fighter starting at `start`, `walkIn` back from where the match starts.
-game::tournament::IntroFighter introOf(const game::battle::Combatant& fighter,
-                                       const std::string& name, game::tournament::ArenaPoint start,
-                                       std::int32_t yaw, std::int32_t walkIn,
-                                       const assets::ModelData* model) {
-  game::tournament::IntroFighter out{.start = start,
-                                     .yaw = yaw,
-                                     .walkIn = walkIn,
-                                     .body = {.height = fighter.height, .radius = fighter.radius},
-                                     .nameLength = letterCount(name),
-                                     .stats = {fighter.hp, fighter.mp, fighter.stats.offense,
-                                               fighter.stats.defense, fighter.stats.speed,
-                                               fighter.stats.brain},
-                                     .poseClip = poseClipOf(fighter),
-                                     .clips = {}};
-  if (model != nullptr) {
-    out.clips = battleClipsOf(*model);
-  }
-  return out;
 }
 
 } // namespace
@@ -104,10 +65,10 @@ bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldSce
   }
   show.partnerName = speciesName(parts, partner->species);
   show.rivalName = speciesName(parts, rival.species);
-  show.intro.emplace(introOf(*partner, show.partnerName, partnerStart, arena.partnerYaw, walk,
-                             scene.fighterModel(std::nullopt)),
-                     introOf(rival, show.rivalName, rivalStart, arena.rivalYaw, -walk,
-                             scene.fighterModel(TournamentRivalFighter)));
+  show.intro.emplace(introFighterOf(*partner, show.partnerName, partnerStart, arena.partnerYaw,
+                                    walk, scene.fighterModel(std::nullopt)),
+                     introFighterOf(rival, show.rivalName, rivalStart, arena.rivalYaw, -walk,
+                                    scene.fighterModel(TournamentRivalFighter)));
   show.frameSeconds = 0.0;
   show.confirm = false;
   core::logInfo("[port:tournament] STD_runIntro (std_setup.c:263): {} against {}", show.partnerName,

@@ -16,6 +16,8 @@
 #include <string_view>
 #include <utility>
 
+#include "core/display/OriginalLight.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -31,19 +33,15 @@ constexpr std::string_view SpeciesModelName = "/model";
 // 8-bit colours where 256 is full) and the ambient 0x800, half of the GTE's 4096; as the field's
 // map lights (field_scene.cpp: mapLighting).
 render::ModelLighting sceneLighting() {
-  constexpr float FullColor = 256.0F;
   constexpr float Ambient = 0.5F;
   constexpr float Side = 30.0F;
   constexpr float Down = 100.0F;
   constexpr float First = 64.0F;
   constexpr float Second = 40.0F;
   constexpr float Third = 38.0F;
-  const auto light = [](glm::vec3 direction, float color) {
-    return render::DirectionalLight{.direction = core::fromOriginalAxes(direction),
-                                    .color = glm::vec3{color / FullColor}};
-  };
-  return {.lights = {light({Side, Down, Side}, First), light({-Side, Down, 0.0F}, Second),
-                     light({0.0F, Down, -Side}, Third)},
+  return {.lights = {originalLight({Side, Down, Side}, First),
+                     originalLight({-Side, Down, 0.0F}, Second),
+                     originalLight({0.0F, Down, -Side}, Third)},
           .ambient = glm::vec3{Ambient}};
 }
 

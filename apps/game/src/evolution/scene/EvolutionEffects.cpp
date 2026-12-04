@@ -61,9 +61,6 @@ constexpr std::int32_t SparkLengthTo = 500;
 constexpr std::int32_t SparkJitter = 0x50;
 constexpr std::int32_t SparkGreyRoll = 128;
 constexpr std::int32_t SparkGreyMin = 10;
-constexpr glm::vec2 SparkImageSize{256.0F, 48.0F};
-constexpr std::array<glm::vec2, 3> SparkTexels{glm::vec2{95.0F, 32.0F}, glm::vec2{95.0F, 39.0F},
-                                               glm::vec2{48.0F, 32.0F}};
 // The ray goes from the body's middle: bone 1.
 constexpr std::uint32_t MiddleBone = 1;
 
@@ -234,7 +231,7 @@ SortedPrim sparkPrim(glm::vec3 middle, glm::vec3 point, const ScenePrimFrame& fr
   float depth = 0.0F;
   for (std::size_t i = 0; i < points.size(); ++i) {
     ray.corners.at(i) = {.clip = frame.clip(points.at(i)),
-                         .uv = SparkTexels.at(i) / SparkImageSize};
+                         .uv = SparkStreakTexels.at(i) / SparkStreakImageSize};
     depth += frame.depth(points.at(i)) / static_cast<float>(points.size());
   }
   return SortedPrim{.depth = depth, .prim = ray};
@@ -394,7 +391,8 @@ std::vector<ScenePrim> EvolutionEffects::draw(const EvolutionBody& body,
     }
     const std::int32_t share = bones_.bodyShare != FullShare ? bones_.bodyShare : 0;
     const std::int32_t grey = WireGreyMin + (roll(random_) % (WireGreyMax - WireGreyMin));
-    addWiredFaces(body.boneFaces(bone), share, grey, frame, white, out);
+    addWiredFaces(body.boneFaces(bone), {.share = share, .grey = grey, .shade = {}}, frame, white,
+                  out);
   }
   return sortedPrims(std::move(out));
 }

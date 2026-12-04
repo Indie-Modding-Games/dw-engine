@@ -2,6 +2,7 @@
 
 #include <glm/glm.hpp>
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <span>
@@ -72,16 +73,26 @@ inline constexpr std::int32_t FlashSubtractMode = 0x20;
 void addFlashPrims(const EvolutionFlash& flash, const ScenePrimFrame& frame, float focalLength,
                    rhi::TextureId image, std::vector<SortedPrim>& out);
 
+// The spark streaks' corners (DOO2_renderSparkStreak, EVL_renderSparkStreak) in DEFEFF (palette 1).
+inline constexpr glm::vec2 SparkStreakImageSize{256.0F, 48.0F};
+inline constexpr std::array<glm::vec2, 3> SparkStreakTexels{
+    glm::vec2{95.0F, 32.0F}, glm::vec2{95.0F, 39.0F}, glm::vec2{48.0F, 32.0F}};
+
 // model.c: renderWireframed's grey for an object's lines: WIREFRAME_COLOR_MIN + rand() %
 // (WIREFRAME_COLOR_MAX - WIREFRAME_COLOR_MIN).
 inline constexpr std::int32_t WireGreyMin = 0x37;
 inline constexpr std::int32_t WireGreyMax = 0xFF;
 
-// model.c: renderWireframed for one object: of its faces turned to the camera, those whose
+// How model.c: renderWireframed draws an object: of its faces turned to the camera, those whose
 // WIREFRAME_RNG_TABLE entry is below `share` textured, the others as lines of `grey` (0 to 255).
 // `shade` gives a textured face's colour (NormalColorCol3's lighting); white without it.
-void addWiredFaces(std::span<const BodyFace> faces, std::int32_t share, std::int32_t grey,
-                   const ScenePrimFrame& frame, rhi::TextureId white, std::vector<SortedPrim>& out,
-                   const std::function<glm::vec4(const BodyFace&)>& shade = {});
+struct WireLook {
+  std::int32_t share = 0;
+  std::int32_t grey = 0;
+  std::function<glm::vec4(const BodyFace&)> shade;
+};
+
+void addWiredFaces(std::span<const BodyFace> faces, const WireLook& look,
+                   const ScenePrimFrame& frame, rhi::TextureId white, std::vector<SortedPrim>& out);
 
 } // namespace dwe::app

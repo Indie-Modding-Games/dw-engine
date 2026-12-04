@@ -45,10 +45,7 @@ std::vector<ScenePrim> irisPrims(glm::vec4 centre, std::int32_t radius, rhi::Tex
                    .color = glm::vec4{1.0F},
                    .texture = spot,
                    .blend = ScenePrimBlend::Subtractive};
-    prim.corners[0] = {.clip = centre, .offset = from, .uv = uvFrom};
-    prim.corners[1] = {.clip = centre, .offset = {to.x, from.y}, .uv = {uvTo.x, uvFrom.y}};
-    prim.corners[2] = {.clip = centre, .offset = {from.x, to.y}, .uv = {uvFrom.x, uvTo.y}};
-    prim.corners[3] = {.clip = centre, .offset = to, .uv = uvTo};
+    setQuadCorners(prim, centre, from, to, uvFrom, uvTo);
     prims.push_back(prim);
   };
   // renderParticleFlash: the ring, each quarter's outer corner on the image's top left.
@@ -56,8 +53,7 @@ std::vector<ScenePrim> irisPrims(glm::vec4 centre, std::int32_t radius, rhi::Tex
   if (reach > 0) {
     const float half = static_cast<float>(reach + 1);
     const glm::vec2 uvTo{IrisQuarter / IrisImageSide};
-    for (const glm::vec2 sign : {glm::vec2{-1.0F, -1.0F}, glm::vec2{1.0F, -1.0F},
-                                 glm::vec2{-1.0F, 1.0F}, glm::vec2{1.0F, 1.0F}}) {
+    for (const glm::vec2 sign : QuarterSigns) {
       quad(sign * half, glm::vec2{0.0F}, glm::vec2{0.0F}, uvTo);
     }
   }

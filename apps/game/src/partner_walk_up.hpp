@@ -6,6 +6,10 @@
 
 namespace dwe::app {
 
+// Unless the partner is beside the player already, sends it straight up to the player (the field's
+// follow stops 2.5 to 3.5 radii away, so it walks on its own).
+void sendPartnerToPlayer(game::field::Field& field);
+
 // The partner comes to the player before it is praised or scolded (partner.c:
 // partnerTickPraiseScold, sub states 0 and 1): the field holds the player, and the partner, unless
 // it is beside the player already, walks straight up to it until it is beside

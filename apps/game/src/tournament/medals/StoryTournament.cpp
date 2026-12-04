@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "arena_view.hpp"
+#include "battle/BattlePoint.hpp"
 
 namespace dwe::app {
 namespace {
@@ -16,11 +17,6 @@ namespace {
 // std_main.c: STD_placePlayer2: the rival starts across the field from the partner (a cup played
 // without its arena).
 constexpr std::int32_t RivalDistance = 1000;
-
-game::battle::Point pointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(world.z))};
-}
 
 } // namespace
 
@@ -150,9 +146,9 @@ bool StoryTournament::betweenMatches(session::StoryScenes& scenes, FieldScene& s
 void StoryTournament::startNextMatch(session::StoryScenes& scenes, BattleScreen& battle,
                                      FieldScene& scene) {
   const game::field::Field& field = scene.field();
-  game::battle::Point partner = pointOf(field.partner().position);
+  game::battle::Point partner = battlePointOf(field.partner().position);
   game::battle::Point rival{.x = partner.x - RivalDistance, .z = partner.z};
-  game::battle::Point tamer = pointOf(field.player().position);
+  game::battle::Point tamer = battlePointOf(field.player().position);
   if (const auto& arena = parts_.arena.stage) {
     // STD_runIntro ends with the fighters where STD_setPostIntroPosition puts them.
     partner = battlePointOf(arena->start.partner);

@@ -403,6 +403,7 @@ dwe_add_app_core(game_core
         src/arena_letters.cpp
         src/tournament/medals/StoryTournament.cpp
         src/tournament/medals/TournamentArenaStage.cpp
+        src/tournament/arena/ArenaFighters.cpp
         src/tournament/medals/TournamentIntro.cpp
         src/tournament/medals/TournamentMatchShow.cpp
         src/tournament_bracket_screen.cpp

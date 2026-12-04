@@ -7,6 +7,7 @@
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "tournament/arena/ArenaFighters.hpp"
 #include "versus/match/VersusArenaState.hpp"
 
 namespace dwe::app::versus_arena {
@@ -22,22 +23,6 @@ constexpr std::int32_t BurstSound = 0x11;
 // least 60 frames.
 constexpr std::uint32_t BannerClip = 0x21;
 constexpr std::int32_t VersusBannerFrames = 60;
-
-std::string firstLetters(std::string_view text, std::int32_t count) {
-  std::size_t at = 0;
-  for (std::int32_t shown = 0; shown < count && at < text.size(); ++shown) {
-    ++at;
-    while (at < text.size() && (static_cast<unsigned char>(text[at]) & 0xC0U) == 0x80U) {
-      ++at;
-    }
-  }
-  return std::string{text.substr(0, at)};
-}
-
-std::int32_t letterCount(std::string_view text) {
-  return static_cast<std::int32_t>(std::ranges::count_if(
-      text, [](char c) { return (static_cast<unsigned char>(c) & 0xC0U) != 0x80U; }));
-}
 
 } // namespace
 
@@ -80,29 +65,7 @@ void startIntro(VersusArenaState& s, const game::battle::Battle& battle) {
   const auto introOf = [&](const game::battle::Combatant& fighter, const std::string& name,
                            game::tournament::ArenaPoint start, std::int32_t yaw,
                            std::int32_t walkIn, std::optional<std::int32_t> npc) {
-    game::tournament::IntroFighter out{.start = start,
-                                       .yaw = yaw,
-                                       .walkIn = walkIn,
-                                       .body = {.height = fighter.height, .radius = fighter.radius},
-                                       .nameLength = letterCount(name),
-                                       .stats = {fighter.hp, fighter.mp, fighter.stats.offense,
-                                                 fighter.stats.defense, fighter.stats.speed,
-                                                 fighter.stats.brain},
-                                       .poseClip = std::nullopt,
-                                       .clips = {}};
-    // The pose at the end of the run: the clip of its first technique.
-    if (fighter.moves.front()) {
-      const auto& list = fighter.speciesMoves;
-      const auto found = std::ranges::find(list, fighter.moves.front());
-      if (found != list.end()) {
-        out.poseClip = static_cast<std::uint32_t>(game::battle::FirstMoveAnimation +
-                                                  std::distance(list.begin(), found));
-      }
-    }
-    if (const assets::ModelData* model = s.world.scene->fighterModel(npc)) {
-      out.clips = battleClipsOf(*model);
-    }
-    return out;
+    return introFighterOf(fighter, name, start, yaw, walkIn, s.world.scene->fighterModel(npc));
   };
   const game::battle::Combatant& host = state.fighters[0].combatant;
   const game::battle::Combatant& guest = state.fighters[1].combatant;

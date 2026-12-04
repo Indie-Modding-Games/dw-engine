@@ -129,11 +129,7 @@ std::vector<ScenePrim> mistPrims(const MistLayers& layers, const MistTextures& t
                        .texture = texture,
                        .blend = ScenePrimBlend::Additive,
                        .stpMask = true};
-        const glm::vec4 centre{0.0F, 0.0F, 0.0F, 1.0F};
-        prim.corners[0] = {.clip = centre, .offset = from, .uv = uvFrom};
-        prim.corners[1] = {.clip = centre, .offset = {to.x, from.y}, .uv = {uvTo.x, uvFrom.y}};
-        prim.corners[2] = {.clip = centre, .offset = {from.x, to.y}, .uv = {uvFrom.x, uvTo.y}};
-        prim.corners[3] = {.clip = centre, .offset = to, .uv = uvTo};
+        setQuadCorners(prim, glm::vec4{0.0F, 0.0F, 0.0F, 1.0F}, from, to, uvFrom, uvTo);
         prims.push_back(prim);
       }
     }

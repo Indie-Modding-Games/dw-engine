@@ -7,6 +7,7 @@
 #include "arena_letters.hpp"
 #include "arena_view.hpp"
 #include "battle/screen/BattleScreen.hpp"
+#include "tournament/arena/ArenaFighters.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_match_screen.hpp"
 
@@ -18,17 +19,6 @@ using game::tournament::MatchEnding;
 // std_main.c: STD_tickIntroStats: playSound(0, 0x16) while the stats count.
 constexpr std::int64_t SystemSoundSlot = 0;
 constexpr std::int32_t StatsCountSound = 0x16;
-
-std::string firstLetters(std::string_view text, std::int32_t count) {
-  std::size_t at = 0;
-  for (std::int32_t shown = 0; shown < count && at < text.size(); ++shown) {
-    ++at;
-    while (at < text.size() && (static_cast<unsigned char>(text[at]) & 0xC0U) == 0x80U) {
-      ++at;
-    }
-  }
-  return std::string{text.substr(0, at)};
-}
 
 // STD_runIntro: as each fighter walks in, playMusic(STD_MUSIC, 0) for the partner and 1 for the
 // rival.
@@ -107,16 +97,7 @@ void noteMoveStarts(TournamentShow& show, const game::battle::Battle& fight) {
   const game::battle::BattleState& state = fight.state();
   for (std::size_t i = 0; i < show.attackFrames.size(); ++i) {
     const game::battle::Fighter& fighter = state.fighters.at(i);
-    std::optional<std::int32_t>& last = show.attackFrames.at(i);
-    if (!fighter.attack) {
-      last.reset();
-      continue;
-    }
-    const bool started = !last || fighter.attack->frame < *last;
-    last = fighter.attack->frame;
-    // The flattened fighter's shot has no technique camera (STD_startQueuedMove skips
-    // STD_setupMoveExecution).
-    if (!started || fighter.attack->move == fight.moves().flattenedShot()) {
+    if (!techniqueStarted(fighter, fight, show.attackFrames.at(i))) {
       continue;
     }
     const std::optional<std::size_t> focused = show.camera->focused();

@@ -15,18 +15,13 @@
 #include <string>
 #include <utility>
 
+#include "battle/BattlePoint.hpp"
 #include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {
 
 constexpr char NpcSeparator = ',';
-
-// The battle's positions are the field's, in world axes, on the ground.
-game::battle::Point battlePointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(world.z))};
-}
 
 // Where the NPC in a slot stands when the battle starts: its live place on the field, or, when it
 // is not on the map, its record's spawn, which is in the original's axes. By slot: NPCs that share
