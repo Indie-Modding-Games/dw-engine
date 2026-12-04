@@ -9,7 +9,6 @@
 #include <dwe/formats/script/lua_emitter.hpp>
 #include <dwe/formats/script/script_listing.hpp>
 #include <dwe/formats/script/story_api_names.hpp>
-
 #include <lua.hpp>
 
 #include <algorithm>
@@ -19,9 +18,11 @@
 #include <format>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace story_lua {
@@ -231,8 +232,11 @@ inline bool evaluate(const dwe::formats::script::Condition& condition, const Wor
   return false;
 }
 
-// The call the module makes for an instruction: its op and operands, pads and labels left out.
-inline std::string callOf(const ListingInstruction& instruction, std::string_view textSource) {
+// The call the module makes for an instruction: its op and operands, pads and labels left out. A
+// species operand is its id when `species` (the ids by disc number) has it, as the lifter writes
+// it.
+inline std::string callOf(const ListingInstruction& instruction, std::string_view textSource,
+                          std::span<const std::string> species = {}) {
   std::string out = std::string{dwe::formats::script::storyFunctionName(instruction.op)} + "(";
   bool first = true;
   const auto add = [&](const std::string& text) {
@@ -249,8 +253,11 @@ inline std::string callOf(const ListingInstruction& instruction, std::string_vie
     return out + ")";
   }
   for (const auto& argument : instruction.arguments) {
-    if (argument.kind != dwe::formats::script::ArgumentKind::Pad &&
-        argument.kind != dwe::formats::script::ArgumentKind::Label) {
+    if (argument.kind == dwe::formats::script::ArgumentKind::Species && argument.value >= 0 &&
+        std::cmp_less(argument.value, species.size())) {
+      add(species[static_cast<std::size_t>(argument.value)]);
+    } else if (argument.kind != dwe::formats::script::ArgumentKind::Pad &&
+               argument.kind != dwe::formats::script::ArgumentKind::Label) {
       add(std::to_string(argument.value));
     }
   }
