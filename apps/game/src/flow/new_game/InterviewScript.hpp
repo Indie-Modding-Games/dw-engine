@@ -42,10 +42,9 @@ public:
   bool advance();
   // The player's buttons in this tick, then the state machine.
   void run(const input::InputState& input);
-  // The UI API's story and naming commands (story/commands/StoryCommands.hpp): the next tick takes
-  // them with the player's buttons, only while the box waits for them. True for a command of
-  // theirs.
-  bool handle(const ui::UiCommand& command);
+  // A story press of the UI API (story/commands/StoryCommands.hpp): the next tick takes it with the
+  // player's buttons, only while the box waits for it. The naming box takes its own asks.
+  bool press(const StoryPress& press);
   // What the box waits for now and the pages shown, for the UI (story_textbox.input and .page).
   void publish() const;
   [[nodiscard]] NamingBox& naming() { return naming_; }

@@ -7,6 +7,7 @@
 
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "commands/SharedCommands.hpp"
@@ -27,12 +28,17 @@ public:
   bool answerDialog(const ui::UiValue& /*answer*/) override { return record(); }
   bool pressMenu() override { return record(); }
   bool quit() override { return record(); }
-  bool answerStory(const ui::UiCommand& command) override {
-    commands.push_back(command.name);
+  bool pressStory(const StoryPress& press) override {
+    commands.push_back(storyCommandOf(press.key));
+    return record();
+  }
+  bool askNaming(const NamingAsk& ask) override {
+    commands.push_back(ask.text.empty() ? contract::CommandId::NamingErase
+                                        : contract::CommandId::NamingWrite);
     return record();
   }
 
-  std::vector<std::string> commands;
+  std::vector<contract::CommandId> commands;
 
 private:
   bool record() {
@@ -61,6 +67,10 @@ private:
   bool takes_;
 };
 
+ui::UiCommand sent(contract::CommandId id, ui::UiValue value = {}) {
+  return {.name = std::string{contract::commandName(id)}, .value = std::move(value)};
+}
+
 struct Shared {
   modules::ScreenStack screens;
   SharedCommands commands{screens};
@@ -82,19 +92,19 @@ TEST_CASE("dialog_answer asks the top screen, then the sleep, the game and the t
   targets.add(play, DialogAnswerOrder::Play);
   targets.add(sleep, DialogAnswerOrder::Sleep);
 
-  CHECK(shared.router.route({.name = "dialog_answer", .value = true}));
+  CHECK(shared.router.route(sent(contract::CommandId::DialogAnswer, true)));
   CHECK(asked == Asked{"sleep", "play", "title"});
 
   asked.clear();
   RecordedScreen screen{asked, true};
   shared.screens.push(screen);
-  CHECK(shared.router.route({.name = "dialog_answer", .value = false}));
+  CHECK(shared.router.route(sent(contract::CommandId::DialogAnswer, false)));
   CHECK(asked == Asked{"screen"});
 
   asked.clear();
   shared.screens.remove(screen);
   targets.remove(sleep);
-  CHECK(shared.router.route({.name = "dialog_answer", .value = true}));
+  CHECK(shared.router.route(sent(contract::CommandId::DialogAnswer, true)));
   CHECK(asked == Asked{"play", "title"});
 }
 
@@ -106,12 +116,12 @@ TEST_CASE("open_menu asks the game's gate first and the display last") {
   shared.commands.menu.targets().add(display, MenuButtonOrder::Display);
   shared.commands.menu.targets().add(play, MenuButtonOrder::Play);
 
-  CHECK(shared.router.route({.name = "open_menu", .value = {}}));
+  CHECK(shared.router.route(sent(contract::CommandId::OpenMenu)));
   CHECK(asked == Asked{"play"});
 
   asked.clear();
   shared.commands.menu.targets().remove(play);
-  CHECK(shared.router.route({.name = "open_menu", .value = {}}));
+  CHECK(shared.router.route(sent(contract::CommandId::OpenMenu)));
   CHECK(asked == Asked{"display"});
 }
 
@@ -123,7 +133,7 @@ TEST_CASE("quit asks the game's question first and closes the app last") {
   shared.commands.quit.targets().add(app, QuitOrder::App);
   shared.commands.quit.targets().add(play, QuitOrder::Play);
 
-  CHECK(shared.router.route({.name = "quit", .value = {}}));
+  CHECK(shared.router.route(sent(contract::CommandId::Quit)));
   CHECK(asked == Asked{"play", "app"});
 }
 
@@ -135,10 +145,11 @@ TEST_CASE("the story's and naming's commands ask the opening's questions, then t
   shared.commands.story.targets().add(play, StoryOrder::Play);
   shared.commands.story.targets().add(interview, StoryOrder::Interview);
 
-  CHECK(shared.router.route({.name = "story_choose", .value = 1.0}));
-  CHECK(shared.router.route({.name = "naming_write", .value = std::string{"a"}}));
+  CHECK(shared.router.route(sent(contract::CommandId::StoryChoose, 1.0)));
+  CHECK(shared.router.route(sent(contract::CommandId::NamingWrite, std::string{"a"})));
   CHECK(asked == Asked{"interview", "play", "interview", "play"});
-  CHECK(play.commands == std::vector<std::string>{"story_choose", "naming_write"});
+  CHECK(play.commands == std::vector<contract::CommandId>{contract::CommandId::StoryChoose,
+                                                          contract::CommandId::NamingWrite});
 }
 
 } // namespace dwe::app

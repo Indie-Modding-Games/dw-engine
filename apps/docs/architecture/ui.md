@@ -104,8 +104,9 @@ is rejected.
 
 In the game, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publishes `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` and `ui_plugins.count`; the "Interface" and
-"Plugins" rows of Options → Interface send `ui_addon` and `ui_plugins`, which are stored in the user's settings and
-applied when the menu closes. The console and the routes use `ui_addon("id")`. If the addon cannot be set,
+"Plugins" rows of Options → Interface send `ui_addon` and `ui_plugins`, which reach it through the option router
+(its routes, [composition](composition.md#contract)), are stored in the user's settings and applied when the menu
+closes. The console and the routes use `ui_addon("id")`. If the addon cannot be set,
 the game's interface returns and `ui/ui_notice` shows a notice for a few seconds. **Safe mode:** `--safe-ui` or Shift held at
 startup leave the game's interface and do not mount the user's addons folder.
 
@@ -564,7 +565,10 @@ The battle screen (`ui/battle`) sends `battle_command` (the command's number, `g
 plays its sounds),
 `battle_bag_open` and `battle_bag_close` (the tamer's bag, which the `menu` action opens; the game then shows
 `ui/partner_menu` on its items page with `partner_menu.context = battle`, and its `bag_use` throws the item) and
-`battle_throw` (the number of the slot whose item is thrown at the partner, for the console and tests). The pause
+`battle_throw` (the number of the slot whose item is thrown at the partner, for the console and tests). One controller
+routes them all (`apps/game/src/battle/BattleController.hpp`): the co-op battle this player watches takes them while
+its view is up, else the play's own battle screen through `BattleOrderPort` (`PlayBattleOrders`, which calls
+`BattleScreen::orders()`). The pause
 menu opens the partner's with `open_partner_menu`, and this one (`ui/partner_menu`) sends `bag_use`, `bag_drop` (the
 slot number), `bag_move` (`"<from> <to>"`), `bag_sort` (the order, 0 to 2), `partner_praise` and
 `partner_scold`, all routed by `PartnerMenuController` (`apps/game/src/partner`): `bag_use` goes to the battle on
@@ -577,7 +581,9 @@ Some commands are answered by whichever screen asked: `dialog_answer` (the share
 button), `quit`, and the story box's and naming box's commands (`story_advance`, `story_choose`, `story_cancel`,
 `naming_write`, `naming_erase`, `naming_accept`). Each has one controller (`apps/game/src/commands/SharedCommands.hpp`) that asks the screen on top
 of the `ScreenStack` first, when it derives from the command's target (`DialogAnswerTarget`, `MenuButtonTarget`,
-`QuitTarget`, `StoryTarget`), and then the targets added to it, in a fixed order, until one takes it:
+`QuitTarget`, `StoryTarget`), and then the targets added to it, in a fixed order, until one takes it. The story controller hands its targets typed asks, not
+the command: a `StoryPress` (advance, choose with its option, cancel) and a `NamingAsk` (letters, erase, accept), from
+`apps/game/src/story/commands/StoryCommands.hpp`.
 
 | Command | Order after the top screen |
 |---|---|

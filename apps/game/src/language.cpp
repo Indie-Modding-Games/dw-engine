@@ -66,7 +66,7 @@ void LanguageChanger::change(std::string_view language) {
   ui_->setSetting(LanguageSetting, std::string{language});
   ui_->refreshTexts();
   ui_->setSetting(LanguageFirstSetting, false);
-  settings_->language = std::string{language};
+  settings_->ui.language = std::string{language};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }

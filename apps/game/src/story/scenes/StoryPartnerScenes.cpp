@@ -19,6 +19,9 @@ void StoryPartnerScenes::onEvent(const PartnerSceneEnded& event) {
   case PartnerSceneKind::Curling:
     ended_.curling = true;
     break;
+  case PartnerSceneKind::BossArrival:
+    ended_.boss = true;
+    break;
   case PartnerSceneKind::Ending:
     ended_.ending = true;
     break;
@@ -34,7 +37,7 @@ void StoryPartnerScenes::update(session::StoryScenes& scenes, FieldFeature& scen
     waits_.curling = false;
     scenes.partnerSceneFinished();
   }
-  if (waits_.boss && screens_.boss->takeOver()) {
+  if (waits_.boss && std::exchange(ended_.boss, false)) {
     waits_.boss = false;
     scenes.partnerSceneFinished();
   }
@@ -71,8 +74,9 @@ bool StoryPartnerScenes::play(game::story::PartnerScene partner, session::StoryS
   // tamer.c: tamerTickMachinedramonSpawn plays the final boss's arrival (EAB_tick) and sets
   // SOME_SCRIPT_SYNC_BIT when it ends.
   if (partner == game::story::PartnerScene::BossAppears && screens_.boss != nullptr) {
-    screens_.boss->startArrival();
+    ended_.boss = false;
     waits_.boss = true;
+    screens_.boss->startArrival();
     return true;
   }
   // partner.c: callDigimonRoutine 6 gives the player its ending tick (tamerTickEnding), which

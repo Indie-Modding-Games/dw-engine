@@ -1,8 +1,6 @@
 #include "UiDemoMenu.hpp"
 
-#include <OptionId.hpp>
 #include <dwe/core/log.hpp>
-#include <dwe/screens/bag_view.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,8 +10,6 @@
 #include <string>
 #include <string_view>
 #include <variant>
-
-#include "minimap_setting.hpp"
 
 namespace dwe::app {
 
@@ -58,50 +54,7 @@ core::Result<void> dropFromBag(DemoBag& bag, const ui::UiValue& value) {
   return bag.inventory.discard(*slot, bag.items, game::inventory::UseContext::Field);
 }
 
-void setFullscreen(ui::Ui& ui, platform::Window& window, DemoDisplaySettings& settings,
-                   bool fullscreen) {
-  if (auto changed = window.setFullscreen(fullscreen); changed) {
-    settings.fullscreen = fullscreen;
-  } else {
-    core::logWarning("ui demo: {}", changed.error().message);
-  }
-  ui.setSetting(contract::optionName(contract::OptionId::Fullscreen), settings.fullscreen);
-}
-
 } // namespace
-
-void DemoBag::publish(ui::Ui& ui) const {
-  const screens::NameKeys names{nullptr, &items, nullptr};
-  screens::publish(ui,
-                   screens::settingsOf(screens::bagViewOf(inventory, items, names,
-                                                          game::inventory::UseContext::Field)),
-                   screens::BagRevisionSetting);
-}
-
-void DemoTechniques::publish(ui::Ui& ui) {
-  game::battle::Combatant partner;
-  for (std::size_t i = 0; i < moves.equipped.size(); ++i) {
-    if (moves.equipped[i]) {
-      partner.moves[i] = species.moves[static_cast<std::size_t>(*moves.equipped[i])];
-    }
-  }
-  const screens::NameKeys names{nullptr, nullptr, &catalog};
-  status.techniques = screens::equippedTechniqueViewsOf(partner, catalog, names);
-  status.techniqueChoices = {};
-  screens::setTechniqueChoices(status, species, moves, catalog, partner.moveVariants, names);
-  screens::publish(ui, screens::settingsOf(status), screens::PartnerRevisionSetting);
-}
-
-void DemoTechniques::toggle(ui::Ui& ui, session::MoveSlot slot) {
-  const auto result = session::toggleTechnique(moves, species, catalog, slot);
-  core::logInfo("ui demo: technique slot {} outcome {}", slot, static_cast<int>(result));
-  ui.setSetting("partner.technique.result",
-                std::string{result == session::TechniqueToggle::Full ? "partner_menu.tech.full"
-                            : result == session::TechniqueToggle::Unavailable
-                                ? "partner_menu.tech.unavailable"
-                                : ""});
-  publish(ui);
-}
 
 void DemoMenuRoutes::useBag() {
   core::logInfo("ui demo: Use requires a game session; preview bag unchanged");
@@ -146,28 +99,6 @@ void DemoMenuRoutes::openPartnerMenu(const ui::UiValue& value) {
   ui_.setSetting("partner_menu.start_page", std::string{items ? "items" : "status"});
   ui_.hide("pause_menu");
   ui_.show("partner_menu", true);
-}
-
-void applyDemoOption(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
-                     DemoDisplaySettings& settings) {
-  using contract::OptionId;
-  const std::optional<OptionId> option = contract::optionIdOf(command.name);
-  if (option == OptionId::Minimap || option == OptionId::MinimapVisible) {
-    ui.setSetting(MinimapSetting, std::string{minimapModeOf(command.value)});
-  } else if (option == OptionId::MinimapSize &&
-             std::holds_alternative<std::string>(command.value)) {
-    ui.setSetting(command.name, command.value);
-  } else if (option == OptionId::Fullscreen && std::holds_alternative<bool>(command.value)) {
-    setFullscreen(ui, window, settings, std::get<bool>(command.value));
-  } else if (option == OptionId::UiScale && std::holds_alternative<double>(command.value)) {
-    ui.setScale(static_cast<float>(std::get<double>(command.value)));
-    settings.uiScale = ui.scale();
-    ui.setSetting(command.name, settings.uiScale);
-  } else if (option == OptionId::Vsync) {
-    // The device picks its present mode when it is created; the menu keeps showing the real one.
-    core::logInfo("ui demo: vsync cannot change while running yet");
-    ui.setSetting(command.name, true);
-  }
 }
 
 void logMenuLayout(const ui::Ui& ui) {

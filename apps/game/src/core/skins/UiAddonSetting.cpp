@@ -152,8 +152,9 @@ UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
   // The battle's commands only in their windows; the story's, the naming box's and the dialog's
   // only while their box waits for them.
   ui_->setAddonCommandFilter([ui = ui_](std::string_view command) {
+    const std::optional<contract::CommandId> id = contract::commandIdOf(command);
     return addonMaySend(command, battleWindowsOf(*ui)) &&
-           storyCommandInWindow(command, storyWindowsOf(*ui));
+           (!id || storyCommandInWindow(*id, storyWindowsOf(*ui)));
   });
 }
 
@@ -167,8 +168,8 @@ void UiAddonChanger::start() {
     core::logInfo("{}", messages::SafeUiOn);
   }
   notice_.problem.clear();
-  useUi(startUiAddon(safe_, saved_.settings->uiAddon));
-  usePlugins(!safe_ && saved_.settings->uiPlugins.value_or(true));
+  useUi(startUiAddon(safe_, saved_.settings->ui.uiAddon));
+  usePlugins(!safe_ && saved_.settings->ui.uiPlugins.value_or(true));
   finish();
 }
 
@@ -178,25 +179,15 @@ void UiAddonChanger::Saved::save() const {
   }
 }
 
-bool UiAddonChanger::applyOption(contract::OptionId option, const ui::UiValue& value) {
-  if (const bool* on = std::get_if<bool>(&value);
-      on != nullptr && option == contract::OptionId::UiPlugins) {
-    if (safe_) {
-      core::logWarning("{}", messages::SafeUiNoPlugins);
-      return true;
-    }
-    saved_.settings->uiPlugins = *on;
-    saved_.save();
-    ui_->setSetting(UiPluginsSetting, *on);
-    pending_.plugins = *on;
-    return true;
+void UiAddonChanger::changePlugins(bool on) {
+  if (safe_) {
+    core::logWarning("{}", messages::SafeUiNoPlugins);
+    return;
   }
-  if (const std::string* id = std::get_if<std::string>(&value);
-      id != nullptr && option == contract::OptionId::UiAddon) {
-    changeUi(*id);
-    return true;
-  }
-  return false;
+  saved_.settings->ui.uiPlugins = on;
+  saved_.save();
+  ui_->setSetting(UiPluginsSetting, on);
+  pending_.plugins = on;
 }
 
 void UiAddonChanger::reload() {
@@ -209,7 +200,7 @@ void UiAddonChanger::changeUi(const std::string& id) {
     core::logWarning(messages::UnknownUiAddon, id);
     return;
   }
-  saved_.settings->uiAddon = id;
+  saved_.settings->ui.uiAddon = id;
   saved_.save();
   // The row shows the pick at once; it goes on as the menu closes.
   ui_->setSetting(UiAddonSetting, id);

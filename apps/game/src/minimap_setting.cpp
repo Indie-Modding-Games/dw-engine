@@ -42,7 +42,7 @@ MinimapChanger::MinimapChanger(UserSettings& settings,
 
 std::string_view MinimapChanger::change(const ui::UiValue& value) {
   const std::string_view mode = minimapModeOf(value);
-  settings_->minimap = std::string{mode};
+  settings_->hud.minimap = std::string{mode};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }

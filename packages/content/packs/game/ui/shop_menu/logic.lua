@@ -335,7 +335,7 @@ function on_action(document, action)
     return true
   end
   if action == "cancel" or action == "menu" then
-    ui.send(current == "talk" and "shop_next" or "shop_back", true)
+    ui.send(current == "talk" and commands.ShopNext or commands.ShopBack, true)
     return true
   end
   if current == "amount" then

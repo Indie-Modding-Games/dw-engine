@@ -57,7 +57,7 @@ void MenuTick::devTools() {
   // The developer tools (dev_tools.hpp): while the option is off their keys do nothing, and
   // turning it off closes the console. --tuning asks for the console.
   const bool devTools =
-      deps_.config.settings.devTools.value_or(DevToolsDefault) || deps_.options.tuning;
+      deps_.config.settings.app.devTools.value_or(DevToolsDefault) || deps_.options.tuning;
   if (!devTools && deps_.debugUi.visible()) {
     deps_.debugUi.toggle();
   }

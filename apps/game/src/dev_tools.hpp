@@ -32,9 +32,6 @@ private:
   bool spent_ = false;
 };
 
-// The UI command the developer menu sends with a console line to run (dev_menu document).
-inline constexpr std::string_view DevMenuRunCommand = "dev_menu_run";
-
 // Whether the developer menu may run a console line: a single call, name("argument"), of one of
 // the commands the menu offers (give_item, story_set, partner_set, clock_speed, evolve, learn_all,
 // warp, sleep, toilet), so a document cannot run any other code through it.

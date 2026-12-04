@@ -14,9 +14,8 @@
 
 namespace dwe::app {
 
-// The UI setting with the player's language and the command that changes it.
+// The UI setting with the player's language (the language option changes it).
 inline constexpr std::string_view LanguageSetting = "language";
-inline constexpr std::string_view LanguageCommand = "language";
 // The title's setting that shows the language box before the "Press Start" screen (an addition).
 inline constexpr std::string_view LanguageFirstSetting = "title.language_first";
 

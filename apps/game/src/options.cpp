@@ -79,9 +79,19 @@ std::optional<session::NewGameChain> newGameChainNamed(std::string_view name) {
 
 namespace {
 
-// Reads one option that takes a value; false if the value is not valid for it or the option is
-// unknown.
-bool readOption(Options& options, std::string_view argument, std::string_view value) {
+// Reads a comma-separated list into `items`; false when one of them is empty.
+bool readList(std::vector<std::string>& items, std::string_view value) {
+  items.clear();
+  for (const auto part : std::views::split(value, ',')) {
+    items.emplace_back(std::string_view{part});
+  }
+  return std::ranges::none_of(items, &std::string::empty);
+}
+
+// The options naming where the game reads, writes and connects, and what it plays. Nothing when the
+// argument is none of them, else whether its value is valid.
+std::optional<bool> readSourceOption(Options& options, std::string_view argument,
+                                     std::string_view value) {
   if (argument == "--content" || argument == "--check-content") {
     options.content = value;
     options.contentGiven = true;
@@ -136,6 +146,13 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     options.control = std::string{value};
     return !value.empty();
   }
+  return std::nullopt;
+}
+
+// The options of the tools: the viewers, the autotest, the start and the UI demo. Nothing when the
+// argument is none of them, else whether its value is valid.
+std::optional<bool> readToolOption(Options& options, std::string_view argument,
+                                   std::string_view value) {
   if (argument == "--viewer-yaw") {
     float degrees = 0.0F;
     const auto [end, error] = core::fromChars(value.data(), value.data() + value.size(), degrees);
@@ -153,11 +170,7 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     return true;
   }
   if (argument == "--skip-steps") {
-    options.skipSteps.clear();
-    for (const auto part : std::views::split(value, ',')) {
-      options.skipSteps.emplace_back(std::string_view{part});
-    }
-    return std::ranges::none_of(options.skipSteps, &std::string::empty);
+    return readList(options.skipSteps, value);
   }
   if (argument == "--start") {
     return readStart(options, value);
@@ -189,19 +202,18 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     options.uiDemoChart = value;
     return true;
   }
+  return std::nullopt;
+}
+
+// The options that set the world up: the maps, the window size, the save, the clock and the
+// weather. Nothing when the argument is none of them, else whether its value is valid.
+std::optional<bool> readWorldOption(Options& options, std::string_view argument,
+                                    std::string_view value) {
   if (argument == "--dump-signs") {
-    options.dumpSigns.clear();
-    for (const auto part : std::views::split(value, ',')) {
-      options.dumpSigns.emplace_back(std::string_view{part});
-    }
-    return std::ranges::none_of(options.dumpSigns, &std::string::empty);
+    return readList(options.dumpSigns, value);
   }
   if (argument == "--map") {
-    options.maps.clear();
-    for (const auto part : std::views::split(value, ',')) {
-      options.maps.emplace_back(std::string_view{part});
-    }
-    return std::ranges::none_of(options.maps, &std::string::empty);
+    return readList(options.maps, value);
   }
   if (argument == "--size") {
     const auto size = parsePair(value, 'x');
@@ -252,6 +264,13 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     options.season = game::weather::seasonNamed(value);
     return options.seasonsOff || options.season.has_value();
   }
+  return std::nullopt;
+}
+
+// The options of the look: the font, the renderer, the graphics and the skin. Nothing when the
+// argument is none of them, else whether its value is valid.
+std::optional<bool> readLookOption(Options& options, std::string_view argument,
+                                   std::string_view value) {
   if (argument == "--text-font") {
     options.textFont = ui::textFontNamed(value);
     return options.textFont.has_value();
@@ -275,6 +294,17 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     }
     options.focus = glm::vec2{static_cast<float>((*focus)[0]), static_cast<float>((*focus)[1])};
     return true;
+  }
+  return std::nullopt;
+}
+
+// Reads one option that takes a value; false if the value is not valid for it or the option is
+// unknown.
+bool readOption(Options& options, std::string_view argument, std::string_view value) {
+  for (const auto read : {readSourceOption, readToolOption, readWorldOption, readLookOption}) {
+    if (const std::optional<bool> valid = read(options, argument, value)) {
+      return *valid;
+    }
   }
   return false;
 }

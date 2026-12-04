@@ -1,6 +1,8 @@
 #pragma once
 
+#include <CommandRouter.hpp>
 #include <dwe/audio/output.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <optional>
@@ -9,14 +11,18 @@
 #include "core/settings/CoopOptions.hpp"
 #include "core/settings/GameRuleOptions.hpp"
 #include "core/settings/SceneOptions.hpp"
+#include "flow/title/TitleOptions.hpp"
 
 namespace dwe::app {
 
 class CoopScreen;
 class MouseSteering;
+class SessionFeatures;
 
 // The game's options from the title's options page or the game's, applied at once to the game
-// being played (if any), kept in the settings and published back to the UI.
+// being played (if any), kept in the settings and published back to the UI. Its groups are option
+// controllers: the scene's, the rules', the co-op's and the UI's own toggles for the whole run, and
+// the toggles only a game applies while none runs.
 class SettingsApply {
 public:
   struct Deps {
@@ -33,8 +39,9 @@ public:
   // Publishes every option's state as the run starts.
   // An autotest walks with the device of its route (it reads no settings file).
   void publish(std::optional<bool> routeWalksWithMouse);
-  // Takes an option's command; false when it is no option of these.
-  bool apply(const ui::UiCommand& command);
+  // Puts the groups' routes on the composition's option router, the title's toggles as the ones
+  // a game takes out while it runs.
+  core::Result<void> addRoutes(routing::CommandRouter& options, SessionFeatures& session);
 
   [[nodiscard]] GraphicsChanger& graphics() { return scene_.graphics(); }
   [[nodiscard]] BattleSpeedChanger& battleSpeed() { return rules_.battleSpeed(); }
@@ -48,6 +55,8 @@ private:
   SceneOptions scene_;
   GameRuleOptions rules_;
   CoopOptions coop_;
+  UiToggleOptions uiToggles_;
+  TitleToggleOptions titleToggles_;
 };
 
 } // namespace dwe::app

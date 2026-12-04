@@ -1,4 +1,4 @@
-# The tournament schedule (apps/game: tournament_schedule_screen.cpp).
+# The tournament schedule (apps/game: tournament/bracket/TournamentScheduleScreen.cpp).
 screen: tournament_schedule
 entries:
   - kind: Command

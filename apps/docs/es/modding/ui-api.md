@@ -121,7 +121,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.39.0**.
+Versión de la API de la interfaz: **0.41.0**.
 
 ### `ui`
 
@@ -173,8 +173,8 @@ Versión de la API de la interfaz: **0.39.0**.
 | `Element.id` | función | texto | Su id (campo de solo lectura). |
 | `Element:get(id: string): Element` | función | tabla | El elemento con ese id dentro de este. |
 | `Element:set_text(text: string)` | función | — | Pone su texto. |
-| `Element:set_prompt(action: string, icon: boolean?)` | función | — | Lo convierte en el dibujo del control que hace la acción; `key:<nombre>` (`key:enter`, `key:backspace`) es esa misma tecla, solo en el teclado. |
-| `Element:set_prompt_text(text: string, original: boolean?)` | función | — | Pone un texto con sus marcas {prompt:acción} dibujadas como controles. |
+| `Element:set_prompt(action: string, icon: boolean?)` | función | — | Lo convierte en el dibujo del control que hace la acción; `key:<name>` (`key:enter`, `key:backspace`) es esa misma tecla, solo en el teclado. |
+| `Element:set_prompt_text(text: string, original: boolean?)` | función | — | Pone un texto con sus marcas {prompt:action} dibujadas como controles. |
 | `Element:text(): string` | función | texto | Su contenido. |
 | `Element:set_class(name: string, on: boolean)` | función | — | Pone o quita una clase. |
 | `Element:has_class(name: string): boolean` | función | sí/no | Si tiene una clase. |
@@ -261,6 +261,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `danger_alert` | opción | sí/no | La marca sobre los monstruos salvajes que aplastarían al compañero. |
 | `open_menu` | comando | — | Abre el menú de pausa (el botón de menú del HUD). |
 | `shop_job_rules` | comando | — | Abre el panel de reglas del trabajo en la tienda (el botón ? de su barra). |
+| `minimap_visible` | opción | sí/no | El interruptor antiguo que reemplaza minimap: true lo enciende, false lo apaga. |
 
 ### `pause_menu`
 
@@ -313,6 +314,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `player.city.prosperity` | ajuste | número | La prosperidad de la ciudad. |
 | `evoreq.version` | ajuste | número | Sube cada vez que cambian los requisitos de evolución de abajo. |
 | `evoreq.ready` | ajuste | sí/no | Los requisitos de evolución están publicados. |
+| `evoreq.random` | ajuste | sí/no | La evolución natural sortea entre todos los destinos que cumplen. |
 | `evoreq.hours` | ajuste | texto | Las horas de cada paso de evolución. |
 | `evoreq.partner` | ajuste | texto | Cómo va el compañero respecto a sus evoluciones. |
 | `evoreq.partner.<id>` | ajuste | texto | Cómo cumple el compañero los requisitos de una evolución. |
@@ -360,18 +362,28 @@ Versión de la API de la interfaz: **0.39.0**.
 | `quick_battle_start` | opción | sí/no | Inicio rápido de combate. |
 | `difficulty` | opción | texto | Dificultad: normal, easy o hard. |
 | `shop_job_mode` | opción | texto | Trabajo en la tienda del cañón: improved (mejorado) u original. |
+| `battle_system` | opción | texto | El sistema de combate del juego, clásico o folder; el próximo combate lo juega. Fijo salvo que el modo del juego ofrezca los dos. |
 | `battle_start_stance` | opción | texto | La postura con la que el compañero empieza una batalla Folder: aggressive (agresiva), hold (mantener), distance (distancia) o guard (protegerse). |
 | `coop_difficulty` | opción | texto | Cómo escalan los enemigos en los combates cooperativos: off (desactivada), standard (estándar) o hard (difícil). |
 | `coop_open_to_join` | opción | sí/no | Si una partida cooperativa que aloja este jugador admite jugadores nuevos una vez en marcha. |
+| `coop_roam` | opción | texto | Adónde pueden ir los jugadores de una sala cooperativa que aloja este jugador: juntos o libres. |
 | `roaming_rare_chance` | opción | texto | Cada cuánto salen los raros errantes: original, percent_5, percent_10, percent_25 o percent_50. |
 | `skip_evolution` | opción | sí/no | Saltar la escena de evolución. |
+| `hold_to_cancel_evolution` | opción | sí/no | Mantener cancelar detiene una evolución que decidieron las horas. |
+| `evolution_timer_info` | opción | sí/no | Las horas que quedan para la comprobación de evolución y el aviso de vida corta. |
+| `random_eligible_evolution` | opción | sí/no | Una evolución natural sortea entre todos los destinos que cumplen. |
 | `choose_egg_after_lives_lost` | opción | sí/no | Elegir el huevo al perder las vidas. |
 | `generous_talk` | opción | sí/no | Conversación generosa. |
 | `extra_toilets` | opción | sí/no | Baños extra. |
+| `poop_cleanup` | opción | sí/no | La bolsa y la pala, los cubos y la puntuación del cuidador. |
 | `angemon_event_zone` | opción | sí/no | Zona del evento de Angemon. |
 | `whamon_in_water` | opción | sí/no | Whamon en el agua. |
 | `boosted_techniques` | opción | sí/no | Técnicas potenciadas. |
 | `auto_quality` | opción | sí/no | Calidad automática: el juego ajusta los gráficos al tiempo de cada fotograma. |
+| `graphics_preset` | opción | texto | Preajuste gráfico: rendimiento, equilibrado o calidad (el aspecto por defecto); personalizado cuando las opciones no coinciden con ninguno. |
+| `graphics.mode` | ajuste | texto | Cómo dibuja el juego: tarjeta, compatible (la vía de Vulkan 1.2) o procesador. |
+| `graphics.gpu` | ajuste | texto | El nombre del dispositivo gráfico. |
+| `graphics.auto_reason` | ajuste | texto | Por qué la calidad automática eligió el aspecto: software, integrada, compatible o lenta; vacío cuando no elige. |
 | `render_scale` | opción | texto | Escala de renderizado: 100, 75 o 50 (por ciento). |
 | `frame_limit` | opción | texto | Límite de fotogramas: off, 60 o 30. |
 | `smooth_motion` | opción | sí/no | Movimiento suave. |
@@ -414,6 +426,9 @@ Versión de la API de la interfaz: **0.39.0**.
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
 | `software_mode` | ajuste | sí/no | Si el juego dibuja sin tarjeta gráfica (modo software); el aviso sale una vez por partida. |
+| `software_notice.kind` | ajuste | texto | software (sin tarjeta gráfica) o compatible (la tarjeta en el modo Vulkan 1.2). |
+| `software_notice.reason` | ajuste | texto | Por qué, como código de razón de apps/docs/architecture/graphics-diagnosis.md; vacío si se desconoce. |
+| `software_notice.<value>` | ajuste | texto | Los valores de la razón: gpu, adapter, dedicated, driver, minimum y api. |
 
 ### `field_item_notice`
 
@@ -455,6 +470,14 @@ Versión de la API de la interfaz: **0.39.0**.
 | `save_indicator.lift` | ajuste | número | Cuánto ha subido el indicador al aparecer, de 0 a 1. |
 | `save_indicator.figure` | ajuste | sí/no | Si el indicador enseña la figura que gira. |
 
+### `evolution_notice`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `evolution_notice.cancel` | ajuste | sí/no | Si se ve el aviso para mantener cancelar y detener la evolución. |
+| `evolution_notice.fill` | ajuste | número | Cuánto se ha llenado la pulsación de cancelar, de 0 a 1. |
+| `evolution_notice.life` | ajuste | sí/no | Si se ve el aviso de una vez al día de que al compañero le queda poca vida. |
+
 ### `coop_hud`
 
 | Nombre | Tipo | Valor | Qué es |
@@ -482,6 +505,115 @@ Versión de la API de la interfaz: **0.39.0**.
 | `coop_hud.notice.name_key` | ajuste | texto | La clave de texto que nombra al jugador del que habla el aviso, si no tiene nombre. |
 | `coop_hud.notice.number` | ajuste | número | El número que rellena {number} en esa clave de texto. |
 | `coop_hud.notice.revision` | ajuste | número | Sube con cada aviso y cuando se va: el aviso se vuelve a dibujar. |
+| `coop_hud.notice.zone_key` | ajuste | texto | La clave de texto de la zona que representa {zone} en el aviso, o vacía. |
+| `coop_hud.away.<n>.visible` | ajuste | sí/no | En exploración libre, si se ve la fila n (1 a 3) de los jugadores que están en otros mapas. |
+| `coop_hud.away.<n>.name` | ajuste | texto | El nombre propio de ese jugador, o vacío. |
+| `coop_hud.away.<n>.name_key` | ajuste | texto | La clave de texto que nombra a ese jugador cuando no tiene nombre propio. |
+| `coop_hud.away.<n>.number` | ajuste | número | El número que rellena {number} en la clave de texto de ese nombre. |
+| `coop_hud.away.<n>.zone_key` | ajuste | texto | La clave de texto del nombre del mapa en el que está ese jugador. |
+| `coop_hud.away.revision` | ajuste | número | Sube cada vez que cambia la lista de jugadores en otros mapas. |
+
+### `coop_battle`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `coop_battle.shown` | ajuste | sí/no | Si el combate del anfitrión se ve en la pantalla de este invitado cooperativo. |
+| `coop_battle.role` | ajuste | texto | La parte de este jugador en él: starter (su compañero lucha y recibe sus órdenes), ally (su compañero lucha junto al del que empezó y recibe sus órdenes) o helper (ayuda con objetos y ánimos). |
+| `coop_battle.phase` | ajuste | texto | En qué punto está el combate: intro, fight, victory, end (el cuadro final) o closing. |
+| `coop_battle.command` | ajuste | número | La orden que sigue ahora el compañero de este jugador (el que lucha, para un ayudante; el número de un comando). |
+| `coop_battle.bag` | ajuste | sí/no | Si se puede lanzar un objeto ahora. |
+| `coop_battle.fighter_count` | ajuste | número | Cuántos luchadores hay: primero el compañero, luego los enemigos y después los aliados. |
+| `coop_battle.fighter.<n>.name_key` | ajuste | texto | La clave de texto del nombre de especie de un luchador. |
+| `coop_battle.fighter.<n>.hp` | ajuste | número | Los PV de un luchador ahora. |
+| `coop_battle.fighter.<n>.max_hp` | ajuste | número | Los PV máximos de un luchador. |
+| `coop_battle.fighter.<n>.down` | ajuste | sí/no | Si un luchador está derrotado. |
+| `coop_battle.fighter.<n>.mp` | ajuste | número | Los PM de un luchador ahora. |
+| `coop_battle.fighter.<n>.max_mp` | ajuste | número | Los PM máximos de un luchador. |
+| `coop_battle.fighter.<n>.side` | ajuste | texto | De qué bando es un luchador: partner (el compañero de un jugador) o enemy. |
+| `coop_battle.fighter.<n>.mine` | ajuste | sí/no | Si un luchador es el compañero propio de este jugador. |
+| `coop_battle.fighter.<n>.revive_seconds` | ajuste | número | La cuenta atrás de revivir de un compañero caído, en segundos; -1 si no la tiene. |
+| `coop_battle.target` | ajuste | número | El luchador al que vuelan los objetos de este jugador (el número de un compañero, elegido con coop_battle_target); -1 para su propio compañero (el que lucha, para un ayudante). |
+| `coop_battle.order_count` | ajuste | número | Cuántas órdenes puede dar ahora este jugador a su compañero (ninguna para el ayudante). |
+| `coop_battle.order.<n>.command` | ajuste | número | El número de comando de una orden, que se manda con coop_battle_order. |
+| `coop_battle.order.<n>.label_key` | ajuste | texto | La clave de texto del nombre de una orden. |
+| `coop_battle.item_count` | ajuste | número | Cuántas clases de objetos de la bolsa de este jugador se pueden lanzar en un combate. |
+| `coop_battle.item.<n>.id` | ajuste | texto | El id de un objeto, que se manda con coop_battle_item. |
+| `coop_battle.item.<n>.name_key` | ajuste | texto | La clave de texto del nombre de un objeto. |
+| `coop_battle.item.<n>.count` | ajuste | número | Cuántos de un objeto tiene este jugador. |
+| `coop_battle.waiting` | ajuste | sí/no | Si el cuadro final está abierto y este jugador espera a que el que empezó lo cierre. |
+| `coop_battle.outcome` | ajuste | texto | Cómo acabó el combate, para el cuadro final: victory, fled o defeat; vacío antes de que acabe. |
+| `coop_battle.starter.name` | ajuste | texto | El nombre del jugador que empezó el combate; vacío si no tiene. |
+| `coop_battle.starter.name_key` | ajuste | texto | Sin nombre, la clave de texto que nombra al que empezó (Host, Guest {number}). |
+| `coop_battle.starter.number` | ajuste | número | El número del texto name_key del que empezó. |
+| `coop_battle.revision` | ajuste | número | Sube cada vez que cambian los valores de arriba: la pantalla se vuelve a dibujar. |
+| `coop_battle_order` | comando | número | La orden de este jugador para su propio compañero (el número de un comando). |
+| `coop_battle_cheer` | comando | — | Un ánimo: carga el remate como lo hacen los botones de carga del combate. |
+| `coop_battle_item` | comando | texto | Lanza uno de un objeto (su id) de la bolsa de este jugador al compañero que nombra coop_battle.target, y si no a su propio compañero (el que lucha, para un ayudante). |
+| `coop_battle_target` | comando | número | Elige el compañero al que vuelan los objetos de este jugador (el número de un luchador); repetirlo no elige ninguno. |
+| `coop_battle_close` | comando | — | El que empezó cierra el cuadro final. |
+
+### `coop_trade`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `coop_trade.shown` | ajuste | sí/no | Si se ve un intercambio de objetos con otro jugador cooperativo (una petición o el intercambio mismo). |
+| `coop_trade.phase` | ajuste | texto | En qué punto está el intercambio: asking (este jugador espera la respuesta), invited (el otro jugador se lo pide a este), open (los dos eligen) o executing (los dos están listos: los objetos cambian de manos). |
+| `coop_trade.other.name` | ajuste | texto | El nombre propio del otro jugador; vacío cuando lo nombra una clave de texto. |
+| `coop_trade.other.name_key` | ajuste | texto | La clave de texto que nombra al otro jugador sin nombre propio. |
+| `coop_trade.other.number` | ajuste | número | El número que rellena {number} en esa clave de texto. |
+| `coop_trade.bag_count` | ajuste | número | Cuántas clases de objetos tiene la bolsa de este jugador. |
+| `coop_trade.bag.<n>.id` | ajuste | texto | El id de un objeto de la bolsa, que se manda con coop_trade_add. |
+| `coop_trade.bag.<n>.name_key` | ajuste | texto | La clave de texto del nombre de un objeto de la bolsa. |
+| `coop_trade.bag.<n>.count` | ajuste | número | Cuántos de un objeto de la bolsa quedan fuera de la oferta. |
+| `coop_trade.bag.<n>.offered` | ajuste | número | Cuántos de un objeto de la bolsa ofrece este jugador. |
+| `coop_trade.bag.<n>.tradeable` | ajuste | sí/no | Si un objeto de la bolsa se puede dar (lo que se puede tirar). |
+| `coop_trade.bag.<n>.item_color` | ajuste | número | El uso de un objeto de la bolsa: 0 campo, 1 combate, 2 ambos, 255 ninguno. |
+| `coop_trade.bag.<n>.icon` | ajuste | texto | La imagen del icono de un objeto de la bolsa. |
+| `coop_trade.bag.<n>.icon_rect` | ajuste | texto | La parte de esa imagen que ocupa el icono. |
+| `coop_trade.own_count` | ajuste | número | Cuántas clases de objetos ofrece este jugador. |
+| `coop_trade.own.<n>.id` | ajuste | texto | El id de un objeto ofrecido, que se manda con coop_trade_take. |
+| `coop_trade.own.<n>.name_key` | ajuste | texto | La clave de texto del nombre de un objeto ofrecido. |
+| `coop_trade.own.<n>.count` | ajuste | número | Cuántos de un objeto ofrece este jugador. |
+| `coop_trade.own.<n>.item_color` | ajuste | número | El uso de un objeto ofrecido: 0 campo, 1 combate, 2 ambos, 255 ninguno. |
+| `coop_trade.own.<n>.icon` | ajuste | texto | La imagen del icono de un objeto ofrecido. |
+| `coop_trade.own.<n>.icon_rect` | ajuste | texto | La parte de esa imagen que ocupa el icono. |
+| `coop_trade.their_count` | ajuste | número | Cuántas clases de objetos ofrece el otro jugador. |
+| `coop_trade.their.<n>.id` | ajuste | texto | Un objeto que ofrece el otro jugador: su id. |
+| `coop_trade.their.<n>.name_key` | ajuste | texto | La clave de texto del nombre de ese objeto. |
+| `coop_trade.their.<n>.count` | ajuste | número | Cuántos de él ofrece el otro jugador. |
+| `coop_trade.their.<n>.item_color` | ajuste | número | El uso de ese objeto: 0 campo, 1 combate, 2 ambos, 255 ninguno. |
+| `coop_trade.their.<n>.icon` | ajuste | texto | La imagen del icono de ese objeto. |
+| `coop_trade.their.<n>.icon_rect` | ajuste | texto | La parte de esa imagen que ocupa el icono. |
+| `coop_trade.own_confirmed` | ajuste | sí/no | Si este jugador está listo para intercambiar lo que hay sobre la mesa. |
+| `coop_trade.their_confirmed` | ajuste | sí/no | Si el otro jugador está listo; cualquier cambio de una oferta hace que los dos se echen atrás. |
+| `coop_trade.can_confirm` | ajuste | sí/no | Si este jugador puede decir ya que está listo (hay algo sobre la mesa y su último cambio llegó al anfitrión). |
+| `coop_trade.revision` | ajuste | número | Sube cada vez que cambian los valores de arriba: la pantalla se vuelve a dibujar. |
+| `coop_trade_answer` | comando | sí/no | La respuesta a una petición de intercambio: true la acepta. |
+| `coop_trade_add` | comando | texto | Pone un objeto más de la bolsa (su id) sobre la mesa. |
+| `coop_trade_take` | comando | texto | Retira uno de un objeto ofrecido (su id). |
+| `coop_trade_confirm` | comando | sí/no | Dice que está listo (true) o se echa atrás (false). |
+| `coop_trade_cancel` | comando | — | Cancela el intercambio (o la petición de este jugador). |
+
+### `coop_duel`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `coop_duel.shown` | ajuste | sí/no | Si se ve la caja de un duelo amistoso o el cartel del duelo. |
+| `coop_duel.phase` | ajuste | texto | Qué se ve: menu (el menú junto a otro jugador), asking (este jugador espera la respuesta), invited (otro jugador reta a este) o watching (el anfitrión mira un duelo entre dos invitados). |
+| `coop_duel.other.name` | ajuste | texto | El nombre propio del otro jugador; vacío cuando lo nombra una clave de texto. |
+| `coop_duel.other.name_key` | ajuste | texto | La clave de texto que nombra al otro jugador sin nombre propio. |
+| `coop_duel.other.number` | ajuste | número | El número que rellena {number} en esa clave de texto. |
+| `coop_duel.seconds` | ajuste | número | Los segundos que quedan para responder a un reto antes de que se rechace solo. |
+| `coop_duel.first.name` | ajuste | texto | Mientras se mira: el nombre propio del primer duelista; vacío cuando lo nombra una clave de texto. |
+| `coop_duel.first.name_key` | ajuste | texto | La clave de texto que nombra al primer duelista sin nombre propio. |
+| `coop_duel.first.number` | ajuste | número | El número que rellena {number} en esa clave de texto. |
+| `coop_duel.second.name` | ajuste | texto | Mientras se mira: el nombre propio del segundo duelista; vacío cuando lo nombra una clave de texto. |
+| `coop_duel.second.name_key` | ajuste | texto | La clave de texto que nombra al segundo duelista sin nombre propio. |
+| `coop_duel.second.number` | ajuste | número | El número que rellena {number} en esa clave de texto. |
+| `coop_duel.revision` | ajuste | número | Sube cada vez que cambian los valores de arriba: la caja se vuelve a dibujar. |
+| `coop_duel_challenge` | comando | — | Reta a un duelo al jugador del menú. |
+| `coop_duel_answer` | comando | sí/no | La respuesta a un reto: true lo acepta. |
+| `coop_duel_cancel` | comando | — | Cierra el menú o cancela el reto de este jugador. |
 
 ### `money_box`
 
@@ -490,6 +622,25 @@ Versión de la API de la interfaz: **0.39.0**.
 | `money_box.money` | ajuste | número | El dinero del jugador. |
 | `money_box.bits_key` | ajuste | texto | La clave del nombre de la moneda. |
 | `money_box.revision` | ajuste | número | Sube cada vez que cambian los valores de arriba: el cuadro se vuelve a dibujar. |
+
+### `bird_transport`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `bird.phase` | ajuste | texto | En qué punto está la charla con el transportista: greeting, list, confirm, choice o farewell. |
+| `bird.speaker` | ajuste | texto | La clave de texto del nombre del transportista; vacía en el sí o no. |
+| `bird.player` | ajuste | texto | El nombre del jugador, en el sí o no. |
+| `bird.line_key` | ajuste | texto | La clave de texto de lo que dice el transportista, o de las líneas del sí o no. |
+| `bird.bits_key` | ajuste | texto | La clave de texto del nombre de la moneda. |
+| `bird.money` | ajuste | número | El dinero del jugador. |
+| `bird.choice` | ajuste | número | La respuesta del sí o no: 0 sí, 1 no. |
+| `bird.cursor` | ajuste | número | La fila de destino en la que está el cursor. |
+| `bird.total` | ajuste | número | Cuántos destinos tiene la lista. |
+| `bird.row.<n>.name` | ajuste | texto | La clave de texto del nombre de un destino. |
+| `bird.row.<n>.cost` | ajuste | número | Lo que cuesta el viaje hasta allí. |
+| `bird.row.<n>.affordable` | ajuste | sí/no | Si el jugador puede pagarlo y la historia le deja ir (en blanco, no en rojo). |
+| `bird.revision` | ajuste | número | Sube cada vez que cambian los valores de arriba: la pantalla se vuelve a dibujar. |
+| `bird_action` | comando | texto | Un movimiento en el transporte: up, down, confirm o cancel. |
 
 ### `lives_box`
 
@@ -533,6 +684,8 @@ Versión de la API de la interfaz: **0.39.0**.
 | `partner.lifetime_hours` | ajuste | número | Horas vividas. |
 | `partner.evolution.hours` | ajuste | número | Horas desde que cambió de nivel por última vez. |
 | `partner.evolution.check_hours` | ajuste | número | Horas a partir de las cuales su nivel comprueba una evolución; -1 si nunca. |
+| `partner.evolution.hours_left` | ajuste | número | Horas que faltan para que su nivel compruebe una evolución, 0 si ya toca; -1 si nunca. |
+| `partner.life_short` | ajuste | sí/no | Su vida restante es de menos de un día o menor que la espera de la evolución. |
 | `partner.awake.<id>` | ajuste | número | Su hora y minuto de despertar y de sueño (extras del estado). |
 | `partner.favorite_food` | ajuste | texto | La clave del nombre de su comida favorita. |
 | `partner.profile.type` | ajuste | número | Su tipo. |
@@ -562,6 +715,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `partner_scold` | comando | — | Regaña al compañero (la pestaña de cuidados). |
 | `language` | opción | texto | El idioma, para el texto que la página maqueta a mano. |
 | `status_extras` | opción | sí/no | Los extras de la página de estado. |
+| `evolution_timer_info` | opción | sí/no | Las horas que quedan para la comprobación de evolución y la marca de vida corta. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
 
 ### `skin_picker`
@@ -737,7 +891,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
 | `battle.revision` | ajuste | número | Sube cada vez que cambian los luchadores, la tira de órdenes, el golpe final o la bolsa. |
-| `battle.phase` | ajuste | texto | La fase: intro (la apertura), fight, victory (las poses), end (la caja del final) o closing (la tira sube). |
+| `battle.phase` | ajuste | texto | La fase: intro (la apertura), fight, victory (las poses), end (el cuadro final) o closing (la tira sube). |
 | `battle.frame_seconds` | ajuste | número | Lo que dura un cuadro del combate, para el ritmo de la caja del final. |
 | `battle.fast` | ajuste | sí/no | Si el combate va al doble de velocidad. |
 | `battle.menu.count` | ajuste | número | Cuántas órdenes tiene la tira. |
@@ -747,6 +901,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `battle.menu.<n>.available` | ajuste | sí/no | Si la orden se puede dar ahora. |
 | `battle.menu.<n>.current` | ajuste | sí/no | Si es la orden que sigue el compañero ahora. |
 | `battle.menu.<n>.mp_cost` | ajuste | número | Los PM que le cuesta la técnica al compañero ahora; 0 en las demás órdenes. |
+| `battle.menu.<n>.problem` | ajuste | texto | En un combate folder, la clave de texto de por qué no se puede ordenar ahora el movimiento (MP insuficientes, remate no listo...); vacía cuando se puede. |
 | `battle.menu.<n>.area` | ajuste | texto | En un combate Folder, el área de la técnica: around_self, around_target o global; vacío si solo llega a su objetivo. |
 | `battle.menu.<n>.friendly_fire` | ajuste | booleano | En un combate Folder, si la técnica daña también al bando del compañero. |
 | `battle.menu.motion` | ajuste | número | Sube cada vez que la tira o las barras del compañero se mueven, o el icono bajo el cursor parpadea. |
@@ -764,6 +919,10 @@ Versión de la API de la interfaz: **0.39.0**.
 | `battle.fighter.<n>.max_mp` | ajuste | número | Los PM máximos de un luchador. |
 | `battle.fighter.<n>.fainted` | ajuste | sí/no | Si ha caído. |
 | `battle.fighter.<n>.hp_bar` | ajuste | sí/no | Si su barra de PV se ve ahora (la de un enemigo, un rato tras recibir daño). |
+| `battle.fighter.<n>.id` | ajuste | número | Su número en el combate, por el que battle.hp_bars nombra a un enemigo. |
+| `battle.fighter.<n>.tag` | ajuste | texto | La letra de un enemigo (A, B...) cuando otro enemigo es de su especie; vacía si no. |
+| `battle.fighter.<n>.targeted` | ajuste | sí/no | En un combate Folder, si las próximas órdenes apuntan a este enemigo. |
+| `battle.fighter.<n>.queued` | ajuste | sí/no | En un combate Folder, si la orden activa o una en espera apunta a este enemigo. |
 | `battle.ally.count` | ajuste | número | Cuántos compañeros de otros jugadores pelean junto al compañero (cooperativo; si no, 0). |
 | `battle.ally.<n>.name` | ajuste | texto | La clave de texto del nombre de un aliado. |
 | `battle.ally.<n>.status` | ajuste | texto | La clave de texto del estado alterado de un aliado, o vacío. |
@@ -786,6 +945,28 @@ Versión de la API de la interfaz: **0.39.0**.
 | `battle.match_seconds` | ajuste | número | El reloj de un combate de copa; -1 en los demás combates. |
 | `battle.bag.available` | ajuste | sí/no | Si la bolsa se puede abrir. |
 | `battle.bag.open` | ajuste | sí/no | Si la bolsa está abierta sobre el combate. |
+| `battle.folder.active` | ajuste | sí/no | Si el combate es un combate Folder: la tira da órdenes y posturas. |
+| `battle.folder.move` | ajuste | texto | La clave de texto del movimiento de la orden activa, o vacía. |
+| `battle.folder.phase` | ajuste | texto | La fase de la orden activa: processing, positioning, preparing, executing, recovering o vacía. |
+| `battle.folder.phase_percent` | ajuste | número | Cuánto ha avanzado una fase con tiempo, en porcentaje. |
+| `battle.folder.queue.count` | ajuste | número | Cuántas órdenes esperan. |
+| `battle.folder.queue.<n>.move` | ajuste | texto | La clave de texto del movimiento de una orden en espera, la siguiente primero. |
+| `battle.folder.queue.<n>.target` | ajuste | texto | La clave de nombre del enemigo al que apunta una orden en espera; vacía cuando no apunta a ninguno. |
+| `battle.folder.queue.<n>.tag` | ajuste | texto | La letra del enemigo al que apunta una orden en espera (battle.fighter.&lt;n&gt;.tag). |
+| `battle.folder.active_target` | ajuste | texto | La clave de nombre del enemigo al que apunta la orden activa; vacía cuando no apunta a ninguno. |
+| `battle.folder.active_tag` | ajuste | texto | La letra del enemigo al que apunta la orden activa. |
+| `battle.folder.committed` | ajuste | sí/no | Si la técnica de la orden activa ya ha lanzado lo que alcanza: un golpe ya no la detiene. |
+| `battle.folder.stance` | ajuste | texto | La postura con la que se mueve ahora el compañero: aggressive, hold, distance o guard (hold mientras la defensa está rota). |
+| `battle.folder.broken_seconds` | ajuste | número | Los segundos que aún dura la defensa rota. |
+| `battle.folder.bar` | ajuste | número | La barra de defensa del compañero: el daño recibido últimamente. |
+| `battle.folder.bar_max` | ajuste | número | La capacidad de la barra de defensa; llena, la defensa se rompe. |
+| `battle.folder.broken` | ajuste | sí/no | Si la defensa del compañero está rota ahora. |
+| `battle.folder.target` | ajuste | texto | La clave de nombre del enemigo al que apuntan las próximas órdenes; vacía si no hay. |
+| `battle.folder.target_tag` | ajuste | texto | La letra del enemigo al que apuntan las próximas órdenes. |
+| `battle.folder.notice` | ajuste | texto | Durante unos segundos tras acabar una orden de otro modo que done, la clave de texto de cómo (cancelled, interrupted, invalid, replaced); vacía si no. |
+| `battle.folder.notice_move` | ajuste | texto | La clave de nombre del movimiento de la orden de la que habla el aviso. |
+| `battle.folder.notice_reason` | ajuste | texto | La clave de texto de por qué acabó esa orden; vacía cuando el final lo dice todo. |
+| `battle.folder.notice_by` | ajuste | texto | El aviso de una orden reemplazada: la clave de nombre del movimiento de la orden que ocupó su lugar. |
 | `battle.item_in_flight` | ajuste | sí/no | Si un objeto lanzado va de camino al compañero. |
 | `battle.end.outcome` | ajuste | texto | La clave de texto del resultado en la caja del final. |
 | `battle.end.count` | ajuste | número | Cuántas líneas tiene la caja del final. |
@@ -841,13 +1022,14 @@ Versión de la API de la interfaz: **0.39.0**.
 | `battle.allies(): table` | consulta | tabla | Los compañeros de los otros jugadores que pelean junto al de este en un combate cooperativo (vacío si no): name_key, status_key, hp, max_hp, mp, max_mp, fainted y revive_seconds (la cuenta atrás de un aliado caído, o nil). |
 | `battle.commands(): table` | consulta | tabla | La tira de órdenes, el golpe final primero: command, label_key, icon, available, current, mp_cost, problem_key, area y friendly_fire (combate Folder: el área de la técnica y si daña aliados). |
 | `battle.finisher(): table` | consulta | tabla | El golpe final: progress, goal, ready, charging (el aura), charge (en porcentaje) y gauge (la esquina superior izquierda del indicador de carga sobre el compañero: x, y en porcentaje, o nil). |
+| `battle.folder(): table` | consulta | tabla | El panel de órdenes del combate folder: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (claves de movimiento), queue_targets (las claves de nombre de sus enemigos), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds y notice (una orden que acaba de terminar de otro modo que done: key, move_key, reason_key, by_key; o nil). |
 | `battle.strip(): table` | consulta | tabla | Dónde están la tira y las barras del compañero al entrar y salir: top, bottom, blink, hp_x y mp_x (o nil). |
 | `battle.intro(): table` | consulta | tabla | La apertura: step, anger (3 marcas), flee (8), anger_scale, flash y pieces (las piezas del cartel, con key). |
 | `battle.numbers(): table` | consulta | tabla | Los números sobre los luchadores: x, y (porcentaje), dx, dy, value, kind (damage, gain, poison) e icon. |
 | `battle.hp_bars(): table` | consulta | tabla | Las barras de vida de los enemigos: always y bars (enemy, x, y, left, top, fill, red, green, hp). |
 | `battle.markers(): table` | consulta | tabla | Las marcas de 1P y COM: fighter (0 el compañero, 1 el rival), x e y (porcentaje). |
-| `battle.death_countdown(): table?` | consulta | tabla | La cuenta sobre el compañero caído (x, y, digit, digit_scale, badge_scale, turn, palette), o nil. |
 | `battle.stun_signs(): table` | consulta | tabla | Los carteles de aturdimiento sobre los luchadores: left, top, width y height (porcentaje). |
+| `battle.death_countdown(): table?` | consulta | tabla | La cuenta sobre el compañero caído (x, y, digit, digit_scale, badge_scale, turn, palette), o nil. |
 | `battle.shout(): table?` | consulta | tabla | El grito del jugador (text_key, x, y, node_x, node_y, line, hop, scale), o nil. |
 | `battle.result(): table` | consulta | tabla | La caja del final: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames y wait_frames. |
 | `battle.match(): table` | consulta | tabla | Lo que un combate de copa enseña encima: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken y wipe. |
@@ -869,6 +1051,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `battle.overlays` | evento | tabla | Cambiaron las barras de vida de los enemigos, las marcas de 1P y COM o la cuenta del compañero caído. Sale de `battle.hp_bars.revision battle.hp_bars.always`. |
 | `battle.shout` | evento | tabla | Cambió el grito del jugador. Sale de `battle.shout.revision`. |
 | `battle.match` | evento | tabla | Cambió lo que un combate de copa enseña encima. Sale de `tournament_match.revision`. |
+| `battle_throw` | comando | número | Lanza el objeto de una casilla de la bolsa al compañero (para la consola y los tests). |
 
 ### `tournament_match`
 
@@ -1011,6 +1194,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `online.profile.wins` | ajuste | número | Versus en línea ganados. |
 | `online.profile.losses` | ajuste | número | Versus en línea perdidos. |
 | `online.profile.draft` | ajuste | texto | El nombre que se está escribiendo en la pantalla del perfil. |
+| `online.profile.relay_only` | ajuste | sí/no | Las salas se conectan solo por el relevo del servidor, sin mostrar la dirección de esta máquina. |
 | `online.icons` | ajuste | número | Cuántos iconos puede elegir un perfil. |
 | `online.icon.<n>.id` | ajuste | texto | El id de un icono, en el orden de las pantallas. |
 | `online.modes` | ajuste | número | Cuántos modos de juego lista una sala. |
@@ -1033,6 +1217,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `online.current.in_progress` | ajuste | sí/no | Si la partida de la sala está en marcha (un invitado que se marca listo entra en ella). |
 | `online.current.open_to_join` | ajuste | sí/no | Si la partida de la sala, una vez en marcha, admite jugadores nuevos (los invitados que vuelven a su plaza siempre entran). |
 | `online.current.coop_difficulty` | ajuste | texto | La dificultad cooperativa del anfitrión: off, standard, hard, o vacío hasta que se sepa. |
+| `online.current.coop_roam` | ajuste | texto | El recorrido de la sala: together, free, o vacío hasta que se sabe. |
 | `online.member.<n>.name` | ajuste | texto | El nombre de un miembro, o vacío. |
 | `online.member.<n>.name_key` | ajuste | texto | La clave de texto del nombre de un miembro cuando no tiene uno propio. |
 | `online.member.<n>.icon` | ajuste | texto | El id del icono del perfil del miembro, o vacío si no envió uno. |
@@ -1049,6 +1234,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `online_profile_name` | comando | texto | Reemplaza el nombre que se está escribiendo en la pantalla del perfil. |
 | `online_profile_save` | comando | — | Guarda el nombre escrito como el del perfil (aviso name_empty si no queda nada). |
 | `online_profile_icon` | comando | texto | Cambia el icono del perfil. |
+| `online_profile_relay` | comando | sí/no | Conecta las próximas salas solo por el relevo del servidor (true) o directamente (false). |
 | `online_retry` | comando | — | Vuelve a pedir la última sala pedida (crearla, entrar desde la lista o por código). |
 | `coop_host` | comando | sí/no | El del lobby cooperativo: abre una sala de la que este jugador es anfitrión, true pública (en la lista), false privada (solo por código). |
 | `online_join` | comando | texto | Entra en una sala de la lista por su id. |
@@ -1059,6 +1245,7 @@ Versión de la API de la interfaz: **0.39.0**.
 | `coop_ready` | comando | — | El del lobby cooperativo: el invitado se marca como listo, o deja de estarlo si ya lo estaba. |
 | `coop_start` | comando | — | El del lobby cooperativo: el anfitrión empieza la partida de la sala. |
 | `online_open_to_join` | comando | sí/no | El anfitrión dice si su partida, una vez en marcha, admite jugadores nuevos (true, por defecto) o solo a los invitados que vuelven. |
+| `online_coop_roam` | comando | texto | El anfitrión fija el recorrido de la sala antes de que empiece su partida: together o free. |
 | `online_leave` | comando | — | Sale de la sala (el anfitrión la cierra). |
 | `online_dismiss` | comando | — | Borra el aviso, la respuesta de la partida rápida y una sala que se cerró. |
 | `online_sample` | comando | sí/no | Cambia a las salas de muestra y vuelve (solo con las herramientas de desarrollo activas). |
@@ -1084,13 +1271,229 @@ Versión de la API de la interfaz: **0.39.0**.
 | `online.set_ready(ready: boolean): boolean, string?` | acción | sí/no | El invitado se marca como listo o no. |
 | `online.start(): boolean` | acción | sí/no | El anfitrión empieza la partida. |
 | `online.set_open_to_join(open: boolean): boolean, string?` | acción | sí/no | El anfitrión dice si su partida, una vez en marcha, admite jugadores nuevos o solo a los invitados que vuelven. |
+| `online.set_coop_roam(roam: string): boolean, string?` | acción | sí/no | El anfitrión fija el recorrido de la sala antes de que empiece su partida: together o free. |
 | `online.leave(): boolean` | acción | sí/no | Sale de la sala. |
 | `online.set_name_draft(value: string): boolean, string?` | acción | sí/no | Reemplaza el nombre que se está escribiendo en la pantalla del perfil. |
 | `online.save_name(): boolean` | acción | sí/no | Guarda el nombre escrito como el del perfil. |
 | `online.set_icon(id: string): boolean, string?` | acción | sí/no | Cambia el icono del perfil. |
+| `online.set_relay_only(on: boolean): boolean, string?` | acción | sí/no | Conecta las próximas salas solo por el relevo del servidor, o directamente cuando se puede. |
 | `online.retry(): boolean` | acción | sí/no | Vuelve a pedir la última sala pedida, tras un fallo. |
 | `online.dismiss(): boolean` | acción | sí/no | Borra el aviso, la respuesta de la partida rápida y una sala cerrada. |
 | `online.set_sample(on: boolean): boolean, string?` | acción | sí/no | Cambia a las salas de muestra y vuelve. |
 | `online.changed` | evento | tabla | Cambió la lista, la sala o el estado de las pantallas. Sale de `online.revision`. |
+| `coop_open` | comando | — | Del lobby cooperativo: lo abre en una página nueva, sin alojar todavía. |
+| `coop_connect` | comando | — | Del lobby cooperativo: entra en la sala cuyo código tiene la página de unirse. |
+| `coop_close` | comando | — | Del lobby cooperativo: lo deja; un par conectado se queda para el paso de guardar. |
+
+### `carer`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `poop_care.revision` | ajuste | número | Sube cada vez que cambian la puntuación, la bolsa o los logros. |
+| `poop_care.on` | ajuste | sí/no | Si la limpieza de cacas está activada (la opción poop_cleanup). |
+| `poop_care.kit` | ajuste | sí/no | Si el jugador tiene la bolsa y la pala. |
+| `poop_care.prompt` | ajuste | texto | Qué hace aquí la tecla de acción: scoop junto a un montón, throw junto a un cubo, o vacío. |
+| `poop_care.prompt_x` | ajuste | número | Dónde está el montón o el cubo del aviso, como fracción del ancho de la ventana, o -1. |
+| `poop_care.prompt_y` | ajuste | número | Dónde está el montón o el cubo del aviso, como fracción del alto de la ventana, o -1. |
+| `poop_care.bag` | ajuste | número | Cuántos montones lleva ahora la bolsa. |
+| `poop_care.capacity` | ajuste | número | Cuántos montones caben como mucho en la bolsa. |
+| `poop_care.score` | ajuste | número | La puntuación de cuidador, nunca por debajo de 0. |
+| `poop_care.level` | ajuste | texto | La clave de texto del nivel de cuidador. |
+| `poop_care.level_index` | ajuste | número | El nivel de cuidador, de 0 (novato) a 4 (cuidador maestro). |
+| `poop_care.level_from` | ajuste | número | La puntuación en la que empieza el nivel actual. |
+| `poop_care.level_next` | ajuste | número | La puntuación en la que empieza el nivel siguiente, o -1 en el nivel más alto. |
+| `poop_care.progress` | ajuste | número | Cuánto avanza la puntuación hacia el nivel siguiente, de 0 a 100. |
+| `poop_care.title` | ajuste | sí/no | Si el jugador tiene el título de maestro. |
+| `poop_care.popup` | ajuste | número | Los últimos puntos ganados (positivo) o perdidos (negativo). |
+| `poop_care.popup_revision` | ajuste | número | Sube cada vez que se ganan o se pierden puntos. |
+| `poop_care.achievement.count` | ajuste | número | Cuántos logros hay. |
+| `poop_care.achievement.<n>.id` | ajuste | texto | El id del logro. |
+| `poop_care.achievement.<n>.held` | ajuste | sí/no | Si el logro está desbloqueado. |
+| `poop_care.achievement.<n>.partner` | ajuste | sí/no | Si es del propio compañero, de su vida actual. |
+| `poop_care.legacy.count` | ajuste | número | Cuántos logros guardaron los compañeros anteriores. |
+| `poop_care.legacy.<n>.species` | ajuste | texto | La clave de texto de la especie del compañero anterior. |
+| `poop_care.legacy.<n>.life` | ajuste | número | Qué vida fue, desde 1. |
+| `poop_care.legacy.<n>.id` | ajuste | texto | El id del logro. |
+| `poop_care.toast.shown` | ajuste | sí/no | Si se ve un aviso ahora. |
+| `poop_care.toast.key` | ajuste | texto | La clave de texto del aviso. |
+| `poop_care.toast.name` | ajuste | texto | La clave de texto que representa {name} en el aviso, o vacía. |
+| `poop_care.toast.thing` | ajuste | texto | La clave de texto que representa {thing} en el aviso, o vacía. |
+| `poop_care.toast.number` | ajuste | número | El {number} del aviso. |
+| `poop_care.toast.revision` | ajuste | número | Sube cada vez que se muestra un aviso nuevo. |
+| `carer.state(): table?` | consulta | tabla | La puntuación, el nivel y la bolsa, o nil mientras la limpieza de cacas está apagada: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup y popup_revision. |
+| `carer.notice(): table?` | consulta | tabla | El aviso que se ve ahora, o nil: key, name_key, thing_key y number. |
+| `carer.achievements(): table` | consulta | tabla | Los logros en orden: id, name_key, description_key, held y partner. |
+| `carer.legacy(): table` | consulta | tabla | Los logros que guardaron los compañeros anteriores: species_key, life, id y name_key. |
+| `carer.changed` | evento | tabla | Cambiaron la puntuación, la bolsa o los logros. Sale de `poop_care.revision`. |
+| `carer.notice` | evento | tabla | Se muestra un aviso nuevo. Sale de `poop_care.toast.revision`. |
+
+### `main_menu`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `title_landing` | comando | sí/no | Si el menú enseña su portada (la vista de pulsar inicio); se manda cada vez que se entra o se sale. |
+| `play` | comando | — | Empieza una partida nueva: siguen las ranuras o los modos de juego. |
+| `continue` | comando | — | Carga la última partida guardada. |
+| `erase` | comando | — | Abre las ranuras de guardado para borrar una. |
+| `versus` | comando | — | Abre el versus en línea (desde el menú principal o el centro en línea). |
+| `title_options` | comando | — | Abre las opciones sobre el título. |
+| `title_skin_picker` | comando | — | Pide el selector de aspecto sobre el título cuando se cierra la caja de idioma. |
+
+### `save_slots`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `choose_slot` | comando | texto | La entrada de guardado que eligió el jugador, para empezar, cargar o borrar ahí. |
+| `play_without_saving` | comando | sí/no | Empieza la partida nueva sin ranura de guardado. |
+| `slots_back` | comando | sí/no | Deja las ranuras y vuelve al menú principal. |
+
+### `new_game_mode`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `new_game_mode` | comando | texto | El id del modo de juego que eligió el jugador. |
+| `new_game_mode_back` | comando | sí/no | Deja la lista de modos. |
+
+### `new_game_rules`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `new_game_rules` | comando | tabla | Empieza con el conjunto de reglas que armó la página. |
+| `new_game_rules_back` | comando | sí/no | Deja la página del conjunto de reglas. |
+
+### `new_game_randomizer`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `new_game_randomizer` | comando | texto | Un paso en la página: toggle:&lt;rule&gt;, learn, paste, reseed y el resto de sus botones. |
+
+### `sleep_menu`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `sleep_only` | comando | — | Duerme sin guardar. |
+| `sleep_and_save` | comando | — | Guarda y luego duerme. |
+| `sleep_wake` | comando | — | Despierta al compañero mientras la caja espera a que pase la noche. |
+
+### `save_machine`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `save_machine_choose` | comando | número | La fila que confirmó el jugador: una ranura de guardado, o una respuesta de la pregunta. |
+| `save_machine_cancel` | comando | sí/no | Deja la máquina de guardar. |
+
+### `egg_box`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `egg_box_move` | comando | número | El huevo al que se movió el cursor (desde 0). |
+| `egg_box_choose` | comando | número | El huevo que eligió el jugador (desde 0). |
+| `egg_box_closed` | comando | número | La caja terminó de cerrarse sobre el huevo elegido (desde 0). |
+
+### `destination_choice`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `choose_destination` | comando | número o texto | El lugar al que eligió ir el jugador. |
+| `stay_here` | comando | sí/no | Cierra la lista y se queda. |
+
+### `fishing_bait`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `choose_bait` | comando | número o texto | El cebo que eligió el jugador. |
+| `no_bait` | comando | sí/no | Pesca sin cebo. |
+
+### `world_map`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `world_map_go_to` | comando | número | El id del lugar al que va el jugador. |
+| `world_map_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `shop_menu`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `shop_next` | comando | sí/no | Sigue con la charla del tendero. |
+| `shop_choice` | comando | número | La respuesta que eligió el jugador a la pregunta del tendero (desde 0). |
+| `shop_cursor` | comando | número | La fila de la lista en la que está el cursor; -1 si en ninguna. |
+| `shop_pick` | comando | número | La fila de la lista que escogió el jugador. |
+| `shop_amount` | comando | número | Cambia la cantidad en tantas unidades (-1 o 1). |
+| `shop_amount_max` | comando | sí/no | Pone la cantidad más grande. |
+| `shop_confirm` | comando | sí/no | Compra o vende la cantidad. |
+| `shop_back` | comando | sí/no | Vuelve un paso: de la cantidad a la lista, de la lista a la charla. |
+
+### `shop_haggle`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `shop_haggle_offer` | comando | número | El nivel de precio que ofrece el jugador. |
+| `shop_haggle_talk` | comando | — | Convence al cliente con la charla. |
+| `shop_haggle_dismiss` | comando | — | Despide al cliente. |
+
+### `shop_job_rules`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `shop_job_rules_close` | comando | — | Cierra el panel de reglas. |
+
+### `card_shop`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `card_shop_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `merit_shop`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `merit_shop_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `item_keeper`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `item_keeper_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `jukebox`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `jukebox_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `trade_menu`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `trade_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `discard_menu`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `discard_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `tournament_schedule`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `tournament_schedule_action` | comando | texto | Un botón que pulsó el jugador: up, down, left, right, confirm, cancel o menu; el juego mueve la pantalla. |
+
+### `ds_settings`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `ds_select` | comando | — | Cierra el panel y pulsa el Select del mando. |
+
+### `dev_menu`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `open_dev_menu` | comando | — | Cierra el panel de ajustes de la consola táctil y abre el menú de desarrollo sobre el juego. |
+| `dev_menu_run` | comando | texto | Una línea de consola de las entradas propias del menú; el juego solo ejecuta esas, y solo mientras el menú está abierto sobre una partida. |
+| `dev_menu_close` | comando | sí/no | Cierra el menú de desarrollo. |
+| `dev_tools` | opción | sí/no | Las herramientas de desarrollo: el interruptor del menú oculto. |
+| `free_exploration` | opción | sí/no | Exploración libre: el interruptor del menú oculto. |
 
 <!-- /ui-api:generated -->

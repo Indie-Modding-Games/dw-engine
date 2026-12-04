@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "battle/BattleFightCommands.hpp"
+#include "battle/PlayBattleOrders.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
@@ -78,8 +78,8 @@ void buildLinks(AppGame& game, AppCore& core) {
                                      .onlineRooms = &game.coop->rooms(),
                                      .coopPlay = &game.coop->playSync(),
                                      .versus = game.versus.get()});
-  game.composition->gameplay().bindBattle(
-      BattleFightCommands::create(game.flow, &game.coop->watchedBattle()));
+  game.composition->gameplay().bindBattle(std::make_unique<PlayBattleOrders>(game.flow),
+                                          &game.coop->watchedBattle());
 }
 
 void buildFlows(AppGame& game, AppCore& core) {
@@ -131,6 +131,18 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
                          .autotest = autotest});
 }
 
+// The options' routes for the whole run, and the title's toggles while no game runs.
+core::Result<void> addOptionRoutes(AppGame& game, AppCore& core) {
+  routing::CommandRouter& options = game.composition->options();
+  if (auto added = game.settings->addRoutes(options, game.composition->session()); !added) {
+    return added;
+  }
+  if (auto added = options.add(game.display->options()); !added) {
+    return added;
+  }
+  return options.add(core.ui.addons());
+}
+
 // The title's and the display's routes, and their sides of the shared commands, for the whole run.
 core::Result<void> addAppRoutes(AppGame& game) {
   SharedCommands& shared = game.composition->shared();
@@ -158,7 +170,7 @@ AppGame::~AppGame() {
     return;
   }
   composition->gameplay().bind({});
-  composition->gameplay().bindBattle(nullptr);
+  composition->gameplay().bindBattle(nullptr, nullptr);
   if (routes.title) {
     composition->shared().dialog.targets().remove(*routes.title);
   }
@@ -209,7 +221,8 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
       .devMenuLine = DevMenuLineController{{.scripts = game->input.scripts(), .flow = game->flow}},
       .addonReload = UiAddonReloadController{core.ui},
   });
-  if (auto added = addAppRoutes(*game); !added) {
+  if (auto added = addAppRoutes(*game).and_then([&] { return addOptionRoutes(*game, core); });
+      !added) {
     core::logError("game: the app's routes: {}", added.error().message);
     return std::unexpected{1};
   }

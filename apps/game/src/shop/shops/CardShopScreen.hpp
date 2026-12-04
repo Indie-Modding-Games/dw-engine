@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "CardShopMenu.hpp"
+#include "StoryShopScreen.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
 
 namespace dwe::app {
@@ -35,22 +36,18 @@ struct CardShopScreenDesc {
 // improvement), routine 14's pack opens here instead: "How many packs?" in the amount box, then the
 // cards they gave, grouped, on the list.
 class CardShopScreen
-    : public ActionMenuRoutes<CardShopScreen, contract::CommandId::CardShopAction> {
+    : public StoryShopScreen,
+      public ActionMenuRoutes<CardShopScreen, contract::CommandId::CardShopAction> {
 public:
-  explicit CardShopScreen(CardShopScreenDesc desc) : desc_(desc) {}
+  explicit CardShopScreen(CardShopScreenDesc desc);
 
-  void setSpecies(const assets::DigimonTable* species) { species_ = species; }
   // Whether a menu is open: the field, the game time and the game's menu wait meanwhile.
-  [[nodiscard]] bool active() const { return menu_.phase != CardShopPhase::Closed; }
-  // Takes the story's CardBuy, CardSell and CardPacks screens; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const features::field::FieldQueries& field);
+  [[nodiscard]] bool active() const override { return menu_.phase != CardShopPhase::Closed; }
   // The document's button (card_shop_action) while a menu is open.
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends; in the amount box the
   // alternative button (alt) held moves by ten and square (extra) takes the most.
-  void press(const input::InputState& input);
-  // Once per frame: publishes the menu, and tells the story once it closed.
-  void update(session::StoryScenes& scenes);
+  void press(const input::InputState& input) override;
 
 private:
   void actInList(std::string_view action);
@@ -60,9 +57,11 @@ private:
   void actInSummary(std::string_view action);
   void pick();
   void close();
+  // The story's CardBuy, CardSell and CardPacks screens.
+  void open(const StoryShopKeeper& keeper) override;
+  void publish() const override;
 
   CardShopScreenDesc desc_;
-  const assets::DigimonTable* species_ = nullptr;
   CardShopMenu menu_;
 };
 

@@ -1,7 +1,9 @@
 #pragma once
 
+#include <ArgumentConversion.hpp>
 #include <CommandId.hpp>
 #include <OptionId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/ui/ui.hpp>
 #include <dwe/ui/ui_addon.hpp>
@@ -80,6 +82,18 @@ withLeftOutArchives(std::vector<ui::FoundUiAddon> found,
 // with a notice when one cannot go on.
 class UiAddonChanger {
 public:
+  static constexpr std::string_view Name = "ui_addons";
+  // The ui_addon option with a text (changeUi) and the ui_plugins option with a boolean
+  // (changePlugins); a value of another kind is invalid.
+  static constexpr auto routes() {
+    using contract::OptionId;
+    using routing::as;
+    using routing::ValueOf;
+    return routing::commands(
+        routing::on<OptionId::UiAddon>(&UiAddonChanger::changeUi, as<ValueOf<std::string>>),
+        routing::on<OptionId::UiPlugins>(&UiAddonChanger::changePlugins, as<ValueOf<bool>>));
+  }
+
   // found: the packs' addons (withLeftOutArchives); the ones that do not read are logged and not
   // offered, and picking one says why. settingsFile is where the pick is saved; nothing for runs
   // that must not touch the user's settings. Everything given must outlive the changer.
@@ -90,10 +104,8 @@ public:
   // Puts on the UI the run starts with and publishes the settings. The game's documents must be
   // loaded.
   void start();
-  // The ui_addon option with a text (changeUi) and the ui_plugins option with a boolean (turns the
-  // plugins on or off and saves it; refused, logged, in safe mode); false for any other option or
-  // kind of value.
-  bool applyOption(contract::OptionId option, const ui::UiValue& value);
+  // Turns the plugins on or off and saves it; refused, logged, in safe mode.
+  void changePlugins(bool on);
   // Puts the UI in use and the plugins on again once the menu closes (ui_addon_reload).
   void reload();
   // Picks an offered UI by its id and saves it; it goes on once the menu closes. Any other id, or

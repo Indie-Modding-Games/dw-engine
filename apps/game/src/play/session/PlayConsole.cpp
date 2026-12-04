@@ -263,7 +263,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
                                      species, *parts_.core.scene);
     parts_.scenes.storyProps.update(*parts_.core.game.systems.scenes);
     if (parts_.core.game.systems.scenes->takeGameEnded()) {
-      parts_.flags.movieRequest = MovieMoment::Ending;
+      parts_.core.composition.modules().events.publish(GameEnded{});
     }
   }
   bool changed = commands.care.apply(session);

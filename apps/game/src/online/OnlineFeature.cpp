@@ -32,7 +32,7 @@ std::unique_ptr<OnlineFeature> OnlineFeature::create(const OnlineDeps& deps) {
       .sampleDirectory = std::move(sampleDirectory),
       .sampleBackend = std::move(sampleBackend),
       .sampleOffered =
-          deps.options.onlineSample || deps.settings.devTools.value_or(DevToolsDefault),
+          deps.options.onlineSample || deps.settings.app.devTools.value_or(DevToolsDefault),
       .codeLength = net::RoomCodeLength,
       .profile = OnlineProfile::fromSettings(deps.settings,
                                              localization::tr(OnlineProfile::DefaultNameKey))});

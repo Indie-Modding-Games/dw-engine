@@ -104,8 +104,9 @@ motor se rechaza.
 
 En el juego, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publica `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` y `ui_plugins.count`; las filas «Interfaz» y
-«Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que se guardan en los ajustes del usuario y
-se aplican al cerrar el menú. La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
+«Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que le llegan por el router de opciones (sus
+rutas, [composición](composition.md#contract)), se guardan en los ajustes del usuario y se aplican al cerrar el menú.
+La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
 vuelve la interfaz del juego y `ui/ui_notice` lo avisa unos segundos. **Modo seguro:** `--safe-ui` o Mayús pulsada al
 arrancar dejan la interfaz del juego y no montan la carpeta de addons del usuario.
 
@@ -572,7 +573,10 @@ La pantalla de combate (`ui/battle`) envía `battle_command` (el número del com
 toca sus sonidos),
 `battle_bag_open` y `battle_bag_close` (la bolsa del domador, que abre la acción `menu`; el juego muestra entonces
 `ui/partner_menu` en su página de objetos con `partner_menu.context = battle`, y su `bag_use` lanza el objeto) y
-`battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). El menú de
+`battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). Un solo controlador los enruta todos
+(`apps/game/src/battle/BattleController.hpp`): el combate co-op que este jugador mira los toma mientras su vista está
+arriba, y si no la pantalla de combate de la propia partida por `BattleOrderPort` (`PlayBattleOrders`, que llama a
+`BattleScreen::orders()`). El menú de
 pausa abre el del compañero con `open_partner_menu`, y este (`ui/partner_menu`) envía `bag_use`, `bag_drop` (el
 número de la ranura), `bag_move` (`"<desde> <hasta>"`), `bag_sort` (el orden, 0 a 2), `partner_praise` y
 `partner_scold`, todos con ruta en `PartnerMenuController` (`apps/game/src/partner`): `bag_use` va al combate en
@@ -585,7 +589,9 @@ Algunos comandos los contesta la pantalla que preguntó: `dialog_answer` (la caj
 (el botón del menú), `quit` y los comandos de la caja de historia y la de nombres (`story_advance`, `story_choose`,
 `story_cancel`, `naming_write`, `naming_erase`, `naming_accept`). Cada uno tiene un controlador (`apps/game/src/commands/SharedCommands.hpp`) que pregunta
 primero a la pantalla de arriba del `ScreenStack`, si deriva del objetivo del comando (`DialogAnswerTarget`,
-`MenuButtonTarget`, `QuitTarget`, `StoryTarget`), y luego a los objetivos añadidos, en un orden fijo, hasta que uno lo toma:
+`MenuButtonTarget`, `QuitTarget`, `StoryTarget`), y luego a los objetivos añadidos, en un orden fijo, hasta que uno lo toma. El controlador de la historia les da a sus objetivos pedidos tipados, no el comando: un
+`StoryPress` (avanzar, elegir con su opción, cancelar) y un `NamingAsk` (letras, borrar, aceptar), de
+`apps/game/src/story/commands/StoryCommands.hpp`.
 
 | Comando | Orden tras la pantalla de arriba |
 |---|---|

@@ -9,6 +9,7 @@
 #include "play/session/PlayCoopApi.hpp"
 #include "play/session/PlayInputApi.hpp"
 #include "play/session/PlayPresenter.hpp"
+#include "play/session/PlaySettingRoutes.hpp"
 #include "play/session/PlaySettings.hpp"
 #include "play/session/PlayTick.hpp"
 #include "play/session/PlayViews.hpp"
@@ -64,6 +65,7 @@ private:
   PlayTick tick_;
   PlayPresenter presenter_;
   PlayController controller_;
+  PlaySettingRoutes settingRoutes_;
 };
 
 } // namespace dwe::app

@@ -9,6 +9,10 @@
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
+namespace dwe::modules {
+class EventBus;
+} // namespace dwe::modules
+
 namespace dwe::app {
 
 class FieldFeature;
@@ -31,6 +35,8 @@ struct BattleScreenDesc {
   // techniques play no sounds.
   const assets::VirtualFileSystem* files = nullptr;
   ui::Ui* ui = nullptr;
+  // Where the battle's end is published (BattleEnded); it may be null (then nothing is).
+  modules::EventBus* events = nullptr;
 };
 
 } // namespace dwe::app

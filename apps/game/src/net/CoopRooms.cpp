@@ -41,17 +41,18 @@ core::Result<game::save::SaveFile> readSaveSlot(const assets::VirtualFileSystem&
 } // namespace
 
 void CoopRooms::restoreSettings() {
-  if (ctx_->config.settings.coopSeat) {
-    if (auto ticket = parseSeatTicket(*ctx_->config.settings.coopSeat)) {
+  if (ctx_->config.settings.online.coopSeat) {
+    if (auto ticket = parseSeatTicket(*ctx_->config.settings.online.coopSeat)) {
       ctx_->lobby.connection().player().restoreSeatTicket(std::move(*ticket));
     }
   }
   ctx_->lobby.options().setCoopDifficulty(
-      coopDifficultyOf(coopLevelOf(ctx_->config.settings.coopDifficulty)));
-  ctx_->lobby.options().setOpenToJoin(ctx_->config.settings.coopOpenToJoin.value_or(true));
-  ctx_->ui.setSetting(CoopOpenToJoinSetting, ctx_->config.settings.coopOpenToJoin.value_or(true));
+      coopDifficultyOf(coopLevelOf(ctx_->config.settings.online.coopDifficulty)));
+  ctx_->lobby.options().setOpenToJoin(ctx_->config.settings.online.coopOpenToJoin.value_or(true));
+  ctx_->ui.setSetting(CoopOpenToJoinSetting,
+                      ctx_->config.settings.online.coopOpenToJoin.value_or(true));
   const game::coop::CoopRoam savedRoam =
-      coopRoamOf(ctx_->config.settings.coopRoam.value_or(std::string{}));
+      coopRoamOf(ctx_->config.settings.online.coopRoam.value_or(std::string{}));
   ctx_->lobby.options().setCoopRoam(savedRoam);
   ctx_->ui.setSetting(CoopRoamSetting, std::string{coopRoamName(savedRoam)});
   if (ctx_->options.onlineSample) {

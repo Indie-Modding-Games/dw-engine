@@ -11,7 +11,6 @@
 #include <vector>
 
 #include "battle/screen/BattleScreenCommands.hpp"
-#include "battle/screen/BattleScreenController.hpp"
 #include "battle/screen/BattleScreenFacets.hpp"
 #include "battle/screen/BattleScreenState.hpp"
 
@@ -48,8 +47,6 @@ public:
   // open over the fight or an item in the hand or on its way. A quick battle waits at the
   // original's speed meanwhile (battle_speed.hpp).
   [[nodiscard]] bool reacting() const;
-  // The outcome of the last battle, once, after its end box is closed: what a story battle reads.
-  [[nodiscard]] std::optional<game::battle::Outcome> takeOutcome();
   // The battle on screen until its end box closes, for a bug report and --trace; nothing otherwise.
   [[nodiscard]] const game::battle::Battle* battle() const {
     return state_.fight.battle ? &*state_.fight.battle : nullptr;
@@ -67,13 +64,11 @@ public:
   // Once a drawn frame: places the anger marks of the opening over the enemies, while they show,
   // and hands the opening's frame to its document.
   void showIntro(const EnemyAnchor& anchor);
-  // The battle document's commands (BattleScreenController::routes). In a visitor's battle this
-  // player only helps: the strip's commands and the finisher's button do nothing.
-  [[nodiscard]] BattleScreenController controller() { return BattleScreenController{state_}; }
   // The original's square button (battle_tick.c: handleCommands): calls the finisher once its
   // gauge is full, whatever command the strip has.
   void pressFinisher();
 
+  [[nodiscard]] BattleOrders orders() { return BattleOrders{state_}; }
   [[nodiscard]] BattleOptions options() { return BattleOptions{state_}; }
   [[nodiscard]] BattleDebug debug() { return BattleDebug{state_}; }
   [[nodiscard]] BattleCoopControls coop() { return BattleCoopControls{state_}; }

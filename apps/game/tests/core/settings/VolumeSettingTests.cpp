@@ -52,8 +52,8 @@ TEST_CASE("the saved volumes reach the audio at start, the full level when none 
   CHECK(sound.volume(VolumeControl::Effects) == doctest::Approx(1.0F));
 
   UserSettings saved;
-  saved.musicVolume = 5;
-  saved.effectsVolume = 0;
+  saved.sound.musicVolume = 5;
+  saved.sound.effectsVolume = 0;
   const VolumeChanger changer{saved, std::nullopt, sound};
   CHECK(sound.volume(VolumeControl::Music) == doctest::Approx(0.25F));
   CHECK(sound.volume(VolumeControl::Effects) == 0.0F);
@@ -66,7 +66,7 @@ TEST_CASE("the options page's volume rows change the audio at once and save the 
   const std::filesystem::path file = folder.path() / "settings.yaml";
   audio::Audio sound = nullAudio();
   UserSettings settings;
-  settings.language = "es";
+  settings.ui.language = "es";
   VolumeChanger changer{settings, file, sound};
   test::MenuUi menu;
   changer.publish(*menu.ui);
@@ -97,8 +97,8 @@ TEST_CASE("the options page's volume rows change the audio at once and save the 
   CHECK(sound.volume(VolumeControl::Effects) == 0.0F);
   CHECK(menu.ui->elementText("pause_menu", "music-volume-value") == "9");
   CHECK(menu.ui->elementText("pause_menu", "effects-volume-value") == "0");
-  CHECK(loadUserSettings(file).musicVolume == std::optional<int>{9});
-  CHECK(loadUserSettings(file).effectsVolume == std::optional<int>{0});
+  CHECK(loadUserSettings(file).sound.musicVolume == std::optional<int>{9});
+  CHECK(loadUserSettings(file).sound.effectsVolume == std::optional<int>{0});
 
   // Out of range is clamped and another kind of value changes nothing.
   changer.changeMusic(25.0, *menu.ui);
@@ -120,7 +120,7 @@ TEST_CASE("the reverb starts on, as the original, and its row turns it off and s
   changer.changeReverb(false, *menu.ui);
   CHECK_FALSE(changer.reverb());
   CHECK_FALSE(sound.reverb());
-  CHECK(loadUserSettings(file).reverb == std::optional<bool>{false});
+  CHECK(loadUserSettings(file).sound.reverb == std::optional<bool>{false});
   // A value of another kind changes nothing.
   changer.changeReverb(1.0, *menu.ui);
   CHECK_FALSE(sound.reverb());

@@ -38,7 +38,7 @@ std::optional<game::coop::PlayerId> fellPlayer(std::string_view value) {
 // refused where the developer tools are off.
 void bindConsole(script::ScriptVm& scripts, CoopContext& ctx, bool tuning) {
   const auto toolsOn = [&ctx, tuning](std::string_view tool) {
-    if (!ctx.config.settings.devTools.value_or(DevToolsDefault) && !tuning) {
+    if (!ctx.config.settings.app.devTools.value_or(DevToolsDefault) && !tuning) {
       core::logWarning("{}: the developer tools are off", tool);
       return false;
     }
@@ -137,15 +137,15 @@ bool CoopLink::sharesWorld() const {
 void CoopLink::tick() {
   ctx_->lobby.tick(ctx_->platform.nowSeconds());
   if (const auto& ticket = ctx_->lobby.connection().player().seatTicket()) {
-    if (std::string text = seatTicketText(*ticket); ctx_->config.settings.coopSeat != text) {
-      ctx_->config.settings.coopSeat = std::move(text);
+    if (std::string text = seatTicketText(*ticket); ctx_->config.settings.online.coopSeat != text) {
+      ctx_->config.settings.online.coopSeat = std::move(text);
       ctx_->config.save();
     }
   }
   if (ctx_->flow.playing() == nullptr) {
     ctx_->online.tick(ctx_->platform.nowSeconds());
     ctx_->online.setSampleOffered(ctx_->options.onlineSample ||
-                                  ctx_->config.settings.devTools.value_or(DevToolsDefault));
+                                  ctx_->config.settings.app.devTools.value_or(DevToolsDefault));
     screens::publish(ctx_->ui, ctx_->online.settings(), "online.revision");
     rooms_.remoteStart();
   }

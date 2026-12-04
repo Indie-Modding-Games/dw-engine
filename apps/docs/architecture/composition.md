@@ -93,18 +93,20 @@ static constexpr auto routes() {
   command is done with.
 - A `RouteTrace` sees every dispatched command, for the autotest and the oracle.
 
-The co-op lobby and online rooms (`CoopRooms`), co-op play (`CoopPlaySync`), versus (`VersusLink`) and the battle
-(`BattleFightCommands`) sit behind a `CommandPort`: a `ForwardingController` in `GameplayRoutes` routes their commands to
-the port. Each part behind a port keeps its own route table (`CoopTrades`, `CoopDuels`, `GuestBattleCommands`,
-`CoopLobbyCommands`, `CoopRoomCommands`, `VersusLink`, `BattleScreenController`) and the port runs it with
-`routeTakes`, `routeCommand` or `routeToFirst` (`apps/game/src/routes/RouteRun.hpp`): holds first, then the handler its
-`when<>` allows. No part reads a command's name.
+The co-op lobby and online rooms (`CoopRooms`), co-op play (`CoopPlaySync`) and versus (`VersusLink`) sit behind a
+`CommandPort`: a `ForwardingController` in `GameplayRoutes` routes their commands to the port. Each part behind a port
+keeps its own route table (`CoopTrades`, `CoopDuels`, `GuestBattleCommands`, `CoopLobbyCommands`, `CoopRoomCommands`,
+`VersusLink`) and the port runs it with `routeTakes`, `routeCommand` or `routeToFirst`
+(`apps/game/src/routes/RouteRun.hpp`): holds first, then the handler its `when<>` allows. The battle's own commands go
+through `BattleController` (a watched co-op battle's port first, else the battle screen's orders). No part reads a
+command's name.
 
-`CommandDispatch` (`apps/game/src/loop`) asks the router first for every command, in and out of a game; while A1 moves
-the remaining screens, the old takers and `PlaySession::handle` get what the router leaves.
+`CommandDispatch` (`apps/game/src/loop`) gives every command to the command router, in and out of a game, then to the
+option router (behind the gate of the options the game's mode fixes, `PlaySession::refusesFixedOption`), then, with no
+game, to the title's developer menu (a router of its own); what none of them takes is logged as unhandled.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
 names still handled by the old chain. That pending list (`ChainCommands` in `apps/game/tests/CompositionTests.cpp`)
-fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty when A1 ends.
+fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty since A1.
 
 ## Contract
 
@@ -124,10 +126,17 @@ page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiC
 option: add the entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
 `CommandId` holds the commands only; an option keeps its name as a setting too, so the game compares it through
 `OptionId`.
-Options do not go through the command router: each options group (`core/settings/SceneOptions`, `GameRuleOptions`,
-`CoopOptions`) keeps a route table from `OptionId` to its handler (`runRoute`), and the handler calls the changer's
-typed method (`GraphicsChanger::change`, `VolumeChanger::changeMusic`, `UiAddonChanger::applyOption`...). No changer
-reads a `UiCommand`.
+Options have a router of their own over `OptionNames` (`Composition::options()`), with the same route tables keyed by
+`OptionId`. For the whole run its controllers are the options groups (`core/settings/SceneOptions`, `GameRuleOptions`,
+`CoopOptions`), the UI's own toggles (`UiToggleOptions`), the display's options (`DisplayOptions`: language, minimap,
+window, scale, font, skin) and the UI addons (`UiAddonChanger`: `ui_addon`, `ui_plugins`). The options only a game
+applies have two owners that never overlap: `PlaySettingRoutes` while a game runs (`SessionFeatures::addOptions`, free
+exploration's switch among them) and, while none does, `TitleToggleOptions`, which keeps them in the settings for the
+next game (`SessionFeatures::addIdleOptions`: a game's start takes it out of the router and its end puts it back).
+Autosave has one owner in both states, `GameRuleOptions`, which also tells the running game. The handlers call the
+changers' typed methods (`GraphicsChanger::change`, `VolumeChanger::changeMusic`, `UiAddonChanger::changeUi`...); no
+changer reads a `UiCommand`. The test "every option of the UI contract has one handler, in a game and with none" reads
+both states' tables; `UnroutedOptions` would list a deliberate exception (none today).
 
 ## Tick and events
 
@@ -138,13 +147,16 @@ root added them, plus `onNewGame`, `onLoad` and `onShutdown`.
 `modules::EventBus` carries typed domain events: `publish<E>(event)` queues it, `subscribe<E>(handler)` registers
 `handler.onEvent(const E&)` and `unsubscribe(handler)` takes a handler off every queue before it dies. The scheduler
 drains the bus at the end of every phase, so an event published in one phase is handled before the next one starts;
-the loop also drains it before the frame update, which delivers what command dispatch published in the same frame.
+the loop also drains it before the frame update, which delivers what command dispatch published in the same frame,
+and `FrameUpdate` drains it once more right after the play's update, so what the update published (`GameEnded`) is
+handled on that frame.
 Delivery goes in batches, one queue per type, reusing its buffers, so publishing does not allocate per event once the
 queue has grown. An event published while delivering goes into the same drain; a cap (`MaxEventsPerDrain`) stops a loop
 of events and drops the rest with an error in the log.
 
 Events that used to be `take*()` polls across features live next to their publisher (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryBattleHanded`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
+`PartnerSceneEnded` (the boss arrival too), `BattleEnded`, `GameEnded`, `GameExitChosen`, `StoryBattleHeld`,
+`StoryBattleHanded`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
 reads it at the same point the old poll ran, so the order inside the frame does not change; the story lock's notice
 shows when the bus drains after the tick that changed the map, still before that frame's update.
 

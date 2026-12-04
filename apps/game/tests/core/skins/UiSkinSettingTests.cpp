@@ -112,29 +112,19 @@ TEST_CASE(
   const test_support::TempFolder folder;
   const std::filesystem::path file = folder.path() / "ui_skin.yaml";
   // Before the default became the original look, a player chose the modern one and it was saved.
-  saveUserSettings(file, UserSettings{.language = std::nullopt,
-                                      .textFont = std::nullopt,
-                                      .uiSkin = "modern",
-                                      .uiAddon = std::nullopt,
-                                      .uiPlugins = std::nullopt,
-                                      .minimap = std::nullopt});
+  saveUserSettings(file, UserSettings{.ui = {.uiSkin = "modern"}});
   {
     Content content{DiscArt::Extracted};
-    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, loadUserSettings(file).uiSkin));
+    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, loadUserSettings(file).ui.uiSkin));
     CHECK(content.ui->skin() == "modern");
   }
   // A player who never chose one gets the new default.
-  saveUserSettings(file, UserSettings{.language = "es",
-                                      .textFont = std::nullopt,
-                                      .uiSkin = std::nullopt,
-                                      .uiAddon = std::nullopt,
-                                      .uiPlugins = std::nullopt,
-                                      .minimap = std::nullopt});
+  saveUserSettings(file, UserSettings{.ui = {.language = "es"}});
   {
     Content content{DiscArt::Extracted};
     const UserSettings unset = loadUserSettings(file);
-    CHECK_FALSE(unset.uiSkin.has_value());
-    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, unset.uiSkin));
+    CHECK_FALSE(unset.ui.uiSkin.has_value());
+    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, unset.ui.uiSkin));
     CHECK(content.ui->skin() == "original");
   }
 }
@@ -146,12 +136,12 @@ TEST_CASE(
   {
     Content content;
     UserSettings settings = loadUserSettings(file);
-    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.uiSkin));
+    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.ui.uiSkin));
     UiSkinChanger changer{*content.ui, settings, file};
     changer.change("test_contrast");
     CHECK(content.ui->skin() == "test_contrast");
     CHECK(content.published() == ui::UiValue{std::string{"test_contrast"}});
-    CHECK(settings.uiSkin == std::optional<std::string>{"test_contrast"});
+    CHECK(settings.ui.uiSkin == std::optional<std::string>{"test_contrast"});
     // An id the packs do not offer changes nothing, saved or shown.
     changer.change("missing");
     CHECK(content.ui->skin() == "test_contrast");
@@ -159,8 +149,8 @@ TEST_CASE(
   {
     Content next;
     const UserSettings saved = loadUserSettings(file);
-    CHECK(saved.uiSkin == std::optional<std::string>{"test_contrast"});
-    applyStartUiSkin(*next.ui, startUiSkin(std::nullopt, saved.uiSkin));
+    CHECK(saved.ui.uiSkin == std::optional<std::string>{"test_contrast"});
+    applyStartUiSkin(*next.ui, startUiSkin(std::nullopt, saved.ui.uiSkin));
     CHECK(next.ui->skin() == "test_contrast");
   }
 }
@@ -168,45 +158,31 @@ TEST_CASE(
 TEST_CASE("a saved legacy skin starts as its current id; the renamed pixel skin keeps it") {
   const test_support::TempFolder folder;
   const std::filesystem::path file = folder.path() / "settings.yaml";
-  saveUserSettings(file, UserSettings{.language = "es",
-                                      .textFont = std::nullopt,
-                                      .uiSkin = "legacy",
-                                      .uiAddon = std::nullopt,
-                                      .uiPlugins = std::nullopt,
-                                      .minimap = std::nullopt});
+  saveUserSettings(file, UserSettings{.ui = {.language = "es", .uiSkin = "legacy"}});
   const UserSettings saved = loadUserSettings(file);
-  CHECK(startUiSkin(std::nullopt, saved.uiSkin) == std::optional<std::string>{"original"});
+  CHECK(startUiSkin(std::nullopt, saved.ui.uiSkin) == std::optional<std::string>{"original"});
   // --ui-skin is the player's own choice of the run, taken as it is.
-  CHECK(startUiSkin(std::string{"legacy"}, saved.uiSkin) == std::optional<std::string>{"legacy"});
+  CHECK(startUiSkin(std::string{"legacy"}, saved.ui.uiSkin) ==
+        std::optional<std::string>{"legacy"});
   Content content{DiscArt::Extracted};
   CHECK(content.ui->skins().find("legacy") == nullptr);
-  applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, saved.uiSkin));
+  applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, saved.ui.uiSkin));
   CHECK(content.ui->skin() == "original");
   CHECK(content.published() == ui::UiValue{std::string{"original"}});
 
   // A player who chose the pixel skin while its id was still `new` keeps it after the rename.
-  saveUserSettings(file, UserSettings{.language = "es",
-                                      .textFont = std::nullopt,
-                                      .uiSkin = "new",
-                                      .uiAddon = std::nullopt,
-                                      .uiPlugins = std::nullopt,
-                                      .minimap = std::nullopt});
-  CHECK(startUiSkin(std::nullopt, loadUserSettings(file).uiSkin) ==
+  saveUserSettings(file, UserSettings{.ui = {.language = "es", .uiSkin = "new"}});
+  CHECK(startUiSkin(std::nullopt, loadUserSettings(file).ui.uiSkin) ==
         std::optional<std::string>{"pixel"});
 }
 
 TEST_CASE("a saved `new`, the pixel skin's id before the rename, starts as the pixel skin") {
   const test_support::TempFolder folder;
   const std::filesystem::path file = folder.path() / "settings.yaml";
-  saveUserSettings(file, UserSettings{.language = "es",
-                                      .textFont = std::nullopt,
-                                      .uiSkin = "new",
-                                      .uiAddon = std::nullopt,
-                                      .uiPlugins = std::nullopt,
-                                      .minimap = std::nullopt});
+  saveUserSettings(file, UserSettings{.ui = {.language = "es", .uiSkin = "new"}});
   {
     Content next{DiscArt::Extracted};
-    applyStartUiSkin(*next.ui, startUiSkin(std::nullopt, loadUserSettings(file).uiSkin));
+    applyStartUiSkin(*next.ui, startUiSkin(std::nullopt, loadUserSettings(file).ui.uiSkin));
     CHECK(next.ui->skin() == "pixel");
     CHECK(next.published() == ui::UiValue{std::string{"pixel"}});
   }

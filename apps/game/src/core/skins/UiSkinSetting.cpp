@@ -75,7 +75,7 @@ void UiSkinChanger::change(std::string_view id) {
   if (!preview(id)) {
     return;
   }
-  settings_->uiSkin = std::string{ui_->skin()};
+  settings_->ui.uiSkin = std::string{ui_->skin()};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }

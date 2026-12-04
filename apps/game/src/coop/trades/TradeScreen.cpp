@@ -18,24 +18,14 @@ constexpr std::int32_t Yes = 0;
 
 } // namespace
 
-TradeScreen::TradeScreen(TradeScreenDesc desc) : desc_(desc) {}
+TradeScreen::TradeScreen(TradeScreenDesc desc)
+    : StoryShopScreen({session::StoryScreen::TradeShop}), desc_(desc) {}
 
-bool TradeScreen::take(const session::StoryScreenRequest& request,
-                       const features::field::FieldQueries& field) {
-  if (request.screen != session::StoryScreen::TradeShop) {
-    return false;
-  }
-  visit_.waiting = request.waits;
-  // openMojyamonShop reads the trader from variable 254 (setupBoxOrigin, showMapHeadTextbox): the
-  // map's NPC with that script id, by its species.
-  session::ItemTraderVisit visit;
-  for (const auto& npc : field.map().npcs) {
-    if (npc.scriptId == request.first && npc.digimon) {
-      visit.traderSpecies = *npc.digimon;
-    }
-  }
-  if (desc_.trader == nullptr || !desc_.trader->open(std::move(visit))) {
-    return true;
+void TradeScreen::open(const StoryShopKeeper& keeper) {
+  // openMojyamonShop reads the trader from variable 254 (setupBoxOrigin, showMapHeadTextbox).
+  if (desc_.trader == nullptr ||
+      !desc_.trader->open(session::ItemTraderVisit{.traderSpecies = keeper.species})) {
+    return;
   }
   visit_.cursor = {};
   visit_.choice = Yes;
@@ -44,7 +34,6 @@ bool TradeScreen::take(const session::StoryScreenRequest& request,
   // The trade_menu document draws the menu, its rules as script_common.c: renderHorizontalLine (a
   // dark line, a light one, a dark one).
   desc_.ui->show(TradeMenuDocument, true);
-  return true;
 }
 
 void TradeScreen::press(const input::InputState& input) {
@@ -168,19 +157,12 @@ void TradeScreen::close() {
   visit_.phase = TradePhase::Closed;
 }
 
-void TradeScreen::update(session::StoryScenes& scenes) {
-  if (visit_.phase != TradePhase::Closed) {
-    screens::publish(
-        *desc_.ui,
-        tradeSettings({.trader = *desc_.trader, .session = desc_.session, .species = species_},
-                      visit_),
-        Revision);
-    return;
-  }
-  if (visit_.waiting) {
-    visit_.waiting = false;
-    scenes.screenClosed();
-  }
+void TradeScreen::publish() const {
+  screens::publish(
+      *desc_.ui,
+      tradeSettings({.trader = *desc_.trader, .session = desc_.session, .species = species()},
+                    visit_),
+      Revision);
 }
 
 } // namespace dwe::app

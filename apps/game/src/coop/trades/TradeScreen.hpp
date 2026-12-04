@@ -13,6 +13,7 @@
 
 #include "TradeVisit.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
+#include "shop/shops/StoryShopScreen.hpp"
 
 namespace dwe::app {
 
@@ -34,33 +35,30 @@ struct TradeScreenDesc {
 // closes the visit. The field and the game time wait meanwhile. With the bulk trades on (an engine
 // improvement), an item the bag could trade more than once first asks "How many?"; the yes then
 // makes that many single trades.
-class TradeScreen : public ActionMenuRoutes<TradeScreen, contract::CommandId::TradeAction> {
+class TradeScreen : public StoryShopScreen,
+                    public ActionMenuRoutes<TradeScreen, contract::CommandId::TradeAction> {
 public:
   explicit TradeScreen(TradeScreenDesc desc);
 
-  void setSpecies(const assets::DigimonTable* species) { species_ = species; }
   // The bulk_trades option (on by default).
   void setBulk(bool enabled) { bulk_ = enabled; }
   // Whether a visit is open: the field, the game time and the game's menu wait meanwhile.
-  [[nodiscard]] bool active() const { return visit_.phase != TradePhase::Closed; }
-  // Takes the story's TradeShop screen, with the trader the operand (variable 254) names on the
-  // map; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const features::field::FieldQueries& field);
+  [[nodiscard]] bool active() const override { return visit_.phase != TradePhase::Closed; }
   // One trade_action of the document (up, down, confirm, cancel and the amount's buttons).
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends.
-  void press(const input::InputState& input);
-  // Once per frame: publishes the visit, and tells the story once it closed.
-  void update(session::StoryScenes& scenes);
+  void press(const input::InputState& input) override;
 
 private:
   void actInList(std::string_view action);
   void actInAmount(std::string_view action);
   void refuse();
   void close();
+  // The story's TradeShop screen, with the trader the keeper names.
+  void open(const StoryShopKeeper& keeper) override;
+  void publish() const override;
 
   TradeScreenDesc desc_;
-  const assets::DigimonTable* species_ = nullptr;
   bool bulk_ = true;
   TradeVisit visit_;
 };

@@ -1,5 +1,5 @@
-# The pause menu (apps/game: partner_menu.cpp, player_chart.cpp, player_city.cpp, chart_requirements.cpp,
-# sleep_screen.cpp, fishing_screen.cpp, title_options.hpp).
+# The pause menu (apps/game: partner/menu/PartnerMenu.cpp, player_chart.cpp, player_city.cpp, chart_requirements.cpp,
+# sleep/sleep/SleepScreen.cpp, fishing/fishing/FishingScreen.cpp, flow/title/TitleOptions.hpp).
 screen: pause_menu
 entries:
   - kind: Setting

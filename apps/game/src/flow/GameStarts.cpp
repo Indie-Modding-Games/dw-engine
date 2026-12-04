@@ -21,9 +21,7 @@ core::Result<void> GameStarts::first(const Options& options) {
         !started) {
       return std::unexpected{started.error()};
     }
-    if (const auto moment = deps_.flow.playing()->takeMovieRequest()) {
-      deps_.movies.play(*moment);
-    }
+    playFinishedGameMovie();
   } else if (deps_.movies.play(MovieMoment::Boot)) {
     deps_.movies.titleAfter();
   } else if (autotest != nullptr && !autotest->startsAtBootScreen()) {
@@ -45,8 +43,12 @@ void GameStarts::start(const PlayStart& start) {
   deps_.clock.restart();
   deps_.coop.rooms().gameStarted(start, *deps_.flow.playing());
   // A finished game's movie plays before its field (main.c: main, MAIN_STATE 2).
-  if (const auto moment = deps_.flow.playing()->takeMovieRequest()) {
-    deps_.movies.play(*moment);
+  playFinishedGameMovie();
+}
+
+void GameStarts::playFinishedGameMovie() {
+  if (deps_.flow.playing()->loadedFinishedGame()) {
+    deps_.movies.play(MovieMoment::ClearedLoad);
   }
 }
 

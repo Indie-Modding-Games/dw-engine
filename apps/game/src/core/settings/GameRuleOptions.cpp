@@ -22,33 +22,18 @@ void GameRuleOptions::publish() {
   const UserSettings& settings = context_.config.settings;
   ui.setSetting(BattleSpeedSetting, std::string{battleSpeedName(battleSpeed_.speed())});
   ui.setSetting(GymSessionsSetting, static_cast<double>(gymSessionCount()));
-  ui.setSetting(DifficultySetting, settings.difficulty.value_or(std::string{DifficultyNormal}));
-  ui.setSetting(ShopJobModeSetting, settings.shopJobMode.value_or(std::string{ShopJobImproved}));
+  ui.setSetting(DifficultySetting,
+                settings.rules.difficulty.value_or(std::string{DifficultyNormal}));
+  ui.setSetting(ShopJobModeSetting,
+                settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}));
   ui.setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
   ui.setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting}, true);
-  ui.setSetting(RoamingRareChanceSetting, std::string{roamingRareStep(settings.roamingRareChance)});
+  ui.setSetting(RoamingRareChanceSetting,
+                std::string{roamingRareStep(settings.rules.roamingRareChance)});
   ui.setSetting(BattleStartStanceSetting,
-                std::string{screens::stanceName(startStanceOf(settings.battleStartStance))});
-  ui.setSetting(AutosaveSetting, settings.autosave.value_or(true));
+                std::string{screens::stanceName(startStanceOf(settings.rules.battleStartStance))});
+  ui.setSetting(AutosaveSetting, settings.rules.autosave.value_or(true));
   publishGameToggles(ui, settings);
-}
-
-bool GameRuleOptions::apply(const ui::UiCommand& command) {
-  return runRoute(*this, routes(), command);
-}
-
-const std::vector<GameRuleOptions::Route>& GameRuleOptions::routes() {
-  static const std::vector<Route> table{
-      {contract::OptionId::Autosave, &GameRuleOptions::autosave},
-      {contract::OptionId::BattleSpeed, &GameRuleOptions::changeBattleSpeed},
-      {contract::OptionId::GymSessions, &GameRuleOptions::gymSessions},
-      {contract::OptionId::Difficulty, &GameRuleOptions::difficulty},
-      {contract::OptionId::ShopJobMode, &GameRuleOptions::shopJobMode},
-      {contract::OptionId::BattleSystem, &GameRuleOptions::battleSystem},
-      {contract::OptionId::RoamingRareChance, &GameRuleOptions::roamingRareChance},
-      {contract::OptionId::BattleStartStance, &GameRuleOptions::battleStartStance},
-  };
-  return table;
 }
 
 void GameRuleOptions::changeBattleSpeed(const ui::UiValue& value) {
@@ -65,17 +50,21 @@ void GameRuleOptions::showBattleFast() {
 }
 
 void GameRuleOptions::autosave(const ui::UiValue& value) {
-  changeAutosave(value, context_.ui, context_.config.settings, context_.config.file);
+  const std::optional<bool> autosave =
+      changeAutosave(value, context_.ui, context_.config.settings, context_.config.file);
+  if (PlaySession* play = context_.flow.playing(); play != nullptr && autosave) {
+    play->setAutosaveEnabled(*autosave);
+  }
 }
 
 int GameRuleOptions::gymSessionCount() const {
-  return std::clamp(context_.config.settings.gymSessions.value_or(GymSessionsMin), GymSessionsMin,
-                    GymSessionsMax);
+  return std::clamp(context_.config.settings.tweaks.gymSessions.value_or(GymSessionsMin),
+                    GymSessionsMin, GymSessionsMax);
 }
 
 void GameRuleOptions::gymSessions(const ui::UiValue& value) {
   if (const double* number = std::get_if<double>(&value)) {
-    context_.config.settings.gymSessions =
+    context_.config.settings.tweaks.gymSessions =
         static_cast<int>(std::clamp(std::round(*number), static_cast<double>(GymSessionsMin),
                                     static_cast<double>(GymSessionsMax)));
     context_.keep([this](PlaySession& play) { play.setGymSessions(gymSessionCount()); });
@@ -87,10 +76,10 @@ void GameRuleOptions::difficulty(const ui::UiValue& value) {
   if (const std::string* level = textOf(value);
       level != nullptr &&
       (*level == DifficultyNormal || *level == DifficultyEasy || *level == DifficultyHard)) {
-    context_.config.settings.difficulty = *level;
+    context_.config.settings.rules.difficulty = *level;
     context_.keep([](PlaySession& play) { play.applyPlayOptions(); });
   }
-  context_.ui.setSetting(DifficultySetting, context_.config.settings.difficulty.value_or(
+  context_.ui.setSetting(DifficultySetting, context_.config.settings.rules.difficulty.value_or(
                                                 std::string{DifficultyNormal}));
 }
 
@@ -102,10 +91,10 @@ void GameRuleOptions::shopJobMode(const ui::UiValue& value) {
 
 void GameRuleOptions::changeShopJobMode(std::string_view mode) {
   if (mode == ShopJobImproved || mode == ShopJobOriginal) {
-    context_.config.settings.shopJobMode = std::string{mode};
+    context_.config.settings.rules.shopJobMode = std::string{mode};
     context_.keep([](PlaySession& play) { play.applyPlayOptions(); });
   }
-  context_.ui.setSetting(ShopJobModeSetting, context_.config.settings.shopJobMode.value_or(
+  context_.ui.setSetting(ShopJobModeSetting, context_.config.settings.rules.shopJobMode.value_or(
                                                  std::string{ShopJobImproved}));
 }
 
@@ -119,22 +108,23 @@ void GameRuleOptions::battleSystem(const ui::UiValue& value) {
 void GameRuleOptions::roamingRareChance(const ui::UiValue& value) {
   if (const std::string* chance = textOf(value);
       chance != nullptr && roamingRareStep(*chance) == *chance) {
-    context_.config.settings.roamingRareChance = *chance;
+    context_.config.settings.rules.roamingRareChance = *chance;
     context_.keep([](PlaySession& play) { play.applyPlayOptions(); });
   }
-  context_.ui.setSetting(RoamingRareChanceSetting,
-                         std::string{roamingRareStep(context_.config.settings.roamingRareChance)});
+  context_.ui.setSetting(
+      RoamingRareChanceSetting,
+      std::string{roamingRareStep(context_.config.settings.rules.roamingRareChance)});
 }
 
 void GameRuleOptions::battleStartStance(const ui::UiValue& value) {
   if (const std::string* stance = textOf(value);
       stance != nullptr && screens::stanceName(startStanceOf(*stance)) == *stance) {
-    context_.config.settings.battleStartStance = *stance;
+    context_.config.settings.rules.battleStartStance = *stance;
     context_.keep([](PlaySession& play) { play.applyPlayOptions(); });
   }
-  context_.ui.setSetting(
-      BattleStartStanceSetting,
-      std::string{screens::stanceName(startStanceOf(context_.config.settings.battleStartStance))});
+  context_.ui.setSetting(BattleStartStanceSetting,
+                         std::string{screens::stanceName(
+                             startStanceOf(context_.config.settings.rules.battleStartStance))});
 }
 
 } // namespace dwe::app

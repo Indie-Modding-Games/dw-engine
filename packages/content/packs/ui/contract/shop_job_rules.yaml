@@ -1,4 +1,4 @@
-# The shop job's rules panel (apps/game: shop_job_rules_panel.cpp).
+# The shop job's rules panel (apps/game: shop_job/job/ShopJobRulesPanel.cpp).
 screen: shop_job_rules
 entries:
   - kind: Command

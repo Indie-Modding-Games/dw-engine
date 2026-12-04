@@ -68,16 +68,16 @@ void CoopRoomCommands::afterOnline(bool closing) {
 // coop_open_to_join is the pause menu's option too: the room's change is saved as the option's.
 void CoopRoomCommands::onEvent(const CoopOpenToJoinChanged& changed) {
   CoopContext& ctx = deps_.context;
-  ctx.config.settings.coopOpenToJoin = changed.open;
+  ctx.config.settings.online.coopOpenToJoin = changed.open;
   ctx.config.save();
   ctx.ui.setSetting(CoopOpenToJoinSetting, changed.open);
 }
 
 void CoopRoomCommands::onEvent(const CoopRoamChanged& changed) {
   CoopContext& ctx = deps_.context;
-  ctx.config.settings.coopRoam = std::string{coopRoamName(changed.roam)};
+  ctx.config.settings.online.coopRoam = std::string{coopRoamName(changed.roam)};
   ctx.config.save();
-  ctx.ui.setSetting(CoopRoamSetting, *ctx.config.settings.coopRoam);
+  ctx.ui.setSetting(CoopRoamSetting, *ctx.config.settings.online.coopRoam);
 }
 
 } // namespace dwe::app

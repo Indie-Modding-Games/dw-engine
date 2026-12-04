@@ -274,10 +274,10 @@ TEST_CASE("the models stand in for the sprites but not the shadows, and only whi
 
 TEST_CASE("3D characters are on until the player turns them off, and the choice is saved") {
   const UserSettings fresh;
-  CHECK(fresh.modelCharacters.value_or(true));
+  CHECK(fresh.graphics.modelCharacters.value_or(true));
   const auto read = parseUserSettings("model_characters: false\n");
   REQUIRE(read);
-  CHECK(read->modelCharacters == std::optional<bool>{false});
+  CHECK(read->graphics.modelCharacters == std::optional<bool>{false});
 }
 
 } // namespace dwe::app

@@ -1,4 +1,4 @@
-# The jukebox (apps/game: jukebox_screen.cpp).
+# The jukebox (apps/game: jukebox/music/JukeboxScreen.cpp).
 screen: jukebox
 entries:
   - kind: Command

@@ -11,6 +11,7 @@
 #include <optional>
 
 #include "player_commands.hpp"
+#include "story/commands/StoryCommands.hpp"
 #include "story/text/StoryPageText.hpp"
 
 namespace dwe::app {
@@ -31,10 +32,9 @@ public:
 
   // Once per engine tick while the field runs and no menu takes the keys.
   void press(const StoryButtons& buttons, const input::InputState& pointerInput);
-  // The UI API's story commands (story/commands/StoryCommands.hpp): the presses they give reach the
-  // dialogue only while the box on show waits for them, as the player's would. True for a story
-  // command, taken or not.
-  bool handle(const ui::UiCommand& command);
+  // The UI API's story presses (story/commands/StoryCommands.hpp): they reach the dialogue only
+  // while the box on show waits for them, as the player's would. True, taken or not.
+  bool press(const StoryPress& press);
   // Once per frame: publishes the view when it changed, and what the box waits for.
   void update(const FieldFeature& scene, const assets::DigimonTable* species);
   // A screen that says the owner's lines in its own box (the jukebox and the trade menu, whose

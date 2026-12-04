@@ -32,7 +32,7 @@ void addCustomImages(Options& options) {
 }
 
 void askRefreshRate(const UserSettings& settings) {
-  const int rate = refreshRateChoice(settings.refreshRate);
+  const int rate = refreshRateChoice(settings.app.refreshRate);
   if (rate == RefreshAuto) {
     return;
   }

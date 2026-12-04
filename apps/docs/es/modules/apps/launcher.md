@@ -963,7 +963,7 @@ La elección (`graphics_mode`: `auto`, `high`, `balanced`, `light`, leída con l
 vuelve a la elección del móvil y la escribe al momento.
 
 **Inicio automático** (`src-tauri/src/autostart/`, `commands::auto_start`, `ui/js/autostart/`; Ajustes › Actualizaciones ›
-«Inicio automático», apagado hasta que el jugador lo enciende, como `UserSettings::launcherAutoStart` del lanzador anterior del
+«Inicio automático», apagado hasta que el jugador lo enciende, como `AppSettings::launcherAutoStart` del lanzador anterior del
 juego, que el lanzador también escribe en `settings.yaml` como `launcher_auto_start`, con `launcher_download_on_notice`). Al
 abrir la app:
 

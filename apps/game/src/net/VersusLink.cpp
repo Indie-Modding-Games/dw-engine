@@ -47,8 +47,8 @@ void VersusLink::act(contract::CommandId id, const ui::UiValue& value) {
 void VersusLink::open() {
   VersusScreen& versus = screen();
   // The arena draws with the smooth motion setting, as a game does (PlaySession).
-  versus.setSmoothMotion(deps_.config.settings.smoothMotion.value_or(true));
-  versus.setBoostedMoves(deps_.config.settings.boostedTechniques.value_or(true));
+  versus.setSmoothMotion(deps_.config.settings.graphics.smoothMotion.value_or(true));
+  versus.setBoostedMoves(deps_.config.settings.rules.boostedTechniques.value_or(true));
   if (versus.open()) {
     deps_.title.hide();
   }

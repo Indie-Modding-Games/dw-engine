@@ -38,6 +38,8 @@ public:
   void onEvent(const PartnerSceneEnded& event) { partners_.onEvent(event); }
   // The save machine's close, kept until the next update reads it.
   void onEvent(const SaveMachineClosed& /*event*/) { menus_.saveMachineClosed = true; }
+  // The battle screen's end, kept until the next update reads it.
+  void onEvent(const BattleEnded& event) { battles_.onEvent(event); }
   // The screens the story's call_routines and partner routines open.
   void attach(const StoryScreens& screens);
   // The bird transport the story's BirdTransport screen opens (call_routine 10).

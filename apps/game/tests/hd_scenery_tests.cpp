@@ -18,9 +18,9 @@
 #include <string>
 #include <vector>
 
+#include "core/settings/UserSettings.hpp"
 #include "hd_scenery_setting.hpp"
 #include "packages/game/field/tests/fixture.hpp"
-#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {
@@ -130,11 +130,11 @@ TEST_CASE("HD scenery is on unless the player turned it off, and the choice is s
   HdSceneryChanger changer{settings, file};
   CHECK(changer.on());
   CHECK_FALSE(changer.change(ui::UiValue{false}));
-  CHECK(loadUserSettings(file).hdScenery == std::optional<bool>{false});
+  CHECK(loadUserSettings(file).graphics.hdScenery == std::optional<bool>{false});
   // Anything but a boolean changes nothing.
   CHECK_FALSE(changer.change(ui::UiValue{std::string{"on"}}));
   CHECK(changer.change(ui::UiValue{true}));
-  CHECK(loadUserSettings(file).hdScenery == std::optional<bool>{true});
+  CHECK(loadUserSettings(file).graphics.hdScenery == std::optional<bool>{true});
 }
 
 TEST_CASE("HD scenery changes no collision, trigger, map change or camera of a walk") {

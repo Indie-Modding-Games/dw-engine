@@ -1,4 +1,4 @@
-# The new game's mode list (apps/game: title_screen.cpp).
+# The new game's mode list (apps/game: flow/title/TitleScreen.cpp).
 screen: new_game_mode
 entries:
   - kind: Command

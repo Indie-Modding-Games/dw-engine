@@ -17,14 +17,11 @@ void GameplayRoutes::bind(const Ports& ports) {
   onlineRooms_.bind(ports.onlineRooms);
   coopPlay_.bind(ports.coopPlay);
   versus_.bind(ports.versus);
-  battle_.bind(ports.battle);
-  bag_.bind(ports.battleBag);
 }
 
-void GameplayRoutes::bindBattle(std::unique_ptr<BattleFightCommands> battle) {
-  ownedBattle_ = std::move(battle);
-  battle_.bind(ownedBattle_.get());
-  bag_.bind(ownedBattle_.get());
+void GameplayRoutes::bindBattle(std::unique_ptr<BattleOrderPort> own, CommandPort* watched) {
+  battle_.bind(own.get(), watched);
+  ownedBattle_ = std::move(own);
 }
 
 } // namespace dwe::app

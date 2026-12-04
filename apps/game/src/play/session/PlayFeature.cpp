@@ -152,6 +152,7 @@ void wireStory(PlayParts& parts) {
   parts.menus.shopScreen.setSpecies(parts.core.species.table());
   parts.core.composition.modules().events.subscribe<PartnerSceneEnded>(parts.scenes.storyScenes);
   parts.core.composition.modules().events.subscribe<SaveMachineClosed>(parts.scenes.storyScenes);
+  parts.core.composition.modules().events.subscribe<BattleEnded>(parts.scenes.storyScenes);
   parts.core.composition.modules().events.subscribe<StoryBattleHeld>(parts.coop);
   parts.core.composition.modules().events.subscribe<StoryBattleHanded>(parts.coop);
   parts.menus.shopJobRules.setClosed([&parts] { parts.menus.shopHaggleScreen.refocus(); });
@@ -166,7 +167,7 @@ void wireStory(PlayParts& parts) {
   parts.scenes.storyScenes.attachBirdTransport(&parts.core.composition.session().birdTransport());
 }
 
-void addRoutes(PlayParts& parts, PlayController& controller) {
+void addRoutes(PlayParts& parts, PlayController& controller, PlaySettingRoutes& settings) {
   if (auto added = addPlayRoutes(
           parts.core.composition.session(), controller, parts.hud.partnerMenuRoutes,
           parts.story.eggBoxScreen, parts.menus.discardScreen, parts.field.fieldItemsScreen,
@@ -183,6 +184,9 @@ void addRoutes(PlayParts& parts, PlayController& controller) {
           parts.venues.meritShopScreen, parts.field.awardScreen, parts.field.fishingScreen);
       !added) {
     core::logError("game: the play's screen routes: {}", added.error().message);
+  }
+  if (auto added = settings.addTo(parts.core.composition.session()); !added) {
+    core::logError("game: the play's option routes: {}", added.error().message);
   }
   controller.attach();
 }
@@ -217,7 +221,7 @@ void wireScreens(PlayParts& parts) {
     parts.scenes.namingBox = std::make_unique<NamingBox>(
         *context.ui, std::move(newGameScene->naming), newGameScene->sounds);
     parts.scenes.namingBox->setSound(session.sound());
-    parts.scenes.namingBox->setLongNames(context.userSettings->longNames.value_or(true));
+    parts.scenes.namingBox->setLongNames(context.userSettings->ui.longNames.value_or(true));
     parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
   }
   // A loaded game's partner may be another species than the game pack's partner model.
@@ -303,7 +307,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   if (cleared) {
     // main.c: main, MAIN_STATE 2: a game saved after the ending plays ED2 before its field.
     core::logDebug("[port:save] main (main.c:3474): a finished game, its movie first");
-    play->requestMovie(MovieMoment::ClearedLoad);
+    parts.flags.loadedFinishedGame = true;
   }
   return play;
 }
@@ -312,9 +316,9 @@ PlaySession::PlaySession(Key /*key*/, std::unique_ptr<PlayParts> parts)
     : PlayView(*parts), PlayHolds(*parts), PlayReports(*parts), PlayInputs(*parts),
       PlayControls(*parts), PlayModes(*parts), PlayCoopWorld(*parts), PlayCoopPresence(*parts),
       PlayCoopBattles(*parts), PlayCoopItems(*parts), owned_(std::move(parts)), tick_(*owned_),
-      presenter_(*owned_), controller_(*owned_) {
+      presenter_(*owned_), controller_(*owned_), settingRoutes_(*owned_) {
   wireStory(*owned_);
-  addRoutes(*owned_, controller_);
+  addRoutes(*owned_, controller_, settingRoutes_);
   wireScreens(*owned_);
   playing::applyStartSettings(*owned_);
   playing::startWorld(*owned_);

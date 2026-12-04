@@ -4,7 +4,7 @@
 
 namespace dwe::app {
 
-// The battle screen's document and its settings (its commands are BattleScreenController's).
+// The battle screen's document and its settings (its commands go through BattleController).
 inline constexpr std::string_view BattleDocument = "battle";
 // What the battle screen shows: the fight or the end box.
 inline constexpr std::string_view BattlePhaseSetting = "battle.phase";

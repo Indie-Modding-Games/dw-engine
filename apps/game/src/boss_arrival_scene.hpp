@@ -14,6 +14,10 @@ namespace dwe::game::story {
 class SoundPort;
 } // namespace dwe::game::story
 
+namespace dwe::modules {
+class EventBus;
+} // namespace dwe::modules
+
 namespace dwe::app {
 
 class FieldFeature;
@@ -26,8 +30,9 @@ class FieldFeature;
 // animations and sounds, and then gives the field back. Entering a map takes it all away.
 class BossArrivalScene {
 public:
-  // The scene must outlive this object.
-  explicit BossArrivalScene(FieldFeature& scene);
+  // The scene must outlive this object. events: where the arrival's end is published
+  // (PartnerSceneEnded); nullptr publishes nothing.
+  BossArrivalScene(FieldFeature& scene, modules::EventBus* events);
 
   // Where the hum and the other sounds play; none plays without it.
   void setSound(game::story::SoundPort* sound) { sound_ = sound; }
@@ -37,8 +42,6 @@ public:
   // The partner's routine 8 (tamer.c: tamerTickMachinedramonSpawn): the boss is the charge's, or
   // the map's first NPC (ENTITY_TABLE[2]).
   void startArrival();
-  // Whether the arrival ended since the last call: the script's wait is over.
-  [[nodiscard]] bool takeOver();
   // Steps the charge by the frame's time, unless paused.
   void advance(double seconds);
   // Hands the scene this frame's rings, hidden boss and stage.
@@ -46,6 +49,8 @@ public:
 
 private:
   void play(const game::field::BossArrivalCues& cues);
+  // Publishes the arrival's end once it is over while the story waits on it.
+  void settle();
   void stopSounds();
   [[nodiscard]] std::optional<scene::Entity> boss() const;
   // The boss's scripted animation when its clip played through (anim.c: animFrame == frameCount).
@@ -55,6 +60,7 @@ private:
   [[nodiscard]] std::optional<render::Camera> orbitCamera(scene::Entity entity) const;
 
   FieldFeature* scene_;
+  modules::EventBus* events_;
   game::story::SoundPort* sound_ = nullptr;
   game::field::BossArrival arrival_;
   // The boss's script id and the map it charges on.

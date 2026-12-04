@@ -18,8 +18,8 @@ With `--load` the option changes nothing: the loaded game continues with the sta
 The game's mode is its [variant](../../architecture/game-variants.md). `PlaySession` builds a `ModeOptions`
 (`src/mode_options.{hpp,cpp}`) from it: `playSettings()` is the player's settings with the mode's fixed options on top,
 which the play options, the rare items and free exploration read; it publishes `options.variant` and
-`options.locked.<option>` while the game lives, and `CommandDispatch` drops the commands that would change a fixed option
-(`PlaySession::refusesFixedOption`). The player's settings file is never written for it.
+`options.locked.<option>` while the game lives, and `CommandDispatch` drops the options that would change a fixed one
+before the option router (`PlaySession::refusesFixedOption`). The player's settings file is never written for it.
 
 ## The partner on the field
 
@@ -1255,7 +1255,8 @@ autosave" question). The `autosave_NN.yaml` files of earlier versions stay in th
 "Old autosave N" ("CONTINUE OLD N" in the original skin, with "Old autosave N" in the box
 below): they are loaded and deleted, never written, and on loading them the game continues in the manual slot they name.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
-(`graphics_options_tests.cpp`), `the main menu's autosave row ...` (`packages/engine/ui/tests/ui_tests.cpp`), `continue starts
+(`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
+(`packages/engine/ui/tests/in_game_options_tests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) and the session's ([session](session.md)).
 
 ## Time in digits
@@ -1477,7 +1478,7 @@ apart: the menu button still goes back as before.
 
 An optional improvement, off by default: the `shop_extras` setting (row "Shop extras" of the options'
 Interface tab, saved in the user's settings). The documents read it as a UI
-setting; `Game` changes it on the title and in game (`changeUiToggle`, `flow/title/TitleOptions.cpp`). On, the shop
+setting; `Game` changes it on the title and in game (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). On, the shop
 shows under the list the description of the focused row, how many the player already has of each item on sale
 (`ShopCounter::owned`, the sum of the bag's cells), and in the quantity box how many they have and the money they
 will have left after the purchase or sale (`shop.amount.owned`, `shop.amount.money_after`). The money was already always in
@@ -2010,10 +2011,14 @@ game at once ("Closes the game.", `pause_menu.help.quit_title`). Back (Ctrl, Bac
 "Back" row) closes the page, sends `title_options_back` and the title returns to its menu with focus on "Options".
 
 All the rows work on the title. Those that only a game in progress applies (the yes/no ones of `game_options.lua` that
-`PlaySession` handles: free exploration, island map, long names, smooth motion, translated signs…) are
-saved by the game in the user's settings and published again (`changeGameToggle`, `publishGameToggles`); the
-next game starts with them. The others (display, scale, skin, language, font, volumes, graphics, minimap)
+`PlaySettingRoutes` handles: free exploration, island map, long names, smooth motion, translated signs, minimap
+items…) are saved by the game in the user's settings and published again (`TitleToggleOptions`, `publishGameToggles`,
+on the option router only while no game runs); the next game starts with them. The others (display, scale, skin, language, font, volumes, graphics, minimap)
 have the same handler as in game.
+
+In memory the settings are grouped (`UserSettings` in `core/settings/UserSettings.hpp`: `ui`, `hud`, `graphics`,
+`sound`, `rules`, `tweaks`, `online`, `app`); the file stays flat, one key per setting, and `UserSettingsFields.cpp` maps
+each key to its group's field (`SettingMember`, read and written through `settingIn`).
 
 The display rows are saved in `settings.yaml` like the others (`DisplayChanger`,
 `apps/game/src/display_settings.hpp`): "Display" (`fullscreen`), "Vertical sync" (`vsync`), "Interface

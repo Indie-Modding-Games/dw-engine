@@ -48,7 +48,8 @@ public:
   [[nodiscard]] std::string_view name() const override { return "new_game_interview"; }
   void press(const input::InputState& input) override;
   // The opening's questions and naming box (StoryOrder::Interview).
-  bool answerStory(const ui::UiCommand& command) override;
+  bool pressStory(const StoryPress& press) override;
+  bool askNaming(const NamingAsk& ask) override;
 
   // Starts the questions before `start`; false when there are none (the game begins at once).
   [[nodiscard]] bool ask(const PlayStart& start);

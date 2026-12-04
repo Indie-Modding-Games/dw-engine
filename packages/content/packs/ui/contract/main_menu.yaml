@@ -1,5 +1,5 @@
-# The title's main menu (apps/game: title_screen.cpp, title_options.cpp, ui_skin_setting.cpp,
-# versus_screen.cpp).
+# The title's main menu (apps/game: flow/title/TitleScreen.cpp, flow/title/TitleOptions.cpp,
+# core/skins/UiSkinSetting.cpp, versus/match/VersusScreen.cpp).
 screen: main_menu
 entries:
   - kind: Command

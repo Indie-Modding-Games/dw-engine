@@ -12,10 +12,11 @@
 namespace dwe::app {
 
 FrameRateCap::FrameRateCap(const UserSettings& settings)
-    : launcherLimit_(effectiveFpsLimit(settings.fpsLimit, settings.lowPower.value_or(false))) {
+    : launcherLimit_(
+          effectiveFpsLimit(settings.app.fpsLimit, settings.app.lowPower.value_or(false))) {
   if (launcherLimit_ > 0) {
     core::logInfo("{}", core::formatMessage(messages::FrameLimit, launcherLimit_,
-                                            settings.lowPower.value_or(false)
+                                            settings.app.lowPower.value_or(false)
                                                 ? messages::FrameLimitLowPower
                                                 : std::string_view{}));
   }

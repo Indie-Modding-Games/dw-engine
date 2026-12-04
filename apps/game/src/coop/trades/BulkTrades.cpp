@@ -11,12 +11,12 @@
 namespace dwe::app {
 
 void BulkTrades::start() {
-  apply(deps_.settings.bulkTrades.value_or(true));
+  apply(deps_.settings.tweaks.bulkTrades.value_or(true));
 }
 
 void BulkTrades::change(bool enabled) {
   apply(enabled);
-  deps_.settings.bulkTrades = enabled;
+  deps_.settings.tweaks.bulkTrades = enabled;
   if (deps_.settingsFile) {
     saveUserSettings(*deps_.settingsFile, deps_.settings);
   }

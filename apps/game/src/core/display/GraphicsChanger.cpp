@@ -25,8 +25,7 @@ GraphicsKnobs knobsOf(std::initializer_list<GraphicsKnob> knobs) {
   return set;
 }
 
-template <bool GraphicsOptions::* Option, std::optional<bool> UserSettings::* Saved,
-          GraphicsKnob... Knob>
+template <bool GraphicsOptions::* Option, auto Saved, GraphicsKnob... Knob>
 std::optional<GraphicsKnobs> changeFlag(const ui::UiValue& value, GraphicsOptions& options,
                                         UserSettings& settings) {
   const bool* on = std::get_if<bool>(&value);
@@ -34,12 +33,11 @@ std::optional<GraphicsKnobs> changeFlag(const ui::UiValue& value, GraphicsOption
     return std::nullopt;
   }
   options.*Option = *on;
-  settings.*Saved = *on;
+  settingIn<bool>(settings, Saved) = *on;
   return knobsOf({Knob...});
 }
 
-template <auto Option, std::optional<std::string> UserSettings::* Saved, auto Parse, auto Name,
-          GraphicsKnob Knob>
+template <auto Option, auto Saved, auto Parse, auto Name, GraphicsKnob Knob>
 std::optional<GraphicsKnobs> changeNamed(const ui::UiValue& value, GraphicsOptions& options,
                                          UserSettings& settings) {
   const std::string* text = std::get_if<std::string>(&value);
@@ -48,7 +46,7 @@ std::optional<GraphicsKnobs> changeNamed(const ui::UiValue& value, GraphicsOptio
     return std::nullopt;
   }
   options.*Option = *parsed;
-  settings.*Saved = std::string{Name(*parsed)};
+  settingIn<std::string>(settings, Saved) = std::string{Name(*parsed)};
   return knobsOf({Knob});
 }
 
@@ -64,13 +62,13 @@ std::optional<GraphicsKnobs> changePreset(const ui::UiValue& value, GraphicsOpti
                GraphicsKnob::SceneryQuality, GraphicsKnob::Antialiasing,
                GraphicsKnob::TextureFilter, GraphicsKnob::RenderScale});
   options = withPreset(options, *preset, knobs);
-  settings.shadows = std::string{shadowModeName(options.shadows)};
-  settings.enhancedLighting = options.enhancedLighting;
-  settings.vividColors = options.vividColors;
-  settings.sceneryQuality = std::string{sceneryQualityName(options.sceneryQuality)};
-  settings.antialiasing = options.antialiasing;
-  settings.textureFilter = std::string{textureFilterName(options.textureFilter)};
-  settings.renderScale = renderScaleName(options.renderScale);
+  settings.graphics.shadows = std::string{shadowModeName(options.shadows)};
+  settings.graphics.enhancedLighting = options.enhancedLighting;
+  settings.graphics.vividColors = options.vividColors;
+  settings.graphics.sceneryQuality = std::string{sceneryQualityName(options.sceneryQuality)};
+  settings.graphics.antialiasing = options.antialiasing;
+  settings.graphics.textureFilter = std::string{textureFilterName(options.textureFilter)};
+  settings.graphics.renderScale = renderScaleName(options.renderScale);
   return knobs;
 }
 
@@ -81,32 +79,32 @@ struct OptionRoute {
 
 constexpr auto OptionRoutes = std::to_array<OptionRoute>({
     {contract::OptionId::Shadows,
-     &changeNamed<&GraphicsOptions::shadows, &UserSettings::shadows, &parseShadowMode,
+     &changeNamed<&GraphicsOptions::shadows, &GraphicsSettings::shadows, &parseShadowMode,
                   &shadowModeName, GraphicsKnob::Shadows>},
     {contract::OptionId::EnhancedLighting,
-     &changeFlag<&GraphicsOptions::enhancedLighting, &UserSettings::enhancedLighting,
+     &changeFlag<&GraphicsOptions::enhancedLighting, &GraphicsSettings::enhancedLighting,
                  GraphicsKnob::EnhancedLighting>},
     {contract::OptionId::VividColors,
-     &changeFlag<&GraphicsOptions::vividColors, &UserSettings::vividColors,
+     &changeFlag<&GraphicsOptions::vividColors, &GraphicsSettings::vividColors,
                  GraphicsKnob::VividColors>},
     {contract::OptionId::SceneryQuality,
-     &changeNamed<&GraphicsOptions::sceneryQuality, &UserSettings::sceneryQuality,
+     &changeNamed<&GraphicsOptions::sceneryQuality, &GraphicsSettings::sceneryQuality,
                   &parseSceneryQuality, &sceneryQualityName, GraphicsKnob::SceneryQuality>},
     {contract::OptionId::Antialiasing,
-     &changeFlag<&GraphicsOptions::antialiasing, &UserSettings::antialiasing,
+     &changeFlag<&GraphicsOptions::antialiasing, &GraphicsSettings::antialiasing,
                  GraphicsKnob::Antialiasing>},
     {contract::OptionId::TextureFilter,
-     &changeNamed<&GraphicsOptions::textureFilter, &UserSettings::textureFilter,
+     &changeNamed<&GraphicsOptions::textureFilter, &GraphicsSettings::textureFilter,
                   &parseTextureFilter, &textureFilterName, GraphicsKnob::TextureFilter>},
     {contract::OptionId::RenderScale,
-     &changeNamed<&GraphicsOptions::renderScale, &UserSettings::renderScale, &parseRenderScale,
+     &changeNamed<&GraphicsOptions::renderScale, &GraphicsSettings::renderScale, &parseRenderScale,
                   &renderScaleName, GraphicsKnob::RenderScale>},
     {contract::OptionId::FrameLimit,
-     &changeNamed<&GraphicsOptions::frameLimit, &UserSettings::frameLimit, &parseFrameLimit,
+     &changeNamed<&GraphicsOptions::frameLimit, &GraphicsSettings::frameLimit, &parseFrameLimit,
                   &frameLimitName, GraphicsKnob::FrameLimit>},
     {contract::OptionId::GraphicsPreset, &changePreset},
     {contract::OptionId::AutoQuality,
-     &changeFlag<&GraphicsOptions::autoQuality, &UserSettings::autoQuality>},
+     &changeFlag<&GraphicsOptions::autoQuality, &GraphicsSettings::autoQuality>},
 });
 
 } // namespace

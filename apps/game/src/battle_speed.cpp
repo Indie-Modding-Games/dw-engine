@@ -52,7 +52,7 @@ std::string_view battleSpeedName(BattleSpeed speed) {
 BattleSpeedChanger::BattleSpeedChanger(UserSettings& settings,
                                        std::optional<std::filesystem::path> settingsFile)
     : settings_{&settings}, settingsFile_{std::move(settingsFile)},
-      speed_{startBattleSpeed(settings.battleSpeed)}, fast_{speed_ == BattleSpeed::Fast} {}
+      speed_{startBattleSpeed(settings.tweaks.battleSpeed)}, fast_{speed_ == BattleSpeed::Fast} {}
 
 BattleSpeed BattleSpeedChanger::change(const ui::UiValue& value) {
   const std::string* name = std::get_if<std::string>(&value);
@@ -62,7 +62,7 @@ BattleSpeed BattleSpeedChanger::change(const ui::UiValue& value) {
   }
   speed_ = *speed;
   fast_ = speed_ == BattleSpeed::Fast;
-  settings_->battleSpeed = std::string{battleSpeedName(speed_)};
+  settings_->tweaks.battleSpeed = std::string{battleSpeedName(speed_)};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }

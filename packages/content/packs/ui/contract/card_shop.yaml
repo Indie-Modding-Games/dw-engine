@@ -1,4 +1,4 @@
-# The card shop (apps/game: card_shop_screen.cpp).
+# The card shop (apps/game: shop/shops/CardShopScreen.cpp).
 screen: card_shop
 entries:
   - kind: Command

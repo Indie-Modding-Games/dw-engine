@@ -299,7 +299,7 @@ sobrescritura. Los torneos y el versus nunca escalan.
 ## 9. Implementación
 
 **Lo que entró (2026-11-20).** La opción es `coop_difficulty` (pestaña Juego: desactivada, estándar por defecto,
-difícil; guardada como `UserSettings::coopDifficulty`); solo cuenta la del anfitrión. Las tablas viven en las reglas de
+difícil; guardada como `OnlineSettings::coopDifficulty`); solo cuenta la del anfitrión. Las tablas viven en las reglas de
 combate (`packages/content/packs/game/rules/original/battle.yaml`, sección `coop_scaling`: `normal` y `fixed` con `hp_percent`,
 `mp_percent`, `offense_percent` y `finisher_fill_percent` por número de compañeros, más `helper_hp_percent` y
 `hard_hp_bonus_percent`), no en un `coop.yaml` nuevo, así que un mod las ajusta con el resto del combate. La función
@@ -314,7 +314,7 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.1 Ajuste
 
-- `UserSettings::coopDifficulty` en `apps/game/src/core/settings/UserSettings.hpp` (la propuesta lo llamaba `coopScaling`) con los
+- `OnlineSettings::coopDifficulty` en `apps/game/src/core/settings/UserSettings.hpp` (la propuesta lo llamaba `coopScaling`) con los
   valores `off`, `standard` (el valor por defecto) y `hard` (HP +25 puntos sobre cada tabla). Se muestra en las opciones de
   juego y en la sala. Solo cuenta el valor del anfitrión; los invitados lo ven, y el invitado cuya opción es otra ve las
   dos.

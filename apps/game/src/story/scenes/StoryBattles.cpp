@@ -58,7 +58,7 @@ std::vector<std::size_t> enemyNpcs(BattleScreen& battle, const FieldFeature& sce
 void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
                           const assets::DigimonTable* species, FieldFeature& scene,
                           StoryTournament& tournament) {
-  if (const auto outcome = battle.takeOutcome(); outcome && storyBattle_) {
+  if (const auto outcome = std::exchange(ended_, std::nullopt); outcome && storyBattle_) {
     storyBattle_ = false;
     scenes.battleFinished(storyOutcome(*outcome));
   } else if (outcome && tournament.matchRunning()) {

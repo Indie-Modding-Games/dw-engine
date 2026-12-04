@@ -46,7 +46,10 @@ button so its pointer events are not passed on.
   fan closed: the bubble takes the hub's place under the thumb and the hub the bubble's) or `Menu` (over a menu, a
   fight, fishing or a title every button moves to the window's bottom row, clear of the menu's lists and help bar).
   The fan's commands (`PraiseCommand`, `ScoldCommand`, `SleepCommand`, `BagCommand`, `PartnerCommand`) are named
-  once in `fan_commands.hpp`; `takeCommands()` gives the ones asked for since the last call.
+  once in `fan_commands.hpp`; `takeCommands()` gives the ones asked for since the last call. They are the fan's own
+  names, not UI commands: the game maps each one to its contract command (`apps/game/src/touch/fan_command_routes.hpp`:
+  `praise`, `scold`, `sleep`, and `open_partner_menu` on the items or status page) and sends it through the command
+  router while a game plays.
 - **Layout.** `touch_layout.cpp` is a data table: one row per fixed control (kind, button, tint, size and an anchor:
   the hub, the bottom row or the top's middle, plus an offset in units), then the generated menu-action row and the
   fan's arc. One unit is a button's side; `touch_constants.hpp` holds every size, distance, tint and timing.

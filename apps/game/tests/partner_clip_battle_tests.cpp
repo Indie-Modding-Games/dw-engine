@@ -20,6 +20,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -103,6 +104,86 @@ Fought fight(const assets::DigimonRow& partner, FighterClips clips, const assets
   return fought;
 }
 
+// What a partner form's check reads: the patched species, the clip book, the techniques, the
+// enemy it fights and its models.
+struct FormCheck {
+  const assets::DigimonTable& species;
+  const assets::PartnerClipBook& book;
+  const MoveCatalog& moves;
+  const assets::DigimonRow& enemy;
+  std::function<assets::ModelData(const std::string&)> modelOf;
+};
+
+// A partner form: its level and its donor's techniques, slot by slot. A story scene's copy lists
+// none and fights with its stand-in's, as the battle gives it (BattleAdapter), or keeps the
+// original's filler list and only has to fight to an end. Its fighter row and whether it is filler.
+std::pair<assets::DigimonRow, bool> formFighter(const FormCheck& check,
+                                                const assets::DigimonRow& row,
+                                                const assets::DigimonRow& donorRow) {
+  CHECK(row.level > 0);
+  assets::DigimonRow fighter = row;
+  if (!assets::listsMoves(fighter)) {
+    const assets::DigimonRow* standIn = assets::standInRow(check.species, row, assets::listsMoves);
+    REQUIRE(standIn != nullptr);
+    fighter.moves = standIn->moves;
+  }
+  const bool filler = fighter.moves.size() == FillerMoves &&
+                      std::ranges::all_of(fighter.moves, [&](const auto& move) {
+                        return move == fighter.moves.front();
+                      });
+  CHECK((filler || fighter.moves == donorRow.moves));
+  return {fighter, filler};
+}
+
+// The form's battle clips, made from its donor's, move as the donor's do.
+std::pair<FighterClips, FighterClips> formClips(const FormCheck& check, const std::string& id,
+                                                const assets::PartnerClipRecipe& recipe) {
+  assets::ModelData model = check.modelOf(id);
+  const auto lent = animation::partnerDonor(check.book, recipe, [&](std::string_view donorId) {
+    return core::Result<assets::ModelData>{check.modelOf(std::string{donorId})};
+  });
+  REQUIRE_MESSAGE(lent.has_value(), (lent ? "" : lent.error().message));
+  const assets::ModelData& donor = *lent;
+  REQUIRE(animation::addPartnerClips(model, donor, check.book, recipe).has_value());
+  FighterClips clips = app::battleClipsOf(model);
+  FighterClips donorClips = app::battleClipsOf(donor);
+  for (const auto& [clip, motion] : donorClips) {
+    if (clip < 33) {
+      continue;
+    }
+    CAPTURE(clip);
+    REQUIRE(clips.contains(clip));
+    CHECK(clips.at(clip).steps == motion.steps);
+    CHECK(clips.at(clip).repeatFrom == motion.repeatFrom);
+  }
+  return {std::move(clips), std::move(donorClips)};
+}
+
+// The form fights to an end, and every technique both use leaves it on the donor's frame.
+void checkPartnerForm(const FormCheck& check, const std::string& id,
+                      const assets::PartnerClipRecipe& recipe) {
+  const assets::DigimonRow* row = check.species.find(id);
+  const assets::DigimonRow* donorRow = check.species.find(recipe.donor);
+  REQUIRE(row != nullptr);
+  REQUIRE(donorRow != nullptr);
+  const auto [fighter, filler] = formFighter(check, *row, *donorRow);
+  auto [clips, donorClips] = formClips(check, id, recipe);
+  const Fought own = fight(fighter, std::move(clips), check.enemy, check.moves);
+  const Fought asDonor = fight(*donorRow, std::move(donorClips), check.enemy, check.moves);
+  CHECK(own.finished);
+  if (filler) {
+    return;
+  }
+  CHECK_FALSE(own.releaseAfter.empty());
+  for (const auto& [move, frames] : own.releaseAfter) {
+    CAPTURE(check.moves.at(move).id);
+    if (const auto donorFrames = asDonor.releaseAfter.find(move);
+        donorFrames != asDonor.releaseAfter.end()) {
+      CHECK(frames == donorFrames->second);
+    }
+  }
+}
+
 } // namespace
 
 // Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Each
@@ -155,58 +236,8 @@ TEST_CASE("the user's disc, extracted: each character model fights with its part
       continue;
     }
     CAPTURE(id);
-    const assets::DigimonRow* row = species->find(id);
-    const assets::DigimonRow* donorRow = species->find(recipe.donor);
-    REQUIRE(row != nullptr);
-    REQUIRE(donorRow != nullptr);
-    // A partner form: its level and its donor's techniques, slot by slot. A story scene's copy
-    // lists none and fights with its stand-in's, as the battle gives it (BattleAdapter), or keeps
-    // the original's filler list and only has to fight to an end.
-    CHECK(row->level > 0);
-    assets::DigimonRow fighter = *row;
-    if (!assets::listsMoves(fighter)) {
-      const assets::DigimonRow* standIn = assets::standInRow(*species, *row, assets::listsMoves);
-      REQUIRE(standIn != nullptr);
-      fighter.moves = standIn->moves;
-    }
-    const bool filler = fighter.moves.size() == FillerMoves &&
-                        std::ranges::all_of(fighter.moves, [&](const auto& move) {
-                          return move == fighter.moves.front();
-                        });
-    CHECK((filler || fighter.moves == donorRow->moves));
-
-    assets::ModelData model = modelOf(id);
-    const auto lent = animation::partnerDonor(*book, recipe, [&](std::string_view donorId) {
-      return core::Result<assets::ModelData>{modelOf(std::string{donorId})};
-    });
-    REQUIRE_MESSAGE(lent.has_value(), (lent ? "" : lent.error().message));
-    const assets::ModelData& donor = *lent;
-    REQUIRE(animation::addPartnerClips(model, donor, *book, recipe).has_value());
-    const FighterClips clips = app::battleClipsOf(model);
-    const FighterClips donorClips = app::battleClipsOf(donor);
-    for (const auto& [clip, motion] : donorClips) {
-      if (clip < 33) {
-        continue;
-      }
-      CAPTURE(clip);
-      REQUIRE(clips.contains(clip));
-      CHECK(clips.at(clip).steps == motion.steps);
-      CHECK(clips.at(clip).repeatFrom == motion.repeatFrom);
-    }
-
-    const Fought own = fight(fighter, clips, *enemy, *moves);
-    const Fought asDonor = fight(*donorRow, donorClips, *enemy, *moves);
-    CHECK(own.finished);
-    if (filler) {
-      continue;
-    }
-    CHECK_FALSE(own.releaseAfter.empty());
-    for (const auto& [move, frames] : own.releaseAfter) {
-      CAPTURE(moves->at(move).id);
-      if (const auto donorFrames = asDonor.releaseAfter.find(move);
-          donorFrames != asDonor.releaseAfter.end()) {
-        CHECK(frames == donorFrames->second);
-      }
-    }
+    checkPartnerForm(
+        {.species = *species, .book = *book, .moves = *moves, .enemy = *enemy, .modelOf = modelOf},
+        id, recipe);
   }
 }

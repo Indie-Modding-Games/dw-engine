@@ -140,22 +140,14 @@ std::string NamingBox::name() const {
   return editor_.name();
 }
 
-bool NamingBox::handle(const ui::UiCommand& command) {
+bool NamingBox::ask(const NamingAsk& ask) {
   if (!setup_.open) {
     return false;
   }
-  const std::optional<NamingAsk> ask = namingAskOf(command);
-  if (!ask) {
-    if (command.name == NamingWriteCommand) {
-      core::logWarning("naming box: {} takes a text", command.name);
-      return true;
-    }
-    return false;
-  }
   NamingKeys::Asked& asked = keys_.asked ? *keys_.asked : keys_.asked.emplace();
-  asked.text += ask->text;
-  asked.erases += ask->erase ? 1U : 0U;
-  asked.accept = asked.accept || ask->accept;
+  asked.text += ask.text;
+  asked.erases += ask.erase ? 1U : 0U;
+  asked.accept = asked.accept || ask.accept;
   return true;
 }
 

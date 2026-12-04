@@ -65,58 +65,60 @@ void applyStartSettings(PlayParts& parts) {
   // The chibi style (chibi_style.hpp): the saved mode (external models unless chosen), or every
   // model through the detector with --chibi for a run (development). The options change it
   // through the game (game.cpp).
-  const ChibiMode chibi = context.options->chibi ? ChibiMode::EveryModel
-                                                 : startChibiMode(context.userSettings->chibiStyle);
+  const ChibiMode chibi = context.options->chibi
+                              ? ChibiMode::EveryModel
+                              : startChibiMode(context.userSettings->graphics.chibiStyle);
   parts.core.scene->parts().actors.actorPoses.setChibiMode(chibi);
   parts.core.context.ui->setSetting(ChibiStyleSetting, std::string{chibiModeName(chibi)});
   // Smooth motion (game::field::Field::setSmoothMotion), the engine's, on unless turned off.
-  const bool smooth = context.userSettings->smoothMotion.value_or(true);
+  const bool smooth = context.userSettings->graphics.smoothMotion.value_or(true);
   parts.core.scene->field().setSmoothMotion(smooth);
   parts.core.context.ui->setSetting(SmoothMotionSetting, smooth);
   // HD scenery (hd_scenery_setting.hpp), the engine's, on unless turned off.
   parts.core.scene->parts().look.graphics.setHdScenery(startHdScenery(*context.userSettings));
   // The time in digits under the HUD's clock, the engine's, on unless turned off.
   parts.core.context.ui->setSetting(DigitalTimeSetting,
-                                    context.userSettings->digitalTime.value_or(true));
+                                    context.userSettings->hud.digitalTime.value_or(true));
   // The evolution requirements on the chart (an engine improvement), on unless turned off.
   parts.core.context.ui->setSetting(EvolutionRequirementsSetting,
-                                    context.userSettings->evolutionRequirements.value_or(true));
+                                    context.userSettings->hud.evolutionRequirements.value_or(true));
   // The signs painted in the maps, in the player's language unless turned off.
-  const bool translatedSigns = context.userSettings->translatedSigns.value_or(true);
+  const bool translatedSigns = context.userSettings->ui.translatedSigns.value_or(true);
   parts.core.scene->parts().maps.signs.setTranslatedSigns(translatedSigns);
   parts.core.context.ui->setSetting(TranslatedSignsSetting, translatedSigns);
   // The sprite characters drawn as their models (sprite_characters.hpp), on unless turned off.
-  const bool modelCharacters = context.userSettings->modelCharacters.value_or(true);
+  const bool modelCharacters = context.userSettings->graphics.modelCharacters.value_or(true);
   parts.core.scene->parts().actors.spriteStandIns.setModelCharacters(modelCharacters);
   parts.core.context.ui->setSetting(ModelCharactersSetting, modelCharacters);
   // The status page's extras (the tiredness and the care mistakes), on unless turned off.
   parts.core.context.ui->setSetting(StatusExtrasSetting,
-                                    context.userSettings->statusExtras.value_or(true));
+                                    context.userSettings->hud.statusExtras.value_or(true));
   parts.core.context.ui->setSetting(EvolutionActiveSetting, false);
   // Long names in the naming box, on unless turned off.
   parts.core.context.ui->setSetting(LongNamesSetting,
-                                    context.userSettings->longNames.value_or(true));
+                                    context.userSettings->ui.longNames.value_or(true));
   // The recruit bars (the shop job's and the stones game's), on unless turned off.
   parts.core.context.ui->setSetting(RecruitBarSetting,
-                                    context.userSettings->shopJobBar.value_or(true));
+                                    context.userSettings->hud.shopJobBar.value_or(true));
   // A space after the names the texts insert (story_text_rows.hpp), on unless turned off.
   parts.core.context.ui->setSetting(NameSpacingSetting,
-                                    context.userSettings->nameSpacing.value_or(true));
+                                    context.userSettings->ui.nameSpacing.value_or(true));
   // Continuous music across the maps that share a song, on unless turned off.
-  const bool continuousMusic = context.userSettings->continuousMusic.value_or(true);
+  const bool continuousMusic = context.userSettings->sound.continuousMusic.value_or(true);
   if (session::SessionMusic* music = parts.core.game.session->music(); music != nullptr) {
     music->setContinuousMusic(continuousMusic);
   }
   parts.core.context.ui->setSetting(ContinuousMusicSetting, continuousMusic);
   // Several needs in the partner's bubble at once, on unless turned off.
   parts.core.context.ui->setSetting(NeedBubbleStackSetting,
-                                    context.userSettings->needBubbleStack.value_or(true));
+                                    context.userSettings->hud.needBubbleStack.value_or(true));
   // Enemy life bars over every enemy still standing, off unless turned on.
-  const bool enemyHpBars = context.userSettings->enemyHpBars.value_or(false);
+  const bool enemyHpBars = context.userSettings->hud.enemyHpBars.value_or(false);
   parts.scenes.battleScreen.options().setEnemyHpBars(enemyHpBars);
   parts.core.context.ui->setSetting(EnemyHpBarsSetting, enemyHpBars);
   // Batch training: one session a course, the original's, unless more were chosen.
-  parts.menus.gymScreen.setSessions(context.userSettings->gymSessions.value_or(GymSessionsMin));
+  parts.menus.gymScreen.setSessions(
+      context.userSettings->tweaks.gymSessions.value_or(GymSessionsMin));
   // The play options, all off and the difficulty normal unless chosen.
   playing::applyPlayOptions(parts);
 }
@@ -130,19 +132,22 @@ void startWorld(PlayParts& parts) {
     parts.core.scene->parts().look.weather.setWeatherSeed(parts.core.game.systems.weather->seed());
   }
   parts.core.scene->parts().look.weather.forceWeather(context.options->weather);
-  const bool weather = context.userSettings->weather.value_or(context.userSettings->weatherDefault);
+  const bool weather = context.userSettings->graphics.weather.value_or(
+      context.userSettings->graphics.weatherDefault);
   parts.core.scene->parts().look.weather.setWeatherEnabled(weather);
   parts.core.context.ui->setSetting(WeatherSetting, weather);
   // The seasons, on unless turned off, and a season --season forces.
   parts.core.scene->parts().look.seasons.forceSeason(context.options->season);
-  const bool seasons = context.userSettings->seasons.value_or(true) && !context.options->seasonsOff;
+  const bool seasons =
+      context.userSettings->graphics.seasons.value_or(true) && !context.options->seasonsOff;
   parts.core.scene->parts().look.seasons.setSeasonsEnabled(seasons);
   parts.core.context.ui->setSetting(SeasonsSetting, seasons);
   parts.venues.weatherAmbience = std::make_unique<WeatherAmbience>(context.sound, *context.files);
   // The island map on M, on unless turned off.
-  parts.core.context.ui->setSetting(WorldMapSetting, context.userSettings->worldMap.value_or(true));
+  parts.core.context.ui->setSetting(WorldMapSetting,
+                                    context.userSettings->hud.worldMap.value_or(true));
   // The enemies on the minimap, on unless turned off.
-  parts.hud.minimapEnemiesShown = context.userSettings->minimapEnemies.value_or(true);
+  parts.hud.minimapEnemiesShown = context.userSettings->hud.minimapEnemies.value_or(true);
   parts.core.context.ui->setSetting(MinimapEnemiesSetting, parts.hud.minimapEnemiesShown);
   if (context.files != nullptr) {
     StoryFightMarks storyFights;
@@ -157,22 +162,22 @@ void startWorld(PlayParts& parts) {
     static_cast<void>(session::readMapHeadLineTables(*context.files));
   }
   // The items on the ground on the minimap, on unless turned off.
-  parts.hud.minimapItemsShown = context.userSettings->minimapItems.value_or(true);
+  parts.hud.minimapItemsShown = context.userSettings->hud.minimapItems.value_or(true);
   parts.core.context.ui->setSetting(MinimapItemsSetting, parts.hud.minimapItemsShown);
   // The canonical stages on the chart, off unless turned on.
   parts.core.context.ui->setSetting(CanonicalStagesSetting,
-                                    context.userSettings->canonicalStages.value_or(false));
+                                    context.userSettings->hud.canonicalStages.value_or(false));
   // The rare items, off unless turned on.
-  const bool rareItems = playing::playSettings(parts).rareItems.value_or(false);
+  const bool rareItems = playing::playSettings(parts).rules.rareItems.value_or(false);
   parts.core.game.systems.fieldItems->setRareItems(rareItems);
   parts.core.context.ui->setSetting(RareItemsSetting, rareItems);
   // The save indicator's document goes up before the HUD's, which takes the focus.
   parts.notices.saveIndicator.emplace(*parts.core.context.ui,
                                       parts.core.game.session->savesWritten(),
-                                      context.userSettings->saveNotice.value_or(true));
+                                      context.userSettings->hud.saveNotice.value_or(true));
   parts.notices.evolutionNotice.emplace(*parts.core.context.ui);
   // The autosave, on unless turned off.
-  const bool autosave = context.userSettings->autosave.value_or(true);
+  const bool autosave = context.userSettings->rules.autosave.value_or(true);
   parts.core.game.session->setAutosaveEnabled(autosave);
   parts.core.context.ui->setSetting(AutosaveSetting, autosave);
   parts.venues.bulkTrades.start();

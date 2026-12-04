@@ -18,8 +18,12 @@ NewGameFlow::NewGameFlow(const Deps& deps)
 
 NewGameFlow::~NewGameFlow() = default;
 
-bool NewGameFlow::answerStory(const ui::UiCommand& command) {
-  return interview_ != nullptr && interview_->handle(command);
+bool NewGameFlow::pressStory(const StoryPress& press) {
+  return interview_ != nullptr && interview_->pressStory(press);
+}
+
+bool NewGameFlow::askNaming(const NamingAsk& ask) {
+  return interview_ != nullptr && interview_->askNaming(ask);
 }
 
 void NewGameFlow::press(const input::InputState& input) {
@@ -31,7 +35,8 @@ bool NewGameFlow::ask(const PlayStart& start) {
     return false;
   }
   NewGameSceneRules sceneRules = *rules_;
-  sceneRules.naming.length = nameLength(sceneRules.naming, deps_.settings.longNames.value_or(true));
+  sceneRules.naming.length =
+      nameLength(sceneRules.naming, deps_.settings.ui.longNames.value_or(true));
   auto made = NewGameInterview::create(deps_.renderer, deps_.ui, deps_.files, std::move(sceneRules),
                                        &openingSound_, [this](render::ModelRenderer& models) {
                                          prepareModels(models, deps_.graphics.options(),

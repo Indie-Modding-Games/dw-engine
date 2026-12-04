@@ -46,18 +46,18 @@ public:
   VolumeChanger(UserSettings& settings, std::optional<std::filesystem::path> settingsFile,
                 audio::Audio& audio);
 
-  [[nodiscard]] int musicStep() const { return volumeStep(settings_->musicVolume); }
-  [[nodiscard]] int effectsStep() const { return volumeStep(settings_->effectsVolume); }
-  [[nodiscard]] bool reverb() const { return settings_->reverb.value_or(true); }
+  [[nodiscard]] int musicStep() const { return volumeStep(settings_->sound.musicVolume); }
+  [[nodiscard]] int effectsStep() const { return volumeStep(settings_->sound.effectsVolume); }
+  [[nodiscard]] bool reverb() const { return settings_->sound.reverb.value_or(true); }
 
   // The reverb takes a boolean, a volume a number rounded to a step and clamped; a value of another
   // kind changes nothing. Each publishes what is in use either way.
   void changeReverb(const ui::UiValue& value, ui::Ui& ui);
   void changeMusic(const ui::UiValue& value, ui::Ui& ui) {
-    changeStep(settings_->musicVolume, value, ui);
+    changeStep(settings_->sound.musicVolume, value, ui);
   }
   void changeEffects(const ui::UiValue& value, ui::Ui& ui) {
-    changeStep(settings_->effectsVolume, value, ui);
+    changeStep(settings_->sound.effectsVolume, value, ui);
   }
   // Publishes both steps and the reverb.
   void publish(ui::Ui& ui) const;

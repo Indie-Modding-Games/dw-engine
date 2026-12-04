@@ -87,8 +87,8 @@ TEST_CASE("the preset sets only the options the player left") {
   CHECK(lowest.frameLimit == dwe::app::SoftwareFrameLimit);
 
   dwe::app::UserSettings settings;
-  settings.shadows = "sun";
-  settings.renderScale = "100";
+  settings.graphics.shadows = "sun";
+  settings.graphics.renderScale = "100";
   const GraphicsKnobs knobs = dwe::app::unchosenKnobs(settings);
   CHECK_FALSE(knobs.test(knobIndex(GraphicsKnob::Shadows)));
   CHECK_FALSE(knobs.test(knobIndex(GraphicsKnob::RenderScale)));
@@ -214,7 +214,7 @@ TEST_CASE("the options page shows the preset's values, and a choice stops being 
     changer.change(*dwe::contract::optionIdOf(command.name), command.value, *menu.ui);
   }
   CHECK(changer.options().renderScale != 50);
-  CHECK(settings.renderScale.has_value());
+  CHECK(settings.graphics.renderScale.has_value());
   CHECK_FALSE(changer.automatic().test(knobIndex(GraphicsKnob::RenderScale)));
   GraphicsOptions tuned = changer.options();
   tuned.renderScale = 50;
@@ -222,7 +222,7 @@ TEST_CASE("the options page shows the preset's values, and a choice stops being 
   changer.applyAutomatic(tuned, *menu.ui);
   CHECK(changer.options().renderScale != 50);
   CHECK(changer.options().shadows == ShadowMode::Round);
-  CHECK_FALSE(settings.shadows.has_value());
+  CHECK_FALSE(settings.graphics.shadows.has_value());
 }
 
 TEST_CASE("the launcher's graphics reason is read with its values") {

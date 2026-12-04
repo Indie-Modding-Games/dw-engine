@@ -55,10 +55,7 @@ VersusFighter fighterOf(RegisteredPartner partner) {
   return dwe::session::versusFighterOf(partner);
 }
 
-const VersusPlacement Arena{.map = "",
-                            .host = {.x = 0, .z = -300},
-                            .guest = {.x = 0, .z = 300},
-                            .bystander = {.x = 0, .z = -2000}};
+const VersusPlacement Arena = dwe::session::openVersusPlacement();
 
 // What a player presses: now and then one of its menu's commands, picked from the frame.
 std::uint32_t inputAt(const Battle& battle, dwe::game::battle::FighterId side, std::int64_t frame) {

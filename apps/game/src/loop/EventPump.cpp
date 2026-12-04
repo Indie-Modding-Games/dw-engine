@@ -103,8 +103,11 @@ void EventPump::poll() {
       textInputFocus_.noteTouch(raw);
     }
   });
-  deps_.touch.hud.update(
-      {.events = events_, .input = deps_.input, .ui = deps_.ui, .play = deps_.flow.playing()});
+  deps_.touch.hud.update({.events = events_,
+                          .input = deps_.input,
+                          .ui = deps_.ui,
+                          .router = deps_.router,
+                          .play = deps_.flow.playing()});
   if (deps_.autotest) {
     const auto real = std::ranges::remove_if(
         events_.begin() + static_cast<std::ptrdiff_t>(injected), events_.end(), isPointerOrKey);

@@ -1,4 +1,4 @@
-# The fishing rod's bait list (apps/game: fishing_screen.cpp).
+# The fishing rod's bait list (apps/game: fishing/fishing/FishingScreen.cpp).
 screen: fishing_bait
 entries:
   - kind: Command

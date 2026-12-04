@@ -1,5 +1,7 @@
 #include "core/settings/SettingsApply.hpp"
 
+#include "SessionFeatures.hpp"
+
 namespace dwe::app {
 
 SettingsApply::SettingsApply(const Deps& deps, const GraphicsOptions& startGraphics)
@@ -8,7 +10,8 @@ SettingsApply::SettingsApply(const Deps& deps, const GraphicsOptions& startGraph
              deps.sound,
              startGraphics},
       rules_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
-      coop_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.lobby} {}
+      coop_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.lobby},
+      uiToggles_{deps.ui, deps.config}, titleToggles_{deps.ui, deps.config} {}
 
 void SettingsApply::publish(std::optional<bool> routeWalksWithMouse) {
   scene_.publish(routeWalksWithMouse);
@@ -16,8 +19,21 @@ void SettingsApply::publish(std::optional<bool> routeWalksWithMouse) {
   coop_.publish();
 }
 
-bool SettingsApply::apply(const ui::UiCommand& command) {
-  return scene_.apply(command) || rules_.apply(command) || coop_.apply(command);
+core::Result<void> SettingsApply::addRoutes(routing::CommandRouter& options,
+                                            SessionFeatures& session) {
+  if (auto added = options.add(scene_); !added) {
+    return added;
+  }
+  if (auto added = options.add(rules_); !added) {
+    return added;
+  }
+  if (auto added = options.add(coop_); !added) {
+    return added;
+  }
+  if (auto added = options.add(uiToggles_); !added) {
+    return added;
+  }
+  return session.addIdleOptions(titleToggles_);
 }
 
 } // namespace dwe::app

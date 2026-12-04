@@ -24,7 +24,7 @@ VolumeChanger::VolumeChanger(UserSettings& settings,
 
 void VolumeChanger::changeReverb(const ui::UiValue& value, ui::Ui& ui) {
   if (const bool* on = std::get_if<bool>(&value); on != nullptr && *on != reverb()) {
-    settings_->reverb = *on;
+    settings_->sound.reverb = *on;
     apply();
     if (settingsFile_) {
       saveUserSettings(*settingsFile_, *settings_);

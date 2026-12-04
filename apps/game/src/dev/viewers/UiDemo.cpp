@@ -1,5 +1,8 @@
 #include "UiDemo.hpp"
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <OptionId.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/core/fixed_step.hpp>
 #include <dwe/core/log.hpp>
@@ -34,6 +37,7 @@
 #include "UiDemoContent.hpp"
 #include "UiDemoFixtures.hpp"
 #include "UiDemoMenu.hpp"
+#include "UiDemoOptions.hpp"
 #include "core/ui/SkinCursor.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
@@ -242,14 +246,18 @@ void runTicks(DemoParts& parts, input::InputState& input, int ticks) {
   }
 }
 
-// The menus' commands go to their routes, the options' changes to applyDemoOption. False once
+struct DemoRouters {
+  routing::CommandRouter commands{contract::CommandNames};
+  routing::CommandRouter options{contract::OptionNames};
+};
+
+// The menus' commands go to their routes, the options' changes to the option routes. False once
 // the menu quit.
-bool applyCommands(DemoParts& parts, routing::CommandRouter& router,
-                   const DemoMenuRoutes& menuRoutes) {
+bool applyCommands(DemoParts& parts, DemoRouters& routers, const DemoMenuRoutes& menuRoutes) {
   for (const ui::UiCommand& command : parts.ui.takeCommands()) {
     core::logInfo("ui demo: command {} = {}", command.name, ui::valueText(command.value));
-    if (!router.route(command)) {
-      applyDemoOption(command, parts.ui, parts.window, parts.settings);
+    if (!routers.commands.route(command)) {
+      static_cast<void>(routers.options.route(command));
     }
   }
   return !menuRoutes.quitting();
@@ -300,8 +308,12 @@ void drawFrame(DemoParts& parts) {
 
 core::Result<void> runLoop(DemoParts& parts) {
   DemoMenuRoutes menuRoutes{parts.ui, parts.bag, parts.techniques};
-  routing::CommandRouter router{contract::CommandNames};
-  if (auto added = router.add(menuRoutes); !added) {
+  DemoOptionRoutes optionRoutes{parts.ui, parts.window, parts.settings};
+  DemoRouters routers;
+  if (auto added = routers.commands.add(menuRoutes); !added) {
+    return added;
+  }
+  if (auto added = routers.options.add(optionRoutes); !added) {
     return added;
   }
   input::InputState input{input::defaultActionMap()};
@@ -319,7 +331,7 @@ core::Result<void> runLoop(DemoParts& parts) {
     const double now = parts.platform.nowSeconds();
     runTicks(parts, input, step.advance(now - previous));
     previous = now;
-    running = applyCommands(parts, router, menuRoutes) && running;
+    running = applyCommands(parts, routers, menuRoutes) && running;
     logFocus(parts.ui, logged);
     parts.ui.reloadChanged();
     const double uiStart = parts.platform.nowSeconds();

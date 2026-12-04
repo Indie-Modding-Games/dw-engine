@@ -1,4 +1,4 @@
-# The world map (apps/game: world_map.cpp, play_session.cpp).
+# The world map (apps/game: world_map.cpp, play/session/PlayController.cpp).
 screen: world_map
 entries:
   - kind: Command

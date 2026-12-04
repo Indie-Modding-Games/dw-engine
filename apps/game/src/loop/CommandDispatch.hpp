@@ -2,12 +2,7 @@
 
 #include <dwe/ui/ui.hpp>
 
-#include <functional>
-#include <vector>
-
 #include "commands/SharedCommands.hpp"
-#include "core/settings/DisplayApply.hpp"
-#include "core/settings/SettingsApply.hpp"
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
 
@@ -19,22 +14,18 @@ namespace dwe::app {
 
 class TitleFlow;
 
-// The UI's commands of the frame, each to the first part that takes it, in a fixed order: the
-// composition's command router, in and out of a game, then the addons' options, the options a game
-// refuses, the documents' own toggles, the game, the game's options, the title's developer menu and
-// toggles and last the window and the UI themselves. A quit nothing in the game took ends the run
-// (QuitOrder::App).
+// The UI's commands of the frame, each to its one handler: the composition's command router, then
+// its option router (behind the gate of the options the game's mode fixes), then with no game the
+// title's developer menu. What none takes is logged as unhandled. A quit nothing in the game took
+// ends the run (QuitOrder::App).
 class CommandDispatch {
 public:
   struct Deps {
     ui::Ui& ui;
     routing::CommandRouter& router;
-    UserConfig& config;
-    UiShell& uiShell;
+    routing::CommandRouter& options;
     PlayFlow& flow;
     TitleFlow& title;
-    SettingsApply& settings;
-    DisplayApply& display;
     QuitController& quit;
   };
 
@@ -57,14 +48,11 @@ private:
     FrameState* state_;
   };
 
-  using Taker = std::function<bool(const ui::UiCommand&)>;
-
-  void addGameTakers();
-  void addTitleTakers();
+  [[nodiscard]] bool take(const ui::UiCommand& command);
+  [[nodiscard]] bool refusesFixedOption(const ui::UiCommand& command);
 
   Deps deps_;
   FrameState& state_;
-  std::vector<Taker> takers_;
   AppExit exit_{state_};
 };
 

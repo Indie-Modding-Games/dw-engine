@@ -1,4 +1,4 @@
-# The item trades (apps/game: trade_screen.cpp).
+# The item trades (apps/game: coop/trades/TradeScreen.cpp).
 screen: trade_menu
 entries:
   - kind: Command

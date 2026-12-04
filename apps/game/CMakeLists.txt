@@ -30,7 +30,6 @@ dwe_add_app_core(game_core
         src/battle/screen/BattleScreenCoop.cpp
         src/battle/screen/BattleScreenDuel.cpp
         src/battle/screen/BattleCommands.cpp
-        src/battle/screen/BattleScreenController.cpp
         src/battle/screen/BattleFightTick.cpp
         src/battle/screen/BattleNumbers.cpp
         src/battle/screen/BattleOpening.cpp
@@ -248,6 +247,7 @@ dwe_add_app_core(game_core
         src/core/console/ConsoleCommands.cpp
         src/core/input/InputShell.cpp
         src/core/settings/DisplayApply.cpp
+        src/core/settings/DisplayOptions.cpp
         src/core/settings/CoopOptions.cpp
         src/core/settings/GameRuleOptions.cpp
         src/core/settings/SceneOptions.cpp
@@ -417,7 +417,8 @@ dwe_add_app_core(game_core
         src/core/ui/SkinCursor.cpp
         src/Composition.cpp
         src/routes/GameplayRoutes.cpp
-        src/battle/BattleFightCommands.cpp
+        src/battle/BattleController.cpp
+        src/battle/PlayBattleOrders.cpp
         src/SessionLifecycle.cpp
         src/SessionFeatures.cpp
         src/StoryBirdTransport.cpp
@@ -428,6 +429,7 @@ dwe_add_app_core(game_core
         src/inventory/field_items/KeeperListView.cpp
         src/jukebox/music/JukeboxScreen.cpp
         src/shop/shops/ShopScreen.cpp
+        src/shop/shops/StoryShopScreen.cpp
         src/shop/shops/ShopController.cpp
         src/shop/shops/ShopFlow.cpp
         src/shop/shops/ShopPresenter.cpp
@@ -497,6 +499,8 @@ dwe_add_app_core(game_core
         src/dev/viewers/UiDemoContent.cpp
         src/dev/viewers/UiDemoFixtures.cpp
         src/dev/viewers/UiDemoMenu.cpp
+        src/dev/viewers/UiDemoOptions.cpp
+        src/dev/viewers/UiDemoState.cpp
         src/core/skins/UiAddonSetting.cpp
         src/core/skins/UiSkinSetting.cpp
         src/core/settings/UserSettings.cpp

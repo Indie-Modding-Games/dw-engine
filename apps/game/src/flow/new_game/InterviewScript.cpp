@@ -122,17 +122,12 @@ void InterviewScript::run(const input::InputState& input) {
   step();
 }
 
-bool InterviewScript::handle(const ui::UiCommand& command) {
-  if (naming_.handle(command)) {
-    return true;
-  }
-  if (!isStoryCommand(command.name)) {
-    return false;
-  }
+bool InterviewScript::press(const StoryPress& press) {
   const StoryInput input = storyInputOf(progress_, box_);
-  const auto keys = storyKeysOf(command, input, InterviewChoices);
+  const auto keys = storyKeysOf(press, input, InterviewChoices);
   if (!keys) {
-    core::logDebug("[port:story] {} refused: the box waits for {}", command.name,
+    core::logDebug("[port:story] {} refused: the box waits for {}",
+                   contract::commandName(storyCommandOf(press.key)),
                    input == StoryInput::None ? "nothing" : storyInputName(input));
     return true;
   }

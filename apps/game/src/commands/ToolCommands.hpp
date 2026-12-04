@@ -10,6 +10,7 @@
 
 #include <string_view>
 
+#include "ds_panel/ds_panel_command_context.hpp"
 #include "flow/PlayFlow.hpp"
 
 namespace dwe::app {
@@ -29,19 +30,16 @@ public:
   static constexpr auto routes() {
     using contract::CommandId;
     using C = DsPanelController;
-    return routing::commands(
-        routing::on<CommandId::DsSelect>(&C::press<CommandId::DsSelect>),
-        routing::on<CommandId::OpenDevMenu>(&C::press<CommandId::OpenDevMenu>));
+    return routing::commands(routing::on<CommandId::DsSelect>(&C::select),
+                             routing::on<CommandId::OpenDevMenu>(&C::openDevMenu));
   }
 
   explicit DsPanelController(const Deps& deps) : deps_{deps} {}
-  template <contract::CommandId Id>
-  void press() {
-    run(Id);
-  }
+  void select();
+  void openDevMenu();
 
 private:
-  void run(contract::CommandId id);
+  [[nodiscard]] DsPanelCommandContext context() const;
 
   Deps deps_;
 };

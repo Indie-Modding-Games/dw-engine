@@ -153,63 +153,63 @@ GraphicsKnobs unchosenKnobs(const UserSettings& settings) {
   const auto unless = [&knobs](bool chosen, GraphicsKnob knob) {
     knobs.set(knobIndex(knob), !chosen);
   };
-  unless(settings.shadows.has_value(), GraphicsKnob::Shadows);
-  unless(settings.enhancedLighting.has_value(), GraphicsKnob::EnhancedLighting);
-  unless(settings.vividColors.has_value(), GraphicsKnob::VividColors);
-  unless(settings.sceneryQuality.has_value(), GraphicsKnob::SceneryQuality);
-  unless(settings.antialiasing.has_value(), GraphicsKnob::Antialiasing);
-  unless(settings.textureFilter.has_value(), GraphicsKnob::TextureFilter);
-  unless(settings.renderScale.has_value(), GraphicsKnob::RenderScale);
-  unless(settings.frameLimit.has_value(), GraphicsKnob::FrameLimit);
-  unless(settings.weather.has_value(), GraphicsKnob::Weather);
+  unless(settings.graphics.shadows.has_value(), GraphicsKnob::Shadows);
+  unless(settings.graphics.enhancedLighting.has_value(), GraphicsKnob::EnhancedLighting);
+  unless(settings.graphics.vividColors.has_value(), GraphicsKnob::VividColors);
+  unless(settings.graphics.sceneryQuality.has_value(), GraphicsKnob::SceneryQuality);
+  unless(settings.graphics.antialiasing.has_value(), GraphicsKnob::Antialiasing);
+  unless(settings.graphics.textureFilter.has_value(), GraphicsKnob::TextureFilter);
+  unless(settings.graphics.renderScale.has_value(), GraphicsKnob::RenderScale);
+  unless(settings.graphics.frameLimit.has_value(), GraphicsKnob::FrameLimit);
+  unless(settings.graphics.weather.has_value(), GraphicsKnob::Weather);
   return knobs;
 }
 
 GraphicsOptions startGraphicsOptions(const UserSettings& settings) {
   GraphicsOptions options;
-  if (settings.shadows) {
-    if (const auto mode = parseShadowMode(*settings.shadows)) {
+  if (settings.graphics.shadows) {
+    if (const auto mode = parseShadowMode(*settings.graphics.shadows)) {
       options.shadows = *mode;
     } else {
-      core::logWarning(messages::UnknownSavedShadows, *settings.shadows);
+      core::logWarning(messages::UnknownSavedShadows, *settings.graphics.shadows);
     }
   }
-  options.enhancedLighting = settings.enhancedLighting.value_or(true);
-  options.vividColors = settings.vividColors.value_or(true);
-  if (settings.sceneryQuality) {
-    if (const auto quality = parseSceneryQuality(*settings.sceneryQuality)) {
+  options.enhancedLighting = settings.graphics.enhancedLighting.value_or(true);
+  options.vividColors = settings.graphics.vividColors.value_or(true);
+  if (settings.graphics.sceneryQuality) {
+    if (const auto quality = parseSceneryQuality(*settings.graphics.sceneryQuality)) {
       options.sceneryQuality = *quality;
     } else {
       core::logWarning(messages::UnknownSavedGraphicsValue, SceneryQualitySetting,
-                       *settings.sceneryQuality);
+                       *settings.graphics.sceneryQuality);
     }
   }
-  options.antialiasing = settings.antialiasing.value_or(true);
-  if (settings.textureFilter) {
-    if (const auto filter = parseTextureFilter(*settings.textureFilter)) {
+  options.antialiasing = settings.graphics.antialiasing.value_or(true);
+  if (settings.graphics.textureFilter) {
+    if (const auto filter = parseTextureFilter(*settings.graphics.textureFilter)) {
       options.textureFilter = *filter;
     } else {
       core::logWarning(messages::UnknownSavedGraphicsValue, TextureFilterSetting,
-                       *settings.textureFilter);
+                       *settings.graphics.textureFilter);
     }
   }
-  if (settings.renderScale) {
-    if (const auto scale = parseRenderScale(*settings.renderScale)) {
+  if (settings.graphics.renderScale) {
+    if (const auto scale = parseRenderScale(*settings.graphics.renderScale)) {
       options.renderScale = *scale;
     } else {
       core::logWarning(messages::UnknownSavedGraphicsValue, RenderScaleSetting,
-                       *settings.renderScale);
+                       *settings.graphics.renderScale);
     }
   }
-  if (settings.frameLimit) {
-    if (const auto limit = parseFrameLimit(*settings.frameLimit)) {
+  if (settings.graphics.frameLimit) {
+    if (const auto limit = parseFrameLimit(*settings.graphics.frameLimit)) {
       options.frameLimit = *limit;
     } else {
       core::logWarning(messages::UnknownSavedGraphicsValue, FrameLimitSetting,
-                       *settings.frameLimit);
+                       *settings.graphics.frameLimit);
     }
   }
-  options.autoQuality = settings.autoQuality.value_or(false);
+  options.autoQuality = settings.graphics.autoQuality.value_or(false);
   return options;
 }
 

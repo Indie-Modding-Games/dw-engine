@@ -36,7 +36,7 @@ std::string firstLanguage(const std::vector<LanguageChoice>& choices,
                           const UserSettings& settings) {
   const auto available =
       std::ranges::to<std::vector>(choices | std::views::transform(&LanguageChoice::code));
-  return startLanguage(available, commandLine, settings.language, platform::systemLanguage())
+  return startLanguage(available, commandLine, settings.ui.language, platform::systemLanguage())
       .value_or(std::string{assets::ReferenceLanguage});
 }
 
@@ -55,7 +55,7 @@ FirstRunScreen::FirstRunScreen(platform::Platform& platform, platform::Window& w
     : platform_{&platform}, window_{&window}, device_{&device}, settingsFile_{userSettingsFile()},
       settings_{settingsFile_ ? loadUserSettings(*settingsFile_) : UserSettings{}},
       choices_{languageChoices()},
-      choosingLanguage_(!language && !settings_.language && choices_.size() > 1) {
+      choosingLanguage_(!language && !settings_.ui.language && choices_.size() > 1) {
   texts_.load(firstLanguage(choices_, language, settings_));
   // The very first start, before any language was chosen (none saved, no --lang), asks for it.
 
@@ -295,7 +295,7 @@ void FirstRunScreen::present() {
 
 void FirstRunScreen::chooseLanguage(std::string_view code) {
   texts_.load(code);
-  settings_.language = std::string{code};
+  settings_.ui.language = std::string{code};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, settings_);
   }

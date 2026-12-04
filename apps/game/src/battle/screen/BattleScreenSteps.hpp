@@ -35,7 +35,7 @@ void tick(BattleScreenState& s, double seconds);
 // The fighting partner on the field's ground, in world axes.
 [[nodiscard]] glm::vec3 partnerWorld(const BattleScreenState& s);
 // A Folder stance chosen on the strip, which the opening takes.
-[[nodiscard]] bool openingStance(const BattleScreenState& s, double command);
+[[nodiscard]] bool openingStance(const BattleScreenState& s, game::battle::Command chosen);
 void tickBattle(BattleScreenState& s, double seconds);
 void showEffects(const BattleScreenState& s);
 void showStatusVisuals(const BattleScreenState& s);
@@ -68,7 +68,8 @@ bool defeatEnemies(BattleScreenState& s);
 bool runOutClock(BattleScreenState& s, std::string_view side);
 bool defeatPartner(BattleScreenState& s);
 bool defeatAlly(BattleScreenState& s, game::coop::PlayerId owner);
-[[nodiscard]] std::optional<game::battle::Outcome> takeOutcome(BattleScreenState& s);
+// Publishes BattleEnded once the screen gave the field back after a battle with an outcome.
+void publishEnd(BattleScreenState& s);
 void close(BattleScreenState& s);
 
 // BattleOpening.cpp.
@@ -81,6 +82,14 @@ void showIntro(BattleScreenState& s, const BattleEnemyAnchor& anchor);
 void publishIntro(const BattleScreenState& s);
 
 // BattleCommands.cpp.
+// The battle document's orders (BattleOrders); the opening holds the ones that start something.
+[[nodiscard]] bool heldByIntro(const BattleScreenState& s);
+void order(BattleScreenState& s, const ui::UiValue& value);
+void charge(BattleScreenState& s);
+void closeBag(BattleScreenState& s);
+void useBag(BattleScreenState& s, const ui::UiValue& slot);
+void endCount(const BattleScreenState& s);
+void endCounted(const BattleScreenState& s);
 void pressFinisher(BattleScreenState& s);
 [[nodiscard]] screens::NameKeys names(const BattleScreenState& s);
 void publish(const BattleScreenState& s);

@@ -94,19 +94,21 @@ static constexpr auto routes() {
   comando quedó atendido.
 - Un `RouteTrace` ve cada comando despachado, para el autotest y el oráculo.
 
-La sala cooperativa y las salas en línea (`CoopRooms`), el juego cooperativo (`CoopPlaySync`), el versus (`VersusLink`)
-y el combate (`BattleFightCommands`) están detrás de un `CommandPort`: un `ForwardingController` de `GameplayRoutes`
-lleva sus comandos al puerto. Cada parte detrás de un puerto guarda su propia tabla de rutas (`CoopTrades`,
-`CoopDuels`, `GuestBattleCommands`, `CoopLobbyCommands`, `CoopRoomCommands`, `VersusLink`, `BattleScreenController`) y
-el puerto la corre con `routeTakes`, `routeCommand` o `routeToFirst` (`apps/game/src/routes/RouteRun.hpp`): primero las
-retenciones, luego el manejador que su `when<>` deja. Ninguna parte lee el nombre de un comando.
+La sala cooperativa y las salas en línea (`CoopRooms`), el juego cooperativo (`CoopPlaySync`) y el versus
+(`VersusLink`) están detrás de un `CommandPort`: un `ForwardingController` de `GameplayRoutes` lleva sus comandos al
+puerto. Cada parte detrás de un puerto guarda su propia tabla de rutas (`CoopTrades`, `CoopDuels`, `GuestBattleCommands`,
+`CoopLobbyCommands`, `CoopRoomCommands`, `VersusLink`) y el puerto la corre con `routeTakes`, `routeCommand` o
+`routeToFirst` (`apps/game/src/routes/RouteRun.hpp`): primero las retenciones, luego el manejador que su `when<>` deja.
+Los comandos del propio combate van por `BattleController` (primero el puerto de un combate cooperativo observado, si no
+las órdenes de la pantalla de combate). Ninguna parte lee el nombre de un comando.
 
-`CommandDispatch` (`apps/game/src/loop`) pregunta primero al router por cada comando, dentro y fuera de una partida;
-mientras A1 mueve las pantallas que quedan, los receptores viejos y `PlaySession::handle` reciben lo que el router deja.
+`CommandDispatch` (`apps/game/src/loop`) da cada comando al router de comandos, dentro y fuera de una partida, luego al
+router de opciones (tras la barrera de las opciones que fija el modo de la partida, `PlaySession::refusesFixedOption`) y,
+sin partida, al menú de desarrollador del título (con su propio router); lo que ninguno toma se registra como no atendido.
 El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
 ruta o uno de los nombres que aún atiende la cadena antigua. Esa lista pendiente (`ChainCommands` en
 `apps/game/tests/CompositionTests.cpp`) hace fallar el test en cuanto uno de sus nombres recibe una ruta, así que solo se
-acorta a medida que se mueven pantallas; queda vacía al terminar A1.
+acorta a medida que se mueven pantallas; está vacía desde A1.
 
 ## Contrato {#contract}
 
@@ -126,10 +128,19 @@ página de la API `modding/ui-api.md` y sus gemelos JSON y Lua se comprueban con
 comando o una opción: añade la entrada al YAML de la pantalla, ejecuta
 `python3 -B packages/tooling/codegen/ui_contract.py lua` y dale una ruta. `CommandId` lleva solo los comandos; una
 opción conserva su nombre también como ajuste, así que el juego la compara mediante `OptionId`.
-Las opciones no pasan por el router de comandos: cada grupo de opciones (`core/settings/SceneOptions`,
-`GameRuleOptions`, `CoopOptions`) tiene una tabla de rutas de `OptionId` a su manejador (`runRoute`), y el manejador
-llama al método tipado del cambiador (`GraphicsChanger::change`, `VolumeChanger::changeMusic`,
-`UiAddonChanger::applyOption`...). Ningún cambiador lee un `UiCommand`.
+Las opciones tienen su propio router sobre `OptionNames` (`Composition::options()`), con las mismas tablas de rutas por
+`OptionId`. Durante toda la ejecución sus controladores son los grupos de opciones (`core/settings/SceneOptions`,
+`GameRuleOptions`, `CoopOptions`), los interruptores propios de la UI (`UiToggleOptions`), las opciones de pantalla
+(`DisplayOptions`: idioma, minimapa, ventana, escala, letra, piel) y los complementos de UI (`UiAddonChanger`:
+`ui_addon`, `ui_plugins`). Las opciones que solo aplica una partida tienen dos dueños que nunca coinciden:
+`PlaySettingRoutes` mientras corre una partida (`SessionFeatures::addOptions`, con el interruptor de la exploración
+libre) y, mientras no corre ninguna, `TitleToggleOptions`, que las guarda en los ajustes para la siguiente
+(`SessionFeatures::addIdleOptions`: el inicio de una partida lo saca del router y su final lo vuelve a poner). El
+autoguardado tiene un dueño en ambos estados, `GameRuleOptions`, que además avisa a la partida en curso. Los
+manejadores llaman a los métodos tipados de los cambiadores (`GraphicsChanger::change`, `VolumeChanger::changeMusic`,
+`UiAddonChanger::changeUi`...); ningún cambiador lee un `UiCommand`. El test «every option of the UI contract has one
+handler, in a game and with none» lee las tablas de ambos estados; `UnroutedOptions` listaría una excepción deliberada
+(hoy ninguna).
 
 ## Tick y eventos {#tick-and-events}
 
@@ -141,12 +152,14 @@ orden en que la raíz las añadió, además de `onNewGame`, `onLoad` y `onShutdo
 `handler.onEvent(const E&)`; `unsubscribe(handler)` saca un handler de todas las colas antes de que muera. El scheduler
 descarga el bus al final de cada fase, así un evento publicado en una fase se atiende antes de que empiece la siguiente;
 el bucle también lo descarga antes de la actualización del frame, que entrega lo que publicó el despacho de comandos en
-el mismo frame. La entrega va por lotes, una cola por tipo y reutilizando sus buffers, así que publicar no reserva
+el mismo frame, y `FrameUpdate` lo descarga otra vez justo después del update de la partida, así lo que publicó ese
+update (`GameEnded`) se atiende en ese frame. La entrega va por lotes, una cola por tipo y reutilizando sus buffers, así que publicar no reserva
 memoria por evento cuando la cola ya creció. Un evento publicado durante la entrega entra en la misma descarga; un tope
 (`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en el log.
 
 Los eventos que antes eran sondeos `take*()` entre features viven junto a quien los publica (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryBattleHanded`, `StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
+`PartnerSceneEnded` (también la llegada del jefe), `BattleEnded`, `GameEnded`, `GameExitChosen`, `StoryBattleHeld`,
+`StoryBattleHanded`, `StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
 la lee en el mismo punto donde corría el sondeo viejo, así el orden dentro del frame no cambia; el aviso del candado de
 la historia sale cuando el bus se vacía tras el tick que cambió de mapa, aún antes del update de ese frame.
 

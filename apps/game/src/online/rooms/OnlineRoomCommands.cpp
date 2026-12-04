@@ -1,5 +1,7 @@
 // The online_* commands of the rooms screens and the room steps of the co-op lobby, one handler
 // each (OnlineRooms::handle).
+#include <CommandId.hpp>
+
 #include <algorithm>
 #include <array>
 #include <string>
@@ -11,6 +13,8 @@
 namespace dwe::app {
 namespace {
 
+using contract::CommandId;
+
 struct RoomCommandArgs {
   const std::string& text;
   bool flag = false;
@@ -20,7 +24,7 @@ struct RoomCommandArgs {
 using RoomCommandHandler = bool (*)(OnlineRoomsState&, const RoomCommandArgs&);
 
 struct RoomCommand {
-  std::string_view name;
+  contract::CommandId id;
   RoomCommandHandler handler;
 };
 
@@ -219,37 +223,37 @@ bool dismiss(OnlineRoomsState& s, const RoomCommandArgs& /*args*/) {
 }
 
 constexpr auto RoomCommands = std::to_array<RoomCommand>({
-    {.name = "coop_host", .handler = coopHost},
-    {.name = "coop_join", .handler = coopJoin},
-    {.name = "coop_ready", .handler = coopReady},
-    {.name = "coop_start", .handler = coopStart},
-    {.name = "online_open", .handler = openRooms},
-    {.name = "online_close", .handler = closeRooms},
-    {.name = "online_refresh", .handler = refresh},
-    {.name = "online_field", .handler = pickField},
-    {.name = "online_profile_name", .handler = draftName},
-    {.name = "online_profile_save", .handler = saveName},
-    {.name = "online_profile_icon", .handler = pickIcon},
-    {.name = "online_profile_relay", .handler = relayOnly},
-    {.name = "online_retry", .handler = retryRoom},
-    {.name = "online_filter", .handler = keepFilter},
-    {.name = "online_code", .handler = typeCode},
-    {.name = "online_join", .handler = joinListed},
-    {.name = "online_join_code", .handler = joinCode},
-    {.name = "online_quick", .handler = quick},
-    {.name = "online_open_to_join", .handler = openToJoin},
-    {.name = "online_coop_roam", .handler = coopRoam},
-    {.name = "online_mode", .handler = pickMode},
-    {.name = "online_leave", .handler = leave},
-    {.name = "online_sample", .handler = sample},
-    {.name = "online_dismiss", .handler = dismiss},
+    {.id = CommandId::CoopHost, .handler = coopHost},
+    {.id = CommandId::CoopJoin, .handler = coopJoin},
+    {.id = CommandId::CoopReady, .handler = coopReady},
+    {.id = CommandId::CoopStart, .handler = coopStart},
+    {.id = CommandId::OnlineOpen, .handler = openRooms},
+    {.id = CommandId::OnlineClose, .handler = closeRooms},
+    {.id = CommandId::OnlineRefresh, .handler = refresh},
+    {.id = CommandId::OnlineField, .handler = pickField},
+    {.id = CommandId::OnlineProfileName, .handler = draftName},
+    {.id = CommandId::OnlineProfileSave, .handler = saveName},
+    {.id = CommandId::OnlineProfileIcon, .handler = pickIcon},
+    {.id = CommandId::OnlineProfileRelay, .handler = relayOnly},
+    {.id = CommandId::OnlineRetry, .handler = retryRoom},
+    {.id = CommandId::OnlineFilter, .handler = keepFilter},
+    {.id = CommandId::OnlineCode, .handler = typeCode},
+    {.id = CommandId::OnlineJoin, .handler = joinListed},
+    {.id = CommandId::OnlineJoinCode, .handler = joinCode},
+    {.id = CommandId::OnlineQuick, .handler = quick},
+    {.id = CommandId::OnlineOpenToJoin, .handler = openToJoin},
+    {.id = CommandId::OnlineCoopRoam, .handler = coopRoam},
+    {.id = CommandId::OnlineMode, .handler = pickMode},
+    {.id = CommandId::OnlineLeave, .handler = leave},
+    {.id = CommandId::OnlineSample, .handler = sample},
+    {.id = CommandId::OnlineDismiss, .handler = dismiss},
 });
 
 } // namespace
 
-bool handleRoomCommand(OnlineRoomsState& s, std::string_view name, const std::string& text,
+bool handleRoomCommand(OnlineRoomsState& s, contract::CommandId id, const std::string& text,
                        bool flag, double nowSeconds) {
-  const auto found = std::ranges::find(RoomCommands, name, &RoomCommand::name);
+  const auto found = std::ranges::find(RoomCommands, id, &RoomCommand::id);
   return found != RoomCommands.end() &&
          found->handler(s, {.text = text, .flag = flag, .now = nowSeconds});
 }

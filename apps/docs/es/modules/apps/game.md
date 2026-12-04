@@ -18,8 +18,8 @@ fallo. Con `--load` la opción no cambia nada: la partida cargada sigue con el e
 El modo de la partida es su [variante](../../architecture/game-variants.md). `PlaySession` construye con él un
 `ModeOptions` (`src/mode_options.{hpp,cpp}`): `playSettings()` es la configuración del jugador con las opciones fijas
 del modo encima, que leen las opciones de juego, los objetos raros y la exploración libre; publica `options.variant` y
-`options.locked.<opción>` mientras vive la partida, y `CommandDispatch` descarta los comandos que cambiarían una opción fija
-(`PlaySession::refusesFixedOption`). El archivo de configuración del jugador nunca se escribe por ello.
+`options.locked.<opción>` mientras vive la partida, y `CommandDispatch` descarta, antes del router de opciones, las que
+cambiarían una opción fija (`PlaySession::refusesFixedOption`). El archivo de configuración del jugador nunca se escribe por ello.
 
 ## El compañero en el campo
 
@@ -1265,7 +1265,8 @@ más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la li
 «Autoguardado antiguo N» («CONTINUAR ANTIGUO N» en el aspecto original, con «Autoguardado antiguo N» en el cuadro de
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
-(`graphics_options_tests.cpp`), `the main menu's autosave row ...` (`packages/engine/ui/tests/ui_tests.cpp`), `continue starts
+(`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
+(`packages/engine/ui/tests/in_game_options_tests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) y los de la sesión ([session](session.md)).
 
 ## Hora en dígitos
@@ -1490,7 +1491,7 @@ distingue: el botón de menú sigue volviendo atrás como antes.
 
 Mejora opcional, apagada por defecto: el ajuste `shop_extras` (fila «Extras de la tienda», «Shop extras» en inglés,
 de la pestaña Interfaz de las opciones, guardado en los ajustes del usuario). Lo leen los documentos como ajuste de la
-UI; `Game` lo cambia en el título y en la partida (`changeUiToggle`, `flow/title/TitleOptions.cpp`). Encendido, la tienda
+UI; `Game` lo cambia en el título y en la partida (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). Encendido, la tienda
 enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada objeto en venta
 (`ShopCounter::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
 le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_after`). El dinero ya estaba siempre a la
@@ -2026,10 +2027,15 @@ juego al momento («Cierra el juego.», `pause_menu.help.quit_title`). Volver (C
 fila «Volver») cierra la página, manda `title_options_back` y el título vuelve a su menú con el foco en «Opciones».
 
 Todas las filas sirven en el título. Las que solo aplica una partida en curso (las sí/no de `game_options.lua` que
-atiende `PlaySession`: exploración libre, mapa de la isla, nombres largos, movimiento suave, carteles traducidos…) las
-guarda el juego en los ajustes del usuario y las vuelve a publicar (`changeGameToggle`, `publishGameToggles`); la
-siguiente partida empieza con ellas. Las demás (pantalla, escala, piel, idioma, letra, volúmenes, gráficos, minimapa)
+atiende `PlaySettingRoutes`: exploración libre, mapa de la isla, nombres largos, movimiento suave, carteles traducidos,
+objetos en el minimapa…) las guarda el juego en los ajustes del usuario y las vuelve a publicar (`TitleToggleOptions`,
+`publishGameToggles`, en el router de opciones solo mientras no corre una partida); la siguiente partida empieza con
+ellas. Las demás (pantalla, escala, piel, idioma, letra, volúmenes, gráficos, minimapa)
 tienen el mismo manejador que en partida.
+
+En memoria los ajustes van agrupados (`UserSettings` en `core/settings/UserSettings.hpp`: `ui`, `hud`, `graphics`,
+`sound`, `rules`, `tweaks`, `online`, `app`); el archivo sigue plano, una clave por ajuste, y `UserSettingsFields.cpp`
+lleva cada clave al campo de su grupo (`SettingMember`, leído y escrito con `settingIn`).
 
 Las filas de la pantalla se guardan en `settings.yaml` como las demás (`DisplayChanger`,
 `apps/game/src/display_settings.hpp`): «Pantalla» (`fullscreen`), «Sincronización vertical» (`vsync`), «Escala de la

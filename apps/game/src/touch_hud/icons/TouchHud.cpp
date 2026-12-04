@@ -1,6 +1,7 @@
 #include "TouchHud.hpp"
 
 #include <CommandId.hpp>
+#include <CommandRouter.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
 #include <dwe/input/touch/controls/menu_action_buttons.hpp>
@@ -54,15 +55,17 @@ TouchActionScene sceneOf(const ui::Ui& ui, const PlaySession* play) {
   return scene;
 }
 
-ui::UiCommand uiCommandOf(std::string name) {
-  const auto route =
-      std::ranges::find(FanCommandRoutes, std::string_view{name}, &FanCommandRoute::fanCommand);
+std::optional<ui::UiCommand> uiCommandOf(std::string_view fanCommand) {
+  const auto route = std::ranges::find(FanCommandRoutes, fanCommand, &FanCommandRoute::fanCommand);
   if (route == FanCommandRoutes.end()) {
-    return ui::UiCommand{.name = std::move(name), .value = {}};
+    return std::nullopt;
   }
-  return ui::UiCommand{
-      .name = std::string{contract::commandName(contract::CommandId::OpenPartnerMenu)},
-      .value = std::string{PartnerMenuShortcutPrefix} + std::string{route->partnerMenuPage}};
+  ui::UiValue value;
+  if (!route->partnerMenuPage.empty()) {
+    value = std::string{PartnerMenuShortcutPrefix} + std::string{route->partnerMenuPage};
+  }
+  return ui::UiCommand{.name = std::string{contract::commandName(route->command)},
+                       .value = std::move(value)};
 }
 
 constexpr double BatteryCheckSeconds = 5.0;
@@ -128,10 +131,11 @@ void feedScene(TouchControls& controls, const TouchFrame& frame) {
                         action != TouchAction::Fish);
 }
 
-void sendCommands(TouchControls& controls, PlaySession* play) {
-  for (std::string& name : controls.takeCommands()) {
-    if (play != nullptr) {
-      static_cast<void>(play->handle(uiCommandOf(std::move(name))));
+void sendCommands(TouchControls& controls, const TouchFrame& frame) {
+  for (const std::string& name : controls.takeCommands()) {
+    const std::optional<ui::UiCommand> command = uiCommandOf(name);
+    if (frame.play != nullptr && command) {
+      static_cast<void>(frame.router.route(*command));
     }
   }
 }
@@ -144,8 +148,8 @@ TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& 
   if constexpr (!TouchPlatform) {
     return;
   }
-  controls_.setScale(static_cast<float>(touchScalePercent(settings.touchScale)) / PercentScale);
-  controls_.setOpacityScale(static_cast<float>(touchOpacityPercent(settings.touchOpacity)) /
+  controls_.setScale(static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale);
+  controls_.setOpacityScale(static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) /
                             PercentScale);
   auto made = TouchControlsDrawer::create(renderer, controls_);
   if (!made) {
@@ -202,7 +206,7 @@ void TouchHud::update(const TouchFrame& frame) {
   hideForRealGamepad(controls_, *drawer_, frame.input, frame.events);
   followSkin(*drawer_, icons_, iconsSkin_, frame.ui.skin());
   feedScene(controls_, frame);
-  sendCommands(controls_, frame.play);
+  sendCommands(controls_, frame);
 }
 
 std::span<render::Drawer* const> TouchHud::screenLayers(render::Drawer& ui, bool movie) {

@@ -15,13 +15,14 @@ constexpr std::string_view BirdTransportName = "bird_transport";
 } // namespace
 
 SessionFeatures::SessionFeatures(ui::Ui& ui, routing::CommandRouter& router,
-                                 modules::LoadReport& report)
-    : ui_(&ui), router_(&router), report_(&report) {}
+                                 routing::CommandRouter& options, modules::LoadReport& report)
+    : ui_(&ui), router_(&router), options_(&options), report_(&report) {}
 
 SessionFeatures::~SessionFeatures() = default;
 
 void SessionFeatures::start(const SessionDeps& deps) {
   end();
+  takeOutIdleOptions();
   addBirdTransport(deps);
 }
 
@@ -30,8 +31,32 @@ void SessionFeatures::end() {
     router_->remove(owner);
   }
   owners_.clear();
+  for (const std::string_view owner : optionOwners_) {
+    options_->remove(owner);
+  }
+  optionOwners_.clear();
   birdTransport_ = {};
   birdFeature_.reset();
+  putBackIdleOptions();
+}
+
+void SessionFeatures::takeOutIdleOptions() {
+  for (const IdleOptions& idle : idle_) {
+    options_->remove(idle.owner);
+  }
+  idleIn_ = false;
+}
+
+void SessionFeatures::putBackIdleOptions() {
+  if (idleIn_) {
+    return;
+  }
+  idleIn_ = true;
+  for (const IdleOptions& idle : idle_) {
+    if (auto added = idle.add(*options_); !added) {
+      report_->disable(idle.owner, added.error().message);
+    }
+  }
 }
 
 void SessionFeatures::addBirdTransport(const SessionDeps& deps) {

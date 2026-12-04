@@ -4,6 +4,7 @@
 #include <optional>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "battle/screen/BattleScreenSteps.hpp"
@@ -36,16 +37,54 @@ bool BattleScreen::reacting() const {
   return battle_steps::reacting(state_);
 }
 
-std::optional<game::battle::Outcome> BattleScreen::takeOutcome() {
-  return battle_steps::takeOutcome(state_);
-}
-
 void BattleScreen::tick(double seconds) {
   battle_steps::tick(state_, seconds);
+  battle_steps::publishEnd(state_);
 }
 
 void BattleScreen::showIntro(const EnemyAnchor& anchor) {
   battle_steps::showIntro(state_, anchor);
+}
+
+void BattleOrders::command(const ui::UiValue& number) {
+  battle_steps::order(*state_, number);
+}
+
+void BattleOrders::charge() {
+  battle_steps::charge(*state_);
+}
+
+void BattleOrders::openBag() {
+  if (!battle_steps::heldByIntro(*state_)) {
+    battle_steps::openBag(*state_);
+  }
+}
+
+void BattleOrders::closeBag() {
+  battle_steps::closeBag(*state_);
+}
+
+void BattleOrders::throwItem(const ui::UiValue& slot) {
+  if (const auto* number = std::get_if<double>(&slot);
+      number != nullptr && !battle_steps::heldByIntro(*state_)) {
+    battle_steps::throwItem(*state_, *number);
+  }
+}
+
+void BattleOrders::useBag(const ui::UiValue& slot) {
+  battle_steps::useBag(*state_, slot);
+}
+
+void BattleOrders::close() {
+  battle_steps::close(*state_);
+}
+
+void BattleOrders::endCount() const {
+  battle_steps::endCount(*state_);
+}
+
+void BattleOrders::endCounted() const {
+  battle_steps::endCounted(*state_);
 }
 
 void BattleScreen::pressFinisher() {

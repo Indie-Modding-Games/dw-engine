@@ -119,8 +119,8 @@ void OnlineRooms::recordVersus(bool won) {
 }
 
 void OnlineRooms::rejoin(std::string_view code, double nowSeconds) {
-  static_cast<void>(handle("online_open", {}, false, nowSeconds));
-  static_cast<void>(handle("online_code", std::string{code}, false, nowSeconds));
+  static_cast<void>(handle(contract::CommandId::OnlineOpen, {}, false, nowSeconds));
+  static_cast<void>(handle(contract::CommandId::OnlineCode, std::string{code}, false, nowSeconds));
   joinTyped(state_, nowSeconds);
 }
 

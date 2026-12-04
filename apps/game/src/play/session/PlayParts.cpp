@@ -68,28 +68,30 @@ PlayCore::PlayCore(const PlayContext& playContext, GameStart started,
       composition(*playContext.composition) {}
 
 PlayScenes::PlayScenes(PlayCore& core)
-    : freeExploration(
-          {.ui = core.context.ui,
-           .scene = core.scene.get(),
-           .settings = core.context.userSettings,
-           .settingsFile = core.context.settingsFile},
-          startFreeExploration(core.context.options->explore,
-                               core.modeOptions.over(*core.context.userSettings).freeExploration)),
-      battleGround(*core.scene), battleScreen({.session = core.game.session.get(),
-                                               .battle = core.game.systems.battle,
-                                               .inventory = core.game.systems.inventory,
-                                               .fieldItems = core.game.systems.fieldItems,
-                                               .ground = &battleGround,
-                                               .scene = core.scene.get(),
-                                               .species = core.species.table(),
-                                               .files = core.context.files,
-                                               .ui = core.context.ui}),
+    : freeExploration({.ui = core.context.ui,
+                       .scene = core.scene.get(),
+                       .settings = core.context.userSettings,
+                       .settingsFile = core.context.settingsFile},
+                      startFreeExploration(
+                          core.context.options->explore,
+                          core.modeOptions.over(*core.context.userSettings).app.freeExploration)),
+      battleGround(*core.scene),
+      battleScreen({.session = core.game.session.get(),
+                    .battle = core.game.systems.battle,
+                    .inventory = core.game.systems.inventory,
+                    .fieldItems = core.game.systems.fieldItems,
+                    .ground = &battleGround,
+                    .scene = core.scene.get(),
+                    .species = core.species.table(),
+                    .files = core.context.files,
+                    .ui = core.context.ui,
+                    .events = &core.context.composition->modules().events}),
       storyScenes(&core.context.composition->modules().events),
       feedScene(*core.game.session, *core.game.systems.inventory, *core.game.systems.fieldItems,
                 *core.scene),
       fieldToilet(*core.game.session, *core.game.systems.fieldItems, *core.scene),
       fieldPoop(*core.game.session, *core.game.systems.poop, *core.scene), storyProps(*core.scene),
-      bossArrival(*core.scene) {}
+      bossArrival(*core.scene, &core.context.composition->modules().events) {}
 
 PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged)
     : partnerMenu({.session = core.game.session.get(),

@@ -63,9 +63,9 @@ void GraphicsStart::startSoftware(UserSettings& settings) {
   const int level = startQuality(threads);
   automaticKnobs_ = unchosenKnobs(settings);
   start_ = withQuality(start_, level, automaticKnobs_);
-  start_.autoQuality = settings.autoQuality.value_or(true);
+  start_.autoQuality = settings.graphics.autoQuality.value_or(true);
   if (automaticKnobs_.test(knobIndex(GraphicsKnob::Weather))) {
-    settings.weatherDefault = qualityStep(level).weather;
+    settings.graphics.weatherDefault = qualityStep(level).weather;
   }
   quality_.startSoftware(level, start_.frameLimit > 0 ? start_.frameLimit : SoftwareFrameLimit);
   core::logInfo("game: software mode on {} ({} threads): quality {}, scale {}%, {} fps limit, "
@@ -79,7 +79,7 @@ void GraphicsStart::startWeak(const UserSettings& settings) {
   automaticKnobs_.reset(knobIndex(GraphicsKnob::FrameLimit));
   automaticKnobs_.reset(knobIndex(GraphicsKnob::Weather));
   start_ = withPreset(start_, GraphicsPreset::Balanced, automaticKnobs_);
-  start_.autoQuality = settings.autoQuality.value_or(true);
+  start_.autoQuality = settings.graphics.autoQuality.value_or(true);
   quality_.startWeak();
   autoReason_ = compatiblePath_ ? "compatible" : "integrated";
   core::logInfo("game: weak graphics card {} ({}): the options not chosen start balanced, "

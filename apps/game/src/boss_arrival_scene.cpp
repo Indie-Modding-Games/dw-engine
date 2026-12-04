@@ -21,6 +21,7 @@
 #include "evolution/scene/EvolutionEffects.hpp"
 #include "field/FieldFeature.hpp"
 #include "field/scene/FieldParts.hpp"
+#include "play/PlayEvents.hpp"
 #include "scene_prims.hpp"
 
 namespace dwe::app {
@@ -52,7 +53,8 @@ constexpr std::size_t FirstNpc = 0;
 
 } // namespace
 
-BossArrivalScene::BossArrivalScene(FieldFeature& scene) : scene_{&scene} {}
+BossArrivalScene::BossArrivalScene(FieldFeature& scene, modules::EventBus* events)
+    : scene_{&scene}, events_{events} {}
 
 void BossArrivalScene::startBuildup(const session::BossBuildupStarted& request) {
   leaveMapIfChanged();
@@ -75,15 +77,16 @@ void BossArrivalScene::startArrival() {
   }
   waiting_ = true;
   play(arrival_.startArrival());
+  settle();
 }
 
-bool BossArrivalScene::takeOver() {
+void BossArrivalScene::settle() {
   if (!waiting_ || arrival_.arriving()) {
-    return false;
+    return;
   }
   // tamerTickMachinedramonSpawn sets SOME_SCRIPT_SYNC_BIT once EAB_tick reads -1.
   waiting_ = false;
-  return true;
+  publishOn(events_, PartnerSceneEnded{.scene = PartnerSceneKind::BossArrival});
 }
 
 void BossArrivalScene::leaveMapIfChanged() {
@@ -107,6 +110,7 @@ void BossArrivalScene::advance(double seconds) {
   leaveMapIfChanged();
   if (!arrival_.charging() && !arrival_.arriving()) {
     seconds_ = 0.0;
+    settle();
     return;
   }
   const std::optional<scene::Entity> entity = boss();
@@ -118,6 +122,7 @@ void BossArrivalScene::advance(double seconds) {
     seconds_ -= OriginalFrameSeconds;
     play(arrival_.frame(point, finishedAnimation()));
   }
+  settle();
 }
 
 std::optional<std::int32_t> BossArrivalScene::finishedAnimation() const {
@@ -223,6 +228,121 @@ std::optional<render::Camera> BossArrivalScene::orbitCamera(scene::Entity entity
                         .viewport = {}};
 }
 
+namespace {
+
+struct StagePaint {
+  FieldFeature& scene;
+  const ScenePrimFrame& frame;
+};
+
+void addWiredBoss(FieldStage& stage, const StagePaint& paint, scene::Entity entity,
+                  std::int32_t solidShares, ruleset::Random& random) {
+  const std::vector<BodyFace> faces = paint.scene.parts().overlays.sceneImages.npcFaces(entity);
+  std::vector<SortedPrim> wired;
+  for (auto first = faces.begin(); first != faces.end();) {
+    const auto last = std::find_if(first, faces.end(),
+                                   [&](const BodyFace& face) { return face.bone != first->bone; });
+    const auto grey =
+        WireGreyMin + static_cast<std::int32_t>(
+                          random.next() % static_cast<std::uint32_t>(WireGreyMax - WireGreyMin));
+    addWiredFaces(std::span{first, last},
+                  {.share = solidShares,
+                   .grey = grey,
+                   .shade =
+                       [&paint](const BodyFace& face) {
+                         return glm::vec4{paint.scene.parts().overlays.sceneImages.modelLight(face.normal), 1.0F};
+                       }},
+                  paint.frame, paint.scene.parts().overlays.sceneImages.whiteTexture(), wired);
+    first = last;
+  }
+  std::vector<ScenePrim> sorted = sortedPrims(std::move(wired));
+  stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());
+}
+
+// EAB_renderParticle: four lines round the point, sorted far (0xf9f), opaque.
+void addParticleLines(FieldStage& stage, const StagePaint& paint,
+                      const game::field::BossParticle& particle) {
+  const auto half = static_cast<float>(game::field::bossParticleHalfSide(particle));
+  const std::array corners{particle.point + glm::vec3{half, 0.0F, half},
+                           particle.point + glm::vec3{half, 0.0F, -half},
+                           particle.point + glm::vec3{-half, 0.0F, -half},
+                           particle.point + glm::vec3{-half, 0.0F, half}};
+  const std::array<std::int32_t, 3> rgb = game::field::bossParticleColour(particle);
+  const glm::vec4 colour{static_cast<float>(rgb[0]) / ChannelMax,
+                         static_cast<float>(rgb[1]) / ChannelMax,
+                         static_cast<float>(rgb[2]) / ChannelMax, 1.0F};
+  const auto shown = [&paint](glm::vec3 point) {
+    const float depth = paint.frame.depth(point);
+    return depth > ParticleNearest && depth < ParticleFarthest;
+  };
+  for (std::size_t i = 0; i < corners.size(); ++i) {
+    const glm::vec3 from = corners.at(i);
+    const glm::vec3 to = corners.at((i + 1) % corners.size());
+    if (!shown(from) || !shown(to)) {
+      continue;
+    }
+    ScenePrim line{
+        .shape = ScenePrim::Shape::Line, .color = colour, .texture = paint.scene.parts().overlays.sceneImages.whiteTexture()};
+    line.corners[0].clip = clipBehind(paint.frame.clip(from));
+    line.corners[1].clip = clipBehind(paint.frame.clip(to));
+    stage.prims.push_back(line);
+  }
+}
+
+void addParticles(FieldStage& stage, const StagePaint& paint,
+                  const game::field::BossArrival& arrival) {
+  for (const game::field::BossParticle& particle : arrival.particles()) {
+    addParticleLines(stage, paint, particle);
+  }
+}
+
+// renderEFEFlash: EAB_tick's nine dark flashes, the glow's first half subtracted from the screen,
+// in front of everything (ordering-table entry 0x22).
+void addFlashes(FieldStage& stage, const StagePaint& paint,
+                const game::field::BossArrival& arrival) {
+  if (arrival.flashes().empty()) {
+    return;
+  }
+  const std::optional<rhi::TextureId> glow = paint.scene.parts().overlays.sceneImages.sceneImage(GlowImage);
+  if (!glow) {
+    return;
+  }
+  std::vector<SortedPrim> flashes;
+  for (const game::field::BossFlash& flash : arrival.flashes()) {
+    addFlashPrims(EvolutionFlash{.position = core::fromOriginalAxes(glm::vec3{flash.point}),
+                                 .mode = game::field::BossFlashMode,
+                                 .fixedDepth = game::field::BossFlashOrder,
+                                 .length = game::field::BossFlashFrames,
+                                 .scaleFrom = 0,
+                                 .scaleTo = flash.scaleTo,
+                                 .colorFrom = glm::ivec3{game::field::BossFlashGreyFrom},
+                                 .colorTo = glm::ivec3{game::field::BossFlashGreyTo},
+                                 .progress = flash.progress},
+                  paint.frame, paint.scene.parts().view.camera.mapCamera().desc().focalLength, *glow, flashes);
+  }
+  std::vector<ScenePrim> sorted = sortedPrims(std::move(flashes));
+  stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());
+}
+
+// EAB_renderFlash: the whole screen less the level, in front of everything (subtractive).
+void addBlackout(FieldStage& stage, rhi::TextureId white, const game::field::BossArrival& arrival) {
+  const std::optional<std::int32_t> blackout = arrival.blackout();
+  if (!blackout || *blackout <= 0) {
+    return;
+  }
+  ScenePrim quad{.shape = ScenePrim::Shape::Quad,
+                 .color = glm::vec4{glm::vec3{static_cast<float>(*blackout) / ChannelMax}, 1.0F},
+                 .texture = white,
+                 .blend = ScenePrimBlend::Subtractive};
+  quad.corners[0].clip = {-1.0F, -1.0F, 0.0F, 1.0F};
+  quad.corners[1].clip = {1.0F, -1.0F, 0.0F, 1.0F};
+  quad.corners[2].clip = {-1.0F, 1.0F, 0.0F, 1.0F};
+  quad.corners[3].clip = {1.0F, 1.0F, 0.0F, 1.0F};
+  stage.prims.push_back(quad);
+}
+
+} // namespace
+
 void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
   if (!arrival_.arriving()) {
     if (std::exchange(staged_, false)) {
@@ -251,92 +371,12 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
   if (entity && arrival_.othersHidden() &&
       arrival_.solidShares() != game::field::BossArrival::SolidShares) {
     stage.shownNpcWired = true;
-    const std::vector<BodyFace> faces = scene_->parts().overlays.sceneImages.npcFaces(*entity);
-    std::vector<SortedPrim> wired;
-    for (auto first = faces.begin(); first != faces.end();) {
-      const auto last = std::find_if(
-          first, faces.end(), [&](const BodyFace& face) { return face.bone != first->bone; });
-      const auto grey = WireGreyMin + static_cast<std::int32_t>(
-                                          wireRandom_.next() %
-                                          static_cast<std::uint32_t>(WireGreyMax - WireGreyMin));
-      addWiredFaces(std::span{first, last},
-                    {.share = arrival_.solidShares(),
-                     .grey = grey,
-                     .shade =
-                         [this](const BodyFace& face) {
-                           return glm::vec4{
-                               scene_->parts().overlays.sceneImages.modelLight(face.normal), 1.0F};
-                         }},
-                    frame, scene_->parts().overlays.sceneImages.whiteTexture(), wired);
-      first = last;
-    }
-    std::vector<ScenePrim> sorted = sortedPrims(std::move(wired));
-    stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());
+    addWiredBoss(stage, {.scene = *scene_, .frame = frame}, *entity, arrival_.solidShares(),
+                 wireRandom_);
   }
-  // EAB_renderParticle: four lines round the point, sorted far (0xf9f), opaque.
-  for (const game::field::BossParticle& particle : arrival_.particles()) {
-    const auto half = static_cast<float>(game::field::bossParticleHalfSide(particle));
-    const std::array corners{particle.point + glm::vec3{half, 0.0F, half},
-                             particle.point + glm::vec3{half, 0.0F, -half},
-                             particle.point + glm::vec3{-half, 0.0F, -half},
-                             particle.point + glm::vec3{-half, 0.0F, half}};
-    const std::array<std::int32_t, 3> rgb = game::field::bossParticleColour(particle);
-    const glm::vec4 colour{static_cast<float>(rgb[0]) / ChannelMax,
-                           static_cast<float>(rgb[1]) / ChannelMax,
-                           static_cast<float>(rgb[2]) / ChannelMax, 1.0F};
-    const auto shown = [&frame](glm::vec3 point) {
-      const float depth = frame.depth(point);
-      return depth > ParticleNearest && depth < ParticleFarthest;
-    };
-    for (std::size_t i = 0; i < corners.size(); ++i) {
-      const glm::vec3 from = corners.at(i);
-      const glm::vec3 to = corners.at((i + 1) % corners.size());
-      if (!shown(from) || !shown(to)) {
-        continue;
-      }
-      ScenePrim line{.shape = ScenePrim::Shape::Line,
-                     .color = colour,
-                     .texture = scene_->parts().overlays.sceneImages.whiteTexture()};
-      line.corners[0].clip = clipBehind(frame.clip(from));
-      line.corners[1].clip = clipBehind(frame.clip(to));
-      stage.prims.push_back(line);
-    }
-  }
-  // renderEFEFlash: EAB_tick's nine dark flashes, the glow's first half subtracted from the screen,
-  // in front of everything (ordering-table entry 0x22).
-  if (!arrival_.flashes().empty()) {
-    if (const std::optional<rhi::TextureId> glow =
-            scene_->parts().overlays.sceneImages.sceneImage(GlowImage)) {
-      std::vector<SortedPrim> flashes;
-      for (const game::field::BossFlash& flash : arrival_.flashes()) {
-        addFlashPrims(EvolutionFlash{.position = core::fromOriginalAxes(glm::vec3{flash.point}),
-                                     .mode = game::field::BossFlashMode,
-                                     .fixedDepth = game::field::BossFlashOrder,
-                                     .length = game::field::BossFlashFrames,
-                                     .scaleFrom = 0,
-                                     .scaleTo = flash.scaleTo,
-                                     .colorFrom = glm::ivec3{game::field::BossFlashGreyFrom},
-                                     .colorTo = glm::ivec3{game::field::BossFlashGreyTo},
-                                     .progress = flash.progress},
-                      frame, scene_->parts().view.camera.mapCamera().desc().focalLength, *glow,
-                      flashes);
-      }
-      std::vector<ScenePrim> sorted = sortedPrims(std::move(flashes));
-      stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());
-    }
-  }
-  // EAB_renderFlash: the whole screen less the level, in front of everything (subtractive).
-  if (const std::optional<std::int32_t> blackout = arrival_.blackout(); blackout && *blackout > 0) {
-    ScenePrim quad{.shape = ScenePrim::Shape::Quad,
-                   .color = glm::vec4{glm::vec3{static_cast<float>(*blackout) / ChannelMax}, 1.0F},
-                   .texture = scene_->parts().overlays.sceneImages.whiteTexture(),
-                   .blend = ScenePrimBlend::Subtractive};
-    quad.corners[0].clip = {-1.0F, -1.0F, 0.0F, 1.0F};
-    quad.corners[1].clip = {1.0F, -1.0F, 0.0F, 1.0F};
-    quad.corners[2].clip = {-1.0F, 1.0F, 0.0F, 1.0F};
-    quad.corners[3].clip = {1.0F, 1.0F, 0.0F, 1.0F};
-    stage.prims.push_back(quad);
-  }
+  addParticles(stage, {.scene = *scene_, .frame = frame}, arrival_);
+  addFlashes(stage, {.scene = *scene_, .frame = frame}, arrival_);
+  addBlackout(stage, scene_->parts().overlays.sceneImages.whiteTexture(), arrival_);
   scene_->setStage(stage);
   staged_ = true;
 }

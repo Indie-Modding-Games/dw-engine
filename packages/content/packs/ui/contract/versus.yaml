@@ -1,6 +1,6 @@
-# The online versus (apps/game: versus_flow.cpp, versus_arena.cpp, versus_screen.cpp): the settings the versus
-# namespace reads, its queries, its steps and its event. The versus' document reads only the namespace (and
-# battle.intro() for the arena's banner).
+# The online versus (apps/game: versus/match/VersusFlow.cpp, versus/match/VersusArena.cpp,
+# versus/match/VersusScreen.cpp): the settings the versus namespace reads, its queries, its steps and its event. The
+# versus' document reads only the namespace (and battle.intro() for the arena's banner).
 screen: versus
 entries:
   - kind: Setting

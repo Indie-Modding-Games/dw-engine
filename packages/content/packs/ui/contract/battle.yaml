@@ -1,6 +1,6 @@
-# The battle (apps/game: battle_screen.cpp, tournament_match_screen.cpp; packages/screens: battle_view.hpp and the
-# rest): the settings the battle namespace reads, its queries, its actions over the battle's commands and its events.
-# The battle's documents read only the namespace.
+# The battle (apps/game: battle/screen/BattleScreen.cpp, tournament_match_screen.cpp; packages/screens: battle_view.hpp
+# and the rest): the settings the battle namespace reads, its queries, its actions over the battle's commands and its
+# events. The battle's documents read only the namespace.
 screen: battle
 entries:
   - kind: Setting

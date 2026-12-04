@@ -1,6 +1,8 @@
 // The player's UI addon (UiAddonSetting.hpp, apps/docs/modding/ui-addons.md): the start pick,
 // safe mode, the commands an addon may send and the game's own UI back, with a notice, when the
 // pick cannot go on.
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
 #include <OptionId.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/core/error.hpp>
@@ -23,6 +25,20 @@
 
 namespace dwe::app {
 namespace {
+
+using contract::CommandId;
+using contract::commandName;
+using contract::OptionId;
+using contract::optionName;
+
+// One of the changer's options, as the app's option router gives it.
+routing::RouteOutcome pickOption(UiAddonChanger& changer, contract::OptionId option,
+                                 ui::UiValue value) {
+  routing::CommandRouter options{contract::OptionNames};
+  REQUIRE(options.add(changer));
+  return options.dispatch(
+      {.name = std::string{contract::optionName(option)}, .value = std::move(value)});
+}
 
 // An addon whose document the packs do not have, and one whose manifest does not read.
 std::vector<ui::FoundUiAddon> brokenAddons() {
@@ -72,14 +88,16 @@ TEST_CASE("the run starts with the saved UI addon, or the game's own in safe mod
 }
 
 TEST_CASE("an addon may send only the commands and options of the UI contract") {
-  CHECK(addonMaySend("ui_skin"));
+  CHECK(addonMaySend(optionName(OptionId::UiSkin)));
   CHECK(addonMaySend(UiAddonSetting));
   CHECK(addonMaySend(UiAddonReloadCommand));
   CHECK_FALSE(addonMaySend("ui_addon.problem"));
   CHECK_FALSE(addonMaySend("not_a_command"));
   // The hidden developer menu's commands and switches stay the game's own.
   for (const std::string_view name :
-       {"open_dev_menu", "dev_menu_run", "dev_menu_close", "dev_tools", "free_exploration"}) {
+       {commandName(CommandId::OpenDevMenu), commandName(CommandId::DevMenuRun),
+        commandName(CommandId::DevMenuClose), optionName(OptionId::DevTools),
+        optionName(OptionId::FreeExploration)}) {
     CAPTURE(name);
     CHECK_FALSE(addonMaySend(name));
   }
@@ -87,27 +105,29 @@ TEST_CASE("an addon may send only the commands and options of the UI contract") 
 
 TEST_CASE("an addon may send a battle's commands only in the window the battle takes them") {
   // Out of a battle none goes through.
-  for (const std::string_view command :
-       {"battle_command", "battle_charge", "battle_bag_open", "battle_bag_close", "battle_close",
-        "battle_end_count", "battle_end_counted"}) {
+  for (const CommandId id :
+       {CommandId::BattleCommand, CommandId::BattleCharge, CommandId::BattleBagOpen,
+        CommandId::BattleBagClose, CommandId::BattleClose, CommandId::BattleEndCount,
+        CommandId::BattleEndCounted}) {
+    const std::string_view command = commandName(id);
     CAPTURE(command);
     CHECK_FALSE(addonMaySend(command));
   }
   const BattleWindows fight{.fight = true};
-  CHECK(addonMaySend("battle_command", fight));
-  CHECK(addonMaySend("battle_charge", fight));
-  CHECK(addonMaySend("battle_bag_open", fight));
-  CHECK_FALSE(addonMaySend("battle_bag_close", fight));
-  CHECK_FALSE(addonMaySend("battle_close", fight));
+  CHECK(addonMaySend(commandName(CommandId::BattleCommand), fight));
+  CHECK(addonMaySend(commandName(CommandId::BattleCharge), fight));
+  CHECK(addonMaySend(commandName(CommandId::BattleBagOpen), fight));
+  CHECK_FALSE(addonMaySend(commandName(CommandId::BattleBagClose), fight));
+  CHECK_FALSE(addonMaySend(commandName(CommandId::BattleClose), fight));
   const BattleWindows bag{.fight = true, .bag = true};
-  CHECK(addonMaySend("battle_bag_close", bag));
+  CHECK(addonMaySend(commandName(CommandId::BattleBagClose), bag));
   const BattleWindows end{.end = true};
-  CHECK(addonMaySend("battle_close", end));
-  CHECK(addonMaySend("battle_end_count", end));
-  CHECK(addonMaySend("battle_end_counted", end));
-  CHECK_FALSE(addonMaySend("battle_command", end));
+  CHECK(addonMaySend(commandName(CommandId::BattleClose), end));
+  CHECK(addonMaySend(commandName(CommandId::BattleEndCount), end));
+  CHECK(addonMaySend(commandName(CommandId::BattleEndCounted), end));
+  CHECK_FALSE(addonMaySend(commandName(CommandId::BattleCommand), end));
   // The other commands do not depend on a battle.
-  CHECK(addonMaySend("ui_skin", end));
+  CHECK(addonMaySend(optionName(OptionId::UiSkin), end));
 
   // The windows come from what the battle publishes.
   test::MenuUi menu;
@@ -131,7 +151,7 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   test::MenuUi menu;
   loadNotice(*menu.ui);
   UserSettings settings;
-  settings.uiAddon = "broken";
+  settings.ui.uiAddon = "broken";
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, brokenAddons(), false};
   // The manifest that does not read is not offered.
   REQUIRE(changer.catalog().offered.size() == 2);
@@ -149,19 +169,21 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   changer.update(UiNoticeSeconds + 1.0);
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
   // The player's pick is saved and goes on once no modal screen is shown.
-  CHECK(changer.applyOption(contract::OptionId::UiAddon, std::string{ui::DefaultUiId}));
-  CHECK(settings.uiAddon == std::optional<std::string>{ui::DefaultUiId});
+  CHECK(pickOption(changer, contract::OptionId::UiAddon, std::string{ui::DefaultUiId}) ==
+        routing::RouteOutcome::Handled);
+  CHECK(settings.ui.uiAddon == std::optional<std::string>{ui::DefaultUiId});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{}});
-  CHECK_FALSE(changer.applyOption(contract::OptionId::UiSkin, std::string{"modern"}));
-  CHECK_FALSE(changer.applyOption(contract::OptionId::UiAddon, true));
+  CHECK(pickOption(changer, contract::OptionId::UiSkin, std::string{"modern"}) ==
+        routing::RouteOutcome::Unrouted);
+  CHECK(pickOption(changer, contract::OptionId::UiAddon, true) == routing::RouteOutcome::Invalid);
 }
 
 TEST_CASE("a saved UI addon whose .zip gives none brings the game's own UI back, saying why") {
   test::MenuUi menu;
   loadNotice(*menu.ui);
   UserSettings settings;
-  settings.uiAddon = "clock";
+  settings.ui.uiAddon = "clock";
   const std::vector<content::LeftOutUiAddonArchive> archives{
       content::LeftOutUiAddonArchive{.folder = "ui/addons/clock",
                                      .reason = "ui/addons/clock.zip: evil.lua is encrypted",
@@ -186,13 +208,14 @@ TEST_CASE("safe mode keeps the game's own UI, whatever was saved or picked") {
   test::MenuUi menu;
   loadNotice(*menu.ui);
   UserSettings settings;
-  settings.uiAddon = "broken";
+  settings.ui.uiAddon = "broken";
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, brokenAddons(), true};
   changer.start();
   CHECK(menu.ui->setting(UiAddonSafeSetting) == ui::UiValue{true});
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
-  CHECK(changer.applyOption(contract::OptionId::UiAddon, std::string{"broken"}));
-  CHECK(settings.uiAddon == std::optional<std::string>{"broken"});
+  CHECK(pickOption(changer, contract::OptionId::UiAddon, std::string{"broken"}) ==
+        routing::RouteOutcome::Handled);
+  CHECK(settings.ui.uiAddon == std::optional<std::string>{"broken"});
   changer.update(0.0);
   CHECK(menu.ui->uiAddon().empty());
   CHECK(menu.ui->setting(UiAddonSetting) == ui::UiValue{std::string{ui::DefaultUiId}});
@@ -215,8 +238,9 @@ TEST_CASE("the plugins go on with the game, all of them, and a broken one is lef
   CHECK(menu.ui->uiPlugins().empty());
   CHECK(menu.ui->isVisible(UiNoticeDocument));
   // Turned off: saved, and no notice the next time.
-  CHECK(changer.applyOption(contract::OptionId::UiPlugins, false));
-  CHECK(settings.uiPlugins == std::optional<bool>{false});
+  CHECK(pickOption(changer, contract::OptionId::UiPlugins, false) ==
+        routing::RouteOutcome::Handled);
+  CHECK(settings.ui.uiPlugins == std::optional<bool>{false});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiPluginsSetting) == ui::UiValue{false});
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{}});

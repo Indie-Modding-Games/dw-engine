@@ -29,18 +29,16 @@ EventPump::Deps pumpDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
           .newGame = *game.newGame,
           .versus = *game.versus,
           .coop = *game.coop,
-          .title = game.title->screen()};
+          .title = game.title->screen(),
+          .router = game.composition->router()};
 }
 
 CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
   return {.ui = core.ui.ui(),
           .router = game.composition->router(),
-          .config = core.config,
-          .uiShell = core.ui,
+          .options = game.composition->options(),
           .flow = game.flow,
           .title = *game.title,
-          .settings = *game.settings,
-          .display = *game.display,
           .quit = game.composition->shared().quit};
 }
 

@@ -46,4 +46,15 @@ struct NamedValues {
   }
 };
 
+// The value itself when the document sent one of that kind: a bool, a number (double) or a text.
+template <class T>
+struct ValueOf {
+  using Output = T;
+
+  static std::optional<Output> convert(const ui::UiValue& value) {
+    const T* kept = std::get_if<T>(&value);
+    return kept != nullptr ? std::optional{*kept} : std::nullopt;
+  }
+};
+
 } // namespace dwe::routing

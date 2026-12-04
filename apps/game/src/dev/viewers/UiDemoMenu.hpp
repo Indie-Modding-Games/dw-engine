@@ -1,47 +1,16 @@
 #pragma once
 
 #include <CommandId.hpp>
-#include <CommandRouter.hpp>
 #include <RouteTable.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
 #include <dwe/core/error.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/screens/partner_status_view.hpp>
-#include <dwe/session/partner_moves.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <string_view>
 
+#include "UiDemoState.hpp"
+
 namespace dwe::app {
-
-struct DemoDisplaySettings {
-  bool fullscreen = false;
-  double uiScale = 1.0;
-};
-
-// The preview owns this state; it is never loaded from or written to a player's save.
-struct DemoBag {
-  assets::ItemTable items;
-  game::inventory::Inventory inventory;
-
-  void publish(ui::Ui& ui) const;
-};
-
-// The editor's isolated state; it uses the same operations as BattleAdapter, without a session or
-// saves.
-struct DemoTechniques {
-  assets::DigimonRow species;
-  game::battle::MoveCatalog catalog;
-  session::PartnerMoves moves;
-  screens::PartnerStatusView status;
-
-  void publish(ui::Ui& ui);
-  void toggle(ui::Ui& ui, session::MoveSlot slot);
-};
 
 // The commands the demo's menus send: the bag's (with --bag-slots), the technique toggle, the
 // partner menu and quit. Lives as long as the router it adds its routes to.
@@ -85,11 +54,6 @@ private:
   DemoTechniques* techniques_;
   bool quitting_ = false;
 };
-
-// Applies one of the pause menu's options (the minimap's, fullscreen, the UI scale, vsync) and
-// publishes it; any other command does nothing.
-void applyDemoOption(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
-                     DemoDisplaySettings& settings);
 
 // Logs where the entries of the menu's page are, for scripted clicks.
 void logMenuLayout(const ui::Ui& ui);

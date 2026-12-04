@@ -35,10 +35,25 @@ void QuitController::quit() {
   }
 }
 
-void StoryController::ask(contract::CommandId id, const ui::UiValue& value) {
-  const ui::UiCommand command{.name = std::string{contract::commandName(id)}, .value = value};
-  if (!targets_.ask([&command](StoryTarget& target) { return target.answerStory(command); })) {
-    unanswered(id, value);
+void StoryController::press(const StoryPress& press) {
+  if (!targets_.ask([&press](StoryTarget& target) { return target.pressStory(press); })) {
+    unanswered(storyCommandOf(press.key), press.option);
+  }
+}
+
+void StoryController::write(const ui::UiValue& text) {
+  const std::string* letters = std::get_if<std::string>(&text);
+  if (letters == nullptr) {
+    core::logWarning("naming box: {} takes a text",
+                     contract::commandName(contract::CommandId::NamingWrite));
+    return;
+  }
+  ask(contract::CommandId::NamingWrite, {.text = *letters, .erase = false, .accept = false});
+}
+
+void StoryController::ask(contract::CommandId id, const NamingAsk& naming) {
+  if (!targets_.ask([&naming](StoryTarget& target) { return target.askNaming(naming); })) {
+    unanswered(id, naming.text.empty() ? ui::UiValue{} : ui::UiValue{naming.text});
   }
 }
 

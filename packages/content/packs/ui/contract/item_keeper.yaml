@@ -1,4 +1,4 @@
-# The item keeper (apps/game: item_keeper_screen.cpp).
+# The item keeper (apps/game: inventory/field_items/ItemKeeperScreen.cpp).
 screen: item_keeper
 entries:
   - kind: Command

@@ -21,6 +21,7 @@ namespace dwe::app {
 
 FrameUpdate::FrameUpdate(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
   deps_.events.subscribe<GameExitChosen>(*this);
+  deps_.events.subscribe<GameEnded>(*this);
 }
 
 FrameUpdate::~FrameUpdate() {
@@ -92,10 +93,13 @@ void FrameUpdate::updatePlay(PlaySession& play) {
   deps_.fade.setDarkness(play.fadeLevel());
   deps_.fade.setWhiteness(play.whiteLevel());
   deps_.ui.mapChange().show(play.scene(), play.fadeLevel());
-  if (const auto moment = play.takeMovieRequest()) {
+  // The play's update publishes outside the tick phases: what it published reaches its subscribers
+  // here, so the ending's movie starts on this frame.
+  deps_.events.drain();
+  if (std::exchange(ended_, false)) {
     // The ending closes the game before its movie, then the title (main.c: main, MAIN_STATE 3).
-    deps_.movies.playOver(*moment);
-    if (!deps_.movies.play(*moment)) {
+    deps_.movies.playOver(MovieMoment::Ending);
+    if (!deps_.movies.play(MovieMoment::Ending)) {
       deps_.starts.afterMovie();
     }
   }

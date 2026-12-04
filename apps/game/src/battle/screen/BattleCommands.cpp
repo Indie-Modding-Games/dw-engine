@@ -65,6 +65,10 @@ namespace dwe::app {
 
 namespace {
 
+// battle_ui.c: tickBitBox and renderPostBattleStatsBox: the end box's count, a sound for each point
+// and bit, and another once the bits are all in; both in slot 0.
+constexpr std::int64_t EndCountSound = 0x16;
+constexpr std::int64_t EndCountedSound = 0x17;
 // command_shout.c: BTL_drawCommandShout hangs the shout where the player's node 4 shows
 // (getEntityScreenPos(ENTITY_TABLE[0], 4)).
 constexpr std::uint32_t ShoutNode = 4;
@@ -72,6 +76,81 @@ constexpr std::uint32_t ShoutNode = 4;
 } // namespace
 
 namespace battle_steps {
+
+bool heldByIntro(const BattleScreenState& s) {
+  // Nothing is taken until the fight starts (BTL_handleBattleIntro reads no buttons).
+  return s.opening.intro.has_value();
+}
+
+void order(BattleScreenState& s, const ui::UiValue& value) {
+  const auto* number = std::get_if<double>(&value);
+  if (number == nullptr) {
+    return;
+  }
+  const auto chosen = static_cast<game::battle::Command>(static_cast<int>(*number));
+  // A Folder battle's stance (an engine improvement): the partner can be held back before it
+  // charges, even while the battle opens.
+  if (heldByIntro(s) && !openingStance(s, chosen)) {
+    return;
+  }
+  // Each player commands their own partner: a visitor's takes its player's commands
+  // (commandFromPlayer); in its battle this player commands its own ally, if it fights.
+  if (!s.fight.battle || !s.coop.localFighter) {
+    return;
+  }
+  if (auto taken = s.fight.battle->command(chosen, *s.coop.localFighter); !taken) {
+    core::logInfo("{}",
+                  core::formatMessage(messages::BattleCommandRefused,
+                                      game::battle::commandTextKey(chosen), taken.error().message));
+  } else if (*s.coop.localFighter == game::battle::PartnerId) {
+    shout(s, chosen);
+  }
+}
+
+void charge(BattleScreenState& s) {
+  if (heldByIntro(s) || !s.fight.battle) {
+    return;
+  }
+  // Another player's finisher takes this player's press as a cheer (co-op).
+  const game::battle::FinisherState& finisher = s.fight.battle->state().finisher;
+  // A duelist charges only its own finisher; a duel's spectator does nothing.
+  if (s.coop.duelRival &&
+      (!s.coop.localFighter || (finisher.fighter && finisher.fighter != s.coop.localFighter))) {
+    return;
+  }
+  if (!finisher.fighter || finisher.fighter == s.coop.localFighter) {
+    s.fight.battle->pressFinisherCharge();
+  } else {
+    s.fight.battle->cheerFinisher();
+  }
+}
+
+void closeBag(BattleScreenState& s) {
+  if (s.fight.battle) {
+    s.fight.battle->closeBag(s.coop.localFighter.value_or(game::battle::PartnerId));
+    publish(s);
+  }
+}
+
+// inventory.c: tickInventoryUI: in battle the bag's Use throws the item (startThrowingItem) once
+// the bag's boxes have closed, where the field's feeds it.
+void useBag(BattleScreenState& s, const ui::UiValue& slot) {
+  if (const auto* number = std::get_if<double>(&slot); number != nullptr && s.fight.battle) {
+    throwItem(s, *number);
+  }
+}
+
+void endCount(const BattleScreenState& s) {
+  // battle_ui.c: tickBitBox, renderPostBattleStatsBox: a point or a bit counted (one a frame,
+  // so not logged).
+  playSound(s, EndCountSound);
+}
+
+void endCounted(const BattleScreenState& s) {
+  core::logDebug("[port:audio] tickBitBox (battle_ui.c:448): the bits are in; "
+                 "playSound(0, 0x17)");
+  playSound(s, EndCountedSound);
+}
 
 void pressFinisher(BattleScreenState& s) {
   // Nothing is taken while the battle opens, as for the strip's commands, nor from the helper of a

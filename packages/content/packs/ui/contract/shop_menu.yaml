@@ -1,4 +1,4 @@
-# The shops (apps/game: shop_screen.cpp).
+# The shops (apps/game: shop/shops/ShopScreen.cpp).
 screen: shop_menu
 entries:
   - kind: Command

@@ -221,7 +221,7 @@ std::optional<bool> changeAutosave(const ui::UiValue& value, ui::Ui& ui, UserSet
     return std::nullopt;
   }
   ui.setSetting(AutosaveSetting, *autosave);
-  settings.autosave = *autosave;
+  settings.rules.autosave = *autosave;
   if (settingsFile) {
     saveUserSettings(*settingsFile, settings);
   }

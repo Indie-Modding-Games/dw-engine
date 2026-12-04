@@ -106,7 +106,7 @@ A flat value per player and tick, serializable with `WireWriter`:
 The screens that today receive `InputState` (`pressStory`, `pressBattle`, `pressItemKeeper`, `pressPartnerMenu`,
 `pressCurling`, `pressWorldMap`, `pressDestinationChoice`) will receive the actions of the player who is in charge on that
 screen. The RmlUi interface keeps emitting `ui::UiCommand`. `LocalController` translates them into actions, instead of
-calling `PlaySession::handle` directly.
+calling the game's handlers directly.
 
 ### 4.3 `PlayerRegistry`
 
