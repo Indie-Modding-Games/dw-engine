@@ -28,8 +28,8 @@ slowest to play.
 The eleven character models that enter as a partner in the [extra evolutions](../game/extra-evolutions.md)
 bring only the few field clips that their scenes use, and none for combat. `clip_synthesis.hpp` gives them, when loading
 the partner's model, all the ones the field and combat ask for (`addPartnerClips`), from the models that the
-user extracted from their disc: in git there are only the recipes, `animations/partner_clips.yaml` in the game pack
-(`partner_clips.hpp` reads it; schema `partner_clips`). The extractor does not change (`ExtractorVersion` stays at 15) and the
+user extracted from their disc: in git there are only the recipes, `animations/partner_clips.yaml` in the game pack with each species' own in
+`digimon/<id>/animations.yaml` (`partner_clips.hpp` reads them; schemas `partner_clips` and `species_animations`). The extractor does not change (`ExtractorVersion` stays at 15) and the
 cooked `base.pak` carries nothing new: the clips are made in memory and the recipe goes in the game pack.
 
 - **The book.** `clips` is the partner's set of clips (care, gestures, poses and combat reactions) and

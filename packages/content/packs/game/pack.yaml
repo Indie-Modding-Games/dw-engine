@@ -162,3 +162,7 @@ schemas:
     - modes/*/mode
   partner_clips:
     - animations/partner_clips
+  species_animations:
+    - digimon/*/animations
+  species_flame:
+    - digimon/*/flame

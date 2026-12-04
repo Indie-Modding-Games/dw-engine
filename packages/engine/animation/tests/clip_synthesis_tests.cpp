@@ -31,6 +31,7 @@ using dwe::assets::ModelData;
 using dwe::assets::MotionKind;
 using dwe::assets::NodeTransform;
 using dwe::assets::parsePartnerClipBook;
+using dwe::assets::parsePartnerClipRecipe;
 using dwe::assets::PartnerClipBook;
 using dwe::assets::PartnerClipMode;
 using dwe::assets::PartnerClipRecipe;
@@ -318,23 +319,26 @@ TEST_CASE("a recipe naming a joint the skin lacks changes nothing") {
 }
 
 TEST_CASE("the partner clip book reads its motions and recipes, and names its problems") {
-  const auto book = parsePartnerClipBook(R"(
+  auto book = parsePartnerClipBook(R"(
 clips: [0, 2]
 first_technique: 46
 motions:
   0: {kind: breathe, height: 0.02}
 technique: {kind: lunge, angle: 25, strike: 0.45}
-species:
-  aaaa: {donor: bbbb, bones: same, keep: [0]}
-  eeee: {donor: bbbb, bones: same, keep: all}
-  cccc:
-    donor: bbbb
-    mode: procedural
-    bones: {1: 1}
-    groups: {body: 1, upright: true, spin: {joints: [2], axis: z, turns_per_second: 0.5}}
-    motions: {2: {kind: stride, beats: 2, angle: 30}}
 )");
   REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
+  for (const auto& [species, yaml] : {std::pair{"aaaa", "{donor: bbbb, bones: same, keep: [0]}"},
+                                      {"eeee", "{donor: bbbb, bones: same, keep: all}"},
+                                      {"cccc", R"(donor: bbbb
+mode: procedural
+bones: {1: 1}
+groups: {body: 1, upright: true, spin: {joints: [2], axis: z, turns_per_second: 0.5}}
+motions: {2: {kind: stride, beats: 2, angle: 30}}
+)"}}) {
+    auto recipe = parsePartnerClipRecipe(yaml);
+    REQUIRE_MESSAGE(recipe.has_value(), (recipe ? "" : recipe.error().message));
+    book->species.emplace(species, std::move(*recipe));
+  }
   CHECK(book->clips == std::vector<std::uint32_t>{0, 2});
   const PartnerClipRecipe* same = book->find("aaaa");
   REQUIRE(same != nullptr);
@@ -371,17 +375,10 @@ clips: []
 first_technique: 46
 motions: {0: {kind: dance}}
 technique: {kind: lunge}
-species: {}
 )");
   REQUIRE_FALSE(wrongKind.has_value());
   CHECK(wrongKind.error().message.find("'dance' is not a motion kind") != std::string::npos);
-  const auto noGroups = parsePartnerClipBook(R"(
-clips: []
-first_technique: 46
-motions: {}
-technique: {kind: lunge}
-species: {aaaa: {donor: bbbb, mode: procedural, bones: {}}}
-)");
+  const auto noGroups = parsePartnerClipRecipe("{donor: bbbb, mode: procedural, bones: {}}");
   REQUIRE_FALSE(noGroups.has_value());
   CHECK(noGroups.error().message.find("needs its bone groups") != std::string::npos);
 }
@@ -394,7 +391,22 @@ TEST_CASE("the game pack's partner clip book reads") {
   const auto book =
       parsePartnerClipBook({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
   REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
-  CHECK(book->species.size() == 66);
+  const auto listed = disk.listFiles(std::filesystem::path{DWE_GAME_PACK_DIR} / "digimon");
+  REQUIRE(listed.has_value());
+  std::size_t recipes = 0;
+  for (const std::string& file : *listed) {
+    if (!file.ends_with("/animations.yaml")) {
+      continue;
+    }
+    CAPTURE(file);
+    const auto text = disk.readFile(std::filesystem::path{DWE_GAME_PACK_DIR} / "digimon" / file);
+    REQUIRE(text.has_value());
+    const auto recipe = dwe::assets::parsePartnerClipRecipe(
+        {reinterpret_cast<const char*>(text->data()), text->size()});
+    CHECK_MESSAGE(recipe.has_value(), (recipe ? "" : recipe.error().message));
+    ++recipes;
+  }
+  CHECK(recipes == 66);
   for (const std::uint32_t clip : book->clips) {
     CAPTURE(clip);
     CHECK(book->motions.contains(clip));

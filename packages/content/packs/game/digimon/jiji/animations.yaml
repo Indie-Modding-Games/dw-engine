@@ -1,0 +1,4 @@
+# Bipeds with another skeleton: trunk, arms, legs and hip to the bone that does the same in the donor.
+donor: mtma
+bones: {1: 1, 2: 10, 4: 7, 5: 8, 6: 9, 7: 3, 8: 4, 9: 5, 10: 11, 11: 12, 12: 13, 13: 14, 14: 16, 15: 17, 16: 18}
+keep: [0, 2]

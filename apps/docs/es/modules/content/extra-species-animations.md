@@ -25,7 +25,7 @@ original.
 En este orden, por clip:
 
 1. **Su propio clip**, cuando el modelo lo tiene. Las recetas de enemigo conservan todos los suyos (`keep: all`).
-2. **Reasignación** desde una forma de compañero del original (`animations/partner_clips.yaml`,
+2. **Reasignación** desde una forma de compañero del original (`digimon/<id>/animations.yaml` del paquete del juego,
    [clips de compañero](../engine/animation.md#clips-de-compañero)): aquella de la que la especie copia la crianza
    cuando el esqueleto es el mismo (`bones: same`) y, si no, la más parecida con un mapa de huesos (tronco, cabeza,
    brazos, piernas y cola al hueso del donante que hace lo mismo; los que quedan fuera, como una cola larga o una capa,

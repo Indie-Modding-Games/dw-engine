@@ -27,7 +27,8 @@ primer caso. Los clips del original no necesitan nada de esto (`animation_tests`
 Los once modelos de personaje que entran como compañero en las [evoluciones extra](../game/extra-evolutions.md)
 traen solo los pocos clips de campo que tocan sus escenas, y ninguno de combate. `clip_synthesis.hpp` les da al cargar
 el modelo del compañero todos los que piden el campo y el combate (`addPartnerClips`), a partir de los modelos que el
-usuario extrajo de su disco: en git solo están las recetas, `animations/partner_clips.yaml` del paquete del juego
+usuario extrajo de su disco: en git solo están las recetas, `animations/partner_clips.yaml` del paquete del juego y las de cada especie en
+`digimon/<id>/animations.yaml`
 (`partner_clips.hpp` la lee; esquema `partner_clips`). El extractor no cambia (`ExtractorVersion` sigue en 15) y el
 `base.pak` cocinado no lleva nada nuevo: los clips se hacen en memoria y la receta va en el paquete del juego.
 
