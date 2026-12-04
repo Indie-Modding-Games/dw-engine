@@ -162,84 +162,20 @@ pub fn plan_save(
     mode: SaveMode,
 ) -> SavePlan {
     let mut plan = SavePlan::default();
-    let map_id = &edited.id;
-    let levels = match levels(vfs, map_id, target.id()) {
+    let levels = match levels(vfs, &edited.id, target.id()) {
         Ok(levels) => levels,
         Err(problem) => {
             plan.problems.push(problem);
             return plan;
         }
     };
-    let failed = |error: Error| Problem::DoesNotLoad(error.to_string());
-    let result = (|| -> std::result::Result<_, Problem> {
-        // The level below the target, and the target's own level.
-        let floor_patches: &[MapPatchText] = if levels.target_has_data {
-            &[]
-        } else {
-            &levels.below
-        };
-        let floor = apply(map_id, &levels.data, floor_patches).map_err(failed)?;
-        let own: Vec<MapPatchText> = levels.own.iter().cloned().collect();
-        let mut level = apply(map_id, &floor.to_yaml(), &own).map_err(failed)?;
-        if let Some(edit) = edit_patch(loaded, edited) {
-            level = patch_map_document(map_id, &level.to_yaml(), &[edit]).map_err(failed)?;
-        }
-        // The patch names NPC slots by place: slots added or removed go as the whole list.
-        if edited.npcs.len() != loaded.npcs.len() {
-            level.npcs = edited.npcs.clone();
-        }
-        let folder = target.root.join(map_folder(map_id));
-        let patch_path = folder.join(PATCH_FILE);
-        let data_path = folder.join(DATA_FILE);
-        let (data, patch) = match mode {
-            SaveMode::Patch => {
-                if level.npcs.len() != floor.npcs.len() {
-                    return Err(Problem::NpcSlotsInPatch);
-                }
-                let patch = diff_patch(&floor, &level).map(|patch| patch_text(&patch));
-                if let Some(text) = &patch {
-                    check_map_patch(text).map_err(failed)?;
-                }
-                if patch.is_some() || patch_path.exists() {
-                    plan.changes.push(FileChange {
-                        path: patch_path.clone(),
-                        text: patch.clone(),
-                    });
-                }
-                (levels.data.clone(), patch)
-            }
-            SaveMode::WholeData => {
-                let text = level.to_yaml();
-                plan.changes.push(FileChange {
-                    path: data_path,
-                    text: Some(text.clone()),
-                });
-                if patch_path.exists() {
-                    plan.changes.push(FileChange {
-                        path: patch_path.clone(),
-                        text: None,
-                    });
-                }
-                (text, None)
-            }
-        };
-        // The map as the game will load it: the patches below drop out under a target's data.
-        let mut stack: Vec<MapPatchText> = Vec::new();
-        if !levels.target_has_data && mode == SaveMode::Patch {
-            stack.extend(levels.below.iter().cloned());
-        }
-        if let Some(text) = patch {
-            stack.push(MapPatchText {
-                pack: target.id().to_owned(),
-                base_rights: target.has_base_rights(),
-                file: patch_path.display().to_string(),
-                text,
-            });
-        }
-        stack.extend(levels.above.iter().cloned());
-        apply(map_id, &data, &stack).map_err(failed)
-    })();
-    match result {
+    let edit = Edit {
+        target,
+        loaded,
+        edited,
+        mode,
+    };
+    match edit.plan_files(&levels, &mut plan.changes) {
         Ok(result) => {
             plan.problems
                 .extend(check_edit(table, bands, loaded, &result));
@@ -257,6 +193,113 @@ pub fn plan_save(
         Err(problem) => plan.problems.push(problem),
     }
     plan
+}
+
+fn failed(error: Error) -> Problem {
+    Problem::DoesNotLoad(error.to_string())
+}
+
+/// An edit being saved into a pack.
+struct Edit<'a> {
+    target: &'a MountedPack,
+    loaded: &'a MapDocument,
+    edited: &'a MapDocument,
+    mode: SaveMode,
+}
+
+impl Edit<'_> {
+    /// The files the save changes; returns the map as the game will load it then.
+    fn plan_files(
+        &self,
+        levels: &Levels,
+        changes: &mut Vec<FileChange>,
+    ) -> std::result::Result<MapDocument, Problem> {
+        let map_id = &self.edited.id;
+        let (floor, level) = self.edited_level(levels)?;
+        let folder = self.target.root.join(map_folder(map_id));
+        let patch_path = folder.join(PATCH_FILE);
+        let (data, patch) = match self.mode {
+            SaveMode::Patch => {
+                if level.npcs.len() != floor.npcs.len() {
+                    return Err(Problem::NpcSlotsInPatch);
+                }
+                let patch = diff_patch(&floor, &level).map(|patch| patch_text(&patch));
+                if let Some(text) = &patch {
+                    check_map_patch(text).map_err(failed)?;
+                }
+                if patch.is_some() || patch_path.exists() {
+                    changes.push(FileChange {
+                        path: patch_path.clone(),
+                        text: patch.clone(),
+                    });
+                }
+                (levels.data.clone(), patch)
+            }
+            SaveMode::WholeData => {
+                let text = level.to_yaml();
+                changes.push(FileChange {
+                    path: folder.join(DATA_FILE),
+                    text: Some(text.clone()),
+                });
+                if patch_path.exists() {
+                    changes.push(FileChange {
+                        path: patch_path.clone(),
+                        text: None,
+                    });
+                }
+                (text, None)
+            }
+        };
+        self.as_loaded(levels, &data, patch, &patch_path)
+    }
+
+    /// The level below the target and the target's own level with the edit on it.
+    fn edited_level(
+        &self,
+        levels: &Levels,
+    ) -> std::result::Result<(MapDocument, MapDocument), Problem> {
+        let map_id = &self.edited.id;
+        let floor_patches: &[MapPatchText] = if levels.target_has_data {
+            &[]
+        } else {
+            &levels.below
+        };
+        let floor = apply(map_id, &levels.data, floor_patches).map_err(failed)?;
+        let own: Vec<MapPatchText> = levels.own.iter().cloned().collect();
+        let mut level = apply(map_id, &floor.to_yaml(), &own).map_err(failed)?;
+        if let Some(edit) = edit_patch(self.loaded, self.edited) {
+            level = patch_map_document(map_id, &level.to_yaml(), &[edit]).map_err(failed)?;
+        }
+        // The patch names NPC slots by place: slots added or removed go as the whole list.
+        if self.edited.npcs.len() != self.loaded.npcs.len() {
+            level.npcs = self.edited.npcs.clone();
+        }
+        Ok((floor, level))
+    }
+
+    /// The map as the game will load it: the patches below drop out under a target's data.
+    fn as_loaded(
+        &self,
+        levels: &Levels,
+        data: &str,
+        patch: Option<String>,
+        patch_path: &Path,
+    ) -> std::result::Result<MapDocument, Problem> {
+        let mut stack: Vec<MapPatchText> = Vec::new();
+        if !levels.target_has_data && self.mode == SaveMode::Patch {
+            stack.extend(levels.below.iter().cloned());
+        }
+        if let Some(text) = patch {
+            stack.push(MapPatchText {
+                pack: self.target.id().to_owned(),
+                base_rights: self.target.has_base_rights(),
+                file: patch_path.display().to_string(),
+                text,
+            });
+        }
+        stack.extend(levels.above.iter().cloned());
+        apply(&self.edited.id, data, &stack).map_err(failed)
+    }
 }
 
 /// Checks what an edit touched, as `dwx validate` and the game check a mod's map: the exits whose

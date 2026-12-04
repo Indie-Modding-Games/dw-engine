@@ -84,15 +84,7 @@ pub fn plan_places_save(
         }
     }
     let file = target.file(&id).map(std::path::Path::to_path_buf);
-    let mut own: Value = match &file {
-        Some(file) => {
-            let text = std::fs::read_to_string(file)
-                .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?;
-            serde_yaml_ng::from_str(&text)
-                .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?
-        }
-        None => Value::Mapping(Mapping::new()),
-    };
+    let mut own = read_own_table(file.as_deref())?;
     let mut entry_changed = false;
     if before.doors != after.doors {
         let doors = to_value(&after.door_slots())?;
@@ -133,21 +125,7 @@ pub fn plan_places_save(
         }
     }
     if entry_changed {
-        let own_maps = own
-            .as_mapping_mut()
-            .ok_or_else(|| Error::Invalid("data/maps is not a mapping".to_owned()))?
-            .entry("maps".into())
-            .or_insert_with(|| Value::Sequence(Vec::new()));
-        let Some(own_maps) = own_maps.as_sequence_mut() else {
-            return Err(Error::Invalid("data/maps: maps is not a list".to_owned()));
-        };
-        match own_maps
-            .iter_mut()
-            .find(|known| known.get("id").and_then(Value::as_str) == Some(map))
-        {
-            Some(known) => *known = entry,
-            None => own_maps.push(entry),
-        }
+        put_own_entry(&mut own, map, entry)?;
     }
     let text = serde_yaml_ng::to_string(&own).map_err(|error| Error::Invalid(error.to_string()))?;
     Ok(Some(FileChange {
@@ -217,6 +195,37 @@ fn put_set(
         entry[entry_key] = Value::from(index);
     }
     renamed
+}
+
+/// The target's own `data/maps`, or an empty one.
+fn read_own_table(file: Option<&std::path::Path>) -> Result<Value> {
+    let Some(file) = file else {
+        return Ok(Value::Mapping(Mapping::new()));
+    };
+    let text = std::fs::read_to_string(file)
+        .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?;
+    serde_yaml_ng::from_str(&text)
+        .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))
+}
+
+/// Puts a map's entry into the target's own `data/maps`, over the one it had.
+fn put_own_entry(own: &mut Value, map: &str, entry: Value) -> Result<()> {
+    let own_maps = own
+        .as_mapping_mut()
+        .ok_or_else(|| Error::Invalid("data/maps is not a mapping".to_owned()))?
+        .entry("maps".into())
+        .or_insert_with(|| Value::Sequence(Vec::new()));
+    let Some(own_maps) = own_maps.as_sequence_mut() else {
+        return Err(Error::Invalid("data/maps: maps is not a list".to_owned()));
+    };
+    match own_maps
+        .iter_mut()
+        .find(|known| known.get("id").and_then(Value::as_str) == Some(map))
+    {
+        Some(known) => *known = entry,
+        None => own_maps.push(entry),
+    }
+    Ok(())
 }
 
 #[cfg(test)]
