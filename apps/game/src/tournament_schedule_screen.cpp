@@ -97,12 +97,6 @@ bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
   return true;
 }
 
-void TournamentScheduleScreen::pressButton(const ui::UiValue& action) {
-  if (const auto* name = std::get_if<std::string>(&action)) {
-    act(*name);
-  }
-}
-
 void TournamentScheduleScreen::press(const input::InputState& input) {
   if (!input.wasPressed("pause")) {
     return;

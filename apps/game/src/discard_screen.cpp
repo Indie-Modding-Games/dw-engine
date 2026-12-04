@@ -83,12 +83,6 @@ bool DiscardScreen::take(const session::StoryScreenRequest& request) {
   return true;
 }
 
-void DiscardScreen::pressButton(const ui::UiValue& action) {
-  if (const auto* name = std::get_if<std::string>(&action)) {
-    act(*name);
-  }
-}
-
 void DiscardScreen::press(const input::InputState& input) {
   if (phase_ == Phase::Closed) {
     return;
