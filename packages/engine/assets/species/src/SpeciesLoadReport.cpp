@@ -24,7 +24,7 @@ std::string_view kindName(CatalogNoteKind kind) {
   return "pruned";
 }
 
-YamlNode quoted(std::string_view text) {
+YamlNode quotedScalar(std::string_view text) {
   return YamlNode::scalar(std::string{text}, YamlNode::ScalarStyle::Quoted);
 }
 
@@ -61,8 +61,8 @@ core::Result<void> writeSpeciesLoadReport(const std::filesystem::path& folder,
   for (const CatalogNote& note : notes) {
     YamlNode item = YamlNode::mapping();
     item.set("kind", YamlNode::scalar(std::string{kindName(note.kind)}));
-    item.set("what", quoted(note.what));
-    item.set("why", quoted(note.why));
+    item.set("what", quotedScalar(note.what));
+    item.set("why", quotedScalar(note.why));
     list.append(std::move(item));
   }
   YamlNode root = YamlNode::mapping();
