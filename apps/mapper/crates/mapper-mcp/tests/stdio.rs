@@ -147,7 +147,7 @@ fn walls(info: &Value) -> i64 {
 }
 
 #[test]
-fn a_session_reads_edits_with_a_dry_run_saves_and_reads_back() {
+fn a_session_says_hello_lists_its_tools_and_refuses_bad_calls() {
     let dir = tempfile::tempdir().unwrap();
     content(dir.path());
     let mut session = Session::start(dir.path());
@@ -193,6 +193,26 @@ fn a_session_reads_edits_with_a_dry_run_saves_and_reads_back() {
             .all(|tool| tool["inputSchema"]["type"] == "object")
     );
 
+    let bad = session.request(
+        "tools/call",
+        json!({"name": "no_such_tool", "arguments": {}}),
+    );
+    assert_eq!(bad["error"]["code"], -32602);
+    assert!(
+        session
+            .fails("map_info", json!({}))
+            .contains("'map' is needed")
+    );
+    session.close();
+}
+
+#[test]
+fn a_session_reads_edits_with_a_dry_run_saves_and_reads_back() {
+    let dir = tempfile::tempdir().unwrap();
+    content(dir.path());
+    let mut session = Session::start(dir.path());
+    session.handshake();
+
     let maps = session.call("list_maps", json!({}));
     assert_eq!(maps["count"], 2);
     assert_eq!(maps["maps"][0]["area"], "Plains");
@@ -227,17 +247,6 @@ fn a_session_reads_edits_with_a_dry_run_saves_and_reads_back() {
     let saved = session.call("save", json!({}));
     assert_eq!(saved["saved_in"], "mine");
     assert!(dir.path().join("mods/mine/pack.yaml").is_file());
-
-    let bad = session.request(
-        "tools/call",
-        json!({"name": "no_such_tool", "arguments": {}}),
-    );
-    assert_eq!(bad["error"]["code"], -32602);
-    assert!(
-        session
-            .fails("map_info", json!({}))
-            .contains("'map' is needed")
-    );
     session.close();
 
     let mut again = Session::start(dir.path());
