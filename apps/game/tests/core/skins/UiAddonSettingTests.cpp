@@ -11,13 +11,14 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
 
-#include "pause_menu_ui.hpp"
-#include "core/skins/UiAddonSetting.hpp"
 #include "core/settings/UserSettings.hpp"
+#include "core/skins/UiAddonSetting.hpp"
+#include "pause_menu_ui.hpp"
 
 namespace dwe::app {
 namespace {
@@ -75,6 +76,12 @@ TEST_CASE("an addon may send only the commands and options of the UI contract") 
   CHECK(addonMaySend(UiAddonReloadCommand));
   CHECK_FALSE(addonMaySend("ui_addon.problem"));
   CHECK_FALSE(addonMaySend("not_a_command"));
+  // The hidden developer menu's commands and switches stay the game's own.
+  for (const std::string_view name :
+       {"open_dev_menu", "dev_menu_run", "dev_menu_close", "dev_tools", "free_exploration"}) {
+    CAPTURE(name);
+    CHECK_FALSE(addonMaySend(name));
+  }
 }
 
 TEST_CASE("an addon may send a battle's commands only in the window the battle takes them") {

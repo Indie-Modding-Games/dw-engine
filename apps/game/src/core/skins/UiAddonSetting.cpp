@@ -1,5 +1,6 @@
 #include "UiAddonSetting.hpp"
 
+#include <CommandId.hpp>
 #include <UiContract.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
@@ -28,6 +29,10 @@ std::string startUiAddon(bool safe, const std::optional<std::string>& saved) {
 
 namespace {
 
+// The contract screen of the hidden developer menu
+// (packages/content/packs/ui/contract/dev_menu.yaml).
+constexpr std::string_view DevMenuScreen = "dev_menu";
+
 std::string reasonText(std::string_view key, std::string name) {
   const std::array arguments{localization::TextArgument{.name = "name", .value = std::move(name)}};
   return localization::tr(key, arguments);
@@ -37,17 +42,31 @@ std::string reasonText(std::string_view key, std::string name) {
 enum class BattleWindow : std::uint8_t { None, Fight, Bag, End };
 
 BattleWindow battleWindowOf(std::string_view command) {
-  if (command == "battle_command" || command == "battle_charge" || command == "battle_bag_open") {
+  using contract::CommandId;
+  const std::optional<CommandId> id = contract::commandIdOf(command);
+  if (!id) {
+    return BattleWindow::None;
+  }
+  switch (*id) {
+  case CommandId::BattleCommand:
+  case CommandId::BattleCharge:
+  case CommandId::BattleBagOpen:
     return BattleWindow::Fight;
-  }
-  if (command == "battle_bag_close") {
+  case CommandId::BattleBagClose:
     return BattleWindow::Bag;
-  }
-  if (command == "battle_close" || command == "battle_end_count" ||
-      command == "battle_end_counted") {
+  case CommandId::BattleClose:
+  case CommandId::BattleEndCount:
+  case CommandId::BattleEndCounted:
     return BattleWindow::End;
+  default:
+    return BattleWindow::None;
   }
-  return BattleWindow::None;
+}
+
+// The hidden developer menu's entries, and the commands that open it from other screens, stay
+// out of an addon's reach whatever the contract adds to them.
+bool developerOnly(const ui::UiContractEntry& entry) {
+  return entry.screen == DevMenuScreen || entry.name.contains(DevMenuScreen);
 }
 
 } // namespace
@@ -86,7 +105,9 @@ bool addonMaySend(std::string_view command, BattleWindows battle) {
   static const std::set<std::string, std::less<>> declared = [] {
     std::set<std::string, std::less<>> names;
     for (const ui::UiContractEntry& entry : contract::gameUiContract()) {
-      if (entry.kind == ui::UiContractKind::Command || entry.kind == ui::UiContractKind::Option) {
+      const bool sendable =
+          entry.kind == ui::UiContractKind::Command || entry.kind == ui::UiContractKind::Option;
+      if (sendable && !developerOnly(entry)) {
         names.emplace(entry.name);
       }
     }
@@ -116,8 +137,9 @@ UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
     if (!addon.addon) {
       core::logWarning(messages::UnreadableUiAddon, addon.folder, addon.addon.error().message);
       const std::size_t slash = addon.folder.rfind('/');
-      catalog_.unreadable.insert_or_assign(addon.folder.substr(slash == std::string::npos ? 0 : slash + 1),
-                                   addon.addon.error().message);
+      catalog_.unreadable.insert_or_assign(
+          addon.folder.substr(slash == std::string::npos ? 0 : slash + 1),
+          addon.addon.error().message);
       continue;
     }
     if (addon.addon->type == ui::UiAddonType::Plugin) {
@@ -152,7 +174,8 @@ void UiAddonChanger::start() {
 
 bool UiAddonChanger::handle(const ui::UiCommand& command) {
   if (command.name == UiAddonReloadCommand) {
-    pending_.ui = ui_->uiAddon().empty() ? std::string{ui::DefaultUiId} : std::string{ui_->uiAddon()};
+    pending_.ui =
+        ui_->uiAddon().empty() ? std::string{ui::DefaultUiId} : std::string{ui_->uiAddon()};
     pending_.plugins = pluginsOn_;
     return true;
   }
