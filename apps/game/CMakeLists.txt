@@ -372,6 +372,9 @@ dwe_add_app_core(game_core
         src/story_shop.cpp
         src/arena_letters.cpp
         src/tournament/medals/StoryTournament.cpp
+        src/tournament/medals/TournamentArenaStage.cpp
+        src/tournament/medals/TournamentIntro.cpp
+        src/tournament/medals/TournamentMatchShow.cpp
         src/tournament_bracket_screen.cpp
         src/tournament_match_screen.cpp
         src/tournament/bracket/TournamentScheduleScreen.cpp
