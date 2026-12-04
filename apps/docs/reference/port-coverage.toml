@@ -204,7 +204,7 @@ BTL_initializePartnerTile = { status = "no-aplica", note = "internal state of th
 BTL_addEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:172", what = "Adds the opponents' HP bars." }
 BTL_initializeEnemyHPBarSprites = { status = "portado", dwe = "packages/screens/src/ScreensEnemyHpBars.cpp:55", what = "Sets up the fill of the opponents' HP bars: 50 pixels, tinted green." }
 BTL_removeEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:175", what = "Removes the opponents' HP bars when the battle ends." }
-BTL_clearBlockedAttacks = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/fighter_actions.cpp:675", what = "Empties each fighter's list of attacks already received." }
+BTL_clearBlockedAttacks = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/FighterAttacks.cpp:298", what = "Empties each fighter's list of attacks already received." }
 BTL_getAttackTech = { status = "portado", dwe = "packages/game/battle/src/BattleState.hpp:152", what = "Gives the move of an attack from its animation." }
 BTL_getFighterSlot = { status = "no-aplica", note = "internal index", what = "Gives the battle slot of an entity." }
 BTL_addBlockedAttack = { status = "portado", dwe = "packages/game/battle/src/classic/attack_resolution.cpp:94", what = "Records that an attack already hit a fighter so it does not hit twice." }
@@ -324,7 +324,7 @@ BTL_compareLessOrEqual = { status = "portado", dwe = "packages/game/battle/src/m
 BTL_compareLess = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/EffectRunner.cpp:56", what = "Effect comparison: less." }
 BTL_compareNotEqual = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/EffectRunner.cpp:56", what = "Effect comparison: not equal." }
 BTL_compareEqual = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/EffectRunner.cpp:56", what = "Effect comparison: equal." }
-BTL_calculateAttackHitPosition = { status = "portado", dwe = "packages/game/battle/src/mechanics/movement/movement.cpp:461", what = "Calculates where on the target's body a hit lands." }
+BTL_calculateAttackHitPosition = { status = "portado", dwe = "packages/game/battle/src/mechanics/movement/Facings.cpp:170", what = "Calculates where on the target's body a hit lands." }
 BTL_interpolateClamped = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/effect_math.cpp:250", what = "Interpolates a value between two limits (ribbon color, wave radius)." }
 BTL_initializeEFESubOpcodeTable = { status = "no-aplica", note = "jump table of the original", what = "Builds the effect sub-command table." }
 BTL_dispatchEFEOpcode = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/EffectRunner.cpp:311", what = "Runs a command of the effect script." }
@@ -968,7 +968,7 @@ STD_combatMain = { status = "portado", dwe = "apps/game/src/tournament/medals/St
 STD_startWalkingAnimation2 = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/shown_clips.cpp:134", note = "the normal or weak stance (0x21/0x22) the match starts with", what = "Sets the normal or weak stance according to life at the start of the match." }
 STD_applyPartnerStatsToFighter = { status = "portado", dwe = "packages/game/battle/src/mechanics/strategies/original_damage.cpp:26", note = "it is the cup's hit chance: no guaranteed hit for a low level and 0% after a faint (STD_DISABLE_HITTING)", what = "Computes a move's hit chance in the cup (the decomp name is misleading)." }
 STD_tickFrames = { status = "no-aplica", note = "frame loop of the original", what = "Advances several game frames in a row." }
-STD_selectMoveTarget = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/fighter_actions.cpp:102", note = "it is the wait of the group's moves in the cup: one per side and none while the other attacks with another", what = "Tells whether a move of the group that shares a wait must wait (the decomp name is misleading)." }
+STD_selectMoveTarget = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/FighterAttacks.cpp:92", note = "it is the wait of the group's moves in the cup: one per side and none while the other attacks with another", what = "Tells whether a move of the group that shares a wait must wait (the decomp name is misleading)." }
 STD_applyMoveResult = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_effects.cpp:290", note = "copy of BTL_tickStatusEffects: poison, confusion, stun and crush", what = "Advances poison, confusion, stun and crush on the fighters each frame." }
 STD_updateFighterStatusVisuals = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_effects.cpp:44", note = "copy of BTL_clearConfusion that points back at the other fighter", what = "Removes the fighter's confusion and turns it toward the other." }
 STD_addCommandMenu = { status = "portado", dwe = "packages/screens/src/ScreensCommandMenu.cpp:24", note = "the fixed strip at the bottom (68 to 100) and the name above; the original look places it with the match class", what = "Shows the player's command menu in the cup." }

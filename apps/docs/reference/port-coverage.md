@@ -64,7 +64,7 @@ Only the functions to port count (ported + partial + missing); those tied to the
 | System | Decomp files | To port | Ported | Partial | Missing | Coverage |
 |---|---|---:|---:|---:|---:|---:|
 | [Battle](#battle) | `btl/`, `main/` (9 files) | 156 | 156 | 0 | 0 | 100 % |
-| [Battle effects](#battle-effects) | `btl/`, `main/` (6 files) | 241 | 241 | 0 | 0 | 100 % |
+| [Battle effects](#battle-effects) | `btl/`, `main/` (6 files) | 238 | 238 | 0 | 0 | 100 % |
 | [Field: movement, collision and camera](#field-movement-collision-and-camera) | `main/` (5 files) | 82 | 82 | 0 | 0 | 100 % |
 | [NPCs and map objects](#npcs-and-map-objects) | `main/` (8 files) | 80 | 80 | 0 | 0 | 100 % |
 | [Partner: AI and care](#partner-ai-and-care) | `main/partner.c`, `main/partner_impl.c` | 49 | 49 | 0 | 0 | 100 % |
@@ -73,7 +73,7 @@ Only the functions to port count (ported + partial + missing); those tied to the
 | [Items and shops](#items-and-shops) | `main/item.c`, `shop/script_menu.c` | 96 | 96 | 0 | 0 | 100 % |
 | [Evolution](#evolution) | `evl/evl.c`, `main/evl.c`, `main/evolution.c` | 29 | 29 | 0 | 0 | 100 % |
 | [Training](#training) | `trn/`, `trn2/` (11 files) | 38 | 37 | 1 | 0 | 99 % |
-| [Fishing](#fishing) | `fish/fish.c`, `fish/fish_model.c`, `main/fish.c` | 95 | 95 | 0 | 0 | 100 % |
+| [Fishing](#fishing) | `fish/fish.c`, `fish/fish_model.c`, `main/fish.c` | 94 | 94 | 0 | 0 | 100 % |
 | [Death and rebirth](#death-and-rebirth) | `doo2/doo2.c`, `dooa/dooa.c`, `murd/murd.c` | 40 | 40 | 0 | 0 | 100 % |
 | [Saving and loading](#saving-and-loading) | `main/main_menu.c` | 12 | 12 | 0 | 0 | 100 % |
 | [Tournaments](#tournaments) | `dget/`, `main/`, `std/` (6 files) | 113 | 113 | 0 | 0 | 100 % |
@@ -82,7 +82,7 @@ Only the functions to port count (ported + partial + missing); those tied to the
 | [Audio](#audio) | `main/sound.c`, `main/sound_async.c` | 21 | 21 | 0 | 0 | 100 % |
 | [Videos and ending](#videos-and-ending) | `eab/eab.c`, `endi/endi.c`, `mov/mov.c` | 30 | 30 | 0 | 0 | 100 % |
 | [Core and platform](#core-and-platform) | `main/` (11 files) | 51 | 51 | 0 | 0 | 100 % |
-| **Total** | 1459 functions to port | 1459 | 1394 | 5 | 60 | 96 % |
+| **Total** | 1455 functions to port | 1455 | 1390 | 5 | 60 | 96 % |
 
 ## Battle
 
@@ -98,7 +98,7 @@ The effect machine of the moves (EFE scripts): projectiles, hits, camera, partic
 
 Decomp files: `btl/battle_effect.c`, `main/buff_model.c`, `main/efe.c`, `main/efe_table.c`, `main/effect_common.c`, `main/particle.c`.
 
-Ported 241, partial 0, missing 0.
+Ported 238, partial 0, missing 0.
 
 ## Field: movement, collision and camera
 
@@ -174,7 +174,7 @@ The fishing minigame.
 
 Decomp files: `fish/fish.c`, `fish/fish_model.c`, `main/fish.c`.
 
-Ported 95, partial 0, missing 0.
+Ported 94, partial 0, missing 0.
 
 ## Death and rebirth
 
@@ -210,7 +210,7 @@ Ported 41, partial 4, missing 60.
 
 | Function | Decomp | Status | What it does | Engine / note |
 |---|---|---|---|---|
-| `VSLoadSounds` | `main/sound.c:710` | missing | Loads the versus mode sounds. | `apps/game/src/versus/match/VersusArenaFight.cpp:17` |
+| `VSLoadSounds` | `main/sound.c:710` | missing | Loads the versus mode sounds. | `apps/game/src/versus/match/VersusArenaFight.cpp:19` |
 | `VS_setCameraOrbit` | `vs/vs_camera.c:179` | missing (cited in docs) | Versus camera that orbits according to the distance between fighters. | — |
 | `VS_setCameraYXZ` | `vs/vs_camera.c:221` | missing (cited in docs) | Versus camera that frames both fighters. | — |
 | `VS_setViewpointRotationFromEntity` | `vs/vs_camera.c:241` | missing (cited in docs) | Versus camera that turns with the focused fighter. | — |
@@ -257,8 +257,8 @@ Ported 41, partial 4, missing 60.
 | `VS_tickVersusModelScene` | `vs/vs_hud.c:1355` | missing (cited in docs) | Animates the versus sign. | — |
 | `VS_isVersusModelSceneFinished` | `vs/vs_hud.c:1401` | missing (cited in docs) | Tells whether the versus sign has finished. | — |
 | `VS_loadStageModels` | `vs/vs_hud.c:1410` | missing | Computes the curves of the result signs and loads their models. | `apps/game/src/arena_letters.hpp:27` |
-| `VS_addResultModelScene` | `vs/vs_hud.c:1445` | missing | Shows the victory sign of the winning versus player. | `apps/game/src/versus/match/VersusArenaFight.cpp:104` |
-| `VS_setVersusModelSceneTimer` | `vs/vs_hud.c:1549` | missing | Sets the timer of the versus sign scene. | `apps/game/src/versus/match/VersusArenaEnd.cpp:20` |
+| `VS_addResultModelScene` | `vs/vs_hud.c:1445` | missing | Shows the victory sign of the winning versus player. | `apps/game/src/versus/match/VersusArenaFight.cpp:99` |
+| `VS_setVersusModelSceneTimer` | `vs/vs_hud.c:1549` | missing | Sets the timer of the versus sign scene. | `apps/game/src/versus/match/VersusArenaEnd.cpp:21` |
 | `VS__setPostIntroPosition` | `vs/vs_intro.c:256` | missing (cited in docs) | Leaves the fighter in its final position after the versus introduction. | — |
 | `VS__tickIntroName` | `vs/vs_intro.c:540` | missing (cited in docs) | Shows the fighter's name during the versus introduction. | — |
 | `VS_startAttackAnimation` | `vs/vs_main.c:553` | missing (cited in docs) | Starts a move's animation and particles. | — |
@@ -268,7 +268,7 @@ Ported 41, partial 4, missing 60.
 | `VS_applyMoveResult` | `vs/vs_main.c:1151` | missing (cited in docs) | Applies the damage and effects of a move that hits in the versus. | — |
 | `VS_queueRandomMove` | `vs/vs_main.c:1735` | missing (cited in docs) | Randomly chooses move and target for the fighter's AI. | — |
 | `VS_loadVSAssets` | `vs/vs_scene.c:1147` | partial | Prepares the versus arena: music per stage, camera, lights and effects. | `apps/game/src/versus/match/VersusArena.cpp:1` · arena 0 with its camera, its lights and the effects; without the music per stage |
-| `VS_playVersusIntroSequence` | `vs/vs_scene.c:1558` | missing | Plays the versus's opening introduction. | `apps/game/src/versus/match/VersusArenaEnd.cpp:19` |
+| `VS_playVersusIntroSequence` | `vs/vs_scene.c:1558` | missing | Plays the versus's opening introduction. | `apps/game/src/versus/match/VersusArenaEnd.cpp:20` |
 | `VS_tickVersusIntro` | `vs/vs_scene.c:1618` | missing | Advances the versus introduction by states. | `apps/game/src/versus/match/VersusFlowInput.cpp:221` |
 | `VS_initializeCamera` | `vs/vs_scene.c:1851` | partial (cited in docs) | Places the versus arena's initial camera. | `apps/game/src/versus/match/VersusArena.cpp:55` · the cup's camera (game::tournament::MatchCamera); not measured against the versus one |
 | `VS__createPressStartToBeginBox` | `vs/vs_select.c:409` | missing (cited in docs) | Shows the prompt to press Start to begin. | — |
@@ -309,6 +309,6 @@ Ported 51, partial 0, missing 0.
 
 ## Outside the counts
 
-979 decomp functions are tied to the console (drawing, memory, disc reading, hardware sound, internal tables, debugging, copies of the battle code in other overlays) and do not count in any figure. `python3 packages/tooling/port_coverage.py --list` gives them with their reason (state `no-aplica`).
+983 decomp functions are tied to the console (drawing, memory, disc reading, hardware sound, internal tables, debugging, copies of the battle code in other overlays) and do not count in any figure. `python3 packages/tooling/port_coverage.py --list` gives them with their reason (state `no-aplica`).
 
 <!-- port-coverage:end -->

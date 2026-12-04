@@ -120,7 +120,7 @@ packages/game/battle/src/
 | `Fighter` | `moveScalePercent` (100) for VEL's movement multiplier | None: only Folder sets it, and 100 skips the scaling |
 | `BattleState` | `folder` (optional) | None: empty in Classic; not part of the checksum then |
 | `BattleRules` | optional `folder` group | None: Classic never reads it |
-| `mechanics/actions/fighter_actions.cpp` (`beginAttack`) | A commanded fighter's MP payment asks `BattleSystem::commandedMpCost` | None: the default is the original's `partnerMpCost` |
+| `mechanics/actions/FighterAttacks.cpp` (`beginAttack`) | A commanded fighter's MP payment asks `BattleSystem::commandedMpCost` | None: the default is the original's `partnerMpCost` |
 | `mechanics/attacks/attack_hits.cpp` (`releaseAttack`, bystanders) | Whom an attack reaches and touches asks `BattleSystem::reached` and `touches` | None: the defaults return `reachedBy` and `foes` as before |
 | `Battle::partnerMoveCost` | In a Folder battle, the Folder cost | None: Classic keeps the original's |
 | `core/checksum.cpp` | Hashes the whole Folder state (queues, active order and target, rest, hold, break length, movement scale) | None: only when `folder` is present |
