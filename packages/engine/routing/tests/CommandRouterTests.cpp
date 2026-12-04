@@ -50,6 +50,19 @@ public:
   ui::UiValue last;
 };
 
+class ScaleController {
+public:
+  static constexpr std::string_view Name = "scale";
+
+  static constexpr auto routes() {
+    return commands(on<TestCommand::Ping>(&ScaleController::scale, as<ValueOf<double>>));
+  }
+
+  void scale(double factor) { factors.push_back(factor); }
+
+  std::vector<double> factors;
+};
+
 struct Recorder final : RouteTrace {
   void routed(const ui::UiCommand& command, RouteOutcome outcome) override {
     seen.emplace_back(command.name, outcome);
@@ -125,6 +138,16 @@ TEST_CASE("a handler without a conversion gets the raw value, and every dispatch
   REQUIRE(trace.seen.size() == 2);
   CHECK(trace.seen[0] == std::pair<std::string, RouteOutcome>{"ping", RouteOutcome::Handled});
   CHECK(trace.seen[1].second == RouteOutcome::Unrouted);
+}
+
+TEST_CASE("a value of the handler's kind reaches it as is, and any other kind is invalid") {
+  CommandRouter router{TestCommandNames};
+  ScaleController scale;
+  REQUIRE(router.add(scale));
+  CHECK(router.dispatch(command("ping", 1.5)) == RouteOutcome::Handled);
+  CHECK(router.dispatch(command("ping", std::string{"1.5"})) == RouteOutcome::Invalid);
+  CHECK(router.dispatch(command("ping", true)) == RouteOutcome::Invalid);
+  CHECK(scale.factors == std::vector{1.5});
 }
 
 } // namespace
