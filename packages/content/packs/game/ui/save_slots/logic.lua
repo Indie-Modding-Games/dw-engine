@@ -258,6 +258,33 @@ local function first_item()
   return 1
 end
 
+-- The detail lines of a row with a save: its partner, mode and place, or what the slot is.
+local function entry_lines(row)
+  local state = field(row.entry, "state")
+  if state == "empty" then
+    return { t("save.slots.empty"), "" }
+  elseif state ~= "saved" then
+    return { t("save.slots." .. state), "" }
+  end
+  local parts = {}
+  local place = { named(row.entry, "map"), played(row.entry), field(row.entry, "updated") }
+  for _, part in ipairs(place) do
+    if part ~= "" then
+      table.insert(parts, part)
+    end
+  end
+  local lines = { partner_of(row.entry), table.concat(parts, "  ") }
+  local variant = mode_name(row.entry)
+  if variant ~= "" then
+    lines[1] = lines[1] .. "  -  " .. variant
+  end
+  -- An old autosave's short row label ("CONTINUE OLD 1") is named in full here.
+  if row.kind == "autosave" then
+    lines[1] = t("save.slots.autosave", { number = row.number }) .. "  " .. lines[1]
+  end
+  return lines
+end
+
 -- The box below the rows: what the focused row holds.
 local function refresh_detail(document)
   local item = current_item(document)
@@ -269,29 +296,7 @@ local function refresh_detail(document)
   local row = item ~= nil and rows[item] or nil
   local lines = { "", "" }
   if row ~= nil and row.entry ~= nil then
-    local state = field(row.entry, "state")
-    if state == "saved" then
-      local place = { named(row.entry, "map"), played(row.entry), field(row.entry, "updated") }
-      local parts = {}
-      for _, part in ipairs(place) do
-        if part ~= "" then
-          table.insert(parts, part)
-        end
-      end
-      lines = { partner_of(row.entry), table.concat(parts, "  ") }
-      local variant = mode_name(row.entry)
-      if variant ~= "" then
-        lines[1] = lines[1] .. "  -  " .. variant
-      end
-      -- An old autosave's short row label ("CONTINUE OLD 1") is named in full here.
-      if row.kind == "autosave" then
-        lines[1] = t("save.slots.autosave", { number = row.number }) .. "  " .. lines[1]
-      end
-    elseif state == "empty" then
-      lines[1] = t("save.slots.empty")
-    else
-      lines[1] = t("save.slots." .. state)
-    end
+    lines = entry_lines(row)
   elseif row ~= nil then
     lines[1] = t(mode() == "new" and "save.slots.original.in_use" or "save.slots.empty")
   end

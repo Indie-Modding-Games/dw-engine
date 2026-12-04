@@ -425,6 +425,48 @@ local function step_entries(document, ids, step)
   return true
 end
 
+-- The menu entry that has the focus, if any.
+local function focused_menu_entry(document)
+  local element = nil
+  for _, id in ipairs(entries.menu) do
+    if document:get(id):has_focus() then
+      element = document:get(id)
+    end
+  end
+  return element
+end
+
+-- A navigation step in the original layout: cancel goes back a view, and up and down are here.
+local function original_action(document, action)
+  if view == "boot" then
+    -- Start, confirm or a click goes on (runLandingScreen takes Start; confirm and the pointer
+    -- are this game's), and nothing else does.
+    if action == "menu" or action == "confirm" then
+      leave_boot(document)
+      return true
+    end
+    -- No entry to move to: nothing moves, so nothing sounds.
+    return action == "cancel"
+  end
+  if action == "cancel" or action == "menu" then
+    if view == "language" then
+      close_language(document)
+    elseif view ~= "menu" then
+      close_view(document)
+    end
+    return true
+  end
+  if action == "up" or action == "down" then
+    return step_entries(document, entries[view], action == "up" and -1 or 1)
+  end
+  if action == "confirm" and view == "menu" then
+    local element = focused_menu_entry(document)
+    -- A greyed entry takes the confirm (its sound plays, as the original's) and does nothing.
+    return element ~= nil and element:has_class("dimmed")
+  end
+  return false
+end
+
 -- Navigation steps arrive here first; returning true suppresses the default. In the modern layout
 -- cancel and menu do nothing (the player leaves with play or quit) and up and down are the
 -- structure's; in the original one cancel goes back a view, and up and down are here.
@@ -436,39 +478,7 @@ function on_action(document, action)
     return true
   end
   if original() then
-    if view == "boot" then
-      -- Start, confirm or a click goes on (runLandingScreen takes Start; confirm and the pointer
-      -- are this game's), and nothing else does.
-      if action == "menu" or action == "confirm" then
-        leave_boot(document)
-        return true
-      end
-      -- No entry to move to: nothing moves, so nothing sounds.
-      return action == "cancel"
-    end
-    if action == "cancel" or action == "menu" then
-      if view == "language" then
-        close_language(document)
-      elseif view ~= "menu" then
-        close_view(document)
-      end
-      return true
-    end
-    if action == "up" or action == "down" then
-      return step_entries(document, entries[view], action == "up" and -1 or 1)
-    end
-    if action == "confirm" and view == "menu" then
-      local element = nil
-      for _, id in ipairs(entries.menu) do
-        if document:get(id):has_focus() then
-          element = document:get(id)
-        end
-      end
-      -- A greyed entry takes the confirm (its sound plays, as the original's) and does nothing.
-      return element ~= nil and element:has_class("dimmed")
-    end
-  elseif action == "cancel" or action == "menu" then
-    return true
+    return original_action(document, action)
   end
-  return false
+  return action == "cancel" or action == "menu"
 end
