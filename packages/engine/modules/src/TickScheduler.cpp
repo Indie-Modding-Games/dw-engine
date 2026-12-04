@@ -46,9 +46,7 @@ void TickScheduler::run(TickPhase phase) {
   for (FeatureLifecycle* feature : features_) {
     feature->onTick(phase);
   }
-  if (phase == TickPhase::Events) {
-    events_->drain();
-  }
+  events_->drain();
 }
 
 } // namespace dwe::modules

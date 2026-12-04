@@ -144,11 +144,11 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
       scenes.screenClosed();
     }
   }
-  if (deathScene_ && death_->takeSceneOver()) {
+  if (deathScene_ && std::exchange(ended_.death, false)) {
     deathScene_ = false;
     scenes.partnerSceneFinished();
   }
-  if (curlingScene_ && curling_->takeOver()) {
+  if (curlingScene_ && std::exchange(ended_.curling, false)) {
     curlingScene_ = false;
     scenes.partnerSceneFinished();
   }
@@ -156,7 +156,7 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
     bossScene_ = false;
     scenes.partnerSceneFinished();
   }
-  if (endingScene_ && ending_->takeOver()) {
+  if (endingScene_ && std::exchange(ended_.ending, false)) {
     endingScene_ = false;
     scenes.partnerSceneFinished();
   }
@@ -169,6 +169,7 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
     // end (KAR_finishMatch sets SOME_SCRIPT_SYNC_BIT).
     if (partner->scene == game::story::PartnerScene::Curling && curling_ != nullptr &&
         curling_->start(scene)) {
+      ended_.curling = false;
       curlingScene_ = true;
       return;
     }
@@ -182,6 +183,7 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
     // partner.c: callDigimonRoutine 6 gives the player its ending tick (tamerTickEnding), which
     // sets SOME_SCRIPT_SYNC_BIT once endi.c's scene is over.
     if (ending_ != nullptr && ending_->play(partner->scene)) {
+      ended_.ending = false;
       endingScene_ = true;
       return;
     }
@@ -192,6 +194,20 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
                    "for it yet, over at once",
                    static_cast<int>(partner->scene));
     scenes.partnerSceneFinished();
+  }
+}
+
+void StorySceneGlue::onEvent(const PartnerSceneEnded& event) {
+  switch (event.scene) {
+  case PartnerSceneKind::Death:
+    ended_.death = true;
+    break;
+  case PartnerSceneKind::Curling:
+    ended_.curling = true;
+    break;
+  case PartnerSceneKind::Ending:
+    ended_.ending = true;
+    break;
   }
 }
 

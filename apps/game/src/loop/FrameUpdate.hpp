@@ -4,6 +4,7 @@
 
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
@@ -42,19 +43,34 @@ public:
     FrameClock& clock;
     Autotest* autotest;
     RemoteControl* control;
+    modules::EventBus& events;
   };
 
-  FrameUpdate(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {}
+  FrameUpdate(const Deps& deps, FrameState& state);
+  ~FrameUpdate();
+  FrameUpdate(const FrameUpdate&) = delete;
+  FrameUpdate& operator=(const FrameUpdate&) = delete;
+  FrameUpdate(FrameUpdate&&) = delete;
+  FrameUpdate& operator=(FrameUpdate&&) = delete;
 
   void update();
+  // The game's exit the player chose, kept until the next update ends the game.
+  void onEvent(const GameExitChosen& event);
 
 private:
   void endGames();
   void updateGame();
   void updatePlay(PlaySession& play);
 
+  // The exits chosen since the last update (GameExitChosen).
+  struct Exits {
+    bool toTitle = false;
+    bool quit = false;
+  };
+
   Deps deps_;
   FrameState& state_;
+  Exits exits_;
 };
 
 } // namespace dwe::app

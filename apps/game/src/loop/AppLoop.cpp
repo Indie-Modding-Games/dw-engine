@@ -89,6 +89,7 @@ void AppLoop::runTicks() {
 
 void AppLoop::present() {
   platform::Platform& platform = *core_.platform;
+  game_.composition->modules().scheduler.present();
   output_->update.update();
   phases_.mark(FramePhases::Update, platform.nowSeconds());
   output_->ui.update();

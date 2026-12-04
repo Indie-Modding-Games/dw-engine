@@ -31,6 +31,15 @@ public:
          }});
   }
 
+  // Takes the handler off every event type it subscribed to: a feature that ends before the bus
+  // (a game's) calls it as it goes, never while the bus drains.
+  template <class Handler>
+  void unsubscribe(Handler& handler) {
+    for (Slot& slot : slots_) {
+      slot.queue->forget(&handler);
+    }
+  }
+
   // An event nobody subscribed to is dropped.
   template <class Event>
   void publish(Event event) {
@@ -57,6 +66,7 @@ private:
     virtual std::size_t deliver(std::size_t budget) = 0;
     [[nodiscard]] virtual std::size_t size() const = 0;
     virtual void clear() = 0;
+    virtual void forget(const void* handler) = 0;
   };
 
   template <class Event>
@@ -85,6 +95,11 @@ private:
     }
     [[nodiscard]] std::size_t size() const override { return pending.size(); }
     void clear() override { pending.clear(); }
+    void forget(const void* handler) override {
+      std::erase_if(subscribers, [handler](const Subscriber<Event>& subscriber) {
+        return subscriber.handler == handler;
+      });
+    }
 
     std::vector<Subscriber<Event>> subscribers;
     std::vector<Event> pending;

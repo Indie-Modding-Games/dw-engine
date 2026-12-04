@@ -25,7 +25,7 @@ std::int32_t playerBones(const assets::DigimonTable* species) {
 
 EndingScene::EndingScene(const EndingSceneDesc& desc)
     : session_(desc.session), scene_(desc.scene), frameSeconds_(desc.frameSeconds),
-      effects_(playerBones(desc.species), FieldEffectsSeed) {}
+      effects_(playerBones(desc.species), FieldEffectsSeed), events_(desc.events) {}
 
 bool EndingScene::play(game::story::PartnerScene scene) {
   if (scene != game::story::PartnerScene::Ending || scene_ == nullptr) {
@@ -37,7 +37,6 @@ bool EndingScene::play(game::story::PartnerScene scene) {
   core::logDebug("[port:ending] tamerTickEnding (tamer.c:1687): ENDI_tickEnding starts");
   effects_.start();
   running_ = true;
-  over_ = false;
   pendingSeconds_ = 0.0;
   playSounds();
   show();
@@ -61,7 +60,7 @@ void EndingScene::step() {
   if (effects_.over()) {
     core::logDebug("[port:ending] tamerTickEnding (tamer.c:1692): over, the story's sync bit");
     running_ = false;
-    over_ = true;
+    publishOn(events_, PartnerSceneEnded{.scene = PartnerSceneKind::Ending});
     return;
   }
   const EndingSparkPlacer placer = [this](std::int32_t bone, OriginalPoint offset,

@@ -11,7 +11,7 @@
 
 #include "battle/screen/BattleScreen.hpp"
 #include "boss_arrival_scene.hpp"
-#include "shop/shops/CardShopScreen.hpp"
+#include "coop/trades/TradeScreen.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "death_scene.hpp"
 #include "discard_screen.hpp"
@@ -19,9 +19,11 @@
 #include "ending_scene.hpp"
 #include "field_scene.hpp"
 #include "jukebox/music/JukeboxScreen.hpp"
-#include "shop/shops/MeritShopScreen.hpp"
 #include "money_box_screen.hpp"
+#include "play/PlayEvents.hpp"
 #include "save_machine.hpp"
+#include "shop/shops/CardShopScreen.hpp"
+#include "shop/shops/MeritShopScreen.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "story_gym.hpp"
 #include "story_item_keeper.hpp"
@@ -29,7 +31,6 @@
 #include "story_shop.hpp"
 #include "story_tournament.hpp"
 #include "tournament_schedule_screen.hpp"
-#include "coop/trades/TradeScreen.hpp"
 
 namespace dwe::render {
 class MapDepthLayers;
@@ -49,6 +50,8 @@ class StorySceneGlue {
 public:
   void update(session::StoryScenes& scenes, BattleScreen& battle,
               const assets::DigimonTable* species, FieldScene& scene);
+  // A partner scene's end, kept until the next update reads it while the story waits on it.
+  void onEvent(const PartnerSceneEnded& event);
   // The shop the story's Shop screen opens.
   void attachShop(session::ShopCounter* shop) { shop_.attach(shop); }
   // The item keeper the story's ItemKeeper screen opens.
@@ -178,6 +181,13 @@ private:
   EndingScene* ending_ = nullptr;
   // Whether the story waits on the ending.
   bool endingScene_ = false;
+  // The partner scenes that ended since the update last read them (PartnerSceneEnded).
+  struct ScenesEnded {
+    bool death = false;
+    bool curling = false;
+    bool ending = false;
+  };
+  ScenesEnded ended_;
   StoryNaming naming_;
   SaveMachine* saveMachine_ = nullptr;
   // Whether the story waits on the save machine.

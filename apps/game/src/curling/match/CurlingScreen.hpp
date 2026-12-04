@@ -10,6 +10,7 @@
 
 #include "CurlingHud.hpp"
 #include "CurlingStage.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::input {
 class InputState;
@@ -26,8 +27,9 @@ class FieldScene;
 class CurlingScreen {
 public:
   // The adapter, the session, the UI and the sound (nullptr: silent) must outlive this object.
+  // events: where the match's end is published (PartnerSceneEnded); nullptr publishes nothing.
   CurlingScreen(session::CurlingAdapter& curling, session::GameSession& session, ui::Ui& ui,
-                game::story::SoundPort* sound);
+                game::story::SoundPort* sound, modules::EventBus* events);
 
   // KAR_start: a match from the start. False when there is none to play (no rules), logged.
   bool start(FieldScene& scene);
@@ -36,8 +38,6 @@ public:
   void press(const input::InputState& input);
   // One logic tick.
   void tick(FieldScene& scene, double seconds);
-  // Whether a match ended since the last call (its result is written for the story).
-  bool takeOver();
 
 private:
   void frame(FieldScene& scene);
@@ -52,8 +52,8 @@ private:
   std::optional<std::int64_t> rolling_;
   CurlingStage stage_;
   CurlingHud hud_;
+  modules::EventBus* events_;
   bool running_ = false;
-  bool over_ = false;
   double frameSeconds_ = 0.0;
   // What the buttons did since the last match frame.
   game::curling::CurlingButtons buttons_;

@@ -19,8 +19,9 @@ constexpr double CurlingFrameSeconds = 1.0 / 20.0;
 } // namespace
 
 CurlingScreen::CurlingScreen(session::CurlingAdapter& curling, session::GameSession& session,
-                             ui::Ui& ui, game::story::SoundPort* sound)
-    : curling_{&curling}, session_{&session}, sound_{sound}, stage_{curling}, hud_{ui} {}
+                             ui::Ui& ui, game::story::SoundPort* sound, modules::EventBus* events)
+    : curling_{&curling}, session_{&session}, sound_{sound}, stage_{curling}, hud_{ui},
+      events_{events} {}
 
 bool CurlingScreen::start(FieldScene& scene) {
   if (auto begun = curling_->begin(*session_); !begun) {
@@ -29,7 +30,6 @@ bool CurlingScreen::start(FieldScene& scene) {
     return false;
   }
   running_ = true;
-  over_ = false;
   frameSeconds_ = 0.0;
   buttons_ = {};
   hud_.open();
@@ -62,10 +62,6 @@ void CurlingScreen::tick(FieldScene& scene, double seconds) {
     frameSeconds_ -= CurlingFrameSeconds;
     frame(scene);
   }
-}
-
-bool CurlingScreen::takeOver() {
-  return std::exchange(over_, false);
 }
 
 void CurlingScreen::frame(FieldScene& scene) {
@@ -127,7 +123,7 @@ void CurlingScreen::end(FieldScene& scene) {
   if (auto result = curling_->finish(); !result) {
     core::logWarning("[port:curling] KAR_finishMatch (kar.c:945): {}", result.error().message);
   }
-  over_ = true;
+  publishOn(events_, PartnerSceneEnded{.scene = PartnerSceneKind::Curling});
 }
 
 } // namespace dwe::app

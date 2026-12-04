@@ -23,6 +23,7 @@
 
 #include "death_effects.hpp"
 #include "field_scene.hpp"
+#include "play/PlayEvents.hpp"
 #include "scene_sounds.hpp"
 
 namespace dwe::app {
@@ -45,6 +46,8 @@ struct DeathSceneDesc {
   // The map's fishing, which stops while a death's scene runs and comes back once it, and the
   // rebirth, end (partnerTickDying, partnerTickDying2); nullptr for none.
   session::FishingAdapter* fishing = nullptr;
+  // Where a story's death scene's end is published (PartnerSceneEnded); nullptr publishes nothing.
+  modules::EventBus* events = nullptr;
 };
 
 // Whether the player stays on the wake map this tick: from a lost life's or a death's scene until
@@ -93,7 +96,6 @@ public:
   bool play(game::story::PartnerScene scene);
   // Whether the scene the story waits on is over, once. A death's is over when the partner is gone,
   // and the scene waits on black for the rebirth.
-  [[nodiscard]] bool takeSceneOver() { return std::exchange(sceneOver_, false); }
 
 private:
   enum class Phase : std::uint8_t {
@@ -187,7 +189,7 @@ private:
   std::int32_t waitFrames_ = 0;
   // Whether the scene is one the story asked for, and whether the story's wait on it is over.
   bool storyScene_ = false;
-  bool sceneOver_ = false;
+  modules::EventBus* events_;
   screens::LivesBox livesBox_;
   // The death's and the rebirth's effects, with their own rand() state for each scene.
   DeathEffects effects_;

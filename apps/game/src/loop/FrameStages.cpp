@@ -60,7 +60,8 @@ FrameUpdate::Deps updateDeps(AppCore& core, AppGame& game, const FrameLoop& loop
           .frameStats = loop.frameStats,
           .clock = game.clock,
           .autotest = core.tools.autotest.get(),
-          .control = loop.control};
+          .control = loop.control,
+          .events = game.composition->modules().events};
 }
 
 FramePresenter::Deps presenterDeps(AppCore& core, AppGame& game) {

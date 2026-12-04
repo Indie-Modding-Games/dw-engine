@@ -105,7 +105,7 @@ const char* phaseName(std::uint8_t phase) {
 DeathScene::DeathScene(const DeathSceneDesc& desc)
     : session_(desc.session), fishing_(desc.fishing), scene_(desc.scene), ui_(desc.ui),
       species_(desc.species), story_(desc.story), scenes_(desc.scenes),
-      transition_(desc.transition) {}
+      transition_(desc.transition), events_(desc.events) {}
 
 std::vector<PartnerEvent> DeathScene::take(std::span<const PartnerEvent> events) {
   if (!session_->partnerRules().life.scenes || transition_.frameSeconds <= 0.0F) {
@@ -698,7 +698,7 @@ void DeathScene::stepDissolve() {
     // partnerTickDying ends: the story's death script runs on the wake map (the egg box) and asks
     // for the rebirth (partnerTickDying2); the partner stays gone on black until then.
     core::logDebug("[port:death] DOOA_tick (dooa.c:1699): the death is over, the story goes on");
-    sceneOver_ = true;
+    publishOn(events_, PartnerSceneEnded{.scene = PartnerSceneKind::Death});
     setPhase(Phase::AwaitRebirth);
     return;
   }
@@ -833,7 +833,9 @@ void DeathScene::finish() {
     fishing_->setFishingEnabled();
   }
   setPhase(Phase::Idle);
-  sceneOver_ = sceneOver_ || storyScene_;
+  if (storyScene_) {
+    publishOn(events_, PartnerSceneEnded{.scene = PartnerSceneKind::Death});
+  }
   storyScene_ = false;
 }
 

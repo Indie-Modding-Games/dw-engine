@@ -2,9 +2,12 @@
 
 #include <dwe/core/log.hpp>
 
+#include <utility>
+
 #include "coop/hud/CoopHud.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "core/ui/UiShell.hpp"
+#include "dev/control/RemoteControl.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
@@ -13,9 +16,24 @@
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/PlatformShell.hpp"
-#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
+
+FrameUpdate::FrameUpdate(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
+  deps_.events.subscribe<GameExitChosen>(*this);
+}
+
+FrameUpdate::~FrameUpdate() {
+  deps_.events.unsubscribe(*this);
+}
+
+void FrameUpdate::onEvent(const GameExitChosen& event) {
+  if (event.exit == GameExit::ToTitle) {
+    exits_.toTitle = true;
+  } else {
+    exits_.quit = true;
+  }
+}
 
 void FrameUpdate::update() {
   endGames();
@@ -24,7 +42,8 @@ void FrameUpdate::update() {
 }
 
 void FrameUpdate::endGames() {
-  if (deps_.flow.playing() != nullptr && deps_.flow.playing()->takeToTitle()) {
+  const Exits exits = std::exchange(exits_, {});
+  if (deps_.flow.playing() != nullptr && exits.toTitle) {
     // As the original after its ending (main.c: main): the game is torn down whole and the title
     // screen comes back.
     core::logDebug("[port:save] main (main.c:3522-3527): back to the title screen");
@@ -34,7 +53,7 @@ void FrameUpdate::endGames() {
     deps_.title.showBoot();
   }
   deps_.coop.rooms().leaveIfHostLeft();
-  if (deps_.flow.playing() != nullptr && deps_.flow.playing()->takeQuitGame()) {
+  if (deps_.flow.playing() != nullptr && exits.quit) {
     // The pause menu's quit, confirmed: the game is saved (quickSave, in its handler) and this
     // closes the window, as the title screen's quit does.
     core::logInfo("game: the player saved and quit from the pause menu");

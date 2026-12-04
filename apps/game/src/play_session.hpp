@@ -460,14 +460,6 @@ public:
     return game_.session->save(slot);
   }
 
-  // Whether the player chose to go back to the title screen, once (apps/docs/architecture/
-  // save-and-load.md, 3.8).
-  [[nodiscard]] bool takeToTitle() { return std::exchange(toTitle_, false); }
-
-  // Whether the player chose to save and quit the game from the pause menu, once: the app closes
-  // the window when it takes it.
-  [[nodiscard]] bool takeQuitGame() { return std::exchange(quitGame_, false); }
-
   // Whether the co-op room started this game (PlayStart::coop): only such a game joins the room.
   [[nodiscard]] bool coopGame() const { return coopGame_; }
   // Whether this is a co-op guest's game: the host's world in memory, never saved; its save
@@ -805,10 +797,8 @@ private:
   bool fieldRunning_ = false;
   // Whether the dialog on screen asks to go back to the title screen.
   bool toTitleAsked_ = false;
-  bool toTitle_ = false;
   // Whether the dialog on screen asks to save and quit the game.
   bool quitAsked_ = false;
-  bool quitGame_ = false;
   // PlayStart::coop and PlayStart::coopGuest of the start that built this game.
   bool coopGame_ = false;
   bool coopGuest_ = false;

@@ -452,11 +452,13 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                    .transition = scene_->field().rules().transition,
                    .ui = context.ui,
                    .species = species_.table(),
-                   .fishing = game_.systems.fishing}),
+                   .fishing = game_.systems.fishing,
+                   .events = &context.composition->modules().events}),
       endingScene_({.session = game_.session.get(),
                     .scene = scene_.get(),
                     .species = species_.table(),
-                    .frameSeconds = scene_->field().rules().transition.frameSeconds}),
+                    .frameSeconds = scene_->field().rules().transition.frameSeconds,
+                    .events = &context.composition->modules().events}),
       eggBoxScreen_(*game_.session, *context.ui),
       shopJobRules_({.ui = context.ui,
                      .job = game_.systems.shopJob,
@@ -522,7 +524,8 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
       praiseScold_(*game_.session, *context.ui),
       fishingScreen_(*game_.systems.fishing, *game_.systems.inventory, *game_.session, *context.ui,
                      game_.session->sound(), game_.systems.story),
-      curlingScreen_(*game_.systems.curling, *game_.session, *context.ui, game_.session->sound()) {
+      curlingScreen_(*game_.systems.curling, *game_.session, *context.ui, game_.session->sound(),
+                     &context.composition->modules().events) {
   session::GameSession& session = *game_.session;
   if (game_.systems.story != nullptr) {
     storyTextbox_.emplace(*context.ui, *game_.systems.story, session);
@@ -548,6 +551,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   storyScenes_.attachBossArrival(&bossArrival_);
   storyScenes_.attachDeath(&deathScene_);
   storyScenes_.attachEnding(&endingScene_);
+  composition_.modules().events.subscribe<PartnerSceneEnded>(storyScenes_);
   storyScenes_.attachEggBox(&eggBoxScreen_);
   storyScenes_.attachShopHaggle(&shopHaggleScreen_);
   shopJobRules_.setClosed([this] { shopHaggleScreen_.refocus(); });
@@ -730,6 +734,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
 }
 
 PlaySession::~PlaySession() {
+  composition_.modules().events.unsubscribe(storyScenes_);
   removeSharedTargets();
   storyScenes_.attachBirdTransport(nullptr);
   composition_.session().end();
@@ -900,8 +905,8 @@ void PlaySession::pressWorldMap(const input::InputState& input, bool canOpen) {
 }
 
 void PlaySession::pressItemKeeper(const input::InputState& input) {
-  // The shop job's rules (shop_job/job/ShopJobRulesPanel.hpp): help while the job's bar shows, over the field
-  // or the counter, never over another menu.
+  // The shop job's rules (shop_job/job/ShopJobRulesPanel.hpp): help while the job's bar shows, over
+  // the field or the counter, never over another menu.
   const bool jobRuns = publishedShopJob_.has_value() && publishedShopJob_->shown;
   shopJobRules_.press(input.wasPressed(HelpAction), input.wasPressed(SettingsAction),
                       jobRuns && (shopHaggleScreen_.open() || !context_.ui->hasModal()));
@@ -1759,7 +1764,9 @@ bool PlaySession::answerDialog(const ui::UiValue& answer) {
     const bool* yes = std::get_if<bool>(&answer);
     context_.ui->hide(DialogDocument);
     toTitleAsked_ = false;
-    toTitle_ = yes != nullptr && *yes;
+    if (yes != nullptr && *yes) {
+      composition_.modules().events.publish(GameExitChosen{.exit = GameExit::ToTitle});
+    }
     return true;
   }
   if (quitAsked_) {
@@ -1770,7 +1777,7 @@ bool PlaySession::answerDialog(const ui::UiValue& answer) {
     // notice and the game goes on, so no progress is lost quietly. A co-op guest's game has nothing
     // of its own to save: yes closes it.
     if (yes != nullptr && *yes && (coopGuest_ || quickSave())) {
-      quitGame_ = true;
+      composition_.modules().events.publish(GameExitChosen{.exit = GameExit::Quit});
     }
     return true;
   }

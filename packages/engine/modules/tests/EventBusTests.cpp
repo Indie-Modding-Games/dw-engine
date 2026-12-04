@@ -91,6 +91,22 @@ TEST_CASE("a subscriber that keeps publishing what it receives does not hang the
   CHECK(bus.pending() == 0);
 }
 
+TEST_CASE("a handler taken off the bus gets no more events, the others still do") {
+  EventBus bus;
+  Log log;
+  Listener field{.log = &log, .name = "field"};
+  Listener story{.log = &log, .name = "story"};
+  bus.subscribe<MapEntered>(field);
+  bus.subscribe<MapEntered>(story);
+  bus.subscribe<BattleEnded>(story);
+  bus.unsubscribe(story);
+  bus.publish(MapEntered{.map = "file_city"});
+  bus.publish(BattleEnded{.winner = 2});
+  bus.drain();
+  CHECK(log.lines == std::vector<std::string>{"field map file_city"});
+  CHECK(bus.pending() == 0);
+}
+
 TEST_CASE("an event nobody subscribed to is dropped") {
   EventBus bus;
   bus.publish(MapEntered{.map = "nowhere"});
