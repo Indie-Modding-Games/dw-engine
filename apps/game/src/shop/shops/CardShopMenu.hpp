@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "bulk_amount.hpp"
-#include "discard_screen.hpp"
+#include "inventory/bag/DiscardScreen.hpp"
 
 namespace dwe::app {
 

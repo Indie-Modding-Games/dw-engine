@@ -242,7 +242,7 @@ podría abrirse sobre el campo: sin combate ni fundido (`tamer.c: 517-528`). Al 
    frames del original, con la curva
    escalonada de `fade.c` (el paso es `160 / (frames + 1)`, el mismo cálculo que da el 7 del cambio de mapa). En el
    último frame, `GameSession::fallAsleep` (el reloj salta a la mañana; ya existía). Lo lleva `SleepScreen`
-   (`apps/game/src/sleep_screen.cpp`); el reloj espera, el campo sigue sin el jugador y el menú de pausa no se abre
+   (`apps/game/src/sleep/sleep/`, con `SleepRun` y `SleepField`); el reloj espera, el campo sigue sin el jugador y el menú de pausa no se abre
    encima.
 2. Si la partida tiene ranura, `sleep_menu`: «Dormir» / «Guardar y dormir». Cancelar no hace nada, como el original.
    Sin ranura no sale nada.
@@ -260,7 +260,7 @@ mensaje, como el original; el aviso de autoguardado, si salta, es aparte.
 
 ### 3.7 Máquina de guardado y fin del juego
 
-`SaveMachine` (`apps/game/src/save_machine.cpp`) abre la máquina cuando el guion de la casa del anciano llama a la
+`SaveMachine` (`apps/game/src/save/machine/SaveMachine.cpp`) abre la máquina cuando el guion de la casa del anciano llama a la
 rutina 48 (`StorySceneGlue`; el guion sigue al cerrarse) o con la ayuda de depuración `save_machine("")`. Sus menús
 son los de `main_menu.c: openSaveMachine` y `tickMainMenu` 0x3C a 0x46, en `SaveMachineFlow`
 (`save_machine_flow.{hpp,cpp}`, sin interfaz):

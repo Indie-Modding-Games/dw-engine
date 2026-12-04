@@ -7,7 +7,7 @@
 
 #include <string_view>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {

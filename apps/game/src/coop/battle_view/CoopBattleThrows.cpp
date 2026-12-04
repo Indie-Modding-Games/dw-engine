@@ -6,7 +6,7 @@
 #include "bag_slots.hpp"
 #include "battle/screen/BattleScreenCommands.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
-#include "partner_menu.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
 

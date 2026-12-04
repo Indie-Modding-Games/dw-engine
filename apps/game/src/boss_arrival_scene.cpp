@@ -18,7 +18,7 @@
 #include <utility>
 #include <vector>
 
-#include "evolution_effects.hpp"
+#include "evolution/scene/EvolutionEffects.hpp"
 #include "field_scene.hpp"
 #include "scene_prims.hpp"
 
@@ -253,10 +253,14 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
       const auto grey = WireGreyMin + static_cast<std::int32_t>(
                                           wireRandom_.next() %
                                           static_cast<std::uint32_t>(WireGreyMax - WireGreyMin));
-      addWiredFaces(std::span{first, last}, arrival_.solidShares(), grey, frame,
-                    scene_->whiteTexture(), wired, [this](const BodyFace& face) {
-                      return glm::vec4{scene_->modelLight(face.normal), 1.0F};
-                    });
+      addWiredFaces(std::span{first, last},
+                    {.share = arrival_.solidShares(),
+                     .grey = grey,
+                     .shade =
+                         [this](const BodyFace& face) {
+                           return glm::vec4{scene_->modelLight(face.normal), 1.0F};
+                         }},
+                    frame, scene_->whiteTexture(), wired);
       first = last;
     }
     std::vector<ScenePrim> sorted = sortedPrims(std::move(wired));

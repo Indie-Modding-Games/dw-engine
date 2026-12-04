@@ -18,7 +18,7 @@
 #include <string_view>
 #include <vector>
 
-#include "evolution_effects.hpp"
+#include "evolution/scene/EvolutionEffects.hpp"
 #include "field_scene.hpp"
 
 // The battle's world objects over the fighters besides their statuses (battle_effect.c), as the

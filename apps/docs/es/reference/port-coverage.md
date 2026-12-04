@@ -50,7 +50,7 @@ una partida normal:
   ([field](../modules/game/field.md#posiciones)).
 - **Escenas del compañero sin escena propia:** la rutina 5 del compañero (la de la apertura, que solo llama el guion
   de la sala de depuración) acaba al momento; una pantalla de rutina que la app no tiene se cierra al momento y lo dice el log
-  (`apps/game/src/story_scene_glue.cpp`).
+  (`apps/game/src/story/scenes/StorySceneGlue.cpp`).
 - **Año de 31 días al entrenar:** el original avanza el día con un año de 31 días tras entrenar; el motor usa el
   reloj, de 30. Decidido así ([partner](../modules/game/partner.md#paridad-con-el-original)).
 

@@ -1,0 +1,285 @@
+#include "play/session/PlayHudMarks.hpp"
+
+#include <dwe/assets/digimon_table.hpp>
+#include <dwe/assets/map_document.hpp>
+#include <dwe/core/error.hpp>
+#include <dwe/game/battle/combatant.hpp>
+#include <dwe/screens/partner_status_view.hpp>
+#include <dwe/screens/screen_settings.hpp>
+#include <dwe/session/battle_adapter.hpp>
+#include <dwe/session/cards_adapter.hpp>
+#include <dwe/session/evolution_adapter.hpp>
+#include <dwe/session/field_facts.hpp>
+#include <dwe/session/game_session.hpp>
+#include <dwe/session/inventory_adapter.hpp>
+#include <dwe/session/shop_job_adapter.hpp>
+#include <dwe/session/story_adapter.hpp>
+#include <dwe/session/story_game_orders.hpp>
+#include <dwe/session/story_scenes.hpp>
+#include <dwe/ui/minimap.hpp>
+#include <dwe/ui/ui.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <set>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "Composition.hpp"
+#include "battle_ground.hpp"
+#include "boss_arrival_scene.hpp"
+#include "chart_requirements.hpp"
+#include "condition_point.hpp"
+#include "coop/trades/BulkTrades.hpp"
+#include "coop/world/CoopContacts.hpp"
+#include "core/settings/UserSettings.hpp"
+#include "curling/match/CurlingScreen.hpp"
+#include "danger_alert.hpp"
+#include "evolution/scene/EvolutionScene.hpp"
+#include "evolution_notice.hpp"
+#include "field_care.hpp"
+#include "field_scene.hpp"
+#include "field_story_props.hpp"
+#include "fishing/fishing/FishingScreen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
+#include "jukebox/music/JukeboxScreen.hpp"
+#include "minimap_enemies.hpp"
+#include "minimap_items.hpp"
+#include "minimap_setting.hpp"
+#include "partner_set_command.hpp"
+#include "play/BattleStart.hpp"
+#include "play/RulesetSpecies.hpp"
+#include "play/session/PlayChoices.hpp"
+#include "play/session/PlayContext.hpp"
+#include "play/session/PlayParts.hpp"
+#include "play/session/PlayQueries.hpp"
+#include "save_indicator.hpp"
+#include "session_start.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "shop_job/job/ShopJobRulesPanel.hpp"
+#include "shop_job_bar.hpp"
+#include "story/scenes/StoryFieldLink.hpp"
+#include "story/text/StoryTextbox.hpp"
+#include "story_map_edits.hpp"
+#include "story_set_command.hpp"
+#include "tournament/bracket/TournamentScheduleScreen.hpp"
+#include "world_map_screen.hpp"
+
+namespace dwe::app::playing {
+
+namespace {
+
+// The danger alert's mark hangs this far over the top of the wild one's species height.
+constexpr float DangerMarkLift = 30.0F;
+
+// How often a free field's snapshot is taken again, in real seconds.
+constexpr double SnapshotSeconds = 5.0;
+
+} // namespace
+
+void publishEvolutionNotice(PlayParts& parts, double frameSeconds) {
+  const ruleset::GameTime now = parts.core.game.session->clock().time();
+  const std::int64_t day = (static_cast<std::int64_t>(now.year) * 1000) + now.day;
+  const std::int64_t hour = (day * ruleset::HoursPerDay) + now.hour;
+  if (parts.rules.evolutionTimerInfo && parts.flags.fieldRunning &&
+      parts.notices.lifeCheckedHour != hour) {
+    parts.notices.lifeCheckedHour = hour;
+    parts.notices.lifeShort = playing::partnerLifeShort(parts);
+  }
+  parts.notices.lifeWarning.update(parts.rules.evolutionTimerInfo, parts.notices.lifeShort, day,
+                                   parts.flags.fieldRunning, frameSeconds);
+  parts.notices.evolutionNotice->update(parts.story.evolutionScene.cancelPrompt(),
+                                        parts.flags.fieldRunning &&
+                                            parts.notices.lifeWarning.shown());
+}
+
+bool partnerLifeShort(const PlayParts& parts) {
+  const session::GameSession& session = *parts.core.game.session;
+  const session::PartnerView view = session.partnerView();
+  if (!view.alive) {
+    return false;
+  }
+  std::optional<std::int32_t> check;
+  if (const auto* evolution = parts.core.game.systems.evolution != nullptr
+                                  ? parts.core.game.systems.evolution->evolution()
+                                  : nullptr;
+      evolution != nullptr) {
+    if (const auto form = evolution->tables().find(session.partner().state().species)) {
+      check = evolution->checkHoursFor(*form);
+    }
+  }
+  return screens::lifeIsShort(view.lifetimeHoursLeft,
+                              screens::evolutionHoursLeft(view.evolutionHours, check));
+}
+
+// The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they
+// change.
+std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
+  if (!parts.hud.minimapEnemies || parts.core.scene == nullptr) {
+    return {};
+  }
+  const game::story::StoryRunner* runner =
+      parts.core.game.systems.story != nullptr ? parts.core.game.systems.story->runner() : nullptr;
+  const std::set<std::int32_t>& fighting =
+      parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
+  const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
+  return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->map().npcs, fighting,
+                        [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
+}
+
+void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::DigimonTable* species) {
+  DangerMarks marks{};
+  if (parts.hud.minimapEnemies && parts.core.scene != nullptr && fieldRunning &&
+      parts.core.game.session->playing() &&
+      parts.core.context.userSettings->dangerAlert.value_or(true)) {
+    const game::story::StoryRunner* runner = parts.core.game.systems.story != nullptr
+                                                 ? parts.core.game.systems.story->runner()
+                                                 : nullptr;
+    const std::set<std::int32_t>& wild = parts.hud.minimapEnemies->wildSectionsOf(
+        runner != nullptr ? runner->mapScript() : std::nullopt);
+    const FieldScene& fieldScene = *parts.core.scene;
+    marks = dangerMarksOf(
+        true, fieldScene.map().npcs, wild, strengthOf(parts.core.game.session->partnerView()),
+        [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
+          std::optional<glm::vec3> at = fieldScene.field().npcs().positionAt(slot);
+          if (!at) {
+            return std::nullopt;
+          }
+          const assets::DigimonRow* row =
+              species != nullptr && npc.digimon ? species->find(*npc.digimon) : nullptr;
+          at->y += (row != nullptr ? static_cast<float>(row->height) : 0.0F) + DangerMarkLift;
+          const std::optional<glm::vec2> fraction = fieldScene.worldToWindowFraction(*at);
+          if (!fraction) {
+            return std::nullopt;
+          }
+          return screens::WindowFraction{.x = fraction->x, .y = fraction->y};
+        });
+  }
+  if (parts.hud.publishedDanger == marks) {
+    return;
+  }
+  screens::publish(*parts.core.context.ui, settingsOf(marks), DangerRevisionSetting);
+  parts.hud.publishedDanger = marks;
+}
+
+void refreshMinimap(PlayParts& parts) {
+  const std::span<const std::int32_t> stepExits = parts.core.scene->field().stepExits();
+  parts.hud.minimapStepExits.assign(stepExits.begin(), stepExits.end());
+  parts.core.context.ui->setMinimap(ui::minimapGridOf(parts.core.scene->map(), stepExits),
+                                    parts.core.scene->mapNameKey());
+}
+
+std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {
+  if (parts.core.scene == nullptr || parts.core.game.systems.fieldItems == nullptr ||
+      parts.core.game.systems.inventory == nullptr) {
+    return {};
+  }
+  // The ones the field draws (FieldItemsScreen::show): an item with an icon (ItemEntry::icon).
+  const assets::ItemTable& table = parts.core.game.systems.inventory->items();
+  return minimapItems(parts.hud.minimapItemsShown,
+                      parts.core.game.systems.fieldItems->items().ground(),
+                      [&](assets::ItemHandle item) {
+                        const assets::ItemEntry& entry = table.at(item);
+                        return entry.icon().has_value();
+                      });
+}
+
+void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
+  const bool allowed = minimapAllowed(scene);
+  if (parts.hud.minimapAllowed != allowed) {
+    parts.hud.minimapAllowed = allowed;
+    parts.core.context.ui->setSetting(MinimapAllowedSetting, allowed);
+  }
+}
+
+void publishShopJob(PlayParts& parts) {
+  ShopJobFrame frame{.enabled = parts.core.context.userSettings->shopJobBar.value_or(true),
+                     .map = parts.core.scene->field().mapId()};
+  const session::StoryAdapter* story = parts.core.game.systems.story;
+  if (story != nullptr && parts.core.game.systems.scenes != nullptr) {
+    if (const auto& job = parts.core.game.systems.scenes->rules().shopJob; job.has_value()) {
+      frame.customer =
+          story->state().variable(static_cast<std::int32_t>(job->customersVariable)).value_or(0);
+      frame.tally = story->shopTally();
+    }
+  }
+  // The line's perfect score, kept through the job's ending (the bonus closes the line) until the
+  // bar hides.
+  const session::ShopJobAdapter* job = parts.core.game.systems.shopJob;
+  const bool improved = job != nullptr && job->improved();
+  if (improved && job->lineup() != nullptr) {
+    parts.hud.shopJobTop = job->lineup()->perfectScore;
+  } else if (!improved || (parts.hud.publishedShopJob && !parts.hud.publishedShopJob->shown)) {
+    parts.hud.shopJobTop.reset();
+  }
+  if (parts.hud.shopJobTop) {
+    frame.improved = true;
+    frame.perfectScore = *parts.hud.shopJobTop;
+    if (!parts.hud.shopJobBonus) {
+      parts.hud.shopJobBonus = parts.menus.shopJobRules.view();
+    }
+    frame.bonus = parts.hud.shopJobBonus->tiers.bonus;
+    frame.bonusIcon = parts.hud.shopJobBonus->bonusIcon;
+    frame.bonusIconRect = parts.hud.shopJobBonus->bonusIconRect;
+  }
+  const ShopJobBarView view = parts.hud.shopJobBar.update(frame);
+  if (parts.hud.publishedShopJob == view) {
+    return;
+  }
+  screens::publish(*parts.core.context.ui, settingsOf(view), ShopJobRevisionSetting);
+  parts.hud.publishedShopJob = view;
+}
+
+// partner_impl.c: handleConditionBubble: a partner whose only condition is sulking, in its normal
+// state, has the butterfly instead of a bubble (setButterfly); a scene, a battle or any other
+// condition takes it away (unsetButterfly from partnerTick, tamerTick, handlePraiseScold and
+// handleConditionBubble). It flies round the point of CONDITION_FX_OFFSETS of the species.
+void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSession& session) {
+  FieldEffects& effects = parts.core.scene->fieldEffects();
+  const game::partner::PartnerState& partner = session.partner().state();
+  if (!partnerNormal || !partner.conditions.only(game::partner::Condition::Sulking)) {
+    effects.unsetButterfly();
+    return;
+  }
+  // translateConditionFXToEntity: the point of the species' original type (getOriginalType).
+  const game::battle::EffectRules* originals = parts.core.game.systems.battle != nullptr
+                                                   ? parts.core.game.systems.battle->effectRules()
+                                                   : nullptr;
+  const assets::DigimonRow* row =
+      parts.core.species.table() != nullptr
+          ? conditionPointRow(*parts.core.species.table(), originals, session.partnerView().species)
+          : nullptr;
+  if (row == nullptr || !row->conditionFx) {
+    effects.unsetButterfly();
+    parts.core.scene->setPartnerConditionPoint(std::nullopt);
+    return;
+  }
+  const auto& offset = row->conditionFx->offset;
+  parts.core.scene->setPartnerConditionPoint(
+      std::pair{row->conditionFx->node,
+                glm::vec3{static_cast<float>(offset[0]), static_cast<float>(offset[1]),
+                          static_cast<float>(offset[2])}});
+  effects.setButterfly();
+}
+
+void keepFieldSnapshot(PlayParts& parts, double frameSeconds) {
+  parts.notices.snapshotSeconds += frameSeconds;
+  if (parts.notices.fieldSnapshot && parts.notices.snapshotSeconds < SnapshotSeconds) {
+    return;
+  }
+  if (!playing::busyWith(parts).empty()) {
+    return;
+  }
+  if (auto file = parts.core.game.session->saveFile()) {
+    parts.notices.fieldSnapshot = std::move(*file);
+    parts.notices.snapshotSeconds = 0.0;
+  }
+}
+
+} // namespace dwe::app::playing

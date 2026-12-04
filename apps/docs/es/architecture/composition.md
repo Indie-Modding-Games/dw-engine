@@ -119,6 +119,10 @@ página de la API `modding/ui-api.md` y sus gemelos JSON y Lua se comprueban con
 comando o una opción: añade la entrada al YAML de la pantalla, ejecuta
 `python3 -B packages/tooling/codegen/ui_contract.py lua` y dale una ruta. `CommandId` lleva solo los comandos; una
 opción conserva su nombre también como ajuste, así que el juego la compara mediante `OptionId`.
+Las opciones no pasan por el router de comandos: cada grupo de opciones (`core/settings/SceneOptions`,
+`GameRuleOptions`, `CoopOptions`) tiene una tabla de rutas de `OptionId` a su manejador (`runRoute`), y el manejador
+llama al método tipado del cambiador (`GraphicsChanger::change`, `VolumeChanger::changeMusic`,
+`UiAddonChanger::applyOption`...). Ningún cambiador lee un `UiCommand`.
 
 ## Tick y eventos {#tick-and-events}
 
@@ -127,10 +131,17 @@ opción conserva su nombre también como ajuste, así que el juego la compara me
 orden en que la raíz las añadió, además de `onNewGame`, `onLoad` y `onShutdown`.
 
 `modules::EventBus` lleva eventos de dominio tipados: `publish<E>(evento)` lo encola y `subscribe<E>(handler)` registra
-`handler.onEvent(const E&)`. El bus los entrega por lotes en la fase `Events`, una cola por tipo y reutilizando sus
-buffers, así que publicar no reserva memoria por evento cuando la cola ya creció. Un evento publicado durante la entrega
-entra en la misma descarga; un tope (`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en
-el log.
+`handler.onEvent(const E&)`; `unsubscribe(handler)` saca un handler de todas las colas antes de que muera. El scheduler
+descarga el bus al final de cada fase, así un evento publicado en una fase se atiende antes de que empiece la siguiente;
+el bucle también lo descarga antes de la actualización del frame, que entrega lo que publicó el despacho de comandos en
+el mismo frame. La entrega va por lotes, una cola por tipo y reutilizando sus buffers, así que publicar no reserva
+memoria por evento cuando la cola ya creció. Un evento publicado durante la entrega entra en la misma descarga; un tope
+(`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en el log.
+
+Los eventos que antes eran sondeos `take*()` entre features viven junto a quien los publica (`play/PlayEvents.hpp`:
+`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
+la lee en el mismo punto donde corría el sondeo viejo, así el orden dentro del frame no cambia; el aviso del candado de
+la historia sale cuando el bus se vacía tras el tick que cambió de mapa, aún antes del update de ese frame.
 
 `SessionLifecycle` (`apps/game`) es el `session::SessionSystem` que pasa la partida nueva y la carga de la sesión al
 scheduler, así las features ven el ciclo de vida de la sesión sin que la sesión las conozca.

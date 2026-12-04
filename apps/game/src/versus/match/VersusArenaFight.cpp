@@ -3,6 +3,7 @@
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "tournament/arena/ArenaFighters.hpp"
 #include "versus/match/VersusArenaState.hpp"
 
 namespace dwe::app::versus_arena {
@@ -46,14 +47,7 @@ void noteMoveStarts(VersusArenaState& s, const game::battle::Battle& battle) {
   const std::array<game::tournament::FightFigure, 2> figures = fightFiguresOf(battle);
   for (std::size_t i = 0; i < s.fight.attackFrames.size() && i < state.fighters.size(); ++i) {
     const game::battle::Fighter& fighter = state.fighters.at(i);
-    std::optional<std::int32_t>& last = s.fight.attackFrames.at(i);
-    if (!fighter.attack) {
-      last.reset();
-      continue;
-    }
-    const bool started = !last || fighter.attack->frame < *last;
-    last = fighter.attack->frame;
-    if (!started || fighter.attack->move == battle.moves().flattenedShot()) {
+    if (!techniqueStarted(fighter, battle, s.fight.attackFrames.at(i))) {
       continue;
     }
     const std::optional<std::size_t> focused = s.fight.camera->focused();

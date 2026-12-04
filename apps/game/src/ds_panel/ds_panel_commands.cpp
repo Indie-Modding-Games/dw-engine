@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <array>
 
-#include "../play_session.hpp"
 #include "../touch/touch_pad_tap.hpp"
 #include "ds_panel_names.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

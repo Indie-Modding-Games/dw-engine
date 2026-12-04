@@ -16,7 +16,7 @@
 #include "core/display/GraphicsOptions.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "save_indicator.hpp"
 
 namespace dwe::app {

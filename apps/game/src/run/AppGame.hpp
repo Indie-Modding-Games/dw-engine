@@ -23,8 +23,15 @@ class MovieFlow;
 class NewGameFlow;
 class SettingsApply;
 class TitleController;
+struct ToolCommands;
 class VersusLink;
 struct AppCore;
+
+// The controllers the app routes for the whole run.
+struct AppRoutes {
+  std::unique_ptr<TitleController> title;
+  std::unique_ptr<ToolCommands> tools;
+};
 
 // The game a run plays once its core is open: the input and the scripts, the title, the game's
 // flow, the co-op and the versus links, the options, the movies, the opening's questions and the
@@ -50,7 +57,7 @@ struct AppGame {
   std::unique_ptr<MovieFlow> movies;
   std::unique_ptr<NewGameFlow> newGame;
   std::unique_ptr<GameStarts> starts;
-  std::unique_ptr<TitleController> titleRoutes;
+  AppRoutes routes;
 };
 
 } // namespace dwe::app

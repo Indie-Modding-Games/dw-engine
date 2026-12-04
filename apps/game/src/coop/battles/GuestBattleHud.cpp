@@ -18,8 +18,8 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/GuestBattleDocument.hpp"
-#include "partner_menu.hpp"
-#include "play_session.hpp"
+#include "partner/menu/PartnerMenu.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 namespace {

@@ -7,8 +7,8 @@
 #include "core/display/GraphicsOptions.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "flow/PlayFlow.hpp"
+#include "flow/title/TitleScreen.hpp"
 #include "routes/CommandPort.hpp"
-#include "title_screen.hpp"
 #include "versus/VersusFeature.hpp"
 #include "versus/match/VersusScreen.hpp"
 

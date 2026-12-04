@@ -35,19 +35,13 @@ EventPump::Deps pumpDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
 CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
   return {.ui = core.ui.ui(),
           .router = game.composition->router(),
-          .input = game.input.input(),
-          .scripts = game.input.scripts(),
           .config = core.config,
           .uiShell = core.ui,
           .flow = game.flow,
-          .newGame = *game.newGame,
-          .coop = *game.coop,
-          .settings = *game.settings,
           .title = *game.title,
-          .versus = *game.versus,
-          .starts = *game.starts,
-          .figures = core.figures,
-          .display = *game.display};
+          .settings = *game.settings,
+          .display = *game.display,
+          .quit = game.composition->shared().quit};
 }
 
 FrameUpdate::Deps updateDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
@@ -67,7 +61,8 @@ FrameUpdate::Deps updateDeps(AppCore& core, AppGame& game, const FrameLoop& loop
           .frameStats = loop.frameStats,
           .clock = game.clock,
           .autotest = core.tools.autotest.get(),
-          .control = loop.control};
+          .control = loop.control,
+          .events = game.composition->modules().events};
 }
 
 FramePresenter::Deps presenterDeps(AppCore& core, AppGame& game) {

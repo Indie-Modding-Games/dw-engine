@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-#include "discard_screen.hpp"
+#include "inventory/bag/DiscardScreen.hpp"
 
 namespace dwe::app {
 

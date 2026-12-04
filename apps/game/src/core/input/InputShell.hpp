@@ -8,7 +8,7 @@
 #include <expected>
 #include <memory>
 
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "player_registry.hpp"
 
 namespace dwe::app {

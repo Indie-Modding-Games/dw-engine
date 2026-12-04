@@ -15,9 +15,9 @@
 #include <vector>
 
 #include "battle_trigger.hpp"
+#include "core/ui/Messages.hpp"
 #include "field/SpeciesBox.hpp"
 #include "field_scene.hpp"
-#include "messages.hpp"
 
 namespace dwe::app {
 

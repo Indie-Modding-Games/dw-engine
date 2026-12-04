@@ -108,7 +108,7 @@ lo muestra junto al modo. Un guardado de formato 4 se carga con uno vacío.
 
 ## La pantalla de configuración
 
-`ui/new_game_randomizer`, después del modo y sus reglas (`TitleScreen::finishNewGame`, `NewGameRandomizer`): los dos
+`ui/new_game_randomizer`, después del modo y sus reglas (`TitleNewGame::finish`, `NewGameRandomizer`): los dos
 preajustes, cada opción, la probabilidad de aprender (pasa por sus valores), la semilla (al azar por defecto;
 selecciónala y escribe, Enter la guarda, Esc borra), **Pegar** (la semilla o el código del portapapeles), **Nueva
 semilla**, el código de partida y Empezar. El juego publica `new_game_randomizer.*` y el documento envía

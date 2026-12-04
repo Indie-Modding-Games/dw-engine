@@ -13,7 +13,7 @@
 
 #include "coop/battles/BattleFigures.hpp"
 #include "fighter_figure.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 namespace {

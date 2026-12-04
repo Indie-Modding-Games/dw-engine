@@ -1,3 +1,4 @@
+#include <OptionId.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/localization/catalog.hpp>
@@ -7,6 +8,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <fstream>
@@ -19,9 +21,9 @@
 #include <vector>
 
 #include "core/display/GraphicsOptions.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "pause_menu_ui.hpp"
 #include "save_indicator.hpp"
-#include "core/settings/UserSettings.hpp"
 
 using dwe::app::GraphicsChanger;
 using dwe::app::GraphicsOptions;
@@ -95,7 +97,10 @@ TEST_CASE("the pause menu's graphics rows change the options at once and save th
                                 std::vector<std::string>{"", std::string{row}, "1"}));
   }
   for (const dwe::ui::UiCommand& command : menu.ui->takeCommands()) {
-    CHECK(changer.handle(command, *menu.ui));
+    const auto option = dwe::contract::optionIdOf(command.name);
+    REQUIRE(option.has_value());
+    CHECK(std::ranges::contains(dwe::app::GraphicsOptionIds, *option));
+    changer.change(*option, command.value, *menu.ui);
   }
   CHECK(changer.options() == GraphicsOptions{.shadows = ShadowMode::Round,
                                              .enhancedLighting = false,
@@ -108,9 +113,9 @@ TEST_CASE("the pause menu's graphics rows change the options at once and save th
   CHECK(read.enhancedLighting == std::optional<bool>{false});
   CHECK(read.vividColors == std::optional<bool>{false});
   CHECK(startGraphicsOptions(read) == changer.options());
-  // Other commands are not its own; a value of the wrong kind changes nothing.
-  CHECK_FALSE(changer.handle({.name = "minimap", .value = std::string{"off"}}, *menu.ui));
-  CHECK(changer.handle({.name = "shadows", .value = true}, *menu.ui));
+  // Other options are not its own; a value of the wrong kind changes nothing.
+  CHECK_FALSE(std::ranges::contains(dwe::app::GraphicsOptionIds, dwe::contract::OptionId::Minimap));
+  changer.change(dwe::contract::OptionId::Shadows, true, *menu.ui);
   CHECK(changer.options().shadows == ShadowMode::Round);
 }
 
@@ -125,10 +130,10 @@ TEST_CASE("the sharpness options start on their best, read what was saved and ro
   dwe::app::UserSettings settings;
   GraphicsChanger changer{settings, file, startGraphicsOptions(settings)};
   MenuUi menu;
-  // As the console's and the routes' commands arrive (game.cpp).
-  CHECK(changer.handle({.name = "scenery_quality", .value = std::string{"smooth"}}, *menu.ui));
-  CHECK(changer.handle({.name = "antialiasing", .value = false}, *menu.ui));
-  CHECK(changer.handle({.name = "texture_filter", .value = std::string{"nearest"}}, *menu.ui));
+  // As the console's and the options' routes change them.
+  changer.change(dwe::contract::OptionId::SceneryQuality, std::string{"smooth"}, *menu.ui);
+  changer.change(dwe::contract::OptionId::Antialiasing, false, *menu.ui);
+  changer.change(dwe::contract::OptionId::TextureFilter, std::string{"nearest"}, *menu.ui);
   CHECK(changer.options().sceneryQuality == SceneryQuality::Smooth);
   CHECK_FALSE(changer.options().antialiasing);
   CHECK(changer.options().textureFilter == TextureFilter::Nearest);
@@ -138,7 +143,7 @@ TEST_CASE("the sharpness options start on their best, read what was saved and ro
   CHECK(read.textureFilter == std::optional<std::string>{"nearest"});
   CHECK(startGraphicsOptions(read) == changer.options());
   // A value that is not one changes nothing; a saved one starts with the best.
-  CHECK(changer.handle({.name = "texture_filter", .value = std::string{"blurry"}}, *menu.ui));
+  changer.change(dwe::contract::OptionId::TextureFilter, std::string{"blurry"}, *menu.ui);
   CHECK(changer.options().textureFilter == TextureFilter::Nearest);
   settings.textureFilter = "blurry";
   settings.sceneryQuality = "huge";
@@ -176,7 +181,7 @@ TEST_CASE("the pause menu's autosave row turns the autosave off and on and saves
   // On by default.
   CHECK(menu.ui->elementText("pause_menu", "autosave-value") == "Sí");
   std::ignore = menu.ui->takeCommands();
-  // A row of the Game tab; each press goes to the game as play_session.cpp routes it.
+  // A row of the Game tab; each press goes to the game as play/session/PlaySession.cpp routes it.
   const auto press = [&] {
     REQUIRE(
         menu.ui->callScript("pause_menu", "adjust", std::vector<std::string>{"", "autosave", "1"}));

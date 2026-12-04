@@ -8,6 +8,7 @@
 
 #include "core/settings/UserSettings.hpp"
 #include "options.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

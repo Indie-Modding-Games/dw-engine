@@ -6,11 +6,11 @@
 #include <cmath>
 #include <string>
 
+#include "flow/title/TitleOptions.hpp"
 #include "gym_batch.hpp"
 #include "mode_options.hpp"
 #include "rule_options.hpp"
 #include "save_indicator.hpp"
-#include "title_options.hpp"
 
 namespace dwe::app {
 

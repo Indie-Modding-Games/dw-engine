@@ -1,5 +1,6 @@
 #pragma once
 
+#include <OptionId.hpp>
 #include <dwe/script/script_vm.hpp>
 #include <dwe/ui/ui.hpp>
 
@@ -22,11 +23,16 @@ public:
   void apply(UiShell& ui, SettingsApply& settings, PlayFlow& flow);
 
 private:
+  struct GraphicsChange {
+    contract::OptionId option;
+    ui::UiValue value;
+  };
+
   void applyUi(UiShell& ui);
 
   std::optional<std::string> textFont_;
   std::optional<bool> hdScenery_;
-  std::vector<ui::UiCommand> graphics_;
+  std::vector<GraphicsChange> graphics_;
   std::optional<std::string> battleSpeed_;
   std::optional<std::string> uiAddon_;
   std::optional<std::string> shopJobMode_;

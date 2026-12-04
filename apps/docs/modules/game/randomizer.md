@@ -104,7 +104,7 @@ The settings are fixed when the run starts and saved in the `randomizer` section
 
 ## The setup screen
 
-`ui/new_game_randomizer`, after the mode and its rules (`TitleScreen::finishNewGame`, `NewGameRandomizer`): the two
+`ui/new_game_randomizer`, after the mode and its rules (`TitleNewGame::finish`, `NewGameRandomizer`): the two
 presets, each option, the learning chance (steps through its values), the seed (random by default; select it and
 type, Enter keeps it, Esc erases), **Paste** (the clipboard's seed or run code), **New seed**, the run code and
 Start. The game publishes `new_game_randomizer.*` and the document sends `new_game_randomizer` with an action

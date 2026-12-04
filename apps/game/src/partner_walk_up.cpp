@@ -6,6 +6,13 @@
 
 namespace dwe::app {
 
+void sendPartnerToPlayer(game::field::Field& field) {
+  if (!field.partnerBeside()) {
+    const game::field::PartnerRules& rules = field.rules().partner;
+    field.walkPartnerToRange(rules.walkDistance * rules.mover.radius);
+  }
+}
+
 bool PartnerWalkUp::tick(FieldScene& scene, float seconds, session::GameSession* clock) {
   if (!walking_) {
     return false;
@@ -17,10 +24,7 @@ bool PartnerWalkUp::tick(FieldScene& scene, float seconds, session::GameSession*
     // field's follow stops 2.5 to 3.5 radii away, so the partner walks on its own up to the
     // player.
     field.holdForCare(true);
-    if (!field.partnerBeside()) {
-      const game::field::PartnerRules& rules = field.rules().partner;
-      field.walkPartnerToRange(rules.walkDistance * rules.mover.radius);
-    }
+    sendPartnerToPlayer(field);
   }
   scene.tick({}, seconds);
   if (clock != nullptr) {

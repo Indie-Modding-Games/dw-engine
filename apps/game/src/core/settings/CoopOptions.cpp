@@ -5,8 +5,8 @@
 #include <string>
 
 #include "coop/lobby/CoopScreen.hpp"
+#include "flow/title/TitleOptions.hpp"
 #include "rule_options.hpp"
-#include "title_options.hpp"
 
 namespace dwe::app {
 

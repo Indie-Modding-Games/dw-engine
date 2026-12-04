@@ -9,7 +9,7 @@
 #include "core/settings/UserConfig.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "dev_tools.hpp"
-#include "title_screen.hpp"
+#include "flow/title/TitleScreen.hpp"
 
 namespace dwe::app {
 
@@ -38,10 +38,6 @@ public:
   bool routeDevMenu(const ui::UiCommand& command) { return devMenuRoutes_.route(command); }
   [[nodiscard]] DeveloperMenuChord& devMenuChord() { return devMenuChord_; }
   [[nodiscard]] bool loading() const { return loadAfterIndicator_.has_value(); }
-  // The skin picker's and the save dialog's commands over the title, with no game: false when it
-  // is none of theirs.
-  bool handle(const ui::UiCommand& command, CoopLink& coop, GameStarts& starts,
-              bool saveFigureLoaded);
   // After a title command: the game it chose starts, a save behind the save indicator.
   void startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded);
   // A save loads once the save indicator had time to show (0.3 s).

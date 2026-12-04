@@ -10,6 +10,7 @@
 #include "flow/TitleFlow.hpp"
 #include "platform/GraphicsStart.hpp"
 #include "platform/PlatformShell.hpp"
+#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

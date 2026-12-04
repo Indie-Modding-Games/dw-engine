@@ -12,6 +12,7 @@
 
 #include "SessionFeatures.hpp"
 #include "battle/BattleBagPort.hpp"
+#include "commands/SharedCommands.hpp"
 
 namespace dwe::session {
 class SessionSystem;
@@ -55,6 +56,8 @@ public:
   [[nodiscard]] routing::CommandRouter& router() { return router_; }
   [[nodiscard]] CompositionModules& modules() { return modules_; }
   [[nodiscard]] SessionFeatures& session() { return session_; }
+  // The commands several screens answer (dialog_answer, open_menu, quit) and their targets.
+  [[nodiscard]] SharedCommands& shared() { return shared_; }
   // The co-op, online, versus and battle routes, whose ports the run binds (AppGame).
   [[nodiscard]] GameplayRoutes& gameplay() { return *gameplay_; }
   // The battles' side of the bag_use route; the null object until the battles bind theirs.
@@ -71,6 +74,7 @@ private:
   SessionFeatures session_;
   std::unique_ptr<GameplayRoutes> gameplay_;
   modules::OptionalPort<BattleBagPort> battleBag_;
+  SharedCommands shared_{modules_.screens};
 };
 
 } // namespace dwe::app

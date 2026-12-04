@@ -1,0 +1,193 @@
+#include <dwe/core/error.hpp>
+#include <dwe/core/log.hpp>
+#include <dwe/game/coop/protocol.hpp>
+#include <dwe/game/field/npc_spawns.hpp>
+#include <dwe/session/battle_adapter.hpp>
+#include <dwe/session/cards_adapter.hpp>
+#include <dwe/session/evolution_adapter.hpp>
+#include <dwe/session/field_facts.hpp>
+#include <dwe/session/game_session.hpp>
+#include <dwe/session/inventory_adapter.hpp>
+#include <dwe/session/shop_job_adapter.hpp>
+#include <dwe/session/story_adapter.hpp>
+#include <dwe/session/story_game_orders.hpp>
+#include <dwe/session/story_scenes.hpp>
+
+#include <cstddef>
+#include <cstdint>
+#include <format>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "battle/screen/BattleScreen.hpp"
+#include "battle_ground.hpp"
+#include "boss_arrival_scene.hpp"
+#include "care/field/FieldPoop.hpp"
+#include "chart_requirements.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
+#include "coop/roam/CoopNpcMirror.hpp"
+#include "coop/roam/CoopNpcPresence.hpp"
+#include "coop/trades/BulkTrades.hpp"
+#include "coop/world/CoopContacts.hpp"
+#include "coop/world/CoopWorldState.hpp"
+#include "curling/match/CurlingScreen.hpp"
+#include "field_care.hpp"
+#include "field_scene.hpp"
+#include "field_story_props.hpp"
+#include "fishing/fishing/FishingScreen.hpp"
+#include "gym/training/GymScreen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
+#include "jukebox/music/JukeboxScreen.hpp"
+#include "play/BattleStart.hpp"
+#include "play/PlayRoutes.hpp"
+#include "play/RulesetSpecies.hpp"
+#include "play/session/PlayChoices.hpp"
+#include "play/session/PlayContext.hpp"
+#include "play/session/PlayCoopApi.hpp"
+#include "play/session/PlayHudMarks.hpp"
+#include "play/session/PlayParts.hpp"
+#include "play/session/PlayQueries.hpp"
+#include "session_start.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "story/scenes/StoryFieldLink.hpp"
+#include "story/text/StoryTextbox.hpp"
+#include "story_map_edits.hpp"
+#include "story_set_command.hpp"
+#include "tournament/bracket/TournamentScheduleScreen.hpp"
+#include "tournament/medals/AwardScreen.hpp"
+#include "world_map_screen.hpp"
+
+namespace dwe::app {
+
+void PlayCoopWorld::setCoopMapGate(std::function<bool(std::string_view to)> gate) {
+  parts_.coop.coopMapGate = std::move(gate);
+  if (parts_.story.storyLink) {
+    parts_.story.storyLink->setCoopMapGate(parts_.coop.coopMapGate);
+  }
+}
+
+bool PlayCoopWorld::coopGroupMap(std::string_view mapId) const {
+  return parts_.core.game.systems.story != nullptr &&
+         parts_.core.game.systems.story->coopGroupMap(mapId);
+}
+
+void PlayCoopWorld::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
+  const game::field::Field& field = parts_.core.scene->field();
+  const bool sameMap = world != nullptr && world->mapId == field.mapId() &&
+                       !field.mapChangePending() && !parts_.core.scene->movingCoopSelf();
+  const session::StoryAdapter* story = parts_.core.game.systems.story;
+  (void)parts_.coop.coopNpcMirror.show(parts_.core.scene->npcs(),
+                                       {.world = sameMap ? world : nullptr,
+                                        .mapSerial = parts_.core.scene->mapSerial(),
+                                        .ready = story == nullptr || !story->scriptRunning(),
+                                        .battling = parts_.scenes.battleScreen.active(),
+                                        .watching = parts_.coop.coopBattleHold},
+                                       now);
+}
+
+void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
+                                    std::span<const CoopFactChange> ownFacts) {
+  session::StoryAdapter* story = parts_.core.game.systems.story;
+  if (story == nullptr) {
+    return;
+  }
+  parts_.coop.coopNpcs.note(parts_.core.scene->mapSerial(), facts);
+  parts_.coop.coopNpcs.note(parts_.core.scene->mapSerial(), ownFacts, CoopNpcPresence::Origin::Own);
+  if (!parts_.coop.coopNpcs.pending()) {
+    return;
+  }
+  if (!parts_.coop.npcSpawns) {
+    auto read = game::field::loadNpcSpawns(*parts_.core.context.files);
+    if (!read) {
+      core::logWarning("coop: field/npc_spawns: {}", read.error().message);
+    } else if (read->empty()) {
+      core::logInfo("coop: the content has no field/npc_spawns (extracted by an older dwx): NPCs "
+                    "follow other players' story changes on the next map load");
+    }
+    parts_.coop.npcSpawns = read ? std::move(*read) : std::vector<game::field::NpcSpawnRule>{};
+  }
+  const game::field::Field& field = parts_.core.scene->field();
+  const bool ready = !field.mapId().empty() && !field.mapChangePending() && !story->scriptRunning();
+  game::field::GuardFacts now = session::fieldGuardFacts(
+      *parts_.core.game.session, parts_.core.game.systems.inventory, *story);
+  now.variables = [story](std::int32_t variable) -> std::optional<std::int64_t> {
+    const auto value = story->state().variable(variable);
+    return value ? std::optional<std::int64_t>{*value} : std::nullopt;
+  };
+  (void)parts_.coop.coopNpcs.follow(
+      *parts_.coop.npcSpawns, field.mapId(), parts_.core.scene->mapSerial(), ready, now,
+      {.npcs = &parts_.core.scene->npcs(),
+       .spawn = [story](const game::field::NpcSpawnRule& spawn) {
+         return story->spawnNpc(spawn.species, static_cast<std::int64_t>(spawn.slot),
+                                spawn.autotalk);
+       }});
+}
+
+CoopWorldView PlayCoopWorld::takeCoopWorld() {
+  const game::field::Field& field = parts_.core.scene->field();
+  CoopWorldView view{
+      .story = parts_.core.game.systems.story != nullptr ? &parts_.core.game.systems.story->state()
+                                                         : nullptr,
+      .items = parts_.core.game.systems.fieldItems != nullptr
+                   ? &parts_.core.game.systems.fieldItems->items()
+                   : nullptr,
+      .npcs = &parts_.core.scene->npcs(),
+      .itemTable = parts_.core.game.systems.inventory != nullptr
+                       ? &parts_.core.game.systems.inventory->items()
+                       : nullptr,
+      .mapId = field.mapId(),
+      .mapSerial = parts_.core.scene->mapSerial(),
+      .settled = !field.mapId().empty() && !field.mapChangePending(),
+      .mapEdits = std::exchange(parts_.coop.coopMapEdits, {}),
+      .shared = {},
+      .claim = parts_.coop.coopGuest ? &parts_.field.fieldItemsScreen.claim() : nullptr,
+      .piles = parts_.core.game.systems.poop != nullptr ? parts_.core.game.systems.poop->piles()
+                                                        : nullptr,
+      .random = &parts_.core.game.session->random(),
+      .pileShare = parts_.coop.coopGuest ? &parts_.scenes.fieldPoop.pileShare() : nullptr};
+  if (const session::StoryAdapter* story = parts_.core.game.systems.story; story != nullptr) {
+    view.shared = [story](const game::coop::WorldEdit& edit) {
+      switch (edit.kind) {
+      case game::coop::WorldEditKind::Trigger:
+        return !story->playerOwnTrigger(edit.key);
+      case game::coop::WorldEditKind::Variable:
+        return !story->playerOwnVariable(edit.key);
+      default:
+        return true;
+      }
+    };
+  }
+  return view;
+}
+
+std::string PlayCoopWorld::trainingCourse() const {
+  return parts_.menus.gymScreen.courseId();
+}
+
+void PlayCoopPresence::holdForCoopBattle(bool on) {
+  if (on && !parts_.coop.coopBattleHold) {
+    closeFieldBag(*parts_.core.context.ui);
+    parts_.field.awardScreen.putAway();
+    parts_.core.scene->matchClock();
+  }
+  parts_.coop.coopBattleHold = on;
+}
+
+void PlayCoopPresence::endEventOfGoneNpc() {
+  if (parts_.core.game.systems.story != nullptr) {
+    static_cast<void>(parts_.core.game.systems.story->endEventOfGoneNpc());
+  }
+}
+
+std::optional<std::int32_t> PlayCoopPresence::eventNpc() const {
+  return parts_.core.game.systems.story != nullptr ? parts_.core.game.systems.story->eventNpc()
+                                                   : std::nullopt;
+}
+
+} // namespace dwe::app

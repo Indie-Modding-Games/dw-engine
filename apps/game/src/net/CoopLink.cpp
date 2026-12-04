@@ -12,7 +12,7 @@
 #include "coop/world/CoopSync.hpp"
 #include "dev_tools.hpp"
 #include "online/OnlineFeature.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

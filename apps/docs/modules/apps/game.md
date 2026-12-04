@@ -45,7 +45,7 @@ The collision radius is the species' own (the one from the species table): `show
 ## Giving an item on the field
 
 Using an item from the bag on the field does not apply it right away: it plays the original's scene (`game_menu.c:
-startFeedingItem`, `partner.c: partnerTickFeedItem`, in `feed_scene.cpp`). The menu closes and the player stands still
+startFeedingItem`, `partner.c: partnerTickFeedItem`, in `care/feeding/FeedScene.cpp`). The menu closes and the player stands still
 while time runs (`Field::holdForCare`). The partner walks to the distance at which it takes items: it comes closer if
 it is far and moves away if it is close (`Field::walkPartnerToRange`, `checkEatDistance`). That distance is per species in
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). The player holds out the item and the sound plays. After
@@ -123,8 +123,8 @@ Differences from the original:
 
 ## Sleeping
 
-"Sleep" in the field menu plays the original's scene (`partner.c: partnerTickSleep`, in `sleep_screen.cpp` and
-`sleep_steps.cpp`); saving and the fades are in [save and load](../../architecture/save-and-load.md#36-sleep).
+"Sleep" in the field menu plays the original's scene (`partner.c: partnerTickSleep`, in `sleep/sleep/`: `SleepScreen`
+routes the commands, `SleepRun` runs the phases, fades and save, `SleepField` the field's part; and `sleep_steps.cpp`); saving and the fades are in [save and load](../../architecture/save-and-load.md#36-sleep).
 
 Same: the clock stops and the player stands still (`Field::holdForCare`, player state 6). If the partner is not
 already next to the player (closer than 2.5 radii, `getPartnerTamerCloseness` 2), it walks straight toward the player
@@ -160,7 +160,7 @@ keeps walking against the wall and here it stops where it is and the scene goes 
 ## The toilet
 
 If the player steps on the toilet cell and the partner needs to go, the partner goes to the map's toilet (`FieldToilet`, in
-`field_toilet.cpp`). It is section 0x4e2 of the original: `call_partner_routine(0)` and `partner.c: tickPartnerToilet`. The
+`care/field/FieldToilet.cpp`). It is section 0x4e2 of the original: `call_partner_routine(0)` and `partner.c: tickPartnerToilet`. The
 player stands still while time runs. The camera goes to the toilet in 20 frames. The partner runs to the two points
 of the toilet (`TOILET_DATA`, which the base pack brings in `maps.yaml`, `toilets`) and does the toilet animation there. When
 it ends, the partner does its business (`handleToilet`), the camera comes back and the partner walks back to the first
@@ -341,7 +341,7 @@ original's whatever the setting. Only the host's value counts: its game runs eve
 ## Praise and scold
 
 "Praise" and "Scold" in the field menu (Tab) play the original's scene (`partner.c: partnerTickPraiseScold`,
-`tamer.c: tamerTickPraiseScold`, in `praise_scold_call.cpp`). The menu closes, the player stands still while
+`tamer.c: tamerTickPraiseScold`, in `partner/field/PraiseScoldCall.cpp`). The menu closes, the player stands still while
 time runs and the partner comes over until it is at the player's side; the two look at each other. As with sleeping, the field holds the
 player (`Field::holdForCare`) and, if the partner is not already at its side, walks it in a straight line to within
 2.5 radii (`walkPartnerToRange`; `partner.c: partnerTickPraiseScold` states 0 and 1, `getPartnerTamerCloseness` equal
@@ -375,7 +375,7 @@ original (+3 in both measurements); dwe uses 0 (`care.yaml`, `boosted_scold_happ
 
 ## Poops on the ground
 
-`FieldPoop` (`field_poop.cpp`) places on the map the piles the partner leaves (`partner_impl.c: createPoopPile`):
+`FieldPoop` (`care/field/FieldPoop.cpp`) places on the map the piles the partner leaves (`partner_impl.c: createPoopPile`):
 with the field free, each pile pending in the session (`PoopAdapter`) goes to the cell in front of the partner according to
 where it is facing, or to a random neighboring one if there is already one. Every frame it passes the map's piles to `FieldScene::setProps`: the
 model of `poop_piles.look.model` at the center of its cell, at the partner's height and at the scale of its size between
@@ -435,10 +435,10 @@ scenes let time run and close the pause menu.
 
 ## The evolution scene
 
-`EvolutionScene` (`evolution_scene.cpp`) plays `evl.c: EVL_tickEvoSequence` frame by frame: the map, the player and the
+`EvolutionScene` (`evolution/scene/EvolutionScene.cpp`) plays `evl.c: EVL_tickEvoSequence` frame by frame: the map, the player and the
 others fade to black in 0x20 frames (`EVL_fadeClutBank0/1`, `FieldStage::sceneryDarkness`, which darkens the background,
 the layers and the models), the camera turns around the partner and at frame 0x6A the burst starts. The effects
-live in `EvolutionEffects` (`evolution_effects.cpp`, with no engine state, with tests) and are drawn as the
+live in `EvolutionEffects` (`evolution/scene/EvolutionEffects.cpp`, with no engine state, with tests) and are drawn as the
 original's primitives over the scene (`ScenePrimDrawer`, `scene_prims.cpp`):
 
 - Green squares on the ground at the partner's feet, nine of every 18 frames (`EVL_D_80063F28`, `EVL_spawnParticle`,
@@ -461,7 +461,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   `EVL_setOtherEntitiesVisible(0)` takes the player and the two NPCs off the map (the copy `EVL_D_80068938` stores 1 in
   entities 0, 6 and 8) and leaves the partner; in state 3 `EVL_setOtherEntitiesVisible(1)` restores them. dwe sets
   `FieldStage::sceneryHidden` on the same frame (`showsPlayer`, `showsNpcs`) and removes it with `stage_ = {}`
-  (`EvolutionScene::restore`). The stage only masks the drawing, so whoever was hidden before the scene
+  (`restoreScenery`). The stage only masks the drawing, so whoever was hidden before the scene
   stays hidden afterward, as with the original's copy.
 - Same (2026-11-08, a tester's report: "the evolution sound doesn't go away until I close the game"): at the
   burst (0x6A) effects 1 and 0 of slot 8 (bank 18) play, whose samples repeat in a loop until something
@@ -534,7 +534,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
 - Same (2026-11-23, a tester's report: leaving the canyon shop as the partner evolves left the screen black): the
   original draws its fades on every frame (`fade.c: renderFadeIn`), whatever holds the logic. The scene stopped the
   field, so a scripted warp's fade out and the new map's fade in froze until it ended. Now a pending warp runs on under
-  the scene (`EvolutionScene::runFieldFade`), a script-held scene starts once the warp has landed, and the fade in runs
+  the scene (`runFieldFade`), a script-held scene starts once the warp has landed, and the fade in runs
   on under the scene and the care holds (`Field::tickCare`). Tests: `field_tests.cpp` ("a map change's fade in runs on
   while a care scene holds the player"); `packages/testing/autotest/route-evolve-warp.yaml`.
 
@@ -592,7 +592,7 @@ on changing maps.
 | On entering a map | the previous camera (`CAMERA_X_PREVIOUS`) makes a phase jump; it wraps one step per frame | same, with dwe's camera | Assumption (not measured) |
 
 - Reset of the map objects' animation (routine 21, `overworld.c: resetMapObjectAnimation`):
-  `restartObjectAnimations` (`story_scene_glue.cpp`) zeroes the clock and the frame of the map's 2D objects from
+  `restartObjectAnimations` (`story/scenes/StorySceneGlue.cpp`) zeroes the clock and the frame of the map's 2D objects from
   variable 247, as many as variable 248 says (`MapDepthLayers::restartAnimation`). The sparks of `species_ak`'s
   discharge (`gias02`, object 41) come out this way from their first frame.
 - Numbers over the partner on the field (`entity_text.c: addEntityText`, `setCombatTextPosition`,
@@ -812,7 +812,7 @@ the egg and confirm picks one; you cannot leave without choosing. What is missin
 - A 4-pixel difference: in the original's capture the box's top edge is at line 46, not at 50
   of the rectangle; dwe puts it at 50.
 
-The effects of the two scenes live in `DeathEffects` (`death_effects.cpp`, with no engine state, with tests) and are
+The effects of the two scenes live in `DeathEffects` (`death/death/DeathEffects.cpp`, with no engine state, with tests) and are
 drawn as primitives over the scene (`ScenePrimDrawer`), with the evolution's pieces (`addFlashPrims`,
 `addWiredFaces`, `SortedPrim`):
 
@@ -867,9 +867,9 @@ Assumptions:
 
 ## The save machine
 
-`SaveMachine` (`save_machine.cpp`) opens the machine in the old man's house when the script calls routine 48
+`SaveMachine` (`save/machine/SaveMachine.cpp`) opens the machine in the old man's house when the script calls routine 48
 (`StorySceneGlue::takeSaveMachine`; the script goes on when it closes) or with `save_machine("")`. `SaveMachineFlow`
-(`save_machine_flow.cpp`) runs the menus of `main_menu.c: tickMainMenu` 0x3C to 0x46 without an interface: registering the
+(`save/machine/SaveMachineFlow.cpp`) runs the menus of `main_menu.c: tickMainMenu` 0x3C to 0x46 without an interface: registering the
 partner in one of the 39 slots (`session::BattleRegistry`), "Do you want to save?", the notice without a slot (it closes
 by itself at the original's 0x79 frames) and the one for below Rookie. It saves with `GameSaves`, as when sleeping, and undoes the
 registration if the save is not written. If it opens while a care scene holds the player
@@ -901,7 +901,7 @@ the route says `new_game_scene: true`.
 
 Each line of the interview is `showNewGameDialogue` (the sentence in the box and, on closing it, the next state) and
 each question `showNewGameSelection` (two options with the cursor on the first; the next state plus the chosen
-row): `NewGameInterview::say` and `ask`.
+row): `InterviewBox::say` and `ask`.
 
 After the "yes" to the player's name it goes straight to "What's your Digimon's name?" (`newGameStateMachine`: state
 0x18, line 0x1D); "Good Name." (line 0x1F) only appears after the partner's name (state 0x1C).
@@ -927,7 +927,7 @@ the letter (a space cannot be first); with the name full it rewrites the last on
 cancel deletes the last one, and with the name full deletes two, like the American version; menu goes to OK, `alt`
 (the original's circle, which here is the gamepad's north button) to Back, and `extra` (its square, the gamepad's west)
 deletes the whole name. On the keyboard `alt` and `extra` are letters of the `WASD` cluster (`E` and `Q`) that when naming
-**type** instead of firing the action (`takeTyping` runs before `pressButtons`, `naming_box.cpp:137`), so
+**type** instead of firing the action (`takeTyping` runs before `pressButtons`, `flow/options/NamingBox.cpp: NamingBox::press`), so
 those two shortcuts only work on the gamepad; on the keyboard you reach "Back" with the grid's arrows. At the same time you
 can type: the letters of the grid and the space are written (another key sounds rejected) and Enter accepts the
 name if something has been typed since the cursor last moved. So, with a keyboard, the box's hints
@@ -1039,7 +1039,7 @@ deleted at the start of each tick and lost on frames that run more than one tick
 
 ## Free exploration
 
-`free_exploration.cpp` runs [free exploration](../../architecture/script-warps.md#free-exploration):
+`dev/tools/FreeExploration.cpp` runs [free exploration](../../architecture/script-warps.md#free-exploration):
 it is turned on by the `free_exploration` setting (developer menu, Ctrl+Shift+F9, saved in the user's settings) or `--explore` (only in
 that run). When the field stops on a cell with several places (or on a step-on one closed by the story),
 it opens `ui/destination_choice` with the places (`exploration_place_name.N`, `exploration_place_map.N`,
@@ -1404,7 +1404,7 @@ skin and where each value comes from: [screens.md](screens.md#sheet-extras).
 
 An optional improvement, on by default (it changes no rule): the `long_names` setting (row "Long names"
 of the pause menu's options, saved in the user's settings) arrives as a UI setting from `PlaySession` (`LongNamesSetting`). On, the naming box (the interview's and routine 32's)
-admits up to 12 letters (`LongNameLength`, `naming_box.hpp`); off, the original's 6 (`naming.length` of
+admits up to 12 letters (`LongNameLength`, `flow/options/NamingTypes.hpp`); off, the original's 6 (`naming.length` of
 `rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Twelve is what fits in the original's name
 box (149 pixels, one letter every 12), so the naming box does not change size in any skin. The change
 applies from the next box that opens; a name already given stays as it is.
@@ -1458,7 +1458,7 @@ which arrives as a UI setting from `PlaySession` (`NameSpacingSetting`, `story_t
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Inserted name glued to the next word | `script_textbox.c: showTextbox` copies the name as is (codes 5, 6, 7, 8, 9, 0x11 and 0x12; `getSpeakerName`, `DIGIMON_NAME`, `MOVE_NAMES`, `ITEM_NAME`, `BGM_TRACK_NAMES`, `TOURNAMENT_NAMES`) and `drawString2` adds nothing; ten texts of the original carry no space after the name (MAPHEAD 0x5cbe, a technique's name and the next word; 0x5b94, 0x4ac4 after `{partner}`; five of the cards and two of script 132 after a species name). Measured: the script bytes in RAM (`MAPHEAD_SCRIPT_PTR` + 0x5cbe) are `08 F3` and then the first letter of the word, with no space; with `SCRIPT_POINTER` taken to that text in an open box (state `save_machine_intro`) the game draws the name and the word together | Each name that fills a tag (`StoryTextbox::pageText`, `TournamentScheduleScreen`) ends in the `NameEnd` mark; `appendPageRows` removes it and, with the option, puts a space if what follows (after the color tags) is a letter or a digit; before a sign, a space, a line break or the end of the page it puts nothing. Without the option, the text is glued as in the original | "a name the text runs into the next word gets a space with name spacing" (`story_text_rows_tests.cpp`) | Improvement (option) |
+| Inserted name glued to the next word | `script_textbox.c: showTextbox` copies the name as is (codes 5, 6, 7, 8, 9, 0x11 and 0x12; `getSpeakerName`, `DIGIMON_NAME`, `MOVE_NAMES`, `ITEM_NAME`, `BGM_TRACK_NAMES`, `TOURNAMENT_NAMES`) and `drawString2` adds nothing; ten texts of the original carry no space after the name (MAPHEAD 0x5cbe, a technique's name and the next word; 0x5b94, 0x4ac4 after `{partner}`; five of the cards and two of script 132 after a species name). Measured: the script bytes in RAM (`MAPHEAD_SCRIPT_PTR` + 0x5cbe) are `08 F3` and then the first letter of the word, with no space; with `SCRIPT_POINTER` taken to that text in an open box (state `save_machine_intro`) the game draws the name and the word together | Each name that fills a tag (`StoryPageText::pageText`, `TournamentScheduleScreen`) ends in the `NameEnd` mark; `appendPageRows` removes it and, with the option, puts a space if what follows (after the color tags) is a letter or a digit; before a sign, a space, a line break or the end of the page it puts nothing. Without the option, the text is glued as in the original | "a name the text runs into the next word gets a space with name spacing" (`story_text_rows_tests.cpp`) | Improvement (option) |
 
 ## Description in shops
 
@@ -1477,7 +1477,7 @@ apart: the menu button still goes back as before.
 
 An optional improvement, off by default: the `shop_extras` setting (row "Shop extras" of the options'
 Interface tab, saved in the user's settings). The documents read it as a UI
-setting; `Game` changes it on the title and in game (`changeUiToggle`, `title_options.cpp`). On, the shop
+setting; `Game` changes it on the title and in game (`changeUiToggle`, `flow/title/TitleOptions.cpp`). On, the shop
 shows under the list the description of the focused row, how many the player already has of each item on sale
 (`ShopCounter::owned`, the sum of the bag's cells), and in the quantity box how many they have and the money they
 will have left after the purchase or sale (`shop.amount.owned`, `shop.amount.money_after`). The money was already always in
@@ -2004,7 +2004,7 @@ list scrolls with a visible bar.
 
 "Options" in the title menu opens this same page, with the same tabs, rows, descriptions and keys, over
 the title image: the menu sends `title_options`, `TitleScreen` hides its box and shows the pause menu with
-`pause_menu.at_title` and `pause_menu.start_page` = `options` (`apps/game/src/title_options.hpp`). Without a game there is
+`pause_menu.at_title` and `pause_menu.start_page` = `options` (`apps/game/src/flow/title/TitleOptions.hpp`). Without a game there is
 nothing to save and no cover to return to, so the action bar only has "Quit game", which closes the
 game at once ("Closes the game.", `pause_menu.help.quit_title`). Back (Ctrl, Backspace, right click, East or the
 "Back" row) closes the page, sends `title_options_back` and the title returns to its menu with focus on "Options".
@@ -2629,7 +2629,7 @@ The co-op peer sync (`net/CoopPeerSync.cpp`) hooks both where it drops the gamep
 `apps/game/tests/coop_hud_tests.cpp`.
 
 **Battles together** ([multiplayer, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) runs
-one battle at a time on the host's game. On the guest, `StorySceneGlue::handBattlesOver` hands every battle its story
+one battle at a time on the host's game. On the guest, `StoryBattles::handBattlesOver` hands every battle its story
 asks for to the host as a `BattleAsk`; the host checks it (`game::coop::BattleReferee`), starts it with the guest's
 partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; `FieldScene::BattlePartner::CoopGuest`
 draws it on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3

@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-#include "naming_box.hpp"
+#include "flow/options/NamingBox.hpp"
 
 namespace dwe::app {
 

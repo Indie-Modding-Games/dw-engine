@@ -18,7 +18,7 @@
 #include <vector>
 
 #include "coop/world/CoopWorld.hpp"
-#include "death_scene.hpp"
+#include "death/death/DeathScene.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "app_flow.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

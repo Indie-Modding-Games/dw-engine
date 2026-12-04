@@ -9,7 +9,7 @@
 
 #include "battle/BattleBagPort.hpp"
 #include "partner/PartnerMenuController.hpp"
-#include "partner_menu.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
 namespace {

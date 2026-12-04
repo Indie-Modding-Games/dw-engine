@@ -371,18 +371,18 @@ tickEntityParticleFX = { status = "portado", dwe = "packages/game/battle/src/mec
 tickCloudFX = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_fx.cpp", note = "battle.md: Clouds (the moves' clouds); the field's (gym, poop): apps/game/src/field_effects.cpp", what = "Moves the smoke and dust clouds of the effects." }
 EFECreateFlash = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_fx.cpp", note = "battle.md: Flashes", what = "Creates a light flash for a move." }
 tickEFEFlash = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_fx.cpp", note = "battle.md: Flashes", what = "Animates a light flash." }
-setEFEFlashOffset = { status = "portado", dwe = "apps/game/src/death_effects.cpp:295", note = "the sway of the flashes on death (DOOA_tickDissolve)", what = "Moves a light flash." }
+setEFEFlashOffset = { status = "portado", dwe = "apps/game/src/death/death/DeathEffects.cpp:295", note = "the sway of the flashes on death (DOOA_tickDissolve)", what = "Moves a light flash." }
 findEFEDATFile = { status = "no-aplica", note = "disc read", what = "Finds the effects data file." }
 initializeEFE = { status = "no-aplica", note = "setup of the original", what = "Sets up the effects system." }
 getEFEDATEntry = { status = "no-aplica", note = "disc read", what = "Gives an entry of the effects file." }
 fillEFEXTable = { status = "no-aplica", note = "jump table of the original", what = "Fills the effect command table." }
-translateConditionFXToEntity = { status = "portado", dwe = "apps/game/src/field_scene_status.cpp", note = "the partner's butterfly and the battle's poison and confusion (CONDITION_FX_OFFSETS in the species table: condition_fx); the field's need bubble takes the point's x and z (renderConditionBubble, apps/game/src/play_session.cpp partnerBubbleOf)", what = "Attaches a status effect to a character's position." }
+translateConditionFXToEntity = { status = "portado", dwe = "apps/game/src/field_scene_status.cpp", note = "the partner's butterfly and the battle's poison and confusion (CONDITION_FX_OFFSETS in the species table: condition_fx); the field's need bubble takes the point's x and z (renderConditionBubble, apps/game/src/play/session/PlayPresenter.cpp partnerBubbleOf)", what = "Attaches a status effect to a character's position." }
 doSomethingWithSomePoints = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_subops.cpp:705", what = "Tests whether an in-line hit crosses a fighter's box." }
 DOOA_storeDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Stores the creature's height for the rebirth scene." }
 DOOA_getStoredDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Reads the stored height for the rebirth scene." }
 tickHealingParticles = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "particle 0's ring divides by zero: the processor gives -1 (Equal)", what = "Moves the healing particles when an item is used." }
 initializeHealingParticles = { status = "portado", dwe = "apps/game/src/field_effects.hpp", what = "Sets up the healing particles." }
-addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play_session.cpp", note = "which items have a ring: inventory.yaml effects.healing_particles; in battle, the thrown item (BattleFightTick.cpp, HealingShown)", what = "Launches the healing particles over the partner." }
+addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play/session/PlayPresenter.cpp", note = "which items have a ring: inventory.yaml effects.healing_particles; in battle, the thrown item (BattleFightTick.cpp, HealingShown)", what = "Launches the healing particles over the partner." }
 
 # --- Field
 findAABBHitEntity = { status = "portado", note = "only in the effects' hit checks; the field collides with its grid", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_subops.cpp:719", what = "Finds the entity whose box touches another." }
@@ -404,25 +404,25 @@ getMapSoundId = { status = "portado", dwe = "apps/docs/formats/audio.md:24", wha
 readMapTFS = { status = "no-aplica", note = "disc read; extraction does it", what = "Reads the map's background images." }
 isInDaytimeTransition = { status = "portado", dwe = "apps/game/src/field_scene.cpp:577", note = "the name is backwards: it returns 1 with no fade; its only use stops the partner's natural evolution during the palette fade (packages/session/src/evolution_adapter.cpp)", what = "Tells whether the map is changing between day and night." }
 handleTileUpdate = { status = "no-aplica", note = "background chunk loading of the original", what = "Loads the parts of the background as the camera moves." }
-reinitializeAfterTournament = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", what = "Returns to the map after a tournament." }
+reinitializeAfterTournament = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", what = "Returns to the map after a tournament." }
 createMeramonShake = { status = "portado", dwe = "packages/session/src/story_routines/routine_screen_shake.cpp", what = "Starts the screen shake of the mountain fire scene." }
 tickMeramonShake = { status = "portado", dwe = "apps/game/src/screen_shake.hpp", note = "The drawing offset and the growing subtractive square (SPOT256, cyan subtracted: the red screen); on a wide screen the square grows proportionally.", what = "Shakes the screen in that scene." }
 cleanupGame = { status = "no-aplica", note = "cleanup of the original", what = "Frees the game when returning to the title." }
 getFileCityTopMap = { status = "portado", dwe = "packages/session/src/game_session.cpp", what = "Chooses which version of the city map to load depending on how much it has grown.", note = "CityAdapter::clearedMap chooses it; the ending save (routine 0x36) stores it in clearedMap and the game continues from there" }
 loadMapCollisionData = { status = "no-aplica", note = "disc read; dwx extracts the collision", what = "Reads the map's collision grid." }
 setupTamerOnWarp = { status = "portado", dwe = "packages/game/field/src/field.cpp", what = "Places the player on arriving through a warp." }
-tamerTick = { status = "portado", dwe = "apps/game/src/play_session.cpp", what = "Moves the player every frame according to its state." }
+tamerTick = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp", what = "Moves the player every frame according to its state." }
 checkMedalConditions = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Awards the field medals (moves, stats, money, year, raised, fish, cards) and announces them." }
 checkPendingAwards = { status = "portado", dwe = "apps/game/src/tournament/medals/AwardScreen.cpp", what = "Starts the pending announcement of an award (medal or player level)." }
 getEntityFromScriptId = { status = "portado", dwe = "apps/game/src/story_stage.cpp", what = "Gives the character for a script id." }
 tamerTickIdle = { status = "portado", dwe = "packages/game/field/src/field.cpp", what = "The player standing still." }
 tamerTickTraining = { status = "portado", dwe = "packages/game/gym/src/course_flow.cpp", what = "The player plays its clip 10 and looks at the partner every frame while training (gym.yaml: watch_animation)." }
-tamerTickMachinedramonSpawn = { status = "portado", dwe = "apps/game/src/story_scene_glue.cpp", what = "The player watches the final boss appear.", note = "partner routine 8: BossArrivalScene; the story continues when the arrival ends" }
+tamerTickMachinedramonSpawn = { status = "portado", dwe = "apps/game/src/story/scenes/StorySceneGlue.cpp", what = "The player watches the final boss appear.", note = "partner routine 8: BossArrivalScene; the story continues when the arrival ends" }
 tamerTickAwardSomething = { status = "portado", dwe = "apps/game/src/tournament/medals/AwardScreen.cpp", what = "Award scene: stops the clock, shows the medal or level earned and waits." }
 calculatePosition = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/bone_matrix.cpp", what = "Calculates a position with a matrix.", note = "for the effects bone, in 4.12 fixed point like the original" }
 
 # --- Partner
-partnerTick = { status = "portado", dwe = "apps/game/src/play_session.cpp:400", what = "Moves the partner every frame according to its state." }
+partnerTick = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp", what = "Moves the partner every frame according to its state." }
 partnerGetState = { status = "no-aplica", note = "internal query", what = "Returns the partner's state." }
 
 # --- NPCs and map objects
@@ -433,9 +433,9 @@ tickAnimation = { status = "portado", note = "Clip sounds (0x4000) in the field,
 animHandleKeyFrameInstruction = { status = "portado", dwe = "apps/docs/formats/models.md:113", what = "Runs an animation keyframe command." }
 initializeConditionBubbles = { status = "portado", dwe = "packages/content/packs/game/ui/hud/logic.lua", what = "Sets up the partner's need bubbles." }
 initializeButterfly = { status = "portado", dwe = "apps/game/src/field_effects.hpp", note = "no butterfly at the start and after clear()", what = "Sets up the butterfly that distracts the unhappy partner." }
-setButterfly = { status = "portado", dwe = "apps/game/src/play_session.cpp", what = "Spawns the butterfly that chases the unhappy partner (distracted condition)." }
+setButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlayHudMarks.cpp", what = "Spawns the butterfly that chases the unhappy partner (distracted condition)." }
 tickButterfly = { status = "portado", dwe = "apps/game/src/field_effects.cpp", what = "Makes the butterfly fly." }
-unsetButterfly = { status = "portado", dwe = "apps/game/src/play_session.cpp", note = "removed as soon as the partner leaves its normal state or has another condition", what = "Removes the butterfly." }
+unsetButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlayHudMarks.cpp", note = "removed as soon as the partner leaves its normal state or has another condition", what = "Removes the butterfly." }
 clearChests = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", note = "FieldItems::clear", what = "Empties the map's chests on exit." }
 loadDirtCartModel = { status = "portado", dwe = "packages/session/src/story_routines/routine_dirt_cart.cpp", what = "Loads the mine's dirt cart." }
 initializeChest = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", what = "Sets up the chests of the save." }
@@ -451,7 +451,7 @@ emptyChests = { status = "portado", dwe = "packages/game/field/src/field_items.c
 isBoxOffScreen = { status = "no-aplica", note = "draw clipping", what = "Tells whether an object is off the screen." }
 tickOpenChestTray = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", what = "Slides the chest's tray out when it opens (20 per frame up to 160)." }
 tickCloseChestTray = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", what = "Slides the chest's tray in when the bag is full (20 per frame)." }
-renderChest = { status = "portado", dwe = "apps/game/src/field_items_screen.cpp", what = "Draws the map's chests with their tray." }
+renderChest = { status = "portado", dwe = "apps/game/src/inventory/field_items/FieldItemsScreen.cpp", what = "Draws the map's chests with their tray." }
 decreaseDirtPileSize = { status = "portado", dwe = "packages/session/src/story_routines/routine_dirt_cart.cpp", what = "Shrinks a dirt pile as it is dug." }
 moveAngemonPedestal = { status = "portado", dwe = "packages/session/src/story_routines/routine_angemon_pedestal.cpp", what = "Moves the shrine's pedestal." }
 activateMedalTexture = { status = "portado", dwe = "apps/game/src/medal_figure.cpp", what = "Puts the face of the chosen medal on the medals chart model." }
@@ -543,7 +543,7 @@ forceUpdateBGM = { status = "portado", dwe = "packages/session/src/session_music
 scriptUnloadModel = { status = "portado", dwe = "packages/game/story/src/orders_npc.cpp", what = "Script command: removes a model." }
 initializeTextbox = { status = "portado", dwe = "packages/game/story/src/dialogue.cpp", note = "Dialogue::scriptStarted: confirm mode and no frames of the timed mode", what = "Sets up the text box." }
 tickBackgroundDialogue = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp", what = "Dialogue that runs without stopping the game (background comments).", note = "text box mode 3: the shopkeeper's line shows with the list without waiting for a button" }
-tickScriptDialogueBox = { status = "portado", dwe = "apps/game/src/story_textbox.cpp", what = "Advances the script's dialogue box." }
+tickScriptDialogueBox = { status = "portado", dwe = "apps/game/src/story/text/StoryTextbox.cpp", what = "Advances the script's dialogue box." }
 showTextboxReady = { status = "portado", dwe = "packages/session/src/map_head_lines.cpp", note = "the MAPHEAD lines show whole on one page", what = "Shows the text box's continue mark." }
 intToStringSJIS = { status = "no-aplica", note = "the original's text encoding", what = "Converts a number to text." }
 scriptCompareDate = { status = "portado", dwe = "packages/game/field/include/dwe/game/field/script_warps.hpp:43", what = "Script condition: compares the date." }
@@ -556,13 +556,13 @@ fadeFromWhite = { status = "portado", dwe = "packages/game/field/src/white_fade.
 clearTextArea = { status = "no-aplica", note = "text in video memory", what = "Clears a text area." }
 clearTextSubArea = { status = "no-aplica", note = "text in video memory", what = "Clears part of a text area." }
 setTextColor = { status = "no-aplica", note = "the original's text; the engine uses its own styles", what = "Changes the text color." }
-addGameMenu = { status = "portado", dwe = "apps/game/src/partner_menu.cpp", what = "Opens the game menu (triangle)." }
+addGameMenu = { status = "portado", dwe = "apps/game/src/partner/menu/PartnerMenu.cpp", what = "Opens the game menu (triangle)." }
 closeTriangleMenu = { status = "portado", dwe = "packages/content/packs/game/ui/pause_menu/logic.lua", what = "Closes the game menu." }
 tickGameMenu = { status = "portado", dwe = "packages/content/packs/game/ui/pause_menu/logic.lua", what = "Moves the game menu cursor and closes it." }
 tickDigimonMenu = { status = "portado", dwe = "apps/game/src/partner_tab.cpp", what = "Partner sheet: status, moves and move order." }
 isUIBoxAvailable = { status = "no-aplica", note = "the original's interface boxes", what = "Tells whether a free box is left." }
 tickPlayerMenu = { status = "portado", dwe = "apps/game/src/player_chart.cpp", what = "Player sheet: data, medals, cards and evolution chart." }
-handleGameMenuSelection = { status = "portado", dwe = "apps/game/src/partner_menu.cpp", what = "Runs the chosen option of the game menu." }
+handleGameMenuSelection = { status = "portado", dwe = "apps/game/src/partner/menu/PartnerMenu.cpp", what = "Runs the chosen option of the game menu." }
 removeOneSelectedItem = { status = "portado", dwe = "packages/game/inventory/src/use.cpp", what = "Uses up the chosen item when it is given." }
 renderFeedingItem = { status = "portado", dwe = "apps/game/src/feed_item.hpp", note = "the icon on the player's node 9 from when it is held out until feeding box 11 or the end of the refusal", what = "Draws the item in hand when feeding." }
 getEquippedSlot = { status = "portado", dwe = "packages/session/src/partner_moves.cpp", what = "Returns the slot of an equipped move." }
@@ -596,7 +596,7 @@ tickUIBox = { status = "no-aplica", note = "the original's interface boxes; the 
 initializeDroppedItems = { status = "portado", dwe = "packages/game/field/include/dwe/game/field/field_items.hpp", what = "Empties the items on the ground at the start." }
 clearDroppedItems = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", what = "Removes the items on the ground when the map changes." }
 initializeInventory = { status = "portado", dwe = "packages/game/inventory/src/inventory.cpp", what = "Sets up the bag of a new game." }
-removeTamerItem = { status = "portado", dwe = "apps/game/src/feed_scene.cpp", what = "Removes the item from the player's hand." }
+removeTamerItem = { status = "portado", dwe = "apps/game/src/care/feeding/FeedScene.cpp", what = "Removes the item from the player's hand." }
 addEnergy = { status = "portado", dwe = "packages/game/inventory/src/item_effects.cpp", what = "Adds energy (satiety) to the partner." }
 reduceTiredness = { status = "portado", dwe = "packages/game/inventory/src/item_effects.cpp", what = "Removes tiredness from the partner." }
 addHappiness = { status = "portado", dwe = "packages/game/inventory/src/item_effects.cpp", what = "Adds happiness to the partner." }
@@ -626,13 +626,13 @@ tickJukeboxMenu = { status = "portado", dwe = "packages/session/include/dwe/sess
 tickBirdraTransportMenu = { status = "portado", dwe = "apps/game/src/bird_transport_screen.cpp", what = "Chooses the bird transport's destination and travels." }
 tickMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade: chooses the item to trade." }
 updateMojyaTradeStrings = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade texts." }
-showNewGameDialogue = { status = "portado", dwe = "apps/game/src/new_game_interview.cpp", what = "New game dialogue." }
-showNewGameSelection = { status = "portado", dwe = "apps/game/src/new_game_interview.cpp", what = "New game choice." }
-fillNamingMenuStrings = { status = "portado", dwe = "apps/game/src/naming_box.cpp", what = "Texts of the naming box." }
-updateNamingPreview = { status = "portado", dwe = "apps/game/src/naming_box.cpp", what = "Preview of the name being typed." }
-namingSelectionLeft = { status = "portado", dwe = "apps/game/src/naming_box.cpp", what = "Moves the naming box cursor left." }
-namingSelectionRight = { status = "portado", dwe = "apps/game/src/naming_box.cpp", what = "Moves the naming box cursor right." }
-namingSelectionDown = { status = "portado", dwe = "apps/game/src/naming_box.cpp", what = "Moves the naming box cursor down." }
+showNewGameDialogue = { status = "portado", dwe = "apps/game/src/flow/new_game/InterviewBox.cpp", what = "New game dialogue." }
+showNewGameSelection = { status = "portado", dwe = "apps/game/src/flow/new_game/InterviewBox.cpp", what = "New game choice." }
+fillNamingMenuStrings = { status = "portado", dwe = "apps/game/src/flow/options/NamingEditor.cpp", what = "Texts of the naming box." }
+updateNamingPreview = { status = "portado", dwe = "apps/game/src/flow/options/NamingLetters.cpp", what = "Preview of the name being typed." }
+namingSelectionLeft = { status = "portado", dwe = "apps/game/src/flow/options/NamingCursor.cpp", what = "Moves the naming box cursor left." }
+namingSelectionRight = { status = "portado", dwe = "apps/game/src/flow/options/NamingCursor.cpp", what = "Moves the naming box cursor right." }
+namingSelectionDown = { status = "portado", dwe = "apps/game/src/flow/options/NamingCursor.cpp", what = "Moves the naming box cursor down." }
 
 # Routine screens the story asks for and the app closes at once (story_scene_glue.cpp:48)
 openDiscardItem = { status = "portado", dwe = "packages/session/src/discard_menu.cpp", what = "Chooses an item from the bag: the one thrown away when the bag is full or, with trigger 3, the one given (Vegiemon's Rain Plant, gifts)." }
@@ -644,17 +644,17 @@ rollCardPack = { status = "portado", dwe = "packages/session/src/story_routines/
 openBuyCardMenu = { status = "portado", dwe = "packages/session/src/story_routines/routine_card_shop.cpp", what = "Opens card buying." }
 openSellCardMenu = { status = "portado", dwe = "packages/session/src/story_routines/routine_card_shop.cpp", what = "Opens card selling." }
 createShopBitsBox = { status = "portado", dwe = "apps/game/src/money_box_screen.cpp", note = "the shop shows it from the first choice to the farewell; routine 15 shows it over the chat (MoneyBoxScreen)", what = "Shows the player's money during a dialogue." }
-createNinjamonEffect = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "routine 38: apps/game/src/story_scene_glue.cpp", what = "Smoke cloud of a character that disappears." }
+createNinjamonEffect = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "routine 38: apps/game/src/story/scenes/StorySceneGlue.cpp", what = "Smoke cloud of a character that disappears." }
 renderNinjamonEffect = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "the objects' drift and their order 10 (MapDepthLayers::setOrderValue)", what = "Moves the smoke of a character that disappears and hides it at the end." }
-tickSaveMachine = { status = "portado", dwe = "apps/game/src/save_machine_flow.hpp", what = "The save machine the script opens: record for versus mode and saving." }
+tickSaveMachine = { status = "portado", dwe = "apps/game/src/save/machine/SaveMachineFlow.hpp", what = "The save machine the script opens: record for versus mode and saving." }
 gameClearSave = { status = "portado", dwe = "packages/session/include/dwe/session/game_clear.hpp", note = "routine 54 opens the save question; the saved game comes back finished in the city and ED2 plays when it is loaded; not measured in the original (Assumption)", what = "Ending save: marks the game as finished and asks whether to save." }
-initTournamentSchedule = { status = "portado", dwe = "apps/game/src/tournament_schedule_screen.cpp:1", what = "Shows the tournament schedule." }
+initTournamentSchedule = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Shows the tournament schedule." }
 scriptCheckTournamentMedal = { status = "portado", dwe = "packages/session/src/story_routines/routine_tournament_medal.cpp:1", what = "Checks and awards the tournament medal." }
-scriptStartTournament = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", what = "Starts a tournament." }
-tamerTickOpening = { status = "portado", dwe = "apps/game/src/story_scene_glue.cpp", note = "only the test room calls it (routine 5): it waits two frames and turns the map back on; in the engine it ends at once", what = "The tamer's opening scene." }
+scriptStartTournament = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", what = "Starts a tournament." }
+tamerTickOpening = { status = "portado", dwe = "apps/game/src/story/scenes/StorySceneGlue.cpp", note = "only the test room calls it (routine 5): it waits two frames and turns the map back on; in the engine it ends at once", what = "The tamer's opening scene." }
 tamerTickEnding = { status = "portado", dwe = "apps/game/src/ending_scene.hpp", note = "story call 6 plays it on the field and tells the story when it ends; no tamer shadow because the engine does not draw it yet (Assumption: not measured in the original)", what = "The tamer's ending scene before the video." }
 KAR_start = { status = "portado", dwe = "packages/session/src/curling_adapter.cpp:1", what = "Starts the stones minigame." }
-tickPartnerToilet = { status = "portado", dwe = "apps/game/src/field_toilet.cpp", what = "The partner uses the toilet." }
+tickPartnerToilet = { status = "portado", dwe = "apps/game/src/care/field/FieldToilet.cpp", what = "The partner uses the toilet." }
 
 # --- Training
 TRN_tickSlotSession = { status = "portado", dwe = "packages/game/gym/src/slot_machine.cpp", what = "A round of the gym slot machine." }
@@ -770,7 +770,7 @@ FISH_waterTestStub2 = { status = "no-aplica", what = "Empty water test of the se
 FISH_getBoneTransform = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:224", what = "Gives the position of the tamer's hand bone for the rod and bait." }
 FISH_endFishing = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:403", what = "Stores the rod, returns the camera and leaves the tamer still." }
 FISH_init = { status = "portado", dwe = "packages/session/src/fishing_adapter.cpp:153", what = "Prepares the map's fishing on entering a map with water." }
-FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play_session.cpp:758", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
+FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp:106", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
 FISH_deinitialize = { status = "portado", dwe = "packages/session/src/fishing_adapter.cpp:144", what = "Closes fishing when leaving the map.", note = "When the map changes the water (Fishing) is destroyed and the screen closes the bait menu, the notice and the meter." }
 FISH_scrollCameraTo = { status = "portado", dwe = "packages/game/fishing/src/view.cpp:28", what = "Scrolls the map background to a point on the screen.", note = "The app centers the map camera on that background pixel (MapRenderer::setFocusPixel)." }
 FISH_enableCameraControl = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:148", what = "Saves the view when the rod comes out to restore it at the end.", note = "The view starts where the field left it." }
@@ -854,53 +854,53 @@ DOO2_buildShardSet = { status = "portado", what = "Splits the egg model into sha
 DOO2_releaseAllShardSets = { status = "portado", what = "Removes all egg shard groups." }
 DOOA_hasIrisClosed = { status = "portado", what = "Says whether the closing iris already covers the partner, to hide it." }
 DOOA_initShardEffect = { status = "portado", what = "Prepares the partner's wireframe shard effect on death." }
-DOOA_setOtherEntitiesVisible = { status = "portado", dwe = "apps/game/src/death_scene.cpp:617", what = "Hides everyone but the partner during death and then restores them." }
-DOOA_hideAllButPartner = { status = "portado", dwe = "apps/game/src/death_scene.cpp:618", what = "Hides everything except the partner, tamer included." }
+DOOA_setOtherEntitiesVisible = { status = "portado", dwe = "apps/game/src/death/death/DeathScene.cpp:617", what = "Hides everyone but the partner during death and then restores them." }
+DOOA_hideAllButPartner = { status = "portado", dwe = "apps/game/src/death/death/DeathScene.cpp:618", what = "Hides everything except the partner, tamer included." }
 DOOA_updateCutsceneCamera = { status = "portado", what = "Moves the death camera toward the partner and turns around it." }
 DOOA_spawnShardWave = { status = "portado", what = "Releases a wave of wireframe shards from each of the partner's bones." }
 DOOA_toggleShardFlicker = { status = "portado", what = "Makes the death wireframe shards flicker." }
 DOOA_setShardState = { status = "portado", what = "Changes the shard effect's phase (rise, egg, rebirth)." }
-DOOA_showPlayerAndPartner = { status = "portado", dwe = "apps/game/src/death_scene.cpp:753", what = "Shows the tamer and the partner again after rebirth." }
+DOOA_showPlayerAndPartner = { status = "portado", dwe = "apps/game/src/death/death/DeathScene.cpp:753", what = "Shows the tamer and the partner again after rebirth." }
 DOOA_getOrbitPosition = { status = "portado", what = "Computes the camera point that orbits the partner in the death scene." }
 DOOA_updateShards = { status = "portado", what = "Moves, shrinks and turns off the wireframe shards and the rising light." }
 DOOA_spawnBoneShards = { status = "portado", what = "Creates the wireframe shards of one of the partner's bones." }
 MURD_storeDigimonTexture = { status = "no-aplica", what = "Saves the partner's palette to fade it to black.", note = "video memory copy; the engine fades with its shading" }
 MURD_isDigimonLargerThanIris = { status = "portado", what = "Says whether the closing iris already covers the partner on a lost life." }
-EVL_initShardSets = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:195", what = "Prepares the evolution's shard groups." }
+EVL_initShardSets = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:195", what = "Prepares the evolution's shard groups." }
 EVL_setScratchTop = { status = "no-aplica", what = "Sets the top of the evolution's working memory.", note = "original memory management" }
-EVL_resetParticles = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:195", what = "Empties the evolution's light particles." }
-EVL_resetSparks = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:195", what = "Empties the evolution's sparks." }
-EVL_setOtherEntitiesVisible = { status = "portado", dwe = "apps/game/src/evolution_scene.cpp:170", what = "Hides everyone but the partner during evolution and then restores them." }
-EVL_spawnParticle = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:290", what = "Creates a light particle of the evolution." }
-EVL_releaseAllParticles = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:236", what = "Removes all evolution particles." }
-EVL_tickShardSet = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:350", what = "Moves a group of shards that detach from the partner as it evolves." }
-EVL_buildShardSet = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:257", what = "Splits one of the partner's bones into shards that fly off." }
-EVL_tickParticle = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:350", what = "Moves a light particle of the evolution." }
-EVL_tickSpark = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:350", what = "Uses up the life of an evolution spark and removes it." }
-EVL_initEvoSequence = { status = "portado", dwe = "apps/game/src/evolution_effects.cpp:216", what = "Starts the evolution scene and draws the order in which the bones break." }
-evoSequenceAlwaysTrue = { status = "portado", dwe = "apps/game/src/evolution_scene.cpp:145", what = "Wait condition for loading the evolution, always true." }
+EVL_resetParticles = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:195", what = "Empties the evolution's light particles." }
+EVL_resetSparks = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:195", what = "Empties the evolution's sparks." }
+EVL_setOtherEntitiesVisible = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionScene.cpp:170", what = "Hides everyone but the partner during evolution and then restores them." }
+EVL_spawnParticle = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:290", what = "Creates a light particle of the evolution." }
+EVL_releaseAllParticles = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:236", what = "Removes all evolution particles." }
+EVL_tickShardSet = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:350", what = "Moves a group of shards that detach from the partner as it evolves." }
+EVL_buildShardSet = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:257", what = "Splits one of the partner's bones into shards that fly off." }
+EVL_tickParticle = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:350", what = "Moves a light particle of the evolution." }
+EVL_tickSpark = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:350", what = "Uses up the life of an evolution spark and removes it." }
+EVL_initEvoSequence = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:216", what = "Starts the evolution scene and draws the order in which the bones break." }
+evoSequenceAlwaysTrue = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionScene.cpp:145", what = "Wait condition for loading the evolution, always true." }
 
 # --- Tournaments and versus
 fillEnabledTournamentTable = { status = "portado", dwe = "packages/game/tournament/src/schedule.cpp:1", what = "Builds the cup table for the next 5 days and marks the ones the partner can enter." }
 buildScheduleLabels = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the header with the days of the cup calendar on the notice board." }
 buildScheduleEntries = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the calendar grid with each cup and its rank per day." }
-initTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament_schedule_screen.cpp:1", what = "Opens the box with the selected cup's information (requirements and prize)." }
+initTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Opens the box with the selected cup's information (requirements and prize)." }
 tournamentCheckFair = { status = "portado", dwe = "packages/session/src/tournament_adapter.cpp:1", what = "Tells whether the partner's species is among those the cup admits." }
 isTournamentEnabled = { status = "portado", dwe = "packages/game/tournament/src/schedule.cpp:1", what = "Tells whether a cup is available according to story progress." }
 tournamentCheckEligible = { status = "portado", dwe = "packages/session/src/tournament_adapter.cpp:1", what = "Checks whether the partner meets the cup's entry requirements." }
-tickTournamentSchedule = { status = "portado", dwe = "apps/game/src/tournament_schedule_screen.cpp:1", what = "Moves the calendar cursor and confirms or cancels the cup choice." }
-tickTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament_schedule_screen.cpp:1", what = "Closes the cup information box when a button is pressed." }
+tickTournamentSchedule = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Moves the calendar cursor and confirms or cancels the cup choice." }
+tickTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Closes the cup information box when a button is pressed." }
 updateTournamentRegistration = { status = "portado", dwe = "packages/session/src/tournament_adapter.cpp:497", note = "the decision in packages/game/tournament/src/schedule.cpp:245 (entryReminder); hours and sections in tournament.yaml (schedule.notice)", what = "Validates the pending registration and warns when the cup's day and time arrive." }
 minutesOfDay = { status = "no-aplica", note = "generic clock utility", what = "Converts the current game time to minutes of the day." }
 getCupDataJumpTable = { status = "portado", dwe = "packages/game/tournament/src/cup_data.cpp:1", what = "Looks up a cup's data in the map script by section and id." }
 getCupDataJumpTableEntry = { status = "no-aplica", note = "reading pointers from the original's script", what = "Resolves an entry of the cup data jump table." }
-STD_addChampionScene = { status = "portado", dwe = "packages/game/tournament/src/champion_show.cpp:1", note = "the glue is in apps/game/src/story_tournament.cpp", what = "Starts the cup champion's celebration scene." }
+STD_addChampionScene = { status = "portado", dwe = "packages/game/tournament/src/champion_show.cpp:1", note = "the glue is in apps/game/src/tournament/medals/StoryTournament.cpp", what = "Starts the cup champion's celebration scene." }
 STD_tickChampionScene = { status = "portado", dwe = "packages/game/tournament/src/champion_show.cpp:1", note = "letters, camera turn, podium and the gleam that sweeps each letter (the video memory column copy becomes a texture shift per letter)", what = "Animates the champion scene: letters, camera turn and podium." }
-STD_startQueuedMove = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:642", note = "copy of BTL_startQueuedMove; the crushed fighter's shot does not trigger the move camera (MatchCamera::moveStarted)", what = "Launches a cup fighter's queued move." }
-STD_addPodiumRenderer = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "the arena podium (T_DAI or B_DAI) rises with the partner", what = "Shows the podium in the award scene." }
-STD_addLoseScene = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "defeat letters and wipe; drawn by apps/game/src/story_tournament.cpp", what = "Starts the defeat scene with a random screen wipe." }
+STD_startQueuedMove = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:642", note = "copy of BTL_startQueuedMove; the crushed fighter's shot does not trigger the move camera (MatchCamera::moveStarted)", what = "Launches a cup fighter's queued move." }
+STD_addPodiumRenderer = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "the arena podium (T_DAI or B_DAI) rises with the partner", what = "Shows the podium in the award scene." }
+STD_addLoseScene = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "defeat letters and wipe; drawn by apps/game/src/tournament/medals/StoryTournament.cpp", what = "Starts the defeat scene with a random screen wipe." }
 STD_tickLoseScene = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", what = "Animates the defeat scene of the cup match." }
-STD_addWinScene = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "victory letters; drawn by apps/game/src/story_tournament.cpp", what = "Starts the victory scene of the cup match." }
+STD_addWinScene = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "victory letters; drawn by apps/game/src/tournament/medals/StoryTournament.cpp", what = "Starts the victory scene of the cup match." }
 STD_tickWinScene = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", what = "Animates the victory sign of the cup match." }
 STD_handleCommands = { status = "portado", dwe = "packages/game/battle/src/core/battle.cpp:1", note = "the match's command strip without run (fixed match) and the finisher", what = "Navigates and confirms the commands to the partner in the cup match, including the finisher." }
 STD_tickTamerTournament = { status = "portado", dwe = "packages/game/battle/src/core/battle.cpp:1", note = "the commands; select toggles BATTLE_TOGGLE_LIFEBAR, which nothing reads in the cup (only BTL_renderEnemyHPBars in wild battles)", what = "Reads the player's input in the cup: toggles life bars and gives commands." }
@@ -916,7 +916,7 @@ STD_placePlayer1 = { status = "portado", dwe = "packages/game/tournament/src/are
 STD_getEntityIndex = { status = "no-aplica", note = "generic lookup in the entity table", what = "Returns the index of an entity in the table." }
 STD_placePlayer2 = { status = "portado", dwe = "packages/game/tournament/src/arena.cpp:1", what = "Places the opponent on its side of the arena for the match." }
 STD_setPostIntroPosition = { status = "portado", dwe = "packages/game/tournament/src/arena.cpp:1", what = "Leaves the fighter in its final position when the introduction ends." }
-STD_runIntro = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "the logic in packages/game/tournament/src/match_show.cpp (MatchIntro); each fighter's music in StoryTournament::playIntroSong", what = "Runs the cup match introduction with camera and names." }
+STD_runIntro = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "the logic in packages/game/tournament/src/match_show.cpp (MatchIntro); each fighter's music in StoryTournament::playIntroSong", what = "Runs the cup match introduction with camera and names." }
 STD_tickIntroName = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "the English original draws no letters; the modern look writes the name", what = "Shows the fighter's name during the introduction." }
 STD_applyManualCamera = { status = "no-aplica", note = "free debug camera with the second controller", what = "Moves the camera by hand with the second controller." }
 STD_setCameraOrbit = { status = "portado", dwe = "packages/game/tournament/src/arena.cpp:1", what = "Camera that orbits according to the distance between both fighters." }
@@ -928,8 +928,8 @@ STD_setCameraLookAtEntity = { status = "no-aplica", note = "camera state 7, whic
 STD_applyViewpoint = { status = "no-aplica", note = "projection and viewpoint application of the original", what = "Applies the camera's current viewpoint." }
 STD_applyRotatingCamera = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:499", note = "ArenaTurnCamera: 2 turn units per frame while the cup bracket is shown", what = "Camera that turns slowly around the arena after the match." }
 STD_setCameraParams = { status = "no-aplica", note = "direct assignment of camera values", what = "Sets the camera's rotation and translation." }
-STD_setVSPhase = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "the camera state change is handled by StoryTournament", what = "Activates the cup's camera control with the given mode." }
-STD_selectRandomCamera = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "mode 5 for letters and the final camera; modes 0..4 from STD_setupMoveExecution (MatchCamera::moveStarted)", what = "Chooses a random camera angle during moves and launches victory or defeat at the end." }
+STD_setVSPhase = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "the camera state change is handled by StoryTournament", what = "Activates the cup's camera control with the given mode." }
+STD_selectRandomCamera = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "mode 5 for letters and the final camera; modes 0..4 from STD_setupMoveExecution (MatchCamera::moveStarted)", what = "Chooses a random camera angle during moves and launches victory or defeat at the end." }
 STD_setRandomViewpoint = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "only viewpoint 4, the only one the cup uses", what = "Randomly chooses a preset viewpoint on a fighter." }
 STD_setChampionCamera = { status = "portado", dwe = "packages/game/tournament/src/champion_show.cpp:1", what = "Frames the partner according to its size for the champion scene." }
 STD_getFighterDistance = { status = "no-aplica", note = "auxiliary distance calculation", what = "Computes the distance percentage between two fighters and a point." }
@@ -958,13 +958,13 @@ STD_combatSetup = { status = "portado", dwe = "packages/game/tournament/src/matc
 STD_checkEndCondition = { status = "portado", dwe = "packages/game/battle/src/core/battle.cpp:1", what = "Checks for the end of the match by KO or time and decides the winner." }
 STD_tickBattle = { status = "portado", dwe = "packages/game/tournament/src/match_show.cpp:1", note = "the camera part (MatchCamera::tickFight); the rest is the combat of packages/game/battle", what = "Advances the cup match by one frame." }
 STD_areAllEnemyDigimonDead = { status = "portado", dwe = "packages/game/battle/src/core/state.cpp:15", note = "BattleState::livingEnemies() == 0, which the cup match end checks", what = "Tells whether all the match's opponents are down." }
-STD_tickBattleResultScreen = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "TIME UP, the damage box, the draw and the loser's fall (faintAtTimeUp)", what = "Handles the result screen after the cup match." }
+STD_tickBattleResultScreen = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "TIME UP, the damage box, the draw and the loser's fall (faintAtTimeUp)", what = "Handles the result screen after the cup match." }
 STD_addTimeoutWindow = { status = "portado", dwe = "apps/game/src/tournament_match_screen.cpp:1", what = "Shows the match's time-out notice." }
 STD_getDigitCount = { status = "no-aplica", note = "generic digit count", what = "Counts the digits of a number." }
 STD_tickDigimonSenile = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/shown_clips.cpp:187", note = "the one that disobeys in the cup waits in its stance; the counter is the one of the normal battle", what = "Keeps the fighter in the disobedient state until its counter runs out." }
 STD_initializePlayerMarker = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:223", note = "the markers are published with the life bars (battle.markers) only in a single-species cup match", what = "Adds the marker that tells each fighter apart on screen." }
 STD_getEntityIndex2 = { status = "no-aplica", note = "generic lookup in the entity table", what = "Returns the index of an entity in the table." }
-STD_combatMain = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "a battle with a clock in the arena, with the opponent drawn, its charge mode rolled like STD_tickEnemyAI and no end box; victory, defeat and draw letters", what = "Main loop of a cup match up to the result." }
+STD_combatMain = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "a battle with a clock in the arena, with the opponent drawn, its charge mode rolled like STD_tickEnemyAI and no end box; victory, defeat and draw letters", what = "Main loop of a cup match up to the result." }
 STD_startWalkingAnimation2 = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/shown_clips.cpp:134", note = "the normal or weak stance (0x21/0x22) the match starts with", what = "Sets the normal or weak stance according to life at the start of the match." }
 STD_applyPartnerStatsToFighter = { status = "portado", dwe = "packages/game/battle/src/mechanics/strategies/original_damage.cpp:26", note = "it is the cup's hit chance: no guaranteed hit for a low level and 0% after a faint (STD_DISABLE_HITTING)", what = "Computes a move's hit chance in the cup (the decomp name is misleading)." }
 STD_tickFrames = { status = "no-aplica", note = "frame loop of the original", what = "Advances several game frames in a row." }
@@ -972,12 +972,12 @@ STD_selectMoveTarget = { status = "portado", dwe = "packages/game/battle/src/mec
 STD_applyMoveResult = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_effects.cpp:290", note = "copy of BTL_tickStatusEffects: poison, confusion, stun and crush", what = "Advances poison, confusion, stun and crush on the fighters each frame." }
 STD_updateFighterStatusVisuals = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_effects.cpp:44", note = "copy of BTL_clearConfusion that points back at the other fighter", what = "Removes the fighter's confusion and turns it toward the other." }
 STD_addCommandMenu = { status = "portado", dwe = "packages/screens/src/command_menu.cpp:24", note = "the fixed strip at the bottom (68 to 100) and the name above; the original look places it with the match class", what = "Shows the player's command menu in the cup." }
-STD_initializeTournament = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "model, floor, camera, music (STD_MUSIC) and arena lights; the cup's effects (poison, confusion, stun, finisher aura and boosts) are copies of the battle ones and BattleScreen draws them the same", what = "Prepares the cup arena: music, camera, lights, stage and effects." }
+STD_initializeTournament = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "model, floor, camera, music (STD_MUSIC) and arena lights; the cup's effects (poison, confusion, stun, finisher aura and boosts) are copies of the battle ones and BattleScreen draws them the same", what = "Prepares the cup arena: music, camera, lights, stage and effects." }
 STD_initializeOpponent = { status = "portado", dwe = "packages/game/tournament/src/bracket.cpp:1", what = "Generates a cup opponent with stats and moves according to its level." }
-STD_runMatch = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "in the arena, with introduction, cup camera and final camera", what = "Plays a cup match: introduction, combat and final camera." }
-STD_initializeCamera = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:173", note = "ArenaTurnCamera goes back to its initial turn on entering the cup and after each win", what = "Places the arena's initial camera for the cup." }
+STD_runMatch = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "in the arena, with introduction, cup camera and final camera", what = "Plays a cup match: introduction, combat and final camera." }
+STD_initializeCamera = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:173", note = "ArenaTurnCamera goes back to its initial turn on entering the cup and after each win", what = "Places the arena's initial camera for the cup." }
 STD_initializeLighting = { status = "portado", dwe = "apps/game/src/arena_lighting.hpp:1", note = "the arena's three lights and the 0x400 ambient", what = "Sets up the cup arena's lights." }
-STD_tournamentMain = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "arena, stand-ins, animated bracket, three matches, recovery and the champion scene on the podium", what = "Full cup flow: bracket, matches, results and prize." }
+STD_tournamentMain = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", note = "arena, stand-ins, animated bracket, three matches, recovery and the champion scene on the podium", what = "Full cup flow: bracket, matches, results and prize." }
 VS_applyCamera = { status = "no-aplica", note = "application of the original's camera matrices", what = "Applies rotation and translation to the camera." }
 VS_setCameraOrbit = { status = "falta", what = "Versus camera that orbits according to the distance between fighters." }
 VS_setCameraYXZ = { status = "falta", what = "Versus camera that frames both fighters." }

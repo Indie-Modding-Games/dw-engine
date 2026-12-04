@@ -1,6 +1,7 @@
 // The player's UI addon (UiAddonSetting.hpp, apps/docs/modding/ui-addons.md): the start pick,
 // safe mode, the commands an addon may send and the game's own UI back, with a notice, when the
 // pick cannot go on.
+#include <OptionId.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/ui/ui.hpp>
@@ -133,8 +134,8 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   settings.uiAddon = "broken";
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, brokenAddons(), false};
   // The manifest that does not read is not offered.
-  REQUIRE(changer.offered().size() == 2);
-  CHECK(changer.offered()[1] == "broken");
+  REQUIRE(changer.catalog().offered.size() == 2);
+  CHECK(changer.catalog().offered[1] == "broken");
   changer.start();
   CHECK(menu.ui->uiAddon().empty());
   CHECK(menu.ui->setting(UiAddonSetting) == ui::UiValue{std::string{ui::DefaultUiId}});
@@ -148,12 +149,12 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   changer.update(UiNoticeSeconds + 1.0);
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
   // The player's pick is saved and goes on once no modal screen is shown.
-  CHECK(changer.handle(
-      ui::UiCommand{.name = std::string{UiAddonSetting}, .value = std::string{ui::DefaultUiId}}));
+  CHECK(changer.applyOption(contract::OptionId::UiAddon, std::string{ui::DefaultUiId}));
   CHECK(settings.uiAddon == std::optional<std::string>{ui::DefaultUiId});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{}});
-  CHECK_FALSE(changer.handle(ui::UiCommand{.name = "ui_skin", .value = std::string{"modern"}}));
+  CHECK_FALSE(changer.applyOption(contract::OptionId::UiSkin, std::string{"modern"}));
+  CHECK_FALSE(changer.applyOption(contract::OptionId::UiAddon, true));
 }
 
 TEST_CASE("a saved UI addon whose .zip gives none brings the game's own UI back, saying why") {
@@ -174,7 +175,7 @@ TEST_CASE("a saved UI addon whose .zip gives none brings the game's own UI back,
   REQUIRE(found.size() == 3);
   CHECK(found[2].folder == "ui/addons/clock");
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, found, false};
-  CHECK(changer.offered().size() == 2);
+  CHECK(changer.catalog().offered.size() == 2);
   changer.start();
   CHECK(menu.ui->uiAddon().empty());
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{UnreadableUiAddonKey}});
@@ -190,8 +191,7 @@ TEST_CASE("safe mode keeps the game's own UI, whatever was saved or picked") {
   changer.start();
   CHECK(menu.ui->setting(UiAddonSafeSetting) == ui::UiValue{true});
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
-  CHECK(changer.handle(
-      ui::UiCommand{.name = std::string{UiAddonSetting}, .value = std::string{"broken"}}));
+  CHECK(changer.applyOption(contract::OptionId::UiAddon, std::string{"broken"}));
   CHECK(settings.uiAddon == std::optional<std::string>{"broken"});
   changer.update(0.0);
   CHECK(menu.ui->uiAddon().empty());
@@ -207,15 +207,15 @@ TEST_CASE("the plugins go on with the game, all of them, and a broken one is lef
   found.push_back(brokenPlugin());
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, std::move(found), false};
   // A plugin is no UI to pick.
-  CHECK(changer.offered().size() == 1);
-  REQUIRE(changer.plugins().size() == 1);
+  CHECK(changer.catalog().offered.size() == 1);
+  REQUIRE(changer.catalog().plugins.size() == 1);
   changer.start();
   CHECK(menu.ui->setting(UiPluginsCountSetting) == ui::UiValue{1.0});
   CHECK(menu.ui->setting(UiPluginsSetting) == ui::UiValue{true});
   CHECK(menu.ui->uiPlugins().empty());
   CHECK(menu.ui->isVisible(UiNoticeDocument));
   // Turned off: saved, and no notice the next time.
-  CHECK(changer.handle(ui::UiCommand{.name = std::string{UiPluginsSetting}, .value = false}));
+  CHECK(changer.applyOption(contract::OptionId::UiPlugins, false));
   CHECK(settings.uiPlugins == std::optional<bool>{false});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiPluginsSetting) == ui::UiValue{false});

@@ -117,6 +117,10 @@ page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiC
 option: add the entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
 `CommandId` holds the commands only; an option keeps its name as a setting too, so the game compares it through
 `OptionId`.
+Options do not go through the command router: each options group (`core/settings/SceneOptions`, `GameRuleOptions`,
+`CoopOptions`) keeps a route table from `OptionId` to its handler (`runRoute`), and the handler calls the changer's
+typed method (`GraphicsChanger::change`, `VolumeChanger::changeMusic`, `UiAddonChanger::applyOption`...). No changer
+reads a `UiCommand`.
 
 ## Tick and events
 
@@ -125,9 +129,17 @@ option: add the entry to the screen's YAML, run `python3 -B packages/tooling/cod
 root added them, plus `onNewGame`, `onLoad` and `onShutdown`.
 
 `modules::EventBus` carries typed domain events: `publish<E>(event)` queues it, `subscribe<E>(handler)` registers
-`handler.onEvent(const E&)`. The bus delivers them in batches in the `Events` phase, one queue per type, reusing its
-buffers, so publishing does not allocate per event once the queue has grown. An event published while delivering goes into the
-same drain; a cap (`MaxEventsPerDrain`) stops a loop of events and drops the rest with an error in the log.
+`handler.onEvent(const E&)` and `unsubscribe(handler)` takes a handler off every queue before it dies. The scheduler
+drains the bus at the end of every phase, so an event published in one phase is handled before the next one starts;
+the loop also drains it before the frame update, which delivers what command dispatch published in the same frame.
+Delivery goes in batches, one queue per type, reusing its buffers, so publishing does not allocate per event once the
+queue has grown. An event published while delivering goes into the same drain; a cap (`MaxEventsPerDrain`) stops a loop
+of events and drops the rest with an error in the log.
+
+Events that used to be `take*()` polls across features live next to their publisher (`play/PlayEvents.hpp`:
+`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
+reads it at the same point the old poll ran, so the order inside the frame does not change; the story lock's notice
+shows when the bus drains after the tick that changed the map, still before that frame's update.
 
 `SessionLifecycle` (`apps/game`) is the `session::SessionSystem` that forwards the session's new game and load to the
 scheduler, so features see the session's lifecycle without the session knowing them.

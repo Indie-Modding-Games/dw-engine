@@ -50,14 +50,20 @@ public:
   [[nodiscard]] int effectsStep() const { return volumeStep(settings_->effectsVolume); }
   [[nodiscard]] bool reverb() const { return settings_->reverb.value_or(true); }
 
-  // Takes a command; returns whether it was one of the two volumes or the reverb. A volume's number
-  // is rounded to a step and clamped; the reverb takes a boolean; a value of another kind changes
-  // nothing but is still taken. Publishes what is in use either way.
-  bool handle(const ui::UiCommand& command, ui::Ui& ui);
+  // The reverb takes a boolean, a volume a number rounded to a step and clamped; a value of another
+  // kind changes nothing. Each publishes what is in use either way.
+  void changeReverb(const ui::UiValue& value, ui::Ui& ui);
+  void changeMusic(const ui::UiValue& value, ui::Ui& ui) {
+    changeStep(settings_->musicVolume, value, ui);
+  }
+  void changeEffects(const ui::UiValue& value, ui::Ui& ui) {
+    changeStep(settings_->effectsVolume, value, ui);
+  }
   // Publishes both steps and the reverb.
   void publish(ui::Ui& ui) const;
 
 private:
+  void changeStep(std::optional<int>& saved, const ui::UiValue& value, ui::Ui& ui);
   void apply();
 
   UserSettings* settings_;

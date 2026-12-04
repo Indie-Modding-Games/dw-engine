@@ -13,7 +13,7 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

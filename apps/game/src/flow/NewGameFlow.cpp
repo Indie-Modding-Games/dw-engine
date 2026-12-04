@@ -5,7 +5,7 @@
 #include <utility>
 
 #include "autotest/Autotest.hpp"
-#include "naming_box.hpp"
+#include "flow/options/NamingBox.hpp"
 #include "options.hpp"
 
 namespace dwe::app {
@@ -17,6 +17,10 @@ NewGameFlow::NewGameFlow(const Deps& deps)
       openingSound_{deps.sound, deps.files} {}
 
 NewGameFlow::~NewGameFlow() = default;
+
+bool NewGameFlow::answerStory(const ui::UiCommand& command) {
+  return interview_ != nullptr && interview_->handle(command);
+}
 
 void NewGameFlow::press(const input::InputState& input) {
   interview_->tick(input);

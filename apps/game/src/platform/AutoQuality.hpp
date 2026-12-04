@@ -7,8 +7,8 @@
 #include <string>
 
 #include "core/display/GraphicsOptions.hpp"
-#include "core/settings/UserSettings.hpp"
 #include "software_mode.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

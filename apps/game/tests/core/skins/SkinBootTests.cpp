@@ -79,7 +79,8 @@ struct BootTitle {
         CHECK(changer.preview(std::get<std::string>(command.value)));
       } else if (option == OptionId::UiSkin) {
         changer.change(std::get<std::string>(command.value));
-      } else if (picker.handle(command, *content.ui)) {
+      } else if (id == CommandId::SkinPickerDone) {
+        picker.done(*content.ui);
         showMenu(true);
       }
     }

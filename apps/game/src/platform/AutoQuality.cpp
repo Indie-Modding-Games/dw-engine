@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

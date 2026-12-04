@@ -3,7 +3,7 @@
 #include "common.hpp"
 #include "loop/MenuTick.hpp"
 #include "net/CoopLink.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "state_trace.hpp"
 #include "walk_control.hpp"
 

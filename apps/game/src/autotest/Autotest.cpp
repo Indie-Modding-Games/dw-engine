@@ -11,7 +11,7 @@
 
 #include "autotest/StepContext.hpp"
 #include "autotest/steps/Steps.hpp"
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {

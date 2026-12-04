@@ -3,6 +3,7 @@
 #include <dwe/core/log.hpp>
 
 #include "battle/BattleFightCommands.hpp"
+#include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/GameStarts.hpp"
@@ -22,8 +23,8 @@ namespace dwe::app {
 namespace {
 
 PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes,
-                            Composition& composition) {
-  return [&core, &modes, &composition](const PlayStart& start) {
+                            Composition* composition) {
+  return [&core, &modes, composition](const PlayStart& start) {
     PlatformShell& shell = core.shell;
     return PlaySession::create({.options = &core.options,
                                 .keepsSaves = !core.tools.autotest,
@@ -36,7 +37,7 @@ PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes
                                 .userSettings = &core.config.settings,
                                 .settingsFile = core.config.file,
                                 .modes = &modes,
-                                .composition = &composition,
+                                .composition = composition,
                                 .upscaleCache = core.graphicsStart->upscaleCache(),
                                 .returnsToLauncher = core.launcherRun},
                                start);
@@ -130,22 +131,50 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
                          .autotest = autotest});
 }
 
+// The title's and the display's routes, and their sides of the shared commands, for the whole run.
+core::Result<void> addAppRoutes(AppGame& game) {
+  SharedCommands& shared = game.composition->shared();
+  shared.dialog.targets().add(*game.routes.title, DialogAnswerOrder::Title);
+  shared.menu.targets().add(*game.display, MenuButtonOrder::Display);
+  shared.story.targets().add(*game.newGame, StoryOrder::Interview);
+  if (auto added = game.composition->router().add(*game.routes.title); !added) {
+    return added;
+  }
+  if (auto added = game.routes.tools->addRoutes(game.composition->router()); !added) {
+    return added;
+  }
+  return game.composition->router().add(*game.display);
+}
+
 } // namespace
 
 AppGame::AppGame(AppCore& core)
     : modes{game::modes::ModeCatalog::load(core.shell.files())},
       composition{Composition::create({.ui = core.ui.ui()})},
-      flow{starterOf(core, modes, *composition)}, clock{*core.platform} {}
+      flow{starterOf(core, modes, composition.get())}, clock{*core.platform} {}
 
 AppGame::~AppGame() {
-  if (composition) {
-    composition->gameplay().bind({});
-    composition->gameplay().bindBattle(nullptr);
+  if (composition == nullptr) {
+    return;
+  }
+  composition->gameplay().bind({});
+  composition->gameplay().bindBattle(nullptr);
+  if (routes.title) {
+    composition->shared().dialog.targets().remove(*routes.title);
+  }
+  if (display) {
+    composition->shared().menu.targets().remove(*display);
+  }
+  if (newGame) {
+    composition->shared().story.targets().remove(*newGame);
   }
 }
 
 std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   auto game = std::make_unique<AppGame>(core);
+  if (game->composition == nullptr) {
+    return std::unexpected{1};
+  }
   if (auto opened = game->input.open(core.touch->hud.available(), core.shell.texts()); !opened) {
     return std::unexpected{opened.error()};
   }
@@ -167,15 +196,21 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
                                                    core.graphicsStart->options());
   game->display = std::make_unique<DisplayApply>(core.config, core.shell, core.ui);
   buildFlows(*game, core);
-  game->titleRoutes = std::make_unique<TitleController>(TitleController::Deps{
+  game->routes.title = std::make_unique<TitleController>(TitleController::Deps{
       .title = *game->title,
       .play = game->flow,
       .coop = *game->coop,
       .starts = *game->starts,
       .figures = core.figures,
   });
-  if (auto added = game->composition->router().add(*game->titleRoutes); !added) {
-    core::logError("game: the title's routes: {}", added.error().message);
+  game->routes.tools = std::make_unique<ToolCommands>(ToolCommands{
+      .dsPanel =
+          DsPanelController{{.ui = core.ui.ui(), .input = game->input.input(), .flow = game->flow}},
+      .devMenuLine = DevMenuLineController{{.scripts = game->input.scripts(), .flow = game->flow}},
+      .addonReload = UiAddonReloadController{core.ui},
+  });
+  if (auto added = addAppRoutes(*game); !added) {
+    core::logError("game: the app's routes: {}", added.error().message);
     return std::unexpected{1};
   }
   if (auto published = publish(*game, core); !published) {

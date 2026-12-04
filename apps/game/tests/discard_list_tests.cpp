@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 
-#include "discard_screen.hpp"
+#include "inventory/bag/DiscardScreen.hpp"
 
 using dwe::app::DiscardListView;
 using dwe::app::DiscardVisibleRows;

@@ -1,0 +1,234 @@
+#include <dwe/assets/map_document.hpp>
+#include <dwe/core/error.hpp>
+#include <dwe/game/battle/battle.hpp>
+#include <dwe/game/battle/state.hpp>
+#include <dwe/game/field/field.hpp>
+#include <dwe/game/field/npcs.hpp>
+#include <dwe/game/save/save_file.hpp>
+#include <dwe/game/story/story_runner.hpp>
+#include <dwe/scene/components.hpp>
+#include <dwe/screens/screen_settings.hpp>
+#include <dwe/session/game_session.hpp>
+#include <dwe/session/story_adapter.hpp>
+#include <dwe/ui/ui.hpp>
+
+#include <cstddef>
+#include <cstdint>
+#include <format>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "Composition.hpp"
+#include "battle/screen/BattleScreen.hpp"
+#include "battle_ground.hpp"
+#include "boss_arrival_scene.hpp"
+#include "bug_report.hpp"
+#include "chart_requirements.hpp"
+#include "common.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
+#include "coop/trades/BulkTrades.hpp"
+#include "coop/world/CoopContacts.hpp"
+#include "curling/match/CurlingScreen.hpp"
+#include "field_care.hpp"
+#include "field_scene.hpp"
+#include "field_story_props.hpp"
+#include "fishing/fishing/FishingScreen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
+#include "jukebox/music/JukeboxScreen.hpp"
+#include "partner/PartnerMenuController.hpp"
+#include "partner/menu/PartnerMenu.hpp"
+#include "play/RulesetSpecies.hpp"
+#include "play/session/PlayChoices.hpp"
+#include "play/session/PlayContext.hpp"
+#include "play/session/PlayHudMarks.hpp"
+#include "play/session/PlayParts.hpp"
+#include "play/session/PlayQueries.hpp"
+#include "play/session/PlayViews.hpp"
+#include "session_start.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "story/scenes/StoryFieldLink.hpp"
+#include "story/text/StoryTextbox.hpp"
+#include "tournament/bracket/TournamentScheduleScreen.hpp"
+#include "world_map_screen.hpp"
+
+namespace dwe::app {
+
+namespace {
+
+std::string valueText(const ui::UiValue& value) {
+  return ui::valueText(value, {});
+}
+
+ReportPose poseOf(const game::field::CharacterState& state) {
+  return {.position = state.position, .yaw = state.yaw};
+}
+
+ReportNpc reportNpc(const FieldScene& scene, entt::entity entity, const game::field::NpcTag& tag,
+                    const scene::Transform& transform) {
+  const auto& registry = scene.world().registry();
+  const game::field::FieldNpcs& npcs = scene.field().npcs();
+  ReportNpc npc;
+  npc.scriptId = tag.scriptId;
+  npc.pose = {.position = transform.position, .yaw = transform.yaw};
+  npc.held = npcs.heldOf(tag.scriptId).value_or(false);
+  npc.scriptedAnimation = npcs.scriptedAnimationOf(tag.scriptId).value_or(0);
+  npc.scripted = registry.all_of<game::field::ScriptedActor>(entity);
+  if (const auto instance = npcs.instanceOf(tag.scriptId);
+      instance && *instance >= game::field::FirstNpcInstance) {
+    npc.slot = *instance - game::field::FirstNpcInstance;
+    if (const assets::MapNpc* record = npcs.record(npc.slot)) {
+      npc.species = std::to_string(record->typeId);
+    }
+  }
+  if (const auto* model = registry.try_get<scene::ModelRef>(entity)) {
+    npc.model = model->asset;
+  }
+  return npc;
+}
+
+std::vector<ReportNpc> reportNpcs(const FieldScene& scene) {
+  std::vector<ReportNpc> reported;
+  const auto& registry = scene.world().registry();
+  for (const auto [entity, tag, transform] :
+       registry.view<const game::field::NpcTag, const scene::Transform>().each()) {
+    reported.push_back(reportNpc(scene, entity, tag, transform));
+  }
+  return reported;
+}
+
+ReportFighter reportFighter(const game::battle::Fighter& fighter) {
+  ReportFighter reported;
+  reported.species = fighter.combatant.species;
+  reported.hp = fighter.hp;
+  reported.maxHp = fighter.stats.maxHp;
+  reported.mp = fighter.mp;
+  reported.maxMp = fighter.stats.maxMp;
+  reported.x = fighter.position.x;
+  reported.z = fighter.position.z;
+  return reported;
+}
+
+std::vector<ReportFighter> reportFighters(const BattleScreen& battleScreen,
+                                          const FieldScene& scene) {
+  std::vector<ReportFighter> reported;
+  const game::battle::Battle* battle = battleScreen.battle();
+  if (battle == nullptr) {
+    return reported;
+  }
+  const auto& fighters = battle->state().fighters;
+  const auto enemyNpcs = battleScreen.enemyNpcs();
+  const auto& records = scene.map().npcs;
+  for (std::size_t index = 0; index < fighters.size(); ++index) {
+    ReportFighter fighter = reportFighter(fighters[index]);
+    // The battle names its NPCs by slot; the report by script id, as the story does.
+    if (index > 0 && index - 1 < enemyNpcs.size()) {
+      const std::int32_t slot = enemyNpcs[index - 1];
+      if (slot >= 0 && std::cmp_less(slot, records.size())) {
+        fighter.npc = records[static_cast<std::size_t>(slot)].scriptId;
+      }
+    }
+    reported.push_back(std::move(fighter));
+  }
+  return reported;
+}
+
+} // namespace
+
+BugReportState PlayReports::reportState() const {
+  const session::GameSession& session = *parts_.core.game.session;
+  const game::field::Field& field = parts_.core.scene->field();
+  const ui::Ui& ui = *parts_.core.context.ui;
+  BugReportState state;
+  state.map = field.mapId();
+  const ruleset::GameTime time = session.clock().time();
+  state.time = {.year = time.year, .day = time.day, .hour = time.hour, .minute = time.minute};
+  const std::string_view busy = playing::busyWith(parts_);
+  state.screen = busy.empty() || busy == "script" || busy == "map_change" ? "field" : busy;
+  if (parts_.scenes.battleScreen.active() || parts_.coop.coopBattleHold) {
+    state.battlePhase = valueText(ui.setting(BattlePhaseSetting));
+  }
+  session::StoryAdapter* story = parts_.core.game.systems.story;
+  state.scriptRunning = story != nullptr && story->scriptRunning();
+  if (story != nullptr && story->runner() != nullptr) {
+    for (const game::story::SectionRef& section : story->runner()->runningSections()) {
+      state.scriptSections.push_back(
+          std::format("script {} section {}", section.script, section.section));
+    }
+  }
+  state.heldByScript = field.heldByScript();
+  state.heldForCare = field.heldForCare();
+  state.dialogOpen =
+      parts_.story.storyTextbox.has_value() && story != nullptr && story->dialogue().view().open;
+  state.menuOpen = ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument);
+  state.mapChanging = field.mapChangePending();
+  state.player = poseOf(field.player());
+  state.partner = poseOf(field.partner());
+  state.npcs = reportNpcs(*parts_.core.scene);
+  state.fighters = reportFighters(parts_.scenes.battleScreen, *parts_.core.scene);
+  state.partnerSpecies = session.partner().state().species;
+  for (const screens::ScreenSetting& setting : parts_.hud.partnerMenu.statusSettings()) {
+    state.partnerStatus.push_back({.name = setting.name, .value = valueText(setting.value)});
+  }
+  state.overlaps = field.overlapEpisodes();
+  return state;
+}
+
+std::optional<std::string> PlayReports::reportSave(ReportSave& save) const {
+  const std::string_view busy = playing::busyWith(parts_);
+  std::optional<game::save::SaveFile> file;
+  if (busy.empty()) {
+    if (auto now = parts_.core.game.session->saveFile()) {
+      file = std::move(*now);
+      save = {.kind = ReportSaveKind::Now, .secondsAgo = 0.0, .reason = {}};
+    } else {
+      save.reason = now.error().message;
+    }
+  } else {
+    save.reason = std::format("cannot save during: {}", busy);
+  }
+  if (!file && parts_.notices.fieldSnapshot) {
+    file = *parts_.notices.fieldSnapshot;
+    save.kind = ReportSaveKind::FieldSnapshot;
+    save.secondsAgo = parts_.notices.snapshotSeconds;
+  }
+  if (!file) {
+    save.kind = ReportSaveKind::None;
+    if (save.reason.empty()) {
+      save.reason = "no save of this game yet";
+    }
+    return std::nullopt;
+  }
+  auto text = game::save::writeSaveFile(*file);
+  if (!text) {
+    save = {.kind = ReportSaveKind::None, .secondsAgo = 0.0, .reason = text.error().message};
+    return std::nullopt;
+  }
+  return std::move(*text);
+}
+
+std::optional<game::save::SaveFile> PlayReports::coopGuestSave() const {
+  if (!parts_.coop.coopGuest || !playing::busyWith(parts_).empty() ||
+      parts_.core.game.session->savesWait()) {
+    return std::nullopt;
+  }
+  auto file = parts_.core.game.session->saveFile();
+  if (!file) {
+    return std::nullopt;
+  }
+  return std::move(*file);
+}
+
+std::optional<CoopReturnNote> PlayReports::takeCoopReturnNote() {
+  const auto section = parts_.core.game.session->takeUnreadSection(CoopReturnSection);
+  if (!section) {
+    return std::nullopt;
+  }
+  return coopReturnNoteOf(*section);
+}
+
+} // namespace dwe::app

@@ -44,8 +44,8 @@
 
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "battle_trigger.hpp"
+#include "core/ui/Messages.hpp"
 #include "field_scene.hpp"
-#include "messages.hpp"
 
 namespace dwe::app {
 namespace {

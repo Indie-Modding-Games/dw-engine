@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "save_machine.hpp"
+#include "save/machine/SaveMachine.hpp"
 #include "shown_document.hpp"
 
 namespace dwe::app {

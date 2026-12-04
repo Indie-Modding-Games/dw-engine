@@ -19,60 +19,44 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "care/feeding/EggBoxScreen.hpp"
+#include "care/feeding/FeedScene.hpp"
+#include "care/field/FieldPoop.hpp"
+#include "care/field/FieldToilet.hpp"
+#include "commands/ToolCommands.hpp"
 #include "coop/trades/TradeScreen.hpp"
+#include "core/settings/DisplayApply.hpp"
 #include "core/ui/ScreenRoutes.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
-#include "discard_screen.hpp"
-#include "egg_box_screen.hpp"
-#include "feed_scene.hpp"
-#include "field_items_screen.hpp"
-#include "field_poop.hpp"
-#include "field_toilet.hpp"
+#include "dev/tools/FreeExploration.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "flow/TitleController.hpp"
-#include "free_exploration.hpp"
+#include "inventory/bag/DiscardScreen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
 #include "inventory/field_items/ItemKeeperScreen.hpp"
 #include "jukebox/music/JukeboxScreen.hpp"
 #include "partner/PartnerMenuController.hpp"
+#include "partner/field/PraiseScoldCall.hpp"
 #include "pause_menu_ui.hpp"
 #include "play/PlayRoutes.hpp"
-#include "play_session.hpp"
-#include "praise_scold_call.hpp"
-#include "save_machine.hpp"
+#include "play/session/PlaySession.hpp"
+#include "save/machine/SaveMachine.hpp"
 #include "shop/shops/CardShopScreen.hpp"
 #include "shop/shops/MeritShopScreen.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
 #include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "sleep_screen.hpp"
+#include "sleep/sleep/SleepScreen.hpp"
+#include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "tournament/medals/AwardScreen.hpp"
-#include "tournament_schedule_screen.hpp"
 
 namespace dwe::app {
 namespace {
 
-// The pending list: the commands the game's handle() chains still take (the play session's, the
-// title's and the app flow's). Phase A1 moves each into the route table of a feature and takes it
-// off this list; a name here that has a route fails the test below, so it only shrinks, and it is
-// empty when A1 ends.
-constexpr auto ChainCommands = std::to_array<std::string_view>({
-    "dev_menu_run",
-    "dialog_answer",
-    "ds_select",
-    "naming_accept",
-    "naming_erase",
-    "naming_write",
-    "open_dev_menu",
-    "open_menu",
-    "quit",
-    "skin_picker_done",
-    "story_advance",
-    "story_cancel",
-    "story_choose",
-    "title_skin_picker",
-    "ui_addon_reload",
-    "ui_skin_preview",
-});
+// The pending list: the commands the game's handle() chains still take. Phase A1 moved each into
+// the route table of a feature and emptied it; a name added here that has a route fails the test
+// below.
+constexpr std::array<std::string_view, 0> ChainCommands{};
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:
@@ -89,29 +73,6 @@ public:
   int loads = 0;
 };
 
-// The play session's menu screens, whose routes it adds to the composition's router.
-struct SessionScreens {
-  DevMenuScreen devMenu;
-  ShopJobRulesPanel shopJobRules{{}};
-  ShopHaggleScreen shopHaggle{{}};
-  ShopScreen shop{{}};
-  ItemKeeperScreen itemKeeper{{}};
-  JukeboxScreen jukebox{{}};
-  TradeScreen trade{{}};
-  CardShopScreen cardShop{{}};
-  MeritShopScreen meritShop{{}};
-  AwardScreen award;
-  FishingScreen fishing;
-
-  SessionScreens(ui::Ui& ui, session::GameSession& session, session::GameSystems& systems)
-      : devMenu(ui), award(nullptr, session, ui, nullptr),
-        fishing(*systems.fishing, *systems.inventory, session, ui, nullptr, nullptr) {}
-
-  core::Result<void> addRoutes(routing::CommandRouter& router) {
-    return addScreenRoutes(router, devMenu, shopJobRules, shopHaggle, shop, itemKeeper, jukebox,
-                           trade, cardShop, meritShop, award, fishing);
-  }
-};
 // The play's controllers as empty tags, to read their route tables without a game.
 template <class... C>
 std::tuple<std::type_identity<C>...> tagsOf(std::tuple<C...>* /*types*/) {
@@ -136,6 +97,40 @@ void markRoutes(std::vector<std::vector<std::string_view>>& routes) {
       C::routes());
 }
 
+// The display's side of the menu button: the menu shows once no feature held it.
+class MenuShown final : public MenuButtonTarget {
+public:
+  bool pressMenu() override {
+    ++presses;
+    return true;
+  }
+
+  int presses = 0;
+};
+
+// The play session's menu screens, whose routes it adds to the composition's router.
+struct SessionScreens {
+  ShopJobRulesPanel shopJobRules{{}};
+  ShopHaggleScreen shopHaggle{{}};
+  ShopScreen shop{{}};
+  ItemKeeperScreen itemKeeper{{}};
+  JukeboxScreen jukebox{{}};
+  TradeScreen trade{{}};
+  CardShopScreen cardShop{{}};
+  MeritShopScreen meritShop{{}};
+  AwardScreen award;
+  FishingScreen fishing;
+
+  SessionScreens(ui::Ui& ui, session::GameSession& session, session::GameSystems& systems)
+      : award(nullptr, session, ui, nullptr),
+        fishing(*systems.fishing, *systems.inventory, session, ui, nullptr, nullptr) {}
+
+  core::Result<void> addRoutes(routing::CommandRouter& router) {
+    return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, trade,
+                           cardShop, meritShop, award, fishing);
+  }
+};
+
 bool chained(std::string_view name) {
   return std::ranges::find(ChainCommands, name) != ChainCommands.end();
 }
@@ -154,7 +149,11 @@ TEST_CASE("the game composes with every optional feature left out, each on its n
   bird.open({.waits = true, .carrierSpecies = {}, .maps = nullptr});
   CHECK_FALSE(bird.active());
   CHECK_FALSE(composition->router().route({.name = "bird_action", .value = std::string{"up"}}));
-  CHECK_FALSE(composition->router().route({.name = "open_menu", .value = {}}));
+  MenuShown menuShown;
+  composition->shared().menu.targets().add(menuShown, MenuButtonOrder::Display);
+  CHECK(composition->router().route({.name = "open_menu", .value = {}}));
+  CHECK(menuShown.presses == 1);
+  composition->shared().menu.targets().remove(menuShown);
   composition->modules().scheduler.tick();
   composition->modules().scheduler.present();
   CHECK(composition->modules().scheduler.newGame().has_value());
@@ -183,6 +182,11 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   std::apply([&routes](auto... controller) { (markRoutes<decltype(controller)>(routes), ...); },
              PlayControllerTypes{});
   markRoutes<std::type_identity<TitleController>>(routes);
+  markRoutes<std::type_identity<DisplayApply>>(routes);
+  markRoutes<std::type_identity<DsPanelController>>(routes);
+  markRoutes<std::type_identity<DevMenuLineController>>(routes);
+  markRoutes<std::type_identity<UiAddonReloadController>>(routes);
+  markRoutes<std::type_identity<DevMenuScreen>>(routes);
   for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
     const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};

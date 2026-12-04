@@ -50,6 +50,20 @@ struct ScenePrim {
   bool stpMask = false;
 };
 
+// The corners of a quad around `centre` from `from` to `to` (screen pixels), its texture from
+// `uvFrom` to `uvTo`.
+inline void setQuadCorners(ScenePrim& prim, glm::vec4 centre, glm::vec2 from, glm::vec2 to,
+                           glm::vec2 uvFrom, glm::vec2 uvTo) {
+  prim.corners[0] = {.clip = centre, .offset = from, .uv = uvFrom};
+  prim.corners[1] = {.clip = centre, .offset = {to.x, from.y}, .uv = {uvTo.x, uvFrom.y}};
+  prim.corners[2] = {.clip = centre, .offset = {from.x, to.y}, .uv = {uvFrom.x, uvTo.y}};
+  prim.corners[3] = {.clip = centre, .offset = to, .uv = uvTo};
+}
+
+// The directions of a glow's four quarters (up left, up right, down left, down right).
+inline const std::array<glm::vec2, 4> QuarterSigns{glm::vec2{-1.0F, -1.0F}, glm::vec2{1.0F, -1.0F},
+                                                   glm::vec2{-1.0F, 1.0F}, glm::vec2{1.0F, 1.0F}};
+
 // Builds the clip-space corners of a world point, and its view depth (the original's ordering-table
 // key: the drawer draws far primitives first).
 struct ScenePrimFrame {
@@ -115,8 +129,7 @@ struct SceneGlow {
   const glm::vec2 to = (glow.texel + glow.side) / glow.imageSize;
   std::array<ScenePrim, 4> out{};
   std::size_t next = 0;
-  for (const glm::vec2 sign : {glm::vec2{-1.0F, -1.0F}, glm::vec2{1.0F, -1.0F},
-                               glm::vec2{-1.0F, 1.0F}, glm::vec2{1.0F, 1.0F}}) {
+  for (const glm::vec2 sign : QuarterSigns) {
     ScenePrim& quarter = out.at(next++);
     quarter = {.shape = ScenePrim::Shape::Quad,
                .color = glm::vec4{glow.color, 1.0F},

@@ -1484,12 +1484,12 @@ UI API version: **0.41.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `ds_select` | command | — | Closes the panel and presses the pad's Select. |
-| `open_dev_menu` | command | — | Closes the panel and opens the developer menu over the game. |
 
 ### `dev_menu`
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
+| `open_dev_menu` | command | — | Closes the touch console's settings panel and opens the developer menu over the game. |
 | `dev_menu_run` | command | text | A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game. |
 | `dev_menu_close` | command | yes/no | Closes the developer menu. |
 | `dev_tools` | option | yes/no | The developer tools: the hidden menu's switch. |

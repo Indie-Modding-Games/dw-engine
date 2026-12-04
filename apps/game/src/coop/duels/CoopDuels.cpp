@@ -12,7 +12,7 @@
 #include "coop/battles/HostBattles.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
 #include "coop/duels/CoopDuelView.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

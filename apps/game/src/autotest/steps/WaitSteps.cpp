@@ -6,7 +6,7 @@
 
 #include "autotest/steps/Steps.hpp"
 #include "battle/screen/BattleScreen.hpp"
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "story_text_rows.hpp"

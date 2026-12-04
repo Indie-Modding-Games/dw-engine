@@ -6,7 +6,7 @@
 #include <format>
 #include <utility>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "options.hpp"
 
 namespace dwe::app {

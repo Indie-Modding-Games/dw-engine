@@ -6,7 +6,7 @@
 #include <optional>
 #include <vector>
 
-#include "death_effects.hpp"
+#include "death/death/DeathEffects.hpp"
 
 using dwe::app::BodyFace;
 using dwe::app::DeathEffects;

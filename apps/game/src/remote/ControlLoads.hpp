@@ -10,6 +10,7 @@
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
 #include "options.hpp"
+#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

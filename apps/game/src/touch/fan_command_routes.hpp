@@ -5,8 +5,8 @@
 #include <array>
 #include <string_view>
 
-#include "../partner_menu.hpp"
 #include "fan_command_route.hpp"
+#include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app::touch {
 

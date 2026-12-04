@@ -7,7 +7,7 @@
 #include <format>
 
 #include "core/skins/UiSkinSetting.hpp"
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
@@ -25,18 +25,28 @@ void DisplayApply::publish() {
   ui.setSetting(VsyncSetting, state.vsync);
 }
 
-bool DisplayApply::apply(const ui::UiCommand& command) {
+void DisplayApply::previewSkin(const ui::UiValue& skin) {
+  core::logInfo("game: command {} = {}", contract::commandName(contract::CommandId::UiSkinPreview),
+                ui::valueText(skin));
+  if (const std::string* id = std::get_if<std::string>(&skin)) {
+    static_cast<void>(ui_.skin().preview(*id));
+  }
+}
+
+bool DisplayApply::pressMenu() {
+  core::logInfo("game: command {} = {}", contract::commandName(contract::CommandId::OpenMenu),
+                ui::valueText({}));
+  ui_.ui().show(MenuDocument, true);
+  return true;
+}
+
+void DisplayApply::apply(const ui::UiCommand& command) {
   ui::Ui& ui = ui_.ui();
   core::logInfo("game: command {} = {}", command.name, ui::valueText(command.value));
   const std::string* text = std::get_if<std::string>(&command.value);
   const bool* flag = std::get_if<bool>(&command.value);
   const double* number = std::get_if<double>(&command.value);
-  if (contract::commandIdOf(command.name) == contract::CommandId::Quit) {
-    return false;
-  }
-  if (contract::commandIdOf(command.name) == contract::CommandId::OpenMenu) {
-    ui.show(MenuDocument, true);
-  } else if (command.name == LanguageCommand && text != nullptr) {
+  if (command.name == LanguageCommand && text != nullptr) {
     ui_.language().change(*text);
   } else if (command.name == MinimapSetting || command.name == LegacyMinimapVisibleSetting) {
     ui.setSetting(MinimapSetting, std::string{minimap_.change(command.value)});
@@ -50,15 +60,12 @@ bool DisplayApply::apply(const ui::UiCommand& command) {
     ui_.textFont().change(*text);
   } else if (command.name == ui::UiSkinSetting && text != nullptr) {
     ui_.skin().change(*text);
-  } else if (command.name == UiSkinPreviewCommand && text != nullptr) {
-    static_cast<void>(ui_.skin().preview(*text));
   } else if (command.name == VsyncSetting && flag != nullptr) {
     vsync(*flag);
   } else {
     core::logWarning("{}", core::formatMessage(messages::UiCommandUnhandled, command.name,
                                                ui::valueText(command.value)));
   }
-  return true;
 }
 
 void DisplayApply::fullscreen(bool on) {

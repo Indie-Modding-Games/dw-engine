@@ -3,7 +3,7 @@
 #include "coop/battles/CoopBattlesGateway.hpp"
 
 #include "coop/hud/CoopHud.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 

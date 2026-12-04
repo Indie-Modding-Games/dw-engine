@@ -2,8 +2,8 @@
 
 #include <dwe/core/log.hpp>
 
+#include "core/ui/Messages.hpp"
 #include "flow/TitleFlow.hpp"
-#include "messages.hpp"
 #include "present/MenuFigures.hpp"
 
 namespace dwe::app {
@@ -14,13 +14,13 @@ using contract::CommandId;
 void runOn(TitleScreen& title, CommandId id, const ui::UiValue& value) {
   switch (id) {
   case CommandId::TitleLanding:
-    title.setLanding(value);
+    title.menu().setLanding(value);
     break;
   case CommandId::TitleOptions:
-    title.openOptions();
+    title.menu().openOptions();
     break;
   case CommandId::TitleOptionsBack:
-    title.closeOptions();
+    title.menu().closeOptions();
     break;
   case CommandId::Play:
     title.play();
@@ -29,31 +29,40 @@ void runOn(TitleScreen& title, CommandId id, const ui::UiValue& value) {
     title.continueGame();
     break;
   case CommandId::Erase:
-    title.erase();
+    title.slots().showList(SlotListMode::Erase, true);
     break;
   case CommandId::SlotsBack:
-    title.slotsBack();
+    title.menu().backFromList();
     break;
   case CommandId::ChooseSlot:
-    title.chooseSlot(value);
+    title.slots().choose(value);
     break;
   case CommandId::PlayWithoutSaving:
-    title.playWithoutSaving();
+    title.slots().chooseWithoutSaving();
     break;
   case CommandId::NewGameRules:
-    title.chooseRules(value);
+    title.newGame().chooseRules(value);
     break;
   case CommandId::NewGameRulesBack:
-    title.rulesBack();
+    title.newGame().back(NewGameRulesDocument);
     break;
   case CommandId::NewGameMode:
-    title.pickMode(value);
+    title.newGame().pickMode(value);
     break;
   case CommandId::NewGameModeBack:
-    title.modeBack();
+    title.newGame().back(NewGameModeDocument);
     break;
   case CommandId::NewGameRandomizer:
-    title.randomizerAction(value);
+    title.newGame().randomizerAction(value);
+    break;
+  case CommandId::DialogAnswer:
+    title.answerDialog(value);
+    break;
+  case CommandId::TitleSkinPicker:
+    title.menu().askSkin();
+    break;
+  case CommandId::SkinPickerDone:
+    title.menu().skinChosen();
     break;
   default:
     break;
@@ -74,6 +83,14 @@ void TitleController::run(CommandId id, const ui::UiValue& value) {
     core::logInfo(messages::TitleCommand, contract::commandName(id));
   }
   deps_.title.startChosen(deps_.coop, deps_.starts, deps_.figures.saveFigureLoaded());
+}
+
+bool TitleController::answerDialog(const ui::UiValue& answer) {
+  if (!atTitle()) {
+    return false;
+  }
+  run(CommandId::DialogAnswer, answer);
+  return true;
 }
 
 } // namespace dwe::app

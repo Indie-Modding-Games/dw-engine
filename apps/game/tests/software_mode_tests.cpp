@@ -1,3 +1,4 @@
+#include <OptionId.hpp>
 #include <dwe/render/screen_target.hpp>
 
 #include <doctest/doctest.h>
@@ -9,9 +10,9 @@
 #include <vector>
 
 #include "core/display/GraphicsOptions.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "pause_menu_ui.hpp"
 #include "software_mode.hpp"
-#include "core/settings/UserSettings.hpp"
 
 using dwe::app::decideQuality;
 using dwe::app::FrameLimiter;
@@ -210,7 +211,7 @@ TEST_CASE("the options page shows the preset's values, and a choice stops being 
   REQUIRE(menu.ui->callScript("pause_menu", "adjust",
                               std::vector<std::string>{"", "render-scale", "1"}));
   for (const auto& command : menu.ui->takeCommands()) {
-    std::ignore = changer.handle(command, *menu.ui);
+    changer.change(*dwe::contract::optionIdOf(command.name), command.value, *menu.ui);
   }
   CHECK(changer.options().renderScale != 50);
   CHECK(settings.renderScale.has_value());

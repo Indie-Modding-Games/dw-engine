@@ -20,7 +20,7 @@
 namespace dwe::app {
 
 // Where an enemy's anger mark hangs on the screen, `lift` world units over its feet; the field
-// scene knows (play_session.cpp).
+// scene knows (play/session/PlaySession.cpp).
 using BattleEnemyAnchor =
     std::function<screens::AngerAnchor(const game::battle::Combatant&, float)>;
 

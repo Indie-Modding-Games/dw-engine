@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-#include "../messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "touch_icon_sheets.hpp"
 
 namespace dwe::app::touch {

@@ -6,7 +6,6 @@
 #include <dwe/core/yaml.hpp>
 #include <dwe/platform/platform.hpp>
 
-
 #include <format>
 #include <fstream>
 #include <iterator>
@@ -17,9 +16,9 @@
 #include <utility>
 #include <variant>
 
-#include "common.hpp"
 #include "UserSettingsFields.hpp"
-#include "messages.hpp"
+#include "common.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {
@@ -32,21 +31,23 @@ struct FieldReader {
   const core::YamlNode& node;
   UserSettings& settings;
 
-  void operator()(std::optional<std::string> UserSettings::*field) const {
+  void operator()(std::optional<std::string> UserSettings::* field) const {
     settings.*field = reader.text(node);
   }
-  void operator()(std::optional<bool> UserSettings::*field) const {
+  void operator()(std::optional<bool> UserSettings::* field) const {
     settings.*field = reader.boolean(node);
   }
-  void operator()(std::optional<int> UserSettings::*field) const {
+  void operator()(std::optional<int> UserSettings::* field) const {
     settings.*field = reader.integer<int>(node);
   }
-  void operator()(std::optional<float> UserSettings::*field) const {
+  void operator()(std::optional<float> UserSettings::* field) const {
     settings.*field = reader.number(node);
   }
 };
 
-std::optional<std::string> scalarText(const std::optional<std::string>& value) { return value; }
+std::optional<std::string> scalarText(const std::optional<std::string>& value) {
+  return value;
+}
 std::optional<std::string> scalarText(const std::optional<bool>& value) {
   return value.transform([](bool on) { return std::string{on ? "true" : "false"}; });
 }
@@ -81,8 +82,8 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
 core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   core::YamlNode root = core::YamlNode::mapping();
   for (const UserSettingField& field : userSettingFields()) {
-    const std::optional<std::string> text = std::visit(
-        [&settings](auto member) { return scalarText(settings.*member); }, field.member);
+    const std::optional<std::string> text =
+        std::visit([&settings](auto member) { return scalarText(settings.*member); }, field.member);
     if (text) {
       root.set(std::string{field.key}, core::YamlNode::scalar(*text));
     }

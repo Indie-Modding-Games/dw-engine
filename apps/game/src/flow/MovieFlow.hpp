@@ -10,9 +10,9 @@
 
 #include "core/settings/UserSettings.hpp"
 #include "flow/PlayFlow.hpp"
+#include "flow/title/TitleScreen.hpp"
 #include "movie_rules.hpp"
 #include "movie_screen.hpp"
-#include "title_screen.hpp"
 
 namespace dwe::app {
 

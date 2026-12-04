@@ -7,6 +7,7 @@
 #include "debug/MapOverlay.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "loop/FrameClock.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/PlatformShell.hpp"

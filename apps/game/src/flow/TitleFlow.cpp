@@ -21,26 +21,17 @@ TitleFlow::TitleFlow(const Deps& deps)
   }
   const Autotest* autotest = deps.autotest;
   // A new game asks its rules (an addition); an autotest only when its route asks.
-  title_.setAsksRules(autotest == nullptr || autotest->asksNewGameRules());
-  title_.setAsksRandomizer(autotest == nullptr || autotest->asksNewGameRandomizer());
-  title_.setClipboard([] { return platform::Window::clipboardText(); });
+  title_.newGame().setAsksRules(autotest == nullptr || autotest->asksNewGameRules());
+  title_.newGame().setAsksRandomizer(autotest == nullptr || autotest->asksNewGameRandomizer());
+  title_.newGame().randomizer().setClipboard([] { return platform::Window::clipboardText(); });
   // A boot asks the UI skin after the language box (an addition) until the player has chosen one;
   // an autotest only when its route asks, and a run with no settings to keep it in (the control
   // channel's) never.
-  title_.setAsksSkin(autotest != nullptr
-                         ? autotest->asksSkinFirst()
-                         : deps.config.file &&
-                               asksUiSkin(deps.options.uiSkin, deps.config.settings.uiSkin,
-                                          deps.ui.skins().offered().size()));
-}
-
-bool TitleFlow::handle(const ui::UiCommand& command, CoopLink& coop, GameStarts& starts,
-                       bool saveFigureLoaded) {
-  if (!title_.handle(command)) {
-    return false;
-  }
-  startChosen(coop, starts, saveFigureLoaded);
-  return true;
+  title_.menu().setAsksSkin(autotest != nullptr
+                                ? autotest->asksSkinFirst()
+                                : deps.config.file &&
+                                      asksUiSkin(deps.options.uiSkin, deps.config.settings.uiSkin,
+                                                 deps.ui.skins().offered().size()));
 }
 
 void TitleFlow::startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded) {
