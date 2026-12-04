@@ -42,7 +42,8 @@ int runSimulation(std::span<char* const> arguments) {
     }
     devAssets = std::move(*loaded);
   }
-  auto content = dwe::content::GameContent::mount(options->content, options->mods, devAssets);
+  auto content = dwe::content::GameContent::mount(options->content, options->mods, devAssets,
+                                                    options->species);
   if (!content) {
     core::logError("{}", content.error().message);
     return EXIT_FAILURE;

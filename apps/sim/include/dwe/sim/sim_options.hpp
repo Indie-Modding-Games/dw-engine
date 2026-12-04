@@ -17,7 +17,7 @@
 namespace dwe::sim {
 
 inline constexpr std::string_view Usage =
-    "dwe-sim --scenario <name> [--content <folder>] [--mods <folder>]... [--dev-assets] [--ruleset <id>] [--runs <n>] "
+    "dwe-sim --scenario <name> [--content <folder>] [--mods <folder>]... [--species <folder>] [--dev-assets] [--ruleset <id>] [--runs <n>] "
     "[--seed <n>] "
     "[--threads <n>] [--days <n>] [--speed <x>] [--set <section>.<path>=<value>]... [--param <key>=<value>]... "
     "[--out <folder>] | --list";
@@ -36,9 +36,10 @@ struct SimOptions {
   // Lists the scenarios instead of running one.
   bool list = false;
   std::string scenario;
-  // As in the game: the content folder, the mods folders and the ruleset id.
+  // As in the game: the content folder, the mods folders, the species folder and the ruleset id.
   std::filesystem::path content = "content";
   std::vector<std::filesystem::path> mods;
+  std::filesystem::path species;
   // As in the game: --dev-assets also mounts the dev assets of the current folder's config. Never
   // on by default.
   bool devAssets = false;

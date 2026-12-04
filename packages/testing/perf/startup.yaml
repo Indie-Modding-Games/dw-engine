@@ -1,0 +1,10 @@
+# The performance budget's start (apps/docs/guides/perf-budget.md): from the game's start to its main menu. The
+# screenshot step logs a line one frame after the menu shows (no --shots folder), and perf_probes.py stops the
+# game there.
+name: perf-startup
+device: keyboard
+timeout: 180
+main_menu: true
+steps:
+  - wait: {shown: main_menu, seconds: 0, timeout: 170}
+  - screenshot: main-menu
