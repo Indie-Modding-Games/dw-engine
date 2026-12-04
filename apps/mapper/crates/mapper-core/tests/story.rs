@@ -187,16 +187,15 @@ fn lists_the_events_of_a_map() {
     assert_eq!(mapper.text_of("story_001.text.0002"), Some("Line two"));
 }
 
-#[test]
-fn edits_a_section_with_undo_and_saves_it_as_a_patch() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut mapper = with_target(dir.path());
+/// Opens section 0x33 of script 1 and makes five edits: a condition, a line moved to a new key,
+/// a new `set_trigger`, a new line and a line changed. Returns the code before them.
+fn edit_section(mapper: &mut Mapper) -> String {
     mapper.apply(Action::OpenSection {
         script: 1,
         section: 0x33,
     });
     assert_eq!(mapper.open_origin(), None);
-    let original = code(&mapper);
+    let original = code(mapper);
     mapper.apply(Action::EditStory(StoryEdit::SetCondition {
         at: StmtPath::top(0),
         arm: 0,
@@ -224,6 +223,14 @@ fn edits_a_section_with_undo_and_saves_it_as_a_patch() {
         key: "story_001.text.0001".into(),
         text: "Line one, edited".into(),
     });
+    original
+}
+
+#[test]
+fn edits_a_section_with_undo() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mapper = with_target(dir.path());
+    let original = edit_section(&mut mapper);
     assert_eq!(mapper.open_origin(), Some("mine (unsaved)".into()));
     assert!(code(&mapper).contains("story.trigger(13)"));
     assert!(code(&mapper).contains("story.show_textbox(\"story_001.text.0003\")"));
@@ -247,7 +254,13 @@ fn edits_a_section_with_undo_and_saves_it_as_a_patch() {
         mapper.apply(Action::Redo);
     }
     assert!(code(&mapper).contains("story.set_trigger(20)"));
+}
 
+#[test]
+fn a_section_edit_saves_as_a_patch_and_a_revert_takes_it_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mapper = with_target(dir.path());
+    let original = edit_section(&mut mapper);
     mapper.apply(Action::Save(SaveMode::Patch));
     assert!(mapper.save_problems.is_empty() && mapper.story_problems.is_empty());
     assert!(!mapper.is_dirty());

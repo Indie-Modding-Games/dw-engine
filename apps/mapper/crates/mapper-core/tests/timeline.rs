@@ -195,7 +195,7 @@ fn the_scene_starts_where_the_map_puts_everyone() {
 }
 
 #[test]
-fn timeline_edits_undo_and_save_as_a_story_patch() {
+fn timeline_frames_and_drags_are_one_undo_step_each() {
     let dir = tempfile::tempdir().unwrap();
     let mut mapper = scene(dir.path());
     let original = code(&mapper);
@@ -227,6 +227,13 @@ fn timeline_edits_undo_and_save_as_a_story_patch() {
     );
     mapper.apply(Action::Undo);
     assert_eq!(code(&mapper), original);
+}
+
+#[test]
+fn timeline_order_moves_a_command_but_not_past_the_return() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mapper = scene(dir.path());
+    let original = code(&mapper);
 
     // Order: the delay after the text; the return cannot be passed.
     mapper.apply(Action::MoveCue {
@@ -242,6 +249,13 @@ fn timeline_edits_undo_and_save_as_a_story_patch() {
     });
     assert_eq!(code(&mapper), original);
     assert!(matches!(mapper.messages.last(), Some(Message::Error(_))));
+}
+
+#[test]
+fn timeline_new_commands_save_as_a_story_patch() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mapper = scene(dir.path());
+    let original = code(&mapper);
 
     // New commands at the playhead: after the statement running then.
     mapper.apply(Action::SetPlayhead(16.0));
