@@ -40,6 +40,22 @@ def comment_parts(line, marker):
     return match.group(1) + marker + match.group(2), text
 
 
+def verbatim_opening(line, marker):
+    """What closes a verbatim block that opens on this line (or None), and whether the line itself is kept."""
+    if marker == SHELL_MARKER:
+        heredoc = HEREDOC_START.search(line)
+        if heredoc is not None and not line.lstrip().startswith(SHELL_MARKER):
+            return heredoc.group(2), False
+        return None, False
+    long_open = LUA_LONG_OPEN.search(line)
+    if long_open is None:
+        return None, False
+    close = "]" + long_open.group(1) + "]"
+    if close in line[long_open.end() :]:
+        return None, False
+    return close, True
+
+
 def verbatim_lines(lines, marker):
     """The indices of the lines to keep as they are: shell's here-documents, Lua's long brackets."""
     verbatim = set()
@@ -47,22 +63,12 @@ def verbatim_lines(lines, marker):
     for index, line in enumerate(lines):
         if closing is not None:
             verbatim.add(index)
-            if (marker == SHELL_MARKER and line.strip() == closing) or (
-                marker == LUA_MARKER and closing in line
-            ):
+            if (marker == SHELL_MARKER and line.strip() == closing) or (marker == LUA_MARKER and closing in line):
                 closing = None
             continue
-        if marker == SHELL_MARKER:
-            heredoc = HEREDOC_START.search(line)
-            if heredoc is not None and not line.lstrip().startswith(SHELL_MARKER):
-                closing = heredoc.group(2)
-        else:
-            long_open = LUA_LONG_OPEN.search(line)
-            if long_open is not None:
-                close = "]" + long_open.group(1) + "]"
-                if close not in line[long_open.end() :]:
-                    verbatim.add(index)
-                    closing = close
+        closing, keep = verbatim_opening(line, marker)
+        if keep:
+            verbatim.add(index)
     return verbatim
 
 

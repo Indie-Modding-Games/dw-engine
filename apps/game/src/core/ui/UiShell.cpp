@@ -65,7 +65,7 @@ std::expected<void, int> UiShell::create(const Start& start) {
   addons_.emplace(
       *ui_, config.settings, config.file,
       withLeftOutArchives(ui::findUiAddons(files), start.shell.content().leftOutUiAddonArchives()),
-      start.options.safeUi);
+      start.options.safeUi, &start.shell.loadReport());
   addons_->start();
   language_.emplace(start.shell.texts(), *ui_, config.settings, config.file);
   menuSounds_.emplace(start.sound, files);

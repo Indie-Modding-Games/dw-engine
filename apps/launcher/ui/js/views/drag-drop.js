@@ -1,4 +1,4 @@
-import { installAddonFrom, setAddonDragging } from "../addon-manager.js";
+import { installAddonFrom, setAddonDragging } from "../addon-library.js";
 import { CAPABILITY } from "../contract/capabilities.js";
 import { dropOnImages } from "../custom-images.js";
 import { can } from "../platform/platform.js";

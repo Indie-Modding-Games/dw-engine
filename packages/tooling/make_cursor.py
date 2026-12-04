@@ -62,6 +62,22 @@ def edge_dist(x, y, poly) -> float:
     )
 
 
+def sample_pixel(pixel: tuple[int, int], origin: tuple[float, float], scale: float,
+                 border_vb: float) -> tuple[int, int]:
+    """How many of a pixel's SS x SS samples fall in the arrow, and how many of those in its border."""
+    cover = 0
+    border_count = 0
+    for sy in range(SS):
+        for sx in range(SS):
+            vx = origin[0] + (pixel[0] * SS + sx + 0.5) / SS / scale
+            vy = origin[1] + (pixel[1] * SS + sy + 0.5) / SS / scale
+            if not point_in_poly(vx, vy, POLY):
+                continue
+            cover += 1
+            border_count += edge_dist(vx, vy, POLY) <= border_vb / 2.0
+    return cover, border_count
+
+
 def render(height: int, border: float):
     """Return (width, height, bytearray RGBA) and the tip (hotspot) in output pixels.
 
@@ -81,16 +97,7 @@ def render(height: int, border: float):
     pixels = bytearray(width * height * 4)
     for oy in range(height):
         for ox in range(width):
-            cover = 0
-            border_count = 0
-            for sy in range(SS):
-                for sx in range(SS):
-                    vx = min_x + (ox * SS + sx + 0.5) / SS / scale
-                    vy = min_y + (oy * SS + sy + 0.5) / SS / scale
-                    if point_in_poly(vx, vy, POLY):
-                        cover += 1
-                        if edge_dist(vx, vy, POLY) <= border_vb / 2.0:
-                            border_count += 1
+            cover, border_count = sample_pixel((ox, oy), (min_x, min_y), scale, border_vb)
             if cover == 0:
                 continue
             alpha = round(255 * cover / (SS * SS))

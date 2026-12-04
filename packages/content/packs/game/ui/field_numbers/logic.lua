@@ -28,6 +28,49 @@ local function set_class(document, id, class, on)
   end
 end
 
+local function draw_icon(document, index, icon)
+  local icon_id = "di-" .. index
+  set_class(document, icon_id, "hidden", icon == nil)
+  for _, name in ipairs(number_icons) do
+    set_class(document, icon_id, "i-" .. name, icon == name)
+  end
+  if icon ~= nil and applied[icon_id .. " text"] ~= icon then
+    applied[icon_id .. " text"] = icon
+    document:get(icon_id):set_text(t("battle.number_icon." .. icon))
+  end
+end
+
+local function draw_digit(document, digit_id, digit)
+  set_class(document, digit_id, "hidden", digit == "")
+  for glyph = 0, 9 do
+    set_class(document, digit_id, "d-" .. glyph, digit == tostring(glyph))
+  end
+  if digit ~= "" and applied[digit_id .. " text"] ~= digit then
+    applied[digit_id .. " text"] = digit
+    document:get(digit_id):set_text(digit)
+  end
+end
+
+local function draw_number(document, index, values)
+  local id = "dn-" .. index
+  local base = index * number_values
+  set_property(document, id, "left", values[base + 1] .. "%")
+  set_property(document, id, "top", values[base + 2] .. "%")
+  set_property(
+    document,
+    id,
+    "transform",
+    "translate(" .. (values[base + 3] * 3) .. "dp, " .. (values[base + 4] * 3) .. "dp)"
+  )
+  set_class(document, id, "poison", values[base + 6] == 12)
+  set_class(document, id, "gain", values[base + 6] == 11)
+  draw_icon(document, index, number_icons[math.floor(values[base + 7])])
+  local digits = tostring(math.floor(values[base + 5]))
+  for place = 0, number_digits - 1 do
+    draw_digit(document, "dd-" .. index .. "-" .. place, string.sub(digits, place + 1, place + 1))
+  end
+end
+
 local function draw(document)
   local values = {}
   for value in string.gmatch(ui.setting("field.numbers") or "", "%S+") do
@@ -35,43 +78,9 @@ local function draw(document)
   end
   local count = math.min(max_numbers, math.floor(#values / number_values))
   for index = 0, max_numbers - 1 do
-    local id = "dn-" .. index
-    set_class(document, id, "hidden", index >= count)
+    set_class(document, "dn-" .. index, "hidden", index >= count)
     if index < count then
-      local base = index * number_values
-      set_property(document, id, "left", values[base + 1] .. "%")
-      set_property(document, id, "top", values[base + 2] .. "%")
-      set_property(
-        document,
-        id,
-        "transform",
-        "translate(" .. (values[base + 3] * 3) .. "dp, " .. (values[base + 4] * 3) .. "dp)"
-      )
-      set_class(document, id, "poison", values[base + 6] == 12)
-      set_class(document, id, "gain", values[base + 6] == 11)
-      local icon = number_icons[math.floor(values[base + 7])]
-      local icon_id = "di-" .. index
-      set_class(document, icon_id, "hidden", icon == nil)
-      for _, name in ipairs(number_icons) do
-        set_class(document, icon_id, "i-" .. name, icon == name)
-      end
-      if icon ~= nil and applied[icon_id .. " text"] ~= icon then
-        applied[icon_id .. " text"] = icon
-        document:get(icon_id):set_text(t("battle.number_icon." .. icon))
-      end
-      local digits = tostring(math.floor(values[base + 5]))
-      for place = 0, number_digits - 1 do
-        local digit_id = "dd-" .. index .. "-" .. place
-        local digit = string.sub(digits, place + 1, place + 1)
-        set_class(document, digit_id, "hidden", digit == "")
-        for glyph = 0, 9 do
-          set_class(document, digit_id, "d-" .. glyph, digit == tostring(glyph))
-        end
-        if digit ~= "" and applied[digit_id .. " text"] ~= digit then
-          applied[digit_id .. " text"] = digit
-          document:get(digit_id):set_text(digit)
-        end
-      end
+      draw_number(document, index, values)
     end
   end
 end

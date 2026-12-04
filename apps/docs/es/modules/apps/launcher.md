@@ -134,7 +134,7 @@ y su porcentaje en la píldora de estado y el botón Detener:
 `install.yaml` no cambia: la lectura del disco es la misma, solo cambia la forma del paquete. Un fallo o un Detener en
 cualquier punto deja `content/` con un paquete base entero: el suelto hasta que `base.pak` está en su sitio, y después
 `base.pak` (mientras haya los dos, la carpeta gana, como en el juego). Si se paró justo entre los dos pasos del punto 3,
-la siguiente apertura termina de quitar la carpeta. Lo prueban los tests de `content.rs` con un `dwx` falso.
+la siguiente apertura termina de quitar la carpeta. Lo prueban los tests de `content/tests.rs` con un `dwx` falso.
 
 Si no hay juego instalado todavía, antes del paso 2 descarga la última versión publicada.
 
@@ -237,7 +237,7 @@ flujo de publicación, la variable del repositorio `DWE_BETA_GATEWAY`). Sin ella
 `https://beta-gateway.invalid`, que no existe. `DWE_LAUNCHER_API` lo cambia para una ejecución (pruebas); no se guarda
 en `settings.json`. Solo se acepta `https`, o `http` a este mismo ordenador (para las pruebas). La clave nunca se
 envía a otra dirección que la del servidor: un archivo cuya URL apunte a otro sitio se rechaza, y al redirigir una
-descarga a otro servidor `reqwest` quita la cabecera `Authorization` (lo prueba `tests/fake_release.rs`).
+descarga a otro servidor `reqwest` quita la cabecera `Authorization` (lo prueba `tests/fake_release/`).
 
 ### La clave de la beta
 
@@ -470,7 +470,7 @@ navegador. Se revisará si la interfaz crece mucho.
 
 Los tests de Rust cubren el manifiesto, la comparación de versiones, el SHA-256 y la firma, la instalación con
 cambio atómico y vuelta atrás, el desempaquetado de `.zip` y `.7z`, la hoja CUE, el registro `install.yaml` (con el
-formato del juego) y una extracción con un `dwx` falso; `tests/fake_release.rs` levanta un servidor que contesta como
+formato del juego) y una extracción con un `dwx` falso; `tests/fake_release/` levanta un servidor que contesta como
 la pasarela y prueba la descarga sin clave, con clave, con un archivo alterado, con otra firma y redirigida a otro
 servidor (que no recibe la clave); `through_the_beta_gateway` hace lo mismo a través de la pasarela de verdad
 (`apps/beta-gateway` con node) delante de `fake_release_server.py` como GitHub. `tests/addons_bridge.rs` prueba
@@ -762,10 +762,15 @@ especies de `<datos>/species/`. Cuando esa carpeta existe, «Jugar» añade `--s
 - **La lista:** `species_list` da de cada especie el nombre en el idioma del launcher (`text/<idioma>.yaml`, si no
   inglés), el nivel, su lugar en el orden, `requires`, lo que requiere y está apagado o falta, y qué especies instaladas
   la necesitan; quitar o apagar una que otras necesitan pregunta antes y las nombra.
-- **Informe de carga:** el juego escribe `load_report.yaml` (`notes` de tipo `pruned`, `disabled`, `conflict` o
-  `fallback`, con qué y por qué) cada vez que arranca; la sección lo muestra tal cual.
+- **Informe de carga:** el launcher arranca el juego con `--load-report <datos>/load_report.yaml` junto a `--species`;
+  el juego lo escribe cada vez que arranca (formato 2: `notes` con referencia, tipo, qué, por qué y plan B, y
+  `essentials`, [Contenido opcional](../../architecture/optional-content.md)). La sección muestra las notas con su plan
+  B; una especie que el informe marca como imprescindible lleva la etiqueta «Necesaria para el juego» y no se puede
+  quitar ni apagar (`species-essential`). Se sigue leyendo un informe en `<datos>/species/` de un juego anterior.
+- **Android:** el selector de archivos da una dirección `content://`; `species_install` la copia antes a la carpeta de
+  especies (`android::open_picked`) y borra la copia tras instalar.
 
-Los tests: `species/tests/` y `the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag` en
+Los tests: `species/tests/` y `the_species_folder_is_mounted_with_its_load_report_when_there_is_one_and_the_game_knows_the_flags` en
 `launch.rs`.
 
 ## Pendiente
@@ -1036,7 +1041,7 @@ a la máquina de estados el siguiente paso tras cada evento.
 | `state/` | `AppState` (ajustes, marca de ocupado, marca de cancelar, versión guardada, clave beta, estado de los complementos, comprobación de GPU guardada) y sus ayudas: `begin()` (una tarea a la vez), `change_settings`, `require_space`, la búsqueda de versiones y la clave de firma de la compilación. |
 | `failure/` | `Failure` (`código: detalle`), cada código que conoce la página (`code.rs`), los detalles con nombre (`detail.rs`) y `Feature`. |
 | `settings/` | `settings.json`: el modelo, su lectura tolerante (una clave desconocida se conserva, un valor erróneo vuelve al de por defecto), el grupo de Android (`AndroidSettings`, aplanado para que el fichero guarde sus claves de antes), idiomas, opciones de arranque y la carpeta de datos. |
-| `content.rs` | El contenido del jugador: `dwx identify`, `dwx extract --progress` en `<data>/content.partial`, `dwx cook-pak` en `base.pak`, y los packs pasan a `<data>/content` con un registro `install.yaml`, como hace la pantalla de primer arranque del juego. `convert()` cocina la carpeta base suelta de una instalación antigua sin volver a leer el disco (ADR 0017). |
+| `content.rs`, `content/` | El contenido del jugador (`record.rs` el registro de instalación, `dwx.rs` las ejecuciones de dwx, `packs.rs` el movimiento de los paquetes): `dwx identify`, `dwx extract --progress` en `<data>/content.partial`, `dwx cook-pak` en `base.pak`, y los packs pasan a `<data>/content` con un registro `install.yaml`, como hace la pantalla de primer arranque del juego. `convert()` cocina la carpeta base suelta de una instalación antigua sin volver a leer el disco (ADR 0017). |
 | `disc.rs` | Lo que elige el jugador: una imagen que lee `dwx` (`.cue` con su `.bin`, `.bin`, `.iso`), un archivo que la contiene (`.zip`, `.7z`, se descomprime antes) o un formato que `dwx` no lee, que se nombra. |
 | `store.rs` | El juego instalado: cada versión en `<data>/game/versions/<versión>/` y `state.json` con la actual y la anterior; una actualización reemplaza el fichero de estado con un solo renombrado, así que el juego siempre es el viejo o el nuevo. |
 | `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | Las versiones a través de la pasarela beta (la clave solo va a la pasarela: `reqwest` la quita al redirigir a otro host), `game-manifest.json` y la descarga, comprobada por tamaño, SHA-256 y firma minisign (el formato de clave del actualizador de Tauri, así una clave firma el launcher y el juego) antes de descomprimir nada. |
@@ -1077,7 +1082,7 @@ actualizaciones y paquetes).
 | `views/` | `home/` (cadena de avisos, tabla del botón principal, barra de acciones, píldoras, zona de soltar), `popups/` (un registro: menú Configurar, ventana de complementos, panel de novedades; un clic fuera o Esc los cierra), `news/`, la barra lateral, las páginas de juegos y de complementos, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (tabla de destinos al soltar: Ajustes › Complementos, Imágenes, Especies, el disco) y `render-all.js`. |
 | `settings/sections/` | Un archivo por tarjeta de Ajustes (`{id, tab, order, title, fill, available?}`); `index.js` las registra en orden. `settings.js` lleva el diálogo, la lista de pestañas y sus teclas. |
 | `species/` | La vista Especies: la caja de instalar, las filas (interruptor, orden, quitar con las especies que la necesitan) y el informe de carga. |
-| `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | Las llamadas privilegiadas, el anfitrión y el puente de complementos, el gestor de complementos, la vista Imágenes, las ranuras y los textos. Un elemento de ranura es `{id, order, label?(), render(contenedor, contexto), disabled?}`: la barra lateral usa `label()` e `icon()`, una pestaña o una sección de Ajustes rellena su panel y una novedad rellena una tarjeta (devolver `false` la oculta). |
+| `api.js`, `addons.js`, `addon-library.js`, `custom-images.js`, `slots.js`, `i18n.js` | Las llamadas privilegiadas, el anfitrión y el puente de complementos, la biblioteca de complementos, la vista Imágenes, las ranuras y los textos. Un elemento de ranura es `{id, order, label?(), render(contenedor, contexto), disabled?}`: la barra lateral usa `label()` e `icon()`, una pestaña o una sección de Ajustes rellena su panel y una novedad rellena una tarjeta (devolver `false` la oculta). |
 
 Los estilos se dividen igual y `index.html` los enlaza en el orden de cascada que tenía la hoja única anterior:
 `css/base.css` (las fuentes, los tokens del tema oscuro y claro, el tamaño raíz que escala con la ventana), `css/layout.css`

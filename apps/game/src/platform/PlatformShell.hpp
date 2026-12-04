@@ -1,5 +1,6 @@
 #pragma once
 
+#include <LoadReport.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/debug/debug_ui.hpp>
 #include <dwe/platform/window.hpp>
@@ -50,6 +51,8 @@ public:
   [[nodiscard]] localization::Catalog& texts() { return texts_->texts(); }
   [[nodiscard]] ui::UiRenderer& uiRenderer() { return *uiRenderer_; }
   [[nodiscard]] DisplayState& display() { return display_; }
+  // What the run left out or replaced while loading (D11), kept in --load-report.
+  [[nodiscard]] modules::LoadReport& loadReport() { return loadReport_; }
   // The autotest's teardown, before the run is judged and once the figures, the fade and the movies
   // are gone: the UI's renderer, the renderer, the tools' UI and the device.
   void close();
@@ -62,6 +65,7 @@ private:
   std::unique_ptr<rhi::Device> device_;
   std::unique_ptr<debug::DebugUi> debugUi_;
   std::unique_ptr<render::Renderer> renderer_;
+  modules::LoadReport loadReport_;
   std::unique_ptr<content::GameContent> content_;
   std::optional<CatalogInUse> texts_;
   std::unique_ptr<ui::UiRenderer> uiRenderer_;

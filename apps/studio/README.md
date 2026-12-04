@@ -2,6 +2,23 @@
 
 DWE Studio is a desktop workbench separate from the game. It brings together a code editor, the engine tree, a command terminal and controls to build and run `dwe-game`.
 
+## Public files
+
+- `src/main/index.js`: the Electron main process: windows, the terminal and the build and run of `dwe-game`
+- `src/preload/index.js`: what the page may call in the main process
+- `src/renderer/index.html`, `src/renderer/src/main.js`: the workbench page and its entry
+- `src/shared/i18n.js`: the texts in English and Spanish
+- `src/main/x11_input.c`, `x11_focus.c`, `scripts/build-native-input.mjs`: the native input to the game window on X11
+
+## Diagram
+
+```mermaid
+graph LR
+  Renderer[renderer main.js] -->|preload calls| Main[main index.js]
+  Main -->|build, run| Game[dwe-game]
+  Main --> Native[x11_input, x11_focus]
+```
+
 ## Running in development
 
 It needs Node.js and npm. From this folder:

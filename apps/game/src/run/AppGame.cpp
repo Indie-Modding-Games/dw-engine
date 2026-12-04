@@ -162,7 +162,7 @@ core::Result<void> addAppRoutes(AppGame& game) {
 
 AppGame::AppGame(AppCore& core)
     : modes{game::modes::ModeCatalog::load(core.shell.files())},
-      composition{Composition::create({.ui = core.ui.ui()})},
+      composition{Composition::create({.ui = core.ui.ui(), .report = core.shell.loadReport()})},
       flow{starterOf(core, modes, composition.get())}, clock{*core.platform} {}
 
 AppGame::~AppGame() {

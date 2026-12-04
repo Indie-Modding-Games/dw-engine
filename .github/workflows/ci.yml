@@ -266,6 +266,76 @@ jobs:
           [[ -z "$FILTERS" ]] || filters+=(--no-tests=ignore)
           packages/tooling/dev.sh test "${filters[@]}" -j "$(nproc)"
 
+      # D11: optional content removed or broken at random; the game still mounts, loads a save
+      # and plays (apps/docs/architecture/optional-content.md). Whenever the game's tests were built.
+      - name: Chaos test
+        if: >-
+          ${{ !cancelled() && steps.build.outcome == 'success'
+          && hashFiles('build/ci/apps/game/dwe_game_tests') != '' }}
+        run: packages/tooling/dev.sh test -R '^game\.chaos$'
+
+  # The performance budget (apps/docs/guides/perf-budget.md): the game's start to its main menu, dwe-sim's battle
+  # frame time and its memory with 1000 synthetic species, each against main's number in
+  # packages/testing/perf/baseline.json; a number over its margin fails and says which. Built as players get it
+  # (linux-clang-release: optimized, no sanitizers), on the objects release.yml's pr-caches job saves from main.
+  perf:
+    name: perf
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    env:
+      PRESET: linux-clang-release
+      DWE_CCACHE_SIZE: 4G
+    steps:
+      - name: Cache folders
+        run: |
+          echo "DWE_CACHE_DIR=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
+          echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - name: Development image
+        run: packages/tooling/ci/image.sh dev
+
+      - name: Restore the vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-release-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          restore-keys: vcpkg-release-linux-x86_64-
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-perf-linux-${{ github.sha }}
+          restore-keys: ccache-perf-linux-
+
+      # The Linux package's dependencies (ci's are built with AddressSanitizer), which the vcpkg cache above has.
+      - name: Configure
+        run: >-
+          packages/tooling/dev.sh configure
+          -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package
+          -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
+
+      - name: Build the measured programs
+        run: packages/tooling/dev.sh shell -c 'cmake --build --preset "$PRESET" --target game sim_cli'
+
+      - name: Performance budget
+        run: packages/tooling/dev.sh shell -c 'ctest --preset "$PRESET" -L perf --output-on-failure'
+
+      - name: Keep the measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-measurements
+          path: build/linux-clang-release/packages/testing/perf/perf-*.json
+          if-no-files-found: ignore
+
   # Required. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
   # release's toolchain: built, tests included, but not run (platform-check.yml runs them on
   # Windows).

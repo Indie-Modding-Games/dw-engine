@@ -1,12 +1,12 @@
 #include "session_start.hpp"
 
-#include <SpeciesLoadReport.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
 #include <dwe/game/modes/game_mode.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/session/battle_adapter.hpp>
+#include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_scenes.hpp>
 
@@ -59,26 +59,6 @@ core::Result<void> begin(session::GameSession& session, const PlayStart& start,
   }
   core::logInfo("{}", core::formatMessage(messages::SessionStarted, seed));
   return {};
-}
-
-// A loaded partner whose species is not installed plays as the last installed form of its line
-// (D11): the log and the species load report say so.
-void reportStandIn(const session::GameSession& session, const Options& options) {
-  const auto& standIn = session.partner().standingInFor();
-  if (!standIn) {
-    return;
-  }
-  const species::CatalogNote note{
-      .kind = species::CatalogNoteKind::Fallback,
-      .what = standIn->species,
-      .why = std::format("not installed; the partner plays as {} until it is back",
-                         session.partner().state().species)};
-  core::logWarning("species: {}: {}", note.what, note.why);
-  if (!options.species.empty()) {
-    if (auto written = species::appendSpeciesLoadReport(options.species, note); !written) {
-      core::logWarning("species: {}", written.error().message);
-    }
-  }
 }
 
 // The ruleset a game plays with: a loaded game's is the one its save records, so the systems that
@@ -139,6 +119,22 @@ void eraseAutosavesWithoutSlot(const assets::VirtualFileSystem& files, const Opt
 
 } // namespace
 
+void reportSaveFallbacks(const GameStart& game, modules::LoadReport& report) {
+  const session::GameSession& session = *game.session;
+  if (const auto& standIn = session.partner().standingInFor()) {
+    report.add(
+        modules::Reference::PartnerSpecies, standIn->species,
+        std::format("not installed; the partner plays as {}", session.partner().state().species));
+  }
+  if (game.systems.inventory == nullptr) {
+    return;
+  }
+  for (const auto& stack : game.systems.inventory->itemsSetAside()) {
+    report.add(modules::Reference::SaveData, std::format("item {}", stack.item),
+               std::format("no pack has it: {} kept out of the bag", stack.count));
+  }
+}
+
 std::unique_ptr<game::save::DiskSaveStorage> saveStorageFor(const Options& options,
                                                             bool keepsSaves) {
   if (!keepsSaves && !options.saves) {
@@ -190,7 +186,6 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
   if (auto begun = begin(*start.session, play, seed); !begun) {
     return core::fail(core::formatMessage(messages::SessionFailed, begun.error().message));
   }
-  reportStandIn(*start.session, options);
 
   if (options.battle) {
     (void)start.session->setBattleSystem(*options.battle);

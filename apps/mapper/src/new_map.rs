@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 use dwe_map::new_map::{self, Connection, NewMap, Template};
+use dwe_map::table::MapTable;
 use eframe::egui;
 use mapper_core::{Action, text};
 
@@ -132,48 +133,7 @@ fn new_map_window(app: &mut MapperApp, ctx: &egui::Context) {
                 return;
             };
             egui::Grid::new("new_map").num_columns(2).show(ui, |ui| {
-                ui.label(text::new_map_name());
-                ui.horizontal(|ui| {
-                    ui.monospace(format!("{}:", target.id));
-                    ui.add(
-                        egui::TextEdit::singleline(&mut form.name)
-                            .hint_text(text::new_map_name_hint())
-                            .desired_width(180.0),
-                    );
-                });
-                ui.end_row();
-                ui.label(text::new_map_title_field());
-                ui.add(
-                    egui::TextEdit::singleline(&mut form.title)
-                        .hint_text(text::new_map_title_hint())
-                        .desired_width(240.0),
-                );
-                ui.end_row();
-                ui.label(text::new_map_area());
-                let names = &content.table.map_names;
-                let shown = names
-                    .get(usize::try_from(form.area).unwrap_or(0))
-                    .map_or("", |name| name.trim());
-                egui::ComboBox::from_id_salt("new_map_area")
-                    .selected_text(format!("{} {shown}", form.area))
-                    .height(360.0)
-                    .show_ui(ui, |ui| {
-                        for (index, name) in names.iter().enumerate() {
-                            let index = index as i32;
-                            ui.selectable_value(
-                                &mut form.area,
-                                index,
-                                format!("{index} {}", name.trim()),
-                            );
-                        }
-                    });
-                ui.end_row();
-                ui.label(text::new_map_template());
-                ui.horizontal(|ui| {
-                    ui.radio_value(&mut form.copy, true, text::new_map_copy());
-                    ui.radio_value(&mut form.copy, false, text::new_map_blank());
-                });
-                ui.end_row();
+                name_fields(ui, &mut form, &target.id, &content.table.map_names);
             });
             ui.separator();
             if form.copy {
@@ -184,37 +144,7 @@ fn new_map_window(app: &mut MapperApp, ctx: &egui::Context) {
                 ui.checkbox(&mut form.copy_images, text::new_map_copy_images());
                 ui.checkbox(&mut form.keep_exits, text::new_map_keep_exits());
             } else {
-                ui.horizontal(|ui| {
-                    ui.label(text::new_map_size());
-                    let fixed = form.image.is_some();
-                    ui.add_enabled(
-                        !fixed,
-                        egui::DragValue::new(&mut form.width).range(1..=new_map::MOST_TILES),
-                    );
-                    ui.label("×");
-                    ui.add_enabled(
-                        !fixed,
-                        egui::DragValue::new(&mut form.height).range(1..=new_map::MOST_TILES),
-                    );
-                });
-                ui.horizontal(|ui| {
-                    ui.label(text::new_map_image());
-                    let shown = form.image.as_ref().map_or_else(
-                        || text::new_map_image_none().to_owned(),
-                        |file| file.display().to_string(),
-                    );
-                    ui.weak(shown);
-                    if ui.button(text::new_map_pick_image()).clicked()
-                        && let Some(file) = rfd::FileDialog::new()
-                            .add_filter("PNG", &["png"])
-                            .pick_file()
-                    {
-                        form.image = Some(file);
-                    }
-                    if form.image.is_some() && ui.button(text::dwx_clear()).clicked() {
-                        form.image = None;
-                    }
-                });
+                blank_fields(ui, &mut form);
             }
             ui.separator();
             ui.checkbox(&mut form.connect, text::new_map_connect());
@@ -229,14 +159,7 @@ fn new_map_window(app: &mut MapperApp, ctx: &egui::Context) {
             });
             ui.separator();
             let name = form.name.trim();
-            let id = new_map::added_map_id(&target.id, name);
-            let problem = if !new_map::is_map_name(name) {
-                Some(text::new_map_bad_name())
-            } else if content.table.find(&id).is_some() {
-                Some(text::new_map_id_taken())
-            } else {
-                None
-            };
+            let problem = name_problem(name, &target.id, &content.table);
             if let Some(problem) = problem
                 && !name.is_empty()
             {
@@ -264,6 +187,94 @@ fn new_map_window(app: &mut MapperApp, ctx: &egui::Context) {
     } else {
         app.map_forms.new = Some(form);
     }
+}
+
+/// What is wrong with the new map's name: not a name, or a map of that id is there already.
+fn name_problem(name: &str, pack: &str, table: &MapTable) -> Option<&'static str> {
+    let id = new_map::added_map_id(pack, name);
+    if !new_map::is_map_name(name) {
+        Some(text::new_map_bad_name())
+    } else if table.find(&id).is_some() {
+        Some(text::new_map_id_taken())
+    } else {
+        None
+    }
+}
+
+/// The new map's name in the target pack, its title, its area and copy or blank.
+fn name_fields(ui: &mut egui::Ui, form: &mut NewMapForm, pack: &str, names: &[String]) {
+    ui.label(text::new_map_name());
+    ui.horizontal(|ui| {
+        ui.monospace(format!("{pack}:"));
+        ui.add(
+            egui::TextEdit::singleline(&mut form.name)
+                .hint_text(text::new_map_name_hint())
+                .desired_width(180.0),
+        );
+    });
+    ui.end_row();
+    ui.label(text::new_map_title_field());
+    ui.add(
+        egui::TextEdit::singleline(&mut form.title)
+            .hint_text(text::new_map_title_hint())
+            .desired_width(240.0),
+    );
+    ui.end_row();
+    ui.label(text::new_map_area());
+    let shown = names
+        .get(usize::try_from(form.area).unwrap_or(0))
+        .map_or("", |name| name.trim());
+    egui::ComboBox::from_id_salt("new_map_area")
+        .selected_text(format!("{} {shown}", form.area))
+        .height(360.0)
+        .show_ui(ui, |ui| {
+            for (index, name) in names.iter().enumerate() {
+                let index = index as i32;
+                ui.selectable_value(&mut form.area, index, format!("{index} {}", name.trim()));
+            }
+        });
+    ui.end_row();
+    ui.label(text::new_map_template());
+    ui.horizontal(|ui| {
+        ui.radio_value(&mut form.copy, true, text::new_map_copy());
+        ui.radio_value(&mut form.copy, false, text::new_map_blank());
+    });
+    ui.end_row();
+}
+
+/// A blank map's size in tiles, or the picture whose size it takes.
+fn blank_fields(ui: &mut egui::Ui, form: &mut NewMapForm) {
+    ui.horizontal(|ui| {
+        ui.label(text::new_map_size());
+        let fixed = form.image.is_some();
+        ui.add_enabled(
+            !fixed,
+            egui::DragValue::new(&mut form.width).range(1..=new_map::MOST_TILES),
+        );
+        ui.label("×");
+        ui.add_enabled(
+            !fixed,
+            egui::DragValue::new(&mut form.height).range(1..=new_map::MOST_TILES),
+        );
+    });
+    ui.horizontal(|ui| {
+        ui.label(text::new_map_image());
+        let shown = form.image.as_ref().map_or_else(
+            || text::new_map_image_none().to_owned(),
+            |file| file.display().to_string(),
+        );
+        ui.weak(shown);
+        if ui.button(text::new_map_pick_image()).clicked()
+            && let Some(file) = rfd::FileDialog::new()
+                .add_filter("PNG", &["png"])
+                .pick_file()
+        {
+            form.image = Some(file);
+        }
+        if form.image.is_some() && ui.button(text::dwx_clear()).clicked() {
+            form.image = None;
+        }
+    });
 }
 
 fn rename_window(app: &mut MapperApp, ctx: &egui::Context) {

@@ -168,6 +168,15 @@ impl LivePanel {
         (view.map() == Some(shown)).then_some(view)
     }
 
+    /// The player's facing, when the game plays the map shown.
+    pub fn player_rotation(&self, mapper: &Mapper) -> Option<i32> {
+        let view = self.shows(mapper)?;
+        Some(
+            view.player
+                .map_or(0, |player| mapper_core::live::rotation_of_yaw(player.yaw)),
+        )
+    }
+
     /// The map the linked game is on.
     pub fn game_map(&self) -> Option<&str> {
         self.view.as_ref().filter(|_| self.connected)?.map()

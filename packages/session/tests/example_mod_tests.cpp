@@ -10,7 +10,9 @@
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/text_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
+#include <dwe/core/yaml.hpp>
 #include <dwe/game/field/field.hpp>
+#include <dwe/game/save/save_file.hpp>
 #include <dwe/ruleset/ruleset.hpp>
 #include <dwe/ruleset/species_extra.hpp>
 #include <dwe/scene/world.hpp>
@@ -362,4 +364,30 @@ TEST_CASE("a save whose partner's species was removed loads with the last instal
   CHECK_FALSE(back->partner().standingInFor().has_value());
   CHECK(back->partner().state().line ==
         std::vector<std::string>{std::string{NewSpecies}, std::string{Rookie}});
+}
+
+TEST_CASE(
+    "a save whose partner's whole line was removed loads as the new game's partner, and keeps "
+    "the species for when it is back") {
+  dwe::game::save::SaveFile saved =
+      savedWithInstalledPartner(ExampleModPacks{DWE_SPECIES_EXAMPLES});
+  dwe::core::YamlNode line = dwe::core::YamlNode::sequence();
+  line.append(dwe::core::YamlNode::scalar(std::string{Installed}));
+  saved.sections.at("partner").state.set("line", std::move(line));
+
+  const dwe::test_support::TempFolder empty;
+  const ExampleModPacks removed{empty.path()};
+  const std::unique_ptr<GameSession> standIn = newGameWithNewPartner(removed.files(), {});
+  REQUIRE_MESSAGE(standIn->loadFile(saved).has_value(), "the save loads without its line");
+  CHECK(standIn->partner().state().species == NewSpecies);
+  REQUIRE(standIn->partner().standingInFor().has_value());
+  CHECK(standIn->partner().standingInFor()->species == Installed);
+  auto resaved = standIn->saveFile();
+  REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
+
+  const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
+  const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
+  REQUIRE_MESSAGE(back->loadFile(*resaved).has_value(), "the save loads with the species back");
+  CHECK(back->partner().state().species == Installed);
+  CHECK(back->partner().state().line == std::vector<std::string>{std::string{Installed}});
 }

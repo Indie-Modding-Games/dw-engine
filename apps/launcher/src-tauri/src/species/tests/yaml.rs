@@ -35,9 +35,18 @@ fn the_written_list_reads_back() {
 #[test]
 fn the_games_load_report_is_read() {
     let text = "format: 1\nnotes:\n- kind: pruned\n  what: \"sample.pebblemon > other.mon\"\n  why: \"other.mon is not installed\"\n- kind: conflict\n  what: 'x.y'\n  why: \"two: edges\"\n";
-    let notes = report::parse(text);
+    let notes = report::parse(text).notes;
     assert_eq!(notes.len(), 2);
     assert_eq!((notes[0].kind.as_str(), notes[0].what.as_str()), ("pruned", "sample.pebblemon > other.mon"));
     assert_eq!(notes[1].why, "two: edges");
-    assert!(report::parse("format: 1\nnotes: []\n").is_empty());
+    assert!(report::parse("format: 1\nnotes: []\n").notes.is_empty());
+}
+
+#[test]
+fn the_format_2_report_names_the_reference_its_plan_b_and_the_essentials() {
+    let text = "format: 2\nnotes:\n- reference: mod\n  kind: disabled\n  what: \"broken\"\n  why: \"bad yaml\"\n  fallback: \"the mod is off\"\nessentials:\n- what: \"agum\"\n  why: \"rules original\"\n- what: \"fan:rockmon\"\n  why: \"story\"\n";
+    let read = report::parse(text);
+    assert_eq!((read.notes[0].reference.as_str(), read.notes[0].fallback.as_str()), ("mod", "the mod is off"));
+    assert_eq!(read.essentials, ["agum", "fan:rockmon"]);
+    assert_eq!(report::species_folder_id("fan:rockmon"), "fan.rockmon");
 }

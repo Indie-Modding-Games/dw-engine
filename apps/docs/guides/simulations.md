@@ -18,6 +18,7 @@ dwe-sim --scenario ruleset-diff --param against=original --set care.hunger.windo
 |---|---|---|
 | `--scenario <name>` | The scenario that is played (`--list` lists them) | Required |
 | `--content <folder>`, `--mods <folder>` | The packs, mounted the same way as in the game (`packages/content`) | `content` |
+| `--species <folder>` | The installed species folders, as the game's `--species` ([species](../modding/species.md)) | None |
 | `--dev-assets` | Also mounts the development assets from the `dev-assets.yaml` in the current folder or in the user's data folder, the same as the game's, with the disc image through `dwx` ([development assets](../architecture/development-assets.md)) | Off |
 | `--ruleset <id>` | The ruleset it is played with | `original` |
 | `--runs <n>` | How many games | 100 |

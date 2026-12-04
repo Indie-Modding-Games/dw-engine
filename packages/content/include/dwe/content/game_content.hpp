@@ -9,12 +9,17 @@
 #include <dwe/core/error.hpp>
 
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <span>
 #include <string>
 #include <vector>
 
 namespace dwe::content {
+
+// A check that a stack with mods must pass, such as starting a game on it: a mod that makes it fail
+// is left out like one that does not mount, and the other mods still mount (D11).
+using ModCheck = std::function<core::Result<void>(const assets::VirtualFileSystem&)>;
 
 // A mod that mounting left out, and why: for the player's list of mods.
 struct SkippedMod {
@@ -39,11 +44,12 @@ public:
   // the dev assets and which were left out, the mods left out, and the ids that packs override.
   // With a user data folder, the UI addons the player copied into its ui/addons/, as folders or
   // .zip archives, mount as one more mod (UserUiAddonsFileSystem). With a species folder, the
-  // species installed there mount as mods too, one pack per author (species::SpeciesPacks).
+  // species installed there mount as mods too, one pack per author (species::SpeciesPacks). With a
+  // mods' check, a stack with mods must also pass it: a mod that fails it is left out too.
   static core::Result<std::unique_ptr<GameContent>>
   mount(const std::filesystem::path& content, std::span<const std::filesystem::path> mods,
         const assets::DevAssetSources& devAssets = {}, const std::filesystem::path& userData = {},
-        const std::filesystem::path& species = {});
+        const std::filesystem::path& species = {}, const ModCheck& modCheck = {});
 
   GameContent(const GameContent&) = delete;
   GameContent& operator=(const GameContent&) = delete;

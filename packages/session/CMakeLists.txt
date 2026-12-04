@@ -28,6 +28,7 @@ dwe_add_module(session
         src/gym_adapter.cpp
         src/gym_field_ports.cpp
         src/inventory_adapter.cpp
+        src/ItemsSetAside.cpp
         src/item_use_rules.cpp
         src/map_head_lines.cpp
         src/map_visits.cpp

@@ -7,6 +7,7 @@
 #include <charconv>
 #include <cstddef>
 #include <format>
+#include <type_traits>
 #include <utility>
 #include <variant>
 
@@ -633,6 +634,22 @@ core::Result<void> applySpeciesExtra(const SpeciesExtra& extra, assets::Evolutio
 }
 
 namespace {
+
+// The species table that says which species are installed: the table being patched when it is the
+// digimon one, else the ruleset's digimon table.
+template <typename Table>
+core::Result<assets::DigimonTable> installedSpecies(const assets::VirtualFileSystem& vfs,
+                                                    const Ruleset& ruleset, const Table& table) {
+  if constexpr (std::is_same_v<Table, assets::DigimonTable>) {
+    return table;
+  } else {
+    const assets::AssetId* id = ruleset.table("digimon");
+    if (id == nullptr) {
+      return core::fail(std::format("ruleset {} names no digimon table", ruleset.id()));
+    }
+    return assets::loadDigimonTable(vfs, *id);
+  }
+}
 
 template <typename Table>
 core::Result<Table>

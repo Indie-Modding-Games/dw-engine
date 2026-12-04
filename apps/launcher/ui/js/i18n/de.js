@@ -88,6 +88,8 @@ export default {
     off: "Aus",
     missing: "Braucht {ids}",
     neededBy: "Gebraucht von {names}",
+    essential: "Vom Spiel gebraucht",
+    essentialHint: "Das Grundspiel braucht diese Art: Sie bleibt installiert und eingeschaltet.",
     removeTitle: "{name} entfernen?",
     removeBody: "Ihr Ordner wird aus dem Datenordner gelöscht. Du kannst sie aus ihrer .zip erneut installieren.",
     removeOk: "Entfernen",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "Vom Spiel geschrieben am {date}",
     reportNone: "Das Spiel hat die Arten noch nicht geladen. Starte ein Spiel, um den Bericht zu sehen.",
     reportClean: "Alles geladen: Nichts wurde ausgelassen.",
-    kind: { pruned: "Ausgelassen", disabled: "Nicht geladen", conflict: "Konflikt", fallback: "Ersatz" },
+    kind: { pruned: "Ausgelassen", disabled: "Nicht geladen", conflict: "Konflikt", fallback: "Ersatz", kept: "Behalten" },
+    planB: "Stattdessen: {fallback}",
   },
   pill: {
     label: "Status",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "Das Paket hat einen Pfad, der seinen Ordner verlässt, einen Link oder eine Datei, die nicht .yaml, .glb, .png oder .ogg ist ({detail}); aus Sicherheitsgründen wird es nicht installiert.",
     "species-too-big": "Die Art ist zu groß (über 64 MB oder 256 Dateien).",
     "species-not-found": "Diese Art ist nicht installiert ({detail}).",
+    "species-essential": "Das Grundspiel braucht diese Art: Sie kann nicht entfernt oder ausgeschaltet werden ({detail}).",
   },
   why: {
     cardTitle: "Deine Grafikkarte funktioniert, mit einem Tipp",

@@ -54,14 +54,15 @@ void SessionFeatures::putBackIdleOptions() {
   idleIn_ = true;
   for (const IdleOptions& idle : idle_) {
     if (auto added = idle.add(*options_); !added) {
-      report_->disable(idle.owner, added.error().message);
+      report_->add(modules::Reference::OptionalFeature, idle.owner, added.error().message);
     }
   }
 }
 
 void SessionFeatures::addBirdTransport(const SessionDeps& deps) {
   if (deps.birdTransport == nullptr) {
-    report_->disable(BirdTransportName, "the game has no bird transport");
+    report_->add(modules::Reference::OptionalFeature, BirdTransportName,
+                 "the game has no bird transport");
     return;
   }
   auto feature = BirdTransportFeature::create({
@@ -74,7 +75,7 @@ void SessionFeatures::addBirdTransport(const SessionDeps& deps) {
   });
   owners_.push_back(BirdTransportName);
   if (auto added = feature->addRoutes(*router_); !added) {
-    report_->disable(BirdTransportName, added.error().message);
+    report_->add(modules::Reference::OptionalFeature, BirdTransportName, added.error().message);
     router_->remove(BirdTransportName);
     return;
   }

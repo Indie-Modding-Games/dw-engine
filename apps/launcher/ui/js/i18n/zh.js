@@ -88,6 +88,8 @@ export default {
     off: "关闭",
     missing: "需要 {ids}",
     neededBy: "需要它的种族：{names}",
+    essential: "游戏需要",
+    essentialHint: "基础游戏需要这个种族：它保持安装并开启。",
     removeTitle: "移除{name}？",
     removeBody: "它的文件夹会从数据文件夹中删除。可以用它的.zip重新安装。",
     removeOk: "移除",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "游戏写于 {date}",
     reportNone: "游戏还没有加载过种族。开始一局游戏即可看到报告。",
     reportClean: "全部已加载：没有排除任何内容。",
-    kind: { pruned: "已排除", disabled: "未加载", conflict: "冲突", fallback: "替代" },
+    kind: { pruned: "已排除", disabled: "未加载", conflict: "冲突", fallback: "替代", kept: "保留" },
+    planB: "改为：{fallback}",
   },
   pill: {
     label: "状态",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "包中有离开其文件夹的路径、链接，或不是.yaml、.glb、.png、.ogg的文件（{detail}）；为安全起见未安装。",
     "species-too-big": "种族太大（超过64 MB或256个文件）。",
     "species-not-found": "该种族未安装（{detail}）。",
+    "species-essential": "基础游戏需要这个种族：无法移除或关闭（{detail}）。",
   },
   why: {
     cardTitle: "你的显卡可以用，附一个小建议",

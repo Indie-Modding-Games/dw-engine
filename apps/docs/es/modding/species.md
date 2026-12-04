@@ -73,8 +73,9 @@ el juego con `--species <data>/species`. El juego también se puede arrancar a m
 
 ## Cuando falta algo
 
-Cada especie es opcional y se puede quitar sin romper una partida (plan D11). Al arrancar, el juego escribe
-`<data>/species/load_report.yaml`, que la pestaña del launcher muestra:
+Cada especie es opcional y se puede quitar sin romper una partida (plan D11). Al arrancar, el juego escribe el informe
+de carga (`--load-report`, el `<datos>/load_report.yaml` del launcher), que la pestaña del launcher muestra; cada tipo de
+referencia y su plan B está en [Contenido opcional](../architecture/optional-content.md):
 
 | Falta | Qué hace el juego | Tipo de nota |
 |---|---|---|

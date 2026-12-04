@@ -12,7 +12,7 @@ use crate::custom_images::CustomImages;
 use crate::failure::{code, Failure, Result};
 use crate::graphics_step::GraphicsStep;
 use crate::log::logs_folder;
-use crate::species::species_folder;
+use crate::species::{species_folder, LOAD_REPORT_FILE};
 use crate::store::Game;
 
 pub fn game_log(data: &Path) -> PathBuf {
@@ -32,6 +32,7 @@ pub const COMPATIBLE_FLAG: &str = "--compatible";
 pub const LOW_PERFORMANCE_FLAG: &str = "--low-performance";
 pub const VULKAN13_FLAG: &str = "--vulkan13";
 pub const SPECIES_FLAG: &str = "--species";
+pub const LOAD_REPORT_FLAG: &str = "--load-report";
 /// The first releases whose game knows each flag; an older game refuses the whole command line.
 const FIRST_WITH_MODES: &str = "0.1.0-beta.1127";
 const FIRST_WITH_VULKAN13: &str = "0.1.0-beta.1136";
@@ -122,6 +123,7 @@ pub fn command(game: &Game, data: &Path, own_data_folder: bool, graphics: Graphi
     let species = species_folder(data);
     if species.is_dir() && knows(game, FIRST_WITH_SPECIES) {
         command.arg(SPECIES_FLAG).arg(species);
+        command.arg(LOAD_REPORT_FLAG).arg(data.join(LOAD_REPORT_FILE));
     }
     command.current_dir(&game.dir);
     command
@@ -266,13 +268,14 @@ mod tests {
     }
 
     #[test]
-    fn the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag() {
+    fn the_species_folder_is_mounted_with_its_load_report_when_there_is_one_and_the_game_knows_the_flags() {
         let data = tempfile::tempdir().unwrap();
         let args = |version: &str| plain_args(version, data.path());
         assert_eq!(args("dev").len(), 2, "no species folder, no --species");
         fs::create_dir_all(species_folder(data.path())).unwrap();
-        assert_eq!(args("dev")[2..], [SPECIES_FLAG.to_string(), species_folder(data.path()).to_string_lossy().into_owned()]);
-        assert_eq!(args(FIRST_WITH_SPECIES).len(), 4);
+        let report = data.path().join(LOAD_REPORT_FILE).to_string_lossy().into_owned();
+        assert_eq!(args("dev")[2..], [SPECIES_FLAG.to_string(), species_folder(data.path()).to_string_lossy().into_owned(), LOAD_REPORT_FLAG.to_string(), report]);
+        assert_eq!(args(FIRST_WITH_SPECIES).len(), 6);
         assert_eq!(args("0.1.0-beta.1156").len(), 2, "an older game refuses the flag");
     }
 

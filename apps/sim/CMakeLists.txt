@@ -46,6 +46,8 @@ if(BUILD_TESTING)
     foreach(role digimon raise moves items)
         configure_file(tests/stand-in/${role}.yaml ${stand_in}/base/data/${role}.yaml COPYONLY)
     endforeach()
+    # The performance budget (packages/testing/perf) plays the simulator on the same stand-in content.
+    set_property(TARGET sim_cli PROPERTY DWE_STAND_IN_CONTENT ${stand_in})
     target_compile_definitions(dwe_sim_tests PRIVATE DWE_STAND_IN_CONTENT="${stand_in}"
                                                      DWE_SIM_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden")
     # The smoke run of check-full: ten runs of the clock scenario on the game pack, none of them off.

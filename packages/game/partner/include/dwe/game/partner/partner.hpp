@@ -38,8 +38,9 @@ public:
                            const ruleset::GameClock& clock);
 
   // Takes a loaded state. A species that is not installed any more is played by the last
-  // installed form of its line, and the save keeps the original (D11).
-  core::Result<void> restore(PartnerState state);
+  // installed form of its line, or by `lastResort` (the new game's partner) when no form of it is,
+  // and the save keeps the original (D11).
+  core::Result<void> restore(PartnerState state, std::string_view lastResort = {});
 
   // New rules after a ruleset change; the state stays.
   void setRules(const PartnerRules& rules) { rules_ = &rules; }
@@ -208,7 +209,8 @@ private:
   [[nodiscard]] const SleepyPenalty& sleepyPenalty() const;
   [[nodiscard]] bool inProtectedHour(std::int32_t hour) const;
   [[nodiscard]] core::Result<const SpeciesCare*> findSpecies(std::string_view species) const;
-  [[nodiscard]] std::optional<PartnerStandIn> standInFor(PartnerState& state) const;
+  [[nodiscard]] std::optional<PartnerStandIn> standInFor(PartnerState& state,
+                                                         std::string_view lastResort) const;
   void useClock(const ruleset::GameClock& clock) { clockRules_ = clock.rules(); }
 
   void emit(EventKind kind, std::int32_t value = 0);

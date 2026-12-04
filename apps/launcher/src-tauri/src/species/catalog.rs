@@ -23,6 +23,8 @@ pub struct Species {
     pub needed_by: Vec<String>,
     /// What it requires that is not installed or is off.
     pub missing: Vec<String>,
+    /// The game's load report lists it as essential: it can be neither removed nor turned off.
+    pub essential: bool,
 }
 
 fn text_file(folder: &Path, language: &str) -> Option<yaml::Node> {
@@ -44,6 +46,7 @@ fn read_one(folder: &Path, id: &str, language: &str, order: &[String]) -> Specie
         requires: definition.map(|d| d.texts_of("requires")).unwrap_or_default(),
         needed_by: Vec::new(),
         missing: Vec::new(),
+        essential: false,
     }
 }
 

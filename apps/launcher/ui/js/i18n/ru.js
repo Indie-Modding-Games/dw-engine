@@ -88,6 +88,8 @@ export default {
     off: "Выкл.",
     missing: "Нужен {ids}",
     neededBy: "Нужен для: {names}",
+    essential: "Нужен игре",
+    essentialHint: "Этот вид нужен основной игре: он остаётся установленным и включённым.",
     removeTitle: "Удалить {name}?",
     removeBody: "Его папка будет удалена из папки данных. Его можно снова установить из .zip.",
     removeOk: "Удалить",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "Записан игрой {date}",
     reportNone: "Игра ещё не загружала виды. Начните игру, чтобы увидеть отчёт.",
     reportClean: "Всё загружено: ничего не пропущено.",
-    kind: { pruned: "Пропущен", disabled: "Не загружен", conflict: "Конфликт", fallback: "Замена" },
+    kind: { pruned: "Пропущен", disabled: "Не загружен", conflict: "Конфликт", fallback: "Замена", kept: "Сохранено" },
+    planB: "Вместо этого: {fallback}",
   },
   pill: {
     label: "Статус",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "В пакете есть путь за пределы его папки, ссылка или файл не .yaml, .glb, .png или .ogg ({detail}); из соображений безопасности он не установлен.",
     "species-too-big": "Вид слишком большой (более 64 МБ или 256 файлов).",
     "species-not-found": "Этот вид не установлен ({detail}).",
+    "species-essential": "Этот вид нужен основной игре: его нельзя удалить или отключить ({detail}).",
   },
   why: {
     cardTitle: "Твоя видеокарта работает, но есть совет",

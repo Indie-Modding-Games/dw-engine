@@ -61,6 +61,9 @@ up in the log; if it was the chosen interface, the game's own comes back and the
   missing), the game's own comes back and a notice at the top of the screen says why for a few seconds, in the player's
   language (not installed, cannot be read, has an error). The error's own words, for the addon's author, go to the
   log.
+- If the chosen interface loads but its scripts keep failing while the game runs (three errors), the game's own comes
+  back the same way, with a notice that it kept failing. The choice stays saved: the interface is tried again
+  on the next start ([Optional content](../architecture/optional-content.md)).
 - **Safe mode:** hold **Shift** while the game starts, or start it with `--safe-ui`. Only the game's own interface is
   used and the user's interfaces folder is not read. It is useful for getting back to a working game and choosing
   another interface.

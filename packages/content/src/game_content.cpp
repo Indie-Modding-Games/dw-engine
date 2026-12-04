@@ -132,15 +132,20 @@ void warnModsWithoutApi(const assets::VirtualFileSystem& files) {
   }
 }
 
-// Mounts a stack and checks its packs' layers and Lua APIs.
+// Mounts a stack and checks its packs' layers and Lua APIs, then runs the mods' check on it.
 core::Result<assets::VirtualFileSystem>
-mountChecked(std::span<const assets::PackLocation> locations) {
+mountChecked(std::span<const assets::PackLocation> locations, const ModCheck& modCheck = {}) {
   auto files = assets::VirtualFileSystem::mount(locations);
   if (!files) {
     return std::unexpected{files.error()};
   }
   if (auto compatible = checkMountedPacks(*files); !compatible) {
     return std::unexpected{compatible.error()};
+  }
+  if (modCheck) {
+    if (auto checked = modCheck(*files); !checked) {
+      return std::unexpected{checked.error()};
+    }
   }
   return files;
 }
@@ -174,12 +179,13 @@ OpenedMods openMods(const assets::FileSystem& disk,
 
 // Adds to the stack every mod that mounts with it, over as many rounds as it takes for mods that
 // need other mods. The rest are skipped with the error of their last try. Mounting reads every
-// pack's file list, so all the mods are tried at once first: one by one only when that fails.
+// pack's file list, so all the mods are tried at once first: one by one only when that fails. A mod
+// that makes the mods' check fail is skipped the same way, so a failing mod turns off only itself.
 ModMounting addMountableMods(std::vector<assets::PackLocation> stack,
-                             std::vector<ModCandidate> candidates) {
+                             std::vector<ModCandidate> candidates, const ModCheck& modCheck) {
   std::vector<assets::PackLocation> everything = stack;
   std::ranges::transform(candidates, std::back_inserter(everything), &ModCandidate::location);
-  if (mountChecked(everything)) {
+  if (candidates.empty() || mountChecked(everything, modCheck)) {
     return ModMounting{.stack = std::move(everything), .skipped = {}};
   }
   bool added = true;
@@ -188,7 +194,7 @@ ModMounting addMountableMods(std::vector<assets::PackLocation> stack,
     std::vector<ModCandidate> waiting;
     for (ModCandidate& candidate : candidates) {
       stack.push_back(candidate.location);
-      if (auto trial = mountChecked(stack); trial) {
+      if (auto trial = mountChecked(stack, modCheck); trial) {
         added = true;
       } else {
         stack.pop_back();
@@ -258,7 +264,7 @@ core::Result<std::unique_ptr<GameContent>>
 GameContent::mount(const std::filesystem::path& content,
                    std::span<const std::filesystem::path> mods,
                    const assets::DevAssetSources& devAssets, const std::filesystem::path& userData,
-                   const std::filesystem::path& species) {
+                   const std::filesystem::path& species, const ModCheck& modCheck) {
   std::unique_ptr<GameContent> mounted{new GameContent};
   auto found = findGamePacks(mounted->disk_, content);
   if (!found) {
@@ -321,7 +327,8 @@ GameContent::mount(const std::filesystem::path& content,
   if (auto checked = mountChecked(*game); !checked) {
     return std::unexpected{checked.error()};
   }
-  ModMounting mounting = addMountableMods(std::move(*game), std::move(modPacks.candidates));
+  ModMounting mounting =
+      addMountableMods(std::move(*game), std::move(modPacks.candidates), modCheck);
   mounted->skippedMods_ = std::move(modPacks.skipped);
   std::ranges::move(mounting.skipped, std::back_inserter(mounted->skippedMods_));
   auto files = mountChecked(mounting.stack);

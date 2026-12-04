@@ -130,8 +130,10 @@ withLeftOutArchives(std::vector<ui::FoundUiAddon> found,
 
 UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
                                std::optional<std::filesystem::path> settingsFile,
-                               std::vector<ui::FoundUiAddon> found, bool safe)
-    : ui_{&ui}, saved_{.settings = &settings, .file = std::move(settingsFile)}, safe_{safe} {
+                               std::vector<ui::FoundUiAddon> found, bool safe,
+                               modules::LoadReport* report)
+    : ui_{&ui}, saved_{.settings = &settings, .file = std::move(settingsFile)}, safe_{safe},
+      report_{report} {
   catalog_.offered.emplace_back(ui::DefaultUiId);
   for (ui::FoundUiAddon& addon : found) {
     if (!addon.addon) {
@@ -208,6 +210,7 @@ void UiAddonChanger::changeUi(const std::string& id) {
 }
 
 void UiAddonChanger::update(double seconds) {
+  fallBackIfFailing();
   if ((pending_.ui || pending_.plugins) && !ui_->capturesInput()) {
     notice_.problem.clear();
     if (pending_.ui) {
@@ -253,10 +256,30 @@ void UiAddonChanger::useUi(const std::string& id) {
     }
   }
   if (!problem.empty()) {
-    core::logWarning(messages::UiAddonFellBack, id, problem);
-    ui_->useDefaultUi();
-    addProblem(std::move(reason));
+    fallBack(id, std::move(problem), std::move(reason));
   }
+  failuresAtStart_ = ui_->uiAddonFailures();
+}
+
+void UiAddonChanger::fallBack(std::string_view id, std::string problem, std::string reason) {
+  core::logWarning(messages::UiAddonFellBack, id, problem);
+  ui_->useDefaultUi();
+  addProblem(std::move(reason));
+  if (report_ != nullptr) {
+    report_->add(modules::Reference::UiAddon, id, problem);
+  }
+}
+
+void UiAddonChanger::fallBackIfFailing() {
+  const std::string id{ui_->uiAddon()};
+  if (id.empty() || ui_->uiAddonFailures() < failuresAtStart_ + UiAddonFailuresBeforeFallback) {
+    return;
+  }
+  const ui::UiAddon* addon = catalog_.find(id);
+  notice_.problem.clear();
+  fallBack(id, std::string{messages::UiAddonKeptFailing},
+           reasonText(FailingUiAddonKey, addon != nullptr ? addon->name : id));
+  finish();
 }
 
 void UiAddonChanger::usePlugins(bool on) {

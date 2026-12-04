@@ -184,6 +184,16 @@ def merge_starts(events, gap=0.2):
     return out
 
 
+def stat_changes(t, prev, fs):
+    """The HP and MP changes of each fighter between two samples, by fighter index."""
+    changes = []
+    for i, f in enumerate(fs[:len(prev)]):
+        for key in ("hp", "mp"):
+            if key in f and key in prev[i] and f[key] != prev[i][key]:
+                changes.append((str(i), {"t": t, "stat": key, "from": prev[i][key], "to": f[key]}))
+    return changes
+
+
 def stat_events(frames, t0):
     """Each fighter's HP and MP changes (relative to t0), by fighter index."""
     out = {}
@@ -193,13 +203,8 @@ def stat_events(frames, t0):
             continue
         fs = fighters(rec)
         if prev is not None:
-            for i, f in enumerate(fs):
-                if i >= len(prev):
-                    continue
-                for key in ("hp", "mp"):
-                    if key in f and key in prev[i] and f[key] != prev[i][key]:
-                        out.setdefault(str(i), []).append({"t": round(rec["_t"] - t0, 3), "stat": key,
-                                                           "from": prev[i][key], "to": f[key]})
+            for index, change in stat_changes(round(rec["_t"] - t0, 3), prev, fs):
+                out.setdefault(index, []).append(change)
         prev = fs if fs else prev
     return out
 
@@ -226,18 +231,65 @@ def played_frame(rec):
     return battle["frame"] - 1
 
 
+class Fields:
+    """The compared fields by name, each with the tolerance of its kind."""
+
+    def __init__(self, tol):
+        self.tol = tol
+        self.by_name = {}
+
+    def field(self, name, kind):
+        if name not in self.by_name:
+            self.by_name[name] = Field(name, self.tol[kind])
+        return self.by_name[name]
+
+    def compare_actors(self, t, ref, rec, battle):
+        for who in ("player", "partner"):
+            a, b = ref.get(who), rec.get(who)
+            if (battle and who == "partner") or not (a and b):
+                continue
+            self.field(f"{who}.pos", f"{who}.pos").add(t, dist(a, b), [a["x"], a["z"]], [b["x"], b["z"]])
+            self.field(f"{who}.yaw", f"{who}.yaw").add(t, yaw_diff(a["yaw"], b["yaw"]), a["yaw"], b["yaw"])
+
+    def compare_field(self, t, ref, rec):
+        if all(x.get(w) for x in (ref, rec) for w in ("player", "partner")):
+            # How far the partner keeps from the player: an offset of the whole run does not count.
+            gap_ref, gap_dwe = dist(ref["player"], ref["partner"]), dist(rec["player"], rec["partner"])
+            self.field("partner.gap", "partner.gap").add(t, abs(gap_ref - gap_dwe), round(gap_ref), round(gap_dwe))
+        ref_npcs = {n["id"]: n for n in ref.get("npcs", []) if "id" in n}
+        for n in rec.get("npcs", []):
+            m = ref_npcs.get(n.get("id"))
+            if m:
+                self.field(f"npc{n['id']}.pos", "npc.pos").add(t, dist(m, n), [m["x"], m["z"]], [n["x"], n["z"]])
+
+    def compare_fighters(self, t, ref, rec):
+        for i, (a, b) in enumerate(zip(fighters(ref), fighters(rec))):
+            self.field(f"fighter{i}.pos", "fighter.pos").add(t, dist(a, b), [a["x"], a["z"]], [b["x"], b["z"]])
+            for key in ("hp", "mp"):
+                if key in a and key in b:
+                    self.field(f"fighter{i}.{key}", f"fighter.{key}").add(t, abs(a[key] - b[key]), a[key], b[key])
+
+    def compare_sample(self, t, ref, rec):
+        if ref.get("mode") != rec.get("mode"):
+            self.field("mode", "player.pos").add(t, 1e9, ref.get("mode"), rec.get("mode"))
+        else:
+            self.field("mode", "player.pos").add(t, 0.0, None, None)
+        same_map = ref.get("map") == rec.get("map")
+        self.field("map", "player.pos").add(t, 0.0 if same_map else 1e9, ref.get("map"), rec.get("map"))
+        battle = rec.get("mode") == "battle" and ref.get("mode") == "battle"
+        self.compare_actors(t, ref, rec, battle)
+        if battle:
+            self.compare_fighters(t, ref, rec)
+        else:
+            self.compare_field(t, ref, rec)
+
+
 def compare(ref_frames, dwe_frames, align, tol, max_seconds):
     t_ref = align_point(ref_frames, align)
     t_dwe = align_point(dwe_frames, align)
     if t_ref is None or t_dwe is None:
         sys.exit(f"no alignment point ({align}) in {'the reference' if t_ref is None else 'the dwe trace'}")
-    fields = {}
-
-    def field(name, kind):
-        if name not in fields:
-            fields[name] = Field(name, tol[kind])
-        return fields[name]
-
+    fields = Fields(tol)
     ref_by_frame = battle_frames(ref_frames) if align == "fight" else {}
     j = 0
     for rec in dwe_frames:
@@ -247,42 +299,10 @@ def compare(ref_frames, dwe_frames, align, tol, max_seconds):
         target = t + t_ref
         while j + 1 < len(ref_frames) and abs(ref_frames[j + 1]["_t"] - target) <= abs(ref_frames[j]["_t"] - target):
             j += 1
-        ref = ref_frames[j]
         paired = ref_by_frame.get(played_frame(rec))
-        if paired is not None:
-            ref = paired
-        elif abs(ref["_t"] - target) > 0.1:
+        if paired is None and abs(ref_frames[j]["_t"] - target) > 0.1:
             continue
-        if ref.get("mode") != rec.get("mode"):
-            field("mode", "player.pos").add(t, 1e9, ref.get("mode"), rec.get("mode"))
-        else:
-            field("mode", "player.pos").add(t, 0.0, None, None)
-        same_map = ref.get("map") == rec.get("map")
-        field("map", "player.pos").add(t, 0.0 if same_map else 1e9, ref.get("map"), rec.get("map"))
-        battle = rec.get("mode") == "battle" and ref.get("mode") == "battle"
-        for who in ("player", "partner"):
-            if battle and who == "partner":
-                continue
-            a, b = ref.get(who), rec.get(who)
-            if a and b:
-                field(f"{who}.pos", f"{who}.pos").add(t, dist(a, b), [a["x"], a["z"]], [b["x"], b["z"]])
-                field(f"{who}.yaw", f"{who}.yaw").add(t, yaw_diff(a["yaw"], b["yaw"]), a["yaw"], b["yaw"])
-        if not battle and all(x.get(w) for x in (ref, rec) for w in ("player", "partner")):
-            # How far the partner keeps from the player: an offset of the whole run does not count.
-            gap_ref, gap_dwe = dist(ref["player"], ref["partner"]), dist(rec["player"], rec["partner"])
-            field("partner.gap", "partner.gap").add(t, abs(gap_ref - gap_dwe), round(gap_ref), round(gap_dwe))
-        if not battle:
-            ref_npcs = {n["id"]: n for n in ref.get("npcs", []) if "id" in n}
-            for n in rec.get("npcs", []):
-                m = ref_npcs.get(n.get("id"))
-                if m:
-                    field(f"npc{n['id']}.pos", "npc.pos").add(t, dist(m, n), [m["x"], m["z"]], [n["x"], n["z"]])
-        else:
-            for i, (a, b) in enumerate(zip(fighters(ref), fighters(rec))):
-                field(f"fighter{i}.pos", "fighter.pos").add(t, dist(a, b), [a["x"], a["z"]], [b["x"], b["z"]])
-                for key in ("hp", "mp"):
-                    if key in a and key in b:
-                        field(f"fighter{i}.{key}", f"fighter.{key}").add(t, abs(a[key] - b[key]), a[key], b[key])
+        fields.compare_sample(t, paired if paired is not None else ref_frames[j], rec)
     ref_end = ref_frames[-1]["_t"] - t_ref
     dwe_end = dwe_frames[-1]["_t"] - t_dwe
     span = min(ref_end, dwe_end, max_seconds or 1e9)
@@ -296,7 +316,7 @@ def compare(ref_frames, dwe_frames, align, tol, max_seconds):
              "dwe": stat_events(clip(dwe_frames, t_dwe), t_dwe)}
     return {"align": align, "align_reference_s": round(t_ref, 3), "align_dwe_s": round(t_dwe, 3),
             "compared_seconds": round(span, 3),
-            "fields": [f.report() for f in sorted(fields.values(), key=lambda f: (f.first or {}).get("t", 1e9))],
+            "fields": [f.report() for f in sorted(fields.by_name.values(), key=lambda f: (f.first or {}).get("t", 1e9))],
             "motion": motion, "stats": stats}
 
 

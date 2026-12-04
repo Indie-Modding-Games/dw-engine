@@ -1,5 +1,6 @@
 #pragma once
 
+#include <LoadReport.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/audio/audio.hpp>
 #include <dwe/core/error.hpp>
@@ -34,5 +35,10 @@ std::unique_ptr<game::save::DiskSaveStorage> saveStorageFor(const Options& optio
 // the packs, which must outlive it, as must `sound` (nullptr: a silent game).
 core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const Options& options,
                                   bool keepsSaves, const PlayStart& play, audio::Audio* sound);
+
+// What a loaded save names that no pack has (D11): a partner whose species is not installed plays
+// as the last installed form of its line, and a removed mod's items wait outside the bag. The load
+// report says so.
+void reportSaveFallbacks(const GameStart& game, modules::LoadReport& report);
 
 } // namespace dwe::app

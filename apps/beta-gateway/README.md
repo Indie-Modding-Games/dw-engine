@@ -1,5 +1,25 @@
 # Closed beta gateway
 
+A Cloudflare Worker between the launcher and the repository's releases: the launcher sends the beta key built into it,
+and the gateway answers with the release listing and short-lived download links read with a read-only GitHub token.
+A light barrier, not a secret. One JavaScript file with no dependencies.
+
+## Public files
+
+- `worker.js`: the Worker: the key check, the release routes and the rewritten `latest.json`
+- `worker.test.js`: its tests under node
+- `dev/serve.js`: the Worker under node for the launcher's end-to-end test
+
+## Diagram
+
+```
+launcher ──(Authorization: Bearer <beta key>)──► gateway ──(read-only token)──► GitHub API
+    ▲                                                │
+    └──── 302 to a signed, short-lived link ◄────────┘   (the packages do not go through the Worker)
+```
+
+## Why it exists
+
 A Cloudflare Worker (`worker.js`, a single JavaScript file with no dependencies) between the launcher and the
 repository's releases. The repository has been public since 2026-11-05, but the launcher still talks only to the
 gateway: it is the release server compiled into it. Whoever tests the beta only needs the launcher: the **beta key**,
@@ -9,12 +29,6 @@ the launcher itself; without it, nothing.
 
 **It is a light barrier, not a secret.** The repository and its releases are public, and the key is in the program
 that is handed out: whoever has the launcher can extract it. It only stops the gateway from answering anyone.
-
-```
-launcher ──(Authorization: Bearer <beta key>)──► gateway ──(read-only token)──► GitHub API
-    ▲                                                │
-    └──── 302 to a signed, short-lived link ◄────────┘   (the packages do not go through the Worker)
-```
 
 ## What it does
 
@@ -38,7 +52,7 @@ For a single repository, it answers the GitHub API requests that the launcher an
   key never goes anywhere else.
 - **Large downloads:** the gateway asks GitHub for the file without following the redirect and returns that `302`.
   The signed link carries no token; when following it, the launcher's HTTP client drops the `Authorization` header
-  because the server changes (tested in `apps/launcher/src-tauri/tests/fake_release.rs`).
+  because the server changes (tested in `apps/launcher/src-tauri/tests/fake_release/beta_gateway.rs`).
 - **The GitHub token** lives only in the `GITHUB_TOKEN` secret: it never appears in a response, neither in the body
   nor in the headers (tested in `worker.test.js`).
 - **Cache:** the lists and the file descriptions are kept for 60 s (in memory and, with a custom domain, in the
@@ -155,7 +169,7 @@ node --test apps/beta-gateway/          # the Worker with a mocked fetch
 packages/tooling/launcher.sh test                    # includes the end-to-end test (below)
 ```
 
-The `through_the_beta_gateway` test in `apps/launcher/src-tauri/tests/fake_release.rs` starts
+The `through_the_beta_gateway` test in `apps/launcher/src-tauri/tests/fake_release/beta_gateway.rs` starts
 `apps/launcher/tools/fake_release_server.py` as GitHub (which redirects each file to another server and rejects any
 request with `Authorization` there, like GitHub's storage), the gateway with `dev/serve.js` in front, and the
 launcher's client against the gateway: with no key or another one, with the previous key (`BETA_KEY_PREVIOUS`), the

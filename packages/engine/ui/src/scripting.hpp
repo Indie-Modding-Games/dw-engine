@@ -18,6 +18,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <span>
@@ -229,6 +230,10 @@ public:
 
   [[nodiscard]] CodeTrust& trust() { return *trust_; }
 
+  // How many calls run() logged as failed for owners (a document's name, or a script's path) that
+  // start with one of the prefixes: an addon's documents, "<id>.", and files, "<its folder>/".
+  [[nodiscard]] std::size_t failures(std::span<const std::string_view> ownerPrefixes) const;
+
 private:
   class DocumentInstancer final : public Rml::ElementInstancer {
   public:
@@ -292,6 +297,7 @@ private:
   // How many API functions an addon called are running: the global ui.send then filters as an
   // addon's.
   int addonApiCalls_ = 0;
+  std::map<std::string, std::size_t, std::less<>> failures_;
   CodeTrust* trust_;
   DocumentInstancer documentInstancer_{*this};
   ListenerInstancer listenerInstancer_{*this};
@@ -338,6 +344,7 @@ bool Scripting::run(const LuaCallee& callee, std::string_view owner, std::string
   auto result = call(callee, arguments...);
   if (!result) {
     core::logError("ui script {} {}: {}", owner, what, result.error().message);
+    ++failures_[std::string{owner}];
     return false;
   }
   return result->returnedTrue;

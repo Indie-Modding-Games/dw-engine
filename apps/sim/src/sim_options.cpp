@@ -21,6 +21,7 @@ constexpr std::string_view ListOption = "--list";
 constexpr std::string_view ScenarioOption = "--scenario";
 constexpr std::string_view ContentOption = "--content";
 constexpr std::string_view ModsOption = "--mods";
+constexpr std::string_view SpeciesOption = "--species";
 constexpr std::string_view RulesetOption = "--ruleset";
 constexpr std::string_view RunsOption = "--runs";
 constexpr std::string_view SeedOption = "--seed";
@@ -71,6 +72,8 @@ core::Result<void> readValue(SimOptions& options, std::string_view option, std::
     options.content = std::filesystem::path{value};
   } else if (option == ModsOption) {
     options.mods.emplace_back(value);
+  } else if (option == SpeciesOption) {
+    options.species = std::filesystem::path{value};
   } else if (option == RulesetOption) {
     options.ruleset = value;
   } else if (option == OutOption) {

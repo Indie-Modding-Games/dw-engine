@@ -130,19 +130,25 @@ def is_documentation(folder: Path, root: Path) -> bool:
     return f"{folder.relative_to(root).as_posix()}/".startswith(DOCUMENTATION)
 
 
+def add_cmake_package(root: Path, build_file: Path, packages: dict[str, Package], texts: dict[str, str]) -> None:
+    """The package a CMakeLists.txt declares, if it declares one, with its build text."""
+    text = COMMENT.sub("", build_file.read_text(encoding="utf-8"))
+    if not DECLARATION.search(text):
+        return
+    folder = build_file.parent.relative_to(root).as_posix()
+    name = package_name(folder)
+    if name in packages:
+        raise SystemExit(f"packages.py: {folder} and {packages[name].folder} are both package {name}")
+    packages[name] = Package(name, folder, True, layer=declared_layer(text))
+    texts[name] = text
+
+
 def find_packages(root: Path) -> dict[str, Package]:
     packages: dict[str, Package] = {}
     texts: dict[str, str] = {}
     for top in PACKAGE_ROOTS:
         for build_file in sorted((root / top).glob("**/CMakeLists.txt")):
-            text = COMMENT.sub("", build_file.read_text(encoding="utf-8"))
-            if DECLARATION.search(text):
-                folder = build_file.parent.relative_to(root).as_posix()
-                name = package_name(folder)
-                if name in packages:
-                    raise SystemExit(f"packages.py: {folder} and {packages[name].folder} are both package {name}")
-                packages[name] = Package(name, folder, True, layer=declared_layer(text))
-                texts[name] = text
+            add_cmake_package(root, build_file, packages, texts)
         for app in sorted((root / top).iterdir()) if top == "apps" else ():
             if app.is_dir() and not (app / "CMakeLists.txt").exists() and not is_documentation(app, root):
                 packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False,
@@ -150,10 +156,8 @@ def find_packages(root: Path) -> dict[str, Package]:
     by_folder = folders_of(packages)
     for name, text in texts.items():
         deps = {dep for dep in declared_deps(text) if dep in packages}
-        for reference in FOLDER_REFERENCE.findall(text):
-            owner = None if f"{reference}/".startswith(SHARED_DATA) else owner_of(reference, by_folder)
-            if owner:
-                deps.add(owner)
+        references = [ref for ref in FOLDER_REFERENCE.findall(text) if not f"{ref}/".startswith(SHARED_DATA)]
+        deps |= {owner for owner in (owner_of(ref, by_folder) for ref in references) if owner}
         packages[name].deps = deps - {name}
     packages[REPO] = Package(REPO, ".", False)
     return packages

@@ -90,7 +90,8 @@ inline constexpr std::string_view InventoryNeedsTables =
     "the inventory adapter needs the packs or its tables";
 inline constexpr std::string_view InventoryNotRead = "the inventory rules have not been read";
 inline constexpr std::string_view SavedStackDropped =
-    "inventory: the save names item '{}', which no pack mounted has: its stack of {} is dropped";
+    "inventory: the save names item '{}', which no pack mounted has: its stack of {} is set aside "
+    "until it is back";
 inline constexpr std::string_view UnknownStartingItem =
     "bag.new_game_items: item '{}' is not in data/items";
 
