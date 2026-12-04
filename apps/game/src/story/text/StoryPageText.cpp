@@ -26,21 +26,18 @@ struct VariableName {
   std::string_view block;
 };
 constexpr std::array VariableNames{
-    VariableName{.prefix = "digimon:pstat=", .block = screens::SpeciesNamesBlock},
     VariableName{.prefix = "move:pstat=", .block = screens::MoveNamesBlock},
     VariableName{.prefix = "item:pstat=", .block = screens::ItemNamesBlock},
     VariableName{.prefix = "bgm:pstat=", .block = "bgm_track_names"},
     VariableName{.prefix = "tournament:pstat=", .block = "tournament_names"},
 };
 constexpr std::string_view NumberPrefix = "num:pstat=";
+constexpr std::string_view SpeciesVariablePrefix = "digimon:pstat=";
 constexpr std::string_view TamerTag = "tamer";
 constexpr std::string_view PartnerTag = "partner";
 // The shop's tally (script_textbox.c: showTextbox, code 0x10: intToStringSJIS(SHOP_VARIABLE, 5, 1),
 // digits without leading blanks).
 constexpr std::string_view ShopVariableTag = "shopvar";
-// The player's name is the species table's first name until the game names the player
-// (script_value.c: getSpeakerName, speaker 0xFD: DIGIMON_NAME(0)).
-constexpr std::size_t PlayerNameSlot = 0;
 // The special speakers' names (script_value.c: SPECIAL_SPEAKERS).
 constexpr std::string_view SpecialSpeakersBlock = "special_speakers";
 
@@ -96,7 +93,7 @@ std::string StoryPageText::speakerName(const Speaker& speaker, const FieldFeatur
   case SpeakerKind::None:
     return {};
   case SpeakerKind::Player:
-    return tamerName();
+    return tamerName(names);
   case SpeakerKind::Partner:
     return partnerName(names);
   case SpeakerKind::Special:
@@ -113,16 +110,15 @@ std::string StoryPageText::speakerName(const Speaker& speaker, const FieldFeatur
                    speaker.number);
     return {};
   }
-  return localization::tr(screens::mainLabelKey(screens::SpeciesNamesBlock,
-                                                static_cast<std::size_t>(character->typeId)));
+  return localization::tr(names.originalSpecies(character->typeId));
 }
 
-std::string StoryPageText::tamerName() const {
+std::string StoryPageText::tamerName(const screens::NameKeys& names) const {
   // script_value.c: getSpeakerName, speaker 0xFD: DIGIMON_NAME(0), the name the opening asked for.
   if (const std::string& name = session_->names().tamer; !name.empty()) {
     return name;
   }
-  return localization::tr(screens::mainLabelKey(screens::SpeciesNamesBlock, PlayerNameSlot));
+  return localization::tr(names.playerDefault());
 }
 
 std::string StoryPageText::partnerName(const screens::NameKeys& names) const {
@@ -173,7 +169,7 @@ std::string StoryPageText::pageText(const std::string& key,
 std::optional<std::string> StoryPageText::fill(std::string_view tag,
                                                const screens::NameKeys& names) const {
   if (tag == TamerTag) {
-    return endedName(tamerName());
+    return endedName(tamerName(names));
   }
   if (tag == PartnerTag) {
     return endedName(partnerName(names));
@@ -183,6 +179,11 @@ std::optional<std::string> StoryPageText::fill(std::string_view tag,
   }
   if (const auto number = numberAfter(tag, NumberPrefix)) {
     return variable(*number).transform([](std::size_t value) { return std::to_string(value); });
+  }
+  if (const auto number = numberAfter(tag, SpeciesVariablePrefix)) {
+    return variable(*number).transform([&](std::size_t value) {
+      return endedName(localization::tr(names.originalSpecies(static_cast<std::int64_t>(value))));
+    });
   }
   for (const VariableName& named : VariableNames) {
     if (const auto number = numberAfter(tag, named.prefix)) {

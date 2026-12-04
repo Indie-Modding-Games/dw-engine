@@ -23,8 +23,6 @@
 #include <utility>
 #include <vector>
 
-#include "StoryOriginalSpecies.hpp"
-
 namespace dwe::session {
 
 using messages::formatMessage;
@@ -559,7 +557,7 @@ core::Result<void> StoryAdapter::readRules(const ruleset::Ruleset& rules) {
       digimon_ = std::move(*digimon);
     }
   }
-  *originals_ = digimon_ ? storyOriginalIndex(*digimon_) : species::OriginalIndex{};
+  *originals_ = digimon_ ? species::OriginalIndex{*digimon_} : species::OriginalIndex{};
   return {};
 }
 

@@ -70,7 +70,7 @@ TEST_CASE("the haggle screen's settings carry the customer, the nine rows and th
   const dwe::app::ShopHaggleView view{
       .rules = &rules,
       .haggle = &haggle,
-      .names = {.species = "main.digimon_names.80",
+      .names = {.species = "species.digimon_names.keeper",
                 .speciesIcon = "/texture/stddat/stdtim/001?palette=1",
                 .speciesIconRect = "224 32 16 16",
                 .item = "main.item_names.3",
@@ -83,7 +83,7 @@ TEST_CASE("the haggle screen's settings carry the customer, the nine rows and th
       .customers = 20};
   auto settings = dwe::app::shopHaggleSettings(view);
   CHECK(std::get<bool>(*find(settings, "shop_haggle.shown")));
-  CHECK(text(settings, "shop_haggle.species") == "main.digimon_names.80");
+  CHECK(text(settings, "shop_haggle.species") == "species.digimon_names.keeper");
   CHECK(text(settings, "shop_haggle.species_icon") == "/texture/stddat/stdtim/001?palette=1");
   CHECK(text(settings, "shop_haggle.species_icon_rect") == "224 32 16 16");
   CHECK(text(settings, "shop_haggle.character") == "shop_job.character.spendthrift");

@@ -61,10 +61,10 @@ TEST_CASE("the battle view names the fighters and shows their bars") {
 
   const auto view = dwe::screens::battleViewOf(battle, names);
   REQUIRE(view.fighters.size() == 2);
-  CHECK(view.fighters[0].nameKey == "main.digimon_names.0003");
+  CHECK(view.fighters[0].nameKey == "species.digimon_names.hero");
   CHECK(view.fighters[0].hp == 900);
   CHECK(view.fighters[0].maxHp == 900);
-  CHECK(view.fighters[1].nameKey == "main.digimon_names.0012");
+  CHECK(view.fighters[1].nameKey == "species.digimon_names.foe");
   CHECK(view.fighters[1].maxHp == 700);
   CHECK(view.fighters[1].statusKey.empty());
   CHECK_FALSE(view.reviveSeconds.has_value());
@@ -264,7 +264,7 @@ TEST_CASE("the battle view becomes the settings the battle document reads") {
   CHECK(std::get<double>(count->value) == doctest::Approx(2.0));
   const auto* name = settingNamed(settings, "battle.fighter.1.name");
   REQUIRE(name != nullptr);
-  CHECK(std::get<std::string>(name->value) == "main.digimon_names.0012");
+  CHECK(std::get<std::string>(name->value) == "species.digimon_names.foe");
   const auto* revive = settingNamed(settings, "battle.revive_seconds");
   REQUIRE(revive != nullptr);
   CHECK(std::get<double>(revive->value) < 0.0);
@@ -292,10 +292,10 @@ TEST_CASE("the end box lists the drops, the moves learned and what a defeat took
   CHECK(view.outcomeKey == "battle.outcome.victory");
   CHECK(view.bits == 120);
   REQUIRE(view.lines.size() == 3);
-  CHECK(view.lines[0].parts == std::vector<std::string>{"{color:7}", "main.digimon_names.0012",
+  CHECK(view.lines[0].parts == std::vector<std::string>{"{color:7}", "species.digimon_names.foe",
                                                         endMessageKey(EndMessage::Dropped),
                                                         "main.item_names.0004", "{color:1}{wait}"});
-  CHECK(view.lines[1].parts == std::vector<std::string>{"{color:7}", "main.digimon_names.0012",
+  CHECK(view.lines[1].parts == std::vector<std::string>{"{color:7}", "species.digimon_names.foe",
                                                         endMessageKey(EndMessage::WasInjured)});
   CHECK(view.lines[2].parts == std::vector<std::string>{"{color:7}", "main.move_names.0001",
                                                         endMessageKey(EndMessage::Learned)});
@@ -349,6 +349,17 @@ TEST_CASE("the end box says the commands the brain opened, then the MP bonus, in
   REQUIRE(parts != nullptr);
   CHECK(std::get<std::string>(parts->value) ==
         "btl.battle_effect_messages.0005|btl.battle_effect_messages.0000");
+}
+
+TEST_CASE("a disc species named by its number gets its id's key") {
+  auto table = fixtureSpecies();
+  table.digimon.push_back(speciesRow("player", 0));
+  const NameKeys names{&table, nullptr, nullptr};
+  CHECK(names.originalSpecies(12) == "species.digimon_names.foe");
+  CHECK(names.originalSpecies(13).empty());
+  CHECK(names.originalSpecies(-1).empty());
+  CHECK(names.playerDefault() == "species.digimon_names.player");
+  CHECK(NameKeys{nullptr, nullptr, nullptr}.playerDefault().empty());
 }
 
 TEST_CASE("a name whose row is unknown has no key") {
@@ -406,15 +417,15 @@ TEST_CASE("a folder battle's view shows the target, the orders and the defense b
   REQUIRE(battle.order(0, 1));
   const auto view = dwe::screens::battleViewOf(battle, names);
   REQUIRE(view.folder.has_value());
-  CHECK(view.folder->targetKey == "main.digimon_names.0012");
+  CHECK(view.folder->targetKey == "species.digimon_names.foe");
   CHECK(view.folder->queue.size() == 2);
   CHECK(view.folder->queueTargets ==
-        std::vector<std::string>{"main.digimon_names.0012", "main.digimon_names.0012"});
+        std::vector<std::string>{"species.digimon_names.foe", "species.digimon_names.foe"});
   CHECK(view.folder->barMax > 0);
   const auto settings = dwe::screens::settingsOf(view);
   const auto* target = settingNamed(settings, dwe::screens::FolderTargetSetting);
   REQUIRE(target != nullptr);
-  CHECK(std::get<std::string>(target->value) == "main.digimon_names.0012");
+  CHECK(std::get<std::string>(target->value) == "species.digimon_names.foe");
 }
 
 TEST_CASE("a folder battle's view says why a move cannot be ordered and how an order ended") {

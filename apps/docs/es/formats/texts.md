@@ -177,7 +177,7 @@ con punto no entran en la VFS); lo lee `dwx validate` de la carpeta del paquete.
 ```yaml
 sources:
   main.map_names.0003: 0a1b...   # SHA-1 del texto inglés del que se tradujo
-kept_english: [main.digimon_names.0001, main.digimon_names.0002]
+kept_english: [main.move_names.0001, main.move_names.0002]
 kept_original: [main.tournament_grades.0000]
 ```
 

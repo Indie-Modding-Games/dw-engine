@@ -1,5 +1,7 @@
 #pragma once
 
+#include <dwe/assets/digimon_table.hpp>
+
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -18,6 +20,8 @@ class OriginalIndex {
 public:
   OriginalIndex() = default;
   explicit OriginalIndex(const SpeciesCatalog& catalog);
+  // From the species table's view of the disc species (their rows keep their number).
+  explicit OriginalIndex(const assets::DigimonTable& table);
 
   // Adds a species; false when its number or id is already taken.
   bool add(std::int32_t number, std::string id);

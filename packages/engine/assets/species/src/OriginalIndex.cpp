@@ -1,5 +1,6 @@
 #include <OriginalIndex.hpp>
 #include <SpeciesCatalog.hpp>
+#include <SpeciesId.hpp>
 
 #include <limits>
 
@@ -9,6 +10,14 @@ OriginalIndex::OriginalIndex(const SpeciesCatalog& catalog) {
   for (const CatalogSpecies& species : catalog.species()) {
     if (species.original) {
       add(species.original->index, species.definition.id.contentId());
+    }
+  }
+}
+
+OriginalIndex::OriginalIndex(const assets::DigimonTable& table) {
+  for (const assets::DigimonRow& row : table.digimon) {
+    if (const auto id = SpeciesId::parse(row.id); id && id->isOriginal()) {
+      add(row.index, row.id);
     }
   }
 }

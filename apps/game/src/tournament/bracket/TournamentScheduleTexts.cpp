@@ -27,7 +27,6 @@ constexpr std::string_view TournamentNamesBlock = "tournament_names";
 constexpr std::string_view PartnerArgument = "partner";
 constexpr std::string_view TamerArgument = "tamer";
 // The player's name is the species table's first name until the game names the player.
-constexpr std::size_t PlayerNameSlot = 0;
 const char* phaseName(std::uint8_t phase) {
   constexpr std::array<const char*, 5> Names{"closed", "schedule", "peek", "question", "choice"};
   return phase < Names.size() ? Names.at(phase) : "?";
@@ -81,7 +80,7 @@ std::vector<TextRow> talkRows(const TournamentScheduleScreenDesc& desc,
       desc.story != nullptr ? &desc.story->dialogue().rules() : nullptr;
   std::string tamer = desc.session->names().tamer;
   if (tamer.empty()) {
-    tamer = localization::tr(screens::mainLabelKey(screens::SpeciesNamesBlock, PlayerNameSlot));
+    tamer = localization::tr(screens::NameKeys{desc.species, nullptr, nullptr}.playerDefault());
   }
   // showMapHeadTextbox(2 or 3, pstat 254): the receptionist speaks; showMapheadSelection(4, 0xFD):
   // the player answers.

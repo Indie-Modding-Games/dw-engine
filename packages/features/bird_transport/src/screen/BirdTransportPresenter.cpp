@@ -20,7 +20,6 @@ namespace {
 constexpr std::string_view Revision = "bird.revision";
 constexpr std::string_view RowList = "bird.row";
 // The player's slot of the name table (script_value.c: getSpeakerName, speaker 0xFD).
-constexpr std::size_t PlayerNameSlot = 0;
 
 } // namespace
 
@@ -86,7 +85,7 @@ std::string BirdTransportPresenter::playerName() const {
   if (const std::string& name = deps_.session.names().tamer; !name.empty()) {
     return name;
   }
-  return localization::tr(screens::mainLabelKey(screens::SpeciesNamesBlock, PlayerNameSlot));
+  return localization::tr(screens::NameKeys{&deps_.species, nullptr, nullptr}.playerDefault());
 }
 
 std::int32_t BirdTransportPresenter::line() const {

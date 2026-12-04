@@ -17,7 +17,6 @@ namespace dwe::screens {
 // (apps/docs/formats/texts.md): the slot of a name is the row's index in its data table.
 inline constexpr std::string_view MainText = "main";
 inline constexpr std::string_view BattleText = "btl";
-inline constexpr std::string_view SpeciesNamesBlock = "digimon_names";
 inline constexpr std::string_view ItemNamesBlock = "item_names";
 inline constexpr std::string_view ItemDescriptionsBlock = "item_descs";
 inline constexpr std::string_view MoveNamesBlock = "move_names";
@@ -44,6 +43,12 @@ public:
       : species_(species), items_(items), moves_(moves) {}
 
   [[nodiscard]] std::string species(std::string_view id) const;
+  // A disc species by its number, as the original's maps and story variables still name it
+  // (species::OriginalIndex); empty for a number no species has.
+  [[nodiscard]] std::string originalSpecies(std::int64_t number) const;
+  // The player's name before the game asks for it: the disc's first species' (script_value.c:
+  // DIGIMON_NAME(0)).
+  [[nodiscard]] std::string playerDefault() const;
   [[nodiscard]] std::string item(assets::ItemHandle item) const;
   [[nodiscard]] std::string item(std::string_view id) const;
   [[nodiscard]] std::string itemDescription(assets::ItemHandle item) const;

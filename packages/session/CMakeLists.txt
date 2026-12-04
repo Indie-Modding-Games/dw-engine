@@ -57,7 +57,6 @@ dwe_add_module(session
         src/story_lua.cpp
         src/story_dialogue.cpp
         src/story_lua_flow.cpp
-        src/StoryOriginalSpecies.cpp
         src/story_lua_npc.cpp
         src/story_npcs.cpp
         src/story_stage_link.cpp

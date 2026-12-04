@@ -65,8 +65,8 @@ screens::ScreenSettings tradeSettings(const TradeView& view, const TradeVisit& v
                 : speaker.empty()                 ? std::string{}
                                                   : names.species(speaker)},
       {.name = "trade.player",
-       .value =
-           visit.phase == TradePhase::Choice ? playerDisplayName(view.session) : std::string{}},
+       .value = visit.phase == TradePhase::Choice ? playerDisplayName(view.session, names)
+                                                  : std::string{}},
       {.name = "trade.line_key", .value = trader.lineKey(line)},
       {.name = "trade.offered_key", .value = offered ? names.item(*offered) : std::string{}},
       {.name = "trade.label_key", .value = screens::mainLabelKey(LabelBlock, 0)},

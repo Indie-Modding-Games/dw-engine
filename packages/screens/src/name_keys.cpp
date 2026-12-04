@@ -1,3 +1,5 @@
+#include <OriginalIndex.hpp>
+#include <dwe/assets/SpeciesTablesPack.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/localization/catalog.hpp>
@@ -43,7 +45,21 @@ std::string NameKeys::species(std::string_view id) const {
   if (row == nullptr) {
     return {};
   }
-  return keyOfEntry(SpeciesNamesBlock, row->id, row->index);
+  return assets::speciesNameKey(row->id);
+}
+
+std::string NameKeys::originalSpecies(std::int64_t number) const {
+  if (species_ == nullptr) {
+    return {};
+  }
+  const species::OriginalIndex index{*species_};
+  const auto id = index.idOf(number);
+  return id ? species(*id) : std::string{};
+}
+
+std::string NameKeys::playerDefault() const {
+  constexpr std::int64_t PlayerSpecies = 0;
+  return originalSpecies(PlayerSpecies);
 }
 
 std::string NameKeys::item(assets::ItemHandle item) const {
