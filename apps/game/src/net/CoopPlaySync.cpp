@@ -6,14 +6,14 @@
 #include <utility>
 
 #include "common.hpp"
-#include "coop_battles.hpp"
-#include "coop_duels.hpp"
-#include "coop_events.hpp"
-#include "coop_lead_battles.hpp"
-#include "coop_screen.hpp"
-#include "coop_sync.hpp"
-#include "coop_trades.hpp"
-#include "coop_training.hpp"
+#include "coop/battle_view/CoopLeadBattles.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
+#include "coop/duels/CoopDuels.hpp"
+#include "coop/events/CoopEvents.hpp"
+#include "coop/lobby/CoopScreen.hpp"
+#include "coop/trades/CoopTrades.hpp"
+#include "coop/training/CoopTraining.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "play_session.hpp"
 
 namespace dwe::app {
@@ -78,7 +78,7 @@ void CoopPlaySync::share(PlaySession* play, std::uint64_t ticksRun) {
     if (ctx_.state.hostWorld) {
       ctx_.state.hostWorld->setPartner(game::coop::HostPlayerId,
                                        std::string{play->partnerSpecies()});
-      std::vector<game::coop::PlayerId> fighters = ctx_.battles.fighting();
+      std::vector<game::coop::PlayerId> fighters = ctx_.battles.guest().fighting();
       if (play->battleScreen().active()) {
         fighters.push_back(game::coop::HostPlayerId);
       }
@@ -142,7 +142,7 @@ void CoopPlaySync::syncWorld(PlaySession* play, std::uint64_t ticksRun) {
       core::logInfo("coop sync: {}", line);
     }
   } else if (linked_ && ctx_.state.guestWorld) {
-    const auto presented = bridgeOf(ctx_.state)->presentedWorld(ctx_.state.now);
+    const auto presented = bridgeOf(ctx_.state)->hostView().presentedWorld(ctx_.state.now);
     ctx_.sync.guestTick(play->scene().field(), presented ? &*presented : nullptr,
                         ctx_.state.guestWorld->self(), *bridgeOf(ctx_.state), ticksRun);
   }
@@ -211,25 +211,25 @@ CoopLeadBattles::Part CoopPlaySync::leadBattles(PlaySession* play, const std::st
     const bool changing = play->scene().field().mapChangePending();
     leadPart = ctx_.leadBattles.update(
         {.self = ctx_.state.guestWorld->self(),
-         .roamsFree = ctx_.lobby.coopRoam() == game::coop::CoopRoam::Free,
+         .roamsFree = ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free,
          .map = changing ? std::string_view{} : std::string_view{coopMap},
-         .lead = ctx_.state.guestWorld->leadOf(coopMap),
-         .hostHere = ctx_.state.guestWorld->hostOn(coopMap),
-         .shared = ctx_.state.guestWorld->sharesMap(coopMap),
-         .guests = ctx_.state.guestWorld->otherGuests(),
-         .busy = play->battleScreen().active() || ctx_.battles.runsBattle() ||
-                 ctx_.battles.followsBattle(),
-         .waiting = ctx_.battles.followsBattle()},
+         .lead = ctx_.state.guestWorld->session().leadOf(coopMap),
+         .hostHere = ctx_.state.guestWorld->session().hostOn(coopMap),
+         .shared = ctx_.state.guestWorld->session().sharesMap(coopMap),
+         .guests = ctx_.state.guestWorld->session().otherGuests(),
+         .busy = play->battleScreen().active() || ctx_.battles.host().runsBattle() ||
+                 ctx_.battles.guest().followsBattle(),
+         .waiting = ctx_.battles.guest().followsBattle()},
         ctx_.state.guestWorld->takeLeadBattles(), ctx_.state.now,
         [&](const game::coop::Message& message) { return bridgeOf(ctx_.state)->send(message); });
     if (ctx_.leadBattles.takeRunnerLost()) {
-      ctx_.battles.hostLeft(play);
+      ctx_.battles.guest().hostLeft(play);
     }
     for (const game::coop::PlayerId gone : ctx_.leadBattles.takeGone()) {
       ctx_.battles.guestLeft(gone);
     }
     if (leadPart != CoopLeadBattles::Part::None) {
-      coopHere = ctx_.state.guestWorld->playersOn(coopMap);
+      coopHere = ctx_.state.guestWorld->session().playersOn(coopMap);
       while (bridgeOf(ctx_.state)->receiveBattle()) {
       }
     }
@@ -240,43 +240,48 @@ CoopLeadBattles::Part CoopPlaySync::leadBattles(PlaySession* play, const std::st
 void CoopPlaySync::shareBattles(PlaySession* play) {
   // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
   const std::string& coopMap = play->scene().field().mapId();
-  std::vector<game::coop::PlayerId> coopHere = !linked_ ? std::vector<game::coop::PlayerId>{}
-                                               : ctx_.state.hostWorld
-                                                   ? ctx_.state.hostWorld->playersOn(coopMap)
-                                                   : bridgeOf(ctx_.state)->playersOn(coopMap);
+  std::vector<game::coop::PlayerId> coopHere =
+      !linked_               ? std::vector<game::coop::PlayerId>{}
+      : ctx_.state.hostWorld ? ctx_.state.hostWorld->playersOn(coopMap)
+                             : bridgeOf(ctx_.state)->hostView().playersOn(coopMap);
   const CoopLeadBattles::Part leadPart = leadBattles(play, coopMap, coopHere);
   if (const auto fell = std::exchange(ctx_.state.fell, std::nullopt)) {
     if (!linked_ || !ctx_.lobby.isHost()) {
       core::logWarning("coop fell: only the host of a co-op game runs its battles");
-    } else if (!play->battleScreen().defeatAlly(*fell)) {
+    } else if (!play->battleScreen().debug().defeatAlly(*fell)) {
       core::logWarning("coop fell: player {} has no partner in a running battle", *fell);
     } else {
       core::logInfo("coop fell: player {}'s partner falls", *fell);
     }
   }
-  ctx_.battles.setEngagements(ctx_.state.hostWorld &&
-                                      ctx_.state.hostWorld->roam() == game::coop::CoopRoam::Free
-                                  ? &ctx_.state.hostWorld->engagements()
-                                  : nullptr);
+  ctx_.battles.host().setEngagements(ctx_.state.hostWorld && ctx_.state.hostWorld->roam() ==
+                                                                 game::coop::CoopRoam::Free
+                                         ? &ctx_.state.hostWorld->freeRoam().engagements()
+                                         : nullptr);
   const bool roamShared = ctx_.state.guestWorld &&
-                          ctx_.lobby.coopRoam() == game::coop::CoopRoam::Free &&
-                          ctx_.state.guestWorld->sharesMap(play->scene().field().mapId());
-  ctx_.battles.setRoamShared(roamShared);
-  play->battleScreen().setNpcsMirrored(
-      roamShared && !ctx_.state.guestWorld->leads(play->scene().field().mapId()));
-  ctx_.battles.setSessionLevel(ctx_.state.guestWorld && ctx_.lobby.coopDifficulty()
-                                   ? std::optional{coopLevelOf(*ctx_.lobby.coopDifficulty())}
-                                   : std::nullopt);
-  ctx_.battles.tick(
-      *play,
-      leadPart != CoopLeadBattles::Part::None ? ctx_.leadBattles.peers()
-      : linked_                               ? battlePeersOf(ctx_.state)
-                                              : std::vector<CoopBattles::Peer>{},
-      !linked_                                                         ? CoopBattles::Role::None
-      : ctx_.lobby.isHost() || leadPart == CoopLeadBattles::Part::Lead ? CoopBattles::Role::Host
-                                                                       : CoopBattles::Role::Guest,
-      ctx_.state.guestWorld ? ctx_.state.guestWorld->self() : game::coop::HostPlayerId, coopHere,
-      labelFn());
+                          ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free &&
+                          ctx_.state.guestWorld->session().sharesMap(play->scene().field().mapId());
+  ctx_.battles.guest().setRoamShared(roamShared);
+  play->battleScreen().options().setNpcsMirrored(
+      roamShared && !ctx_.state.guestWorld->session().leads(play->scene().field().mapId()));
+  ctx_.battles.host().setSessionLevel(
+      ctx_.state.guestWorld && ctx_.lobby.options().coopDifficulty()
+          ? std::optional{coopLevelOf(*ctx_.lobby.options().coopDifficulty())}
+          : std::nullopt);
+  const auto peers = [&] {
+    return leadPart != CoopLeadBattles::Part::None ? ctx_.leadBattles.peers()
+                                                   : battlePeersOf(ctx_.state);
+  };
+  if (!linked_) {
+    ctx_.battles.playAlone(*play, coopHere);
+  } else if (ctx_.lobby.isHost() || leadPart == CoopLeadBattles::Part::Lead) {
+    ctx_.battles.serve(*play, peers(), coopHere);
+  } else {
+    ctx_.battles.follow(*play, peers(),
+                        ctx_.state.guestWorld ? ctx_.state.guestWorld->self()
+                                              : game::coop::HostPlayerId,
+                        coopHere, labelFn());
+  }
   if (auto notice = ctx_.battles.takeNotice()) {
     ctx_.hud.notice(*notice);
   }
@@ -388,16 +393,21 @@ void CoopPlaySync::relayMapPlayers() {
 }
 
 void CoopPlaySync::press(const input::InputState& input, PlaySession& play) {
-  ctx_.battles.press(input);
+  ctx_.battles.guest().press(input);
   ctx_.trades.press(input, play);
   ctx_.duels.press(input, play);
+}
+
+bool CoopPlaySync::takes(contract::CommandId /*id*/) const {
+  return ctx_.flow.playing() != nullptr;
 }
 
 bool CoopPlaySync::handle(const ui::UiCommand& command) {
   if (ctx_.flow.playing() == nullptr) {
     return false;
   }
-  return ctx_.battles.handle(command) || ctx_.trades.handle(command) || ctx_.duels.handle(command);
+  return ctx_.battles.guest().handle(command) || ctx_.trades.handle(command) ||
+         ctx_.duels.handle(command);
 }
 
 } // namespace dwe::app

@@ -5,11 +5,11 @@
 #include <algorithm>
 #include <functional>
 
-#include "coop_battles.hpp"
-#include "coop_roam.hpp"
-#include "coop_screen.hpp"
-#include "coop_trades.hpp"
-#include "coop_training.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
+#include "coop/lobby/CoopScreen.hpp"
+#include "coop/roam/CoopRoam.hpp"
+#include "coop/trades/CoopTrades.hpp"
+#include "coop/training/CoopTraining.hpp"
 #include "play_session.hpp"
 
 namespace dwe::app {
@@ -17,9 +17,9 @@ namespace dwe::app {
 void CoopPresent::beforeUpdate(PlaySession* play) {
   if (!ctx_.state.peers.empty() && ctx_.lobby.connected() && ctx_.state.guestWorld) {
     const net::Millis drawnAt{static_cast<std::int64_t>(ctx_.platform.nowSeconds() * 1000.0)};
-    auto presented = bridgeOf(ctx_.state)->presentedWorld(drawnAt);
+    auto presented = bridgeOf(ctx_.state)->hostView().presentedWorld(drawnAt);
     // A duel this guest does not watch takes both partners into the host's battle.
-    if (const auto hidden = ctx_.battles.hiddenPartners(); presented && !hidden.empty()) {
+    if (const auto hidden = ctx_.battles.guest().hiddenPartners(); presented && !hidden.empty()) {
       std::erase_if(presented->entities, [&](const PresentedCoopEntity& entity) {
         return entity.role == game::coop::EntityRole::Partner &&
                std::ranges::contains(hidden, entity.owner);
@@ -28,18 +28,19 @@ void CoopPresent::beforeUpdate(PlaySession* play) {
     // Free roam: on a map the host is not on, the others there as the host relays them.
     std::optional<PresentedCoopWorld> mapPlayers;
     if (const std::string& here = play->scene().field().mapId();
-        (!presented || presented->mapId != here) && bridgeOf(ctx_.state)->mapPlayersMap() == here) {
-      mapPlayers = bridgeOf(ctx_.state)->presentedMapPlayers(drawnAt);
+        (!presented || presented->mapId != here) &&
+        bridgeOf(ctx_.state)->hostView().mapPlayersMap() == here) {
+      mapPlayers = bridgeOf(ctx_.state)->hostView().presentedMapPlayers(drawnAt);
     }
     const PresentedCoopWorld* shown = mapPlayers ? &*mapPlayers : presented ? &*presented : nullptr;
     presentCoopPlayers(play->scene(), shown, *ctx_.state.guestWorld,
-                       ctx_.lobby.remotePartnerSpecies(), ctx_.battles.fighting());
+                       ctx_.lobby.guest().remotePartnerSpecies(), ctx_.battles.guest().fighting());
     // On a map the host is not on, the NPCs as the map's lead simulates them (none for the
     // lead itself: they are its own).
     std::optional<PresentedCoopWorld> leadNpcs;
     if (const std::string& here = play->scene().field().mapId();
-        (!presented || presented->mapId != here) && !ctx_.state.guestWorld->leads(here)) {
-      leadNpcs = bridgeOf(ctx_.state)->presentedLeadNpcs(drawnAt);
+        (!presented || presented->mapId != here) && !ctx_.state.guestWorld->session().leads(here)) {
+      leadNpcs = bridgeOf(ctx_.state)->hostView().presentedLeadNpcs(drawnAt);
     }
     play->mirrorCoopNpcs(leadNpcs ? &*leadNpcs : presented ? &*presented : nullptr, drawnAt);
   } else {
@@ -103,7 +104,7 @@ void CoopPresent::showAway(PlaySession* play) {
   const bool coopFreeRoam =
       ctx_.state.hostWorld
           ? ctx_.state.hostWorld->roam() == game::coop::CoopRoam::Free
-          : ctx_.state.guestWorld && ctx_.lobby.coopRoam() == game::coop::CoopRoam::Free;
+          : ctx_.state.guestWorld && ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free;
   std::optional<game::coop::Roster> coopRoster;
   // A guest goes into a group map only with the host there; the host goes anywhere.
   std::function<bool(std::string_view)> coopGroupMapOf;

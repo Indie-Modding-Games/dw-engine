@@ -2,6 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
+#include "battle/BattleFightCommands.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
@@ -12,6 +13,7 @@
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/TouchControls.hpp"
+#include "routes/GameplayRoutes.hpp"
 #include "run/AppCore.hpp"
 #include "save_indicator.hpp"
 #include "versus/VersusFeature.hpp"
@@ -72,6 +74,13 @@ void buildLinks(AppGame& game, AppCore& core) {
                                                               .title = game.title->screen(),
                                                               .coop = *game.coop},
                                              std::move(versus));
+  game.battle = BattleFightCommands::create(game.flow, &game.coop->watchedBattle());
+  game.composition->gameplay().bind({.coopLobby = &game.coop->rooms(),
+                                     .onlineRooms = &game.coop->rooms(),
+                                     .coopPlay = &game.coop->playSync(),
+                                     .versus = game.versus.get(),
+                                     .battle = game.battle.get(),
+                                     .battleBag = game.battle.get()});
 }
 
 void buildFlows(AppGame& game, AppCore& core) {
@@ -153,6 +162,7 @@ AppGame::~AppGame() {
   if (composition == nullptr) {
     return;
   }
+  composition->gameplay().bind({});
   if (routes.title) {
     composition->shared().dialog.targets().remove(*routes.title);
   }

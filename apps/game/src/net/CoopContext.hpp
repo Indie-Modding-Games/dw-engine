@@ -5,11 +5,11 @@
 #include <dwe/ui/ui.hpp>
 
 #include "coop/CoopFeature.hpp"
-#include "coop_battles.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "flow/PlayFlow.hpp"
 #include "net/CoopState.hpp"
-#include "online_rooms.hpp"
+#include "online/rooms/OnlineRooms.hpp"
 #include "player_registry.hpp"
 
 namespace dwe::app {
@@ -27,7 +27,7 @@ struct CoopContext {
   OnlineRooms& online;
   CoopHud& hud;
   CoopWhereabouts& whereabouts;
-  CoopBattles& battles;
+  CoopBattlesGateway& battles;
   CoopLeadBattles& leadBattles;
   CoopTrades& trades;
   CoopDuels& duels;
@@ -41,7 +41,7 @@ struct CoopContext {
 // first guest's (the lowest id), or a guest's to the host.
 [[nodiscard]] CoopGameplayBridge* bridgeOf(const CoopState& state);
 // The links the co-op battles go through: every guest's on the host, the host's on a guest.
-[[nodiscard]] std::vector<CoopBattles::Peer> battlePeersOf(const CoopState& state);
+[[nodiscard]] std::vector<CoopBattlePeer> battlePeersOf(const CoopState& state);
 // How a player of the session is named (the trades' document and notices): a player of a link
 // as its tag names it, any other by its name in the session, else "Guest {number}".
 [[nodiscard]] CoopPeerLabel namedLabelOf(const CoopContext& context, game::coop::PlayerId id);

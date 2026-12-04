@@ -7,8 +7,8 @@
 #include <optional>
 #include <vector>
 
-#include "coop_events.hpp"
-#include "coop_gameplay_bridge.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/events/CoopEvents.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;

@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "coop_connection.hpp"
+#include "coop/lobby/CoopConnection.hpp"
 #include "net/CoopContext.hpp"
 
 namespace dwe::app {

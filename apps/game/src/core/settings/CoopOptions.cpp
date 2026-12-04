@@ -4,7 +4,7 @@
 #include <array>
 #include <string>
 
-#include "coop_screen.hpp"
+#include "coop/lobby/CoopScreen.hpp"
 #include "rule_options.hpp"
 #include "title_options.hpp"
 
@@ -32,7 +32,7 @@ bool CoopOptions::apply(const ui::UiCommand& command) {
 void CoopOptions::coopOpenToJoin(const ui::UiValue& value) {
   if (const bool* open = std::get_if<bool>(&value)) {
     context_.config.settings.coopOpenToJoin = *open;
-    lobby_.setOpenToJoin(*open);
+    lobby_.options().setOpenToJoin(*open);
     context_.config.save();
   }
   context_.ui.setSetting(CoopOpenToJoinSetting,
@@ -43,7 +43,7 @@ void CoopOptions::coopRoam(const ui::UiValue& value) {
   if (const std::string* name = textOf(value);
       name != nullptr && (*name == CoopRoamTogether || *name == CoopRoamFree)) {
     context_.config.settings.coopRoam = *name;
-    lobby_.setCoopRoam(coopRoamOf(*name));
+    lobby_.options().setCoopRoam(coopRoamOf(*name));
     context_.config.save();
   }
   context_.ui.setSetting(
@@ -57,7 +57,7 @@ void CoopOptions::coopDifficulty(const ui::UiValue& value) {
       level != nullptr && (*level == CoopDifficultyOff || *level == CoopDifficultyStandard ||
                            *level == CoopDifficultyHard)) {
     settings.coopDifficulty = *level;
-    lobby_.setCoopDifficulty(coopDifficultyOf(coopLevelOf(settings.coopDifficulty)));
+    lobby_.options().setCoopDifficulty(coopDifficultyOf(coopLevelOf(settings.coopDifficulty)));
     context_.keep([](PlaySession& play) { play.applyPlayOptions(); });
   }
   context_.ui.setSetting(CoopDifficultySetting,

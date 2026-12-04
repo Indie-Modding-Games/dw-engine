@@ -5,11 +5,11 @@
 #include <charconv>
 #include <utility>
 
-#include "coop_battles.hpp"
-#include "coop_duels.hpp"
-#include "coop_screen.hpp"
-#include "coop_sync.hpp"
-#include "coop_trades.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
+#include "coop/duels/CoopDuels.hpp"
+#include "coop/lobby/CoopScreen.hpp"
+#include "coop/trades/CoopTrades.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "dev_tools.hpp"
 #include "online/OnlineFeature.hpp"
 #include "play_session.hpp"
@@ -120,7 +120,7 @@ bool CoopLink::sharesWorld() const {
 
 void CoopLink::tick() {
   ctx_->lobby.tick(ctx_->platform.nowSeconds());
-  if (const auto& ticket = ctx_->lobby.seatTicket()) {
+  if (const auto& ticket = ctx_->lobby.connection().player().seatTicket()) {
     if (std::string text = seatTicketText(*ticket); ctx_->config.settings.coopSeat != text) {
       ctx_->config.settings.coopSeat = std::move(text);
       ctx_->config.save();
@@ -141,6 +141,10 @@ void CoopLink::shutDown() {
     bringGuestHome(*ctx_, *play, true);
   }
   ctx_->lobby.shutDown([this] { return ctx_->platform.nowSeconds(); }, CoopShutdownSeconds);
+}
+
+CommandPort& CoopLink::watchedBattle() {
+  return feature_->battles().guest();
 }
 
 } // namespace dwe::app

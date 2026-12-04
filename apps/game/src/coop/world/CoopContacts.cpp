@@ -2,7 +2,7 @@
 
 #include <dwe/session/story_adapter.hpp>
 
-#include "coop_battle_view.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
 
 namespace dwe::app {
 

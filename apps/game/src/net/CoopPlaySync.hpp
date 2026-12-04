@@ -5,16 +5,17 @@
 #include <string>
 #include <vector>
 
-#include "coop_lead_battles.hpp"
+#include "coop/battle_view/CoopLeadBattles.hpp"
 #include "net/CoopContext.hpp"
 #include "player_registry.hpp"
+#include "routes/CommandPort.hpp"
 
 namespace dwe::app {
 
 // What the co-op game shares around the game's own tick: the guests' moves into the host's field
 // before it, and after it the world, the clock, the events, the battles, the trades, the duels
 // and the host's snapshots.
-class CoopPlaySync {
+class CoopPlaySync final : public CommandPort {
 public:
   explicit CoopPlaySync(CoopContext& context) : ctx_{context} {}
 
@@ -26,6 +27,11 @@ public:
   void press(const input::InputState& input, PlaySession& play);
   // The shared battles', trades' and duels' commands during a game.
   bool handle(const ui::UiCommand& command);
+  // The followed battle's, the trades' and the duels' commands while a game plays.
+  [[nodiscard]] bool takes(contract::CommandId id) const override;
+  void act(contract::CommandId id, const ui::UiValue& value) override {
+    static_cast<void>(handle(commandOf(id, value)));
+  }
 
 private:
   [[nodiscard]] std::function<CoopPeerLabel(game::coop::PlayerId)> labelFn() const;

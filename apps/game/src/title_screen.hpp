@@ -15,11 +15,11 @@
 #include <utility>
 
 #include "app_flow.hpp"
+#include "core/skins/UiSkinSetting.hpp"
 #include "new_game_mode.hpp"
 #include "new_game_randomizer.hpp"
 #include "options.hpp"
 #include "save_flow.hpp"
-#include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::app {
 
@@ -81,8 +81,6 @@ public:
   void skinChosen();
   // The save dialog's yes or no.
   void answerDialog(const ui::UiValue& answer);
-  // The co-op room's Continue, until it calls continueGame; false for any other command.
-  bool handle(const ui::UiCommand& command);
 
   // Whether the "Press Start" screen shows and waits for Start (runLandingScreen), as the main
   // menu's script says with title_landing: only there does the boot movie come back on its own.

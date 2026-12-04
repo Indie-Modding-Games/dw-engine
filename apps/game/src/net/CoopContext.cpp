@@ -4,9 +4,9 @@
 
 #include <chrono>
 
-#include "coop_battles.hpp"
-#include "coop_screen.hpp"
-#include "coop_trades.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
+#include "coop/lobby/CoopScreen.hpp"
+#include "coop/trades/CoopTrades.hpp"
 #include "play_session.hpp"
 #include "session_start.hpp"
 
@@ -16,8 +16,8 @@ CoopGameplayBridge* bridgeOf(const CoopState& state) {
   return state.peers.empty() ? nullptr : state.peers.front().bridge.get();
 }
 
-std::vector<CoopBattles::Peer> battlePeersOf(const CoopState& state) {
-  std::vector<CoopBattles::Peer> peers;
+std::vector<CoopBattlePeer> battlePeersOf(const CoopState& state) {
+  std::vector<CoopBattlePeer> peers;
   for (const CoopPeer& peer : state.peers) {
     peers.push_back({.id = peer.id, .bridge = peer.bridge.get()});
   }
@@ -91,7 +91,7 @@ void bringGuestHome(const CoopContext& context, PlaySession& play, bool ending) 
           std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()), seconds);
     }
     if (written) {
-      context.lobby.keepBrought(std::move(*written));
+      context.lobby.guest().keepBrought(std::move(*written));
       if (ending) {
         context.hud.noticeNext(CoopWentHomeText,
                                coopPeerLabel(false, context.state.guestHome.host()));

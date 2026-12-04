@@ -351,9 +351,9 @@ Co-op never changes or breaks either player's single-player saves. The rule:
 The guest played with its own bag and bits from the start, so bringing them home is the bag it walked out with; the
 host's money is never in it. Bits a battle on the host gives go to the host's world, as before (§6.1).
 
-**When it is written** (`CoopGuestHome`, `apps/game/src/coop_guest_return.hpp`). The app looks at the guest's game
-once a second at a safe point (nothing busy, no save waiting, no trade open: `PlaySession::coopGuestSave`), and keeps
-the newest one:
+**When it is written** (`CoopGuestHome`, `apps/game/src/coop/lobby/CoopGuestReturn.hpp`). The app looks at the guest's
+game once a second at a safe point (nothing busy, no save waiting, no trade open: `PlaySession::coopGuestSave`), and
+keeps the newest one:
 
 - **the bag changed** (a trade, a claim, a purchase): written at once, so a crash cannot leave a traded item in two
   games;
@@ -505,7 +505,7 @@ goodbye gets through instead of the others seeing a dropped link and trying to r
 its room's state to the directory every minute (`net::RoomRefreshEvery`), so the entry of a host that crashed or lost
 its line leaves the list within three minutes.
 
-**Presence.** `WorldAuthority::playersOn(map)` (host) and `CoopGameplayBridge::playersOn(map)` (guest, from the
+**Presence.** `WorldAuthority::playersOn(map)` (host) and `CoopHostView::playersOn(map)` (guest, the bridge's `hostView()`, from the
 latest snapshot) say which players stand on a map, for systems that need the others nearby (battles, shared
 objects).
 
@@ -1014,9 +1014,9 @@ What is left, as follow-ups:
   map head), still follow on the next load (§5.8, «World changes shown at once»).
 
 To pick it up: the protocol's message kinds and what each version added are in
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; the game side starts in `apps/game/src/coop_*.{hpp,cpp}`
-(`coop_world.hpp` for the shared world, `coop_connection.hpp` for rooms and seats) and the tests named at the end of
-each section. Two games on one PC are the loopback harness of the co-op tests in `apps/game/tests`.
+`packages/game/coop/include/dwe/game/coop/protocol.hpp`; the game side starts in `apps/game/src/coop/`
+(`world/CoopWorld.hpp` for the shared world, `lobby/CoopConnection.hpp` for rooms and seats) and the tests named at the
+end of each section. Two games on one PC are the loopback harness of the co-op tests in `apps/game/tests`.
 
 ## 11. Related documents
 

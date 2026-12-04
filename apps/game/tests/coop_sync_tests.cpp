@@ -18,11 +18,11 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
-#include "coop_snapshot_interpolation.hpp"
-#include "coop_sync.hpp"
-#include "coop_world.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/snapshot/CoopSnapshotInterpolation.hpp"
+#include "coop/world/CoopSync.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;
@@ -147,7 +147,7 @@ struct Session {
       if (auto state = guest->shared.report(guest->field, moving, ticks)) {
         (void)guest->guestSide.send(*state);
       }
-      const auto presented = guest->guestSide.presentedWorld(now);
+      const auto presented = guest->guestSide.hostView().presentedWorld(now);
       guest->sync.guestTick(guest->field, presented ? &*presented : nullptr, guest->id,
                             guest->guestSide, ticks);
     }
@@ -198,10 +198,10 @@ float worstGap(const Session& session) {
   float worst = 0.0F;
   const auto authority = coopSyncAuthority(session.field);
   for (const auto& guest : session.guests) {
-    const auto presented = guest->guestSide.presentedWorld(session.now);
+    const auto presented = guest->guestSide.hostView().presentedWorld(session.now);
     REQUIRE(presented);
-    const auto held =
-        coopSyncReport(guest->field, &*presented, guest->id, guest->guestSide.snapshotWatch(), 0);
+    const auto held = coopSyncReport(guest->field, &*presented, guest->id,
+                                     guest->guestSide.hostView().snapshotWatch(), 0);
     CHECK(held.players.size() == authority.size());
     for (const coop::SyncHeld& player : held.players) {
       const auto truth = std::ranges::find(authority, player.id, &coop::SyncHeld::id);
@@ -238,7 +238,8 @@ void runConverging(std::size_t players) {
   // The lossy links lost and reordered snapshots, and the diagnostics said so.
   std::uint32_t lost = 0;
   for (const auto& guest : session.guests) {
-    lost += guest->guestSide.snapshotWatch().lost() + guest->guestSide.snapshotWatch().late();
+    lost += guest->guestSide.hostView().snapshotWatch().lost() +
+            guest->guestSide.hostView().snapshotWatch().late();
   }
   CHECK(lost > 0);
   CHECK(session.events > 0);
@@ -296,7 +297,7 @@ void runStalled(coop::PlayerId stalled) {
     session.tick(true, stalled);
     if (stalled == 0) {
       for (const auto& guest : session.guests) {
-        quietest = std::max(quietest, guest->guestSide.worldQuietFor(session.now));
+        quietest = std::max(quietest, guest->guestSide.hostView().worldQuietFor(session.now));
       }
     }
   }
@@ -317,7 +318,7 @@ void runStalled(coop::PlayerId stalled) {
   // Back in step: every side holds every player where the host has it.
   CHECK(worstGap(session) < 2.0F);
   for (const auto& guest : session.guests) {
-    CHECK(guest->guestSide.worldQuietFor(session.now) < Millis{1000});
+    CHECK(guest->guestSide.hostView().worldQuietFor(session.now) < Millis{1000});
   }
 }
 

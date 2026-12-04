@@ -1,0 +1,76 @@
+#pragma once
+
+#include <dwe/game/coop/duel.hpp>
+#include <dwe/game/coop/protocol.hpp>
+#include <dwe/input/input_state.hpp>
+#include <dwe/ui/ui.hpp>
+
+#include <functional>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <utility>
+
+#include "coop/duels/CoopDuelState.hpp"
+#include "coop/hud/CoopHud.hpp"
+#include "coop/trades/CoopTrades.hpp"
+
+namespace dwe::app {
+
+class HostBattles;
+class PlaySession;
+
+// The duel document (packages/content/packs/game/ui/coop_duel): the small menu opened by the action
+// key next to another player («Retar a duelo»), a challenge waiting for its answer, the challenge
+// to answer with its countdown, and the host's banner while two guests duel.
+inline constexpr std::string_view CoopDuelDocument = "coop_duel";
+// Its commands: the menu's challenge, the answer to a challenge (true accepts), and calling the
+// menu or this player's challenge off.
+inline constexpr std::string_view CoopDuelChallengeCommand = "coop_duel_challenge";
+inline constexpr std::string_view CoopDuelAnswerCommand = "coop_duel_answer";
+inline constexpr std::string_view CoopDuelCancelCommand = "coop_duel_cancel";
+inline constexpr std::string_view CoopDuelRevisionSetting = "coop_duel.revision";
+
+// The friendly duels of a played co-op game (#458; apps/docs/architecture/coop-combat.md, "Friendly
+// duels"). On the host it runs the broker (game::coop::DuelBroker) for the whole session, starts
+// each accepted duel's battle through HostBattles and tells the broker how it ended; on a guest
+// only the guest's side. A player's own game judges whether that player can duel now: the
+// challenger before asking, the challenged one before answering (it declines with the reason).
+class CoopDuels {
+public:
+  using Role = CoopDuelRole;
+  using LabelOf = std::function<CoopPeerLabel(game::coop::PlayerId)>;
+  using Notice = CoopDuelNotice;
+
+  CoopDuels(ui::Ui& ui, HostBattles& battles) {
+    state_.ui = &ui;
+    state_.battles = &battles;
+  }
+
+  // Once per tick after the battles' tick. `links` as for the trades. On the host `world` lists
+  // every player of the session (where it stands, what keeps it from a duel).
+  void tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
+            game::coop::PlayerId self, std::span<const game::coop::DuelPlace> world,
+            const LabelOf& labelOf);
+  // The document's commands; false for any other.
+  bool handle(const ui::UiCommand& command);
+  // The action key in the field: next to another player the next tick opens the menu.
+  void press(const input::InputState& input, const PlaySession& play);
+  // The host: a player left the session (its duel closes; a fighting one is its loss).
+  void playerLeft(PlaySession* play, game::coop::PlayerId player);
+  // The guest: the host went.
+  void hostLeft();
+  void reset();
+  [[nodiscard]] std::optional<Notice> takeNotice() {
+    return std::exchange(state_.notice, std::nullopt);
+  }
+  [[nodiscard]] const std::optional<game::coop::DuelParty>& party() const { return state_.party; }
+
+  // What keeps this player's own game from a duel now.
+  [[nodiscard]] static game::coop::DuelBlock localBlock(const PlaySession& play);
+
+private:
+  CoopDuelState state_;
+};
+
+} // namespace dwe::app

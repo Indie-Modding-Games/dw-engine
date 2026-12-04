@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "versus_screen.hpp"
+#include "versus/match/VersusScreen.hpp"
 
 namespace dwe::app {
 

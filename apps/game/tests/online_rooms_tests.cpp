@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-#include "online_rooms.hpp"
+#include "online/rooms/OnlineRooms.hpp"
 
 using namespace dwe::app;
 

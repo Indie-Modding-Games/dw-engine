@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "coop_hud.hpp"
+#include "coop/hud/CoopHud.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "core/ui/UiShell.hpp"
 #include "flow/GameStarts.hpp"

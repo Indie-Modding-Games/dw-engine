@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-#include "coop_hud.hpp"
+#include "coop/hud/CoopHud.hpp"
 
 namespace dwe::app {
 namespace {

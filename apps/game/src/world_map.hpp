@@ -16,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_hud.hpp"
+#include "coop/hud/CoopHud.hpp"
 
 namespace dwe::app {
 

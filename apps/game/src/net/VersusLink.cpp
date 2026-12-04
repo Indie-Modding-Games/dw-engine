@@ -1,7 +1,7 @@
 #include "net/VersusLink.hpp"
 
 #include "net/CoopLink.hpp"
-#include "versus_screen.hpp"
+#include "versus/match/VersusScreen.hpp"
 
 namespace dwe::app {
 
@@ -25,6 +25,11 @@ void VersusLink::tick(const input::InputState& input) {
   if (versus.takeClosed()) {
     deps_.title.show();
   }
+}
+
+bool VersusLink::takes(contract::CommandId id) const {
+  return deps_.flow.playing() == nullptr &&
+         (id == contract::CommandId::Versus || feature_->screen().active());
 }
 
 bool VersusLink::handle(const ui::UiCommand& command) {

@@ -9,9 +9,9 @@
 #include <utility>
 #include <vector>
 
-#include "online_profile.hpp"
-#include "online_signal_directory.hpp"
 #include "core/settings/UserSettings.hpp"
+#include "online/rooms/OnlineProfile.hpp"
+#include "online/rooms/OnlineSignalDirectory.hpp"
 
 using namespace dwe::app;
 

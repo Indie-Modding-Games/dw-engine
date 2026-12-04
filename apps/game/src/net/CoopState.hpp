@@ -11,11 +11,11 @@
 #include <string>
 #include <vector>
 
-#include "coop_commands.hpp"
-#include "coop_gameplay_bridge.hpp"
-#include "coop_guest_return.hpp"
-#include "coop_hud.hpp"
-#include "coop_world.hpp"
+#include "coop/lobby/CoopCommands.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
+#include "coop/hud/CoopHud.hpp"
+#include "coop/world/CoopWorld.hpp"
 
 namespace dwe::app {
 

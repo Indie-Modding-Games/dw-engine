@@ -15,8 +15,6 @@ CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{de
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.router.route(command); });
   takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.coop.rooms().handle(command); });
-  takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.uiShell.addons().handle(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     PlaySession* play = deps_.flow.playing();
@@ -43,8 +41,6 @@ bool CommandDispatch::AppExit::quit() {
 }
 
 void CommandDispatch::addGameTakers() {
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.coop.playSync().handle(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     PlaySession* play = deps_.flow.playing();
     return play != nullptr && play->handle(command);
@@ -59,8 +55,6 @@ void CommandDispatch::addTitleTakers() {
     return deps_.flow.playing() == nullptr &&
            changeGameToggle(command, deps_.ui, deps_.config.settings, deps_.config.file);
   });
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.versus.handle(command); });
 }
 
 void CommandDispatch::dispatch() {

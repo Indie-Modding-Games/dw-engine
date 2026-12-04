@@ -1,16 +1,18 @@
 #include "net/CoopRooms.hpp"
 
+#include <CommandId.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <charconv>
+#include <string>
 #include <utility>
 
-#include "coop_battles.hpp"
-#include "coop_duels.hpp"
-#include "coop_screen.hpp"
-#include "coop_sync.hpp"
-#include "coop_trades.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
+#include "coop/duels/CoopDuels.hpp"
+#include "coop/lobby/CoopScreen.hpp"
+#include "coop/trades/CoopTrades.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "dev_tools.hpp"
 #include "online/OnlineFeature.hpp"
 #include "play_session.hpp"
@@ -40,16 +42,16 @@ core::Result<game::save::SaveFile> readSaveSlot(const assets::VirtualFileSystem&
 void CoopRooms::restoreSettings() {
   if (ctx_->config.settings.coopSeat) {
     if (auto ticket = parseSeatTicket(*ctx_->config.settings.coopSeat)) {
-      ctx_->lobby.restoreSeatTicket(std::move(*ticket));
+      ctx_->lobby.connection().player().restoreSeatTicket(std::move(*ticket));
     }
   }
-  ctx_->lobby.setCoopDifficulty(
+  ctx_->lobby.options().setCoopDifficulty(
       coopDifficultyOf(coopLevelOf(ctx_->config.settings.coopDifficulty)));
-  ctx_->lobby.setOpenToJoin(ctx_->config.settings.coopOpenToJoin.value_or(true));
+  ctx_->lobby.options().setOpenToJoin(ctx_->config.settings.coopOpenToJoin.value_or(true));
   ctx_->ui.setSetting(CoopOpenToJoinSetting, ctx_->config.settings.coopOpenToJoin.value_or(true));
   const game::coop::CoopRoam savedRoam =
       coopRoamOf(ctx_->config.settings.coopRoam.value_or(std::string{}));
-  ctx_->lobby.setCoopRoam(savedRoam);
+  ctx_->lobby.options().setCoopRoam(savedRoam);
   ctx_->ui.setSetting(CoopRoamSetting, std::string{coopRoamName(savedRoam)});
   if (ctx_->options.onlineSample) {
     ctx_->online.setSample(true, ctx_->platform.nowSeconds());
@@ -57,9 +59,9 @@ void CoopRooms::restoreSettings() {
 }
 
 void CoopRooms::applyProfile() {
-  ctx_->lobby.setPlayerName(ctx_->online.profile().name());
-  ctx_->lobby.setPlayerIcon(ctx_->online.profile().icon());
-  ctx_->lobby.setRelayOnly(ctx_->online.profile().relayOnly());
+  ctx_->lobby.connection().player().setPlayerName(ctx_->online.profile().name());
+  ctx_->lobby.connection().player().setPlayerIcon(ctx_->online.profile().icon());
+  ctx_->lobby.options().setRelayOnly(ctx_->online.profile().relayOnly());
   deps_.versus.setRelayOnly(ctx_->online.profile().relayOnly());
 }
 
@@ -73,7 +75,7 @@ void CoopRooms::keepProfile() {
 }
 
 void CoopRooms::remoteStart() {
-  auto networkSave = ctx_->lobby.takeRemoteStartText();
+  auto networkSave = ctx_->lobby.guest().takeRemoteStartText();
   if (!networkSave) {
     return;
   }
@@ -96,22 +98,23 @@ void CoopRooms::remoteStart() {
 // partner and bag on their way home.
 void CoopRooms::followHost(PlaySession& play) {
   CoopScreen& lobby = ctx_->lobby;
-  const bool otherVariant = lobby.startedInOtherVariant();
-  const game::modes::GameMode* ownMode = deps_.modes.find(lobby.ownVariant());
-  const game::modes::GameMode* hostMode = deps_.modes.find(lobby.hostVariant());
+  const bool otherVariant = lobby.guest().startedInOtherVariant();
+  const game::modes::GameMode* ownMode = deps_.modes.find(lobby.guest().ownVariant());
+  const game::modes::GameMode* hostMode = deps_.modes.find(lobby.guest().hostVariant());
   play.followOwnVariant(ownMode);
   const bool goesHome = !otherVariant || (ownMode != nullptr && hostMode != nullptr &&
                                           game::modes::takesProgressFrom(*ownMode, *hostMode));
-  ctx_->state.fieldNotice = FieldNotice{.key = !otherVariant ? CoopGuestNotSavedText
-                                               : goesHome    ? CoopGuestOtherVariantText
-                                                             : CoopGuestOtherVariantKeptText,
-                                        .peer = coopPeerLabel(false, lobby.remoteName())};
-  const auto home = lobby.broughtHome();
+  ctx_->state.fieldNotice =
+      FieldNotice{.key = !otherVariant ? CoopGuestNotSavedText
+                         : goesHome    ? CoopGuestOtherVariantText
+                                       : CoopGuestOtherVariantKeptText,
+                  .peer = coopPeerLabel(false, lobby.connection().seating().remoteName())};
+  const auto home = lobby.guest().broughtHome();
   if (!goesHome || !home) {
     return;
   }
-  if (auto begun =
-          ctx_->state.guestHome.begin(*home, lobby.remoteName(), ctx_->platform.nowSeconds());
+  if (auto begun = ctx_->state.guestHome.begin(*home, lobby.connection().seating().remoteName(),
+                                               ctx_->platform.nowSeconds());
       !begun) {
     core::logWarning("coop: the partner and the bag will not go home: {}", begun.error().message);
   }
@@ -122,23 +125,24 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
           command.name, text != nullptr ? *text : std::string{},
           std::holds_alternative<bool>(command.value) && std::get<bool>(command.value),
           ctx_->platform.nowSeconds())) {
-    if (ctx_->lobby.takeGuestProfileRequest() || ctx_->lobby.takeStartRequested()) {
+    if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
       ctx_->ui.hide(OnlineRoomDocument);
-      static_cast<void>(deps_.title.handle(ui::UiCommand{.name = "continue", .value = {}}));
+      deps_.title.continueGame();
     }
-    if (command.name == "online_close" && ctx_->flow.playing() == nullptr) {
+    if (command.name == contract::commandName(contract::CommandId::OnlineClose) &&
+        ctx_->flow.playing() == nullptr) {
       // Back from the online screens to the title's menu, on its multiplayer entry.
       for (const std::string_view document : OnlineDocuments) {
         ctx_->ui.hide(document);
       }
       deps_.title.show();
     }
-    if (const std::optional<bool> open = ctx_->lobby.takeOpenToJoinChange()) {
+    if (const std::optional<bool> open = ctx_->lobby.options().takeOpenToJoinChange()) {
       ctx_->config.settings.coopOpenToJoin = *open;
       ctx_->config.save();
       ctx_->ui.setSetting(CoopOpenToJoinSetting, *open);
     }
-    if (const std::optional<game::coop::CoopRoam> roam = ctx_->lobby.takeRoamChange()) {
+    if (const std::optional<game::coop::CoopRoam> roam = ctx_->lobby.options().takeRoamChange()) {
       ctx_->config.settings.coopRoam = std::string{coopRoamName(*roam)};
       ctx_->config.save();
       ctx_->ui.setSetting(CoopRoamSetting, *ctx_->config.settings.coopRoam);
@@ -155,8 +159,8 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
        command.name == CoopCloseCommand || command.name == CoopReadyCommand ||
        command.name == CoopStartCommand) &&
       ctx_->lobby.handle(command)) {
-    if (ctx_->lobby.takeGuestProfileRequest() || ctx_->lobby.takeStartRequested()) {
-      static_cast<void>(deps_.title.handle(ui::UiCommand{.name = "continue", .value = {}}));
+    if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
+      deps_.title.continueGame();
     }
     return true;
   }
@@ -166,7 +170,7 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
 std::optional<bool> CoopRooms::hostsStart(const PlayStart& start) {
   // The host's own save, picked for the room's start: that game is the co-op one.
   bool hostsCoop = false;
-  if (ctx_->lobby.selectingGuestProfile() || ctx_->lobby.selectingHostStart()) {
+  if (ctx_->lobby.guest().selectingGuestProfile() || ctx_->lobby.host().selectingHostStart()) {
     if (!start.load) {
       ctx_->lobby.reportError("choose_saved_game");
       deps_.title.show();
@@ -184,15 +188,16 @@ std::optional<bool> CoopRooms::hostsStart(const PlayStart& start) {
       deps_.title.show();
       return std::nullopt;
     }
-    if (ctx_->lobby.selectingGuestProfile()) {
-      if (auto provided = ctx_->lobby.provideGuestSave(*saveText, *start.load, start.backup);
+    if (ctx_->lobby.guest().selectingGuestProfile()) {
+      if (auto provided =
+              ctx_->lobby.guest().provideGuestSave(*saveText, *start.load, start.backup);
           !provided) {
         ctx_->lobby.reportError(provided.error().message);
         deps_.title.show();
       }
       return std::nullopt;
     }
-    if (auto sent = ctx_->lobby.sendHostStart(*saveText); !sent) {
+    if (auto sent = ctx_->lobby.host().sendHostStart(*saveText); !sent) {
       ctx_->lobby.reportError(sent.error().message);
       deps_.title.show();
       return std::nullopt;
@@ -209,7 +214,7 @@ void CoopRooms::leaveIfHostLeft() {
   // The guest's game was the host's world: with the room gone it ends, and the main menu says
   // why (coop_hud.hpp). A link that only dropped (the host did not end the game) goes back to
   // the room at once: its seat waits for it (#356).
-  const std::string droppedFrom = ctx_->lobby.droppedFrom();
+  const std::string droppedFrom = ctx_->lobby.guest().droppedFrom();
   core::logInfo("coop: {}", droppedFrom.empty()
                                 ? "the host closed the room, back to the title screen"
                                 : "the link to the host dropped, back to the room");

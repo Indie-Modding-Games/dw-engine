@@ -5,7 +5,7 @@
 
 #include <doctest/doctest.h>
 
-#include "coop_guest_profile.hpp"
+#include "coop/lobby/CoopGuestProfile.hpp"
 
 using namespace dwe;
 

@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "CoopSessions.hpp"
-#include "coop_battle_cues.hpp"
+#include "coop/battle_view/CoopBattleCues.hpp"
 
 // One co-op battle shared by the room's host and guest as runGame's CoopBattles shares it, without
 // the battle screen: the host's battle runs with the guest's partner as its ally under the

@@ -16,9 +16,9 @@
 
 #include "CoopRoamGame.hpp"
 #include "CoopRoamLinks.hpp"
-#include "coop_gameplay_bridge.hpp"
-#include "coop_world.hpp"
-#include "coop_world_state.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/world/CoopWorld.hpp"
+#include "coop/world/CoopWorldState.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;

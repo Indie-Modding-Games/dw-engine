@@ -24,6 +24,8 @@ class Ui;
 
 namespace dwe::app {
 
+class GameplayRoutes;
+
 // What the composition root builds the app's features from.
 struct CompositionDeps {
   ui::Ui& ui;
@@ -56,6 +58,8 @@ public:
   [[nodiscard]] SessionFeatures& session() { return session_; }
   // The commands several screens answer (dialog_answer, open_menu, quit) and their targets.
   [[nodiscard]] SharedCommands& shared() { return shared_; }
+  // The co-op, online, versus and battle routes, whose ports the run binds (AppGame).
+  [[nodiscard]] GameplayRoutes& gameplay() { return *gameplay_; }
   // The battles' side of the bag_use route; the null object until the battles bind theirs.
   [[nodiscard]] const modules::OptionalPort<BattleBagPort>& battleBag() const { return battleBag_; }
   // The features' lifecycle for the session's systems (SessionLifecycle).
@@ -68,6 +72,7 @@ private:
   CompositionModules modules_;
   routing::CommandRouter router_;
   SessionFeatures session_;
+  std::unique_ptr<GameplayRoutes> gameplay_;
   modules::OptionalPort<BattleBagPort> battleBag_;
   SharedCommands shared_{modules_.screens};
 };

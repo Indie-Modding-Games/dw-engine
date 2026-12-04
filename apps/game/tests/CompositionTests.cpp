@@ -53,62 +53,10 @@
 namespace dwe::app {
 namespace {
 
-// The pending list: the commands the game's handle() chains still take (the play session's, the
-// title's and the app flow's). Phase A1 moves each into the route table of a feature and takes it
-// off this list; a name here that has a route fails the test below, so it only shrinks, and it is
-// empty when A1 ends.
-constexpr auto ChainCommands = std::to_array<std::string_view>({
-    "battle_bag_close",
-    "battle_bag_open",
-    "battle_charge",
-    "battle_close",
-    "battle_command",
-    "battle_end_count",
-    "battle_end_counted",
-    "battle_throw",
-    "coop_battle_cheer",
-    "coop_battle_close",
-    "coop_battle_item",
-    "coop_battle_order",
-    "coop_battle_target",
-    "coop_close",
-    "coop_connect",
-    "coop_duel_answer",
-    "coop_duel_cancel",
-    "coop_duel_challenge",
-    "coop_host",
-    "coop_join",
-    "coop_open",
-    "coop_ready",
-    "coop_start",
-    "coop_trade_add",
-    "coop_trade_answer",
-    "coop_trade_cancel",
-    "coop_trade_confirm",
-    "coop_trade_take",
-    "online_close",
-    "online_code",
-    "online_coop_roam",
-    "online_dismiss",
-    "online_field",
-    "online_filter",
-    "online_join",
-    "online_join_code",
-    "online_leave",
-    "online_mode",
-    "online_open",
-    "online_open_to_join",
-    "online_profile_icon",
-    "online_profile_name",
-    "online_profile_relay",
-    "online_profile_save",
-    "online_quick",
-    "online_refresh",
-    "online_retry",
-    "online_sample",
-    "versus",
-    "versus_action",
-});
+// The pending list: the commands the game's handle() chains still take. Phase A1 moved each into
+// the route table of a feature and emptied it; a name added here that has a route fails the test
+// below.
+constexpr std::array<std::string_view, 0> ChainCommands{};
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:
@@ -178,8 +126,8 @@ struct SessionScreens {
         fishing(*systems.fishing, *systems.inventory, session, ui, nullptr, nullptr) {}
 
   core::Result<void> addRoutes(routing::CommandRouter& router) {
-    return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox,
-                           trade, cardShop, meritShop, award, fishing);
+    return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, trade,
+                           cardShop, meritShop, award, fishing);
   }
 };
 

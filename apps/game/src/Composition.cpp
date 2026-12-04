@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "SessionLifecycle.hpp"
+#include "routes/GameplayRoutes.hpp"
 
 namespace dwe::app {
 
@@ -31,9 +32,14 @@ std::unique_ptr<session::SessionSystem> Composition::sessionLifecycle() {
   return std::make_unique<SessionLifecycle>(modules_.scheduler);
 }
 
-// The co-op, versus and online features (CoopLobbyController, OnlineRoomsController,
-// VersusController, CoopPlayController, BattleController) are registered here, on OptionalPorts
-// with their null objects; the co-op slice fills this spot.
-void Composition::addLinkFeatures() {}
+// The co-op, online, versus and battle routes, each on its null port until the run binds the part
+// behind it: a run without co-op or versus routes their commands to nothing.
+void Composition::addLinkFeatures() {
+  gameplay_ = std::make_unique<GameplayRoutes>();
+  battleBag_ = modules::OptionalPort<BattleBagPort>{gameplay_->battleBag()};
+  if (auto added = gameplay_->addTo(router_); !added) {
+    modules_.report.disable("gameplay", added.error().message);
+  }
+}
 
 } // namespace dwe::app

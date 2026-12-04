@@ -158,16 +158,6 @@ void TitleScreen::hide() {
   }
 }
 
-bool TitleScreen::handle(const ui::UiCommand& command) {
-  // The co-op room's own Continue (net/CoopRooms.cpp) until it calls continueGame.
-  if (contract::commandIdOf(command.name) != contract::CommandId::Continue) {
-    return false;
-  }
-  continueGame();
-  core::logInfo(messages::TitleCommand, command.name);
-  return true;
-}
-
 void TitleScreen::askSkin() {
   // The main menu's language box closed (or there was none): the picker over black, the menu
   // hidden meanwhile, as each skin it previews may lay the menu out again.

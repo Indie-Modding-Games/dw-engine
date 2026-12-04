@@ -16,6 +16,7 @@
 
 namespace dwe::app {
 
+class BattleFightCommands;
 class CoopLink;
 class DisplayApply;
 class GameStarts;
@@ -52,6 +53,7 @@ struct AppGame {
   std::unique_ptr<TitleFlow> title;
   std::unique_ptr<CoopLink> coop;
   std::unique_ptr<VersusLink> versus;
+  std::unique_ptr<BattleFightCommands> battle;
   std::unique_ptr<SettingsApply> settings;
   std::unique_ptr<DisplayApply> display;
   std::unique_ptr<MovieFlow> movies;

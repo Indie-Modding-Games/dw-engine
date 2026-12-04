@@ -14,9 +14,9 @@
 
 #include "CoopRoamGame.hpp"
 #include "CoopRoamLinks.hpp"
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
-#include "coop_world.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/world/CoopWorld.hpp"
 
 namespace dwe::app::test {
 
@@ -67,11 +67,12 @@ public:
   // map players the host relays.
   [[nodiscard]] std::optional<PresentedCoopWorld> shown(net::Millis now) const {
     const std::string& here = game_.field.mapId();
-    auto presented = side_->presentedWorld(now);
+    auto presented = side_->hostView().presentedWorld(now);
     if (presented && presented->mapId == here) {
       return presented;
     }
-    return side_->mapPlayersMap() == here ? side_->presentedMapPlayers(now) : std::nullopt;
+    return side_->hostView().mapPlayersMap() == here ? side_->hostView().presentedMapPlayers(now)
+                                                     : std::nullopt;
   }
 
   // The other players' bodies it draws, by owner.
@@ -91,10 +92,10 @@ public:
   // elsewhere (none for the lead itself).
   void mirror(net::Millis now) {
     const std::string& here = game_.field.mapId();
-    auto presented = side_->presentedWorld(now);
+    auto presented = side_->hostView().presentedWorld(now);
     std::optional<PresentedCoopWorld> lead;
-    if ((!presented || presented->mapId != here) && !world_.leads(here)) {
-      lead = side_->presentedLeadNpcs(now);
+    if ((!presented || presented->mapId != here) && !world_.session().leads(here)) {
+      lead = side_->hostView().presentedLeadNpcs(now);
     }
     const PresentedCoopWorld* source = presented ? &*presented : nullptr;
     if (lead) {

@@ -9,8 +9,8 @@
 #include <cmath>
 #include <vector>
 
-#include "coop_snapshot.hpp"
-#include "coop_world.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/coop/tests/support/coop_pair.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
@@ -105,7 +105,7 @@ TEST_CASE("co-op evolution: the host's new form reaches every guest's roster onc
 
   GuestSession guest{session.placed};
   guest.guest.receive(rosters.front());
-  CHECK(guest.guest.partnerOf(coop::HostPlayerId) == "greymon");
+  CHECK(guest.guest.session().partnerOf(coop::HostPlayerId) == "greymon");
 }
 
 TEST_CASE("co-op evolution: a guest's new form is told to the host until its roster lists it") {

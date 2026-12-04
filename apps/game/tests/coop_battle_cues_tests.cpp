@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-#include "coop_battle_cues.hpp"
+#include "coop/battle_view/CoopBattleCues.hpp"
 
 namespace coop = dwe::game::coop;
 namespace battle = dwe::game::battle;

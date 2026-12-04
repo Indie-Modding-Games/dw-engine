@@ -166,7 +166,7 @@ Ported 37, partial 1, missing 0.
 
 | Function | Decomp | Status | What it does | Engine / note |
 |---|---|---|---|---|
-| `TRN_advanceTrainingTime` | `trn/trn_reward.c:721` | partial | Advances the time and day after a training session. | `packages/content/packs/game/rules/original/care.yaml:229` · the original uses a 31-day year when training; the engine, the clock's (30). Decided this way (partner.md:188) |
+| `TRN_advanceTrainingTime` | `trn/trn_reward.c:721` | partial | Advances the time and day after a training session. | `packages/content/packs/game/rules/original/training.yaml:35` · the original uses a 31-day year when training; the engine, the clock's (30). Decided this way (partner.md:188) |
 
 ## Fishing
 
@@ -210,7 +210,7 @@ Ported 41, partial 4, missing 60.
 
 | Function | Decomp | Status | What it does | Engine / note |
 |---|---|---|---|---|
-| `VSLoadSounds` | `main/sound.c:710` | missing | Loads the versus mode sounds. | `apps/game/src/versus_arena.cpp:200` |
+| `VSLoadSounds` | `main/sound.c:710` | missing | Loads the versus mode sounds. | `apps/game/src/versus/match/VersusArenaFight.cpp:17` |
 | `VS_setCameraOrbit` | `vs/vs_camera.c:179` | missing (cited in docs) | Versus camera that orbits according to the distance between fighters. | — |
 | `VS_setCameraYXZ` | `vs/vs_camera.c:221` | missing (cited in docs) | Versus camera that frames both fighters. | — |
 | `VS_setViewpointRotationFromEntity` | `vs/vs_camera.c:241` | missing (cited in docs) | Versus camera that turns with the focused fighter. | — |
@@ -257,8 +257,8 @@ Ported 41, partial 4, missing 60.
 | `VS_tickVersusModelScene` | `vs/vs_hud.c:1355` | missing (cited in docs) | Animates the versus sign. | — |
 | `VS_isVersusModelSceneFinished` | `vs/vs_hud.c:1401` | missing (cited in docs) | Tells whether the versus sign has finished. | — |
 | `VS_loadStageModels` | `vs/vs_hud.c:1410` | missing | Computes the curves of the result signs and loads their models. | `apps/game/src/arena_letters.hpp:27` |
-| `VS_addResultModelScene` | `vs/vs_hud.c:1445` | missing | Shows the victory sign of the winning versus player. | `apps/game/src/versus_arena.cpp:281` |
-| `VS_setVersusModelSceneTimer` | `vs/vs_hud.c:1549` | missing | Sets the timer of the versus sign scene. | `apps/game/src/versus_arena.cpp:46` |
+| `VS_addResultModelScene` | `vs/vs_hud.c:1445` | missing | Shows the victory sign of the winning versus player. | `apps/game/src/versus/match/VersusArenaFight.cpp:104` |
+| `VS_setVersusModelSceneTimer` | `vs/vs_hud.c:1549` | missing | Sets the timer of the versus sign scene. | `apps/game/src/versus/match/VersusArenaEnd.cpp:20` |
 | `VS__setPostIntroPosition` | `vs/vs_intro.c:256` | missing (cited in docs) | Leaves the fighter in its final position after the versus introduction. | — |
 | `VS__tickIntroName` | `vs/vs_intro.c:540` | missing (cited in docs) | Shows the fighter's name during the versus introduction. | — |
 | `VS_startAttackAnimation` | `vs/vs_main.c:553` | missing (cited in docs) | Starts a move's animation and particles. | — |
@@ -267,13 +267,13 @@ Ported 41, partial 4, missing 60.
 | `VS_selectMoveTarget` | `vs/vs_main.c:856` | missing (cited in docs) | Chooses the target of the fighter's move in the versus. | — |
 | `VS_applyMoveResult` | `vs/vs_main.c:1151` | missing (cited in docs) | Applies the damage and effects of a move that hits in the versus. | — |
 | `VS_queueRandomMove` | `vs/vs_main.c:1735` | missing (cited in docs) | Randomly chooses move and target for the fighter's AI. | — |
-| `VS_loadVSAssets` | `vs/vs_scene.c:1147` | partial | Prepares the versus arena: music per stage, camera, lights and effects. | `apps/game/src/versus_arena.cpp:1` · arena 0 with its camera, its lights and the effects; without the music per stage |
-| `VS_playVersusIntroSequence` | `vs/vs_scene.c:1558` | missing | Plays the versus's opening introduction. | `apps/game/src/versus_arena.cpp:45` |
-| `VS_tickVersusIntro` | `vs/vs_scene.c:1618` | missing | Advances the versus introduction by states. | `apps/game/src/versus_flow.cpp:466` |
-| `VS_initializeCamera` | `vs/vs_scene.c:1851` | partial (cited in docs) | Places the versus arena's initial camera. | `apps/game/src/versus_arena.cpp:1` · the cup's camera (game::tournament::MatchCamera); not measured against the versus one |
+| `VS_loadVSAssets` | `vs/vs_scene.c:1147` | partial | Prepares the versus arena: music per stage, camera, lights and effects. | `apps/game/src/versus/match/VersusArena.cpp:1` · arena 0 with its camera, its lights and the effects; without the music per stage |
+| `VS_playVersusIntroSequence` | `vs/vs_scene.c:1558` | missing | Plays the versus's opening introduction. | `apps/game/src/versus/match/VersusArenaEnd.cpp:19` |
+| `VS_tickVersusIntro` | `vs/vs_scene.c:1618` | missing | Advances the versus introduction by states. | `apps/game/src/versus/match/VersusFlowInput.cpp:221` |
+| `VS_initializeCamera` | `vs/vs_scene.c:1851` | partial (cited in docs) | Places the versus arena's initial camera. | `apps/game/src/versus/match/VersusArena.cpp:55` · the cup's camera (game::tournament::MatchCamera); not measured against the versus one |
 | `VS__createPressStartToBeginBox` | `vs/vs_select.c:409` | missing (cited in docs) | Shows the prompt to press Start to begin. | — |
-| `VS__initialize` | `vs/vs_select.c:442` | partial (cited in docs) | Versus setup flow: mode, map and Digimon selection. | `apps/game/src/versus_flow.cpp:1` · without arena choice (VS__tickSelectMap) |
-| `VS__tickSelectMap` | `vs/vs_select.c:1166` | missing | Versus stage selection screen. | `apps/game/src/versus_flow.cpp:408` |
+| `VS__initialize` | `vs/vs_select.c:442` | partial (cited in docs) | Versus setup flow: mode, map and Digimon selection. | `apps/game/src/versus/match/VersusFlow.cpp:1` · without arena choice (VS__tickSelectMap) |
+| `VS__tickSelectMap` | `vs/vs_select.c:1166` | missing | Versus stage selection screen. | `apps/game/src/versus/match/VersusFlowInput.cpp:87` |
 
 ## Curling minigame
 

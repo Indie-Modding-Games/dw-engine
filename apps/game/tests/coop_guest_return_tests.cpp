@@ -11,8 +11,8 @@
 #include <string>
 #include <string_view>
 
-#include "coop_guest_profile.hpp"
-#include "coop_guest_return.hpp"
+#include "coop/lobby/CoopGuestProfile.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
 
 using namespace dwe;
 using game::save::SavedSection;

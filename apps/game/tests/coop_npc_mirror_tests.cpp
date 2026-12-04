@@ -11,8 +11,8 @@
 #include <optional>
 
 #include "CoopRoamGame.hpp"
-#include "coop_npc_mirror.hpp"
-#include "coop_snapshot.hpp"
+#include "coop/roam/CoopNpcMirror.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

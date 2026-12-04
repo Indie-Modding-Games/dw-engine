@@ -12,8 +12,8 @@
 #include <utility>
 
 #include "CoopLoopbackRoom.hpp"
-#include "coop_connection.hpp"
-#include "coop_gameplay_bridge.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/lobby/CoopConnection.hpp"
 
 using namespace dwe::app;
 using namespace dwe::app::test;
@@ -65,9 +65,9 @@ TEST_CASE("cooperative connection host and guest complete the room handshake") {
   guest.open();
   REQUIRE(host.host());
   CHECK(host.code() == "TEST");
-  guest.beginJoin();
-  guest.type("t-e", false);
-  guest.type("st", true);
+  guest.entry().beginJoin();
+  guest.entry().type("t-e", false);
+  guest.entry().type("st", true);
   CHECK(guest.view() == CoopConnection::View::Joining);
 
   for (std::uint32_t tick = 0; tick < 20 && (!host.connected() || !guest.connected()); ++tick) {
@@ -87,8 +87,8 @@ TEST_CASE("cooperative connection validates the entered room code") {
   CoopConnection connection{
       roomDesc({}, [](std::string_view) { return std::unique_ptr<dwe::net::PeerLink>{}; })};
   connection.open();
-  connection.beginJoin();
-  connection.type("abc", true);
+  connection.entry().beginJoin();
+  connection.entry().type("abc", true);
   CHECK(connection.view() == CoopConnection::View::JoinEntry);
   CHECK(connection.error() == "bad_code");
 }
@@ -109,8 +109,8 @@ TEST_CASE("the lobby leaves the link to the gameplay bridge once play owns it") 
   hostRoom.open();
   guestRoom.open();
   REQUIRE(hostRoom.host());
-  guestRoom.beginJoin();
-  guestRoom.type("TEST", true);
+  guestRoom.entry().beginJoin();
+  guestRoom.entry().type("TEST", true);
   for (std::uint32_t tick = 0; tick < 20 && (!hostRoom.connected() || !guestRoom.connected());
        ++tick) {
     network.advance(dwe::net::Millis{10});
@@ -121,21 +121,21 @@ TEST_CASE("the lobby leaves the link to the gameplay bridge once play owns it") 
   REQUIRE(guestRoom.connected());
   REQUIRE(hostRoom.link() != nullptr);
   REQUIRE(guestRoom.link() != nullptr);
-  CHECK_FALSE(hostRoom.linkInPlay());
+  CHECK_FALSE(hostRoom.handover().linkInPlay());
 
   NetworkFieldController guestOnHost;
   NetworkFieldController unused;
   CoopGameplayBridge host{*hostRoom.link(), guestOnHost};
   CoopGameplayBridge guest{*guestRoom.link(), unused};
-  hostRoom.handLinkToPlay();
-  guestRoom.handLinkToPlay();
+  hostRoom.handover().handLinkToPlay();
+  guestRoom.handover().handLinkToPlay();
   // One game-loop frame on both peers, in CoopScreen::tick's order: the connection ticks, the
   // lobby reads the link unless play owns it, then the bridge polls.
   const auto frame = [&] {
     network.advance(dwe::net::Millis{50});
     for (CoopConnection* room : {&hostRoom, &guestRoom}) {
       room->tick(network.now());
-      if (!room->linkInPlay()) {
+      if (!room->handover().linkInPlay()) {
         while (room->link()->receive()) {
         }
       }
@@ -157,19 +157,19 @@ TEST_CASE("the lobby leaves the link to the gameplay bridge once play owns it") 
   REQUIRE(host.sendHostSnapshot(snapshot));
   frame();
   CHECK(guestOnHost.next(0).field.stick.y == -1.0F);
-  const auto world = guest.presentedWorld(network.now());
+  const auto world = guest.hostView().presentedWorld(network.now());
   REQUIRE(world);
   CHECK(world.value_or(dwe::app::PresentedCoopWorld{}).entities.size() == 2);
 
   // Another room means another link: the bridge must drop the old one and the lobby reads again.
-  const std::uint64_t played = hostRoom.linkGeneration();
+  const std::uint64_t played = hostRoom.handover().linkGeneration();
   hostRoom.close();
-  CHECK(hostRoom.linkGeneration() != played);
-  CHECK_FALSE(hostRoom.linkInPlay());
+  CHECK(hostRoom.handover().linkGeneration() != played);
+  CHECK_FALSE(hostRoom.handover().linkInPlay());
   hostRoom.open();
   REQUIRE(hostRoom.host());
-  CHECK(hostRoom.linkGeneration() != played);
-  CHECK_FALSE(hostRoom.linkInPlay());
+  CHECK(hostRoom.handover().linkGeneration() != played);
+  CHECK_FALSE(hostRoom.handover().linkInPlay());
   guestRoom.close();
 }
 
@@ -185,9 +185,9 @@ TEST_CASE("the cooperative room's phase follows the link, the lobby and leaving"
       {})};
   CoopConnection guest{roomDesc(
       {}, [&](std::string_view) { return std::make_unique<BorrowedPeer>(network.link(1)); })};
-  host.setPlayerName("  Ana*  ");
-  host.setPlayerIcon("crown");
-  guest.setPlayerName("Mika");
+  host.player().setPlayerName("  Ana*  ");
+  host.player().setPlayerIcon("crown");
+  guest.player().setPlayerName("Mika");
   CHECK(host.room() == nullptr);
   host.open();
   guest.open();
@@ -215,16 +215,16 @@ TEST_CASE("the cooperative room's phase follows the link, the lobby and leaving"
   CHECK(host.room()->phase() == RoomPhase::Connected);
   CHECK(guest.room()->phase() == RoomPhase::Connected);
   // Each knows the other's name: the host's reaches the guest with its welcome.
-  CHECK(host.remoteName() == "Mika");
-  CHECK(guest.remoteName() == "  Ana*  ");
-  host.markRoomReady(true);
+  CHECK(host.seating().remoteName() == "Mika");
+  CHECK(guest.seating().remoteName() == "  Ana*  ");
+  host.phase().markRoomReady(true);
   CHECK(host.room()->phase() == RoomPhase::Ready);
-  host.markRoomReady(false);
+  host.phase().markRoomReady(false);
   CHECK(host.room()->phase() == RoomPhase::Connected);
-  host.markRoomPlaying();
+  host.phase().markRoomPlaying();
   CHECK(host.room()->phase() == RoomPhase::Playing);
   // Playing never goes back to ready.
-  host.markRoomReady(true);
+  host.phase().markRoomReady(true);
   CHECK(host.room()->phase() == RoomPhase::Playing);
   host.close();
   CHECK(host.room()->phase() == RoomPhase::Closed);
@@ -263,20 +263,20 @@ TEST_CASE("a host that leaves or closes its game is heard leaving, not as a drop
     connect(network, host, guest);
     const dwe::game::coop::CoopLink* heard = guest.link();
     host.close();
-    CHECK_FALSE(host.settled());
+    CHECK_FALSE(host.phase().settled());
     for (int tick = 0; tick < 60; ++tick) {
       network.advance(dwe::net::Millis{10});
-      host.settle(network.now());
+      host.phase().settle(network.now());
       guest.tick(network.now());
     }
     REQUIRE(guest.link() == heard);
     CHECK(heard->phase() == LinkPhase::Left);
     CHECK(heard->leaveReason() == LeaveReason::Quit);
-    for (int tick = 0; tick < 120 && !host.settled(); ++tick) {
+    for (int tick = 0; tick < 120 && !host.phase().settled(); ++tick) {
       network.advance(dwe::net::Millis{10});
-      host.settle(network.now());
+      host.phase().settle(network.now());
     }
-    CHECK(host.settled());
+    CHECK(host.phase().settled());
   }
   // A game that closes without leaving its room still says goodbye.
   {
@@ -370,14 +370,14 @@ TEST_CASE("a host seats three guests in one room, each with its own player id (#
   FourSeats room;
   room.host->open();
   REQUIRE(room.host->host());
-  CHECK(room.host->seats() == 4);
+  CHECK(room.host->seating().seats() == 4);
   for (auto& guest : room.guests) {
     guest->open();
     REQUIRE(guest->join("TEST"));
   }
   room.run(30);
   CHECK(room.host->view() == CoopConnection::View::Connected);
-  const auto in = room.host->guests();
+  const auto in = room.host->seating().guests();
   REQUIRE(in.size() == 3);
   for (std::size_t index = 0; index < in.size(); ++index) {
     CHECK(in[index].id == index + 1);
@@ -400,7 +400,7 @@ TEST_CASE("a host seats three guests in one room, each with its own player id (#
   room.guests[1]->close();
   room.run(5);
   CHECK(room.host->view() == CoopConnection::View::Connected);
-  const auto left = room.host->guests();
+  const auto left = room.host->seating().guests();
   REQUIRE(left.size() == 2);
   CHECK(std::ranges::none_of(
       left, [&](const CoopConnection::Guest& guest) { return guest.id == leaving; }));
@@ -421,22 +421,22 @@ TEST_CASE("a started room of four waits for players once its last guest went (#3
   room.guests[1]->open();
   REQUIRE(room.guests[1]->join("TEST"));
   room.run(30);
-  REQUIRE(room.host->guests().size() == 2);
-  room.host->markRoomPlaying();
-  room.host->handLinkToPlay();
-  for (const CoopConnection::Guest& guest : room.host->guests()) {
-    CHECK(room.host->linkInPlay(guest.generation));
+  REQUIRE(room.host->seating().guests().size() == 2);
+  room.host->phase().markRoomPlaying();
+  room.host->handover().handLinkToPlay();
+  for (const CoopConnection::Guest& guest : room.host->seating().guests()) {
+    CHECK(room.host->handover().linkInPlay(guest.generation));
   }
   room.guests[0]->close();
   room.run(5);
   // One guest still plays: the host's game goes on with it.
   CHECK(room.host->view() == CoopConnection::View::Connected);
-  REQUIRE(room.host->guests().size() == 1);
+  REQUIRE(room.host->seating().guests().size() == 1);
   room.guests[1]->close();
   room.run(5);
   // Nobody is left, but the game takes players: the room waits for them, both seats held.
   CHECK(room.host->view() == CoopConnection::View::Hosting);
-  CHECK(room.host->held() == std::vector<dwe::game::coop::PlayerId>{1, 2});
+  CHECK(room.host->seating().held() == std::vector<dwe::game::coop::PlayerId>{1, 2});
   room.host->close();
 }
 
@@ -453,7 +453,7 @@ struct PlayRoom {
   explicit PlayRoom(std::size_t players, bool oneSeatWaits = false) {
     seats.oneSeatWaits = oneSeatWaits;
     host = std::make_unique<CoopConnection>(seats.hostDesc());
-    host->setPlayerName("Mika");
+    host->player().setPlayerName("Mika");
     for (std::size_t index = 0; index < players; ++index) {
       add(std::format("Guest{}", index + 1));
     }
@@ -468,7 +468,7 @@ struct PlayRoom {
 
   CoopConnection& add(std::string name) {
     guests.push_back(std::make_unique<CoopConnection>(seats.guestDesc()));
-    guests.back()->setPlayerName(std::move(name));
+    guests.back()->player().setPlayerName(std::move(name));
     guests.back()->open();
     return *guests.back();
   }
@@ -492,9 +492,9 @@ struct PlayRoom {
       run(10);
     }
     run(10);
-    REQUIRE(host->guests().size() == guests.size());
-    host->markRoomPlaying();
-    host->handLinkToPlay();
+    REQUIRE(host->seating().guests().size() == guests.size());
+    host->phase().markRoomPlaying();
+    host->handover().handLinkToPlay();
   }
 };
 
@@ -503,20 +503,20 @@ struct PlayRoom {
 TEST_CASE("a game under way takes a late joiner through its waiting seat (#356)") {
   PlayRoom room{1};
   room.start();
-  CHECK(room.host->playing());
+  CHECK(room.host->seating().playing());
   CoopConnection& late = room.add("Leo");
   REQUIRE(late.join("TEST"));
   room.run(20);
   REQUIRE(late.connected());
   CHECK(late.link()->localPlayer() == 2);
   CHECK(late.link()->remoteName() == "Mika");
-  const auto in = room.host->guests();
+  const auto in = room.host->seating().guests();
   REQUIRE(in.size() == 2);
   CHECK(in.back().id == 2);
   CHECK(in.back().link->remoteName() == "Leo");
   // The first guest's link still belongs to the game; the late one's waits for its start.
-  CHECK(room.host->linkInPlay(in.front().generation));
-  CHECK_FALSE(room.host->linkInPlay(in.back().generation));
+  CHECK(room.host->handover().linkInPlay(in.front().generation));
+  CHECK_FALSE(room.host->handover().linkInPlay(in.back().generation));
 }
 
 TEST_CASE("a guest that drops out of the game comes back to its own seat and id (#356)") {
@@ -529,7 +529,7 @@ TEST_CASE("a guest that drops out of the game comes back to its own seat and id 
   room.run(5);
   // Its seat waits for it: the other guest plays on, and a new player gets the next free id.
   CHECK(room.host->view() == CoopConnection::View::Connected);
-  CHECK(room.host->held() == std::vector<dwe::game::coop::PlayerId>{1});
+  CHECK(room.host->seating().held() == std::vector<dwe::game::coop::PlayerId>{1});
   CoopConnection& leo = room.add("Leo");
   REQUIRE(leo.join("TEST"));
   room.run(20);
@@ -537,13 +537,13 @@ TEST_CASE("a guest that drops out of the game comes back to its own seat and id 
   CHECK(leo.link()->localPlayer() == 3);
   // Back with the same code: its seat key asks for its seat, and it gets player 1 again.
   REQUIRE(ana.join("TEST"));
-  CHECK(ana.returning());
+  CHECK(ana.seating().returning());
   room.run(20);
   REQUIRE(ana.connected());
   CHECK(ana.link()->localPlayer() == 1);
   CHECK(ana.link()->seatKey() == key);
-  CHECK(room.host->held().empty());
-  CHECK(room.host->guests().size() == 3);
+  CHECK(room.host->seating().held().empty());
+  CHECK(room.host->seating().guests().size() == 3);
 }
 
 TEST_CASE("a player coming back without its seat key (another machine) joins as a new player") {
@@ -551,16 +551,16 @@ TEST_CASE("a player coming back without its seat key (another machine) joins as 
   room.start();
   room.guests[1]->close();
   room.run(5);
-  CHECK(room.host->held() == std::vector<dwe::game::coop::PlayerId>{2});
+  CHECK(room.host->seating().held() == std::vector<dwe::game::coop::PlayerId>{2});
   // A new connection (no seat key) with the same profile name: the name alone gives no seat back,
   // so another player called the same cannot take it.
   CoopConnection& again = room.add("Guest2");
   REQUIRE(again.join("TEST"));
-  CHECK_FALSE(again.returning());
+  CHECK_FALSE(again.seating().returning());
   room.run(20);
   REQUIRE(again.connected());
   CHECK(again.link()->localPlayer() == 3);
-  CHECK(room.host->held() == std::vector<dwe::game::coop::PlayerId>{2});
+  CHECK(room.host->seating().held() == std::vector<dwe::game::coop::PlayerId>{2});
 }
 
 TEST_CASE("a restarted guest gets into a full room at once: the held seat is never full (#444)") {
@@ -568,35 +568,35 @@ TEST_CASE("a restarted guest gets into a full room at once: the held seat is nev
   room.start();
   room.guests[0]->close();
   room.run(5);
-  REQUIRE(room.host->held() == std::vector<dwe::game::coop::PlayerId>{1});
+  REQUIRE(room.host->seating().held() == std::vector<dwe::game::coop::PlayerId>{1});
   CoopConnection& again = room.add("Guest1");
   REQUIRE(again.join("TEST"));
   room.run(20);
   REQUIRE(again.connected());
   CHECK(again.link()->localPlayer() == 1);
-  CHECK(room.host->held().empty());
-  CHECK(room.host->guests().size() == 3);
+  CHECK(room.host->seating().held().empty());
+  CHECK(room.host->seating().guests().size() == 3);
 }
 
 TEST_CASE("a guest's seat ticket survives a restart and takes it back to its seat (#444)") {
   PlayRoom room{2};
   room.start();
   CoopConnection& ana = *room.guests[0];
-  REQUIRE(ana.seatTicket().has_value());
-  const std::string kept = seatTicketText(ana.seatTicket().value_or(CoopConnection::SeatTicket{}));
+  REQUIRE(ana.player().seatTicket().has_value());
+  const std::string kept = seatTicketText(ana.player().seatTicket().value_or(CoopSeatTicket{}));
   ana.close();
   room.run(5);
   CoopConnection& again = room.add("Guest1");
   const auto ticket = parseSeatTicket(kept);
   REQUIRE(ticket.has_value());
-  CHECK(ticket == ana.seatTicket());
-  again.restoreSeatTicket(ticket.value_or(CoopConnection::SeatTicket{}));
+  CHECK(ticket == ana.player().seatTicket());
+  again.player().restoreSeatTicket(ticket.value_or(CoopSeatTicket{}));
   REQUIRE(again.join("TEST"));
-  CHECK(again.returning());
+  CHECK(again.seating().returning());
   room.run(20);
   REQUIRE(again.connected());
   CHECK(again.link()->localPlayer() == 1);
-  CHECK(room.host->held().empty());
+  CHECK(room.host->seating().held().empty());
   CHECK_FALSE(parseSeatTicket("TEST").has_value());
   CHECK_FALSE(parseSeatTicket("TEST:zz").has_value());
   CHECK_FALSE(parseSeatTicket(":12").has_value());
@@ -620,8 +620,8 @@ TEST_CASE("a guest back with its seat key before the host saw it drop takes its 
   CHECK(back.seatKey() == key);
   // The old link was told to go, and the seat is not held for anyone else.
   CHECK(ana.link()->phase() != dwe::game::coop::LinkPhase::Ready);
-  CHECK(room.host->held().empty());
-  const auto in = room.host->guests();
+  CHECK(room.host->seating().held().empty());
+  const auto in = room.host->seating().guests();
   REQUIRE(in.size() == 2);
   CHECK(std::ranges::count(in, dwe::game::coop::PlayerId{1}, &CoopConnection::Guest::id) == 1);
 }
@@ -629,7 +629,7 @@ TEST_CASE("a guest back with its seat key before the host saw it drop takes its 
 TEST_CASE("a game closed to new players turns them away and still lets its own come back") {
   PlayRoom room{1, true};
   room.start();
-  room.host->setOpenToNewPlayers(false);
+  room.host->phase().setOpenToNewPlayers(false);
   room.run(5);
   CoopConnection& stranger = room.add("Leo");
   REQUIRE(stranger.join("TEST"));
@@ -648,7 +648,7 @@ TEST_CASE("a game closed to new players turns them away and still lets its own c
 TEST_CASE("a host tells the server its guests again once a seat ends without a guest getting in") {
   PlayRoom room{1, true};
   room.start();
-  room.host->setOpenToNewPlayers(false);
+  room.host->phase().setOpenToNewPlayers(false);
   room.run(5);
   CoopConnection& stranger = room.add("Leo");
   REQUIRE(stranger.join("TEST"));
@@ -673,9 +673,9 @@ TEST_CASE("a seat held past the grace is free again, and a room of two still clo
   room.start();
   room.guests[0]->close();
   room.run(5);
-  CHECK(room.host->held().size() == 1);
+  CHECK(room.host->seating().held().size() == 1);
   room.run(static_cast<std::uint32_t>(CoopRejoinGrace.count() / 1000) + 2, dwe::net::Millis{1000});
-  CHECK(room.host->held().empty());
+  CHECK(room.host->seating().held().empty());
   CHECK(room.host->view() == CoopConnection::View::Hosting);
 
   // A room of two (no seats to open) still ends once its game started and its guest went.
@@ -696,12 +696,12 @@ TEST_CASE("a seat held past the grace is free again, and a room of two still clo
     guest.tick(network.now());
   }
   REQUIRE(two.connected());
-  two.markRoomPlaying();
+  two.phase().markRoomPlaying();
   guest.close();
   for (int tick = 0; tick < 5; ++tick) {
     network.advance(dwe::net::Millis{10});
     two.tick(network.now());
   }
   CHECK(two.view() == CoopConnection::View::Error);
-  CHECK(two.held().empty());
+  CHECK(two.seating().held().empty());
 }

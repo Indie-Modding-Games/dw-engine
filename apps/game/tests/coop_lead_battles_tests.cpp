@@ -11,9 +11,9 @@
 #include <variant>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_lead_battles.hpp"
-#include "coop_world.hpp"
+#include "coop/battle_view/CoopLeadBattles.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

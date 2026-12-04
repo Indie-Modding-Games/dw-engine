@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "battle_trigger.hpp"
 #include "field_scene.hpp"
 #include "messages.hpp"

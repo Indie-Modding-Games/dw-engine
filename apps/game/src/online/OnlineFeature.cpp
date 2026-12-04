@@ -7,12 +7,12 @@
 #include <memory>
 #include <utility>
 
-#include "coop_screen.hpp"
+#include "coop/lobby/CoopScreen.hpp"
 #include "dev_tools.hpp"
-#include "online_coop_room.hpp"
-#include "online_profile.hpp"
-#include "online_rooms.hpp"
-#include "online_signal_directory.hpp"
+#include "online/rooms/OnlineCoopRoom.hpp"
+#include "online/rooms/OnlineProfile.hpp"
+#include "online/rooms/OnlineRooms.hpp"
+#include "online/rooms/OnlineSignalDirectory.hpp"
 
 namespace dwe::app {
 namespace {
@@ -26,7 +26,8 @@ std::unique_ptr<OnlineFeature> OnlineFeature::create(const OnlineDeps& deps) {
   auto sampleBackend = std::make_unique<SampleRoomBackend>(*sampleDirectory, SampleConnectSeconds);
   auto rooms = std::make_unique<OnlineRooms>(OnlineRooms::Desc{
       .directory = std::make_unique<SignalRoomDirectory>(coopSignalServer(deps.files, deps.options),
-                                                         net::openWebSocket, deps.lobby.compat()),
+                                                         net::openWebSocket,
+                                                         deps.lobby.connection().player().compat()),
       .backend = std::make_unique<CoopRoomBackend>(deps.lobby),
       .sampleDirectory = std::move(sampleDirectory),
       .sampleBackend = std::move(sampleBackend),

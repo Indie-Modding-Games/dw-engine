@@ -8,8 +8,8 @@
 #include <utility>
 #include <variant>
 
-#include "coop_battle_view.hpp"
-#include "coop_battles.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
+#include "coop/battles/BattleSpoils.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
 namespace dwe::app::test {
