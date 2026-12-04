@@ -156,9 +156,7 @@ impl Parser {
 
     /// `name = value`, or a call.
     fn assign_or_call(&mut self) -> Result<StmtKind> {
-        if matches!(&self.peek().kind, TokenKind::Name(name) if !is_keyword(name))
-            && matches!(self.peek_at(1).kind, TokenKind::Symbol("="))
-        {
+        if self.is_name_assign() {
             let name = self.identifier()?;
             self.next();
             let value = self.expr()?;

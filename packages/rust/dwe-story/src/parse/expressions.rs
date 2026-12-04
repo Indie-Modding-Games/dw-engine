@@ -132,9 +132,7 @@ impl Parser {
                 self.expect_symbol("]")?;
                 self.expect_symbol("=")?;
                 fields.push(TableField::Keyed(key, self.expr()?));
-            } else if matches!(&self.peek().kind, TokenKind::Name(name) if !is_keyword(name))
-                && matches!(self.peek_at(1).kind, TokenKind::Symbol("="))
-            {
+            } else if self.is_name_assign() {
                 let name = self.identifier()?;
                 self.next();
                 fields.push(TableField::Named(name, self.expr()?));

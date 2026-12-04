@@ -49,6 +49,19 @@ fn target<'a>(vfs: &'a Vfs, id: &str) -> &'a MountedPack {
     vfs.packs().iter().find(|pack| pack.id() == id).unwrap()
 }
 
+/// Plans saving the draft of script 900 into the pack `mine`, with no texts.
+fn save_in_mine(vfs: &Vfs, patches: &StoryPatches, draft: ScriptDraft) -> StorySavePlan {
+    let scripts = BTreeMap::from([(900, draft)]);
+    plan_story_save(
+        vfs,
+        patches,
+        target(vfs, "mine"),
+        &scripts,
+        &BTreeMap::new(),
+        "",
+    )
+}
+
 /// Takes section 0x51 of the module into the patch and gives its line another key.
 fn edited(patches: &StoryPatches, vfs: &Vfs) -> ScriptDraft {
     let base = starting_patch(patches, "mine", 900);
@@ -154,15 +167,7 @@ fn merges_with_a_patch_that_changed_since() {
     );
     let vfs = packs.mount(&["base", "mine"]);
     let patches = StoryPatches::load(&vfs);
-    let scripts = BTreeMap::from([(900, draft)]);
-    let plan = plan_story_save(
-        &vfs,
-        &patches,
-        target(&vfs, "mine"),
-        &scripts,
-        &BTreeMap::new(),
-        "",
-    );
+    let plan = save_in_mine(&vfs, &patches, draft);
     assert!(plan.problems.is_empty(), "{:?}", plan.problems);
     let patch = plan.changes[0].text.as_deref().unwrap();
     assert!(patch.contains("[0x0051] = function(original)"));
@@ -185,15 +190,7 @@ fn warns_of_a_higher_patch_and_notes_warps() {
     let mut warp = crate::edit::new_command(crate::commands::command("warp_to").unwrap());
     call_of_mut(&mut warp).unwrap().1[0] = Expr::Number(3);
     insert(body, &StmtPath::top(3), warp);
-    let scripts = BTreeMap::from([(900, draft)]);
-    let plan = plan_story_save(
-        &vfs,
-        &patches,
-        target(&vfs, "mine"),
-        &scripts,
-        &BTreeMap::new(),
-        "",
-    );
+    let plan = save_in_mine(&vfs, &patches, draft);
     assert!(!plan.has_errors());
     assert!(
         matches!(&plan.problems[..], [StoryProblem::Warning(text)] if text.contains("top:story/patches/top_900"))
@@ -213,15 +210,7 @@ fn a_patch_without_sections_is_removed() {
     let base = starting_patch(&patches, "mine", 900);
     let mut file = base.clone();
     file.remove_section(0x52);
-    let scripts = BTreeMap::from([(900, ScriptDraft { file, base })]);
-    let plan = plan_story_save(
-        &vfs,
-        &patches,
-        target(&vfs, "mine"),
-        &scripts,
-        &BTreeMap::new(),
-        "",
-    );
+    let plan = save_in_mine(&vfs, &patches, ScriptDraft { file, base });
     assert_eq!(plan.changes.len(), 1);
     assert_eq!(plan.changes[0].text, None);
 }

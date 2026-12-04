@@ -52,17 +52,30 @@ impl Walker<'_, '_> {
         self.poses.insert(track, to);
     }
 
-    pub(super) fn turn(&mut self, order: &Order, yaw: Option<f32>) {
+    /// The actor the order moves, its slot taken; an order without one runs on the story track.
+    fn actor_track(&mut self, order: &Order) -> Option<(i64, Track)> {
         let Some(who) = order.arg(0) else {
             self.push(order.cue(Track::Story, 0, Hold::Runs));
-            return;
+            return None;
         };
         let track = Track::Actor(who);
         self.take_slot(track);
+        Some((who, track))
+    }
+
+    /// A one-frame cue for a move whose target is not known.
+    fn push_unknown(&mut self, order: &Order, track: Track) {
+        let mut unknown = order.cue(track, 1, Hold::Runs);
+        unknown.estimated = true;
+        self.push(unknown);
+    }
+
+    pub(super) fn turn(&mut self, order: &Order, yaw: Option<f32>) {
+        let Some((_, track)) = self.actor_track(order) else {
+            return;
+        };
         let Some(yaw) = yaw else {
-            let mut unknown = order.cue(track, 1, Hold::Runs);
-            unknown.estimated = true;
-            self.push(unknown);
+            self.push_unknown(order, track);
             return;
         };
         let from = self.poses.get(&track).copied();
@@ -81,17 +94,12 @@ impl Walker<'_, '_> {
     }
 
     pub(super) fn go(&mut self, order: &Order, to: Option<Vec3>, pace: Pace, camera: bool) {
-        let Some(who) = order.arg(0) else {
-            self.push(order.cue(Track::Story, 0, Hold::Runs));
+        let Some((who, track)) = self.actor_track(order) else {
             return;
         };
-        let track = Track::Actor(who);
-        self.take_slot(track);
         let from = self.position(track);
         let (Some(from), Some(to)) = (from, to) else {
-            let mut unknown = order.cue(track, 1, Hold::Runs);
-            unknown.estimated = true;
-            self.push(unknown);
+            self.push_unknown(order, track);
             return;
         };
         let to = Vec3::new(to.x, from.y, to.z);

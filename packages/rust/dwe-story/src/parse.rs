@@ -85,6 +85,12 @@ impl Parser {
         matches!(&self.peek().kind, TokenKind::Symbol(s) if *s == symbol)
     }
 
+    /// `name =` ahead: an assignment, or a named table field.
+    fn is_name_assign(&self) -> bool {
+        matches!(&self.peek().kind, TokenKind::Name(name) if !is_keyword(name))
+            && matches!(self.peek_at(1).kind, TokenKind::Symbol("="))
+    }
+
     fn accept_name(&mut self, name: &str) -> bool {
         let found = self.is_name(name);
         if found {
