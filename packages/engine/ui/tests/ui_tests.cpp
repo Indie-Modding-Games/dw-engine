@@ -3049,7 +3049,7 @@ TEST_CASE("the engine's Lua API is the one its contract declares, no more and no
     bound.emplace(std::string_view{part});
   }
   // The methods and properties of elements and events (scripting.cpp's usertypes) and the
-  // handlers the UI calls (ui.cpp).
+  // handlers the UI calls (every source but the contract's own).
   const auto readSource = [](std::string_view file) {
     std::ifstream stream{std::filesystem::path{DWE_UI_SOURCE_DIR} / file, std::ios::binary};
     REQUIRE(stream.good());
@@ -3078,11 +3078,20 @@ TEST_CASE("the engine's Lua API is the one its contract declares, no more and no
           std::format("{}{}{}", types[type].second, property ? "." : ":", (*found)[1].str()));
     }
   }
-  const std::string uiSource = readSource("ui.cpp");
   const std::regex handler{R"re("(on_[a-z_]+)")re"};
-  for (std::sregex_iterator found{uiSource.begin(), uiSource.end(), handler};
-       found != std::sregex_iterator{}; ++found) {
-    bound.emplace((*found)[1].str());
+  for (const auto& entry :
+       std::filesystem::recursive_directory_iterator{std::filesystem::path{DWE_UI_SOURCE_DIR}}) {
+    const std::filesystem::path relative =
+        entry.path().lexically_relative(std::filesystem::path{DWE_UI_SOURCE_DIR});
+    const bool code = entry.path().extension() == ".cpp" || entry.path().extension() == ".hpp";
+    if (!code || relative == "ui_contract.cpp") {
+      continue;
+    }
+    const std::string source = readSource(relative.generic_string());
+    for (std::sregex_iterator found{source.begin(), source.end(), handler};
+         found != std::sregex_iterator{}; ++found) {
+      bound.emplace((*found)[1].str());
+    }
   }
   for (const std::string& name : bound) {
     CHECK_MESSAGE(declared.contains(name),

@@ -1,0 +1,56 @@
+#pragma once
+
+#include <dwe/assets/image.hpp>
+#include <dwe/script/script_vm.hpp>
+#include <dwe/ui/ui.hpp>
+
+#include <RmlUi/Core/Context.h>
+
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <string_view>
+
+#include "code_trust.hpp"
+#include "fonts/UiFonts.hpp"
+#include "original_box.hpp"
+#include "render_bridge.hpp"
+#include "rml_interfaces.hpp"
+#include "scripting.hpp"
+
+namespace dwe::ui {
+
+// The name of the RmlUi context the documents live in.
+inline constexpr std::string_view UiContextName = "dwe";
+
+// RmlUi and what the UI installs in it: the clock, the files (judged by the code trust), the
+// textures and their sources, the documents' Lua, the fonts, the original look's box border
+// (`decorator: original-box`, which outlives Rml::Shutdown as the font engine does) and the
+// context the documents live in.
+struct RmlRuntime {
+  RmlRuntime(const UiDesc& desc, std::unique_ptr<script::ScriptVm> scripts)
+      : vm{std::move(scripts)}, system{desc.clock}, trust{*desc.files}, files{*desc.files, trust},
+        sources{*desc.files}, render{sources, desc.renderer} {}
+
+  // Installs the interfaces, starts RmlUi and registers the original box's decorator.
+  [[nodiscard]] core::Result<void> start();
+  // Gives an image the app made a new source, in place of the one it had (Ui::setGeneratedImage).
+  std::string setGeneratedImage(std::string_view name, assets::Image image);
+
+  std::unique_ptr<script::ScriptVm> vm;
+  SystemInterface system;
+  CodeTrust trust;
+  FileInterface files;
+  TextureSources sources;
+  RenderBridge render;
+  std::unique_ptr<Scripting> scripting;
+  UiFonts fonts;
+  std::unique_ptr<OriginalBoxInstancer> originalBox;
+  Rml::Context* context = nullptr;
+  // The images the app made: the source each name shows now.
+  std::map<std::string, std::string, std::less<>> appImages;
+  int appImageGeneration = 0;
+};
+
+} // namespace dwe::ui

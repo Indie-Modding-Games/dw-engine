@@ -1,0 +1,157 @@
+#include "fonts/UiFonts.hpp"
+
+#include <dwe/assets/image.hpp>
+#include <dwe/core/log.hpp>
+#include <dwe/core/message.hpp>
+#include <dwe/ui/bitmap_font.hpp>
+
+#include <RmlUi/Core/Core.h>
+
+#include <cstddef>
+#include <format>
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "messages.hpp"
+
+namespace dwe::ui {
+namespace {
+
+std::string_view textOf(std::span<const std::byte> bytes) {
+  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+}
+
+core::Result<std::vector<FallbackChain>> loadFontFallbacks(const assets::VirtualFileSystem& files) {
+  auto id = assets::AssetId::parse(FontFallbacksAsset);
+  if (!id || files.resolve(*id) == nullptr) {
+    return std::vector<FallbackChain>{};
+  }
+  auto bytes = files.read(*id);
+  if (!bytes) {
+    return std::unexpected{bytes.error()};
+  }
+  return parseFontFallbacks(textOf(*bytes));
+}
+
+core::Result<BitmapFont> loadBitmapFont(const assets::VirtualFileSystem& files,
+                                        const OriginalLook& look) {
+  auto atlasId = assets::AssetId::parse(look.atlas);
+  auto metaId = assets::AssetId::parse(look.meta);
+  if (!atlasId) {
+    return std::unexpected{atlasId.error()};
+  }
+  if (!metaId) {
+    return std::unexpected{metaId.error()};
+  }
+  auto png = files.read(*atlasId);
+  if (!png) {
+    return std::unexpected{png.error()};
+  }
+  auto atlas = assets::decodePng(*png);
+  if (!atlas) {
+    return std::unexpected{atlas.error()};
+  }
+  auto meta = files.read(*metaId);
+  if (!meta) {
+    return std::unexpected{meta.error()};
+  }
+  return BitmapFont::parse(textOf(*meta), std::move(*atlas), look.baseline);
+}
+
+core::Result<OriginalLook> loadOriginalLook(const assets::VirtualFileSystem& files,
+                                            const assets::AssetId& id) {
+  auto bytes = files.read(id);
+  if (!bytes) {
+    return std::unexpected{bytes.error()};
+  }
+  return parseOriginalLook(textOf(*bytes));
+}
+
+} // namespace
+
+core::Result<void> UiFonts::loadFaces(const assets::VirtualFileSystem& files) {
+  int loaded = 0;
+  for (const assets::AssetId& id : files.ids()) {
+    if (!id.str().starts_with("ui/fonts/")) {
+      continue;
+    }
+    const assets::AssetSource* source = files.resolve(id);
+    const std::string extension = source->file.extension().string();
+    if (extension != ".ttf" && extension != ".otf") {
+      continue;
+    }
+    if (!Rml::LoadFontFace(id.str() + extension)) {
+      return core::fail(std::format("could not load the font {}", id.str()));
+    }
+    ++loaded;
+  }
+  if (loaded == 0) {
+    return core::fail("no fonts under ui/fonts/ in the packs");
+  }
+  return {};
+}
+
+core::Result<void> UiFonts::install(const assets::VirtualFileSystem& files, RenderBridge& render) {
+  auto id = assets::AssetId::parse(OriginalLookAsset);
+  if (!id || files.resolve(*id) == nullptr) {
+    core::logWarning("{}", core::formatMessage(messages::OriginalLookMissing, OriginalLookAsset));
+    return {};
+  }
+  auto look = loadOriginalLook(files, *id);
+  if (!look) {
+    return std::unexpected{look.error()};
+  }
+  auto bitmap = loadBitmapFont(files, *look);
+  if (bitmap) {
+    core::logInfo("{}", core::formatMessage(messages::BitmapFontLoaded, look->atlas,
+                                            bitmap->characterCount(), bitmap->cellWidth(),
+                                            bitmap->cellHeight()));
+  } else {
+    core::logWarning("{}", core::formatMessage(messages::BitmapFontUnavailable, look->atlas,
+                                               bitmap.error().message));
+  }
+  engine_ = std::make_unique<FontEngine>(*Rml::GetFontEngineInterface(), std::move(*look),
+                                         bitmap ? std::optional{std::move(*bitmap)} : std::nullopt);
+  auto chains = loadFontFallbacks(files);
+  if (!chains) {
+    return std::unexpected{chains.error()};
+  }
+  engine_->setFallbacks(std::move(*chains));
+  engine_->setBeforeBitmapAtlas([&render] { render.generateNextSharp(); });
+  Rml::SetFontEngineInterface(engine_.get());
+  return {};
+}
+
+void UiFonts::setTextFont(TextFont font) {
+  if (engine_ == nullptr || engine_->textFont() == font) {
+    return;
+  }
+  engine_->setTextFont(font);
+  core::logInfo("{}", core::formatMessage(messages::TextFontChanged, textFontName(font)));
+  // RmlUi asks for the faces again, so every element with the family lays out and draws with the
+  // new font.
+  Rml::ReleaseFontResources();
+}
+
+TextFont UiFonts::textFont() const {
+  return engine_ != nullptr ? engine_->textFont() : TextFont::Modern;
+}
+
+bool UiFonts::covers(std::string_view text) const {
+  return engine_ == nullptr || engine_->covers(text);
+}
+
+void UiFonts::setDpRatio(float ratio) {
+  if (engine_ != nullptr) {
+    engine_->setDpRatio(ratio);
+  }
+}
+
+bool UiFonts::setLanguage(std::string_view language) {
+  return engine_ != nullptr && engine_->setLanguage(language);
+}
+
+} // namespace dwe::ui
