@@ -23,6 +23,7 @@ tampoco debe repartir datos, imágenes ni textos del original; trae solo lo suyo
 | [API de la interfaz](ui-api.md) | Lo que cada pantalla lee del juego y le manda: ajustes, comandos y opciones |
 | [API de historia](story.md) | Los scripts de eventos, sus parches por sección y la capacidad de disparadores y variables |
 | [Editar un mapa](maps.md) y [añadir uno](new-maps.md) | El mapper |
+| [Especies](species.md) | Añadir una especie como una carpeta que el launcher instala desde un zip |
 
 ## Lo que hay que saber antes
 
