@@ -4,10 +4,8 @@
 #include <dwe/assets/file_system.hpp>
 
 #include <filesystem>
-#include <map>
 #include <span>
 #include <string>
-#include <variant>
 #include <vector>
 
 namespace dwe::species {
@@ -27,7 +25,7 @@ struct SpeciesLeftOut {
 // files as they are. The species are the ones load_order.yaml turns on, in its order, or every
 // folder by name when there is none. A folder that does not read, or needs a species that is not
 // there, gives no species and the rest still load (D11).
-class SpeciesPacks final : public assets::FileSystem {
+class SpeciesPacks {
 public:
   explicit SpeciesPacks(std::filesystem::path folder, const SpeciesFolderLimits& limits = {});
 
@@ -36,17 +34,10 @@ public:
   [[nodiscard]] std::span<const SpeciesFolder> species() const { return species_; }
   [[nodiscard]] std::span<const SpeciesLeftOut> leftOut() const { return leftOut_; }
 
-  [[nodiscard]] core::Result<std::vector<std::string>>
-  listFiles(const std::filesystem::path& folder) const override;
-  [[nodiscard]] core::Result<std::vector<std::byte>>
-  readFile(const std::filesystem::path& file) const override;
-  [[nodiscard]] core::Result<std::uint64_t>
-  fileSize(const std::filesystem::path& file) const override;
+  // The packs' files, for the virtual file system: the folders' files are read once, here.
+  [[nodiscard]] const assets::FileSystem& files() const { return files_; }
 
 private:
-  // A file of a pack: text made here, or a species folder's file on disk.
-  using PackFile = std::variant<std::string, std::filesystem::path>;
-
   void readSpecies(std::span<const std::string> ids, const SpeciesFolderLimits& limits);
   void dropMissingDependencies();
   void addPacks();
@@ -58,7 +49,7 @@ private:
   std::vector<std::int32_t> boneCounts_;
   std::vector<SpeciesLeftOut> leftOut_;
   std::vector<std::filesystem::path> packRoots_;
-  std::map<std::string, PackFile, std::less<>> files_;
+  assets::MemoryFileSystem files_;
 };
 
 } // namespace dwe::species

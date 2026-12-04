@@ -240,7 +240,7 @@ void addSpeciesPacks(const species::SpeciesPacks& packs, std::vector<ModCandidat
   for (const std::filesystem::path& root : packs.packRoots()) {
     candidates.push_back(
         ModCandidate{.path = root,
-                     .location = assets::PackLocation{.fileSystem = &packs,
+                     .location = assets::PackLocation{.fileSystem = &packs.files(),
                                                       .root = root,
                                                       .fillsGaps = false,
                                                       .origin = assets::PackOrigin::Mod},

@@ -15,6 +15,10 @@ constexpr std::int32_t FirstLevel = 1;
 constexpr std::int32_t LastLevel = 5;
 constexpr std::size_t MaxMoves = 16;
 
+std::int32_t intOf(assets::YamlReader& reader, const YamlNode& node, std::string_view key) {
+  return reader.integer<std::int32_t>(reader.field(node, key));
+}
+
 std::int32_t optionalInt(assets::YamlReader& reader, const YamlNode& node, std::string_view key,
                          std::int32_t fallback) {
   return reader.optionalInteger<std::int32_t>(node, key).value_or(fallback);
@@ -44,9 +48,7 @@ void readHunger(assets::YamlReader& reader, const YamlNode& node, SpeciesCare& c
 
 void readView(assets::YamlReader& reader, const YamlNode& node, SpeciesCare& care) {
   if (reader.expectKeys(node, "view", {"x", "y", "z"})) {
-    care.view = {reader.integer<std::int32_t>(reader.field(node, "x")),
-                 reader.integer<std::int32_t>(reader.field(node, "y")),
-                 reader.integer<std::int32_t>(reader.field(node, "z"))};
+    care.view = {intOf(reader, node, "x"), intOf(reader, node, "y"), intOf(reader, node, "z")};
   }
 }
 
@@ -100,20 +102,14 @@ std::vector<SpeciesId> readDependencies(assets::YamlReader& reader, const YamlNo
   return dependencies;
 }
 
-} // namespace
-
-core::Result<SpeciesDefinition> parseSpeciesYaml(std::string_view text, std::string_view file) {
-  auto root = core::parseYaml(text);
-  if (!root) {
-    return core::fail(std::format("{}: {}", file, root.error().message));
-  }
-  assets::YamlReader reader;
-  reader.expectKeys(*root, "species", {"format", "id", "level"},
+core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const YamlNode& root,
+                                            std::string_view file) {
+  reader.expectKeys(root, "species", {"format", "id", "level"},
                     {"type", "size", "stats", "care", "moves", "requires"});
-  if (reader.integer<std::int32_t>(reader.field(*root, "format")) != SpeciesFormat && reader.ok()) {
-    reader.fail(*root->find("format"), std::format("this engine reads format {}", SpeciesFormat));
+  if (intOf(reader, root, "format") != SpeciesFormat && reader.ok()) {
+    reader.fail(*root.find("format"), std::format("this engine reads format {}", SpeciesFormat));
   }
-  const std::string idText = reader.text(reader.field(*root, "id"));
+  const std::string idText = reader.text(reader.field(root, "id"));
   if (!reader.ok()) {
     return std::unexpected{reader.error(file)};
   }
@@ -122,45 +118,61 @@ core::Result<SpeciesDefinition> parseSpeciesYaml(std::string_view text, std::str
     return core::fail(std::format("{}: {}", file, id.error().message));
   }
   SpeciesDefinition species{.id = *id};
-  species.level = reader.integer<std::int32_t>(reader.field(*root, "level"));
+  species.level = intOf(reader, root, "level");
   if (reader.ok() && (species.level < FirstLevel || species.level > LastLevel)) {
-    reader.fail(*root->find("level"), "the level goes from 1 (baby) to 5 (ultimate)");
+    reader.fail(*root.find("level"), "the level goes from 1 (baby) to 5 (ultimate)");
   }
-  species.type = optionalInt(reader, *root, "type", 0);
-  if (const YamlNode* size = root->find("size");
+  species.type = optionalInt(reader, root, "type", 0);
+  if (const YamlNode* size = root.find("size");
       size != nullptr && reader.expectKeys(*size, "size", {"radius", "height"})) {
-    species.radius = reader.integer<std::int32_t>(reader.field(*size, "radius"));
-    species.height = reader.integer<std::int32_t>(reader.field(*size, "height"));
+    species.radius = intOf(reader, *size, "radius");
+    species.height = intOf(reader, *size, "height");
   }
-  if (const YamlNode* stats = root->find("stats")) {
+  if (const YamlNode* stats = root.find("stats")) {
     species.stats = readStats(reader, *stats);
   }
-  if (const YamlNode* care = root->find("care")) {
+  if (const YamlNode* care = root.find("care")) {
     species.care = readCare(reader, *care);
   }
-  species.moves = readTexts(reader, root->find("moves"), "moves");
+  species.moves = readTexts(reader, root.find("moves"), "moves");
   if (species.moves.size() > MaxMoves) {
-    reader.fail(*root->find("moves"), "at most 16 moves for now");
+    reader.fail(*root.find("moves"), "at most 16 moves for now");
   }
-  species.dependencies = readDependencies(reader, *root);
-  return reader.finish(std::move(species), file);
+  species.dependencies = readDependencies(reader, root);
+  return species;
 }
 
-core::Result<SpeciesText> parseTextYaml(std::string_view text, std::string_view file) {
+} // namespace
+
+core::Result<core::YamlNode> parseFolderYaml(std::string_view text, std::string_view file) {
   auto root = core::parseYaml(text);
   if (!root) {
     return core::fail(std::format("{}: {}", file, root.error().message));
   }
-  assets::YamlReader reader;
-  reader.expectKeys(*root, "text", {"name"}, {"description"});
-  SpeciesText read{.name = reader.text(reader.field(*root, "name")), .description = {}};
-  if (const YamlNode* description = root->find("description")) {
-    read.description = reader.text(*description);
-  }
-  if (reader.ok() && read.name.empty()) {
-    reader.fail(*root, "the name is empty");
-  }
-  return reader.finish(std::move(read), file);
+  return root;
+}
+
+core::Result<SpeciesDefinition> parseSpeciesYaml(std::string_view text, std::string_view file) {
+  return readFolderYaml<SpeciesDefinition>(text, file,
+                                           [&](assets::YamlReader& reader, const YamlNode& root) {
+                                             return readSpecies(reader, root, file);
+                                           });
+}
+
+core::Result<SpeciesText> parseTextYaml(std::string_view text, std::string_view file) {
+  return readFolderYaml<SpeciesText>(
+      text, file,
+      [](assets::YamlReader& reader, const YamlNode& root) -> core::Result<SpeciesText> {
+        reader.expectKeys(root, "text", {"name"}, {"description"});
+        SpeciesText read{.name = reader.text(reader.field(root, "name")), .description = {}};
+        if (const YamlNode* description = root.find("description")) {
+          read.description = reader.text(*description);
+        }
+        if (reader.ok() && read.name.empty()) {
+          reader.fail(root, "the name is empty");
+        }
+        return read;
+      });
 }
 
 } // namespace dwe::species

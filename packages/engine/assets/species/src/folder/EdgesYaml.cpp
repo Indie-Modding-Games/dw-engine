@@ -101,36 +101,34 @@ void readSide(assets::YamlReader& reader, const YamlNode& list, const SpeciesId&
 
 core::Result<std::vector<SpeciesEdge>> parseEdgesYaml(std::string_view text, const SpeciesId& owner,
                                                       std::string_view file) {
-  auto root = core::parseYaml(text);
-  if (!root) {
-    return core::fail(std::format("{}: {}", file, root.error().message));
-  }
-  assets::YamlReader reader;
-  std::vector<SpeciesEdge> edges;
-  if (reader.expectKeys(*root, "evolution", {}, {"from", "to"})) {
-    if (const YamlNode* from = root->find("from")) {
-      readSide(reader, *from, owner, true, edges);
-    }
-    if (const YamlNode* to = root->find("to")) {
-      readSide(reader, *to, owner, false, edges);
-    }
-  }
-  return reader.finish(std::move(edges), file);
+  return readFolderYaml<std::vector<SpeciesEdge>>(
+      text, file,
+      [&](assets::YamlReader& reader,
+          const YamlNode& root) -> core::Result<std::vector<SpeciesEdge>> {
+        std::vector<SpeciesEdge> edges;
+        if (reader.expectKeys(root, "evolution", {}, {"from", "to"})) {
+          if (const YamlNode* from = root.find("from")) {
+            readSide(reader, *from, owner, true, edges);
+          }
+          if (const YamlNode* to = root.find("to")) {
+            readSide(reader, *to, owner, false, edges);
+          }
+        }
+        return edges;
+      });
 }
 
 core::Result<ChartHint> parseChartYaml(std::string_view text, std::string_view file) {
-  auto root = core::parseYaml(text);
-  if (!root) {
-    return core::fail(std::format("{}: {}", file, root.error().message));
-  }
-  assets::YamlReader reader;
-  ChartHint hint;
-  if (reader.expectKeys(*root, "chart", {}, {"near"})) {
-    if (const YamlNode* near = root->find("near")) {
-      hint.near = referenceOf(reader, *near);
-    }
-  }
-  return reader.finish(std::move(hint), file);
+  return readFolderYaml<ChartHint>(
+      text, file, [](assets::YamlReader& reader, const YamlNode& root) -> core::Result<ChartHint> {
+        ChartHint hint;
+        if (reader.expectKeys(root, "chart", {}, {"near"})) {
+          if (const YamlNode* near = root.find("near")) {
+            hint.near = referenceOf(reader, *near);
+          }
+        }
+        return hint;
+      });
 }
 
 } // namespace dwe::species

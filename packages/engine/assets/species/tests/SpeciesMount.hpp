@@ -12,22 +12,17 @@
 
 namespace dwe::species::test {
 
+// A made-up row of data/digimon, in flow style.
 inline std::string baseRow(std::string_view id, int index, int level) {
-  return std::format(R"(- id: "{}"
-  index: {}
-  name: "Made-up {}"
-  file_name: null
-  bone_count: 1
-  radius: 100
-  height: 200
-  type: 0
-  level: {}
-  special: [null, null, null]
-  drop_item: null
-  drop_chance: 0
-  moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-)",
-                     id, index, id, level);
+  std::string moves;
+  for (int slot = 0; slot < 16; ++slot) {
+    moves += slot == 0 ? "null" : ", null";
+  }
+  return std::format("- {{id: \"{0}\", index: {1}, name: \"Made-up {0}\", file_name: null, "
+                     "bone_count: 1, radius: 100, height: 200, type: 0, level: {2}, "
+                     "special: [null, null, null], drop_item: null, drop_chance: 0, "
+                     "moves: [{3}]}}\n",
+                     id, index, level, moves);
 }
 
 inline std::string manifest(std::string_view id) {
@@ -48,7 +43,7 @@ struct SpeciesMount {
         {.fileSystem = &memory, .root = "base", .origin = assets::PackOrigin::Engine},
         {.fileSystem = &memory, .root = "game", .origin = assets::PackOrigin::Engine}};
     for (const std::filesystem::path& root : packs->packRoots()) {
-      locations.push_back({.fileSystem = packs.get(), .root = root});
+      locations.push_back({.fileSystem = &packs->files(), .root = root});
     }
     auto mounted = assets::VirtualFileSystem::mount(locations);
     if (!mounted) {
