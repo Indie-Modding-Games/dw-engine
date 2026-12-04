@@ -108,8 +108,9 @@ ActionMap defaultActionMap() {
   map.bind(actions::BattleSpeed,
            GamepadAxisBinding{.axis = GamepadAxis::RightTrigger, .direction = 1.0F});
 
-  // The rules of the minigame on screen (a dwe improvement; apps/game shop_job/job/ShopJobRulesPanel.hpp):
-  // H, and the pad's left trigger, which the field leaves without a use. F1 is the console's.
+  // The rules of the minigame on screen (a dwe improvement; apps/game
+  // shop_job/job/ShopJobRulesPanel.hpp): H, and the pad's left trigger, which the field leaves
+  // without a use. F1 is the console's.
   map.bind(actions::Help, KeyBinding{keys::H});
   map.bind(actions::Help, GamepadAxisBinding{.axis = GamepadAxis::LeftTrigger, .direction = 1.0F});
 
