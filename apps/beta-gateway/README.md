@@ -1,5 +1,25 @@
 # Closed beta gateway
 
+A Cloudflare Worker between the launcher and the repository's releases: the launcher sends the beta key built into it,
+and the gateway answers with the release listing and short-lived download links read with a read-only GitHub token.
+A light barrier, not a secret. One JavaScript file with no dependencies.
+
+## Public files
+
+- `worker.js`: the Worker: the key check, the release routes and the rewritten `latest.json`
+- `worker.test.js`: its tests under node
+- `dev/serve.js`: the Worker under node for the launcher's end-to-end test
+
+## Diagram
+
+```
+launcher ──(Authorization: Bearer <beta key>)──► gateway ──(read-only token)──► GitHub API
+    ▲                                                │
+    └──── 302 to a signed, short-lived link ◄────────┘   (the packages do not go through the Worker)
+```
+
+## Why it exists
+
 A Cloudflare Worker (`worker.js`, a single JavaScript file with no dependencies) between the launcher and the
 repository's releases. The repository has been public since 2026-11-05, but the launcher still talks only to the
 gateway: it is the release server compiled into it. Whoever tests the beta only needs the launcher: the **beta key**,
@@ -9,12 +29,6 @@ the launcher itself; without it, nothing.
 
 **It is a light barrier, not a secret.** The repository and its releases are public, and the key is in the program
 that is handed out: whoever has the launcher can extract it. It only stops the gateway from answering anyone.
-
-```
-launcher ──(Authorization: Bearer <beta key>)──► gateway ──(read-only token)──► GitHub API
-    ▲                                                │
-    └──── 302 to a signed, short-lived link ◄────────┘   (the packages do not go through the Worker)
-```
 
 ## What it does
 
