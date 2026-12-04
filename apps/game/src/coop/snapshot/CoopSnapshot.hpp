@@ -1,5 +1,6 @@
 #pragma once
 
+#include <dwe/game/coop/authority.hpp>
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/field.hpp>
 
@@ -22,6 +23,9 @@ struct CoopSceneClips {
 [[nodiscard]] std::optional<game::coop::ActionClip>
 coopActionOf(std::optional<game::field::PlayedClip> scripted,
              std::optional<game::field::PlayedClip> scene);
+
+// Where a player's held partner stands, on the player's map. The pose's teleports stay 0.
+[[nodiscard]] game::coop::PlayerPose heldPartnerPose(const game::coop::PlayerState& state);
 
 [[nodiscard]] core::Result<game::coop::EntityState>
 toCoopEntityState(std::uint16_t networkId, game::coop::PlayerId owner, game::coop::EntityRole role,

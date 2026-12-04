@@ -5,6 +5,8 @@
 #include <numbers>
 #include <utility>
 
+#include "coop/world/CoopWorldState.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -32,20 +34,13 @@ coop::Motion coopMotionOf(scene::Motion motion) {
   return coop::Motion::Idle;
 }
 
-std::int32_t clampedCoordinate(float value) {
-  const float bounded =
-      std::clamp(std::isfinite(value) ? value : 0.0F, -static_cast<float>(coop::MaxWorldCoordinate),
-                 static_cast<float>(coop::MaxWorldCoordinate));
-  return static_cast<std::int32_t>(std::lround(bounded));
-}
-
 } // namespace
 
 coop::PlayerPose coopPoseOf(std::string mapId, const game::field::CharacterState& state) {
   return {.mapId = std::move(mapId),
-          .x = clampedCoordinate(state.position.x),
-          .y = clampedCoordinate(state.position.y),
-          .z = clampedCoordinate(state.position.z),
+          .x = coopWireCoordinate(state.position.x),
+          .y = coopWireCoordinate(state.position.y),
+          .z = coopWireCoordinate(state.position.z),
           .yaw = yawUnitsOf(state.yaw),
           .motion = coopMotionOf(state.motion),
           .teleports = static_cast<std::uint8_t>(state.placements % coop::TeleportWrap)};

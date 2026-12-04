@@ -71,6 +71,8 @@ struct RoomView {
 
 // A room that could not be opened or joined, and why.
 [[nodiscard]] RoomView closedRoom(std::string code, std::string error);
+// A room this game just opened as its host, the host its only member.
+[[nodiscard]] RoomView hostedRoom(std::string code, bool listed, int capacity);
 
 // Opens, joins and runs the room. The co-op connection is one today (CoopScreen); the room state
 // messages of the network side (#292) will carry the members, their names and the mode.

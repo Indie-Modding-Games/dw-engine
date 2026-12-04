@@ -16,13 +16,6 @@ namespace {
 
 namespace coop = game::coop;
 
-std::int32_t wireCoordinate(float value) {
-  const float bounded =
-      std::clamp(std::isfinite(value) ? value : 0.0F, -static_cast<float>(coop::MaxWorldCoordinate),
-                 static_cast<float>(coop::MaxWorldCoordinate));
-  return static_cast<std::int32_t>(std::lround(bounded));
-}
-
 // The ground's items as the wire names them (ids still 0).
 std::vector<coop::GroundEntry> groundEntries(const CoopWorldView& view) {
   std::vector<coop::GroundEntry> entries;
@@ -45,9 +38,9 @@ std::vector<coop::GroundEntry> groundEntries(const CoopWorldView& view) {
                        .item = id,
                        .column = static_cast<std::int16_t>(item->cell.column),
                        .row = static_cast<std::int16_t>(item->cell.row),
-                       .x = wireCoordinate(item->position.x),
-                       .y = wireCoordinate(item->position.y),
-                       .z = wireCoordinate(item->position.z)});
+                       .x = coopWireCoordinate(item->position.x),
+                       .y = coopWireCoordinate(item->position.y),
+                       .z = coopWireCoordinate(item->position.z)});
   }
   return entries;
 }
@@ -390,6 +383,13 @@ void CoopGroundMirror::show(CoopWorldView& view, bool own) {
   }
   shown_ = std::move(shown);
   shownSerial_ = view.mapSerial;
+}
+
+std::int32_t coopWireCoordinate(float value) {
+  const float bounded =
+      std::clamp(std::isfinite(value) ? value : 0.0F, -static_cast<float>(coop::MaxWorldCoordinate),
+                 static_cast<float>(coop::MaxWorldCoordinate));
+  return static_cast<std::int32_t>(std::lround(bounded));
 }
 
 } // namespace dwe::app

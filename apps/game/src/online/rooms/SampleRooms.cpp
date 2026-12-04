@@ -104,6 +104,37 @@ RoomView closedRoom(std::string code, std::string error) {
           .coopDifficulty = {}};
 }
 
+RoomView hostedRoom(std::string code, bool listed, int capacity) {
+  return {.code = std::move(code),
+          .name = {},
+          .nameKey = {},
+          .isHost = true,
+          .listed = listed,
+          .phase = RoomPhase::Open,
+          .capacity = capacity,
+          .members = {unnamedMember(true, false, true)},
+          .error = {},
+          .canStart = false,
+          .canReady = false,
+          .localReady = false,
+          .mode = {},
+          .inProgress = false,
+          .openToNewPlayers = true,
+          .coopDifficulty = {}};
+}
+
+DirectoryState SampleDirectory::state() const {
+  return state_;
+}
+
+std::span<const RoomListing> SampleDirectory::rooms() const {
+  return rooms_;
+}
+
+std::string_view SampleDirectory::error() const {
+  return {};
+}
+
 void SampleDirectory::refresh(double nowSeconds) {
   askedAt_ = nowSeconds;
   state_ = DirectoryState::Loading;
@@ -120,22 +151,9 @@ void SampleDirectory::tick(double nowSeconds) {
 }
 
 void SampleRoomBackend::host(bool listed, double nowSeconds) {
-  room_ = RoomView{.code = std::string{SampleCode},
-                   .name = {},
-                   .nameKey = "online.sample.my_room",
-                   .isHost = true,
-                   .listed = listed,
-                   .phase = RoomPhase::Open,
-                   .capacity = MaxRoomPlayers,
-                   .members = {unnamedMember(true, false, true)},
-                   .error = {},
-                   .canStart = false,
-                   .canReady = false,
-                   .localReady = false,
-                   .mode = {},
-                   .inProgress = false,
-                   .openToNewPlayers = true,
-                   .coopDifficulty = std::string{SampleCoopDifficulty}};
+  room_ = hostedRoom(std::string{SampleCode}, listed, MaxRoomPlayers);
+  room_->nameKey = "online.sample.my_room";
+  room_->coopDifficulty = std::string{SampleCoopDifficulty};
   openedAt_ = nowSeconds;
   arrive(nowSeconds);
 }

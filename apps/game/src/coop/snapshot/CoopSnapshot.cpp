@@ -177,4 +177,14 @@ game::coop::LeadNpcs makeCoopLeadNpcs(const game::field::Field& field, std::stri
   return npcs;
 }
 
+game::coop::PlayerPose heldPartnerPose(const game::coop::PlayerState& state) {
+  const game::coop::HeldPartner& partner = *state.partner;
+  return {.mapId = state.mapId,
+          .x = partner.x,
+          .y = partner.y,
+          .z = partner.z,
+          .yaw = partner.yaw,
+          .motion = partner.motion};
+}
+
 } // namespace dwe::app

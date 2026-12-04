@@ -24,6 +24,9 @@
 
 namespace dwe::app {
 
+// A world position axis as the wire carries it: rounded and kept within the protocol's bounds.
+[[nodiscard]] std::int32_t coopWireCoordinate(float value);
+
 // One game's shared world as co-op reads and writes it (#357, multiplayer.md "Shared world
 // interactions"): its story, its ground items and chests, and the live map edits its scripts made
 // in the last tick. Built by PlaySession::takeCoopWorld after each tick.

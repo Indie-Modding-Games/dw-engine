@@ -57,6 +57,8 @@ void battleFrame(VersusArenaState& s, const game::battle::Battle& battle,
 void endOnResult(VersusArenaState& s, const game::battle::Battle& battle);
 // The fighter the end camera hangs on: the one that lost.
 [[nodiscard]] std::size_t loserShown(const VersusArenaState& s);
+// Moves the end camera on and takes its view; false while there is none.
+bool tickEndCamera(VersusArenaState& s);
 
 // VersusArenaIntro.cpp: the entrance and the banner.
 [[nodiscard]] bool presenting(const VersusArenaState& s);

@@ -111,13 +111,7 @@ void receive(CoopDuelState& s, std::span<const CoopTradeLink> links) {
 
 void flush(CoopDuelState& s, std::span<const CoopTradeLink> links) {
   const auto send = [&](coop::PlayerId to, const coop::Message& message) {
-    const auto link =
-        std::ranges::find_if(links, [&](const CoopTradeLink& each) { return each.player == to; });
-    if (link == links.end()) {
-      core::logWarning("coop: no link to player {} for a duel message", to);
-    } else if (auto sent = link->bridge->send(message); !sent) {
-      core::logWarning("coop: could not send a duel message: {}", sent.error().message);
-    }
+    sendOverLink(links, to, message, "duel");
   };
   for (const coop::Message& message : std::exchange(s.ownOut, {})) {
     if (s.role == CoopDuelRole::Host) {
@@ -375,6 +369,14 @@ void CoopDuels::reset() {
   s.pressed = false;
   s.wasFighting = false;
   hideDocument(s);
+}
+
+std::optional<CoopDuels::Notice> CoopDuels::takeNotice() {
+  return std::exchange(state_.notice, std::nullopt);
+}
+
+const std::optional<coop::DuelParty>& CoopDuels::party() const {
+  return state_.party;
 }
 
 } // namespace dwe::app

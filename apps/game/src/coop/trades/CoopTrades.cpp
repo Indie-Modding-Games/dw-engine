@@ -195,13 +195,7 @@ void receive(CoopTradeState& s, std::span<const CoopTradeLink> links) {
 
 void flush(CoopTradeState& s, std::span<const CoopTradeLink> links) {
   const auto send = [&](coop::PlayerId to, const coop::Message& message) {
-    const auto link =
-        std::ranges::find_if(links, [&](const CoopTradeLink& each) { return each.player == to; });
-    if (link == links.end()) {
-      core::logWarning("coop: no link to player {} for a trade message", to);
-    } else if (auto sent = link->bridge->send(message); !sent) {
-      core::logWarning("coop: could not send a trade message: {}", sent.error().message);
-    }
+    sendOverLink(links, to, message, "trade");
   };
   for (const coop::Message& message : std::exchange(s.ownOut, {})) {
     if (s.role == CoopTradeRole::Host) {
@@ -323,6 +317,17 @@ void publish(CoopTradeState& s, const PlaySession& play, const CoopTrades::Label
 }
 
 } // namespace
+
+void sendOverLink(std::span<const CoopTradeLink> links, coop::PlayerId to,
+                  const coop::Message& message, std::string_view what) {
+  const auto link =
+      std::ranges::find_if(links, [&](const CoopTradeLink& each) { return each.player == to; });
+  if (link == links.end()) {
+    core::logWarning("coop: no link to player {} for a {} message", to, what);
+  } else if (auto sent = link->bridge->send(message); !sent) {
+    core::logWarning("coop: could not send a {} message: {}", what, sent.error().message);
+  }
+}
 
 void CoopTrades::tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
                       coop::PlayerId self, std::span<const coop::TradePlace> world,
@@ -446,6 +451,14 @@ void CoopTrades::reset() {
   s.invitedNotice.reset();
   s.askPressed = false;
   hideDocument(s);
+}
+
+std::optional<CoopTrades::Notice> CoopTrades::takeNotice() {
+  return std::exchange(state_.notice, std::nullopt);
+}
+
+const std::optional<coop::TradeParty>& CoopTrades::party() const {
+  return state_.party;
 }
 
 } // namespace dwe::app

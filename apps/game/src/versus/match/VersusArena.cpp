@@ -22,6 +22,13 @@ namespace {
 constexpr std::int64_t SystemSoundSlot = 0;
 constexpr double ShowFrameSeconds = 1.0 / 20.0;
 
+// No technique effects and no status marks over the stage.
+void hideBattleOverlays(VersusArenaState& s) {
+  showBattleEffects(*s.world.scene, nullptr, false, s.fight.effectFrames);
+  showBattleStatus(*s.world.scene, nullptr, s.world.desc.species, s.world.enemyNpcs,
+                   &s.world.shotColumns);
+}
+
 } // namespace
 
 void setUp(VersusArenaState& s) {
@@ -70,9 +77,7 @@ bool showFighters(VersusArenaState& s, const game::battle::BattleState& state) {
   }
   if (s.world.drawn[1] != rival) {
     s.world.scene->clearStageFighters();
-    showBattleEffects(*s.world.scene, nullptr, false, s.fight.effectFrames);
-    showBattleStatus(*s.world.scene, nullptr, s.world.desc.species, s.world.enemyNpcs,
-                     &s.world.shotColumns);
+    hideBattleOverlays(s);
     s.world.drawn[1].clear();
     const game::battle::Point at = state.fighters[1].position;
     if (s.world.scene->addStageFighter(VersusRivalFighter, rival,
@@ -151,9 +156,7 @@ void battlesOver(VersusArenaState& s) {
   if (s.world.music) {
     s.world.music->stopSong();
   }
-  showBattleEffects(*s.world.scene, nullptr, false, s.fight.effectFrames);
-  showBattleStatus(*s.world.scene, nullptr, s.world.desc.species, s.world.enemyNpcs,
-                   &s.world.shotColumns);
+  hideBattleOverlays(s);
   s.world.scene->releaseFighters();
   s.world.drawn = {};
   showStage(s, s.show.view);
