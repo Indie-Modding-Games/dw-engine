@@ -259,11 +259,10 @@ void DuelBroker::close(std::uint32_t duel, DuelOutcome outcome, PlayerId by,
 // ---- A player's side ----
 
 std::optional<Message> DuelParty::ask(PlayerId with) {
-  if (with == self_ || state_ || asking_) {
+  if (with == self_ || state_ || ask_.whom()) {
     return std::nullopt;
   }
-  asking_ = with;
-  cancelAsked_ = false;
+  ask_.start(with);
   return DuelAsk{.with = with};
 }
 
@@ -279,8 +278,8 @@ std::optional<Message> DuelParty::cancel() {
   if (state_ && state_->phase == DuelPhase::Asked && side() == 0U) {
     return DuelCancel{.duel = state_->duel};
   }
-  if (asking_ && !state_) {
-    cancelAsked_ = true;
+  if (ask_.whom() && !state_) {
+    ask_.callOff();
   }
   return std::nullopt;
 }
@@ -294,10 +293,9 @@ void DuelParty::receive(const Message& message) {
       answered_ = false;
     }
     state_ = *state;
-    asking_.reset();
+    ask_.taken();
     // A challenge called off before the host took it.
-    if (std::exchange(cancelAsked_, false) && state->phase == DuelPhase::Asked &&
-        state->players[0] == self_) {
+    if (ask_.takeCancel() && state->phase == DuelPhase::Asked && state->players[0] == self_) {
       closed_ = DuelClosed{.duel = state->duel,
                            .outcome = DuelOutcome::Cancelled,
                            .by = self_,
@@ -311,7 +309,7 @@ void DuelParty::receive(const Message& message) {
       return;
     }
     state_.reset();
-    asking_.reset();
+    ask_.taken();
     answered_ = false;
     closed_ = *closed;
   }
@@ -319,9 +317,8 @@ void DuelParty::receive(const Message& message) {
 
 void DuelParty::hostLeft() {
   state_.reset();
-  asking_.reset();
+  ask_.clear();
   answered_ = false;
-  cancelAsked_ = false;
 }
 
 std::optional<std::size_t> DuelParty::side() const {
@@ -335,7 +332,7 @@ std::optional<PlayerId> DuelParty::other() const {
   if (const auto own = side()) {
     return state_->players[1 - *own];
   }
-  return asking_;
+  return ask_.whom();
 }
 
 bool DuelParty::invited() const {
@@ -343,7 +340,7 @@ bool DuelParty::invited() const {
 }
 
 bool DuelParty::asking() const {
-  return asking_.has_value() || (state_ && state_->phase == DuelPhase::Asked && side() == 0U);
+  return ask_.whom().has_value() || (state_ && state_->phase == DuelPhase::Asked && side() == 0U);
 }
 
 std::optional<DuelClosed> DuelParty::takeClosed() {

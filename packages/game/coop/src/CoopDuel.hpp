@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoopPendingAsk.hpp>
 #include <CoopProtocol.hpp>
 
 #include <array>
@@ -131,18 +132,17 @@ public:
   [[nodiscard]] bool invited() const;
   // This player's challenge waits for the host or the other's answer.
   [[nodiscard]] bool asking() const;
-  [[nodiscard]] std::optional<PlayerId> askingWhom() const { return asking_; }
+  [[nodiscard]] std::optional<PlayerId> askingWhom() const { return ask_.whom(); }
   [[nodiscard]] bool fighting() const { return state_ && state_->phase == DuelPhase::Fighting; }
   // The duel that closed, once.
   [[nodiscard]] std::optional<DuelClosed> takeClosed();
 
 private:
   PlayerId self_;
-  std::optional<PlayerId> asking_;
+  PendingAsk ask_;
   std::optional<DuelState> state_;
   std::optional<DuelClosed> closed_;
   bool answered_ = false;
-  bool cancelAsked_ = false;
 };
 
 } // namespace dwe::game::coop
