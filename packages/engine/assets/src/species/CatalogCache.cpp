@@ -4,6 +4,7 @@
 #include <dwe/core/log.hpp>
 
 #include <algorithm>
+#include <format>
 #include <fstream>
 #include <system_error>
 #include <vector>
@@ -13,6 +14,13 @@ namespace dwe::assets {
 namespace {
 
 constexpr std::string_view CookedManifest = "pack.yaml";
+
+// Goes up when the cooked pack's shape changes, so an older cache entry is cooked again.
+constexpr int CookedFormat = 2;
+
+std::string entryName(std::string_view hash) {
+  return std::format("{}-{}", CookedFormat, hash);
+}
 
 std::string textOf(const std::vector<std::byte>& bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
@@ -49,7 +57,7 @@ core::Result<PackFileTexts> CatalogCache::readCooked(const std::filesystem::path
 
 void CatalogCache::writeCooked(const std::string& hash, const PackFileTexts& files) const {
   std::error_code error;
-  const std::filesystem::path partial = folder_ / (hash + ".partial");
+  const std::filesystem::path partial = folder_ / (entryName(hash) + ".partial");
   std::filesystem::remove_all(partial, error);
   for (const auto& [path, text] : files) {
     std::filesystem::create_directories((partial / path).parent_path(), error);
@@ -64,7 +72,7 @@ void CatalogCache::writeCooked(const std::string& hash, const PackFileTexts& fil
   for (const std::filesystem::path& old : stale) {
     std::filesystem::remove_all(old, error);
   }
-  std::filesystem::rename(partial, folder_ / hash, error);
+  std::filesystem::rename(partial, folder_ / entryName(hash), error);
   if (error) {
     core::logWarning("the species catalog was not cached in {}: {}", folder_.string(),
                      error.message());
@@ -77,7 +85,7 @@ core::Result<CookedCatalog> CatalogCache::cook(const VirtualFileSystem& files) c
   if (!hash) {
     return std::unexpected{hash.error()};
   }
-  const std::filesystem::path entry = folder_ / *hash;
+  const std::filesystem::path entry = folder_ / entryName(*hash);
   if (!folder_.empty() && std::filesystem::exists(entry / CookedManifest)) {
     if (auto cooked = readCooked(entry)) {
       return CookedCatalog{.hash = *hash, .files = std::move(*cooked), .cached = true};

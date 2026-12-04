@@ -196,14 +196,12 @@ core::Result<OriginalTablesView> joinOriginalTables(std::span<const OriginalSpec
     addNames(*one, view.names);
   }
   view.digimon = tableOf(DigimonSection, std::move(lists.digimon));
-  if (!lists.raise.items().empty()) {
-    view.raise = tableOf(RaiseSection, std::move(lists.raise));
-  }
-  if (!lists.requirements.items().empty() || !lists.paths.items().empty()) {
-    view.evolution = tableOf(RequirementsSection, std::move(lists.requirements));
-    view.evolution.set(std::string{StatsGainsSection}, std::move(lists.statsGains));
-    view.evolution.set(std::string{PathsSection}, std::move(lists.paths));
-  }
+  // The rulesets name the care and evolution tables, so they are there even with no rows; the
+  // chart needs an image, so it is there only with cells.
+  view.raise = tableOf(RaiseSection, std::move(lists.raise));
+  view.evolution = tableOf(RequirementsSection, std::move(lists.requirements));
+  view.evolution.set(std::string{StatsGainsSection}, std::move(lists.statsGains));
+  view.evolution.set(std::string{PathsSection}, std::move(lists.paths));
   if (!lists.cells.items().empty()) {
     view.chart.set(std::string{ImageKey}, quotedText(lists.chartImage));
     view.chart.set(std::string{ChartEntries}, std::move(lists.cells));
