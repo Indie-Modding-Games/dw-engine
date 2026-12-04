@@ -104,7 +104,7 @@ vuelve a la portada (`script_interp.c: 516-520`, `main.c: main: 3522-3524`).
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | La **ranura de la partida** (la que se eligió al empezar o al continuar, o ninguna) y los guardados del jugador: dormir, máquina, fin del juego. Publica el resultado para la interfaz |
 | Documentos | `packages/content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
 | Textos | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
-| Rutas | `packages/testing/autotest/`, `apps/game/src/autotest.cpp` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
+| Rutas | `packages/testing/autotest/`, `apps/game/src/autotest/` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
 
 `packages/game/save` sigue sin conocer los sistemas ([regla 4](dependency-rules.md)): el resumen lo rellena la app al guardar.
 La interfaz habla con la app como ya lo hace, con `ui.send` y ajustes publicados (`ui.md`, «Comandos y ajustes»).

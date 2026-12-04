@@ -63,7 +63,7 @@
 #include <vector>
 
 #include "app_flow.hpp"
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "battle_speed.hpp"
 #include "bug_report.hpp"
 #include "bug_reporter.hpp"

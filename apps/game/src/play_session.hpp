@@ -35,7 +35,7 @@ class InventoryAdapter;
 
 #include "Composition.hpp"
 #include "app_flow.hpp"
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "award_screen.hpp"
 #include "battle_ground.hpp"
 #include "battle_screen.hpp"
