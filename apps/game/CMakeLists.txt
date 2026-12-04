@@ -112,8 +112,16 @@ dwe_add_app_core(game_core
         src/curling/match/CurlingScreen.cpp
         src/curling/match/CurlingStage.cpp
         src/curling/match/CurlingStones.cpp
+        src/death/death/DeathCamera.cpp
+        src/death/death/DeathDissolve.cpp
         src/death/death/DeathEffects.cpp
+        src/death/death/DeathIris.cpp
+        src/death/death/DeathLostLife.cpp
+        src/death/death/DeathRebirth.cpp
         src/death/death/DeathScene.cpp
+        src/death/death/DeathShards.cpp
+        src/death/death/DeathStage.cpp
+        src/death/death/RebirthEgg.cpp
         src/dev_assets_banner.cpp
         src/dev_views.cpp
         src/ending_effects.cpp
