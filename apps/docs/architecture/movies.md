@@ -33,7 +33,7 @@ buffering, the 24-bit mode. The EU version (another table and another position) 
 | `DecDCTvlc2`/`DecDCTin` + XA audio | already in `formats/video` (`mdec`, `xa_adpcm`); `dwx` uses them when extracting |
 | `startMovie`, `playMovie` (stop and restart music, fade) | `apps/game`: `MovieScreen` with `GameAudio` and `ScreenFade` |
 | `main` (which movie and when), `runLandingScreen` (600) | `apps/game`: the app's states (`flow/MovieFlow.cpp`, `flow/TitleFlow.cpp`, `AppFlow`); numbers and rules in the ruleset (`movies`) |
-| Routines 53 (ending) and 54 (`gameClearSave`) | `PlaySession::requestMovie` asks for ED2 (`ClearedLoad`) and EDR (`Ending`) |
+| Routines 53 (ending) and 54 (`gameClearSave`) | ED2 (`ClearedLoad`): `GameStarts` asks `PlaySession::loadedFinishedGame` once the game starts; EDR (`Ending`): the story publishes `GameEnded`, which `FrameUpdate` reads after the play's update drains the event bus, on the same frame |
 
 Ruleset, `movies` section: per movie, `file` (`op1`…), `skippable` (EDR `false`) and `trigger` (`boot`,
 `new_game`, `cleared_load`, `ending`); and `landing_idle_frames: 600`.
@@ -69,7 +69,7 @@ apps/game (MovieScreen) ──► packages/engine/video ──► packages/engin
   it (other keys do not restart it); the start menu, the slot lists and the language box never go back to the movie,
   like the original's `runMainMenu`. The menu script signals with `title_landing`; the modern look, without that
   screen, does not go back to the movie;
-  new game → OP2 → starting map; `PlaySession::requestMovie` asks for ED2 (after loading a finished save) and for EDR (closes the game → EDR → OP1 → "Press Start" title screen: the original's `main` loops back
+  new game → OP2 → starting map; ED2 plays after loading a finished save (`PlaySession::loadedFinishedGame`) and EDR after `GameEnded` (closes the game → EDR → OP1 → "Press Start" title screen: the original's `main` loops back
   around and puts `playMovie(0, 1)` before `runLandingScreen`; `movieAfter`). An autotest and the direct starts (`--new-game`, `--load`, `--start`) do not see movies.
 
 ## Scaling

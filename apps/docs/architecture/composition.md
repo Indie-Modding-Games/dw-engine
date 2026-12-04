@@ -139,13 +139,16 @@ root added them, plus `onNewGame`, `onLoad` and `onShutdown`.
 `modules::EventBus` carries typed domain events: `publish<E>(event)` queues it, `subscribe<E>(handler)` registers
 `handler.onEvent(const E&)` and `unsubscribe(handler)` takes a handler off every queue before it dies. The scheduler
 drains the bus at the end of every phase, so an event published in one phase is handled before the next one starts;
-the loop also drains it before the frame update, which delivers what command dispatch published in the same frame.
+the loop also drains it before the frame update, which delivers what command dispatch published in the same frame,
+and `FrameUpdate` drains it once more right after the play's update, so what the update published (`GameEnded`) is
+handled on that frame.
 Delivery goes in batches, one queue per type, reusing its buffers, so publishing does not allocate per event once the
 queue has grown. An event published while delivering goes into the same drain; a cap (`MaxEventsPerDrain`) stops a loop
 of events and drops the rest with an error in the log.
 
 Events that used to be `take*()` polls across features live next to their publisher (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
+`PartnerSceneEnded` (the boss arrival too), `BattleEnded`, `GameEnded`, `GameExitChosen`, `StoryBattleHeld`,
+`StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
 reads it at the same point the old poll ran, so the order inside the frame does not change; the story lock's notice
 shows when the bus drains after the tick that changed the map, still before that frame's update.
 

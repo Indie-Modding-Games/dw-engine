@@ -12,6 +12,7 @@
 
 #include "battle/screen/BattleScreen.hpp"
 #include "field_scene.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
@@ -36,6 +37,8 @@ public:
   // The battle screen's outcome and the handed battle's, then the story's next battle.
   void update(session::StoryScenes& scenes, BattleScreen& battle,
               const assets::DigimonTable* species, FieldScene& scene, StoryTournament& tournament);
+  // The battle screen's end, kept until the next update reads it.
+  void onEvent(const BattleEnded& event) { ended_ = event.outcome; }
   void handBattlesOver(bool on) { handOver_ = on; }
   [[nodiscard]] bool handsBattlesOver() const { return handOver_; }
   // On while a partner dies: the original starts no battle while its death script holds the player.
@@ -67,6 +70,7 @@ private:
   std::optional<game::story::ScriptedBattle> handedRequest_;
   bool runHandedHere_ = false;
   std::optional<game::story::BattleOutcome> handedOutcome_;
+  std::optional<game::battle::Outcome> ended_;
 };
 
 } // namespace dwe::app

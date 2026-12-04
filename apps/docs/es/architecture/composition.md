@@ -144,12 +144,14 @@ orden en que la raíz las añadió, además de `onNewGame`, `onLoad` y `onShutdo
 `handler.onEvent(const E&)`; `unsubscribe(handler)` saca un handler de todas las colas antes de que muera. El scheduler
 descarga el bus al final de cada fase, así un evento publicado en una fase se atiende antes de que empiece la siguiente;
 el bucle también lo descarga antes de la actualización del frame, que entrega lo que publicó el despacho de comandos en
-el mismo frame. La entrega va por lotes, una cola por tipo y reutilizando sus buffers, así que publicar no reserva
+el mismo frame, y `FrameUpdate` lo descarga otra vez justo después del update de la partida, así lo que publicó ese
+update (`GameEnded`) se atiende en ese frame. La entrega va por lotes, una cola por tipo y reutilizando sus buffers, así que publicar no reserva
 memoria por evento cuando la cola ya creció. Un evento publicado durante la entrega entra en la misma descarga; un tope
 (`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en el log.
 
 Los eventos que antes eran sondeos `take*()` entre features viven junto a quien los publica (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
+`PartnerSceneEnded` (también la llegada del jefe), `BattleEnded`, `GameEnded`, `GameExitChosen`, `StoryBattleHeld`,
+`StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
 la lee en el mismo punto donde corría el sondeo viejo, así el orden dentro del frame no cambia; el aviso del candado de
 la historia sale cuando el bus se vacía tras el tick que cambió de mapa, aún antes del update de ese frame.
 

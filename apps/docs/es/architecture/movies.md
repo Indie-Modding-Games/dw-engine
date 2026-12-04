@@ -33,7 +33,7 @@ MDEC, VRAM y el doble búfer, el modo de 24 bits. La versión EU (otra tabla y o
 | `DecDCTvlc2`/`DecDCTin` + audio XA | ya en `formats/video` (`mdec`, `xa_adpcm`); `dwx` los usa al extraer |
 | `startMovie`, `playMovie` (parar y reiniciar música, fundido) | `apps/game`: `MovieScreen` con `GameAudio` y `ScreenFade` |
 | `main` (qué película y cuándo), `runLandingScreen` (600) | `apps/game`: estados de la app (`flow/MovieFlow.cpp`, `flow/TitleFlow.cpp`, `AppFlow`); números y reglas en el ruleset (`movies`) |
-| Rutinas 53 (fin) y 54 (`gameClearSave`) | `PlaySession::requestMovie` pide ED2 (`ClearedLoad`) y EDR (`Ending`) |
+| Rutinas 53 (fin) y 54 (`gameClearSave`) | ED2 (`ClearedLoad`): `GameStarts` pregunta `PlaySession::loadedFinishedGame` al empezar la partida; EDR (`Ending`): la historia publica `GameEnded`, que `FrameUpdate` lee tras vaciar el bus de eventos después de la actualización de la partida, en el mismo fotograma |
 
 Ruleset, sección `movies`: por película, `file` (`op1`…), `skippable` (EDR `false`) y `trigger` (`boot`,
 `new_game`, `cleared_load`, `ending`); y `landing_idle_frames: 600`.
@@ -69,8 +69,8 @@ apps/game (MovieScreen) ──► packages/engine/video ──► packages/engin
   corta (otras teclas no la reinician); el menú de inicio, las listas de ranuras y la caja de idiomas nunca vuelven
   a la película, como el `runMainMenu` del original. El guion del menú avisa con `title_landing`; el aspecto
   moderno, sin esa pantalla, no vuelve a la película;
-  partida nueva → OP2 → mapa inicial; `PlaySession::requestMovie` pide ED2 (tras cargar una partida
-  terminada) y EDR (cierra la partida → EDR → OP1 → portada «Press Start»: el `main` del original da la vuelta a su
+  partida nueva → OP2 → mapa inicial; ED2 suena tras cargar una partida
+  terminada (`PlaySession::loadedFinishedGame`) y EDR tras `GameEnded` (cierra la partida → EDR → OP1 → portada «Press Start»: el `main` del original da la vuelta a su
   bucle y pone `playMovie(0, 1)` antes de `runLandingScreen`; `movieAfter`). Un autotest y los arranques directos (`--new-game`, `--load`, `--start`) no ven películas.
 
 ## Escalado

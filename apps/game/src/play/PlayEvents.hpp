@@ -1,6 +1,7 @@
 #pragma once
 
 #include <EventBus.hpp>
+#include <dwe/game/battle/battle.hpp>
 
 #include <cstdint>
 #include <string>
@@ -9,11 +10,12 @@ namespace dwe::app {
 
 // The game's domain events on the composition's EventBus (composition.md#tick-and-events). Each is
 // published where a screen used to raise a flag for another part to take, and reaches its
-// subscribers at the end of the same tick phase (or, between the ticks, before the frame's update),
-// so the part that used to take the flag reads its own copy at the same moment.
+// subscribers at the end of the same tick phase (or, between the ticks, before the frame's update;
+// what the play's update publishes, right after it), so the part that used to take the flag reads
+// its own copy at the same moment.
 
 // The partner scenes the story waits on (partner.c: SOME_SCRIPT_SYNC_BIT once one is over).
-enum class PartnerSceneKind : std::uint8_t { Death, Curling, Ending };
+enum class PartnerSceneKind : std::uint8_t { Death, Curling, BossArrival, Ending };
 
 struct PartnerSceneEnded {
   PartnerSceneKind scene;
@@ -25,6 +27,14 @@ enum class GameExit : std::uint8_t { ToTitle, Quit };
 struct GameExitChosen {
   GameExit exit;
 };
+
+// A battle on the battle screen is over: its end box closed and the screen gave the field back.
+struct BattleEnded {
+  game::battle::Outcome outcome;
+};
+
+// Routine 53 ended the game: the ending's movie, then the title (main.c: main, MAIN_STATE 3).
+struct GameEnded {};
 
 // The save machine closed: the story's script that opened it goes on.
 struct SaveMachineClosed {};

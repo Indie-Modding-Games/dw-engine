@@ -140,7 +140,7 @@ public:
   [[nodiscard]] std::vector<std::int32_t> takeLeftMap() {
     return std::exchange(state_->coop.leftMap, {});
   }
-  // How the last battle ended, once, for the other player's screen (the story takes takeOutcome).
+  // How the last battle ended, once, for the other player's screen (the story reads BattleEnded).
   [[nodiscard]] std::optional<game::battle::Outcome> takeCoopOutcome() {
     return std::exchange(state_->coop.outcome, std::nullopt);
   }

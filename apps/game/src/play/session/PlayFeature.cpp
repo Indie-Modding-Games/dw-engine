@@ -149,6 +149,7 @@ void wireStory(PlayParts& parts) {
   parts.menus.shopScreen.setSpecies(parts.core.species.table());
   parts.core.composition.modules().events.subscribe<PartnerSceneEnded>(parts.scenes.storyScenes);
   parts.core.composition.modules().events.subscribe<SaveMachineClosed>(parts.scenes.storyScenes);
+  parts.core.composition.modules().events.subscribe<BattleEnded>(parts.scenes.storyScenes);
   parts.core.composition.modules().events.subscribe<StoryBattleHeld>(parts.coop);
   parts.menus.shopJobRules.setClosed([&parts] { parts.menus.shopHaggleScreen.refocus(); });
   parts.venues.tradeScreen.setSpecies(parts.core.species.table());
@@ -300,7 +301,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   if (cleared) {
     // main.c: main, MAIN_STATE 2: a game saved after the ending plays ED2 before its field.
     core::logDebug("[port:save] main (main.c:3474): a finished game, its movie first");
-    play->requestMovie(MovieMoment::ClearedLoad);
+    parts.flags.loadedFinishedGame = true;
   }
   return play;
 }

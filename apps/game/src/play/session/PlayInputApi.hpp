@@ -119,13 +119,9 @@ public:
   [[nodiscard]] const std::string& modeId() const;
   // The co-op difficulty the battles this game runs scale their enemies by (coop_difficulty).
   [[nodiscard]] game::battle::CoopLevel coopLevel() const { return parts_.rules.coopLevel; }
-  // The movie the game asks the app for (main.c: main): ED2 once a game saved after the ending is
-  // loaded (MAIN_STATE 2, asked as the session is created), EDR once routine 53 ends the game
-  // (MAIN_STATE 3). Taking the request clears it.
-  void requestMovie(MovieMoment moment) { parts_.flags.movieRequest = moment; }
-  [[nodiscard]] std::optional<MovieMoment> takeMovieRequest() {
-    return std::exchange(parts_.flags.movieRequest, std::nullopt);
-  }
+  // Whether the game loaded is one saved after the ending: ED2 plays before its field (main.c:
+  // main, MAIN_STATE 2). Routine 53's end of the game is published as GameEnded (MAIN_STATE 3).
+  [[nodiscard]] bool loadedFinishedGame() const { return parts_.flags.loadedFinishedGame; }
   // A movie over this game holds its music, and lets it go once over (main.c: main, finalizeMusic
   // and initializeMusic around playMovie; session::SessionMusic::holdForMovie).
   void holdMusicForMovie(bool hold);

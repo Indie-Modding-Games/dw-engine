@@ -41,6 +41,8 @@ public:
   void afterMovie();
 
 private:
+  void playFinishedGameMovie();
+
   Deps deps_;
 };
 

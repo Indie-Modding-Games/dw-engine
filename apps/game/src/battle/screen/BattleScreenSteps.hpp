@@ -68,7 +68,8 @@ bool defeatEnemies(BattleScreenState& s);
 bool runOutClock(BattleScreenState& s, std::string_view side);
 bool defeatPartner(BattleScreenState& s);
 bool defeatAlly(BattleScreenState& s, game::coop::PlayerId owner);
-[[nodiscard]] std::optional<game::battle::Outcome> takeOutcome(BattleScreenState& s);
+// Publishes BattleEnded once the screen gave the field back after a battle with an outcome.
+void publishEnd(BattleScreenState& s);
 void close(BattleScreenState& s);
 
 // BattleOpening.cpp.

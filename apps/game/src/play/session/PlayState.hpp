@@ -34,7 +34,8 @@ struct PlayFlags {
   bool fieldTookConfirm = false;
   // Whether the dialog on screen is the story lock's message.
   bool lockNoticeShown = false;
-  std::optional<MovieMoment> movieRequest;
+  // Whether the game loaded is one saved after the ending (main.c: main, MAIN_STATE 2).
+  bool loadedFinishedGame = false;
 };
 
 // The play options the game reads every frame (applyPlayOptions).

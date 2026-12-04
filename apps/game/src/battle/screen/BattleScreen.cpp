@@ -37,12 +37,9 @@ bool BattleScreen::reacting() const {
   return battle_steps::reacting(state_);
 }
 
-std::optional<game::battle::Outcome> BattleScreen::takeOutcome() {
-  return battle_steps::takeOutcome(state_);
-}
-
 void BattleScreen::tick(double seconds) {
   battle_steps::tick(state_, seconds);
+  battle_steps::publishEnd(state_);
 }
 
 void BattleScreen::showIntro(const EnemyAnchor& anchor) {

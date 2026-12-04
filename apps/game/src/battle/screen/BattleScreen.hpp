@@ -47,8 +47,6 @@ public:
   // open over the fight or an item in the hand or on its way. A quick battle waits at the
   // original's speed meanwhile (battle_speed.hpp).
   [[nodiscard]] bool reacting() const;
-  // The outcome of the last battle, once, after its end box is closed: what a story battle reads.
-  [[nodiscard]] std::optional<game::battle::Outcome> takeOutcome();
   // The battle on screen until its end box closes, for a bug report and --trace; nothing otherwise.
   [[nodiscard]] const game::battle::Battle* battle() const {
     return state_.fight.battle ? &*state_.fight.battle : nullptr;

@@ -56,6 +56,7 @@ public:
   void update();
   // The game's exit the player chose, kept until the next update ends the game.
   void onEvent(const GameExitChosen& event);
+  void onEvent(const GameEnded& /*event*/) { ended_ = true; }
 
 private:
   void endGames();
@@ -70,6 +71,8 @@ private:
 
   Deps deps_;
   FrameState& state_;
+  // Routine 53 ended the game (GameEnded), read after the play's update drains the bus.
+  bool ended_ = false;
   Exits exits_;
 };
 

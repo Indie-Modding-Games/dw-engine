@@ -59,6 +59,7 @@
 #include "core/ui/Messages.hpp"
 #include "field_scene.hpp"
 #include "partner/menu/PartnerMenu.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
@@ -398,11 +399,13 @@ bool defeatAlly(BattleScreenState& s, game::coop::PlayerId owner) {
   return true;
 }
 
-std::optional<game::battle::Outcome> takeOutcome(BattleScreenState& s) {
+void publishEnd(BattleScreenState& s) {
   if (active(s)) {
-    return std::nullopt;
+    return;
   }
-  return std::exchange(s.fight.outcome, std::nullopt);
+  if (const auto outcome = std::exchange(s.fight.outcome, std::nullopt)) {
+    publishOn(s.desc.events, BattleEnded{.outcome = *outcome});
+  }
 }
 
 void close(BattleScreenState& s) {
