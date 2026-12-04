@@ -461,7 +461,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   `EVL_setOtherEntitiesVisible(0)` takes the player and the two NPCs off the map (the copy `EVL_D_80068938` stores 1 in
   entities 0, 6 and 8) and leaves the partner; in state 3 `EVL_setOtherEntitiesVisible(1)` restores them. dwe sets
   `FieldStage::sceneryHidden` on the same frame (`showsPlayer`, `showsNpcs`) and removes it with `stage_ = {}`
-  (`EvolutionScene::restore`). The stage only masks the drawing, so whoever was hidden before the scene
+  (`restoreScenery`). The stage only masks the drawing, so whoever was hidden before the scene
   stays hidden afterward, as with the original's copy.
 - Same (2026-11-08, a tester's report: "the evolution sound doesn't go away until I close the game"): at the
   burst (0x6A) effects 1 and 0 of slot 8 (bank 18) play, whose samples repeat in a loop until something
@@ -534,7 +534,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
 - Same (2026-11-23, a tester's report: leaving the canyon shop as the partner evolves left the screen black): the
   original draws its fades on every frame (`fade.c: renderFadeIn`), whatever holds the logic. The scene stopped the
   field, so a scripted warp's fade out and the new map's fade in froze until it ended. Now a pending warp runs on under
-  the scene (`EvolutionScene::runFieldFade`), a script-held scene starts once the warp has landed, and the fade in runs
+  the scene (`runFieldFade`), a script-held scene starts once the warp has landed, and the fade in runs
   on under the scene and the care holds (`Field::tickCare`). Tests: `field_tests.cpp` ("a map change's fade in runs on
   while a care scene holds the player"); `packages/testing/autotest/route-evolve-warp.yaml`.
 

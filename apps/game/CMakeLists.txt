@@ -119,7 +119,11 @@ dwe_add_app_core(game_core
         src/ending_effects.cpp
         src/ending_scene.cpp
         src/device_names.cpp
+        src/evolution/scene/EvolutionBurst.cpp
+        src/evolution/scene/EvolutionCamera.cpp
+        src/evolution/scene/EvolutionCancel.cpp
         src/evolution/scene/EvolutionEffects.cpp
+        src/evolution/scene/EvolutionPrims.cpp
         src/field_effects.cpp
         src/field_mist.cpp
         src/flame_texture.cpp

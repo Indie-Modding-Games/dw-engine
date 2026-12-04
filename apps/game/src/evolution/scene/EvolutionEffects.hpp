@@ -4,34 +4,16 @@
 
 #include <glm/glm.hpp>
 
+#include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <optional>
-#include <span>
 #include <vector>
 
 #include "body_face.hpp"
+#include "evolution/scene/EvolutionPrims.hpp"
 #include "scene_prims.hpp"
 
 namespace dwe::app {
-
-// effect_common.c: lerp, kept whole: past t1 the result wraps instead of stopping at `end`.
-[[nodiscard]] std::int32_t originalLerp(std::int32_t start, std::int32_t end, std::int32_t t0,
-                                        std::int32_t t1, std::int32_t t);
-
-// A primitive with the depth the original sorts it by (its ordering-table key).
-struct SortedPrim {
-  float depth = 0.0F;
-  ScenePrim prim;
-};
-
-// The primitives back to front, the first of equal depths first.
-[[nodiscard]] std::vector<ScenePrim> sortedPrims(std::vector<SortedPrim> prims);
-
-// model.c: WIREFRAME_RNG_TABLE[index & 15]: renderWireframed draws a face textured when it is below
-// the share, and the death breaks the faces whose entry is a wave's (dooa.c:
-// DOOA_spawnBoneShards).
-[[nodiscard]] std::int32_t wireTableEntry(std::uint32_t index);
 
 // The partner as the evolution's effects see it: where its bones are and the faces of each, posed
 // in the world now.
@@ -51,42 +33,6 @@ public:
   // How many bones the model has (DIGIMON_DATA boneCount).
   [[nodiscard]] virtual std::uint32_t boneCount() const = 0;
 };
-
-// A flash of efe.c: EFECreateFlash, as the evolution makes them.
-struct EvolutionFlash {
-  glm::vec3 position{0.0F};
-  // 0 or 1: which half of the glow image it draws (MAIN_D_8013421C); 0x20 draws half 0
-  // subtracted from the screen (renderEFEFlash: getTPage(1, 2, ...)).
-  std::int32_t mode = 0;
-  // An ordering-table entry it is sorted at, or <= 0 to sort it at its depth. An entry up to
-  // FlashFrontOrder draws in front of everything, a farther one behind everything.
-  std::int32_t fixedDepth = -1;
-  std::int32_t length = 0;
-  std::int32_t scaleFrom = 0;
-  std::int32_t scaleTo = 0;
-  glm::ivec3 colorFrom{0};
-  glm::ivec3 colorTo{0};
-  std::int32_t progress = 0;
-};
-
-inline constexpr std::int32_t FlashFrontOrder = 0x22;
-inline constexpr std::int32_t FlashSubtractMode = 0x20;
-
-// efe.c: renderEFEFlash: a flash's glow (the glow image), mirrored into four around its point.
-void addFlashPrims(const EvolutionFlash& flash, const ScenePrimFrame& frame, float focalLength,
-                   rhi::TextureId image, std::vector<SortedPrim>& out);
-
-// model.c: renderWireframed's grey for an object's lines: WIREFRAME_COLOR_MIN + rand() %
-// (WIREFRAME_COLOR_MAX - WIREFRAME_COLOR_MIN).
-inline constexpr std::int32_t WireGreyMin = 0x37;
-inline constexpr std::int32_t WireGreyMax = 0xFF;
-
-// model.c: renderWireframed for one object: of its faces turned to the camera, those whose
-// WIREFRAME_RNG_TABLE entry is below `share` textured, the others as lines of `grey` (0 to 255).
-// `shade` gives a textured face's colour (NormalColorCol3's lighting); white without it.
-void addWiredFaces(std::span<const BodyFace> faces, std::int32_t share, std::int32_t grey,
-                   const ScenePrimFrame& frame, rhi::TextureId white, std::vector<SortedPrim>& out,
-                   const std::function<glm::vec4(const BodyFace&)>& shade = {});
 
 // An expanding square on the ground (EVL_spawnParticle).
 struct EvolutionRing {
@@ -123,6 +69,27 @@ struct EvolutionView {
   EvolutionImages images;
 };
 
+// The body's bones as the effects break them: the order, how many broke and which are wired, how
+// much of the whole body is textured and how far its palette moved toward white.
+struct EvolutionBones {
+  std::uint32_t boneCount = 0;
+  glm::vec3 feet{0.0F};
+  std::vector<std::uint32_t> order;
+  std::size_t broken = 0;
+  std::vector<bool> wired;
+  std::int32_t bodyShare = 16;
+  glm::vec3 lift{0.0F};
+};
+
+// The effects' objects and the sounds of slot 8 not yet taken.
+struct EvolutionObjects {
+  std::vector<EvolutionRing> rings;
+  std::vector<EvolutionShardSet> shards;
+  std::vector<EvolutionSpark> sparks;
+  std::vector<EvolutionFlash> flashes;
+  std::vector<std::int32_t> sounds;
+};
+
 // The visual effects of the evolution scene (evl.c: EVL_tickEvoSequence and its objects): the
 // bones break one by one in a random order into shards that fly apart, each leaving its bone as a
 // wireframe, a ray from the body's middle and a flash; green squares spread on the ground; the
@@ -151,16 +118,16 @@ public:
   [[nodiscard]] bool boneWired(std::uint32_t bone) const;
   // PARTNER_WIREFRAME_TOTAL: how many of 16 of the whole body's faces are drawn textured, 16 when
   // the body is drawn as usual.
-  [[nodiscard]] std::int32_t bodyShare() const { return bodyShare_; }
+  [[nodiscard]] std::int32_t bodyShare() const { return bones_.bodyShare; }
   // EVL_brightenDigimonClut on this frame: how far toward white each channel moved.
-  [[nodiscard]] glm::vec3 lift() const { return lift_; }
+  [[nodiscard]] glm::vec3 lift() const { return bones_.lift; }
 
-  [[nodiscard]] const std::vector<EvolutionRing>& rings() const { return rings_; }
-  [[nodiscard]] const std::vector<EvolutionShardSet>& shards() const { return shards_; }
-  [[nodiscard]] const std::vector<EvolutionSpark>& sparks() const { return sparks_; }
-  [[nodiscard]] const std::vector<EvolutionFlash>& flashes() const { return flashes_; }
+  [[nodiscard]] const std::vector<EvolutionRing>& rings() const { return objects_.rings; }
+  [[nodiscard]] const std::vector<EvolutionShardSet>& shards() const { return objects_.shards; }
+  [[nodiscard]] const std::vector<EvolutionSpark>& sparks() const { return objects_.sparks; }
+  [[nodiscard]] const std::vector<EvolutionFlash>& flashes() const { return objects_.flashes; }
   // The bones in the order they break.
-  [[nodiscard]] const std::vector<std::uint32_t>& order() const { return order_; }
+  [[nodiscard]] const std::vector<std::uint32_t>& order() const { return bones_.order; }
 
   // The frame's primitives, back to front: the squares, the shards, the rays, the flashes and the
   // wireframe (and the textured faces) of the body.
@@ -168,22 +135,10 @@ public:
 
 private:
   void breakNext(std::int32_t frame, const EvolutionBody& body);
-  void addFlash(const EvolutionFlash& flash);
-  std::int32_t random();
 
   ruleset::Random random_{0};
-  std::uint32_t boneCount_ = 0;
-  glm::vec3 feet_{0.0F};
-  std::vector<std::uint32_t> order_;
-  std::size_t broken_ = 0;
-  std::vector<bool> wired_;
-  std::int32_t bodyShare_ = 16;
-  glm::vec3 lift_{0.0F};
-  std::vector<EvolutionRing> rings_;
-  std::vector<EvolutionShardSet> shards_;
-  std::vector<EvolutionSpark> sparks_;
-  std::vector<EvolutionFlash> flashes_;
-  std::vector<std::int32_t> sounds_;
+  EvolutionBones bones_;
+  EvolutionObjects objects_;
 };
 
 } // namespace dwe::app

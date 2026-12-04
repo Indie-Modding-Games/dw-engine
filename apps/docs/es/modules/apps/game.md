@@ -466,7 +466,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   `EVL_setOtherEntitiesVisible(0)` saca del mapa al jugador y a las dos NPC (la copia `EVL_D_80068938` guarda 1 en
   las entidades 0, 6 y 8) y deja al compañero; en el estado 3 `EVL_setOtherEntitiesVisible(1)` los repone. dwe pone
   `FieldStage::sceneryHidden` en el mismo cuadro (`showsPlayer`, `showsNpcs`) y lo quita con `stage_ = {}`
-  (`EvolutionScene::restore`). La etapa solo enmascara el dibujo, así que quien estaba oculto antes de la escena
+  (`restoreScenery`). La etapa solo enmascara el dibujo, así que quien estaba oculto antes de la escena
   sigue oculto después, como con la copia del original.
 - Igual (2026-11-08, informe de un probador: «el sonido de la evolución no se va hasta cerrar el juego»): en el
   estallido (0x6A) suenan los efectos 1 y 0 de la ranura 8 (banco 18), cuyas muestras se repiten en bucle hasta que algo
@@ -541,7 +541,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   se quedaba negra): el original dibuja sus fundidos en cada cuadro (`fade.c: renderFadeIn`), sea lo que sea lo que
   lleva la lógica. La escena paraba el campo, así que el fundido de salida de un cambio de mapa por guion y el de
   entrada del mapa nuevo se congelaban hasta que acababa. Ahora un cambio de mapa pendiente sigue bajo la escena
-  (`EvolutionScene::runFieldFade`), una escena que el guion sostiene empieza cuando el cambio ha llegado, y el fundido
+  (`runFieldFade`), una escena que el guion sostiene empieza cuando el cambio ha llegado, y el fundido
   de entrada sigue bajo la escena y bajo los cuidados (`Field::tickCare`). Pruebas: `field_tests.cpp` («a map change's
   fade in runs on while a care scene holds the player»); `packages/testing/autotest/route-evolve-warp.yaml`.
 
