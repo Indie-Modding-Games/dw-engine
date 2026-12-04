@@ -5,7 +5,11 @@
 #include <dwe/core/log.hpp>
 #include <dwe/core/math.hpp>
 #include <dwe/game/field/field_items.hpp>
+#include <dwe/game/story/story_ports.hpp>
 #include <dwe/screens/name_keys.hpp>
+#include <dwe/session/field_items_adapter.hpp>
+#include <dwe/session/inventory_adapter.hpp>
+#include <dwe/ui/ui.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -44,61 +48,113 @@ constexpr std::uint32_t StandClip = 0;
 // The original's field runs at 20 frames a second (main.c: gameLoop waits VSync(3)).
 constexpr double OriginalFrameSeconds = 1.0 / 20.0;
 
+bool chestStep(const FieldItemsParts& parts) {
+  return parts.hold.field == game::field::ItemHold::Chest;
+}
+
+// Whether the step takes a confirm on this frame of the counter.
+bool ready(const FieldItemsParts& parts) {
+  const FieldItemsParts::Notice& notice = parts.notice;
+  return notice.step != FieldItemStep::None && !notice.boxDue &&
+         notice.step != FieldItemStep::Opening && notice.step != FieldItemStep::Claiming &&
+         !notice.closing && notice.counter.takes(chestStep(parts));
+}
+
+void playPickupSound(const FieldItemsParts::Deps& deps) {
+  if (const auto& rules = deps.items->rules(); rules && deps.sound != nullptr) {
+    deps.sound->playSound(rules->pickupSound.slot, rules->pickupSound.sound);
+  }
+}
+
+// tamerTickPickupItem and tamerTickTakeChest state 4: tamerSetState(0), and for a chest
+// partnerSetState(1) and setCameraFollowPlayer; the clips of the walk and the follow start on
+// the next frame.
+void releaseHold(FieldItemsParts::Hold& hold, FieldScene& scene) {
+  if (std::exchange(hold.field, game::field::ItemHold::None) != game::field::ItemHold::None) {
+    scene.field().holdForItem(game::field::ItemHold::None);
+  }
+  if (std::exchange(hold.playerClip, false)) {
+    scene.playPlayerSceneClip(std::nullopt);
+  }
+  if (std::exchange(hold.partnerClip, false)) {
+    scene.playPartnerClip(std::nullopt);
+  }
+}
+
+// tamerTickPickupItem state 0: the player crouches for the item, the words are written, and the
+// box opens on the next frame (state 1).
+void offerGround(FieldItemsParts& parts, FieldScene& scene, std::size_t slot) {
+  parts.notice.slot = slot;
+  parts.notice.step = FieldItemStep::GroundItem;
+  parts.notice.boxDue = true;
+  parts.notice.frameSeconds = 0.0;
+  parts.hold.field = game::field::ItemHold::Ground;
+  scene.field().holdForItem(parts.hold.field);
+  if (const auto& rules = parts.deps.items->rules(); rules && rules->pickupPlayerClip) {
+    core::logDebug("[port:field_items] tamerTickPickupItem (tamer.c:1417): startAnimation({})",
+                   *rules->pickupPlayerClip);
+    scene.playPlayerSceneClip(rules->pickupPlayerClip);
+    parts.hold.playerClip = true;
+  }
+}
+
+// tamerTickTakeChest state 0: the player stands on clip 0 turned to the chest, the partner stands
+// on its clip 0 (partnerSetState(0xb): partnerTickIdle), and from the next frame the drawer
+// slides out (state 1); the notice comes once it is out, at once for a taken chest's.
+void offerChest(FieldItemsParts& parts, FieldScene& scene, std::size_t slot,
+                const game::field::Chest& chest) {
+  parts.notice.slot = slot;
+  core::logDebug("[port:field_items] checkChestCollision (tamer.c:1287): chest {} taken {}", slot,
+                 chest.taken);
+  game::field::Field& field = scene.field();
+  parts.hold.field = game::field::ItemHold::Chest;
+  field.holdForItem(parts.hold.field);
+  field.turnPlayerTo(game::field::chestPlace(chest));
+  scene.playPlayerSceneClip(StandClip);
+  parts.hold.playerClip = true;
+  scene.playPartnerClip(StandClip);
+  parts.hold.partnerClip = true;
+  core::logDebug("[port:field_items] tamerTickTakeChest (tamer.c:1510): startAnimation(0), "
+                 "partnerSetState(0xb), entityLookAtLocation");
+  parts.notice.step = FieldItemStep::Opening;
+  parts.notice.closing = false;
+  parts.notice.frameSeconds = 0.0;
+}
+
 } // namespace
 
 FieldItemsScreen::FieldItemsScreen(session::FieldItemsAdapter& items,
                                    const session::InventoryAdapter& inventory, ui::Ui& ui,
                                    game::story::SoundPort* sound)
-    : items_{&items}, inventory_{&inventory}, ui_{&ui}, sound_{sound} {}
+    : parts_{.deps = {.items = &items, .inventory = &inventory, .ui = &ui, .sound = sound},
+             .notice = {},
+             .hold = {},
+             .coop = {}} {}
 
 bool FieldItemsScreen::tick(FieldScene& scene, bool confirm, double seconds, bool walking) {
+  FieldItemsParts::Notice& notice = parts_.notice;
   if (active()) {
-    frameSeconds_ += seconds;
-    while (active() && frameSeconds_ >= OriginalFrameSeconds) {
-      frameSeconds_ -= OriginalFrameSeconds;
+    notice.frameSeconds += seconds;
+    while (active() && notice.frameSeconds >= OriginalFrameSeconds) {
+      notice.frameSeconds -= OriginalFrameSeconds;
       originalFrame();
     }
     return confirm;
   }
-  // tamerTickPickupItem and tamerTickTakeChest state 4: tamerSetState(0), and for a chest
-  // partnerSetState(1) and setCameraFollowPlayer; the clips of the walk and the follow start on
-  // the next frame.
-  game::field::Field& field = scene.field();
-  if (std::exchange(hold_, game::field::ItemHold::None) != game::field::ItemHold::None) {
-    field.holdForItem(game::field::ItemHold::None);
-  }
-  if (std::exchange(playerClipHeld_, false)) {
-    scene.playPlayerSceneClip(std::nullopt);
-  }
-  if (std::exchange(partnerClipHeld_, false)) {
-    scene.playPartnerClip(std::nullopt);
-  }
-  if (boxClosing_ && ui_->isVisible(FieldItemNoticeDocument)) {
+  releaseHold(parts_.hold, scene);
+  if (notice.boxClosing && parts_.deps.ui->isVisible(FieldItemNoticeDocument)) {
     return confirm;
   }
-  boxClosing_ = false;
+  notice.boxClosing = false;
   if (!walking) {
     return false;
   }
-  game::field::FieldItems& items = items_->items();
-  items.enterMap(field.mapId());
-  const assets::CollisionCell cell = assets::collisionCellAt(field.player().position);
+  game::field::FieldItems& items = parts_.deps.items->items();
+  items.enterMap(scene.field().mapId());
+  const assets::CollisionCell cell = assets::collisionCellAt(scene.field().player().position);
   if (const std::optional<std::size_t> slot = items.offerPickup(cell)) {
-    if (const auto ground = items.groundAt(*slot)) {
-      slot_ = *slot;
-      // tamerTickPickupItem state 0: the player crouches for the item, the words are written, and
-      // the box opens on the next frame (state 1).
-      step_ = Step::GroundItem;
-      boxDue_ = true;
-      frameSeconds_ = 0.0;
-      hold_ = game::field::ItemHold::Ground;
-      field.holdForItem(hold_);
-      if (const auto& rules = items_->rules(); rules && rules->pickupPlayerClip) {
-        core::logDebug("[port:field_items] tamerTickPickupItem (tamer.c:1417): startAnimation({})",
-                       *rules->pickupPlayerClip);
-        scene.playPlayerSceneClip(rules->pickupPlayerClip);
-        playerClipHeld_ = true;
-      }
+    if (items.groundAt(*slot)) {
+      offerGround(parts_, scene, *slot);
     }
     return confirm;
   }
@@ -113,106 +169,80 @@ bool FieldItemsScreen::tick(FieldScene& scene, bool confirm, double seconds, boo
   if (!inReach) {
     return false;
   }
-  slot_ = *chest;
-  core::logDebug("[port:field_items] checkChestCollision (tamer.c:1287): chest {} taken {}", *chest,
-                 inReach->taken);
-  // tamerTickTakeChest state 0: the player stands on clip 0 turned to the chest, the partner stands
-  // on its clip 0 (partnerSetState(0xb): partnerTickIdle), and from the next frame the drawer
-  // slides out (state 1); the notice comes once it is out, at once for a taken chest's.
-  hold_ = game::field::ItemHold::Chest;
-  field.holdForItem(hold_);
-  field.turnPlayerTo(game::field::chestPlace(*inReach));
-  scene.playPlayerSceneClip(StandClip);
-  playerClipHeld_ = true;
-  scene.playPartnerClip(StandClip);
-  partnerClipHeld_ = true;
-  core::logDebug("[port:field_items] tamerTickTakeChest (tamer.c:1510): startAnimation(0), "
-                 "partnerSetState(0xb), entityLookAtLocation");
-  step_ = Step::Opening;
-  closing_ = false;
-  frameSeconds_ = 0.0;
+  offerChest(parts_, scene, *chest, *inReach);
   return true;
 }
 
 void FieldItemsScreen::press(const input::InputState& input) {
-  confirmHeld_ = input.isDown("confirm");
+  parts_.notice.confirmHeld = input.isDown("confirm");
 }
 
 void FieldItemsScreen::originalFrame() {
-  game::field::FieldItems& items = items_->items();
-  if (boxDue_) {
+  game::field::FieldItems& items = parts_.deps.items->items();
+  if (parts_.notice.boxDue) {
     // tamerTickPickupItem state 1: createAnimatedUIBox, and the counter waits from 0.
-    const auto ground = items.groundAt(slot_);
+    const auto ground = items.groundAt(parts_.notice.slot);
     if (!ground) {
       close();
       return;
     }
-    boxDue_ = false;
-    counter_.reset();
-    show(Step::GroundItem, FoundText, ground->item);
+    parts_.notice.boxDue = false;
+    parts_.notice.counter.reset();
+    show(FieldItemStep::GroundItem, FoundText, ground->item);
     return;
   }
-  if (step_ == Step::Opening) {
-    if (!items.slideTrayOut(slot_)) {
+  if (parts_.notice.step == FieldItemStep::Opening) {
+    if (!items.slideTrayOut(parts_.notice.slot)) {
       return;
     }
-    counter_.reset();
-    const auto chest = items.chestAt(slot_);
+    parts_.notice.counter.reset();
+    const auto chest = items.chestAt(parts_.notice.slot);
     if (!chest) {
       close();
     } else if (chest->taken) {
-      show(Step::Empty, EmptyText, chest->item);
+      show(FieldItemStep::Empty, EmptyText, chest->item);
     } else {
-      show(Step::Chest, FoundText, chest->item);
+      show(FieldItemStep::Chest, FoundText, chest->item);
     }
     return;
   }
-  if (step_ == Step::Claiming) {
+  if (parts_.notice.step == FieldItemStep::Claiming) {
     settleClaim();
     return;
   }
-  if (closing_) {
+  if (parts_.notice.closing) {
     // tamerTickTakeChest state 3: the bag was full, the drawer goes back in; the counter waits.
-    if (items.slideTrayIn(slot_)) {
-      closing_ = false;
+    if (items.slideTrayIn(parts_.notice.slot)) {
+      parts_.notice.closing = false;
     }
     return;
   }
-  counter_.tick();
+  parts_.notice.counter.tick();
   publishReady();
   // tamerTickTakeChest states 2 and 4 read the button held (POLLED_INPUT): one held from before
   // the box opened answers it as soon as the counter lets it.
-  if (chestStep() && confirmHeld_ && ready()) {
+  if (chestStep(parts_) && parts_.notice.confirmHeld && ready(parts_)) {
     answer();
   }
-}
-
-bool FieldItemsScreen::chestStep() const {
-  return hold_ == game::field::ItemHold::Chest;
-}
-
-bool FieldItemsScreen::ready() const {
-  return active() && !boxDue_ && step_ != Step::Opening && step_ != Step::Claiming && !closing_ &&
-         counter_.takes(chestStep());
 }
 
 void FieldItemsScreen::publishReady() {
   // The document sounds a confirm the notice takes (tamerTickPickupItem: playSound(0, 3)); a
   // chest's takes it silently and a press before the counter lets it is lost.
   std::string_view answer;
-  if (ready()) {
-    answer = chestStep() ? "quiet" : "sound";
+  if (ready(parts_)) {
+    answer = chestStep(parts_) ? "quiet" : "sound";
   }
-  if (answer != published_) {
-    published_ = answer;
-    ui_->setSetting(AnswerSetting, std::string{answer});
+  if (answer != parts_.notice.published) {
+    parts_.notice.published = answer;
+    parts_.deps.ui->setSetting(AnswerSetting, std::string{answer});
   }
 }
 
 void FieldItemsScreen::show(FieldScene& scene) const {
   std::vector<GroundItemSprite> sprites;
-  const assets::ItemTable& table = inventory_->items();
-  for (const std::optional<game::field::GroundItem>& ground : items_->items().ground()) {
+  const assets::ItemTable& table = parts_.deps.inventory->items();
+  for (const std::optional<game::field::GroundItem>& ground : parts_.deps.items->items().ground()) {
     if (!ground) {
       continue;
     }
@@ -227,7 +257,7 @@ void FieldItemsScreen::show(FieldScene& scene) const {
   // (the second object, linked to the chest) moved along the chest's own z (the original's -z is
   // the world's +z: core::fromOriginalAxes).
   std::vector<FieldScene::PropPlace> chests;
-  for (const std::optional<game::field::Chest>& chest : items_->items().chests()) {
+  for (const std::optional<game::field::Chest>& chest : parts_.deps.items->items().chests()) {
     if (!chest) {
       continue;
     }
@@ -248,67 +278,68 @@ void FieldItemsScreen::show(FieldScene& scene) const {
 }
 
 void FieldItemsScreen::noticeClosed() {
-  if (boxClosing_) {
-    boxClosing_ = false;
-    ui_->hide(FieldItemNoticeDocument);
+  if (parts_.notice.boxClosing) {
+    parts_.notice.boxClosing = false;
+    parts_.deps.ui->hide(FieldItemNoticeDocument);
   }
 }
 
 void FieldItemsScreen::confirmNotice() {
-  if (!ready()) {
+  if (!ready(parts_)) {
     // tamer.c: the confirm counts only past the counter's wait, with the box in place and no
     // drawer moving (tamerTickTakeChest states 1 and 3).
     core::logDebug("[port:field_items] a confirm on the notice's frame {} is not taken",
-                   counter_.frames);
+                   parts_.notice.counter.frames);
     return;
   }
   answer();
 }
 
 void FieldItemsScreen::answer() {
-  counter_.reset();
-  switch (step_) {
-  case Step::GroundItem: {
-    if (const auto lying = items_->items().groundAt(slot_); lying && claimTake(lying->item)) {
+  parts_.notice.counter.reset();
+  switch (parts_.notice.step) {
+  case FieldItemStep::GroundItem: {
+    if (const auto lying = parts_.deps.items->items().groundAt(parts_.notice.slot);
+        lying && claimTake(lying->item)) {
       return;
     }
-    const session::TakeOutcome outcome = items_->pickUp(slot_);
+    const session::TakeOutcome outcome = parts_.deps.items->pickUp(parts_.notice.slot);
     if (outcome == session::TakeOutcome::BagFull) {
       // tamerTickPickupItem state 3: the second words, and the counter waits again.
-      if (const auto ground = items_->items().groundAt(slot_)) {
-        show(Step::BagFull, BagFullText, ground->item);
+      if (const auto ground = parts_.deps.items->items().groundAt(parts_.notice.slot)) {
+        show(FieldItemStep::BagFull, BagFullText, ground->item);
         publishReady();
         return;
       }
     } else if (outcome == session::TakeOutcome::Taken) {
-      playPickupSound();
-    } else if (shared_) {
+      playPickupSound(parts_.deps);
+    } else if (parts_.coop.shared) {
       // Co-op: another player picked it up while the notice was open.
-      show(Step::Gone, GoneText, std::nullopt);
+      show(FieldItemStep::Gone, GoneText, std::nullopt);
       publishReady();
       return;
     }
     close();
     return;
   }
-  case Step::Chest: {
-    if (const auto chest = items_->items().chestAt(slot_);
+  case FieldItemStep::Chest: {
+    if (const auto chest = parts_.deps.items->items().chestAt(parts_.notice.slot);
         chest && !chest->taken && claimTake(chest->item)) {
       return;
     }
     // tamerTickTakeChest state 2: the item is the player's (setTrigger) and the notice waits for
     // the confirm that closes it (state 4); with the bag full the drawer goes back in (state 3)
     // under the second words.
-    const session::TakeOutcome outcome = items_->takeChest(slot_);
+    const session::TakeOutcome outcome = parts_.deps.items->takeChest(parts_.notice.slot);
     if (outcome == session::TakeOutcome::Taken) {
-      step_ = Step::Taken;
-    } else if (const auto chest = items_->items().chestAt(slot_);
+      parts_.notice.step = FieldItemStep::Taken;
+    } else if (const auto chest = parts_.deps.items->items().chestAt(parts_.notice.slot);
                outcome == session::TakeOutcome::BagFull && chest) {
-      closing_ = true;
-      show(Step::BagFull, BagFullText, chest->item);
-    } else if (shared_) {
+      parts_.notice.closing = true;
+      show(FieldItemStep::BagFull, BagFullText, chest->item);
+    } else if (parts_.coop.shared) {
       // Co-op: another player emptied it while the notice was open.
-      show(Step::Gone, GoneText, std::nullopt);
+      show(FieldItemStep::Gone, GoneText, std::nullopt);
     } else {
       close();
       return;
@@ -316,55 +347,58 @@ void FieldItemsScreen::answer() {
     publishReady();
     return;
   }
-  case Step::Taken:
-  case Step::BagFull:
-  case Step::Empty:
-  case Step::Gone:
+  case FieldItemStep::Taken:
+  case FieldItemStep::BagFull:
+  case FieldItemStep::Empty:
+  case FieldItemStep::Gone:
     close();
     return;
-  case Step::None:
-  case Step::Opening:
-  case Step::Claiming:
+  case FieldItemStep::None:
+  case FieldItemStep::Opening:
+  case FieldItemStep::Claiming:
     return;
   }
 }
 
 bool FieldItemsScreen::claimTake(assets::ItemHandle item) {
-  if (!claims_ || !inventory_->inventory().hasRoomFor(item)) {
+  if (!parts_.coop.claims || !parts_.deps.inventory->inventory().hasRoomFor(item)) {
     return false;
   }
-  claim_ = {
-      .state = FieldItemClaim::State::Asked, .chest = chestStep(), .index = slot_, .number = 0};
-  claimed_ = item;
-  claimFrames_ = 0;
-  step_ = Step::Claiming;
+  parts_.coop.claim = {.state = FieldItemClaim::State::Asked,
+                       .chest = chestStep(parts_),
+                       .index = parts_.notice.slot,
+                       .number = 0};
+  parts_.coop.claimed = item;
+  parts_.coop.claimFrames = 0;
+  parts_.notice.step = FieldItemStep::Claiming;
   publishReady();
   return true;
 }
 
 void FieldItemsScreen::settleClaim() {
-  game::field::FieldItems& items = items_->items();
-  const bool chest = claim_.chest;
-  switch (claim_.state) {
+  game::field::FieldItems& items = parts_.deps.items->items();
+  const bool chest = parts_.coop.claim.chest;
+  switch (parts_.coop.claim.state) {
   case FieldItemClaim::State::Granted: {
-    claim_ = {};
+    parts_.coop.claim = {};
     if (chest) {
       // The host set the chest's trigger; the drawer stays out and the notice waits for the
       // confirm that closes it, as for a chest taken in single player.
-      (void)items_->receive(*claimed_);
-      if (const auto placed = items.chestAt(slot_); placed && !placed->taken) {
-        items.markTaken(slot_);
+      (void)parts_.deps.items->receive(*parts_.coop.claimed);
+      if (const auto placed = items.chestAt(parts_.notice.slot); placed && !placed->taken) {
+        items.markTaken(parts_.notice.slot);
       }
-      step_ = Step::Taken;
-      counter_.reset();
+      parts_.notice.step = FieldItemStep::Taken;
+      parts_.notice.counter.reset();
       publishReady();
       return;
     }
-    const auto lying = items.groundAt(slot_);
-    const session::TakeOutcome outcome =
-        lying && lying->item == *claimed_ ? items_->pickUp(slot_) : items_->receive(*claimed_);
+    const auto lying = items.groundAt(parts_.notice.slot);
+    const session::TakeOutcome outcome = lying && lying->item == *parts_.coop.claimed
+                                             ? parts_.deps.items->pickUp(parts_.notice.slot)
+                                             : parts_.deps.items->receive(*parts_.coop.claimed);
     if (outcome == session::TakeOutcome::Taken) {
-      playPickupSound();
+      playPickupSound(parts_.deps);
     }
     close();
     return;
@@ -374,50 +408,45 @@ void FieldItemsScreen::settleClaim() {
   case FieldItemClaim::State::None:
   case FieldItemClaim::State::Asked:
   case FieldItemClaim::State::Sent:
-    if (++claimFrames_ <= ClaimWaitFrames) {
+    if (++parts_.coop.claimFrames <= ClaimWaitFrames) {
       return;
     }
     core::logWarning("coop: no answer from the host on taking '{}'; the take is dropped",
-                     inventory_->items().at(*claimed_).id);
+                     parts_.deps.inventory->items().at(*parts_.coop.claimed).id);
     break;
   }
-  claim_ = {};
-  counter_.reset();
-  show(Step::Gone, GoneText, std::nullopt);
+  parts_.coop.claim = {};
+  parts_.notice.counter.reset();
+  show(FieldItemStep::Gone, GoneText, std::nullopt);
   publishReady();
 }
 
-void FieldItemsScreen::playPickupSound() {
-  if (const auto& rules = items_->rules(); rules && sound_ != nullptr) {
-    sound_->playSound(rules->pickupSound.slot, rules->pickupSound.sound);
-  }
-}
-
-void FieldItemsScreen::show(Step step, std::string_view text,
+void FieldItemsScreen::show(FieldItemStep step, std::string_view text,
                             std::optional<assets::ItemHandle> item) {
-  step_ = step;
-  const screens::NameKeys names{nullptr, &inventory_->items(), nullptr};
-  ui_->setSetting(ItemSetting, step == Step::Empty || !item ? std::string{} : names.item(*item));
-  ui_->setSetting(TextSetting, std::string{text});
-  ui_->setSetting(PhaseSetting, std::string{"open"});
-  ui_->show(FieldItemNoticeDocument, true);
+  parts_.notice.step = step;
+  const screens::NameKeys names{nullptr, &parts_.deps.inventory->items(), nullptr};
+  parts_.deps.ui->setSetting(
+      ItemSetting, step == FieldItemStep::Empty || !item ? std::string{} : names.item(*item));
+  parts_.deps.ui->setSetting(TextSetting, std::string{text});
+  parts_.deps.ui->setSetting(PhaseSetting, std::string{"open"});
+  parts_.deps.ui->show(FieldItemNoticeDocument, true);
 }
 
 void FieldItemsScreen::close() {
-  const bool shown = step_ != Step::Opening && !boxDue_;
-  step_ = Step::None;
-  claim_ = {};
-  boxDue_ = false;
-  closing_ = false;
+  const bool shown = parts_.notice.step != FieldItemStep::Opening && !parts_.notice.boxDue;
+  parts_.notice.step = FieldItemStep::None;
+  parts_.coop.claim = {};
+  parts_.notice.boxDue = false;
+  parts_.notice.closing = false;
   publishReady();
   if (!shown) {
-    ui_->hide(FieldItemNoticeDocument);
+    parts_.deps.ui->hide(FieldItemNoticeDocument);
     return;
   }
   // removeAnimatedUIBox: the box shrinks back into the player while the player walks again; the
   // document sends field_item_notice_closed once it is gone.
-  boxClosing_ = true;
-  ui_->setSetting(PhaseSetting, std::string{"closing"});
+  parts_.notice.boxClosing = true;
+  parts_.deps.ui->setSetting(PhaseSetting, std::string{"closing"});
 }
 
 } // namespace dwe::app

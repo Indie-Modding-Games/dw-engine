@@ -53,12 +53,12 @@ public:
   // `registry` must outlive the flow.
   SaveMachineFlow(GameSaves saves, session::BattleRegistry& registry, PartnerRecord partner);
 
-  [[nodiscard]] SaveMachineView view() const { return view_; }
-  [[nodiscard]] bool active() const { return view_ != SaveMachineView::Closed; }
+  [[nodiscard]] SaveMachineView view() const { return state_.view; }
+  [[nodiscard]] bool active() const { return state_.view != SaveMachineView::Closed; }
   // The registration slot chosen last (from 0), where the slot list's cursor starts.
-  [[nodiscard]] std::size_t slot() const { return slot_; }
+  [[nodiscard]] std::size_t slot() const { return state_.slot; }
   // The save's dialog on screen in the SaveDialog view.
-  [[nodiscard]] const std::optional<SaveDialog>& dialog() const { return dialog_; }
+  [[nodiscard]] const std::optional<SaveDialog>& dialog() const { return state_.dialog; }
 
   void open(const SaveMachineFacts& facts);
   // The ending's save (main_menu.c: gameClearSave): straight to the save's question (0x45), or
@@ -70,7 +70,7 @@ public:
   // One of the original's frames (20 a second).
   void tick();
   // How the save ended once the machine wrote, once.
-  [[nodiscard]] std::optional<SaveResult> takeResult() { return std::exchange(result_, {}); }
+  [[nodiscard]] std::optional<SaveResult> takeResult() { return std::exchange(state_.result, {}); }
 
 private:
   void registerAndSave();
@@ -78,17 +78,25 @@ private:
   void follow(const SaveStep& step);
   void close();
 
-  GameSaves saves_;
-  session::BattleRegistry* registry_;
-  PartnerRecord partner_;
-  Playthrough playthrough_;
-  SaveMachineView view_ = SaveMachineView::Closed;
-  std::size_t slot_ = 0;
-  std::int32_t frames_ = 0;
-  std::optional<SaveDialog> dialog_;
-  std::optional<SaveResult> result_;
-  // The record the registration replaced, put back when the save after it does not happen.
-  std::optional<std::optional<session::RegisteredPartner>> replaced_;
+  // Where the machine writes: the playthrough's saves, the registry and the partner's record.
+  struct Writes {
+    GameSaves saves;
+    session::BattleRegistry* registry;
+    PartnerRecord partner;
+  };
+  struct State {
+    Playthrough playthrough;
+    SaveMachineView view = SaveMachineView::Closed;
+    std::size_t slot = 0;
+    std::int32_t frames = 0;
+    std::optional<SaveDialog> dialog;
+    std::optional<SaveResult> result;
+    // The record the registration replaced, put back when the save after it does not happen.
+    std::optional<std::optional<session::RegisteredPartner>> replaced;
+  };
+
+  Writes writes_;
+  State state_;
 };
 
 } // namespace dwe::app

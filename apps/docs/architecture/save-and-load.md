@@ -241,7 +241,7 @@ could be opened over the field: no combat or fade (`tamer.c: 517-528`). On choos
    original frames, with the stepped curve
    of `fade.c` (the step is `160 / (frames + 1)`, the same calculation that gives the 7 of the map change). On the
    last frame, `GameSession::fallAsleep` (the clock jumps to the morning; it already existed). `SleepScreen`
-   (`apps/game/src/sleep/sleep/SleepScreen.cpp`) carries it; the clock waits, the field goes on without the player and the pause menu does not open
+   (`apps/game/src/sleep/sleep/`, with `SleepRun` and `SleepField`) carries it; the clock waits, the field goes on without the player and the pause menu does not open
    on top.
 2. If the game has a slot, `sleep_menu`: "Go to sleep" / "Save and go to sleep". Cancel does nothing, like the original.
    Without a slot nothing comes up.

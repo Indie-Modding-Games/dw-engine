@@ -5,18 +5,23 @@
 #include <dwe/assets/item_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/inventory/use.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <optional>
 #include <span>
 
-#include "feed_item.hpp"
 #include "field_scene.hpp"
+
+namespace dwe::game::partner {
+struct PartnerEvent;
+} // namespace dwe::game::partner
+
+namespace dwe::session {
+class FieldItemsAdapter;
+class GameSession;
+class InventoryAdapter;
+struct FeedRules;
+} // namespace dwe::session
 
 namespace dwe::app {
 
@@ -31,7 +36,7 @@ public:
   FeedScene(session::GameSession& session, session::InventoryAdapter& inventory,
             const session::FieldItemsAdapter& fieldItems, FieldScene& scene);
 
-  [[nodiscard]] bool active() const { return step_ != Step::None; }
+  [[nodiscard]] bool active() const { return meal_.step != Step::None; }
 
   // Keeps the pause menu shut while the scene plays.
   static constexpr std::string_view Name = "feed_scene";
@@ -67,20 +72,28 @@ private:
   [[nodiscard]] float frames(std::int32_t count) const;
   [[nodiscard]] std::uint32_t acceptClip() const;
 
-  session::GameSession* session_;
-  session::InventoryAdapter* inventory_;
-  const session::FieldItemsAdapter* fieldItems_;
-  FieldScene* scene_;
-  Step step_ = Step::None;
-  // The ruleset's feed rules while the scene plays.
-  const session::FeedRules* feed_ = nullptr;
-  // The item held out; the partner took it when the offer was Accepted.
-  std::optional<assets::ItemHandle> item_;
-  bool accepted_ = false;
-  bool relieves_ = false;
+  struct Deps {
+    session::GameSession* session;
+    session::InventoryAdapter* inventory;
+    const session::FieldItemsAdapter* fieldItems;
+    FieldScene* scene;
+  };
+  // The meal on the way: its step, the item held out and what the partner made of it.
+  struct Meal {
+    Step step = Step::None;
+    // The ruleset's feed rules while the scene plays.
+    const session::FeedRules* feed = nullptr;
+    // The item held out; the partner took it when the offer was Accepted.
+    std::optional<assets::ItemHandle> item;
+    bool accepted = false;
+    bool relieves = false;
+    // The time since the step's clip started.
+    float seconds = 0.0F;
+  };
+
+  Deps deps_;
+  Meal meal_;
   bool fieldIdle_ = false;
-  // The time since the step's clip started.
-  float seconds_ = 0.0F;
 };
 
 } // namespace dwe::app

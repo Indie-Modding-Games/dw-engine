@@ -285,6 +285,7 @@ dwe_add_app_core(game_core
         src/options.cpp
         src/partner_events.cpp
         src/partner/menu/PartnerMenu.cpp
+        src/partner/menu/PartnerBag.cpp
         src/player_chart.cpp
         src/player_city.cpp
         src/partner_portrait.cpp
@@ -362,6 +363,8 @@ dwe_add_app_core(game_core
         src/dev/tools/DevMenuScreen.cpp
         src/dev_tools.cpp
         src/sleep/sleep/SleepScreen.cpp
+        src/sleep/sleep/SleepRun.cpp
+        src/sleep/sleep/SleepField.cpp
         src/sleep_steps.cpp
         src/state_trace.cpp
         src/story/scenes/StoryFieldLink.cpp

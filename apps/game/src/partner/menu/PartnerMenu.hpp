@@ -1,25 +1,32 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/city_adapter.hpp>
-#include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include <string>
 #include <string_view>
 
 #include "care/feeding/FeedScene.hpp"
 
+namespace dwe::assets {
+struct DigimonTable;
+} // namespace dwe::assets
+
+namespace dwe::session {
+class CardsAdapter;
+class EvolutionAdapter;
+class StoryAdapter;
+} // namespace dwe::session
+
 namespace dwe::app {
+
+class PartnerBag;
 
 // The partner's menu document and the commands it sends.
 inline constexpr std::string_view PartnerMenuDocument = "partner_menu";
@@ -93,7 +100,7 @@ public:
   void publishPlayer(bool withCity) const;
   // Where the bag is open: the field's menu, or the battle, which opens the same bag
   // (battle_tick.c: tamerTickBattle calls addInventoryUI) and decides what a battle can use.
-  void setBagContext(game::inventory::UseContext context) { bagContext_ = context; }
+  void setBagContext(game::inventory::UseContext context) { state_.bagContext = context; }
 
   // The give_item command: `argument` is an item id and a count.
   core::Result<void> giveItem(std::string_view argument);
@@ -120,21 +127,19 @@ public:
   void press(const input::InputState& input);
 
 private:
+  struct State {
+    game::inventory::UseContext bagContext = game::inventory::UseContext::Field;
+    double extraPresses = 0.0;
+    // Whether the pause menu was open last frame: the City tab is read once each time it opens,
+    // since nothing recruits while the game is paused.
+    bool pauseMenuOpen = false;
+  };
+
   void show();
-  void publish() const;
-  void useSlot(double value);
-  void feed(assets::ItemHandle item);
-  void moveSlots(const std::string& text);
-  void dropSlot(double value);
-  void sortBy(double value);
-  void bagResult(std::string_view key, std::optional<assets::ItemHandle> item) const;
+  [[nodiscard]] PartnerBag bag() const;
 
   PartnerMenuDesc desc_;
-  game::inventory::UseContext bagContext_ = game::inventory::UseContext::Field;
-  double extraPresses_ = 0.0;
-  // Whether the pause menu was open last frame: the City tab is read once each time it opens, since
-  // nothing recruits while the game is paused.
-  bool pauseMenuOpen_ = false;
+  State state_;
 };
 
 } // namespace dwe::app

@@ -123,8 +123,9 @@ Diferencias con el original:
 
 ## Dormir
 
-«Dormir» del menú del campo juega la escena del original (`partner.c: partnerTickSleep`, en `sleep/sleep/SleepScreen.cpp` y
-`sleep_steps.cpp`); el guardado y los fundidos están en [guardar y cargar](../../architecture/save-and-load.md#36-dormir).
+«Dormir» del menú del campo juega la escena del original (`partner.c: partnerTickSleep`, en `sleep/sleep/`:
+`SleepScreen` enruta los comandos, `SleepRun` lleva las fases, los fundidos y el guardado, `SleepField` la parte del
+campo; y `sleep_steps.cpp`); el guardado y los fundidos están en [guardar y cargar](../../architecture/save-and-load.md#36-dormir).
 
 Igual: el reloj se para y el jugador queda quieto (`Field::holdForCare`, estado 6 del jugador). Si el compañero no está
 ya junto al jugador (más cerca de 2,5 radios, `getPartnerTamerCloseness` 2), anda recto hacia él

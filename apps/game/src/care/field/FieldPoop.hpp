@@ -28,13 +28,13 @@ public:
   // Everything must outlive this object.
   FieldPoop(session::GameSession& session, session::PoopAdapter& poop, FieldScene& scene);
 
-  [[nodiscard]] bool active() const { return step_ != Step::None; }
+  [[nodiscard]] bool active() const { return scene_.step != Step::None; }
 
   // A guest's piles are the host's: its partner's go to the host, an eat waits for its word.
-  void setCoopGuest(bool guest) { coopGuest_ = guest; }
-  [[nodiscard]] FieldPileShare& pileShare() { return share_; }
+  void setCoopGuest(bool guest) { coop_.guest = guest; }
+  [[nodiscard]] FieldPileShare& pileShare() { return coop_.share; }
   // The poop cleanup learns of each pile the partner leaves.
-  void setCare(session::PoopCareAdapter* care) { care_ = care; }
+  void setCare(session::PoopCareAdapter* care) { deps_.care = care; }
 
   // Keeps the pause menu shut during a scene.
   static constexpr std::string_view Name = "field_poop";
@@ -62,17 +62,29 @@ private:
   void leavePile();
   void endScene();
   bool settleEat(float seconds);
+  // Sub state 3 of partnerTickEatShit at the clip's end: the pile is eaten, or asked for in co-op.
+  bool eatPile(const game::field::Field& field);
 
-  session::GameSession* session_;
-  session::PoopAdapter* poop_;
-  FieldScene* scene_;
-  Step step_ = Step::None;
-  // The tile of the pile the partner goes to eat.
-  game::partner::Tile pileTile_{};
-  bool coopGuest_ = false;
-  FieldPileShare share_;
-  session::PoopCareAdapter* care_ = nullptr;
-  float eatWait_ = 0.0F;
+  struct Deps {
+    session::GameSession* session;
+    session::PoopAdapter* poop;
+    FieldScene* field;
+    session::PoopCareAdapter* care = nullptr;
+  };
+  // The scene on the way: its step and the pile the partner goes to eat.
+  struct Scene {
+    Step step = Step::None;
+    game::partner::Tile pileTile{};
+    float eatWait = 0.0F;
+  };
+  struct Coop {
+    bool guest = false;
+    FieldPileShare share;
+  };
+
+  Deps deps_;
+  Scene scene_;
+  Coop coop_;
 };
 
 } // namespace dwe::app

@@ -1,12 +1,19 @@
 #include "save/machine/SaveMachine.hpp"
 
+#include <dwe/assets/digimon_table.hpp>
+#include <dwe/assets/map_table.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
+#include <dwe/session/battle_adapter.hpp>
+#include <dwe/session/city_adapter.hpp>
 #include <dwe/session/game_clear.hpp>
+#include <dwe/session/game_session.hpp>
+#include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -30,6 +37,27 @@ double number(std::int32_t value) {
   return static_cast<double>(value);
 }
 
+SaveMachineFacts factsOf(const session::GameSession& session) {
+  return {.hasSlot = session.homeSlot().has_value() && session.slots() != nullptr,
+          .belowRookie = session.partner().species().level < game::partner::Level::Rookie,
+          .playthrough = {.home = session.homeSlot(), .started = session.playthroughStarted()}};
+}
+
+// Where the ending's save continues: the map of getFileCityTopMap, if the maps name it.
+std::optional<std::string> clearedMapOf(const SaveMachine::Desc& desc) {
+  if (desc.city == nullptr || desc.maps == nullptr) {
+    return std::nullopt;
+  }
+  const std::optional<std::int32_t> screen = desc.city->clearedMap();
+  const assets::MapEntry* entry = screen ? desc.maps->findByOriginalIndex(*screen) : nullptr;
+  if (entry == nullptr) {
+    core::logWarning("[port:save] gameClearSave (main_menu.c:5324): no map {} to continue on",
+                     screen.value_or(-1));
+    return std::nullopt;
+  }
+  return entry->id;
+}
+
 } // namespace
 
 SaveMachine::SaveMachine(const Desc& desc)
@@ -40,13 +68,6 @@ SaveMachine::SaveMachine(const Desc& desc)
             *desc.registry,
             [desc] { return session::registeredPartnerOf(*desc.session, *desc.battle); }),
       document_(*desc.ui, SaveMachineDocument) {}
-
-SaveMachineFacts SaveMachine::facts() const {
-  const session::GameSession& session = *desc_.session;
-  return {.hasSlot = session.homeSlot().has_value() && session.slots() != nullptr,
-          .belowRookie = session.partner().species().level < game::partner::Level::Rookie,
-          .playthrough = {.home = session.homeSlot(), .started = session.playthroughStarted()}};
-}
 
 bool SaveMachine::waitsForCare(Opening opening) {
   if (!desc_.session->savesWait()) {
@@ -64,24 +85,10 @@ void SaveMachine::open() {
   }
   // openSaveMachine: MAIN_STATE 1, a story game again.
   desc_.session->resumeStory();
-  flow_.open(facts());
+  flow_.open(factsOf(*desc_.session));
   frameSeconds_ = 0.0;
   closed_ = false;
   follow();
-}
-
-std::optional<std::string> SaveMachine::clearedMap() const {
-  if (desc_.city == nullptr || desc_.maps == nullptr) {
-    return std::nullopt;
-  }
-  const std::optional<std::int32_t> screen = desc_.city->clearedMap();
-  const assets::MapEntry* entry = screen ? desc_.maps->findByOriginalIndex(*screen) : nullptr;
-  if (entry == nullptr) {
-    core::logWarning("[port:save] gameClearSave (main_menu.c:5324): no map {} to continue on",
-                     screen.value_or(-1));
-    return std::nullopt;
-  }
-  return entry->id;
 }
 
 void SaveMachine::openClearSave() {
@@ -91,13 +98,13 @@ void SaveMachine::openClearSave() {
   static const std::optional<session::EndingGift> NoGift;
   const std::optional<session::EndingGift>& gift =
       desc_.scenes != nullptr ? desc_.scenes->rules().ending : NoGift;
-  if (auto cleared =
-          session::clearGame(*desc_.session, *desc_.registry, *desc_.battle, gift, clearedMap());
+  if (auto cleared = session::clearGame(*desc_.session, *desc_.registry, *desc_.battle, gift,
+                                        clearedMapOf(desc_));
       !cleared) {
     core::logWarning("[port:save] awardMachinedramonData (main_menu.c:5299): {}",
                      cleared.error().message);
   }
-  flow_.openSaveQuestion(facts());
+  flow_.openSaveQuestion(factsOf(*desc_.session));
   frameSeconds_ = 0.0;
   // Without a slot nothing opens and the script goes on (scriptTickMainMenu sees CURRENT_MENU -1).
   closed_ = !active();

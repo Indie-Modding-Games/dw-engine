@@ -2,22 +2,25 @@
 
 #include <CommandId.hpp>
 #include <RouteTable.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/city_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>
-#include <optional>
-#include <string>
 #include <string_view>
 
 #include "save/machine/SaveMachineFlow.hpp"
 #include "shown_document.hpp"
+
+namespace dwe::assets {
+struct DigimonTable;
+struct MapTable;
+} // namespace dwe::assets
+
+namespace dwe::session {
+class BattleAdapter;
+class CityAdapter;
+class GameSession;
+class StoryScenes;
+} // namespace dwe::session
 
 namespace dwe::app {
 
@@ -85,9 +88,6 @@ private:
 
   // Whether `opening` must wait for a care scene; it is then the one that waits.
   bool waitsForCare(Opening opening);
-  [[nodiscard]] SaveMachineFacts facts() const;
-  // Where the ending's save continues: the map of getFileCityTopMap, if the maps name it.
-  [[nodiscard]] std::optional<std::string> clearedMap() const;
   void publish();
   void follow();
 

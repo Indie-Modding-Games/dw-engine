@@ -123,8 +123,8 @@ Differences from the original:
 
 ## Sleeping
 
-"Sleep" in the field menu plays the original's scene (`partner.c: partnerTickSleep`, in `sleep/sleep/SleepScreen.cpp` and
-`sleep_steps.cpp`); saving and the fades are in [save and load](../../architecture/save-and-load.md#36-sleep).
+"Sleep" in the field menu plays the original's scene (`partner.c: partnerTickSleep`, in `sleep/sleep/`: `SleepScreen`
+routes the commands, `SleepRun` runs the phases, fades and save, `SleepField` the field's part; and `sleep_steps.cpp`); saving and the fades are in [save and load](../../architecture/save-and-load.md#36-sleep).
 
 Same: the clock stops and the player stands still (`Field::holdForCare`, player state 6). If the partner is not
 already next to the player (closer than 2.5 radii, `getPartnerTamerCloseness` 2), it walks straight toward the player
