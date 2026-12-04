@@ -232,11 +232,29 @@ gameStack(std::span<const assets::PackLocation> game, std::span<const assets::Pa
   return stack;
 }
 
+// The installed species, one mod candidate per author pack; the folders left out are logged.
+void addSpeciesPacks(const species::SpeciesPacks& packs, std::vector<ModCandidate>& candidates) {
+  for (const species::SpeciesLeftOut& left : packs.leftOut()) {
+    core::logWarning("species {} left out: {}", left.folder, left.reason);
+  }
+  for (const std::filesystem::path& root : packs.packRoots()) {
+    candidates.push_back(
+        ModCandidate{.path = root,
+                     .location = assets::PackLocation{.fileSystem = &packs,
+                                                      .root = root,
+                                                      .fillsGaps = false,
+                                                      .origin = assets::PackOrigin::Mod},
+                     .lastError = {}});
+  }
+}
+
 } // namespace
 
-core::Result<std::unique_ptr<GameContent>> GameContent::mount(
-    const std::filesystem::path& content, std::span<const std::filesystem::path> mods,
-    const assets::DevAssetSources& devAssets, const std::filesystem::path& userData) {
+core::Result<std::unique_ptr<GameContent>>
+GameContent::mount(const std::filesystem::path& content,
+                   std::span<const std::filesystem::path> mods,
+                   const assets::DevAssetSources& devAssets, const std::filesystem::path& userData,
+                   const std::filesystem::path& species) {
   std::unique_ptr<GameContent> mounted{new GameContent};
   auto found = findGamePacks(mounted->disk_, content);
   if (!found) {
@@ -275,6 +293,10 @@ core::Result<std::unique_ptr<GameContent>> GameContent::mount(
                                                         .origin = assets::PackOrigin::Mod},
                        .lastError = {}});
     }
+  }
+  if (!species.empty()) {
+    mounted->species_ = std::make_unique<species::SpeciesPacks>(species);
+    addSpeciesPacks(*mounted->species_, modPacks.candidates);
   }
   std::ranges::move(modPacks.archives, std::back_inserter(mounted->packs_.archives));
   const std::span<const assets::PackLocation> locations = mounted->packs_.locations;

@@ -6,6 +6,7 @@ dwe_add_module(species
         src/SpeciesCatalog.cpp
         src/SpeciesFolder.cpp
         src/SpeciesId.cpp
+        src/SpeciesLoadReport.cpp
         src/SpeciesPacks.cpp
         src/catalog/EvolutionEdges.cpp
         src/folder/EdgesYaml.cpp

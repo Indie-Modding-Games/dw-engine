@@ -14,6 +14,7 @@ evolution edges they declare, pruning the ones whose other end is not installed 
 - `SpeciesPacks.hpp`: the installed folders in load order as packs, and the ones left out
 - `SpeciesCatalog.hpp`: the mounted species and their edges, conflicts by load order, a hash
 - `SpeciesEdges.hpp`: puts the catalog's edges into an evolution table, pruning the missing ones
+- `SpeciesLoadReport.hpp`: what loading left out and why, written for the launcher
 - `SpeciesHandle.hpp`: a species by its place in the catalog
 - `CatalogNote.hpp`: what was pruned, left out or overridden, for the load report
 

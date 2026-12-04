@@ -1,5 +1,6 @@
 #pragma once
 
+#include <SpeciesPacks.hpp>
 #include <dwe/assets/dev_asset_sources.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
@@ -37,10 +38,12 @@ public:
   // API) is left out and logged, and the rest still mount. Logs the stack, which packs come from
   // the dev assets and which were left out, the mods left out, and the ids that packs override.
   // With a user data folder, the UI addons the player copied into its ui/addons/, as folders or
-  // .zip archives, mount as one more mod (UserUiAddonsFileSystem).
+  // .zip archives, mount as one more mod (UserUiAddonsFileSystem). With a species folder, the
+  // species installed there mount as mods too, one pack per author (species::SpeciesPacks).
   static core::Result<std::unique_ptr<GameContent>>
   mount(const std::filesystem::path& content, std::span<const std::filesystem::path> mods,
-        const assets::DevAssetSources& devAssets = {}, const std::filesystem::path& userData = {});
+        const assets::DevAssetSources& devAssets = {}, const std::filesystem::path& userData = {},
+        const std::filesystem::path& species = {});
 
   GameContent(const GameContent&) = delete;
   GameContent& operator=(const GameContent&) = delete;
@@ -66,6 +69,9 @@ public:
     return userUi_ ? userUi_->leftOutArchives() : std::span<const LeftOutUiAddonArchive>{};
   }
 
+  // The species of the species folder, and the ones left out; nullptr without that folder.
+  [[nodiscard]] const species::SpeciesPacks* installedSpecies() const { return species_.get(); }
+
 private:
   GameContent() = default;
 
@@ -77,6 +83,7 @@ private:
   // it.
   assets::DiskFileSystem disk_;
   std::unique_ptr<UserUiAddonsFileSystem> userUi_;
+  std::unique_ptr<species::SpeciesPacks> species_;
   assets::OpenedPacks packs_;
   std::unique_ptr<assets::VirtualFileSystem> files_;
   std::vector<SkippedMod> skippedMods_;
