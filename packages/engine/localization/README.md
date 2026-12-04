@@ -1,17 +1,21 @@
 # localization
 
-The texts the player sees in their language: each package's catalog and its templates.
+The texts the player sees in their language: each pack's catalog of texts and its templates, with English as the
+fallback. Target `dwe::localization` (`systems` layer); depends on `assets` and `core`. Read
+[modules/engine/localization](../../../apps/docs/modules/engine/localization.md).
 
-- Folder: `packages/engine/localization`; CMake targets: `dwe::localization` (`systems` layer).
-- Depends on: `assets`, `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/localization](https://indie-modding-games.github.io/dw-engine/modules/engine/localization).
+## Public files
 
-Build and test only this package:
+- `LocalizationCatalog.hpp`: `Catalog`, every text of a language, and the template filling `tr` uses
+- `LocalizationTextCase.hpp`: upper and lower case of a text in any script
 
-```sh
-packages/tooling/dev.sh build --filter localization
-packages/tooling/dev.sh test --filter localization       # its tests (ctest label localization)
-packages/tooling/dev.sh test --filter ...localization    # and those of everything that depends on it
+## Diagram
+
+```mermaid
+graph LR
+  Packs[packs: localization/ and text/] --> Catalog
+  Catalog -->|tr key, arguments| Text[text in the player's language]
+  Catalog -.->|missing key| English
 ```
+
+Build and test only this package: `packages/tooling/dev.sh test --filter localization`.
