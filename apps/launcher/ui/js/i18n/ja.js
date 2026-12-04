@@ -88,6 +88,8 @@ export default {
     off: "オフ",
     missing: "{ids}が必要",
     neededBy: "必要としている種族：{names}",
+    essential: "ゲームに必要",
+    essentialHint: "基本ゲームにこの種族が必要です。インストールされたまま有効になります。",
     removeTitle: "{name}を削除しますか？",
     removeBody: "データフォルダーからそのフォルダーが削除されます。.zipから再インストールできます。",
     removeOk: "削除",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "{date}にゲームが書き込み",
     reportNone: "ゲームはまだ種族を読み込んでいません。ゲームを始めるとレポートが表示されます。",
     reportClean: "すべて読み込まれました。除外されたものはありません。",
-    kind: { pruned: "除外", disabled: "読み込みなし", conflict: "競合", fallback: "代替" },
+    kind: { pruned: "除外", disabled: "読み込みなし", conflict: "競合", fallback: "代替", kept: "保持" },
+    planB: "代わりに：{fallback}",
   },
   pill: {
     label: "状態",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "パッケージに、フォルダーの外を指すパス、リンク、または.yaml・.glb・.png・.ogg以外のファイルがあります（{detail}）。安全のためインストールしません。",
     "species-too-big": "種族が大きすぎます（64 MBまたは256ファイルを超えています）。",
     "species-not-found": "その種族はインストールされていません（{detail}）。",
+    "species-essential": "基本ゲームにこの種族が必要です。削除も無効化もできません（{detail}）。",
   },
   why: {
     cardTitle: "グラフィックカードは使えます（ひとつアドバイスがあります）",

@@ -88,6 +88,8 @@ export default {
     off: "Desactivada",
     missing: "Necesita {ids}",
     neededBy: "La necesitan: {names}",
+    essential: "Necesaria para el juego",
+    essentialHint: "El juego base necesita esta especie: sigue instalada y activada.",
     removeTitle: "¿Quitar {name}?",
     removeBody: "Su carpeta se borra de la carpeta de datos. Puedes volver a instalarla desde su .zip.",
     removeOk: "Quitar",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "Escrito por el juego el {date}",
     reportNone: "El juego aún no ha cargado las especies. Empieza una partida para ver el informe.",
     reportClean: "Todo se cargó: no se dejó nada fuera.",
-    kind: { pruned: "Descartada", disabled: "No cargada", conflict: "Conflicto", fallback: "Alternativa" },
+    kind: { pruned: "Descartada", disabled: "No cargada", conflict: "Conflicto", fallback: "Alternativa", kept: "Conservado" },
+    planB: "En su lugar: {fallback}",
   },
   pill: {
     label: "Estado",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "El paquete tiene una ruta que sale de su carpeta, un enlace o un archivo que no es .yaml, .glb, .png ni .ogg ({detail}); por seguridad no se instala.",
     "species-too-big": "La especie es demasiado grande (más de 64 MB o 256 archivos).",
     "species-not-found": "Esa especie no está instalada ({detail}).",
+    "species-essential": "El juego base necesita esta especie: no se puede quitar ni desactivar ({detail}).",
   },
   why: {
     cardTitle: "Tu tarjeta gráfica funciona, con un consejo",

@@ -76,11 +76,15 @@ impl SpeciesStore {
 
     pub fn set_enabled(&self, id: &str, enabled: bool) -> Result<()> {
         self.species(id)?;
+        if !enabled {
+            self.refuse_essential(id)?;
+        }
         self.load_order().enable(id, enabled)
     }
 
     pub fn remove(&self, id: &str) -> Result<()> {
         let folder = self.species(id)?;
+        self.refuse_essential(id)?;
         fs::remove_dir_all(folder)?;
         self.load_order().forget(id)
     }
@@ -91,11 +95,33 @@ impl SpeciesStore {
     }
 
     pub fn list(&self, language: &str) -> Vec<Species> {
-        catalog::list(&self.folder, &self.load_order().read(), language)
+        let mut all = catalog::list(&self.folder, &self.load_order().read(), language);
+        let essentials = self.essential_ids();
+        for species in &mut all {
+            species.essential = essentials.contains(&species.id);
+        }
+        all
     }
 
+    /// The folder ids of the species the last load report lists as essential.
+    fn essential_ids(&self) -> Vec<String> {
+        let essentials = self.load_report().map(|r| r.essentials).unwrap_or_default();
+        essentials.iter().map(|id| report::species_folder_id(id)).collect()
+    }
+
+    /// The game's last load report: `<data>/load_report.yaml` (--load-report), or the species
+    /// folder's from a game before it.
     pub fn load_report(&self) -> Option<LoadReport> {
-        report::read(&self.folder.join(LOAD_REPORT_FILE))
+        let data = self.folder.parent().map(|data| data.join(LOAD_REPORT_FILE));
+        data.and_then(|file| report::read(&file)).or_else(|| report::read(&self.folder.join(LOAD_REPORT_FILE)))
+    }
+
+    /// The base game needs a species its last load report lists as essential: it stays.
+    fn refuse_essential(&self, id: &str) -> Result<()> {
+        if self.essential_ids().iter().any(|essential| essential == id) {
+            return Err(Failure::new(code::SPECIES_ESSENTIAL, id.to_string()));
+        }
+        Ok(())
     }
 
     fn load_order(&self) -> LoadOrder {

@@ -98,3 +98,5 @@ pub const SPECIES_UNSAFE: &str = "species-unsafe";
 pub const SPECIES_TOO_BIG: &str = "species-too-big";
 /// No species with that id is installed.
 pub const SPECIES_NOT_FOUND: &str = "species-not-found";
+/// The game's load report lists the species as essential: the base game needs it.
+pub const SPECIES_ESSENTIAL: &str = "species-essential";

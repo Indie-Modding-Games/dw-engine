@@ -46,12 +46,14 @@ function chips(item) {
     item.level ? chip("is-quiet", t("species.level", { level: item.level })) : null,
     item.enabled ? chip("is-on", t("species.on")) : chip("is-quiet", t("species.off")),
     item.missing.length ? chip("is-warning", t("species.missing", { ids: item.missing.join(", ") })) : null,
+    item.essential ? chip("is-quiet", t("species.essential")) : null,
   );
 }
 
 function controls(item, all, { busy, ...actions }) {
   const switchId = `species-switch-${cssId(item.id)}`;
-  const input = el("input", { type: "checkbox", role: "switch", class: "switch", id: switchId, disabled: busy, onchange: (e) => toggle(item, all, actions, e.target.checked) });
+  const locked = item.essential && item.enabled;
+  const input = el("input", { type: "checkbox", role: "switch", class: "switch", id: switchId, disabled: busy || locked, onchange: (e) => toggle(item, all, actions, e.target.checked) });
   input.checked = item.enabled;
   const enabled = all.filter((s) => s.enabled);
   return el(
@@ -59,7 +61,7 @@ function controls(item, all, { busy, ...actions }) {
     item.enabled ? button("↑", () => actions.move(item.id, UP), { kind: "subtle", "aria-label": t("species.earlier", { name: item.name }), disabled: busy || item.order === 0 }) : null,
     item.enabled ? button("↓", () => actions.move(item.id, DOWN), { kind: "subtle", "aria-label": t("species.later", { name: item.name }), disabled: busy || item.order === enabled.length - 1 }) : null,
     el("label", { class: "switch-label", for: switchId }, el("span", { class: "sr-only", text: t("species.toggle", { name: item.name }) }), input),
-    button(t("species.remove"), () => confirmRemove(item, all, actions), { kind: "subtle", disabled: busy }),
+    button(t("species.remove"), () => confirmRemove(item, all, actions), { kind: "subtle", disabled: busy || item.essential, title: item.essential ? t("species.essentialHint") : null }),
   );
 }
 
