@@ -148,25 +148,32 @@ def _game_environment(home: Path, display: str) -> dict[str, str]:
     return environment
 
 
+def _seconds_to_mark(lines, start: float) -> tuple[float | None, list[str]]:
+    """Seconds from start to the first line with MENU_MARK, or None and the last lines when it never comes."""
+    tail: list[str] = []
+    for line in lines:
+        if MENU_MARK in line:
+            return time.monotonic() - start, tail
+        tail = (tail + [line])[-40:]
+        if time.monotonic() - start > STARTUP_TIMEOUT:
+            break
+    return None, tail
+
+
 def _menu_seconds(command: list[str], environment: dict[str, str]) -> float:
     """Wall seconds from the start of the game to its MENU_MARK line; the game is stopped there."""
     start = time.monotonic()
     with subprocess.Popen(
         command, env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True
     ) as game:
-        assert game.stderr is not None
-        tail: list[str] = []
         try:
-            for line in game.stderr:
-                if MENU_MARK in line:
-                    return time.monotonic() - start
-                tail = (tail + [line])[-40:]
-                if time.monotonic() - start > STARTUP_TIMEOUT:
-                    break
+            seconds, tail = _seconds_to_mark(game.stderr, start)
         finally:
             game.kill()
             game.wait()
-    raise RuntimeError("the game never showed the main menu:\n" + "".join(tail))
+    if seconds is None:
+        raise RuntimeError("the game never showed the main menu:\n" + "".join(tail))
+    return seconds
 
 
 def startup_runner(programs: Programs):
