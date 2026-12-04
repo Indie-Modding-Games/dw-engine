@@ -144,6 +144,15 @@ struct VersusPlacement {
   game::battle::Point bystander;
 };
 
+// Where both machines place the fighters without an arena's start: no map, the rules' arena radius
+// holds them, the host's fighter south and the guest's north, and nobody standing aside.
+[[nodiscard]] inline VersusPlacement openVersusPlacement() {
+  return {.map = "",
+          .host = {.x = 0, .z = -300},
+          .guest = {.x = 0, .z = 300},
+          .bystander = {.x = 0, .z = -4000}};
+}
+
 // What a finished battle left, besides the partner's state: for the result screen and the recycle
 // shop.
 struct BattleAftermath {

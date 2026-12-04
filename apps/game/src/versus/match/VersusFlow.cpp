@@ -42,12 +42,7 @@ using game::battle::Command;
 using game::versus::LinkPhase;
 using game::versus::Side;
 
-// Where both machines place the fighters without an arena's start: no map, the rules' arena
-// radius holds them, the host's fighter south and the guest's north, and nobody standing aside.
-const session::VersusPlacement Placement{.map = "",
-                                         .host = {.x = 0, .z = -300},
-                                         .guest = {.x = 0, .z = 300},
-                                         .bystander = {.x = 0, .z = -4000}};
+const session::VersusPlacement Placement = session::openVersusPlacement();
 
 } // namespace
 
