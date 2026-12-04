@@ -39,8 +39,7 @@ async fn through_the_beta_gateway() {
     assert_eq!(release.tag, "v0.4.0-beta.1");
     assert_eq!(release.notes, "## Through the gateway");
     assert!(release.assets.iter().all(|a| a.url.starts_with(&format!("{gateway}/"))), "{:?}", release.assets);
-    let never = AtomicBool::new(false);
-    let game = updates::install_game(&client, &release, &data, Some(&key), &never, |_, _, _| {}).await.unwrap();
+    let game = install_latest(&client, &data, Some(&key)).await.unwrap();
     assert_eq!(fs::read_to_string(game.game_program()).unwrap(), "through the gateway");
 
     downloads_the_launcher_bundle(&client, &release, dir.path(), &servers).await;

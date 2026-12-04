@@ -56,6 +56,7 @@ pub(super) fn publish(routes: &Routes, base: &str, version: &str, signed: &[u8],
     routes.insert(format!("{api}/assets/1"), manifest.to_string().into_bytes());
     routes.insert(format!("{api}/assets/2"), served.to_vec());
 }
+
 /// A release listing entry for the channel tests: its game manifest is at assets/<id>.
 pub(super) fn listed(base: &str, tag: &str, prerelease: bool, id: u64) -> serde_json::Value {
     let api = format!("/repos/{REPO}/releases");
@@ -76,3 +77,35 @@ pub(super) fn manifest_for(version: &str, platforms: &[&str]) -> Vec<u8> {
     serde_json::json!({ "schema": 1, "version": version, "extractor_version": 13, "packages": packages }).to_string().into_bytes()
 }
 
+
+/// A test's private release server with its routes, the signer of its packages and the data folder to install into.
+pub(super) struct Published {
+    pub(super) dir: tempfile::TempDir,
+    pub(super) data: PathBuf,
+    pub(super) routes: Routes,
+    pub(super) base: String,
+    pub(super) signer: Signer,
+    pub(super) key: minisign_verify::PublicKey,
+}
+
+impl Published {
+    pub(super) fn new() -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("data");
+        let routes: Routes = Arc::default();
+        let base = serve(routes.clone());
+        let signer = Signer::new();
+        let key = verify::public_key(&signer.public()).unwrap();
+        Self { dir, data, routes, base, signer, key }
+    }
+}
+
+/// Installs the newest test release, checked with the key.
+pub(super) async fn install_latest(
+    client: &Client,
+    data: &Path,
+    key: Option<&minisign_verify::PublicKey>,
+) -> dwe_launcher::failure::Result<dwe_launcher::store::Game> {
+    let release = client.latest(TESTING).await.unwrap();
+    updates::install_game(client, &release, data, key, &AtomicBool::new(false), |_, _, _| {}).await
+}

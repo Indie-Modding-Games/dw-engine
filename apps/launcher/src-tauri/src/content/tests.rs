@@ -140,19 +140,33 @@ fn names(folder: &Path) -> Vec<String> {
     names
 }
 
+/// The data folder, whose content already holds a file of the player's, and an empty disc image (the fake dwx never
+/// reads it).
+#[cfg(unix)]
+fn data_and_disc(dir: &Path) -> (PathBuf, PathBuf) {
+    let data = dir.join("data");
+    fs::create_dir_all(data.join("content")).unwrap();
+    fs::write(data.join("content/keep.txt"), "mine").unwrap();
+    let image = dir.join("disc.cue");
+    fs::write(&image, "").unwrap();
+    (data, image)
+}
+
+/// Extracts the disc as extractor version 12, never stopped.
+#[cfg(unix)]
+fn extract_disc(dwx: &Path, image: &Path, data: &Path, on_progress: impl FnMut(Progress)) -> Result<()> {
+    extract(dwx, image, image, Some(12), data, &AtomicBool::new(false), on_progress)
+}
+
 #[cfg(unix)]
 #[test]
 fn a_fresh_install_ends_with_base_pak_alone() {
     let dir = tempfile::tempdir().unwrap();
     let dwx = fake_dwx(dir.path(), true, 0);
     assert!(dwx_cooks_archives(&dwx));
-    let data = dir.path().join("data");
-    fs::create_dir_all(data.join("content")).unwrap();
-    fs::write(data.join("content/keep.txt"), "mine").unwrap();
-    let image = dir.path().join("disc.cue");
-    fs::write(&image, "").unwrap();
+    let (data, image) = data_and_disc(dir.path());
     let mut seen = Vec::new();
-    extract(&dwx, &image, &image, Some(12), &data, &AtomicBool::new(false), |p| seen.push((p.percent, p.step))).unwrap();
+    extract_disc(&dwx, &image, &data, |p| seen.push((p.percent, p.step))).unwrap();
     // The extraction takes the first fifth of the bar, the cook the rest.
     let percents: Vec<u8> = seen.iter().map(|(p, _)| *p).collect();
     assert_eq!(percents, vec![2, 20, 60, 100]);
@@ -166,7 +180,7 @@ fn a_fresh_install_ends_with_base_pak_alone() {
 
     // Reading the disc again replaces the archive; a failed cook leaves the install as it was.
     let failing = fake_dwx(dir.path(), true, 2);
-    let failure = extract(&failing, &image, &image, Some(12), &data, &AtomicBool::new(false), |_| {}).unwrap_err();
+    let failure = extract_disc(&failing, &image, &data, |_| {}).unwrap_err();
     assert_eq!(failure, Failure::new(code::EXTRACT_FAILED, "the cook failed"));
     assert_eq!(names(&content), vec!["base.pak", "install.yaml", "keep.txt", "ui_original"]);
     assert!(!data.join(PARTIAL_FOLDER).exists());
@@ -179,15 +193,12 @@ fn a_fake_dwx_extracts_into_place() {
     let dir = tempfile::tempdir().unwrap();
     let dwx = fake_dwx(dir.path(), false, 0);
     assert!(!dwx_cooks_archives(&dwx));
-    let data = dir.path().join("data");
+    let (data, image) = data_and_disc(dir.path());
     fs::create_dir_all(data.join("content/base")).unwrap();
     fs::write(data.join("content/base/old.txt"), "old").unwrap();
     fs::write(data.join("content/base.pak"), "a newer game's").unwrap();
-    fs::write(data.join("content/keep.txt"), "mine").unwrap();
-    let image = dir.path().join("disc.cue");
-    fs::write(&image, "").unwrap();
     let mut seen = Vec::new();
-    extract(&dwx, &image, &image, Some(12), &data, &AtomicBool::new(false), |p| seen.push(p.percent)).unwrap();
+    extract_disc(&dwx, &image, &data, |p| seen.push(p.percent)).unwrap();
     assert_eq!(seen, vec![10, 100]);
     let content = data.join("content");
     assert!(has_loose_base(&content));
@@ -199,7 +210,7 @@ fn a_fake_dwx_extracts_into_place() {
     assert_eq!(read_record(&content).unwrap().extractor_version, 12);
 
     fs::write(&dwx, "#!/bin/sh\necho 'dwx: the disc is scratched' >&2\nexit 1\n").unwrap();
-    let failure = extract(&dwx, &image, &image, Some(12), &data, &AtomicBool::new(false), |_| {}).unwrap_err();
+    let failure = extract_disc(&dwx, &image, &data, |_| {}).unwrap_err();
     assert_eq!(failure, Failure::new(code::EXTRACT_FAILED, "the disc is scratched"));
     // A failed extraction leaves the installed content as it was.
     assert!(has_base_pack(&content));

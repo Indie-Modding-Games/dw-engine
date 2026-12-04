@@ -5,30 +5,14 @@ async fn each_computer_gets_the_newest_release_made_for_it() {
     let routes: Routes = Arc::default();
     let base = serve(routes.clone());
     let api = format!("/repos/{REPO}/releases");
-    let manifest = |version: &str, platforms: &[&str]| {
-        let packages: serde_json::Map<String, serde_json::Value> = platforms
-            .iter()
-            .map(|p| {
-                let package = serde_json::json!({ "asset": format!("dwe-game-{version}-{p}.tar.xz"), "size": 1,
-                    "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "signature": "c2ln" });
-                (p.to_string(), package)
-            })
-            .collect();
-        serde_json::json!({ "schema": 1, "version": version, "extractor_version": 13, "packages": packages })
-    };
     // The newest release has a Linux package only; the one before it has every computer's.
-    let releases = serde_json::json!([
-        { "tag_name": "v2", "prerelease": true, "assets": [
-            { "id": 1, "name": "game-manifest.json", "size": 1, "url": format!("{base}{api}/assets/1") } ] },
-        { "tag_name": "v1", "prerelease": true, "assets": [
-            { "id": 2, "name": "game-manifest.json", "size": 1, "url": format!("{base}{api}/assets/2") } ] }
-    ]);
+    let releases = serde_json::json!([listed(&base, "v2", true, 1), listed(&base, "v1", true, 2)]);
     {
         let mut routes = routes.lock().unwrap();
         routes.insert(format!("{api}?per_page=20"), releases.to_string().into_bytes());
-        routes.insert(format!("{api}/assets/1"), manifest("0.1.0-beta.2", &["linux-x86_64"]).to_string().into_bytes());
+        routes.insert(format!("{api}/assets/1"), manifest_for("0.1.0-beta.2", &["linux-x86_64"]));
         let every = ["linux-x86_64", "windows-x86_64", "darwin-aarch64", "darwin-x86_64"];
-        routes.insert(format!("{api}/assets/2"), manifest("0.1.0-beta.1", &every).to_string().into_bytes());
+        routes.insert(format!("{api}/assets/2"), manifest_for("0.1.0-beta.1", &every));
     }
     let client = Client::new(&base, REPO, Some(KEY.into())).unwrap();
     assert_eq!(client.latest_for("linux-x86_64", TESTING).await.unwrap().tag, "v2");
@@ -38,6 +22,7 @@ async fn each_computer_gets_the_newest_release_made_for_it() {
     assert_eq!(client.latest_for("darwin-aarch64", TESTING).await.unwrap().tag, "v1");
     assert_eq!(client.latest_for("windows-aarch64", TESTING).await.unwrap_err().code, code::NO_RELEASE);
 }
+
 #[tokio::test]
 async fn each_channel_gets_its_own_releases() {
     let routes: Routes = Arc::default();
