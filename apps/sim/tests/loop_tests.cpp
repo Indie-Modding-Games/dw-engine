@@ -27,9 +27,9 @@
 #include <PartnerEvents.hpp>
 #include <PartnerState.hpp>
 #include <RulesetStore.hpp>
+#include <SimHeadlessSession.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <TrainingRules.hpp>
-#include <dwe/sim/headless_session.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

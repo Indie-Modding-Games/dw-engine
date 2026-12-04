@@ -173,7 +173,7 @@ fixed form.
 ## Tests that need the user's assets
 
 A test that needs the user's disc or extracted content (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`) gets the path from
-`dwe/test_support/user_assets.hpp`. Without it, the test case is marked skipped (`dwe::test_support::skipCase`) and
+`TestSupportUserAssets.hpp`. Without it, the test case is marked skipped (`dwe::test_support::skipCase`) and
 returns; a case that checks nothing after being marked counts as skipped, and a run whose every case skipped exits with
 77, which ctest shows as skipped (`SKIP_RETURN_CODE`). Name such a case "the user's disc…" so it gets a ctest entry of
 its own. A test that returns early without marking itself is what the limit "tests that pass without checking

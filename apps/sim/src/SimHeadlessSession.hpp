@@ -4,7 +4,7 @@
 #include <GameSession.hpp>
 #include <GameSystems.hpp>
 #include <PartnerSpecies.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimScenario.hpp>
 
 #include <cstdint>
 #include <memory>

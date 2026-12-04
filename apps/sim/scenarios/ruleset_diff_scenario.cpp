@@ -4,7 +4,7 @@
 
 #include <Ruleset.hpp>
 #include <RulesetValues.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimScenario.hpp>
 
 #include <cstdint>
 #include <memory>

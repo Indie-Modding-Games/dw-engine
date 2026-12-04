@@ -2,7 +2,7 @@
 #include <AssetsMediaHeaders.hpp>
 #include <AssetsModel.hpp>
 #include <AssetsPak.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

@@ -3,7 +3,7 @@
 
 #include <DiscImage.hpp>
 #include <DiscIso9660.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>

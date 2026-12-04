@@ -11,9 +11,9 @@
 #include <PartnerRules.hpp>
 #include <PartnerSpecies.hpp>
 #include <SessionRules.hpp>
+#include <SimMessages.hpp>
+#include <SimScenario.hpp>
 #include <TrainingRules.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
 
 #include <algorithm>
 #include <array>

@@ -7,7 +7,7 @@
 #include <DiscImage.hpp>
 #include <DiscIso9660.hpp>
 #include <DiscKnownReleases.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

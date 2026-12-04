@@ -1,4 +1,4 @@
-#include <dwe/sim/report.hpp>
+#include <SimReport.hpp>
 
 #include <algorithm>
 #include <array>

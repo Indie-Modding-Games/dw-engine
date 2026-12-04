@@ -1,8 +1,8 @@
 #include <ContentDevAssets.hpp>
 #include <CoreNumberText.hpp>
 #include <RulesetValues.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/sim_options.hpp>
+#include <SimMessages.hpp>
+#include <SimOptions.hpp>
 
 #include <charconv>
 #include <cmath>

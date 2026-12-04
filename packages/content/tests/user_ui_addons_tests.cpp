@@ -1,8 +1,8 @@
 #include <AssetId.hpp>
 #include <ContentUserUiAddons.hpp>
 #include <GameContent.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/zip_writer.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportZipWriter.hpp>
 
 #include <doctest/doctest.h>
 

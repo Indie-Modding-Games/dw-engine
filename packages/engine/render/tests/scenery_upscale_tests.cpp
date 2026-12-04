@@ -4,8 +4,8 @@
 
 #include <IndexedImage.hpp>
 #include <RenderSceneryUpscale.hpp>
+#include <TempFolder.hpp>
 #include <UpscaleCache.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

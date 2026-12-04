@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <SimOptions.hpp>
+#include <SimReport.hpp>
+#include <SimScenario.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/sim/report.hpp>
-#include <dwe/sim/scenario.hpp>
-#include <dwe/sim/sim_options.hpp>
 
 #include <string>
 #include <vector>

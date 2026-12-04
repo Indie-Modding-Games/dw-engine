@@ -9,8 +9,8 @@
 #include <LoadReport.hpp>
 #include <Ruleset.hpp>
 #include <SaveFile.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

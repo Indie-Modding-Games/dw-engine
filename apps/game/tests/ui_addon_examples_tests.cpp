@@ -7,13 +7,13 @@
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportZipWriter.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
 #include <UiContract.hpp>
 #include <UiContractEntry.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/zip_writer.hpp>
 
 #include <doctest/doctest.h>
 

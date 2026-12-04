@@ -1,5 +1,5 @@
-#include <dwe/sim/headless_session.hpp>
-#include <dwe/sim/messages.hpp>
+#include <SimHeadlessSession.hpp>
+#include <SimMessages.hpp>
 
 #include <string>
 #include <utility>

@@ -2,7 +2,7 @@
 #include <FileSystem.hpp>
 #include <ImageTim.hpp>
 #include <ModelTmd.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>

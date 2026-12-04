@@ -2,9 +2,9 @@
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

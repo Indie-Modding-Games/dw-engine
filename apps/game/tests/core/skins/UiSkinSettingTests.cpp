@@ -3,10 +3,10 @@
 #include <FileSystem.hpp>
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
+#include <TempFolder.hpp>
 #include <Ui.hpp>
 #include <UiSkin.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

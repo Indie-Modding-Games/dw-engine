@@ -5,9 +5,9 @@
 #include <Av1Reader.hpp>
 #include <FileSystem.hpp>
 #include <ImagePng.hpp>
+#include <TempFolder.hpp>
 #include <VideoPicture.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

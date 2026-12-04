@@ -5,7 +5,7 @@
 
 #include <GameClock.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimScenario.hpp>
 
 #include <cmath>
 #include <cstdint>

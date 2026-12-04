@@ -6,7 +6,7 @@
 #include <MapCutouts.hpp>
 #include <MapImages.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/vec2.hpp>

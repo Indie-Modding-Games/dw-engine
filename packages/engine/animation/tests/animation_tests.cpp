@@ -3,8 +3,8 @@
 #include <AssetsPak.hpp>
 #include <CharacterModel.hpp>
 #include <FileSystem.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

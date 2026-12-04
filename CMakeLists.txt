@@ -18,12 +18,11 @@ endif()
 
 if(BUILD_TESTING)
     find_package(doctest CONFIG REQUIRED)
-    add_library(dwe_test_main STATIC packages/testing/main.cpp packages/testing/support/src/user_assets.cpp
+    add_library(dwe_test_main STATIC packages/testing/main.cpp packages/testing/support/src/TestSupportUserAssets.cpp
         packages/testing/support/src/TestSkip.cpp)
     target_link_libraries(dwe_test_main PUBLIC doctest::doctest)
     # What the tests of every module share (apps/docs/modules/tests/support.md).
-    target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/packages/testing/support/include
-        ${PROJECT_SOURCE_DIR}/packages/testing/support/src)
+    target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/packages/testing/support/src)
     # doctest prints failed comparisons through std::ostream, which libc++ brings in with <string> but the MSVC STL
     # does not: USE_STD_HEADERS makes doctest include <ostream> itself.
     target_compile_definitions(dwe_test_main PUBLIC

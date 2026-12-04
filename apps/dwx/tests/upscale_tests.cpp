@@ -3,8 +3,8 @@
 #include <ImagePng.hpp>
 #include <IndexedImage.hpp>
 #include <PackManifest.hpp>
+#include <TempFolder.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

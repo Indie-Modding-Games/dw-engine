@@ -4,10 +4,10 @@
 
 #include <DiscImage.hpp>
 #include <DiscIso9660.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <VideoMdec.hpp>
 #include <VideoStr.hpp>
 #include <VideoXaAdpcm.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

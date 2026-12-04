@@ -1,7 +1,7 @@
+#include <TestSupportUserAssets.hpp>
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
 #include <UiTextFont.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

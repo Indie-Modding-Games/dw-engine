@@ -2,7 +2,7 @@
 #include <DiscIso9660.hpp>
 #include <DiscSector.hpp>
 #include <TablesYaml.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 

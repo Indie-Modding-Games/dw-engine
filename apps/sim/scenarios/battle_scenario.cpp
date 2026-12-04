@@ -13,7 +13,7 @@
 #include <DigimonTable.hpp>
 #include <MoveTable.hpp>
 #include <Ruleset.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimScenario.hpp>
 
 #include <algorithm>
 #include <charconv>

@@ -6,7 +6,7 @@
 #include <ScriptScnFile.hpp>
 #include <ScriptStructuring.hpp>
 #include <ScriptWarps.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

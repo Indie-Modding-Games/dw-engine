@@ -8,8 +8,8 @@
 #include <EvolutionState.hpp>
 #include <GameClock.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimMessages.hpp>
+#include <SimScenario.hpp>
 
 #include <algorithm>
 #include <charconv>

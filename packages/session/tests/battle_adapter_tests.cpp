@@ -13,8 +13,8 @@
 #include <PartnerState.hpp>
 #include <SaveAutosave.hpp>
 #include <SessionGameClear.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

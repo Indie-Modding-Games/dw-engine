@@ -2,10 +2,10 @@
 #include <CoreLog.hpp>
 #include <DevAssetSources.hpp>
 #include <GameContent.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
-#include <dwe/sim/sim_options.hpp>
-#include <dwe/sim/simulation.hpp>
+#include <SimMessages.hpp>
+#include <SimOptions.hpp>
+#include <SimScenario.hpp>
+#include <Simulation.hpp>
 
 #include <cstdio>
 #include <cstdlib>

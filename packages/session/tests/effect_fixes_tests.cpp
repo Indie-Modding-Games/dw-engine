@@ -2,7 +2,7 @@
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <SessionEffectFixes.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

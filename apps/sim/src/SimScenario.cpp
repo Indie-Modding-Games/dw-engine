@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimMessages.hpp>
+#include <SimScenario.hpp>
 
 #include <utility>
 

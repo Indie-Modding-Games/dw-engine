@@ -13,9 +13,9 @@
 #include <ScriptScnFile.hpp>
 #include <ScriptYaml.hpp>
 #include <StringManifest.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <TextFont.hpp>
 #include <TextGameText.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

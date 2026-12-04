@@ -3,8 +3,8 @@
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
 #include <MapTable.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

@@ -6,9 +6,9 @@
 #include <ImagePng.hpp>
 #include <JsonSchema.hpp>
 #include <PackManifest.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
 #include <TextTable.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 

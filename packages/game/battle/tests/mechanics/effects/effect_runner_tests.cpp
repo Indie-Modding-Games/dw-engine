@@ -4,7 +4,7 @@
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

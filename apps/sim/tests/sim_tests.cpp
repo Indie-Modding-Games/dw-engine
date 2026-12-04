@@ -4,13 +4,13 @@
 #include <PartnerSpecies.hpp>
 #include <RulesetRandom.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/sim/headless_session.hpp>
-#include <dwe/sim/report.hpp>
-#include <dwe/sim/runner.hpp>
-#include <dwe/sim/scenario.hpp>
-#include <dwe/sim/sim_options.hpp>
-#include <dwe/sim/simulation.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <SimHeadlessSession.hpp>
+#include <SimOptions.hpp>
+#include <SimReport.hpp>
+#include <SimRunner.hpp>
+#include <SimScenario.hpp>
+#include <Simulation.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

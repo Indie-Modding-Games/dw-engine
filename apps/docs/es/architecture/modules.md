@@ -179,7 +179,7 @@ archivo de build es nuevo es un paquete nuevo, y su README tiene que tener la fo
 ## Tests que necesitan los assets del usuario {#tests-that-need-the-users-assets}
 
 Un test que necesita el disco del usuario o el contenido extraído (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`) toma la
-ruta de `dwe/test_support/user_assets.hpp`. Sin ella, el caso queda marcado como omitido
+ruta de `TestSupportUserAssets.hpp`. Sin ella, el caso queda marcado como omitido
 (`dwe::test_support::skipCase`) y vuelve; un caso que no comprueba nada después de marcarse cuenta como omitido, y una
 corrida en la que todos los casos se omitieron sale con 77, que ctest muestra como omitido (`SKIP_RETURN_CODE`). Nombra
 ese caso «the user's disc…» para que tenga su propia entrada de ctest. Un test que vuelve antes sin marcarse es lo que

@@ -1,6 +1,6 @@
 #include <FieldScriptWarps.hpp>
 #include <NewGameStory.hpp>
-#include <dwe/test_support/script_warp_fixtures.hpp>
+#include <TestSupportScriptWarpFixtures.hpp>
 
 #include <doctest/doctest.h>
 

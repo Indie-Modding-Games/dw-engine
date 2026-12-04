@@ -7,8 +7,8 @@
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
 #include <TablesYaml.hpp>
+#include <TempFolder.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

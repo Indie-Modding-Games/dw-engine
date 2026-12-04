@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <Field.hpp>
 #include <FieldScriptWarps.hpp>
-#include <dwe/test_support/script_warp_fixtures.hpp>
+#include <TestSupportScriptWarpFixtures.hpp>
 
 #include <doctest/doctest.h>
 

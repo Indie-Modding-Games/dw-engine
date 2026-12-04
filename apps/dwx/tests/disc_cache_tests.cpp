@@ -1,8 +1,8 @@
 #include <CoreSha1.hpp>
 #include <FileSystem.hpp>
 #include <PlatformProcess.hpp>
+#include <TempFolder.hpp>
 #include <TestSkip.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

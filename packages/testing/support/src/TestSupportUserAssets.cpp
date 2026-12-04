@@ -1,5 +1,5 @@
 #include <TestSkip.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <cstdlib>
 #include <format>

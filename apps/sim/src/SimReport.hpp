@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/sim/runner.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimRunner.hpp>
+#include <SimScenario.hpp>
 
 #include <array>
 #include <cstddef>

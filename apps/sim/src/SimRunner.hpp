@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimScenario.hpp>
 
 #include <cstddef>
 #include <cstdint>

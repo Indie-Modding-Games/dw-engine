@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <Ruleset.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <SimScenario.hpp>
 
 #include <cstddef>
 #include <cstdint>

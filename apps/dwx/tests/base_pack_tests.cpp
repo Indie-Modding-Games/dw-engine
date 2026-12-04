@@ -3,7 +3,7 @@
 #include <DiscIso9660.hpp>
 #include <DiscSector.hpp>
 #include <PackManifest.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 

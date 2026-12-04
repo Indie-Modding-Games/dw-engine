@@ -1,6 +1,6 @@
 #include <DevAssetSources.hpp>
 #include <FileSystem.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 

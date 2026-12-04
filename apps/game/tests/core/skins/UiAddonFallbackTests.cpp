@@ -3,9 +3,9 @@
 
 #include <AssetId.hpp>
 #include <LoadReport.hpp>
+#include <TempFolder.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
-#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 

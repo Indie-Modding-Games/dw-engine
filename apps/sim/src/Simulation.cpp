@@ -1,9 +1,9 @@
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/runner.hpp>
-#include <dwe/sim/simulation.hpp>
+#include <SimMessages.hpp>
+#include <SimRunner.hpp>
+#include <Simulation.hpp>
 
 #include <algorithm>
 #include <filesystem>
