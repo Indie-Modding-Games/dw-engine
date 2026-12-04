@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SpeciesId.hpp>
+#include <dwe/assets/OriginalSpeciesTables.hpp>
 
 #include <array>
 #include <cstdint>
@@ -12,7 +13,7 @@
 namespace dwe::species {
 
 // The format of a species folder that this engine reads (species.yaml `format`).
-inline constexpr std::int32_t SpeciesFormat = 1;
+inline constexpr std::int32_t SpeciesFormat = assets::SpeciesFolderFormat;
 
 // The six battle stats, as the evolution's reference stats and requirements name them.
 struct SpeciesStats {

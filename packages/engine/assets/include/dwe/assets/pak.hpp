@@ -120,10 +120,16 @@ struct OpenedPacks {
   std::vector<PackLocation> locations;
 };
 
+// Whether opening the engine's own packs adds the species pack that their disc species' folders
+// make (CatalogCache.hpp). GameContent leaves it, to add it with its cache.
+enum class SpeciesTables : std::uint8_t { Derive, Leave };
+
 // Opens packs for mounting, all with one origin: a folder pack is read through the given file
 // system, which must outlive the result, and an archive is opened from disk with PakFileSystem.
 // Fails on the first archive that does not open.
+// The engine's own packs (PackOrigin::Engine) get the species pack too, unless `species` leaves it.
 core::Result<OpenedPacks> openPacks(const FileSystem& folders, std::span<const FoundPack> packs,
-                                    PackOrigin origin = PackOrigin::Mod);
+                                    PackOrigin origin = PackOrigin::Mod,
+                                    SpeciesTables species = SpeciesTables::Derive);
 
 } // namespace dwe::assets

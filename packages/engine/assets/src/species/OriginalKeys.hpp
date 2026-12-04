@@ -9,7 +9,7 @@
 
 // The keys of the disc's tables and where each one goes in a species folder: the split (dwx) and
 // the join (the catalog's view) both read them from here, so one is the other's inverse.
-namespace dwe::species::original {
+namespace dwe::assets::original {
 
 inline constexpr std::string_view IdKey = "id";
 inline constexpr std::string_view IndexKey = "index";
@@ -87,4 +87,4 @@ inline core::YamlNode null() {
   return core::YamlNode::scalar("null");
 }
 
-} // namespace dwe::species::original
+} // namespace dwe::assets::original

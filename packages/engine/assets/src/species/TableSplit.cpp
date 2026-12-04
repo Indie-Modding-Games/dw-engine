@@ -1,13 +1,12 @@
-#include <OriginalTables.hpp>
-#include <SpeciesDefinition.hpp>
+#include <dwe/assets/OriginalSpeciesTables.hpp>
 
 #include <format>
 #include <span>
 #include <string_view>
 
-#include "original/OriginalKeys.hpp"
+#include "species/OriginalKeys.hpp"
 
-namespace dwe::species {
+namespace dwe::assets {
 
 namespace {
 
@@ -80,7 +79,7 @@ YamlNode copyOf(const YamlNode& row, std::string_view key) {
 // species.yaml of a species: its row of data/digimon, its care and its reference stats.
 YamlNode speciesFile(const YamlNode& row, const YamlNode* care, const YamlNode* stats) {
   YamlNode file = YamlNode::mapping();
-  file.set(std::string{FormatKey}, YamlNode::scalar(std::to_string(SpeciesFormat)));
+  file.set(std::string{FormatKey}, YamlNode::scalar(std::to_string(SpeciesFolderFormat)));
   file.set(std::string{IdKey}, copyOf(row, IdKey));
   file.set(std::string{OriginalKey}, block(row, OriginalBlock));
   file.set("level", copyOf(row, "level"));
@@ -216,4 +215,4 @@ core::Result<FolderDocuments> splitOriginalTables(const OriginalTableDocuments& 
   return files;
 }
 
-} // namespace dwe::species
+} // namespace dwe::assets

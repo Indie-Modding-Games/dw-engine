@@ -10,7 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace dwe::species {
+namespace dwe::assets {
+
+// The format of a species folder that this engine reads (species.yaml `format`).
+inline constexpr std::int32_t SpeciesFolderFormat = 1;
 
 // The disc's per-species tables as dwx converts them (data/digimon, data/raise, data/evolution,
 // data/evolution_chart) and the English names of its text, by the species' number.
@@ -56,4 +59,4 @@ struct OriginalTablesView {
 // The view, with the rows in the order of the species' numbers.
 core::Result<OriginalTablesView> joinOriginalTables(std::span<const OriginalSpecies> species);
 
-} // namespace dwe::species
+} // namespace dwe::assets

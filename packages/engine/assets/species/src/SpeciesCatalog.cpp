@@ -1,11 +1,11 @@
 #include <SpeciesCatalog.hpp>
-#include <dwe/core/yaml.hpp>
+#include <dwe/assets/SpeciesFiles.hpp>
+#include <dwe/assets/SpeciesTablesPack.hpp>
 
 #include <algorithm>
 #include <format>
 #include <ranges>
 
-#include "catalog/SpeciesFiles.hpp"
 #include "folder/FolderYaml.hpp"
 
 namespace dwe::species {
@@ -24,11 +24,11 @@ struct SpeciesTextFiles {
 };
 
 core::Result<SpeciesTextFiles> readFiles(const assets::VirtualFileSystem& files,
-                                         const SpeciesFileSet& set) {
+                                         const assets::SpeciesFileSet& set) {
   SpeciesTextFiles read;
   for (const auto& [leaf, into] :
        {std::pair{"species", &read.species}, {"evolution", &read.edges}, {"chart", &read.chart}}) {
-    auto text = readSpeciesFile(files, set, leaf);
+    auto text = assets::readSpeciesFile(files, set, leaf);
     if (!text) {
       return std::unexpected{text.error()};
     }
@@ -37,91 +37,56 @@ core::Result<SpeciesTextFiles> readFiles(const assets::VirtualFileSystem& files,
   return read;
 }
 
-core::YamlNode yamlOr(const std::optional<std::string>& text) {
-  if (!text) {
-    return core::YamlNode::mapping();
-  }
-  auto parsed = core::parseYaml(*text);
-  return parsed && parsed->isMapping() ? *parsed : core::YamlNode::mapping();
-}
-
-// The rows a disc species keeps in its folder, with its names by language.
-core::Result<std::optional<OriginalSpecies>> originalOf(const assets::VirtualFileSystem& files,
-                                                        const SpeciesFileSet& set,
-                                                        const SpeciesTextFiles& read) {
-  if (!set.id.isOriginal()) {
-    return std::nullopt;
-  }
-  OriginalSpecies original{.id = set.id.str(),
-                           .species = yamlOr(read.species),
-                           .evolution = yamlOr(read.edges),
-                           .chart = yamlOr(read.chart)};
-  const auto index = originalIndexOf(original.species);
-  if (!index) {
-    return core::fail(std::format("{}: a disc species needs original.index", set.id.str()));
-  }
-  original.index = *index;
-  for (const auto& [language, asset] : set.texts) {
-    auto bytes = files.read(asset);
-    auto text = bytes.and_then([&](const std::vector<std::byte>& raw) {
-      return parseTextYaml({reinterpret_cast<const char*>(raw.data()), raw.size()}, asset.str());
-    });
-    if (!text) {
-      return std::unexpected{text.error()};
-    }
-    original.names.emplace(language, std::move(text->name));
-  }
-  return original;
-}
-
 // One species of the catalog, or why it is left out.
 core::Result<CatalogSpecies> readSpecies(const assets::VirtualFileSystem& files,
-                                         const SpeciesFileSet& set,
+                                         const assets::SpeciesFileSet& set,
                                          std::vector<SpeciesEdge>& edges) {
   auto read = readFiles(files, set);
-  if (!read) {
-    return std::unexpected{read.error()};
+  auto id = SpeciesId::parse(set.folder);
+  if (!read || !id) {
+    return std::unexpected{!read ? read.error() : id.error()};
   }
-  auto definition = parseSpeciesYaml(read->species.value_or(""), set.id.str());
-  if (definition && definition->id != set.id) {
+  auto definition = parseSpeciesYaml(read->species.value_or(""), set.folder);
+  if (definition && definition->id != *id) {
     return core::fail("its species.yaml names another species");
   }
   auto declared = definition.and_then([&](const SpeciesDefinition&) {
-    return read->edges ? parseEdgesYaml(*read->edges, set.id, set.id.str())
+    return read->edges ? parseEdgesYaml(*read->edges, *id, set.folder)
                        : core::Result<std::vector<SpeciesEdge>>{};
   });
   auto hint = declared.and_then([&](const std::vector<SpeciesEdge>&) {
-    return read->chart ? parseChartYaml(*read->chart, set.id.str()) : core::Result<ChartHint>{};
+    return read->chart ? parseChartYaml(*read->chart, set.folder) : core::Result<ChartHint>{};
   });
-  auto original = hint.and_then([&](const ChartHint&) { return originalOf(files, set, *read); });
+  auto original = hint.and_then(
+      [&](const ChartHint&) { return assets::readOriginalSpecies(files, std::span{&set, 1}); });
   if (!original) {
     return std::unexpected{original.error()};
   }
   edges = std::move(*declared);
-  return CatalogSpecies{.definition = std::move(*definition),
-                        .chart = std::move(*hint),
-                        .pack = files.packs()[set.pack].manifest.id,
-                        .original = std::move(*original)};
+  return CatalogSpecies{
+      .definition = std::move(*definition),
+      .chart = std::move(*hint),
+      .pack = files.packs()[set.pack].manifest.id,
+      .original = original->empty() ? std::nullopt : std::optional{std::move(original->front())}};
 }
 
 } // namespace
 
 core::Result<SpeciesCatalog> SpeciesCatalog::read(const assets::VirtualFileSystem& files) {
   SpeciesCatalog catalog;
-  const std::vector<SpeciesFileSet> found = findSpeciesFiles(files);
-  for (const SpeciesFileSet& set : found) {
+  const std::vector<assets::SpeciesFileSet> found = assets::findSpeciesFiles(files);
+  for (const assets::SpeciesFileSet& set : found) {
     std::vector<SpeciesEdge> edges;
     auto species = readSpecies(files, set, edges);
     if (!species) {
-      catalog.notes_.push_back({.kind = CatalogNoteKind::Disabled,
-                                .what = set.id.str(),
-                                .why = species.error().message});
+      catalog.notes_.push_back(
+          {.kind = CatalogNoteKind::Disabled, .what = set.folder, .why = species.error().message});
       continue;
     }
     catalog.addEdges(edges);
     catalog.add(std::move(*species));
   }
-  auto hash = hashSpeciesFiles(files, found);
+  auto hash = assets::hashSpeciesFiles(files, found);
   if (!hash) {
     return std::unexpected{hash.error()};
   }

@@ -1,4 +1,4 @@
-#include <CatalogCache.hpp>
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/core/log.hpp>
 
@@ -7,9 +7,7 @@
 #include <system_error>
 #include <vector>
 
-#include "catalog/SpeciesFiles.hpp"
-
-namespace dwe::species {
+namespace dwe::assets {
 
 namespace {
 
@@ -21,13 +19,13 @@ std::string textOf(const std::vector<std::byte>& bytes) {
 
 } // namespace
 
-core::Result<CatalogPackFiles> CatalogCache::readCooked(const std::filesystem::path& entry) const {
-  const assets::DiskFileSystem disk;
+core::Result<PackFileTexts> CatalogCache::readCooked(const std::filesystem::path& entry) const {
+  const DiskFileSystem disk;
   auto listed = disk.listFiles(entry);
   if (!listed) {
     return std::unexpected{listed.error()};
   }
-  CatalogPackFiles files;
+  PackFileTexts files;
   for (const std::string& path : *listed) {
     auto bytes = disk.readFile(entry / path);
     if (!bytes) {
@@ -38,7 +36,7 @@ core::Result<CatalogPackFiles> CatalogCache::readCooked(const std::filesystem::p
   return files;
 }
 
-void CatalogCache::writeCooked(const std::string& hash, const CatalogPackFiles& files) const {
+void CatalogCache::writeCooked(const std::string& hash, const PackFileTexts& files) const {
   std::error_code error;
   const std::filesystem::path partial = folder_ / (hash + ".partial");
   std::filesystem::remove_all(partial, error);
@@ -62,7 +60,7 @@ void CatalogCache::writeCooked(const std::string& hash, const CatalogPackFiles& 
   }
 }
 
-core::Result<CookedCatalog> CatalogCache::cook(const assets::VirtualFileSystem& files) const {
+core::Result<CookedCatalog> CatalogCache::cook(const VirtualFileSystem& files) const {
   const std::vector<SpeciesFileSet> found = findSpeciesFiles(files);
   auto hash = hashSpeciesFiles(files, found);
   if (!hash) {
@@ -74,8 +72,9 @@ core::Result<CookedCatalog> CatalogCache::cook(const assets::VirtualFileSystem& 
       return CookedCatalog{.hash = *hash, .files = std::move(*cooked), .cached = true};
     }
   }
-  auto catalog = SpeciesCatalog::read(files);
-  auto pack = catalog.and_then([](const SpeciesCatalog& read) { return catalogPackFiles(read); });
+  auto original = readOriginalSpecies(files, found);
+  auto pack = original.and_then(
+      [](const std::vector<OriginalSpecies>& read) { return speciesTablesPackFiles(read); });
   if (!pack) {
     return std::unexpected{pack.error()};
   }
@@ -87,13 +86,17 @@ core::Result<CookedCatalog> CatalogCache::cook(const assets::VirtualFileSystem& 
   return CookedCatalog{.hash = *hash, .files = std::move(*pack), .cached = false};
 }
 
-core::Result<CatalogMount> addCatalogPack(assets::OpenedPacks& opened, const CatalogCache& cache) {
-  auto alone = assets::VirtualFileSystem::mount(opened.locations);
+core::Result<CatalogMount> addCatalogPack(std::vector<PackLocation>& locations,
+                                          std::vector<std::unique_ptr<FileSystem>>& owner,
+                                          const CatalogCache& cache) {
+  // Packs that do not mount on their own (a test's partial stack) make no species pack; their
+  // mount says why later.
+  auto alone = VirtualFileSystem::mount(locations);
   if (!alone) {
-    return std::unexpected{alone.error()};
+    return CatalogMount{};
   }
   const auto packs = alone->packs();
-  if (std::ranges::contains(packs, CatalogPackId, [](const assets::MountedPack& pack) {
+  if (std::ranges::contains(packs, SpeciesTablesPackId, [](const MountedPack& pack) {
         return std::string_view{pack.manifest.id};
       })) {
     return CatalogMount{};
@@ -107,17 +110,19 @@ core::Result<CatalogMount> addCatalogPack(assets::OpenedPacks& opened, const Cat
   if (!mount.added) {
     return mount;
   }
-  auto files = std::make_unique<assets::MemoryFileSystem>();
-  const std::filesystem::path root{CatalogPackId};
+  auto files = std::make_unique<MemoryFileSystem>();
+  const std::filesystem::path root{SpeciesTablesPackId};
   for (const auto& [path, text] : cooked->files) {
     files->addFile(root / path, std::string_view{text});
   }
-  opened.locations.push_back(assets::PackLocation{.fileSystem = files.get(),
-                                                  .root = root,
-                                                  .fillsGaps = false,
-                                                  .origin = assets::PackOrigin::Engine});
-  opened.generated.push_back(std::move(files));
+  locations.push_back(PackLocation{
+      .fileSystem = files.get(), .root = root, .fillsGaps = false, .origin = PackOrigin::Engine});
+  owner.push_back(std::move(files));
   return mount;
 }
 
-} // namespace dwe::species
+core::Result<CatalogMount> addCatalogPack(OpenedPacks& opened, const CatalogCache& cache) {
+  return addCatalogPack(opened.locations, opened.generated, cache);
+}
+
+} // namespace dwe::assets

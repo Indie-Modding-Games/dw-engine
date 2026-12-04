@@ -1,3 +1,4 @@
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/dev_pack_selection.hpp>
 #include <dwe/assets/lua_api.hpp>
 #include <dwe/assets/pack_manifest.hpp>
@@ -232,6 +233,9 @@ gameStack(std::span<const assets::PackLocation> game, std::span<const assets::Pa
   return stack;
 }
 
+// Where the cooked species catalog goes in the user data (species::CatalogCache).
+constexpr std::string_view SpeciesCacheFolder = "cache/species";
+
 // The installed species, one mod candidate per author pack; the folders left out are logged.
 void addSpeciesPacks(const species::SpeciesPacks& packs, std::vector<ModCandidate>& candidates) {
   for (const species::SpeciesLeftOut& left : packs.leftOut()) {
@@ -271,7 +275,8 @@ GameContent::mount(const std::filesystem::path& content,
   }
   // The content folder, the team's packs and the dev assets are the engine's own; the mods are not
   // (openMods).
-  auto opened = assets::openPacks(mounted->disk_, *found, assets::PackOrigin::Engine);
+  auto opened = assets::openPacks(mounted->disk_, *found, assets::PackOrigin::Engine,
+                                  assets::SpeciesTables::Leave);
   if (!opened) {
     return std::unexpected{opened.error()};
   }
@@ -303,6 +308,13 @@ GameContent::mount(const std::filesystem::path& content,
   auto game = gameStack(locations.first(gameCount), locations.subspan(gameCount));
   if (!game) {
     return std::unexpected{game.error()};
+  }
+  // The disc species' tables, made from their folders (cooked once per catalog in the user data).
+  const assets::CatalogCache cache{userData.empty()
+                                       ? std::filesystem::path{}
+                                       : userData / std::filesystem::path{SpeciesCacheFolder}};
+  if (auto catalog = assets::addCatalogPack(*game, mounted->packs_.generated, cache); !catalog) {
+    return std::unexpected{catalog.error()};
   }
   // The game's own packs, with the dev packs that fill their gaps, must mount on their own: a mod
   // cannot fix them.

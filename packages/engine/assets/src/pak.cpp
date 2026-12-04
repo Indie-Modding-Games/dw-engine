@@ -1,3 +1,4 @@
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/pack_manifest.hpp>
 #include <dwe/assets/pak.hpp>
@@ -662,7 +663,7 @@ core::Result<std::vector<PakEntry>> writePak(const FileSystem& fileSystem,
 }
 
 core::Result<OpenedPacks> openPacks(const FileSystem& folders, std::span<const FoundPack> packs,
-                                    PackOrigin origin) {
+                                    PackOrigin origin, SpeciesTables species) {
   OpenedPacks opened;
   for (const FoundPack& pack : packs) {
     if (pack.kind == FoundPack::Kind::Folder) {
@@ -677,6 +678,11 @@ core::Result<OpenedPacks> openPacks(const FileSystem& folders, std::span<const F
     opened.locations.push_back(PackLocation{
         .fileSystem = archive->get(), .root = pack.path, .fillsGaps = false, .origin = origin});
     opened.archives.push_back(std::move(*archive));
+  }
+  if (origin == PackOrigin::Engine && species == SpeciesTables::Derive) {
+    if (auto added = addCatalogPack(opened); !added) {
+      return std::unexpected{added.error()};
+    }
   }
   return opened;
 }

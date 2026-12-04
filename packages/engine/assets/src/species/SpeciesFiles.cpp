@@ -1,5 +1,4 @@
-#include "catalog/SpeciesFiles.hpp"
-
+#include <dwe/assets/SpeciesFiles.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/core/sha1.hpp>
 
@@ -8,7 +7,7 @@
 #include <format>
 #include <ranges>
 
-namespace dwe::species {
+namespace dwe::assets {
 
 namespace {
 
@@ -23,7 +22,7 @@ struct FolderAsset {
 };
 
 std::optional<FolderAsset> folderAssetOf(std::string_view asset) {
-  const std::string prefix = std::format("{}/", assets::SpeciesFolder);
+  const std::string prefix = std::format("{}/", SpeciesFolder);
   if (!asset.starts_with(prefix)) {
     return std::nullopt;
   }
@@ -49,18 +48,16 @@ std::string textOf(const std::vector<std::byte>& bytes) {
 
 } // namespace
 
-std::vector<SpeciesFileSet> findSpeciesFiles(const assets::VirtualFileSystem& files) {
+std::vector<SpeciesFileSet> findSpeciesFiles(const VirtualFileSystem& files) {
   std::map<std::string, SpeciesFileSet, std::less<>> sets;
-  for (const assets::AssetId& asset : files.ids()) {
+  for (const AssetId& asset : files.ids()) {
     const auto found = folderAssetOf(asset.str());
     if (!found) {
       continue;
     }
-    auto id = SpeciesId::parse(found->folder);
-    if (!id) {
-      continue;
-    }
-    auto [set, added] = sets.try_emplace(found->folder, SpeciesFileSet{.id = *id});
+    auto [set, added] =
+        sets.try_emplace(found->folder, SpeciesFileSet{.folder = found->folder,
+                                                       .original = !found->folder.contains('.')});
     (found->text ? set->second.texts : set->second.files).insert_or_assign(found->leaf, asset);
   }
   std::vector<SpeciesFileSet> species;
@@ -69,8 +66,8 @@ std::vector<SpeciesFileSet> findSpeciesFiles(const assets::VirtualFileSystem& fi
     if (leaf == set.files.end()) {
       continue;
     }
-    const assets::MountedPack& pack = files.packOf(files.sources(leaf->second).back());
-    if (set.id.isOriginal() && pack.origin != assets::PackOrigin::Engine) {
+    const MountedPack& pack = files.packOf(files.sources(leaf->second).back());
+    if (set.original && pack.origin != PackOrigin::Engine) {
       continue;
     }
     set.pack = static_cast<std::size_t>(&pack - files.packs().data());
@@ -80,9 +77,8 @@ std::vector<SpeciesFileSet> findSpeciesFiles(const assets::VirtualFileSystem& fi
   return species;
 }
 
-core::Result<std::optional<std::string>> readSpeciesFile(const assets::VirtualFileSystem& files,
-                                                         const SpeciesFileSet& set,
-                                                         std::string_view leaf) {
+core::Result<std::optional<std::string>>
+readSpeciesFile(const VirtualFileSystem& files, const SpeciesFileSet& set, std::string_view leaf) {
   const auto found = set.files.find(leaf);
   if (found == set.files.end()) {
     return std::nullopt;
@@ -92,7 +88,7 @@ core::Result<std::optional<std::string>> readSpeciesFile(const assets::VirtualFi
   });
 }
 
-core::Result<std::string> hashSpeciesFiles(const assets::VirtualFileSystem& files,
+core::Result<std::string> hashSpeciesFiles(const VirtualFileSystem& files,
                                            std::span<const SpeciesFileSet> species) {
   std::string hashed;
   for (const SpeciesFileSet& set : species) {
@@ -110,4 +106,4 @@ core::Result<std::string> hashSpeciesFiles(const assets::VirtualFileSystem& file
   return core::toHex(core::sha1(std::as_bytes(std::span{hashed})));
 }
 
-} // namespace dwe::species
+} // namespace dwe::assets

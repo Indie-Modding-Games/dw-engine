@@ -1,7 +1,6 @@
-#include <CatalogCache.hpp>
 #include <OriginalIndex.hpp>
-#include <OriginalTables.hpp>
 #include <SpeciesCatalog.hpp>
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_chart.hpp>
 #include <dwe/assets/evolution_table.hpp>
@@ -19,6 +18,7 @@ namespace dwe::species {
 namespace {
 
 using core::YamlNode;
+using namespace assets;
 
 // Made-up tables in the shape dwx converts the disc's: two species, the second with care,
 // requirements, reference stats, paths and a chart cell.

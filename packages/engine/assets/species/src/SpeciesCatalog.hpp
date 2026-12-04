@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CatalogNote.hpp>
-#include <OriginalTables.hpp>
 #include <SpeciesDefinition.hpp>
 #include <SpeciesHandle.hpp>
+#include <dwe/assets/OriginalSpeciesTables.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/core/error.hpp>
 
@@ -23,7 +23,7 @@ struct CatalogSpecies {
   ChartHint chart{};
   std::string pack{};
   // A disc species' rows of the original's tables, as its folder keeps them; nothing for a new one.
-  std::optional<OriginalSpecies> original{};
+  std::optional<assets::OriginalSpecies> original{};
 };
 
 // The edges whose two ends are installed, and a note for each one left out.

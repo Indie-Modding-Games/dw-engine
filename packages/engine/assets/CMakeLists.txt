@@ -18,6 +18,11 @@ dwe_add_module(assets
         src/file_system.cpp
         src/virtual_file_system.cpp
         src/pak.cpp
+        src/species/CatalogCache.cpp
+        src/species/SpeciesFiles.cpp
+        src/species/SpeciesTablesPack.cpp
+        src/species/TableJoin.cpp
+        src/species/TableSplit.cpp
         src/image.cpp
         src/model.cpp
         src/model_data.cpp

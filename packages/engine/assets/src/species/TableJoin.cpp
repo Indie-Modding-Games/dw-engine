@@ -1,13 +1,13 @@
-#include <OriginalTables.hpp>
+#include <dwe/assets/OriginalSpeciesTables.hpp>
 
 #include <algorithm>
 #include <charconv>
 #include <format>
 #include <vector>
 
-#include "original/OriginalKeys.hpp"
+#include "species/OriginalKeys.hpp"
 
-namespace dwe::species {
+namespace dwe::assets {
 
 namespace {
 
@@ -206,4 +206,4 @@ core::Result<OriginalTablesView> joinOriginalTables(std::span<const OriginalSpec
   return view;
 }
 
-} // namespace dwe::species
+} // namespace dwe::assets
