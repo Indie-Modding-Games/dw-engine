@@ -20,7 +20,7 @@ TickStages::TickStages(AppCore& core, AppGame& game, FrameState& state, RemoteCo
             .overlay = game.overlay,
             .menuSounds = core.ui.menuSounds(),
             .coop = *game.coop,
-            .screens = game.modules.screens,
+            .screens = game.composition->modules().screens,
             .movies = *game.movies,
             .newGame = *game.newGame},
            state},
@@ -43,9 +43,9 @@ TickStages::TickStages(AppCore& core, AppGame& game, FrameState& state, RemoteCo
             .coop = *game.coop,
             .tools = core.tools},
            state} {
-  game.modules.scheduler.add(menu);
-  game.modules.scheduler.add(link);
-  game.modules.scheduler.add(play);
+  game.composition->modules().scheduler.add(menu);
+  game.composition->modules().scheduler.add(link);
+  game.composition->modules().scheduler.add(play);
 }
 
 } // namespace dwe::app

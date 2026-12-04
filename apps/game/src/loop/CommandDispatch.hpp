@@ -15,16 +15,22 @@
 #include "net/VersusLink.hpp"
 #include "present/MenuFigures.hpp"
 
+namespace dwe::routing {
+class CommandRouter;
+} // namespace dwe::routing
+
 namespace dwe::app {
 
 // The UI's commands of the frame, each to the first part that takes it, in a fixed order: the
-// touch panel, the rooms, the addons, the options a game refuses, the documents' own toggles, the
-// developer menu, the opening's questions, the co-op game, the game, the game's options, the
-// title's parts and last the window and the UI themselves.
+// composition's command router, in and out of a game, then the touch panel, the rooms, the addons,
+// the options a game refuses, the documents' own toggles, the developer menu, the opening's
+// questions, the co-op game, the game, the game's options, the title's parts and last the window
+// and the UI themselves.
 class CommandDispatch {
 public:
   struct Deps {
     ui::Ui& ui;
+    routing::CommandRouter& router;
     input::InputState& input;
     script::ScriptVm& scripts;
     UserConfig& config;

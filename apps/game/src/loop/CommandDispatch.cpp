@@ -1,5 +1,6 @@
 #include "loop/CommandDispatch.hpp"
 
+#include <CommandRouter.hpp>
 #include <dwe/core/log.hpp>
 
 #include <algorithm>
@@ -12,12 +13,12 @@
 namespace dwe::app {
 
 CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
+  takers_.emplace_back(
+      [this](const ui::UiCommand& command) { return deps_.router.route(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     return handleDsPanelCommand(
         command.name, {.ui = deps_.ui, .input = deps_.input, .play = deps_.flow.playing()});
   });
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.coop.rooms().handle(command); });
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.uiShell.addons().handle(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
@@ -40,8 +41,6 @@ void CommandDispatch::addGameTakers() {
     NewGameInterview* interview = deps_.newGame.interview();
     return interview != nullptr && interview->handle(command);
   });
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.coop.playSync().handle(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     PlaySession* play = deps_.flow.playing();
     return play != nullptr && play->handle(command);
@@ -59,8 +58,6 @@ void CommandDispatch::addTitleTakers() {
     return deps_.flow.playing() == nullptr &&
            changeGameToggle(command, deps_.ui, deps_.config.settings, deps_.config.file);
   });
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.versus.handle(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     return deps_.flow.playing() == nullptr &&
            deps_.title.handle(command, deps_.coop, deps_.starts, deps_.figures.saveFigureLoaded());

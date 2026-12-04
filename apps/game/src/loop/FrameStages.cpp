@@ -34,6 +34,7 @@ EventPump::Deps pumpDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
 
 CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
   return {.ui = core.ui.ui(),
+          .router = game.composition->router(),
           .input = game.input.input(),
           .scripts = game.input.scripts(),
           .config = core.config,

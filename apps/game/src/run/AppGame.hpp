@@ -16,6 +16,7 @@
 
 namespace dwe::app {
 
+class BattleFightCommands;
 class CoopLink;
 class DisplayApply;
 class GameStarts;
@@ -38,12 +39,13 @@ struct AppGame {
   ConsoleCommands console;
   MapOverlay overlay;
   game::modes::ModeCatalog modes;
-  CompositionModules modules;
+  std::unique_ptr<Composition> composition;
   PlayFlow flow;
   FrameClock clock;
   std::unique_ptr<TitleFlow> title;
   std::unique_ptr<CoopLink> coop;
   std::unique_ptr<VersusLink> versus;
+  std::unique_ptr<BattleFightCommands> battle;
   std::unique_ptr<SettingsApply> settings;
   std::unique_ptr<DisplayApply> display;
   std::unique_ptr<MovieFlow> movies;

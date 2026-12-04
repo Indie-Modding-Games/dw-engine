@@ -30,39 +30,11 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "bag_move",
     "bag_sort",
     "bag_use",
-    "battle_bag_close",
-    "battle_bag_open",
-    "battle_charge",
-    "battle_close",
-    "battle_command",
-    "battle_end_count",
-    "battle_end_counted",
-    "battle_throw",
     "card_shop_action",
     "choose_bait",
     "choose_destination",
     "choose_slot",
     "continue",
-    "coop_battle_cheer",
-    "coop_battle_close",
-    "coop_battle_item",
-    "coop_battle_order",
-    "coop_battle_target",
-    "coop_close",
-    "coop_connect",
-    "coop_duel_answer",
-    "coop_duel_cancel",
-    "coop_duel_challenge",
-    "coop_host",
-    "coop_join",
-    "coop_open",
-    "coop_ready",
-    "coop_start",
-    "coop_trade_add",
-    "coop_trade_answer",
-    "coop_trade_cancel",
-    "coop_trade_confirm",
-    "coop_trade_take",
     "dev_menu_close",
     "dev_menu_run",
     "dialog_answer",
@@ -88,26 +60,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "new_game_rules",
     "new_game_rules_back",
     "no_bait",
-    "online_close",
-    "online_code",
-    "online_coop_roam",
-    "online_dismiss",
-    "online_field",
-    "online_filter",
-    "online_join",
-    "online_join_code",
-    "online_leave",
-    "online_mode",
-    "online_open",
-    "online_open_to_join",
-    "online_profile_icon",
-    "online_profile_name",
-    "online_profile_relay",
-    "online_profile_save",
-    "online_quick",
-    "online_refresh",
-    "online_retry",
-    "online_sample",
     "open_dev_menu",
     "open_menu",
     "open_partner_menu",
@@ -154,8 +106,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "trade_action",
     "ui_addon_reload",
     "ui_skin_preview",
-    "versus",
-    "versus_action",
     "world_map_action",
     "world_map_go_to",
 });
@@ -183,10 +133,13 @@ bool chained(std::string_view name) {
 
 TEST_CASE("the game composes with every optional feature left out, each on its null object") {
   const test::MenuUi menu;
+  const session::testing::TestPacks packs;
+  const auto session = session::testing::newGameWith(packs, {});
   const auto composition = Composition::create({.ui = *menu.ui});
   REQUIRE(composition != nullptr);
+  composition->session().start({.session = *session});
   CHECK(composition->modules().report.disabled("bird_transport"));
-  features::bird_transport::BirdTransportPort& bird = composition->birdTransport();
+  features::bird_transport::BirdTransportPort& bird = composition->session().birdTransport();
   bird.open({.waits = true, .carrierSpecies = {}, .maps = nullptr});
   CHECK_FALSE(bird.active());
   CHECK_FALSE(composition->router().route({.name = "bird_action", .value = std::string{"up"}}));
@@ -201,8 +154,8 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   const session::testing::TestPacks packs;
   const auto session = session::testing::newGameWith(packs, {});
   session::BirdTransport transport{{}};
-  const auto composition =
-      Composition::create({.ui = *menu.ui, .session = session.get(), .birdTransport = &transport});
+  const auto composition = Composition::create({.ui = *menu.ui});
+  composition->session().start({.session = *session, .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
   const routing::CommandRouter& router = composition->router();
   for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {
@@ -216,6 +169,25 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
     CHECK_MESSAGE(contract::commandIdOf(name).has_value(),
                   std::format("{} is no command of contract.yaml", name));
   }
+}
+
+TEST_CASE("the app's composition outlives each game: a game's routes come and go with it") {
+  const test::MenuUi menu;
+  const session::testing::TestPacks packs;
+  const auto composition = Composition::create({.ui = *menu.ui});
+  const ui::UiCommand birdAction{.name = "bird_action", .value = std::string{"up"}};
+  const auto birdActionId = static_cast<std::size_t>(*contract::commandIdOf("bird_action"));
+  CHECK_FALSE(composition->router().route(birdAction));
+  for (int game = 0; game < 2; ++game) {
+    const auto session = session::testing::newGameWith(packs, {});
+    session::BirdTransport transport{{}};
+    composition->session().start({.session = *session, .birdTransport = &transport});
+    CHECK_FALSE(composition->router().handlerOf(birdActionId).empty());
+    composition->session().end();
+    CHECK_FALSE(composition->session().birdTransport().active());
+    CHECK(composition->router().handlerOf(birdActionId).empty());
+  }
+  CHECK(composition->modules().report.notes().empty());
 }
 
 TEST_CASE("the session's new game and loaded save reach the features in the scheduler") {

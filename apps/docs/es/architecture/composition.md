@@ -14,6 +14,7 @@ graph TD
   Feature -->|implementa| Port[XPort]
   Port -.->|ausente| Null[XPort::Null]
   Session[session: SessionSystem] --> Lifecycle[apps/game: SessionLifecycle] --> Modules
+  Composition --> SessionFeatures[apps/game: SessionFeatures] -->|una partida| Feature
 ```
 
 ## Features {#features}
@@ -36,6 +37,17 @@ La convención:
 - `static std::unique_ptr<XFeature> create(XDeps deps)` construye la feature; nunca busca un global.
 - La feature es dueña de sus partes y solo expone su puerto y, si recibe comandos de la UI, `addRoutes`.
 - El código de fuera guarda el puerto (`XPort&` u `OptionalPort<XPort>`), nunca la clase concreta de la feature.
+
+## Vida de la raíz {#lifetime-of-the-root}
+
+La app construye un solo `Composition` por ejecución (`Composition::create({.ui})` en `run/AppGame.cpp`); el
+planificador del bucle, la pila de pantallas y el router de comandos viven lo que vive la app. Las features de una
+partida (hoy el transporte del pájaro) arrancan con ella en `SessionFeatures` (`composition.session()`): `PlaySession` llama a
+`start(SessionDeps)` con la sesión y los proveedores de la partida, suma las rutas de los controladores que posee con
+`add(controller)` y llama a `end()` antes de irse, que saca esas rutas del router (`CommandRouter::remove`) y deja los
+puertos en sus objetos nulos. Una partida nueva las arranca otra vez; la raíz nunca se
+reconstruye. Las features de cooperativo, versus y en línea se registran en `Composition::addLinkFeatures`, sobre
+`OptionalPort`s con objetos nulos.
 
 ## Deps {#deps}
 
@@ -82,8 +94,9 @@ static constexpr auto routes() {
   comando quedó atendido.
 - Un `RouteTrace` ve cada comando despachado, para el autotest y el oráculo.
 
-Mientras A1 mueve las pantallas que quedan, `PlaySession::handle` pregunta al router después de los manejadores que aún
-no tienen ruta. El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
+`CommandDispatch` (`apps/game/src/loop`) pregunta primero al router por cada comando, dentro y fuera de una partida;
+mientras A1 mueve las pantallas que quedan, los receptores viejos y `PlaySession::handle` reciben lo que el router deja.
+El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
 ruta o uno de los nombres que aún atiende la cadena antigua. Esa lista pendiente (`ChainCommands` en
 `apps/game/tests/CompositionTests.cpp`) hace fallar el test en cuanto uno de sus nombres recibe una ruta, así que solo se
 acorta a medida que se mueven pantallas; queda vacía al terminar A1.

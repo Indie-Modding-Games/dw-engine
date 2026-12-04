@@ -99,6 +99,20 @@ TEST_CASE("a command outside the contract is unrouted, and a second handler is r
   CHECK(router.handlerOf(2) == "cart");
 }
 
+TEST_CASE("a removed controller's routes and holds are gone, and another may take its commands") {
+  CommandRouter router{TestCommandNames};
+  CartController cart;
+  cart.shown = true;
+  REQUIRE(router.add(cart));
+  router.remove(CartController::Name);
+  CHECK(router.handlerOf(2).empty());
+  CHECK(router.dispatch(command("ping")) == RouteOutcome::Unrouted);
+  CHECK(router.dispatch(command("open_menu")) == RouteOutcome::Unrouted);
+  RawController raw;
+  CHECK(router.add(raw).has_value());
+  CHECK(router.handlerOf(2) == "raw");
+}
+
 TEST_CASE("a handler without a conversion gets the raw value, and every dispatch is traced") {
   CommandRouter router{TestCommandNames};
   RawController raw;

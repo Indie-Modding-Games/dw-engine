@@ -13,6 +13,7 @@ graph TD
   Feature -->|implements| Port[XPort]
   Port -.->|absent| Null[XPort::Null]
   Session[session: SessionSystem] --> Lifecycle[apps/game: SessionLifecycle] --> Modules
+  Composition --> SessionFeatures[apps/game: SessionFeatures] -->|one game| Feature
 ```
 
 ## Features
@@ -34,6 +35,16 @@ The convention:
 - `static std::unique_ptr<XFeature> create(XDeps deps)` builds the feature; it never reaches for a global.
 - The feature owns its parts and exposes only its port and, when it takes UI commands, `addRoutes`.
 - Code outside the feature holds the port (`XPort&` or `OptionalPort<XPort>`), never the feature's concrete class.
+
+## Lifetime of the root
+
+The app builds one `Composition` per run (`Composition::create({.ui})` in `run/AppGame.cpp`); the loop's scheduler,
+the screen stack and the command router live as long as the app. The features of one game (the bird transport today)
+start with it in `SessionFeatures` (`composition.session()`): `PlaySession` calls `start(SessionDeps)` with the game's
+session and providers, adds the routes of the controllers it owns with `add(controller)`, and calls `end()` before it
+goes away, which takes those routes out of the router (`CommandRouter::remove`) and leaves the ports on their null
+objects. A new game starts them again; the root is never rebuilt. The co-op, versus and
+online features are registered in `Composition::addLinkFeatures`, on `OptionalPort`s with null objects.
 
 ## Deps
 
@@ -81,7 +92,8 @@ static constexpr auto routes() {
   command is done with.
 - A `RouteTrace` sees every dispatched command, for the autotest and the oracle.
 
-While A1 moves the remaining screens, `PlaySession::handle` asks the router after the handlers that have no route yet.
+`CommandDispatch` (`apps/game/src/loop`) asks the router first for every command, in and out of a game; while A1 moves
+the remaining screens, the old takers and `PlaySession::handle` get what the router leaves.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
 names still handled by the old chain. That pending list (`ChainCommands` in `apps/game/tests/CompositionTests.cpp`)
 fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty when A1 ends.

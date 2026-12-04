@@ -1,5 +1,6 @@
 #include "run/AppGame.hpp"
 
+#include "battle/BattleFightCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/GameStarts.hpp"
@@ -8,6 +9,7 @@
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/TouchControls.hpp"
+#include "routes/GameplayRoutes.hpp"
 #include "run/AppCore.hpp"
 #include "save_indicator.hpp"
 #include "versus/VersusFeature.hpp"
@@ -16,8 +18,9 @@ namespace dwe::app {
 
 namespace {
 
-PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes) {
-  return [&core, &modes](const PlayStart& start) {
+PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes,
+                            Composition& composition) {
+  return [&core, &modes, &composition](const PlayStart& start) {
     PlatformShell& shell = core.shell;
     return PlaySession::create({.options = &core.options,
                                 .keepsSaves = !core.tools.autotest,
@@ -30,6 +33,7 @@ PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes
                                 .userSettings = &core.config.settings,
                                 .settingsFile = core.config.file,
                                 .modes = &modes,
+                                .composition = &composition,
                                 .upscaleCache = core.graphicsStart->upscaleCache(),
                                 .returnsToLauncher = core.launcherRun},
                                start);
@@ -66,11 +70,18 @@ void buildLinks(AppGame& game, AppCore& core) {
                                                               .title = game.title->screen(),
                                                               .coop = *game.coop},
                                              std::move(versus));
+  game.battle = std::make_unique<BattleFightCommands>(game.flow, &game.coop->watchedBattle());
+  game.composition->gameplay().bind({.coopLobby = &game.coop->rooms(),
+                                     .onlineRooms = &game.coop->rooms(),
+                                     .coopPlay = &game.coop->playSync(),
+                                     .versus = game.versus.get(),
+                                     .battle = game.battle.get(),
+                                     .battleBag = game.battle.get()});
 }
 
 void buildFlows(AppGame& game, AppCore& core) {
   PlatformShell& shell = core.shell;
-  modules::ScreenStack& screens = game.modules.screens;
+  modules::ScreenStack& screens = game.composition->modules().screens;
   game.movies = std::make_unique<MovieFlow>(MovieFlow::Deps{.player = *core.movies,
                                                             .files = shell.files(),
                                                             .settings = core.config.settings,
@@ -120,10 +131,15 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
 } // namespace
 
 AppGame::AppGame(AppCore& core)
-    : modes{game::modes::ModeCatalog::load(core.shell.files())}, flow{starterOf(core, modes)},
-      clock{*core.platform} {}
+    : modes{game::modes::ModeCatalog::load(core.shell.files())},
+      composition{Composition::create({.ui = core.ui.ui()})},
+      flow{starterOf(core, modes, *composition)}, clock{*core.platform} {}
 
-AppGame::~AppGame() = default;
+AppGame::~AppGame() {
+  if (composition) {
+    composition->gameplay().bind({});
+  }
+}
 
 std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   auto game = std::make_unique<AppGame>(core);
