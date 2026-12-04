@@ -200,7 +200,7 @@ corre si se queda atrás y, si pierde de vista al jugador, sigue su rastro de ce
 | Rumbo de la cámara redondeado a 45°, ocho direcciones | Igual (`Field::cameraForward`), pero redondea al más cercano también con rumbos negativos; con mando, dirección analógica sobre ese rumbo | La asimetría es un efecto de la división entera; mando analógico |
 | Giro instantáneo, animación a velocidad normal contra la pared | Igual (`turn_speed: 0`) | |
 | Prueba de colisión del paso entero y anulación con `collisionGrace` | Igual: sonda del paso entero en la posición adelantada (`stepCollides`) y `collisionGrace`. El clic para ir sigue usando el paso X y luego Z de `moveOnGrid` | |
-| Desvío de hasta 0x50 hacia una dirección libre al chocar | Igual (`collisionGrace` en `field.cpp`), para el jugador (rejilla, NPC y compañero) y para el compañero contra un NPC | |
+| Desvío de hasta 0x50 hacia una dirección libre al chocar | Igual (`collisionGrace` en `motion/GroundMath.cpp`), para el jugador (rejilla, NPC y compañero) y para el compañero contra un NPC | |
 | El primer fotograma de una animación nueva no avanza | Igual: arrancar, pararse o cambiar de paso gasta un fotograma sin avanzar | Pulsar estando parado empieza el fotograma en ese tick, sin esperar al reloj de 20 fps (menos latencia) |
 | Celdas truncando hacia cero | `floor` | Mismo resultado salvo en bordes exactos; sin depender del signo |
 | Disparador cada fotograma sobre la celda | Las secciones de las casillas de pisar (51–79) se piden cada fotograma, como el original; los warps de la tabla (110–119) y el resto, al entrar en la celda (no mientras se está encima) | Evita warps repetidos aunque un dato cambie |

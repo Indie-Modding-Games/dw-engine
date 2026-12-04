@@ -1,6 +1,7 @@
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
+#include <dwe/core/log.hpp>
 #include <dwe/core/yaml.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 
@@ -94,6 +95,16 @@ std::size_t applyCollisionFixes(assets::MapCollision& collision, std::string_vie
     }
   }
   return applied;
+}
+
+void fixMapCollision(assets::MapCollision& collision, std::string_view map,
+                     std::span<const CollisionFix> fixes) {
+  for (const CollisionFix* skipped : mismatchedCollisionFixes(collision, map, fixes)) {
+    core::logWarning("field: collision fix ({}, {}) on {} skipped: the cell holds {}, not {}",
+                     skipped->cell.column, skipped->cell.row, map, collision.value(skipped->cell),
+                     skipped->original);
+  }
+  applyCollisionFixes(collision, map, fixes);
 }
 
 } // namespace dwe::game::field

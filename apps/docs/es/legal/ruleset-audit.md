@@ -768,13 +768,13 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | unos 30 modelos → TIM, mapa o rutina donde los muestra el original | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por fichero (formato). |
 | `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | filas de CLUT, sectores por modelo, TIM apilados, rangos de relleno de `MMM.DAT` | a | Formato. |
 | `packages/engine/assets/include/dwe/assets/map_images.hpp`, `map_document.hpp` | páginas y filas de VRAM, orden del mapa, colisión 100 × 100, 3 luces, 10 warps | a | Formato. |
-| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/field.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
+| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
 | `packages/engine/render/include/dwe/render/map_camera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, plano cercano 100, paso de OT 16, 20 fps, fundido de 25 | a | Mecánica de presentación. |
 | `packages/engine/ruleset/include/dwe/ruleset/game_clock.hpp: ClockRules` | 20 fps, 20 fotogramas por minuto, 30 días, 100 años, 8:00 | a | Repite `clock.yaml` como valores por defecto. |
 | `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | radio y velocidades de andar y correr por defecto | **b** | D11. «Decidido por el coordinador (2026-10-21)»: valores de una especie; la cabecera entra en el paso de D11 de la migración. |
 | `packages/game/field/include/dwe/game/field/rules.hpp` (el resto) | distancias en radios, fundidos, horas del día, luces por defecto | a | Repite la parte (a) de `field/rules.yaml`. |
 | `packages/game/battle` (`combatant.hpp`, `state.hpp`, `moves.hpp`, `rules.hpp`, `battle.hpp`, `movement.cpp`, `targeting.cpp`, `original_partner_ai.cpp`, `fighter_actions.cpp`, `enemy_decisions.cpp`, `move_plans.cpp`) | 3 + 1 ranuras, 16 técnicas por especie, animación 0x2E, numeración de órdenes, bits de técnica, 7 especialidades, centinelas | a | Estructura y mecánica. |
-| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/field.cpp` | bandas de orientación | a | Mecánica. |
+| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | bandas de orientación | a | Mecánica. |
 | `packages/game/evolution/include/dwe/game/evolution/tables.hpp` | centinela de requisito y bits 0x01/0x10 | a | Formato. |
 | `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field_scene.cpp` | topes de barra 999 y 9999, color 255, luz ambiente 0,5 | a | Mecánica de presentación. |
 | `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |

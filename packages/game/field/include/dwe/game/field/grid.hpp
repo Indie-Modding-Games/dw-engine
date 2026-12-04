@@ -3,6 +3,7 @@
 #include <dwe/assets/map_document.hpp>
 #include <dwe/core/math.hpp>
 
+#include <array>
 #include <functional>
 #include <optional>
 #include <span>
@@ -77,6 +78,10 @@ using CellFilter = std::function<bool(assets::CollisionCell)>;
 std::vector<glm::vec3> findPath(const assets::MapCollision& collision, glm::vec3 from,
                                 std::span<const assets::CollisionCell> goals, float radius,
                                 const CellFilter& passable = {});
+
+// The eight neighbours of a cell or a point: the four straight ones first, then the diagonals.
+inline constexpr std::array<std::array<int, 2>, 8> GridNeighbours = {
+    {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}};
 
 // How far off the line a path step must still be walkable.
 inline constexpr float Leeway = 20.0F;

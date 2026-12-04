@@ -768,13 +768,13 @@ others fail with a clear error until someone fills in their addresses from the d
 | `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | some 30 models → TIM, map or routine where the original shows them | a | D9. "Decided by the coordinator (2026-10-21)": per-file locators (format). |
 | `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | CLUT rows, sectors per model, stacked TIMs, padding ranges of `MMM.DAT` | a | Format. |
 | `packages/engine/assets/include/dwe/assets/map_images.hpp`, `map_document.hpp` | VRAM pages and rows, map order, 100 × 100 collision, 3 lights, 10 warps | a | Format. |
-| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/field.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
+| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
 | `packages/engine/render/include/dwe/render/map_camera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
 | `packages/engine/ruleset/include/dwe/ruleset/game_clock.hpp: ClockRules` | 20 fps, 20 frames per minute, 30 days, 100 years, 8:00 | a | Repeats `clock.yaml` as default values. |
 | `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | default radius and walk and run speeds | **b** | D11. "Decided by the coordinator (2026-10-21)": values of a species; the header enters the D11 step of the migration. |
 | `packages/game/field/include/dwe/game/field/rules.hpp` (the rest) | distances in radii, fades, hours of the day, default lights | a | Repeats the (a) part of `field/rules.yaml`. |
 | `packages/game/battle` (`combatant.hpp`, `state.hpp`, `moves.hpp`, `rules.hpp`, `battle.hpp`, `movement.cpp`, `targeting.cpp`, `original_partner_ai.cpp`, `fighter_actions.cpp`, `enemy_decisions.cpp`, `move_plans.cpp`) | 3 + 1 slots, 16 techniques per species, animation 0x2E, numbering of commands, technique bits, 7 specialties, sentinels | a | Structure and mechanic. |
-| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/field.cpp` | orientation bands | a | Mechanic. |
+| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | orientation bands | a | Mechanic. |
 | `packages/game/evolution/include/dwe/game/evolution/tables.hpp` | requirement sentinel and bits 0x01/0x10 | a | Format. |
 | `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field_scene.cpp` | bar caps 999 and 9999, color 255, ambient light 0.5 | a | Presentation mechanic. |
 | `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |

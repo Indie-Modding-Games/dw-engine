@@ -452,8 +452,8 @@ nada de lo que hay hoy en el juego. La regla cero sigue vigente: con un jugador 
 
 `P` = jugadores con entidad en el campo del mapa actual del anfitrión: el anfitrión más cada invitado en
 `coopPlayerHere` cuyo jugador se añadió con `Field::addPlayerNearHost` (`apps/game/src/coop_world.cpp`,
-`packages/game/field/src/field.cpp`). Los jugadores conectados en otro mapa no cuentan: `coopPlayerHere` ya comprueba el
-mapa y un cambio de mapa pendiente. `P` cuenta domadores, no compañeros Digimon.
+`packages/game/field/src/motion/OtherPlayers.cpp`). Los jugadores conectados en otro mapa no cuentan: `coopPlayerHere`
+ya comprueba el mapa y un cambio de mapa pendiente. `P` cuenta domadores, no compañeros Digimon.
 
 A diferencia de §4, `P` no mira si el compañero pelea: un jugador que solo lanza objetos o mira cuenta igual. Esa es la
 gracia de la alternativa, pero también significa que un espectador endurece el combate; §12.6 lista las mitigaciones.

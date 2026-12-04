@@ -200,7 +200,7 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
 | Camera heading rounded to 45°, eight directions | Same (`Field::cameraForward`), but it rounds to the nearest also with negative headings; with a gamepad, analog direction over that heading | The asymmetry is an effect of integer division; analog gamepad |
 | Instant turn, animation at normal speed against the wall | Same (`turn_speed: 0`) | |
 | Whole-step collision test and cancellation with `collisionGrace` | Same: whole-step probe at the advanced position (`stepCollides`) and `collisionGrace`. The click to go still uses `moveOnGrid`'s X then Z step | |
-| Deviation of up to 0x50 toward a free direction on colliding | Same (`collisionGrace` in `field.cpp`), for the player (grid, NPC and companion) and for the companion against an NPC | |
+| Deviation of up to 0x50 toward a free direction on colliding | Same (`collisionGrace` in `motion/GroundMath.cpp`), for the player (grid, NPC and companion) and for the companion against an NPC | |
 | The first frame of a new animation does not advance | Same: starting, stopping or changing pace spends a frame without advancing | Pressing while stopped starts the frame on that tick, without waiting for the 20 fps clock (less latency) |
 | Cells truncating toward zero | `floor` | Same result except at exact edges; without depending on the sign |
 | Trigger every frame on the cell | The sections of the step-on cells (51–79) are requested every frame, like the original; the table's warps (110–119) and the rest, on entering the cell (not while standing on it) | It avoids repeated warps even if some data changes |

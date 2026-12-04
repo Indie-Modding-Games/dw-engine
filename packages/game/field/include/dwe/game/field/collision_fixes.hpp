@@ -43,4 +43,9 @@ mismatchedCollisionFixes(const assets::MapCollision& collision, std::string_view
 std::size_t applyCollisionFixes(assets::MapCollision& collision, std::string_view map,
                                 std::span<const CollisionFix> fixes);
 
+// Applies the fixes of `map` as applyCollisionFixes does and logs a warning for each one the
+// collision does not hold the original value of.
+void fixMapCollision(assets::MapCollision& collision, std::string_view map,
+                     std::span<const CollisionFix> fixes);
+
 } // namespace dwe::game::field
