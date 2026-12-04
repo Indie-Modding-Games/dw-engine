@@ -9,6 +9,7 @@ use std::path::PathBuf;
 
 use dwe_map::{TriggerBands, load_map, load_map_table};
 use dwe_pack::{GameContent, GameFolders};
+use dwe_story::ast::Block;
 use dwe_story::edit::StmtPath;
 use dwe_story::script::{PATCH_FOLDER, StoryPatches};
 use dwe_story::sequence::{self, Sequence, Stage};
@@ -100,46 +101,15 @@ fn every_section_has_a_timeline_and_plays_from_each_statement() {
             let at = format!("{id} {:#06x}", section.id);
             let body = module.section_block(section.id).unwrap();
             let timeline = Sequence::derive(body, &routines, &Stage::default(), None);
+            check_timeline(&at, &timeline);
             longest = longest.max(timeline.length);
-            assert!(
-                timeline.length < 20 * 60 * 60,
-                "{at}: {} frames",
-                timeline.length
-            );
-            for cue in &timeline.cues {
-                assert!(
-                    cue.start <= timeline.length && cue.frames < 20 * 60 * 60,
-                    "{at}: {cue:?}"
-                );
-            }
-            for track in timeline.tracks() {
-                for frame in [
-                    0.0,
-                    timeline.length as f32 * 0.5,
-                    timeline.length as f32 + 1.0,
-                ] {
-                    if let Some(pose) = timeline.pose_at(track, frame) {
-                        assert!(
-                            pose.position.is_finite() && pose.yaw.is_finite(),
-                            "{at}: {track:?}"
-                        );
-                    }
-                }
-            }
             cues += timeline.cues.len();
             for index in 0..body.len() {
                 let from = StmtPath::top(index);
                 let timeline = Sequence::derive(body, &routines, &Stage::default(), Some(&from));
                 let (code, origins) = sequence::play_from(body, &from, &timeline);
                 assert_eq!(code.len(), origins.len(), "{at} from {index}");
-                let mut patch = StoryFile::new_patch(module.script, "test");
-                patch.take_section(&module, section.id).unwrap();
-                *patch.section_body_mut(section.id).unwrap() = code;
-                patch.drop_unreached_routines();
-                patch.has_routines = !patch.routines.is_empty();
-                let written = patch.write();
-                StoryFile::parse(&written)
-                    .unwrap_or_else(|error| panic!("{at} from {index}: {error}\n{written}"));
+                check_patch_runs(&module, section.id, code, &format!("{at} from {index}"));
                 starts += 1;
             }
             sections += 1;
@@ -147,6 +117,48 @@ fn every_section_has_a_timeline_and_plays_from_each_statement() {
     }
     eprintln!("{sections} sections, {cues} cues, longest {longest} frames, {starts} starts");
     assert!(sections > 0);
+}
+
+/// A timeline shorter than an hour whose poses are all finite.
+fn check_timeline(at: &str, timeline: &Sequence) {
+    assert!(
+        timeline.length < 20 * 60 * 60,
+        "{at}: {} frames",
+        timeline.length
+    );
+    for cue in &timeline.cues {
+        assert!(
+            cue.start <= timeline.length && cue.frames < 20 * 60 * 60,
+            "{at}: {cue:?}"
+        );
+    }
+    let frames = [
+        0.0,
+        timeline.length as f32 * 0.5,
+        timeline.length as f32 + 1.0,
+    ];
+    for track in timeline.tracks() {
+        let poses = frames
+            .iter()
+            .filter_map(|&frame| timeline.pose_at(track, frame));
+        for pose in poses {
+            assert!(
+                pose.position.is_finite() && pose.yaw.is_finite(),
+                "{at}: {track:?}"
+            );
+        }
+    }
+}
+
+/// "Play from here"'s code, as a patch of the section, writes and reads back.
+fn check_patch_runs(module: &StoryFile, section: u16, code: Block, at: &str) {
+    let mut patch = StoryFile::new_patch(module.script, "test");
+    patch.take_section(module, section).unwrap();
+    *patch.section_body_mut(section).unwrap() = code;
+    patch.drop_unreached_routines();
+    patch.has_routines = !patch.routines.is_empty();
+    let written = patch.write();
+    StoryFile::parse(&written).unwrap_or_else(|error| panic!("{at}: {error}\n{written}"));
 }
 
 #[test]

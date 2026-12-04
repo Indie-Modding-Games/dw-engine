@@ -45,77 +45,64 @@ pub fn tokenize(code: &str) -> Result<(Vec<Token>, Vec<Comment>)> {
         if c == b'\n' {
             line += 1;
             at += 1;
-            continue;
-        }
-        if c.is_ascii_whitespace() {
+        } else if c.is_ascii_whitespace() {
             at += 1;
-            continue;
-        }
-        if code[at..].starts_with("--") {
-            if code[at + 2..].starts_with("[[") {
-                return Err(Error::at(line, "long comments (--[[ ]]) are not read"));
-            }
-            let end = code[at..].find('\n').map_or(bytes.len(), |n| at + n);
-            comments.push(Comment {
-                text: code[at + 2..end].trim().to_owned(),
-                line,
-            });
+        } else if code[at..].starts_with("--") {
+            let (comment, end) = read_comment(code, at, line)?;
+            comments.push(comment);
             at = end;
-            continue;
-        }
-        if c.is_ascii_alphabetic() || c == b'_' {
-            let start = at;
-            while at < bytes.len() && (bytes[at].is_ascii_alphanumeric() || bytes[at] == b'_') {
-                at += 1;
-            }
-            tokens.push(Token {
-                kind: TokenKind::Name(code[start..at].to_owned()),
-                line,
-            });
-            continue;
-        }
-        if c.is_ascii_digit() {
-            let (number, end) = read_number(code, at, line)?;
-            tokens.push(Token {
-                kind: TokenKind::Number(number),
-                line,
-            });
-            at = end;
-            continue;
-        }
-        if c == b'"' || c == b'\'' {
-            let (text, end, lines) = read_string(code, at, line)?;
-            tokens.push(Token {
-                kind: TokenKind::Str(text),
-                line,
-            });
+        } else {
+            let (kind, end, lines) = read_token(code, at, line)?;
+            tokens.push(Token { kind, line });
             line += lines;
             at = end;
-            continue;
         }
-        let Some(symbol) = SYMBOLS
-            .iter()
-            .find(|symbol| code[at..].starts_with(**symbol))
-        else {
-            return Err(Error::at(
-                line,
-                format!(
-                    "'{}' is not Lua the story uses",
-                    code[at..].chars().next().unwrap_or(' ')
-                ),
-            ));
-        };
-        tokens.push(Token {
-            kind: TokenKind::Symbol(symbol),
-            line,
-        });
-        at += symbol.len();
     }
     tokens.push(Token {
         kind: TokenKind::End,
         line,
     });
     Ok((tokens, comments))
+}
+
+/// A `--` comment up to the end of its line, and where it ends.
+fn read_comment(code: &str, at: usize, line: usize) -> Result<(Comment, usize)> {
+    if code[at + 2..].starts_with("[[") {
+        return Err(Error::at(line, "long comments (--[[ ]]) are not read"));
+    }
+    let end = code[at..].find('\n').map_or(code.len(), |n| at + n);
+    let text = code[at + 2..end].trim().to_owned();
+    Ok((Comment { text, line }, end))
+}
+
+/// The token at `at`, where it ends and the lines it spans past its first.
+fn read_token(code: &str, at: usize, line: usize) -> Result<(TokenKind, usize, usize)> {
+    let c = code.as_bytes()[at];
+    if c.is_ascii_alphabetic() || c == b'_' {
+        let end = code[at..]
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .map_or(code.len(), |n| at + n);
+        return Ok((TokenKind::Name(code[at..end].to_owned()), end, 0));
+    }
+    if c.is_ascii_digit() {
+        let (number, end) = read_number(code, at, line)?;
+        return Ok((TokenKind::Number(number), end, 0));
+    }
+    if c == b'"' || c == b'\'' {
+        let (text, end, lines) = read_string(code, at, line)?;
+        return Ok((TokenKind::Str(text), end, lines));
+    }
+    let Some(symbol) = SYMBOLS
+        .iter()
+        .find(|symbol| code[at..].starts_with(**symbol))
+    else {
+        let found = code[at..].chars().next().unwrap_or(' ');
+        return Err(Error::at(
+            line,
+            format!("'{found}' is not Lua the story uses"),
+        ));
+    };
+    Ok((TokenKind::Symbol(symbol), at + symbol.len(), 0))
 }
 
 fn read_number(code: &str, start: usize, line: usize) -> Result<(i64, usize)> {

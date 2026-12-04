@@ -4,9 +4,14 @@ DWE Studio is a desktop workbench separate from the game. It brings together a c
 
 ## Public files
 
-- `src/main/index.js`: the Electron main process: windows, the terminal and the build and run of `dwe-game`
+- `src/main/index.js`: the Electron main process: the window, the file watcher and the polls
+- `src/main/ipc.js`: what the page may call, by area; `state.js` holds what the main process shares
+- `src/main/project.js`, `processes.js`, `managed.js`: the project files, the build, the terminal and the games Studio launches
+- `src/main/control.js`, `observer.js`, `samples.js`: the observer loop: the control mailbox and the saved samples
 - `src/preload/index.js`: what the page may call in the main process
 - `src/renderer/index.html`, `src/renderer/src/main.js`: the workbench page and its entry
+- `src/renderer/src/layout.js`, `editor.js`, `tree.js`, `runs.js`: the workbench, the editor tabs, the explorer and the run states
+- `src/renderer/src/capture.js`, `images.js`, `observer.js`: the window captures, the comparison images and the observer loop
 - `src/shared/i18n.js`: the texts in English and Spanish
 - `src/main/x11_input.c`, `x11_focus.c`, `scripts/build-native-input.mjs`: the native input to the game window on X11
 
@@ -14,9 +19,11 @@ DWE Studio is a desktop workbench separate from the game. It brings together a c
 
 ```mermaid
 graph LR
-  Renderer[renderer main.js] -->|preload calls| Main[main index.js]
-  Main -->|build, run| Game[dwe-game]
-  Main --> Native[x11_input, x11_focus]
+  Renderer[renderer main.js] -->|preload calls| Ipc[main ipc.js]
+  Ipc --> Processes[processes.js]
+  Ipc --> Observer[observer.js, control.js]
+  Processes -->|build, run| Game[dwe-game]
+  Observer --> Native[x11_input, x11_focus]
 ```
 
 ## Running in development
