@@ -510,7 +510,7 @@ latest snapshot) say which players stand on a map, for systems that need the oth
 objects).
 
 Tests: `packages/game/coop/tests/authority_tests.cpp`, `packages/game/coop/tests/replication_tests.cpp`,
-`apps/game/tests/coop_world_tests.cpp`, `apps/game/tests/coop_replication_tests.cpp`,
+`apps/game/tests/coop/world/`, `apps/game/tests/coop_replication_tests.cpp`,
 `apps/game/tests/coop_npc_mirror_tests.cpp`,
 `packages/game/coop/tests/pose_track_tests.cpp`,
 `apps/game/tests/coop_snapshot_interpolation_tests.cpp`, `apps/game/tests/player_registry_tests.cpp` and the
@@ -647,7 +647,7 @@ objects), conditions the extraction cannot read (a forget or a loop in the secti
 and content extracted by an older dwx (the NPCs then follow on the next load, as before). Only the map's live edits
 travel otherwise; anything else a script does on screen stays in the game that ran it.
 
-Tests: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop_world_state_tests.cpp` (a host and two
+Tests: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (a host and two
 guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a recruit on either side over a real
 `CoopLink`, the recruiter's own helper and a visitor the count leaves undecided),
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
@@ -710,7 +710,7 @@ lost. Audit: [#359](audits/359-audit.md).
 `coop_fell("<player>")` (same console, host only) fells that player's partner in the host's co-op battle, so the ally
 countdown and the Aim of the bag can be checked without a long fight.
 
-Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop_connection_tests.cpp` (four seats),
+Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop/connection/` (four seats),
 `apps/game/tests/coop_sync_tests.cpp` (2, 3 and 4 players headless over lossy links, converging, and one guest cut off
 from the snapshots diverging alone) and the seat tests of
 `apps/versus-signal/test`.
@@ -771,7 +771,7 @@ the ones it took home when its link dropped (§5.6). Rooms of two keep closing t
 start (versus has no game to join).
 
 Tests: `packages/game/coop/tests/protocol_tests.cpp` (fields round trip, admission through real `CoopLink`s),
-`apps/game/tests/coop_connection_tests.cpp` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
+`apps/game/tests/coop/connection/` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
 window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of `apps/versus-signal/test`.
 
 ## 6. Game decisions

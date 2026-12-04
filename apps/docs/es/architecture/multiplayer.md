@@ -611,7 +611,7 @@ se colgó o perdió la línea sale de la lista en menos de tres minutos.
 (batallas, objetos compartidos).
 
 Pruebas: `packages/game/coop/tests/authority_tests.cpp`, `packages/game/coop/tests/replication_tests.cpp`,
-`apps/game/tests/coop_world_tests.cpp`, `apps/game/tests/coop_replication_tests.cpp`,
+`apps/game/tests/coop/world/`, `apps/game/tests/coop_replication_tests.cpp`,
 `apps/game/tests/coop_npc_mirror_tests.cpp`,
 `packages/game/coop/tests/pose_track_tests.cpp`,
 `apps/game/tests/coop_snapshot_interpolation_tests.cpp`, `apps/game/tests/player_registry_tests.cpp` y los casos
@@ -760,7 +760,7 @@ stat que no sea un byte de variable) y contenido extraído por un dwx anterior (
 siguiente carga, como antes). Fuera de eso solo viajan las ediciones en vivo del mapa; cualquier otra cosa que un
 script haga en pantalla se queda en la partida que lo corrió.
 
-Pruebas: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop_world_state_tests.cpp` (un anfitrión
+Pruebas: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (un anfitrión
 y dos invitados con mensajes codificados), `apps/game/tests/coop_npc_presence_tests.cpp` (un reclutamiento en cada lado
 sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que la cuenta deja sin decidir),
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
@@ -829,7 +829,7 @@ tiene él, cuántos ticks del mundo va por detrás y qué perdió. Auditoría: [
 `coop_fell("<jugador>")` (la misma consola, solo en el anfitrión) derriba al compañero de ese jugador en el combate
 cooperativo del anfitrión, para probar la cuenta atrás del aliado y Apuntar de la bolsa sin un combate largo.
 
-Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop_connection_tests.cpp` (cuatro plazas),
+Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop/connection/` (cuatro plazas),
 `apps/game/tests/coop_sync_tests.cpp` (2, 3 y 4 jugadores sin ventana sobre enlaces con pérdidas, convergiendo, y un
 invitado sin instantáneas que diverge solo) y los
 tests de plazas de `apps/versus-signal/test`.
@@ -893,7 +893,7 @@ compañero y su bolsa son los que se llevó a casa cuando se le cayó la conexi�
 su plaza al empezar (el versus no tiene partida a la que unirse).
 
 Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de los campos, admisión por `CoopLink` reales),
-`apps/game/tests/coop_connection_tests.cpp` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
+`apps/game/tests/coop/connection/` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
 la ventana de gracia), `packages/engine/net/tests/signal_tests.cpp` y las pruebas de partidas en curso de
 `apps/versus-signal/test`.
 

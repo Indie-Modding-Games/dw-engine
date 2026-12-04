@@ -33,7 +33,8 @@
   module: coop
   reach: "Play online → Join; cut the guest's network and join again"
   proof:
-    unit: [apps/game/tests/CoopRejoinTests.cpp, apps/game/tests/coop_connection_tests.cpp]
+    unit: [apps/game/tests/CoopRejoinTests.cpp, apps/game/tests/coop/connection/CoopSeatsTests.cpp,
+           apps/game/tests/coop/connection/CoopSeatReturnTests.cpp]
     e2e: []
   evidence: "the guest back in their seat, with their partner, bag and world"
 - id: bird-transport.travel
