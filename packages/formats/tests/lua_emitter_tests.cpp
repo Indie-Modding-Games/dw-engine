@@ -1,12 +1,12 @@
 #include <CoreYaml.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
+#include <ScriptLuaReader.hpp>
+#include <ScriptStoryApiNames.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptYaml.hpp>
 #include <TestSkip.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
-#include <dwe/formats/script/structuring.hpp>
 
 #include <doctest/doctest.h>
 

@@ -2,7 +2,7 @@
 #include <AssetsImage.hpp>
 #include <AssetsTexture.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/formats/image/png.hpp>
+#include <ImagePng.hpp>
 
 #include <doctest/doctest.h>
 

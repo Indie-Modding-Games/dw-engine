@@ -45,7 +45,7 @@ allow "$policy_banned_words" packages/tooling/hooks/policy.sh \
   packages/tooling/style/tests/test_policy_hooks.sh
 # The story API's list of the words no generated name may contain (the same words, which the Lua
 # emitter reads from there), and the tests that feed that list.
-allow "$policy_banned_words" packages/formats/include/dwe/formats/script/story_api_names.hpp
+allow "$policy_banned_words" packages/formats/src/ScriptStoryApiNames.hpp
 allow 'forbiddenwordin\(.*' 'packages/formats/tests/*'
 # A map patch's NPC change takes the same species key as the map data's NPC record, with the same
 # reference to the species' model (the data's own schema predates this list).
@@ -70,7 +70,7 @@ allow 'playstation|nintendo' 'packages/engine/platform/*' 'packages/engine/input
 allow microsoft .devcontainer/Dockerfile '.github/workflows/*' 'packages/tooling/cmake/windows/*' \
   packages/tooling/dev.sh \
   apps/docs/adr/0015-container-development.md apps/docs/getting-started/setup.md \
-  packages/formats/src/text/charset.cpp apps/docs/formats/texts.md
+  packages/formats/src/text/TextCharset.cpp apps/docs/formats/texts.md
 
 # What a commit message must not say: co-author trailers, generator lines and the names of AI
 # assistants. Extended, matched ignoring case.

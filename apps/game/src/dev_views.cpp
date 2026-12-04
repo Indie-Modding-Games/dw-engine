@@ -3,6 +3,7 @@
 #include <ActionMap.hpp>
 #include <AssetsContentCheck.hpp>
 #include <AssetsPak.hpp>
+#include <ContentTeamPacks.hpp>
 #include <CoreLog.hpp>
 #include <DebugUi.hpp>
 #include <FileSystem.hpp>
@@ -14,7 +15,6 @@
 #include <RhiDevice.hpp>
 #include <ScriptVm.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/content/team_packs.hpp>
 
 #include <array>
 #include <cstddef>

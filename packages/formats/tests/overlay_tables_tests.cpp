@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/exe/overlay_tables.hpp>
-#include <dwe/formats/exe/overlay_yaml.hpp>
+#include <ExeOverlayTables.hpp>
+#include <ExeOverlayYaml.hpp>
+#include <MemoryImage.hpp>
 
 #include <doctest/doctest.h>
 

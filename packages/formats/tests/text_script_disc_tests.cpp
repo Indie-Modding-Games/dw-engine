@@ -3,19 +3,18 @@
 
 #include <CoreSha1.hpp>
 #include <CoreYaml.hpp>
-#include <dwe/formats/disc/boot.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/known_releases.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/scn_file.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/text/charset.hpp>
-#include <dwe/formats/text/font.hpp>
-#include <dwe/formats/text/game_text.hpp>
-#include <dwe/formats/text/string_manifest.hpp>
+#include <DiscBoot.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscKnownReleases.hpp>
+#include <MemoryImage.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptScnFile.hpp>
+#include <ScriptYaml.hpp>
+#include <StringManifest.hpp>
+#include <TextFont.hpp>
+#include <TextGameText.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
@@ -29,6 +28,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "text/TextCharset.hpp"
 
 using namespace dwe::formats;
 

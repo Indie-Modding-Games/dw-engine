@@ -1,13 +1,12 @@
 #include <AssetsExtractorVersion.hpp>
 #include <AssetsPak.hpp>
+#include <ContentPickedImage.hpp>
+#include <ContentTeamPacks.hpp>
+#include <DiscInstall.hpp>
 #include <FileSystem.hpp>
 #include <PlatformAppFolders.hpp>
 #include <PlatformProcess.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/content/cue_sheet.hpp>
-#include <dwe/content/disc_install.hpp>
-#include <dwe/content/picked_image.hpp>
-#include <dwe/content/team_packs.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
@@ -21,6 +20,8 @@
 #include <string_view>
 #include <thread>
 #include <vector>
+
+#include "disc_image/ContentCueSheet.hpp"
 
 using namespace dwe::content;
 using dwe::test_support::TempFolder;

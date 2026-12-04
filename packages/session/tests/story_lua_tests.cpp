@@ -1,8 +1,8 @@
 #include <ApiRegistry.hpp>
 #include <FileSystem.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptStoryApiNames.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_lua.hpp>
 

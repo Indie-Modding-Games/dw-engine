@@ -1,10 +1,10 @@
 #include "content_mount.hpp"
 
+#include <ContentDevAssets.hpp>
+#include <ContentUserData.hpp>
 #include <CoreLog.hpp>
 #include <DevAssetSources.hpp>
 #include <Platform.hpp>
-#include <dwe/content/dev_assets.hpp>
-#include <dwe/content/user_data.hpp>
 
 #include <filesystem>
 #include <utility>

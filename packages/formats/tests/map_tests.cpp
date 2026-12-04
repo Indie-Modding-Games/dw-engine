@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/map/map_yaml.hpp>
-#include <dwe/formats/map/tfs_file.hpp>
+#include <MapFile.hpp>
+#include <MapYaml.hpp>
+#include <TfsFile.hpp>
 
 #include <doctest/doctest.h>
 

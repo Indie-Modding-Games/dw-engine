@@ -2,10 +2,10 @@
 // never has one.
 
 #include <CoreYaml.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
 #include <FileSystem.hpp>
 #include <TextTable.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/user_assets.hpp>
 

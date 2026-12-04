@@ -1,12 +1,12 @@
 #include <AssetsContentCheck.hpp>
 #include <AssetsSound.hpp>
 #include <AssetsTexture.hpp>
+#include <AudioWav.hpp>
 #include <Av1Reader.hpp>
 #include <FileSystem.hpp>
+#include <ImagePng.hpp>
 #include <VideoPicture.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/audio/wav.hpp>
-#include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

@@ -2,11 +2,11 @@
 // never has one. It decodes the first frames and audio sectors of each movie and checks that they
 // look like pictures and sound; nothing it decodes is written anywhere.
 
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/video/mdec.hpp>
-#include <dwe/formats/video/str.hpp>
-#include <dwe/formats/video/xa_adpcm.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <VideoMdec.hpp>
+#include <VideoStr.hpp>
+#include <VideoXaAdpcm.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <dwe/formats/script/control_flow.hpp>
-
 #include <cstddef>
 #include <map>
 #include <set>
@@ -9,6 +7,7 @@
 #include <vector>
 
 #include "dominance.hpp"
+#include "script/ScriptControlFlow.hpp"
 
 // The analysis of one routine for the structuring pass: its blocks, dominators, loops and
 // post-dominators.

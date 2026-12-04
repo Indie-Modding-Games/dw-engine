@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
+#include <GameContent.hpp>
 #include <Platform.hpp>
-#include <dwe/content/game_content.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/save/storage.hpp>

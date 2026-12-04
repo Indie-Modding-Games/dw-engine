@@ -1,6 +1,6 @@
 #include "LuaStoryCalls.hpp"
 
-#include <dwe/formats/script/story_api_names.hpp>
+#include <ScriptStoryApiNames.hpp>
 
 #include <algorithm>
 #include <format>

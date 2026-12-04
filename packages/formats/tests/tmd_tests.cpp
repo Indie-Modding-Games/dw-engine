@@ -1,4 +1,4 @@
-#include <dwe/formats/model/tmd.hpp>
+#include <ModelTmd.hpp>
 
 #include <doctest/doctest.h>
 

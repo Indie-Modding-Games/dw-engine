@@ -1,6 +1,6 @@
 #include "model_textures.hpp"
 
-#include <dwe/formats/image/png.hpp>
+#include <ImagePng.hpp>
 
 #include <algorithm>
 #include <format>

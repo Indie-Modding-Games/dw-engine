@@ -3,12 +3,12 @@
 // pick cannot go on.
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <ContentUserUiAddons.hpp>
 #include <CoreError.hpp>
 #include <OptionId.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
 #include <UiContractEntry.hpp>
-#include <dwe/content/user_ui_addons.hpp>
 
 #include <doctest/doctest.h>
 

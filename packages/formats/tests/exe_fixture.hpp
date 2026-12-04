@@ -1,7 +1,6 @@
 #pragma once
 
-#include <dwe/formats/exe/executable_layout.hpp>
-#include <dwe/formats/exe/item_effects.hpp>
+#include <ExecutableLayout.hpp>
 
 #include <array>
 #include <cstddef>
@@ -10,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "exe/ExeItemEffects.hpp"
 #include "mips_code.hpp"
 
 // A synthetic executable: a PS-X EXE header and a text with small, made-up tables at addresses

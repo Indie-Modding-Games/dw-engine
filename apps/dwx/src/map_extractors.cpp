@@ -1,12 +1,12 @@
 #include "map_extractors.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/image/tim_packs.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/map/map_yaml.hpp>
-#include <dwe/formats/map/tfs_file.hpp>
+#include <ImagePng.hpp>
+#include <ImageTim.hpp>
+#include <ImageTimPacks.hpp>
+#include <MapFile.hpp>
+#include <MapYaml.hpp>
+#include <TfsFile.hpp>
 
 #include <algorithm>
 #include <format>

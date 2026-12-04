@@ -5,10 +5,10 @@
 
 #include <DigimonTable.hpp>
 #include <GameClock.hpp>
+#include <GameContent.hpp>
 #include <ItemTable.hpp>
 #include <MapDocument.hpp>
 #include <RulesetStore.hpp>
-#include <dwe/content/game_content.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/evolution/inputs.hpp>

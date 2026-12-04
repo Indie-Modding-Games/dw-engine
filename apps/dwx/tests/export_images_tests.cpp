@@ -1,5 +1,5 @@
 #include <AssetsImage.hpp>
-#include <dwe/formats/image/png.hpp>
+#include <ImagePng.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

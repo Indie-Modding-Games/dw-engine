@@ -1,8 +1,6 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/script/control_flow.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/structure_statistics.hpp>
-#include <dwe/formats/script/structuring.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStructuring.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
@@ -23,6 +21,8 @@
 #include <string_view>
 #include <vector>
 
+#include "script/ScriptControlFlow.hpp"
+#include "script/StructureStatistics.hpp"
 #include "structure_parity.hpp"
 
 namespace script = dwe::formats::script;

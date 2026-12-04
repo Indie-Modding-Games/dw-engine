@@ -1,6 +1,6 @@
 #include <FileSystem.hpp>
+#include <ScriptLuaReader.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
 #include <dwe/session/story_lua.hpp>
 
 #include <doctest/doctest.h>

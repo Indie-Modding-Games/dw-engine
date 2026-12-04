@@ -1,4 +1,4 @@
-#include <dwe/formats/video/mdec.hpp>
+#include <VideoMdec.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,13 +1,13 @@
 #include "model_extractors.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/formats/image/tim_packs.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/model/animation.hpp>
-#include <dwe/formats/model/gltf.hpp>
-#include <dwe/formats/model/mmd.hpp>
-#include <dwe/formats/model/skeleton.hpp>
-#include <dwe/formats/model/tmd.hpp>
+#include <ImageTimPacks.hpp>
+#include <MapFile.hpp>
+#include <ModelAnimation.hpp>
+#include <ModelGltf.hpp>
+#include <ModelMmd.hpp>
+#include <ModelSkeleton.hpp>
+#include <ModelTmd.hpp>
 
 #include <algorithm>
 #include <array>

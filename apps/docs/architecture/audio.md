@@ -332,7 +332,7 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 | `playBGM(ACTIVE_BGM_FONT)` after winning (`tamer.c:862`) | `SessionMusic::leaveBattle`, when the end box closes |
 
 - **Where the numbers come from (Q7):** `dwx` reads them from the code of the user's executable
-  (`packages/formats/src/exe/music_code.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
+  (`packages/formats/src/exe/MusicCode.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
   with `evaluateConstantSwitch`, which now knows how to read what a function stores through the pointers passed to it
   (`ValueLocation::pointedBy`, the `sb` instruction) and to start after a call with the value in another register. Those of
   battle are immediates of specific instructions of `loadBattleData` (`readCodeConstant`). The addresses are

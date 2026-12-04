@@ -1,6 +1,6 @@
 //! The tokens of the story's Lua: names, numbers, strings and symbols, with the comments apart
 //! (they are kept, but they are not code). The same tokens as the engine's reader
-//! (packages/formats/src/script/lua_reader.cpp: tokenize).
+//! (packages/formats/src/script/ScriptLuaReader.cpp: tokenize).
 
 use crate::{Error, Result};
 

@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <TablesYaml.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

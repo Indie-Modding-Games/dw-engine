@@ -1,7 +1,7 @@
 #pragma once
 
+#include <GameContent.hpp>
 #include <LoadReport.hpp>
-#include <dwe/content/game_content.hpp>
 
 namespace dwe::app {
 

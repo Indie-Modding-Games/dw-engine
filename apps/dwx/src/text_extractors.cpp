@@ -1,13 +1,13 @@
 #include "text_extractors.hpp"
 
 #include <CoreYaml.hpp>
+#include <ImagePng.hpp>
+#include <ImageTim.hpp>
+#include <MemoryImage.hpp>
+#include <StringManifest.hpp>
+#include <TextFont.hpp>
+#include <TextGameText.hpp>
 #include <TextTable.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/text/font.hpp>
-#include <dwe/formats/text/game_text.hpp>
-#include <dwe/formats/text/string_manifest.hpp>
 
 #include <algorithm>
 #include <cstddef>

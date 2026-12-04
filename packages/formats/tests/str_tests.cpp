@@ -1,4 +1,4 @@
-#include <dwe/formats/video/str.hpp>
+#include <VideoStr.hpp>
 
 #include <doctest/doctest.h>
 

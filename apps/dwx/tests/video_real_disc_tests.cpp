@@ -4,8 +4,8 @@
 // (decoding all four takes minutes in a sanitizer build).
 
 #include <CoreYaml.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

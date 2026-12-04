@@ -1,5 +1,5 @@
 //! The story's commands for people: each `story.<name>` the interpreter runs, its operands and a
-//! label in English and Spanish (packages/formats/src/script/disassembly.cpp names the operands; the story API
+//! label in English and Spanish (packages/formats/src/script/ScriptDisassembly.cpp names the operands; the story API
 //! renames a few, apps/docs/modding/story.md#names). The editor's palette and its forms come from
 //! here, and so does the comment the emitter writes after a call of two or more operands.
 

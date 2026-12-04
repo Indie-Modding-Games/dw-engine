@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/map/map_file.hpp>
+#include <DiscIso9660.hpp>
+#include <MapFile.hpp>
 
 #include <cstddef>
 #include <string_view>

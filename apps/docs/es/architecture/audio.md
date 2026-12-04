@@ -332,7 +332,7 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
 | `playBGM(ACTIVE_BGM_FONT)` tras ganar (`tamer.c:862`) | `SessionMusic::leaveBattle`, al cerrar el cuadro del final |
 
 - **De dónde salen los números (Q7):** `dwx` los lee del código del ejecutable del usuario
-  (`packages/formats/src/exe/music_code.cpp`). Los pares de los modos salen de ejecutar el `switch` de `handleMusicOverride`
+  (`packages/formats/src/exe/MusicCode.cpp`). Los pares de los modos salen de ejecutar el `switch` de `handleMusicOverride`
   con `evaluateConstantSwitch`, que ahora sabe leer lo que una función guarda por los punteros que le pasan
   (`ValueLocation::pointedBy`, la instrucción `sb`) y empezar tras una llamada con el valor en otro registro. Los del
   combate son inmediatos de instrucciones concretas de `loadBattleData` (`readCodeConstant`). Las direcciones están

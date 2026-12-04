@@ -2,8 +2,8 @@
 
 #include <AssetId.hpp>
 #include <CoreError.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
 
 #include <algorithm>
 #include <cstddef>

@@ -7,9 +7,9 @@
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
-#include <dwe/formats/script/guarded_walk.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
-#include <dwe/formats/script/script_warps.hpp>
+#include <ScriptGuardedWalk.hpp>
+#include <ScriptLuaReader.hpp>
+#include <ScriptWarps.hpp>
 
 #include <algorithm>
 #include <charconv>

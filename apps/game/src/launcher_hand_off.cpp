@@ -1,10 +1,10 @@
 #include "launcher_hand_off.hpp"
 
+#include <ContentUserData.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <FileSystem.hpp>
 #include <Platform.hpp>
-#include <dwe/content/user_data.hpp>
 
 #include <cstdlib>
 

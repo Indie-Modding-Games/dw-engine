@@ -1,4 +1,4 @@
-#include <dwe/formats/image/png.hpp>
+#include <ImagePng.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

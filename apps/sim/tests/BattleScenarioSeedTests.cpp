@@ -1,4 +1,4 @@
-#include <dwe/content/game_content.hpp>
+#include <GameContent.hpp>
 #include <dwe/sim/scenario.hpp>
 #include <dwe/sim/sim_options.hpp>
 #include <dwe/sim/simulation.hpp>

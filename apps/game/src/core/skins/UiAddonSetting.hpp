@@ -2,12 +2,12 @@
 
 #include <ArgumentConversion.hpp>
 #include <CommandId.hpp>
+#include <ContentUserUiAddons.hpp>
 #include <LoadReport.hpp>
 #include <OptionId.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
 #include <UiAddon.hpp>
-#include <dwe/content/user_ui_addons.hpp>
 
 #include <cstddef>
 #include <filesystem>

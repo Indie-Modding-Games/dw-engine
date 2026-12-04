@@ -1,8 +1,8 @@
 #include "options.hpp"
 
+#include <ContentDevAssets.hpp>
 #include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
-#include <dwe/content/dev_assets.hpp>
 #include <dwe/game/modes/game_mode.hpp>
 #include <dwe/session/slot_names.hpp>
 

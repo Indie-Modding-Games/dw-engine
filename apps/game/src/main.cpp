@@ -1,8 +1,8 @@
+#include <ContentUserData.hpp>
+#include <DiscInstall.hpp>
 #include <Platform.hpp>
 #include <RhiGpuReport.hpp>
 #include <SystemCheck.hpp>
-#include <dwe/content/disc_install.hpp>
-#include <dwe/content/user_data.hpp>
 
 #include <cstdio>
 #include <cstdlib>

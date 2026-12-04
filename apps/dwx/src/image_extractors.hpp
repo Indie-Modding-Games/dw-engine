@@ -2,8 +2,8 @@
 
 #include <AssetId.hpp>
 #include <CoreError.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/image/tim.hpp>
+#include <DiscIso9660.hpp>
+#include <ImageTim.hpp>
 
 #include <cstddef>
 #include <optional>

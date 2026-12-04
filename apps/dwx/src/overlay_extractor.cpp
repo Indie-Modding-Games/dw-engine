@@ -1,10 +1,10 @@
 #include "overlay_extractor.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/exe/overlay.hpp>
-#include <dwe/formats/exe/overlay_tables.hpp>
-#include <dwe/formats/exe/overlay_yaml.hpp>
+#include <ExeOverlay.hpp>
+#include <ExeOverlayTables.hpp>
+#include <ExeOverlayYaml.hpp>
+#include <MemoryImage.hpp>
 
 #include <algorithm>
 #include <array>

@@ -1,15 +1,15 @@
 #include "script_extractors.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/new_game_stats.hpp>
-#include <dwe/formats/script/scn_file.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_warps.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/script/structuring.hpp>
+#include <MapFile.hpp>
+#include <NewGameStats.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
+#include <ScriptScnFile.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptWarps.hpp>
+#include <ScriptYaml.hpp>
 
 #include <algorithm>
 #include <array>

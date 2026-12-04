@@ -3,6 +3,7 @@
 // and goes on in the game's UI without a script error, as a player who copies its folder, or a .zip
 // of it, would see it.
 #include <AssetId.hpp>
+#include <ContentUserUiAddons.hpp>
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
@@ -11,7 +12,6 @@
 #include <UiContract.hpp>
 #include <UiContractEntry.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/content/user_ui_addons.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/zip_writer.hpp>
 

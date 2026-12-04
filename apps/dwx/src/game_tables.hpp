@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/formats/exe/executable_layout.hpp>
-#include <dwe/formats/exe/tables.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
+#include <ExeTables.hpp>
+#include <ExecutableLayout.hpp>
+#include <TablesYaml.hpp>
 
 #include <cstddef>
 #include <span>

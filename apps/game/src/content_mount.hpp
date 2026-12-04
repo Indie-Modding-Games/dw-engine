@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameContent.hpp>
 #include <LoadReport.hpp>
-#include <dwe/content/game_content.hpp>
 
 #include <memory>
 

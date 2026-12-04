@@ -3,7 +3,7 @@
 // Synthetic disc fixtures built in memory: raw sectors, a small ISO9660 volume and a fake
 // executable. Nothing here comes from a real disc.
 
-#include <dwe/formats/disc/sector.hpp>
+#include <DiscSector.hpp>
 
 #include <algorithm>
 #include <cstddef>

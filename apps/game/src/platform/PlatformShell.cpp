@@ -1,10 +1,10 @@
 #include "platform/PlatformShell.hpp"
 
+#include <ContentUserData.hpp>
 #include <CoreLog.hpp>
 #include <Platform.hpp>
 #include <PlatformLocale.hpp>
 #include <SystemCheck.hpp>
-#include <dwe/content/user_data.hpp>
 
 #include <cstdlib>
 #include <filesystem>

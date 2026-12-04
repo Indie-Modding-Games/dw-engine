@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/exe/tables.hpp>
-#include <dwe/formats/image/tim.hpp>
+#include <DiscIso9660.hpp>
+#include <ExeTables.hpp>
+#include <ImageTim.hpp>
 
 #include <cstddef>
 #include <span>

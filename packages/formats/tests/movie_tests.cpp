@@ -1,7 +1,7 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/video/media_files.hpp>
-#include <dwe/formats/video/movie.hpp>
+#include <MemoryImage.hpp>
+#include <VideoMediaFiles.hpp>
+#include <VideoMovie.hpp>
 
 #include <doctest/doctest.h>
 

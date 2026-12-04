@@ -1,4 +1,4 @@
-#include <dwe/formats/effect/efe_script.hpp>
+#include <EffectEfeScript.hpp>
 
 #include <array>
 

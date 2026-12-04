@@ -1,8 +1,8 @@
 #include <AssetsContentCheck.hpp>
 #include <AssetsPak.hpp>
 #include <FileSystem.hpp>
+#include <ImagePng.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

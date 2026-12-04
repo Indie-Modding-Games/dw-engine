@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/disc/known_releases.hpp>
+#include <DiscKnownReleases.hpp>
 
 #include <fstream>
 #include <print>

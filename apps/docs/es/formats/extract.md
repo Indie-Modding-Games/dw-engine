@@ -418,7 +418,7 @@ mapas.
 Las películas son la mayor parte del tiempo: al extraer, cada uno de los 13 089 frames solo pasa por la etapa VLC
 (`decodeBitstream`, para comprobar su bitstream); la IDCT corre una sola vez, al escribir el Y4M, y se escriben 1,1 GB.
 Los bitstreams de las películas y sus WAV (unos 200 MB) se quedan en memoria hasta que se escribe el paquete.
-`packages/formats/src/video/mdec.cpp` se compila optimizado también en debug, como `sha1.cpp`; sin eso eran casi 9 min.
+`packages/formats/src/video/VideoMdec.cpp` se compila optimizado también en debug, como `sha1.cpp`; sin eso eran casi 9 min.
 
 Con `dwx` compilado en release (`linux-clang-release`), la extracción entera tarda unos 15 s. Medidas del cierre de la
 fase 1 (2026-10-20, host compartido con otras compilaciones): 2 min 40 s a 3 min en `ci`, 15 s en release.

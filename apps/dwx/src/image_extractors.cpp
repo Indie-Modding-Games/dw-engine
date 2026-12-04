@@ -1,9 +1,9 @@
 #include "image_extractors.hpp"
 
 #include <CoreYaml.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/image/tim_packs.hpp>
+#include <ImagePng.hpp>
+#include <ImageTim.hpp>
+#include <ImageTimPacks.hpp>
 
 #include <algorithm>
 #include <array>

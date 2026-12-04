@@ -1,5 +1,5 @@
+#include <ContentDevAssets.hpp>
 #include <DevAssetSources.hpp>
-#include <dwe/content/dev_assets.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

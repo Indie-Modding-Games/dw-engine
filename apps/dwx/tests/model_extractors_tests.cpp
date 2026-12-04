@@ -1,7 +1,7 @@
+#include <ExeTables.hpp>
 #include <FileSystem.hpp>
-#include <dwe/formats/exe/tables.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/model/tmd.hpp>
+#include <ImageTim.hpp>
+#include <ModelTmd.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <cgltf.h>

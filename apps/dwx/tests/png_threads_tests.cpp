@@ -2,8 +2,8 @@
 // threads: either side sharing state between threads would give bytes that change from run to run.
 
 #include <AssetsImage.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/formats/image/tim.hpp>
+#include <ImagePng.hpp>
+#include <ImageTim.hpp>
 
 #include <doctest/doctest.h>
 

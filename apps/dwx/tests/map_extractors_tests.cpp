@@ -1,13 +1,13 @@
 #include <AssetsContentCheck.hpp>
 #include <AssetsPak.hpp>
 #include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
+#include <TablesYaml.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

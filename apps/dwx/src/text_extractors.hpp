@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
+#include <DiscIso9660.hpp>
 
 #include "extractor.hpp"
 

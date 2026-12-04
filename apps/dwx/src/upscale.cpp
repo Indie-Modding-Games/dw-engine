@@ -5,10 +5,10 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
+#include <ImagePng.hpp>
 #include <IndexedImage.hpp>
 #include <PackManifest.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/image/png.hpp>
 
 #include <algorithm>
 #include <print>

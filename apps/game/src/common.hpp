@@ -1,8 +1,8 @@
 #pragma once
 
 #include <ActionMap.hpp>
+#include <ContentUserData.hpp>
 #include <PlatformEvents.hpp>
-#include <dwe/content/user_data.hpp>
 
 #include <chrono>
 #include <string_view>

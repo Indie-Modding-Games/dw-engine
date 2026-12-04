@@ -1,8 +1,8 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/effect/efe_analysis.hpp>
-#include <dwe/formats/effect/efe_file.hpp>
-#include <dwe/formats/effect/efe_script.hpp>
-#include <dwe/formats/effect/efe_yaml.hpp>
+#include <EfeAnalysis.hpp>
+#include <EffectEfeFile.hpp>
+#include <EffectEfeScript.hpp>
+#include <EffectEfeYaml.hpp>
 
 #include <doctest/doctest.h>
 

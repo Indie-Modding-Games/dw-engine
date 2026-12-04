@@ -1,9 +1,9 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/new_game_stats.hpp>
-#include <dwe/formats/script/scn_file.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
+#include <NewGameStats.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptScnFile.hpp>
+#include <ScriptYaml.hpp>
 
 #include <doctest/doctest.h>
 

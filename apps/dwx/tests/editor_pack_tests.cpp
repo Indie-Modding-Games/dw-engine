@@ -1,10 +1,10 @@
 #include <AssetId.hpp>
 #include <FileSystem.hpp>
+#include <ImagePng.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <ModelData.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

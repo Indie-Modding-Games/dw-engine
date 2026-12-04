@@ -1,7 +1,7 @@
 #include "script_maps.hpp"
 
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/script/scn_file.hpp>
+#include <DiscIso9660.hpp>
+#include <ScriptScnFile.hpp>
 
 #include <algorithm>
 #include <format>

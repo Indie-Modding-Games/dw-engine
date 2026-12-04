@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
+#include <MemoryImage.hpp>
+#include <TablesYaml.hpp>
 
 #include <doctest/doctest.h>
 

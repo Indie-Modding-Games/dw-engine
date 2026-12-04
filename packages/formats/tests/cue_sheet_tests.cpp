@@ -1,6 +1,6 @@
-#include <dwe/formats/disc/cue_sheet.hpp>
-
 #include <doctest/doctest.h>
+
+#include "disc/CueSheet.hpp"
 
 using namespace dwe::formats::disc;
 

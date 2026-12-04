@@ -2,13 +2,12 @@
 // never has one.
 
 #include <CoreSha1.hpp>
-#include <dwe/formats/disc/boot.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/known_releases.hpp>
-#include <dwe/formats/exe/executable_layout.hpp>
-#include <dwe/formats/exe/item_effects.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
+#include <DiscBoot.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscKnownReleases.hpp>
+#include <ExecutableLayout.hpp>
+#include <MemoryImage.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
@@ -20,6 +19,8 @@
 #include <ostream>
 #include <string>
 #include <string_view>
+
+#include "exe/ExeItemEffects.hpp"
 
 using namespace dwe::formats;
 using exe::ItemHandler;

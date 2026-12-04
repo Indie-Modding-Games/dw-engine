@@ -1,7 +1,7 @@
+#include <ContentDevAssets.hpp>
 #include <CoreLog.hpp>
 #include <DevAssetSources.hpp>
-#include <dwe/content/dev_assets.hpp>
-#include <dwe/content/game_content.hpp>
+#include <GameContent.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/scenario.hpp>
 #include <dwe/sim/sim_options.hpp>

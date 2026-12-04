@@ -1,4 +1,4 @@
-#include <dwe/formats/disc/disc_image.hpp>
+#include <DiscImage.hpp>
 
 #include <doctest/doctest.h>
 

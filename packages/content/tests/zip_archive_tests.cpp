@@ -1,4 +1,4 @@
-#include <dwe/content/zip_archive.hpp>
+#include <ZipArchive.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/zip_writer.hpp>
 

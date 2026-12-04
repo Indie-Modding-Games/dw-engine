@@ -1,5 +1,5 @@
 #include <CoreYaml.hpp>
-#include <dwe/formats/effect/efe_file.hpp>
+#include <EffectEfeFile.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>

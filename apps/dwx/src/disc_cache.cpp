@@ -2,8 +2,8 @@
 
 #include <CoreMessage.hpp>
 #include <CoreSha1.hpp>
+#include <DiscImage.hpp>
 #include <FileSystem.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
 
 #include <charconv>
 #include <cstdio>

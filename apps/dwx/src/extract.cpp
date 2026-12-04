@@ -1,8 +1,8 @@
-#include <dwe/formats/disc/boot.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/file_table.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/known_releases.hpp>
+#include <DiscBoot.hpp>
+#include <DiscFileTable.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscKnownReleases.hpp>
 
 #include <algorithm>
 #include <cstdio>

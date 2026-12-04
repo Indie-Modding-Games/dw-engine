@@ -1,8 +1,8 @@
 #include "text_tables.hpp"
 
+#include <ContentTeamPacks.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/content/team_packs.hpp>
 
 #include <format>
 #include <set>

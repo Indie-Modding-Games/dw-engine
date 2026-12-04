@@ -1,8 +1,8 @@
+#include <ContentDevDisc.hpp>
 #include <DevAssetSources.hpp>
 #include <FileSystem.hpp>
+#include <GameContent.hpp>
 #include <PlatformProcess.hpp>
-#include <dwe/content/dev_disc.hpp>
-#include <dwe/content/game_content.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

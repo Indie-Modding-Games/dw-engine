@@ -1,9 +1,9 @@
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
+#include <ImagePng.hpp>
 #include <IndexedImage.hpp>
 #include <PackManifest.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

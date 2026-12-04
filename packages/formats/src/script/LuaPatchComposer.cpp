@@ -1,4 +1,4 @@
-#include <dwe/formats/script/lua_reader.hpp>
+#include <ScriptLuaReader.hpp>
 
 #include <algorithm>
 #include <format>

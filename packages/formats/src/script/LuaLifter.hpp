@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
-#include <dwe/formats/script/structuring.hpp>
+#include <ScriptLuaReader.hpp>
+#include <ScriptStructuring.hpp>
 
 #include <cstddef>
 #include <optional>
