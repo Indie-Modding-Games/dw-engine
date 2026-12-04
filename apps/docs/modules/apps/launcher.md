@@ -133,7 +133,7 @@ and its percentage in the status pill and the Stop button:
 `install.yaml` does not change: the disc read is the same, only the shape of the pack changes. A failure or a Stop at
 any point leaves `content/` with a whole base pack: the loose one until `base.pak` is in place, and then
 `base.pak` (while both exist, the folder wins, as in the game). If it stopped right between the two steps of point 3,
-the next open finishes removing the folder. The tests in `content.rs` check it with a fake `dwx`.
+the next open finishes removing the folder. The tests in `content/tests.rs` check it with a fake `dwx`.
 
 If there is no installed game yet, before step 2 it downloads the latest published version.
 
@@ -236,7 +236,7 @@ release flow, the repository variable `DWE_BETA_GATEWAY`). Without it, it points
 `https://beta-gateway.invalid`, which does not exist. `DWE_LAUNCHER_API` changes it for one run (tests); it is not saved
 in `settings.json`. Only `https` is accepted, or `http` to this same computer (for tests). The key is never
 sent to any address other than the server's: a file whose URL points elsewhere is rejected, and when redirecting a
-download to another server `reqwest` strips the `Authorization` header (`tests/fake_release.rs` tests it).
+download to another server `reqwest` strips the `Authorization` header (`tests/fake_release/` tests it).
 
 ### The beta key
 
@@ -462,7 +462,7 @@ tools. It will be reviewed if the interface grows a lot.
 
 The Rust tests cover the manifest, version comparison, the SHA-256 and the signature, installation with an
 atomic swap and rollback, unpacking `.zip` and `.7z`, the CUE sheet, the `install.yaml` record (with the
-game's format) and an extraction with a fake `dwx`; `tests/fake_release.rs` starts a server that answers like
+game's format) and an extraction with a fake `dwx`; `tests/fake_release/` starts a server that answers like
 the gateway and tests the download without a key, with a key, with a tampered file, with another signature and redirected to another
 server (which does not receive the key); `through_the_beta_gateway` does the same through the real gateway
 (`apps/beta-gateway` with node) in front of `fake_release_server.py` acting as GitHub. `tests/addons_bridge.rs` tests
@@ -1014,7 +1014,7 @@ start is a loop over `autostart::Step` that asks the state machine for the next 
 | `state/` | `AppState` (settings, busy flag, cancel flag, kept release, beta key, add-on runtime, kept GPU check) and its helpers: `begin()` (one task at a time), `change_settings`, `require_space`, the release lookups and the build's signing key. |
 | `failure/` | `Failure` (`code: detail`), every code the page knows (`code.rs`), the named details (`detail.rs`) and `Feature`. |
 | `settings/` | `settings.json`: the model, its lenient reading (an unknown key is kept, a wrong value falls back), the Android group (`AndroidSettings`, flattened so the file keeps its old keys), languages, launch options and the data folder. |
-| `content.rs` | The player's content: `dwx identify`, `dwx extract --progress` into `<data>/content.partial`, `dwx cook-pak` into `base.pak`, then the packs move into `<data>/content` with an `install.yaml` record, as the game's own first-run screen does. `convert()` cooks the loose base folder of an older install without reading the disc again (ADR 0017). |
+| `content.rs`, `content/` | The player's content (`record.rs` the install record, `dwx.rs` the runs of dwx, `packs.rs` the pack moves): `dwx identify`, `dwx extract --progress` into `<data>/content.partial`, `dwx cook-pak` into `base.pak`, then the packs move into `<data>/content` with an `install.yaml` record, as the game's own first-run screen does. `convert()` cooks the loose base folder of an older install without reading the disc again (ADR 0017). |
 | `disc.rs` | What the player picks: a disc image `dwx` reads (`.cue` with its `.bin`, `.bin`, `.iso`), an archive holding one (`.zip`, `.7z`, unpacked first), or a format `dwx` does not read, which is named. |
 | `store.rs` | The installed game: each version in `<data>/game/versions/<version>/` and `state.json` naming the current and the previous one; an update replaces the state file in one rename, so the game is always the old or the new one. |
 | `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | The releases through the beta gateway (the key only ever goes to the gateway: `reqwest` drops it on a redirect to another host), `game-manifest.json`, the download, checked by size, SHA-256 and minisign signature (the Tauri updater's key format, so one key signs the launcher and the game) before anything is unpacked. |
@@ -1054,7 +1054,7 @@ automatic start, add-ons, loose content, then the update and pack checks).
 | `views/` | `home/` (notice chain, main action table, action bar, pills, drop zone), `popups/` (a registry: configure menu, add-ons popover, news panel; outside click and Esc close them), `news/`, the sidebar, the games and add-on pages, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (a drop target table: Settings › Add-ons, Images, Species, the disc) and `render-all.js`. |
 | `settings/sections/` | One file per Settings card (`{id, tab, order, title, fill, available?}`); `index.js` registers them in order. `settings.js` owns the dialog, the tab list and its keys. |
 | `species/` | The Species view: the install box, the rows (switch, order, remove with the species that need it) and the load report. |
-| `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | The privileged calls, the add-on host and bridge, the add-on manager, the Images view, the slots and the texts. A slot item is `{id, order, label?(), render(container, context), disabled?}`: the sidebar uses `label()` and `icon()`, a tab or a Settings section fills its panel, a news item fills one card (returning `false` hides it). |
+| `api.js`, `addons.js`, `addon-library.js`, `custom-images.js`, `slots.js`, `i18n.js` | The privileged calls, the add-on host and bridge, the add-on library, the Images view, the slots and the texts. A slot item is `{id, order, label?(), render(container, context), disabled?}`: the sidebar uses `label()` and `icon()`, a tab or a Settings section fills its panel, a news item fills one card (returning `false` hides it). |
 
 The styles are split the same way and linked from `index.html` in the cascade order the old single sheet had:
 `css/base.css` (the fonts, the theme tokens for dark and light, the root size that scales with the window), `css/layout.css`

@@ -74,7 +74,7 @@ node --test apps/beta-gateway/     # the Worker with a simulated fetch (worker.t
 packages/tooling/launcher.sh test               # includes through_the_beta_gateway, end to end
 ```
 
-`through_the_beta_gateway` (`apps/launcher/src-tauri/tests/fake_release.rs`) starts a server that stands in for
+`through_the_beta_gateway` (`apps/launcher/src-tauri/tests/fake_release/beta_gateway.rs`) starts a server that stands in for
 GitHub (`apps/launcher/tools/fake_release_server.py`), the gateway in front of it with `dev/serve.js` and the
 launcher's client against it: without a key, with a different one, with the previous one, the release list, the game
 installation and `latest.json`.

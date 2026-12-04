@@ -38,7 +38,7 @@ For a single repository, it answers the GitHub API requests that the launcher an
   key never goes anywhere else.
 - **Large downloads:** the gateway asks GitHub for the file without following the redirect and returns that `302`.
   The signed link carries no token; when following it, the launcher's HTTP client drops the `Authorization` header
-  because the server changes (tested in `apps/launcher/src-tauri/tests/fake_release.rs`).
+  because the server changes (tested in `apps/launcher/src-tauri/tests/fake_release/beta_gateway.rs`).
 - **The GitHub token** lives only in the `GITHUB_TOKEN` secret: it never appears in a response, neither in the body
   nor in the headers (tested in `worker.test.js`).
 - **Cache:** the lists and the file descriptions are kept for 60 s (in memory and, with a custom domain, in the
@@ -155,7 +155,7 @@ node --test apps/beta-gateway/          # the Worker with a mocked fetch
 packages/tooling/launcher.sh test                    # includes the end-to-end test (below)
 ```
 
-The `through_the_beta_gateway` test in `apps/launcher/src-tauri/tests/fake_release.rs` starts
+The `through_the_beta_gateway` test in `apps/launcher/src-tauri/tests/fake_release/beta_gateway.rs` starts
 `apps/launcher/tools/fake_release_server.py` as GitHub (which redirects each file to another server and rejects any
 request with `Authorization` there, like GitHub's storage), the gateway with `dev/serve.js` in front, and the
 launcher's client against the gateway: with no key or another one, with the previous key (`BETA_KEY_PREVIOUS`), the

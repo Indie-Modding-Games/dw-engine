@@ -75,7 +75,7 @@ node --test apps/beta-gateway/     # el Worker con fetch simulado (worker.test.j
 packages/tooling/launcher.sh test               # incluye through_the_beta_gateway, de punta a punta
 ```
 
-`through_the_beta_gateway` (`apps/launcher/src-tauri/tests/fake_release.rs`) arranca un servidor que hace de GitHub
+`through_the_beta_gateway` (`apps/launcher/src-tauri/tests/fake_release/beta_gateway.rs`) arranca un servidor que hace de GitHub
 (`apps/launcher/tools/fake_release_server.py`), la pasarela delante con `dev/serve.js` y el cliente del lanzador
 contra ella: sin clave, con otra, con la anterior, la lista de versiones, la instalación del juego y `latest.json`.
 La CI corre las dos cuando un pull request toca el lanzador, la pasarela o los scripts de publicación.
