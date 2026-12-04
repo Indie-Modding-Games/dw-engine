@@ -31,7 +31,6 @@ public:
   [[nodiscard]] std::string saveModeOf(game::coop::PlayerId id) const;
   // Every guest in is ready (with its save), and there is at least one.
   [[nodiscard]] bool guestReady() const { return lobbyGuestsReady(*s_); }
-  [[nodiscard]] bool takeStartRequested() { return std::exchange(s_->startRequested, false); }
   [[nodiscard]] bool selectingHostStart() const { return s_->selectingHostStart; }
   [[nodiscard]] core::Result<void> sendHostStart(std::string_view saveText);
   // A game in progress (#356): the guests in that picked their save while the game is under way

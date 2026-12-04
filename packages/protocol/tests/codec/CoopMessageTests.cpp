@@ -12,38 +12,24 @@
 #include <variant>
 #include <vector>
 
+#include "CoopCodecChecks.hpp"
+
 using namespace dwe::game::coop;
+using namespace dwe::game::coop::checks;
 namespace net = dwe::net;
 
-namespace {
-
-Identity identity(std::uint32_t version = ProtocolVersion) {
-  return {.protocol = version, .gameVersion = "1.2.3", .contentHash = "content-hash"};
-}
-
-template <typename T>
-void roundTrip(const T& value) {
-  const auto bytes = encode(Message{value});
-  const auto decoded = decode(bytes);
-  REQUIRE(decoded);
-  REQUIRE(decoded->has_value());
-  CHECK(std::get<T>(**decoded) == value);
-}
-
-} // namespace
-
-TEST_CASE("cooperative control and state messages round trip") {
-  roundTrip(Hello{.identity = identity(), .playerName = "Guest", .rejoinKey = 0});
-  roundTrip(
-      Hello{.identity = identity(), .playerName = "Guest", .rejoinKey = 0xABCDEF0123456789ULL});
-  roundTrip(Welcome{.identity = identity(),
+TEST_CASE("cooperative handshake, profile and leave messages round trip") {
+  roundTrip(Hello{.identity = sampleIdentity(), .playerName = "Guest", .rejoinKey = 0});
+  roundTrip(Hello{
+      .identity = sampleIdentity(), .playerName = "Guest", .rejoinKey = 0xABCDEF0123456789ULL});
+  roundTrip(Welcome{.identity = sampleIdentity(),
                     .accepted = true,
                     .assignedPlayer = GuestPlayerId,
                     .reason = RejectReason::None,
                     .sessionId = 0x1020304050607080ULL,
                     .hostName = {},
                     .seatKey = 0});
-  roundTrip(Welcome{.identity = identity(),
+  roundTrip(Welcome{.identity = sampleIdentity(),
                     .accepted = false,
                     .assignedPlayer = GuestPlayerId,
                     .reason = RejectReason::RoomFull,
@@ -109,6 +95,9 @@ TEST_CASE("cooperative control and state messages round trip") {
                          .kind = ProfilePayloadKind::HostSave,
                          .bytes = {5, 6, 7}});
   roundTrip(Leave{.reason = LeaveReason::Disconnected});
+}
+
+TEST_CASE("player states, rosters and positions round trip and are checked") {
   roundTrip(PlayerState{.player = 3,
                         .sequence = 0xFFFFFFFEU,
                         .epoch = 9,
@@ -147,6 +136,9 @@ TEST_CASE("cooperative control and state messages round trip") {
                                          .name = "h",
                                          .partnerSpecies = {},
                                          .mapId = std::string(MaxEventMapText + 1, 'm')}}}})));
+}
+
+TEST_CASE("free roam's relay of a host-less map's players round trips") {
   // Free roam's relay of a host-less map's players and a map's live edits (#450).
   roundTrip(PlayerState{
       .player = 2, .sequence = 9, .epoch = 1, .mapId = "drim01", .away = false, .fighting = true});
@@ -181,6 +173,9 @@ TEST_CASE("cooperative control and state messages round trip") {
                                 .mapId = "gias01",
                                 .fighting = false,
                                 .lead = true}}});
+}
+
+TEST_CASE("a map's lead sends its creatures, gone slots, taken items and battles") {
   const EntityState wild{.networkId = NpcNetworkBase + 3,
                          .owner = 2,
                          .role = EntityRole::Npc,
@@ -234,6 +229,9 @@ TEST_CASE("cooperative control and state messages round trip") {
           .battle = 3, .kind = BattleActionKind::ThrowItem, .value = 1, .item = "Meat"}}});
   cut.pop_back();
   CHECK_FALSE(decode(cut));
+}
+
+TEST_CASE("a travel ask names a player of the session") {
   // «Go to» names a player of the session, the host included.
   roundTrip(TravelAsk{.to = HostPlayerId});
   roundTrip(TravelAsk{.to = 3});

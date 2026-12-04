@@ -9,6 +9,7 @@
 #include <tuple>
 #include <utility>
 
+#include "coop/lobby/CoopLobbyEvents.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "net/CoopContext.hpp"
 
@@ -52,6 +53,12 @@ public:
   }
   // Back from the online screens to the title's menu, on its multiplayer entry.
   void closeOnline(const ui::UiValue& value);
+  // The lobby's asks to go on to the title's save choice, read after each command, and the host's
+  // room choices, saved as the settings at once.
+  void onEvent(const CoopHostStartAsked& /*asked*/) { continueAsked_ = true; }
+  void onEvent(const CoopGuestProfileAsked& /*asked*/) { continueAsked_ = true; }
+  void onEvent(const CoopOpenToJoinChanged& changed);
+  void onEvent(const CoopRoamChanged& changed);
 
 private:
   void run(contract::CommandId id, const ui::UiValue& value);
@@ -61,6 +68,7 @@ private:
   void startIfAsked();
 
   Deps deps_;
+  bool continueAsked_ = false;
 };
 
 } // namespace dwe::app

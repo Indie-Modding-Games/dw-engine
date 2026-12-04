@@ -21,17 +21,12 @@ struct CoopEvent {
   friend bool operator==(const CoopEvent&, const CoopEvent&) = default;
 };
 
-struct CoopEventPeer {
-  game::coop::PlayerId id = game::coop::GuestPlayerId;
-  CoopGameplayBridge* bridge = nullptr;
-};
-
 // An event starts once in a shared world (apps/docs/architecture/multiplayer.md «Events»).
 // While one game plays an NPC's event, the other games leave that NPC be.
 class CoopEvents {
 public:
   // `own` is the host's own event.
-  void hostTick(const std::optional<CoopEvent>& own, std::span<const CoopEventPeer> guests);
+  void hostTick(const std::optional<CoopEvent>& own, std::span<const CoopBridgePeer> guests);
   void guestTick(const std::optional<CoopEvent>& own, game::coop::PlayerId self,
                  CoopGameplayBridge& host);
 

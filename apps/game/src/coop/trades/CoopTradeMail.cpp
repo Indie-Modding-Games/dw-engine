@@ -32,10 +32,10 @@ void receiveAsGuest(CoopTradeState& s, const coop::Message& message) {
 
 } // namespace
 
-void sendOverLink(std::span<const CoopTradeLink> links, coop::PlayerId to,
+void sendOverLink(std::span<const CoopBridgePeer> links, coop::PlayerId to,
                   const coop::Message& message, std::string_view what) {
   const auto link =
-      std::ranges::find_if(links, [&](const CoopTradeLink& each) { return each.player == to; });
+      std::ranges::find_if(links, [&](const CoopBridgePeer& each) { return each.id == to; });
   if (link == links.end()) {
     core::logWarning("coop: no link to player {} for a {} message", to, what);
   } else if (auto sent = link->bridge->send(message); !sent) {
@@ -64,12 +64,12 @@ void fromParty(CoopTradeState& s, std::optional<coop::Message> message) {
   }
 }
 
-void receive(CoopTradeState& s, std::span<const CoopTradeLink> links) {
-  for (const CoopTradeLink& link : links) {
-    while (auto message = link.bridge->receiveTrade()) {
+void receive(CoopTradeState& s, std::span<const CoopBridgePeer> links) {
+  for (const CoopBridgePeer& link : links) {
+    while (auto message = link.bridge->receive(coop::MessageFeature::Trades)) {
       if (s.role == CoopTradeRole::Host) {
         // A guest speaks for itself only: the link says who sent it.
-        toBroker(s, link.player, *message);
+        toBroker(s, link.id, *message);
       } else {
         receiveAsGuest(s, *message);
       }
@@ -77,7 +77,7 @@ void receive(CoopTradeState& s, std::span<const CoopTradeLink> links) {
   }
 }
 
-void flush(CoopTradeState& s, std::span<const CoopTradeLink> links) {
+void flush(CoopTradeState& s, std::span<const CoopBridgePeer> links) {
   const auto send = [&](coop::PlayerId to, const coop::Message& message) {
     sendOverLink(links, to, message, "trade");
   };

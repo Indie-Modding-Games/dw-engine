@@ -67,15 +67,17 @@ std::string coopSignalServer(const assets::VirtualFileSystem& files, const Optio
   return {};
 }
 
-CoopScreen::CoopScreen(const assets::VirtualFileSystem& files, const Options& options, ui::Ui& ui)
-    : CoopScreen{ui, files, options, std::make_shared<net::RtcSettings>()} {}
+CoopScreen::CoopScreen(const assets::VirtualFileSystem& files, const Options& options, ui::Ui& ui,
+                       modules::EventBus& events)
+    : CoopScreen{ui, events, files, options, std::make_shared<net::RtcSettings>()} {}
 
-CoopScreen::CoopScreen(CoopConnectionDesc connection, ui::Ui& ui)
-    : state_{ui, std::make_shared<net::RtcSettings>(), std::move(connection)} {}
+CoopScreen::CoopScreen(CoopConnectionDesc connection, ui::Ui& ui, modules::EventBus& events)
+    : state_{ui, events, std::make_shared<net::RtcSettings>(), std::move(connection)} {}
 
-CoopScreen::CoopScreen(ui::Ui& ui, const assets::VirtualFileSystem& files, const Options& options,
+CoopScreen::CoopScreen(ui::Ui& ui, modules::EventBus& events,
+                       const assets::VirtualFileSystem& files, const Options& options,
                        std::shared_ptr<net::RtcSettings> settings)
-    : state_{ui, settings, connectionDesc(files, options, settings)} {}
+    : state_{ui, events, settings, connectionDesc(files, options, settings)} {}
 
 void CoopScreen::type(std::string_view text, bool enter) {
   if (!takesText()) {
@@ -157,8 +159,6 @@ void CoopScreen::leave() {
   s.isHost = false;
   s.localReady = false;
   s.remoteReady = false;
-  s.startRequested = false;
-  s.guestProfileRequest = false;
   s.selectingGuestProfile = false;
   s.selectingHostStart = false;
   s.localError.clear();
@@ -169,7 +169,6 @@ void CoopScreen::leave() {
   s.lobbySent.clear();
   // A start the room had prepared goes with it.
   s.guest.remoteJoinState.reset();
-  s.guest.remoteStartText.reset();
   publishLobby(s);
 }
 

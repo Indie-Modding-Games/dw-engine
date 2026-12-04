@@ -148,8 +148,8 @@ TEST_CASE("a bridge drops what no part of the play reads instead of queueing it"
   }
   CHECK(host.ignored() == Flood * 2);
   CHECK_FALSE(host.receiveBattle());
-  CHECK_FALSE(host.receiveTrade());
-  CHECK(host.takeWorldMessages().empty());
+  CHECK_FALSE(host.receive(dwe::game::coop::MessageFeature::Trades));
+  CHECK(host.drain(dwe::game::coop::MessageFeature::World).empty());
   CHECK(hostController.latestSequence() == 5U);
 }
 
@@ -261,7 +261,7 @@ TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own trac
   REQUIRE(guest.send(Message{npcs}));
   network.advance(dwe::net::Millis{1});
   host.poll(network.now());
-  const auto onHost = host.takeWorldMessages();
+  const auto onHost = host.drain(dwe::game::coop::MessageFeature::World);
   REQUIRE(onHost.size() == 1);
   CHECK(std::get<LeadNpcs>(onHost.front()) == npcs);
   // «Go to» goes the same way.
@@ -271,7 +271,7 @@ TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own trac
     guest.poll(network.now());
     host.poll(network.now());
   }
-  const auto asked = host.takeWorldMessages();
+  const auto asked = host.drain(dwe::game::coop::MessageFeature::World);
   REQUIRE(asked.size() == 1);
   CHECK(std::holds_alternative<TravelAsk>(asked.front()));
 
@@ -279,7 +279,7 @@ TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own trac
   REQUIRE(host.send(Message{npcs}));
   network.advance(dwe::net::Millis{1});
   guest.poll(network.now());
-  CHECK(guest.takeWorldMessages().empty());
+  CHECK(guest.drain(dwe::game::coop::MessageFeature::World).empty());
   const auto shown = guest.hostView().presentedLeadNpcs(network.now());
   REQUIRE(shown);
   CHECK(shown->mapId == "cave");

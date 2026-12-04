@@ -323,10 +323,10 @@ TEST_CASE("co-op trade: a host and a guest trade over a loopback link") {
       network.advance(dwe::net::Millis{1});
       hostBridge.poll(network.now());
       guestBridge.poll(network.now());
-      while (auto message = hostBridge.receiveTrade()) {
+      while (auto message = hostBridge.receive(coop::MessageFeature::Trades)) {
         route(broker.receive(coop::GuestPlayerId, *message, places));
       }
-      while (auto message = guestBridge.receiveTrade()) {
+      while (auto message = guestBridge.receive(coop::MessageFeature::Trades)) {
         for (const coop::Message& reply : guest.party.receive(*message, guest.trades)) {
           REQUIRE(guestBridge.send(reply));
         }
@@ -422,11 +422,11 @@ TEST_CASE("co-op trade: two guests trade through the host, each over its own lin
         seat.network.advance(dwe::net::Millis{1});
         seat.hostBridge.poll(seat.network.now());
         seat.guestBridge.poll(seat.network.now());
-        while (auto message = seat.hostBridge.receiveTrade()) {
+        while (auto message = seat.hostBridge.receive(coop::MessageFeature::Trades)) {
           route(broker.receive(id, *message, places));
         }
         Player& player = playerOf(id);
-        while (auto message = seat.guestBridge.receiveTrade()) {
+        while (auto message = seat.guestBridge.receive(coop::MessageFeature::Trades)) {
           for (const coop::Message& reply : player.party.receive(*message, player.trades)) {
             REQUIRE(seat.guestBridge.send(reply));
           }

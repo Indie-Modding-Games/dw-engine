@@ -2655,7 +2655,7 @@ bag, both offers and both ready marks, and sends `coop_trade_answer`, `coop_trad
 `coop_trade_confirm` and `coop_trade_cancel`. Each game swaps its own bag through `InventoryTradeBag`
 (`Inventory::canSwap` and `Inventory::swap`, all or nothing; its undo swaps back), and only items the original lets the
 player throw away can be given. Each guest's bridge hands its trade messages over as they come
-(`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` names the player at each link's other end, so the host routes any
+(`CoopGameplayBridge::receive(MessageFeature::Trades)`); its `CoopPeerSet` names the player at each link's other end, so the host routes any
 two players' trade, two guests included. Tests: `packages/game/coop/tests/trade_tests.cpp`,
 `apps/game/tests/coop_trades_tests.cpp`.
 

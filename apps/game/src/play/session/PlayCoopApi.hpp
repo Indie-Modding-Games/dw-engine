@@ -146,10 +146,11 @@ public:
   core::Result<void> startDuelBattle(std::optional<DuelFighter> visitor, DuelFighter rival);
   // The guest: the battles its story asks for go to the host (StorySceneGlue::handBattlesOver).
   void handBattlesToHost(bool on) { parts_.scenes.storyScenes.battles().handBattlesOver(on); }
-  [[nodiscard]] std::optional<StoryBattles::HandedBattle> takeHandedBattle() {
-    return parts_.scenes.storyScenes.battles().takeHandedBattle();
+  [[nodiscard]] std::optional<HandedStoryBattle> takeHandedBattle() {
+    return std::exchange(parts_.coop.handedBattle, std::nullopt);
   }
   void finishHandedBattle(game::story::BattleOutcome outcome) {
+    parts_.coop.handedBattle.reset();
     parts_.scenes.storyScenes.battles().finishHandedBattle(outcome);
   }
   // The guest: the handed battle runs in this game, solo (the host could not run it).

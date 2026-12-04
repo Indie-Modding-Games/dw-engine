@@ -99,11 +99,12 @@ CoopSessions::CoopSessions() {
                                            .cursor = {}});
   REQUIRE_MESSAGE(created.has_value(), errorOf(created));
   ui_ = std::move(*created);
-  host_.lobby = std::make_unique<CoopScreen>(seats_.hostDesc(), *ui_);
+  host_.lobby = std::make_unique<CoopScreen>(seats_.hostDesc(), *ui_, host_.events);
   host_.lobby->connection().player().setPlayerName("Mika");
   host_.game = WindowlessGame::started(packs_, nullptr, 7);
   host_.game->standOn("town");
-  guest_.lobby = std::make_unique<CoopScreen>(seats_.guestDesc(), *ui_);
+  guest_.events.subscribe<CoopHostWorldArrived>(guest_);
+  guest_.lobby = std::make_unique<CoopScreen>(seats_.guestDesc(), *ui_, guest_.events);
   guest_.lobby->connection().player().setPlayerName("Ana");
   guest_.atHome = WindowlessGame::started(packs_, &guest_.home, 11);
   const auto saved = guest_.atHome->session().save(GuestHomeSlot);
@@ -163,13 +164,13 @@ void CoopSessions::start() {
 }
 
 void CoopSessions::takeGuestGame() {
-  std::optional<std::string> world;
   runUntil(
       [&] {
-        world = world ? world : guest_.lobby->guest().takeRemoteStartText();
-        return world.has_value();
+        guest_.events.drain();
+        return guest_.hostWorld.has_value();
       },
       400);
+  const std::optional<std::string> world = std::exchange(guest_.hostWorld, std::nullopt);
   if (!world) {
     FAIL("the guest got no world from the host");
     return;

@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 #include "coop/lobby/CoopScreen.hpp"
@@ -41,15 +42,16 @@ bool CoopRoomCommands::online(contract::CommandId id, const ui::UiValue& value) 
 }
 
 void CoopRoomCommands::startIfAsked() {
-  if (deps_.context.lobby.guest().takeGuestProfileRequest() ||
-      deps_.context.lobby.host().takeStartRequested()) {
+  deps_.context.bus.drain();
+  if (std::exchange(continueAsked_, false)) {
     deps_.title.continueGame();
   }
 }
 
 void CoopRoomCommands::afterOnline(bool closing) {
   CoopContext& ctx = deps_.context;
-  if (ctx.lobby.guest().takeGuestProfileRequest() || ctx.lobby.host().takeStartRequested()) {
+  ctx.bus.drain();
+  if (std::exchange(continueAsked_, false)) {
     ctx.ui.hide(OnlineRoomDocument);
     deps_.title.continueGame();
   }
@@ -59,19 +61,23 @@ void CoopRoomCommands::afterOnline(bool closing) {
     }
     deps_.title.show();
   }
-  // coop_open_to_join is the pause menu's option too: the room's change is saved as the option's.
-  if (const std::optional<bool> open = ctx.lobby.options().takeOpenToJoinChange()) {
-    ctx.config.settings.coopOpenToJoin = *open;
-    ctx.config.save();
-    ctx.ui.setSetting(CoopOpenToJoinSetting, *open);
-  }
-  if (const std::optional<game::coop::CoopRoam> roam = ctx.lobby.options().takeRoamChange()) {
-    ctx.config.settings.coopRoam = std::string{coopRoamName(*roam)};
-    ctx.config.save();
-    ctx.ui.setSetting(CoopRoamSetting, *ctx.config.settings.coopRoam);
-  }
   deps_.keepProfile();
   screens::publish(ctx.ui, ctx.online.settings(), "online.revision");
+}
+
+// coop_open_to_join is the pause menu's option too: the room's change is saved as the option's.
+void CoopRoomCommands::onEvent(const CoopOpenToJoinChanged& changed) {
+  CoopContext& ctx = deps_.context;
+  ctx.config.settings.coopOpenToJoin = changed.open;
+  ctx.config.save();
+  ctx.ui.setSetting(CoopOpenToJoinSetting, changed.open);
+}
+
+void CoopRoomCommands::onEvent(const CoopRoamChanged& changed) {
+  CoopContext& ctx = deps_.context;
+  ctx.config.settings.coopRoam = std::string{coopRoamName(changed.roam)};
+  ctx.config.save();
+  ctx.ui.setSetting(CoopRoamSetting, *ctx.config.settings.coopRoam);
 }
 
 } // namespace dwe::app

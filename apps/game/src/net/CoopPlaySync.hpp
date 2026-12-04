@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "coop/battle_view/CoopLeadBattles.hpp"
+#include "coop/battles/CoopBattleEvents.hpp"
 #include "net/CoopContext.hpp"
 #include "player_registry.hpp"
 #include "routes/CommandPort.hpp"
@@ -29,6 +30,9 @@ public:
   // the part whose routes take it.
   [[nodiscard]] bool takes(contract::CommandId id) const override;
   void act(contract::CommandId id, const ui::UiValue& value) override;
+  // The battles' events (CoopBattleEvents.hpp), drained after the battles' tick.
+  void onEvent(const CoopBattleNoticed& noticed);
+  void onEvent(const CoopEnemiesRanHere& ran);
 
 private:
   [[nodiscard]] std::function<CoopPeerLabel(game::coop::PlayerId)> labelFn() const;

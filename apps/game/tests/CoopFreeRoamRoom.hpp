@@ -33,7 +33,7 @@ public:
   void stall(bool stalled) { stalled_ = stalled; }
 
   void take() {
-    for (const game::coop::Message& message : side_->takeWorldMessages()) {
+    for (const game::coop::Message& message : side_->drain(game::coop::MessageFeature::World)) {
       world_.receive(message);
     }
   }
@@ -186,7 +186,8 @@ private:
     for (std::size_t index = 0; index < CoopRoamLinks::Guests; ++index) {
       links_.hostSides[index]->poll(now_);
       links_.guestSides[index]->poll(now_);
-      for (const game::coop::Message& message : links_.hostSides[index]->takeWorldMessages()) {
+      for (const game::coop::Message& message :
+           links_.hostSides[index]->drain(game::coop::MessageFeature::World)) {
         host_.receive(static_cast<game::coop::PlayerId>(index + 1), message, now_);
       }
       if (!guests_[index]->stalled()) {

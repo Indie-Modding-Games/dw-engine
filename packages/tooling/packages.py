@@ -46,11 +46,15 @@ CARGO_PATH = re.compile(r"\bpath\s*=\s*\"([^\"]+)\"")
 # The data packages/content mounts, kept apart from its C++ library: naming it is no dependency on the library.
 CONTENT_DATA = ("packages/content/packs/", "packages/content/schemas/", "packages/content/enhance/",
                 "packages/content/ui_original/", "packages/content/examples/")
+# The network schema packages/engine/net and packages/protocol both generate from: naming it is no dependency on the
+# protocol library, and a change to it may affect every package.
+NETPLAY_SCHEMA = "packages/protocol/netplay.yaml"
+SHARED_DATA = (*CONTENT_DATA, NETPLAY_SCHEMA)
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # content they read.
 GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",
                  "packages/tooling/codegen/", "packages/tooling/triplets/", "packages/tooling/android/vcpkg.json", "vendors/", "packages/testing/",
-                 *CONTENT_DATA[:-1], "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
+                 *CONTENT_DATA[:-1], NETPLAY_SCHEMA, "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
                  "packages/game/CMakeLists.txt", "apps/CMakeLists.txt")
 DOCUMENTATION = ("apps/docs/",)
 # The test sources: the repository's shared ones and each package's tests/ folder. A change only there rebuilds the test
@@ -147,7 +151,7 @@ def find_packages(root: Path) -> dict[str, Package]:
     for name, text in texts.items():
         deps = {dep for dep in declared_deps(text) if dep in packages}
         for reference in FOLDER_REFERENCE.findall(text):
-            owner = None if f"{reference}/".startswith(CONTENT_DATA) else owner_of(reference, by_folder)
+            owner = None if f"{reference}/".startswith(SHARED_DATA) else owner_of(reference, by_folder)
             if owner:
                 deps.add(owner)
         packages[name].deps = deps - {name}

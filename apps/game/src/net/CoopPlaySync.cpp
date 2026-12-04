@@ -137,10 +137,7 @@ void CoopPlaySync::share(PlaySession* play, std::uint64_t ticksRun) {
 
 void CoopPlaySync::syncWorld(PlaySession* play, std::uint64_t ticksRun) {
   if (linked_ && ctx_.lobby.isHost()) {
-    std::vector<CoopSyncPeer> watched;
-    for (CoopPeer& peer : ctx_.state.peers) {
-      watched.push_back({.id = peer.id, .bridge = peer.bridge.get()});
-    }
+    const CoopPeerSet watched = peerSetOf(ctx_.state);
     for (const std::string& line :
          ctx_.sync.hostTick(play->scene().field(), ctx_.state.worldTick, watched, ctx_.state.now,
                             ctx_.state.hostWorld ? &ctx_.state.hostWorld->authority() : nullptr)) {
@@ -154,10 +151,7 @@ void CoopPlaySync::syncWorld(PlaySession* play, std::uint64_t ticksRun) {
   // One clock for the world, the host's, with its weather (#455), and who of the players
   // trains (#365).
   if (linked_ && ctx_.lobby.isHost()) {
-    std::vector<CoopTrainingPeer> trainees;
-    for (CoopPeer& peer : ctx_.state.peers) {
-      trainees.push_back({.id = peer.id, .bridge = peer.bridge.get()});
-    }
+    const CoopPeerSet trainees = peerSetOf(ctx_.state);
     ctx_.training.shareWeather(play->scene().parts().look.weather.weatherRoll());
     ctx_.training.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds,
                            play->asleep());
@@ -184,11 +178,7 @@ void CoopPlaySync::shareEvents(PlaySession* play) {
         });
     game::coop::PlayerId self = game::coop::HostPlayerId;
     if (ctx_.lobby.isHost()) {
-      std::vector<CoopEventPeer> others;
-      for (CoopPeer& peer : ctx_.state.peers) {
-        others.push_back({.id = peer.id, .bridge = peer.bridge.get()});
-      }
-      ctx_.events.hostTick(ownEvent, others);
+      ctx_.events.hostTick(ownEvent, peerSetOf(ctx_.state));
     } else {
       self = ctx_.state.guestWorld->self();
       ctx_.events.guestTick(ownEvent, self, *bridgeOf(ctx_.state));
@@ -287,11 +277,16 @@ void CoopPlaySync::shareBattles(PlaySession* play) {
                                               : game::coop::HostPlayerId,
                         coopHere, labelFn());
   }
-  if (auto notice = ctx_.battles.takeNotice()) {
-    ctx_.hud.notice(*notice);
-  }
-  if (auto fought = ctx_.battles.takeEnemiesRunHere(); fought && ctx_.state.guestWorld) {
-    ctx_.state.guestWorld->noteFought(*fought);
+  ctx_.bus.drain();
+}
+
+void CoopPlaySync::onEvent(const CoopBattleNoticed& noticed) {
+  ctx_.hud.notice(noticed.text);
+}
+
+void CoopPlaySync::onEvent(const CoopEnemiesRanHere& ran) {
+  if (ctx_.state.guestWorld) {
+    ctx_.state.guestWorld->noteFought(ran.enemies);
   }
 }
 
@@ -315,13 +310,7 @@ void CoopPlaySync::shareTrades(PlaySession* play) {
   }
   // The host routes each guest's trade messages through that guest's link (two guests
   // trade through the host); a guest's one link goes to the host.
-  std::vector<CoopTradeLink> tradeLinks;
-  if (linked_) {
-    for (const CoopPeer& peer : ctx_.state.peers) {
-      tradeLinks.push_back({.player = ctx_.lobby.isHost() ? peer.id : game::coop::HostPlayerId,
-                            .bridge = peer.bridge.get()});
-    }
-  }
+  const CoopPeerSet tradeLinks = linked_ ? peerSetOf(ctx_.state) : CoopPeerSet{};
   ctx_.trades.tick(*play, tradeLinks,
                    !linked_              ? CoopTrades::Role::None
                    : ctx_.lobby.isHost() ? CoopTrades::Role::Host

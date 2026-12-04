@@ -15,13 +15,13 @@
 #include <string_view>
 #include <utility>
 
+#include "coop/bridge/CoopPeerSet.hpp"
 #include "coop/hud/CoopHud.hpp"
 #include "coop/trades/CoopTradeState.hpp"
 #include "routes/CommandValues.hpp"
 
 namespace dwe::app {
 
-class CoopGameplayBridge;
 class PlaySession;
 
 // The trade document (packages/content/packs/game/ui/coop_trade): an ask waiting for its answer, an
@@ -34,15 +34,9 @@ inline constexpr std::string_view CoopTradeRevisionSetting = "coop_trade.revisio
 // How near another player must stand to be asked, in world units (five collision cells).
 inline constexpr float CoopTradeReach = 500.0F;
 
-// One link of this game as the trades use it: the player at its other end and its bridge.
-struct CoopTradeLink {
-  game::coop::PlayerId player = game::coop::HostPlayerId;
-  CoopGameplayBridge* bridge = nullptr;
-};
-
 // Sends `message` over the link to `to`; a missing link or a failed send is logged with `what`
 // naming the message's kind.
-void sendOverLink(std::span<const CoopTradeLink> links, game::coop::PlayerId to,
+void sendOverLink(std::span<const CoopBridgePeer> links, game::coop::PlayerId to,
                   const game::coop::Message& message, std::string_view what);
 
 // The item trades of a played co-op game (#360; apps/docs/architecture/multiplayer.md, "Item
@@ -63,7 +57,7 @@ public:
   // per guest (the broker's mail to a guest goes through its own, so any two players trade), or a
   // guest's one to the host; none while there is no link. On the host `world` lists every player
   // of the session (where it stands, whether it is busy).
-  void tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
+  void tick(PlaySession& play, std::span<const CoopBridgePeer> links, Role role,
             game::coop::PlayerId self, std::span<const game::coop::TradePlace> world,
             const LabelOf& labelOf);
   // The document's commands while this player has a side in the trades (each is taken, and does

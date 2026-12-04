@@ -98,11 +98,11 @@ void fromParty(CoopDuelState& s, std::optional<coop::Message> message) {
   }
 }
 
-void receive(CoopDuelState& s, std::span<const CoopTradeLink> links) {
-  for (const CoopTradeLink& link : links) {
-    while (auto message = link.bridge->receiveDuel()) {
+void receive(CoopDuelState& s, std::span<const CoopBridgePeer> links) {
+  for (const CoopBridgePeer& link : links) {
+    while (auto message = link.bridge->receive(coop::MessageFeature::Duels)) {
       if (s.role == CoopDuelRole::Host) {
-        toBroker(s, link.player, *message);
+        toBroker(s, link.id, *message);
       } else {
         s.party->receive(*message);
       }
@@ -110,7 +110,7 @@ void receive(CoopDuelState& s, std::span<const CoopTradeLink> links) {
   }
 }
 
-void flush(CoopDuelState& s, std::span<const CoopTradeLink> links) {
+void flush(CoopDuelState& s, std::span<const CoopBridgePeer> links) {
   const auto send = [&](coop::PlayerId to, const coop::Message& message) {
     sendOverLink(links, to, message, "duel");
   };
@@ -236,7 +236,7 @@ coop::DuelBlock CoopDuels::localBlock(const PlaySession& play) {
        .busy = play.coopBattleBlocked() || play.localScreensBusy() || play.storyBusy()});
 }
 
-void CoopDuels::tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
+void CoopDuels::tick(PlaySession& play, std::span<const CoopBridgePeer> links, Role role,
                      coop::PlayerId self, std::span<const coop::DuelPlace> world,
                      const LabelOf& labelOf) {
   CoopDuelState& s = state_;

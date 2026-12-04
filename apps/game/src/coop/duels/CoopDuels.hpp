@@ -48,7 +48,7 @@ public:
 
   // Once per tick after the battles' tick. `links` as for the trades. On the host `world` lists
   // every player of the session (where it stands, what keeps it from a duel).
-  void tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
+  void tick(PlaySession& play, std::span<const CoopBridgePeer> links, Role role,
             game::coop::PlayerId self, std::span<const game::coop::DuelPlace> world,
             const LabelOf& labelOf);
   // The document's commands while this player has a side in the duels (each is taken, and does

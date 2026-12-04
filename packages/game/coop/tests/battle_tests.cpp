@@ -12,21 +12,17 @@
 #include <utility>
 #include <vector>
 
+#include "support/coop_pair.hpp"
+
 using namespace dwe::game::coop;
 namespace net = dwe::net;
 
 namespace {
 
-Identity identity() {
-  return {.protocol = ProtocolVersion, .gameVersion = "1.2.3", .contentHash = "content-hash"};
-}
-
 template <typename T>
 void roundTrip(const T& value) {
-  const auto bytes = encode(Message{value});
-  const auto decoded = decode(bytes);
-  REQUIRE(decoded);
-  REQUIRE(decoded->has_value());
+  const auto decoded = decode(encode(Message{value}));
+  REQUIRE((decoded && decoded->has_value()));
   CHECK(std::get<T>(**decoded) == value);
 }
 
@@ -125,18 +121,13 @@ BattleEnd ending(std::uint32_t battle, BattleOutcome outcome = BattleOutcome::Vi
 
 // A host and a guest linked over a simulated network, both ready.
 struct Linked {
-  net::LoopbackNetwork network{{}};
-  CoopLink host = CoopLink::host(network.link(0), identity());
-  CoopLink guest = CoopLink::guest(network.link(1), identity(), "Guest");
+  test::CoopPair pair;
+  CoopLink& host = pair.host();
+  CoopLink& guest = pair.guest();
+  net::LoopbackNetwork& network = pair.network();
 
   Linked() { pump(); }
-  void pump() {
-    for (int i = 0; i < 8; ++i) {
-      network.advance(net::Millis{1});
-      host.poll(network.now());
-      guest.poll(network.now());
-    }
-  }
+  void pump() { pair.pump(); }
 };
 
 } // namespace

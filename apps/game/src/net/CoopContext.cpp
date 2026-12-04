@@ -16,6 +16,14 @@ CoopGameplayBridge* bridgeOf(const CoopState& state) {
   return state.peers.empty() ? nullptr : state.peers.front().bridge.get();
 }
 
+CoopPeerSet peerSetOf(const CoopState& state) {
+  CoopPeerSet peers;
+  for (const CoopPeer& peer : state.peers) {
+    peers.push_back({.id = peer.id, .bridge = peer.bridge.get()});
+  }
+  return peers;
+}
+
 std::vector<CoopBattlePeer> battlePeersOf(const CoopState& state) {
   std::vector<CoopBattlePeer> peers;
   for (const CoopPeer& peer : state.peers) {

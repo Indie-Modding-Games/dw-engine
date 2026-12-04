@@ -199,7 +199,6 @@ core::Result<void> CoopLobbyHost::sendHostStart(std::string_view saveText) {
     s_->guests[guest.id].started = true;
   }
   s_->selectingHostStart = false;
-  s_->startRequested = false;
   s_->connection.phase().markRoomPlaying();
   return {};
 }

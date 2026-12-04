@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <EventBus.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/coop/profile_transfer.hpp>
 #include <dwe/game/save/slots.hpp>
@@ -74,7 +75,6 @@ struct CoopGuestSide {
   std::string remotePartnerSpecies;
   std::optional<game::coop::Lobby> lobby;
   std::optional<game::coop::JoinState> remoteJoinState;
-  std::optional<std::string> remoteStartText;
   std::optional<CoopBroughtSave> brought;
 };
 
@@ -82,25 +82,24 @@ struct CoopGuestSide {
 struct CoopRoomChoices {
   game::coop::CoopDifficulty difficulty = game::coop::CoopDifficulty::Standard;
   game::coop::CoopRoam roam = game::coop::CoopRoam::Free;
-  std::optional<game::coop::CoopRoam> roamChange;
   bool openToJoin = true;
-  std::optional<bool> openToJoinChange;
 };
 
 // What CoopScreen keeps (CoopLobby*.cpp work on it).
 struct CoopLobbyState {
-  CoopLobbyState(ui::Ui& ui, std::shared_ptr<net::RtcSettings> settings, CoopConnectionDesc desc)
-      : ui{&ui}, rtc{std::move(settings)}, connection{std::move(desc)} {}
+  CoopLobbyState(ui::Ui& ui, modules::EventBus& events, std::shared_ptr<net::RtcSettings> settings,
+                 CoopConnectionDesc desc)
+      : ui{&ui}, events{&events}, rtc{std::move(settings)}, connection{std::move(desc)} {}
 
   ui::Ui* ui;
+  // Where it tells the co-op glue what happened (CoopLobbyEvents.hpp).
+  modules::EventBus* events;
   std::shared_ptr<net::RtcSettings> rtc;
   CoopConnection connection;
   bool active = false;
   bool isHost = false;
   bool localReady = false;
   bool remoteReady = false;
-  bool startRequested = false;
-  bool guestProfileRequest = false;
   bool selectingGuestProfile = false;
   bool selectingHostStart = false;
   std::string localError;

@@ -136,7 +136,7 @@ struct Session {
         continue;
       }
       guest->guestSide.poll(now);
-      for (const coop::Message& message : guest->guestSide.takeWorldMessages()) {
+      for (const coop::Message& message : guest->guestSide.drain(coop::MessageFeature::World)) {
         guest->shared.receive(message);
       }
       if (const auto move = guest->shared.apply(guest->field, false)) {
@@ -157,7 +157,7 @@ struct Session {
     }
     for (auto& guest : guests) {
       guest->hostSide.poll(now);
-      for (const coop::Message& message : guest->hostSide.takeWorldMessages()) {
+      for (const coop::Message& message : guest->hostSide.drain(coop::MessageFeature::World)) {
         host.receive(guest->id, message, now);
       }
     }
@@ -180,7 +180,7 @@ struct Session {
         }
       }
     }
-    std::vector<CoopSyncPeer> peers;
+    std::vector<CoopBridgePeer> peers;
     for (auto& guest : guests) {
       peers.push_back({.id = guest->id, .bridge = &guest->hostSide});
     }

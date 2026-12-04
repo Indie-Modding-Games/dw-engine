@@ -12,43 +12,13 @@
 #include <variant>
 #include <vector>
 
+#include "CoopCodecChecks.hpp"
+
 using namespace dwe::game::coop;
+using namespace dwe::game::coop::checks;
 namespace net = dwe::net;
 
-namespace {
-
-Identity identity(std::uint32_t version = ProtocolVersion) {
-  return {.protocol = version, .gameVersion = "1.2.3", .contentHash = "content-hash"};
-}
-
-template <typename T>
-void roundTrip(const T& value) {
-  const auto bytes = encode(Message{value});
-  const auto decoded = decode(bytes);
-  REQUIRE(decoded);
-  REQUIRE(decoded->has_value());
-  CHECK(std::get<T>(**decoded) == value);
-}
-
-LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
-  return {.id = id, .name = std::move(name), .state = state};
-}
-
-SyncHeld held(PlayerId id, std::string mapId = "m", std::int32_t x = 0) {
-  return {.id = id, .mapId = std::move(mapId), .x = x, .y = 0, .z = 0};
-}
-
-SyncReport report(std::uint32_t sequence, std::vector<SyncHeld> players = {}) {
-  return {.sequence = sequence,
-          .snapshotTick = 0,
-          .snapshotsLost = 0,
-          .snapshotsLate = 0,
-          .players = std::move(players)};
-}
-
-} // namespace
-
-TEST_CASE("the lobby of up to four seats and the sync diagnostics round-trip and are checked") {
+TEST_CASE("the lobby of up to four seats round-trips, older lobbies read with defaults") {
   roundTrip(Lobby{.capacity = 4,
                   .seats = {seat(HostPlayerId, "Mika", SeatState::Ready), seat(1, "Ana"),
                             seat(3, "Leo", SeatState::Ready)},
@@ -101,14 +71,17 @@ TEST_CASE("the lobby of up to four seats and the sync diagnostics round-trip and
     bytes.back() = 2;
     CHECK_FALSE(decode(bytes));
   }
-  roundTrip(Welcome{.identity = identity(),
+}
+
+TEST_CASE("the welcome's seat and the sync diagnostics round-trip; a lobby's seats are checked") {
+  roundTrip(Welcome{.identity = sampleIdentity(),
                     .accepted = true,
                     .assignedPlayer = 2,
                     .reason = RejectReason::None,
                     .sessionId = 3,
                     .hostName = {},
                     .seatKey = 0x0123456789ABCDEFULL});
-  roundTrip(Welcome{.identity = identity(),
+  roundTrip(Welcome{.identity = sampleIdentity(),
                     .accepted = false,
                     .assignedPlayer = GuestPlayerId,
                     .reason = RejectReason::Closed,
@@ -203,7 +176,7 @@ TEST_CASE("cooperative decoder checks identity, snapshots, and view bounds") {
 }
 
 TEST_CASE("an accepted welcome tells the guest the host's name; a rejected one reads as before") {
-  roundTrip(Welcome{.identity = identity(),
+  roundTrip(Welcome{.identity = sampleIdentity(),
                     .accepted = true,
                     .assignedPlayer = GuestPlayerId,
                     .reason = RejectReason::None,
@@ -212,7 +185,7 @@ TEST_CASE("an accepted welcome tells the guest the host's name; a rejected one r
                     .seatKey = 0});
   // A rejected welcome has no name: the same bytes as the first protocol's, which an older guest
   // reads to say why it was turned away.
-  const Welcome rejected{.identity = identity(),
+  const Welcome rejected{.identity = sampleIdentity(),
                          .accepted = false,
                          .assignedPlayer = GuestPlayerId,
                          .reason = RejectReason::VersionMismatch,
@@ -220,7 +193,7 @@ TEST_CASE("an accepted welcome tells the guest the host's name; a rejected one r
                          .hostName = "Mika",
                          .seatKey = 0};
   const auto bytes = encode(Message{rejected});
-  const auto plain = encode(Message{Welcome{.identity = identity(),
+  const auto plain = encode(Message{Welcome{.identity = sampleIdentity(),
                                             .accepted = false,
                                             .assignedPlayer = GuestPlayerId,
                                             .reason = RejectReason::VersionMismatch,
@@ -229,7 +202,7 @@ TEST_CASE("an accepted welcome tells the guest the host's name; a rejected one r
                                             .seatKey = 0}});
   CHECK(bytes == plain);
   // An older host's accepted welcome (no name) still reads, with no name.
-  const auto older = decode(encode(Message{Welcome{.identity = identity(),
+  const auto older = decode(encode(Message{Welcome{.identity = sampleIdentity(),
                                                    .accepted = true,
                                                    .assignedPlayer = GuestPlayerId,
                                                    .reason = RejectReason::None,

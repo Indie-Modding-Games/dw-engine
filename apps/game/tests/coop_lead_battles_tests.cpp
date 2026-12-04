@@ -73,10 +73,10 @@ struct ThreeGames {
   // The host takes what reached it and sends its relays on; each guest takes the host's.
   void relay() {
     pump();
-    for (const coop::Message& message : hostToFirst.takeWorldMessages()) {
+    for (const coop::Message& message : hostToFirst.drain(coop::MessageFeature::World)) {
       host.receive(1, message, now);
     }
-    for (const coop::Message& message : hostToSecond.takeWorldMessages()) {
+    for (const coop::Message& message : hostToSecond.drain(coop::MessageFeature::World)) {
       host.receive(2, message, now);
     }
     for (const CoopOutgoing& out : host.tick(field, 1, std::nullopt, now)) {
@@ -85,10 +85,10 @@ struct ThreeGames {
       }
     }
     pump();
-    for (const coop::Message& message : firstBridge.takeWorldMessages()) {
+    for (const coop::Message& message : firstBridge.drain(coop::MessageFeature::World)) {
       firstWorld.receive(message);
     }
-    for (const coop::Message& message : secondBridge.takeWorldMessages()) {
+    for (const coop::Message& message : secondBridge.drain(coop::MessageFeature::World)) {
       secondWorld.receive(message);
     }
   }

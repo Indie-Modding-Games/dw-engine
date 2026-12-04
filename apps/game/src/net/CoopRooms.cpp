@@ -76,7 +76,8 @@ void CoopRooms::keepProfile() {
 }
 
 void CoopRooms::remoteStart() {
-  auto networkSave = ctx_->lobby.guest().takeRemoteStartText();
+  ctx_->bus.drain();
+  auto networkSave = std::exchange(hostWorld_, std::nullopt);
   if (!networkSave) {
     return;
   }

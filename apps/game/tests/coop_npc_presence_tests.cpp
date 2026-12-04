@@ -225,7 +225,7 @@ struct Linked {
 
   // One tick of both games: each side's messages cross the links, then each game follows.
   void tick() {
-    for (const coop::Message& message : hostBridge.takeWorldMessages()) {
+    for (const coop::Message& message : hostBridge.drain(coop::MessageFeature::World)) {
       host.receive(guest->self(), message, network.now());
     }
     auto hostView = hostGame.view();
@@ -234,7 +234,7 @@ struct Linked {
       REQUIRE(hostBridge.send(out.message));
     }
     pump();
-    for (const coop::Message& message : guestBridge.takeWorldMessages()) {
+    for (const coop::Message& message : guestBridge.drain(coop::MessageFeature::World)) {
       guest->receive(message);
     }
     auto guestView = guestGame.view();

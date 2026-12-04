@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <EventBus.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/coop/battle.hpp>
 #include <dwe/game/coop/map_lead.hpp>
@@ -24,6 +25,9 @@ namespace dwe::app {
 // partners that fight and the players who help (coop-difficulty.md).
 class HostBattles {
 public:
+  // `events` hears of the battles it ran here (CoopEnemiesRanHere).
+  explicit HostBattles(modules::EventBus& events) { state_.events = &events; }
+
   // Once per tick after the game's tick.
   void tick(const BattleTick& tick);
   // Whether a partner of a player on this map dies or waits to be reborn: battles wait.
@@ -43,10 +47,6 @@ public:
   }
   // Guest `guest`'s link went: its partner fights on alone and nothing is sent back.
   void guestLeft(game::coop::PlayerId guest, PlaySession* play);
-  // The enemies of a battle this game ran for the others, once.
-  [[nodiscard]] std::optional<std::vector<std::int16_t>> takeEnemiesRunHere() {
-    return std::exchange(state_.ranHere, std::nullopt);
-  }
   // Friendly duels (coop_duels.hpp; coop-combat.md, "Friendly duels"): starts duel `duel`'s
   // battle with both partners where they stand (false when it cannot), gives it up for a player
   // that left, and tells once how it ended.

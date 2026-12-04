@@ -98,7 +98,7 @@ struct Pair {
     } else {
       host.tick();
     }
-    const std::vector<CoopTrainingPeer> peers{{.id = coop::GuestPlayerId, .bridge = &hostSide}};
+    const std::vector<CoopBridgePeer> peers{{.id = coop::GuestPlayerId, .bridge = &hostSide}};
     hostTraining.hostTick(*host.session, {}, peers, TickSeconds, false);
     guest.tick();
     guestTraining.guestTick(*guest.session, {}, coop::GuestPlayerId, guestSide, TickSeconds, false);

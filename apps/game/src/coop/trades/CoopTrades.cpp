@@ -90,7 +90,7 @@ std::optional<coop::PlayerId> nearest(const CoopTradeState& s, const PlaySession
 
 } // namespace
 
-void CoopTrades::tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
+void CoopTrades::tick(PlaySession& play, std::span<const CoopBridgePeer> links, Role role,
                       coop::PlayerId self, std::span<const coop::TradePlace> world,
                       const LabelOf& labelOf) {
   CoopTradeState& s = state_;

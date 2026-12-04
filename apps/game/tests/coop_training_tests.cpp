@@ -109,7 +109,7 @@ struct Room {
 
   void tick() {
     host->tick(TickSeconds);
-    std::vector<CoopTrainingPeer> peers;
+    std::vector<CoopBridgePeer> peers;
     for (auto& guest : guests) {
       peers.push_back({.id = guest->id, .bridge = &guest->hostSide});
     }

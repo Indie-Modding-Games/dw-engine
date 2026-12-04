@@ -8,125 +8,102 @@
 #include <doctest/doctest.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
-#include <tuple>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
 
+#include "support/coop_pair.hpp"
+
 using namespace dwe::game::coop;
+using dwe::game::coop::test::CoopPair;
+using dwe::game::coop::test::CoopPairDesc;
+using dwe::game::coop::test::pairIdentity;
 namespace net = dwe::net;
 
 namespace {
 
-Identity identity(std::uint32_t version = ProtocolVersion) {
-  return {.protocol = version, .gameVersion = "1.2.3", .contentHash = "content-hash"};
-}
-
-LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
-  return {.id = id, .name = std::move(name), .state = state};
-}
-
-SyncReport report(std::uint32_t sequence, std::vector<SyncHeld> players = {}) {
-  return {.sequence = sequence,
-          .snapshotTick = 0,
-          .snapshotsLost = 0,
-          .snapshotsLate = 0,
-          .players = std::move(players)};
-}
+// A host and a guest that greeted each other.
+struct ReadyPair : CoopPair {
+  ReadyPair() { REQUIRE(connect()); }
+};
 
 } // namespace
 
-TEST_CASE(
-    "each side sends only its own messages: the lobby, the sync watch and report, the world's") {
-  net::LoopbackNetwork network{{}};
-  auto host = CoopLink::host(network.link(0), identity(), "Host");
-  auto guest = CoopLink::guest(network.link(1), identity(), "Guest");
-  for (int tick = 0;
-       tick < 10 && (host.phase() != LinkPhase::Ready || guest.phase() != LinkPhase::Ready);
-       ++tick) {
-    network.advance(net::Millis{10});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
-  REQUIRE(host.phase() == LinkPhase::Ready);
-  REQUIRE(guest.phase() == LinkPhase::Ready);
-  REQUIRE(host.send(Message{Lobby{.capacity = 3,
-                                  .seats = {seat(0, "Host")},
-                                  .playing = false,
-                                  .open = true,
-                                  .difficulty = CoopDifficulty::Hard}}));
-  REQUIRE(host.send(Message{SyncWatch{.on = true}}));
-  REQUIRE(guest.send(Message{report(1)}));
-  for (int tick = 0; tick < 5; ++tick) {
-    network.advance(net::Millis{10});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
-  const auto lobby = guest.receive();
+TEST_CASE_FIXTURE(ReadyPair, "each side sends only its own lobby, sync watch and sync report") {
+  REQUIRE(host().send(Message{Lobby{.capacity = 3,
+                                    .seats = {LobbySeat{.id = 0, .name = "Host"}},
+                                    .playing = false,
+                                    .open = true,
+                                    .difficulty = CoopDifficulty::Hard}}));
+  REQUIRE(host().send(Message{SyncWatch{.on = true}}));
+  REQUIRE(guest().send(Message{SyncReport{.sequence = 1}}));
+  pump(5, net::Millis{10});
+  const auto lobby = guest().receive();
   REQUIRE(lobby);
   REQUIRE(std::holds_alternative<Lobby>(*lobby));
   CHECK(std::get<Lobby>(*lobby).difficulty == CoopDifficulty::Hard);
-  CHECK(guest.receive() == std::optional<Message>{Message{SyncWatch{.on = true}}});
-  CHECK(host.receive() == std::optional<Message>{Message{report(1)}});
-  // Neither side sends the other's messages.
-  CHECK_FALSE(guest.send(
-      Message{Lobby{.capacity = 2, .seats = {seat(0)}, .playing = false, .open = true}}));
-  CHECK_FALSE(guest.send(Message{SyncWatch{.on = false}}));
-  CHECK_FALSE(host.send(Message{report(2)}));
-  // The shared world's messages go over the link too (#357): asks and claims to the host, its
-  // changes and answers to the guest.
+  CHECK(guest().receive() == std::optional<Message>{Message{SyncWatch{.on = true}}});
+  CHECK(host().receive() == std::optional<Message>{Message{SyncReport{.sequence = 1}}});
+  CHECK_FALSE(guest().send(Message{
+      Lobby{.capacity = 2, .seats = {LobbySeat{.id = 0}}, .playing = false, .open = true}}));
+  CHECK_FALSE(guest().send(Message{SyncWatch{.on = false}}));
+  CHECK_FALSE(host().send(Message{SyncReport{.sequence = 2}}));
+}
+
+TEST_CASE_FIXTURE(ReadyPair, "each side sends only its own shared world, roam and lead messages") {
+  // changes and answers to the guest().
   const Message change{
       WorldChange{.revision = 1, .origin = 0, .ask = 0, .mapId = "m", .edits = {}}};
   const Message claim{
       ItemClaim{.claim = 1, .kind = ClaimKind::Chest, .key = 3, .id = 0, .mapId = "m"}};
-  CHECK(guest.send(Message{WorldAsk{.ask = 1, .seen = 0, .mapId = "m", .edits = {}}}));
-  CHECK(guest.send(claim));
-  CHECK(host.send(change));
-  CHECK(host.send(Message{ClaimAnswer{.claim = 1, .granted = true}}));
-  CHECK_FALSE(guest.send(change));
-  CHECK_FALSE(host.send(claim));
+  CHECK(guest().send(Message{WorldAsk{.ask = 1, .seen = 0, .mapId = "m", .edits = {}}}));
+  CHECK(guest().send(claim));
+  CHECK(host().send(change));
+  CHECK(host().send(Message{ClaimAnswer{.claim = 1, .granted = true}}));
+  CHECK_FALSE(guest().send(change));
+  CHECK_FALSE(host().send(claim));
   const Message pileAsk{
       PileAsk{.ask = 1, .action = PileAction::Eat, .mapId = "m", .x = 1, .y = 2, .size = 0}};
   const Message piles{PoopPiles{.mapId = "m", .restart = false, .piles = {}}};
-  CHECK(guest.send(pileAsk));
-  CHECK(host.send(piles));
-  CHECK(host.send(Message{PileAnswer{.ask = 1, .granted = false, .size = 0}}));
-  CHECK_FALSE(guest.send(piles));
-  CHECK_FALSE(host.send(pileAsk));
+  CHECK(guest().send(pileAsk));
+  CHECK(host().send(piles));
+  CHECK(host().send(Message{PileAnswer{.ask = 1, .granted = false, .size = 0}}));
+  CHECK_FALSE(guest().send(piles));
+  CHECK_FALSE(host().send(pileAsk));
   // Free roam's relays come from the host only (#450).
   const Message mapPlayers{MapPlayers{.mapId = "m", .players = {}}};
   const Message mapEdits{MapEdits{.mapId = "m", .edits = {}}};
-  CHECK(host.send(mapPlayers));
-  CHECK(host.send(mapEdits));
-  CHECK_FALSE(guest.send(mapPlayers));
-  CHECK_FALSE(guest.send(mapEdits));
+  CHECK(host().send(mapPlayers));
+  CHECK(host().send(mapEdits));
+  CHECK_FALSE(guest().send(mapPlayers));
+  CHECK_FALSE(guest().send(mapEdits));
   // A map lead's NPCs and ground go both ways through the host; a taken item only to the lead.
   const Message leadNpcs{LeadNpcs{.mapId = "m", .lead = 1, .tick = 1, .npcs = {}}};
   const Message gone{NpcsGone{.mapId = "m", .slots = {2}}};
   const Message ground{GroundItems{.mapId = "m", .mapSerial = 1, .items = {}}};
   const Message taken{GroundTaken{.mapId = "m", .slot = 1, .id = 3}};
-  CHECK(guest.send(leadNpcs));
-  CHECK(guest.send(gone));
-  CHECK(guest.send(ground));
-  CHECK(host.send(leadNpcs));
-  CHECK(host.send(gone));
-  CHECK(host.send(taken));
-  CHECK_FALSE(guest.send(taken));
-  // A map lead's battle goes both ways through the host.
+  CHECK(guest().send(leadNpcs));
+  CHECK(guest().send(gone));
+  CHECK(guest().send(ground));
+  CHECK(host().send(leadNpcs));
+  CHECK(host().send(gone));
+  CHECK(host().send(taken));
+  CHECK_FALSE(guest().send(taken));
+  // A map lead's battle goes both ways through the host().
   const Message leadBattle{LeadBattle{
       .peer = 2,
       .message = BattleAction{
           .battle = 1, .kind = BattleActionKind::ThrowItem, .value = 1, .item = "Meat"}}};
-  CHECK(guest.send(leadBattle));
-  CHECK(host.send(leadBattle));
+  CHECK(guest().send(leadBattle));
+  CHECK(host().send(leadBattle));
   // «Go to» is a guest's ask; the host answers with a correction.
-  CHECK(guest.send(Message{TravelAsk{.to = 2}}));
-  CHECK_FALSE(host.send(Message{TravelAsk{.to = 2}}));
+  CHECK(guest().send(Message{TravelAsk{.to = 2}}));
+  CHECK_FALSE(host().send(Message{TravelAsk{.to = 2}}));
 }
 
 TEST_CASE("guest full-save profile chunks assemble out of order and accept exact retries") {
@@ -188,14 +165,11 @@ TEST_CASE("guest full-save profile rejects conflicts, invalid lengths, and wrong
 }
 
 TEST_CASE("cooperative link validates identity and exchanges commands") {
-  net::LoopbackNetwork network({});
-  CoopLink host = CoopLink::host(network.link(0), identity());
-  CoopLink guest = CoopLink::guest(network.link(1), identity(), "Guest");
-  for (int i = 0; i < 8; ++i) {
-    network.advance(net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
+  CoopPair pair;
+  pair.pump();
+  CoopLink& host = pair.host();
+  CoopLink& guest = pair.guest();
+  net::LoopbackNetwork& network = pair.network();
   CHECK(host.phase() == LinkPhase::Ready);
   CHECK(guest.phase() == LinkPhase::Ready);
   CHECK(host.remotePlayer() == GuestPlayerId);
@@ -240,11 +214,11 @@ TEST_CASE("cooperative link validates identity and exchanges commands") {
 
 TEST_CASE("cooperative link rejects incompatible game content") {
   net::LoopbackNetwork network({});
-  Identity guestIdentity = identity();
+  Identity guestIdentity = pairIdentity();
   guestIdentity.contentHash = "different-content";
-  CoopLink host = CoopLink::host(network.link(0), identity());
+  CoopLink host = CoopLink::host(network.link(0), pairIdentity());
   CoopLink guest = CoopLink::guest(network.link(1), guestIdentity, "Guest");
-  for (int i = 0; i < 8; ++i) {
+  for (int poll = 0; poll < 8 && guest.phase() == LinkPhase::Connecting; ++poll) {
     network.advance(net::Millis{1});
     host.poll(network.now());
     guest.poll(network.now());
@@ -258,7 +232,7 @@ TEST_CASE("cooperative link rejects incompatible game content") {
 TEST_CASE("cooperative handshake and silence timeouts end the link") {
   {
     net::LoopbackNetwork network({});
-    CoopLink guest = CoopLink::guest(network.link(1), identity(), "Guest");
+    CoopLink guest = CoopLink::guest(network.link(1), pairIdentity(), "Guest");
     guest.poll(network.now());
     network.advance(net::Millis{10000});
     guest.poll(network.now());
@@ -266,19 +240,14 @@ TEST_CASE("cooperative handshake and silence timeouts end the link") {
     CHECK(guest.failure() == LinkFailure::NoAnswer);
   }
   {
-    net::LoopbackNetwork network({});
-    CoopLink host = CoopLink::host(network.link(0), identity());
-    CoopLink guest = CoopLink::guest(network.link(1), identity(), "Guest");
-    for (int i = 0; i < 8; ++i) {
-      network.advance(net::Millis{1});
-      host.poll(network.now());
-      guest.poll(network.now());
-    }
+    CoopPair pair;
+    pair.pump();
+    CoopLink& guest = pair.guest();
     REQUIRE(guest.phase() == LinkPhase::Ready);
     // The host goes without a word: nothing more comes.
-    network.cut();
-    network.advance(net::Millis{8000});
-    guest.poll(network.now());
+    pair.cut();
+    pair.network().advance(net::Millis{8000});
+    guest.poll(pair.now());
     CHECK(guest.phase() == LinkPhase::Failed);
     CHECK(guest.failure() == LinkFailure::Silence);
   }
@@ -312,7 +281,7 @@ public:
 };
 
 net::Bytes welcome() {
-  return encode(Message{Welcome{.identity = identity(),
+  return encode(Message{Welcome{.identity = pairIdentity(),
                                 .accepted = true,
                                 .assignedPlayer = GuestPlayerId,
                                 .reason = RejectReason::None,
@@ -321,15 +290,25 @@ net::Bytes welcome() {
                                 .seatKey = 0}});
 }
 
+// A guest the scripted host just welcomed.
+struct WelcomedGuest {
+  WelcomedGuest() {
+    peer.reliable.push_back(welcome());
+    guest.poll(net::Millis{1});
+    REQUIRE(guest.phase() == LinkPhase::Ready);
+  }
+
+  ScriptedPeer peer;
+  CoopLink guest = CoopLink::guest(peer, pairIdentity(), "Guest");
+};
+
 } // namespace
 
 TEST_CASE("a link keeps how it ended whatever its transport does next") {
   SUBCASE("the host's goodbye and the closing transport in one poll read as the host leaving") {
-    ScriptedPeer peer;
-    CoopLink guest = CoopLink::guest(peer, identity(), "Guest");
-    peer.reliable.push_back(welcome());
-    guest.poll(net::Millis{1});
-    REQUIRE(guest.phase() == LinkPhase::Ready);
+    WelcomedGuest side;
+    ScriptedPeer& peer = side.peer;
+    CoopLink& guest = side.guest;
     peer.reliable.push_back(encode(Message{Leave{LeaveReason::Quit}}));
     peer.peerState = net::PeerState::Failed;
     guest.poll(net::Millis{2});
@@ -340,11 +319,9 @@ TEST_CASE("a link keeps how it ended whatever its transport does next") {
     CHECK(guest.failure() == LinkFailure::None);
   }
   SUBCASE("a damaged message ends the link; a goodbye after it changes nothing") {
-    ScriptedPeer peer;
-    CoopLink guest = CoopLink::guest(peer, identity(), "Guest");
-    peer.reliable.push_back(welcome());
-    guest.poll(net::Millis{1});
-    REQUIRE(guest.phase() == LinkPhase::Ready);
+    WelcomedGuest side;
+    ScriptedPeer& peer = side.peer;
+    CoopLink& guest = side.guest;
     peer.reliable.push_back(net::Bytes{WelcomeKind});
     peer.reliable.push_back(encode(Message{Leave{LeaveReason::Quit}}));
     guest.poll(net::Millis{2});
@@ -354,8 +331,8 @@ TEST_CASE("a link keeps how it ended whatever its transport does next") {
   }
   SUBCASE("a refused guest keeps the host's reason") {
     ScriptedPeer peer;
-    CoopLink guest = CoopLink::guest(peer, identity(), "Guest");
-    peer.reliable.push_back(encode(Message{Welcome{.identity = identity(),
+    CoopLink guest = CoopLink::guest(peer, pairIdentity(), "Guest");
+    peer.reliable.push_back(encode(Message{Welcome{.identity = pairIdentity(),
                                                    .accepted = false,
                                                    .assignedPlayer = GuestPlayerId,
                                                    .reason = RejectReason::RoomFull,
@@ -370,51 +347,65 @@ TEST_CASE("a link keeps how it ended whatever its transport does next") {
   }
 }
 
+namespace {
+
+struct StallOutcome {
+  LinkPhase waited = LinkPhase::Connecting;
+  LinkFailure why = LinkFailure::None;
+  LinkPhase after = LinkPhase::Connecting;
+};
+
+// One step of a lossy network: the sides poll, except the stalled one.
+void stepSides(net::LoopbackNetwork& network, const std::array<CoopLink*, 2>& sides,
+               std::optional<std::size_t> stalled) {
+  network.advance(net::Millis{50});
+  for (std::size_t side = 0; side < sides.size(); ++side) {
+    if (side != stalled) {
+      sides.at(side)->poll(network.now());
+    }
+  }
+}
+
+// `stalled`: which side stops polling (0 the host, 1 the guest); `stall`: for how long.
+StallOutcome stallOneSide(std::size_t stalled, net::Millis stall) {
+  net::LoopbackNetwork network({.latency = net::Millis{20},
+                                .jitter = net::Millis{10},
+                                .lossPercent = 5,
+                                .duplicatePercent = 0});
+  CoopLink host = CoopLink::host(network.link(0), pairIdentity());
+  CoopLink guest = CoopLink::guest(network.link(1), pairIdentity(), "Guest");
+  const std::array<CoopLink*, 2> sides{&host, &guest};
+  for (int step = 0; step < 40; ++step) {
+    stepSides(network, sides, std::nullopt);
+  }
+  REQUIRE(host.phase() == LinkPhase::Ready);
+  REQUIRE(guest.phase() == LinkPhase::Ready);
+  // The stalled side's game is busy (it neither polls nor sends); the other goes on.
+  CoopLink& other = *sides.at(1 - stalled);
+  const net::Millis until = network.now() + stall;
+  while (network.now() < until && other.phase() == LinkPhase::Ready) {
+    stepSides(network, sides, stalled);
+  }
+  const StallOutcome outcome{.waited = other.phase(), .why = other.failure()};
+  for (int step = 0; step < 40; ++step) {
+    stepSides(network, sides, std::nullopt);
+  }
+  return {.waited = outcome.waited, .why = outcome.why, .after = sides.at(stalled)->phase()};
+}
+
+} // namespace
+
 TEST_CASE("a side busy with a long load keeps its link, and one that hangs is dropped in time") {
-  // `stalled`: which side stops polling (0 the host, 1 the guest); `stall`: for how long.
-  const auto run = [](std::size_t stalled, net::Millis stall) {
-    net::LoopbackNetwork network({.latency = net::Millis{20},
-                                  .jitter = net::Millis{10},
-                                  .lossPercent = 5,
-                                  .duplicatePercent = 0});
-    CoopLink host = CoopLink::host(network.link(0), identity());
-    CoopLink guest = CoopLink::guest(network.link(1), identity(), "Guest");
-    std::array<CoopLink*, 2> sides{&host, &guest};
-    const auto step = [&](bool both) {
-      network.advance(net::Millis{50});
-      for (std::size_t side = 0; side < sides.size(); ++side) {
-        if (both || side != stalled) {
-          sides.at(side)->poll(network.now());
-        }
-      }
-    };
-    for (int i = 0; i < 40; ++i) {
-      step(true);
-    }
-    REQUIRE(host.phase() == LinkPhase::Ready);
-    REQUIRE(guest.phase() == LinkPhase::Ready);
-    // The stalled side's game is busy (it neither polls nor sends); the other goes on.
-    const net::Millis until = network.now() + stall;
-    while (network.now() < until && sides.at(1 - stalled)->phase() == LinkPhase::Ready) {
-      step(false);
-    }
-    const LinkPhase waited = sides.at(1 - stalled)->phase();
-    const LinkFailure why = sides.at(1 - stalled)->failure();
-    for (int i = 0; i < 40; ++i) {
-      step(true);
-    }
-    return std::tuple{waited, why, sides.at(stalled)->phase()};
-  };
   for (const std::size_t stalled : {std::size_t{0}, std::size_t{1}}) {
     CAPTURE(stalled);
     // A 30 s load: both sides still hold the link once it ends.
-    const auto [waited, why, after] = run(stalled, net::Millis{30000});
-    CHECK(waited == LinkPhase::Ready);
-    CHECK(after == LinkPhase::Ready);
+    const StallOutcome load = stallOneSide(stalled, net::Millis{30000});
+    CHECK(load.waited == LinkPhase::Ready);
+    CHECK(load.after == LinkPhase::Ready);
     // A game that hangs: past LinkTimeouts::busy and the silence, the other side lets it go.
-    const auto hung = run(stalled, net::Millis{120000});
-    CHECK(std::get<0>(hung) == LinkPhase::Failed);
-    CHECK(std::get<1>(hung) == LinkFailure::Silence);
+    const StallOutcome hung = stallOneSide(stalled, net::Millis{120000});
+    CHECK(hung.waited == LinkPhase::Failed);
+    CHECK(hung.why == LinkFailure::Silence);
   }
 }
 
@@ -431,17 +422,11 @@ TEST_CASE("remote command buffer rejects old sequences and expires to neutral") 
 }
 
 TEST_CASE("each side of a cooperative link knows the other's name") {
-  net::LoopbackNetwork network({});
-  CoopLink host = CoopLink::host(network.link(0), identity(), "Mika");
-  CoopLink guest = CoopLink::guest(network.link(1), identity(), "Ana");
-  for (int i = 0; i < 8; ++i) {
-    network.advance(net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
-  REQUIRE(guest.phase() == LinkPhase::Ready);
-  CHECK(host.remoteName() == "Ana");
-  CHECK(guest.remoteName() == "Mika");
+  CoopPair pair{CoopPairDesc{.hostName = "Mika", .guestName = "Ana"}};
+  pair.pump();
+  REQUIRE(pair.guest().phase() == LinkPhase::Ready);
+  CHECK(pair.host().remoteName() == "Ana");
+  CHECK(pair.guest().remoteName() == "Mika");
 }
 
 TEST_CASE("the host's admission seats a returning guest by its key and refuses a closed game") {
@@ -462,10 +447,10 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   };
   // Back with its key: the welcome gives it its own seat and the same key again.
   net::LoopbackNetwork back({});
-  CoopLink host = CoopLink::host(back.link(0), identity(), "Mika");
+  CoopLink host = CoopLink::host(back.link(0), pairIdentity(), "Mika");
   host.admit(decide);
   CoopLink returning =
-      CoopLink::guest(back.link(1), identity(), "Ana", LinkTimeouts{}, std::uint64_t{77});
+      CoopLink::guest(back.link(1), pairIdentity(), "Ana", LinkTimeouts{}, std::uint64_t{77});
   connect(host, returning, back);
   REQUIRE(returning.phase() == LinkPhase::Ready);
   CHECK(returning.localPlayer() == 3);
@@ -476,9 +461,9 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   CHECK(heard.front().rejoinKey == 77);
   // A new player while the game is closed to them is turned away with why.
   net::LoopbackNetwork closed({});
-  CoopLink closedHost = CoopLink::host(closed.link(0), identity(), "Mika");
+  CoopLink closedHost = CoopLink::host(closed.link(0), pairIdentity(), "Mika");
   closedHost.admit(decide);
-  CoopLink stranger = CoopLink::guest(closed.link(1), identity(), "Leo");
+  CoopLink stranger = CoopLink::guest(closed.link(1), pairIdentity(), "Leo");
   connect(closedHost, stranger, closed);
   CHECK(stranger.phase() == LinkPhase::Rejected);
   CHECK(stranger.failure() == LinkFailure::RoomClosed);

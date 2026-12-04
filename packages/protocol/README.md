@@ -8,12 +8,13 @@ kept in the sources and checked by a test). See [the multiplayer architecture](.
 
 ## Public files
 
-- `CoopProtocol.hpp`: the co-op messages (generated `CoopMessages.hpp`), their id helpers, `encode()` and `decode()`.
-- `VersusProtocol.hpp`: the versus messages (generated `VersusMessages.hpp`), `encode()` and `decode()`.
-- `CoopMessages.hpp`, `VersusMessages.hpp` (generated): the structs, `Message`, the kinds, `MessageTraits<T>` (kind,
-  name, datagram, feature) and `featureOf()`.
-- `codec/`: what the generated codecs call: strict flags, enums, bit lists (`CodecSupport.hpp`), the motion byte
-  (`MotionPacking.hpp`) and the rules between fields the schema cannot say (`MessageValidation.hpp`).
+- `CoopProtocol.hpp`: the co-op messages, their id helpers, `encode()` and `decode()`.
+- `VersusProtocol.hpp`: the versus messages, `encode()` and `decode()`.
+
+Both include what the build generates: the structs, `Message`, the kinds, `MessageTraits<T>` (kind, name, datagram,
+feature) and `featureOf()` (`CoopMessages.hpp`, `VersusMessages.hpp`). The generated codecs call `src/codec/`: strict
+flags, enums and bit lists (`CodecSupport.hpp`), the motion byte (`MotionPacking.hpp`) and the rules between fields the
+schema cannot say (`MessageValidation.hpp`).
 
 ## Diagram
 

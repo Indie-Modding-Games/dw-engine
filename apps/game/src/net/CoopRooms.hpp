@@ -5,8 +5,10 @@
 
 #include <functional>
 #include <optional>
+#include <string>
 #include <string_view>
 
+#include "coop/lobby/CoopLobbyEvents.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "net/CoopContext.hpp"
 #include "net/CoopRoomCommands.hpp"
@@ -37,6 +39,12 @@ public:
   void applyProfile();
   // The room's start of a game, when the host started one.
   void remoteStart();
+  // The lobby's events (CoopLobbyEvents.hpp): its host's world here, the rest for its commands.
+  void onEvent(const CoopHostWorldArrived& arrived) { hostWorld_ = arrived.saveText; }
+  template <class Event>
+  void onEvent(const Event& event) {
+    commands_.onEvent(event);
+  }
   // The co-op lobby's and the online rooms' commands, which the rooms always take.
   [[nodiscard]] bool takes(contract::CommandId /*id*/) const override { return true; }
   void act(contract::CommandId id, const ui::UiValue& value) override;
@@ -56,6 +64,7 @@ private:
   Deps deps_;
   CoopContext* ctx_;
   CoopRoomCommands commands_;
+  std::optional<std::string> hostWorld_;
 };
 
 } // namespace dwe::app

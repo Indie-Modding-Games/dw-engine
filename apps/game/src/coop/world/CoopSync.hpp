@@ -37,12 +37,6 @@ coopSyncAuthority(const game::field::Field& field,
                                                     const game::coop::SequenceWatch& snapshots,
                                                     std::uint32_t sequence);
 
-// One guest the host's diagnostics hear from.
-struct CoopSyncPeer {
-  game::coop::PlayerId id = game::coop::GuestPlayerId;
-  CoopGameplayBridge* bridge = nullptr;
-};
-
 // The sync diagnostics in a co-op game. On the host, once switched on, it tells every guest to
 // report, compares their reports with its field (game::coop::SyncMonitor) and logs what happens:
 // map changes, snapshots and commands lost or late, divergences that last. A guest reports what it
@@ -64,7 +58,7 @@ public:
   // authority. Returns the lines to log (events, and the whole picture when asked or due).
   [[nodiscard]] std::vector<std::string>
   hostTick(const game::field::Field& field, std::uint32_t worldTick,
-           std::span<const CoopSyncPeer> guests, net::Millis now,
+           std::span<const CoopBridgePeer> guests, net::Millis now,
            const game::coop::WorldAuthority* authority = nullptr);
   // A guest's tick: takes the host's watch, and reports to it while watched.
   void guestTick(const game::field::Field& field, const PresentedCoopWorld* presented,

@@ -274,6 +274,15 @@ game and the server alike. The table below is the first sketch; the schema is th
 did not change when the hand-written codec gave way to the generated one: the bytes it wrote are kept in
 `packages/protocol/tests/codec/goldens`, and the tests check that the generated codec writes and reads them the same.
 
+The schema also says which part of the game takes each message (`features:`: sync, training, events, world, battles,
+trades, duels; the rest belong to the link). Each gameplay bridge (`CoopGameplayBridge`) routes what it receives by
+`featureOf()` into that feature's queue, and the part reads it with `receive(feature)` or `drain(feature)`, so a new
+message needs its line in the schema and nothing else in the bridge. The parts that talk to the other players take
+them as one `CoopPeerSet` (`coop/bridge/CoopPeerSet.hpp`: each peer's id and bridge), built by `peerSetOf()`. The
+lobby and the battles tell the app's co-op glue what happened as typed events on the co-op feature's own bus
+(`CoopLobbyEvents.hpp`, `CoopBattleEvents.hpp`), and the glue drains it where it used to ask, so the order inside the
+frame stays the same; a battle the guest's story hands over reaches co-op as `StoryBattleHanded` on the game's bus.
+
 A type byte at the start of each message, in the range `0x60–0x6F` (versus uses `0x10–0x14` and lockstep
 `0x40/0x41`).
 
@@ -946,7 +955,7 @@ All of them go on the reliable lane.
 
 Any two players of a room of up to four trade, two guests included: the host's game reads each guest's trade messages
 from that guest's own link (the link says who sent them) and sends the broker's mail on the link of the player it is
-for (`CoopTradeLink`), so two guests trade through the host.
+for (its `CoopPeerSet`), so two guests trade through the host.
 
 Limits: the host trusts a guest's check of its own bag (the guest's game is a copy it runs itself).
 

@@ -69,7 +69,7 @@ struct Room {
 
   void run(int ticks = 20) {
     for (int tick = 0; tick < ticks; ++tick) {
-      std::vector<CoopEventPeer> peers;
+      std::vector<CoopBridgePeer> peers;
       for (auto& guest : guests) {
         peers.push_back({.id = guest->id, .bridge = &guest->hostSide});
       }

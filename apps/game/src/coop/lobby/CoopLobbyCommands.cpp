@@ -3,6 +3,8 @@
 
 #include <string_view>
 
+#include "coop/lobby/CoopLobbyEvents.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -26,8 +28,6 @@ void CoopLobbyCommands::open() {
   s.isHost = false;
   s.localReady = false;
   s.remoteReady = false;
-  s.startRequested = false;
-  s.guestProfileRequest = false;
   s.selectingGuestProfile = false;
   s.selectingHostStart = false;
   CoopGuestSide& guest = s.guest;
@@ -37,7 +37,6 @@ void CoopLobbyCommands::open() {
   guest.hostSaveText.reset();
   guest.remotePartnerSpecies.clear();
   guest.remoteJoinState.reset();
-  guest.remoteStartText.reset();
   guest.hostAssembler.reset();
   guest.lobby.reset();
   s.guests.clear();
@@ -86,7 +85,7 @@ void CoopLobbyCommands::ready() {
     unready(s);
   } else {
     s.selectingGuestProfile = true;
-    s.guestProfileRequest = true;
+    s.events->publish(CoopGuestProfileAsked{});
   }
   publishLobby(s);
 }
@@ -95,7 +94,7 @@ void CoopLobbyCommands::openToJoin(bool open) {
   CoopLobbyState& s = *s_;
   if (s.isHost) {
     s.choices.openToJoin = open;
-    s.choices.openToJoinChange = open;
+    s.events->publish(CoopOpenToJoinChanged{.open = open});
     s.connection.phase().setOpenToNewPlayers(open);
     publishLobby(s);
   }
@@ -106,7 +105,7 @@ void CoopLobbyCommands::pickRoam(std::string_view name) {
   if (s.isHost && !s.connection.seating().playing() &&
       (name == CoopRoamTogether || name == CoopRoamFree)) {
     s.choices.roam = coopRoamOf(name);
-    s.choices.roamChange = s.choices.roam;
+    s.events->publish(CoopRoamChanged{.roam = s.choices.roam});
     publishLobby(s);
   }
 }
@@ -114,7 +113,7 @@ void CoopLobbyCommands::pickRoam(std::string_view name) {
 void CoopLobbyCommands::start() {
   CoopLobbyState& s = *s_;
   if (s.isHost && s.connection.connected() && lobbyGuestsReady(s)) {
-    s.startRequested = true;
+    s.events->publish(CoopHostStartAsked{});
     s.selectingHostStart = true;
   }
 }
@@ -127,8 +126,6 @@ void CoopLobbyCommands::close() {
   s.active = false;
   s.localReady = false;
   s.remoteReady = false;
-  s.startRequested = false;
-  s.guestProfileRequest = false;
   s.selectingGuestProfile = false;
   s.selectingHostStart = false;
   publishLobby(s);

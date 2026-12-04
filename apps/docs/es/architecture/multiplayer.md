@@ -341,6 +341,16 @@ referencia. El formato en el cable del protocolo 21 no cambió al pasar del cód
 que escribía se guardan en `packages/protocol/tests/codec/goldens`, y las pruebas comprueban que el códec generado los
 escribe y los lee igual.
 
+El esquema también dice qué parte del juego toma cada mensaje (`features:`: sync, training, events, world, battles,
+trades, duels; el resto es del enlace). Cada puente de juego (`CoopGameplayBridge`) reparte lo que recibe por
+`featureOf()` en la cola de esa parte, y la parte lo lee con `receive(feature)` o `drain(feature)`, así que un mensaje
+nuevo solo necesita su línea en el esquema y nada más en el puente. Las partes que hablan con los otros jugadores los
+toman como un solo `CoopPeerSet` (`coop/bridge/CoopPeerSet.hpp`: el id y el puente de cada uno), que arma `peerSetOf()`.
+El lobby y las batallas le cuentan al pegamento cooperativo de la app lo que pasó con eventos tipados en el bus propio
+de la feature cooperativa (`CoopLobbyEvents.hpp`, `CoopBattleEvents.hpp`), y el pegamento lo vacía donde antes
+preguntaba, así que el orden dentro del frame no cambia; una batalla que la historia del invitado entrega llega al
+cooperativo como `StoryBattleHanded` en el bus del juego.
+
 Un byte de tipo al principio de cada mensaje, en el rango `0x60–0x6F` (el versus usa `0x10–0x14` y el lockstep
 `0x40/0x41`).
 
@@ -1083,7 +1093,7 @@ Todos van por el canal fiable.
 
 Intercambian dos jugadores cualesquiera de una sala de hasta cuatro, también dos invitados: el juego del anfitrión lee
 los mensajes de intercambio de cada invitado de su propio enlace (el enlace dice quién los manda) y manda el correo del
-árbitro por el enlace del jugador al que va (`CoopTradeLink`), así que dos invitados intercambian a través del
+árbitro por el enlace del jugador al que va (su `CoopPeerSet`), así que dos invitados intercambian a través del
 anfitrión.
 
 Límites: el anfitrión se fía de la comprobación que hace un invitado de su propia bolsa (el juego del invitado es una
