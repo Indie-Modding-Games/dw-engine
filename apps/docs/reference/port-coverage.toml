@@ -626,13 +626,13 @@ tickJukeboxMenu = { status = "portado", dwe = "packages/session/include/dwe/sess
 tickBirdraTransportMenu = { status = "portado", dwe = "apps/game/src/bird_transport_screen.cpp", what = "Chooses the bird transport's destination and travels." }
 tickMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade: chooses the item to trade." }
 updateMojyaTradeStrings = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade texts." }
-showNewGameDialogue = { status = "portado", dwe = "apps/game/src/flow/new_game/NewGameInterview.cpp", what = "New game dialogue." }
-showNewGameSelection = { status = "portado", dwe = "apps/game/src/flow/new_game/NewGameInterview.cpp", what = "New game choice." }
-fillNamingMenuStrings = { status = "portado", dwe = "apps/game/src/flow/options/NamingBox.cpp", what = "Texts of the naming box." }
-updateNamingPreview = { status = "portado", dwe = "apps/game/src/flow/options/NamingBox.cpp", what = "Preview of the name being typed." }
-namingSelectionLeft = { status = "portado", dwe = "apps/game/src/flow/options/NamingBox.cpp", what = "Moves the naming box cursor left." }
-namingSelectionRight = { status = "portado", dwe = "apps/game/src/flow/options/NamingBox.cpp", what = "Moves the naming box cursor right." }
-namingSelectionDown = { status = "portado", dwe = "apps/game/src/flow/options/NamingBox.cpp", what = "Moves the naming box cursor down." }
+showNewGameDialogue = { status = "portado", dwe = "apps/game/src/flow/new_game/InterviewBox.cpp", what = "New game dialogue." }
+showNewGameSelection = { status = "portado", dwe = "apps/game/src/flow/new_game/InterviewBox.cpp", what = "New game choice." }
+fillNamingMenuStrings = { status = "portado", dwe = "apps/game/src/flow/options/NamingEditor.cpp", what = "Texts of the naming box." }
+updateNamingPreview = { status = "portado", dwe = "apps/game/src/flow/options/NamingLetters.cpp", what = "Preview of the name being typed." }
+namingSelectionLeft = { status = "portado", dwe = "apps/game/src/flow/options/NamingCursor.cpp", what = "Moves the naming box cursor left." }
+namingSelectionRight = { status = "portado", dwe = "apps/game/src/flow/options/NamingCursor.cpp", what = "Moves the naming box cursor right." }
+namingSelectionDown = { status = "portado", dwe = "apps/game/src/flow/options/NamingCursor.cpp", what = "Moves the naming box cursor down." }
 
 # Routine screens the story asks for and the app closes at once (story_scene_glue.cpp:48)
 openDiscardItem = { status = "portado", dwe = "packages/session/src/discard_menu.cpp", what = "Chooses an item from the bag: the one thrown away when the bag is full or, with trigger 3, the one given (Vegiemon's Rain Plant, gifts)." }

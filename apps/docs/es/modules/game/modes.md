@@ -48,7 +48,7 @@ const dwe::game::modes::GameMode* mode = catalog.defaultMode();   // folder, o e
 - **Catálogo**: `ModeCatalog::load` lee cada `modes/<carpeta>/mode`, comprueba que cada ruleset del modo existe
   (`rules/<id>/ruleset`) y deja fuera, con su motivo en el log, el modo que no se lee: un mod roto no impide
   arrancar. Ordena por `order` y luego por id.
-- **Partida nueva**: la pantalla de título (`apps/game/src/flow/title/TitleScreen.cpp`, `NewGameModes`) muestra la lista
+- **Partida nueva**: la pantalla de título (`apps/game/src/flow/title/TitleNewGame.cpp`, `NewGameModes`) muestra la lista
   `ui/new_game_mode` solo si hay más de un modo; con uno (un mod que sustituye ambos), no pregunta nada. Este es el paso
   que reemplaza la antigua pregunta «activar contenido oculto»: elegir el modo al crear la partida define su tipo y
   escribe `PlayStart::modeId`. La pantalla de reglas (`ui/new_game_rules`) sigue saliendo para un modo que ofrece

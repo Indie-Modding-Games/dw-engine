@@ -901,7 +901,7 @@ the route says `new_game_scene: true`.
 
 Each line of the interview is `showNewGameDialogue` (the sentence in the box and, on closing it, the next state) and
 each question `showNewGameSelection` (two options with the cursor on the first; the next state plus the chosen
-row): `NewGameInterview::say` and `ask`.
+row): `InterviewBox::say` and `ask`.
 
 After the "yes" to the player's name it goes straight to "What's your Digimon's name?" (`newGameStateMachine`: state
 0x18, line 0x1D); "Good Name." (line 0x1F) only appears after the partner's name (state 0x1C).
@@ -927,7 +927,7 @@ the letter (a space cannot be first); with the name full it rewrites the last on
 cancel deletes the last one, and with the name full deletes two, like the American version; menu goes to OK, `alt`
 (the original's circle, which here is the gamepad's north button) to Back, and `extra` (its square, the gamepad's west)
 deletes the whole name. On the keyboard `alt` and `extra` are letters of the `WASD` cluster (`E` and `Q`) that when naming
-**type** instead of firing the action (`takeTyping` runs before `pressButtons`, `flow/options/NamingBox.cpp:137`), so
+**type** instead of firing the action (`takeTyping` runs before `pressButtons`, `flow/options/NamingBox.cpp: NamingBox::press`), so
 those two shortcuts only work on the gamepad; on the keyboard you reach "Back" with the grid's arrows. At the same time you
 can type: the letters of the grid and the space are written (another key sounds rejected) and Enter accepts the
 name if something has been typed since the cursor last moved. So, with a keyboard, the box's hints
@@ -1404,7 +1404,7 @@ skin and where each value comes from: [screens.md](screens.md#sheet-extras).
 
 An optional improvement, on by default (it changes no rule): the `long_names` setting (row "Long names"
 of the pause menu's options, saved in the user's settings) arrives as a UI setting from `PlaySession` (`LongNamesSetting`). On, the naming box (the interview's and routine 32's)
-admits up to 12 letters (`LongNameLength`, `flow/options/NamingBox.hpp`); off, the original's 6 (`naming.length` of
+admits up to 12 letters (`LongNameLength`, `flow/options/NamingTypes.hpp`); off, the original's 6 (`naming.length` of
 `rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Twelve is what fits in the original's name
 box (149 pixels, one letter every 12), so the naming box does not change size in any skin. The change
 applies from the next box that opens; a name already given stays as it is.
@@ -1458,7 +1458,7 @@ which arrives as a UI setting from `PlaySession` (`NameSpacingSetting`, `story_t
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Inserted name glued to the next word | `script_textbox.c: showTextbox` copies the name as is (codes 5, 6, 7, 8, 9, 0x11 and 0x12; `getSpeakerName`, `DIGIMON_NAME`, `MOVE_NAMES`, `ITEM_NAME`, `BGM_TRACK_NAMES`, `TOURNAMENT_NAMES`) and `drawString2` adds nothing; ten texts of the original carry no space after the name (MAPHEAD 0x5cbe, a technique's name and the next word; 0x5b94, 0x4ac4 after `{partner}`; five of the cards and two of script 132 after a species name). Measured: the script bytes in RAM (`MAPHEAD_SCRIPT_PTR` + 0x5cbe) are `08 F3` and then the first letter of the word, with no space; with `SCRIPT_POINTER` taken to that text in an open box (state `save_machine_intro`) the game draws the name and the word together | Each name that fills a tag (`StoryTextbox::pageText`, `TournamentScheduleScreen`) ends in the `NameEnd` mark; `appendPageRows` removes it and, with the option, puts a space if what follows (after the color tags) is a letter or a digit; before a sign, a space, a line break or the end of the page it puts nothing. Without the option, the text is glued as in the original | "a name the text runs into the next word gets a space with name spacing" (`story_text_rows_tests.cpp`) | Improvement (option) |
+| Inserted name glued to the next word | `script_textbox.c: showTextbox` copies the name as is (codes 5, 6, 7, 8, 9, 0x11 and 0x12; `getSpeakerName`, `DIGIMON_NAME`, `MOVE_NAMES`, `ITEM_NAME`, `BGM_TRACK_NAMES`, `TOURNAMENT_NAMES`) and `drawString2` adds nothing; ten texts of the original carry no space after the name (MAPHEAD 0x5cbe, a technique's name and the next word; 0x5b94, 0x4ac4 after `{partner}`; five of the cards and two of script 132 after a species name). Measured: the script bytes in RAM (`MAPHEAD_SCRIPT_PTR` + 0x5cbe) are `08 F3` and then the first letter of the word, with no space; with `SCRIPT_POINTER` taken to that text in an open box (state `save_machine_intro`) the game draws the name and the word together | Each name that fills a tag (`StoryPageText::pageText`, `TournamentScheduleScreen`) ends in the `NameEnd` mark; `appendPageRows` removes it and, with the option, puts a space if what follows (after the color tags) is a letter or a digit; before a sign, a space, a line break or the end of the page it puts nothing. Without the option, the text is glued as in the original | "a name the text runs into the next word gets a space with name spacing" (`story_text_rows_tests.cpp`) | Improvement (option) |
 
 ## Description in shops
 

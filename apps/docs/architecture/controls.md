@@ -26,7 +26,7 @@ In addition, two practical rules for the keyboard:
   neighbors (`Q` `E` `R` `F` `C` `V` `X` `Z`, `Tab`, `Space`, `Shift`, `Ctrl`), not on function rows or on document
   navigation keys (`Home`, `End`, `Delete`, `PageUp`).
 - **Careful with keys that type text.** The action map uses single keys, with no modifiers. The name box
-  (`flow/options/NamingBox.cpp`) processes the text **before** the actions (`line 137`: *"its keys are also the
+  (`flow/options/NamingBox.cpp`) processes the text **before** the actions (`NamingBox::press`: *"its keys are also the
   movement and confirm actions"*), so a letter assigned to an action **will be typed** when naming and
   will not trigger the action on that screen. That is why `E`/`Q` do not
   trigger `alt`/`extra` in that box (see the note under the map).
@@ -63,7 +63,7 @@ one the prompts show.
 | `debug_next_map` | N | — | — | Development views. |
 
 > **Keyboard and the name box.** `E`/`Q` are letters, so when typing a name they are typed and do not trigger
-> `alt`/`extra` (the text is processed before the actions, `flow/options/NamingBox.cpp:137`); those shortcuts remain on the
+> `alt`/`extra` (the text is processed before the actions, `flow/options/NamingBox.cpp: NamingBox::press`); those shortcuts remain on the
 > gamepad only.
 
 Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `left_shoulder`,
