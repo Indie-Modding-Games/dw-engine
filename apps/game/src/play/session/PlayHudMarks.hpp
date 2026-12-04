@@ -1,0 +1,44 @@
+#pragma once
+
+#include <dwe/assets/digimon_table.hpp>
+#include <dwe/session/game_session.hpp>
+#include <dwe/ui/minimap.hpp>
+
+#include <vector>
+
+#include "minimap_setting.hpp"
+
+namespace dwe::app {
+
+struct PlayParts;
+
+} // namespace dwe::app
+
+namespace dwe::app::playing {
+
+// What the play publishes over the field each frame: the minimap's marks, the danger alert, the
+// recruit bar, the butterfly, the evolution notice and the bug report's snapshot.
+
+// The evolution notices for this frame: the cancel prompt and the short-life warning.
+void publishEvolutionNotice(PlayParts& parts, double frameSeconds);
+[[nodiscard]] bool partnerLifeShort(const PlayParts& parts);
+// The enemies the minimap marks now: none while minimap_enemies is off.
+[[nodiscard]] std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts);
+// The danger alert's marks (danger_alert.hpp), published when they changed.
+void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::DigimonTable* species);
+// Publishes hud.minimap_allowed when it changes.
+// Draws the minimap of the map's collision and of the step cells that change the map now again
+// (on entering a map, after a preview swapped it in place or a trigger changed those cells).
+void refreshMinimap(PlayParts& parts);
+// The items lying on the ground the minimap marks now: none while minimap_items is off.
+[[nodiscard]] std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts);
+void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene);
+// The shop job's progress bar (shop_job_bar.hpp), published when what it shows changed.
+void publishShopJob(PlayParts& parts);
+// The sulking partner's butterfly (butterfly.c), shown or taken away.
+void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSession& session);
+// Keeps a snapshot of the game while the field is free, every few seconds, for a bug report
+// made while it is not.
+void keepFieldSnapshot(PlayParts& parts, double frameSeconds);
+
+} // namespace dwe::app::playing

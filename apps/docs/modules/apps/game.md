@@ -2629,7 +2629,7 @@ The co-op peer sync (`net/CoopPeerSync.cpp`) hooks both where it drops the gamep
 `apps/game/tests/coop_hud_tests.cpp`.
 
 **Battles together** ([multiplayer, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) runs
-one battle at a time on the host's game. On the guest, `StorySceneGlue::handBattlesOver` hands every battle its story
+one battle at a time on the host's game. On the guest, `StoryBattles::handBattlesOver` hands every battle its story
 asks for to the host as a `BattleAsk`; the host checks it (`game::coop::BattleReferee`), starts it with the guest's
 partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; `FieldScene::BattlePartner::CoopGuest`
 draws it on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3

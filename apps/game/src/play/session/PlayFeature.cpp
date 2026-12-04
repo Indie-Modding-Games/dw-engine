@@ -1,0 +1,368 @@
+#include <dwe/core/error.hpp>
+#include <dwe/core/log.hpp>
+#include <dwe/core/message.hpp>
+#include <dwe/debug/debug_ui.hpp>
+#include <dwe/rhi/device.hpp>
+#include <dwe/ruleset/ruleset.hpp>
+#include <dwe/session/battle_adapter.hpp>
+#include <dwe/session/cards_adapter.hpp>
+#include <dwe/session/evolution_adapter.hpp>
+#include <dwe/session/field_facts.hpp>
+#include <dwe/session/game_session.hpp>
+#include <dwe/session/inventory_adapter.hpp>
+#include <dwe/session/shop_job_adapter.hpp>
+#include <dwe/session/story_adapter.hpp>
+#include <dwe/session/story_game_orders.hpp>
+#include <dwe/session/story_scenes.hpp>
+#include <dwe/ui/ui.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <format>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <ranges>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "Composition.hpp"
+#include "app_flow.hpp"
+#include "battle_ground.hpp"
+#include "boss_arrival_scene.hpp"
+#include "care/feeding/EggBoxScreen.hpp"
+#include "care/field/FieldPoop.hpp"
+#include "chart_requirements.hpp"
+#include "coop/trades/BulkTrades.hpp"
+#include "coop/world/CoopContacts.hpp"
+#include "core/settings/UserSettings.hpp"
+#include "core/ui/Messages.hpp"
+#include "curling/match/CurlingScreen.hpp"
+#include "death/death/DeathScene.hpp"
+#include "dev/tools/FreeExploration.hpp"
+#include "field_care.hpp"
+#include "field_scene.hpp"
+#include "field_story_props.hpp"
+#include "fishing/fishing/FishingScreen.hpp"
+#include "flow/options/NamingBox.hpp"
+#include "flow/title/TitleScreen.hpp"
+#include "inventory/field_items/FieldItemsScreen.hpp"
+#include "inventory/field_items/ItemKeeperScreen.hpp"
+#include "jukebox/music/JukeboxScreen.hpp"
+#include "mode_options.hpp"
+#include "movie_rules.hpp"
+#include "options.hpp"
+#include "partner/menu/PartnerMenu.hpp"
+#include "play/BattleStart.hpp"
+#include "play/PlayRoutes.hpp"
+#include "play/RulesetSpecies.hpp"
+#include "play/session/PlayChoices.hpp"
+#include "play/session/PlayContext.hpp"
+#include "play/session/PlayHudMarks.hpp"
+#include "play/session/PlayParts.hpp"
+#include "play/session/PlayQueries.hpp"
+#include "play/session/PlaySession.hpp"
+#include "play/session/PlaySettings.hpp"
+#include "play/session/PlayStartSettings.hpp"
+#include "player_chart.hpp"
+#include "save_indicator.hpp"
+#include "session_start.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "shop/shops/ShopScreen.hpp"
+#include "shop_job/job/ShopJobRulesPanel.hpp"
+#include "sleep/sleep/SleepScreen.hpp"
+#include "story/scenes/StoryFieldLink.hpp"
+#include "story/scenes/StorySceneGlue.hpp"
+#include "story/text/StoryTextbox.hpp"
+#include "story_map_edits.hpp"
+#include "story_set_command.hpp"
+#include "tournament/bracket/TournamentScheduleScreen.hpp"
+#include "tournament/medals/AwardScreen.hpp"
+#include "tournament_bracket_screen.hpp"
+#include "world_map_screen.hpp"
+
+namespace dwe::app {
+
+namespace {
+
+// Logs which ruleset the game plays with, and where each of its sections comes from.
+void logRuleset(const ruleset::Ruleset& rules) {
+  std::string sections;
+  for (const auto& [name, section] : rules.sections()) {
+    if (!sections.empty()) {
+      sections += messages::ListSeparator;
+    }
+    sections += core::formatMessage(messages::RulesetSection, name, section.owner);
+  }
+  const ruleset::RulesetInfo& info = rules.info();
+  core::logInfo("{}", core::formatMessage(messages::RulesetActive, info.id, info.version,
+                                          info.name.english(), sections));
+}
+
+void wireStory(PlayParts& parts) {
+  const PlayContext& context = parts.core.context;
+  session::GameSession& session = *parts.core.game.session;
+  if (parts.core.game.systems.story != nullptr) {
+    parts.story.storyTextbox.emplace(*context.ui, *parts.core.game.systems.story, session);
+  }
+  session.attachField(parts.core.scene->field());
+  // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
+  parts.core.game.systems.evolution->setDaytimeFade(
+      [&parts] { return parts.core.scene != nullptr && parts.core.scene->daytimeFadeRunning(); });
+  parts.core.game.systems.story->attachNpcs(&parts.core.scene->npcs());
+  parts.story.storyLink = std::make_unique<StoryFieldLink>(
+      *parts.core.game.systems.story, *parts.core.scene, &parts.core.composition.modules().events);
+  parts.story.storyLink->setCoopMapGate(parts.coop.coopMapGate);
+  if (parts.core.game.systems.scenes != nullptr) {
+    parts.story.storyLink->followScreens(&parts.core.game.systems.scenes->screens());
+  }
+  parts.scenes.storyScenes.attach(StoryScreens{.shop = parts.core.game.systems.shop,
+                                               .itemKeeper = parts.core.game.systems.itemKeeper,
+                                               .gym = &parts.menus.gymScreen,
+                                               .tournament = parts.core.game.systems.tournament,
+                                               .session = &session,
+                                               .bracket = &parts.venues.bracketScreen,
+                                               .match = &parts.venues.matchScreen,
+                                               .battle = parts.core.game.systems.battle,
+                                               .species = parts.core.species.table(),
+                                               .eggBox = &parts.story.eggBoxScreen,
+                                               .shopHaggle = &parts.menus.shopHaggleScreen,
+                                               .discard = &parts.menus.discardScreen,
+                                               .jukebox = &parts.menus.jukeboxScreen,
+                                               .schedule = &parts.venues.scheduleScreen,
+                                               .trade = &parts.venues.tradeScreen,
+                                               .cardShop = &parts.venues.cardShopScreen,
+                                               .meritShop = &parts.venues.meritShopScreen,
+                                               .moneyBox = &parts.venues.moneyBoxScreen,
+                                               .saveMachine = &parts.story.saveMachine,
+                                               .partners = {.death = &parts.story.deathScene,
+                                                            .curling = &parts.field.curlingScreen,
+                                                            .boss = &parts.scenes.bossArrival,
+                                                            .ending = &parts.story.endingScene}});
+  parts.menus.itemKeeperScreen.setSpecies(parts.core.species.table());
+  parts.menus.discardScreen.setSpecies(parts.core.species.table());
+  parts.menus.shopScreen.setSpecies(parts.core.species.table());
+  parts.core.composition.modules().events.subscribe<PartnerSceneEnded>(parts.scenes.storyScenes);
+  parts.core.composition.modules().events.subscribe<StoryBattleHeld>(parts.coop);
+  parts.menus.shopJobRules.setClosed([&parts] { parts.menus.shopHaggleScreen.refocus(); });
+  parts.venues.tradeScreen.setSpecies(parts.core.species.table());
+  parts.core.composition.session().start({.session = *parts.core.game.session,
+                                          .birdTransport = parts.core.game.systems.birdTransport,
+                                          .sound = parts.core.game.session->sound(),
+                                          .storyLock = parts.core.game.systems.story != nullptr
+                                                           ? &parts.core.game.systems.story->lock()
+                                                           : nullptr,
+                                          .species = parts.core.species.table()});
+  parts.scenes.storyScenes.attachBirdTransport(&parts.core.composition.session().birdTransport());
+}
+
+void addRoutes(PlayParts& parts, PlayController& controller) {
+  if (auto added = addPlayRoutes(
+          parts.core.composition.session(), controller, parts.hud.partnerMenuRoutes,
+          parts.story.eggBoxScreen, parts.menus.discardScreen, parts.field.fieldItemsScreen,
+          parts.story.saveMachine, parts.story.sleepScreen, parts.venues.scheduleScreen,
+          parts.scenes.freeExploration, parts.field.praiseScold, parts.scenes.feedScene,
+          parts.scenes.fieldPoop, parts.scenes.fieldToilet);
+      !added) {
+    core::logError("game: the play's routes: {}", added.error().message);
+  }
+  if (auto added = parts.core.composition.session().addScreens(
+          parts.menus.shopJobRules, parts.menus.shopHaggleScreen, parts.menus.shopScreen,
+          parts.menus.itemKeeperScreen, parts.menus.jukeboxScreen, parts.venues.tradeScreen,
+          parts.venues.cardShopScreen, parts.venues.meritShopScreen, parts.field.awardScreen,
+          parts.field.fishingScreen);
+      !added) {
+    core::logError("play: {}", added.error().message);
+  }
+  controller.attach();
+}
+
+void wireScreens(PlayParts& parts) {
+  const PlayContext& context = parts.core.context;
+  session::GameSession& session = *parts.core.game.session;
+  parts.scenes.storyProps.setSpecies(parts.core.species.table());
+  parts.scenes.storyProps.setEffectRules(parts.core.game.systems.battle != nullptr
+                                             ? parts.core.game.systems.battle->effectRules()
+                                             : nullptr);
+  parts.scenes.storyProps.setBossArrival(&parts.scenes.bossArrival);
+  parts.scenes.bossArrival.setSound(session.sound());
+  parts.venues.cardShopScreen.setSpecies(parts.core.species.table());
+  parts.venues.meritShopScreen.setSpecies(parts.core.species.table());
+  if (parts.core.game.systems.cards != nullptr) {
+    parts.core.game.systems.cards->setDigimon(parts.core.species.table());
+  }
+  if (parts.core.game.systems.poopCare != nullptr && parts.core.game.systems.poop != nullptr) {
+    parts.field.fieldCare =
+        std::make_unique<FieldCare>(session, *parts.core.game.systems.poopCare,
+                                    *parts.core.game.systems.poop, *context.ui, session.sound());
+    parts.field.fieldCare->loadBins(*context.files);
+    parts.field.fieldCare->setNames(parts.core.species.table(),
+                                    &parts.core.game.systems.inventory->items());
+    if (const auto& rules = parts.core.game.systems.fieldItems->rules(); rules) {
+      parts.field.fieldCare->setPickup(rules->pickupPlayerClip, rules->pickupSound);
+    }
+    parts.scenes.fieldPoop.setCare(parts.core.game.systems.poopCare);
+  }
+  if (auto newGameScene = loadNewGameSceneRules(*context.files, session.rules().current().id())) {
+    parts.scenes.namingBox = std::make_unique<NamingBox>(
+        *context.ui, std::move(newGameScene->naming), newGameScene->sounds);
+    parts.scenes.namingBox->setSound(session.sound());
+    parts.scenes.namingBox->setLongNames(context.userSettings->longNames.value_or(true));
+    parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
+  }
+  // A loaded game's partner may be another species than the game pack's partner model.
+  parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.evolution);
+  if (auto shown = parts.core.scene->showPartnerSpecies(session.partnerView().species); !shown) {
+    core::logWarning("{}",
+                     core::formatMessage(messages::PartnerModelNotShown,
+                                         session.partnerView().species, shown.error().message));
+  }
+}
+
+} // namespace
+
+core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext& context,
+                                                               const PlayStart& start) {
+  const Options& options = *context.options;
+  auto game = startGame(*context.files, options, context.keepsSaves, start, context.sound);
+  if (!game) {
+    return std::unexpected{game.error()};
+  }
+  session::GameSession& session = *game->session;
+  logRuleset(session.rules().current());
+  if (context.ui != nullptr) {
+    publishRulesetChart(*context.ui, *context.files, session.rules().current());
+  }
+  // A loaded game starts where it was saved, unless --start says otherwise.
+  const std::optional<session::FieldPlace> savedPlace =
+      options.startMap ? std::nullopt : session.savedPlace();
+  // A new game on the original chain starts where the story's opening runs (story_scenes).
+  const std::optional<session::NewGameStart> newGameStart =
+      !start.load && !options.startMap && game->systems.scenes != nullptr
+          ? game->systems.scenes->newGameStart()
+          : std::nullopt;
+  auto scene = FieldScene::create(
+      *context.renderer, *context.files,
+      {.startMap = savedPlace ? std::optional{savedPlace->map} : options.startMap,
+       .startExit = options.startExit,
+       .startAt = savedPlace ? std::optional{savedPlace->spawn} : std::nullopt,
+       .startPartnerAt = savedPlace ? savedPlace->partner : std::nullopt,
+       .startOriginalMap =
+           newGameStart ? std::optional{newGameStart->map} : std::optional<std::int32_t>{},
+       .startOriginalExit = newGameStart ? newGameStart->exit : 0,
+       .clock = &session.clock(),
+       .time = options.time,
+       .facts =
+           session::fieldGuardFacts(*game->session, game->systems.inventory, *game->systems.story),
+       .writeTrigger = session::fieldTriggerWriter(*game->systems.story),
+       .explore = false,
+       .upscaleCache = context.upscaleCache});
+  if (!scene) {
+    return std::unexpected{scene.error()};
+  }
+  // The NPCs a battle took off before the save stay off, as if the game had never left the map.
+  if (savedPlace && !savedPlace->goneNpcs.empty() && (*scene)->field().mapId() == savedPlace->map) {
+    (*scene)->field().npcs().keepOffUntilReload(savedPlace->goneNpcs);
+  }
+  // dwe saves anywhere: a wild enemy the map spawns where the player was saved moves him aside.
+  if (savedPlace) {
+    (*scene)->field().yieldPlayerToNpcsOnLoad();
+  }
+  (*scene)->shareClock(start.coop());
+  const bool cleared = start.load.has_value() && session.gameCleared();
+  auto play = std::make_unique<PlaySession>(
+      Key{}, std::make_unique<PlayParts>(context, std::move(*game), std::move(*scene)));
+  PlayParts& parts = *play->owned_;
+  parts.coop.coopGame = start.coop();
+  parts.coop.coopGuest = start.coopGuest();
+  playing::publishBattleSystem(parts);
+  // Co-op (apps/docs/architecture/coop-training.md): one clock for the world, the host's.
+  session.shareClock(start.coopGuest() ? session::ClockShare::Guest
+                     : start.coop()    ? session::ClockShare::Host
+                                       : session::ClockShare::Own);
+  // Co-op (#357): a guest's chest or ground take waits for the host's word.
+  parts.field.fieldItemsScreen.setCoop(start.coop(), start.coopGuest());
+  parts.scenes.fieldPoop.setCoopGuest(start.coopGuest());
+  if (parts.field.fieldCare != nullptr) {
+    parts.core.game.systems.poopCare->setCoop(start.coop());
+    parts.field.fieldCare->setCoopGuest(start.coopGuest() ? &parts.scenes.fieldPoop.pileShare()
+                                                          : nullptr);
+  }
+  if (cleared) {
+    // main.c: main, MAIN_STATE 2: a game saved after the ending plays ED2 before its field.
+    core::logDebug("[port:save] main (main.c:3474): a finished game, its movie first");
+    play->requestMovie(MovieMoment::ClearedLoad);
+  }
+  return play;
+}
+
+PlaySession::PlaySession(Key /*key*/, std::unique_ptr<PlayParts> parts)
+    : PlayView(*parts), PlayHolds(*parts), PlayReports(*parts), PlayInputs(*parts),
+      PlayControls(*parts), PlayModes(*parts), PlayCoopWorld(*parts), PlayCoopPresence(*parts),
+      PlayCoopBattles(*parts), PlayCoopItems(*parts), owned_(std::move(parts)), tick_(*owned_),
+      presenter_(*owned_), controller_(*owned_) {
+  wireStory(*owned_);
+  addRoutes(*owned_, controller_);
+  wireScreens(*owned_);
+  playing::applyStartSettings(*owned_);
+  playing::startWorld(*owned_);
+}
+
+PlaySession::~PlaySession() {
+  PlayParts& parts = *owned_;
+  parts.core.composition.modules().events.unsubscribe(parts.scenes.storyScenes);
+  parts.core.composition.modules().events.unsubscribe(parts.coop);
+  controller_.detach();
+  parts.scenes.storyScenes.attachBirdTransport(nullptr);
+  parts.core.composition.session().end();
+  parts.core.context.ui->setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
+  parts.core.context.ui->setSetting(
+      std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting}, true);
+  // The frames in flight may still draw the field's textures.
+  parts.core.context.device->waitIdle();
+  parts.core.context.debugUi->detachTuning();
+  parts.core.game.session->detachField();
+  parts.core.game.systems.evolution->setDaytimeFade({});
+  parts.story.storyLink.reset();
+  parts.core.game.systems.story->attachNpcs(nullptr);
+  for (const std::string_view document : {std::string_view{"hud"},
+                                          BattleDocument,
+                                          PartnerMenuDocument,
+                                          DestinationChoiceDocument,
+                                          SleepMenuDocument,
+                                          DialogDocument,
+                                          ShopMenuDocument,
+                                          ItemKeeperDocument,
+                                          DiscardMenuDocument,
+                                          JukeboxDocument,
+                                          TournamentScheduleDocument,
+                                          TournamentBracketDocument,
+                                          TournamentMatchDocument,
+                                          TradeMenuDocument,
+                                          CardShopDocument,
+                                          MeritShopDocument,
+                                          FieldItemNoticeDocument,
+                                          AwardNoticeDocument,
+                                          FishingBaitDocument,
+                                          FishingNoticeDocument,
+                                          FishingHudDocument,
+                                          CurlingHudDocument,
+                                          EggBoxDocument,
+                                          ShopHaggleDocument,
+                                          ShopJobRulesDocument,
+                                          NamingBoxDocument,
+                                          LivesBoxDocument,
+                                          features::bird_transport::BirdTransportDocument,
+                                          MoneyBoxDocument,
+                                          WorldMapDocument,
+                                          CareHudDocument,
+                                          CareAchievementsDocument}) {
+    parts.core.context.ui->hide(document);
+  }
+}
+
+} // namespace dwe::app

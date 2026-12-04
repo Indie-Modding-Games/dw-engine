@@ -301,10 +301,27 @@ dwe_add_app_core(game_core
         src/play/BattleStart.cpp
         src/partner/PartnerMenuController.cpp
         src/play/RulesetSpecies.cpp
-        src/play/session/PlaySession.cpp
-        src/play/session/PlaySessionReport.cpp
-        src/play/session/PlaySessionCoop.cpp
-        src/play/session/PlaySessionDuel.cpp
+        src/play/session/PlayChoices.cpp
+        src/play/session/PlayConsole.cpp
+        src/play/session/PlayController.cpp
+        src/play/session/PlayControls.cpp
+        src/play/session/PlayCoopBattles.cpp
+        src/play/session/PlayCoopItems.cpp
+        src/play/session/PlayCoopWorld.cpp
+        src/play/session/PlayFeature.cpp
+        src/play/session/PlayHudMarks.cpp
+        src/play/session/PlayInputs.cpp
+        src/play/session/PlayModes.cpp
+        src/play/session/PlayParts.cpp
+        src/play/session/PlayPresenter.cpp
+        src/play/session/PlayQueries.cpp
+        src/play/session/PlayReports.cpp
+        src/play/session/PlaySettingRoutes.cpp
+        src/play/session/PlaySettings.cpp
+        src/play/session/PlayStartSettings.cpp
+        src/play/session/PlayTick.cpp
+        src/play/session/PlayView.cpp
+        src/play/session/SessionCommands.cpp
         src/dev/control/ControlHostCommands.cpp
         src/dev/control/ControlKeys.cpp
         src/dev/control/ControlOutbox.cpp
@@ -315,6 +332,8 @@ dwe_add_app_core(game_core
         src/bug_report.cpp
         src/bug_reporter.cpp
         src/story/scenes/StorySceneGlue.cpp
+        src/story/scenes/StoryBattles.cpp
+        src/story/scenes/StoryPartnerScenes.cpp
         src/save_command.cpp
         src/save_flow.cpp
         src/saves.cpp

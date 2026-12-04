@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "field_scene.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
@@ -21,8 +22,9 @@ constexpr std::string_view CoopGroupMapNotice = "online.coop.group_map";
 
 } // namespace
 
-StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldScene& scene)
-    : story_(&story), scene_(&scene) {
+StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldScene& scene,
+                               modules::EventBus* events)
+    : story_(&story), scene_(&scene), events_(events) {
   story_->setMapChangeTarget([this](std::int32_t map, std::int32_t exit, bool showName) {
     return playMapChange(map, exit, showName);
   });
@@ -55,9 +57,9 @@ void StoryFieldLink::afterFieldTick() {
     core::logInfo("[port:story-lock] stage {} keeps the exit of {} (cell {}) to {} exit {} closed",
                   story_->lock().stage(), scene_->field().mapId(), closed->trigger, closed->map,
                   closed->exit);
-    coopNoticed_ =
+    lock_.coopNoticed =
         story_->lock().exitOpen(scene_->field().mapId(), closed->map) && coopClosed(closed->map);
-    noticeLock();
+    lock_.noticed = true;
   }
   // A confirm cell the story lock keeps closed is not kept for the next frame either.
   const std::vector<std::int32_t> open = openCellSections();
@@ -73,11 +75,11 @@ std::vector<std::int32_t> StoryFieldLink::openCellSections() {
   const std::string& map = scene_->field().mapId();
   std::vector<std::int32_t> open;
   std::vector<std::int32_t> closed;
-  if (stalledCell_) {
-    if (assets::collisionCellAt(scene_->field().player().position) == *stalledCell_) {
+  if (lock_.stalledCell) {
+    if (assets::collisionCellAt(scene_->field().player().position) == *lock_.stalledCell) {
       return open;
     }
-    stalledCell_.reset();
+    lock_.stalledCell.reset();
   }
   for (const std::int32_t section : scene_->field().cellSections()) {
     if (lock.sectionOpen(map, section)) {
@@ -85,13 +87,13 @@ std::vector<std::int32_t> StoryFieldLink::openCellSections() {
       continue;
     }
     closed.push_back(section);
-    if (!std::ranges::contains(closedSections_, section)) {
+    if (!std::ranges::contains(lock_.closedSections, section)) {
       core::logInfo("[port:story-lock] stage {} keeps section {} of {} closed", lock.stage(),
                     section, map);
-      noticeLock();
+      lock_.noticed = true;
     }
   }
-  closedSections_ = std::move(closed);
+  lock_.closedSections = std::move(closed);
   return open;
 }
 
@@ -99,36 +101,32 @@ bool StoryFieldLink::coopClosed(std::string_view to) const {
   return coopGate_ && !coopGate_(to);
 }
 
-void StoryFieldLink::noticeLock() {
-  lockNoticed_ = true;
-}
-
-std::optional<std::string> StoryFieldLink::takeLockNotice() {
-  if (!std::exchange(lockNoticed_, false)) {
-    return std::nullopt;
+void StoryFieldLink::publishLockNotice() {
+  if (!std::exchange(lock_.noticed, false)) {
+    return;
   }
-  if (std::exchange(coopNoticed_, false)) {
-    return std::string{CoopGroupMapNotice};
-  }
-  return std::string{story_->lock().closedMessage()};
+  publishOn(events_,
+            StoryLockNoticed{.textKey = std::exchange(lock_.coopNoticed, false)
+                                            ? std::string{CoopGroupMapNotice}
+                                            : std::string{story_->lock().closedMessage()}});
 }
 
 void StoryFieldLink::afterMapChange() {
-  if (scene_->mapSerial() != mapSerial_) {
-    mapSerial_ = scene_->mapSerial();
+  if (scene_->mapSerial() != map_.serial) {
+    map_.serial = scene_->mapSerial();
     const assets::MapTable* table = scene_->mapTable();
     const assets::MapEntry* entry =
         table != nullptr ? table->find(scene_->field().mapId()) : nullptr;
-    mapNumber_.reset();
-    closedSections_.clear();
-    stalledCell_.reset();
+    map_.number.reset();
+    lock_.closedSections.clear();
+    lock_.stalledCell.reset();
     if (!story_->lock().mapOpen(scene_->field().mapId())) {
       core::logWarning("[port:story-lock] the player is on {}, beyond stage {}: they stay, and "
                        "only exits into open maps work",
                        scene_->field().mapId(), story_->lock().stage());
     }
     if (entry != nullptr && entry->originalIndex) {
-      mapNumber_ = entry->index;
+      map_.number = entry->index;
       followScreen(entry->index);
       story_->mapEntered(entry->index, scene_->mapArrival().section);
     } else {
@@ -137,19 +135,20 @@ void StoryFieldLink::afterMapChange() {
                      scene_->field().mapId());
     }
   }
-  scene_->setStoryCells(mapNumber_.has_value() && story_->scriptsMap(*mapNumber_));
+  scene_->setStoryCells(map_.number.has_value() && story_->scriptsMap(*map_.number));
+  publishLockNotice();
 }
 
 // map.c: changeMap: the screen left becomes the previous one; tamer.c: checkMapInteraction keeps
 // a walked warp's number as the previous exit, map.c: scriptTickChangeMap the exit left by.
 void StoryFieldLink::followScreen(std::int32_t map) {
-  if (screens_ == nullptr) {
+  if (map_.screens == nullptr) {
     return;
   }
   const FieldScene::MapArrival& arrival = scene_->mapArrival();
-  screens_->arrive({.screen = map,
-                    .exit = arrival.exit,
-                    .walkedWarp = scene_->field().rules().triggers.exitOf(arrival.trigger)});
+  map_.screens->arrive({.screen = map,
+                        .exit = arrival.exit,
+                        .walkedWarp = scene_->field().rules().triggers.exitOf(arrival.trigger)});
 }
 
 bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool showName) {
@@ -164,8 +163,8 @@ bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool sho
     core::logInfo("[port:story-lock] scriptTickChangeMap (map.c:5277): stage {} keeps {} closed; "
                   "the player stays on {}",
                   story_->lock().stage(), entry->id, scene_->field().mapId());
-    stalledCell_ = assets::collisionCellAt(scene_->field().player().position);
-    noticeLock();
+    lock_.stalledCell = assets::collisionCellAt(scene_->field().player().position);
+    lock_.noticed = true;
     // A fled battle's way back held the screen black for this change: it comes back.
     scene_->field().releaseShade();
     return false;
@@ -173,9 +172,9 @@ bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool sho
   if (coopClosed(entry->id)) {
     core::logInfo("coop: {} is a group map the host is not on; the guest stays on {}", entry->id,
                   scene_->field().mapId());
-    stalledCell_ = assets::collisionCellAt(scene_->field().player().position);
-    coopNoticed_ = true;
-    noticeLock();
+    lock_.stalledCell = assets::collisionCellAt(scene_->field().player().position);
+    lock_.coopNoticed = true;
+    lock_.noticed = true;
     scene_->field().releaseShade();
     return false;
   }

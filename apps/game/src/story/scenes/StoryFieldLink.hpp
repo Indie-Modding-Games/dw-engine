@@ -1,5 +1,6 @@
 #pragma once
 
+#include <EventBus.hpp>
 #include <dwe/assets/map_document.hpp>
 
 #include <cstdint>
@@ -32,30 +33,24 @@ class FieldScene;
 //
 // It also keeps the story lock (session::StoryLock): an exit the player takes, a script's map
 // change or a cell section into what the stage keeps closed does not happen, and the game shows the
-// lock's message. A player already on a closed map (a save from further on) stays and may leave by
-// any exit into an open map.
+// lock's message (StoryLockNoticed, once a tick, after the map change). A player already on a
+// closed map (a save from further on) stays and may leave by any exit into an open map.
 class StoryFieldLink {
 public:
-  StoryFieldLink(session::StoryAdapter& story, FieldScene& scene);
+  StoryFieldLink(session::StoryAdapter& story, FieldScene& scene, modules::EventBus* events);
   ~StoryFieldLink();
-  StoryFieldLink(const StoryFieldLink&) = delete;
-  StoryFieldLink& operator=(const StoryFieldLink&) = delete;
-  StoryFieldLink(StoryFieldLink&&) = delete;
-  StoryFieldLink& operator=(StoryFieldLink&&) = delete;
 
   // After the field's tick: the sections the player's cell asked for.
   void afterFieldTick();
   // After the scene took its map change: a new map runs its map-head section, then the field
-  // learns whether the story runs its cells.
+  // learns whether the story runs its cells; then the lock's message, if something closed was asked
+  // for.
   void afterMapChange();
 
   // The previous screen a fled battle goes back to (story_scenes): every map change the field plays
   // moves it on (map.c: changeMap). Null follows none; it must outlive the link.
-  void followScreens(game::story::ScreenHistory* screens) { screens_ = screens; }
+  void followScreens(game::story::ScreenHistory* screens) { map_.screens = screens; }
 
-  // The text key of the story lock's message, once, when something the stage keeps closed was
-  // asked for since the last call.
-  [[nodiscard]] std::optional<std::string> takeLockNotice();
   // Co-op free roam (#450): whether this player may go to a map now; one it may not is closed
   // like the story lock's, with the co-op notice. None lets every map through.
   using CoopMapGate = std::function<bool(std::string_view to)>;
@@ -67,27 +62,35 @@ private:
   void followScreen(std::int32_t map);
   // The player's cell sections the stage lets the story run; a newly asked closed one notices.
   [[nodiscard]] std::vector<std::int32_t> openCellSections();
-  void noticeLock();
+  void publishLockNotice();
   [[nodiscard]] bool coopClosed(std::string_view to) const;
+
+  struct MapFollow {
+    game::story::ScreenHistory* screens = nullptr;
+    std::uint32_t serial = 0;
+    // The original's number of the map the player is on, when it has one.
+    std::optional<std::int32_t> number;
+  };
+  struct Lock {
+    // The closed cell sections the player's cell asked for in the last tick: a step cell asks
+    // every tick, and only its first ask shows the message.
+    std::vector<std::int32_t> closedSections;
+    // The cell the player stood on when the lock kept a script's map change from playing: its
+    // sections do not run again until the player steps off it, or the change and its message
+    // would repeat every frame.
+    std::optional<assets::CollisionCell> stalledCell;
+    bool noticed = false;
+    bool coopNoticed = false;
+  };
 
   session::StoryAdapter* story_;
   FieldScene* scene_;
-  game::story::ScreenHistory* screens_ = nullptr;
+  modules::EventBus* events_;
   // The characters and the camera the story's scripts move, and the hold on the player.
   std::unique_ptr<StoryStage> stage_;
-  std::uint32_t mapSerial_ = 0;
-  // The original's number of the map the player is on, when it has one.
-  std::optional<std::int32_t> mapNumber_;
-  // The closed cell sections the player's cell asked for in the last tick: a step cell asks every
-  // tick, and only its first ask shows the message.
-  std::vector<std::int32_t> closedSections_;
-  // The cell the player stood on when the lock kept a script's map change from playing: its
-  // sections do not run again until the player steps off it, or the change and its message would
-  // repeat every frame.
-  std::optional<assets::CollisionCell> stalledCell_;
-  bool lockNoticed_ = false;
+  MapFollow map_;
+  Lock lock_;
   CoopMapGate coopGate_;
-  bool coopNoticed_ = false;
 };
 
 } // namespace dwe::app
