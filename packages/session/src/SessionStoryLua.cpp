@@ -239,7 +239,7 @@ core::Result<const script::ScriptModule*> StoryLuaHost::module(std::uint16_t scr
   if (auto checked = checkHeader(id); !checked) {
     return std::unexpected{checked.error()};
   }
-  auto environment = vm_->modEnvironment(pack->manifest);
+  auto environment = script::ModEnvironment::forPack(*vm_, pack->manifest);
   if (!environment) {
     return std::unexpected{environment.error()};
   }
@@ -275,7 +275,7 @@ void StoryLuaHost::loadPatches() {
 
 void StoryLuaHost::addPatch(const assets::AssetId& id, const assets::MountedPack& pack) {
   const std::string name = std::format("{}:{}", pack.manifest.id, id.str());
-  auto environment = vm_->modEnvironment(pack.manifest);
+  auto environment = script::ModEnvironment::forPack(*vm_, pack.manifest);
   if (!environment) {
     core::logError("{}", messages::formatMessage(messages::StoryPatchFailed, name,
                                                  environment.error().message));
@@ -424,7 +424,7 @@ core::Result<void> StoryLuaHost::stageSection(SectionRef section, std::string_vi
                           [](const assets::MountedPack& mounted) { return mounted.manifest.id; });
     owner = giver != packs.end() ? giver : owner;
   }
-  auto environment = vm_->modEnvironment(owner->manifest);
+  auto environment = script::ModEnvironment::forPack(*vm_, owner->manifest);
   if (!environment) {
     return std::unexpected{environment.error()};
   }

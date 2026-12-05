@@ -389,7 +389,7 @@ CoroutineStep ScriptCoroutine::resume(const ApiValue& value) {
     return step;
   }
   CoroutineFailed failed{.message = std::string{detail::errorMessage(thread_)},
-                         .stop = budget.stopped ? budget.lastStop : BudgetStop::None};
+                         .stop = budget.stop.stopped ? budget.stop.cause : BudgetStop::None};
   close(from);
   return failed;
 }

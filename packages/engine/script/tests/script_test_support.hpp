@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
+#include <LogRing.hpp>
 #include <PackManifest.hpp>
 #include <ScriptApiVersion.hpp>
 #include <ScriptVm.hpp>
@@ -64,35 +65,41 @@ inline std::unique_ptr<ScriptVm> makeVm(const ScriptLimits& limits = TestLimits)
   return std::move(vm.value());
 }
 
-// The lines written to the log since the last clear().
+// The messages written to the log while it lives.
 class LogCapture {
 public:
-  LogCapture() {
-    static const bool added = [] {
-      core::addLogSink([](core::LogLevel /*level*/, std::string_view message) {
-        lines().emplace_back(message);
-      });
-      return true;
-    }();
-    static_cast<void>(added);
-    lines().clear();
-  }
-
-  [[nodiscard]] static bool contains(std::string_view text) {
-    return std::ranges::any_of(lines(),
+  [[nodiscard]] bool contains(std::string_view text) const {
+    return std::ranges::any_of(messages(),
                                [text](const std::string& line) { return line.contains(text); });
   }
 
-  [[nodiscard]] static std::size_t count(std::string_view text) {
+  [[nodiscard]] std::size_t count(std::string_view text) const {
     return static_cast<std::size_t>(std::ranges::count_if(
-        lines(), [text](const std::string& line) { return line.contains(text); }));
+        messages(), [text](const std::string& line) { return line.contains(text); }));
+  }
+
+  // The length of the longest message.
+  [[nodiscard]] std::size_t longest() const {
+    std::size_t longest = 0;
+    for (const std::string& line : messages()) {
+      longest = std::max(longest, line.size());
+    }
+    return longest;
   }
 
 private:
-  static std::vector<std::string>& lines() {
-    static std::vector<std::string> captured;
-    return captured;
+  static constexpr std::size_t Kept = 65'536;
+
+  // The messages without the level the ring puts before each.
+  [[nodiscard]] std::vector<std::string> messages() const {
+    std::vector<std::string> lines = ring_->lines();
+    for (std::string& line : lines) {
+      line.erase(0, line.find("] ") + 2);
+    }
+    return lines;
   }
+
+  std::shared_ptr<core::LogRing> ring_ = core::keepLogTail(Kept);
 };
 
 // Packs in memory, mounted as a VFS. Add the files, then mount(). A pack is a mod unless it is
@@ -165,31 +172,29 @@ inline assets::PackManifest packNamed(std::string_view id) {
 }
 
 inline ModEnvironment environmentOf(ScriptVm& vm, std::string_view pack) {
-  auto environment = vm.modEnvironment(packNamed(pack));
+  auto environment = ModEnvironment::forPack(vm, packNamed(pack));
   REQUIRE_MESSAGE(environment.has_value(), environment.error().message);
   return *environment;
 }
 
 // Publishes test.report(value), which collects what scripts report as text.
-inline std::vector<std::string>& publishReport(ScriptVm& vm) {
-  static std::vector<std::string> reported;
-  reported.clear();
+inline void publishReport(ScriptVm& vm, std::vector<std::string>& reported) {
   if (!vm.api().isPublished("test", "report")) {
-    REQUIRE(vm.api().publish("test", "report", [](const ApiCall& call) -> core::Result<ApiValue> {
-      const auto& value = call.arguments().empty() ? ApiValue{} : call.arguments().front();
-      if (const auto* text = std::get_if<std::string>(&value)) {
-        reported.push_back(*text);
-      } else if (const auto* integer = std::get_if<std::int64_t>(&value)) {
-        reported.push_back(std::to_string(*integer));
-      } else if (const auto* flag = std::get_if<bool>(&value)) {
-        reported.emplace_back(*flag ? "true" : "false");
-      } else {
-        reported.emplace_back("nil");
-      }
-      return ApiValue{};
-    }));
+    REQUIRE(vm.api().publish(
+        "test", "report", [&reported](const ApiCall& call) -> core::Result<ApiValue> {
+          const auto& value = call.arguments().empty() ? ApiValue{} : call.arguments().front();
+          if (const auto* text = std::get_if<std::string>(&value)) {
+            reported.push_back(*text);
+          } else if (const auto* integer = std::get_if<std::int64_t>(&value)) {
+            reported.push_back(std::to_string(*integer));
+          } else if (const auto* flag = std::get_if<bool>(&value)) {
+            reported.emplace_back(*flag ? "true" : "false");
+          } else {
+            reported.emplace_back("nil");
+          }
+          return ApiValue{};
+        }));
   }
-  return reported;
 }
 
 // What a script that the budget stopped left: its error and the cause of the stop.

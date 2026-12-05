@@ -33,7 +33,7 @@ al motor: una API de Lua versionada y aislada. Ningún otro módulo da Lua a los
   que cobran por bytes llaman con continuación (`lua_callk`), así que una corrutina puede hacer `coroutine.yield`
   dentro de `xpcall`.
 - Las funciones de C que trabajan en proporción a la longitud de sus textos pagan por bytes (64 bytes cuestan una
-  instrucción): los patrones de `string.find`, `match`, `gmatch` y `gsub` (`pattern_matcher.cpp`, el mismo
+  instrucción): los patrones de `string.find`, `match`, `gmatch` y `gsub` (`patterns/PatternMatcher.cpp`, el mismo
   comportamiento que el de Lua, sin `goto`), `string.rep` (antes de construir el resultado), `upper`, `lower`,
   `reverse`, `sub`, `byte`, `char`, `format`, `pack`, `packsize`, `string.unpack`, `utf8.len`, `codepoint`, `char` y
   `offset`, cada paso del iterador de `utf8.codes` (por los bytes que recorre), `table.concat`, `unpack`, `insert`,
@@ -121,7 +121,7 @@ piden sus scripts ([VFS](../../architecture/vfs.md)): `api: "1.x"`, cualquier 1.
 posterior. `assets::checkPackApi` rechaza otra versión mayor o una menor más nueva que la del motor. `packages/content` lo comprueba al montar y deja fuera, con el motivo, el mod que no la cumple.
 
 Un paquete de las capas `mods` o `user` tiene que declarar `api` (desde la 1.4.0, #115): `checkPackApi` y
-`modEnvironment` lo rechazan sin ella, y `packages/content` deja fuera, con el motivo, el mod con ficheros de Lua que
+`ModEnvironment::forPack` lo rechazan sin ella, y `packages/content` deja fuera, con el motivo, el mod con ficheros de Lua que
 no la declara. Un mod sin `api` que no trae ficheros de Lua (solo datos, como los paquetes que escribían el lanzador y el mapper antes de este cambio) todavía se monta, con un aviso en el log; un mod con Lua sin `api` se deja fuera. Los paquetes del motor (`base`, `remaster`) pueden omitirla. La documentación para quien hace mods está
 en [modding](../../modding/index.md).
 
@@ -130,7 +130,7 @@ quita o cambia algo que un mod ya usa.
 
 ## Entornos de los mods
 
-Cada paquete tiene su propio entorno (`ScriptVm::modEnvironment`, `ModEnvironment`):
+Cada paquete tiene su propio entorno (`ModEnvironment::forPack`):
 
 - copias de las tablas estándar (`string`, `table`, `math`...): lo que un mod cambia en ellas no lo ve otro;
 - `print` escribe en el log como `mod <paquete>: ...`;
@@ -139,7 +139,7 @@ Cada paquete tiene su propio entorno (`ScriptVm::modEnvironment`, `ModEnvironmen
 - los espacios de la API (`hooks` y los que publica el motor) son vistas de solo lectura: escribir en ellas, `rawset`
   y `setmetatable` fallan, y `getmetatable` devuelve «locked by the engine».
 
-`runModScript(files, id)` ejecuta el asset de Lua `id` de la VFS en el entorno del paquete que lo da, con el nombre de
+`ModEnvironment::runPackScript(vm, files, id)` ejecuta el asset de Lua `id` de la VFS en el entorno del paquete que lo da, con el nombre de
 trozo `@<paquete>:<id>` en los errores. Solo se aceptan ficheros `.lua`. `runAsset`, que ejecuta con las globales del
 motor, solo acepta assets de los paquetes del motor de las capas `base` y `remaster` (`isEngineCode`): un mod que
 sustituyera ese asset tendría los privilegios del motor, como los comandos de la consola.

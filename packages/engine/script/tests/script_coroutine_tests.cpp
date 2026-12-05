@@ -33,25 +33,24 @@ using script::testing::TestLimits;
 
 namespace {
 
-int& publishWait(script::ScriptVm& vm) {
-  static int calls = 0;
-  calls = 0;
-  REQUIRE(
-      vm.api().publishWaiting("test", "wait", [](const ApiCall& call) -> core::Result<ApiValue> {
+void publishWait(script::ScriptVm& vm, int& calls) {
+  REQUIRE(vm.api().publishWaiting(
+      "test", "wait", [&calls](const ApiCall& call) -> core::Result<ApiValue> {
         ++calls;
         return call.arguments().empty() ? ApiValue{} : call.arguments().front();
       }));
-  return calls;
 }
 
 struct Story {
   MemoryPacks packs;
+  std::vector<std::string> reported;
+  int waits = 0;
   std::unique_ptr<script::ScriptVm> vm;
-  std::vector<std::string>* reported;
-  int* waits;
 
   explicit Story(std::string_view module, const ScriptLimits& limits = TestLimits)
-      : vm{makeVm(limits)}, reported{&publishReport(*vm)}, waits{&publishWait(*vm)} {
+      : vm{makeVm(limits)} {
+    publishReport(*vm, reported);
+    publishWait(*vm, waits);
     packs.addPack("my_mod");
     packs.addFile("my_mod", "scripts/story.lua", module);
     packs.mount();
@@ -93,8 +92,9 @@ ApiValue finished(const CoroutineStep& step) {
 } // namespace
 
 TEST_CASE("published values are read-only constants of their namespace") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   REQUIRE(vm->api().publishValue("test", "ended", ApiValue{true}));
   REQUIRE(vm->api().publishValue("test", "player", ApiValue{std::int64_t{0xFD}}));
   CHECK(vm->api().isPublished("test", "ended"));
@@ -108,8 +108,9 @@ TEST_CASE("published values are read-only constants of their namespace") {
 }
 
 TEST_CASE("a published value may have an upper-case name, and a function may not") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   REQUIRE(vm->api().publishValue("test", "ENDED_2", ApiValue{true}));
   CHECK_FALSE(vm->api().publishValue("test", "Ended", ApiValue{true}));
   CHECK_FALSE(vm->api().publishValue("test", "2ENDED", ApiValue{true}));
@@ -131,7 +132,7 @@ TEST_CASE("a waiting function gives its result to the resumer and gets the next 
   CHECK(waiting(section.resume()).value == ApiValue{std::int64_t{1}});
   CHECK(waiting(section.resume(ApiValue{std::string{"back"}})).value ==
         ApiValue{std::string{"two"}});
-  CHECK(*story.reported == std::vector<std::string>{"back"});
+  CHECK(story.reported == std::vector<std::string>{"back"});
   CHECK(finished(section.resume(ApiValue{true})) == ApiValue{true});
   CHECK(section.finished());
   CHECK(failed(section.resume()).message == "the coroutine already finished");
@@ -166,7 +167,7 @@ TEST_CASE("only the coroutine the engine steps can wait, and refused waits never
   ScriptCoroutine own = sectionOf(module, 1);
   CHECK(
       failed(own.resume()).message.contains("test.wait waits, so only a section the engine runs"));
-  CHECK(*story.waits == 0);
+  CHECK(story.waits == 0);
   ScriptCoroutine yielding = sectionOf(module, 2);
   CHECK(failed(yielding.resume()).message.contains("yielded without a waiting function"));
   CHECK(yielding.finished());
@@ -228,7 +229,7 @@ TEST_CASE("the time ceiling of a resume does not count the engine work of publis
     FAIL_CHECK(stopped->message);
   }
   CHECK(std::holds_alternative<CoroutineFinished>(placed));
-  CHECK(*story.reported == std::vector<std::string>{"1000"});
+  CHECK(story.reported == std::vector<std::string>{"1000"});
   // The script's own time still counts: a loop after the engine work stops at the ceiling.
   ScriptCoroutine runaway = sectionOf(module, 2);
   CHECK(failed(runaway.resume()).stop == BudgetStop::TimeCeiling);
@@ -256,9 +257,9 @@ TEST_CASE("dropping a waiting coroutine closes its to-be-closed variables") {
   {
     ScriptCoroutine section = sectionOf(module, 1);
     REQUIRE(std::holds_alternative<CoroutineWaiting>(section.resume()));
-    CHECK(story.reported->empty());
+    CHECK(story.reported.empty());
   }
-  CHECK(*story.reported == std::vector<std::string>{"closed"});
+  CHECK(story.reported == std::vector<std::string>{"closed"});
 }
 
 TEST_CASE("scripts cannot resume or close a section's coroutine, so its wait holds") {
@@ -278,13 +279,13 @@ TEST_CASE("scripts cannot resume or close a section's coroutine, so its wait hol
   ScriptCoroutine section = sectionOf(module, 1);
   REQUIRE(std::holds_alternative<CoroutineWaiting>(section.resume()));
   REQUIRE(story.vm->hooks().fire("test.tick"));
-  REQUIRE(story.reported->size() == 3);
-  CHECK((*story.reported)[0].contains("coroutine.resume: the engine runs this coroutine"));
-  CHECK((*story.reported)[1].contains("coroutine.close: the engine runs this coroutine"));
-  CHECK((*story.reported)[2] == "suspended");
+  REQUIRE(story.reported.size() == 3);
+  CHECK(story.reported[0].contains("coroutine.resume: the engine runs this coroutine"));
+  CHECK(story.reported[1].contains("coroutine.close: the engine runs this coroutine"));
+  CHECK(story.reported[2] == "suspended");
   CHECK(std::holds_alternative<CoroutineFinished>(section.resume()));
-  CHECK(story.reported->back() == "after");
-  CHECK(*story.waits == 1);
+  CHECK(story.reported.back() == "after");
+  CHECK(story.waits == 1);
 }
 
 TEST_CASE("a wait may pass through pcall, but not through a C function that cannot yield") {
@@ -298,13 +299,13 @@ TEST_CASE("a wait may pass through pcall, but not through a C function that cann
   ScriptCoroutine protectedWait = sectionOf(module, 1);
   CHECK(waiting(protectedWait.resume()).value == ApiValue{std::int64_t{5}});
   CHECK(std::holds_alternative<CoroutineFinished>(protectedWait.resume(ApiValue{std::int64_t{7}})));
-  CHECK(*story.reported == std::vector<std::string>{"7"});
+  CHECK(story.reported == std::vector<std::string>{"7"});
   for (const std::int64_t id : {2, 3}) {
     ScriptCoroutine callback = sectionOf(module, id);
     CHECK(failed(callback.resume())
               .message.contains("test.wait waits, so only a section the engine runs"));
   }
-  CHECK(*story.waits == 1);
+  CHECK(story.waits == 1);
 }
 
 TEST_CASE(
@@ -322,7 +323,7 @@ TEST_CASE(
     ScriptCoroutine section = sectionOf(module, 1);
     REQUIRE(std::holds_alternative<CoroutineWaiting>(section.resume()));
   }
-  CHECK(*story.reported == std::vector<std::string>{"closing"});
+  CHECK(story.reported == std::vector<std::string>{"closing"});
   CHECK(story.vm->lastBudgetStop() == BudgetStop::Instructions);
   ScriptCoroutine next = sectionOf(module, 2);
   CHECK(finished(next.resume()) == ApiValue{std::int64_t{2}});
@@ -356,9 +357,11 @@ TEST_CASE("a pack cannot load another pack's script as a module") {
 }
 
 TEST_CASE("a coroutine can get another module's function as its first argument") {
+  std::vector<std::string> reported;
+  int waits = 0;
   auto vm = makeVm();
-  std::vector<std::string>& reported = publishReport(*vm);
-  publishWait(*vm);
+  publishReport(*vm, reported);
+  publishWait(*vm, waits);
   MemoryPacks packs;
   packs.addEnginePack("base");
   packs.addPack("my_mod");
@@ -440,6 +443,6 @@ TEST_CASE("a module loads from source no file holds, in its pack's environment")
   CHECK(module->name() == "my_mod:sent_section");
   ScriptCoroutine section = sectionOf(*module, 1);
   finished(section.resume());
-  CHECK(*story.reported == std::vector<std::string>{"sent"});
+  CHECK(story.reported == std::vector<std::string>{"sent"});
   CHECK_FALSE(environment.loadModuleSource("return {", "broken"));
 }

@@ -10,7 +10,7 @@
 #include "budget.hpp"
 #include "lua_errors.hpp"
 #include "messages.hpp"
-#include "pattern_matcher.hpp"
+#include "patterns/PatternMatcher.hpp"
 
 // The string library's pattern functions as lstrlib.c has them (str_find_aux, gmatch, str_gsub), on
 // PatternMatcher. Lua errors unwind with longjmp: only trivially destructible values are alive in
@@ -102,9 +102,9 @@ int findPattern(lua_State* state, std::string_view subject, std::size_t start,
     if (const char* end = matcher.matchAt(position); end != nullptr) {
       if (find) {
         pushRange(state, subject, position, end);
-        return matcher.pushCaptures(nullptr, nullptr) + 2;
+        return matcher.captures().pushAll(state, nullptr, nullptr) + 2;
       }
-      return matcher.pushCaptures(position, end);
+      return matcher.captures().pushAll(state, position, end);
     }
   } while (position++ < matcher.subjectEnd() && !anchored);
   return pushFail(state);
@@ -155,7 +155,7 @@ int nextMatch(lua_State* state) {
     if (end != nullptr && end != iteration->lastMatchEnd) {
       iteration->position = end;
       iteration->lastMatchEnd = end;
-      return iteration->matcher.pushCaptures(position, end);
+      return iteration->matcher.captures().pushAll(state, position, end);
     }
   }
   return 0;
@@ -192,7 +192,7 @@ void addReplacementText(lua_State* state, luaL_Buffer& buffer, PatternMatcher& m
     } else if (code == '0') {
       luaL_addlstring(&buffer, start, static_cast<std::size_t>(end - start));
     } else if (std::isdigit(static_cast<unsigned char>(code)) != 0) {
-      matcher.addCapture(buffer, code - '1', start, end);
+      matcher.captures().add(state, buffer, code - '1', start, end);
     } else {
       raiseError(state, {messages::BadReplacementEscape});
     }
@@ -207,10 +207,10 @@ bool addReplacement(lua_State* state, luaL_Buffer& buffer, PatternMatcher& match
                     const char* start, const char* end, int replacementType) {
   if (replacementType == LUA_TFUNCTION) {
     lua_pushvalue(state, ReplacementArgument);
-    const int count = matcher.pushCaptures(start, end);
+    const int count = matcher.captures().pushAll(state, start, end);
     lua_call(state, count, 1);
   } else if (replacementType == LUA_TTABLE) {
-    matcher.pushCapture(0, start, end);
+    matcher.captures().push(state, 0, start, end);
     lua_gettable(state, ReplacementArgument);
   } else {
     addReplacementText(state, buffer, matcher, start, end);

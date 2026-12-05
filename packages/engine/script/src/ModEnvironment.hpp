@@ -2,6 +2,7 @@
 
 #include <AssetId.hpp>
 #include <CoreError.hpp>
+#include <PackManifest.hpp>
 #include <ScriptCoroutine.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -10,6 +11,8 @@
 
 namespace dwe::script {
 
+class ScriptVm;
+
 namespace detail {
 struct VmState;
 }
@@ -17,11 +20,19 @@ struct VmState;
 // The sandboxed environment of one pack's scripts. It has its own copies of the safe standard
 // libraries, the API's namespaces as read-only tables, `hooks` and a print that logs the pack's id;
 // it cannot see the engine's globals or another pack's. Its globals are fixed: reading or assigning
-// any other is an error, so scripts keep their state in locals. Get one from
-// ScriptVm::modEnvironment(); it must not outlive the VM.
+// any other is an error, so scripts keep their state in locals. Get one from forPack(); it must not
+// outlive the VM.
 class ModEnvironment {
 public:
   ModEnvironment(detail::VmState& vm, std::size_t index) : vm_{&vm}, index_{index} {}
+
+  // The environment of a pack's scripts in a VM, made the first time. Refused when the pack needs
+  // another major version of the API.
+  static core::Result<ModEnvironment> forPack(ScriptVm& vm, const assets::PackManifest& pack);
+
+  // Runs a script asset in the environment of the pack that provides it.
+  static core::Result<void> runPackScript(ScriptVm& vm, const assets::VirtualFileSystem& files,
+                                          const assets::AssetId& id);
 
   [[nodiscard]] std::string_view pack() const;
 

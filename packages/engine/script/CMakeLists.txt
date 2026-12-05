@@ -25,7 +25,9 @@ dwe_add_module(script
         src/mod_tables.cpp
         src/pack_logs.cpp
         src/pack_random.cpp
-        src/pattern_matcher.cpp
+        src/patterns/PatternCaptures.cpp
+        src/patterns/PatternMatcher.cpp
+        src/patterns/PatternSyntax.cpp
         src/print_to_log.cpp
         src/script_assets.cpp
         src/ScriptCoroutine.cpp

@@ -100,14 +100,6 @@ public:
   // outlive the VM.
   core::Result<void> runAsset(const assets::VirtualFileSystem& files, const assets::AssetId& id);
 
-  // The environment of a pack's scripts, made the first time. Refused when the pack needs another
-  // major version of the API.
-  core::Result<ModEnvironment> modEnvironment(const assets::PackManifest& pack);
-
-  // Runs a script asset in the environment of the pack that provides it.
-  core::Result<void> runModScript(const assets::VirtualFileSystem& files,
-                                  const assets::AssetId& id);
-
   // Where modules publish functions to the scripts.
   [[nodiscard]] ApiRegistry api();
 
@@ -149,6 +141,7 @@ public:
   [[nodiscard]] BudgetStop lastBudgetStop() const;
 
 private:
+  friend class ModEnvironment;
   friend class ScriptCall;
 
   explicit ScriptVm(std::unique_ptr<detail::VmState> vm);

@@ -55,7 +55,7 @@ void ModScripts::runEntryScripts() {
   for (const assets::AssetSource& source : files.sources(*id)) {
     const assets::MountedPack& pack = files.packOf(source);
     const std::string name = std::format("{}:{}", pack.manifest.id, ModEntryScript);
-    auto environment = story_->vm()->modEnvironment(pack.manifest);
+    auto environment = script::ModEnvironment::forPack(*story_->vm(), pack.manifest);
     auto bytes = environment
                      ? files.read(source)
                      : core::Result<std::vector<std::byte>>{std::unexpected{environment.error()}};
