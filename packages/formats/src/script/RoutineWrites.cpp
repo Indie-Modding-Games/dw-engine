@@ -1,6 +1,7 @@
 #include "script/RoutineWrites.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <numeric>
 
 namespace dwe::formats::script {
@@ -31,7 +32,7 @@ std::vector<std::uint16_t> range(std::uint16_t first, std::size_t count) {
 // partner 1, 11 and 12): what play writes after the script is not the routine's. The triggers of
 // the frame (guarded_walk.cpp: TriggersOfTheFrame) are listed where a routine writes them, though
 // no path knows them anyway.
-std::vector<RoutineWrites> table() {
+std::vector<RoutineWrites> menuWrites() {
   return {
       {.op = CallRoutineOp,
        .routine = 0x00,
@@ -68,6 +69,11 @@ std::vector<RoutineWrites> table() {
            "script_common.c: tickSingleCardShop (rollCardPack, openBuyCardMenu, openSellCardMenu)",
        .set = WriteSet::Listed,
        .triggers = {DiscardOrSellTrigger}},
+  };
+}
+
+std::vector<RoutineWrites> progressWrites() {
+  return {
       {.op = CallRoutineOp,
        .routine = 0x12,
        .source = "dget/dget.c: initTournamentSchedule",
@@ -101,6 +107,11 @@ std::vector<RoutineWrites> table() {
            "main_menu.c: loadSavegame (scriptTickMainMenu, tickMainMenu) copies a saved script state",
        .set = WriteSet::Any,
        .triggers = {}},
+  };
+}
+
+std::vector<RoutineWrites> partnerWrites() {
+  return {
       {.op = CallDigimonRoutineOp,
        .routine = 2,
        .source =
@@ -141,6 +152,13 @@ std::vector<RoutineWrites> table() {
        .set = WriteSet::Any,
        .triggers = {}},
   };
+}
+
+std::vector<RoutineWrites> table() {
+  std::vector<RoutineWrites> writes = menuWrites();
+  std::ranges::move(progressWrites(), std::back_inserter(writes));
+  std::ranges::move(partnerWrites(), std::back_inserter(writes));
+  return writes;
 }
 
 } // namespace

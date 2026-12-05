@@ -46,6 +46,21 @@ std::size_t intersect(const std::vector<std::size_t>& dominators,
   return first;
 }
 
+// The nearest common dominator of the predecessors that have one so far.
+std::size_t dominatorFrom(const std::vector<std::size_t>& dominators,
+                          const std::vector<std::size_t>& rank,
+                          const std::vector<std::size_t>& predecessors) {
+  std::size_t candidate = NoNode;
+  for (const std::size_t predecessor : predecessors) {
+    if (dominators[predecessor] == NoNode) {
+      continue;
+    }
+    candidate =
+        candidate == NoNode ? predecessor : intersect(dominators, rank, candidate, predecessor);
+  }
+  return candidate;
+}
+
 } // namespace
 
 Digraph reverseGraph(const Digraph& graph) {
@@ -74,14 +89,7 @@ std::vector<std::size_t> immediateDominators(const Digraph& graph, std::size_t r
       if (node == root) {
         continue;
       }
-      std::size_t candidate = NoNode;
-      for (const std::size_t predecessor : predecessors.successors[node]) {
-        if (dominators[predecessor] == NoNode) {
-          continue;
-        }
-        candidate =
-            candidate == NoNode ? predecessor : intersect(dominators, rank, candidate, predecessor);
-      }
+      const std::size_t candidate = dominatorFrom(dominators, rank, predecessors.successors[node]);
       if (candidate != dominators[node]) {
         dominators[node] = candidate;
         changed = true;

@@ -1,27 +1,16 @@
 #pragma once
 
 #include <cstddef>
-#include <map>
 #include <set>
-#include <unordered_map>
 #include <vector>
 
 #include "dominance.hpp"
+#include "script/RoutineLoops.hpp"
 #include "script/ScriptControlFlow.hpp"
 
 // The analysis of one routine for the structuring pass: its blocks, dominators, loops and
 // post-dominators.
 namespace dwe::formats::script {
-
-inline constexpr std::size_t NoLoop = NoNode;
-
-struct NaturalLoop {
-  std::size_t header = 0;
-  std::vector<bool> body;      // by node
-  std::size_t size = 0;        // nodes in the body
-  std::size_t parent = NoLoop; // the innermost loop around this one
-  std::size_t follow = NoNode; // where a break goes: the exit the loop's paths join at, if any
-};
 
 class RoutineGraph {
 public:
@@ -40,48 +29,43 @@ public:
   [[nodiscard]] bool isBoundary(std::size_t node) const { return boundary_[node]; }
 
   // Whether some loop of the routine has more than one way in.
-  [[nodiscard]] bool irreducible() const { return irreducible_; }
+  [[nodiscard]] bool irreducible() const { return nesting_.irreducible(); }
 
-  [[nodiscard]] const std::vector<NaturalLoop>& loops() const { return loops_; }
+  [[nodiscard]] const std::vector<NaturalLoop>& loops() const { return nesting_.loops(); }
   // The innermost loop whose body holds a node, or NoLoop.
-  [[nodiscard]] std::size_t loopOf(std::size_t node) const { return innermostLoop_[node]; }
+  [[nodiscard]] std::size_t loopOf(std::size_t node) const { return nesting_.loopOf(node); }
   // The loop a node heads, or NoLoop.
-  [[nodiscard]] std::size_t loopHeadedBy(std::size_t node) const { return headedLoop_[node]; }
+  [[nodiscard]] std::size_t loopHeadedBy(std::size_t node) const {
+    return nesting_.loopHeadedBy(node);
+  }
   // The loop a node's statement sits in: for a loop's head, the loop around that loop; else loopOf.
-  [[nodiscard]] std::size_t levelOf(std::size_t node) const;
+  [[nodiscard]] std::size_t levelOf(std::size_t node) const { return nesting_.levelOf(node); }
 
   // Where the paths from a node meet again once the loops' back edges are taken out, or NoNode if
   // they only end.
   [[nodiscard]] std::size_t joinAfter(std::size_t node) const;
   // How many edges other than back edges come into a node.
   [[nodiscard]] std::size_t forwardPredecessors(std::size_t node) const {
-    return forwardPredecessors_[node];
+    return nesting_.forwardPredecessors(node);
   }
 
 private:
-  void collectBlocks(const ControlFlowGraph& graph, BlockId entry,
-                     const std::set<BlockId>& boundaries);
-  std::map<std::size_t, std::vector<std::size_t>> findBackEdges();
-  [[nodiscard]] NaturalLoop collectBody(std::size_t header, const std::vector<std::size_t>& latches,
-                                        const Digraph& predecessors) const;
-  void findLoops();
-  void nestLoops();
-  void findPostDominators();
-  [[nodiscard]] bool isAround(const NaturalLoop& loop, std::size_t node) const;
-  void findFollows();
+  struct Blocks {
+    std::vector<BlockId> blocks;
+    std::vector<bool> boundary;
+    Digraph flow;
+  };
+
+  explicit RoutineGraph(Blocks collected);
+  [[nodiscard]] static Blocks collectBlocks(const ControlFlowGraph& graph, BlockId entry,
+                                            const std::set<BlockId>& boundaries);
 
   std::vector<BlockId> blocks_;
   std::vector<bool> boundary_;
-  std::unordered_map<BlockId, std::size_t> nodeOf_;
   Digraph flow_;
-  Digraph acyclic_; // flow_ without the back edges
-  std::vector<std::size_t> dominators_;
-  std::vector<std::size_t> postDominators_; // over acyclic_ plus a virtual exit (node size())
-  std::vector<NaturalLoop> loops_;
-  std::vector<std::size_t> innermostLoop_;
-  std::vector<std::size_t> headedLoop_;
-  std::vector<std::size_t> forwardPredecessors_;
-  bool irreducible_ = false;
+  RoutineLoops nesting_;
+  std::vector<std::size_t>
+      postDominators_; // over the acyclic graph plus a virtual exit (node size())
 };
 
 } // namespace dwe::formats::script

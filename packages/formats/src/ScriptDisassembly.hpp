@@ -41,6 +41,10 @@ struct Argument {
   bool operator==(const Argument&) const = default;
 };
 
+// The value of the operand with this name among these, if there is one.
+std::optional<std::int32_t> argumentNamed(std::span<const Argument> arguments,
+                                          std::string_view name);
+
 // What an IF entry tests (script_interp.c: scriptIfInstruction, script_value.c: scriptCompare*).
 enum class ConditionTest : std::uint8_t {
   Trigger,     // a trigger is set (low bits 0) or clear

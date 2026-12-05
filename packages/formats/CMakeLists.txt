@@ -59,10 +59,21 @@ dwe_add_module(formats
         src/model/ModelTmd.cpp
         src/script/ScriptControlFlow.cpp
         src/script/ScriptDisassembly.cpp
+        src/script/ScriptInstructionDecoder.cpp
+        src/script/ScriptOpcodes.cpp
         src/script/dominance.cpp
         src/script/ScriptGuardedWalk.cpp
+        src/script/StatementSteps.cpp
+        src/script/WalkBudget.cpp
+        src/script/WalkPaths.cpp
+        src/script/WalkReports.cpp
+        src/script/WalkTriggers.cpp
         src/script/RoutineWrites.cpp
         src/script/ScriptLuaEmitter.cpp
+        src/script/LuaEmitConditions.cpp
+        src/script/LuaEmitInstructions.cpp
+        src/script/LuaEmitStatements.cpp
+        src/script/LuaEmitText.cpp
         src/script/ScriptLuaReader.cpp
         src/script/LuaConditions.cpp
         src/script/LuaExpressionParser.cpp
@@ -80,13 +91,23 @@ dwe_add_module(formats
         src/script/ScriptStoryApiNames.cpp
         src/script/ScriptMapChanges.cpp
         src/script/NewGameStats.cpp
+        src/script/RoutineLoops.cpp
         src/script/routine_graph.cpp
         src/script/ScriptScnFile.cpp
+        src/script/ListingOperands.cpp
         src/script/ScriptListing.cpp
         src/script/ScriptWarps.cpp
+        src/script/MapHeadSpawns.cpp
+        src/script/NewGameTriggers.cpp
+        src/script/WarpWalk.cpp
+        src/script/WarpYaml.cpp
         src/script/ScriptYaml.cpp
         src/script/StructureStatistics.cpp
         src/script/ScriptStructuring.cpp
+        src/script/RoutineBlocks.cpp
+        src/script/RoutineEntries.cpp
+        src/script/RoutineStructurer.cpp
+        src/script/RoutineTails.cpp
         src/text/TextCharset.cpp
         src/text/TextFont.cpp
         src/text/TextGameText.cpp

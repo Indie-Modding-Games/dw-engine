@@ -28,11 +28,6 @@ constexpr unsigned CompareEqual = 0;
 constexpr std::array<std::string_view, StartingStatCount> StatKeys = {
     "offense", "defense", "speed", "brains", "max_hp", "max_mp", "hp", "mp"};
 
-std::optional<std::int32_t> argumentOf(std::span<const Argument> arguments, std::string_view name) {
-  const auto found = std::ranges::find(arguments, name, &Argument::name);
-  return found == arguments.end() ? std::nullopt : std::optional{found->value};
-}
-
 // Reads a run of SET_STAT from `index` that sets every stat once; returns the index after it.
 std::optional<std::size_t> readRun(std::span<const Instruction> code, std::size_t index,
                                    StartingStats& stats) {
@@ -41,8 +36,8 @@ std::optional<std::size_t> readRun(std::span<const Instruction> code, std::size_
     if (index >= code.size() || code[index].opcode != SetStatOp) {
       return std::nullopt;
     }
-    const auto stat = argumentOf(code[index].arguments, "stat");
-    const auto value = argumentOf(code[index].arguments, "value");
+    const auto stat = argumentNamed(code[index].arguments, "stat");
+    const auto value = argumentNamed(code[index].arguments, "value");
     if (!stat || !value || *stat < 0 || std::cmp_greater_equal(*stat, StartingStatCount)) {
       return std::nullopt;
     }
@@ -69,16 +64,16 @@ std::optional<NewGameStats> blockAt(std::span<const Instruction> code, std::size
       code[index + 1].opcode != IfOp) {
     return std::nullopt;
   }
-  const auto variable = argumentOf(code[index].arguments, "pstat");
+  const auto variable = argumentNamed(code[index].arguments, "pstat");
   const Instruction& branch = code[index + 1];
   if (!variable || branch.conditions.size() != 2) {
     return std::nullopt;
   }
   const Condition& test = branch.conditions[0];
   const Condition& orElse = branch.conditions[1];
-  const auto tested = argumentOf(test.arguments, "pstat");
-  const auto type = argumentOf(test.arguments, "value");
-  const auto elseAt = argumentOf(orElse.arguments, "target");
+  const auto tested = argumentNamed(test.arguments, "pstat");
+  const auto type = argumentNamed(test.arguments, "value");
+  const auto elseAt = argumentNamed(orElse.arguments, "target");
   if (test.test != ConditionTest::Pstat || test.combine != Combine::Replace ||
       (test.code & CompareMask) != CompareEqual || tested != variable || !type ||
       orElse.test != ConditionTest::GotoIfFalse || !elseAt) {
@@ -91,7 +86,7 @@ std::optional<NewGameStats> blockAt(std::span<const Instruction> code, std::size
     return std::nullopt;
   }
   const auto after = readRun(code, *jump + 1, stats.others);
-  const auto over = argumentOf(code[*jump].arguments, "target");
+  const auto over = argumentNamed(code[*jump].arguments, "target");
   if (!after || !over || indexAt(code, *over) != *after) {
     return std::nullopt;
   }
