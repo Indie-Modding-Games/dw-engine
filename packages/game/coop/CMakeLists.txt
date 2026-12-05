@@ -3,6 +3,7 @@ dwe_add_module(coop
     SOURCES
         src/CoopBattle.cpp
         src/CoopAuthority.cpp
+        src/CoopPlayerRegistry.cpp
         src/CoopProfileTransfer.cpp
         src/CoopLink.cpp
         src/CoopLinkSeat.cpp

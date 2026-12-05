@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoopPlayerRegistry.hpp>
 #include <CoopProtocol.hpp>
 #include <PeerLink.hpp>
 
@@ -10,44 +11,6 @@
 #include <vector>
 
 namespace dwe::game::coop {
-
-// Where a player stands: the map, the position in integral world units, the yaw in 1/65536 of a
-// turn and how it moves. The same quantization as the wire, so the host keeps exactly what it
-// sends and compares like with like.
-struct PlayerPose {
-  std::string mapId;
-  std::int32_t x = 0;
-  std::int32_t y = 0;
-  std::int32_t z = 0;
-  std::uint16_t yaw = 0;
-  Motion motion = Motion::Idle;
-  // The sender's teleport count (EntityState::teleports): a change is a jump, however slow.
-  std::uint8_t teleports = 0;
-
-  friend bool operator==(const PlayerPose&, const PlayerPose&) = default;
-};
-
-// One player of the session, as the authority keeps it (#354, #355).
-struct PlayerRecord {
-  PlayerId id = HostPlayerId;
-  std::string name;
-  std::string partnerSpecies;
-  // Bumped each time the host puts the player somewhere itself (join, map change, refused state).
-  std::uint16_t epoch = 0;
-  // The newest state taken from the player's owner, if any since the last epoch.
-  std::optional<std::uint32_t> sequence;
-  // The newest valid pose: the owner's newest valid state, or where the host put it.
-  std::optional<PlayerPose> pose;
-  // When the owner was last heard from, and when its newest state was taken.
-  net::Millis heardAt{0};
-  net::Millis acceptedAt{0};
-  // States refused since the newest one taken: past a few, the host corrects the player.
-  std::uint32_t refusedInRow = 0;
-  // Its partner fights (the roster tells everyone, #450).
-  bool fighting = false;
-  // It leads its host-less map: its game simulates the NPCs and ground there (#450).
-  bool lead = false;
-};
 
 // What the authority made of a player state. Only Accepted changes the record.
 enum class StateVerdict : std::uint8_t {
@@ -89,30 +52,25 @@ struct AuthorityRules {
 // stale, from before a correction, on another map or impossibly far. Everything else in the
 // session (the map, the story, the clock, the NPCs, the partners, battles) is the host's own
 // simulation; guests only receive it.
-class WorldAuthority {
+class WorldAuthority : private PlayerRegistry {
 public:
   explicit WorldAuthority(std::string hostName = "Host", std::string hostPartner = {},
                           AuthorityRules rules = {});
 
-  // Registry. A joining guest takes the lowest free id (none when the session is full): a guest
-  // that comes back after it left joins again as a new record, with a fresh epoch and sequence, so
-  // nothing of its old link can write into the new one. `as`: the id its link already gave it
-  // (the host's welcome, #352); none when that id is taken or not a guest's.
-  [[nodiscard]] std::optional<PlayerId> join(std::string name, std::string partnerSpecies,
-                                             net::Millis now, std::optional<PlayerId> as = {});
-  // Removes a guest (left, dropped or timed out); false when it was not there. The host stays.
-  bool leave(PlayerId id);
-  void setPartner(PlayerId id, std::string partnerSpecies);
-  void setFighting(PlayerId id, bool fighting);
-  void setLead(PlayerId id, bool lead);
-  [[nodiscard]] const PlayerRecord* find(PlayerId id) const;
-  [[nodiscard]] std::span<const PlayerRecord> players() const { return players_; }
-  [[nodiscard]] std::size_t size() const { return players_.size(); }
-  [[nodiscard]] bool full() const { return players_.size() >= MaxPlayers; }
-  // Changes on every join, leave, partner change, map change, fight or lead change: the roster to
-  // send when it moved on.
-  [[nodiscard]] std::uint32_t revision() const { return revision_; }
-  [[nodiscard]] Roster roster() const;
+  using PlayerRegistry::find;
+  using PlayerRegistry::full;
+  using PlayerRegistry::heard;
+  using PlayerRegistry::join;
+  using PlayerRegistry::leave;
+  using PlayerRegistry::players;
+  using PlayerRegistry::playersOn;
+  using PlayerRegistry::revision;
+  using PlayerRegistry::roster;
+  using PlayerRegistry::setFighting;
+  using PlayerRegistry::setLead;
+  using PlayerRegistry::setPartner;
+  using PlayerRegistry::silent;
+  using PlayerRegistry::size;
 
   // The map the session is on: the host's. Together, a player's state on another map is refused;
   // in free roam it is that player's own map change (#450).
@@ -120,10 +78,6 @@ public:
   [[nodiscard]] const std::string& worldMap() const { return worldMap_; }
   void setRoam(CoopRoam roam) { roam_ = roam; }
   [[nodiscard]] CoopRoam roam() const { return roam_; }
-
-  // Presence (for what is shared per map, such as battles): the players whose newest valid pose is
-  // on `mapId`, the host included, by id.
-  [[nodiscard]] std::vector<PlayerId> playersOn(std::string_view mapId) const;
 
   // The host's own player, from its simulation each tick (the host is its own authority).
   void setHostPose(PlayerPose pose, net::Millis now);
@@ -138,18 +92,15 @@ public:
   // as a new epoch); none while it has no pose or has not been refused enough in a row.
   std::optional<PlayerCorrection> correctionDue(PlayerId id);
 
-  // Guests not heard from for `limit` (their link died without a word).
-  [[nodiscard]] std::vector<PlayerId> silent(net::Millis now, net::Millis limit) const;
-  void heard(PlayerId id, net::Millis now);
-
 private:
-  PlayerRecord* record(PlayerId id);
+  // Whether `player` could have moved from its newest valid pose to `pose` on the same map since
+  // then (its sender's ticks, bounded by the real time).
+  [[nodiscard]] bool withinReach(const PlayerRecord& player, const PlayerPose& pose,
+                                 std::uint32_t sequence, net::Millis now) const;
 
   AuthorityRules rules_;
-  std::vector<PlayerRecord> players_;
   std::string worldMap_;
   CoopRoam roam_ = CoopRoam::Together;
-  std::uint32_t revision_ = 1;
 };
 
 // A remote player's transform as a viewer draws it: played back a little behind the newest state
