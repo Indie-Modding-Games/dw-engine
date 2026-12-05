@@ -107,8 +107,9 @@ Inside the session the game keeps a *handle* (`ItemHandle`, `MoveHandle`; `<Tabl
 of the entry in the composed table. They are distinct types for each table and only the table creates them
 (`ItemTable::handleOf(id)`), never from a number; a handle never leaves the session. The composition is
 immutable during the session: mounting other packs means starting a new session from the ids. Each composed table
-carries its `CompositionGeneration` (its copies share the same one) and each handle its own; `at(handle)` with a handle from
-another composition is a programming error (`DWE_ASSERT`), and `owns(handle)` asks it without failing.
+carries its `CompositionGeneration` (its copies share the same one) and each handle its own; tables and handles own the
+generation's token together, so no later composition can take its place while one of them is alive. `at(handle)` with a
+handle from another composition is a programming error (`DWE_ASSERT`), and `owns(handle)` asks it without failing.
 `findByOriginalIndex` searches by the original's number and is only used by the migration of old saved games and the
 checking of the rulesets' ranges.
 

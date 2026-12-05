@@ -45,10 +45,10 @@ ItemEntry readItem(YamlReader& reader, const YamlNode& node) {
 
 } // namespace
 
-ItemTable::ItemTable() : generation_{CompositionGeneration::next()} {}
+ItemTable::ItemTable() : generation_{CompositionGeneration::fresh()} {}
 
 ItemTable::ItemTable(std::vector<ItemEntry> items)
-    : items_{std::move(items)}, generation_{CompositionGeneration::next()} {}
+    : items_{std::move(items)}, generation_{CompositionGeneration::fresh()} {}
 
 const ItemEntry* ItemTable::find(std::string_view id) const {
   const auto found = std::ranges::find(items_, id, &ItemEntry::id);

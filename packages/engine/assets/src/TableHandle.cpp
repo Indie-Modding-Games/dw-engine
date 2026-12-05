@@ -1,12 +1,9 @@
 #include <TableHandle.hpp>
 
-#include <atomic>
-
 namespace dwe::assets {
 
-CompositionGeneration CompositionGeneration::next() {
-  static std::atomic<std::uint32_t> last{0};
-  return CompositionGeneration{last.fetch_add(1, std::memory_order_relaxed) + 1};
+CompositionGeneration CompositionGeneration::fresh() {
+  return CompositionGeneration{std::make_shared<const Token>()};
 }
 
 } // namespace dwe::assets

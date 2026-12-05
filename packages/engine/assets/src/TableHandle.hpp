@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+#include <utility>
 
 // The handle of an entry of a composed table: what the running game holds instead of the entry's id
 // (apps/docs/modules/engine/assets.md#ids-in-the-session). It is the entry's place in one
@@ -11,18 +13,21 @@ namespace dwe::assets {
 
 // A composition of the packs' tables. Each table read from the packs gets a new one; copies of the
 // table share it. The session composes its tables once, when it starts: mounting other packs starts
-// a new session from the ids.
+// a new session from the ids. The tables and their handles own the generation's token together, so
+// no later generation can take its place while one of them is alive.
 class CompositionGeneration {
 public:
   // A generation no table has had before.
-  static CompositionGeneration next();
+  static CompositionGeneration fresh();
 
-  friend bool operator==(CompositionGeneration, CompositionGeneration) = default;
+  friend bool operator==(const CompositionGeneration&, const CompositionGeneration&) = default;
 
 private:
-  explicit constexpr CompositionGeneration(std::uint32_t value) : value_{value} {}
+  struct Token {};
 
-  std::uint32_t value_ = 0;
+  explicit CompositionGeneration(std::shared_ptr<const Token> token) : token_{std::move(token)} {}
+
+  std::shared_ptr<const Token> token_;
 };
 
 // The handle of an entry of `Table`: distinct for each table, so an item's handle is no move's.
@@ -34,8 +39,8 @@ public:
 private:
   friend Table;
 
-  constexpr TableHandle(CompositionGeneration generation, std::uint32_t position)
-      : generation_{generation}, position_{position} {}
+  TableHandle(CompositionGeneration generation, std::uint32_t position)
+      : generation_{std::move(generation)}, position_{position} {}
 
   CompositionGeneration generation_;
   std::uint32_t position_ = 0;

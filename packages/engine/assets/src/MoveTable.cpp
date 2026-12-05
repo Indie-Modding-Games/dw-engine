@@ -92,10 +92,10 @@ core::Result<MoveTable> readMoveTable(const YamlNode& root,
 
 } // namespace
 
-MoveTable::MoveTable() : generation_{CompositionGeneration::next()} {}
+MoveTable::MoveTable() : generation_{CompositionGeneration::fresh()} {}
 
 MoveTable::MoveTable(std::vector<MoveEntry> moves)
-    : moves_{std::move(moves)}, generation_{CompositionGeneration::next()} {}
+    : moves_{std::move(moves)}, generation_{CompositionGeneration::fresh()} {}
 
 const MoveEntry* MoveTable::find(std::string_view id) const {
   const auto found = std::ranges::find(moves_, id, &MoveEntry::id);
