@@ -2,6 +2,7 @@
 
 #include <CardsAdapter.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
 #include <StoryAdapter.hpp>
@@ -30,7 +31,6 @@
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
-#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

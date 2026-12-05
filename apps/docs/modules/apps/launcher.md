@@ -909,7 +909,7 @@ family becomes the Vulkan vendor id (`0x13b5` ARM, `0x5143` Qualcomm, 0 otherwis
 shows `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_system` answers it in `graphics.gpu` and, more fully, in `phone`.
 
 **The preset.** The game has **no resolution or render-scale option**: what it reads in `settings.yaml` and the launcher can
-set is its graphics options (`apps/game/src/core/display/GraphicsOptions.hpp`), `hd_scenery`, `fps_limit` and `low_power`
+set is its graphics options (`packages/field_scene/src/GraphicsOptions.hpp`), `hd_scenery`, `fps_limit` and `low_power`
 (`apps/game/src/core/settings/UserSettings.hpp`). A preset is a fixed set of those nine keys:
 
 | Key | High | Balanced | Light |

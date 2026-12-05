@@ -2094,7 +2094,7 @@ Optional improvements that change no rule, no collision, no geometry and no rand
 on by default, like the other improvements that do not touch rules. They are changed in the pause menu's options
 (rows "Shadows", "Enhanced lighting", "Vivid colors") and in the title's with the original skin, apply at once
 and are saved in `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`; `GraphicsChanger`,
-`apps/game/src/core/display/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (and those of
+`packages/field_scene/src/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (and those of
 [sharpness](#hd-scenery): `scenery=`, `aa=`, `textures=`) changes them only for that run (captures and routes, which do not read the settings). `FieldFeature` applies them in
 `field/light/FieldGraphics.cpp`; how they are drawn: [render.md](../../architecture/render.md#light-and-color-pass).
 

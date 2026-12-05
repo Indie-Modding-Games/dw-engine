@@ -3,6 +3,8 @@
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 #include <PoopPiles.hpp>
 #include <SceneComponents.hpp>
@@ -12,9 +14,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

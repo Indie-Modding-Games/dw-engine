@@ -6,6 +6,8 @@
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <SessionFieldFacts.hpp>
@@ -43,8 +45,6 @@
 #include "death/death/DeathScene.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
 #include "evolving_bubble.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_hud.hpp"
 #include "field_numbers.hpp"

@@ -4,6 +4,8 @@
 #include <BattleView.hpp>
 #include <CardsAdapter.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
@@ -32,8 +34,6 @@
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution_notice.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

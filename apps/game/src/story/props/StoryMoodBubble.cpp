@@ -4,7 +4,9 @@
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcs.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 
 #include <algorithm>
@@ -16,8 +18,6 @@
 #include <vector>
 
 #include "condition_point.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "story/props/StoryCharacters.hpp"
 
 namespace dwe::app {

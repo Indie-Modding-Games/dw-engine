@@ -1,11 +1,14 @@
 #include "versus/match/VersusArena.hpp"
 
 #include <AssetId.hpp>
+#include <BattleClips.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <FieldClock.hpp>
+#include <FieldParts.hpp>
 #include <LocalizationCatalog.hpp>
 #include <NameKeys.hpp>
+#include <SpeciesBox.hpp>
 
 #include <glm/mat4x4.hpp>
 
@@ -13,10 +16,6 @@
 #include <expected>
 #include <utility>
 #include <vector>
-
-#include "battle_motion.hpp"
-#include "field/SpeciesBox.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app::versus_arena {
 

@@ -3,9 +3,12 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <RandomizerMapEnemies.hpp>
 #include <Ruleset.hpp>
+#include <SpeciesBox.hpp>
 #include <SpeciesExtra.hpp>
 
 #include <algorithm>
@@ -16,9 +19,6 @@
 
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/SpeciesBox.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

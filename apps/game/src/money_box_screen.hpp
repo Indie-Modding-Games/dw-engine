@@ -1,5 +1,6 @@
 #pragma once
 
+#include <FieldFeature.hpp>
 #include <ScreenSettings.hpp>
 #include <ShopCounter.hpp>
 #include <StoryScenes.hpp>
@@ -8,8 +9,6 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

@@ -3,8 +3,10 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItems.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
 #include <NameKeys.hpp>
@@ -18,9 +20,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
 #include <MapTable.hpp>
 #include <ScreenHistory.hpp>
 #include <StoryAdapter.hpp>
@@ -11,7 +12,6 @@
 #include <string_view>
 #include <utility>
 
-#include "field/FieldFeature.hpp"
 #include "play/PlayEvents.hpp"
 
 namespace dwe::app {

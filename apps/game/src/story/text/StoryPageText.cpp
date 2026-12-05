@@ -1,6 +1,7 @@
 #include "story/text/StoryPageText.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <LocalizationCatalog.hpp>
 #include <PartnerView.hpp>
 
@@ -8,8 +9,6 @@
 #include <charconv>
 #include <system_error>
 #include <utility>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

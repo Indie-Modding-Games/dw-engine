@@ -1,6 +1,8 @@
 #include "FishingWaterPrims.hpp"
 
+#include <FieldParts.hpp>
 #include <FishingTable.hpp>
+#include <ScenePrims.hpp>
 
 #include <array>
 #include <cstddef>
@@ -12,9 +14,7 @@
 #include <utility>
 #include <vector>
 
-#include "field/scene/FieldParts.hpp"
 #include "fishing_look.hpp"
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 namespace {

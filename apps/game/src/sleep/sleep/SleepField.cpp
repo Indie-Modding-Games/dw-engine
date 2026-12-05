@@ -2,12 +2,12 @@
 
 #include <CoreLog.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 
 #include <utility>
 
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "partner_walk_up.hpp"
 
 namespace dwe::app {

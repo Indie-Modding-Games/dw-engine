@@ -2,6 +2,8 @@
 
 #include <BattleAdapter.hpp>
 #include <ChampionShow.hpp>
+#include <FieldFeature.hpp>
+#include <FighterFigure.hpp>
 #include <RulesetRandom.hpp>
 #include <TournamentAdapter.hpp>
 #include <TournamentMatchShow.hpp>
@@ -10,9 +12,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-
-#include "field/FieldFeature.hpp"
-#include "fighter_figure.hpp"
 
 namespace dwe::assets {
 struct DigimonTable;

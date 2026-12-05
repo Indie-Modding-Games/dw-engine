@@ -12,7 +12,9 @@
 #include <CoreLog.hpp>
 #include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <PlayerRetreat.hpp>
@@ -38,8 +40,6 @@
 #include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

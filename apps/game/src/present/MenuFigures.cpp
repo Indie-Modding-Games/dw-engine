@@ -3,6 +3,7 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <FieldAnimation.hpp>
+#include <GraphicsOptions.hpp>
 #include <Platform.hpp>
 #include <Ui.hpp>
 #include <UiRenderer.hpp>
@@ -13,7 +14,6 @@
 #include <utility>
 
 #include "common.hpp"
-#include "core/display/GraphicsOptions.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "play/session/PlaySession.hpp"

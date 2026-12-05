@@ -1,6 +1,7 @@
 #include "autotest/Autotest.hpp"
 
 #include <CoreLog.hpp>
+#include <MapShown.hpp>
 
 #include <algorithm>
 #include <format>
@@ -12,7 +13,6 @@
 #include "autotest/StepContext.hpp"
 #include "autotest/steps/Steps.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/scene/MapShown.hpp"
 
 namespace dwe::app {
 namespace {

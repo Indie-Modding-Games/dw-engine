@@ -4,6 +4,8 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 
 #include <cmath>
 #include <cstddef>
@@ -23,8 +25,6 @@
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "curling/match/CurlingScreen.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

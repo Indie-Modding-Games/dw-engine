@@ -19,7 +19,7 @@ ones below it, never one above. From the bottom up:
 | `session` | `packages/session` | The game session that joins the game systems | `rhi`, `platform`, `render` |
 | `presentation` | `packages/screens` | The screens' view models | `rhi`, `platform`, `render` |
 | `features` | `packages/features/<feature>` | The application layer of each feature: its module, services, controllers, presenters and gateways, on top of its domain in `packages/game/<feature>` | `rhi`, `platform` |
-| `apps` | `apps/*`, `packages/content` | The programs; `apps/game` is a thin composition root that builds the features and runs them | |
+| `apps` | `apps/*`, `packages/content`, `packages/field_scene` | The programs; `apps/game` is a thin composition root that builds the features and runs them; `packages/field_scene` draws the field behind the ports of `packages/features/field` | |
 
 What to do instead when a rule stops you:
 

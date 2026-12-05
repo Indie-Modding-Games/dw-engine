@@ -1,10 +1,10 @@
 #include "partner/field/PraiseScoldCall.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <Partner.hpp>
 
 #include "common.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

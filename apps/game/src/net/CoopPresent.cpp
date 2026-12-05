@@ -1,6 +1,7 @@
 #include "net/CoopPresent.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
 #include <algorithm>
 #include <functional>
@@ -10,7 +11,6 @@
 #include "coop/roam/CoopRoam.hpp"
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

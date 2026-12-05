@@ -2,12 +2,12 @@
 // decision 3).
 #include "coop/battles/BattleFigures.hpp"
 
+#include <FieldFighters.hpp>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <numbers>
-
-#include "field/battle/FieldFighters.hpp"
 
 namespace dwe::app {
 namespace {

@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <PartnerEvents.hpp>
@@ -11,7 +12,6 @@
 #include <string_view>
 
 #include "feed_item.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "partner_walk_up.hpp"
 
 namespace dwe::app {

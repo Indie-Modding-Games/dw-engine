@@ -5,6 +5,8 @@
 #include <CoreMessage.hpp>
 #include <DebugUi.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <RhiDevice.hpp>
@@ -45,8 +47,6 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/FreeExploration.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

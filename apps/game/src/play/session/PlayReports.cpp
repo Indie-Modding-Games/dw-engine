@@ -2,6 +2,7 @@
 #include <BattleState.hpp>
 #include <CoreError.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcs.hpp>
 #include <GameSession.hpp>
 #include <MapDocument.hpp>
@@ -34,7 +35,6 @@
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
 #include "curling/match/CurlingScreen.hpp"
-#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

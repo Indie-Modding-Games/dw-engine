@@ -2,6 +2,8 @@
 
 #include <Battle.hpp>
 #include <CoreError.hpp>
+#include <FieldFeature.hpp>
+#include <GraphicsOptions.hpp>
 #include <ScreenSettings.hpp>
 
 #include <cstddef>
@@ -10,8 +12,6 @@
 #include <optional>
 #include <span>
 
-#include "core/display/GraphicsOptions.hpp"
-#include "field/FieldFeature.hpp"
 #include "versus/match/VersusArenaDesc.hpp"
 #include "versus/match/VersusArenaState.hpp"
 #include "versus/match/VersusFlowDesc.hpp"

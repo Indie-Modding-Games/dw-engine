@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Battle.hpp>
+#include <GraphicsOptions.hpp>
 #include <ScreenSettings.hpp>
 #include <TournamentAdapter.hpp>
 #include <TournamentMatchShow.hpp>
@@ -11,7 +12,6 @@
 #include <span>
 #include <string>
 
-#include "core/display/GraphicsOptions.hpp"
 #include "versus/match/VersusArenaFight.hpp"
 #include "versus/match/VersusArenaShow.hpp"
 #include "versus/match/VersusArenaWorld.hpp"

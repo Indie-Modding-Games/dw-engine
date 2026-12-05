@@ -2,6 +2,7 @@
 
 #include <CoreMessage.hpp>
 #include <CoreNumberText.hpp>
+#include <FieldParts.hpp>
 #include <PartnerStatusView.hpp>
 
 #include <algorithm>
@@ -19,7 +20,6 @@
 #include "autotest/StepNames.hpp"
 #include "common.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

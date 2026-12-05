@@ -1,11 +1,11 @@
+#include <BattleClips.hpp>
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 
 #include "arena_letters.hpp"
 #include "arena_lighting.hpp"
 #include "arena_view.hpp"
-#include "battle_motion.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "versus/match/VersusArenaState.hpp"
 
 namespace dwe::app::versus_arena {

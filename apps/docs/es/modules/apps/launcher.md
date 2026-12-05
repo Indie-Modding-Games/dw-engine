@@ -925,7 +925,7 @@ Requisitos del equipo muestra `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_syst
 en `phone`.
 
 **El ajuste.** El juego **no tiene opción de resolución ni de escala de render**: lo que lee en `settings.yaml` y el lanzador puede
-fijar son sus opciones gráficas (`apps/game/src/core/display/GraphicsOptions.hpp`), `hd_scenery`, `fps_limit` y `low_power`
+fijar son sus opciones gráficas (`packages/field_scene/src/GraphicsOptions.hpp`), `hd_scenery`, `fps_limit` y `low_power`
 (`apps/game/src/core/settings/UserSettings.hpp`). Un ajuste es un conjunto fijo de esas nueve claves:
 
 | Clave | Alto | Equilibrado | Ligero |

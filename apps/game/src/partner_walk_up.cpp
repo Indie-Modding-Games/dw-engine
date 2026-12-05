@@ -1,11 +1,10 @@
 #include "partner_walk_up.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
 #include <optional>
 #include <utility>
-
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

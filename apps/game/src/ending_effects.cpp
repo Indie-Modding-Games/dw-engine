@@ -1,9 +1,9 @@
 #include "ending_effects.hpp"
 
+#include <EvolutionEffects.hpp>
+
 #include <algorithm>
 #include <utility>
-
-#include "evolution/scene/EvolutionEffects.hpp"
 
 namespace dwe::app {
 namespace {

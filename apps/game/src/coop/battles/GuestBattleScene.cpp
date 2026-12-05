@@ -2,6 +2,8 @@
 // decision 3).
 #include "coop/battles/GuestBattleScene.hpp"
 
+#include <FieldParts.hpp>
+#include <FighterFigure.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapCamera.hpp>
 
@@ -12,8 +14,6 @@
 #include <string>
 
 #include "coop/battles/BattleFigures.hpp"
-#include "field/scene/FieldParts.hpp"
-#include "fighter_figure.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

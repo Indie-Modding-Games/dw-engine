@@ -1,6 +1,7 @@
 #include "care/field/FieldToilet.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <Partner.hpp>
@@ -9,8 +10,6 @@
 #include <algorithm>
 #include <string_view>
 #include <utility>
-
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

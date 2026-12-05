@@ -14,7 +14,9 @@
 #include <CoreYaml.hpp>
 #include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <InventoryUse.hpp>
@@ -57,8 +59,6 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "play/PlayEvents.hpp"
 

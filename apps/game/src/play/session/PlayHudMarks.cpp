@@ -6,6 +6,8 @@
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
@@ -43,8 +45,6 @@
 #include "danger_alert.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
 #include "evolution_notice.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

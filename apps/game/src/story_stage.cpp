@@ -3,7 +3,9 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcs.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 #include <SceneComponents.hpp>
 
@@ -11,8 +13,6 @@
 #include <string_view>
 #include <utility>
 
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "story/props/StoryCharacters.hpp"
 
 namespace dwe::app {

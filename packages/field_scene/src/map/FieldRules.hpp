@@ -1,0 +1,17 @@
+#pragma once
+
+#include <Field.hpp>
+#include <RenderMapScene.hpp>
+#include <VirtualFileSystem.hpp>
+
+#include "map/FieldRules.hpp"
+
+namespace dwe::app {
+
+// The field rules' times of day as the renderer's schedule.
+[[nodiscard]] render::TimeOfDaySchedule scheduleOf(const game::field::TimeOfDayRules& rules);
+// The packs' collision fixes and extra toilets (an improvement the option turns on) put in the
+// field; a pack without a list has none, said once in the log.
+void loadFieldExtrasInto(game::field::Field& field, const assets::VirtualFileSystem& files);
+
+} // namespace dwe::app

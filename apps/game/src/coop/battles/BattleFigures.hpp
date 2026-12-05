@@ -1,10 +1,9 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-
-#include "field/FieldFeature.hpp"
-#include "field/battle/FieldFighters.hpp"
-#include "fighter_figure.hpp"
+#include <FieldFeature.hpp>
+#include <FieldFighters.hpp>
+#include <FighterFigure.hpp>
 
 namespace dwe::app {
 

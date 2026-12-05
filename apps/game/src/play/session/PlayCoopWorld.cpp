@@ -4,7 +4,9 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcSpawns.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <SessionFieldFacts.hpp>
@@ -37,8 +39,6 @@
 #include "coop/world/CoopContacts.hpp"
 #include "coop/world/CoopWorldState.hpp"
 #include "curling/match/CurlingScreen.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

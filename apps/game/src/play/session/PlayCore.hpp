@@ -1,8 +1,9 @@
 #pragma once
 
+#include <FieldFeature.hpp>
+
 #include <memory>
 
-#include "field/FieldFeature.hpp"
 #include "mode_options.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayContext.hpp"

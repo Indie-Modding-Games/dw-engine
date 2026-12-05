@@ -1,4 +1,6 @@
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -7,8 +9,6 @@
 #include "coop/snapshot/CoopSnapshot.hpp"
 #include "coop/snapshot/CoopSnapshotInterpolation.hpp"
 #include "coop/world/CoopWorld.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 // The co-op shared world's side that needs the scene: kept out of coop_world.cpp so its logic
 // tests against a bare field.

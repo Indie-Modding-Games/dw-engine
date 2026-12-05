@@ -12,8 +12,10 @@
 #include <CoreMessage.hpp>
 #include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
 #include <FieldNpcs.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
@@ -45,8 +47,6 @@
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

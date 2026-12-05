@@ -4,6 +4,7 @@
 #include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
 #include <GameMode.hpp>
+#include <GraphicsOptions.hpp>
 #include <SessionSlotNames.hpp>
 
 #include <algorithm>
@@ -13,7 +14,6 @@
 #include <ranges>
 #include <system_error>
 
-#include "core/display/GraphicsOptions.hpp"
 #include "core/ui/Messages.hpp"
 #include "software_mode.hpp"
 

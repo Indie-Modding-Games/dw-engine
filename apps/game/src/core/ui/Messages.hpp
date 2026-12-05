@@ -137,8 +137,6 @@ inline constexpr std::string_view SessionFailed = "game: session: {}";
 inline constexpr std::string_view SessionStarted = "game: new game, seed {}";
 inline constexpr std::string_view SessionLoaded = "game: loaded {}";
 inline constexpr std::string_view SessionNoSaves = "game: the game is not saved: {}";
-inline constexpr std::string_view NoGameClock = "field scene: no game clock";
-inline constexpr std::string_view NoPlayerClip = "field scene: the player has no clip {}";
 // The fishing (fishing_screen.cpp).
 inline constexpr std::string_view SeaSerpentScene =
     "fishing: the sea serpent landed with no story to play its scene";
@@ -236,19 +234,12 @@ inline constexpr std::string_view SaveWaitsForCare =
 // The partner's events and the debug evolve command (partner_events.cpp, game.cpp).
 // The map's index, the reason (death/death/DeathScene.cpp).
 inline constexpr std::string_view WakeMapNotEntered = "game: the wake map {} cannot be entered: {}";
-// The clip id, the model.
-inline constexpr std::string_view PartnerClipMissing =
-    "field: the partner's model {1} has no clip {0}; it plays its idle";
 inline constexpr std::string_view FighterNotShown =
     "battle: fighter {} is not shown: the field draws no NPC with script id {}";
-inline constexpr std::string_view FighterClipMissing =
-    "field: the fighter's model {1} has no battle clip {0}; it keeps the clip it plays";
 inline constexpr std::string_view ExitTimedOut =
     "battle: an NPC leaving after the battle is still on screen after {} s; the battle ends";
 inline constexpr std::string_view PartnerModelNotShown =
     "game: the partner cannot be drawn as {}: {}";
-inline constexpr std::string_view PartnerDrawnAs =
-    "game: {} has no model of its own; the partner is drawn as {}";
 inline constexpr std::string_view PartnerEventNotShown =
     "game: partner event {} (value {}) is not shown yet";
 inline constexpr std::string_view EvolveFailed = "game: evolve: {}";
@@ -257,26 +248,6 @@ inline constexpr std::string_view SaveMachineWaitsForCare =
     "game: the save machine opens once the care scene ends";
 inline constexpr std::string_view GymFailed = "game: gym: {}";
 inline constexpr std::string_view EvolveRefused = "game: evolve: the partner cannot become {} now";
-
-// A problem of a warp of the map entered (assets::warpIssueMessage): the field disables the warp,
-// or for a problem that leaves it working (assets::disablesWarp) only names it.
-inline constexpr std::string_view WarpDisabled = "game: {}; the warp is disabled";
-inline constexpr std::string_view WarpProblem = "game: {}";
-// The asset of a door model, DOOR\DOORnn.TMD (dwx asset_names.hpp).
-inline constexpr std::string_view DoorModelId = "model/door/door{:02}";
-inline constexpr std::string_view DoorModelMissing =
-    "[port:field-objects] loadDoors (map_object.c:355 loadStaticTMD): {}: {}; the object is not "
-    "drawn";
-inline constexpr std::string_view PropModelMissing =
-    "[port:field-objects] the model {} of the field's props: {}; they are not drawn";
-inline constexpr std::string_view SpriteCharactersMissing =
-    "field: no {}: the sprite characters stay sprites";
-inline constexpr std::string_view SpriteCharactersUnreadable =
-    "field: {}: {}; the sprite characters stay sprites";
-inline constexpr std::string_view SpriteCharacterModelMissing =
-    "field: the {} of map {} stays a sprite: {}";
-inline constexpr std::string_view SpriteCharacterClipMissing =
-    "field: the {} of map {} has no animation {}; it stands with its idle";
 
 // The options that change the rules (rule_options.hpp).
 inline constexpr std::string_view DifficultyNoLevels =

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <FieldFeature.hpp>
 #include <GameSession.hpp>
 #include <PoopAdapter.hpp>
 #include <PoopCareAdapter.hpp>
@@ -10,7 +11,6 @@
 
 #include <cstdint>
 
-#include "field/FieldFeature.hpp"
 #include "field_pile_share.hpp"
 
 namespace dwe::app {

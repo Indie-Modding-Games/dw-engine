@@ -20,7 +20,7 @@
 #include <tuple>
 #include <vector>
 
-#include "core/display/GraphicsOptions.hpp"
+#include "core/display/GraphicsChanger.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "pause_menu_ui.hpp"
 #include "save_indicator.hpp"

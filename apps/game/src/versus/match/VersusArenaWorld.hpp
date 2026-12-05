@@ -1,5 +1,6 @@
 #pragma once
 
+#include <FieldFeature.hpp>
 #include <GameClock.hpp>
 #include <SessionMusic.hpp>
 #include <SessionSound.hpp>
@@ -13,7 +14,6 @@
 #include <vector>
 
 #include "battle_scene_view.hpp"
-#include "field/FieldFeature.hpp"
 #include "tournament_match_screen.hpp"
 #include "versus/match/VersusArenaDesc.hpp"
 

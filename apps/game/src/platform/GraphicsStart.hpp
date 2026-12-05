@@ -11,7 +11,7 @@
 #include <optional>
 #include <string>
 
-#include "core/display/GraphicsOptions.hpp"
+#include "core/display/GraphicsChanger.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "options.hpp"
 #include "platform/AutoQuality.hpp"

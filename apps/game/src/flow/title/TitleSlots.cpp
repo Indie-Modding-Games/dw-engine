@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
 #include <MapTable.hpp>
 #include <NameKeys.hpp>
 #include <Ruleset.hpp>
@@ -19,7 +20,6 @@
 #include "battle_trigger.hpp"
 #include "common.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
 #include "flow/title/TitleDocuments.hpp"
 #include "session_start.hpp"
 

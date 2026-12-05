@@ -1,5 +1,6 @@
 #pragma once
 
+#include <FieldEffects.hpp>
 #include <RulesetRandom.hpp>
 
 #include <cstdint>
@@ -7,8 +8,6 @@
 #include <optional>
 #include <utility>
 #include <vector>
-
-#include "field/effects/FieldEffects.hpp"
 
 namespace dwe::app {
 

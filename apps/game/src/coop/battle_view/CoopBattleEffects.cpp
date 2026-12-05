@@ -1,6 +1,9 @@
 #include "coop/battle_view/CoopBattleEffects.hpp"
 
+#include <BattleClips.hpp>
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <ModelData.hpp>
 #include <VirtualFileSystem.hpp>
@@ -9,10 +12,7 @@
 #include <span>
 #include <utility>
 
-#include "battle_motion.hpp"
 #include "battle_scene_view.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

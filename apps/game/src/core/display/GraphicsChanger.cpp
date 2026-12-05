@@ -1,3 +1,7 @@
+#include "core/display/GraphicsChanger.hpp"
+
+#include <CoreLog.hpp>
+
 #include <algorithm>
 #include <array>
 #include <optional>
@@ -6,7 +10,7 @@
 #include <utility>
 #include <variant>
 
-#include "GraphicsOptions.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {
@@ -108,6 +112,71 @@ constexpr auto OptionRoutes = std::to_array<OptionRoute>({
 });
 
 } // namespace
+
+GraphicsKnobs unchosenKnobs(const UserSettings& settings) {
+  GraphicsKnobs knobs;
+  const auto unless = [&knobs](bool chosen, GraphicsKnob knob) {
+    knobs.set(knobIndex(knob), !chosen);
+  };
+  unless(settings.graphics.shadows.has_value(), GraphicsKnob::Shadows);
+  unless(settings.graphics.enhancedLighting.has_value(), GraphicsKnob::EnhancedLighting);
+  unless(settings.graphics.vividColors.has_value(), GraphicsKnob::VividColors);
+  unless(settings.graphics.sceneryQuality.has_value(), GraphicsKnob::SceneryQuality);
+  unless(settings.graphics.antialiasing.has_value(), GraphicsKnob::Antialiasing);
+  unless(settings.graphics.textureFilter.has_value(), GraphicsKnob::TextureFilter);
+  unless(settings.graphics.renderScale.has_value(), GraphicsKnob::RenderScale);
+  unless(settings.graphics.frameLimit.has_value(), GraphicsKnob::FrameLimit);
+  unless(settings.graphics.weather.has_value(), GraphicsKnob::Weather);
+  return knobs;
+}
+
+GraphicsOptions startGraphicsOptions(const UserSettings& settings) {
+  GraphicsOptions options;
+  if (settings.graphics.shadows) {
+    if (const auto mode = parseShadowMode(*settings.graphics.shadows)) {
+      options.shadows = *mode;
+    } else {
+      core::logWarning(messages::UnknownSavedShadows, *settings.graphics.shadows);
+    }
+  }
+  options.enhancedLighting = settings.graphics.enhancedLighting.value_or(true);
+  options.vividColors = settings.graphics.vividColors.value_or(true);
+  if (settings.graphics.sceneryQuality) {
+    if (const auto quality = parseSceneryQuality(*settings.graphics.sceneryQuality)) {
+      options.sceneryQuality = *quality;
+    } else {
+      core::logWarning(messages::UnknownSavedGraphicsValue, SceneryQualitySetting,
+                       *settings.graphics.sceneryQuality);
+    }
+  }
+  options.antialiasing = settings.graphics.antialiasing.value_or(true);
+  if (settings.graphics.textureFilter) {
+    if (const auto filter = parseTextureFilter(*settings.graphics.textureFilter)) {
+      options.textureFilter = *filter;
+    } else {
+      core::logWarning(messages::UnknownSavedGraphicsValue, TextureFilterSetting,
+                       *settings.graphics.textureFilter);
+    }
+  }
+  if (settings.graphics.renderScale) {
+    if (const auto scale = parseRenderScale(*settings.graphics.renderScale)) {
+      options.renderScale = *scale;
+    } else {
+      core::logWarning(messages::UnknownSavedGraphicsValue, RenderScaleSetting,
+                       *settings.graphics.renderScale);
+    }
+  }
+  if (settings.graphics.frameLimit) {
+    if (const auto limit = parseFrameLimit(*settings.graphics.frameLimit)) {
+      options.frameLimit = *limit;
+    } else {
+      core::logWarning(messages::UnknownSavedGraphicsValue, FrameLimitSetting,
+                       *settings.graphics.frameLimit);
+    }
+  }
+  options.autoQuality = settings.graphics.autoQuality.value_or(false);
+  return options;
+}
 
 GraphicsChanger::GraphicsChanger(UserSettings& settings,
                                  std::optional<std::filesystem::path> settingsFile,

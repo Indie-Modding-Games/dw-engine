@@ -1,9 +1,8 @@
 #include "care/field/CarePose.hpp"
 
 #include <Field.hpp>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 
 namespace dwe::app {
 

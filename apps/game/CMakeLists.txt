@@ -138,77 +138,10 @@ dwe_add_app_core(game_core
         src/evolution/scene/EvolutionBurst.cpp
         src/evolution/scene/EvolutionCamera.cpp
         src/evolution/scene/EvolutionCancel.cpp
-        src/evolution/scene/EvolutionEffects.cpp
-        src/evolution/scene/EvolutionPrims.cpp
-        src/field/effects/FieldEffects.cpp
-        src/field/effects/FieldEffectsDraw.cpp
-        src/field/weather/FieldMist.cpp
-        src/field/actors/FlameTexture.cpp
         src/evolution/scene/EvolutionScene.cpp
         src/evolution_notice.cpp
         src/scene_sounds.cpp
         src/field_hud.cpp
-        src/chibi_style.cpp
-        src/field/actors/ActorAnimation.cpp
-        src/field/actors/ActorFlames.cpp
-        src/field/actors/ActorPoses.cpp
-        src/field/actors/ClipSounds.cpp
-        src/field/actors/FieldActors.cpp
-        src/field/actors/FieldCast.cpp
-        src/field/actors/MapNpcActors.cpp
-        src/field/actors/PartnerFollowLook.cpp
-        src/field/actors/PartnerSceneClip.cpp
-        src/field/actors/PlayerSceneClip.cpp
-        src/field/actors/SpeciesModels.cpp
-        src/field/actors/SpriteStandIns.cpp
-        src/field/battle/BattleSpace.cpp
-        src/field/battle/BattleVisualModels.cpp
-        src/field/battle/BattleVisualPrims.cpp
-        src/field/battle/BattleVisuals.cpp
-        src/field/battle/EffectModels.cpp
-        src/field/battle/EffectPrims.cpp
-        src/field/battle/EffectSheets.cpp
-        src/field/battle/FieldBattle.cpp
-        src/field/battle/StageFighters.cpp
-        src/field/battle/FieldFighters.cpp
-        src/field/battle/FieldTechniques.cpp
-        src/field/battle/FighterViews.cpp
-        src/field/battle/StatusBillboards.cpp
-        src/field/battle/StatusModels.cpp
-        src/field/battle/TechniqueEffects.cpp
-        src/field/camera/FieldCamera.cpp
-        src/field/camera/FieldView.cpp
-        src/field/coop/CoopBodies.cpp
-        src/field/coop/CoopViews.cpp
-        src/field/coop/FieldCoop.cpp
-        src/field/effects/FieldFx.cpp
-        src/field/effects/FieldOverlays.cpp
-        src/field/effects/PartnerBody.cpp
-        src/field/effects/SceneImages.cpp
-        src/field/FieldFeature.cpp
-        src/field/light/CharacterShadows.cpp
-        src/field/light/FieldGraphics.cpp
-        src/field/light/FieldLook.cpp
-        src/field/light/TimeOfDayLight.cpp
-        src/field/map/FieldMaps.cpp
-        src/field/map/FieldProps.cpp
-        src/field/map/FieldSigns.cpp
-        src/field/map/MapEntry.cpp
-        src/field/map/FieldRules.cpp
-        src/field/map/MapObjectModels.cpp
-        src/field/map/MapPreviewer.cpp
-        src/field/scene/FieldAdapters.cpp
-        src/field/scene/FieldDrawers.cpp
-        src/field/scene/FieldParts.cpp
-        src/field/scene/FieldQueriesView.cpp
-        src/field/scene/FieldScene.cpp
-        src/field/scene/TextureImages.cpp
-        src/field/scene/FieldSceneUpdate.cpp
-        src/field/sprites/ItemSprites.cpp
-        src/field/sprites/StoryOverlay.cpp
-        src/field/weather/FieldMistLayer.cpp
-        src/field/weather/FieldSeasons.cpp
-        src/field/weather/FieldWeather.cpp
         src/first_run/DiscStep.cpp
         src/first_run/file_dialog.cpp
         src/first_run/FirstRunLanguage.cpp
@@ -244,10 +177,6 @@ dwe_add_app_core(game_core
         src/text_input_focus.cpp
         src/launcher_hand_off.cpp
         src/battle_effect_bodies.cpp
-        src/field/battle/BattleGlide.cpp
-        src/battle_motion.cpp
-        src/field/actors/SpriteCharacters.cpp
-        src/scene_prims.cpp
         src/frame_stats.cpp
         src/App.cpp
         src/core/audio/StuckAudioExit.cpp
@@ -258,13 +187,11 @@ dwe_add_app_core(game_core
         src/core/settings/CoopOptions.cpp
         src/core/settings/GameRuleOptions.cpp
         src/core/settings/SceneOptions.cpp
+        src/core/settings/ChibiModeChanger.cpp
         src/core/settings/SettingsApply.cpp
         src/core/ui/UiDocuments.cpp
         src/core/ui/UiShell.cpp
         src/debug/MapOverlay.cpp
-        src/field/camera/MapChangeView.cpp
-        src/field/SpeciesBox.cpp
-        src/field/input/MouseSteering.cpp
         src/flow/GameStarts.cpp
         src/flow/MovieFlow.cpp
         src/flow/NewGameFlow.cpp
@@ -317,7 +244,6 @@ dwe_add_app_core(game_core
         src/core/settings/VolumeSetting.cpp
         src/minimap_setting.cpp
         src/display_settings.cpp
-        src/core/display/GraphicsOptions.cpp
         src/core/display/GraphicsChanger.cpp
         src/core/display/GraphicsPresets.cpp
         src/software_mode.cpp
@@ -356,7 +282,6 @@ dwe_add_app_core(game_core
         src/player_registry.cpp
         src/partner_tab.cpp
         src/pause_box.cpp
-        src/place_command.cpp
         src/partner_set_command.cpp
         src/story_set_command.cpp
         src/story_state_json.cpp
@@ -502,7 +427,6 @@ dwe_add_app_core(game_core
         src/story/props/StoryMoodBubble.cpp
         src/boss_arrival_scene.cpp
         src/partner_walk_up.cpp
-        src/partner_clip_fallbacks.cpp
         src/partner/field/PraiseScoldCall.cpp
         src/rule_options.cpp
         src/care/feeding/FeedScene.cpp
@@ -538,12 +462,8 @@ dwe_add_app_core(game_core
         src/versus/match/VersusFlowTick.cpp
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
-        src/field/weather/WeatherDrift.cpp
-        src/field/weather/WeatherNoise.cpp
-        src/field/weather/WeatherParticles.cpp
-        src/field/weather/WeatherDrawer.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature species field_feature)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature species field_feature field_scene)
 
 dwe_add_app(game
     LAYER apps
@@ -552,7 +472,7 @@ dwe_add_app(game
     OUTPUT_NAME dwe-game
     ANDROID_ACTIVITY)
 
-dwe_add_shaders(dwe_game_core FILES shaders/test_scene.slang shaders/scene_prims.slang shaders/weather.slang
+dwe_add_shaders(dwe_game_core FILES shaders/test_scene.slang
                  shaders/movie_upscale.slang shaders/movie_sharpen.slang)
 
 # The first start's screen asks for the player's disc before the game's UI has any content to draw with, so it uses

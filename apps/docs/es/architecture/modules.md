@@ -19,7 +19,7 @@ abajo, nunca una de arriba. De abajo hacia arriba:
 | `session` | `packages/session` | La sesión de juego que une los sistemas | `rhi`, `platform`, `render` |
 | `presentation` | `packages/screens` | Los modelos de vista de las pantallas | `rhi`, `platform`, `render` |
 | `features` | `packages/features/<feature>` | La capa de aplicación de cada feature: su módulo, services, controllers, presenters y gateways, sobre su dominio en `packages/game/<feature>` | `rhi`, `platform` |
-| `apps` | `apps/*`, `packages/content` | Los programas; `apps/game` es una raíz de composición delgada que arma las features y las corre | |
+| `apps` | `apps/*`, `packages/content`, `packages/field_scene` | Los programas; `apps/game` es una raíz de composición delgada que arma las features y las corre; `packages/field_scene` dibuja el campo detrás de los puertos de `packages/features/field` | |
 
 Qué hacer cuando una regla te frena:
 

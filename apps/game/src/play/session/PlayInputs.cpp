@@ -2,6 +2,7 @@
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcSpawns.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
@@ -39,7 +40,6 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
-#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

@@ -2,6 +2,7 @@
 
 #include <CommandId.hpp>
 #include <CoreError.hpp>
+#include <FieldFeature.hpp>
 #include <InventoryUse.hpp>
 #include <ItemTable.hpp>
 #include <RouteTable.hpp>
@@ -9,8 +10,6 @@
 #include <cstdint>
 #include <optional>
 #include <span>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::game::partner {
 struct PartnerEvent;

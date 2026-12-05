@@ -6,7 +6,9 @@
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcSpawns.hpp>
+#include <FieldParts.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
 #include <RaiseTable.hpp>
@@ -42,8 +44,6 @@
 #include "coop/world/CoopContacts.hpp"
 #include "core/ui/Messages.hpp"
 #include "curling/match/CurlingScreen.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

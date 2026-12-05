@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ModeCatalog.hpp>
+#include <MouseSteering.hpp>
 
 #include <expected>
 #include <memory>
@@ -9,7 +10,6 @@
 #include "core/console/ConsoleCommands.hpp"
 #include "core/input/InputShell.hpp"
 #include "debug/MapOverlay.hpp"
-#include "field/input/MouseSteering.hpp"
 #include "flow/PlayFlow.hpp"
 #include "flow/TitleFlow.hpp"
 #include "loop/FrameClock.hpp"

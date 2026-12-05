@@ -1,5 +1,7 @@
 #include "play/session/PlaySettingRoutes.hpp"
 
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <SessionMusic.hpp>
 #include <Ui.hpp>
 
@@ -17,8 +19,6 @@
 #include "coop/trades/BulkTrades.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

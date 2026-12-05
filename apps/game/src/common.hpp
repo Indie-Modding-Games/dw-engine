@@ -25,11 +25,6 @@ inline constexpr std::string_view DigiBuddyDocument = "digibuddy";
 // The page the pause menu opens on when the game shows it ("options" for the pad's Select,
 // «Opciones en partida»); empty for its main page. Read by the menu's on_show.
 inline constexpr std::string_view MenuStartPageSetting = "pause_menu.start_page";
-// The UI settings the game publishes for the HUD on a map change: how much the fade takes away (0
-// to 1), and the text key of the name of the map it goes to while the original shows it (empty
-// otherwise).
-inline constexpr std::string_view ScreenFadeSetting = "screen_fade";
-inline constexpr std::string_view MapTitleKeySetting = "map_title_key";
 // Where the game keeps the player's own files (settings, saves), shared with dwe-sim
 // (content/user_data.hpp).
 using content::UserDataApplication;

@@ -1,13 +1,12 @@
 #pragma once
 
+#include <FieldFeature.hpp>
 #include <Fishing.hpp>
 #include <FishingLook.hpp>
+#include <ScenePrims.hpp>
 
 #include <optional>
 #include <vector>
-
-#include "field/FieldFeature.hpp"
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 

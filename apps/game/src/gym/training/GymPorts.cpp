@@ -1,6 +1,8 @@
 #include "GymPorts.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 
 #include <cmath>
@@ -8,8 +10,6 @@
 #include <variant>
 
 #include "GymRewards.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

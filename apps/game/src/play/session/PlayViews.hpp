@@ -1,5 +1,6 @@
 #pragma once
 
+#include <FieldParts.hpp>
 #include <RaiseTable.hpp>
 #include <ScreenSettings.hpp>
 #include <VirtualFileSystem.hpp>
@@ -11,7 +12,6 @@
 #include "battle_speed.hpp"
 #include "bug_report.hpp"
 #include "coop/lobby/CoopGuestReturn.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "gym/training/GymGate.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"

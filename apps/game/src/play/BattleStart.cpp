@@ -3,6 +3,8 @@
 #include <BattleCombatant.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 
 #include <glm/geometric.hpp>
@@ -18,8 +20,6 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

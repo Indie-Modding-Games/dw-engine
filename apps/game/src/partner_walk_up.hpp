@@ -1,8 +1,7 @@
 #pragma once
 
+#include <FieldFeature.hpp>
 #include <GameSession.hpp>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

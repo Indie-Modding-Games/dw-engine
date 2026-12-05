@@ -3,6 +3,7 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <GameSession.hpp>
 #include <ScreenSettings.hpp>
 #include <SessionFieldFacts.hpp>
@@ -21,7 +22,6 @@
 #include "chart_requirements.hpp"
 #include "common.hpp"
 #include "coop/trades/BulkTrades.hpp"
-#include "field/FieldFeature.hpp"
 #include "flow/options/NamingBox.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "partner/PartnerMenuController.hpp"

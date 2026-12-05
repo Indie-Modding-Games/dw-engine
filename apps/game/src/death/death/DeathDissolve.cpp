@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <FishingAdapter.hpp>
 #include <GameSession.hpp>
 #include <MapDocument.hpp>
@@ -8,7 +9,6 @@
 #include <cstddef>
 
 #include "death/death/DeathSteps.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/PlayEvents.hpp"
 
 namespace dwe::app {

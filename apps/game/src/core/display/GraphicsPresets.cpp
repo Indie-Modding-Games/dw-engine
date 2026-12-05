@@ -1,7 +1,7 @@
-#include "GraphicsOptions.hpp"
-
 #include <optional>
 #include <string_view>
+
+#include "core/display/GraphicsChanger.hpp"
 
 namespace dwe::app {
 

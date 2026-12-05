@@ -2,6 +2,7 @@
 #include <AssetsPak.hpp>
 #include <AssetsPartnerClips.hpp>
 #include <Battle.hpp>
+#include <BattleClips.hpp>
 #include <BattleSimulation.hpp>
 #include <BattleStrategies.hpp>
 #include <CharacterModel.hpp>
@@ -26,7 +27,6 @@
 #include <string>
 #include <utility>
 
-#include "battle_motion.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
 namespace {

@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <MapDocument.hpp>
 
@@ -8,7 +9,6 @@
 
 #include "core/ui/Messages.hpp"
 #include "death/death/DeathSteps.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

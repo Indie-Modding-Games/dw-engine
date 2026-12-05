@@ -1,5 +1,6 @@
 #include "play/session/PlayParts.hpp"
 
+#include <FieldFeature.hpp>
 #include <InventoryAdapter.hpp>
 
 #include <functional>
@@ -23,7 +24,6 @@
 #include "dev/tools/DevMenuScreen.hpp"
 #include "dev/tools/FreeExploration.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
-#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_hud.hpp"
 #include "field_story_props.hpp"

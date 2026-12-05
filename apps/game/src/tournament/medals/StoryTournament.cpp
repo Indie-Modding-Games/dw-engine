@@ -1,6 +1,7 @@
 #include "tournament/medals/StoryTournament.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 
 #include <cmath>
@@ -10,7 +11,6 @@
 
 #include "arena_view.hpp"
 #include "battle/BattlePoint.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

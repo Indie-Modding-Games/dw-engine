@@ -1,6 +1,7 @@
 #include "autotest/RunLog.hpp"
 
 #include <CoreLog.hpp>
+#include <MapShown.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -9,7 +10,6 @@
 #include <utility>
 
 #include "common.hpp"
-#include "field/scene/MapShown.hpp"
 
 namespace dwe::app {
 namespace {

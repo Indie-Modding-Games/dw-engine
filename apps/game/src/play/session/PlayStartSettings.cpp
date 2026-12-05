@@ -1,6 +1,8 @@
 #include "play/session/PlayStartSettings.hpp"
 
 #include <DebugUi.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <SessionFieldFacts.hpp>
 #include <SessionMapHeadLines.hpp>
@@ -26,8 +28,6 @@
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"

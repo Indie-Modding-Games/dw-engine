@@ -2,7 +2,9 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <PlaceCommand.hpp>
 #include <ScriptVm.hpp>
+#include <SpriteCharacters.hpp>
 #include <StoryAdapter.hpp>
 
 #include <cstddef>
@@ -18,13 +20,11 @@
 #include "battle_trigger.hpp"
 #include "care_commands.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/actors/SpriteCharacters.hpp"
 #include "gym/training/GymScreen.hpp"
 #include "inventory/field_items/FieldItemsScreen.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "partner_events.hpp"
 #include "partner_set_command.hpp"
-#include "place_command.hpp"
 #include "play/session/PlaySettings.hpp"
 #include "save/machine/SaveMachine.hpp"
 #include "save_command.hpp"

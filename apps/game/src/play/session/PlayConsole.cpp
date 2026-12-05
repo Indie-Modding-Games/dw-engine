@@ -8,9 +8,12 @@
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
+#include <PlaceCommand.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
 #include <StoryAdapter.hpp>
@@ -46,8 +49,6 @@
 #include "core/ui/Messages.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "dev/tools/FreeExploration.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -58,7 +59,6 @@
 #include "partner/PartnerMenuController.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "partner_set_command.hpp"
-#include "place_command.hpp"
 #include "play/BattleStart.hpp"
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"

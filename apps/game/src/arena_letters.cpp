@@ -1,6 +1,7 @@
 #include "arena_letters.hpp"
 
 #include <AssetId.hpp>
+#include <FieldParts.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/mat3x3.hpp>
@@ -13,7 +14,6 @@
 #include <vector>
 
 #include "arena_view.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

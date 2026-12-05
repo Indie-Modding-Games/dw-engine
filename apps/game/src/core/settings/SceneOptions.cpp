@@ -1,9 +1,9 @@
 #include "core/settings/SceneOptions.hpp"
 
-#include <string>
+#include <FieldParts.hpp>
+#include <MouseSteering.hpp>
 
-#include "field/input/MouseSteering.hpp"
-#include "field/scene/FieldParts.hpp"
+#include <string>
 
 namespace dwe::app {
 

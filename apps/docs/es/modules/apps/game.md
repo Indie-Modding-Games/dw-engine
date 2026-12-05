@@ -2112,7 +2112,7 @@ Mejoras opcionales que no cambian ninguna regla, ni la colisión, ni la geometr�
 encendidas por defecto, como las demás mejoras que no tocan reglas. Se cambian en las opciones del menú de pausa
 (filas «Sombras», «Luz mejorada», «Colores vivos») y en las del título con el aspecto original, se aplican al momento
 y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`; `GraphicsChanger`,
-`apps/game/src/core/display/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (y las de
+`packages/field_scene/src/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (y las de
 [nitidez](#escenarios-en-alta-definición): `scenery=`, `aa=`, `textures=`) las cambia solo para esa ejecución (capturas y rutas, que no leen los ajustes). `FieldFeature` las aplica en
 `field/light/FieldGraphics.cpp`; cómo se dibujan: [render.md](../../architecture/render.md#paso-de-luz-y-color).
 
