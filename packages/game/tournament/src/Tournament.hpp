@@ -37,6 +37,28 @@ struct LevelScale {
   std::int32_t divide = 1;
 };
 
+// A rival's moves: of the species' first `slots`, the techniques (not the finishers, moves
+// `finishers[0]` to `finishers[1] - 1`) whose MP cost times `mpCostFactor` its MP over `mpDivisor`
+// pays.
+struct RivalMoves {
+  std::int32_t slots = 0;
+  std::array<std::int32_t, 2> finishers{};
+  std::int32_t mpCostFactor = 1;
+  std::int32_t mpDivisor = 1;
+  // How much a rival likes each equipped slot (STD_tickEnemyAI: 30, 30, 30, 0).
+  std::array<std::int32_t, 4> priorities{};
+};
+
+// A rival's stats: base +- `spread` percent, HP and MP `vitalityFactor` times that, scaled by
+// level, at most `cap` and `vitalityCap`.
+struct RivalStats {
+  std::int32_t spread = 0;
+  std::int32_t vitalityFactor = 1;
+  std::int32_t cap = 0;
+  std::int32_t vitalityCap = 0;
+  std::vector<LevelScale> levels;
+};
+
 struct TournamentRules {
   // The story values a tournament reads and writes: the cup entered (pstat 3), the wins it ends
   // with (pstat 255), the registration (trigger 37), a cup won (trigger 15 + cup) and the
@@ -59,24 +81,10 @@ struct TournamentRules {
   // partner gets back after each match (STD_deinitializeCombat: a fifth).
   std::int32_t timeLimit = 0;
   std::int32_t recoveryDivisor = 1;
-  // A rival's stats: base +- spread percent, HP and MP `vitalityFactor` times that, scaled by
-  // level, at most `statCap` and `vitalityCap`.
-  std::int32_t statSpread = 0;
-  std::int32_t vitalityFactor = 1;
-  std::int32_t statCap = 0;
-  std::int32_t vitalityCap = 0;
-  std::vector<LevelScale> levels;
+  RivalStats stats;
   // The level of the win chances' first row and column (STD_WIN_CHANCES[level - 3]).
   std::int32_t firstLevel = 0;
-  // A rival's moves: of the species' first `moveSlots`, the techniques (not the finishers, moves
-  // `finishers[0]` to `finishers[1] - 1`) whose MP cost times `mpCostFactor` its MP over
-  // `mpDivisor` pays.
-  std::int32_t moveSlots = 0;
-  std::array<std::int32_t, 2> finishers{};
-  std::int32_t mpCostFactor = 1;
-  std::int32_t mpDivisor = 1;
-  // How much a rival likes each equipped slot (STD_tickEnemyAI: 30, 30, 30, 0).
-  std::array<std::int32_t, 4> movePriorities{};
+  RivalMoves moves;
 
   // data/stadium (the executable's STD tables): the rivals' base stat by cup and the chance in
   // percent that a fighter of a level beats one of another (row: the first's level).

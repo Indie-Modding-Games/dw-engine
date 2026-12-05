@@ -322,7 +322,7 @@ core::Result<BattleRequest> TournamentAdapter::matchRequest(GameSession& session
       enemy.moves.at(place) = row->moves.at(*slot);
     }
   }
-  enemy.movePriorities = rules_->movePriorities;
+  enemy.movePriorities = rules_->moves.priorities;
   enemy.focusesPartner = true;
   enemy.position = rival;
   BattleRequest request;
