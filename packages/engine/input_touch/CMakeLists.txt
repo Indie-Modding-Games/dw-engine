@@ -7,6 +7,8 @@ dwe_add_module(input_touch
         src/controls/IdleFade.cpp
         src/controls/TouchMenuActionButtons.cpp
         src/controls/TouchControls.cpp
+        src/controls/TouchLayout.cpp
+        src/controls/TouchPresses.cpp
         src/controls/touch_layout.cpp
         src/controls/VirtualStick.cpp
         src/ds/TouchDsFormat.cpp

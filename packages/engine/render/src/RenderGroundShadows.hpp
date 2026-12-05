@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreMath.hpp>
-#include <MapRenderer.hpp>
+#include <MapBillboards.hpp>
 #include <RenderSceneLight.hpp>
 
 #include <cstddef>
@@ -16,7 +16,7 @@ struct ShadowCaster {
   float radius = 0.0F;
 };
 
-// The round spot the shadows are drawn with: a billboard texture (MapRenderer::addBillboardTexture,
+// The round spot the shadows are drawn with: a billboard texture (MapBillboards::addTexture,
 // ETCDAT/SPOT256.TIM) and its rectangle in texels.
 struct ShadowSpot {
   std::size_t texture = 0;

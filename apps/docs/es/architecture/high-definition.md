@@ -108,7 +108,7 @@ un pre-escalado de índices no añade nada que el filtro no haga ya y gastaría 
 **El filtro (`sampleSmooth`).** Por cada píxel de la ventana:
 
 1. Lee 12 texels alrededor del punto (el 4 × 4 sin las esquinas) en colores: el fondo llega como una textura RGBA con
-   la paleta que se ve ahora (`MapRenderer::resolveBackgroundColors`, que la rehace en la CPU solo cuando la paleta
+   la paleta que se ve ahora (`MapResolvedColors::resolve`, que la rehace en la CPU solo cuando la paleta
    cambia: al cambiar de variante y en cada uno de los cinco escalones del fundido), así que cada texel es una lectura.
    Los sprites que siguen la hora (`clut` −1) se resuelven igual; los demás sprites ya son colores.
 2. Con los gradientes de luma de los cuatro texels centrales (diferencias centrales) forma un tensor de estructura,
@@ -156,7 +156,7 @@ walk») anda por una sala contra una pared, sobre un disparador y a un salto con
 tick da lo mismo: posiciones, giro, compañero, disparadores, cambio de mapa, dónde la cámara pone al jugador y qué
 elige un clic ahí.
 
-**El pase del fondo.** Con la opción encendida, `MapRenderer::hdSceneryScene` da un pase previo
+**El pase del fondo.** Con la opción encendida, `MapHdScenery::scene` da un pase previo
 (`FrameDesc::textureScenes`) que guarda el fondo filtrado en una textura del tamaño de la ventana, sin sombrear y con
 la clase de cada píxel en el alfa. El fondo (`SamplingScreen`) y los recortes (`SamplingCutoutScreen`) la leen con una
 sola lectura por píxel, así que un recorte ya no repite el filtro. La textura no se filtra entera cada frame: guarda el

@@ -1,7 +1,6 @@
 #include "autotest/RunLog.hpp"
 
 #include <CoreLog.hpp>
-#include <RhiDevice.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -20,11 +19,11 @@ constexpr int PartialExitCode = 2;
 
 // The failure of the whole run, the validation layer's messages and the log's [error] lines
 // included; empty when it passed.
-std::string runFailure(const std::optional<std::string>& result, bool validationActive,
-                       std::uint64_t errors) {
+std::string runFailure(const std::optional<std::string>& result,
+                       std::optional<std::uint64_t> validationMessages, std::uint64_t errors) {
   std::string failure = result.value_or("the run stopped before its end");
-  if (validationActive) {
-    const std::uint64_t messages = rhi::Device::validationMessageCount();
+  if (validationMessages) {
+    const std::uint64_t messages = *validationMessages;
     core::logInfo("autotest: validation layer on, {} messages", messages);
     if (messages > 0 && failure.empty()) {
       failure = std::format("the validation layer reported {} messages", messages);
@@ -89,9 +88,10 @@ void RunLog::summarize(const AutotestRoute& route, const FrameStats& stats) cons
   core::logInfo("autotest: frame times, steady: {}", FrameStats::describe(stats.steady()));
 }
 
-int RunLog::verdict(std::span<const std::string> skipKinds, bool validationActive) const {
+int RunLog::verdict(std::span<const std::string> skipKinds,
+                    std::optional<std::uint64_t> validationMessages) const {
   const std::string failure =
-      runFailure(result_, validationActive, errors_->load(std::memory_order_relaxed));
+      runFailure(result_, validationMessages, errors_->load(std::memory_order_relaxed));
   if (!failure.empty()) {
     core::logError("autotest: FAIL: {}", failure);
     return EXIT_FAILURE;

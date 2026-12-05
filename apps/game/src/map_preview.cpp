@@ -137,7 +137,8 @@ void MapPreview::handle(const platform::Event& event) {
 void MapPreview::tick(const input::InputState& input, double seconds) {
   for (std::size_t time = 0; time < TimeActions.size(); ++time) {
     if (input.wasPressed(TimeActions[time])) {
-      map_->setVariant(scene_.backgroundVariant(static_cast<render::TimeOfDay>(time), fixedTime_));
+      map_->colors().setVariant(
+          scene_.backgroundVariant(static_cast<render::TimeOfDay>(time), fixedTime_));
     }
   }
   if (input.wasPressed("debug_next_map")) {
@@ -173,7 +174,7 @@ void MapPreview::update(double frameSeconds) {
   }
   map_->update(frameSeconds, frameSeconds, focus_);
   const std::array markers{render::MapMarker{.feet = focus_}};
-  map_->setMarkers(markers);
+  map_->billboards().setMarkers(markers);
 }
 
 } // namespace dwe::app

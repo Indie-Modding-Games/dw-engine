@@ -1,14 +1,25 @@
 # input_keyboard_mouse
 
-The keyboard and the mouse: the keys and mouse buttons held and the pointer.
+The keyboard and the mouse: the keys and mouse buttons held and the pointer. Depends on `core`, `platform` (`systems`
+layer, target `dwe::input_keyboard_mouse`). Documentation:
+[modules/engine/input_keyboard_mouse](https://indie-modding-games.github.io/dw-engine/modules/engine/input_keyboard_mouse).
 
-- Folder: `packages/engine/input_keyboard_mouse`; CMake targets: `dwe::input_keyboard_mouse` (`systems` layer).
-- Depends on: `core`, `platform`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/input_keyboard_mouse](https://indie-modding-games.github.io/dw-engine/modules/engine/input_keyboard_mouse).
+## Public files
 
-Build and test only this package:
+- `KeyBinding.hpp`: a key bound to an action
+- `KeyboardMouse.hpp`: `KeyboardMouse`, the keys and mouse buttons held and the pointer
+- `MouseBinding.hpp`: a mouse button bound to an action
+
+## Diagram
+
+```mermaid
+graph LR
+  InputState -->|keys, buttons, pointer| KeyboardMouse
+  ActionMap --> KeyBinding
+  ActionMap --> MouseBinding
+```
+
+## Build
 
 ```sh
 packages/tooling/dev.sh build --filter input_keyboard_mouse

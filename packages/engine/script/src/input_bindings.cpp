@@ -22,10 +22,11 @@ void ScriptVm::bindInput(const input::InputState& input) {
     return std::make_tuple(direction.x, direction.y);
   };
   api["device"] = [state]() -> std::string {
-    return state->lastDevice() == input::DeviceKind::Gamepad ? "gamepad" : "keyboard_mouse";
+    return state->devices().lastDevice() == input::DeviceKind::Gamepad ? "gamepad"
+                                                                       : "keyboard_mouse";
   };
   api["gamepad_family"] = [state]() {
-    return std::string{input::gamepad::familyInfo(state->lastGamepadFamily()).id};
+    return std::string{input::gamepad::familyInfo(state->devices().lastGamepadFamily()).id};
   };
 }
 

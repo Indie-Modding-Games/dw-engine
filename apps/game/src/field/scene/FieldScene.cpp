@@ -65,7 +65,7 @@ core::Result<void> makeRenderers(FieldCore& core, FieldParts& parts, render::Ren
   if (auto made = take(core.models, render::ModelRenderer::create(renderer)); !made) {
     return made;
   }
-  core.mapRenderer->setUpscaleCache(desc.upscaleCache);
+  core.mapRenderer->scenery().setUpscaleCache(desc.upscaleCache);
   core.models->setUpscaleCache(desc.upscaleCache);
   // Characters load mid-tick too (the NPCs a map or a script brings in, an evolution): their
   // textures are upscaled in the background, smooth until then, like the map's background, so no
@@ -269,7 +269,7 @@ void FieldScene::finishTick() {
 void FieldScene::setStage(const FieldStage& stage) {
   const bool relight = stage.lighting.has_value() || core_.stage.lighting.has_value();
   core_.stage = stage;
-  core_.mapRenderer->setStageCamera(core_.stage.view);
+  core_.mapRenderer->view().setStageCamera(core_.stage.view);
   if (relight) {
     parts_->look.timeOfDayLight.applyLighting();
   }

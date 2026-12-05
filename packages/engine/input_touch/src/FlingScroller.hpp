@@ -36,11 +36,16 @@ private:
 
   FlingTuning tuning_;
   State state_ = State::Idle;
-  DragPoint start_;
-  float startOffset_ = 0.0F;
-  float lastAlong_ = 0.0F;
-  double lastScrollAt_ = 0.0;
-  double lastMoveAt_ = 0.0;
+  // Where the press started and when the finger last moved and scrolled.
+  struct Drag {
+    DragPoint start;
+    float startOffset = 0.0F;
+    float lastAlong = 0.0F;
+    double lastScrollAt = 0.0;
+    double lastMoveAt = 0.0;
+  };
+
+  Drag drag_;
   float velocity_ = 0.0F;
 };
 

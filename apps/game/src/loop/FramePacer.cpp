@@ -31,7 +31,7 @@ void FramePacer::keepPipelines() {
   }
   pipelineCacheSaveLeft_ -= std::clamp(state_.frameSeconds, 0.0, MaxFrameSeconds);
   if (pipelineCacheSaveLeft_ <= 0.0) {
-    deps_.shell.device().savePipelineCache();
+    rhi::savePipelineCache(deps_.shell.device());
   }
 }
 

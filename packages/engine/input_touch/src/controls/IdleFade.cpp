@@ -6,13 +6,14 @@
 
 namespace dwe::input::touch {
 
-float IdleFade::frame(std::uint64_t nowMs, bool touched) {
+float IdleFade::frame(std::uint64_t nowMs, bool held) {
   const float seconds =
       lastFrameMs_ == 0 ? 0.0F : static_cast<float>(nowMs - lastFrameMs_) / MillisecondsPerSecond;
   lastFrameMs_ = nowMs;
-  if (touched) {
+  if (touched_ || held) {
     lastTouchMs_ = nowMs;
   }
+  touched_ = false;
   return seconds;
 }
 

@@ -24,7 +24,8 @@ core::Result<std::unique_ptr<PartnerPortrait>> PartnerPortrait::create(render::R
   // the background, smooth until then, so the frame never waits for them (#325).
   (*models)->setUpscaleInBackground(true);
   // Drawn at the window's size, not the original's: the page shows it up to the window's height.
-  auto texture = renderer.createScreenSceneTexture({.width = ScreenWidth, .height = ScreenHeight});
+  auto texture =
+      renderer.sceneTextures().createScreen({.width = ScreenWidth, .height = ScreenHeight});
   if (!texture)
     return std::unexpected{texture.error()};
   return std::unique_ptr<PartnerPortrait>{

@@ -27,7 +27,7 @@ The only module that talks to Vulkan: 1.3 at least, 1.4 when the driver has it
 - `CommandList`: recording of a frame (passes, image uploads, pipelines, viewport, scissor clipped to the target,
   push constants, buffers, draws).
 - `Texture`: uploads to the GPU an image with its mipmap chain, in 8-bit RGBA or in BC7 (today, the overlay's asset
-  viewer); `Device::supportsBc7` says whether the GPU samples BC7.
+  viewer); `rhi::supportsBc7(device)` says whether the GPU samples BC7.
 
 **Vulkan path** (`vulkan_path.hpp`). `Device::create` picks one of three paths and logs it with the versions it saw,
 for example `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader 1.4.341)`:
@@ -52,7 +52,7 @@ for example `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader
 - **Vulkan 1.2 compatible**: `--compatible`, or the fallback below. The instance asks for 1.2, so every GPU, a 1.4 one
   too, runs as a 1.2 one: the drivers and the validation layer see exactly what an old card would. Dynamic rendering
   and synchronization2 come from their extensions, and their entry points (`vkCmdBeginRenderingKHR`,
-  `vkCmdPipelineBarrier2KHR`, `vkQueueSubmit2KHR`...) are loaded with `vkGetDeviceProcAddr` (`vulkan_calls.hpp`): a
+  `vkCmdPipelineBarrier2KHR`, `vkQueueSubmit2KHR`...) are loaded with `vkGetDeviceProcAddr` (`Sync2Calls`, owned by the device): a
   strict driver gives no core 1.3 entry point to a 1.2 device. Mip chains are blitted with the 1.0 `vkCmdBlitImage`,
   which every path has.
 

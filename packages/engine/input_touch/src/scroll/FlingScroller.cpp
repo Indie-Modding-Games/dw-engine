@@ -7,11 +7,11 @@ namespace dwe::input::touch {
 
 void FlingScroller::press(const ScrollTarget& target, DragPoint at, double now) {
   state_ = State::Pressed;
-  start_ = at;
-  startOffset_ = target.offset();
-  lastAlong_ = at.along;
-  lastScrollAt_ = now;
-  lastMoveAt_ = now;
+  drag_ = {.start = at,
+           .startOffset = target.offset(),
+           .lastAlong = at.along,
+           .lastScrollAt = now,
+           .lastMoveAt = now};
   velocity_ = 0.0F;
 }
 
@@ -22,18 +22,18 @@ DragStep FlingScroller::move(ScrollTarget& target, DragPoint at, double now) {
   DragStep step = DragStep::Continued;
   if (state_ == State::Pressed) {
     if (!passedThreshold(at)) {
-      lastMoveAt_ = now;
+      drag_.lastMoveAt = now;
       return DragStep::None;
     }
     state_ = State::Dragging;
     step = DragStep::Started;
   }
-  const float fingerDelta = at.along - lastAlong_;
+  const float fingerDelta = at.along - drag_.lastAlong;
   target.scrollTo(dragTarget(target, fingerDelta, at));
   sampleSpeed(fingerDelta, now);
-  lastAlong_ = at.along;
-  lastScrollAt_ = now;
-  lastMoveAt_ = now;
+  drag_.lastAlong = at.along;
+  drag_.lastScrollAt = now;
+  drag_.lastMoveAt = now;
   return step;
 }
 
@@ -41,7 +41,7 @@ void FlingScroller::release(double now) {
   if (!pressed()) {
     return;
   }
-  const auto resting = static_cast<float>(now - lastScrollAt_);
+  const auto resting = static_cast<float>(now - drag_.lastScrollAt);
   if (dragging() && resting < tuning_.maxRestSeconds &&
       std::abs(velocity_) >= tuning_.minFlingSpeed) {
     velocity_ = std::clamp(velocity_, -tuning_.maxFlingSpeed, tuning_.maxFlingSpeed);
@@ -78,14 +78,15 @@ void FlingScroller::stop() {
 }
 
 bool FlingScroller::passedThreshold(DragPoint at) const {
-  const float along = std::abs(at.along - start_.along);
-  const float across = std::abs(at.across - start_.across);
+  const float along = std::abs(at.along - drag_.start.along);
+  const float across = std::abs(at.across - drag_.start.across);
   return along >= tuning_.dragThreshold && along >= across;
 }
 
 void FlingScroller::sampleSpeed(float fingerDelta, double now) {
   const double since =
-      now - (tuning_.speedWindow == SpeedWindow::SinceLastScroll ? lastScrollAt_ : lastMoveAt_);
+      now -
+      (tuning_.speedWindow == SpeedWindow::SinceLastScroll ? drag_.lastScrollAt : drag_.lastMoveAt);
   const float seconds = std::max(static_cast<float>(since), tuning_.minSampleSeconds);
   if (seconds <= 0.0F) {
     return;
@@ -97,7 +98,7 @@ void FlingScroller::sampleSpeed(float fingerDelta, double now) {
 
 float FlingScroller::dragTarget(const ScrollTarget& target, float fingerDelta, DragPoint at) const {
   const float wanted = tuning_.anchor == DragAnchor::Press
-                           ? startOffset_ - (at.along - start_.along)
+                           ? drag_.startOffset - (at.along - drag_.start.along)
                            : target.offset() - fingerDelta;
   return std::clamp(wanted, 0.0F, std::max(target.maxOffset(), 0.0F));
 }

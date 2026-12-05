@@ -147,29 +147,34 @@ public:
   // The next JSON object the other peer relayed, if any.
   std::optional<std::string> receive();
   // The host's room code, once the server made the room.
-  [[nodiscard]] const std::string& roomCode() const { return code_; }
+  [[nodiscard]] const std::string& roomCode() const { return room_.code; }
   // Both peers are in the room (for the host, a guest arrived; for the guest, it got in).
-  [[nodiscard]] bool paired() const { return paired_; }
+  [[nodiscard]] bool paired() const { return room_.paired; }
   // Why the room cannot go on, if it cannot.
-  [[nodiscard]] const std::optional<PeerFailure>& failure() const { return failure_; }
+  [[nodiscard]] const std::optional<PeerFailure>& failure() const { return room_.failure; }
   [[nodiscard]] bool finished() const { return finished_; }
   // A public room's token, for its host's state notices (with `room`); empty otherwise.
-  [[nodiscard]] const std::string& roomToken() const { return token_; }
+  [[nodiscard]] const std::string& roomToken() const { return room_.token; }
   // The relay servers the server handed out with `room` or `joined` (none without TURN).
-  [[nodiscard]] const std::vector<IceServer>& iceServers() const { return iceServers_; }
+  [[nodiscard]] const std::vector<IceServer>& iceServers() const { return room_.iceServers; }
 
 private:
+  // What the server told about the room.
+  struct Room {
+    std::string code;
+    std::string token;
+    std::vector<IceServer> iceServers;
+    bool paired = false;
+    std::optional<PeerFailure> failure;
+  };
+
   void take(std::string_view text);
   void fail(PeerFailure failure);
 
   std::unique_ptr<SignalSocket> socket_;
-  std::string code_;
-  std::string token_;
-  std::vector<IceServer> iceServers_;
+  Room room_;
   bool opened_ = false;
-  bool paired_ = false;
   bool finished_ = false;
-  std::optional<PeerFailure> failure_;
   std::deque<std::string> inbox_;
   std::optional<std::string> pendingSeats_;
 };

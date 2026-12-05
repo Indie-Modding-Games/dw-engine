@@ -210,8 +210,9 @@ TEST_CASE(
   CHECK(room.phase() == RoomPhase::Closed);
   CHECK(server.notices ==
         std::vector<std::string>{"K7Q2 ready", "K7Q2 connected", "K7Q2 playing", "K7Q2 closed"});
-  CHECK(room.sentNotices() == std::deque<std::string>{"ready", "connected", "playing", "closed"});
-  CHECK(room.noticeError().empty());
+  CHECK(room.notices().sent() ==
+        std::deque<std::string>{"ready", "connected", "playing", "closed"});
+  CHECK(room.notices().error().empty());
   CHECK_FALSE(room.noticesPending());
   // Closed is the end: nothing moves it again.
   link.found = true;
@@ -250,14 +251,14 @@ TEST_CASE(
   forged.observe(link);
   forged.markReady(true);
   CHECK(forged.phase() == RoomPhase::Ready);
-  CHECK(forged.noticeError() == "bad-token");
+  CHECK(forged.notices().error() == "bad-token");
   CHECK(server.notices.empty());
 
   // An unreachable server: the notice is lost, the room goes on.
   server.reachable = false;
   forged.markPlaying();
   CHECK(forged.phase() == RoomPhase::Playing);
-  CHECK(forged.noticeError() == "unreachable");
+  CHECK(forged.notices().error() == "unreachable");
   server.reachable = true;
 
   // A private room has no token: its phases are its own.
@@ -294,7 +295,7 @@ TEST_CASE(
                        .open = openerOf(server)}};
   waiting.observe(open);
   waiting.close();
-  CHECK(waiting.sentNotices().empty());
+  CHECK(waiting.notices().sent().empty());
   CHECK(roomPhaseName(RoomPhase::Ready) == "ready");
 }
 
@@ -354,7 +355,7 @@ TEST_CASE("a public room's host repeats its state every minute while the room la
   for (int minute = 0; minute <= 5; ++minute) {
     oldRoom.poll(RoomRefreshEvery * minute);
   }
-  CHECK(oldRoom.noticeError() == "bad-state");
+  CHECK(oldRoom.notices().error() == "bad-state");
   CHECK(older.notices.empty());
   oldRoom.markReady(true);
   oldRoom.poll(RoomRefreshEvery * 6);
@@ -387,8 +388,8 @@ TEST_CASE("a private room of more than two seats has a token for its seats but t
   room.close();
   room.poll(RoomRefreshEvery * 4);
   CHECK(server.notices.empty());
-  CHECK(room.sentNotices().empty());
-  CHECK(room.noticeError().empty());
+  CHECK(room.notices().sent().empty());
+  CHECK(room.notices().error().empty());
   CHECK(server.opened.size() == opened);
 }
 

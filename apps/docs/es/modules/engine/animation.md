@@ -132,7 +132,7 @@ un poco hasta que no. Las matrices de la lógica (`AnimationPlayer::jointMatrice
 
 Coste: una pasada más por los nodos y, por fotograma, los puntos de apoyo de las piernas (entre 86 y 296, sin
 repetir) de cada modelo; con la compilación de depuración, el avance de la animación tarda una vez y media más.
-Pruebas aisladas en `tests/chibi_tests.cpp`: modelos de cajas hechos en la prueba (un humanoide alto y delgado y un
+Pruebas aisladas en `tests/Chibi*Tests.cpp`: modelos de cajas hechos en la prueba (un humanoide alto y delgado y un
 cuadrúpedo de patas largas entran en el rango sin despegar los pies del suelo; uno ya chibi queda igual bit a bit
 durante un paso), los bordes del detector, el perfil escrito y leído de nuevo y, con el contenido extraído, el perfil
 del disco y que ningún original cambia.

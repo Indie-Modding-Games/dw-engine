@@ -105,10 +105,10 @@ MenuTick::MenuState MenuTick::menuState() {
   // first; with the menu open it switches it to the options page (or closes it when Select
   // opened it there); over another menu or where the menu is held it does nothing.
   // Select and Start held together ask for a bug report (ReportChord).
-  const input::touch::ReportChordStep chord =
-      reportChord_.tick(!menuHeld && deps_.input.lastDevice() == input::DeviceKind::Gamepad,
-                        deps_.input.wasPressed("settings"), deps_.input.wasPressed("pause"),
-                        deps_.input.isDown("settings"), deps_.input.isDown("pause"), TickSeconds);
+  const input::touch::ReportChordStep chord = reportChord_.tick(
+      !menuHeld && deps_.input.devices().lastDevice() == input::DeviceKind::Gamepad,
+      deps_.input.wasPressed("settings"), deps_.input.wasPressed("pause"),
+      deps_.input.isDown("settings"), deps_.input.isDown("pause"), TickSeconds);
   if (chord.report) {
     state_.reportAsked = true;
     deps_.menuSounds.play(ui::UiCue::Confirm);

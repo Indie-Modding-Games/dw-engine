@@ -156,9 +156,9 @@ render::TextureId TouchControlsDrawer::icon(TouchIcon which) const {
 TouchIcon TouchControlsDrawer::iconOf(const Control& control) const {
   switch (control.kind) {
   case ControlKind::Hub:
-    return controls_->careShown() || controls_->action() == TouchAction::Praise
+    return controls_->scene().careShown || controls_->scene().action == TouchAction::Praise
                ? TouchIcon::Player
-               : actionIcon(controls_->action());
+               : actionIcon(controls_->scene().action);
   case ControlKind::FightBag:
     return TouchIcon::Items;
   case ControlKind::FanItem:
@@ -166,7 +166,7 @@ TouchIcon TouchControlsDrawer::iconOf(const Control& control) const {
   case ControlKind::Back:
     return TouchIcon::Back;
   default:
-    return actionIcon(controls_->action());
+    return actionIcon(controls_->scene().action);
   }
 }
 
@@ -190,7 +190,7 @@ void TouchControlsDrawer::drawMenuAction(const Control& control, float opacity) 
   put(center, control.size * scale, glyphs_.disc, {1.0F, 1.0F, 1.0F, 0.16F + (0.3F * control.glow)},
       opacity);
   put(center, control.size * scale, glyphs_.ring, {1.0F, 1.0F, 1.0F, 0.45F}, opacity);
-  const GamepadButton button = controls_->menuActions()[control.slot];
+  const GamepadButton button = controls_->scene().menuActions[control.slot];
   const glm::vec2 inner = control.size * scale * 0.62F;
   if (button == GamepadButton::West && hasIcons_) {
     put(center, inner * 1.2F, icon(TouchIcon::Player), {1.0F, 1.0F, 1.0F, 0.92F}, opacity);
@@ -222,8 +222,9 @@ void TouchControlsDrawer::drawRound(const Control& control, float opacity) {
 
 void TouchControlsDrawer::drawPills(float opacity) {
   for (const PillLook& look : Pills) {
-    const auto control = std::ranges::find(controls_->controls(), look.kind, &Control::kind);
-    if (control == controls_->controls().end() || !controls_->active(*control)) {
+    const auto control =
+        std::ranges::find(controls_->frame().controls(), look.kind, &Control::kind);
+    if (control == controls_->frame().controls().end() || !controls_->active(*control)) {
       continue;
     }
     const float scale = 1.0F - (0.06F * control->glow);
@@ -257,7 +258,7 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
   drawStick(opacity);
   // The hub is drawn last, over the rest.
   for (const bool hubPass : {false, true}) {
-    for (const Control& control : controls_->controls()) {
+    for (const Control& control : controls_->frame().controls()) {
       if (isPill(control) || (control.kind == ControlKind::Hub) != hubPass ||
           !controls_->active(control)) {
         continue;

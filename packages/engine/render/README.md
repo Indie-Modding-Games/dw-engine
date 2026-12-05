@@ -1,14 +1,58 @@
 # render
 
-The game's rendering, on top of `rhi`: maps, models, the UI and the scene's grading.
+The game's rendering on top of `rhi`: the renderer and its passes, the field maps, the models, the
+UI's quads and the scene's light and colour. Depends on `assets`, `core` and `rhi` (`systems` layer).
+Read [modules/engine/render](https://indie-modding-games.github.io/dw-engine/modules/engine/render).
 
-- Folder: `packages/engine/render`; CMake targets: `dwe::render` (`systems` layer).
-- Depends on: `assets`, `core`, `rhi`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/render](https://indie-modding-games.github.io/dw-engine/modules/engine/render).
+## Public files
 
-Build and test only this package:
+- `Renderer.hpp`: the render foundation; textures, pipelines and each frame's passes
+- `RenderDrawer.hpp`: the drawer interface and the contexts of its prepare and draw
+- `SceneTextures.hpp`: textures scenes are drawn into before the window's passes
+- `RenderCamera.hpp`: a perspective camera and full-target viewports
+- `RenderScreenTarget.hpp`: the size a screen-shaped target or a scaled scene is drawn at
+- `RenderUploadBudget.hpp`: how much of a frame's upload memory texture copies may take
+- `RenderFrameCompare.hpp`: compares two captured frames by layout and detail
+- `MapRenderer.hpp`: a field map's renderer; its pieces and drawers
+- `MapCamera.hpp`: a map's camera for a viewport of any size
+- `MapViewpoint.hpp`: a map camera's fixed viewpoint and its projection onto the background
+- `MapView.hpp`: the camera a map is drawn with: following, shake and stage cameras
+- `MapColors.hpp`: a map's palettes, their time-of-day fade, shade and grade
+- `MapPaletteFade.hpp`: which palette rows a background fades between and how far
+- `MapBillboards.hpp`: billboard textures, markers and the sprites drawn upright on the field
+- `MapHdScenery.hpp`: the high-definition scenery switch and its quality
+- `MapCutouts.hpp`: which depth-layer sprites are cut-outs of the background
+- `RenderMapLayers.hpp`: a map's depth-layer sprites in the original's ordering table
+- `MapLayerInstances.hpp`: where each depth-layer instance is and whether it is drawn
+- `RenderMapScene.hpp`: what a map scene draws and its time-of-day rules
+- `RenderSceneLight.hpp`: the lights painted in a map's background
+- `RenderGroundShadows.hpp`: the characters' round shadows on the field
+- `RenderHdSceneryWrap.hpp`: the strips of a wrapped HD target a scroll uncovers
+- `RenderSceneryUpscale.hpp`: the edge-directed upscaler of backgrounds and textures
+- `UpscaleCache.hpp`: the on-disk cache of upscaled images
+- `TextureUpscaleJob.hpp`: a model texture's upscale, in the background or at once
+- `ModelRenderer.hpp`: the models, their textures, lighting and draws
+- `SceneGrade.hpp`: the scene's light and colour pass
+- `QuadBatch.hpp`: textured, tinted rectangles for the UI
+- `ScreenFade.hpp`: the original's fades to black and to white
+- `SlotMap.hpp`: values reached by generational keys
+
+## Diagram
+
+```mermaid
+graph LR
+  Game -->|FrameDesc| Renderer
+  Renderer --> FrameRecorder[renderer/FrameRecorder]
+  FrameRecorder -->|prepare, draw| Drawer
+  MapRenderer -.drawers.-> Drawer
+  ModelRenderer -.drawers.-> Drawer
+  QuadBatch -.-> Drawer
+  SceneGrade -.post.-> Drawer
+  MapRenderer --> MapView & MapColors & MapBillboards & MapHdScenery & RenderMapLayers
+  Renderer --> SceneTextures
+```
+
+## Build
 
 ```sh
 packages/tooling/dev.sh build --filter render

@@ -51,9 +51,9 @@ render::MapLightTable loadMapLights(const assets::VirtualFileSystem& files) {
 
 void FieldGraphics::setGraphics(const GraphicsOptions& options) {
   core_.graphics = options;
-  core_.mapRenderer->setSceneryQuality(options.sceneryQuality == SceneryQuality::Smooth
-                                           ? render::MapRenderer::SceneryQuality::Smooth
-                                           : render::MapRenderer::SceneryQuality::Upscaled);
+  core_.mapRenderer->scenery().setQuality(options.sceneryQuality == SceneryQuality::Smooth
+                                              ? render::MapHdScenery::Quality::Smooth
+                                              : render::MapHdScenery::Quality::Upscaled);
   // The fighters and the techniques' models of a battle are the field's too.
   applyTextureFilter(*core_.models, options);
 }

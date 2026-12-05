@@ -52,6 +52,8 @@ Structure of the module:
 | `include/AudioOutput.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
 | `src/mixer.{hpp,cpp}` | The audio thread's side: applies the commands, volume ramps, mixing and clipping |
 | `src/voice_player.{hpp,cpp}` | A voice: position, resampling, loop, pan and stop fade |
+| `src/voices/` | `VoiceBook` (the game thread's slots and the clips it keeps alive) and `ClipCursor` (a voice's position in its clip) |
+| `src/orders/` | The game thread's order bookkeeping: `OrderSender`, `MixControls`, `MusicHold` and `AudioShared`, what both threads share |
 | `src/spsc_queue.hpp`, `src/orders.hpp` | The lock-free SPSC queue and the commands and notices that go through it |
 | `src/sdl_output.cpp`, `src/null_output.cpp` | The two outputs |
 | `src/messages.hpp` | The module's log and error messages |

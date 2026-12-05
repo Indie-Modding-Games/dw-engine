@@ -4,7 +4,27 @@ dwe_add_module(animation
         src/AnimationClipSampling.cpp
         src/AnimationPlayer.cpp
         src/AnimationChibi.cpp
+        src/chibi/ChibiDetect.cpp
+        src/chibi/ChibiFit.cpp
+        src/chibi/ChibiFloor.cpp
+        src/chibi/ChibiMeasure.cpp
+        src/chibi/ChibiNames.cpp
+        src/chibi/ChibiOverrides.cpp
+        src/chibi/ChibiPose.cpp
+        src/chibi/ChibiProfile.cpp
+        src/chibi/ChibiRestPose.cpp
+        src/chibi/ChibiShape.cpp
+        src/chibi/ChibiSkeleton.cpp
+        src/chibi/ChibiYaml.cpp
         src/AnimationClipSynthesis.cpp
+        src/player/ClipClock.cpp
+        src/player/PoseFade.cpp
+        src/player/SkinPose.cpp
+        src/synthesis/SynthesisClip.cpp
+        src/synthesis/SynthesisMotion.cpp
+        src/synthesis/SynthesisProcedural.cpp
+        src/synthesis/SynthesisRetarget.cpp
+        src/synthesis/SynthesisSkeleton.cpp
     DEPS core assets)
 
 # The tests check the game pack's character models against the extracted ones.

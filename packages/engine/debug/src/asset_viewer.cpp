@@ -55,7 +55,7 @@ core::Result<Upload> uploadPng(rhi::Device& device, std::span<const std::byte> b
 
 // Transcodes a cooked texture to BC7 if the GPU samples it, and to RGBA8 if not.
 core::Result<Upload> uploadKtx2(rhi::Device& device, std::span<const std::byte> bytes) {
-  const bool bc7 = device.supportsBc7();
+  const bool bc7 = rhi::supportsBc7(device);
   const auto data =
       assets::decodeKtx2(bytes, bc7 ? assets::TexelEncoding::Bc7 : assets::TexelEncoding::Rgba8);
   if (!data) {

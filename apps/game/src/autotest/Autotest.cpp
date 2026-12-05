@@ -273,8 +273,8 @@ void Autotest::summarize(const AutotestHost& host) const {
   run_->log.summarize(run_->route, *host.stats);
 }
 
-int Autotest::verdict(bool validationActive) const {
-  return run_->log.verdict(run_->skipKinds, validationActive);
+int Autotest::verdict(std::optional<std::uint64_t> validationMessages) const {
+  return run_->log.verdict(run_->skipKinds, validationMessages);
 }
 
 void Autotest::fail(std::string message) {

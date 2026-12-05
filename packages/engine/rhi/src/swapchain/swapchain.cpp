@@ -67,60 +67,8 @@ void logCapabilities(platform::PixelSize size, const VkSurfaceCapabilitiesKHR& c
                    static_cast<unsigned>(capabilities.supportedTransforms));
 }
 
-} // namespace
-
-core::Result<void> Swapchain::create(const SwapchainConfig& config) {
-  device_ = config.device->device;
-  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-  VkSurfaceCapabilitiesKHR capabilities{};
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(config.device->physical_device, config.surface,
-                                            &capabilities);
-  // Screenshots of scripted runs copy the presented image; every desktop driver allows it, but it
-  // is optional.
-  copyable_ = (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
-  VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-  if (copyable_) {
-    usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-  }
-  auto built = build(config, usage, capabilities);
-  if (!built) {
-    return std::unexpected{built.error()};
-  }
-  fitToWindow(*built, config, capabilities);
-
-  drop();
-  swapchain_ = *built;
-  images_ = swapchain_.get_images().value();
-  views_ = swapchain_.get_image_views().value();
-  if (auto created = createRenderFinished(); !created) {
-    return created;
-  }
-  windowSize_ = config.size;
-  core::logInfo(messages::SwapchainMade, swapchain_.extent.width, swapchain_.extent.height,
-                images_.size(), presentModeName(swapchain_.present_mode));
-  return {};
-}
-
-core::Result<vkb::Swapchain> Swapchain::build(const SwapchainConfig& config,
-                                              VkImageUsageFlags usage,
-                                              const VkSurfaceCapabilitiesKHR& capabilities) {
-  auto built = configuredBuilder(config, usage).set_old_swapchain(swapchain_).build();
-  if (!built && swapchain_.swapchain != VK_NULL_HANDLE) {
-    // The old swapchain may still hold the window (Android: VK_ERROR_NATIVE_WINDOW_IN_USE_KHR).
-    core::logWarning(messages::SwapchainRemadeFromNothing, static_cast<int>(built.vk_result()));
-    release();
-    built = configuredBuilder(config, usage).build();
-  }
-  if (!built) {
-    logCapabilities(config.size, capabilities);
-    return core::fail(core::formatMessage(messages::CannotCreateSwapchain, built.error().message(),
-                                          static_cast<int>(built.vk_result())));
-  }
-  return *built;
-}
-
-void Swapchain::fitToWindow(vkb::Swapchain& made, const SwapchainConfig& config,
-                            const VkSurfaceCapabilitiesKHR& capabilities) const {
+void fitToWindow(VkDevice device, vkb::Swapchain& made, const SwapchainConfig& config,
+                 const VkSurfaceCapabilitiesKHR& capabilities) {
   // The surface may report the panel's orientation while the compositor turns the image.
   const VkExtent2D window = extentOf(config.size);
   const bool differs = made.extent.width != window.width || made.extent.height != window.height;
@@ -149,7 +97,7 @@ void Swapchain::fitToWindow(vkb::Swapchain& made, const SwapchainConfig& config,
                                       .clipped = VK_TRUE,
                                       .oldSwapchain = made.swapchain};
   VkSwapchainKHR resized = VK_NULL_HANDLE;
-  if (vkCreateSwapchainKHR(device_, &info, nullptr, &resized) == VK_SUCCESS) {
+  if (vkCreateSwapchainKHR(device, &info, nullptr, &resized) == VK_SUCCESS) {
     core::logInfo(messages::SwapchainAtWindowSize, made.extent.width, made.extent.height,
                   config.size.width, config.size.height);
     vkb::destroy_swapchain(made);
@@ -158,25 +106,54 @@ void Swapchain::fitToWindow(vkb::Swapchain& made, const SwapchainConfig& config,
   }
 }
 
-core::Result<void> Swapchain::createRenderFinished() {
-  destroyRenderFinished();
-  renderFinished_.assign(images_.size(), VK_NULL_HANDLE);
-  const VkSemaphoreCreateInfo semaphoreInfo{
-      .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = nullptr, .flags = 0};
-  for (VkSemaphore& semaphore : renderFinished_) {
-    if (gpuCheck("vkCreateSemaphore (render finished)",
-                 vkCreateSemaphore(device_, &semaphoreInfo, nullptr, &semaphore)) != VK_SUCCESS) {
-      return core::fail(std::string{messages::CannotCreateRenderFinished});
-    }
+} // namespace
+
+core::Result<void> Swapchain::create(const SwapchainConfig& config) {
+  device_ = config.device->device;
+  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
+  VkSurfaceCapabilitiesKHR capabilities{};
+  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(config.device->physical_device, config.surface,
+                                            &capabilities);
+  // Screenshots of scripted runs copy the presented image; every desktop driver allows it, but it
+  // is optional.
+  copyable_ = (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
+  VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+  if (copyable_) {
+    usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
   }
+  auto built = build(config, usage, capabilities);
+  if (!built) {
+    return std::unexpected{built.error()};
+  }
+  fitToWindow(device_, *built, config, capabilities);
+
+  drop();
+  swapchain_ = *built;
+  if (auto created = images_.create(device_, swapchain_); !created) {
+    return created;
+  }
+  windowSize_ = config.size;
+  core::logInfo(messages::SwapchainMade, swapchain_.extent.width, swapchain_.extent.height,
+                images_.count(), presentModeName(swapchain_.present_mode));
   return {};
 }
 
-void Swapchain::destroyRenderFinished() {
-  for (VkSemaphore semaphore : renderFinished_) {
-    vkDestroySemaphore(device_, semaphore, nullptr);
+core::Result<vkb::Swapchain> Swapchain::build(const SwapchainConfig& config,
+                                              VkImageUsageFlags usage,
+                                              const VkSurfaceCapabilitiesKHR& capabilities) {
+  auto built = configuredBuilder(config, usage).set_old_swapchain(swapchain_).build();
+  if (!built && swapchain_.swapchain != VK_NULL_HANDLE) {
+    // The old swapchain may still hold the window (Android: VK_ERROR_NATIVE_WINDOW_IN_USE_KHR).
+    core::logWarning(messages::SwapchainRemadeFromNothing, static_cast<int>(built.vk_result()));
+    release();
+    built = configuredBuilder(config, usage).build();
   }
-  renderFinished_.clear();
+  if (!built) {
+    logCapabilities(config.size, capabilities);
+    return core::fail(core::formatMessage(messages::CannotCreateSwapchain, built.error().message(),
+                                          static_cast<int>(built.vk_result())));
+  }
+  return *built;
 }
 
 void Swapchain::release() {
@@ -185,18 +162,14 @@ void Swapchain::release() {
 }
 
 void Swapchain::destroy() {
-  destroyRenderFinished();
+  images_.destroySemaphores();
   drop();
 }
 
 void Swapchain::drop() {
-  if (!views_.empty()) {
-    swapchain_.destroy_image_views(views_);
-    views_.clear();
-  }
+  images_.dropViews(swapchain_);
   vkb::destroy_swapchain(swapchain_);
   swapchain_ = vkb::Swapchain{};
-  images_.clear();
 }
 
 } // namespace dwe::rhi

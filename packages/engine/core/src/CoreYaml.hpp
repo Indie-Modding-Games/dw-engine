@@ -7,6 +7,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace dwe::core {
@@ -33,16 +34,16 @@ public:
   // Builds an empty mapping.
   static YamlNode mapping();
 
-  [[nodiscard]] Kind kind() const { return kind_; }
-  [[nodiscard]] bool isScalar() const { return kind_ == Kind::Scalar; }
-  [[nodiscard]] bool isSequence() const { return kind_ == Kind::Sequence; }
-  [[nodiscard]] bool isMapping() const { return kind_ == Kind::Mapping; }
+  [[nodiscard]] Kind kind() const { return static_cast<Kind>(value_.index()); }
+  [[nodiscard]] bool isScalar() const { return kind() == Kind::Scalar; }
+  [[nodiscard]] bool isSequence() const { return kind() == Kind::Sequence; }
+  [[nodiscard]] bool isMapping() const { return kind() == Kind::Mapping; }
 
   // The text of a scalar.
   [[nodiscard]] const std::string& text() const;
 
   // How a scalar is quoted.
-  [[nodiscard]] ScalarStyle style() const { return style_; }
+  [[nodiscard]] ScalarStyle style() const;
 
   // The items of a sequence.
   [[nodiscard]] std::span<const YamlNode> items() const;
@@ -70,14 +71,18 @@ private:
   // The parser appends keys it has already checked and records positions.
   friend class YamlTreeBuilder;
 
-  // Out of line: the vector of entries can only be built once YamlEntry is complete.
-  explicit YamlNode(Kind kind);
+  struct ScalarValue {
+    std::string text;
+    ScalarStyle style = ScalarStyle::Plain;
+  };
 
-  Kind kind_;
-  ScalarStyle style_ = ScalarStyle::Plain;
-  std::string text_;
-  std::vector<YamlNode> items_;
-  std::vector<YamlEntry> entries_;
+  // The alternatives follow the order of Kind.
+  using Value = std::variant<ScalarValue, std::vector<YamlNode>, std::vector<YamlEntry>>;
+
+  // Out of line: the vector of entries can only be built once YamlEntry is complete.
+  explicit YamlNode(Value value);
+
+  Value value_;
   std::size_t line_ = 0;
   std::size_t column_ = 0;
 };

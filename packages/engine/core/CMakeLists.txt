@@ -9,7 +9,21 @@ dwe_add_module(core
         src/LogRing.cpp
         src/CoreSha1.cpp
         src/JsonSchema.cpp
-        src/schema_pattern.cpp
+        src/schema/SchemaChecker.cpp
+        src/schema/SchemaCompiler.cpp
+        src/schema/SchemaKeyword.cpp
+        src/schema/SchemaReferences.cpp
+        src/schema/SchemaScalars.cpp
+        src/schema/SchemaTypes.cpp
+        src/schema/ObjectKeywords.cpp
+        src/schema/ArrayKeywords.cpp
+        src/schema/NumberKeywords.cpp
+        src/schema/StringKeywords.cpp
+        src/schema/ValueKeywords.cpp
+        src/pattern/SchemaPattern.cpp
+        src/pattern/PatternCompiler.cpp
+        src/pattern/PikeMachine.cpp
+        src/pattern/RegexParser.cpp
         src/CoreYaml.cpp
         src/CoreNumberText.cpp
     PUBLIC_LIBS glm::glm

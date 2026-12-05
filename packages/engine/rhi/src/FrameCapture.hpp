@@ -28,7 +28,7 @@ struct CapturedImage {
 class FrameCapture {
 public:
   // Records a copy of the frame's image into a buffer the CPU can read. Fails when the device
-  // cannot copy its swapchain images (Device::canCaptureFrames) or the buffer cannot be made.
+  // cannot copy its swapchain images (Swapchain::copyable) or the buffer cannot be made.
   static core::Result<FrameCapture> record(Device& device, const Frame& frame);
 
   FrameCapture(const FrameCapture&) = delete;

@@ -97,8 +97,9 @@ void releaseHeldPointer(TouchControls& controls, std::vector<platform::Event>& e
 
 void hideForRealGamepad(TouchControls& controls, TouchControlsDrawer& drawer,
                         const input::InputState& input, std::vector<platform::Event>& events) {
-  const bool realGamepad = std::ranges::any_of(
-      input.gamepads(), [](const auto& pad) { return pad.id != input::touch::TouchPadId; });
+  const bool realGamepad = std::ranges::any_of(input.devices().gamepads(), [](const auto& pad) {
+    return pad.id != input::touch::TouchPadId;
+  });
   if (realGamepad && drawer.visible()) {
     std::vector<platform::Event> released;
     controls.releaseAll(released);
@@ -122,13 +123,13 @@ void followSkin(TouchControlsDrawer& drawer, const std::optional<TouchIconCatalo
 void feedScene(TouchControls& controls, const TouchFrame& frame) {
   const TouchActionScene scene = sceneOf(frame.ui, frame.play);
   const TouchAction action = touchActionFor(scene);
-  controls.setAction(action);
-  controls.setMenuOpen(scene.menuOpen);
-  controls.setMenuActions(
-      input::touch::menuActionButtons(frame.input.actionMap(), frame.ui.promptActions()));
-  controls.setBattle(scene.battle);
-  controls.setCareShown(scene.playing && !scene.training && !scene.battle && !scene.menuOpen &&
-                        action != TouchAction::Fish);
+  controls.setScene({.action = action,
+                     .careShown = scene.playing && !scene.training && !scene.battle &&
+                                  !scene.menuOpen && action != TouchAction::Fish,
+                     .battle = scene.battle,
+                     .menuOpen = scene.menuOpen,
+                     .menuActions = input::touch::menuActionButtons(frame.input.actionMap(),
+                                                                    frame.ui.promptActions())});
 }
 
 void sendCommands(TouchControls& controls, const TouchFrame& frame) {
@@ -148,9 +149,10 @@ TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& 
   if constexpr (!TouchPlatform) {
     return;
   }
-  controls_.setScale(static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale);
-  controls_.setOpacityScale(static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) /
-                            PercentScale);
+  controls_.frame().setSizing(
+      {.scale = static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale,
+       .opacity =
+           static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) / PercentScale});
   auto made = TouchControlsDrawer::create(renderer, controls_);
   if (!made) {
     core::logWarning("{}",
@@ -173,17 +175,17 @@ void TouchHud::prepare(const TouchFrameStart& frame) {
     return;
   }
   const input::touch::DsLayout& ds = frame.ds.layout();
-  controls_.setArea(frame.ds.open() ? glm::vec4{0.0F, static_cast<float>(ds.panelTop),
-                                                static_cast<float>(frame.window.width),
-                                                static_cast<float>(ds.panelHeight)}
-                                    : glm::vec4{0.0F});
+  controls_.frame().setArea(frame.ds.open() ? glm::vec4{0.0F, static_cast<float>(ds.panelTop),
+                                                        static_cast<float>(frame.window.width),
+                                                        static_cast<float>(ds.panelHeight)}
+                                            : glm::vec4{0.0F});
   drawer_->setDsLayout(ds);
   checkBattery(*drawer_, batteryCheckedAt_, frame.nowSeconds);
   if (dsFrameDrawer_) {
     dsFrameDrawer_->setDsLayout(ds);
   }
   if (!announced_) {
-    frame.events.push_back(TouchControls::connected());
+    frame.events.push_back(input::touch::touchPadConnected());
     announced_ = true;
   }
   controls_.layout(static_cast<float>(frame.window.width), static_cast<float>(frame.window.height));

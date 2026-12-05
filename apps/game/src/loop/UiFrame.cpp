@@ -9,7 +9,6 @@
 #include "flow/MovieFlow.hpp"
 #include "platform/PlatformShell.hpp"
 #include "platform/TouchControls.hpp"
-#include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
 
@@ -34,7 +33,7 @@ void UiFrame::update() {
   touch.dsPanel.apply(ui, touch.hud.controls(), touch.hud.visible(), deps_.flow.playing());
   ui.update();
   // The skin's mouse cursor stays on top after RmlUi's hover and cursor pass.
-  deps_.platform.reapplyColorCursor();
+  deps_.platform.cursor().reapply();
 }
 
 void UiFrame::report() {

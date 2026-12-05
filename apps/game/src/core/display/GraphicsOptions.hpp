@@ -39,7 +39,7 @@ inline constexpr std::string_view VividColorsSetting =
 // Sharpness (apps/docs/architecture/high-definition.md, «Sharpness»): three more, also on their
 // best by default, that only change how sharp the picture is. HD scenery's quality (smooth or
 // upscaled): with «HD scenery» on, the background filtered at the window's resolution, or doubled
-// once per map by the engine's upscaler and resampled (render::MapRenderer::SceneryQuality).
+// once per map by the engine's upscaler and resampled (render::MapHdScenery::Quality).
 inline constexpr std::string_view SceneryQualitySetting =
     contract::optionName(contract::OptionId::SceneryQuality);
 // Antialiasing (true or false): the scene drawn with 4x multisampling, smooth model outlines.

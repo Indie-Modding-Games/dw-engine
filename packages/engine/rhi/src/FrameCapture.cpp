@@ -6,13 +6,13 @@
 #include <format>
 #include <utility>
 
-#include "transition.hpp"
-#include "vulkan_calls.hpp"
+#include "VulkanCalls.hpp"
+#include "device/DeviceState.hpp"
 
 namespace dwe::rhi {
 
 core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& frame) {
-  if (!device.canCaptureFrames()) {
+  if (!device.state().swapchain.swapchain().copyable()) {
     return core::fail("this GPU cannot copy the window's images");
   }
   const VkFormat format = device.nativeHandles().swapchainFormat;
@@ -34,8 +34,9 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
   allocationInfo.usage = VMA_MEMORY_USAGE_AUTO;
   allocationInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
   FrameCapture capture{device};
-  if (const VkResult result = vmaCreateBuffer(device.allocator(), &bufferInfo, &allocationInfo,
-                                              &capture.buffer_, &capture.allocation_, nullptr);
+  if (const VkResult result =
+          vmaCreateBuffer(device.state().gpu.allocator, &bufferInfo, &allocationInfo,
+                          &capture.buffer_, &capture.allocation_, nullptr);
       result != VK_SUCCESS) {
     capture.device_ = nullptr;
     return core::fail(
@@ -47,8 +48,9 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
   capture.height_ = frame.extent.height;
 
   // Device::endFrame expects the image back in the color attachment layout.
-  transitionImage(frame.commands, frame.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+  const Sync2Calls& calls = device.state().gpu.calls;
+  transitionImage(calls, frame.commands, frame.image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                   VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                   VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_COPY_BIT,
                   VK_ACCESS_2_TRANSFER_READ_BIT);
@@ -74,10 +76,11 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
   dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
   dependency.bufferMemoryBarrierCount = 1;
   dependency.pBufferMemoryBarriers = &toHost;
-  sync2().pipelineBarrier2(frame.commands, &dependency);
-  transitionImage(frame.commands, frame.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                  VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT,
-                  VK_ACCESS_2_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+  calls.pipelineBarrier2(frame.commands, &dependency);
+  transitionImage(calls, frame.commands, frame.image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                  VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT,
+                  VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                   VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
   return capture;
 }
@@ -110,7 +113,7 @@ void FrameCapture::release() {
     return;
   }
   device_->destroyLater(
-      [allocator = device_->allocator(), buffer = buffer_, allocation = allocation_] {
+      [allocator = device_->state().gpu.allocator, buffer = buffer_, allocation = allocation_] {
         vmaDestroyBuffer(allocator, buffer, allocation);
       });
   buffer_ = VK_NULL_HANDLE;
@@ -122,7 +125,7 @@ core::Result<CapturedImage> FrameCapture::read() {
     return core::fail("nothing was captured");
   }
   device_->waitIdle();
-  VmaAllocator allocator = device_->allocator();
+  VmaAllocator allocator = device_->state().gpu.allocator;
   void* mapped = nullptr;
   if (const VkResult result = vmaMapMemory(allocator, allocation_, &mapped); result != VK_SUCCESS) {
     return core::fail(std::format("could not map the readback buffer (Vulkan error {})",

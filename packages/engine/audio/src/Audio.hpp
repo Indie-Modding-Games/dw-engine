@@ -7,16 +7,20 @@
 #include <CoreError.hpp>
 #include <SoundFont.hpp>
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <span>
-#include <unordered_map>
 #include <vector>
 
+#include "orders/MixControls.hpp"
+#include "orders/MusicHold.hpp"
+#include "voices/VoiceBook.hpp"
+
 namespace dwe::audio {
+
+struct AudioShared;
 
 // A song to play on the Music bus.
 struct MusicRequest {
@@ -36,10 +40,8 @@ public:
   // Starts output pulling from a new mixer, with every volume at 1.
   explicit Audio(std::unique_ptr<Output> output);
   Audio(Audio&&) noexcept;
-  // Assigning would release the old mixer while its output may still be pulling from it.
-  Audio& operator=(Audio&&) = delete;
-  Audio(const Audio&) = delete;
-  Audio& operator=(const Audio&) = delete;
+  // Not assignable: assigning would release the old mixer while its output may still be pulling
+  // from it. The move constructor leaves no copies either.
   ~Audio();
 
   // Plays a clip; with every slot in use the oldest voice gives up its slot. Fails when the clip is
@@ -62,7 +64,7 @@ public:
   // Turns the sound chip's reverb on or off (on from the start, as the original sets it at boot:
   // sound.c: initializeMusic). Off, the voices still carry their send but nothing is heard of it.
   void setReverb(bool enabled);
-  [[nodiscard]] bool reverb() const { return reverb_; }
+  [[nodiscard]] bool reverb() const { return controls_.reverb(); }
 
   // Whether a voice has not reported its end yet.
   [[nodiscard]] bool isActive(VoiceId voice) const;
@@ -77,40 +79,10 @@ public:
   void update(double seconds);
 
 private:
-  struct Shared;
-  [[nodiscard]] static core::Result<void> checkRequest(const PlayRequest& request);
-  struct Slot {
-    std::uint32_t generation = 0;
-    bool active = false;
-    std::uint64_t startOrder = 0;
-  };
-
-  [[nodiscard]] std::uint32_t takeSlot();
-  void collectEndedVoices();
-  void logGuards();
-  // Lets go of the music the mixer no longer plays.
-  void releaseTakenMusic();
-
-  // A song handed to the mixer, held until a later music order is taken.
-  struct HeldMusic {
-    std::uint64_t serial = 0;
-    std::shared_ptr<SoundFont> font;
-    std::shared_ptr<const assets::Song> song;
-  };
-
-  std::unique_ptr<Shared> shared_;
-  // Declared after shared_, so it stops pulling from the mixer before the mixer goes.
-  std::unique_ptr<Output> output_;
-  std::vector<Slot> slots_;
-  std::uint64_t nextStartOrder_ = 0;
-  // Holds each playing clip until the mixer reports its voice ended: the audio thread never frees.
-  std::unordered_map<std::uint64_t, std::shared_ptr<const Clip>> playingClips_;
-  std::vector<HeldMusic> heldMusic_;
-  std::uint64_t nextMusicSerial_ = 0;
-  std::array<float, VolumeControlCount> volumes_{1.0F, 1.0F, 1.0F};
-  bool reverb_ = true;
-  std::size_t droppedOrders_ = 0;
-  std::size_t stolenVoices_ = 0;
+  std::unique_ptr<AudioShared> shared_;
+  VoiceBook voices_;
+  MusicHold music_;
+  MixControls controls_;
 };
 
 } // namespace dwe::audio

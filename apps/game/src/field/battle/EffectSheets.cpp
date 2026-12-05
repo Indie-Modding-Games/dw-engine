@@ -120,7 +120,7 @@ std::optional<std::size_t> EffectSheets::plainTexture() {
   if (!plainTexture_) {
     constexpr auto White = std::byte{0xFF};
     const assets::Image white{.width = 1, .height = 1, .pixels = {White, White, White, White}};
-    auto added = core_.mapRenderer->addBillboardTexture(white);
+    auto added = core_.mapRenderer->billboards().addTexture(white);
     if (!added) {
       core::logWarning("battle: no texture for the effects' lines: {}", added.error().message);
     }
@@ -157,7 +157,7 @@ std::optional<std::size_t> EffectSheets::flashTexture(std::int32_t u) {
                     glow.pixels.begin() + static_cast<std::ptrdiff_t>(to));
       }
     }
-    if (auto added = core_.mapRenderer->addBillboardTexture(glow)) {
+    if (auto added = core_.mapRenderer->billboards().addTexture(glow)) {
       texture = *added;
     } else {
       sheet = std::unexpected{added.error()};

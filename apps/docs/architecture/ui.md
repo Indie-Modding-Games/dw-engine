@@ -715,10 +715,10 @@ layout:                             # optional: layout options that scripts read
 - **The mouse cursor is set by the skin.** With `cursor: <image>` (a PNG with straight alpha, not premultiplied) and
   `cursor_hotspot: [x, y]` (the point that clicks, in pixels from the top-left corner), the engine installs
   that image as the **system cursor** while the skin is set (`SkinCatalog::cursorOf` walks the `extends:` chain
-  and the nearest wins; `apps/game` applies it via `platform::Platform::setColorCursor`). It is not an RmlUi
+  and the nearest wins; `apps/game` applies it via `platform::ColorCursor::set` (`Platform::cursor()`)). It is not an RmlUi
   sheet: it is Windows/macOS/Linux's own cursor, so it always stays on top, also over modal menus
   and the HUD, without fighting the stacking. If a skin does not declare `cursor`, the system arrow stays;
-  changing skin restores it with `clearColorCursor`. To redraw the arrow from the skin's own art,
+  changing skin restores it with `ColorCursor::clear`. To redraw the arrow from the skin's own art,
   use `packages/tooling/make_cursor.py <skin>/cursor.png`.
 
 - **Smoothed images (`upscale: smooth`).** A sheet that says so is drawn, with the "upscaled" texture filter

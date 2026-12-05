@@ -1,19 +1,16 @@
 #pragma once
 
 #include <ActionMap.hpp>
-#include <DeviceKind.hpp>
 #include <GamepadThresholds.hpp>
-#include <Gamepads.hpp>
-#include <InputConnectedGamepad.hpp>
+#include <InputDevices.hpp>
 #include <InputVector2.hpp>
 #include <KeyboardMouse.hpp>
 #include <PlatformEvents.hpp>
 
 #include <optional>
-#include <string>
 #include <string_view>
-#include <unordered_set>
-#include <vector>
+
+#include "state/TickPresses.hpp"
 
 namespace dwe::input {
 
@@ -62,42 +59,22 @@ public:
   [[nodiscard]] Vector2 vector(std::string_view left, std::string_view right, std::string_view up,
                                std::string_view down) const;
 
-  [[nodiscard]] DeviceKind lastDevice() const { return lastDevice_; }
+  // Which device the player used last and the connected gamepads.
+  [[nodiscard]] const InputDevices& devices() const { return devices_; }
 
   // On a touch screen the system's keys and pointer never switch the prompts to the keyboard.
-  void setTouchScreen(bool on) { touchScreen_ = on; }
-
-  // The family of the gamepad used last; meaningful when lastDevice() is Gamepad.
-  [[nodiscard]] platform::GamepadFamily lastGamepadFamily() const { return gamepads_.lastFamily(); }
-
-  [[nodiscard]] const std::vector<ConnectedGamepad>& gamepads() const {
-    return gamepads_.connected();
-  }
-
-  // True during the tick in which a gamepad was disconnected, so the game can pause.
-  [[nodiscard]] bool gamepadLost() const { return gamepads_.lost(); }
+  void setTouchScreen(bool on) { devices_.setTouchScreen(on); }
 
   [[nodiscard]] ActionMap& actionMap() { return map_; }
   [[nodiscard]] const ActionMap& actionMap() const { return map_; }
 
 private:
-  class EventVisitor;
-
-  [[nodiscard]] float bindingValue(const Binding& binding) const;
-  void notePressed(const Binding& changed, bool byMouse);
-  void useGamepad(platform::GamepadId id);
-  void useKeyboardMouse();
+  friend class InputEventVisitor;
 
   ActionMap map_;
   keyboard_mouse::KeyboardMouse keyboardMouse_;
-  gamepad::Gamepads gamepads_;
-
-  std::unordered_set<std::string> pressedThisTick_;
-  // The actions of pressedThisTick_ that a mouse button pressed, and those a key or a gamepad did.
-  std::unordered_set<std::string> clickedThisTick_;
-  std::unordered_set<std::string> keyOrPadThisTick_;
-  DeviceKind lastDevice_ = DeviceKind::KeyboardMouse;
-  bool touchScreen_ = false;
+  InputDevices devices_;
+  TickPresses presses_;
 };
 
 } // namespace dwe::input

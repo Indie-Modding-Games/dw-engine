@@ -17,7 +17,8 @@
 #include <vector>
 
 #include "VulkanCalls.hpp"
-#include "gpu_report_text.hpp"
+#include "device/DeviceState.hpp"
+#include "report/GpuReportText.hpp"
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -49,6 +50,23 @@ struct Markers {
   std::array<Line, MarkerLabels> labels{};
 };
 
+#ifndef _WIN32
+constexpr std::array FatalSignals{SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS};
+#endif
+
+// The handlers the crash reporter replaced, which it hands the crash on to, and whether it printed
+// the report already.
+struct CrashChain {
+  std::once_flag installed;
+  std::atomic<bool> reported{false};
+  std::terminate_handler previousTerminate = nullptr;
+#ifdef _WIN32
+  LPTOP_LEVEL_EXCEPTION_FILTER previousFilter = nullptr;
+#else
+  std::array<void (*)(int), FatalSignals.size()> previousHandlers{};
+#endif
+};
+
 // Fixed buffers only: the crash handlers read them without allocating or locking.
 struct Record {
   std::mutex mutex;
@@ -70,6 +88,7 @@ struct Record {
   // One slot per kind of work, which the GPU writes and the CPU reads once the device is lost.
   const volatile std::uint32_t* finished = nullptr;
   std::array<Markers, WorkKinds> markers{};
+  CrashChain crash;
 };
 
 Record& record() {
@@ -83,12 +102,6 @@ void store(std::array<char, Size>& line, std::string_view text) {
   const std::size_t length = std::min(text.size(), Size - 1);
   std::ranges::copy(text.substr(0, length), line.begin());
   line[length] = '\0';
-}
-
-// A string the driver filled in, which may not end in a null.
-template <std::size_t Size>
-std::string_view fixedText(const char (&chars)[Size]) {
-  return {chars, std::ranges::find(chars, '\0')};
 }
 
 // The trail's lines, oldest first.
@@ -174,13 +187,11 @@ void createMarkerBuffer(Record& rec, VmaAllocator allocator) {
   rec.finished = finished;
 }
 
-std::atomic<bool> crashReported{false};
-
 void writeCrashReport() {
-  if (crashReported.exchange(true)) {
+  Record& rec = record();
+  if (rec.crash.reported.exchange(true)) {
     return;
   }
-  const Record& rec = record();
   std::fprintf(stderr,
                "=== dwe graphics crash report ===\ngpu:      %s\ndriver:   %s\nlimits:   %s\n"
                "activity: %s\nrecent Vulkan calls (newest last):\n",
@@ -190,115 +201,45 @@ void writeCrashReport() {
   std::fflush(stderr);
 }
 
-std::terminate_handler previousTerminate = nullptr;
-
 [[noreturn]] void crashTerminate() {
   writeCrashReport();
-  if (previousTerminate != nullptr) {
-    previousTerminate();
+  if (const std::terminate_handler previous = record().crash.previousTerminate;
+      previous != nullptr) {
+    previous();
   }
   std::abort();
 }
 
 #ifdef _WIN32
 
-LPTOP_LEVEL_EXCEPTION_FILTER previousFilter = nullptr;
-
 LONG WINAPI crashFilter(PEXCEPTION_POINTERS pointers) {
   writeCrashReport();
-  return previousFilter != nullptr ? previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
+  const LPTOP_LEVEL_EXCEPTION_FILTER previous = record().crash.previousFilter;
+  return previous != nullptr ? previous(pointers) : EXCEPTION_CONTINUE_SEARCH;
 }
 
-void installNativeCrashHandler() {
-  previousFilter = SetUnhandledExceptionFilter(&crashFilter);
+void installNativeCrashHandler(CrashChain& chain) {
+  chain.previousFilter = SetUnhandledExceptionFilter(&crashFilter);
 }
 
 #else
 
-constexpr std::array FatalSignals{SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS};
-std::array<void (*)(int), FatalSignals.size()> previousHandlers{};
-
 void crashSignal(int number) {
   writeCrashReport();
   const auto* const found = std::ranges::find(FatalSignals, number);
-  const auto previous = previousHandlers.at(static_cast<std::size_t>(found - FatalSignals.begin()));
+  const auto previous =
+      record().crash.previousHandlers.at(static_cast<std::size_t>(found - FatalSignals.begin()));
   std::signal(number, previous == SIG_ERR || previous == SIG_IGN ? SIG_DFL : previous);
   std::raise(number);
 }
 
-void installNativeCrashHandler() {
+void installNativeCrashHandler(CrashChain& chain) {
   for (std::size_t i = 0; i < FatalSignals.size(); ++i) {
-    previousHandlers.at(i) = std::signal(FatalSignals.at(i), &crashSignal);
+    chain.previousHandlers.at(i) = std::signal(FatalSignals.at(i), &crashSignal);
   }
 }
 
 #endif
-
-std::string resultText(VkResult result) {
-  switch (result) {
-  case VK_SUCCESS:
-    return "VK_SUCCESS";
-  case VK_NOT_READY:
-    return "VK_NOT_READY";
-  case VK_TIMEOUT:
-    return "VK_TIMEOUT";
-  case VK_INCOMPLETE:
-    return "VK_INCOMPLETE";
-  case VK_SUBOPTIMAL_KHR:
-    return "VK_SUBOPTIMAL_KHR";
-  case VK_ERROR_OUT_OF_HOST_MEMORY:
-    return "VK_ERROR_OUT_OF_HOST_MEMORY";
-  case VK_ERROR_OUT_OF_DEVICE_MEMORY:
-    return "VK_ERROR_OUT_OF_DEVICE_MEMORY";
-  case VK_ERROR_INITIALIZATION_FAILED:
-    return "VK_ERROR_INITIALIZATION_FAILED";
-  case VK_ERROR_DEVICE_LOST:
-    return "VK_ERROR_DEVICE_LOST";
-  case VK_ERROR_MEMORY_MAP_FAILED:
-    return "VK_ERROR_MEMORY_MAP_FAILED";
-  case VK_ERROR_LAYER_NOT_PRESENT:
-    return "VK_ERROR_LAYER_NOT_PRESENT";
-  case VK_ERROR_EXTENSION_NOT_PRESENT:
-    return "VK_ERROR_EXTENSION_NOT_PRESENT";
-  case VK_ERROR_FEATURE_NOT_PRESENT:
-    return "VK_ERROR_FEATURE_NOT_PRESENT";
-  case VK_ERROR_INCOMPATIBLE_DRIVER:
-    return "VK_ERROR_INCOMPATIBLE_DRIVER";
-  case VK_ERROR_TOO_MANY_OBJECTS:
-    return "VK_ERROR_TOO_MANY_OBJECTS";
-  case VK_ERROR_FORMAT_NOT_SUPPORTED:
-    return "VK_ERROR_FORMAT_NOT_SUPPORTED";
-  case VK_ERROR_FRAGMENTED_POOL:
-    return "VK_ERROR_FRAGMENTED_POOL";
-  case VK_ERROR_OUT_OF_POOL_MEMORY:
-    return "VK_ERROR_OUT_OF_POOL_MEMORY";
-  case VK_ERROR_SURFACE_LOST_KHR:
-    return "VK_ERROR_SURFACE_LOST_KHR";
-  case VK_ERROR_OUT_OF_DATE_KHR:
-    return "VK_ERROR_OUT_OF_DATE_KHR";
-  default:
-    return std::format("VkResult {}", static_cast<int>(result));
-  }
-}
-
-std::string_view faultAddressText(VkDeviceFaultAddressTypeEXT type) {
-  switch (type) {
-  case VK_DEVICE_FAULT_ADDRESS_TYPE_READ_INVALID_EXT:
-    return "invalid read";
-  case VK_DEVICE_FAULT_ADDRESS_TYPE_WRITE_INVALID_EXT:
-    return "invalid write";
-  case VK_DEVICE_FAULT_ADDRESS_TYPE_EXECUTE_INVALID_EXT:
-    return "invalid execute";
-  case VK_DEVICE_FAULT_ADDRESS_TYPE_INSTRUCTION_POINTER_UNKNOWN_EXT:
-    return "instruction pointer (unknown)";
-  case VK_DEVICE_FAULT_ADDRESS_TYPE_INSTRUCTION_POINTER_INVALID_EXT:
-    return "instruction pointer (invalid)";
-  case VK_DEVICE_FAULT_ADDRESS_TYPE_INSTRUCTION_POINTER_FAULT_EXT:
-    return "instruction pointer (fault)";
-  default:
-    return "address";
-  }
-}
 
 } // namespace
 
@@ -319,13 +260,13 @@ void gpuReportDevice(const Device& device, GpuDiagnostics diagnostics) {
   const std::string driverText =
       std::format("{}; api {}.{}.{}; {} path", gpu.driver, VK_API_VERSION_MAJOR(gpu.apiVersion),
                   VK_API_VERSION_MINOR(gpu.apiVersion), VK_API_VERSION_PATCH(gpu.apiVersion),
-                  vulkanPathName(device.vulkanPath()));
+                  vulkanPathName(vulkanPath(device)));
   const std::string limitsText = std::format(
       "max image {}, max anisotropy {}, BC7 {}, bindless images up to {}; validation {}",
-      limits.maxImageDimension2D, limits.maxSamplerAnisotropy, device.supportsBc7() ? "yes" : "no",
+      limits.maxImageDimension2D, limits.maxSamplerAnisotropy, supportsBc7(device) ? "yes" : "no",
       std::min(properties12.maxDescriptorSetUpdateAfterBindSampledImages,
                properties12.maxPerStageDescriptorUpdateAfterBindSampledImages),
-      device.validationEnabled() ? "on" : "off");
+      device.validation() != nullptr ? "on" : "off");
   {
     Record& rec = record();
     const std::lock_guard lock(rec.mutex);
@@ -341,7 +282,7 @@ void gpuReportDevice(const Device& device, GpuDiagnostics diagnostics) {
       rec.writeMarker = reinterpret_cast<PFN_vkCmdWriteBufferMarkerAMD>(
           vkGetDeviceProcAddr(handles.device, "vkCmdWriteBufferMarkerAMD"));
       if (rec.writeMarker != nullptr) {
-        createMarkerBuffer(rec, device.allocator());
+        createMarkerBuffer(rec, device.state().gpu.allocator);
       }
     }
     diagnostics.deviceFault = rec.getFaultInfo != nullptr;
@@ -423,38 +364,6 @@ bool gpuDeviceLost() {
   return rec.deviceLost;
 }
 
-std::string describeDeviceFault(const VkDeviceFaultCountsEXT& counts,
-                                const VkDeviceFaultInfoEXT& fault) {
-  std::string text = std::format("device fault: {}\n", fixedText(fault.description));
-  for (const VkDeviceFaultAddressInfoEXT& address :
-       std::span{fault.pAddressInfos, counts.addressInfoCount}) {
-    const VkDeviceSize low = address.reportedAddress & ~(address.addressPrecision - 1);
-    text += std::format("  {} at {:#x}..{:#x}\n", faultAddressText(address.addressType), low,
-                        low + std::max<VkDeviceSize>(address.addressPrecision, 1) - 1);
-  }
-  for (const VkDeviceFaultVendorInfoEXT& vendor :
-       std::span{fault.pVendorInfos, counts.vendorInfoCount}) {
-    text += std::format("  vendor: {} (code {:#x}, data {:#x})\n", fixedText(vendor.description),
-                        vendor.vendorFaultCode, vendor.vendorFaultData);
-  }
-  return text;
-}
-
-std::string
-describeMarkers(std::string_view work, std::uint32_t finished, std::uint32_t recorded,
-                const std::function<std::optional<std::string_view>(std::uint32_t)>& label) {
-  const auto named = [&label](std::uint32_t marker) {
-    return std::format("#{} {}", marker, label(marker).value_or("(too old to name)"));
-  };
-  if (finished > recorded) {
-    return std::format("{} markers: the GPU wrote #{}, past the {} recorded\n", work, finished,
-                       recorded);
-  }
-  return std::format("{} markers: last finished {}; first unfinished {}\n", work,
-                     finished == 0 ? "none" : named(finished),
-                     finished == recorded ? "none" : named(finished + 1));
-}
-
 std::uint64_t gpuSpirvHash(std::span<const std::uint32_t> spirv) {
   constexpr std::uint64_t FnvOffset = 14695981039346656037ULL;
   constexpr std::uint64_t FnvPrime = 1099511628211ULL;
@@ -469,10 +378,10 @@ std::uint64_t gpuSpirvHash(std::span<const std::uint32_t> spirv) {
 }
 
 void gpuInstallCrashReporter() {
-  static std::once_flag installed;
-  std::call_once(installed, [] {
-    previousTerminate = std::set_terminate(&crashTerminate);
-    installNativeCrashHandler();
+  CrashChain& chain = record().crash;
+  std::call_once(chain.installed, [&chain] {
+    chain.previousTerminate = std::set_terminate(&crashTerminate);
+    installNativeCrashHandler(chain);
   });
 }
 

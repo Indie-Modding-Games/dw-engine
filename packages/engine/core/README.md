@@ -1,15 +1,41 @@
 # core
 
-What every module uses: `Result` and errors without exceptions, the log, the message templates, math and the basic
-types.
+What every module uses: `Result` and errors without exceptions, the log, the message templates, math, hashing, YAML
+and the JSON schema checks, and the basic types. It depends on no other package; its only third-party libraries are
+GLM and libyaml.
+Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-engine/modules/engine/core).
 
-- Folder: `packages/engine/core`; CMake targets: `dwe::core` (`core` layer).
-- Depends on: no other package.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-engine/modules/engine/core).
+## Public files
 
-Build and test only this package:
+- `CoreAssert.hpp`: `DWE_ASSERT`, which stops the program when an invariant breaks, in every build
+- `CoreCollisionTriggers.hpp`: the collision values of a map cell that make the player's cell do something
+- `CoreError.hpp`: `Error` and `Result<T>`, the way a recoverable failure travels
+- `CoreLog.hpp`: the log, its levels and sinks, and `logInfo` and its siblings
+- `CoreMath.hpp`: vectors, matrices and quaternions, with GLM configured once
+- `CoreMessage.hpp`: `formatMessage`, which fills a named message template
+- `CoreMessages.hpp`: the message templates of this package
+- `CoreNumberText.hpp`: `from_chars` for floating point that behaves the same on every platform
+- `CoreOriginalMath.hpp`: the original's integer trigonometry, for what must land on its numbers
+- `CoreSha1.hpp`: an incremental SHA-1 digest
+- `CoreStoryModules.hpp`: the version of the story modules, shared by the extractor and the game
+- `CoreYaml.hpp`: `YamlNode`, `parseYaml` and `emitYaml`
+- `FixedStep.hpp`: splits real time into fixed logic ticks
+- `JsonSchema.hpp`: compiles a JSON Schema and checks YAML documents against it
+- `LogRing.hpp`: the last lines of the log, kept in memory for a bug report
+
+## Diagram
+
+```mermaid
+graph LR
+  Modules -->|logInfo, DWE_ASSERT| CoreLog
+  Modules -->|Result, Error| CoreError
+  Loaders --> CoreYaml --> libyaml
+  Loaders --> JsonSchema --> SchemaPattern
+  JsonSchema --> CoreYaml
+  CoreLog --> LogRing
+```
+
+## Build
 
 ```sh
 packages/tooling/dev.sh build --filter core

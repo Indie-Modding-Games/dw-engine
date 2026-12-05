@@ -13,9 +13,9 @@ The game's render, on top of `rhi`. See [render.md](../../architecture/render.md
   frame; a copy larger than what is left without the reserve goes alone, the first of its frame.
   `textureWritePending` says whether a texture still has a copy waiting. `setMultisampling` draws the scene
   pass with 4 samples per pixel (the `antialiasing` setting; [sharpness](../../architecture/render.md#sharpness-edge-smoothing-and-model-textures)).
-- `FrameDesc::textureScenes`: scenes that are drawn into a texture of their own (`createSceneTexture`) before the window
+- `FrameDesc::textureScenes`: scenes that are drawn into a texture of their own (`sceneTextures().create`) before the window
   passes; with `TextureScene::keep` it is drawn over what the texture had instead of clearing it. With
-  `createScreenSceneTexture` the texture follows the window's size (`screenTargetExtent`, same identifier). With
+  `sceneTextures().createScreen` the texture follows the window's size (`screenTargetExtent`, same identifier). With
   edge smoothing on, the ones that do not use `keep` are drawn with 4 samples per pixel.
 - `Drawer`, `PrepareContext` and `DrawContext`: the interface through which the map, the models and the UI prepare their data
   before the passes and record their draws in a pass.
@@ -92,7 +92,7 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   [packages/game/weather](../game/weather.md#seasons)) colors the background, the layers and the quads in the shader: greens
   turn toward another hue, then saturation, per-channel gain and `lift`; the bands never. Neutral by default: the
   colors come out as they are.
-- `MapRenderer::setHdScenery` (on by default): the background and the layers are filtered in `map.slang` following
+- `MapHdScenery::setEnabled` (on by default): the background and the layers are filtered in `map.slang` following
   the edges at the window's resolution (`SamplingSmooth`); the background and the sprites that follow the hour are read
   as RGBA textures with the palette that is seen (`resolveBackgroundColors`, redone only when the palette changes).
   `hdSceneryScene()` gives the background pass for `FrameDesc::textureScenes`: it keeps the filtered background in a texture

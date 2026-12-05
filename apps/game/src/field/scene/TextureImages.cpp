@@ -25,7 +25,7 @@ core::Result<std::size_t> addBillboard(render::MapRenderer& map,
   if (!image) {
     return std::unexpected{image.error()};
   }
-  return map.addBillboardTexture(*image);
+  return map.billboards().addTexture(*image);
 }
 
 } // namespace dwe::app

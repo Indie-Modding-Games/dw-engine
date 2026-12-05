@@ -22,7 +22,7 @@ core::Result<bool> VirtualGamepad::ensure(platform::Platform& platform,
     id_ = *attached;
     core::logInfo("autotest: virtual gamepad {} attached", *id_);
   }
-  return std::ranges::any_of(input.gamepads(),
+  return std::ranges::any_of(input.devices().gamepads(),
                              [this](const input::ConnectedGamepad& pad) { return pad.id == *id_; });
 }
 

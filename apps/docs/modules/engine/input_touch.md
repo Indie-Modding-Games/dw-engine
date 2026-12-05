@@ -53,14 +53,15 @@ button so its pointer events are not passed on.
 - **Layout.** `touch_layout.cpp` is a data table: one row per fixed control (kind, button, tint, size and an anchor:
   the hub, the bottom row or the top's middle, plus an offset in units), then the generated menu-action row and the
   fan's arc. One unit is a button's side; `touch_constants.hpp` holds every size, distance, tint and timing.
-  `layout(width, height)` places the buttons for a window in pixels; `setArea` limits them to a part of the window
-  (the DS format's lower half; empty means the whole window, `inPanel()` says which), and `setSize` and `setOpacity`
-  are the player's settings. All three apply from the next `layout()`.
-- **Reach.** `reach()` is how far a finger reaches past a button's edge, in pixels: the buttons are used by feel, and
+  `layout(width, height)` places the buttons for a window in pixels; `frame().setArea` limits them to a part of the window
+  (the DS format's lower half; empty means the whole window, `inPanel()` says which), and `frame().setSizing` holds
+  the player's size and opacity. Both apply from the next `layout()`; `frame()` (`TouchLayout`) also gives the
+  controls and their places.
+- **Reach.** `frame().reach()` is how far a finger reaches past a button's edge, in pixels: the buttons are used by feel, and
   two buttons whose edges are closer than twice this would share fingers.
-- **Menus.** `setMenuOpen(true)` stops a touch from starting the stick, so the whole screen is the menu's to touch.
-  `setMenuActions(buttons)` shows one button per pad action the open menu asks for, up to `MaxMenuActions`; set it
-  every frame from the open menu. `menuActionButtons(map, actions)` turns the menu's declared actions
+- **Menus.** The game sets what it shows with `setScene(TouchScene)` every frame: the action, the care, the fight,
+  `menuOpen` (true stops a touch from starting the stick, so the whole screen is the menu's to touch) and
+  `menuActions` (one button per pad action the open menu asks for, up to `MaxMenuActions`). `menuActionButtons(map, actions)` turns the menu's declared actions
   (`Ui::promptActions`) into those buttons: the ones a thumb cannot already do (Accept and Back are the hub and Back,
   the d-pad is the menu's touch, Select and Start are the pills), shoulders first, then the face buttons, each once.
 - **The stick.** `VirtualStick` grabs the finger that lands in the stick's zone (the left half, or the band under a

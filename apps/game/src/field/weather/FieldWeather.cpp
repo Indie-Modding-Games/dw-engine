@@ -118,9 +118,9 @@ void FieldWeather::updateWeather(double frameSeconds, bool paused) {
   state_.weatherShown =
       weatherOverMap(state_.weatherBlend.look(), fieldMistLayerState_.mistShown.has_value());
   const game::weather::SeasonLook& season = fieldSeasonsState_.seasonBlend.look();
-  core_.mapRenderer->setGrade(mapGradeOf(season.grade,
-                                         std::clamp(state_.weatherShown.fog, 0.0F, 1.0F),
-                                         daylightOf(timeOfDayLightState_.time)));
+  core_.mapRenderer->colors().setGrade(mapGradeOf(season.grade,
+                                                  std::clamp(state_.weatherShown.fog, 0.0F, 1.0F),
+                                                  daylightOf(timeOfDayLightState_.time)));
   const bool drawn = core_.mapRenderer->hasMap() && !core_.frame.mapLayerHidden &&
                      !core_.stage.sceneryHidden && !core_.stage.camera &&
                      (!state_.weatherShown.clear() || !season.neutral());

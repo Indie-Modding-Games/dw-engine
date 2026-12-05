@@ -52,6 +52,8 @@ Estructura del módulo:
 | `include/AudioOutput.hpp` | `MixSource`, la interfaz `Output`, `NullOutput` y `openDeviceOutput` (SDL) |
 | `src/mixer.{hpp,cpp}` | El lado del hilo de audio: aplica las órdenes, rampas de volumen, mezcla y recorte |
 | `src/voice_player.{hpp,cpp}` | Una voz: posición, remuestreo, bucle, panorama y fundido de parada |
+| `src/voices/` | `VoiceBook` (los huecos del hilo del juego y los clips que mantiene vivos) y `ClipCursor` (la posición de una voz en su clip) |
+| `src/orders/` | La contabilidad de órdenes del hilo del juego: `OrderSender`, `MixControls`, `MusicHold` y `AudioShared`, lo que comparten los dos hilos |
 | `src/spsc_queue.hpp`, `src/orders.hpp` | La cola SPSC sin bloqueos y las órdenes y avisos que pasan por ella |
 | `src/sdl_output.cpp`, `src/null_output.cpp` | Las dos salidas |
 | `src/messages.hpp` | Los mensajes de log y de error del módulo |

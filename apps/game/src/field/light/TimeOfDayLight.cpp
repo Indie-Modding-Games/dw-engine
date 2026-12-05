@@ -58,7 +58,7 @@ void TimeOfDayLight::matchClock() {
   state_.clockHour = state_.clock->time().hour;
   state_.time = render::timeOfDayAt(state_.clockHour, state_.schedule);
   if (!state_.fixedTime) {
-    core_.mapRenderer->setVariant(core_.map.backgroundVariant(state_.time, false), 0.0);
+    core_.mapRenderer->colors().setVariant(core_.map.backgroundVariant(state_.time, false), 0.0);
   }
   state_.lightingDelay = 0.0;
   applyLighting();
@@ -81,7 +81,7 @@ void TimeOfDayLight::followClock() {
   }
   state_.time = *turn;
   if (!state_.fixedTime) {
-    core_.mapRenderer->setVariant(core_.map.backgroundVariant(state_.time, false));
+    core_.mapRenderer->colors().setVariant(core_.map.backgroundVariant(state_.time, false));
     state_.lightingDelay = render::TimeOfDayFadeSeconds;
   }
 }

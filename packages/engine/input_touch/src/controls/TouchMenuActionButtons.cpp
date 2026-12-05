@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <variant>
 
 namespace dwe::input::touch {
@@ -14,19 +15,25 @@ constexpr std::array<GamepadButton, 4> MenuButtonOrder{GamepadButton::RightShoul
                                                        GamepadButton::LeftShoulder,
                                                        GamepadButton::West, GamepadButton::North};
 
+// The first pad button the action is bound to.
+std::optional<GamepadButton> firstPadButton(const ActionMap& map, const std::string& action) {
+  for (const Binding& binding : map.bindings(action)) {
+    if (const auto* button = std::get_if<GamepadButtonBinding>(&binding)) {
+      return button->button;
+    }
+  }
+  return std::nullopt;
+}
+
 } // namespace
 
 std::vector<GamepadButton> menuActionButtons(const ActionMap& map,
                                              const std::vector<std::string>& actions) {
   std::vector<GamepadButton> wanted;
   for (const std::string& action : actions) {
-    for (const Binding& binding : map.bindings(action)) {
-      if (const auto* button = std::get_if<GamepadButtonBinding>(&binding)) {
-        if (std::ranges::contains(MenuButtonOrder, button->button)) {
-          wanted.push_back(button->button);
-        }
-        break;
-      }
+    const std::optional<GamepadButton> button = firstPadButton(map, action);
+    if (button && std::ranges::contains(MenuButtonOrder, *button)) {
+      wanted.push_back(*button);
     }
   }
   std::vector<GamepadButton> sorted;

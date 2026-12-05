@@ -3,6 +3,7 @@
 #include <RhiBindless.hpp>
 #include <RhiBuffer.hpp>
 #include <RhiImage.hpp>
+#include <RhiImageCommands.hpp>
 #include <RhiPipeline.hpp>
 #include <RhiTypes.hpp>
 #include <UploadRing.hpp>
@@ -44,39 +45,15 @@ struct RenderingDesc {
 };
 
 // Records draws into a frame's command buffer: the global descriptor set, pipelines, dynamic state,
-// push constants, vertex and index buffers. A thin layer over Vulkan, so the render module and its
-// drawers never call it directly.
-class CommandList {
+// push constants, vertex and index buffers, besides the image commands of ImageCommands. A thin
+// layer over Vulkan, so the render module and its drawers never call it directly.
+class CommandList : public ImageCommands {
 public:
   // Wraps commands, which must be recording, and binds the bindless table to it.
   CommandList(VkCommandBuffer commands, const BindlessTable& table);
 
   void beginRendering(const RenderingDesc& desc);
   void endRendering();
-
-  // Makes what earlier passes drew into color targets visible to later passes that load them, and
-  // keeps those passes from drawing before the earlier ones finish.
-  void colorPassBarrier();
-
-  // Moves a depth target to the attachment layout, discarding what it held, once earlier frames
-  // finish with it. For depth targets cleared every frame.
-  void prepareDepthTarget(const Image& depth);
-  // The same for a color target that is not sampled (a multisampled one, cleared every frame).
-  void prepareColorTarget(const Image& color);
-
-  // A sampled color target, cleared or drawn over (its pixels kept) in each use. Call outside
-  // rendering; finish before sampling.
-  void prepareSampledTarget(const Image& color);
-  void finishSampledTarget(const Image& color);
-
-  // Records a clear of a sampled image created with ImageDesc::initialize off, which it must be
-  // before anything samples it. Outside rendering only.
-  void initializeImage(const Image& image);
-
-  // Records a copy of region.width * region.height tightly packed texels, written to source this
-  // frame, into a region of a sampled color image. Draws recorded later see the new texels. Outside
-  // rendering only.
-  void writeImage(const Image& image, const Rect& region, const UploadAllocation& source);
 
   // Binds a pipeline. Pipelines made with DepthState::bias start with no bias: call setDepthBias
   // after this.
@@ -113,11 +90,7 @@ public:
                    std::int32_t vertexOffset = 0, std::uint32_t instanceCount = 1,
                    std::uint32_t firstInstance = 0);
 
-  // The raw command buffer, for third-party renderers (the debug UI).
-  [[nodiscard]] VkCommandBuffer native() const { return commands_; }
-
 private:
-  VkCommandBuffer commands_;
   VkPipelineLayout layout_;
   // The target of the current rendering, which scissors are clipped to.
   Extent target_;

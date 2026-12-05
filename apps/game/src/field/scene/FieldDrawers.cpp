@@ -48,7 +48,7 @@ std::optional<render::TextureScene> FieldDrawers::hdSceneryScene() const {
   if (sceneryOff()) {
     return std::nullopt;
   }
-  return core_.mapRenderer->hdSceneryScene();
+  return core_.mapRenderer->scenery().scene();
 }
 
 } // namespace dwe::app

@@ -353,7 +353,7 @@ std::optional<StatusTexture> StatusBillboards::statusTexture(std::string_view im
   std::optional<StatusTexture> texture;
   auto loaded = statusImage(*core_.files, image, palette);
   if (loaded) {
-    if (auto added = core_.mapRenderer->addBillboardTexture(loaded->image)) {
+    if (auto added = core_.mapRenderer->billboards().addTexture(loaded->image)) {
       texture = StatusTexture{.texture = *added, .texelScale = loaded->texelScale};
     } else {
       loaded = std::unexpected{added.error()};

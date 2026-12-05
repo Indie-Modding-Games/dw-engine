@@ -10,6 +10,7 @@ dwe_add_module(platform
         src/PlatformFileCopy.cpp
         src/PlatformLocale.cpp
         src/Platform.cpp
+        src/PlatformCursor.cpp
         src/process/argument_pointers.cpp
         src/process/child_process.cpp
         src/process/process_backend.cpp

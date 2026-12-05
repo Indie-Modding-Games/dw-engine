@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <format>
 
-#include "vulkan_calls.hpp"
+#include "device/DeviceState.hpp"
 
 namespace dwe::rhi {
 
@@ -48,36 +48,53 @@ VkImageAspectFlags aspectOf(Format format) {
   return isDepthFormat(format) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
 }
 
-void transitionImage(VkCommandBuffer commands, VkImage image, VkImageAspectFlags aspect,
-                     VkImageLayout from, VkImageLayout to, VkPipelineStageFlags2 srcStage,
-                     VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage,
-                     VkAccessFlags2 dstAccess) {
+namespace {
+
+struct Access {
+  VkPipelineStageFlags2 stage;
+  VkAccessFlags2 access;
+};
+
+void barrierOn(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image,
+               const VkImageSubresourceRange& range, VkImageLayout from, VkImageLayout to,
+               Access src, Access dst) {
   VkImageMemoryBarrier2 barrier{};
   barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
-  barrier.srcStageMask = srcStage;
-  barrier.srcAccessMask = srcAccess;
-  barrier.dstStageMask = dstStage;
-  barrier.dstAccessMask = dstAccess;
+  barrier.srcStageMask = src.stage;
+  barrier.srcAccessMask = src.access;
+  barrier.dstStageMask = dst.stage;
+  barrier.dstAccessMask = dst.access;
   barrier.oldLayout = from;
   barrier.newLayout = to;
   barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
   barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
   barrier.image = image;
-  barrier.subresourceRange = {.aspectMask = aspect,
-                              .baseMipLevel = 0,
-                              .levelCount = VK_REMAINING_MIP_LEVELS,
-                              .baseArrayLayer = 0,
-                              .layerCount = 1};
-
+  barrier.subresourceRange = range;
   VkDependencyInfo dependency{};
   dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
   dependency.imageMemoryBarrierCount = 1;
   dependency.pImageMemoryBarriers = &barrier;
-  sync2().pipelineBarrier2(commands, &dependency);
+  calls.pipelineBarrier2(commands, &dependency);
 }
 
-void recordImageClear(VkCommandBuffer commands, VkImage image) {
-  transitionImage(commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
+} // namespace
+
+void transitionImage(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image,
+                     VkImageAspectFlags aspect, VkImageLayout from, VkImageLayout to,
+                     VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
+                     VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess) {
+  barrierOn(calls, commands, image,
+            {.aspectMask = aspect,
+             .baseMipLevel = 0,
+             .levelCount = VK_REMAINING_MIP_LEVELS,
+             .baseArrayLayer = 0,
+             .layerCount = 1},
+            from, to, {.stage = srcStage, .access = srcAccess},
+            {.stage = dstStage, .access = dstAccess});
+}
+
+void recordImageClear(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image) {
+  transitionImage(calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
                   VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_NONE, VK_ACCESS_2_NONE,
                   VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
   const VkClearColorValue transparent{.float32 = {0.0F, 0.0F, 0.0F, 0.0F}};
@@ -88,51 +105,38 @@ void recordImageClear(VkCommandBuffer commands, VkImage image) {
                                       .layerCount = 1};
   vkCmdClearColorImage(commands, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &transparent, 1,
                        &whole);
-  transitionImage(commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_CLEAR_BIT,
-                  VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
-                  VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+  transitionImage(calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                  VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                  VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
 }
 
 namespace {
 
 // A barrier on some mip levels of a color image.
-void transitionLevels(VkCommandBuffer commands, VkImage image, std::uint32_t firstLevel,
-                      std::uint32_t levels, VkImageLayout from, VkImageLayout to,
-                      VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
+void transitionLevels(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image,
+                      std::uint32_t firstLevel, std::uint32_t levels, VkImageLayout from,
+                      VkImageLayout to, VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
                       VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess) {
-  VkImageMemoryBarrier2 barrier{};
-  barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
-  barrier.srcStageMask = srcStage;
-  barrier.srcAccessMask = srcAccess;
-  barrier.dstStageMask = dstStage;
-  barrier.dstAccessMask = dstAccess;
-  barrier.oldLayout = from;
-  barrier.newLayout = to;
-  barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-  barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-  barrier.image = image;
-  barrier.subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                              .baseMipLevel = firstLevel,
-                              .levelCount = levels,
-                              .baseArrayLayer = 0,
-                              .layerCount = 1};
-  VkDependencyInfo dependency{};
-  dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-  dependency.imageMemoryBarrierCount = 1;
-  dependency.pImageMemoryBarriers = &barrier;
-  sync2().pipelineBarrier2(commands, &dependency);
+  barrierOn(calls, commands, image,
+            {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+             .baseMipLevel = firstLevel,
+             .levelCount = levels,
+             .baseArrayLayer = 0,
+             .layerCount = 1},
+            from, to, {.stage = srcStage, .access = srcAccess},
+            {.stage = dstStage, .access = dstAccess});
 }
 
 // Blits every level after the first from the one before it, the image in the transfer destination
 // layout, and leaves all of them in the shader read layout.
-void recordMipChain(VkCommandBuffer commands, VkImage image, Extent extent,
+void recordMipChain(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image, Extent extent,
                     std::uint32_t mipLevels) {
   const auto side = [](std::uint32_t size, std::uint32_t level) {
     return static_cast<std::int32_t>(std::max(1U, size >> level));
   };
   for (std::uint32_t level = 1; level < mipLevels; ++level) {
-    transitionLevels(commands, image, level - 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+    transitionLevels(calls, commands, image, level - 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
                      VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_BLIT_BIT,
                      VK_ACCESS_2_TRANSFER_READ_BIT);
@@ -155,11 +159,11 @@ void recordMipChain(VkCommandBuffer commands, VkImage image, Extent extent,
     vkCmdBlitImage(commands, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, image,
                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_LINEAR);
   }
-  transitionLevels(commands, image, 0, mipLevels - 1, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+  transitionLevels(calls, commands, image, 0, mipLevels - 1, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                    VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_BLIT_BIT,
                    VK_ACCESS_2_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
                    VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
-  transitionLevels(commands, image, mipLevels - 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+  transitionLevels(calls, commands, image, mipLevels - 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                    VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
                    VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
                    VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
@@ -167,12 +171,13 @@ void recordMipChain(VkCommandBuffer commands, VkImage image, Extent extent,
 
 } // namespace
 
-void recordImageWrite(VkCommandBuffer commands, VkImage image, VkBuffer source, VkDeviceSize offset,
-                      const Rect& region, Extent extent, std::uint32_t mipLevels) {
+void recordImageWrite(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image,
+                      VkBuffer source, VkDeviceSize offset, const Rect& region, Extent extent,
+                      std::uint32_t mipLevels) {
   // Earlier draws may still sample the image: the barrier waits for them before the copy overwrites
   // it.
   transitionImage(
-      commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+      calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_NONE,
       VK_PIPELINE_STAGE_2_COPY_BIT | VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
   const VkBufferImageCopy copy{
@@ -188,13 +193,13 @@ void recordImageWrite(VkCommandBuffer commands, VkImage image, VkBuffer source, 
   };
   vkCmdCopyBufferToImage(commands, source, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
   if (mipLevels > 1) {
-    recordMipChain(commands, image, extent, mipLevels);
+    recordMipChain(calls, commands, image, extent, mipLevels);
     return;
   }
-  transitionImage(commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT,
-                  VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
-                  VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+  transitionImage(calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                  VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                  VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
 }
 
 core::Result<void> hostWriteImage(VkDevice device, const HostImageCopy& host, VkImage image,
@@ -302,8 +307,8 @@ core::Result<void> submitAndWait(Device& device,
   submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
   submit.commandBufferInfoCount = 1;
   submit.pCommandBufferInfos = &commandInfo;
-  if (gpuCheck("vkQueueSubmit2 (upload)",
-               sync2().queueSubmit2(gpu.queue, 1, &submit, oneOff.fence)) != VK_SUCCESS) {
+  if (gpuCheck("vkQueueSubmit2 (upload)", device.state().gpu.calls.queueSubmit2(
+                                              gpu.queue, 1, &submit, oneOff.fence)) != VK_SUCCESS) {
     return core::fail("could not submit an upload");
   }
   if (gpuCheck("vkWaitForFences (upload)",

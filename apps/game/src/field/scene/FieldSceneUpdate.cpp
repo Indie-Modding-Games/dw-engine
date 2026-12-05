@@ -188,9 +188,9 @@ void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
   } else if (!camera.cameraFocus || following) {
     camera.cameraFocus = player.position;
   }
-  core.mapRenderer->setFocusPixel(camera.cameraPixel
-                                      ? camera.cameraPixel
-                                      : view.camera.followPixel(player.position, following));
+  core.mapRenderer->view().setFocusPixel(camera.cameraPixel
+                                             ? camera.cameraPixel
+                                             : view.camera.followPixel(player.position, following));
   core.mapRenderer->update(sceneryStill ? 0.0 : frameSeconds, frameSeconds, *camera.cameraFocus);
 }
 
@@ -213,7 +213,7 @@ void setMarkers(FieldCore& core, const StoryOverlayState& story) {
     marker.feet = core.field->path().back();
     markers.push_back(marker);
   }
-  core.mapRenderer->setMarkers(markers);
+  core.mapRenderer->billboards().setMarkers(markers);
 }
 
 } // namespace
@@ -236,7 +236,7 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
   if (!paused) {
     parts.overlays.fx.advanceObjectSmoke(frameSeconds);
   }
-  core_.mapRenderer->setShade(1.0F - core_.stage.sceneryDarkness);
+  core_.mapRenderer->colors().setShade(1.0F - core_.stage.sceneryDarkness);
   drawPrims(core_, parts, frameSeconds, sceneryStill);
   pointCamera(core_, cast_, parts.view, alpha, frameSeconds, sceneryStill);
   parts.look.weather.updateWeather(frameSeconds, sceneryStill);

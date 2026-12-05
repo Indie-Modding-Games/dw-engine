@@ -206,7 +206,7 @@ the option is changed and with `--weather`.
 - `seasonQuads` (`weather_particles.cpp`) generates the petals (pinkish ovals) and the leaves (pointed, with a vein;
   orange, red, yellow and brown) that fall slowly with the wind, spin and flip. Few (18 petals or 14 leaves per
   original width), 40% under heavy rain or snow, fainter at night.
-- The season's color is applied by `render::MapRenderer::setGrade` (`MapGrade`, shader `map.slang`) to the background,
+- The season's color is applied by `render::MapColors::setGrade` (`MapGrade`, shader `map.slang`) to the background,
   the depth layers and the ground objects, never to the models or the bands; the `lift` is softer at night. A neutral
   color draws the colors as they are.
 - `WeatherDrawer` (`weather_drawer.cpp`, shader `weather.slang`) draws in the scene pass, without depth, clipped to the

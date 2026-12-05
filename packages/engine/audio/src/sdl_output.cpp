@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
@@ -84,8 +83,12 @@ struct DeviceOpening {
   std::string error;
 };
 
-// Set while a device open the caller gave up on has not returned.
-std::atomic<bool> openStuck{false};
+// Set in SDL's process-wide properties while a device open the caller gave up on has not returned.
+constexpr const char* OpenStuckProperty = "dwe.audio.open_stuck";
+
+void setOpenStuck(bool stuck) {
+  SDL_SetBooleanProperty(SDL_GetGlobalProperties(), OpenStuckProperty, stuck);
+}
 
 void openOn(DeviceOpening& opening) {
   SDL_AudioStream* stream = nullptr;
@@ -111,7 +114,7 @@ void openOn(DeviceOpening& opening) {
   if (opening.abandoned) {
     // Too late: the game went on silent. The paused stream is left to SDL_Quit, which can now
     // shut the audio down normally.
-    openStuck = false;
+    setOpenStuck(false);
   }
   opening.done.notify_all();
 }
@@ -135,7 +138,7 @@ core::Result<std::unique_ptr<Output>> openDeviceOutput(std::chrono::milliseconds
     // A sound server that never answers keeps SDL's audio start waiting forever, and nothing can
     // cancel it: the thread is left behind and the game plays silent.
     opening->abandoned = true;
-    openStuck = true;
+    setOpenStuck(true);
     lock.unlock();
     thread.detach();
     return core::fail(core::formatMessage(messages::DeviceTimedOut, timeout.count()));
@@ -149,7 +152,7 @@ core::Result<std::unique_ptr<Output>> openDeviceOutput(std::chrono::milliseconds
 }
 
 bool deviceOpenStuck() {
-  return openStuck;
+  return SDL_GetBooleanProperty(SDL_GetGlobalProperties(), OpenStuckProperty, false);
 }
 
 } // namespace dwe::audio

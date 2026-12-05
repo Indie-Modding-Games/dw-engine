@@ -4,6 +4,7 @@
 #include <CoreYaml.hpp>
 #include <PartnerFollow.hpp>
 #include <RenderCamera.hpp>
+#include <SceneTextures.hpp>
 
 #include <cmath>
 #include <format>
@@ -32,7 +33,8 @@ core::Result<std::unique_ptr<SaveFigure>> SaveFigure::create(render::Renderer& r
   if (!models) {
     return std::unexpected{models.error()};
   }
-  auto texture = renderer.createSceneTexture({.width = TextureWidth, .height = TextureHeight});
+  render::SceneTextures& scenes = renderer.sceneTextures();
+  auto texture = scenes.create({.width = TextureWidth, .height = TextureHeight});
   if (!texture) {
     return std::unexpected{texture.error()};
   }

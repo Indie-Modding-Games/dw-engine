@@ -37,7 +37,8 @@ public:
   [[nodiscard]] int nextScreenshot() { return ++screenshots_; }
 
   void summarize(const AutotestRoute& route, const FrameStats& stats) const;
-  [[nodiscard]] int verdict(std::span<const std::string> skipKinds, bool validationActive) const;
+  [[nodiscard]] int verdict(std::span<const std::string> skipKinds,
+                            std::optional<std::uint64_t> validationMessages) const;
 
 private:
   std::optional<std::string> result_; // empty on success, else the failure

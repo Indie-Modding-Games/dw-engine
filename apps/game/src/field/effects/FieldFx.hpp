@@ -39,7 +39,7 @@ public:
       : core_(core), cast_(cast), actorPoses_(actorPoses), sceneImages_(sceneImages),
         fieldCamera_(fieldCamera), battleVisualsState_(battleVisualsState), state_(state) {}
   // Moves everything the map draws by `offset` background pixels (render::MapCamera::setShake).
-  void setScreenShake(glm::vec2 offset) { core_.mapRenderer->setShake(offset); }
+  void setScreenShake(glm::vec2 offset) { core_.mapRenderer->view().setShake(offset); }
   // The original's number of the map shown (MapEntry::index), nothing for a map a pack added.
   [[nodiscard]] std::optional<std::int32_t> screenNumber() const;
   // The field's own clouds, sparks, healing particles and butterfly (field_effects.hpp): they

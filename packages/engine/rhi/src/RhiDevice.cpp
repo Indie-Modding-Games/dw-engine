@@ -1,750 +1,82 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
-#include <CoreMessage.hpp>
 #include <RhiDevice.hpp>
-#include <RhiGpuDiagnosis.hpp>
 #include <RhiGpuReport.hpp>
+#include <RhiValidationLog.hpp>
+#include <VulkanCalls.hpp>
 
-#include <SDL3/SDL_vulkan.h>
-#include <VkBootstrap.h>
 #include <vk_mem_alloc.h>
 
-#include <algorithm>
 #include <array>
-#include <atomic>
 #include <cstdint>
-#include <cstring>
-#include <deque>
-#include <filesystem>
 #include <format>
-#include <fstream>
-#include <functional>
-#include <iterator>
-#include <mutex>
 #include <optional>
-#include <span>
-#include <string>
 #include <utility>
-#include <vector>
 
-#include "messages.hpp"
-#include "renderer_requirements.hpp"
-#include "swapchain/swapchain.hpp"
-#include "swapchain/swapchain_platform.hpp"
-#include "swapchain/swapchain_response.hpp"
-#include "swapchain/swapchain_results.hpp"
-#include "transition.hpp"
-#include "vulkan_calls.hpp"
+#include "device/DeviceStart.hpp"
+#include "device/DeviceState.hpp"
 
 namespace dwe::rhi {
-namespace {
 
-// The warnings and errors the validation layer reported, for every device of the process (the
-// callback has no device): scripted runs fail when it is not zero.
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): the layer's callback has no user data to reach.
-std::atomic<std::uint64_t> validationMessages{0};
-
-VkBool32 VKAPI_PTR logValidationMessage(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
-                                        VkDebugUtilsMessageTypeFlagsEXT /*types*/,
-                                        const VkDebugUtilsMessengerCallbackDataEXT* data,
-                                        void* /*user*/) {
-  if ((severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) != 0) {
-    validationMessages.fetch_add(1, std::memory_order_relaxed);
-    core::logError("vulkan: {}", data->pMessage);
-  } else if ((severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) != 0) {
-    validationMessages.fetch_add(1, std::memory_order_relaxed);
-    core::logWarning("vulkan: {}", data->pMessage);
-  } else {
-    core::logDebug("vulkan: {}", data->pMessage);
-  }
-  return VK_FALSE;
-}
-
-std::string versionText(std::uint32_t version) {
-  return std::format("{}.{}.{}", VK_API_VERSION_MAJOR(version), VK_API_VERSION_MINOR(version),
-                     VK_API_VERSION_PATCH(version));
-}
-
-VulkanSupport querySupport(VkPhysicalDevice physicalDevice, std::uint32_t instanceVersion,
-                           bool instance14) {
-  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-  VkPhysicalDeviceProperties properties{};
-  vkGetPhysicalDeviceProperties(physicalDevice, &properties);
-  VulkanSupport support{.instanceVersion = instanceVersion,
-                        .deviceVersion = properties.apiVersion,
-                        .hostImageCopy = false,
-                        .hostCopyToShaderRead = false};
-  if (!instance14 || !versionAtLeast(properties.apiVersion, 1, 4)) {
-    return support;
-  }
-  VkPhysicalDeviceVulkan14Features features14{};
-  features14.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
-  VkPhysicalDeviceFeatures2 features{};
-  features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-  features.pNext = &features14;
-  vkGetPhysicalDeviceFeatures2(physicalDevice, &features);
-  support.hostImageCopy = features14.hostImageCopy == VK_TRUE;
-  if (!support.hostImageCopy) {
-    return support;
-  }
-  VkPhysicalDeviceHostImageCopyProperties hostCopy{};
-  hostCopy.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_PROPERTIES;
-  VkPhysicalDeviceProperties2 properties2{};
-  properties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-  properties2.pNext = &hostCopy;
-  vkGetPhysicalDeviceProperties2(physicalDevice, &properties2);
-  std::vector<VkImageLayout> dstLayouts(hostCopy.copyDstLayoutCount);
-  hostCopy.copySrcLayoutCount = 0;
-  hostCopy.pCopyDstLayouts = dstLayouts.data();
-  vkGetPhysicalDeviceProperties2(physicalDevice, &properties2);
-  dstLayouts.resize(hostCopy.copyDstLayoutCount);
-  support.hostCopyToShaderRead =
-      std::ranges::find(dstLayouts, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) != dstLayouts.end();
-  return support;
-}
-
-bool hostCopyUsable(VkPhysicalDevice physicalDevice, VkDevice device,
-                    PFN_vkGetDeviceImageMemoryRequirements imageMemoryRequirements, VkFormat format,
-                    VkImageUsageFlags usage) {
-  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-  VkFormatProperties3 features3{};
-  features3.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_3;
-  VkFormatProperties2 features{};
-  features.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2;
-  features.pNext = &features3;
-  vkGetPhysicalDeviceFormatProperties2(physicalDevice, format, &features);
-  HostCopyFormatSupport support{
-      .hostTransferFeature =
-          (features3.optimalTilingFeatures & VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT) != 0,
-      .imageFormatSupported = false,
-      .optimalDeviceAccess = false,
-      .keepsDeviceMemory = false};
-  if (!support.hostTransferFeature) {
-    return false;
-  }
-
-  VkHostImageCopyDevicePerformanceQuery performance{};
-  performance.sType = VK_STRUCTURE_TYPE_HOST_IMAGE_COPY_DEVICE_PERFORMANCE_QUERY;
-  VkImageFormatProperties2 properties{};
-  properties.sType = VK_STRUCTURE_TYPE_IMAGE_FORMAT_PROPERTIES_2;
-  properties.pNext = &performance;
-  VkPhysicalDeviceImageFormatInfo2 info{};
-  info.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_FORMAT_INFO_2;
-  info.format = format;
-  info.type = VK_IMAGE_TYPE_2D;
-  info.tiling = VK_IMAGE_TILING_OPTIMAL;
-  info.usage = usage | VK_IMAGE_USAGE_HOST_TRANSFER_BIT;
-  support.imageFormatSupported =
-      vkGetPhysicalDeviceImageFormatProperties2(physicalDevice, &info, &properties) == VK_SUCCESS;
-  support.optimalDeviceAccess = performance.optimalDeviceAccess == VK_TRUE;
-  if (!support.imageFormatSupported || !support.optimalDeviceAccess) {
-    return false;
-  }
-
-  // The memory types of a color image depend only on its tiling, a few create flags and whether
-  // it has HOST_TRANSFER usage, so a 1x1 image stands for every size.
-  const auto memoryTypes = [&](VkImageUsageFlags imageUsage) {
-    const VkImageCreateInfo image{.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-                                  .pNext = nullptr,
-                                  .flags = 0,
-                                  .imageType = VK_IMAGE_TYPE_2D,
-                                  .format = format,
-                                  .extent = {.width = 1, .height = 1, .depth = 1},
-                                  .mipLevels = 1,
-                                  .arrayLayers = 1,
-                                  .samples = VK_SAMPLE_COUNT_1_BIT,
-                                  .tiling = VK_IMAGE_TILING_OPTIMAL,
-                                  .usage = imageUsage,
-                                  .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-                                  .queueFamilyIndexCount = 0,
-                                  .pQueueFamilyIndices = nullptr,
-                                  .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
-    VkDeviceImageMemoryRequirements query{};
-    query.sType = VK_STRUCTURE_TYPE_DEVICE_IMAGE_MEMORY_REQUIREMENTS;
-    query.pCreateInfo = &image;
-    VkMemoryRequirements2 requirements{};
-    requirements.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2;
-    imageMemoryRequirements(device, &query, &requirements);
-    return requirements.memoryRequirements.memoryTypeBits;
-  };
-  VkPhysicalDeviceMemoryProperties memory{};
-  vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memory);
-  support.keepsDeviceMemory = hostCopyKeepsDeviceMemory(
-      std::span{memory.memoryTypes}.first(memory.memoryTypeCount), memoryTypes(usage),
-      memoryTypes(usage | VK_IMAGE_USAGE_HOST_TRANSFER_BIT));
-  if (!support.keepsDeviceMemory) {
-    core::logInfo("{}", core::formatMessage(messages::HostCopyOutOfDeviceMemory,
-                                            static_cast<std::int32_t>(format), usage));
-  }
-  return hostCopyFormatUsable(support);
-}
-
-void logVulkanPath(const VulkanChoice& choice, const VulkanSupport& support,
-                   const DeviceDesc& desc) {
-  std::string why;
-  if (desc.compatibleMode) {
-    why = "compatible mode, the extensions of 1.3";
-  } else if (desc.forceVulkan13) {
-    why = "1.4 turned off by --vulkan13";
-  } else if (choice.path == VulkanPath::Core14) {
-    why = choice.hostImageCopy ? "host image copy on" : "host image copy off";
-  } else {
-    why = "the driver or loader is older than 1.4";
-  }
-  core::logInfo("vulkan: {} path ({}; device {}, loader {})", vulkanPathName(choice.path), why,
-                versionText(support.deviceVersion), versionText(support.instanceVersion));
-}
-
-struct HostCopyDecision {
-  VkFormat format;
-  VkImageUsageFlags usage;
-  bool usable;
-};
-
-struct FrameSlot {
-  VkCommandPool pool = VK_NULL_HANDLE;
-  VkCommandBuffer commands = VK_NULL_HANDLE;
-  VkSemaphore imageAcquired = VK_NULL_HANDLE;
-  VkFence finished = VK_NULL_HANDLE;
-  // The number of the frame last submitted from this slot, which its fence waits for.
-  std::uint64_t submittedFrame = 0;
-};
-
-// Something released while the GPU may still use it, and the number of the last frame that may.
-struct Retired {
-  std::uint64_t lastFrame;
-  std::function<void()> destroy;
-};
-
-} // namespace
-
-void transitionImage(VkCommandBuffer commands, VkImage image, VkImageLayout from, VkImageLayout to,
-                     VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
-                     VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess) {
-  VkImageMemoryBarrier2 barrier{};
-  barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
-  barrier.srcStageMask = srcStage;
-  barrier.srcAccessMask = srcAccess;
-  barrier.dstStageMask = dstStage;
-  barrier.dstAccessMask = dstAccess;
-  barrier.oldLayout = from;
-  barrier.newLayout = to;
-  barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-  barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-  barrier.image = image;
-  barrier.subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                              .baseMipLevel = 0,
-                              .levelCount = VK_REMAINING_MIP_LEVELS,
-                              .baseArrayLayer = 0,
-                              .layerCount = 1};
-
-  VkDependencyInfo dependency{};
-  dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-  dependency.imageMemoryBarrierCount = 1;
-  dependency.pImageMemoryBarriers = &barrier;
-  sync2().pipelineBarrier2(commands, &dependency);
-}
-
-struct Device::Impl {
-  const platform::Window* window = nullptr;
-  bool vsync = true;
-  // The validation layer was requested and is installed.
-  bool validation = false;
-
-  vkb::Instance instance;
-  VkSurfaceKHR surface = VK_NULL_HANDLE;
-  vkb::PhysicalDevice physicalDevice;
-  vkb::Device device;
-  VulkanChoice vulkan;
-  HostImageCopy hostCopy{.transitionLayout = nullptr, .copyToImage = nullptr};
-  PFN_vkGetDeviceImageMemoryRequirements imageMemoryRequirements = nullptr;
-  // Whether each format and usage asked so far takes host image copy, under hostCopyMutex.
-  std::mutex hostCopyMutex;
-  std::vector<HostCopyDecision> hostCopyDecisions;
-  VkQueue queue = VK_NULL_HANDLE;
-  std::uint32_t queueFamily = 0;
-  VmaAllocator allocator = VK_NULL_HANDLE;
-
-  Swapchain swapchain;
-  bool swapchainStale = false;
-  // Frames are skipped until the window's surface is made again (Android in the background).
-  bool surfaceLost = false;
-
-  std::array<FrameSlot, FramesInFlight> frames{};
-  std::size_t frameIndex = 0;
-  // Frames are numbered from 1 in the order they are submitted.
-  std::uint64_t submittedFrames = 0;
-  // Ordered by lastFrame, which never decreases.
-  std::deque<Retired> retired;
-  // The device uses the extension entry points of synchronization2 and dynamic rendering
-  // (vulkan_calls.hpp), put back to the core ones when it is destroyed.
-  bool extensionCalls = false;
-  VkPipelineCache pipelineCache = VK_NULL_HANDLE;
-  std::filesystem::path pipelineCacheFile;
-  std::size_t pipelineCacheSaved = 0;
-
-  void createPipelineCache();
-  void savePipelineCache();
-  // Decides the first time it is asked; the caller holds hostCopyMutex.
-  HostCopyDecision& hostCopyDecision(VkFormat format, VkImageUsageFlags usage);
-
-  core::Result<void> createSwapchain();
-  // False while the window has no surface to give (the app is in the background).
-  bool recreateSurface();
-  void respond(const SwapchainResponse& response, std::string_view call, VkResult result);
-  core::Result<void> createFrames();
-  // Runs what was retired for the frames up to completedFrame, which the GPU has finished.
-  void destroyRetired(std::uint64_t completedFrame);
-
-  Impl() = default;
-  Impl(const Impl&) = delete;
-  Impl& operator=(const Impl&) = delete;
-  Impl(Impl&&) = delete;
-  Impl& operator=(Impl&&) = delete;
-  ~Impl();
-};
-
-HostCopyDecision& Device::Impl::hostCopyDecision(VkFormat format, VkImageUsageFlags usage) {
-  const auto made = std::ranges::find_if(hostCopyDecisions, [&](const HostCopyDecision& decision) {
-    return decision.format == format && decision.usage == usage;
-  });
-  if (made != hostCopyDecisions.end()) {
-    return *made;
-  }
-  return hostCopyDecisions.emplace_back(HostCopyDecision{
-      .format = format,
-      .usage = usage,
-      .usable = hostCopyUsable(physicalDevice, device, imageMemoryRequirements, format, usage)});
-}
-
-core::Result<void> Device::Impl::createSwapchain() {
-  auto created = swapchain.create(
-      {.device = &device, .surface = surface, .size = window->pixelSize(), .vsync = vsync});
-  if (created) {
-    swapchainStale = false;
-  }
-  return created;
-}
-
-bool Device::Impl::recreateSurface() {
-  swapchain.release();
-  if (surface != VK_NULL_HANDLE) {
-    vkb::destroy_surface(instance, surface);
-    surface = VK_NULL_HANDLE;
-  }
-  if (!SDL_Vulkan_CreateSurface(window->sdlWindow(), instance, nullptr, &surface)) {
-    surface = VK_NULL_HANDLE;
-    return false;
-  }
-  surfaceLost = false;
-  swapchainStale = true;
-  core::logInfo(messages::SurfaceRemade);
-  return true;
-}
-
-void Device::Impl::respond(const SwapchainResponse& response, std::string_view call,
-                           VkResult result) {
-  if (response.reportFailure) {
-    gpuCheck(call, result);
-  }
-  swapchainStale = swapchainStale || response.stale;
-  surfaceLost = surfaceLost || response.surfaceLost;
-}
-
-core::Result<void> Device::Impl::createFrames() {
-  for (FrameSlot& frame : frames) {
-    VkCommandPoolCreateInfo poolInfo{};
-    poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-    poolInfo.queueFamilyIndex = queueFamily;
-    if (vkCreateCommandPool(device, &poolInfo, nullptr, &frame.pool) != VK_SUCCESS) {
-      return core::fail("could not create a command pool");
-    }
-
-    VkCommandBufferAllocateInfo allocateInfo{};
-    allocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    allocateInfo.commandPool = frame.pool;
-    allocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocateInfo.commandBufferCount = 1;
-    vkAllocateCommandBuffers(device, &allocateInfo, &frame.commands);
-
-    VkSemaphoreCreateInfo semaphoreInfo{
-        .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = nullptr, .flags = 0};
-    if (gpuCheck("vkCreateSemaphore (image acquired)",
-                 vkCreateSemaphore(device, &semaphoreInfo, nullptr, &frame.imageAcquired)) !=
-        VK_SUCCESS) {
-      return core::fail("could not create the acquire semaphore of a frame");
-    }
-
-    VkFenceCreateInfo fenceInfo{.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
-                                .pNext = nullptr,
-                                .flags = VK_FENCE_CREATE_SIGNALED_BIT};
-    if (gpuCheck("vkCreateFence (frame finished)",
-                 vkCreateFence(device, &fenceInfo, nullptr, &frame.finished)) != VK_SUCCESS) {
-      return core::fail("could not create the finished fence of a frame");
-    }
-  }
-  return {};
-}
-
-void Device::Impl::destroyRetired(std::uint64_t completedFrame) {
-  while (!retired.empty() && retired.front().lastFrame <= completedFrame) {
-    // Popped before running, so a destroy function may retire more.
-    const std::function<void()> destroy = std::move(retired.front().destroy);
-    retired.pop_front();
-    destroy();
-  }
-}
-
-void Device::Impl::createPipelineCache() {
-  std::vector<char> data;
-  if (!pipelineCacheFile.empty()) {
-    std::ifstream file{pipelineCacheFile, std::ios::binary};
-    data.assign(std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{});
-  }
-  VkPhysicalDeviceProperties properties{};
-  vkGetPhysicalDeviceProperties(physicalDevice, &properties);
-  VkPipelineCacheHeaderVersionOne header{};
-  if (data.size() > sizeof(header)) {
-    std::memcpy(&header, data.data(), sizeof(header));
-  }
-  const bool matches = data.size() > sizeof(header) && header.headerSize >= sizeof(header) &&
-                       header.headerVersion == VK_PIPELINE_CACHE_HEADER_VERSION_ONE &&
-                       header.vendorID == properties.vendorID &&
-                       header.deviceID == properties.deviceID &&
-                       std::ranges::equal(header.pipelineCacheUUID, properties.pipelineCacheUUID);
-  if (!data.empty() && !matches) {
-    core::logInfo("pipeline cache: {} is from another GPU or driver; starting a new one",
-                  pipelineCacheFile.string());
-    data.clear();
-  }
-  const VkPipelineCacheCreateInfo info{.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO,
-                                       .pNext = nullptr,
-                                       .flags = 0,
-                                       .initialDataSize = data.size(),
-                                       .pInitialData = data.empty() ? nullptr : data.data()};
-  if (vkCreatePipelineCache(device, &info, nullptr, &pipelineCache) != VK_SUCCESS) {
-    pipelineCache = VK_NULL_HANDLE;
-    return;
-  }
-  pipelineCacheSaved = data.size();
-  if (!data.empty()) {
-    core::logInfo("pipeline cache: {} KiB from {}", data.size() / 1024, pipelineCacheFile.string());
-  }
-}
-
-void Device::Impl::savePipelineCache() {
-  if (pipelineCache == VK_NULL_HANDLE || pipelineCacheFile.empty() || gpuDeviceLost()) {
-    return;
-  }
-  std::size_t size = 0;
-  if (vkGetPipelineCacheData(device, pipelineCache, &size, nullptr) != VK_SUCCESS ||
-      size <= pipelineCacheSaved) {
-    return;
-  }
-  std::vector<char> data(size);
-  if (vkGetPipelineCacheData(device, pipelineCache, &size, data.data()) != VK_SUCCESS) {
-    return;
-  }
-  std::error_code error;
-  std::filesystem::create_directories(pipelineCacheFile.parent_path(), error);
-  std::filesystem::path partial = pipelineCacheFile;
-  partial += ".partial";
-  {
-    std::ofstream file{partial, std::ios::binary | std::ios::trunc};
-    file.write(data.data(), static_cast<std::streamsize>(size));
-    if (!file) {
-      return;
-    }
-  }
-  std::filesystem::rename(partial, pipelineCacheFile, error);
-  if (!error) {
-    pipelineCacheSaved = size;
-  }
-}
-
-Device::Impl::~Impl() {
-  if (device.device != VK_NULL_HANDLE) {
-    if (!gpuDeviceLost()) {
-      vkDeviceWaitIdle(device);
-    }
-    destroyRetired(submittedFrames + 1);
-    savePipelineCache();
-    if (pipelineCache != VK_NULL_HANDLE) {
-      vkDestroyPipelineCache(device, pipelineCache, nullptr);
-    }
-    gpuForgetDevice(device);
-    vmaDestroyAllocator(allocator);
-    for (FrameSlot& frame : frames) {
-      vkDestroyFence(device, frame.finished, nullptr);
-      vkDestroySemaphore(device, frame.imageAcquired, nullptr);
-      vkDestroyCommandPool(device, frame.pool, nullptr);
-    }
-    swapchain.destroy();
-    vkb::destroy_device(device);
-  }
-  if (extensionCalls) {
-    useCoreSync2();
-  }
-  if (surface != VK_NULL_HANDLE) {
-    vkb::destroy_surface(instance, surface);
-  }
-  if (instance.instance != VK_NULL_HANDLE) {
-    vkb::destroy_instance(instance);
-  }
-}
-
-core::Result<std::unique_ptr<Device>> Device::create(const platform::Window& window,
-                                                     const DeviceDesc& desc) {
+std::expected<std::unique_ptr<Device>, DeviceStartError>
+Device::create(const platform::Window& window, const DeviceDesc& desc) {
+  // One log for every attempt: the messages of a failed one count too.
+  const auto validation = desc.validation ? std::make_shared<ValidationLog>() : nullptr;
   VulkanAttempt attempt{.compatibleMode = desc.compatibleMode, .forceVulkan13 = desc.forceVulkan13};
+  std::optional<StartFailure> lastStart;
   while (true) {
     DeviceDesc tried = desc;
     tried.compatibleMode = attempt.compatibleMode;
     tried.forceVulkan13 = attempt.forceVulkan13;
     std::optional<VulkanPath> reached;
-    auto created = createOnce(window, tried, reached);
-    if (created) {
-      return created;
+    auto started = startDevice(window, tried, validation, reached);
+    if (started) {
+      std::unique_ptr<Device> device{new Device{std::move(*started)}};
+      gpuReportDevice(*device, device->state_->gpu.diagnostics);
+      return device;
+    }
+    if (started.error().start) {
+      lastStart = started.error().start;
     }
     const std::optional<VulkanAttempt> next = nextVulkanAttempt(attempt, reached);
     if (!next) {
-      return created;
+      return std::unexpected{DeviceStartError{{.message = started.error().message}, lastStart}};
     }
-    core::logWarning("vulkan: {}; trying {}", created.error().message,
+    core::logWarning("vulkan: {}; trying {}", started.error().message,
                      next->compatibleMode ? "the Vulkan 1.2 compatible mode"
                                           : "the Vulkan 1.3 path");
     attempt = *next;
   }
 }
 
-core::Result<std::unique_ptr<Device>> Device::createOnce(const platform::Window& window,
-                                                         const DeviceDesc& desc,
-                                                         std::optional<VulkanPath>& reached) {
-  auto impl = std::make_unique<Impl>();
-  impl->window = &window;
-  impl->vsync = desc.vsync;
-
-  Uint32 extensionCount = 0;
-  const char* const* extensions = SDL_Vulkan_GetInstanceExtensions(&extensionCount);
-  if (extensions == nullptr) {
-    noteStartFailure({.stage = StartStage::Instance, .result = 0, .message = SDL_GetError()});
-    return core::fail(std::format("Vulkan is not available: {}", SDL_GetError()));
-  }
-
-  const auto system = vkb::SystemInfo::get_system_info(vulkanEntry());
-  const std::uint32_t loaderVersion = system ? system->instance_api_version : VK_API_VERSION_1_0;
-  const bool instance14 = wantsVulkan14(loaderVersion, desc.compatibleMode, desc.forceVulkan13);
-  vkb::InstanceBuilder instanceBuilder{vulkanEntry()};
-  instanceBuilder.set_app_name("dwe").set_engine_name("dwe").require_api_version(
-      instanceVersionFor(desc.compatibleMode, instance14));
-  for (Uint32 i = 0; i < extensionCount; ++i) {
-    instanceBuilder.enable_extension(extensions[i]);
-  }
-  if (desc.validation) {
-    // Builds without the validation feature, and players' machines, may lack the layer: run without
-    // it.
-    impl->validation = system && system->validation_layers_available;
-    if (impl->validation) {
-      instanceBuilder.enable_validation_layers(true).set_debug_callback(logValidationMessage);
-    } else {
-      core::logWarning("vulkan: validation layer requested but not installed, running without it");
-    }
-  }
-  auto instance = instanceBuilder.build();
-  if (!instance) {
-    noteStartFailure({.stage = StartStage::Instance,
-                      .result = static_cast<std::int32_t>(instance.vk_result()),
-                      .message = instance.error().message()});
-    return core::fail(
-        std::format("could not create the Vulkan instance: {}", instance.error().message()));
-  }
-  impl->instance = instance.value();
-
-  if (!SDL_Vulkan_CreateSurface(window.sdlWindow(), impl->instance, nullptr, &impl->surface)) {
-    noteStartFailure({.stage = StartStage::Surface, .result = 0, .message = SDL_GetError()});
-    return core::fail(std::format("could not create the window surface: {}", SDL_GetError()));
-  }
-
-  vkb::PhysicalDeviceSelector selector{impl->instance};
-  requireRendererFeatures(selector, desc.compatibleMode);
-  auto physicalDevice = selector.set_surface(impl->surface).select();
-  if (!physicalDevice) {
-    noteStartFailure({.stage = StartStage::SelectGpu,
-                      .result = static_cast<std::int32_t>(physicalDevice.vk_result()),
-                      .message = physicalDevice.error().message()});
-    return core::fail(std::format("no GPU supports the renderer's Vulkan floor ({}) with this "
-                                  "window: {}",
-                                  desc.compatibleMode ? "Vulkan 1.2 + extensions" : "Vulkan 1.3",
-                                  physicalDevice.error().message()));
-  }
-  impl->physicalDevice = physicalDevice.value();
-  core::logInfo("GPU: {}", impl->physicalDevice.name);
-
-  GpuDiagnostics diagnostics;
-  diagnostics.bufferMarkers =
-      impl->physicalDevice.enable_extension_if_present(VK_AMD_BUFFER_MARKER_EXTENSION_NAME);
-  if (impl->physicalDevice.is_extension_present(VK_EXT_DEVICE_FAULT_EXTENSION_NAME)) {
-    VkPhysicalDeviceFaultFeaturesEXT fault{};
-    fault.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT;
-    fault.deviceFault = VK_TRUE;
-    diagnostics.deviceFault =
-        impl->physicalDevice.enable_extension_features_if_present(fault) &&
-        impl->physicalDevice.enable_extension_if_present(VK_EXT_DEVICE_FAULT_EXTENSION_NAME);
-  }
-
-  const VulkanSupport support = querySupport(impl->physicalDevice, loaderVersion, instance14);
-  impl->vulkan = chooseVulkanPath(support, desc.compatibleMode, desc.forceVulkan13);
-  reached = impl->vulkan.path;
-  VkPhysicalDeviceVulkan14Features features14{};
-  features14.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
-  features14.hostImageCopy = impl->vulkan.hostImageCopy ? VK_TRUE : VK_FALSE;
-  vkb::DeviceBuilder deviceBuilder{impl->physicalDevice};
-  if (impl->vulkan.path == VulkanPath::Core14) {
-    deviceBuilder.add_pNext(&features14);
-  }
-  auto device = deviceBuilder.build();
-  if (!device) {
-    noteStartFailure({.stage = StartStage::Device,
-                      .result = static_cast<std::int32_t>(device.vk_result()),
-                      .message = device.error().message()});
-    return core::fail(
-        std::format("could not create the Vulkan device: {}", device.error().message()));
-  }
-  impl->device = device.value();
-
-  auto queue = impl->device.get_queue(vkb::QueueType::graphics);
-  auto queueFamily = impl->device.get_queue_index(vkb::QueueType::graphics);
-  if (!queue || !queueFamily) {
-    return core::fail("the GPU has no graphics queue");
-  }
-  impl->queue = queue.value();
-  impl->queueFamily = queueFamily.value();
-  if (impl->vulkan.path == VulkanPath::Compatible12) {
-    impl->extensionCalls = true;
-    if (!useExtensionSync2(impl->device)) {
-      return core::fail("the GPU lists dynamic rendering and synchronization2 but has no entry "
-                        "points for them");
-    }
-  }
-  if (impl->vulkan.hostImageCopy) {
-    impl->hostCopy = {.transitionLayout = reinterpret_cast<PFN_vkTransitionImageLayout>(
-                          vkGetDeviceProcAddr(impl->device, "vkTransitionImageLayout")),
-                      .copyToImage = reinterpret_cast<PFN_vkCopyMemoryToImage>(
-                          vkGetDeviceProcAddr(impl->device, "vkCopyMemoryToImage"))};
-    impl->imageMemoryRequirements = reinterpret_cast<PFN_vkGetDeviceImageMemoryRequirements>(
-        vkGetDeviceProcAddr(impl->device, "vkGetDeviceImageMemoryRequirements"));
-    impl->vulkan.hostImageCopy = impl->hostCopy.transitionLayout != nullptr &&
-                                 impl->hostCopy.copyToImage != nullptr &&
-                                 impl->imageMemoryRequirements != nullptr;
-  }
-  logVulkanPath(impl->vulkan, support, desc);
-
-  VkBool32 canPresent = VK_FALSE;
-  vkGetPhysicalDeviceSurfaceSupportKHR(impl->physicalDevice, impl->queueFamily, impl->surface,
-                                       &canPresent);
-  if (canPresent == VK_FALSE) {
-    return core::fail("the graphics queue cannot present to the window");
-  }
-
-  VmaAllocatorCreateInfo allocatorInfo{};
-  allocatorInfo.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
-  allocatorInfo.vulkanApiVersion = apiVersionOf(impl->vulkan.path);
-  allocatorInfo.instance = impl->instance;
-  allocatorInfo.physicalDevice = impl->physicalDevice;
-  allocatorInfo.device = impl->device;
-  if (vmaCreateAllocator(&allocatorInfo, &impl->allocator) != VK_SUCCESS) {
-    return core::fail("could not create the GPU memory allocator");
-  }
-
-  if (auto created = impl->createSwapchain(); !created) {
-    return std::unexpected{created.error()};
-  }
-  if (auto created = impl->createFrames(); !created) {
-    return std::unexpected{created.error()};
-  }
-  impl->pipelineCacheFile = desc.pipelineCacheFile;
-  impl->createPipelineCache();
-  auto newDevice = std::unique_ptr<Device>{new Device{std::move(impl)}};
-  gpuReportDevice(*newDevice, diagnostics);
-  return newDevice;
-}
-
-Device::Device(std::unique_ptr<Impl> impl) : impl_{std::move(impl)} {}
+Device::Device(std::unique_ptr<DeviceState> state) : state_{std::move(state)} {}
 
 Device::~Device() = default;
 
-VkPipelineCache Device::pipelineCache() const {
-  return impl_->pipelineCache;
-}
-
-void Device::savePipelineCache() {
-  impl_->savePipelineCache();
-}
-
 std::optional<Frame> Device::beginFrame() {
-  Impl& impl = *impl_;
-  FrameSlot& slot = impl.frames[impl.frameIndex];
-  if (gpuDeviceLost()) {
-    return std::nullopt;
-  }
-  if (gpuCheck("vkWaitForFences (previous frame)",
-               vkWaitForFences(impl.device, 1, &slot.finished, VK_TRUE, UINT64_MAX)) !=
-      VK_SUCCESS) {
+  DeviceState& state = *state_;
+  if (gpuDeviceLost() || !state.frames.waitForCurrent()) {
     return std::nullopt;
   }
   // A fence also covers everything submitted before it, so every frame up to this slot's is done.
-  impl.destroyRetired(slot.submittedFrame);
-
-  if (impl.surfaceLost && !impl.recreateSurface()) {
+  state.retired.destroyUpTo(state.frames.current().submittedFrame);
+  const auto size = state.swapchain.prepare();
+  if (!size) {
     return std::nullopt;
   }
-  const platform::PixelSize size = impl.window->pixelSize();
-  if (size.width <= 0 || size.height <= 0) {
+  const auto imageIndex = state.swapchain.acquire(state.frames.current().imageAcquired, *size);
+  if (!imageIndex) {
     return std::nullopt;
   }
-  const platform::PixelSize made = impl.swapchain.windowSize();
-  const bool resized = size.width != made.width || size.height != made.height;
-  if (impl.swapchainStale || resized) {
-    gpuNoteActivity("rebuilding the swapchain");
-    if (gpuCheck("vkDeviceWaitIdle (swapchain rebuild)", vkDeviceWaitIdle(impl.device)) !=
-        VK_SUCCESS) {
-      return std::nullopt;
-    }
-    if (auto created = impl.createSwapchain(); !created) {
-      core::logError("{}", created.error().message);
-      impl.surfaceLost = ThisSwapchainPlatform.failedSwapchainLosesSurface;
-      return std::nullopt;
-    }
-  }
-
-  std::uint32_t imageIndex = 0;
-  const VkResult acquired = vkAcquireNextImageKHR(impl.device, impl.swapchain.handle(), UINT64_MAX,
-                                                  slot.imageAcquired, VK_NULL_HANDLE, &imageIndex);
-  if (isSwapchainTrouble(acquired)) {
-    core::logWarning(messages::AcquireResult, static_cast<int>(acquired), size.width, size.height,
-                     impl.swapchain.extent().width, impl.swapchain.extent().height);
-  }
-  const SwapchainResponse response = acquireResponse(acquired);
-  impl.respond(response, "vkAcquireNextImageKHR", acquired);
-  if (response.skipFrame) {
-    return std::nullopt;
-  }
-
-  vkResetFences(impl.device, 1, &slot.finished);
-  vkResetCommandPool(impl.device, slot.pool, 0);
-
-  VkCommandBufferBeginInfo beginInfo{};
-  beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-  beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-  gpuCheck("vkBeginCommandBuffer", vkBeginCommandBuffer(slot.commands, &beginInfo));
-
-  Frame frame{.commands = slot.commands,
-              .image = impl.swapchain.image(imageIndex),
-              .view = impl.swapchain.view(imageIndex),
-              .extent = impl.swapchain.extent(),
-              .imageIndex = imageIndex,
-              .slot = static_cast<std::uint32_t>(impl.frameIndex)};
-  transitionImage(frame.commands, frame.image, VK_IMAGE_LAYOUT_UNDEFINED,
-                  VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+  const Swapchain& swapchain = state.swapchain.swapchain();
+  const Frame frame{.commands = state.frames.beginRecording(),
+                    .image = swapchain.images().image(*imageIndex),
+                    .view = swapchain.images().view(*imageIndex),
+                    .extent = swapchain.extent(),
+                    .imageIndex = *imageIndex,
+                    .slot = state.frames.currentIndex()};
+  transitionImage(state.gpu.calls, frame.commands, frame.image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
                   VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_NONE,
                   VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                   VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
@@ -752,7 +84,7 @@ std::optional<Frame> Device::beginFrame() {
 }
 
 void Device::beginRendering(const Frame& frame, ClearColor clear) {
-  DWE_ASSERT(frame.commands == impl_->frames[impl_->frameIndex].commands);
+  DWE_ASSERT(frame.commands == state_->frames.current().commands);
   VkRenderingAttachmentInfo color{};
   color.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
   color.imageView = frame.view;
@@ -767,93 +99,87 @@ void Device::beginRendering(const Frame& frame, ClearColor clear) {
   rendering.layerCount = 1;
   rendering.colorAttachmentCount = 1;
   rendering.pColorAttachments = &color;
-  sync2().beginRendering(frame.commands, &rendering);
+  state_->gpu.calls.beginRendering(frame.commands, &rendering);
 }
 
 void Device::endRendering(const Frame& frame) {
-  DWE_ASSERT(frame.commands == impl_->frames[impl_->frameIndex].commands);
-  sync2().endRendering(frame.commands);
+  DWE_ASSERT(frame.commands == state_->frames.current().commands);
+  state_->gpu.calls.endRendering(frame.commands);
 }
 
 void Device::endFrame(const Frame& frame) {
-  Impl& impl = *impl_;
-  FrameSlot& slot = impl.frames[impl.frameIndex];
-
-  gpuNoteActivity(std::format("presenting frame {}", impl.submittedFrames + 1));
-
-  transitionImage(frame.commands, frame.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+  DeviceState& state = *state_;
+  gpuNoteActivity(std::format("presenting frame {}", state.frames.submittedFrames() + 1));
+  transitionImage(state.gpu.calls, frame.commands, frame.image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+                  VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                   VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
                   VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_NONE);
   gpuMarker(frame.commands, GpuWork::Frame);
   gpuCheck("vkEndCommandBuffer", vkEndCommandBuffer(frame.commands));
-
-  VkSemaphore renderFinished = impl.swapchain.renderFinished(frame.imageIndex);
-
-  VkSemaphoreSubmitInfo wait{};
-  wait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
-  wait.semaphore = slot.imageAcquired;
-  wait.stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-
-  VkSemaphoreSubmitInfo signal{};
-  signal.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
-  signal.semaphore = renderFinished;
-  signal.stageMask = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT;
-
-  VkCommandBufferSubmitInfo commands{};
-  commands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
-  commands.commandBuffer = frame.commands;
-
-  VkSubmitInfo2 submit{};
-  submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
-  submit.waitSemaphoreInfoCount = 1;
-  submit.pWaitSemaphoreInfos = &wait;
-  submit.commandBufferInfoCount = 1;
-  submit.pCommandBufferInfos = &commands;
-  submit.signalSemaphoreInfoCount = 1;
-  submit.pSignalSemaphoreInfos = &signal;
-  gpuCheck("vkQueueSubmit2 (frame)", sync2().queueSubmit2(impl.queue, 1, &submit, slot.finished));
-  slot.submittedFrame = ++impl.submittedFrames;
-
-  VkSwapchainKHR swapchain = impl.swapchain.handle();
-  VkPresentInfoKHR present{};
-  present.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-  present.waitSemaphoreCount = 1;
-  present.pWaitSemaphores = &renderFinished;
-  present.swapchainCount = 1;
-  present.pSwapchains = &swapchain;
-  present.pImageIndices = &frame.imageIndex;
-  const VkResult presented = vkQueuePresentKHR(impl.queue, &present);
-  if (isSwapchainTrouble(presented)) {
-    core::logWarning(messages::PresentResult, static_cast<int>(presented));
-  }
-  impl.respond(presentResponse(presented), "vkQueuePresentKHR (frame)", presented);
-
-  impl.frameIndex = (impl.frameIndex + 1) % FramesInFlight;
+  state.frames.submit(state.gpu.calls, state.gpu.queue, frame,
+                      state.swapchain.swapchain().images().renderFinished(frame.imageIndex));
+  state.swapchain.present(frame.imageIndex);
+  state.frames.advance();
 }
 
 void Device::destroyLater(std::function<void()> destroy) {
   // The frame being recorded, or the next one if none is, may still draw with what the caller
   // released.
-  impl_->retired.push_back(
-      Retired{.lastFrame = impl_->submittedFrames + 1, .destroy = std::move(destroy)});
+  state_->retired.retire(state_->frames.submittedFrames() + 1, std::move(destroy));
 }
 
 void Device::waitIdle() {
   if (!gpuDeviceLost()) {
-    gpuCheck("vkDeviceWaitIdle", vkDeviceWaitIdle(impl_->device));
+    gpuCheck("vkDeviceWaitIdle", vkDeviceWaitIdle(state_->gpu.device));
   }
-  impl_->destroyRetired(impl_->submittedFrames + 1);
+  state_->retired.destroyUpTo(state_->frames.submittedFrames() + 1);
 }
 
 bool Device::lost() const {
   return gpuDeviceLost();
 }
 
-bool Device::supportsBc7() const {
+NativeHandles Device::nativeHandles() const {
+  const GpuContext& gpu = state_->gpu;
+  const Swapchain& swapchain = state_->swapchain.swapchain();
+  return NativeHandles{
+      .instance = gpu.instance,
+      .physicalDevice = gpu.physicalDevice,
+      .device = gpu.device,
+      .queueFamily = gpu.queueFamily,
+      .queue = gpu.queue,
+      .swapchainFormat = swapchain.format(),
+      .imageCount = static_cast<std::uint32_t>(swapchain.images().count()),
+      .apiVersion = apiVersionOf(gpu.vulkan.path),
+  };
+}
+
+void Device::setVsync(bool vsync) {
+  state_->swapchain.setVsync(vsync);
+}
+
+bool Device::vsync() const {
+  return state_->swapchain.vsync();
+}
+
+std::shared_ptr<const ValidationLog> Device::validation() const {
+  const GpuContext& gpu = state_->gpu;
+  if (gpu.instance.debug_messenger == VK_NULL_HANDLE) {
+    return nullptr;
+  }
+  return gpu.validation;
+}
+
+DeviceState& Device::state() const {
+  return *state_;
+}
+
+bool supportsBc7(const Device& device) {
+  const VkPhysicalDevice physicalDevice = device.nativeHandles().physicalDevice;
   for (const VkFormat format : {VK_FORMAT_BC7_UNORM_BLOCK, VK_FORMAT_BC7_SRGB_BLOCK}) {
     VkFormatProperties properties{};
-    vkGetPhysicalDeviceFormatProperties(impl_->physicalDevice, format, &properties);
+    vkGetPhysicalDeviceFormatProperties(physicalDevice, format, &properties);
     if ((properties.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT) == 0) {
       return false;
     }
@@ -861,78 +187,25 @@ bool Device::supportsBc7() const {
   return true;
 }
 
-bool Device::validationEnabled() const {
-  return impl_->validation && impl_->instance.debug_messenger != VK_NULL_HANDLE;
+VulkanPath vulkanPath(const Device& device) {
+  return device.state().gpu.vulkan.path;
 }
 
-void Device::setVsync(bool vsync) {
-  if (impl_->vsync != vsync) {
-    impl_->vsync = vsync;
-    impl_->swapchainStale = true;
-  }
+void savePipelineCache(Device& device) {
+  device.state().pipelineCache.save();
 }
 
-bool Device::vsync() const {
-  return impl_->vsync;
-}
-
-std::uint64_t Device::validationMessageCount() {
-  return validationMessages.load(std::memory_order_relaxed);
-}
-
-bool Device::canCaptureFrames() const {
-  return impl_->swapchain.copyable();
-}
-
-VmaAllocator Device::allocator() const {
-  return impl_->allocator;
-}
-
-std::uint64_t Device::allocatedBytes() const {
+std::uint64_t allocatedBytes(const Device& device) {
+  const VmaAllocator allocator = device.state().gpu.allocator;
   const VkPhysicalDeviceMemoryProperties* memory = nullptr;
-  vmaGetMemoryProperties(impl_->allocator, &memory);
+  vmaGetMemoryProperties(allocator, &memory);
   std::array<VmaBudget, VK_MAX_MEMORY_HEAPS> budgets{};
-  vmaGetHeapBudgets(impl_->allocator, budgets.data());
+  vmaGetHeapBudgets(allocator, budgets.data());
   std::uint64_t bytes = 0;
   for (std::uint32_t heap = 0; heap < memory->memoryHeapCount; ++heap) {
     bytes += budgets.at(heap).statistics.allocationBytes;
   }
   return bytes;
-}
-
-NativeHandles Device::nativeHandles() const {
-  const Impl& impl = *impl_;
-  return NativeHandles{
-      .instance = impl.instance,
-      .physicalDevice = impl.physicalDevice,
-      .device = impl.device,
-      .queueFamily = impl.queueFamily,
-      .queue = impl.queue,
-      .swapchainFormat = impl.swapchain.format(),
-      .imageCount = static_cast<std::uint32_t>(impl.swapchain.imageCount()),
-      .apiVersion = apiVersionOf(impl.vulkan.path),
-  };
-}
-
-VulkanPath Device::vulkanPath() const {
-  return impl_->vulkan.path;
-}
-
-std::optional<HostImageCopy> Device::hostImageCopy(VkFormat format, VkImageUsageFlags usage) const {
-  if (!impl_->vulkan.hostImageCopy) {
-    return std::nullopt;
-  }
-  const std::lock_guard lock(impl_->hostCopyMutex);
-  const HostCopyDecision& decision = impl_->hostCopyDecision(format, usage);
-  if (!decision.usable) {
-    return std::nullopt;
-  }
-  return impl_->hostCopy;
-}
-
-void Device::refuseHostImageCopy(VkFormat format, VkImageUsageFlags usage) const {
-  const std::lock_guard lock(impl_->hostCopyMutex);
-  impl_->hostCopyDecision(format, usage).usable = false;
 }
 
 } // namespace dwe::rhi

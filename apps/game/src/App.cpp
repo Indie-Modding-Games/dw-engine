@@ -1,6 +1,10 @@
 #include "App.hpp"
 
 #include <CoreLog.hpp>
+#include <RhiValidationLog.hpp>
+
+#include <memory>
+#include <optional>
 
 #include "autotest/Autotest.hpp"
 #include "flow/GameStarts.hpp"
@@ -21,7 +25,7 @@ namespace {
 int judge(AppCore& core, AppGame& game, AppLoop& loop) {
   Autotest& autotest = *core.tools.autotest;
   autotest.summarize(loop.host());
-  const bool validationActive = core.shell.device().validationEnabled();
+  const std::shared_ptr<const rhi::ValidationLog> validation = core.shell.device().validation();
   game.input.commands().drop(&autotest);
   // A route that ends during the opening's questions leaves their scene up.
   game.newGame->reset();
@@ -33,7 +37,8 @@ int judge(AppCore& core, AppGame& game, AppLoop& loop) {
   core.figures.closeFade();
   core.movies->close();
   core.shell.close();
-  const int verdict = autotest.verdict(validationActive);
+  const int verdict =
+      autotest.verdict(validation ? std::optional{validation->messages()} : std::nullopt);
   core.tools.routeSaves.clear();
   return verdict;
 }
