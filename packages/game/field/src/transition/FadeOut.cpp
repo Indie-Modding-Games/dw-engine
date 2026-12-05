@@ -60,10 +60,9 @@ float FadeOut::darkness() const {
 bool FadeOut::nameShown(bool loading) const {
   // tamer.c: tamerTickChangeMap adds the name on frame 10 of the fade out and changeMap's frame
   // removes it.
-  return showsName_ &&
-         ((leaving_ && fadeFrame(bodies_->rules.transition, seconds_) >=
-                           bodies_->rules.transition.nameFrame) ||
-          loading);
+  return showsName_ && ((leaving_ && fadeFrame(bodies_->rules.transition, seconds_) >=
+                                         bodies_->rules.transition.nameFrame) ||
+                        loading);
 }
 
 } // namespace dwe::game::field

@@ -65,9 +65,9 @@ PlayerCommands PlayStep::sample(PlaySession* play) {
     if (deps_.autotest && !walk.moveTarget) {
       walk.moveTarget = deps_.autotest->takeWalkOrder();
     }
-    clickWalksAway =
-        walk.moveTarget &&
-        !MouseSteering::pressesInPlace(*walk.moveTarget, play->scene().field().actors().host().state().position);
+    clickWalksAway = walk.moveTarget &&
+                     !MouseSteering::pressesInPlace(
+                         *walk.moveTarget, play->scene().field().actors().host().state().position);
     deps_.players.localController().sample(deps_.input, walk, move, clickWalksAway);
     commands = deps_.players.next(HostPlayerId, state_.ticksRun).value_or(PlayerCommands{});
     play->pressStory(commands, deps_.input);

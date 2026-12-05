@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <ScriptActors.hpp>
 #include <SceneComponents.hpp>
+#include <ScriptActors.hpp>
 
 #include <cmath>
 #include <cstddef>
@@ -89,7 +89,8 @@ void ScriptActors::moveByClip(scene::Entity entity, std::optional<std::uint32_t>
 }
 
 void ScriptActors::holdClipInPlace(scene::Entity entity, bool held) {
-  if (auto* motion = bodies_->world->registry().try_get<ClipRootMotion>(entity); motion != nullptr) {
+  if (auto* motion = bodies_->world->registry().try_get<ClipRootMotion>(entity);
+      motion != nullptr) {
     motion->held = held;
   }
 }

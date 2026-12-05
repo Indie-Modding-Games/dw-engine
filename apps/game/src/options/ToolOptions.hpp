@@ -7,7 +7,8 @@
 
 namespace dwe::app {
 
-// The runs without a player: the tools that quit at once, the scripted routes and the debug channel.
+// The runs without a player: the tools that quit at once, the scripted routes and the debug
+// channel.
 struct ToolOptions {
   // Set by --list-saves: log the save slots and quit, without a window.
   bool listSaves = false;

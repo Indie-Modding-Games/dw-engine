@@ -106,7 +106,8 @@ TEST_CASE("with the generous talk range a confirm reads the sign's cell in front
     field.tick(Tick);
     const bool asked = std::ranges::contains(field.triggers().events().cellSections(), 80);
     // The confirm cell is named apart, only on the press's tick: the story keeps it for its frame.
-    CHECK(field.triggers().events().confirmSection() == (asked ? std::optional<std::int32_t>{80} : std::nullopt));
+    CHECK(field.triggers().events().confirmSection() ==
+          (asked ? std::optional<std::int32_t>{80} : std::nullopt));
     field.tick(Tick);
     CHECK_FALSE(field.triggers().events().confirmSection().has_value());
     return asked;
@@ -186,10 +187,12 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
     return found;
   };
   const auto toiletCells = [&] {
-    return count([&field](CollisionCell cell) { return field.terrain().collision().trigger(cell) == 120; });
+    return count(
+        [&field](CollisionCell cell) { return field.terrain().collision().trigger(cell) == 120; });
   };
   const auto solidCells = [&] {
-    return count([&field](CollisionCell cell) { return field.terrain().collision().isBlocked(cell); });
+    return count(
+        [&field](CollisionCell cell) { return field.terrain().collision().isBlocked(cell); });
   };
   CHECK(toiletCells() == 0);
   CHECK(solidCells() == 1);
@@ -251,7 +254,8 @@ TEST_CASE("an autotalk NPC walking into the co-op guest's body runs no section o
     scene::World world;
     Field field{world, originalRules()};
     field.enterMapAt(map, guestInTheWay ? at(0.0F, -1500.0F) : at(0.0F, 0.0F));
-    REQUIRE(field.actors().guests().add(GuestPlayerId, guestInTheWay ? at(0.0F, 0.0F) : at(0.0F, -1500.0F)));
+    REQUIRE(field.actors().guests().add(GuestPlayerId,
+                                        guestInTheWay ? at(0.0F, 0.0F) : at(0.0F, -1500.0F)));
     REQUIRE(field.npcs().spawn(
         {.slot = slot, .species = 1, .autotalk = true, .model = "npc", .radius = 100.0F}));
     bool touched = false;

@@ -35,8 +35,9 @@ TEST_CASE("the release rule puts a partner left on the player on the nearest fre
   CHECK(field.actors().spacing().separate("test") == 1);
   // The player stays; the partner touches it no more, close by and on the side it was.
   CHECK(field.actors().host().state().position == glm::vec3{0.0F});
-  CHECK_FALSE(squaresOverlap(squareAt(field.actors().host().state().position, rules.player.radius),
-                             squareAt(field.actors().partner().state().position, rules.partner.mover.radius)));
+  CHECK_FALSE(squaresOverlap(
+      squareAt(field.actors().host().state().position, rules.player.radius),
+      squareAt(field.actors().partner().state().position, rules.partner.mover.radius)));
   CHECK(partnerDistance(field) < rules.partner.walkDistance * rules.partner.mover.radius);
   CHECK(field.actors().partner().state().position.x > 0.0F);
   // Snapped, not slid: nothing to draw between two places.
@@ -115,14 +116,16 @@ TEST_CASE("the release rule takes a character out of a wall, and the player only
     placeAt(world, field.actors().partner().entity(), 1050.0F, 1050.0F);
     CHECK(field.actors().spacing().separate("test") == 1);
     CHECK_FALSE(blockedAt(field.actors().partner().state().position));
-    CHECK(fitsOnGrid(grid, field.actors().partner().state().position, field.rules().partner.mover.radius));
+    CHECK(fitsOnGrid(grid, field.actors().partner().state().position,
+                     field.rules().partner.mover.radius));
   }
   SUBCASE("the player") {
     placeAt(world, field.actors().host().entity(), 1050.0F, 1050.0F);
     placeAt(world, field.actors().partner().entity(), -1000.0F, -1000.0F);
     CHECK(field.actors().spacing().separate("test") == 1);
     CHECK_FALSE(blockedAt(field.actors().host().state().position));
-    CHECK(groundDistance(field.actors().host().state().position, {1050.0F, 0.0F, 1050.0F}) < 400.0F);
+    CHECK(groundDistance(field.actors().host().state().position, {1050.0F, 0.0F, 1050.0F}) <
+          400.0F);
   }
 }
 
@@ -139,7 +142,7 @@ TEST_CASE("a partner placed by the player keeps off the NPCs, and a map entry ch
   run(field, 0.1F);
   CHECK(field.actors().partner().placement().teleports() >= 1);
   CHECK_FALSE(bodiesOverlap(squareAt(field.actors().partner().state().position, 120.0F),
-                              squareAt(*field.npcs().roster().positionOf(9), 100.0F)));
+                            squareAt(*field.npcs().roster().positionOf(9), 100.0F)));
 }
 
 TEST_CASE("a care scene or a script let go with the partner on the player sets them apart") {
@@ -149,7 +152,7 @@ TEST_CASE("a care scene or a script let go with the partner on the player sets t
   run(field, 0.2F);
   const auto apart = [&] {
     return !bodiesOverlap(squareAt(field.actors().host().state().position, 100.0F),
-                            squareAt(field.actors().partner().state().position, 120.0F));
+                          squareAt(field.actors().partner().state().position, 120.0F));
   };
   SUBCASE("care: at once") {
     field.stage().holds().holdForCare(true);
@@ -180,7 +183,7 @@ TEST_CASE("a care scene or a script let go with the partner on the player sets t
     field.tick(Tick);
     field.tick(Tick);
     CHECK_FALSE(bodiesOverlap(squareAt(field.actors().partner().state().position, 120.0F),
-                                squareAt(*field.npcs().roster().positionOf(4), 100.0F)));
+                              squareAt(*field.npcs().roster().positionOf(4), 100.0F)));
   }
   run(field, 2.0F);
   CHECK(field.actors().spacing().watch().episodes() == 0);

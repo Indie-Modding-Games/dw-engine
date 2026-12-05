@@ -72,9 +72,8 @@ void HostPlayer::move(std::int32_t frames) {
     // what blocks a side.
     const WalkTouch partner = [this, &registry](glm::vec3 from, glm::vec2 step) {
       const GroundSquare self{.centre = ground(from) + step, .half = bodies_->rules.player.radius};
-      const GroundSquare there{
-          .centre = ground(registry.get<Transform>(bodies_->partner).position),
-          .half = bodies_->rules.partner.mover.radius};
+      const GroundSquare there{.centre = ground(registry.get<Transform>(bodies_->partner).position),
+                               .half = bodies_->rules.partner.mover.radius};
       return squaresOverlap(self, there);
     };
     timing.startGlide(bodies_->player);

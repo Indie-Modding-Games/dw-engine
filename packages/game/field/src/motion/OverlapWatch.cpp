@@ -28,14 +28,14 @@ void OverlapWatch::watch(const Field& field, float seconds) {
   const auto note = [&](scene::Entity a, scene::Entity b, std::string names) {
     const auto old = std::ranges::find_if(
         pairs_, [&](const Pair& watch) { return watch.a == a && watch.b == b; });
-    Pair watch =
-        old != pairs_.end() ? *old : Pair{.a = a, .b = b, .names = std::move(names)};
+    Pair watch = old != pairs_.end() ? *old : Pair{.a = a, .b = b, .names = std::move(names)};
     ++watch.ticks;
     watch.seconds += seconds;
     if (!watch.reported && watch.seconds > OverlapGraceSeconds) {
       watch.reported = true;
       ++episodes_;
-      core::logWarning("[positions] overlap {} ticks={} on {}", watch.names, watch.ticks, field.terrain().mapId());
+      core::logWarning("[positions] overlap {} ticks={} on {}", watch.names, watch.ticks,
+                       field.terrain().mapId());
     }
     now.push_back(std::move(watch));
   };

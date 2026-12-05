@@ -1,10 +1,10 @@
+#include "npcs/NpcGeometry.hpp"
+
 #include <NpcValues.hpp>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
-
-#include "npcs/NpcGeometry.hpp"
 
 namespace dwe::game::field {
 

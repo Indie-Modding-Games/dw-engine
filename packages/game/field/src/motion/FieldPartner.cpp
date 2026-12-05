@@ -82,8 +82,8 @@ PartnerFollow::Frame followFrame(const Field& field, glm::vec3 playerPosition, f
           .playerRadius = static_cast<std::int32_t>(std::lround(field.rules().player.radius)),
           .npcBlocks =
               [&field, height, radius](OriginalPoint from, OriginalPoint to) {
-                return field.npcs().walk().blocks(worldPointOf(from, height), worldPointOf(to, height),
-                                           radius);
+                return field.npcs().walk().blocks(worldPointOf(from, height),
+                                                  worldPointOf(to, height), radius);
               },
           .mood = {},
           .randomBelow = field.actors().partner().cues().randomBelow()};

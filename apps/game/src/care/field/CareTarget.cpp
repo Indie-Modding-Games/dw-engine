@@ -48,8 +48,8 @@ void CareTarget::place(FieldFeature& scene) {
   if (prompt_.empty() || (!pile_ && bin_ == nullptr)) {
     return;
   }
-  glm::vec3 at = pile_ ? assets::collisionCellCenter({.column = pile_->x, .row = pile_->y})
-                       : binCentre(*bin_);
+  glm::vec3 at =
+      pile_ ? assets::collisionCellCenter({.column = pile_->x, .row = pile_->y}) : binCentre(*bin_);
   at.y = scene.field().actors().host().state().position.y;
   at_ = scene.parts().view.camera.worldToWindowFraction(at).value_or(at_);
 }

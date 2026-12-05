@@ -9,8 +9,8 @@ using dwe::game::field::BossArrival;
 using dwe::game::field::BossArrivalCues;
 using dwe::game::field::BossRing;
 using dwe::game::field::BossRingKind;
-using dwe::game::field::BossSolidShares;
 using dwe::game::field::bossRingScale;
+using dwe::game::field::BossSolidShares;
 using dwe::game::field::effectLerp;
 using dwe::game::field::sin512;
 

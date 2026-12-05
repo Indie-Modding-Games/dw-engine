@@ -56,7 +56,8 @@ bool FieldTriggers::warpsOn(std::int32_t trigger) const {
 void FieldTriggers::checkTriggers() {
   exits_.startCheck();
   const TriggerBands& bands = field_->rules().triggers;
-  const assets::CollisionCell cell = assets::originalCellAt(field_->actors().host().state().position);
+  const assets::CollisionCell cell =
+      assets::originalCellAt(field_->actors().host().state().position);
   const std::int32_t value = field_->terrain().collision().trigger(cell).value_or(0);
   if (value != checkedCell_) {
     checkedCell_ = value;
@@ -104,7 +105,8 @@ void FieldTriggers::checkTriggers() {
 // confirm talk to an NPC the player faces: then the cell's section loses (TalkReach::touchNpcs).
 void FieldTriggers::checkConfirm() {
   exits_.startCheck();
-  if (!std::exchange(field_->actors().host().input().confirm, false) || field_->transition().mapChangePending()) {
+  if (!std::exchange(field_->actors().host().input().confirm, false) ||
+      field_->transition().mapChangePending()) {
     return;
   }
   const std::int32_t value = talk_.confirmCell();

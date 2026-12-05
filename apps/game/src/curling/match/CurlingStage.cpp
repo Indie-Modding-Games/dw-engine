@@ -90,8 +90,8 @@ void CurlingStage::placeHands(FieldFeature& scene) {
     return;
   }
   const game::field::Field& field = scene.field();
-  const auto player = rinkPoint(
-      scene.parts().actors.actorPoses.entityNodePoint(field.actors().host().entity(), CurlingPlayerHandNode));
+  const auto player = rinkPoint(scene.parts().actors.actorPoses.entityNodePoint(
+      field.actors().host().entity(), CurlingPlayerHandNode));
   // The first opponent holds its stone beside it on the ground (Match::placeHeldStone).
   std::optional<game::curling::Point> opponent;
   const auto rival = field.npcs().roster().entityOf(CurlingOpponentScriptId);
@@ -135,7 +135,8 @@ void CurlingStage::scroll(FieldFeature& scene, std::int32_t dx, std::int32_t dy)
   // that ends up in the centre.
   game::field::Field& field = scene.field();
   const render::MapCamera& camera = scene.parts().view.camera.mapCamera();
-  const glm::vec3 focus = field.stage().camera().scripted().value_or(field.actors().host().state().position);
+  const glm::vec3 focus =
+      field.stage().camera().scripted().value_or(field.actors().host().state().position);
   const std::optional<render::BackgroundPoint> at = camera.projectToBackground(focus);
   if (!at) {
     return;

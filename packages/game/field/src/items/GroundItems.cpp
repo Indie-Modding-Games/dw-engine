@@ -103,8 +103,8 @@ std::optional<assets::CollisionCell> dropCell(const assets::MapCollision& collis
 }
 
 bool GroundItems::drop(assets::ItemHandle item, glm::vec3 position,
-                      const assets::MapCollision& collision,
-                      std::optional<assets::CollisionCell> player) {
+                       const assets::MapCollision& collision,
+                       std::optional<assets::CollisionCell> player) {
   // spawnDroppedItems lays the item on the ground (y 0) where the enemy stood.
   position.y = 0.0F;
   const assets::CollisionCell own = assets::collisionCellAt(position);

@@ -216,7 +216,8 @@ TEST_CASE("a care walk to a point goes through walls and ends on the point's cel
   field.actors().care().walkTo(point, Motion::Run);
   tickWhileWalking(field, 200);
   CHECK_FALSE(field.actors().care().walking());
-  CHECK(assets::originalCellAt(field.actors().partner().state().position) == assets::originalCellAt(point));
+  CHECK(assets::originalCellAt(field.actors().partner().state().position) ==
+        assets::originalCellAt(point));
   CHECK(field.actors().partner().state().position.x < 850.0F);
 }
 

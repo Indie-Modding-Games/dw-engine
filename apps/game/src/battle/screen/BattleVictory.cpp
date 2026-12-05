@@ -429,9 +429,9 @@ void close(BattleScreenState& s) {
   const assets::MapCollision& collision =
       s.desc.scene != nullptr ? s.desc.scene->field().terrain().collision() : openGround;
   const std::optional<assets::CollisionCell> player =
-      s.desc.scene != nullptr
-          ? std::optional{assets::collisionCellAt(s.desc.scene->field().actors().host().state().position)}
-          : std::nullopt;
+      s.desc.scene != nullptr ? std::optional{assets::collisionCellAt(
+                                    s.desc.scene->field().actors().host().state().position)}
+                              : std::nullopt;
   for (const game::battle::Drop& drop : std::exchange(s.fight.drops, {})) {
     if (s.desc.fieldItems != nullptr &&
         !s.desc.fieldItems->dropItem(

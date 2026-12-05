@@ -116,20 +116,22 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
     parts_.coop.npcSpawns = read ? std::move(*read) : std::vector<game::field::NpcSpawnRule>{};
   }
   const game::field::Field& field = parts_.core.scene->field();
-  const bool ready = !field.terrain().mapId().empty() && !field.transition().mapChangePending() && !story->scriptRunning();
+  const bool ready = !field.terrain().mapId().empty() && !field.transition().mapChangePending() &&
+                     !story->scriptRunning();
   game::field::GuardFacts now = session::fieldGuardFacts(
       *parts_.core.game.session, parts_.core.game.systems.inventory, *story);
   now.variables = [story](std::int32_t variable) -> std::optional<std::int64_t> {
     const auto value = story->state().variable(variable);
     return value ? std::optional<std::int64_t>{*value} : std::nullopt;
   };
-  (void)parts_.coop.coopNpcs.follow(
-      *parts_.coop.npcSpawns, field.terrain().mapId(), parts_.core.scene->queries().mapSerial(), ready, now,
-      {.npcs = &parts_.core.scene->field().npcs(),
-       .spawn = [story](const game::field::NpcSpawnRule& spawn) {
-         return story->spawnNpc(spawn.species, static_cast<std::int64_t>(spawn.slot),
-                                spawn.autotalk);
-       }});
+  (void)parts_.coop.coopNpcs.follow(*parts_.coop.npcSpawns, field.terrain().mapId(),
+                                    parts_.core.scene->queries().mapSerial(), ready, now,
+                                    {.npcs = &parts_.core.scene->field().npcs(),
+                                     .spawn = [story](const game::field::NpcSpawnRule& spawn) {
+                                       return story->spawnNpc(spawn.species,
+                                                              static_cast<std::int64_t>(spawn.slot),
+                                                              spawn.autotalk);
+                                     }});
 }
 
 CoopWorldView PlayCoopWorld::takeCoopWorld() {

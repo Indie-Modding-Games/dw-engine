@@ -4,9 +4,8 @@
 
 namespace dwe::app {
 
-core::Result<std::unique_ptr<FigureTexture>> FigureTexture::create(render::Renderer& renderer,
-                                                                   rhi::Extent extent,
-                                                                   FigureTarget target) {
+core::Result<std::unique_ptr<FigureTexture>>
+FigureTexture::create(render::Renderer& renderer, rhi::Extent extent, FigureTarget target) {
   auto models = render::ModelRenderer::create(renderer);
   if (!models) {
     return std::unexpected{models.error()};

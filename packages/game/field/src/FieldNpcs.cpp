@@ -7,8 +7,8 @@ namespace dwe::game::field {
 
 FieldNpcs::FieldNpcs(scene::World& world, NpcRules rules, float frameSeconds)
     : roster_{world}, scripts_{roster_}, mirrors_{world, roster_},
-      talk_{world, roster_, rules.talkReach}, walk_{world, roster_, talk_, std::move(rules), frameSeconds},
-      absences_{roster_} {}
+      talk_{world, roster_, rules.talkReach},
+      walk_{world, roster_, talk_, std::move(rules), frameSeconds}, absences_{roster_} {}
 
 void FieldNpcs::enterMap(std::span<const assets::MapNpc> records) {
   roster_.enterMap(records);

@@ -59,7 +59,8 @@ core::Result<void> SpeciesModels::showPartnerSpecies(std::string_view species) {
   // map.c and partner.c size the partner by its species' radius in the species table.
   state_.partnerSpeciesScale = state_.speciesScale ? state_.speciesScale(drawn) : 1.0F;
   if (state_.speciesRadius) {
-    core_.field->actors().spacing().setPartnerRadius(state_.speciesRadius(drawn) * state_.partnerSpeciesScale);
+    core_.field->actors().spacing().setPartnerRadius(state_.speciesRadius(drawn) *
+                                                     state_.partnerSpeciesScale);
   }
   auto model = assets::AssetId::parse(speciesModelOf(drawn));
   if (!model) {

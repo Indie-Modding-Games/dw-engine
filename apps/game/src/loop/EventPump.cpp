@@ -178,7 +178,8 @@ void EventPump::type(const Typed& typed) {
   // With a real gamepad the naming box keeps its own letters' grid
   // (apps/docs/architecture/controls.md).
   const bool gamepadPlay = deps_.touch.hud.available() && !deps_.touch.hud.visible();
-  if (auto switched = textInputFocus_.update(deps_.shell.window(), deps_.ui, takesText, gamepadPlay);
+  if (auto switched =
+          textInputFocus_.update(deps_.shell.window(), deps_.ui, takesText, gamepadPlay);
       !switched) {
     core::logDebug("game: {}", switched.error().message);
   }

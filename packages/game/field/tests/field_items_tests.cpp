@@ -77,7 +77,8 @@ TEST_CASE("tamer.c checkChestCollision: a chest opens from four cells in front o
   FieldItems items = itemsWithRoom();
   // ogre01's chest, rotation 0xc00: its cell is (37, 34), opened from column 41.
   REQUIRE(items.chests().spawn(ogreChest(false)));
-  const dwe::assets::CollisionCell reach = dwe::game::field::chestReachCell(*items.chests().slots()[0]);
+  const dwe::assets::CollisionCell reach =
+      dwe::game::field::chestReachCell(*items.chests().slots()[0]);
   CHECK(reach.column == 41);
   CHECK(reach.row == 34);
   CHECK(items.chests().inReach({.column = 40, .row = 35}) == 0U);
@@ -161,7 +162,8 @@ TEST_CASE("a drop out of the player's reach moves toward the player to room to s
     CHECK(dropCell(collision, deep) == CollisionCell{.column = 45, .row = 50});
     CHECK(dropCell(collision, deep, East) == CollisionCell{.column = 53, .row = 50});
     FieldItems items = itemsWithRoom();
-    REQUIRE(items.ground().drop(table().handleOf(table().entries().front()), deep, collision, East));
+    REQUIRE(
+        items.ground().drop(table().handleOf(table().entries().front()), deep, collision, East));
     REQUIRE(items.ground().slots()[0]);
     CHECK(items.ground().slots()[0]->cell == CollisionCell{.column = 53, .row = 50});
   }

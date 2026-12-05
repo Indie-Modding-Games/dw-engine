@@ -34,7 +34,8 @@ void FreeExploration::change(const ui::UiValue& value) {
       saveUserSettings(*desc_.settingsFile, *desc_.settings);
     }
   }
-  desc_.ui->setSetting(FreeExplorationSetting, desc_.scene->field().triggers().exploration().explores());
+  desc_.ui->setSetting(FreeExplorationSetting,
+                       desc_.scene->field().triggers().exploration().explores());
 }
 
 void FreeExploration::choose(const ui::UiValue& place) {

@@ -28,7 +28,9 @@ public:
   void keepOffUntilReload(std::span<const std::size_t> slots);
 
   // Whether a loaded save keeps the slot off the map.
-  [[nodiscard]] bool keepsOff(std::size_t slot) const { return std::ranges::contains(keptOff_, slot); }
+  [[nodiscard]] bool keepsOff(std::size_t slot) const {
+    return std::ranges::contains(keptOff_, slot);
+  }
   // A script put the slot's NPC back.
   void arrived(std::size_t slot) { std::erase(gone_, slot); }
   // A new map.

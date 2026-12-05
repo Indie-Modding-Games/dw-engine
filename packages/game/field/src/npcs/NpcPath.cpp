@@ -1,9 +1,10 @@
+#include "npcs/NpcPath.hpp"
+
 #include <CoreLog.hpp>
 
 #include <cstdint>
 
 #include "npcs/NpcGeometry.hpp"
-#include "npcs/NpcPath.hpp"
 
 namespace dwe::game::field {
 
@@ -82,7 +83,7 @@ void NpcPath::walk(NpcOnMap& npc, const assets::MapNpc& record, Motion motion, f
   if (npc.blocker == NpcBlocker::None) {
     transform.yaw =
         turnNpcToward(transform.yaw, assets::yawOfDirection(npc.target - transform.position),
-                   turnSpeed_ * seconds);
+                      turnSpeed_ * seconds);
   }
   if (assets::collisionCellAt(transform.position) == assets::collisionCellAt(npc.target)) {
     core::logDebug("[port:npc] NPCEntityTickWaypointWalk (overworld.c:1780): script id {} reached "

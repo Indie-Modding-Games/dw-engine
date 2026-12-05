@@ -117,21 +117,21 @@ void pill(render::QuadBatch& quads, render::TextureId disc, glm::vec2 center, gl
   const float cap = size.y * 0.5F;
   const glm::vec2 low = center - size * 0.5F;
   quads.add({.position = low,
-              .size = {cap, size.y},
-              .uvMax = {0.5F, 1.0F},
-              .color = color,
-              .texture = disc});
+             .size = {cap, size.y},
+             .uvMax = {0.5F, 1.0F},
+             .color = color,
+             .texture = disc});
   quads.add({.position = {low.x + size.x - cap, low.y},
-              .size = {cap, size.y},
-              .uvMin = {0.5F, 0.0F},
-              .color = color,
-              .texture = disc});
+             .size = {cap, size.y},
+             .uvMin = {0.5F, 0.0F},
+             .color = color,
+             .texture = disc});
   quads.add({.position = {low.x + cap, low.y},
-              .size = {size.x - (cap * 2.0F), size.y},
-              .uvMin = {0.5F, 0.0F},
-              .uvMax = {0.5F, 1.0F},
-              .color = color,
-              .texture = disc});
+             .size = {size.x - (cap * 2.0F), size.y},
+             .uvMin = {0.5F, 0.0F},
+             .uvMax = {0.5F, 1.0F},
+             .color = color,
+             .texture = disc});
 }
 
 TouchIcon iconOf(const input::touch::TouchControls& controls, const Control& control) {
@@ -176,8 +176,8 @@ void drawPills(render::QuadBatch& quads, const TouchGlyphs& glyphs,
     const float scale = 1.0F - (0.06F * control->glow);
     pill(quads, glyphs.disc, centerOf(*control), control->size * scale,
          {1.0F, 1.0F, 1.0F, 0.16F + (0.3F * control->glow)}, opacity);
-    put(quads, centerOf(*control), glm::vec2{control->size.y * look.fill * 1.5F}, glyphs.*look.symbol,
-        {1.0F, 1.0F, 1.0F, 0.7F + (0.3F * control->glow)}, opacity);
+    put(quads, centerOf(*control), glm::vec2{control->size.y * look.fill * 1.5F},
+        glyphs.*look.symbol, {1.0F, 1.0F, 1.0F, 0.7F + (0.3F * control->glow)}, opacity);
   }
 }
 
@@ -203,13 +203,14 @@ TouchControlsDrawer::TouchControlsDrawer(render::QuadBatch quads, render::Textur
 void TouchControlsDrawer::drawMenuAction(const Control& control, float opacity) {
   const float scale = 0.94F - (0.1F * control.glow);
   const glm::vec2 center = centerOf(control);
-  put(quads_, center, control.size * scale, glyphs_.disc, {1.0F, 1.0F, 1.0F, 0.16F + (0.3F * control.glow)},
-      opacity);
+  put(quads_, center, control.size * scale, glyphs_.disc,
+      {1.0F, 1.0F, 1.0F, 0.16F + (0.3F * control.glow)}, opacity);
   put(quads_, center, control.size * scale, glyphs_.ring, {1.0F, 1.0F, 1.0F, 0.45F}, opacity);
   const GamepadButton button = controls_->menuActions()[control.slot];
   const glm::vec2 inner = control.size * scale * 0.62F;
   if (button == GamepadButton::West && icons_) {
-    put(quads_, center, inner * 1.2F, icons_->at(std::to_underlying(TouchIcon::Player)), {1.0F, 1.0F, 1.0F, 0.92F}, opacity);
+    put(quads_, center, inner * 1.2F, icons_->at(std::to_underlying(TouchIcon::Player)),
+        {1.0F, 1.0F, 1.0F, 0.92F}, opacity);
   } else if (button == GamepadButton::LeftShoulder) {
     put(quads_, center, inner, glyphs_.letterL, {1.0F, 1.0F, 1.0F, 0.9F}, opacity);
   } else if (button == GamepadButton::North) {
@@ -229,10 +230,12 @@ void TouchControlsDrawer::drawRound(const Control& control, float opacity) {
   const glm::vec3 tint = hub ? glm::vec3{control.tint} : glm::vec3{1.0F};
   put(quads_, centerOf(control), control.size * scale, glyphs_.disc,
       {tint, (hub ? 0.2F : 0.16F) + (0.3F * control.glow)}, opacity);
-  put(quads_, centerOf(control), control.size * scale, glyphs_.ring, {tint, hub ? 0.7F : 0.45F}, opacity);
+  put(quads_, centerOf(control), control.size * scale, glyphs_.ring, {tint, hub ? 0.7F : 0.45F},
+      opacity);
   if (icons_) {
-    put(quads_, centerOf(control), control.size * scale * (hub ? 0.78F : 0.7F), icons_->at(std::to_underlying(iconOf(*controls_, control))),
-        {1.0F, 1.0F, 1.0F, 0.92F}, opacity);
+    put(quads_, centerOf(control), control.size * scale * (hub ? 0.78F : 0.7F),
+        icons_->at(std::to_underlying(iconOf(*controls_, control))), {1.0F, 1.0F, 1.0F, 0.92F},
+        opacity);
   }
 }
 

@@ -106,7 +106,8 @@ struct Session {
       REQUIRE(guest->hostLink.phase() == coop::LinkPhase::Ready);
       REQUIRE(guest->guestLink.localPlayer() == guest->id);
       REQUIRE(host.join("Guest", "", now, guest->id) == guest->id);
-      REQUIRE(field.actors().guests().add(guest->id, at(300.0F * static_cast<float>(guest->id), 0.0F)));
+      REQUIRE(
+          field.actors().guests().add(guest->id, at(300.0F * static_cast<float>(guest->id), 0.0F)));
     }
     sync.ask("on");
   }
@@ -140,7 +141,8 @@ struct Session {
         guest->shared.receive(message);
       }
       if (const auto move = guest->shared.apply(guest->field, false)) {
-        guest->field.actors().spacing().placeAt(guest->field.actors().host().entity(), move->at.position, move->at.yaw);
+        guest->field.actors().spacing().placeAt(guest->field.actors().host().entity(),
+                                                move->at.position, move->at.yaw);
       }
       guest->field.actors().host().setInput(stepOf(static_cast<float>(guest->id) * 1.7F));
       guest->field.tick(TickSeconds);
@@ -225,7 +227,8 @@ void runConverging(std::size_t players) {
     session.tick(true);
   }
   // Everyone walked.
-  CHECK(glm::distance(session.guests.front()->field.actors().host().state().position, start) > 100.0F);
+  CHECK(glm::distance(session.guests.front()->field.actors().host().state().position, start) >
+        100.0F);
   for (int step = 0; step < 300; ++step) {
     session.tick(false);
   }
@@ -260,8 +263,9 @@ void runStarved(std::size_t players) {
   }
   const auto cutOff = static_cast<coop::PlayerId>(players - 1);
   session.starved.insert(cutOff);
-  session.field.actors().spacing().placeAt(session.field.actors().host().entity(),
-                        session.field.actors().host().state().position + glm::vec3{1000.0F, 0.0F, 0.0F}, 0.0F);
+  session.field.actors().spacing().placeAt(
+      session.field.actors().host().entity(),
+      session.field.actors().host().state().position + glm::vec3{1000.0F, 0.0F, 0.0F}, 0.0F);
   for (int step = 0; step < 180; ++step) {
     session.tick(false);
   }

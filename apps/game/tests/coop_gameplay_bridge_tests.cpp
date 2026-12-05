@@ -176,10 +176,13 @@ TEST_CASE("each game sees the other player's partner following them, interpolate
   field.enterMapAt(dwe::game::field::testing::roomMap("room"),
                    {.position = {-1500.0F, 0.0F, 0.0F}, .yaw = 0.0F});
   REQUIRE(field.actors().guests().add(dwe::game::coop::GuestPlayerId,
-                          {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
-  REQUIRE(field.actors().guests().addPartner(dwe::game::coop::GuestPlayerId, "models/guest_partner", 120.0F));
-  const glm::vec3 startedAt = field.actors().guests().partner(dwe::game::coop::GuestPlayerId)->position;
-  REQUIRE(field.actors().guests().setInput(dwe::game::coop::GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true}));
+                                      {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
+  REQUIRE(field.actors().guests().addPartner(dwe::game::coop::GuestPlayerId, "models/guest_partner",
+                                             120.0F));
+  const glm::vec3 startedAt =
+      field.actors().guests().partner(dwe::game::coop::GuestPlayerId)->position;
+  REQUIRE(field.actors().guests().setInput(dwe::game::coop::GuestPlayerId,
+                                           {.stick = {1.0F, 0.0F}, .run = true}));
 
   const auto partnerOf = [](const PresentedCoopWorld& world, dwe::game::coop::PlayerId owner) {
     const auto found = std::ranges::find_if(world.entities, [&](const auto& entity) {

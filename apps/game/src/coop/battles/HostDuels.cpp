@@ -60,8 +60,8 @@ bool HostBattles::startDuel(PlaySession& play, const coop::DuelState& duel) {
     species.push_back(fighter.combatant.species);
   }
   s.frames = 0;
-  coop::BattleBegin begin = s.referee.beginDuel(starter, rival, duel.duel,
-                                                play.scene().field().terrain().mapId(), std::move(species));
+  coop::BattleBegin begin = s.referee.beginDuel(
+      starter, rival, duel.duel, play.scene().field().terrain().mapId(), std::move(species));
   begin.moves = coopBattleMovesOf(*battle);
   s.duel = duel.duel;
   core::logInfo("coop: duel {} began: player {}'s partner against player {}'s", duel.duel, starter,

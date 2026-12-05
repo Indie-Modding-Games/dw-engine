@@ -33,10 +33,10 @@ void CareWalks::walkToRange(float range) {
   // partner.c: checkEatDistance is close at the range or nearer; close walks away (sub state 1),
   // far walks up (sub state 2).
   walk_ = Walk{.range = range,
-                       .away = distance <= range,
-                       .point = std::nullopt,
-                       .motion = Motion::Walk,
-                       .collides = true};
+               .away = distance <= range,
+               .point = std::nullopt,
+               .motion = Motion::Walk,
+               .collides = true};
   field_->actors().partner().placement().stuckSeconds() = 0.0F;
   core::logDebug("[port:care] partnerTickFeedItem (partner.c:434): distance {:.0f}, range {:.0f}: "
                  "sub state {}",
@@ -47,8 +47,7 @@ void CareWalks::walkTo(glm::vec3 point, Motion motion) {
   if (!field_->stage().holds().heldForCare()) {
     return;
   }
-  walk_ =
-      Walk{.range = 0.0F, .away = false, .point = point, .motion = motion, .collides = true};
+  walk_ = Walk{.range = 0.0F, .away = false, .point = point, .motion = motion, .collides = true};
   field_->actors().partner().placement().stuckSeconds() = 0.0F;
   // tickEntityWalkTo's caller starts the clip as it sets the walk (startAnimation): the partner
   // walks from this frame, not after a frame of standing. A walk on with the clip a walk just
@@ -74,10 +73,10 @@ void CareWalks::comeUp(Motion motion, bool collides) {
   }
   const PartnerRules& rules = bodies_->rules.partner;
   walk_ = Walk{.range = rules.runDistance * rules.mover.radius,
-                       .away = false,
-                       .point = std::nullopt,
-                       .motion = motion,
-                       .collides = collides};
+               .away = false,
+               .point = std::nullopt,
+               .motion = motion,
+               .collides = collides};
   field_->actors().partner().placement().stuckSeconds() = 0.0F;
 }
 
@@ -100,7 +99,8 @@ void CareWalks::tick(float seconds) {
     there = walk_->away ? distance > walk_->range : distance <= walk_->range;
   }
   // The original walks on into a wall; the engine gives up once stuck, where it stands.
-  if (there || field_->actors().partner().placement().stuckSeconds() > bodies_->rules.partner.stuckSeconds) {
+  if (there ||
+      field_->actors().partner().placement().stuckSeconds() > bodies_->rules.partner.stuckSeconds) {
     if (!there) {
       core::logDebug("[port:care] the partner is stuck {:.0f} short of its care walk's end: it "
                      "stops there",
@@ -109,7 +109,8 @@ void CareWalks::tick(float seconds) {
     // tickEntityWalkTo ends on the point with the walk clip still on (tickPartnerToilet sub
     // states 1, 2 and 4): the next step starts its own clip.
     if (toPoint && there) {
-      registry.get<AnimationIntent>(bodies_->partner) = {.motion = walk_->motion, .speedScale = 1.0F};
+      registry.get<AnimationIntent>(bodies_->partner) = {.motion = walk_->motion,
+                                                         .speedScale = 1.0F};
     }
     walk_.reset();
     field_->actors().partner().placement().stuckSeconds() = 0.0F;
@@ -124,13 +125,13 @@ void CareWalks::tick(float seconds) {
     heading = glm::normalize(toTarget) * (walk_->away ? -1.0F : 1.0F);
   }
   // A walk to a point stops on it (tickEntityWalkTo); one to a range walks on until it crosses it.
-  step(heading, toPoint ? distance : std::numeric_limits<float>::max(), walk_->motion,
-               seconds, !toPoint && walk_->collides);
+  step(heading, toPoint ? distance : std::numeric_limits<float>::max(), walk_->motion, seconds,
+       !toPoint && walk_->collides);
   clipSeconds_ += seconds;
 }
 
 void CareWalks::step(glm::vec2 heading, float distance, Motion motion, float seconds,
-                         bool collides) {
+                     bool collides) {
   entt::registry& registry = bodies_->world->registry();
   auto& transform = registry.get<Transform>(bodies_->partner);
   const PartnerRules& rules = bodies_->rules.partner;
@@ -139,7 +140,8 @@ void CareWalks::step(glm::vec2 heading, float distance, Motion motion, float sec
   const glm::vec2 step = heading * std::min(expected, distance);
   glm::vec3 reached = transform.position + glm::vec3{step.x, 0.0F, step.y};
   if (collides) {
-    const GridMove move = moveOnGrid(field_->terrain().collision(), transform.position, step, rules.mover.radius);
+    const GridMove move =
+        moveOnGrid(field_->terrain().collision(), transform.position, step, rules.mover.radius);
     reached = field_->npcs().walk().blocks(transform.position, move.position, rules.mover.radius)
                   ? transform.position
                   : move.position;
@@ -151,7 +153,10 @@ void CareWalks::step(glm::vec2 heading, float distance, Motion motion, float sec
       .motion = motion,
       .speedScale = expected > 0.0F ? std::clamp(moved / expected, 0.0F, 1.0F) : 1.0F};
   const float wanted = std::min(expected, distance);
-  field_->actors().partner().placement().stuckSeconds() = moved < wanted * StuckFraction ? field_->actors().partner().placement().stuckSeconds() + seconds : 0.0F;
+  field_->actors().partner().placement().stuckSeconds() =
+      moved < wanted * StuckFraction
+          ? field_->actors().partner().placement().stuckSeconds() + seconds
+          : 0.0F;
   // partner.c: entityLookAtLocation: the player looks at the partner meanwhile.
   auto& player = registry.get<Transform>(bodies_->player);
   const glm::vec3 toPartner = transform.position - player.position;

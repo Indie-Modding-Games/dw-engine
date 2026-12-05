@@ -32,8 +32,7 @@ public:
   void show(const session::PoopCareAdapter& care, const std::string& prompt, glm::vec2 promptAt);
 
 private:
-  void publish(const session::PoopCareAdapter& care, const std::string& prompt,
-               glm::vec2 promptAt);
+  void publish(const session::PoopCareAdapter& care, const std::string& prompt, glm::vec2 promptAt);
   void publishRecord(const game::carer::CarerRecord& record);
 
   ui::Ui* ui_;

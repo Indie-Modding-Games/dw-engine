@@ -198,7 +198,8 @@ ControlLive PlayControls::live() const {
     return ControlPose{.x = position.x, .y = position.y, .z = position.z, .yaw = yaw};
   };
   live.player = poseOf(field.actors().host().state().position, field.actors().host().state().yaw);
-  live.partner = poseOf(field.actors().partner().state().position, field.actors().partner().state().yaw);
+  live.partner =
+      poseOf(field.actors().partner().state().position, field.actors().partner().state().yaw);
   const entt::registry& registry = parts_.core.scene->queries().world().registry();
   live.npcs.reserve(field.npcs().roster().bodies().size());
   for (const game::field::NpcBody& body : field.npcs().roster().bodies()) {
@@ -278,10 +279,12 @@ TraceFrame PlayControls::traceFrame(std::uint64_t tick, const input::InputState&
   }
   const game::field::Field& field = parts_.core.scene->field();
   frame.map = field.terrain().mapId();
-  frame.player =
-      TraceCharacter{.position = field.actors().host().state().position, .yaw = field.actors().host().state().yaw, .id = {}};
-  frame.partner =
-      TraceCharacter{.position = field.actors().partner().state().position, .yaw = field.actors().partner().state().yaw, .id = {}};
+  frame.player = TraceCharacter{.position = field.actors().host().state().position,
+                                .yaw = field.actors().host().state().yaw,
+                                .id = {}};
+  frame.partner = TraceCharacter{.position = field.actors().partner().state().position,
+                                 .yaw = field.actors().partner().state().yaw,
+                                 .id = {}};
   const entt::registry& registry = parts_.core.scene->queries().world().registry();
   for (const game::field::NpcBody& body : field.npcs().roster().bodies()) {
     const auto& transform = registry.get<scene::Transform>(body.entity);

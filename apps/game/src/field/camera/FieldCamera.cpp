@@ -92,7 +92,8 @@ std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool followi
   }
   const glm::vec2 focus = state_.cameraFollow.update(playerPoint->pixel, following, script);
   // The point under the focus on the player's ground, where a script's camera starts.
-  core_.field->stage().camera().setRest(camera.pickGround(camera.backgroundToWindow(focus), player.y));
+  core_.field->stage().camera().setRest(
+      camera.pickGround(camera.backgroundToWindow(focus), player.y));
   return focus;
 }
 

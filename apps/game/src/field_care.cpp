@@ -92,8 +92,8 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
   }
   meetResidents(scene, *session_, *care_, residents_, hud_.notices().species());
   hud_.take(*care_);
-  const bool scoops = care_->hasKit() &&
-                      (share_ == nullptr || share_->scoop.state != FieldPileShare::Eat::State::Sent);
+  const bool scoops = care_->hasKit() && (share_ == nullptr ||
+                                          share_->scoop.state != FieldPileShare::Eat::State::Sent);
   target_.find(scene.field(), *poop_, bins_, scoops, care_->record().bag > 0);
   if (!confirm || target_.prompt().empty()) {
     return false;

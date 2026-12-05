@@ -95,13 +95,15 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
                                 field.actors().host().state());
   if (!host)
     return std::unexpected{host.error()};
-  host->action = coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player);
+  host->action =
+      coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player);
   snapshot.entities.push_back(*host);
   auto partner = toCoopEntityState(2, game::coop::HostPlayerId, game::coop::EntityRole::Partner,
                                    field.actors().partner().state());
   if (!partner)
     return std::unexpected{partner.error()};
-  partner->action = coopActionOf(field.stage().script().clipOf(field.actors().partner().entity()), own.partner);
+  partner->action =
+      coopActionOf(field.stage().script().clipOf(field.actors().partner().entity()), own.partner);
   snapshot.entities.push_back(*partner);
   // Every guest body in the host's field, and its partner: ids 2n+1 and 2n+2 for player n.
   for (game::coop::PlayerId id = game::coop::GuestPlayerId; game::coop::validPlayer(id); ++id) {

@@ -33,9 +33,9 @@ std::size_t CoopNpcMirror::show(game::field::FieldNpcs& npcs, const View& view, 
       continue;
     }
     (void)npcs.mirrors().mirror({.slot = slot,
-                       .position = entity.position,
-                       .yaw = entity.yaw,
-                       .motion = sceneMotionOf(entity.motion)});
+                                 .position = entity.position,
+                                 .yaw = entity.yaw,
+                                 .motion = sceneMotionOf(entity.motion)});
   }
   // A snapshot that left NPCs out tells nothing of those missing; one listing them all, even none,
   // does (the last enemy a battle took off).

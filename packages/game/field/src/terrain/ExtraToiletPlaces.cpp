@@ -55,9 +55,8 @@ void ExtraToiletPlaces::place() {
   const auto take = [this](assets::CollisionCell cell, std::size_t index, bool trigger) {
     if (assets::MapCollision::contains(cell) &&
         collision_->kind(cell) == assets::CollisionKind::Free) {
-      collision_->setValue(cell, trigger
-                                     ? static_cast<std::uint8_t>(bodies_->rules.triggers.toilet)
-                                     : assets::MapCollision::BlockedBit);
+      collision_->setValue(cell, trigger ? static_cast<std::uint8_t>(bodies_->rules.triggers.toilet)
+                                         : assets::MapCollision::BlockedBit);
       cells_.push_back({.cell = cell, .toilet = index, .trigger = trigger});
     }
   };

@@ -243,7 +243,8 @@ TEST_CASE("coop host clock: in free roam the host's map change no longer stands 
     const std::int64_t start = pair.host.frames();
     const std::int32_t food = pair.host.food();
     // The host's map change waits for its map: its field holds the player through the fade.
-    pair.host.field.transition().startScriptedMapChange({.map = "room", .exit = 0, .trigger = 0}, false);
+    pair.host.field.transition().startScriptedMapChange({.map = "room", .exit = 0, .trigger = 0},
+                                                        false);
     pair.run(20.0);
     REQUIRE(pair.host.field.transition().mapChangePending());
     const std::int64_t ran = pair.host.frames() - start;

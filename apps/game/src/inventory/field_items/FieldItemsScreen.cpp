@@ -152,7 +152,8 @@ bool FieldItemsScreen::tick(FieldFeature& scene, bool confirm, double seconds, b
   }
   game::field::FieldItems& items = parts_.deps.items->items();
   items.enterMap(scene.field().terrain().mapId());
-  const assets::CollisionCell cell = assets::collisionCellAt(scene.field().actors().host().state().position);
+  const assets::CollisionCell cell =
+      assets::collisionCellAt(scene.field().actors().host().state().position);
   if (const std::optional<std::size_t> slot = items.ground().offerPickup(cell)) {
     if (items.ground().at(*slot)) {
       offerGround(parts_, scene, *slot);
@@ -243,7 +244,8 @@ void FieldItemsScreen::publishReady() {
 void FieldItemsScreen::show(FieldFeature& scene) const {
   std::vector<GroundItemSprite> sprites;
   const assets::ItemTable& table = parts_.deps.inventory->items();
-  for (const std::optional<game::field::GroundItem>& ground : parts_.deps.items->items().ground().slots()) {
+  for (const std::optional<game::field::GroundItem>& ground :
+       parts_.deps.items->items().ground().slots()) {
     if (!ground) {
       continue;
     }
@@ -258,7 +260,8 @@ void FieldItemsScreen::show(FieldFeature& scene) const {
   // (the second object, linked to the chest) moved along the chest's own z (the original's -z is
   // the world's +z: core::fromOriginalAxes).
   std::vector<PropPlace> chests;
-  for (const std::optional<game::field::Chest>& chest : parts_.deps.items->items().chests().slots()) {
+  for (const std::optional<game::field::Chest>& chest :
+       parts_.deps.items->items().chests().slots()) {
     if (!chest) {
       continue;
     }

@@ -104,7 +104,8 @@ void squash(DeathParts& parts) {
     const float leap =
         static_cast<float>(static_cast<std::int32_t>(parts.stage.partnerHeight()) + LeapAbove);
     game::field::Field& field = parts.stage.desc().scene->field();
-    field.actors().spacing().placeAt(field.actors().partner().entity(), glm::vec3{0.0F, leap, 0.0F} + run.savedFeet, run.sceneYaw);
+    field.actors().spacing().placeAt(field.actors().partner().entity(),
+                                     glm::vec3{0.0F, leap, 0.0F} + run.savedFeet, run.sceneYaw);
   }
   parts.stage.stage().partnerScale =
       glm::vec3{static_cast<float>(wide), static_cast<float>(tall), static_cast<float>(wide)} /
@@ -118,7 +119,8 @@ void vanish(DeathParts& parts) {
   scene.parts().actors.partnerSceneClip.playPartnerClip(rules.clips.vanish);
   parts.stage.stage().partnerHidden = true;
   parts.stage.stage().partnerScale = glm::vec3{1.0F};
-  scene.field().actors().spacing().placeAt(scene.field().actors().partner().entity(), run.savedFeet, run.sceneYaw);
+  scene.field().actors().spacing().placeAt(scene.field().actors().partner().entity(), run.savedFeet,
+                                           run.sceneYaw);
   parts.stage.show();
   parts.stage.playSound(rules.vanish.sound);
 }

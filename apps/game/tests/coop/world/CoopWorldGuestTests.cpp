@@ -36,7 +36,8 @@ TEST_CASE("a guest follows the host's corrections and reports with their epoch")
   REQUIRE(place);
   CHECK(place->map == "room");
   CHECK(place->at.position == glm::vec3{400.0F, 0.0F, -200.0F});
-  field.actors().spacing().placeAt(field.actors().host().entity(), place->at.position, place->at.yaw);
+  field.actors().spacing().placeAt(field.actors().host().entity(), place->at.position,
+                                   place->at.yaw);
   CHECK_FALSE(guest.apply(field, false));
   const auto state = guest.report(field, false, 6);
   REQUIRE(state);
@@ -98,7 +99,8 @@ TEST_CASE("a guest that asked «Go to» lands beside the other player, not on it
   const auto first = guest.apply(field, false);
   REQUIRE(first);
   CHECK_FALSE(first->beside);
-  field.actors().spacing().placeAt(field.actors().host().entity(), first->at.position, first->at.yaw);
+  field.actors().spacing().placeAt(field.actors().host().entity(), first->at.position,
+                                   first->at.yaw);
   CHECK_FALSE(guest.apply(field, false));
 
   // Asked for a player on "next": the host's correction there is that player's spot.
@@ -150,7 +152,8 @@ TEST_CASE("a room the host's warp reset is loaded again by the guest, not kept a
   const auto joined = guest.apply(field, false);
   REQUIRE(joined);
   CHECK_FALSE(joined->reload);
-  field.actors().spacing().placeAt(field.actors().host().entity(), joined->at.position, joined->at.yaw);
+  field.actors().spacing().placeAt(field.actors().host().entity(), joined->at.position,
+                                   joined->at.yaw);
   CHECK_FALSE(guest.apply(field, false));
 
   // The host's script warps it back onto the same map (a room reset): this game loads it too.

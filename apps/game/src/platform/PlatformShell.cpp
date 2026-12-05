@@ -183,5 +183,4 @@ void PlatformShell::close() {
   device_.reset();
 }
 
-
 } // namespace dwe::app

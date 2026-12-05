@@ -105,7 +105,8 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
     const assets::MapNpc& npc = map.npcs[index];
     const assets::DigimonRow* row = npc.digimon ? species.find(*npc.digimon) : nullptr;
     if (row == nullptr || !canFight(npc, species)) {
-      return core::fail(core::formatMessage(messages::NpcNotAFighter, index, field.terrain().mapId()));
+      return core::fail(
+          core::formatMessage(messages::NpcNotAFighter, index, field.terrain().mapId()));
     }
     auto enemy =
         game::battle::enemyFromMap(*row, npc, battlePointOf(fieldPositionOf(field, index, npc)));

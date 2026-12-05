@@ -31,7 +31,8 @@ void presentCoopPlayers(FieldFeature& scene, const PresentedCoopWorld* world,
   const game::field::Field& field = scene.field();
   // Positions of another map are never drawn on this one (#356).
   const bool sameMap = world != nullptr && world->mapId == field.terrain().mapId() &&
-                       !field.transition().mapChangePending() && !scene.parts().coop.coopViews.movingCoopSelf();
+                       !field.transition().mapChangePending() &&
+                       !scene.parts().coop.coopViews.movingCoopSelf();
   std::set<coop::PlayerId> shown;
   if (sameMap) {
     const auto entityOf = [&](coop::PlayerId owner,

@@ -78,11 +78,11 @@ struct Game {
   Game() {
     items.enterMap(mapId);
     REQUIRE(items.chests().spawn({.item = itemTable().handleOf(itemTable().entries().front()),
-                              .position = {-1235.0F, 0.0F, -1587.0F},
-                              .rotation = 3072,
-                              .trigger = ChestTrigger,
-                              .taken = false,
-                              .tray = 0}));
+                                  .position = {-1235.0F, 0.0F, -1587.0F},
+                                  .rotation = 3072,
+                                  .trigger = ChestTrigger,
+                                  .taken = false,
+                                  .tray = 0}));
   }
 
   CoopWorldView view() {

@@ -123,8 +123,8 @@ void ItemSprites::drawGroundItems() {
   }
   // main.c: renderThrownItem: the thrown item through renderOverworldItem.
   if (state_.flyingItem) {
-    const bool glides =
-        core_.frame.drawAhead && core_.field->actors().timing().smoothMotion() && state_.flyingGlide.started();
+    const bool glides = core_.frame.drawAhead && core_.field->actors().timing().smoothMotion() &&
+                        state_.flyingGlide.started();
     addIcon(glides ? state_.flyingGlide.drawn(*core_.frame.drawAhead).position
                    : state_.flyingItem->position,
             state_.flyingItem->icon, state_.flyingItem->palette);

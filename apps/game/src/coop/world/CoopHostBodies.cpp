@@ -76,7 +76,8 @@ void showHeld(game::field::Field& field, coop::PlayerId id, const CoopOwnerHeld&
     }
   }
   (void)field.actors().guests().drivePartner(id, at);
-  field.stage().script().showOwnerClip(*partner, at ? playedClipOf(held.partner->action) : std::nullopt);
+  field.stage().script().showOwnerClip(*partner,
+                                       at ? playedClipOf(held.partner->action) : std::nullopt);
 }
 
 std::optional<game::field::CharacterState> partnerAt(const CoopHostBodies& bodies,
@@ -119,7 +120,8 @@ bool returnToSeat(CoopHostWorldState& s, coop::PlayerId id, const std::string& m
 void placeBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId id,
                const game::field::CharacterState& body, std::optional<std::int32_t> arrivalExit,
                std::vector<CoopOutgoing>& out) {
-  if (auto correction = s.authority.relocate(id, coopPoseOf(field.terrain().mapId(), body), arrivalExit)) {
+  if (auto correction =
+          s.authority.relocate(id, coopPoseOf(field.terrain().mapId(), body), arrivalExit)) {
     out.push_back({.to = id, .message = std::move(*correction)});
   }
   forgetTracks(s, id);
@@ -161,7 +163,8 @@ void driveBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId 
   if (const auto pose = track->second.sample(now)) {
     const game::field::CharacterState driven = fieldStateOf(*pose);
     // The host's map is the judge of where a body can stand: a pose in a wall is not taken.
-    if (game::field::fitsOnGrid(field.terrain().collision(), driven.position, field.rules().player.radius)) {
+    if (game::field::fitsOnGrid(field.terrain().collision(), driven.position,
+                                field.rules().player.radius)) {
       (void)field.actors().guests().drive(id, driven);
     }
   }

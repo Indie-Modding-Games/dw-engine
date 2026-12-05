@@ -103,7 +103,8 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
     return move;
   }
   if (field.terrain().mapId() == correction.mapId &&
-      (placement.asked || glm::distance(field.actors().host().state().position, move.at.position) <= 1.0F)) {
+      (placement.asked ||
+       glm::distance(field.actors().host().state().position, move.at.position) <= 1.0F)) {
     return arrive(placement, field, move);
   }
   if (!placement.asked && placement.epoch != 0 && placement.placedOn != correction.mapId &&
@@ -154,21 +155,23 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
       .z = at.z,
       .yaw = at.yaw,
       .motion = at.motion,
-      .action = coopActionOf(field.stage().script().clipOf(field.actors().partner().entity()), own.partner)};
-  return coop::PlayerState{.player = state_.self,
-                           .sequence = static_cast<std::uint32_t>(tick),
-                           .epoch = placement.epoch,
-                           .mapId = pose.mapId,
-                           .x = pose.x,
-                           .y = pose.y,
-                           .z = pose.z,
-                           .yaw = pose.yaw,
-                           .motion = pose.motion,
-                           .action =
-                               coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player),
-                           .teleports = pose.teleports,
-                           .partner = partner,
-                           .fighting = state_.fighting};
+      .action = coopActionOf(field.stage().script().clipOf(field.actors().partner().entity()),
+                             own.partner)};
+  return coop::PlayerState{
+      .player = state_.self,
+      .sequence = static_cast<std::uint32_t>(tick),
+      .epoch = placement.epoch,
+      .mapId = pose.mapId,
+      .x = pose.x,
+      .y = pose.y,
+      .z = pose.z,
+      .yaw = pose.yaw,
+      .motion = pose.motion,
+      .action =
+          coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player),
+      .teleports = pose.teleports,
+      .partner = partner,
+      .fighting = state_.fighting};
 }
 
 std::optional<coop::PartnerForm> CoopGuestWorld::partnerForm(std::string_view species,

@@ -59,12 +59,12 @@ void planPath(const StepContext& context) {
   const AutotestStep& step = context.step;
   WalkProgress& walk = context.progress.walk;
   const assets::MapCollision& collision = field.terrain().collision();
-  walk.path = game::field::findPath(collision, field.actors().host().state().position, goalCells(collision, step),
-                                    field.rules().player.radius, [&](assets::CollisionCell cell) {
-                                      const std::int32_t value =
-                                          collision.trigger(cell).value_or(0);
-                                      return !field.triggers().keepsOff(value) || value == step.walkTo.trigger;
-                                    });
+  walk.path = game::field::findPath(
+      collision, field.actors().host().state().position, goalCells(collision, step),
+      field.rules().player.radius, [&](assets::CollisionCell cell) {
+        const std::int32_t value = collision.trigger(cell).value_or(0);
+        return !field.triggers().keepsOff(value) || value == step.walkTo.trigger;
+      });
   // A walk to a point ends on it, not on the centre of its cell.
   if (step.point && !walk.path.empty()) {
     walk.path.emplace_back(step.point->x, walk.path.back().y, step.point->y);
@@ -102,8 +102,9 @@ std::optional<bool> walkOver(const StepContext& context) {
   const ui::Ui& ui = *context.host.ui;
   // A tournament's step cell (call_routine 6) takes the player to the arena: its board or its
   // first match shows instead.
-  if (walk.stopOnScene && (field.stage().holds().heldByScript() || ui.isVisible(TournamentBracketDocument) ||
-                           ui.isVisible(BattleDocument))) {
+  if (walk.stopOnScene &&
+      (field.stage().holds().heldByScript() || ui.isVisible(TournamentBracketDocument) ||
+       ui.isVisible(BattleDocument))) {
     context.controls.releaseMovement();
     return true;
   }
@@ -306,7 +307,8 @@ bool runWalkTo(const StepContext& context) {
     context.controls.releaseMovement();
     return answerChooser(context, *choice);
   }
-  if (context.step.walkTo.encounters && (field.stage().holds().heldByScript() || ui.isVisible(BattleDocument))) {
+  if (context.step.walkTo.encounters &&
+      (field.stage().holds().heldByScript() || ui.isVisible(BattleDocument))) {
     context.controls.releaseMovement();
     waitOutEncounter(context);
     return false;

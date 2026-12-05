@@ -206,8 +206,9 @@ void answer(HostBattleState& s, PlaySession& play, coop::PlayerId from,
 bool refuses(HostBattleState& s, PlaySession& play, coop::PlayerId from,
              const coop::BattleAsk& ask) {
   const game::field::Field& field = play.scene().field();
-  const std::string_view hostMap =
-      field.transition().mapChangePending() ? std::string_view{} : std::string_view{field.terrain().mapId()};
+  const std::string_view hostMap = field.transition().mapChangePending()
+                                       ? std::string_view{}
+                                       : std::string_view{field.terrain().mapId()};
   const bool elsewhere = s.engagements != nullptr && !hostMap.empty() && ask.mapId != hostMap;
   const coop::BattleAskVerdict verdict = s.referee.judge(
       ask, {.map = hostMap,

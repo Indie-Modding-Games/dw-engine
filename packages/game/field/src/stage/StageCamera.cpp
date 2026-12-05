@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <StageCamera.hpp>
 #include <SceneComponents.hpp>
+#include <StageCamera.hpp>
 
 #include <algorithm>
 #include <array>
@@ -79,8 +79,7 @@ void StageCamera::tick(float seconds) {
 }
 
 glm::vec3 StageCamera::start() const {
-  return rest_.value_or(
-      bodies_->world->registry().get<scene::Transform>(bodies_->player).position);
+  return rest_.value_or(bodies_->world->registry().get<scene::Transform>(bodies_->player).position);
 }
 
 } // namespace dwe::game::field

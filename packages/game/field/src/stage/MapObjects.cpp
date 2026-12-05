@@ -27,8 +27,8 @@ void MapObjects::place(const assets::MapDoorSet* doors) {
         .yaw = assets::yawFromOriginal(door.rotation),
     });
   }
-  core::logDebug(
-      "{}", core::formatMessage(script_messages::MapObjects, doors->index, objects_.size()));
+  core::logDebug("{}",
+                 core::formatMessage(script_messages::MapObjects, doors->index, objects_.size()));
 }
 
 bool MapObjects::turnByScript(std::int64_t slot, std::int64_t direction) {

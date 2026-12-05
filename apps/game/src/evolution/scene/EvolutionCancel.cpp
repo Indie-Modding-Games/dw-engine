@@ -61,7 +61,8 @@ void stepCancelling(EvolutionParts& parts) {
   const game::field::TransitionRules& transition = field.rules().transition;
   EvolutionCancel& cancel = parts.cancel;
   cancel.fade += 1;
-  field.transition().fade().hold(transition.shadeMax * std::min(cancel.fade, CancelFadeFrames) / CancelFadeFrames);
+  field.transition().fade().hold(transition.shadeMax * std::min(cancel.fade, CancelFadeFrames) /
+                                 CancelFadeFrames);
   if (cancel.fade < CancelFadeFrames) {
     return;
   }

@@ -179,10 +179,12 @@ void drawPrims(FieldCore& core, FieldParts& parts, double frameSeconds, bool sce
 // in a battle.
 void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
                  double frameSeconds, bool sceneryStill) {
-  const scene::Pose player = core.field->actors().timing().drawnPose(cast.playerActor->entity, alpha);
+  const scene::Pose player =
+      core.field->actors().timing().drawnPose(cast.playerActor->entity, alpha);
   const std::optional<glm::vec3> scripted = core.field->stage().camera().scripted();
   FieldCameraState& camera = view.cameraState;
-  const bool following = !scripted && !camera.cameraHeld && !core.field->transition().mapChangePending();
+  const bool following =
+      !scripted && !camera.cameraHeld && !core.field->transition().mapChangePending();
   if (scripted) {
     camera.cameraFocus = *scripted;
   } else if (!camera.cameraFocus || following) {

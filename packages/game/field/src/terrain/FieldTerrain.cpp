@@ -15,8 +15,7 @@ void FieldTerrain::enter(const assets::MapDocument& map) {
   warps_ = map.warps;
 }
 
-void FieldTerrain::blockCells(assets::CollisionCell from, std::int32_t width,
-                              std::int32_t height) {
+void FieldTerrain::blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height) {
   // map_collision.c:190 writes the blocked value over whatever each cell held, triggers included.
   for (std::int32_t row = from.row; row < from.row + height; ++row) {
     for (std::int32_t column = from.column; column < from.column + width; ++column) {

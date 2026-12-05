@@ -94,10 +94,13 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
   CHECK(assets::originalCellAt(field.actors().host().state().position).row > BandRow);
 
   // Back north over the band and south over it again: no second question, no warp.
-  const auto rowNow = [&field] { return assets::originalCellAt(field.actors().host().state().position).row; };
+  const auto rowNow = [&field] {
+    return assets::originalCellAt(field.actors().host().state().position).row;
+  };
   const auto walkUntil = [&](float stick, const auto& there) {
     field.actors().host().setInput({.stick = {0.0F, stick}});
-    for (int i = 0; i < 300 && !there() && !change && !field.triggers().exploration().choice(); ++i) {
+    for (int i = 0; i < 300 && !there() && !change && !field.triggers().exploration().choice();
+         ++i) {
       field.tick(Tick);
       change = field.transition().takeMapChange();
     }

@@ -36,12 +36,11 @@ public:
     using S = SceneOptions;
     return std::tuple_cat(
         graphicsRoutes(std::make_index_sequence<GraphicsOptionIds.size()>{}),
-        routing::commands(
-            routing::on<OptionId::ChibiStyle>(&S::chibiStyle),
-            routing::on<OptionId::HdScenery>(&S::changeHdScenery),
-            routing::on<OptionId::WalkControl>(&S::walkControlOption),
-            routing::on<OptionId::Weather>(&S::weather),
-            routing::on<OptionId::Seasons>(&S::seasons)));
+        routing::commands(routing::on<OptionId::ChibiStyle>(&S::chibiStyle),
+                          routing::on<OptionId::HdScenery>(&S::changeHdScenery),
+                          routing::on<OptionId::WalkControl>(&S::walkControlOption),
+                          routing::on<OptionId::Weather>(&S::weather),
+                          routing::on<OptionId::Seasons>(&S::seasons)));
   }
 
   SceneOptions(const OptionContext& context, MouseSteering& mouse,

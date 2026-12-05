@@ -275,7 +275,8 @@ std::size_t followChestTriggers(game::field::FieldItems& items,
   const auto chests = items.chests().slots();
   for (std::size_t slot = 0; slot < chests.size(); ++slot) {
     if (chests[slot] && !chests[slot]->taken &&
-        state.trigger(chests[slot]->trigger).value_or(false) && items.chests().takenElsewhere(slot)) {
+        state.trigger(chests[slot]->trigger).value_or(false) &&
+        items.chests().takenElsewhere(slot)) {
       core::logDebug("coop: chest {} taken by another player (trigger {})", slot,
                      chests[slot]->trigger);
       ++changed;

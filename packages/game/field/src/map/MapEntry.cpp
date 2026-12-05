@@ -55,7 +55,8 @@ core::Result<void> Field::enterMap(const assets::MapDocument& map, std::int32_t 
   const assets::SpawnPoint spawn = assets::warpSpawn(*warp);
   const GroundSquare there{.centre = ground(position), .half = bodies_.rules.partner.mover.radius};
   const bool clearOfOthers = clearForPartner(*this, there, PlayerWho);
-  if (fitsOnGrid(terrain_.collision(), position, bodies_.rules.partner.mover.radius) && clearOfOthers) {
+  if (fitsOnGrid(terrain_.collision(), position, bodies_.rules.partner.mover.radius) &&
+      clearOfOthers) {
     scene::place(bodies_.world->registry().get<Transform>(bodies_.partner), position,
                  assets::yawOfDirection(spawn.position - position));
   }

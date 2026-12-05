@@ -119,8 +119,9 @@ void GymPorts::addCloud(Point at) {
 void GymPorts::addParticle(Point3 at) {
   // A point without a height is at the partner's (its location.vy).
   const std::int32_t y =
-      at.atPartnerHeight ? -static_cast<std::int32_t>(desc_->scene->field().actors().partner().state().position.y)
-                         : at.y;
+      at.atPartnerHeight
+          ? -static_cast<std::int32_t>(desc_->scene->field().actors().partner().state().position.y)
+          : at.y;
   desc_->scene->parts().overlays.fx.fieldEffects().addSpark(0, 0, {at.x, y, at.z}, 0,
                                                             FieldEffectBirth::InObjects);
 }

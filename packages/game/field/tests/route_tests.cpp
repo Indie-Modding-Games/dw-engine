@@ -55,7 +55,8 @@ struct Content {
 };
 
 float partnerDistance(const Field& field) {
-  const glm::vec3 delta = field.actors().partner().state().position - field.actors().host().state().position;
+  const glm::vec3 delta =
+      field.actors().partner().state().position - field.actors().host().state().position;
   return std::hypot(delta.x, delta.z);
 }
 
@@ -132,8 +133,8 @@ std::optional<MapChange> walkToTrigger(Field& field, std::uint8_t value, Drive d
     }
     if (auto change = field.transition().takeMapChange()) {
       MESSAGE(field.terrain().mapId(), ": trigger ", change->trigger, " after ", tick + 1,
-              " ticks; partner at ", warpPartnerDistance, " (teleports ", field.actors().partner().placement().teleports(),
-              ")");
+              " ticks; partner at ", warpPartnerDistance, " (teleports ",
+              field.actors().partner().placement().teleports(), ")");
       const auto& partner = field.rules().partner;
       CHECK(warpPartnerDistance < 2.0F * partner.runDistance * partner.mover.radius);
       CHECK(field.actors().partner().placement().teleports() == 0);
@@ -141,8 +142,8 @@ std::optional<MapChange> walkToTrigger(Field& field, std::uint8_t value, Drive d
     }
   }
   const glm::vec3 position = field.actors().host().state().position;
-  FAIL("the player never reached trigger ", int{value}, " in ", field.terrain().mapId(), "; it is at (",
-       position.x, ", ", position.z, ")");
+  FAIL("the player never reached trigger ", int{value}, " in ", field.terrain().mapId(),
+       "; it is at (", position.x, ", ", position.z, ")");
   return std::nullopt;
 }
 

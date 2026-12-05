@@ -1,3 +1,5 @@
+#include "motion/GuestMotion.hpp"
+
 #include <CoreLog.hpp>
 #include <Field.hpp>
 #include <FieldGrid.hpp>
@@ -11,7 +13,6 @@
 #include "motion/Bodies.hpp"
 #include "motion/FollowFrame.hpp"
 #include "motion/GroundMath.hpp"
-#include "motion/GuestMotion.hpp"
 #include "motion/PartnerClips.hpp"
 
 namespace dwe::game::field {
@@ -117,7 +118,8 @@ void moveGuestPartners(Field& field, std::int32_t frames) {
         continue;
       }
       const float height = transform.position.y;
-      partner.follow.tick(withFixedRandom(followFrame(field, playerPosition, height, partner.radius)));
+      partner.follow.tick(
+          withFixedRandom(followFrame(field, playerPosition, height, partner.radius)));
       transform.position = worldPointOf(partner.follow.position(), height);
       transform.yaw = std::remainder(assets::yawFromOriginal(partner.follow.rotation()), Turn);
       partner.motion = motionOfClip(partner.follow.clip().id);
@@ -183,8 +185,8 @@ bool spotTaken(const Field& field, glm::vec3 spot, PlayerId self) {
   const entt::registry& registry = bodies.world->registry();
   const GroundSquare square{.centre = ground(spot), .half = bodies.rules.player.radius};
   const auto on = [&](scene::Entity entity, float half) {
-    return bodiesOverlap(square,
-                         {.centre = ground(registry.get<Transform>(entity).position), .half = half});
+    return bodiesOverlap(
+        square, {.centre = ground(registry.get<Transform>(entity).position), .half = half});
   };
   if (on(bodies.player, bodies.rules.player.radius) ||
       on(bodies.partner, bodies.rules.partner.mover.radius)) {
@@ -258,7 +260,7 @@ void placeDrivenGuests(Field& field) {
     player.drivenPlacements = player.driven->placements;
     player.walk.motion() = player.driven->motion;
     registry.get<AnimationIntent>(player.entity) = {.motion = player.driven->motion,
-                                                                .speedScale = 1.0F};
+                                                    .speedScale = 1.0F};
   }
 }
 

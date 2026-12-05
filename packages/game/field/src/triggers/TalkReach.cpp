@@ -15,7 +15,8 @@ TalkReach::Interaction TalkReach::interaction() const {
   const GroundSquare square{.centre = ground(player.position),
                             .half = field_->rules().player.radius};
   const FieldNpcs& npcs = field_->npcs();
-  if (npcs.talk().canTalkTo(square, facing) || (generous_ && npcs.talk().canTalkTo(square, facing, true))) {
+  if (npcs.talk().canTalkTo(square, facing) ||
+      (generous_ && npcs.talk().canTalkTo(square, facing, true))) {
     return Interaction::Talk;
   }
   return confirmCell() != 0 ? Interaction::Cell : Interaction::None;

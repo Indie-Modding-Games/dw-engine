@@ -46,7 +46,8 @@ struct HostSession {
     field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
     REQUIRE(host.join("Guest", "agumon", Millis{0}) == coop::GuestPlayerId);
     REQUIRE(field.actors().guests().add(coop::GuestPlayerId, at(500.0F, 0.0F)));
-    REQUIRE(field.actors().guests().addPartner(coop::GuestPlayerId, "models/guest_partner", 120.0F));
+    REQUIRE(
+        field.actors().guests().addPartner(coop::GuestPlayerId, "models/guest_partner", 120.0F));
     const auto out = host.tick(field, 1, std::nullopt, Millis{0});
     const auto corrections = messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId);
     REQUIRE(corrections.size() == 1);
@@ -66,7 +67,8 @@ struct GuestSession {
     field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
     guest.receive(placed);
     if (const auto move = guest.apply(field, false)) {
-      field.actors().spacing().placeAt(field.actors().host().entity(), move->at.position, move->at.yaw);
+      field.actors().spacing().placeAt(field.actors().host().entity(), move->at.position,
+                                       move->at.yaw);
     }
     REQUIRE_FALSE(guest.apply(field, false));
   }
@@ -168,8 +170,8 @@ TEST_CASE("co-op training: a guest's course shows on the host where and as the g
   CHECK(glm::distance(partner->position, equipment) < 1.0F);
   const auto entity = *session.field.actors().guests().partnerEntity(coop::GuestPlayerId);
   CHECK(session.field.stage().script().clipOf(entity) == PlayedClip{.clip = 41, .starts = 1});
-  CHECK(session.field.stage().script().clipOf(*session.field.actors().guests().playerEntity(coop::GuestPlayerId)) ==
-        PlayedClip{.clip = 5, .starts = 1});
+  CHECK(session.field.stage().script().clipOf(*session.field.actors().guests().playerEntity(
+            coop::GuestPlayerId)) == PlayedClip{.clip = 5, .starts = 1});
 
   // The other guests get it in the host's snapshot, the host's own course too.
   session.field.stage().holds().holdForScript(true);
@@ -198,7 +200,8 @@ TEST_CASE("co-op training: a guest's course shows on the host where and as the g
   session.host.receive(coop::GuestPlayerId, *after, Millis{100});
   (void)session.host.tick(session.field, 1, std::nullopt, Millis{250});
   CHECK_FALSE(session.field.stage().script().clipOf(entity));
-  CHECK_FALSE(session.field.stage().script().clipOf(*session.field.actors().guests().playerEntity(coop::GuestPlayerId)));
+  CHECK_FALSE(session.field.stage().script().clipOf(
+      *session.field.actors().guests().playerEntity(coop::GuestPlayerId)));
 }
 
 TEST_CASE("co-op training: two courses at one machine draw everyone where its game has it, ending "
@@ -299,7 +302,8 @@ TEST_CASE("co-op training: a held partner reported far from its player is not dr
   const auto partner = session.field.actors().guests().partner(coop::GuestPlayerId);
   REQUIRE(partner);
   CHECK(partner->position.x < static_cast<float>(session.placed.x) + 1000.0F);
-  CHECK_FALSE(session.field.stage().script().clipOf(*session.field.actors().guests().partnerEntity(coop::GuestPlayerId)));
+  CHECK_FALSE(session.field.stage().script().clipOf(
+      *session.field.actors().guests().partnerEntity(coop::GuestPlayerId)));
 }
 
 TEST_CASE("co-op partners: the host draws a guest's partner where the guest's game has it (#411)") {
@@ -342,7 +346,8 @@ TEST_CASE("co-op partners: the host draws a guest's partner where the guest's ga
   // The host's copy stands there: a battle starting now places the guest's partner where its
   // player sees it, and the host's snapshot shows it there to every other guest.
   CHECK(glm::distance(hostCopy(), wandered) < 1.0F);
-  CHECK_FALSE(session.field.stage().script().clipOf(*session.field.actors().guests().partnerEntity(coop::GuestPlayerId)));
+  CHECK_FALSE(session.field.stage().script().clipOf(
+      *session.field.actors().guests().partnerEntity(coop::GuestPlayerId)));
   const auto snapshot = makeCoopSnapshot(session.field, "room", 9, 0);
   REQUIRE(snapshot);
   const auto copy = std::ranges::find(snapshot->entities, 4, &coop::EntityState::networkId);

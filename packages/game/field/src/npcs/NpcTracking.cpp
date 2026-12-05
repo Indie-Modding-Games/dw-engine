@@ -1,3 +1,5 @@
+#include "npcs/NpcTracking.hpp"
+
 #include <CoreLog.hpp>
 
 #include <algorithm>
@@ -5,7 +7,6 @@
 #include <cstdint>
 
 #include "npcs/NpcGeometry.hpp"
-#include "npcs/NpcTracking.hpp"
 
 namespace dwe::game::field {
 
@@ -46,7 +47,8 @@ void NpcTracking::react(NpcOnMap& npc, const assets::MapNpc& record,
   }
 }
 
-bool NpcTracking::sees(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpot spot, glm::vec2 player) const {
+bool NpcTracking::sees(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpot spot,
+                       glm::vec2 player) const {
   if (spot == NpcSpot::Rect) {
     // NPCEntityIsInTrackingRect (overworld.c:1389): around the NPC's home, not where it stands.
     const glm::vec2 home = ground(assets::toWorldPosition(record.position));
@@ -62,9 +64,8 @@ bool NpcTracking::sees(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpo
   return dx + dz < static_cast<float>(radius * radius);
 }
 
-glm::vec2 NpcTracking::quarry(const NpcOnMap& npc, const assets::MapNpc& record,
-                            NpcSpot spot,
-                            const NpcSurroundings& surroundings) const {
+glm::vec2 NpcTracking::quarry(const NpcOnMap& npc, const assets::MapNpc& record, NpcSpot spot,
+                              const NpcSurroundings& surroundings) const {
   const glm::vec2 at = ground(world_->registry().get<Transform>(npc.entity).position);
   const bool reacting = npc.trackState != NpcTrackUnseen;
   glm::vec2 best = surroundings.player.centre;
@@ -81,7 +82,8 @@ glm::vec2 NpcTracking::quarry(const NpcOnMap& npc, const assets::MapNpc& record,
   return best;
 }
 
-void NpcTracking::track(NpcOnMap& npc, const assets::MapNpc& record, const NpcTrackingMode& mode, glm::vec2 player, float seconds) {
+void NpcTracking::track(NpcOnMap& npc, const assets::MapNpc& record, const NpcTrackingMode& mode,
+                        glm::vec2 player, float seconds) {
   // overworld.c:1247: a reaction starts when the NPC sees the player and runs until it ends.
   if (npc.trackState == NpcTrackUnseen && !sees(npc, record, mode.spot, player)) {
     return;
@@ -99,7 +101,8 @@ void NpcTracking::track(NpcOnMap& npc, const assets::MapNpc& record, const NpcTr
   }
 }
 
-void NpcTracking::look(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 player, float seconds) {
+void NpcTracking::look(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 player,
+                       float seconds) {
   // NPCEntityTickLookingAtTamer (overworld.c:1400): stand, then turn to the player while it stays
   // in the rectangle.
   if (npc.trackState == NpcTrackUnseen) {
@@ -115,7 +118,8 @@ void NpcTracking::look(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 pl
   }
 }
 
-void NpcTracking::chase(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 player, float seconds) {
+void NpcTracking::chase(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 player,
+                        float seconds) {
   // NPCEntityTickTrackingTamer (overworld.c:1424) and NPCEntityTickTrackingTamer3 (:1548).
   switch (npc.trackState) {
   case NpcTrackUnseen: {
@@ -161,7 +165,8 @@ void NpcTracking::chase(NpcOnMap& npc, const assets::MapNpc& record, glm::vec2 p
   }
 }
 
-void NpcTracking::follow(NpcOnMap& npc, const assets::MapNpc& record, NpcGait gait, glm::vec2 player, float seconds) {
+void NpcTracking::follow(NpcOnMap& npc, const assets::MapNpc& record, NpcGait gait,
+                         glm::vec2 player, float seconds) {
   // NPCEntityTickTrackingTamer2 (overworld.c:1465) and NPCEntityTickTrackingTamer4 (:1626): after
   // the first step it keeps going while the radius test sees the player, whatever saw it first.
   switch (npc.trackState) {
@@ -205,7 +210,7 @@ void NpcTracking::turnTo(NpcOnMap& npc, glm::vec3 target, float seconds) {
   }
   auto& transform = world_->registry().get<Transform>(npc.entity);
   transform.yaw = turnNpcToward(transform.yaw, assets::yawOfDirection(target - transform.position),
-                             turnSpeed_ * seconds);
+                                turnSpeed_ * seconds);
 }
 
 bool NpcTracking::reachedTarget(const NpcOnMap& npc) const {

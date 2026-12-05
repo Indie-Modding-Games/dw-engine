@@ -101,7 +101,8 @@ TEST_CASE("a guest that joins late or changes map gets the world as it is now") 
   CHECK_FALSE(late.trigger(MedalTrigger));
   // On the host's map its ground is the host's.
   REQUIRE(late.items.ground().slots().size() == 1);
-  CHECK(late.items.ground().slots()[0]->cell == dwe::assets::CollisionCell{.column = 10, .row = 12});
+  CHECK(late.items.ground().slots()[0]->cell ==
+        dwe::assets::CollisionCell{.column = 10, .row = 12});
 
   // The host changes map: everyone gets the whole story again, and the new ground.
   hostGame.mapId = "next";

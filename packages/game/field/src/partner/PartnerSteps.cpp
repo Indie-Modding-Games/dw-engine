@@ -125,7 +125,8 @@ void PartnerSteps::grace(const PartnerFrame& frame, PartnerBody& body) const {
        GraceRotations.at(static_cast<std::size_t>(start / (OriginalHalfTurn / 4)))) {
     rotation = side;
     if (check(frame, body, true) != PartnerBlocker::None) {
-      sides = static_cast<std::uint8_t>(sides | (NoStepTowardMinusZ << (side / OriginalQuarterTurn)));
+      sides =
+          static_cast<std::uint8_t>(sides | (NoStepTowardMinusZ << (side / OriginalQuarterTurn)));
       continue;
     }
     const std::int32_t clockwise = (start - side + OriginalTurn) & OriginalAngleMask;

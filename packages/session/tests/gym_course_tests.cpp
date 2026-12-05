@@ -149,8 +149,8 @@ Played play(std::string_view map, std::string_view id) {
   field.enterMapAt(roomMap(std::string{map}), {.position = spot + glm::vec3{0.0F, 0.0F, 300.0F}});
   const auto clips = movingClips();
   field.actors().partner().setClips(dwe::assets::ClipMotions{*clips});
-  world.registry().emplace_or_replace<dwe::game::field::CharacterClipMotions>(field.actors().host().entity(),
-                                                                              clips);
+  world.registry().emplace_or_replace<dwe::game::field::CharacterClipMotions>(
+      field.actors().host().entity(), clips);
   FieldPorts ports{{.session = session.get(), .field = &field, .rules = &rules}};
   CourseRun run{rules, course, false};
   const double frameSeconds = 1.0 / session->clock().rules().framesPerSecond;

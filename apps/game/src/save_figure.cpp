@@ -106,8 +106,7 @@ render::TextureScene SaveFigure::scene(double seconds) {
     joints_.assign(joints.begin(), joints.end());
     const glm::mat4 world =
         glm::rotate(glm::translate(glm::mat4{1.F}, glm::vec3{gaits_.runner().x(), 0.F, 0.F}),
-                    gaits_.runner().yaw(),
-                    glm::vec3{0.F, 1.F, 0.F});
+                    gaits_.runner().yaw(), glm::vec3{0.F, 1.F, 0.F});
     figure_->models().submit({.model = *model, .world = world, .joints = joints_});
   }
   return figure_->scene();

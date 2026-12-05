@@ -30,7 +30,8 @@ constexpr int SpotRings = 24;
 
 bool freeFor(const Field& field, const Body& self, glm::vec3 at, std::span<const Body> others) {
   if (!fitsOnGrid(field.terrain().collision(), at, self.half) ||
-      field.triggers().warpsOn(field.terrain().collision().trigger(assets::collisionCellAt(at)).value_or(0))) {
+      field.triggers().warpsOn(
+          field.terrain().collision().trigger(assets::collisionCellAt(at)).value_or(0))) {
     return false;
   }
   const GroundSquare square{.centre = ground(at), .half = self.half};
@@ -39,8 +40,8 @@ bool freeFor(const Field& field, const Body& self, glm::vec3 at, std::span<const
   });
 }
 
-std::optional<glm::vec3> freeSpotNear(const Field& field, const Body& self, glm::vec3 from, glm::vec2 away,
-                                             bool walled, std::span<const Body> others) {
+std::optional<glm::vec3> freeSpotNear(const Field& field, const Body& self, glm::vec3 from,
+                                      glm::vec2 away, bool walled, std::span<const Body> others) {
   const float base = glm::length(away) > 0.0F ? std::atan2(away.y, away.x) : 0.0F;
   for (int ring = 1; ring <= SpotRings; ++ring) {
     const float distance = SpotStep * static_cast<float>(ring);
@@ -52,7 +53,8 @@ std::optional<glm::vec3> freeSpotNear(const Field& field, const Body& self, glm:
                                   static_cast<float>(count));
       const glm::vec3 spot = from + (glm::vec3{std::cos(angle), 0.0F, std::sin(angle)} * distance);
       // Out of a wall it may cross the wall's cells; otherwise it does not go through a wall.
-      if (freeFor(field, self, spot, others) && (walled || isLineClear(field.terrain().collision(), from, spot, 0.0F))) {
+      if (freeFor(field, self, spot, others) &&
+          (walled || isLineClear(field.terrain().collision(), from, spot, 0.0F))) {
         return spot;
       }
     }
@@ -153,8 +155,7 @@ assets::SpawnPoint ActorSpacing::spotBeside(assets::SpawnPoint at) const {
   std::vector<Body> others = bodiesOf(*field_);
   std::erase_if(others, [](const Body& body) { return body.who == PartnerWho; });
   for (const GuestPlayer& player : field_->actors().guests().players()) {
-    others.push_back(
-        {.entity = player.entity, .half = bodies_->rules.player.radius, .who = -1});
+    others.push_back({.entity = player.entity, .half = bodies_->rules.player.radius, .who = -1});
     if (player.partner) {
       others.push_back(
           {.entity = player.partner->entity, .half = player.partner->radius, .who = -1});
@@ -176,7 +177,8 @@ assets::SpawnPoint ActorSpacing::spotBeside(assets::SpawnPoint at) const {
     const float distance = spacing + (SpotStep * static_cast<float>(ring - 1));
     for (const glm::vec3 direction : directions) {
       const glm::vec3 spot = at.position + (direction * distance);
-      if (freeFor(*field_, self, spot, others) && isLineClear(field_->terrain().collision(), at.position, spot, 0.0F)) {
+      if (freeFor(*field_, self, spot, others) &&
+          isLineClear(field_->terrain().collision(), at.position, spot, 0.0F)) {
         return {.position = spot, .yaw = assets::yawOfDirection(at.position - spot)};
       }
     }
@@ -205,7 +207,8 @@ std::int32_t ActorSpacing::separate(std::string_view why) {
     const bool yields = body.who == PartnerWho || (body.who == PlayerWho && yields_);
     for (std::size_t other = 0; yields && other < all.size() && !under; ++other) {
       const bool counts = body.who == PartnerWho || all[other].who >= FirstNpcWho;
-      if (other != index && counts && bodiesOverlap(squareOf(*field_, body), squareOf(*field_, all[other]))) {
+      if (other != index && counts &&
+          bodiesOverlap(squareOf(*field_, body), squareOf(*field_, all[other]))) {
         under = other;
       }
     }
@@ -213,9 +216,11 @@ std::int32_t ActorSpacing::separate(std::string_view why) {
       continue;
     }
     const std::string reason = walled ? std::string{"in a wall"} : nameOf(all[*under]);
-    const glm::vec2 away =
-        under ? ground(transform.position) - squareOf(*field_, all[*under]).centre : glm::vec2{0.0F};
-    const std::optional<glm::vec3> spot = freeSpotNear(*field_, body, transform.position, away, walled, all);
+    const glm::vec2 away = under
+                               ? ground(transform.position) - squareOf(*field_, all[*under]).centre
+                               : glm::vec2{0.0F};
+    const std::optional<glm::vec3> spot =
+        freeSpotNear(*field_, body, transform.position, away, walled, all);
     if (!spot) {
       core::logWarning("[positions] release ({}): no free spot near {} ({}); it stays", why,
                        nameOf(body), reason);

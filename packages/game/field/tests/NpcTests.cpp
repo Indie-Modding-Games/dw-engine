@@ -88,11 +88,12 @@ TEST_CASE("an NPC put on the player stays where it was put; the player walks off
   CHECK(*field.npcs().roster().positionOf(7) == glm::vec3{30.0F, 0.0F, 0.0F});
   CHECK(field.actors().host().state().position == glm::vec3{0.0F});
   CHECK_FALSE(bodiesOverlap(squareAt(field.actors().partner().state().position, 120.0F),
-                              squareAt(*field.npcs().roster().positionOf(7), 100.0F)));
+                            squareAt(*field.npcs().roster().positionOf(7), 100.0F)));
   // Away from the NPC the player is free.
   field.actors().host().setInput({.stick = {-1.0F, 0.0F}, .run = true});
   run(field, 1.0F);
-  CHECK(groundDistance(field.actors().host().state().position, *field.npcs().roster().positionOf(7)) > 300.0F);
+  CHECK(groundDistance(field.actors().host().state().position,
+                       *field.npcs().roster().positionOf(7)) > 300.0F);
   CHECK(*field.npcs().roster().positionOf(7) == glm::vec3{30.0F, 0.0F, 0.0F});
 }
 
@@ -144,8 +145,9 @@ TEST_CASE("co-op: a player still stops at an NPC with another player beside it (
   run(field, 1.0F);
   CHECK(field.actors().host().state().position.x > 250.0F);
   CHECK(field.actors().host().state().position.x < field.npcs().roster().positionOf(7)->x);
-  CHECK_FALSE(bodiesOverlap(squareAt(field.actors().host().state().position, field.rules().player.radius),
-                              squareAt(*field.npcs().roster().positionOf(7), 100.0F)));
+  CHECK_FALSE(
+      bodiesOverlap(squareAt(field.actors().host().state().position, field.rules().player.radius),
+                    squareAt(*field.npcs().roster().positionOf(7), 100.0F)));
 }
 
 TEST_CASE("after a load the player steps off an enemy the map spawns on him, until he plays") {
@@ -162,8 +164,9 @@ TEST_CASE("after a load the player steps off an enemy the map spawns on him, unt
   field.tick(Tick);
   const glm::vec3 enemy = *field.npcs().roster().positionOf(7);
   CHECK(enemy == glm::vec3{30.0F, 0.0F, 0.0F});
-  CHECK_FALSE(bodiesOverlap(squareAt(field.actors().host().state().position, field.rules().player.radius),
-                              squareAt(enemy, 100.0F)));
+  CHECK_FALSE(
+      bodiesOverlap(squareAt(field.actors().host().state().position, field.rules().player.radius),
+                    squareAt(enemy, 100.0F)));
   CHECK(groundDistance(field.actors().host().state().position, enemy) < 600.0F);
   // Standing still he keeps the rule (the map's script may spawn its NPCs a few ticks later); the
   // first step ends it.
@@ -206,7 +209,8 @@ TEST_CASE("an NPC a battle took off stays off through a save until the map loads
   // btl.c: the battle's end takes the beaten enemy off until the map loads again.
   CHECK(field.npcs().absences().takeOffUntilReload(beaten));
   CHECK_FALSE(field.npcs().absences().takeOffUntilReload(beaten));
-  CHECK(std::ranges::equal(field.npcs().absences().goneUntilReload(), std::vector<std::size_t>{beaten}));
+  CHECK(std::ranges::equal(field.npcs().absences().goneUntilReload(),
+                           std::vector<std::size_t>{beaten}));
   CHECK_FALSE(field.npcs().roster().positionAt(beaten).has_value());
 
   // The save's list on a fresh load of the same map: the map's script spawns it in vain.
@@ -217,7 +221,8 @@ TEST_CASE("an NPC a battle took off stays off through a save until the map loads
   loaded.npcs().absences().keepOffUntilReload(saved);
   CHECK_FALSE(spawnNpc(loaded, beaten));
   REQUIRE(spawnNpc(loaded, other));
-  CHECK(std::ranges::equal(loaded.npcs().absences().goneUntilReload(), std::vector<std::size_t>{beaten}));
+  CHECK(std::ranges::equal(loaded.npcs().absences().goneUntilReload(),
+                           std::vector<std::size_t>{beaten}));
 
   // Leaving and coming back loads the map whole, as the original's MAPHEAD.
   loaded.enterMapAt(map, at(0.0F, 0.0F, 0.0F));

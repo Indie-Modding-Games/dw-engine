@@ -5,9 +5,7 @@
 namespace dwe::app {
 
 SettingsApply::SettingsApply(const Deps& deps, const GraphicsOptions& startGraphics)
-    : scene_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow},
-             deps.mouse,
-             startGraphics},
+    : scene_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.mouse, startGraphics},
       sound_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.sound},
       rules_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}},
       coop_{{.config = deps.config, .ui = deps.ui, .flow = deps.flow}, deps.lobby},

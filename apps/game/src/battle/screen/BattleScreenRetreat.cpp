@@ -180,14 +180,15 @@ void fadeEscape(BattleScreenState& s) {
   }
   const game::field::TransitionRules& transition = field.rules().transition;
   if (!s.opening.escapeShadeFrom) {
-    s.opening.escapeShadeFrom =
-        field.transition().fade().shadeNow().value_or(game::field::fadeInShade(transition, transition.fadeInFrames));
+    s.opening.escapeShadeFrom = field.transition().fade().shadeNow().value_or(
+        game::field::fadeInShade(transition, transition.fadeInFrames));
     core::logDebug("[port:battle] handleCommands (battle_tick.c:72): flee frame {}: "
                    "fadeToBlack({}) from shade {}",
                    ending.fleeFadeFrom, ending.fleeFadeFrames, *s.opening.escapeShadeFrom);
   }
   const std::int32_t step = transition.shadeMax / (ending.fleeFadeFrames + 1);
-  field.transition().fade().hold(std::min(transition.shadeMax, *s.opening.escapeShadeFrom + (step * frame)));
+  field.transition().fade().hold(
+      std::min(transition.shadeMax, *s.opening.escapeShadeFrom + (step * frame)));
 }
 
 // The battle is over: the way back keeps the cells the run did not reach.

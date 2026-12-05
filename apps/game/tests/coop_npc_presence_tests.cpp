@@ -178,7 +178,9 @@ struct Game {
         {.npcs = &npcs, .spawn = [this](const field::NpcSpawnRule& rule) { return spawn(rule); }});
   }
 
-  [[nodiscard]] bool standing(std::size_t slot) const { return npcs.roster().entityAt(slot).has_value(); }
+  [[nodiscard]] bool standing(std::size_t slot) const {
+    return npcs.roster().entityAt(slot).has_value();
+  }
 };
 
 coop::Identity identity() {

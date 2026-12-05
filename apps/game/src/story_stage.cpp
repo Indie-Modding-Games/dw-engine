@@ -60,7 +60,8 @@ std::optional<std::int64_t> StoryStage::slotOf(std::int64_t character) const {
   if (!std::in_range<std::int32_t>(character)) {
     return std::nullopt;
   }
-  const auto instance = scene_->field().npcs().roster().instanceOf(static_cast<std::int32_t>(character));
+  const auto instance =
+      scene_->field().npcs().roster().instanceOf(static_cast<std::int32_t>(character));
   if (!instance) {
     return std::nullopt;
   }
@@ -72,7 +73,8 @@ glm::vec3 StoryStage::position(std::int64_t character) const {
     return placed->position;
   }
   const game::field::Field& field = scene_->field();
-  return character == PartnerScriptId ? field.actors().partner().state().position : field.actors().host().state().position;
+  return character == PartnerScriptId ? field.actors().partner().state().position
+                                      : field.actors().host().state().position;
 }
 
 float StoryStage::yaw(std::int64_t character) const {
@@ -80,7 +82,8 @@ float StoryStage::yaw(std::int64_t character) const {
     return placed->yaw;
   }
   const game::field::Field& field = scene_->field();
-  return character == PartnerScriptId ? field.actors().partner().state().yaw : field.actors().host().state().yaw;
+  return character == PartnerScriptId ? field.actors().partner().state().yaw
+                                      : field.actors().host().state().yaw;
 }
 
 void StoryStage::turn(std::int64_t character, float yaw) {
@@ -98,9 +101,9 @@ void StoryStage::place(std::int64_t character, glm::vec3 position) {
 void StoryStage::drive(std::int64_t character, glm::vec3 velocity, game::story::Glide glide) {
   if (const auto entity = entityOf(*scene_, character)) {
     scene_->field().stage().script().drive(*entity, velocity,
-                                  glide == game::story::Glide::Walk
-                                      ? game::field::ScriptGlide::ReplacesClipMotion
-                                      : game::field::ScriptGlide::AddsToClipMotion);
+                                           glide == game::story::Glide::Walk
+                                               ? game::field::ScriptGlide::ReplacesClipMotion
+                                               : game::field::ScriptGlide::AddsToClipMotion);
   }
 }
 
@@ -111,7 +114,7 @@ void StoryStage::animate(std::int64_t character, std::int64_t animation) {
         std::in_range<std::int32_t>(character) && std::in_range<std::int32_t>(animation) &&
         animation >= 0 &&
         scene_->field().npcs().scripts().setScriptedAnimation(static_cast<std::int32_t>(character),
-                                                    static_cast<std::int32_t>(animation));
+                                                              static_cast<std::int32_t>(animation));
     const auto entity = held ? entityOf(*scene_, character) : std::nullopt;
     // Holding the NPC's AI does not start its visible clip. Use the same playback path as the
     // player and partner; animation zero hands playback back to the NPC's motion.

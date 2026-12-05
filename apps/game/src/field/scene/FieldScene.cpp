@@ -153,7 +153,8 @@ core::Result<void> loadCharacters(FieldCore& core, FieldCast& cast, FieldActors&
                                   const game::field::FieldRules& rules) {
   actors.actorPosesState.chibiStyle = loadChibiStyleData(*core.files);
   game::field::Field& field = *core.field;
-  auto player = actors.speciesModels.loadActor(PlayerCharacter, field.actors().host().entity(), rules.player);
+  auto player =
+      actors.speciesModels.loadActor(PlayerCharacter, field.actors().host().entity(), rules.player);
   if (!player) {
     return std::unexpected{player.error()};
   }
@@ -162,8 +163,8 @@ core::Result<void> loadCharacters(FieldCore& core, FieldCast& cast, FieldActors&
   core.world.registry().emplace_or_replace<game::field::CharacterClipMotions>(
       field.actors().host().entity(),
       std::make_shared<const assets::ClipMotions>(battleClipsOf(*cast.playerActor->model)));
-  auto partner =
-      actors.speciesModels.loadActor(PartnerCharacter, field.actors().partner().entity(), rules.partner.mover);
+  auto partner = actors.speciesModels.loadActor(PartnerCharacter, field.actors().partner().entity(),
+                                                rules.partner.mover);
   if (!partner) {
     return std::unexpected{partner.error()};
   }
@@ -172,9 +173,10 @@ core::Result<void> loadCharacters(FieldCore& core, FieldCast& cast, FieldActors&
   // The partner walks by its clips' root motion (anim.c: applyRootMomentum) and waits a random
   // number of idle plays before its gesture (partner.c: randomLimit).
   field.actors().partner().setClips(battleClipsOf(*cast.partnerActor->model));
-  field.actors().partner().cues().setRandom([&look = actors.partnerFollowLookState](std::int32_t limit) {
-    return look.gestureRandom.below(limit);
-  });
+  field.actors().partner().cues().setRandom(
+      [&look = actors.partnerFollowLookState](std::int32_t limit) {
+        return look.gestureRandom.below(limit);
+      });
   field.actors().partner().cues().setMood(actors.partnerFollowLook.partnerMood());
   field.actors().partner().cues().setOffScreenTest(
       [&sounds = actors.clipSounds](glm::vec3 point) { return sounds.offScreen(point); });
@@ -257,7 +259,8 @@ void FieldScene::finishTick() {
       core::logError("field: {}", entered.error().message);
     } else {
       if (coop && coop->beside) {
-        core_.field->actors().spacing().placePlayerWithPartner(core_.field->actors().spacing().spotBeside(*at));
+        core_.field->actors().spacing().placePlayerWithPartner(
+            core_.field->actors().spacing().spotBeside(*at));
       }
       core_.shown.arrival.trigger = change->trigger;
       core_.shown.arrival.section = change->arrivalSection;

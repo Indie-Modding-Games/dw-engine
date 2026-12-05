@@ -183,10 +183,12 @@ TEST_CASE("a step cell is the one the original reads, the neighbour away from 0 
   REQUIRE(field.enterMap(rink, 1).has_value());
   field.transition().startPlay();
   field.tick(Tick);
-  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) != field.triggers().events().cellSections().end());
+  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) !=
+        field.triggers().events().cellSections().end());
   // Standing on it, the cell asks again every frame (tamer.c: checkMapInteraction).
   field.tick(Tick);
-  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) != field.triggers().events().cellSections().end());
+  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) !=
+        field.triggers().events().cellSections().end());
 }
 
 TEST_CASE("play starts with a long fade in that holds no one, and a map change then stays dark") {
@@ -207,7 +209,8 @@ TEST_CASE("play starts with a long fade in that holds no one, and a map change t
   // fade.c: renderFadeIn's first frame of 40: 160 - 160 / 41.
   CHECK(field.transition().fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
   field.tick(Tick);
-  CHECK(std::ranges::find(field.triggers().events().cellSections(), 54) != field.triggers().events().cellSections().end());
+  CHECK(std::ranges::find(field.triggers().events().cellSections(), 54) !=
+        field.triggers().events().cellSections().end());
   CHECK(field.actors().timing().gameTimeRan());
 
   field.transition().startScriptedMapChange({.map = "house", .exit = 0, .trigger = 54}, false);

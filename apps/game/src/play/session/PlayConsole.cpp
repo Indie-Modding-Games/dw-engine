@@ -149,8 +149,9 @@ bool PlayConsole::applyItemCommands(SessionCommands& commands) {
   }
   if (const auto item = std::exchange(commands.groundDrop, std::nullopt)) {
     const game::field::Field& field = parts_.core.scene->field();
-    if (!parts_.core.game.systems.fieldItems->dropItem(
-            field.terrain().mapId(), *item, field.actors().host().state().position, field.terrain().collision())) {
+    if (!parts_.core.game.systems.fieldItems->dropItem(field.terrain().mapId(), *item,
+                                                       field.actors().host().state().position,
+                                                       field.terrain().collision())) {
       core::logWarning("{}", core::formatMessage(messages::DropItemFailed, *item));
     }
   }

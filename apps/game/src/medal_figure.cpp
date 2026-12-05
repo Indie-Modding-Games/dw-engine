@@ -103,7 +103,8 @@ void MedalFigure::show(std::int32_t medal) {
     core::logWarning("medal figure: no face for medal {}", medal);
     return;
   }
-  if (auto updated = figure_->models().updateImage(*figure_->model(), 0, MedalSlot, face); !updated) {
+  if (auto updated = figure_->models().updateImage(*figure_->model(), 0, MedalSlot, face);
+      !updated) {
     core::logWarning("medal figure: {}", updated.error().message);
     return;
   }
@@ -123,8 +124,8 @@ render::TextureScene MedalFigure::scene(double seconds) {
     const float yaw = -static_cast<float>(turn_) * 2.F * std::numbers::pi_v<float> /
                       static_cast<float>(core::OriginalAnglePerTurn);
     figure_->models().submit({.model = *model,
-                     .world = glm::rotate(glm::mat4{1.F}, yaw, glm::vec3{0.F, 1.F, 0.F}),
-                     .joints = {}});
+                              .world = glm::rotate(glm::mat4{1.F}, yaw, glm::vec3{0.F, 1.F, 0.F}),
+                              .joints = {}});
   }
   return figure_->scene();
 }

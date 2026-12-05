@@ -40,7 +40,8 @@ bool GuestPlayers::setInput(PlayerId id, const FieldInput& input) {
   }
   player->input = input;
   // A command received while the shared world holds players cannot be banked for later.
-  if (input.cancelTarget || field_->stage().holds().worldHeld() || glm::length(input.stick) > bodies_->rules.input.deadZone) {
+  if (input.cancelTarget || field_->stage().holds().worldHeld() ||
+      glm::length(input.stick) > bodies_->rules.input.deadZone) {
     player->walk.target().clear();
   } else if (input.moveTarget) {
     const glm::vec3 position = bodies_->world->registry().get<Transform>(player->entity).position;
@@ -150,7 +151,7 @@ std::optional<CharacterState> GuestPlayers::player(PlayerId id) const {
 }
 
 core::Result<void> GuestPlayers::addPartner(PlayerId id, std::string model, float radius,
-                                     assets::ClipMotions clips) {
+                                            assets::ClipMotions clips) {
   auto* player = find(id);
   if (player == nullptr) {
     return core::fail("field partner needs its player first");
@@ -175,9 +176,10 @@ core::Result<void> GuestPlayers::addPartner(PlayerId id, std::string model, floa
   }
   GuestPartner& partner = *player->partner;
   partner.follow.setRadius(static_cast<std::int32_t>(std::lround(radius)));
-  partner.follow.setClips(
-      clips.empty() ? defaultPartnerClips(bodies_->rules.partner.mover, bodies_->rules.transition.frameSeconds)
-                    : std::move(clips));
+  partner.follow.setClips(clips.empty()
+                              ? defaultPartnerClips(bodies_->rules.partner.mover,
+                                                    bodies_->rules.transition.frameSeconds)
+                              : std::move(clips));
   return {};
 }
 

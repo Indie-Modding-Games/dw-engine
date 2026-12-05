@@ -47,7 +47,8 @@ float FieldToilet::frames(std::int32_t count) const {
 
 bool FieldToilet::checkCell() {
   game::field::Field& field = scene_->field();
-  const assets::CollisionCell cell = assets::collisionCellAt(field.actors().host().state().position);
+  const assets::CollisionCell cell =
+      assets::collisionCellAt(field.actors().host().state().position);
   if (active() ||
       std::cmp_not_equal(field.terrain().collision().trigger(cell).value_or(0),
                          field.rules().triggers.toilet) ||
@@ -59,7 +60,8 @@ bool FieldToilet::checkCell() {
   const game::field::ExtraToilet* extra = field.terrain().toilets().at(cell);
   extraPoints_ = extra != nullptr ? std::optional{extra->points()} : std::nullopt;
   const assets::MapToilet* toilet =
-      extraPoints_ ? &*extraPoints_ : toiletOf(scene_->queries().mapTable(), field.terrain().mapId());
+      extraPoints_ ? &*extraPoints_
+                   : toiletOf(scene_->queries().mapTable(), field.terrain().mapId());
   if (rules == nullptr || toilet == nullptr) {
     core::logDebug("[port:toilet] checkMapInteraction (tamer.c:689): toilet cell ({}, {}): no "
                    "toilet walk {}, the partner goes where it stands",
@@ -125,7 +127,8 @@ bool FieldToilet::tick(float seconds) {
     if (scene_->parts().actors.partnerSceneClip.partnerClipFinished()) {
       session_->useToilet();
       scene_->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-      field.stage().camera().pan(field.actors().host().state().position, frames(rules_->cameraFrames));
+      field.stage().camera().pan(field.actors().host().state().position,
+                                 frames(rules_->cameraFrames));
       field.actors().care().walkTo(first_, scene::Motion::Walk);
       step_ = Step::Back;
       core::logDebug("[port:toilet] tickPartnerToilet (partner.c:577): handleToilet");

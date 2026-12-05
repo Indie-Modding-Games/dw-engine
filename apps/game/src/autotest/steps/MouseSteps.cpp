@@ -160,7 +160,8 @@ void walkWithMouse(const StepContext& context) {
   const game::field::Field& field = context.host.scene->field();
   const double sinceClick = walk.lastClick < 0.0 ? 1e9 : context.now - walk.lastClick;
   walk.clickTook = walk.clickTook || field.actors().host().hasMoveTarget();
-  if (field.actors().host().hasMoveTarget() ? sinceClick < RefreshClickSeconds : sinceClick < RetryClickSeconds) {
+  if (field.actors().host().hasMoveTarget() ? sinceClick < RefreshClickSeconds
+                                            : sinceClick < RetryClickSeconds) {
     return;
   }
   // A click that set no target (a point the field cannot reach) is followed by one nearer along the

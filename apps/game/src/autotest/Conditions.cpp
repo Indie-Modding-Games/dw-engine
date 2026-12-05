@@ -186,7 +186,8 @@ std::string unmetInField(const FieldFeature& scene, const AutotestCondition& unt
   } else if (until.map && field.terrain().mapId() != *until.map) {
     return std::format("the map is {}, not {}", field.terrain().mapId(), *until.map);
   } else if (until.partnerWithin &&
-             groundDistance(player, field.actors().partner().state().position) > *until.partnerWithin) {
+             groundDistance(player, field.actors().partner().state().position) >
+                 *until.partnerWithin) {
     return std::format("the partner is farther than {:.0f}", *until.partnerWithin);
   } else if (until.playerNear && std::hypot(player.x - until.playerNear->x,
                                             player.z - until.playerNear->y) > until.playerRadius) {
@@ -259,8 +260,9 @@ std::string whereThePlayerIs(const FieldFeature* scene) {
   }
   const game::field::Field& field = scene->field();
   const glm::vec3 player = field.actors().host().state().position;
-  return std::format("map {}, player at ({:.0f}, {:.0f}), partner {:.0f} away", field.terrain().mapId(),
-                     player.x, player.z, groundDistance(player, field.actors().partner().state().position));
+  return std::format("map {}, player at ({:.0f}, {:.0f}), partner {:.0f} away",
+                     field.terrain().mapId(), player.x, player.z,
+                     groundDistance(player, field.actors().partner().state().position));
 }
 
 float groundDistance(glm::vec3 a, glm::vec3 b) {

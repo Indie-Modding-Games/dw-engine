@@ -26,9 +26,10 @@ void ScriptWarpRouter::refresh() {
       continue;
     }
     const bool warps =
-        explore ? !places(WarpVia::Step, warp.section).empty()
-                : warpOnCell(warps_, map, WarpVia::Step, warp.section, facts_, unknownPolicy_)
-                          .warp != nullptr;
+        explore
+            ? !places(WarpVia::Step, warp.section).empty()
+            : warpOnCell(warps_, map, WarpVia::Step, warp.section, facts_, unknownPolicy_).warp !=
+                  nullptr;
     if (warps) {
       stepExits_.push_back(warp.section);
     }

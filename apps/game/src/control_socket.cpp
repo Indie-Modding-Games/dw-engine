@@ -277,8 +277,8 @@ core::Result<Listening> listenOn(const ControlEndpoint& endpoint) {
   if (!listener) {
     return std::unexpected{listener.error()};
   }
-  return Listening{.handle = handleOf(listener->first), .unixPath = std::nullopt,
-                   .port = listener->second};
+  return Listening{
+      .handle = handleOf(listener->first), .unixPath = std::nullopt, .port = listener->second};
 }
 
 // Sends what the client's queue holds and the socket takes; false when the client is broken.

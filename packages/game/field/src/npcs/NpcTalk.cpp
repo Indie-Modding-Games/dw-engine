@@ -6,7 +6,7 @@
 namespace dwe::game::field {
 
 const NpcOnMap* NpcTalk::inReach(GroundSquare player, glm::vec2 facing, bool stretched,
-                                bool generous) const {
+                                 bool generous) const {
   glm::vec2 low = player.centre - glm::vec2{player.half};
   glm::vec2 high = player.centre + glm::vec2{player.half};
   if (stretched) {
@@ -40,7 +40,7 @@ bool NpcTalk::canTalkTo(GroundSquare player, glm::vec2 facing, bool generous) co
 }
 
 void NpcTalk::touchFromPlayer(GroundSquare player, glm::vec2 facing, bool standing, bool confirm,
-                                bool generous) {
+                              bool generous) {
   const NpcOnMap* npc = inReach(player, facing, confirm && (standing || generous), generous);
   if (npc == nullptr) {
     return;

@@ -34,7 +34,8 @@ TEST_CASE_FIXTURE(RoomField, "the player and the partner are drawn gliding over 
   REQUIRE(field.actors().host().state().position.x == doctest::Approx(50.0F));
   // The step's tick draws from where the last frame left it to a third of the way.
   CHECK(field.actors().timing().drawnPose(player, 0.0F).position.x == doctest::Approx(0.0F));
-  CHECK(field.actors().timing().drawnPose(player, 1.0F).position.x == doctest::Approx(50.0F / 3.0F));
+  CHECK(field.actors().timing().drawnPose(player, 1.0F).position.x ==
+        doctest::Approx(50.0F / 3.0F));
   field.tick(Tick);
   CHECK(field.actors().timing().drawnPose(player, 0.5F).position.x == doctest::Approx(25.0F));
   field.tick(Tick);
@@ -90,10 +91,12 @@ TEST_CASE_FIXTURE(RoomField,
   CHECK(walking > 30);
   // A tick without the field's (a menu) draws everybody where they stand and ends the glides.
   field.actors().timing().settle();
-  CHECK(field.actors().timing().drawnPose(player, 0.5F).position.x == doctest::Approx(field.actors().host().state().position.x));
+  CHECK(field.actors().timing().drawnPose(player, 0.5F).position.x ==
+        doctest::Approx(field.actors().host().state().position.x));
   field.actors().timing().settle();
   field.tick(Tick);
-  CHECK(field.actors().timing().drawnPose(player, 0.0F).position.x == doctest::Approx(field.actors().host().state().position.x));
+  CHECK(field.actors().timing().drawnPose(player, 0.0F).position.x ==
+        doctest::Approx(field.actors().host().state().position.x));
 }
 
 TEST_CASE("with smooth motion off the characters are drawn where their tick left them") {

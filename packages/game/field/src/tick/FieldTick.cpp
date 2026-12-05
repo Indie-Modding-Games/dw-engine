@@ -1,10 +1,11 @@
+#include "tick/FieldTick.hpp"
+
 #include <Field.hpp>
 
 #include <cstdint>
 
 #include "motion/GroundMath.hpp"
 #include "motion/GuestMotion.hpp"
-#include "tick/FieldTick.hpp"
 
 namespace dwe::game::field {
 
@@ -47,7 +48,8 @@ bool tickHeld(Field& field, float seconds, bool wasFollowing) {
   if (field.transition().walkOut(seconds)) {
     return true;
   }
-  if (field.transition().mapChangePending() || field.triggers().exploration().choice() || field.terrain().mapId().empty()) {
+  if (field.transition().mapChangePending() || field.triggers().exploration().choice() ||
+      field.terrain().mapId().empty()) {
     bodies.world->registry().get<AnimationIntent>(bodies.player) = {};
     return true;
   }
@@ -91,7 +93,9 @@ void tickFree(Field& field, float seconds, bool wasFree, bool wasFollowing) {
   }
   const std::int32_t frames = actors.host().takeFrames(seconds);
   // tamer.c: tamerTickWalkingState keeps the way back before it moves the player.
-  actors.host().trail().tick(assets::collisionCellAt(registry.get<Transform>(bodies.player).position), field.terrain().collision());
+  actors.host().trail().tick(
+      assets::collisionCellAt(registry.get<Transform>(bodies.player).position),
+      field.terrain().collision());
   actors.host().move(frames);
   tickGuests(field, seconds);
   // tamer.c: checkMapInteraction: an NPC's section starts the script, so a confirm cell's section

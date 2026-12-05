@@ -43,7 +43,8 @@ core::Result<GymStart> GymCourse::prepare(std::string_view course) {
 }
 
 bool GymCourse::launch(std::string_view course, bool withSlots, std::uint8_t spot) {
-  const game::gym::CourseRules* found = rules_.findCourse(desc_->scene->field().terrain().mapId(), course);
+  const game::gym::CourseRules* found =
+      rules_.findCourse(desc_->scene->field().terrain().mapId(), course);
   if (found == nullptr) {
     return false;
   }

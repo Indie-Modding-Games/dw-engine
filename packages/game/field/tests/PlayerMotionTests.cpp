@@ -47,8 +47,10 @@ TEST_CASE("the stick moves the player relative to the map's camera") {
   CHECK(world.registry().get<scene::ModelRef>(field.actors().host().entity()).asset ==
         "digimon/species_g/model");
   CHECK(world.first<scene::PartnerTag>() == field.actors().partner().entity());
-  CHECK(world.registry().get<scene::PlayerTag>(field.actors().host().entity()).player == HostPlayerId);
-  CHECK(world.registry().get<scene::PartnerTag>(field.actors().partner().entity()).player == HostPlayerId);
+  CHECK(world.registry().get<scene::PlayerTag>(field.actors().host().entity()).player ==
+        HostPlayerId);
+  CHECK(world.registry().get<scene::PartnerTag>(field.actors().partner().entity()).player ==
+        HostPlayerId);
 }
 
 TEST_CASE("the same input gives the same move at any tick rate") {
@@ -123,7 +125,8 @@ TEST_CASE("against a wall straight ahead the player turns 0x50 aside and slides"
   const float x = field.actors().host().state().position.x;
   CHECK(x > 0.0F);
   run(field, 0.3F);
-  CHECK(field.actors().host().state().position.x - x == doctest::Approx(6.0F * 50.0F * 0.1224F).epsilon(0.02));
+  CHECK(field.actors().host().state().position.x - x ==
+        doctest::Approx(6.0F * 50.0F * 0.1224F).epsilon(0.02));
   CHECK(field.actors().host().state().position.z == doctest::Approx(-400.0F));
 }
 
@@ -138,8 +141,9 @@ TEST_CASE("a step aside of a wall's edge goes on along the turned facing, not al
   Field field{world, originalRules()};
   field.enterMapAt(map, at(start.x, start.z, assets::yawFromOriginal(0xEEB)));
   field.actors().spacing().placeAt(field.actors().partner().entity(), {1300.0F, 0.0F, -300.0F}, Pi);
-  field.actors().host().setInput({.stick = {std::numbers::sqrt2_v<float> / 2.0F,
-                            std::numbers::sqrt2_v<float> / 2.0F}}); // up and right: 0xA00
+  field.actors().host().setInput(
+      {.stick = {std::numbers::sqrt2_v<float> / 2.0F,
+                 std::numbers::sqrt2_v<float> / 2.0F}}); // up and right: 0xA00
   run(field, 0.5F);
   // map.c: collisionGrace: up (0x800) is blocked, right (0xC00) free: the player turns 0x50 toward
   // it. anim.c: applyRootMomentum moves it along 0xA50 and tests the map no more, so it walks into

@@ -200,7 +200,8 @@ void startShowing(GuestBattleState& s, PlaySession& play, const coop::BattleBegi
 }
 
 void takeOffBeaten(GuestBattleState& s, PlaySession& play, const coop::BattleEnd& end) {
-  for (const std::size_t npc : coopBeatenNpcsHere(end, s.battleMap, play.scene().field().terrain().mapId())) {
+  for (const std::size_t npc :
+       coopBeatenNpcsHere(end, s.battleMap, play.scene().field().terrain().mapId())) {
     static_cast<void>(play.scene().field().npcs().absences().takeOffUntilReload(npc));
   }
   play.endEventOfGoneNpc();
@@ -279,7 +280,8 @@ void followEnd(GuestBattleState& s, PlaySession& play) {
 
 void showRunning(GuestBattleState& s, PlaySession& play) {
   const bool running = s.followed.mirror.running().has_value();
-  if (running && s.followed.watching && !s.ownBattle && play.scene().field().transition().mapChangePending()) {
+  if (running && s.followed.watching && !s.ownBattle &&
+      play.scene().field().transition().mapChangePending()) {
     walkAway(s, play);
   }
   if (running && s.followed.watching) {

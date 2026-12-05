@@ -63,8 +63,8 @@ TEST_CASE("a walk to a door keeps off the cells whose script changes the map") {
   }
   const MapCollision& collision = field.terrain().collision();
   const std::vector<glm::vec3> path =
-      findPath(collision, field.actors().host().state().position, goals, field.rules().player.radius,
-               [&](CollisionCell cell) {
+      findPath(collision, field.actors().host().state().position, goals,
+               field.rules().player.radius, [&](CollisionCell cell) {
                  const std::int32_t value = collision.trigger(cell).value_or(0);
                  return !field.triggers().warpsOn(value) || value == std::int32_t{Door};
                });

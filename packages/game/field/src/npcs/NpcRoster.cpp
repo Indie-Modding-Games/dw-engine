@@ -47,10 +47,10 @@ bool NpcRoster::spawn(const NpcSpawn& spawn) {
     return false;
   }
   NpcOnMap npc{.slot = spawn.slot,
-          .scriptId = record->scriptId,
-          .half = spawn.radius,
-          .autotalk = spawn.autotalk,
-          .solid = record->currentHp != 0};
+               .scriptId = record->scriptId,
+               .half = spawn.radius,
+               .autotalk = spawn.autotalk,
+               .solid = record->currentHp != 0};
   const auto old = std::ranges::find(npcs_, spawn.slot, &NpcOnMap::slot);
   if (old != npcs_.end()) {
     // The path's progress belongs to the slot (MAP_DIGIMON_TABLE), not to the entity.

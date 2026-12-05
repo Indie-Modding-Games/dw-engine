@@ -137,10 +137,12 @@ void GymFieldPorts::lookAt(Actor actor, Actor target) {
 void GymFieldPorts::faceEachOther() {
   // map.c: entityLookAtLocation, both ways.
   game::field::Field& field = this->field();
-  const glm::vec3 toPartner = field.actors().partner().state().position - field.actors().host().state().position;
+  const glm::vec3 toPartner =
+      field.actors().partner().state().position - field.actors().host().state().position;
   if (toPartner.x != 0.0F || toPartner.z != 0.0F) {
     field.stage().script().turn(field.actors().host().entity(), assets::yawOfDirection(toPartner));
-    field.stage().script().turn(field.actors().partner().entity(), assets::yawOfDirection(-toPartner));
+    field.stage().script().turn(field.actors().partner().entity(),
+                                assets::yawOfDirection(-toPartner));
   }
 }
 
@@ -155,7 +157,8 @@ bool GymFieldPorts::walk(Actor actor, std::optional<Point> spot) {
     spot->x += offset_.x;
     spot->z += offset_.z;
   }
-  const glm::vec3 target = toPlayer ? field.actors().host().state().position : gymWorldOf(*spot, position.y);
+  const glm::vec3 target =
+      toPlayer ? field.actors().host().state().position : gymWorldOf(*spot, position.y);
   glm::vec3 toward = target - position;
   toward.y = 0.0F;
   const float distance = glm::length(toward);
@@ -182,8 +185,8 @@ bool GymFieldPorts::walk(Actor actor, std::optional<Point> spot) {
 void GymFieldPorts::moveCamera(std::optional<Point> spot, std::int32_t speed) {
   // map.c: tickCameraMovement steps the camera to the target in `speed` frames.
   game::field::Field& field = this->field();
-  const glm::vec3 focus =
-      spot ? gymWorldOf(*spot, field.actors().host().state().position.y) : field.actors().host().state().position;
+  const glm::vec3 focus = spot ? gymWorldOf(*spot, field.actors().host().state().position.y)
+                               : field.actors().host().state().position;
   const double framesPerSecond = session().clock().rules().framesPerSecond;
   field.stage().camera().pan(focus, static_cast<float>(speed / framesPerSecond));
 }
@@ -227,7 +230,8 @@ std::optional<Point> GymFieldPorts::partnerPosition() {
 
 void GymFieldPorts::movePartner(Point delta) {
   game::field::Field& field = this->field();
-  field.stage().script().place(field.actors().partner().entity(), field.actors().partner().state().position + gymWorldOf(delta, 0.0F));
+  field.stage().script().place(field.actors().partner().entity(),
+                               field.actors().partner().state().position + gymWorldOf(delta, 0.0F));
 }
 
 bool GymFieldPorts::partnerOnScreen() {
@@ -235,7 +239,8 @@ bool GymFieldPorts::partnerOnScreen() {
   // farther from where the camera looks than the gym's view reaches.
   const game::field::Field& field = this->field();
   glm::vec3 apart =
-      field.actors().partner().state().position - field.stage().camera().scripted().value_or(field.actors().host().state().position);
+      field.actors().partner().state().position -
+      field.stage().camera().scripted().value_or(field.actors().host().state().position);
   apart.y = 0.0F;
   return glm::length(apart) <= OffScreenDistance;
 }
@@ -312,7 +317,8 @@ scene::Entity GymFieldPorts::entityOf(Actor actor) const {
 
 glm::vec3 GymFieldPorts::positionOf(Actor actor) const {
   const game::field::Field& field = this->field();
-  return actor == Actor::Tamer ? field.actors().host().state().position : field.actors().partner().state().position;
+  return actor == Actor::Tamer ? field.actors().host().state().position
+                               : field.actors().partner().state().position;
 }
 
 std::optional<std::int32_t> GymFieldPorts::teacherId() const {

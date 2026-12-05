@@ -18,8 +18,7 @@ bool FieldCharacters::partnerBeside() const {
 }
 
 void FieldCharacters::playerFacePartner() {
-  const glm::vec3 partner =
-      bodies_->world->registry().get<Transform>(bodies_->partner).position;
+  const glm::vec3 partner = bodies_->world->registry().get<Transform>(bodies_->partner).position;
   host_.turnTo(partner);
 }
 

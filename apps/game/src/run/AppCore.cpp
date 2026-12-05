@@ -45,7 +45,8 @@ std::expected<void, int> AppCore::openScreens() {
       !created) {
     return created;
   }
-  touch = std::make_unique<TouchControls>(shell.renderer(), shell.content().files(), config.settings);
+  touch =
+      std::make_unique<TouchControls>(shell.renderer(), shell.content().files(), config.settings);
   movies = std::make_unique<MoviePlayer>(shell.renderer(), *sound, shell.content().files(), options,
                                          tools.autotest.get());
   return ui.create({.platform = *platform,

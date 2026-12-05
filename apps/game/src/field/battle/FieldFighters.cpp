@@ -109,11 +109,12 @@ void FieldFighters::releaseFighters(bool fixedFight) {
       return;
     }
     auto& transform = core_.world.registry().get<scene::Transform>(entity);
-    const auto spot = game::field::releasedNpcSpot(
-        core_.field->terrain().collision(), {.at = transform.position,
-                                   .home = assets::toWorldPosition(record->position),
-                                   .radius = speciesModelsState_.speciesRadius(*record->digimon),
-                                   .keptForScene = fixedFight});
+    const auto spot =
+        game::field::releasedNpcSpot(core_.field->terrain().collision(),
+                                     {.at = transform.position,
+                                      .home = assets::toWorldPosition(record->position),
+                                      .radius = speciesModelsState_.speciesRadius(*record->digimon),
+                                      .keptForScene = fixedFight});
     if (!spot) {
       return;
     }

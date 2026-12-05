@@ -33,7 +33,7 @@ void NpcWalk::beginTick() {
 }
 
 void NpcWalk::tick(float seconds, const assets::MapCollision& collision,
-                     const NpcSurroundings& surroundings) {
+                   const NpcSurroundings& surroundings) {
   // overworld.c: NPCEntityTick: on the field (GAME_STATE 0) each NPC on the map runs
   // NPCEntityTickOverworld; in a battle or a tournament the field does not tick and those screens
   // move the fighters themselves.
@@ -87,8 +87,8 @@ bool NpcWalk::overlaps(glm::vec3 at, float half) const {
 }
 
 NpcBlocker NpcWalk::probe(const NpcOnMap& npc, glm::vec2 step,
-                                    const assets::MapCollision& collision,
-                                    const NpcSurroundings& surroundings) const {
+                          const assets::MapCollision& collision,
+                          const NpcSurroundings& surroundings) const {
   // map.c: entityCheckCollision: the map first, then the player, the partner and the NPCs in their
   // slots' order.
   const glm::vec3 position = world_->registry().get<Transform>(npc.entity).position;
@@ -109,13 +109,14 @@ NpcBlocker NpcWalk::probe(const NpcOnMap& npc, glm::vec2 step,
     return NpcBlocker::Player;
   }
   const bool npcInTheWay = std::ranges::any_of(roster_->all(), [&](const NpcOnMap& other) {
-    return &other != &npc && other.collides() && leadingEdgeInside(self, step, squareOf(*world_, other));
+    return &other != &npc && other.collides() &&
+           leadingEdgeInside(self, step, squareOf(*world_, other));
   });
   return npcInTheWay ? NpcBlocker::Npc : NpcBlocker::None;
 }
 
 void NpcWalk::move(NpcOnMap& npc, float seconds, const assets::MapCollision& collision,
-                     const NpcSurroundings& surroundings) {
+                   const NpcSurroundings& surroundings) {
   entt::registry& registry = world_->registry();
   auto& transform = registry.get<Transform>(npc.entity);
   registry.get<AnimationIntent>(npc.entity) = {.motion = npc.motion, .speedScale = 1.0F};
@@ -140,8 +141,7 @@ void NpcWalk::move(NpcOnMap& npc, float seconds, const assets::MapCollision& col
     core::logDebug("[port:npc] NPCEntityTickOverworld (overworld.c:1328): script id {} touches "
                    "the player",
                    npc.scriptId);
-    talk_->note(
-        {.scriptId = npc.scriptId, .entity = npc.entity, .cause = NpcContactCause::Touch});
+    talk_->note({.scriptId = npc.scriptId, .entity = npc.entity, .cause = NpcContactCause::Touch});
   }
   const glm::vec2 step = facing * (speed * seconds);
   if (blocker == NpcBlocker::None) {
@@ -155,7 +155,7 @@ void NpcWalk::move(NpcOnMap& npc, float seconds, const assets::MapCollision& col
 }
 
 void NpcWalk::turnFromBlock(NpcOnMap& npc, float seconds, const assets::MapCollision& collision,
-                              const NpcSurroundings& surroundings) {
+                            const NpcSurroundings& surroundings) {
   // map.c: collisionGrace: turn the short way toward the first free cardinal facing, a little a
   // frame; with none free, keep turning.
   auto& transform = world_->registry().get<Transform>(npc.entity);

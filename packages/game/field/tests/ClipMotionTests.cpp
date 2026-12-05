@@ -102,10 +102,11 @@ TEST_CASE("the player and the partner playing a script's clip move by the clip's
   const glm::vec3 partnerBefore = positionOf(field.actors().partner().entity());
   field.stage().script().animate(field.actors().partner().entity(), Back);
   field.stage().script().drive(field.actors().partner().entity(), glm::vec3{0.0F, -50.0F, 0.0F},
-                      ScriptGlide::AddsToClipMotion);
+                               ScriptGlide::AddsToClipMotion);
   run(field, 1.0F);
   const glm::vec3 partnerMoved = positionOf(field.actors().partner().entity()) - partnerBefore;
-  CHECK(groundDistance(partnerMoved, stepOf(field.actors().partner().entity(), -300.0F, 20.0F)) < 0.01F);
+  CHECK(groundDistance(partnerMoved, stepOf(field.actors().partner().entity(), -300.0F, 20.0F)) <
+        0.01F);
   CHECK(partnerMoved.y == doctest::Approx(-50.0F).epsilon(0.02));
   field.stage().script().drive(field.actors().partner().entity(), glm::vec3{0.0F});
   // Let go, the clip no longer carries them.
@@ -170,13 +171,14 @@ TEST_CASE("a care scene's moving clip carries the partner until it stops") {
       assets::forwardOfYaw(registry.get<scene::Transform>(field.actors().partner().entity()).yaw);
   field.stage().script().moveByClip(field.actors().partner().entity(), LieDown);
   run(field, 1.0F);
-  const glm::vec3 moved = registry.get<scene::Transform>(field.actors().partner().entity()).position;
+  const glm::vec3 moved =
+      registry.get<scene::Transform>(field.actors().partner().entity()).position;
   CHECK(groundDistance(moved - home, forward * 60.0F) < 0.01F);
   field.stage().script().moveByClip(field.actors().partner().entity(), LieDown);
   field.stage().script().moveByClip(field.actors().partner().entity(), std::nullopt);
   run(field, 1.0F);
-  CHECK(groundDistance(registry.get<scene::Transform>(field.actors().partner().entity()).position, moved) <
-        0.01F);
+  CHECK(groundDistance(registry.get<scene::Transform>(field.actors().partner().entity()).position,
+                       moved) < 0.01F);
   field.stage().holds().holdForCare(false);
 }
 

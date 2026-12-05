@@ -138,7 +138,8 @@ TEST_CASE(
   GameLoop loop(*session, maps);
   // The first map fades in with game time stopped, as every map does.
   const std::int64_t before = minutesOf(session->clock().time());
-  for (std::int32_t step = 0; step < MaxTicks && !loop.field().actors().timing().gameTimeRan(); ++step) {
+  for (std::int32_t step = 0; step < MaxTicks && !loop.field().actors().timing().gameTimeRan();
+       ++step) {
     static_cast<void>(loop.run(1));
   }
   REQUIRE(loop.field().actors().timing().gameTimeRan());

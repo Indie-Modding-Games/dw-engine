@@ -53,11 +53,12 @@ void FieldPoop::placeOne() {
   const game::field::CharacterState partner = field.actors().partner().state();
   const assets::CollisionCell cell = assets::collisionCellAt(partner.position);
   const std::optional<session::PendingPile> pending = deps_.poop->nextPending();
-  const std::optional<game::partner::Tile> placed =
-      deps_.poop->placePending(*deps_.session, field.terrain().mapId(), {.x = cell.column, .y = cell.row},
-                               assets::yawToOriginal(partner.yaw));
+  const std::optional<game::partner::Tile> placed = deps_.poop->placePending(
+      *deps_.session, field.terrain().mapId(), {.x = cell.column, .y = cell.row},
+      assets::yawToOriginal(partner.yaw));
   if (placed && pending && coop_.guest) {
-    coop_.share.left.push_back({.map = field.terrain().mapId(), .tile = *placed, .size = pending->size});
+    coop_.share.left.push_back(
+        {.map = field.terrain().mapId(), .tile = *placed, .size = pending->size});
   }
   if (placed && deps_.care != nullptr) {
     deps_.care->noteDropped(*deps_.session, field.terrain().mapId(), *placed);
@@ -128,7 +129,8 @@ void FieldPoop::checkEating() {
     }
     scene_.pileTile = pile.tile;
     field.stage().holds().holdForCare(true);
-    field.actors().care().walkTo({centre.x, field.actors().partner().state().position.y, centre.z}, scene::Motion::Walk);
+    field.actors().care().walkTo({centre.x, field.actors().partner().state().position.y, centre.z},
+                                 scene::Motion::Walk);
     scene_.step = Step::ToPile;
     core::logDebug("[port:poop] tickPoopDetection (partner_impl.c:1688): pile ({}, {}) size {}: "
                    "partner state 9, partnerTickEatShit",
@@ -216,7 +218,8 @@ bool FieldPoop::eatPile(const game::field::Field& field) {
     scene_.step = Step::EatAsked;
     return false;
   }
-  const std::optional<std::int32_t> size = deps_.poop->remove(field.terrain().mapId(), scene_.pileTile);
+  const std::optional<std::int32_t> size =
+      deps_.poop->remove(field.terrain().mapId(), scene_.pileTile);
   if (size) {
     deps_.session->eatPoop(*size);
     core::logDebug("[port:poop] partnerTickEatShit (partner.c:721): handleEatingPoop, size {}",

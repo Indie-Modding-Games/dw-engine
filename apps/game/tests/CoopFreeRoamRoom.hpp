@@ -47,7 +47,8 @@ public:
     if (move->map != game_.field.terrain().mapId() || move->reload) {
       game_.enter(move->map, move->at);
     }
-    game_.field.actors().spacing().placePlayerWithPartner(move->beside ? game_.field.actors().spacing().spotBeside(move->at) : move->at);
+    game_.field.actors().spacing().placePlayerWithPartner(
+        move->beside ? game_.field.actors().spacing().spotBeside(move->at) : move->at);
   }
 
   void report(std::uint64_t tick) {

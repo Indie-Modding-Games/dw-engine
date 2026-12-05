@@ -131,7 +131,8 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
       parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
   return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->queries().map().npcs,
-                        fighting, [&](std::int32_t scriptId) { return npcs.roster().positionOf(scriptId); });
+                        fighting,
+                        [&](std::int32_t scriptId) { return npcs.roster().positionOf(scriptId); });
 }
 
 void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::DigimonTable* species) {
@@ -172,7 +173,8 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
 }
 
 void refreshMinimap(PlayParts& parts) {
-  const std::span<const std::int32_t> stepExits = parts.core.scene->field().triggers().warps().stepExits();
+  const std::span<const std::int32_t> stepExits =
+      parts.core.scene->field().triggers().warps().stepExits();
   parts.hud.minimapStepExits.assign(stepExits.begin(), stepExits.end());
   parts.core.context.ui->setMinimap(ui::minimapGridOf(parts.core.scene->queries().map(), stepExits),
                                     parts.core.scene->queries().mapNameKey());

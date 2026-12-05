@@ -42,7 +42,8 @@ TEST_CASE("the host drives the guest's body from its valid states, smoothed and 
   session.field.tick(1.0F / 60.0F);
   const float drawn = session.field.actors().guests().player(coop::GuestPlayerId)->position.x;
   CHECK(drawn == doctest::Approx(925.0F).epsilon(0.01));
-  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->motion == dwe::scene::Motion::Run);
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->motion ==
+        dwe::scene::Motion::Run);
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->x == 1000);
   // Starved of states (a loss), it runs on a short way past the newest one and holds there.
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{5000});
@@ -52,7 +53,8 @@ TEST_CASE("the host drives the guest's body from its valid states, smoothed and 
   CHECK(held <= 1100.0F);
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{9000});
   session.field.tick(1.0F / 60.0F);
-  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x == doctest::Approx(held));
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x ==
+        doctest::Approx(held));
   // States again: the newest arrives where the guest is.
   session.hear(33, 1, 1050, 0, Millis{9050});
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{20000});
@@ -106,7 +108,8 @@ TEST_CASE("a guest that keeps sending impossible states is put back on both side
   CHECK(corrections.front().x == 550);
   CHECK(corrections.front().epoch == 2);
   session.field.tick(1.0F / 60.0F);
-  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x == doctest::Approx(550.0F));
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x ==
+        doctest::Approx(550.0F));
   // States from before the correction are dropped from now on.
   session.hear(15, 1, 560, 0, Millis{250});
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->x == 550);

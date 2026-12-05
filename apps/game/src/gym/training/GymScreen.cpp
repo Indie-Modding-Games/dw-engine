@@ -68,7 +68,8 @@ void GymScreen::continueBatch(GymBatchMoment moment) {
   }
   const game::field::Field& field = desc_.scene->field();
   moment.map = field.terrain().mapId();
-  moment.player = {field.actors().host().state().position.x, field.actors().host().state().position.z};
+  moment.player = {field.actors().host().state().position.x,
+                   field.actors().host().state().position.z};
   moment.fieldIdle = moment.fieldIdle && boxes_.closed();
   const int left = batch_.left();
   const bool waited = batch_.waitingForCare();

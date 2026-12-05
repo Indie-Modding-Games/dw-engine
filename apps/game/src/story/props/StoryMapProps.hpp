@@ -9,11 +9,12 @@ namespace dwe::app {
 
 class FieldFeature;
 
-// The story's models on the map (map_object.c): the Drill Tunnel's dirt cart in front of the partner
-// (renderDirtCartModel), the dirt pile, the boulder and Trash Mountain's giant poop (renderDirtPile,
-// renderBoulder, renderTrainingPoop), the Angemon shrine's pedestal (renderAngemonPedestal), Toy
-// Town's gearbox and boxes, opening the selected box's lid a step an original frame (renderGearbox,
-// renderToyTownBoxes), and the ice sanctuary's teleport crystals (renderWarpCrystals).
+// The story's models on the map (map_object.c): the Drill Tunnel's dirt cart in front of the
+// partner (renderDirtCartModel), the dirt pile, the boulder and Trash Mountain's giant poop
+// (renderDirtPile, renderBoulder, renderTrainingPoop), the Angemon shrine's pedestal
+// (renderAngemonPedestal), Toy Town's gearbox and boxes, opening the selected box's lid a step an
+// original frame (renderGearbox, renderToyTownBoxes), and the ice sanctuary's teleport crystals
+// (renderWarpCrystals).
 class StoryMapProps {
 public:
   // The scene must outlive this object.

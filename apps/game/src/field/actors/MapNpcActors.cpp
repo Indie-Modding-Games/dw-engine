@@ -49,11 +49,12 @@ bool MapNpcActors::place(const Placement& placement) {
     return false;
   }
   const float height = core_.world.registry().get<scene::Transform>(*entity).position.y;
-  core_.field->actors().spacing().placeAt(*entity, {placement.ground.x, height, placement.ground.y}, placement.yaw);
+  core_.field->actors().spacing().placeAt(*entity, {placement.ground.x, height, placement.ground.y},
+                                          placement.yaw);
   if (placement.clip) {
-    core_.field->actors().partner().playFrom(placement.clip->id,
-                                 static_cast<std::size_t>(placement.clip->frame),
-                                 {.x = placement.clip->fractionX, .z = placement.clip->fractionZ});
+    core_.field->actors().partner().playFrom(
+        placement.clip->id, static_cast<std::size_t>(placement.clip->frame),
+        {.x = placement.clip->fractionX, .z = placement.clip->fractionZ});
   }
   return true;
 }

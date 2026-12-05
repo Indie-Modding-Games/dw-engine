@@ -45,9 +45,8 @@ void PartnerFollow::tick(const Frame& frame) {
     body_.rotation() = before;
     steps_.grace(frame, body_);
   }
-  gait_.tick(frame, steps_.closeness(body_.position(), frame.player), body_, [&] {
-    return steps_.check(frame, body_, false) == PartnerBlocker::Player;
-  });
+  gait_.tick(frame, steps_.closeness(body_.position(), frame.player), body_,
+             [&] { return steps_.check(frame, body_, false) == PartnerBlocker::Player; });
   // partnerTickOverworld: the clip after the partner's state.
   body_.tick();
 }

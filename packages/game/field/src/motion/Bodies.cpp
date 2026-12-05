@@ -1,10 +1,11 @@
+#include "motion/Bodies.hpp"
+
 #include <ActorSpacing.hpp>
 #include <Field.hpp>
 
 #include <algorithm>
 #include <format>
 
-#include "motion/Bodies.hpp"
 #include "motion/GroundMath.hpp"
 
 namespace dwe::game::field {
@@ -32,7 +33,8 @@ std::string nameOf(const Body& body) {
 }
 
 GroundSquare squareOf(const Field& field, const Body& body) {
-  return {.centre = ground(field.bodies().world->registry().get<scene::Transform>(body.entity).position),
+  return {.centre =
+              ground(field.bodies().world->registry().get<scene::Transform>(body.entity).position),
           .half = body.half};
 }
 

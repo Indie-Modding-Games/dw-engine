@@ -17,8 +17,7 @@ class MoveTarget {
 public:
   // A new path from the position toward the target; the target's own warp cell counts as free only
   // with allowTargetWarp.
-  void plan(const Field& field, glm::vec3 position, glm::vec3 target,
-            bool allowTargetWarp = false);
+  void plan(const Field& field, glm::vec3 position, glm::vec3 target, bool allowTargetWarp = false);
   void clear();
   [[nodiscard]] bool active() const { return target_.has_value(); }
   [[nodiscard]] bool empty() const { return !target_ && path_.empty(); }

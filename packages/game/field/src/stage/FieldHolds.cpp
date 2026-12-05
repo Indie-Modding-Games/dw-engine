@@ -141,9 +141,10 @@ void FieldHolds::holdForCare(bool held, CareClock clock) {
     // stand first.
     if (!script_ && (partnerMotion == Motion::Walk || partnerMotion == Motion::Run)) {
       // On the clip's frame the walk got to: its pass goes on before the follow picks another.
-      const auto frame =
-          static_cast<std::size_t>(std::lround(field_->actors().care().clipSeconds() / bodies_->rules.transition.frameSeconds));
-      field_->actors().partner().playFrom(partnerMotion == Motion::Run ? PartnerRunClip : PartnerWalkClip, frame, {});
+      const auto frame = static_cast<std::size_t>(std::lround(
+          field_->actors().care().clipSeconds() / bodies_->rules.transition.frameSeconds));
+      field_->actors().partner().playFrom(
+          partnerMotion == Motion::Run ? PartnerRunClip : PartnerWalkClip, frame, {});
     }
   }
 }

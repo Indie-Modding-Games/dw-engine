@@ -87,9 +87,11 @@ std::optional<glm::vec3> CoopViews::coopPlayerNodePoint(game::field::PlayerId id
 
 void CoopViews::moveCoopSelf(const std::string& mapId, std::optional<std::int32_t> exit,
                              assets::SpawnPoint at, bool reload, bool beside) {
-  if (core_.field->terrain().mapId() == mapId && !core_.field->transition().mapChangePending() && !reload) {
+  if (core_.field->terrain().mapId() == mapId && !core_.field->transition().mapChangePending() &&
+      !reload) {
     coopArrival_.reset();
-    core_.field->actors().spacing().placePlayerWithPartner(beside ? core_.field->actors().spacing().spotBeside(at) : at);
+    core_.field->actors().spacing().placePlayerWithPartner(
+        beside ? core_.field->actors().spacing().spotBeside(at) : at);
     return;
   }
   coopArrival_ = CoopArrival{.map = mapId, .at = at, .beside = beside};

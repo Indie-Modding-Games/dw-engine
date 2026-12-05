@@ -43,10 +43,12 @@ TEST_CASE("stepping on a warp trigger asks for a map change once") {
   Field field{world, originalRules()};
   REQUIRE(field.enterMap(town, 2).has_value());
   // Exit 2 spawns at the original's (0, 0, 300): world z -300, facing rotation 0 = world +Z.
-  CHECK(glm::distance(field.actors().host().state().position, glm::vec3{0.0F, 0.0F, -300.0F}) < 1e-3F);
+  CHECK(glm::distance(field.actors().host().state().position, glm::vec3{0.0F, 0.0F, -300.0F}) <
+        1e-3F);
   CHECK(field.actors().host().state().yaw == doctest::Approx(0.0F));
   // The partner appears 200 units behind it (original z + 200 = world z - 200), facing it.
-  CHECK(glm::distance(field.actors().partner().state().position, glm::vec3{0.0F, 0.0F, -500.0F}) < 1e-3F);
+  CHECK(glm::distance(field.actors().partner().state().position, glm::vec3{0.0F, 0.0F, -500.0F}) <
+        1e-3F);
   CHECK(std::abs(field.actors().partner().state().yaw) == doctest::Approx(0.0F));
 
   field.actors().host().setInput({.stick = {0.0F, 1.0F}});
@@ -71,7 +73,8 @@ TEST_CASE("stepping on a warp trigger asks for a map change once") {
   REQUIRE(field.enterMap(house, change->exit).has_value());
   CHECK(field.terrain().mapId() == "house");
   CHECK_FALSE(field.transition().mapChangePending());
-  CHECK(glm::distance(field.actors().host().state().position, glm::vec3{-102.0F, 0.0F, 1282.0F}) < 1e-3F);
+  CHECK(glm::distance(field.actors().host().state().position, glm::vec3{-102.0F, 0.0F, 1282.0F}) <
+        1e-3F);
   CHECK(assets::yawToOriginal(field.actors().host().state().yaw) == 2300);
   CHECK(partnerDistance(field) == doctest::Approx(200.0F).epsilon(1e-3));
   CHECK_FALSE(field.enterMap(house, 12).has_value());

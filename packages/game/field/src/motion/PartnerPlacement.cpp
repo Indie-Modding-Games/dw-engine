@@ -77,7 +77,8 @@ bool PartnerPlacement::makeRoom(float seconds) {
                           (straight.x * std::sin(angle)) + (straight.y * std::cos(angle)));
   }
   for (const glm::vec2 heading : headings) {
-    const GridMove move = moveOnGrid(field_->terrain().collision(), transform.position, heading * step, radius);
+    const GridMove move =
+        moveOnGrid(field_->terrain().collision(), transform.position, heading * step, radius);
     if (field_->npcs().walk().blocks(transform.position, move.position, radius) ||
         groundDistance(move.position, transform.position) < step * StuckFraction ||
         groundDistance(move.position, playerPosition) <= distance) {
@@ -143,13 +144,15 @@ bool PartnerPlacement::placeOffScreen() {
   const float radius = bodies_->rules.partner.mover.radius;
   const assets::CollisionCell cell = *offScreen;
   const glm::vec3 centre = assets::collisionCellCenter(cell);
-  if (groundDistance(centre, player) > nearer || !fitsOnGrid(field_->terrain().collision(), centre, radius) ||
+  if (groundDistance(centre, player) > nearer ||
+      !fitsOnGrid(field_->terrain().collision(), centre, radius) ||
       !isLineClear(field_->terrain().collision(), player, centre, 0.0F)) {
     return false;
   }
   glm::vec3 chosen = centre;
   chosen.y = player.y;
-  scene::place(registry.get<Transform>(bodies_->partner), chosen, assets::yawOfDirection(player - chosen));
+  scene::place(registry.get<Transform>(bodies_->partner), chosen,
+               assets::yawOfDirection(player - chosen));
   registry.get<AnimationIntent>(bodies_->partner) = {};
   settle(player);
   ++teleports_;
@@ -165,7 +168,8 @@ void PartnerPlacement::placeNearPlayer() {
   const float radius = bodies_->rules.partner.mover.radius;
   std::vector<glm::vec3> candidates{
       player.position - (assets::forwardOfYaw(player.yaw) * bodies_->rules.partner.spawnDistance)};
-  for (const CollisionCell cell : std::views::reverse(field_->actors().partner().follow().trail().cells())) {
+  for (const CollisionCell cell :
+       std::views::reverse(field_->actors().partner().follow().trail().cells())) {
     candidates.push_back(assets::collisionCellCenter(cell));
   }
   candidates.push_back(assets::collisionCellCenter(field_->actors().host().lastCell()));
@@ -179,7 +183,8 @@ void PartnerPlacement::placeNearPlayer() {
   };
   for (const glm::vec3 candidate : candidates) {
     if (fitsOnGrid(field_->terrain().collision(), candidate, radius) &&
-        isLineClear(field_->terrain().collision(), player.position, candidate, 0.0F) && clearOfOthers(candidate)) {
+        isLineClear(field_->terrain().collision(), player.position, candidate, 0.0F) &&
+        clearOfOthers(candidate)) {
       chosen = candidate;
       break;
     }
@@ -199,7 +204,8 @@ void PartnerPlacement::startBattleTrail(glm::vec3 partner) {
 
 void PartnerPlacement::tickBattleTrail(glm::vec3 partner) {
   const glm::vec3 player = bodies_->world->registry().get<Transform>(bodies_->player).position;
-  field_->actors().partner().follow().trail().tickBattle(field_->terrain().collision(), originalPointOf(player), originalPointOf(partner));
+  field_->actors().partner().follow().trail().tickBattle(
+      field_->terrain().collision(), originalPointOf(player), originalPointOf(partner));
 }
 
 } // namespace dwe::game::field

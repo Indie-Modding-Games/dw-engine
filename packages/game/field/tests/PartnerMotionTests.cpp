@@ -50,7 +50,8 @@ TEST_CASE("the partner follows, keeps its distance and stops") {
   CHECK(partnerDistance(field) > (field.rules().partner.walkDistance * radius) - 50.0F);
   // While waiting it looks at the player.
   // The original's _atan is good to about one of its 4096ths of a turn.
-  const float off = std::remainder(field.actors().partner().state().yaw - yawToPlayer(field), 2.0F * Pi);
+  const float off =
+      std::remainder(field.actors().partner().state().yaw - yawToPlayer(field), 2.0F * Pi);
   CHECK(std::abs(off) <= 2.0F * 2.0F * Pi / 4096.0F);
   CHECK(field.actors().partner().placement().teleports() == 0);
 }
@@ -119,7 +120,8 @@ TEST_CASE("a partner left too far comes back from the first cell out of view tow
   // A view 650 units around the player.
   field.actors().partner().cues().setOffScreenTest([&field](glm::vec3 point) {
     return glm::distance(glm::vec2{point.x, point.z},
-                         glm::vec2{field.actors().host().state().position.x, field.actors().host().state().position.z}) > 650.0F;
+                         glm::vec2{field.actors().host().state().position.x,
+                                   field.actors().host().state().position.z}) > 650.0F;
   });
   placeAt(world, field.actors().partner().entity(), 1850.0F, 0.0F);
   run(field, 0.1F);
@@ -191,7 +193,8 @@ TEST_CASE("after a script the partner makes room by the player, then stops") {
     CHECK(partnerDistance(field) > touching);
     CHECK(partnerDistance(field) < stops);
     // Then it looks back at the player.
-    CHECK(field.actors().partner().state().yaw == doctest::Approx(yawToPlayer(field)).epsilon(1e-3));
+    CHECK(field.actors().partner().state().yaw ==
+          doctest::Approx(yawToPlayer(field)).epsilon(1e-3));
   };
 
   SUBCASE("left against the player's side, it steps straight away") {
@@ -226,7 +229,7 @@ TEST_CASE(
   field.actors().spacing().setPartnerRadius(300.0F);
   field.tick(Tick);
   CHECK_FALSE(bodiesOverlap(squareAt(field.actors().host().state().position, 100.0F),
-                              squareAt(field.actors().partner().state().position, 300.0F)));
+                            squareAt(field.actors().partner().state().position, 300.0F)));
 }
 
 } // namespace dwe::game::field::testing

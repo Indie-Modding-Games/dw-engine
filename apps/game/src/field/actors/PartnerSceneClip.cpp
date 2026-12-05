@@ -33,7 +33,7 @@ void PartnerSceneClip::playPartnerClip(std::optional<std::uint32_t> clipId, bool
   const bool wasMoving = std::exchange(state_.partnerClipMoves, moves && clipId.has_value());
   if (state_.partnerClipMoves || wasMoving) {
     core_.field->stage().script().moveByClip(cast_.partnerActor->entity,
-                            state_.partnerClipMoves ? clipId : std::nullopt);
+                                             state_.partnerClipMoves ? clipId : std::nullopt);
   }
   // Back from the scene it stands again with a new wait.
   partnerFollowLookState_.partnerLook = {};
@@ -98,7 +98,8 @@ void PartnerSceneClip::releasePartnerClipOnce() {
   if (!state_.partnerClipOnceAt) {
     return;
   }
-  if (partnerClipFinished() || core_.field->actors().partner().state().position != *state_.partnerClipOnceAt) {
+  if (partnerClipFinished() ||
+      core_.field->actors().partner().state().position != *state_.partnerClipOnceAt) {
     playPartnerClip(std::nullopt);
   }
 }

@@ -46,8 +46,9 @@ TEST_CASE_FIXTURE(GuestField,
   CHECK(field.actors().guests().player(HostPlayerId)->position == glm::vec3{0.0F, 0.0F, 0.0F});
   CHECK(field.actors().guests().player(GuestPlayerId)->position == glm::vec3{500.0F, 0.0F, 0.0F});
   CHECK(field.actors().guests().playerEntity(GuestPlayerId).has_value());
-  CHECK(world.registry().get<scene::PlayerTag>(*field.actors().guests().playerEntity(GuestPlayerId)).player ==
-        GuestPlayerId);
+  CHECK(world.registry()
+            .get<scene::PlayerTag>(*field.actors().guests().playerEntity(GuestPlayerId))
+            .player == GuestPlayerId);
   CHECK_FALSE(field.actors().guests().setInput(2, {.stick = {1.0F, 0.0F}, .run = true}));
 
   const auto [host, guest] = runBoth(field, {0.0F, 1.0F}, {1.0F, 0.0F});
@@ -108,7 +109,8 @@ TEST_CASE("players who join or come back stand around the host, each on a free s
       CHECK(spot.x + radius <= 2000.0F);
       CHECK(glm::distance(spot, host) <= spacing * 2.0F * std::numbers::sqrt2_v<float>);
       CHECK(apart(spot, host, radius * 2.0F));
-      CHECK(apart(spot, field.actors().partner().state().position, radius + field.rules().partner.mover.radius));
+      CHECK(apart(spot, field.actors().partner().state().position,
+                  radius + field.rules().partner.mover.radius));
       for (PlayerId other = 1; other < id; ++other) {
         CHECK(apart(spot, field.actors().guests().player(other)->position, radius * 2.0F));
       }
@@ -118,20 +120,23 @@ TEST_CASE("players who join or come back stand around the host, each on a free s
   CHECK(field.actors().guests().remove(2));
   REQUIRE(field.actors().guests().addNearHost(2));
   for (const PlayerId other : {PlayerId{1}, PlayerId{3}}) {
-    CHECK(apart(field.actors().guests().player(2)->position, field.actors().guests().partner(other)->position, radius + 50.0F));
+    CHECK(apart(field.actors().guests().player(2)->position,
+                field.actors().guests().partner(other)->position, radius + 50.0F));
   }
   spreadOut();
   CHECK(field.actors().guests().remove(3));
-  CHECK_FALSE(field.actors().guests().add(3, at(field.actors().guests().player(1)->position.x, field.actors().guests().player(1)->position.z)));
+  CHECK_FALSE(field.actors().guests().add(3, at(field.actors().guests().player(1)->position.x,
+                                                field.actors().guests().player(1)->position.z)));
 }
 
 TEST_CASE_FIXTURE(GuestField,
                   "a driven guest stands where its owner says, not where its input walks it") {
   CHECK_FALSE(field.actors().guests().drive(3, CharacterState{}));
 
-  CHECK(field.actors().guests().drive(GuestPlayerId, CharacterState{.position = {700.0F, 0.0F, -300.0F},
-                                                        .yaw = Pi / 2.0F,
-                                                        .motion = Motion::Run}));
+  CHECK(field.actors().guests().drive(GuestPlayerId,
+                                      CharacterState{.position = {700.0F, 0.0F, -300.0F},
+                                                     .yaw = Pi / 2.0F,
+                                                     .motion = Motion::Run}));
   CHECK(field.actors().guests().setInput(GuestPlayerId, {.stick = {-1.0F, 0.0F}, .run = true}));
   run(field, 0.5F);
   auto guest = field.actors().guests().player(GuestPlayerId);
@@ -170,7 +175,8 @@ TEST_CASE("the guest follows its own click-to-move path") {
   field.enterMapAt(roomMap("room"), at(-1000.0F, 0.0F));
   REQUIRE(field.actors().guests().add(GuestPlayerId, at(0.0F, 0.0F)));
 
-  CHECK(field.actors().guests().setInput(GuestPlayerId, {.run = true, .moveTarget = glm::vec3{500.0F, 0.0F, 0.0F}}));
+  CHECK(field.actors().guests().setInput(
+      GuestPlayerId, {.run = true, .moveTarget = glm::vec3{500.0F, 0.0F, 0.0F}}));
   run(field, 2.0F);
 
   const auto guest = field.actors().guests().player(GuestPlayerId);
@@ -236,7 +242,8 @@ TEST_CASE("a partner left on another player's body walks off it to its own playe
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, -Pi / 2.0F));
   REQUIRE(field.actors().guests().add(GuestPlayerId, at(-600.0F, 600.0F)));
-  REQUIRE(field.actors().guests().drive(GuestPlayerId, CharacterState{.position = {-1200.0F, 0.0F, 0.0F}}));
+  REQUIRE(field.actors().guests().drive(GuestPlayerId,
+                                        CharacterState{.position = {-1200.0F, 0.0F, 0.0F}}));
   scene::place(world.registry().get<scene::Transform>(field.actors().partner().entity()),
                {-1200.0F, 0.0F, 0.0F}, Pi / 2.0F);
 
@@ -318,7 +325,8 @@ TEST_CASE("a guest's held partner stands where its owner says and plays its owne
   run(field, 2.0F);
   const auto back = field.actors().guests().partner(GuestPlayerId);
   REQUIRE(back.has_value());
-  CHECK(glm::distance(back->position, field.actors().guests().player(GuestPlayerId)->position) < 400.0F);
+  CHECK(glm::distance(back->position, field.actors().guests().player(GuestPlayerId)->position) <
+        400.0F);
 }
 
 TEST_CASE("a co-op placement on the same map brings the partner next to the player") {
@@ -350,7 +358,8 @@ TEST_CASE("«Go to» stands the player beside the one it goes to, on that one's 
     Field field{world, originalRules()};
     field.enterMapAt(map, at(-1500.0F, 0.0F));
     REQUIRE(field.actors().guests().add(GuestPlayerId, at(target.x, target.z, yaw)));
-    const assets::SpawnPoint spot = field.actors().spacing().spotBeside(at(target.x, target.z, yaw));
+    const assets::SpawnPoint spot =
+        field.actors().spacing().spotBeside(at(target.x, target.z, yaw));
     const glm::vec2 apart{spot.position.x - target.x, spot.position.z - target.z};
     CHECK(std::max(std::abs(apart.x), std::abs(apart.y)) >= field.rules().player.radius * 2.0F);
     CHECK(glm::length(apart) < field.rules().player.radius * 4.0F);

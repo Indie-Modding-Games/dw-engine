@@ -23,7 +23,9 @@ public:
   void hold(bool held) { held_ = held; }
   [[nodiscard]] bool held() const { return held_; }
   // The last map change the filter kept closed, once; the player stayed.
-  [[nodiscard]] std::optional<MapChange> takeClosed() { return std::exchange(closed_, std::nullopt); }
+  [[nodiscard]] std::optional<MapChange> takeClosed() {
+    return std::exchange(closed_, std::nullopt);
+  }
   // Whether `change` may happen now; a closed one is remembered for this tick.
   bool open(const MapChange& change);
   // Whether a map change was kept closed since the last check of the cells.

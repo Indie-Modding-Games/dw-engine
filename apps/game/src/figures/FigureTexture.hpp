@@ -20,9 +20,8 @@ enum class FigureTarget : std::uint8_t { Fixed, Screen };
 // light (partner_portrait.cpp), with the one model it shows.
 class FigureTexture {
 public:
-  static core::Result<std::unique_ptr<FigureTexture>> create(render::Renderer& renderer,
-                                                             rhi::Extent extent,
-                                                             FigureTarget target);
+  static core::Result<std::unique_ptr<FigureTexture>>
+  create(render::Renderer& renderer, rhi::Extent extent, FigureTarget target);
   FigureTexture(const FigureTexture&) = delete;
   FigureTexture& operator=(const FigureTexture&) = delete;
   FigureTexture(FigureTexture&&) = delete;

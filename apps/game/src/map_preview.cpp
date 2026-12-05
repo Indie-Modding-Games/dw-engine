@@ -108,8 +108,8 @@ core::Result<void> MapPreview::show(std::size_t mapIndex, std::optional<glm::vec
       "map preview: {} ({}x{} background, {} variants, {} sprite textures, {} depth-layer instances), "
       "focus ({}, {}); loaded in {:.2f} ms, setMap {:.2f} ms",
       mapId, images.background.width, images.background.height, images.backgroundPalettes.size(),
-      images.sprites.textures.size(), map_->layers().instanceCount(), marker_.focus.x, marker_.focus.z,
-      Milliseconds{loaded - start}.count(), Milliseconds{set - loaded}.count());
+      images.sprites.textures.size(), map_->layers().instanceCount(), marker_.focus.x,
+      marker_.focus.z, Milliseconds{loaded - start}.count(), Milliseconds{set - loaded}.count());
   mapIndex_ = mapIndex;
   scene_ = std::move(*scene);
   fixedTime_ = fixedTime;
@@ -152,8 +152,9 @@ void MapPreview::tick(const input::InputState& input, double seconds) {
   } else if (marker_.target) {
     const glm::vec3 toTarget = *marker_.target - marker_.focus;
     const float distance = glm::length(toTarget);
-    marker_.focus = distance <= std::max(step, ArrivalDistance) ? *marker_.target
-                                                         : marker_.focus + (toTarget / distance * step);
+    marker_.focus = distance <= std::max(step, ArrivalDistance)
+                        ? *marker_.target
+                        : marker_.focus + (toTarget / distance * step);
     marker_.focus = clampToGround(marker_.focus);
     if (marker_.focus == *marker_.target) {
       marker_.target.reset();

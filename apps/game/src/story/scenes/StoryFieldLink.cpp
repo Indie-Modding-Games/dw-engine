@@ -51,10 +51,10 @@ StoryFieldLink::~StoryFieldLink() {
 void StoryFieldLink::afterFieldTick() {
   if (const auto closed = scene_->field().triggers().exits().takeClosed()) {
     core::logInfo("[port:story-lock] stage {} keeps the exit of {} (cell {}) to {} exit {} closed",
-                  story_->lock().stage(), scene_->field().terrain().mapId(), closed->trigger, closed->map,
-                  closed->exit);
-    lock_.coopNoticed =
-        story_->lock().exitOpen(scene_->field().terrain().mapId(), closed->map) && coopClosed(closed->map);
+                  story_->lock().stage(), scene_->field().terrain().mapId(), closed->trigger,
+                  closed->map, closed->exit);
+    lock_.coopNoticed = story_->lock().exitOpen(scene_->field().terrain().mapId(), closed->map) &&
+                        coopClosed(closed->map);
     lock_.noticed = true;
   }
   // A confirm cell the story lock keeps closed is not kept for the next frame either.
@@ -72,7 +72,8 @@ std::vector<std::int32_t> StoryFieldLink::openCellSections() {
   std::vector<std::int32_t> open;
   std::vector<std::int32_t> closed;
   if (lock_.stalledCell) {
-    if (assets::collisionCellAt(scene_->field().actors().host().state().position) == *lock_.stalledCell) {
+    if (assets::collisionCellAt(scene_->field().actors().host().state().position) ==
+        *lock_.stalledCell) {
       return open;
     }
     lock_.stalledCell.reset();
@@ -131,7 +132,8 @@ void StoryFieldLink::afterMapChange() {
                      scene_->field().terrain().mapId());
     }
   }
-  scene_->field().triggers().exploration().setStoryCells(map_.number.has_value() && story_->scriptsMap(*map_.number));
+  scene_->field().triggers().exploration().setStoryCells(map_.number.has_value() &&
+                                                         story_->scriptsMap(*map_.number));
   publishLockNotice();
 }
 
@@ -174,7 +176,8 @@ bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool sho
     scene_->field().transition().releaseShade();
     return false;
   }
-  scene_->field().transition().startScriptedMapChange({.map = entry->id, .exit = exit, .trigger = 0}, showName);
+  scene_->field().transition().startScriptedMapChange(
+      {.map = entry->id, .exit = exit, .trigger = 0}, showName);
   return true;
 }
 

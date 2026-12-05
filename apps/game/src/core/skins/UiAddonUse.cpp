@@ -31,8 +31,7 @@ void UiAddonNotice::add(std::string reason) {
   problem += (problem.empty() ? "" : " ") + std::move(reason);
 }
 
-UiAddonUse::UiAddonUse(ui::Ui& ui, std::vector<ui::FoundUiAddon> found,
-                       modules::LoadReport* report)
+UiAddonUse::UiAddonUse(ui::Ui& ui, std::vector<ui::FoundUiAddon> found, modules::LoadReport* report)
     : ui_{&ui}, report_{report} {
   catalog_.offered.emplace_back(ui::DefaultUiId);
   for (ui::FoundUiAddon& addon : found) {

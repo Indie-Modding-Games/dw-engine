@@ -2,9 +2,9 @@
 
 #include <FieldBodies.hpp>
 #include <FieldHolds.hpp>
-#include <StageCamera.hpp>
 #include <MapObjects.hpp>
 #include <ScriptActors.hpp>
+#include <StageCamera.hpp>
 
 namespace dwe::game::field {
 

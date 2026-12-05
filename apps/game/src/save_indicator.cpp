@@ -187,7 +187,8 @@ void IndicatorDocument::showText(std::string_view key) {
 
 bool IndicatorDocument::place() {
   // The last frame's layout, with the lift it was laid out with taken back off: the corner.
-  const std::optional<ui::Ui::Rect> rect = ui_->elementRect(SaveIndicatorDocument, IndicatorElement);
+  const std::optional<ui::Ui::Rect> rect =
+      ui_->elementRect(SaveIndicatorDocument, IndicatorElement);
   if (!rect) {
     placed_ = false;
     return false;

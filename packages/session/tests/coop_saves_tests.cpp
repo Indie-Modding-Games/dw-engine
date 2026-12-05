@@ -55,8 +55,10 @@ public:
   // The guest joins: its body beside the host and its partner behind it, as the app adds them
   // (FieldScene::addCoopGuest).
   void addGuest() {
-    REQUIRE(field_.actors().guests().add(GuestPlayerId, {.position = {600.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
-    REQUIRE(field_.actors().guests().addPartner(GuestPlayerId, std::string{GuestPartnerModel}, 120.0F));
+    REQUIRE(field_.actors().guests().add(GuestPlayerId,
+                                         {.position = {600.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
+    REQUIRE(
+        field_.actors().guests().addPartner(GuestPlayerId, std::string{GuestPartnerModel}, 120.0F));
   }
 
   // The game loop's ticks; the guest, if any, runs about meanwhile.

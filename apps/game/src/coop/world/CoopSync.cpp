@@ -29,8 +29,8 @@ game::coop::SyncHeld heldOf(game::coop::PlayerId id, const std::string& mapId,
 
 std::vector<game::coop::SyncHeld> coopSyncAuthority(const game::field::Field& field,
                                                     const game::coop::WorldAuthority* authority) {
-  std::vector<game::coop::SyncHeld> players{
-      heldOf(game::coop::HostPlayerId, field.terrain().mapId(), field.actors().host().state().position)};
+  std::vector<game::coop::SyncHeld> players{heldOf(
+      game::coop::HostPlayerId, field.terrain().mapId(), field.actors().host().state().position)};
   for (game::coop::PlayerId id = game::coop::GuestPlayerId; game::coop::validPlayer(id); ++id) {
     const auto guest = field.actors().guests().player(id);
     if (!guest) {
@@ -52,11 +52,12 @@ game::coop::SyncReport coopSyncReport(const game::field::Field& field,
                                       game::coop::PlayerId self,
                                       const game::coop::SequenceWatch& snapshots,
                                       std::uint32_t sequence) {
-  game::coop::SyncReport report{.sequence = sequence,
-                                .snapshotTick = snapshots.newest().value_or(0),
-                                .snapshotsLost = snapshots.lost(),
-                                .snapshotsLate = snapshots.late(),
-                                .players = {heldOf(self, field.terrain().mapId(), field.actors().host().state().position)}};
+  game::coop::SyncReport report{
+      .sequence = sequence,
+      .snapshotTick = snapshots.newest().value_or(0),
+      .snapshotsLost = snapshots.lost(),
+      .snapshotsLate = snapshots.late(),
+      .players = {heldOf(self, field.terrain().mapId(), field.actors().host().state().position)}};
   if (presented != nullptr) {
     for (const PresentedCoopEntity& entity : presented->entities) {
       if (entity.role == game::coop::EntityRole::Player && entity.owner != self &&

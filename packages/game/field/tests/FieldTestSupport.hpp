@@ -131,11 +131,13 @@ inline float partnerRunRange(const Field& field) {
 
 // The yaw that faces the partner to the player.
 inline float yawToPlayer(const Field& field) {
-  return assets::yawOfDirection(field.actors().host().state().position - field.actors().partner().state().position);
+  return assets::yawOfDirection(field.actors().host().state().position -
+                                field.actors().partner().state().position);
 }
 
 inline float partnerDistance(const Field& field) {
-  const glm::vec3 delta = field.actors().partner().state().position - field.actors().host().state().position;
+  const glm::vec3 delta =
+      field.actors().partner().state().position - field.actors().host().state().position;
   return std::hypot(delta.x, delta.z);
 }
 
@@ -222,7 +224,8 @@ inline std::vector<TriggerStep> tickSteps(Field& field, int frames) {
   std::vector<TriggerStep> steps;
   for (int i = 0; i < frames; ++i) {
     field.tick(Tick);
-    steps.insert(steps.end(), field.triggers().events().triggerSteps().begin(), field.triggers().events().triggerSteps().end());
+    steps.insert(steps.end(), field.triggers().events().triggerSteps().begin(),
+                 field.triggers().events().triggerSteps().end());
   }
   return steps;
 }

@@ -122,8 +122,8 @@ void FreeExploration::choose(std::optional<std::size_t> place) {
     if (warpViaOf(value, field_->rules().triggers) == WarpVia::Step &&
         !std::ranges::contains(stayed_, value)) {
       stayed_.push_back(value);
-      core::logInfo("{}", core::formatMessage(messages::ExplorationStayed,
-                                              field_->terrain().mapId(), value));
+      core::logInfo(
+          "{}", core::formatMessage(messages::ExplorationStayed, field_->terrain().mapId(), value));
     }
     return;
   }

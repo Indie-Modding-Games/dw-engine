@@ -48,11 +48,6 @@ constexpr std::int32_t OrbitHeightTo = 0x32;
 
 } // namespace
 
-
-
-
-
-
 BossArrivalCues BossArrival::startBuildup() {
   core::logDebug("[port:story] EAB_startBuildup (eab.c:649): the boss leaves the map, the charge "
                  "starts");
@@ -183,10 +178,5 @@ void BossArrival::orbitAt(std::int32_t frame) {
       .distance = effectLerp(OrbitDistanceFrom, OrbitDistanceTo, RiseFrame, SettleFrame, frame),
       .height = effectLerp(OrbitHeightFrom, OrbitHeightTo, RiseFrame, SettleFrame, frame)};
 }
-
-
-
-
-
 
 } // namespace dwe::game::field

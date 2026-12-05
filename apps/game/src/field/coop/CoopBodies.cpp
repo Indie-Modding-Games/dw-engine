@@ -67,7 +67,7 @@ core::Result<void> CoopBodies::addCoopGuest(game::field::PlayerId id,
   partner.shown = true;
   // It walks by its clips' root motion, as the host's partner does.
   return core_.field->actors().guests().addPartner(id, speciesModelOf(drawn), radius,
-                                 battleClipsOf(*partner.actor->model));
+                                                   battleClipsOf(*partner.actor->model));
 }
 
 void CoopBodies::removeCoopPlayer(game::field::PlayerId id) {

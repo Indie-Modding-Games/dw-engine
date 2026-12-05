@@ -432,8 +432,9 @@ bool FieldItemsAdapter::spawnItem(std::string_view mapId, std::int32_t originalI
     return true;
   }
   const std::optional<assets::ItemHandle> item = itemOf(originalItem);
-  return item && items_.ground().spawn(*placed(mapId, std::format("{},{}", cell.column, cell.row), *item),
-                              cell, height);
+  return item &&
+         items_.ground().spawn(*placed(mapId, std::format("{},{}", cell.column, cell.row), *item),
+                               cell, height);
 }
 
 bool FieldItemsAdapter::dropItem(std::string_view mapId, std::string_view item, glm::vec3 position,
@@ -462,10 +463,10 @@ bool FieldItemsAdapter::spawnChest(std::string_view mapId, std::int32_t original
       placed(mapId, std::format("chest{}", trigger), *original);
   const bool taken = story_->state().trigger(trigger).value_or(false);
   return items_.chests().spawn({.item = *item,
-                            .position = position,
-                            .rotation = rotation,
-                            .trigger = trigger,
-                            .taken = taken});
+                                .position = position,
+                                .rotation = rotation,
+                                .trigger = trigger,
+                                .taken = taken});
 }
 
 TakeOutcome FieldItemsAdapter::pickUp(std::size_t slot) {

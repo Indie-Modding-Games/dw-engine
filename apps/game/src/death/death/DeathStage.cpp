@@ -90,8 +90,8 @@ void DeathStage::showIris(std::int32_t end, std::int32_t frame) {
   const ScenePrimFrame prims{
       .view = map.view(), .projection = map.projection(), .pixelScale = map.scale()};
   const float height = partnerHeight();
-  const glm::vec3 middle =
-      scene.field().actors().partner().state().position + glm::vec3{0.0F, height * PartnerMiddle, 0.0F};
+  const glm::vec3 middle = scene.field().actors().partner().state().position +
+                           glm::vec3{0.0F, height * PartnerMiddle, 0.0F};
   const float depth = prims.depth(middle);
   if (depth <= 0.0F) {
     return;

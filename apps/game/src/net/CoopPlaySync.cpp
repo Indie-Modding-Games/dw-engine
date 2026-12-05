@@ -253,12 +253,13 @@ void CoopPlaySync::shareBattles(PlaySession* play) {
                                                                  game::coop::CoopRoam::Free
                                          ? &ctx_.state.hostWorld->freeRoam().engagements()
                                          : nullptr);
-  const bool roamShared = ctx_.state.guestWorld &&
-                          ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free &&
-                          ctx_.state.guestWorld->session().sharesMap(play->scene().field().terrain().mapId());
+  const bool roamShared =
+      ctx_.state.guestWorld && ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free &&
+      ctx_.state.guestWorld->session().sharesMap(play->scene().field().terrain().mapId());
   ctx_.battles.guest().setRoamShared(roamShared);
   play->battleScreen().options().setNpcsMirrored(
-      roamShared && !ctx_.state.guestWorld->session().leads(play->scene().field().terrain().mapId()));
+      roamShared &&
+      !ctx_.state.guestWorld->session().leads(play->scene().field().terrain().mapId()));
   ctx_.battles.host().setSessionLevel(
       ctx_.state.guestWorld && ctx_.lobby.options().coopDifficulty()
           ? std::optional{coopLevelOf(*ctx_.lobby.options().coopDifficulty())}
@@ -296,8 +297,9 @@ void CoopPlaySync::shareTrades(PlaySession* play) {
   std::vector<game::coop::TradePlace> tradeWorld;
   if (linked_ && ctx_.state.hostWorld) {
     const bool battling = play->battleScreen().active();
-    const std::string hostMap =
-        play->scene().field().transition().mapChangePending() ? std::string{} : play->scene().field().terrain().mapId();
+    const std::string hostMap = play->scene().field().transition().mapChangePending()
+                                    ? std::string{}
+                                    : play->scene().field().terrain().mapId();
     for (const game::coop::PlayerRecord& record : ctx_.state.hostWorld->authority().players()) {
       std::string map = record.id == game::coop::HostPlayerId ? hostMap
                         : record.pose                         ? record.pose->mapId

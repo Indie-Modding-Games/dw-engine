@@ -262,9 +262,9 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
   // player walks freely; the notice stops the field and the game time until it is confirmed.
   const game::field::Field& field = parts_.core.scene->field();
-  if (!field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F && !parts_.menus.gymScreen.active() &&
-      !field.stage().holds().heldByScript() && !parts_.core.game.systems.story->scriptRunning() &&
-      !parts_.field.fieldItemsScreen.active()) {
+  if (!field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F &&
+      !parts_.menus.gymScreen.active() && !field.stage().holds().heldByScript() &&
+      !parts_.core.game.systems.story->scriptRunning() && !parts_.field.fieldItemsScreen.active()) {
     parts_.field.awardScreen.tick();
   }
   if (parts_.field.awardScreen.holdsField(
@@ -294,7 +294,8 @@ game::field::FieldInput PlayTick::takeConfirm(const game::field::FieldInput& int
     parts_.flags.fieldTookConfirm = fieldIntent.confirm;
     fieldIntent.confirm = false;
   }
-  if (parts_.field.fieldCare != nullptr && !field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F &&
+  if (parts_.field.fieldCare != nullptr && !field.transition().mapChangePending() &&
+      field.transition().fadeLevel() == 0.0F &&
       parts_.field.fieldCare->tick(*parts_.core.scene, fieldIntent.confirm, TickSeconds,
                                    !field.stage().holds().heldByScript() &&
                                        !parts_.field.fieldItemsScreen.active() &&
@@ -337,7 +338,8 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
     }
     parts_.field.fieldNumbers->add(damage, feet);
   }
-  parts_.field.fieldNumbers->tick(TickSeconds, parts_.core.scene->field().actors().timing().smoothMotion());
+  parts_.field.fieldNumbers->tick(TickSeconds,
+                                  parts_.core.scene->field().actors().timing().smoothMotion());
   parts_.core.scene->finishTick();
   // map.c: changeMap clears the last load's dropped items and chests as a map loads, the same
   // map's too (a script's warp back onto it), before its head script spawns this load's: none of
@@ -345,7 +347,8 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
   // The rare items (the option rare_items) roll there too, at the height the player stands.
   parts_.core.game.systems.fieldItems->loadMap(
       parts_.core.scene->field().terrain().mapId(), parts_.core.scene->queries().mapSerial(),
-      parts_.core.scene->field().actors().host().state().position.y, parts_.core.game.session->random());
+      parts_.core.scene->field().actors().host().state().position.y,
+      parts_.core.game.session->random());
   // After the map change: the story lock's message, if something closed was asked for
   // (StoryLockNoticed).
   parts_.story.storyLink->afterMapChange();

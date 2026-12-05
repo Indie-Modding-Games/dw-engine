@@ -529,7 +529,8 @@ bool GameSession::savesHeld() const {
     return false;
   }
   const game::partner::Partner& partner = state_->partner;
-  return field->stage().holds().heldForCare() || (partner.alive() && partner.state().stats.currentHp == 0);
+  return field->stage().holds().heldForCare() ||
+         (partner.alive() && partner.state().stats.currentHp == 0);
 }
 
 void GameSession::followSaveHold(double realSeconds) {
@@ -562,8 +563,8 @@ void GameSession::advanceGameTime(double realSeconds) {
   // player: the world's clock runs on for the others while its partner stands (T7); a guest's
   // clock follows the world's through its own talk the same way.
   const bool shared = clockShare_ != ClockShare::Own;
-  const bool timeRuns =
-      state_->field == nullptr || state_->field->actors().timing().gameTimeRan() || (shared && courseHeld_);
+  const bool timeRuns = state_->field == nullptr ||
+                        state_->field->actors().timing().gameTimeRan() || (shared && courseHeld_);
   ruleset::ClockAdvance advance{};
   ruleset::ClockAdvance stood{};
   if (hostHeldByOwnScript()) {
@@ -621,8 +622,8 @@ bool GameSession::heldByOwnMapChange() const {
 
 bool GameSession::heldByOwnScript() const {
   const game::field::Field* field = state_->field;
-  return !courseHeld_ && field != nullptr && field->stage().holds().heldByScript() && !field->actors().timing().gameTimeRan() &&
-         !field->transition().mapChangePending();
+  return !courseHeld_ && field != nullptr && field->stage().holds().heldByScript() &&
+         !field->actors().timing().gameTimeRan() && !field->transition().mapChangePending();
 }
 
 void GameSession::runWorldPastHeldPlayer(double realSeconds) {
@@ -829,8 +830,9 @@ void GameSession::holdForCourse(bool held) {
 bool GameSession::playerFree() const {
   const game::field::Field* field = state_->field;
   return field == nullptr ||
-         (field->actors().timing().gameTimeRan() && !field->transition().mapChangePending() && !field->stage().holds().heldByScript() &&
-          !field->stage().holds().heldForCare() && field->stage().holds().heldForItem() == game::field::ItemHold::None);
+         (field->actors().timing().gameTimeRan() && !field->transition().mapChangePending() &&
+          !field->stage().holds().heldByScript() && !field->stage().holds().heldForCare() &&
+          field->stage().holds().heldForItem() == game::field::ItemHold::None);
 }
 
 game::partner::CareContext GameSession::careContext() const {
@@ -843,9 +845,9 @@ game::partner::CareContext GameSession::careContext() const {
   return {.tamerIdle = playerFree(),
           .scriptIdle = !scriptRunning_,
           .area = area_,
-          .partnerNormal =
-              field == nullptr ||
-              (!field->stage().holds().heldForCare() && field->stage().holds().heldForItem() != game::field::ItemHold::Chest),
+          .partnerNormal = field == nullptr ||
+                           (!field->stage().holds().heldForCare() &&
+                            field->stage().holds().heldForItem() != game::field::ItemHold::Chest),
           .fieldScenes = field != nullptr};
 }
 
@@ -939,7 +941,8 @@ void GameSession::followMap() {
     return;
   }
   const bool changed = !lastMap_.empty();
-  const std::string previous = std::exchange(lastMap_, std::string{state_->field->terrain().mapId()});
+  const std::string previous =
+      std::exchange(lastMap_, std::string{state_->field->terrain().mapId()});
   if (sound_) {
     sound_->enterMap(lastMap_);
   }
