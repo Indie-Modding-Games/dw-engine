@@ -11,13 +11,6 @@ namespace {
 
 constexpr float YawUnitsToRadians = 6.2831853071795864769F / 65536.0F;
 
-std::string clipped(std::string text) {
-  if (text.size() > MaxRosterText) {
-    text.resize(MaxRosterText);
-  }
-  return text;
-}
-
 double groundDistance(const PlayerPose& a, const PlayerPose& b) {
   const double dx = static_cast<double>(a.x) - static_cast<double>(b.x);
   const double dz = static_cast<double>(a.z) - static_cast<double>(b.z);
@@ -83,114 +76,16 @@ std::string_view stateVerdictName(StateVerdict verdict) {
 }
 
 WorldAuthority::WorldAuthority(std::string hostName, std::string hostPartner, AuthorityRules rules)
-    : rules_{rules} {
-  PlayerRecord host;
-  host.id = HostPlayerId;
-  host.name = clipped(std::move(hostName));
-  host.partnerSpecies = clipped(std::move(hostPartner));
-  players_.push_back(std::move(host));
-}
-
-std::optional<PlayerId> WorldAuthority::join(std::string name, std::string partnerSpecies,
-                                             net::Millis now, std::optional<PlayerId> as) {
-  if (as && (!validGuest(*as) || find(*as) != nullptr)) {
-    return std::nullopt;
-  }
-  for (PlayerId id = as.value_or(GuestPlayerId); validPlayer(id); ++id) {
-    if (find(id) != nullptr) {
-      continue;
-    }
-    PlayerRecord guest;
-    guest.id = id;
-    guest.name = clipped(std::move(name));
-    guest.partnerSpecies = clipped(std::move(partnerSpecies));
-    guest.heardAt = now;
-    guest.acceptedAt = now;
-    players_.push_back(std::move(guest));
-    std::ranges::sort(players_, {}, &PlayerRecord::id);
-    ++revision_;
-    return id;
-  }
-  return std::nullopt;
-}
-
-bool WorldAuthority::leave(PlayerId id) {
-  if (id == HostPlayerId) {
-    return false;
-  }
-  const auto removed = std::erase_if(players_, [id](const PlayerRecord& r) { return r.id == id; });
-  if (removed > 0) {
-    ++revision_;
-  }
-  return removed > 0;
-}
-
-void WorldAuthority::setPartner(PlayerId id, std::string partnerSpecies) {
-  PlayerRecord* player = record(id);
-  partnerSpecies = clipped(std::move(partnerSpecies));
-  if (player != nullptr && player->partnerSpecies != partnerSpecies) {
-    player->partnerSpecies = std::move(partnerSpecies);
-    ++revision_;
-  }
-}
-
-void WorldAuthority::setFighting(PlayerId id, bool fighting) {
-  PlayerRecord* player = record(id);
-  if (player != nullptr && player->fighting != fighting) {
-    player->fighting = fighting;
-    ++revision_;
-  }
-}
-
-void WorldAuthority::setLead(PlayerId id, bool lead) {
-  PlayerRecord* player = record(id);
-  if (player != nullptr && player->lead != lead) {
-    player->lead = lead;
-    ++revision_;
-  }
-}
-
-const PlayerRecord* WorldAuthority::find(PlayerId id) const {
-  const auto found = std::ranges::find(players_, id, &PlayerRecord::id);
-  return found != players_.end() ? &*found : nullptr;
-}
-
-PlayerRecord* WorldAuthority::record(PlayerId id) {
-  const auto found = std::ranges::find(players_, id, &PlayerRecord::id);
-  return found != players_.end() ? &*found : nullptr;
-}
-
-Roster WorldAuthority::roster() const {
-  Roster roster{.revision = revision_, .players = {}};
-  for (const PlayerRecord& player : players_) {
-    roster.players.push_back({.id = player.id,
-                              .name = player.name,
-                              .partnerSpecies = player.partnerSpecies,
-                              .mapId = player.pose ? player.pose->mapId : std::string{},
-                              .fighting = player.fighting,
-                              .lead = player.lead});
-  }
-  return roster;
-}
+    : PlayerRegistry{std::move(hostName), std::move(hostPartner)}, rules_{rules} {}
 
 void WorldAuthority::setWorldMap(std::string mapId) {
   worldMap_ = std::move(mapId);
 }
 
-std::vector<PlayerId> WorldAuthority::playersOn(std::string_view mapId) const {
-  std::vector<PlayerId> present;
-  for (const PlayerRecord& player : players_) {
-    if (player.pose && player.pose->mapId == mapId) {
-      present.push_back(player.id);
-    }
-  }
-  return present;
-}
-
 void WorldAuthority::setHostPose(PlayerPose pose, net::Millis now) {
   PlayerRecord& host = *record(HostPlayerId);
   if (!host.pose || host.pose->mapId != pose.mapId) {
-    ++revision_;
+    touch();
   }
   host.pose = std::move(pose);
   host.heardAt = now;
@@ -228,31 +123,34 @@ StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net
     return refuse(StateVerdict::WrongMap);
   }
   if (!player->pose || player->pose->mapId != pose.mapId) {
-    ++revision_;
+    touch();
   }
-  if (player->pose && player->pose->mapId == pose.mapId) {
-    // The time the owner had to move: its ticks since the newest state taken (the first state of an
-    // epoch is measured from where the host put it, with the real time since then), never more
-    // than the real time plus a little.
-    const double real =
-        static_cast<double>((now - player->acceptedAt).count() + rules_.clockSlack.count()) /
-        1000.0;
-    double seconds = real;
-    if (player->sequence) {
-      const std::uint32_t ticks = state.sequence - *player->sequence;
-      seconds = std::min(real, static_cast<double>(ticks) / rules_.ticksPerSecond);
-    }
-    const double reach = (static_cast<double>(rules_.maxSpeed) * std::max(seconds, 0.0)) +
-                         static_cast<double>(rules_.slack);
-    if (groundDistance(*player->pose, pose) > reach) {
-      return refuse(StateVerdict::TooFar);
-    }
+  if (player->pose && player->pose->mapId == pose.mapId &&
+      !withinReach(*player, pose, state.sequence, now)) {
+    return refuse(StateVerdict::TooFar);
   }
   player->sequence = state.sequence;
   player->pose = std::move(pose);
   player->acceptedAt = now;
   player->refusedInRow = 0;
   return StateVerdict::Accepted;
+}
+
+bool WorldAuthority::withinReach(const PlayerRecord& player, const PlayerPose& pose,
+                                 std::uint32_t sequence, net::Millis now) const {
+  // The time the owner had to move: its ticks since the newest state taken (the first state of an
+  // epoch is measured from where the host put it, with the real time since then), never more than
+  // the real time plus a little.
+  const double real =
+      static_cast<double>((now - player.acceptedAt).count() + rules_.clockSlack.count()) / 1000.0;
+  double seconds = real;
+  if (player.sequence) {
+    const std::uint32_t ticks = sequence - *player.sequence;
+    seconds = std::min(real, static_cast<double>(ticks) / rules_.ticksPerSecond);
+  }
+  const double reach = (static_cast<double>(rules_.maxSpeed) * std::max(seconds, 0.0)) +
+                       static_cast<double>(rules_.slack);
+  return groundDistance(*player.pose, pose) <= reach;
 }
 
 std::optional<PlayerCorrection> WorldAuthority::relocate(PlayerId id, PlayerPose pose,
@@ -264,7 +162,7 @@ std::optional<PlayerCorrection> WorldAuthority::relocate(PlayerId id, PlayerPose
   ++player->epoch;
   player->sequence.reset();
   if (!player->pose || player->pose->mapId != pose.mapId) {
-    ++revision_;
+    touch();
   }
   player->pose = std::move(pose);
   player->refusedInRow = 0;
@@ -279,22 +177,6 @@ std::optional<PlayerCorrection> WorldAuthority::correctionDue(PlayerId id) {
   }
   PlayerPose pose = *player->pose;
   return relocate(id, std::move(pose));
-}
-
-std::vector<PlayerId> WorldAuthority::silent(net::Millis now, net::Millis limit) const {
-  std::vector<PlayerId> quiet;
-  for (const PlayerRecord& player : players_) {
-    if (player.id != HostPlayerId && now - player.heardAt >= limit) {
-      quiet.push_back(player.id);
-    }
-  }
-  return quiet;
-}
-
-void WorldAuthority::heard(PlayerId id, net::Millis now) {
-  if (PlayerRecord* player = record(id)) {
-    player->heardAt = now;
-  }
 }
 
 net::Millis PoseTrack::playhead(net::Millis now) const {

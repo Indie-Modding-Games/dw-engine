@@ -497,8 +497,8 @@ guardado de un jugador y se carga en el lugar del anfitrión; la nota de la vuel
 `apps/game/tests/coop_guest_profile_tests.cpp` (la copia del invitado no nombra ranura),
 `apps/game/tests/coop_guest_return_tests.cpp` (qué vuelve y qué nunca, otra partida o un compañero fuera de rango no se
 tocan, cuándo se escribe, las copias de seguridad, una vuelta al puesto que trae el guardado que se llevó),
-`packages/game/coop/tests/battle_tests.cpp` (botín fuera de rango) y `apps/game/tests/app_flow_tests.cpp` (la partida del
-invitado nunca se guarda en una ranura; solo las partidas de la sala son cooperativas).
+`packages/game/coop/tests/BattleMessageTests.cpp` (botín fuera de rango) y `apps/game/tests/app_flow_tests.cpp` (la
+partida del invitado nunca se guarda en una ranura; solo las partidas de la sala son cooperativas).
 
 ### 5.7 Mundo compartido: autoridad, jugadores y mapas
 
@@ -1101,7 +1101,8 @@ copia que corre él mismo).
 
 Pruebas: `packages/game/coop/tests/trade_tests.cpp` (el flujo entero, marcas de listo y revisiones viejas, rechazos,
 ocupado, lejos, bolsas llenas, objetos que faltan o no se pueden dar, un cambio fallido revertido, jugadores que se van
-antes y después del commit, cuatro jugadores en dos intercambios, mensajes ajenos y el códec),
+antes y después del commit, cuatro jugadores en dos intercambios y mensajes ajenos),
+`packages/game/coop/tests/TradeMessageTests.cpp` (el códec y las direcciones),
 `packages/game/inventory/tests/bag_tests.cpp` (el cambio) y `apps/game/tests/coop_trades_tests.cpp`.
 
 ## 7. Fases

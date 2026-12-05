@@ -1,6 +1,7 @@
 #pragma once
 
 #include <BattleState.hpp>
+#include <FighterParticles.hpp>
 #include <RulesetRandom.hpp>
 
 #include <array>
@@ -51,14 +52,11 @@ public:
   // block (BTL_tickAttackHits).
   enum class Spark : std::uint8_t { Plain = 0, Hit = 1, Block = 2 };
 
-  // The original's pools: PARTICLE_FX_DATA, ENTITY_PARTICLE_FX_DATA and CLOUD_FX_DATA.
+  // The original's pools: PARTICLE_FX_DATA and ENTITY_PARTICLE_FX_DATA.
   static constexpr std::size_t SparkSlots = 4;
-  static constexpr std::size_t FighterParticleSlots = 20;
-  static constexpr std::size_t CloudSlots = 0x3C;
+  static constexpr std::size_t FighterParticleSlots = FighterParticles::Slots;
   // The kinds of spark with a colour (createParticleFX's `kind`, a technique's `special`).
   static constexpr std::int32_t SparkKinds = 7;
-  // ENTITY_PARTICLE_FX_MODES: the looks a fighter particle takes.
-  static constexpr std::int32_t FighterParticleLooks = 9;
 
   // A point in the original's axes and units (y down, z the other way from the world's).
   using Vec3 = std::array<std::int32_t, 3>;
@@ -75,15 +73,7 @@ public:
     std::int32_t endFrame = 0;
     std::array<std::array<std::int32_t, 3>, 4> spread{};
   };
-  // A particle on a fighter's node (efe.c: EntityParticleFX): it moves to another node every
-  // 4th frame and takes another look (ENTITY_PARTICLE_FX_MODES) then; its picture steps with the
-  // timer.
-  struct FighterParticle {
-    FighterId fighter = 0;
-    std::int32_t timer = 0;
-    std::int32_t node = 0;
-    std::int32_t look = 0;
-  };
+  using FighterParticle = FighterParticles::Particle;
   // A cloud of dust (efe.c: CloudFXEntry): where it rose, in the original's axes, and its frame.
   struct Cloud {
     std::int32_t x = 0;
@@ -95,7 +85,9 @@ public:
 
   // The fighters' node counts (DIGIMON_DATA boneCount), by battle id: a fighter particle sits on
   // one of the nodes after the first.
-  void setNodeCounts(std::vector<std::int32_t> counts) { nodeCounts_ = std::move(counts); }
+  void setNodeCounts(std::vector<std::int32_t> counts) {
+    particles_.setNodeCounts(std::move(counts));
+  }
 
   // createParticleFX: with one of the 4 slots free, 8 draws (12 for a hit): the flashes' spreads
   // and sizes. A `kind` outside the 7 colours (a technique whose `special` is no colour) rolls
@@ -122,35 +114,20 @@ public:
 
   [[nodiscard]] std::span<const std::optional<SparkFx>> sparkSlots() const { return sparks_; }
   [[nodiscard]] std::span<const std::optional<FighterParticle>> fighterParticleSlots() const {
-    return fighterParticles_;
+    return particles_.slots();
   }
   [[nodiscard]] const std::vector<Cloud>& clouds() const { return clouds_; }
   // How many sparks and fighter particles are alive.
   [[nodiscard]] std::size_t sparks() const;
-  [[nodiscard]] std::size_t fighterParticles() const;
+  [[nodiscard]] std::size_t fighterParticles() const { return particles_.count(); }
   [[nodiscard]] bool empty() const {
     return sparks() == 0 && fighterParticles() == 0 && clouds_.empty();
   }
 
 private:
-  void tickSpark(ruleset::Random& random, std::span<const Fighter> fighters,
-                 std::optional<SparkFx>& slot);
-  // addEntityParticleFX: a particle on a node of the fighter, one draw for the node; the slot it
-  // took, none when all 20 are taken (then nothing is drawn).
-  std::optional<FighterParticle>* addFighterParticle(ruleset::Random& random, FighterId fighter,
-                                                     std::int32_t timer);
-  // tickEntityParticleFX: one frame of a particle.
-  void tickFighterParticle(ruleset::Random& random, std::optional<FighterParticle>& slot) const;
-  // createCloudFX: at most 60.
-  void addCloud(std::int32_t x, std::int32_t z);
-  // rand() % (boneCount - 1) + 1: the original's node roll.
-  [[nodiscard]] std::int32_t rollNode(ruleset::Random& random, FighterId fighter) const;
-
   ruleset::Random ownRolls_;
-  std::vector<std::int32_t> nodeCounts_;
   std::array<std::optional<SparkFx>, SparkSlots> sparks_;
-  // Every slot starts free, as efe.c: initializeEntityParticleFX leaves them (timer -1).
-  std::array<std::optional<FighterParticle>, FighterParticleSlots> fighterParticles_;
+  FighterParticles particles_;
   std::vector<Cloud> clouds_;
 };
 

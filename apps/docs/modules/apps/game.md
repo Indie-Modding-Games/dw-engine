@@ -2649,7 +2649,7 @@ bag throws from its own bag. The `coop_battle` document is only the end box the 
 (`BattleScreen::fighterOf`), the battle screen shows the other's card (`battle.allies`) and the ally's result goes back
 in the spoils (`BattleScreen::takeAllyResults`); `BattleAdapter::finishVisitor` keeps the bits and drops in the host's world, and the partner's part goes
 back as `BattleSpoils`, which the guest's `BattleAdapter::finish` applies. The `extra` button orders the finisher for a
-player whose partner fights and cheers for a helper. Tests: `packages/game/coop/tests/battle_tests.cpp`,
+player whose partner fights and cheers for a helper. Tests: `packages/game/coop/tests/Battle*Tests.cpp`,
 `packages/session/tests/battle_adapter_tests.cpp`.
 
 **Item trades** ([multiplayer, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop/trades/CoopTrades.hpp`)

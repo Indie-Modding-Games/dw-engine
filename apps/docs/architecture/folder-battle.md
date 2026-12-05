@@ -82,7 +82,7 @@ results open. The numbers, foes' bars and shouts over the fighters move out of t
 ```text
 packages/game/battle/src/
 ├── core/        Battle, BattleContext, the BattleSystem interface and its factory (battle_systems.cpp)
-├── rules/       ruleset readers (rules_reader.cpp, folder_rules_reader.cpp), moves, boosted moves, co-op scaling
+├── rules/       ruleset readers (rules_reader.cpp, FighterRulesReader.cpp, AftermathRulesReader.cpp, ModeRulesReader.cpp, folder_rules_reader.cpp), moves, boosted moves, co-op scaling
 ├── mechanics/   what both systems share: decisions, actions, attacks, movement, status, animation, effects, player,
 │                strategies (the original AI, obedience and damage)
 ├── classic/     ClassicBattle: the command strip, the commanded partner and enemy AI, the original hit and block
@@ -120,7 +120,7 @@ packages/game/battle/src/
 | `Fighter` | `moveScalePercent` (100) for VEL's movement multiplier | None: only Folder sets it, and 100 skips the scaling |
 | `BattleState` | `folder` (optional) | None: empty in Classic; not part of the checksum then |
 | `BattleRules` | optional `folder` group | None: Classic never reads it |
-| `mechanics/actions/fighter_actions.cpp` (`beginAttack`) | A commanded fighter's MP payment asks `BattleSystem::commandedMpCost` | None: the default is the original's `partnerMpCost` |
+| `mechanics/actions/FighterAttacks.cpp` (`beginAttack`) | A commanded fighter's MP payment asks `BattleSystem::commandedMpCost` | None: the default is the original's `partnerMpCost` |
 | `mechanics/attacks/attack_hits.cpp` (`releaseAttack`, bystanders) | Whom an attack reaches and touches asks `BattleSystem::reached` and `touches` | None: the defaults return `reachedBy` and `foes` as before |
 | `Battle::partnerMoveCost` | In a Folder battle, the Folder cost | None: Classic keeps the original's |
 | `core/checksum.cpp` | Hashes the whole Folder state (queues, active order and target, rest, hold, break length, movement scale) | None: only when `folder` is present |

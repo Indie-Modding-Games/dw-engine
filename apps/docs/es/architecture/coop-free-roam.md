@@ -341,10 +341,10 @@ combate del guía reenviado por el anfitrión, el traspaso de las posiciones de 
 una vez a las suyas).
 
 Pruebas: `packages/game/coop/tests/map_lead_tests.cpp` (elección, relevo al salir y al caerse, mapa del anfitrión,
-combates en curso), `packages/game/coop/tests/battle_tests.cpp` (juicio en exploración libre),
+combates en curso), `packages/game/coop/tests/BattleRefereeTests.cpp` (juicio en exploración libre),
 `packages/game/coop/tests/protocol_tests.cpp` (los tres tipos, `RosterEntry.lead`, direcciones),
-`apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (reenvío de los NPC del guía, NPC quitados aun desde un invitado en
-combate, el suelo del guía reclamado por el otro invitado y por ambos a la vez, relevo, llegadas, mapa vacío; un
+`apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (reenvío de los NPC del guía, NPC quitados aun desde un invitado
+en combate, el suelo del guía reclamado por el otro invitado y por ambos a la vez, relevo, llegadas, mapa vacío; un
 invitado avisa solo de los enemigos que combatió y quita los que le avisan), `apps/game/tests/coop/world/` (el guía
 manda sus NPC solo si comparte mapa), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (reparto en anfitrión e
 invitado).
@@ -382,7 +382,7 @@ del guía a mitad de combate pasa el mapa al otro invitado, que deja el combate 
 anfitrión que viaja al mapa encuentra al enemigo salvaje donde lo tenía el guía.
 
 Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de `LeadBattle`, tipos internos erróneos,
-direcciones, unicidad del tipo), `packages/game/coop/tests/battle_tests.cpp` (el compañero del guía visto como del
+direcciones, unicidad del tipo), `packages/game/coop/tests/BattleRefereeTests.cpp` (el compañero del guía visto como del
 guía), `apps/game/tests/coop_lead_battles_tests.cpp` (el combate de un guía por el anfitrión hasta el otro invitado y
 su orden de vuelta, el relevo solo en juego libre, un guía perdido, el rechazo de una petición, invitados que se
 fueron), `apps/game/tests/coop/world/` (el ritmo de NPC del guía solo, el anfitrión que toma un mapa de su

@@ -59,7 +59,7 @@ std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack, bool
     damage = withDamageFloor(damage, against(0),
                              damageFloorPercent(difficulty, attacker.startStats, state.scripted));
   }
-  damage = std::max(damage * rules.damagePercent / Hundred, covered ? 0 : 1);
+  damage = std::max(damage * rules.damage.damagePercent / Hundred, covered ? 0 : 1);
   const DamageRules& classic = context.rules->damage;
   if (move.finisher && state.commanded(attack.attacker) &&
       state.finisher.charge > classic.finisherChargeDivisor) {
@@ -193,7 +193,7 @@ void tickDefense(BattleContext& context, FighterId id) {
   const FighterStats now = folderStats(context, id);
   const std::int32_t capacity = folder::barCapacity(rules, now.defense);
   own.defenseBar = std::min(own.defenseBar, capacity);
-  if (own.broken() || own.restFrames >= rules.barRestFrames) {
+  if (own.broken() || own.restFrames >= rules.bar.restFrames) {
     const std::int32_t drain =
         folder::barDrain(rules, capacity, fighter.stats.speed, fighter.stats.defense);
     own.defenseBar = std::max(own.defenseBar - drain, 0);

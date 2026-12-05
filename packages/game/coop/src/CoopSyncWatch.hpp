@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <CoopSyncDivergences.hpp>
 #include <PeerLink.hpp>
 
 #include <cstdint>
@@ -36,26 +37,20 @@ private:
   std::uint32_t repeats_ = 0;
 };
 
-struct SyncRules {
-  // How far (world units) a guest may hold a player from where the host has it: the snapshots play
-  // a little behind, so a running player is a few hundred units off without anything wrong.
-  float tolerance = 600.0F;
-  // A divergence that lasts this long is persistent: something is out of sync, not just late.
-  net::Millis persistAfter{2000};
-};
+// The monitor's events, one line each stamped with the host's time and world tick.
+class SyncEventLog {
+public:
+  void at(net::Millis now) { now_ = now; }
+  [[nodiscard]] net::Millis now() const { return now_; }
+  void atTick(std::uint32_t worldTick) { worldTick_ = worldTick; }
+  [[nodiscard]] std::uint32_t worldTick() const { return worldTick_; }
+  void note(std::string text);
+  [[nodiscard]] std::vector<std::string> take() { return std::exchange(events_, {}); }
 
-// One player a guest holds away from the host's authority: on another map (distance < 0), or
-// farther than the tolerance.
-struct SyncDivergence {
-  PlayerId guest = GuestPlayerId;
-  PlayerId player = HostPlayerId;
-  std::string heldMap;
-  std::string authorityMap;
-  float distance = -1.0F;
-  net::Millis since{0};
-  bool persistent = false;
-
-  friend bool operator==(const SyncDivergence&, const SyncDivergence&) = default;
+private:
+  net::Millis now_{0};
+  std::uint32_t worldTick_ = 0;
+  std::vector<std::string> events_;
 };
 
 // The host's side of the diagnostics: each player's authoritative place (the host's field) against
@@ -64,7 +59,7 @@ struct SyncDivergence {
 // never corrects anyone (the authority does that).
 class SyncMonitor {
 public:
-  explicit SyncMonitor(SyncRules rules = {}) : rules_{rules} {}
+  explicit SyncMonitor(SyncRules rules = {}) : divergences_{rules} {}
 
   // The host's view now: every player's authoritative place and the host's newest world tick.
   void authority(std::vector<SyncHeld> players, std::uint32_t worldTick, net::Millis now);
@@ -99,18 +94,14 @@ private:
     std::map<PlayerId, std::string> heldMaps;
   };
 
-  void compare(PlayerId guest, net::Millis now);
-  void note(std::string text);
+  void compare(PlayerId guest);
 
-  SyncRules rules_;
   bool trace_ = false;
-  net::Millis now_{0};
   std::vector<SyncHeld> authority_;
-  std::uint32_t worldTick_ = 0;
   std::map<PlayerId, std::string> maps_;
   std::map<PlayerId, Guest> guests_;
-  std::map<std::pair<PlayerId, PlayerId>, SyncDivergence> divergences_;
-  std::vector<std::string> events_;
+  SyncDivergences divergences_;
+  SyncEventLog events_;
 };
 
 } // namespace dwe::game::coop

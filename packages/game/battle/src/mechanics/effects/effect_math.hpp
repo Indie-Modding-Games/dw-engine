@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreOriginalMath.hpp>
-#include <EffectRunner.hpp>
+#include <EffectGeometry.hpp>
 
 #include <array>
 #include <cstdint>
@@ -53,6 +53,13 @@ using core::original::rsin;
 // round), held at the ends.
 [[nodiscard]] std::int32_t interpolateClamped(std::int32_t lo, std::int32_t hi, std::int32_t t,
                                               std::int32_t start, std::int32_t end);
+
+// The low byte of each channel: a CVECTOR from a colour of three int32.
+[[nodiscard]] Vector colorBytes(const Vector& color);
+[[nodiscard]] Vector sum(const Vector& a, const Vector& b);
+// The corners of an axis-aligned quad (setXYWH).
+[[nodiscard]] std::array<EffectScreenPoint, 4> rectangle(std::int32_t x, std::int32_t y,
+                                                         std::int32_t width, std::int32_t height);
 
 // effect_common.c: lerp, with its wrap-around.
 using core::original::lerp;

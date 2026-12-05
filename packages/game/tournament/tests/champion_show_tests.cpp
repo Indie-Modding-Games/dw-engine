@@ -6,12 +6,13 @@
 
 namespace {
 
+using dwe::game::tournament::ChampionFade;
 using dwe::game::tournament::ChampionShow;
 using dwe::game::tournament::ShowBody;
 
 constexpr ShowBody Body{.height = 300, .radius = 150};
 constexpr std::int32_t BeforeScene =
-    ChampionShow::FadeOutFrames + ChampionShow::SettleFrames + ChampionShow::FadeInFrames;
+    ChampionFade::FadeOutFrames + ChampionFade::SettleFrames + ChampionFade::FadeInFrames;
 
 ChampionShow inScene() {
   ChampionShow show{Body};
@@ -40,7 +41,7 @@ TEST_CASE("the champion's podium shows behind a fade to black and back") {
   CHECK(show.view().projection == 0x200);
   CHECK(show.partner().y == -30);
   CHECK(show.partner().clip == ChampionShow::StanceClip);
-  for (std::int32_t i = 0; i < ChampionShow::SettleFrames + ChampionShow::FadeInFrames; ++i) {
+  for (std::int32_t i = 0; i < ChampionFade::SettleFrames + ChampionFade::FadeInFrames; ++i) {
     show.tick(false);
   }
   CHECK(show.blackout() == 0.0);

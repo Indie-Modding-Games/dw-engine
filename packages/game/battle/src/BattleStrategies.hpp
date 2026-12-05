@@ -118,10 +118,14 @@ struct BattleStrategies {
 };
 
 // The registries of the four strategies, with `original` registered. A test or a mod adds more.
-ruleset::StrategyRegistry<PartnerAi>& partnerAiStrategies();
-ruleset::StrategyRegistry<EnemyAi>& enemyAiStrategies();
-ruleset::StrategyRegistry<DamageFormula>& damageStrategies();
-ruleset::StrategyRegistry<Obedience>& obedienceStrategies();
+struct BattleStrategyRegistries {
+  BattleStrategyRegistries();
+
+  ruleset::StrategyRegistry<PartnerAi> partnerAi;
+  ruleset::StrategyRegistry<EnemyAi> enemyAi;
+  ruleset::StrategyRegistry<DamageFormula> damage;
+  ruleset::StrategyRegistry<Obedience> obedience;
+};
 
 // The strategy paths of the section.
 inline constexpr std::string_view PartnerAiPath = "strategies.partner_ai";
@@ -129,10 +133,15 @@ inline constexpr std::string_view EnemyAiPath = "strategies.enemy_ai";
 inline constexpr std::string_view DamagePath = "strategies.damage";
 inline constexpr std::string_view ObediencePath = "strategies.obedience";
 
-// Checks that every strategy the section names is registered.
+// Checks that every strategy the section names is registered; without registries, among the
+// original ones.
+core::Result<void> checkStrategyNames(const BattleStrategyRegistries& registries,
+                                      const ruleset::Section& section);
 core::Result<void> checkStrategyNames(const ruleset::Section& section);
 
 // Builds the strategies the section names.
+core::Result<BattleStrategies> createStrategies(const BattleStrategyRegistries& registries,
+                                                const ruleset::Section& section);
 core::Result<BattleStrategies> createStrategies(const ruleset::Section& section);
 
 // The original strategies, to build a battle without a ruleset section (tests, tools).

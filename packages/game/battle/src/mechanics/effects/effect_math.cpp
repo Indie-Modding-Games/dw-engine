@@ -17,6 +17,7 @@ constexpr std::int32_t HalfTurn = 0x800;
 constexpr std::int32_t QuarterTurn = 0x400;
 constexpr std::int32_t ShortBits = 16;
 constexpr std::int32_t FixedShift = 12;
+constexpr std::int32_t ByteMask = 0xFF;
 
 std::int32_t fixed(std::int64_t value) {
   return static_cast<std::int32_t>(value >> FixedShift);
@@ -217,6 +218,21 @@ std::int32_t interpolateClamped(std::int32_t lo, std::int32_t hi, std::int32_t t
     return start;
   }
   return start + ((end - start) * (t - lo) / (hi - lo));
+}
+
+Vector colorBytes(const Vector& color) {
+  return {.x = color.x & ByteMask, .y = color.y & ByteMask, .z = color.z & ByteMask};
+}
+
+Vector sum(const Vector& a, const Vector& b) {
+  return {.x = a.x + b.x, .y = a.y + b.y, .z = a.z + b.z};
+}
+
+std::array<EffectScreenPoint, 4> rectangle(std::int32_t x, std::int32_t y, std::int32_t width,
+                                           std::int32_t height) {
+  return {EffectScreenPoint{.x = x, .y = y}, EffectScreenPoint{.x = x + width, .y = y},
+          EffectScreenPoint{.x = x, .y = y + height},
+          EffectScreenPoint{.x = x + width, .y = y + height}};
 }
 
 } // namespace dwe::game::battle::effect_math

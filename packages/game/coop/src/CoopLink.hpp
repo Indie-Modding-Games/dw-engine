@@ -1,39 +1,17 @@
 #pragma once
 
+#include <CoopLinkSeat.hpp>
+#include <CoopLinkStatus.hpp>
 #include <CoopProtocol.hpp>
 #include <PeerLink.hpp>
 
 #include <deque>
-#include <functional>
 #include <optional>
 #include <string>
 
 namespace dwe::game::coop {
 
 enum class Side : std::uint8_t { Host, Guest };
-enum class LinkPhase : std::uint8_t { Connecting, Ready, Rejected, Failed, Left };
-enum class LinkFailure : std::uint8_t {
-  None,
-  NoAnswer,
-  Silence,
-  ProtocolMismatch,
-  VersionMismatch,
-  ContentMismatch,
-  RoomFull,
-  Busy,
-  // The game is under way and closed to new players.
-  RoomClosed,
-  Damaged,
-  Disconnected
-};
-
-// The host's answer to a guest's hello (CoopLink::admit): the seat it gets, or why not.
-struct Admission {
-  RejectReason refused = RejectReason::None;
-  PlayerId id = GuestPlayerId;
-  // The seat's key for the welcome (Welcome::seatKey).
-  std::uint64_t seatKey = 0;
-};
 
 struct LinkTimeouts {
   net::Millis answer{10000};
@@ -46,7 +24,7 @@ struct LinkTimeouts {
 
 // Owns the coop handshake and moves protocol messages across the engine's reliable/unreliable
 // lanes. World and save interpretation stay in the app/session layer.
-class CoopLink {
+class CoopLink : private LinkSeat, private LinkStatus {
 public:
   // `playerName`: the host's name (its online profile), told to the guest in the welcome.
   // `guestId`: the player id the host's registry gives the guest on this link (one link per guest).
@@ -60,59 +38,30 @@ public:
                         std::string catalogHash = {});
 
   void poll(net::Millis now);
-  [[nodiscard]] LinkPhase phase() const { return phase_; }
-  [[nodiscard]] LinkFailure failure() const { return failure_; }
-  [[nodiscard]] std::optional<PlayerId> remotePlayer() const { return remotePlayer_; }
-  // This side's own player id: the host's, or the one the host's welcome gave this guest.
-  [[nodiscard]] PlayerId localPlayer() const { return localPlayer_; }
-  // On the host: the id this link's guest gets in the welcome. A room of up to four players keeps
-  // a link waiting for its next guest and gives it the lowest free id until that guest says hello
-  // (#352); once welcomed it no longer changes.
-  [[nodiscard]] PlayerId guestId() const { return guestId_; }
+  using LinkSeat::admit;
+  using LinkSeat::guestId;
+  using LinkSeat::localPlayer;
+  using LinkSeat::remoteName;
+  using LinkSeat::remotePlayer;
+  using LinkSeat::seatKey;
+  using LinkStatus::failure;
+  using LinkStatus::leaveReason;
+  using LinkStatus::phase;
+  // On the host, while it waits for its guest's hello: the id that guest gets (LinkSeat::guestId).
   void assignGuest(PlayerId id);
-  // On the host: who decides the seat of this link's guest once its hello says who it is (a guest
-  // coming back with its seat key, a new player while the game is under way). Without it the
-  // guest gets guestId() and no seat key.
-  void admit(std::function<Admission(const Hello&)> decide) { admission_ = std::move(decide); }
-  // The key to this link's seat: the one its welcome gave (on either side); 0 before it, or from
-  // an older host.
-  [[nodiscard]] std::uint64_t seatKey() const { return seatKey_; }
-  // Why the other side said it left (once the phase is Left by its message); none when the link
-  // dropped without a word.
-  [[nodiscard]] std::optional<LeaveReason> leaveReason() const { return leaveReason_; }
-  // The other player's name (its online profile): the guest's, from its hello, on the host; the
-  // host's, from its welcome, on the guest. Empty until the link is ready, or from an older host.
-  [[nodiscard]] const std::string& remoteName() const { return remoteName_; }
   [[nodiscard]] std::optional<Message> receive();
   core::Result<void> send(const Message& message);
   void leave(LeaveReason reason = LeaveReason::Quit);
 
 private:
-  CoopLink(net::PeerLink& link, Side side, Identity identity, LinkTimeouts timeouts);
+  CoopLink(net::PeerLink& link, Side side, LinkSeat seat, LinkTimeouts timeouts);
   void handle(const Message& message);
+  void watch(net::Millis now);
   void fail(LinkFailure failure, bool sendLeave = false);
-  // Rejected, failed or left: the first of these holds, whatever the transport does next.
-  [[nodiscard]] bool ended() const {
-    return phase_ == LinkPhase::Rejected || phase_ == LinkPhase::Failed ||
-           phase_ == LinkPhase::Left;
-  }
 
   net::PeerLink* link_;
   Side side_;
-  Identity identity_;
-  std::string catalogHash_;
   LinkTimeouts timeouts_;
-  LinkPhase phase_ = LinkPhase::Connecting;
-  LinkFailure failure_ = LinkFailure::None;
-  std::optional<PlayerId> remotePlayer_;
-  PlayerId localPlayer_ = HostPlayerId;
-  PlayerId guestId_ = GuestPlayerId;
-  std::optional<LeaveReason> leaveReason_;
-  std::function<Admission(const Hello&)> admission_;
-  std::uint64_t seatKey_ = 0;
-  std::string remoteName_;
-  // This side's own name, told to the guest (on the host).
-  std::string playerName_;
   std::deque<Message> incoming_;
   net::Millis now_{0};
   std::optional<net::Millis> opened_;

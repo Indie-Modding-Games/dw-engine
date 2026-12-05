@@ -14,7 +14,8 @@
 #include <utility>
 #include <vector>
 
-#include "folder/BattleFolderRules.hpp"
+#include "BattleAftermathRules.hpp"
+#include "BattleModeRules.hpp"
 
 namespace dwe::game::battle {
 
@@ -25,6 +26,8 @@ namespace dwe::game::battle {
 // (apps/docs/reference/battle.md).
 
 inline constexpr std::string_view SectionName = "battle";
+
+struct BattleStrategyRegistries;
 
 // How many specials (elements) there are, and so the size of the affinity table.
 inline constexpr std::size_t SpecialCount = 7;
@@ -268,33 +271,6 @@ struct FinisherRules {
   std::int32_t chargeCap = 0;
 };
 
-struct MpDiscount {
-  std::int32_t brain = 0;
-  std::int32_t percent = 0;
-};
-
-struct ConditionRules {
-  std::int32_t statPenaltyPercent = 0;
-  std::int32_t mpCostExtraPercent = 0;
-  // Highest brain first.
-  std::vector<MpDiscount> mpDiscounts;
-};
-
-struct EndingRules {
-  std::int32_t fleeFrames = 0;
-  std::int32_t fleeIgnoresHitsFrom = 0;
-  std::int32_t reviveFrames = 0;
-  std::int32_t reviveCountdownShownAt = 0;
-  // battle_tick.c: handleCommands: on this flee frame, with the partner standing, the screen starts
-  // to fade to black over fleeFadeFrames (fadeToBlack(0x14)); handleFleeing: the player runs out
-  // toward a point this far past the spawn point it entered the map on.
-  std::int32_t fleeFadeFrom = 0;
-  std::int32_t fleeFadeFrames = 0;
-  std::int32_t fleeWayOut = 0;
-  // An engine fix: a battle without flee where nobody can pay for a move ends after this long.
-  std::int32_t stalemateSeconds = 0;
-};
-
 // The item the tamer throws (main.c: startThrowingItem, tickThrownItem): it leaves the hand at this
 // frame of the throw and lands on the partner flightFrames later.
 struct ItemThrowRules {
@@ -313,111 +289,6 @@ struct HudRules {
   // battle_hud.c: BTL_drawBattleEndText: a line of the end box waits this many frames, or a press,
   // before the next one (BATTLE_END_WAIT_FRAMES).
   std::int32_t endWaitFrames = 0;
-};
-
-// What a battle's outcome does to the partner's care values.
-struct CareChange {
-  std::int32_t happiness = 0;
-  std::int32_t discipline = 0;
-  std::int32_t tiredness = 0;
-  std::int32_t battles = 0;
-};
-
-struct ConsequenceRules {
-  CareChange victory;
-  CareChange flee;
-  CareChange defeat;
-  std::int32_t afterBattleTiredness = 0;
-  std::int32_t afterBattleFood = 0;
-  std::int32_t mpTirednessBelowPercent = 0;
-  std::int32_t mpTirednessScale = 0;
-  std::int32_t defeatLives = 0;
-  std::int32_t elapsedMinutes = 0;
-};
-
-struct StatGainFallback {
-  std::int32_t hpLostPercent = 0;
-  std::int32_t attacks = 0;
-  std::int32_t bigHits = 0;
-  std::int32_t blocks = 0;
-  std::int32_t speedHpLostPercent = 0;
-  std::int32_t brainAttacks = 0;
-  std::int32_t brainBigHits = 0;
-};
-
-struct RewardRules {
-  std::vector<std::int32_t> enemyFactors;
-  std::int32_t partnerScale = 0;
-  StatGainFallback fallback;
-  std::vector<std::string> noDropMaps;
-  std::int32_t trackedMoves = 0;
-};
-
-struct JoiningRules {
-  // chances[partner type - 1][enemy type - 1].
-  std::array<std::array<std::int32_t, 3>, 3> chances{};
-  std::int32_t untypedChance = 0;
-  std::string bellItem;
-  std::int32_t bellRoll = 0;
-  std::string repelItem;
-  std::int32_t repelRoll = 0;
-  // The maps where an NPC behind a wall from the player or the partner does not join (btl.c:
-  // isScreenConcave, CONCAVE_SCREENS).
-  std::vector<std::string> concaveMaps;
-};
-
-// A versus match between two players' registered partners (vs_main.c, vs_combat.c).
-struct VersusRules {
-  // The series a match may be: the number of battles (VS__BATTLE_COUNTS); a series of n needs n
-  // registered partners on each side.
-  std::vector<std::int32_t> series;
-  // Each battle's clock (VS__combatInit: VS_addFighterCounter(99)).
-  std::int32_t timeLimitSeconds = 0;
-  // The arenas the players choose from (vs_select.c: VS__tickSelectMap), by their number in the
-  // tournament's arenas (tournament.yaml: arena.arenas).
-  std::vector<std::int32_t> arenas;
-};
-
-// A co-op battle's enemies by how many partners fight (apps/docs/architecture/coop-difficulty.md
-// §5): percents of the original value, one per count of partners from 1 to CoopScalingPartners.
-inline constexpr std::size_t CoopScalingPartners = 4;
-struct CoopScalingTable {
-  std::array<std::int32_t, CoopScalingPartners> hpPercent{};
-  std::array<std::int32_t, CoopScalingPartners> mpPercent{};
-  std::array<std::int32_t, CoopScalingPartners> offensePercent{};
-  std::array<std::int32_t, CoopScalingPartners> finisherFillPercent{};
-};
-
-// An engine addition: the original has no co-op. The tables of normal and fixed fights (trigger
-// 1), what each helper (a player there whose partner does not fight) adds to the enemies' HP, and
-// what the hard level adds to it on top.
-struct CoopScalingRules {
-  CoopScalingTable normal;
-  CoopScalingTable fixed;
-  std::int32_t helperHpPercent = 0;
-  std::int32_t hardHpBonusPercent = 0;
-};
-
-// An engine improvement (the original has none): the enemies of the hard difficulty
-// (difficulty.yaml). Percents of each enemy's own stats, the least of its hits on the partner in
-// percent of the same hit against defense 0, and the late step: an enemy with more maximum HP
-// than lateFromHp gets up to lateHpPercent of it, in a straight line to lateFullHp, and a floor
-// up to lateFloorPercent over the stepped HP. The defaults change nothing.
-struct EnemyDifficultyRules {
-  std::int32_t hpPercent = 100;
-  std::int32_t offensePercent = 100;
-  std::int32_t defensePercent = 100;
-  std::int32_t speedPercent = 100;
-  std::int32_t brainPercent = 100;
-  std::int32_t finisherPowerPercent = 100;
-  std::int32_t damageFloorPercent = 0;
-  std::int32_t hpCap = 0;
-  std::int32_t statCap = 0;
-  bool fixedFights = false;
-  std::int32_t lateFromHp = 0;
-  std::int32_t lateFullHp = 0;
-  std::int32_t lateHpPercent = 100;
-  std::int32_t lateFloorPercent = 0;
 };
 
 // Engine values for what the original's animations and map collision decide (Gap until measured).
@@ -458,15 +329,23 @@ struct EffectRules {
   }
 };
 
-struct BattleRules {
+// The section's rules grouped by concern; BattleRules gathers them so callers name a rule directly.
+struct BattleCoreRules {
   StrategyNames strategies;
   LimitRules limits;
   std::vector<DamageTickStep> damageTick;
   AffinityRules affinity;
   MoveRules moves;
+};
+
+struct BattleMotionRules {
   SpeedReserveRules speedReserve;
   PacingRules pacing;
   SpacingRules spacing;
+  TimingRules timing;
+};
+
+struct BattleCommandRules {
   ObedienceRules obedience;
   std::vector<MenuTier> menus;
   // A versus match's menus by brain (vs_combat.c: VS__combatInit, VS__COMMANDS): no flee and no
@@ -474,27 +353,25 @@ struct BattleRules {
   std::vector<MenuTier> versusMenus;
   PartnerAiRules partnerAi;
   EnemyAiRules enemyAi;
+};
+
+struct BattleStrikeRules {
   HitRules hit;
   DamageRules damage;
   StatusRules status;
   FinisherRules finisher;
-  ConditionRules condition;
-  EndingRules ending;
   ItemThrowRules itemThrow;
+};
+
+struct BattleRules : BattleCoreRules,
+                     BattleMotionRules,
+                     BattleCommandRules,
+                     BattleStrikeRules,
+                     BattleAftermathRules,
+                     BattleModeRules {
   HudRules hud;
-  ConsequenceRules consequences;
-  RewardRules rewards;
-  JoiningRules joining;
-  TimingRules timing;
-  // None in a ruleset without versus matches.
-  std::optional<VersusRules> versus;
-  // None in a ruleset without co-op scaling: co-op battles keep the original numbers.
-  std::optional<CoopScalingRules> coopScaling;
-  // None in a ruleset without the Folder battle.
-  std::optional<FolderRules> folder;
   ruleset::Quirks quirks;
   EffectRules effects;
-  EnemyDifficultyRules enemyDifficulty;
 };
 
 // Reads the `battle` section. The errors name the file, line and column.
@@ -504,8 +381,10 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section);
 core::Result<BattleRules> readBattleRules(const ruleset::Ruleset& ruleset);
 
 // The check of the section for the RulesetStore: it reads it and checks that every strategy it
-// names exists.
+// names exists, among the registries' or the original ones.
 core::Result<void> checkBattleSection(const ruleset::Section& section);
+core::Result<void> checkBattleSectionWith(const ruleset::Section& section,
+                                          const BattleStrategyRegistries& registries);
 
 // The affinity of a move's special against a defender's special, in tenths; `emptySlot` when the
 // defender has none.

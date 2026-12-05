@@ -42,11 +42,7 @@ public:
         weights.at(slot) += self.buffPriority;
       }
     }
-    const std::size_t picked = weightedPick(*view.random, weights);
-    if (picked < EquippedSlots && self.moves.at(picked).has_value()) {
-      return {.slot = picked};
-    }
-    return {.slot = std::nullopt};
+    return weightedMove(*view.random, self, weights);
   }
 };
 

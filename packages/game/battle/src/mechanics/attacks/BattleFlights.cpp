@@ -12,16 +12,6 @@ namespace dwe::game::battle {
 
 namespace {
 
-// The probe plays no sound.
-class Silence final : public EffectSounds {
-public:
-  void play(std::size_t /*slot*/, std::int32_t /*sound*/) override {}
-  std::optional<std::int64_t> playHeld(std::size_t /*slot*/, std::int32_t /*sound*/) override {
-    return std::nullopt;
-  }
-  void stop(std::int64_t /*voice*/) override {}
-};
-
 // The fighters of one flight as the battle has them: the attacker, the one its effect aims at and
 // the one asked about (the same one, or a bystander on the way); the attacker's bones are its
 // attack clip's on the probe's frame, the others' as they show now (an effect that flies to a bone
@@ -107,7 +97,7 @@ std::optional<EffectLanding> ScriptedFlights::probe(std::string_view move, Fight
   if (!found->second || attacker == aim || attacker == touched) {
     return std::nullopt;
   }
-  Silence silence;
+  SilentEffectSounds silence;
   ProbeBodies bodies(*bodies_, poses_, attacker, aim, touched, clip);
   EffectRunner runner(silence);
   runner.setBodies(bodies);

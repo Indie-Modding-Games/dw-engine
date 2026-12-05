@@ -66,21 +66,13 @@ std::int32_t leadWaitMinutes(std::int32_t leadMinutes) {
 
 TrainingHost::TrainingHost(TrainingBounds bounds) : bounds_(bounds) {}
 
-const TrainingSeat& TrainingHost::seat(PlayerId player) const {
-  return table_.seats.at(player);
-}
-
 bool TrainingHost::connected(PlayerId player) const {
   return validPlayer(player) && connected_.at(player);
 }
 
-bool TrainingHost::takeChanged() {
-  return std::exchange(changed_, false);
-}
-
 std::optional<std::uint8_t> TrainingHost::freeSpot(std::string_view course) const {
   for (std::uint8_t spot = 0; spot < bounds_.spots; ++spot) {
-    const bool held = std::ranges::any_of(table_.seats, [&](const TrainingSeat& other) {
+    const bool held = std::ranges::any_of(table().seats, [&](const TrainingSeat& other) {
       return activePhase(other.phase) && other.course == course && other.spot == spot;
     });
     if (!held) {
@@ -91,22 +83,20 @@ std::optional<std::uint8_t> TrainingHost::freeSpot(std::string_view course) cons
 }
 
 void TrainingHost::enter(PlayerId player, TrainingPhase phase, double now) {
-  table_.seats.at(player).phase = phase;
+  seatOf(player).phase = phase;
   watch_.at(player).since = now;
-  changed_ = true;
-  ++table_.revision;
+  touch();
 }
 
 TrainingRelease TrainingHost::release(PlayerId player, TrainingEnd end) {
-  TrainingSeat& seat = table_.seats.at(player);
+  TrainingSeat& seat = seatOf(player);
   const TrainingRelease released{
       .player = player, .session = seat.session, .phase = seat.phase, .end = end};
   seat.phase = TrainingPhase::Idle;
   seat.course.clear();
   seat.spot = 0;
   seat.ended = end;
-  changed_ = true;
-  ++table_.revision;
+  touch();
   return released;
 }
 
@@ -121,7 +111,7 @@ std::optional<TrainingAnswer> TrainingHost::ask(PlayerId from, const TrainingAsk
   if (ask.session == watch.lastSession) {
     return watch.answer;
   }
-  TrainingSeat& seat = table_.seats.at(from);
+  TrainingSeat& seat = seatOf(from);
   if (activePhase(seat.phase)) {
     // A player's game asks only once its last course let go: the host missed that release.
     release(from, TrainingEnd::Replaced);
@@ -148,8 +138,7 @@ std::optional<TrainingAnswer> TrainingHost::ask(PlayerId from, const TrainingAsk
     answer.refusal = TrainingRefusal::NoSpot;
   }
   if (answer.refusal != TrainingRefusal::None) {
-    changed_ = true;
-    ++table_.revision;
+    touch();
   }
   watch.answer = answer;
   return answer;
@@ -163,12 +152,11 @@ void TrainingHost::report(PlayerId from, const TrainingReport& report, double no
   if (report.session < watch.lastSession) {
     return;
   }
-  TrainingSeat& seat = table_.seats.at(from);
+  TrainingSeat& seat = seatOf(from);
   if (seat.leadMinutes != report.leadMinutes || seat.asleep != report.asleep) {
     seat.leadMinutes = report.leadMinutes;
     seat.asleep = report.asleep;
-    changed_ = true;
-    ++table_.revision;
+    touch();
   }
   if (seat.session != report.session || !activePhase(seat.phase) ||
       rankOf(report.phase) <= rankOf(seat.phase)) {
@@ -183,19 +171,15 @@ void TrainingHost::report(PlayerId from, const TrainingReport& report, double no
     enter(from, report.phase, now);
   }
   if (ended) {
-    noteEnding(from);
+    endingDue_ = true;
+    ender_ = from;
   }
-}
-
-void TrainingHost::noteEnding(PlayerId player) {
-  endingDue_ = true;
-  ender_ = player;
 }
 
 std::vector<TrainingRelease> TrainingHost::tick(double now) {
   std::vector<TrainingRelease> expired;
   for (PlayerId player = 0; player < MaxPlayers; ++player) {
-    const TrainingSeat& seat = table_.seats.at(player);
+    const TrainingSeat& seat = seatOf(player);
     const std::optional<double> bound = phaseBound(bounds_, seat.phase);
     if (activePhase(seat.phase) && bound && now - watch_.at(player).since > *bound) {
       expired.push_back(release(player, TrainingEnd::Watchdog));
@@ -210,9 +194,8 @@ void TrainingHost::join(PlayerId player) {
   }
   connected_.at(player) = true;
   watch_.at(player) = {};
-  table_.seats.at(player) = {};
-  changed_ = true;
-  ++table_.revision;
+  seatOf(player) = {};
+  touch();
 }
 
 std::optional<TrainingRelease> TrainingHost::leave(PlayerId player) {
@@ -220,20 +203,19 @@ std::optional<TrainingRelease> TrainingHost::leave(PlayerId player) {
     return std::nullopt;
   }
   std::optional<TrainingRelease> released;
-  if (activePhase(table_.seats.at(player).phase)) {
+  if (activePhase(seatOf(player).phase)) {
     released = release(player, TrainingEnd::LinkLost);
   }
   connected_.at(player) = false;
   watch_.at(player) = {};
-  table_.seats.at(player) = {};
-  table_.seats.at(player).ended = TrainingEnd::LinkLost;
-  changed_ = true;
-  ++table_.revision;
+  seatOf(player) = {};
+  seatOf(player).ended = TrainingEnd::LinkLost;
+  touch();
   return released;
 }
 
 std::optional<TrainingRelease> TrainingHost::interrupt(PlayerId player, TrainingEnd end) {
-  if (!validPlayer(player) || !activePhase(table_.seats.at(player).phase)) {
+  if (!validPlayer(player) || !activePhase(seatOf(player).phase)) {
     return std::nullopt;
   }
   return release(player, end);
@@ -248,7 +230,7 @@ std::int32_t TrainingHost::takeWorldJumpMinutes() {
     if (!connected_.at(player)) {
       continue;
     }
-    const TrainingSeat& seat = table_.seats.at(player);
+    const TrainingSeat& seat = table().seats.at(player);
     const bool busy = player == ender_ || seat.asleep || seat.phase == TrainingPhase::Running ||
                       seat.phase == TrainingPhase::Awarding;
     if (!busy) {
@@ -263,16 +245,15 @@ void TrainingHost::worldJumped(std::int32_t minutes) {
   if (minutes <= 0) {
     return;
   }
-  for (TrainingSeat& seat : table_.seats) {
+  for (TrainingSeat& seat : board().seats) {
     seat.leadMinutes = std::max(seat.leadMinutes - minutes, 0);
   }
-  changed_ = true;
-  ++table_.revision;
+  touch();
 }
 
 std::string TrainingHost::broken(double now) const {
   for (PlayerId player = 0; player < MaxPlayers; ++player) {
-    const TrainingSeat& seat = table_.seats.at(player);
+    const TrainingSeat& seat = table().seats.at(player);
     if (!connected_.at(player) && seat.phase != TrainingPhase::Idle) {
       return std::format("player {} left but holds phase {}", player, static_cast<int>(seat.phase));
     }
@@ -296,7 +277,7 @@ std::string TrainingHost::broken(double now) const {
                          static_cast<int>(seat.phase));
     }
     for (PlayerId other = player + 1; other < MaxPlayers; ++other) {
-      const TrainingSeat& them = table_.seats.at(other);
+      const TrainingSeat& them = table().seats.at(other);
       if (activePhase(them.phase) && them.course == seat.course && them.spot == seat.spot) {
         return std::format("players {} and {} hold spot {} of {}", player, other, seat.spot,
                            seat.course);
@@ -307,67 +288,52 @@ std::string TrainingHost::broken(double now) const {
 }
 
 TrainingClient::TrainingClient(PlayerId self, TrainingBounds bounds)
-    : self_(self), bounds_(bounds) {}
+    : TrainingWord{self}, bounds_(bounds) {}
 
 void TrainingClient::want(std::string_view course, std::int32_t leadMinutes, double now) {
-  if (gate_ != Gate::None || phase_ != TrainingPhase::Idle) {
+  if (gate() != Gate::None || phase() != TrainingPhase::Idle) {
     return;
   }
   setLead(leadMinutes);
   if (leadWaitMinutes(leadMinutes) > 0) {
-    gate_ = Gate::Refused;
-    refusal_ = TrainingRefusal::Exhausted;
-    waitMinutes_ = leadWaitMinutes(leadMinutes);
+    refuse(TrainingRefusal::Exhausted, leadWaitMinutes(leadMinutes));
     return;
   }
-  ++session_;
+  setSession(session() + 1);
   course_ = std::string{course.substr(0, MaxCourseText)};
-  gate_ = Gate::Waiting;
-  phase_ = TrainingPhase::Requested;
-  refusal_ = TrainingRefusal::None;
-  waitMinutes_ = 0;
+  waitForAnswer();
+  enter(TrainingPhase::Requested);
   aborted_ = false;
   askedAt_ = now;
-  sentAt_ = -std::numeric_limits<double>::infinity();
-}
-
-void TrainingClient::taken() {
-  gate_ = Gate::None;
+  resendNow();
 }
 
 void TrainingClient::phase(TrainingPhase phase, double /*now*/) {
-  if (phase == phase_) {
+  if (phase == TrainingWord::phase()) {
     return;
   }
-  phase_ = phase;
+  enter(phase);
   if (phase == TrainingPhase::Idle) {
     course_.clear();
   }
-  sentAt_ = -std::numeric_limits<double>::infinity();
+  resendNow();
 }
 
-void TrainingClient::setLead(std::int32_t minutes) {
-  lead_ = std::max(minutes, 0);
-}
-
-void TrainingClient::setAsleep(bool asleep) {
-  asleep_ = asleep;
+void TrainingClient::giveUp(TrainingRefusal refusal, std::int32_t waitMinutes) {
+  refuse(refusal, waitMinutes);
+  enter(TrainingPhase::Idle);
+  course_.clear();
 }
 
 void TrainingClient::hear(const TrainingAnswer& answer, double /*now*/) {
-  if (answer.player != self_ || answer.session != session_ || gate_ != Gate::Waiting) {
+  if (answer.player != word().player || answer.session != session() || gate() != Gate::Waiting) {
     return;
   }
   if (answer.refusal == TrainingRefusal::None) {
-    gate_ = Gate::Go;
-    spot_ = answer.spot;
-    phase_ = TrainingPhase::Granted;
+    go(answer.spot);
+    enter(TrainingPhase::Granted);
   } else {
-    gate_ = Gate::Refused;
-    refusal_ = answer.refusal;
-    waitMinutes_ = answer.waitMinutes;
-    phase_ = TrainingPhase::Idle;
-    course_.clear();
+    giveUp(answer.refusal, answer.waitMinutes);
   }
 }
 
@@ -376,9 +342,9 @@ void TrainingClient::hear(const TrainingTable& table) {
     return;
   }
   table_ = table;
-  const TrainingSeat& seat = table_.seats.at(self_);
-  if (seat.session == session_ && seat.phase == TrainingPhase::Idle &&
-      seat.ended != TrainingEnd::Released && activePhase(phase_)) {
+  const TrainingSeat& seat = table_.seats.at(word().player);
+  if (seat.session == session() && seat.phase == TrainingPhase::Idle &&
+      seat.ended != TrainingEnd::Released && activePhase(phase())) {
     aborted_ = true;
   }
 }
@@ -387,56 +353,48 @@ bool TrainingClient::takeAbort() {
   return std::exchange(aborted_, false);
 }
 
-bool TrainingClient::acknowledged() const {
-  const TrainingSeat& seat = table_.seats.at(self_);
-  if (seat.leadMinutes != lead_ || seat.asleep != asleep_) {
+bool TrainingWord::acknowledged(const TrainingSeat& seat) const {
+  if (seat.leadMinutes != word_.leadMinutes || seat.asleep != word_.asleep) {
     return false;
   }
-  const bool idle = phase_ == TrainingPhase::Idle || phase_ == TrainingPhase::Aborted;
-  if (seat.session != session_) {
-    return idle && seat.session < session_;
+  const bool idle = word_.phase == TrainingPhase::Idle || word_.phase == TrainingPhase::Aborted;
+  if (seat.session != word_.session) {
+    return idle && seat.session < word_.session;
   }
   if (idle) {
     return seat.phase == TrainingPhase::Idle;
   }
-  return seat.phase == phase_ || seat.phase == TrainingPhase::Idle;
+  return seat.phase == word_.phase || seat.phase == TrainingPhase::Idle;
 }
 
 std::vector<Message> TrainingClient::outbox(double now) {
   std::vector<Message> out;
-  if (now - sentAt_ < bounds_.resend) {
+  if (!due(now, bounds_.resend)) {
     return out;
   }
-  if (gate_ == Gate::Waiting) {
-    out.emplace_back(
-        TrainingAsk{.player = self_, .session = session_, .course = course_, .leadMinutes = lead_});
-  } else if (phase_ != TrainingPhase::Requested && !acknowledged()) {
-    out.emplace_back(TrainingReport{.player = self_,
-                                    .session = session_,
-                                    .phase = phase_,
-                                    .leadMinutes = lead_,
-                                    .asleep = asleep_});
+  if (gate() == Gate::Waiting) {
+    out.emplace_back(TrainingAsk{
+        .player = word().player, .session = session(), .course = course_, .leadMinutes = lead()});
+  } else if (phase() != TrainingPhase::Requested && !acknowledged(table_.seats.at(word().player))) {
+    out.emplace_back(word());
   }
   if (!out.empty()) {
-    sentAt_ = now;
+    sent(now);
   }
   return out;
 }
 
 void TrainingClient::tick(double now) {
-  if (gate_ == Gate::Waiting && now - askedAt_ > bounds_.requested) {
-    gate_ = Gate::Refused;
-    refusal_ = TrainingRefusal::Busy;
-    phase_ = TrainingPhase::Idle;
-    course_.clear();
-    sentAt_ = -std::numeric_limits<double>::infinity();
+  if (gate() == Gate::Waiting && now - askedAt_ > bounds_.requested) {
+    giveUp(TrainingRefusal::Busy, waitMinutes());
+    resendNow();
   }
 }
 
 void TrainingClient::reset() {
-  const std::uint32_t session = session_;
-  *this = TrainingClient{self_, bounds_};
-  session_ = session;
+  const std::uint32_t kept = session();
+  *this = TrainingClient{word().player, bounds_};
+  setSession(kept);
 }
 
 } // namespace dwe::game::coop

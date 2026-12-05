@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "../BalanceProbe.hpp"
 #include "../fixture.hpp"
 #include "rules/BattleEnemyDifficulty.hpp"
 
@@ -208,43 +209,19 @@ TEST_CASE("hard balance probe" * doctest::skip()) {
       {"late 8000/800 vs 4500/600", fighter(8000, 800), fighter(4500, 600)},
       {"max 9999/999 vs 6800/780", fighter(9999, 999), fighter(6800, 780)},
   };
-  constexpr std::int64_t Seeds = 40;
   for (const Matchup& matchup : matchups) {
     for (const BattleSystemId system : {BattleSystemId::Classic, BattleSystemId::Folder}) {
+      BattleSetup setup =
+          duel(matchup.partner, matchup.enemy, {"punch", "shot"}, {"punch", "shot"});
+      setup.system = system;
       for (const bool hard : {false, true}) {
-        std::int64_t wins = 0;
-        std::int64_t frames = 0;
-        std::int64_t hpLeft = 0;
-        for (std::int64_t seed = 1; seed <= Seeds; ++seed) {
-          BattleSetup setup =
-              duel(matchup.partner, matchup.enemy, {"punch", "shot"}, {"punch", "shot"});
-          setup.system = system;
-          Battle battle = startBattle(std::move(setup), static_cast<std::uint64_t>(seed),
-                                      hard ? hardRules() : originalRules());
-          if (system == BattleSystemId::Classic) {
-            static_cast<void>(battle.command(Command::Attack));
-          }
-          while (!battle.finished() && battle.state().frame < 20000) {
-            if (const FolderFighter* own = battle.folderOf(PartnerId);
-                own && !own->active && own->queue.empty()) {
-              const bool shot = battle.state().fighters[PartnerId].mp >= 10;
-              static_cast<void>(battle.order(shot ? 1 : 0, 1));
-            }
-            battle.step();
-          }
-          if (const std::optional<BattleResult>& result = battle.result()) {
-            wins += result->outcome == Outcome::Victory ? 1 : 0;
-            frames += result->frames;
-            hpLeft += result->partnerHp;
-          } else {
-            frames += battle.state().frame;
-          }
-        }
+        const ProbeTally tally = probeMatchup(setup, hard ? hardRules() : originalRules(), true);
         const std::string variant = std::string{matchup.name} +
                                     (system == BattleSystemId::Folder ? " folder " : " classic ") +
                                     (hard ? "hard" : "normal");
-        MESSAGE(variant << ": wins " << wins * 100 / Seeds << "%, frames " << frames / Seeds
-                        << ", partner hp left " << hpLeft / Seeds);
+        MESSAGE(variant << ": wins " << tally.wins * 100 / ProbeSeeds << "%, frames "
+                        << tally.frames / ProbeSeeds << ", partner hp left "
+                        << tally.hpLeft / ProbeSeeds);
       }
     }
   }
