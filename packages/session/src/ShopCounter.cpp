@@ -4,6 +4,7 @@
 #include <InventoryAdapter.hpp>
 #include <Partner.hpp>
 #include <SessionMessages.hpp>
+#include <SessionYamlFields.hpp>
 #include <ShopCounter.hpp>
 #include <ShopTable.hpp>
 #include <StoryAdapter.hpp>
@@ -51,15 +52,6 @@ constexpr std::string_view RecycledKey = "recycled";
 constexpr std::string_view CountKey = "count";
 constexpr std::string_view ItemKey = "item";
 
-std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value < 0) {
-    reader.fail(node, formatMessage(messages::NegativeValue, key));
-  }
-  return value;
-}
-
 ShopLines readLines(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::ShopLinesText,
                          {GreetingKey, NothingToSellKey, ChoicesKey, FarewellAfterTradeKey,
@@ -67,19 +59,19 @@ ShopLines readLines(YamlReader& reader, const YamlNode& node) {
                           AnythingElseKey, DiscountKey, RecycleChoicesKey, SoldOutKey})) {
     return {};
   }
-  return {.greeting = nonNegative(reader, node, GreetingKey),
-          .nothingToSell = nonNegative(reader, node, NothingToSellKey),
-          .choices = nonNegative(reader, node, ChoicesKey),
-          .farewellAfterTrade = nonNegative(reader, node, FarewellAfterTradeKey),
-          .farewell = nonNegative(reader, node, FarewellKey),
-          .bits = nonNegative(reader, node, BitsKey),
-          .buyPrompt = nonNegative(reader, node, BuyPromptKey),
-          .sellPrompt = nonNegative(reader, node, SellPromptKey),
-          .thanks = nonNegative(reader, node, ThanksKey),
-          .anythingElse = nonNegative(reader, node, AnythingElseKey),
-          .discount = nonNegative(reader, node, DiscountKey),
-          .recycleChoices = nonNegative(reader, node, RecycleChoicesKey),
-          .soldOut = nonNegative(reader, node, SoldOutKey)};
+  return {.greeting = nonNegativeField(reader, node, GreetingKey),
+          .nothingToSell = nonNegativeField(reader, node, NothingToSellKey),
+          .choices = nonNegativeField(reader, node, ChoicesKey),
+          .farewellAfterTrade = nonNegativeField(reader, node, FarewellAfterTradeKey),
+          .farewell = nonNegativeField(reader, node, FarewellKey),
+          .bits = nonNegativeField(reader, node, BitsKey),
+          .buyPrompt = nonNegativeField(reader, node, BuyPromptKey),
+          .sellPrompt = nonNegativeField(reader, node, SellPromptKey),
+          .thanks = nonNegativeField(reader, node, ThanksKey),
+          .anythingElse = nonNegativeField(reader, node, AnythingElseKey),
+          .discount = nonNegativeField(reader, node, DiscountKey),
+          .recycleChoices = nonNegativeField(reader, node, RecycleChoicesKey),
+          .soldOut = nonNegativeField(reader, node, SoldOutKey)};
 }
 
 } // namespace
@@ -92,14 +84,14 @@ core::Result<ShopCounterRules> readShopCounterRules(const ruleset::Section& sect
                           RecyclableKey, RecycleMaxKey, AmountStepKey, LinesKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  ShopCounterRules rules{.keeperLinesSection = nonNegative(reader, root, KeeperLinesSectionKey),
-                         .ownerlessLinesSection =
-                             nonNegative(reader, root, OwnerlessLinesSectionKey),
-                         .recycleTrigger = nonNegative(reader, root, RecycleTriggerKey),
-                         .recyclable = {},
-                         .recycleMax = nonNegative(reader, root, RecycleMaxKey),
-                         .amountStep = nonNegative(reader, root, AmountStepKey),
-                         .lines = readLines(reader, reader.field(root, LinesKey))};
+  ShopCounterRules rules{
+      .keeperLinesSection = nonNegativeField(reader, root, KeeperLinesSectionKey),
+      .ownerlessLinesSection = nonNegativeField(reader, root, OwnerlessLinesSectionKey),
+      .recycleTrigger = nonNegativeField(reader, root, RecycleTriggerKey),
+      .recyclable = {},
+      .recycleMax = nonNegativeField(reader, root, RecycleMaxKey),
+      .amountStep = nonNegativeField(reader, root, AmountStepKey),
+      .lines = readLines(reader, reader.field(root, LinesKey))};
   assets::readEntryList(reader, reader.field(root, RecyclableKey), RecyclableKey, rules.recyclable);
   return reader.finish(std::move(rules), section.file);
 }
@@ -124,16 +116,7 @@ bool StoryStock::stocksExtra(const assets::ItemEntry& item) const {
 }
 
 core::Result<YamlNode> RecycleStock::write() const {
-  YamlNode recycled = YamlNode::sequence();
-  for (const auto& [item, count] : recycled_) {
-    YamlNode entry = YamlNode::mapping();
-    entry.set(std::string{ItemKey}, YamlNode::scalar(item));
-    entry.set(std::string{CountKey}, YamlNode::scalar(std::to_string(count)));
-    recycled.append(std::move(entry));
-  }
-  YamlNode root = YamlNode::mapping();
-  root.set(std::string{RecycledKey}, std::move(recycled));
-  return root;
+  return itemCountsNode(RecycledKey, recycled_);
 }
 
 core::Result<void> RecycleStock::read(const YamlNode& state) {
@@ -143,7 +126,7 @@ core::Result<void> RecycleStock::read(const YamlNode& state) {
     for (const YamlNode& entry : reader.sequence(reader.field(state, RecycledKey), RecycledKey)) {
       if (reader.expectKeys(entry, RecycledKey, {ItemKey, CountKey})) {
         const std::string item = reader.text(reader.field(entry, ItemKey));
-        recycled[item] = nonNegative(reader, entry, CountKey);
+        recycled[item] = nonNegativeField(reader, entry, CountKey);
       }
     }
   }

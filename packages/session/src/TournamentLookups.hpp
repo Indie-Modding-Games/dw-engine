@@ -18,9 +18,6 @@ class BattleAdapter;
 class GameSession;
 class StoryAdapter;
 
-// A yaml asset of the mounted packs.
-core::Result<core::YamlNode> readTournamentYaml(const assets::VirtualFileSystem& files,
-                                                std::string_view id);
 // tournament.c: getCupDataJumpTable reads the active map's script: its number and its listing.
 core::Result<std::pair<std::uint16_t, core::YamlNode>>
 tournamentMapListing(const assets::VirtualFileSystem& files, StoryAdapter* story);

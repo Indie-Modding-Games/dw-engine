@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <ScriptCoroutine.hpp>
 #include <SectionHost.hpp>
 
@@ -23,6 +24,12 @@ class ScriptVm;
 } // namespace dwe::script
 
 namespace dwe::session {
+
+// The script a patch module wraps: its `script` field, when it is an integer.
+[[nodiscard]] std::optional<std::int64_t> patchedScript(const script::ScriptModule& module);
+// The sections a patch module wraps: the integer keys of its `sections` functions.
+[[nodiscard]] core::Result<std::vector<std::int64_t>>
+patchedSections(const script::ScriptModule& module);
 
 // The packs' patches of the story's sections (story/patches/), loaded the first time a section
 // asks: bottom of the stack first, so a later patch of a section wins.

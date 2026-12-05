@@ -82,6 +82,13 @@ constexpr float DangerMarkLift = 30.0F;
 // How often a free field's snapshot is taken again, in real seconds.
 constexpr double SnapshotSeconds = 5.0;
 
+// The script of the map the story runs, if any.
+std::optional<std::uint16_t> storyMapScript(const PlayParts& parts) {
+  session::StoryAdapter* story = parts.core.game.systems.world.story;
+  const game::story::StoryRunner* runner = story != nullptr ? story->runner() : nullptr;
+  return runner != nullptr ? runner->mapScript() : std::nullopt;
+}
+
 } // namespace
 
 void publishEvolutionNotice(PlayParts& parts, double frameSeconds) {
@@ -125,11 +132,8 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   if (!parts.hud.minimapEnemies || parts.core.scene == nullptr) {
     return {};
   }
-  const game::story::StoryRunner* runner = parts.core.game.systems.world.story != nullptr
-                                               ? parts.core.game.systems.world.story->runner()
-                                               : nullptr;
   const std::set<std::int32_t>& fighting =
-      parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
+      parts.hud.minimapEnemies->sectionsOf(storyMapScript(parts));
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
   return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->queries().map().npcs,
                         fighting, [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
@@ -140,11 +144,8 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   if (parts.hud.minimapEnemies && parts.core.scene != nullptr && fieldRunning &&
       parts.core.game.session->playing() &&
       parts.core.context.userSettings->hud.dangerAlert.value_or(true)) {
-    const game::story::StoryRunner* runner = parts.core.game.systems.world.story != nullptr
-                                                 ? parts.core.game.systems.world.story->runner()
-                                                 : nullptr;
-    const std::set<std::int32_t>& wild = parts.hud.minimapEnemies->wildSectionsOf(
-        runner != nullptr ? runner->mapScript() : std::nullopt);
+    const std::set<std::int32_t>& wild =
+        parts.hud.minimapEnemies->wildSectionsOf(storyMapScript(parts));
     const FieldFeature& fieldScene = *parts.core.scene;
     marks = dangerMarksOf(
         true, fieldScene.queries().map().npcs, wild,
@@ -205,7 +206,7 @@ void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
 void publishShopJob(PlayParts& parts) {
   ShopJobFrame frame{.enabled = parts.core.context.userSettings->hud.shopJobBar.value_or(true),
                      .map = parts.core.scene->field().mapId()};
-  const session::StoryAdapter* story = parts.core.game.systems.world.story;
+  session::StoryAdapter* story = parts.core.game.systems.world.story;
   if (story != nullptr && parts.core.game.systems.world.scenes != nullptr) {
     if (const auto& job = parts.core.game.systems.world.scenes->rules().shopJob; job.has_value()) {
       frame.customer =

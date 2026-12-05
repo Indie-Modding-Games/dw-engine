@@ -5,6 +5,7 @@
 #include <ScriptVm.hpp>
 #include <SessionMessages.hpp>
 #include <StoryModules.hpp>
+#include <StoryPatches.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
@@ -180,14 +181,10 @@ core::Result<void> StoryModules::stageSection(SectionRef section, std::string_vi
   if (!loaded) {
     return std::unexpected{loaded.error()};
   }
-  const std::array<ApiValue, 1> scriptPath{ApiValue{std::string{"script"}}};
-  const auto script = loaded->value(scriptPath);
-  const auto* number = script ? std::get_if<std::int64_t>(&*script) : nullptr;
-  if (number == nullptr || *number != section.script) {
+  if (patchedScript(*loaded) != std::int64_t{section.script}) {
     return core::fail(std::format("the source is not a patch of script {}", section.script));
   }
-  const std::array<ApiValue, 1> sectionsPath{ApiValue{std::string{"sections"}}};
-  const auto sections = loaded->functionKeys(sectionsPath);
+  const auto sections = patchedSections(*loaded);
   if (!sections || !std::ranges::contains(*sections, std::int64_t{section.section})) {
     return core::fail(std::format("the source has no section 0x{:04x}", section.section));
   }

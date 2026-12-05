@@ -33,13 +33,9 @@ struct OwnRules {
 };
 
 core::Result<OwnRules> readOwnRules(const ruleset::Ruleset& current) {
-  auto clockRules = ruleset::readClockRules(current);
-  if (!clockRules) {
-    return std::unexpected{clockRules.error()};
-  }
-  auto partnerRules = game::partner::loadPartnerRules(current);
-  if (!partnerRules) {
-    return std::unexpected{partnerRules.error()};
+  auto stateRules = readStateRules(current);
+  if (!stateRules) {
+    return std::unexpected{stateRules.error()};
   }
   auto sessionRules = readSessionRules(current);
   if (!sessionRules) {
@@ -53,14 +49,26 @@ core::Result<OwnRules> readOwnRules(const ruleset::Ruleset& current) {
   if (!randomizerRules) {
     return std::unexpected{randomizerRules.error()};
   }
-  return OwnRules{.clock = *clockRules,
-                  .partner = std::move(*partnerRules),
+  return OwnRules{.clock = stateRules->clock,
+                  .partner = std::move(stateRules->partner),
                   .session = std::move(*sessionRules),
                   .autosave = *autosaveRules,
                   .randomizer = std::move(*randomizerRules)};
 }
 
 } // namespace
+
+core::Result<StateRules> readStateRules(const ruleset::Ruleset& current) {
+  auto clockRules = ruleset::readClockRules(current);
+  if (!clockRules) {
+    return std::unexpected{clockRules.error()};
+  }
+  auto partnerRules = game::partner::loadPartnerRules(current);
+  if (!partnerRules) {
+    return std::unexpected{partnerRules.error()};
+  }
+  return StateRules{.clock = *clockRules, .partner = std::move(*partnerRules)};
+}
 
 SessionRuleBook::SessionRuleBook(SessionParts& parts, ruleset::RulesetStore store)
     : parts_(&parts), store_(std::move(store)), revision_(store_.revision()) {}

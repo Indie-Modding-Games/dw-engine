@@ -47,15 +47,12 @@ std::optional<ReadPatch> readPatch(script::ScriptVm& vm, const assets::VirtualFi
     return std::nullopt;
   }
   constexpr std::int64_t Highest = std::numeric_limits<std::uint16_t>::max();
-  const std::array<ApiValue, 1> scriptPath{ApiValue{std::string{"script"}}};
-  const auto script = loaded->value(scriptPath);
-  const auto* number = script ? std::get_if<std::int64_t>(&*script) : nullptr;
-  if (number == nullptr || *number < 0 || *number > Highest) {
+  const std::optional<std::int64_t> number = patchedScript(*loaded);
+  if (!number || *number < 0 || *number > Highest) {
     core::logError("{}", messages::formatMessage(messages::StoryPatchNoScript, name));
     return std::nullopt;
   }
-  const std::array<ApiValue, 1> sectionsPath{ApiValue{std::string{"sections"}}};
-  auto sections = loaded->functionKeys(sectionsPath);
+  auto sections = patchedSections(*loaded);
   if (!sections) {
     core::logError(
         "{}", messages::formatMessage(messages::StoryPatchFailed, name, sections.error().message));
@@ -77,6 +74,18 @@ std::optional<ReadPatch> readPatch(script::ScriptVm& vm, const assets::VirtualFi
 }
 
 } // namespace
+
+std::optional<std::int64_t> patchedScript(const script::ScriptModule& module) {
+  const std::array<ApiValue, 1> scriptPath{ApiValue{std::string{"script"}}};
+  const auto script = module.value(scriptPath);
+  const auto* number = script ? std::get_if<std::int64_t>(&*script) : nullptr;
+  return number != nullptr ? std::optional{*number} : std::nullopt;
+}
+
+core::Result<std::vector<std::int64_t>> patchedSections(const script::ScriptModule& module) {
+  const std::array<ApiValue, 1> sectionsPath{ApiValue{std::string{"sections"}}};
+  return module.functionKeys(sectionsPath);
+}
 
 void StoryPatches::load() {
   if (std::exchange(loaded_, true)) {

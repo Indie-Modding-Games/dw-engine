@@ -1,5 +1,6 @@
 #include <SessionMessages.hpp>
 #include <SessionRules.hpp>
+#include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
 #include <array>
@@ -26,15 +27,6 @@ constexpr std::string_view EvolutionLevelGainKey = "evolution_level_gain";
 constexpr std::array<std::string_view, game::partner::StatCount> StatKeys{
     "hp", "mp", "offense", "defense", "speed", "brain"};
 
-std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value < 0) {
-    reader.fail(node, formatMessage(messages::NegativeValue, key));
-  }
-  return value;
-}
-
 game::partner::StatBlock readStats(YamlReader& reader, const YamlNode& node) {
   game::partner::StatBlock stats;
   if (!reader.expectKeys(
@@ -43,7 +35,7 @@ game::partner::StatBlock readStats(YamlReader& reader, const YamlNode& node) {
     return stats;
   }
   for (std::size_t index = 0; index < StatKeys.size(); ++index) {
-    stats[game::partner::AllStats[index]] = nonNegative(reader, node, StatKeys[index]);
+    stats[game::partner::AllStats[index]] = nonNegativeField(reader, node, StatKeys[index]);
   }
   return stats;
 }
@@ -70,7 +62,7 @@ core::Result<NewGameRules> readNewGameRules(const ruleset::Section& section) {
   const YamlNode& partner = reader.field(root, PartnerKey);
   rules.partner = reader.ok() ? reader.text(partner) : std::string{};
   rules.stats = readStats(reader, reader.field(root, StatsKey));
-  rules.tamerLevel = nonNegative(reader, root, TamerLevelKey);
+  rules.tamerLevel = nonNegativeField(reader, root, TamerLevelKey);
   return reader.finish(std::move(rules), section.file);
 }
 
@@ -81,9 +73,10 @@ core::Result<TamerRules> readTamerRules(const ruleset::Section& section) {
                          {LevelMinKey, LevelMaxKey, EvolutionLevelGainKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  const TamerRules rules{.levelMin = nonNegative(reader, root, LevelMinKey),
-                         .levelMax = nonNegative(reader, root, LevelMaxKey),
-                         .evolutionLevelGain = nonNegative(reader, root, EvolutionLevelGainKey)};
+  const TamerRules rules{.levelMin = nonNegativeField(reader, root, LevelMinKey),
+                         .levelMax = nonNegativeField(reader, root, LevelMaxKey),
+                         .evolutionLevelGain =
+                             nonNegativeField(reader, root, EvolutionLevelGainKey)};
   if (reader.ok() && rules.levelMin > rules.levelMax) {
     reader.fail(root, formatMessage(messages::LevelLimitsReversed, rules.levelMin, rules.levelMax));
   }

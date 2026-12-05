@@ -83,6 +83,7 @@ dwe_add_module(session
         src/PartnerView.cpp
         src/SessionSaveSections.cpp
         src/SessionRules.cpp
+        src/SessionYamlFields.cpp
         src/MusicPlayer.cpp
         src/SessionMusic.cpp
         src/SessionSound.cpp

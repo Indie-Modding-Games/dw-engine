@@ -1,6 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
+#include <PackYaml.hpp>
 #include <SessionMessages.hpp>
 #include <SpeciesSoundBanks.hpp>
 
@@ -58,10 +59,7 @@ void SpeciesSoundBanks::read() {
       continue;
     }
     const std::string folder{text.substr(0, text.size() - BankMetaName.size())};
-    auto tree = files_->read(id).and_then([](const std::vector<std::byte>& bytes) {
-      return core::parseYaml(
-          std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()});
-    });
+    auto tree = readPackYaml(*files_, id);
     if (!tree) {
       core::logWarning(
           "{}", core::formatMessage(messages::SoundBankFailed, folder, tree.error().message));

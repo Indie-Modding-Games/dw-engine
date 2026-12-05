@@ -1,3 +1,5 @@
+#include <FieldItemsRules.hpp>
+#include <GameSession.hpp>
 #include <SessionAudio.hpp>
 #include <SessionParts.hpp>
 #include <StoryAdapter.hpp>
@@ -111,6 +113,12 @@ void SessionAudio::useEnemySounds(std::span<const std::string> species) {
 void SessionAudio::useAllySounds(std::span<const std::string> species) {
   if (sound_) {
     sound_->useAllyBanks(species);
+  }
+}
+
+void playCue(GameSession* session, const SoundCue& cue) {
+  if (session != nullptr && session->audio().sound() != nullptr) {
+    session->audio().sound()->playSound(cue.slot, cue.sound);
   }
 }
 

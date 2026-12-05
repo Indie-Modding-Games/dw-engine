@@ -3,6 +3,7 @@
 #include <OriginalIndex.hpp>
 #include <ScriptVm.hpp>
 #include <SessionStoryLua.hpp>
+#include <StoryLuaCalls.hpp>
 #include <StoryNpcs.hpp>
 
 #include <algorithm>
@@ -52,27 +53,6 @@ constexpr std::array SpeciesNpcOrders{
 constexpr std::array TwoOperandNpcOrders{
     NamedNpcOrder2{.name = story_api::SetAutotalk, .run = &NpcOrders::setAutotalk},
 };
-
-core::Result<ApiValue> nothingFrom(const core::Result<void>& done) {
-  if (!done) {
-    return std::unexpected{done.error()};
-  }
-  return ApiValue{};
-}
-
-// The integer operands of a call, or the first that is not one.
-template <std::size_t Count>
-core::Result<std::array<std::int64_t, Count>> integers(const ApiCall& call) {
-  std::array<std::int64_t, Count> values{};
-  for (std::size_t index = 0; index < Count; ++index) {
-    const auto value = call.integer(index);
-    if (!value) {
-      return std::unexpected{value.error()};
-    }
-    values.at(index) = *value;
-  }
-  return values;
-}
 
 // A species order's operand: the species' id, or its number on the disc in a module written before
 // the ids (story_modules::OldestReadable); nothing when no species has that number.
@@ -142,8 +122,7 @@ core::Result<void> StoryLuaHost::publishNpcApi(NpcOrders& orders,
                                     return nothingFrom(orders.spawnNpc(
                                         (*operands)[0], (*operands)[1], (*operands)[2]));
                                   }));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 } // namespace dwe::session

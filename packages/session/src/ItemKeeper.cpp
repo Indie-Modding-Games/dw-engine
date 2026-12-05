@@ -2,11 +2,11 @@
 #include <CoreLog.hpp>
 #include <InventoryAdapter.hpp>
 #include <ItemKeeper.hpp>
+#include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cstddef>
-#include <format>
 #include <string>
 #include <utility>
 
@@ -30,15 +30,6 @@ constexpr std::string_view KeptKey = "kept";
 constexpr std::string_view ItemKey = "item";
 constexpr std::string_view CountKey = "count";
 
-std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value < 0) {
-    reader.fail(node, std::format("{} cannot be negative", key));
-  }
-  return value;
-}
-
 core::Result<void> checkItemKeeperSection(const ruleset::Section& section) {
   if (auto read = readItemKeeperRules(section); !read) {
     return std::unexpected{read.error()};
@@ -55,15 +46,15 @@ core::Result<ItemKeeperRules> readItemKeeperRules(const ruleset::Section& sectio
                          {LinesSectionKey, LinesKey, MaxCountKey, StepKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  ItemKeeperRules rules{.linesSection = nonNegative(reader, root, LinesSectionKey),
+  ItemKeeperRules rules{.linesSection = nonNegativeField(reader, root, LinesSectionKey),
                         .lines = {},
-                        .maxCount = nonNegative(reader, root, MaxCountKey),
-                        .step = nonNegative(reader, root, StepKey)};
+                        .maxCount = nonNegativeField(reader, root, MaxCountKey),
+                        .step = nonNegativeField(reader, root, StepKey)};
   const YamlNode& lines = reader.field(root, LinesKey);
   if (reader.expectKeys(lines, LinesKey, {AskKey, ChoicesKey, FarewellKey})) {
-    rules.lines = {.ask = nonNegative(reader, lines, AskKey),
-                   .choices = nonNegative(reader, lines, ChoicesKey),
-                   .farewell = nonNegative(reader, lines, FarewellKey)};
+    rules.lines = {.ask = nonNegativeField(reader, lines, AskKey),
+                   .choices = nonNegativeField(reader, lines, ChoicesKey),
+                   .farewell = nonNegativeField(reader, lines, FarewellKey)};
   }
   return reader.finish(std::move(rules), section.file);
 }
@@ -115,16 +106,7 @@ std::string_view amountName(KeeperAmount amount) {
 } // namespace
 
 core::Result<YamlNode> KeeperStore::write() const {
-  YamlNode kept = YamlNode::sequence();
-  for (const auto& [item, count] : kept_) {
-    YamlNode entry = YamlNode::mapping();
-    entry.set(std::string{ItemKey}, YamlNode::scalar(item));
-    entry.set(std::string{CountKey}, YamlNode::scalar(std::to_string(count)));
-    kept.append(std::move(entry));
-  }
-  YamlNode root = YamlNode::mapping();
-  root.set(std::string{KeptKey}, std::move(kept));
-  return root;
+  return itemCountsNode(KeptKey, kept_);
 }
 
 core::Result<void> KeeperStore::read(const YamlNode& state) {
@@ -136,7 +118,7 @@ core::Result<void> KeeperStore::read(const YamlNode& state) {
         continue;
       }
       const std::string item = reader.text(reader.field(entry, ItemKey));
-      if (const std::int32_t count = nonNegative(reader, entry, CountKey); count > 0) {
+      if (const std::int32_t count = nonNegativeField(reader, entry, CountKey); count > 0) {
         kept[item] = count;
       }
     }

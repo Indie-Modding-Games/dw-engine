@@ -86,9 +86,8 @@ bool FieldToilet::checkCell() {
 
 void FieldToilet::goNow() {
   session_->care().useToilet();
-  const auto& rules = fieldItems_->rules();
-  if (rules && session_->audio().sound() != nullptr) {
-    session_->audio().sound()->playSound(rules->toiletSound.slot, rules->toiletSound.sound);
+  if (const auto& rules = fieldItems_->rules()) {
+    session::playCue(session_, rules->toiletSound);
   }
 }
 
@@ -135,9 +134,8 @@ bool FieldToilet::tick(float seconds) {
   case Step::Back:
     // Sub state 4: back on the first point the script goes on and plays its sound.
     if (!field.partnerWalking()) {
-      const auto& rules = fieldItems_->rules();
-      if (rules && session_->audio().sound() != nullptr) {
-        session_->audio().sound()->playSound(rules->toiletSound.slot, rules->toiletSound.sound);
+      if (const auto& rules = fieldItems_->rules()) {
+        session::playCue(session_, rules->toiletSound);
       }
       finish();
     }

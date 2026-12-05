@@ -4,10 +4,10 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <Ruleset.hpp>
+#include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <format>
 #include <iterator>
 #include <string>
 #include <utility>
@@ -35,37 +35,15 @@ constexpr std::string_view ConfirmSectionKey = "confirm_section";
 constexpr std::string_view ConfirmLineKey = "confirm_line";
 constexpr std::string_view FailSoundKey = "fail_sound";
 constexpr std::string_view TradeSoundKey = "trade_sound";
-constexpr std::string_view MapKey = "map";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
 constexpr std::string_view PackPriceKey = "pack_price";
 // The save section of the stock; a sold slot is saved as SoldCard.
 constexpr std::string_view ShopSaveName = "card_shop";
-
-std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value < 0) {
-    reader.fail(node, std::format("{} cannot be negative", key));
-  }
-  return value;
-}
-
-SoundCue soundCue(YamlReader& reader, const YamlNode& node) {
-  return {.slot = nonNegative(reader, node, SlotKey), .sound = nonNegative(reader, node, SoundKey)};
-}
 
 core::Result<void> checkCardShopSection(const ruleset::Section& section) {
   if (auto read = readCardShopRules(section); !read) {
     return std::unexpected{read.error()};
   }
   return {};
-}
-
-void playCue(GameSession* session, const SoundCue& cue) {
-  if (session != nullptr && session->audio().sound() != nullptr) {
-    session->audio().sound()->playSound(cue.slot, cue.sound);
-  }
 }
 
 } // namespace
@@ -80,29 +58,24 @@ core::Result<CardShopRules> readCardShopRules(const ruleset::Section& section) {
     return std::unexpected{reader.error(section.file)};
   }
   CardShopRules rules{.stock = {},
-                      .sellDivisor = nonNegative(reader, root, SellDivisorKey),
-                      .linesSection = nonNegative(reader, root, LinesSectionKey),
+                      .sellDivisor = nonNegativeField(reader, root, SellDivisorKey),
+                      .linesSection = nonNegativeField(reader, root, LinesSectionKey),
                       .lines = {},
-                      .confirmSection = nonNegative(reader, root, ConfirmSectionKey),
-                      .confirmLine = nonNegative(reader, root, ConfirmLineKey),
+                      .confirmSection = nonNegativeField(reader, root, ConfirmSectionKey),
+                      .confirmLine = nonNegativeField(reader, root, ConfirmLineKey),
                       .failSound = {},
                       .tradeMap = {},
                       .tradeSound = {},
                       .packPrice = 0};
-  const YamlNode& fail = reader.field(root, FailSoundKey);
-  if (reader.expectKeys(fail, FailSoundKey, {SlotKey, SoundKey})) {
-    rules.failSound = soundCue(reader, fail);
-  }
-  const YamlNode& trade = reader.field(root, TradeSoundKey);
-  if (reader.expectKeys(trade, TradeSoundKey, {MapKey, SlotKey, SoundKey})) {
-    rules.tradeMap = reader.text(reader.field(trade, MapKey));
-    rules.tradeSound = soundCue(reader, trade);
-  }
+  ShopSounds sounds = readShopSounds(reader, root);
+  rules.failSound = sounds.fail;
+  rules.tradeMap = std::move(sounds.tradeMap);
+  rules.tradeSound = sounds.trade;
   const YamlNode& stock = reader.field(root, StockKey);
   if (reader.expectKeys(stock, StockKey, {SizeKey, FirstKey, LastKey, SkippedKey})) {
-    rules.stock = {.size = nonNegative(reader, stock, SizeKey),
-                   .first = nonNegative(reader, stock, FirstKey),
-                   .last = nonNegative(reader, stock, LastKey),
+    rules.stock = {.size = nonNegativeField(reader, stock, SizeKey),
+                   .first = nonNegativeField(reader, stock, FirstKey),
+                   .last = nonNegativeField(reader, stock, LastKey),
                    .skipped = {}};
     for (const YamlNode& card : reader.sequence(reader.field(stock, SkippedKey), SkippedKey)) {
       rules.stock.skipped.push_back(reader.integer<std::int32_t>(card));
@@ -110,9 +83,9 @@ core::Result<CardShopRules> readCardShopRules(const ruleset::Section& section) {
   }
   const YamlNode& lines = reader.field(root, LinesKey);
   if (reader.expectKeys(lines, LinesKey, {TodayKey, SoldOutKey, SellPromptKey})) {
-    rules.lines = {.today = nonNegative(reader, lines, TodayKey),
-                   .soldOut = nonNegative(reader, lines, SoldOutKey),
-                   .sellPrompt = nonNegative(reader, lines, SellPromptKey)};
+    rules.lines = {.today = nonNegativeField(reader, lines, TodayKey),
+                   .soldOut = nonNegativeField(reader, lines, SoldOutKey),
+                   .sellPrompt = nonNegativeField(reader, lines, SellPromptKey)};
   }
   if (const auto price = reader.optionalInteger<std::int32_t>(root, PackPriceKey)) {
     rules.packPrice = *price;

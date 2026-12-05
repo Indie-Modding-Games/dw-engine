@@ -3,6 +3,7 @@
 #include <ScriptVm.hpp>
 #include <SessionMessages.hpp>
 #include <SessionStoryLua.hpp>
+#include <StoryLuaCalls.hpp>
 
 #include <algorithm>
 #include <array>
@@ -80,8 +81,7 @@ core::Result<void> StoryLuaHost::publishSceneApi(StorySceneOrders orders) {
                            yield_.task = std::make_shared<game::story::DoneTask>();
                            return ApiValue{};
                          }));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 // The props' orders (script_interp.c: scriptInstruction64to7E, SCRIPT_OP_SPAWN_BOULDER,
@@ -118,19 +118,15 @@ core::Result<void> StoryLuaHost::publishPropApi(StoryPropOrders& props) {
                                   }));
   published.push_back(api.publish(StoryNamespace, story_api::SpawnSpriteAtEntity,
                                   [&props](const ApiCall& call) -> core::Result<ApiValue> {
-                                    std::array<std::int64_t, 3> operands{};
-                                    for (std::size_t index = 0; index < operands.size(); ++index) {
-                                      const auto operand = call.integer(index);
-                                      if (!operand) {
-                                        return std::unexpected{operand.error()};
-                                      }
-                                      operands.at(index) = *operand;
+                                    const auto operands = integers<3>(call);
+                                    if (!operands) {
+                                      return std::unexpected{operands.error()};
                                     }
-                                    props.spriteAtCharacter(operands[0], operands[1], operands[2]);
+                                    props.spriteAtCharacter((*operands)[0], (*operands)[1],
+                                                            (*operands)[2]);
                                     return ApiValue{};
                                   }));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 } // namespace dwe::session

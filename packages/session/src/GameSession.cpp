@@ -65,15 +65,11 @@ core::Result<void> makeState(SessionParts& parts) {
     }
     parts.newGameStats = std::move(*starting);
   }
-  auto clockRules = ruleset::readClockRules(current);
-  if (!clockRules) {
-    return std::unexpected{clockRules.error()};
+  auto stateRules = readStateRules(current);
+  if (!stateRules) {
+    return std::unexpected{stateRules.error()};
   }
-  auto partnerRules = game::partner::loadPartnerRules(current);
-  if (!partnerRules) {
-    return std::unexpected{partnerRules.error()};
-  }
-  parts.state = std::make_unique<SessionState>(*clockRules, std::move(*partnerRules),
+  parts.state = std::make_unique<SessionState>(stateRules->clock, std::move(stateRules->partner),
                                                *parts.species, parts.desc.seed);
   return {};
 }

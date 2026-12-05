@@ -1,8 +1,8 @@
-#include <AssetId.hpp>
 #include <BattleEffects.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <EffectScript.hpp>
+#include <PackYaml.hpp>
 #include <SessionEffectFixes.hpp>
 
 #include <cstddef>
@@ -20,27 +20,12 @@ namespace {
 // The slot of the battle's effect sounds (battle_effect.c: BTL_playEFESound: playSound(8, id)).
 constexpr std::int64_t EffectSoundSlot = 8;
 
-// An extracted YAML file of the packs, parsed.
-core::Result<core::YamlNode> readYaml(const assets::VirtualFileSystem& files,
-                                      const std::string& id) {
-  auto parsed = assets::AssetId::parse(id);
-  if (!parsed) {
-    return std::unexpected{parsed.error()};
-  }
-  auto bytes = files.read(*parsed);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-}
-
 } // namespace
 
 std::optional<assets::EffectScript> readMoveEffect(const assets::VirtualFileSystem& files,
                                                    std::string_view move) {
-  auto effect = readYaml(files, std::format("effect/{}/effect", move));
-  auto script = readYaml(files, std::format("effect/{}/script", move));
+  auto effect = readPackYaml(files, std::format("effect/{}/effect", move));
+  auto script = readPackYaml(files, std::format("effect/{}/script", move));
   if (!effect || !script) {
     core::logDebug("[port:battle] BTL_loadMoveEFE (battle_effect.c:2157): move={} has no effect",
                    move);

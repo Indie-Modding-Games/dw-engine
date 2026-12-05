@@ -13,7 +13,9 @@
 
 namespace dwe::session {
 
+class GameSession;
 struct SessionParts;
+struct SoundCue;
 
 // The session's sound banks and music, which the story's orders and the battles play; a silent
 // session (dwe-sim, tests) has neither and every call does nothing.
@@ -41,5 +43,8 @@ private:
   std::unique_ptr<SessionSound> sound_;
   std::unique_ptr<SessionMusic> music_;
 };
+
+// Plays the cue on the session's sound slots; nothing without a session or for a silent one.
+void playCue(GameSession* session, const SoundCue& cue);
 
 } // namespace dwe::session

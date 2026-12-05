@@ -4,12 +4,12 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MeritShop.hpp>
+#include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <format>
 #include <utility>
 
 namespace dwe::session {
@@ -34,34 +34,12 @@ constexpr std::string_view MostMeritKey = "most_merit";
 constexpr std::string_view ChoiceLockTriggerKey = "choice_lock_trigger";
 constexpr std::string_view FailSoundKey = "fail_sound";
 constexpr std::string_view TradeSoundKey = "trade_sound";
-constexpr std::string_view MapKey = "map";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
-
-std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value < 0) {
-    reader.fail(node, std::format("{} cannot be negative", key));
-  }
-  return value;
-}
-
-SoundCue soundCue(YamlReader& reader, const YamlNode& node) {
-  return {.slot = nonNegative(reader, node, SlotKey), .sound = nonNegative(reader, node, SoundKey)};
-}
 
 core::Result<void> checkMeritShopSection(const ruleset::Section& section) {
   if (auto read = readMeritShopRules(section); !read) {
     return std::unexpected{read.error()};
   }
   return {};
-}
-
-void playCue(GameSession* session, const SoundCue& cue) {
-  if (session != nullptr && session->audio().sound() != nullptr) {
-    session->audio().sound()->playSound(cue.slot, cue.sound);
-  }
 }
 
 } // namespace
@@ -74,12 +52,12 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
                           ChoiceLockTriggerKey, FailSoundKey, TradeSoundKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  MeritShopRules rules{.linesSection = nonNegative(reader, root, LinesSectionKey),
+  MeritShopRules rules{.linesSection = nonNegativeField(reader, root, LinesSectionKey),
                        .lines = {},
-                       .pointsSection = nonNegative(reader, root, PointsSectionKey),
-                       .pointsLine = nonNegative(reader, root, PointsLineKey),
-                       .mostMerit = nonNegative(reader, root, MostMeritKey),
-                       .choiceLockTrigger = nonNegative(reader, root, ChoiceLockTriggerKey),
+                       .pointsSection = nonNegativeField(reader, root, PointsSectionKey),
+                       .pointsLine = nonNegativeField(reader, root, PointsLineKey),
+                       .mostMerit = nonNegativeField(reader, root, MostMeritKey),
+                       .choiceLockTrigger = nonNegativeField(reader, root, ChoiceLockTriggerKey),
                        .failSound = {},
                        .tradeMap = {},
                        .tradeSound = {}};
@@ -87,23 +65,18 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
   if (reader.expectKeys(lines, LinesKey,
                         {GreetingKey, ChoicesKey, GiveCardKey, TakeItemKey, CardPromptKey,
                          ItemPromptKey, CardWorthKey})) {
-    rules.lines = {.greeting = nonNegative(reader, lines, GreetingKey),
-                   .choices = nonNegative(reader, lines, ChoicesKey),
-                   .giveCard = nonNegative(reader, lines, GiveCardKey),
-                   .takeItem = nonNegative(reader, lines, TakeItemKey),
-                   .cardPrompt = nonNegative(reader, lines, CardPromptKey),
-                   .itemPrompt = nonNegative(reader, lines, ItemPromptKey),
-                   .cardWorth = nonNegative(reader, lines, CardWorthKey)};
+    rules.lines = {.greeting = nonNegativeField(reader, lines, GreetingKey),
+                   .choices = nonNegativeField(reader, lines, ChoicesKey),
+                   .giveCard = nonNegativeField(reader, lines, GiveCardKey),
+                   .takeItem = nonNegativeField(reader, lines, TakeItemKey),
+                   .cardPrompt = nonNegativeField(reader, lines, CardPromptKey),
+                   .itemPrompt = nonNegativeField(reader, lines, ItemPromptKey),
+                   .cardWorth = nonNegativeField(reader, lines, CardWorthKey)};
   }
-  const YamlNode& fail = reader.field(root, FailSoundKey);
-  if (reader.expectKeys(fail, FailSoundKey, {SlotKey, SoundKey})) {
-    rules.failSound = soundCue(reader, fail);
-  }
-  const YamlNode& trade = reader.field(root, TradeSoundKey);
-  if (reader.expectKeys(trade, TradeSoundKey, {MapKey, SlotKey, SoundKey})) {
-    rules.tradeMap = reader.text(reader.field(trade, MapKey));
-    rules.tradeSound = soundCue(reader, trade);
-  }
+  ShopSounds sounds = readShopSounds(reader, root);
+  rules.failSound = sounds.fail;
+  rules.tradeMap = std::move(sounds.tradeMap);
+  rules.tradeSound = sounds.trade;
   return reader.finish(std::move(rules), section.file);
 }
 

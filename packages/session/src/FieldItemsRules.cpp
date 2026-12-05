@@ -1,6 +1,7 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <FieldItemsRules.hpp>
+#include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
@@ -54,15 +55,6 @@ constexpr std::string_view ShortSpeciesKey = "short_species";
 constexpr std::string_view SlotKey = "slot";
 constexpr std::string_view SoundKey = "sound";
 
-std::int32_t positive(YamlReader& reader, const YamlNode& root, std::string_view key) {
-  const YamlNode& node = reader.field(root, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value <= 0) {
-    reader.fail(node, core::formatMessage(field_items_messages::NotPositive, key));
-  }
-  return value;
-}
-
 SoundCue soundCue(YamlReader& reader, const YamlNode& root, std::string_view key) {
   const YamlNode& node = reader.field(root, key);
   if (!reader.expectKeys(node, key, {SlotKey, SoundKey})) {
@@ -105,12 +97,12 @@ std::optional<FeedRules> feedRules(YamlReader& reader, const YamlNode& root) {
     return std::nullopt;
   }
   FeedRules rules{.sound = soundCue(reader, *node, FeedSoundKey),
-                  .rangeBase = positive(reader, *node, RangeBaseKey),
-                  .rangePerDistance = positive(reader, *node, RangePerDistanceKey),
-                  .defaultDistance = positive(reader, take, DefaultKey),
+                  .rangeBase = positiveField(reader, *node, RangeBaseKey),
+                  .rangePerDistance = positiveField(reader, *node, RangePerDistanceKey),
+                  .defaultDistance = positiveField(reader, take, DefaultKey),
                   .distances = {},
-                  .offerFrame = positive(reader, *node, OfferFrameKey),
-                  .handDownFrame = positive(reader, *node, HandDownFrameKey),
+                  .offerFrame = positiveField(reader, *node, OfferFrameKey),
+                  .handDownFrame = positiveField(reader, *node, HandDownFrameKey),
                   .clips = feedClips(reader, *node)};
   const YamlNode& species = reader.field(take, SpeciesKey);
   if (reader.ok() && !species.isMapping()) {
@@ -118,7 +110,7 @@ std::optional<FeedRules> feedRules(YamlReader& reader, const YamlNode& root) {
     return rules;
   }
   for (const core::YamlEntry& entry : species.entries()) {
-    rules.distances.emplace(entry.key, positive(reader, species, entry.key));
+    rules.distances.emplace(entry.key, positiveField(reader, species, entry.key));
   }
   return rules;
 }
@@ -137,7 +129,7 @@ std::optional<ToiletWalkRules> toiletWalkRules(YamlReader& reader, const YamlNod
       !reader.expectKeys(*node, ToiletWalkKey, {CameraFramesKey, PartnerClipKey})) {
     return std::nullopt;
   }
-  return ToiletWalkRules{.cameraFrames = positive(reader, *node, CameraFramesKey),
+  return ToiletWalkRules{.cameraFrames = positiveField(reader, *node, CameraFramesKey),
                          .partnerClip =
                              reader.integer<std::uint32_t>(reader.field(*node, PartnerClipKey))};
 }
@@ -164,7 +156,7 @@ std::optional<PraiseScoldRules> praiseScoldRules(YamlReader& reader, const YamlN
                          .scoldPlayerClip = clip(scold, PlayerClipKey),
                          .scoldPartnerClip = clip(scold, PartnerClipKey),
                          .boostedScoldPartnerClip = clip(scold, BoostedPartnerClipKey),
-                         .tallFromLevel = positive(reader, *node, TallFromLevelKey),
+                         .tallFromLevel = positiveField(reader, *node, TallFromLevelKey),
                          .shortSpecies = {}};
   for (const YamlNode& species :
        reader.sequence(reader.field(*node, ShortSpeciesKey), ShortSpeciesKey)) {
@@ -198,9 +190,9 @@ core::Result<FieldItemsRules> readFieldItemRules(const ruleset::Section& section
                          {PickupPlayerClipKey, FeedKey, ToiletWalkKey, PraiseScoldKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  const FieldItemsRules rules{.items = {.groundSlots = positive(reader, root, GroundSlotsKey),
-                                        .chestSlots = positive(reader, root, ChestSlotsKey),
-                                        .reachCells = positive(reader, root, ReachCellsKey)},
+  const FieldItemsRules rules{.items = {.groundSlots = positiveField(reader, root, GroundSlotsKey),
+                                        .chestSlots = positiveField(reader, root, ChestSlotsKey),
+                                        .reachCells = positiveField(reader, root, ReachCellsKey)},
                               .pickupSound = soundCue(reader, root, PickupSoundKey),
                               .pickupPlayerClip = pickupPlayerClip(reader, root),
                               .toiletSound = soundCue(reader, root, ToiletSoundKey),

@@ -2,6 +2,7 @@
 #include <ScriptVm.hpp>
 #include <SessionStoryLua.hpp>
 #include <SessionStoryMotionApi.hpp>
+#include <StoryLuaCalls.hpp>
 
 #include <algorithm>
 #include <array>
@@ -189,8 +190,7 @@ core::Result<void> StoryLuaHost::publishMotionApi(game::story::StoryRunner& runn
                                 yield_.wait = game::story::UntilWait{.done = motion.waitFor(*what)};
                                 return ApiValue{};
                               }));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 } // namespace dwe::session

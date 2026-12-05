@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameClock.hpp>
 #include <PartnerRules.hpp>
 #include <Randomizer.hpp>
 #include <RulesetStore.hpp>
@@ -15,6 +16,13 @@
 namespace dwe::session {
 
 struct SessionParts;
+
+// What the session's state is built from: the ruleset's clock and partner rules.
+struct StateRules {
+  ruleset::ClockRules clock;
+  game::partner::PartnerRules partner;
+};
+core::Result<StateRules> readStateRules(const ruleset::Ruleset& current);
 
 // What the playthrough plays by: the ruleset store and the rules read from it, the game mode, the
 // randomizer, the battle system and the seed.

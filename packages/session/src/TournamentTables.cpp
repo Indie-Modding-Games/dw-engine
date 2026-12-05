@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <PackYaml.hpp>
 #include <SpeciesExtra.hpp>
 #include <StoryGameOrders.hpp>
 #include <TournamentLookups.hpp>
@@ -27,7 +28,7 @@ core::Result<std::optional<Registration>> readRegistration(const assets::Virtual
   if (!schedule) {
     return std::unexpected{schedule.error()};
   }
-  auto tournaments = readTournamentYaml(files, TournamentData);
+  auto tournaments = readPackYaml(files, TournamentData);
   auto table =
       tournaments
           ? game::tournament::parseTournamentTable(*tournaments)
@@ -72,7 +73,7 @@ core::Result<void> TournamentTables::read(const ruleset::Ruleset& rules) {
   if (section == nullptr || files_ == nullptr) {
     return {};
   }
-  auto stadium = readTournamentYaml(*files_, StadiumData);
+  auto stadium = readPackYaml(*files_, StadiumData);
   if (!stadium) {
     core::logWarning("[port:tournament] {} is not read ({}): no tournaments", StadiumData,
                      stadium.error().message);

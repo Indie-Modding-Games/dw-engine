@@ -1,7 +1,7 @@
-#include <AssetId.hpp>
 #include <BattleAdapter.hpp>
 #include <FileSystem.hpp>
 #include <GameSession.hpp>
+#include <PackYaml.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryRunner.hpp>
 #include <TournamentLookups.hpp>
@@ -12,20 +12,6 @@
 
 namespace dwe::session {
 
-core::Result<core::YamlNode> readTournamentYaml(const assets::VirtualFileSystem& files,
-                                                std::string_view id) {
-  auto parsed = assets::AssetId::parse(id);
-  if (!parsed) {
-    return std::unexpected{parsed.error()};
-  }
-  auto bytes = files.read(*parsed);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-}
-
 core::Result<std::pair<std::uint16_t, core::YamlNode>>
 tournamentMapListing(const assets::VirtualFileSystem& files, StoryAdapter* story) {
   const game::story::StoryRunner* runner = story != nullptr ? story->runner() : nullptr;
@@ -34,7 +20,7 @@ tournamentMapListing(const assets::VirtualFileSystem& files, StoryAdapter* story
   if (!script) {
     return core::fail("no map script is active");
   }
-  auto listing = readTournamentYaml(files, std::format("script/dg/{}", *script));
+  auto listing = readPackYaml(files, std::format("script/dg/{}", *script));
   if (!listing) {
     return std::unexpected{listing.error()};
   }

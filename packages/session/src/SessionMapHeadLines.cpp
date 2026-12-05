@@ -1,8 +1,9 @@
-#include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <SessionMapHeadLines.hpp>
 #include <VirtualFileSystem.hpp>
+
+#include <document_text.hpp>
 
 #include <algorithm>
 #include <charconv>
@@ -125,26 +126,13 @@ core::Result<MapHeadLineTables> parseMapHeadLineTables(std::string_view text) {
   return tables;
 }
 
-// MAPHEAD's listing, script/maphead, as text.
-core::Result<std::string> readMapHeadListing(const assets::VirtualFileSystem& files) {
-  const auto id = assets::AssetId::parse(MapHeadListing);
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return std::string{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
-}
-
 } // namespace
 
 // The shops and services show these lines whole, one page each (script_textbox.c:
 // showTextboxReady marks the page as the text's last before showTextbox writes it), and confirm
 // closes it.
 core::Result<MapHeadLineTables> readMapHeadLineTables(const assets::VirtualFileSystem& files) {
-  auto text = readMapHeadListing(files);
+  auto text = assets::readDocumentText(files, MapHeadListing);
   if (!text) {
     return std::unexpected{text.error()};
   }
@@ -157,7 +145,7 @@ core::Result<MapHeadLineTables> readMapHeadLineTables(const assets::VirtualFileS
 }
 
 core::Result<MapHeadLineTables> MapHeadLineCache::read(const assets::VirtualFileSystem& files) {
-  auto text = readMapHeadListing(files);
+  auto text = assets::readDocumentText(files, MapHeadListing);
   if (!text) {
     return std::unexpected{text.error()};
   }

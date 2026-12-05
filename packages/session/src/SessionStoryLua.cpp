@@ -4,6 +4,7 @@
 #include <ScriptVm.hpp>
 #include <SessionMessages.hpp>
 #include <SessionStoryLua.hpp>
+#include <StoryLuaCalls.hpp>
 
 #include <algorithm>
 #include <array>
@@ -194,8 +195,7 @@ core::Result<void> StoryLuaHost::publishApi(game::story::StoryStatePort& state,
   publishOrders(api, published, orders);
   publishWaits(api, published, yield_.wait);
   published.push_back(api.publish(StoryNamespace, story_api::PlaySound, playSound(sound)));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 core::Result<void> StoryLuaHost::reloadScripts() {

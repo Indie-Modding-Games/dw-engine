@@ -60,4 +60,21 @@ core::Result<void> registerScreenRoutine(StoryScenesContext& scenes,
       });
 }
 
+core::Result<void> registerFrameRoutine(StoryScenesContext& scenes,
+                                        game::story::RoutineNumber number, StoryScreen screen,
+                                        ScreenOperands operands) {
+  return scenes.routines.registerRoutine(
+      number,
+      [&scenes, screen, operands = std::move(operands)](
+          game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
+        const auto [first, second] = operands(scenes);
+        scenes.requests.openScreen({.screen = screen,
+                                    .routine = routine,
+                                    .first = first,
+                                    .second = second,
+                                    .waits = false});
+        return game::story::RoutineYields{};
+      });
+}
+
 } // namespace dwe::session

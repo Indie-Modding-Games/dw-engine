@@ -5,6 +5,7 @@
 #include <GameSession.hpp>
 #include <PoopAdapter.hpp>
 #include <SaveSections.hpp>
+#include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
 #include <string>
@@ -32,15 +33,6 @@ constexpr std::string_view SmallReachKey = "small_reach";
 constexpr std::string_view LargeReachKey = "large_reach";
 constexpr std::string_view EatClipKey = "eat_clip";
 
-std::int32_t positive(YamlReader& reader, const YamlNode& root, std::string_view key) {
-  const YamlNode& node = reader.field(root, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value <= 0) {
-    reader.fail(node, core::formatMessage(poop_messages::NotPositive, key));
-  }
-  return value;
-}
-
 std::uint32_t clip(YamlReader& reader, const YamlNode& root, std::string_view key) {
   return reader.integer<std::uint32_t>(reader.field(root, key));
 }
@@ -60,9 +52,9 @@ std::optional<EatPoopRules> eatRules(YamlReader& reader, const YamlNode& root) {
       !reader.expectKeys(*node, EatKey, {LargeFromKey, SmallReachKey, LargeReachKey, EatClipKey})) {
     return std::nullopt;
   }
-  return EatPoopRules{.largeFrom = positive(reader, *node, LargeFromKey),
-                      .smallReach = positive(reader, *node, SmallReachKey),
-                      .largeReach = positive(reader, *node, LargeReachKey),
+  return EatPoopRules{.largeFrom = positiveField(reader, *node, LargeFromKey),
+                      .smallReach = positiveField(reader, *node, SmallReachKey),
+                      .largeReach = positiveField(reader, *node, LargeReachKey),
                       .eatClip = clip(reader, *node, EatClipKey)};
 }
 
@@ -87,7 +79,7 @@ core::Result<PoopPileRules> readPoopPileRules(const ruleset::Section& section) {
     return std::unexpected{reader.error(section.file)};
   }
   PoopPileRules rules{
-      .look = {.model = std::move(*model), .modelSize = positive(reader, look, ModelSizeKey)},
+      .look = {.model = std::move(*model), .modelSize = positiveField(reader, look, ModelSizeKey)},
       .wild = wildRules(reader, root),
       .eat = eatRules(reader, root)};
   return reader.finish(std::move(rules), section.file);

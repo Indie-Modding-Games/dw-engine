@@ -3,6 +3,7 @@
 #include <ScriptVm.hpp>
 #include <SessionStoryFlow.hpp>
 #include <SessionStoryLua.hpp>
+#include <StoryLuaCalls.hpp>
 #include <StoryRunner.hpp>
 
 #include <algorithm>
@@ -24,27 +25,6 @@ using script::ApiCall;
 using script::ApiValue;
 
 constexpr std::string_view NoRunner = "the story runner is not built yet";
-
-core::Result<ApiValue> nothingFrom(const core::Result<void>& done) {
-  if (!done) {
-    return std::unexpected{done.error()};
-  }
-  return ApiValue{};
-}
-
-// The integer operands of a call, or the first that is not one.
-template <std::size_t Count>
-core::Result<std::array<std::int64_t, Count>> integers(const ApiCall& call) {
-  std::array<std::int64_t, Count> values{};
-  for (std::size_t index = 0; index < Count; ++index) {
-    const auto value = call.integer(index);
-    if (!value) {
-      return std::unexpected{value.error()};
-    }
-    values.at(index) = *value;
-  }
-  return values;
-}
 
 } // namespace
 
@@ -147,8 +127,7 @@ core::Result<void> StoryLuaHost::publishFlowApi(StoryOrders& orders,
                            yield_.wait = *change;
                            return ApiValue{};
                          }));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 } // namespace dwe::session

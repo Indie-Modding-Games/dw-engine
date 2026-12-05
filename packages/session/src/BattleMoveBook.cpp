@@ -13,6 +13,21 @@ namespace dwe::session {
 
 using messages::formatMessage;
 
+namespace {
+
+// The partner's species row; failing when the battles' species table lacks it.
+core::Result<const assets::DigimonRow*> partnerRow(const BattleTables& tables,
+                                                   const GameSession& session) {
+  const std::string& species = session.partner().state().species;
+  const assets::DigimonRow* row = tables.species().rowOf(species);
+  if (row == nullptr) {
+    return core::fail(formatMessage(messages::UnknownPartnerSpecies, species));
+  }
+  return row;
+}
+
+} // namespace
+
 core::Result<core::YamlNode> BattleMoveBook::write() const {
   return toYaml(moves_);
 }
@@ -35,17 +50,16 @@ core::Result<void> BattleMoveBook::startNewGame(const GameSession& session) {
   if (catalog() == nullptr) {
     return core::fail(std::string{messages::BattleNotRead});
   }
-  const std::string& species = session.partner().state().species;
-  const assets::DigimonRow* row = tables_->species().rowOf(species);
-  if (row == nullptr) {
-    return core::fail(formatMessage(messages::UnknownPartnerSpecies, species));
+  const auto row = partnerRow(*tables_, session);
+  if (!row) {
+    return std::unexpected{row.error()};
   }
-  const MoveSlot first = tables_->moveRules().newGameSlotOf(species);
-  if (const std::optional<std::string>& move = row->moves.at(static_cast<std::size_t>(first))) {
+  const MoveSlot first = tables_->moveRules().newGameSlotOf(session.partner().state().species);
+  if (const std::optional<std::string>& move = (*row)->moves.at(static_cast<std::size_t>(first))) {
     learn(moves_, *move);
     moves_.equipped.at(0) = first;
   }
-  moves_.equipped.at(game::battle::FinisherSlot) = finisherSlot(*row, *catalog());
+  moves_.equipped.at(game::battle::FinisherSlot) = finisherSlot(**row, *catalog());
   return {};
 }
 
@@ -115,17 +129,17 @@ core::Result<void> BattleMoveBook::equip(const GameSession& session, std::size_t
     return core::fail(formatMessage(messages::MovePlaceOutside, place, moves_.equipped.size()));
   }
   if (slot) {
-    const std::string& species = session.partner().state().species;
-    const assets::DigimonRow* row = tables_->species().rowOf(species);
-    if (row == nullptr) {
-      return core::fail(formatMessage(messages::UnknownPartnerSpecies, species));
+    const auto row = partnerRow(*tables_, session);
+    if (!row) {
+      return std::unexpected{row.error()};
     }
     const std::optional<std::string>* move = nullptr;
-    if (*slot >= 0 && std::cmp_less(*slot, row->moves.size())) {
-      move = &row->moves.at(static_cast<std::size_t>(*slot));
+    if (*slot >= 0 && std::cmp_less(*slot, (*row)->moves.size())) {
+      move = &(*row)->moves.at(static_cast<std::size_t>(*slot));
     }
     if (move == nullptr || !move->has_value()) {
-      return core::fail(formatMessage(messages::NoMoveAtSlot, species, *slot));
+      return core::fail(
+          formatMessage(messages::NoMoveAtSlot, session.partner().state().species, *slot));
     }
     // The menu offers only the techniques it learned (utils2.c: hasMove); the finisher comes with
     // the species.
