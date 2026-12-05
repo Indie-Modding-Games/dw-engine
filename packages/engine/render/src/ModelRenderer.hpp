@@ -6,11 +6,8 @@
 #include <RenderCamera.hpp>
 #include <RenderDrawer.hpp>
 #include <Renderer.hpp>
-#include <RhiBuffer.hpp>
 #include <RhiPipeline.hpp>
 #include <SlotMap.hpp>
-#include <TextureUpscaleJob.hpp>
-#include <UpscaleCache.hpp>
 
 #include <array>
 #include <cstddef>
@@ -21,6 +18,9 @@
 #include <vector>
 
 namespace dwe::render {
+
+struct ModelParts;
+class UpscaleCache;
 
 // A light that shines the same way everywhere: the direction it travels, in world space, and its
 // color.
@@ -104,10 +104,6 @@ class ModelRenderer {
 public:
   // The renderer must outlive the model renderer.
   static core::Result<std::unique_ptr<ModelRenderer>> create(Renderer& renderer);
-  ModelRenderer(const ModelRenderer&) = delete;
-  ModelRenderer& operator=(const ModelRenderer&) = delete;
-  ModelRenderer(ModelRenderer&&) = delete;
-  ModelRenderer& operator=(ModelRenderer&&) = delete;
   ~ModelRenderer();
 
   // Uploads a model; the data may be dropped afterwards. For load time: the vertices and indices go
@@ -124,15 +120,15 @@ public:
   // Changes how textures are sampled (TextureFilter; Upscaled by default) and uploads every
   // loaded model's textures again for it: they draw so from the next frames.
   void setTextureFilter(TextureFilter filter);
-  [[nodiscard]] TextureFilter textureFilter() const { return filter_; }
+  [[nodiscard]] TextureFilter textureFilter() const;
   // Where upscaled textures are kept between runs (nothing: upscaled at every load).
-  void setUpscaleCache(std::shared_ptr<const UpscaleCache> cache) { cache_ = std::move(cache); }
+  void setUpscaleCache(std::shared_ptr<const UpscaleCache> cache);
   // For models loaded while the game runs (the status portrait, the field): with Upscaled, a
   // model's textures go up smooth at once and are doubled on a thread of their own (a
   // TextureUpscaleJob), taken by pollTextures() once ready, so the upscale never holds a frame.
   // Off by default: add() uploads them upscaled, which is fine under a load's fade. Set it before
   // the first model.
-  void setUpscaleInBackground(bool on) { upscaleInBackground_ = on; }
+  void setUpscaleInBackground(bool on);
   // Uploads the textures the background upscales finished (setUpscaleInBackground): the frames
   // after draw with them. Call it between frames, before submitting.
   void pollTextures();
@@ -140,9 +136,9 @@ public:
   // How many joint matrices an instance of the model takes (0 for a handle that is not live).
   [[nodiscard]] std::size_t jointCount(ModelHandle model) const;
 
-  void setCamera(const Camera& camera) { camera_ = camera; }
-  void setLighting(const ModelLighting& lighting) { lighting_ = lighting; }
-  [[nodiscard]] const ModelLighting& lighting() const { return lighting_; }
+  void setCamera(const Camera& camera);
+  void setLighting(const ModelLighting& lighting);
+  [[nodiscard]] const ModelLighting& lighting() const;
   // Draws the instance in the next frame; false (and nothing drawn) for a handle that is not live.
   // The joints are copied.
   bool submit(const ModelInstance& instance);
@@ -152,141 +148,13 @@ public:
   void clear();
 
   // The drawers for FrameDesc::scene, opaque first.
-  [[nodiscard]] Drawer& opaque() { return opaque_; }
-  [[nodiscard]] Drawer& translucent() { return translucent_; }
+  [[nodiscard]] Drawer& opaque();
+  [[nodiscard]] Drawer& translucent();
 
 private:
-  struct Primitive {
-    std::uint32_t firstIndex = 0;
-    std::uint32_t indexCount = 0;
-    std::int32_t vertexOffset = 0;
-    std::uint32_t material = 0;
-  };
-  struct Material {
-    rhi::TextureId texture;
-    std::uint32_t flags = 0;
-    float alphaCutoff = 0.5F;
-    glm::vec4 baseColor{1.0F};
-    MaterialBlend blend;
-    bool doubleSided = false;
-    // The size of its image in texels (1 x 1 without one).
-    glm::vec2 texels{1.0F};
-    // Its image's index in GpuModel::images.
-    std::optional<std::size_t> image;
-  };
-  // A region of an image updated while its upscale ran (updateImage): uploaded again over it.
-  struct StaleRegion {
-    std::size_t image = 0;
-    rhi::Rect region;
-  };
-  struct GpuModel {
-    // The vertices, then the indices from indexOffset.
-    rhi::Buffer geometry;
-    std::size_t indexOffset = 0;
-    std::vector<Primitive> primitives;
-    std::vector<Material> materials;
-    std::vector<rhi::TextureId> textures;
-    // The textures' pixels as the model has them, to upload again for another filter.
-    std::vector<assets::Image> images;
-    // Texels of the uploaded textures per texel of images (2 when upscaled).
-    std::uint32_t textureScale = 1;
-    std::vector<glm::mat4> restJoints;
-    bool hasTranslucent = false;
-    // Its textures being upscaled in the background (setUpscaleInBackground).
-    std::unique_ptr<TextureUpscaleJob> upscale;
-    std::vector<StaleRegion> staleRegions;
-  };
-  struct Submitted {
-    ModelHandle model;
-    glm::mat4 world;
-    std::size_t firstJoint = 0;
-    std::size_t jointCount = 0;
-    glm::vec4 tint{1.0F};
-    glm::vec3 lift{0.0F};
-    glm::vec2 texelOffset{0.0F};
-    bool additive = false;
-  };
-  // An instance taken for the frame, with its joints in the upload ring.
-  struct Prepared {
-    ModelHandle model;
-    float viewDepth = 0.0F;
-    std::uint64_t joints = 0;
-    glm::vec4 tint{1.0F};
-    glm::vec3 lift{0.0F};
-    glm::vec2 texelOffset{0.0F};
-    bool additive = false;
-  };
-  struct Translucent {
-    float viewDepth = 0.0F;
-    const GpuModel* model = nullptr;
-    const Prepared* instance = nullptr;
-    const Primitive* primitive = nullptr;
-  };
+  explicit ModelRenderer(std::unique_ptr<ModelParts> parts);
 
-  class OpaqueDrawer final : public Drawer {
-  public:
-    explicit OpaqueDrawer(ModelRenderer& owner) : owner_(&owner) {}
-    void prepare(PrepareContext& context) override { owner_->prepare(context); }
-    void draw(DrawContext& context) override { owner_->drawOpaque(context); }
-
-  private:
-    ModelRenderer* owner_;
-  };
-  class TranslucentDrawer final : public Drawer {
-  public:
-    explicit TranslucentDrawer(ModelRenderer& owner) : owner_(&owner) {}
-    void draw(DrawContext& context) override { owner_->drawTranslucent(context); }
-
-  private:
-    ModelRenderer* owner_;
-  };
-
-  explicit ModelRenderer(Renderer& renderer)
-      : renderer_(&renderer), opaque_(*this), translucent_(*this) {}
-  // Uploads the model's textures for the current filter, replacing those it has; in the background
-  // (setUpscaleInBackground) smooth ones first.
-  core::Result<void> uploadTextures(GpuModel& model);
-  // Replaces the model's textures with these pixels, one per image, at `scale` texels per texel.
-  core::Result<void> replaceTextures(GpuModel& model,
-                                     std::span<const std::vector<std::byte>> pixels,
-                                     std::uint32_t scale);
-  // Uploads RGBA8 pixels to a region of one of the model's textures through the current filter.
-  core::Result<void> uploadRegion(GpuModel& model, std::size_t image, const rhi::Rect& region,
-                                  std::span<const std::byte> pixels);
-  // Starts upscaling the model's images in the background, dropping an upscale under way.
-  void startUpscale(GpuModel& model);
-  // Drops the model's background upscale: it finishes in abandoned_, never blocking a frame.
-  void abandonUpscale(GpuModel& model);
-  void prepare(PrepareContext& context);
-  void drawOpaque(DrawContext& context);
-  void drawTranslucent(DrawContext& context);
-  void record(rhi::CommandList& commands, const GpuModel& model, const Prepared& instance,
-              const Primitive& primitive, const rhi::GraphicsPipeline*& bound) const;
-
-  Renderer* renderer_;
-  OpaqueDrawer opaque_;
-  TranslucentDrawer translucent_;
-  // Opaque pipelines by cull (back, none), then translucent ones by blend mode and cull.
-  std::vector<rhi::GraphicsPipeline> pipelines_;
-  SlotMap<GpuModel> models_;
-  TextureFilter filter_ = TextureFilter::Upscaled;
-  std::shared_ptr<const UpscaleCache> cache_;
-  bool upscaleInBackground_ = false;
-  // Cancelled upscales still finishing the image under way: dropped once finished.
-  std::vector<std::unique_ptr<TextureUpscaleJob>> abandoned_;
-  Camera camera_;
-  ModelLighting lighting_ = defaultModelLighting();
-  // Submitted since the last prepare, with their joints already in world space.
-  std::vector<Submitted> submitted_;
-  std::vector<glm::mat4> joints_;
-  // What the current frame draws: taken from submitted_ by prepare(). Kept with the scratch below
-  // to reuse their memory from frame to frame.
-  std::vector<Prepared> prepared_;
-  std::vector<Translucent> translucentScratch_;
-  std::uint64_t frameAddress_ = 0;
-  // Instances dropped last frame because the upload ring was full: logged when it changes, not
-  // every frame.
-  std::size_t droppedLast_ = 0;
+  std::unique_ptr<ModelParts> parts_;
 };
 
 } // namespace dwe::render
