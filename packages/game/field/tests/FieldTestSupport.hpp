@@ -43,6 +43,12 @@ inline void run(Field& field, float seconds, float tick = Tick) {
   }
 }
 
+// Runs the player on a stick for a time.
+inline void runHost(Field& field, glm::vec2 stick, float seconds) {
+  field.actors().host().setInput({.stick = stick, .run = true});
+  run(field, seconds);
+}
+
 inline assets::SpawnPoint at(float x, float z, float yaw = 0.0F) {
   return {.position = {x, 0.0F, z}, .yaw = yaw};
 }
