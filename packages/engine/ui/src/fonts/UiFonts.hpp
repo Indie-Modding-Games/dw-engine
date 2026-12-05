@@ -7,8 +7,8 @@
 #include <memory>
 #include <string_view>
 
-#include "font_engine.hpp"
-#include "render_bridge.hpp"
+#include "fonts/FontEngine.hpp"
+#include "rendering/RenderBridge.hpp"
 
 namespace dwe::ui {
 

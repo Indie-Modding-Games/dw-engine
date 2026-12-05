@@ -23,7 +23,11 @@ dwe_add_module(ui
         src/document/SkinSwitch.cpp
         src/document/TextKeys.cpp
         src/document/UiSettings.cpp
-        src/font_engine.cpp
+        src/fonts/BitmapFaces.cpp
+        src/fonts/FallbackChains.cpp
+        src/fonts/FontCoverage.cpp
+        src/fonts/FontEngine.cpp
+        src/fonts/OriginalLookFaces.cpp
         src/fonts/UiFonts.cpp
         src/UiGlyphArt.cpp
         src/ImageReference.cpp
@@ -38,7 +42,10 @@ dwe_add_module(ui
         src/UiNavigation.cpp
         src/original_box.cpp
         src/UiPrompts.cpp
-        src/render_bridge.cpp
+        src/rendering/DrawRecorder.cpp
+        src/rendering/ImageSmoother.cpp
+        src/rendering/RenderBridge.cpp
+        src/rendering/TextureStore.cpp
         src/rml_interfaces.cpp
         src/scripting.cpp
         src/UiSkin.cpp

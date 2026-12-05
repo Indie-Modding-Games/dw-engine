@@ -119,17 +119,17 @@ core::Result<void> UiFonts::install(const assets::VirtualFileSystem& files, Rend
   if (!chains) {
     return std::unexpected{chains.error()};
   }
-  engine_->setFallbacks(std::move(*chains));
-  engine_->setBeforeBitmapAtlas([&render] { render.generateNextSharp(); });
+  engine_->chains().set(std::move(*chains));
+  engine_->originalLook().bitmaps().setBeforeAtlas([&render] { render.generateNextSharp(); });
   Rml::SetFontEngineInterface(engine_.get());
   return {};
 }
 
 void UiFonts::setTextFont(TextFont font) {
-  if (engine_ == nullptr || engine_->textFont() == font) {
+  if (engine_ == nullptr || engine_->originalLook().textFont() == font) {
     return;
   }
-  engine_->setTextFont(font);
+  engine_->originalLook().setTextFont(font);
   core::logInfo("{}", core::formatMessage(messages::TextFontChanged, textFontName(font)));
   // RmlUi asks for the faces again, so every element with the family lays out and draws with the
   // new font.
@@ -137,21 +137,21 @@ void UiFonts::setTextFont(TextFont font) {
 }
 
 TextFont UiFonts::textFont() const {
-  return engine_ != nullptr ? engine_->textFont() : TextFont::Modern;
+  return engine_ != nullptr ? engine_->originalLook().textFont() : TextFont::Modern;
 }
 
 bool UiFonts::covers(std::string_view text) const {
-  return engine_ == nullptr || engine_->covers(text);
+  return engine_ == nullptr || engine_->coverages().covers(text);
 }
 
 void UiFonts::setDpRatio(float ratio) {
   if (engine_ != nullptr) {
-    engine_->setDpRatio(ratio);
+    engine_->originalLook().bitmaps().setDpRatio(ratio);
   }
 }
 
 bool UiFonts::setLanguage(std::string_view language) {
-  return engine_ != nullptr && engine_->setLanguage(language);
+  return engine_ != nullptr && engine_->chains().setLanguage(language);
 }
 
 } // namespace dwe::ui

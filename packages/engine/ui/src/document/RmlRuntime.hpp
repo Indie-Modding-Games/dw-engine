@@ -15,9 +15,9 @@
 #include "code_trust.hpp"
 #include "fonts/UiFonts.hpp"
 #include "original_box.hpp"
-#include "render_bridge.hpp"
+#include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
-#include "scripting.hpp"
+#include "scripting/Scripting.hpp"
 
 namespace dwe::ui {
 
