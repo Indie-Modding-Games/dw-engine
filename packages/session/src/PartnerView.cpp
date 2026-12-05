@@ -12,22 +12,15 @@ float CareMeter::fill() const {
   return std::clamp(static_cast<float>(value - min) / span, 0.0F, 1.0F);
 }
 
-PartnerView viewOf(const game::partner::Partner& partner, const game::partner::CareRules& rules) {
+namespace {
+
+PartnerMeters metersOf(const game::partner::Partner& partner,
+                       const game::partner::CareRules& rules) {
   const game::partner::PartnerState& state = partner.state();
   const game::partner::CareLimits& limits = rules.limits;
   const game::partner::NeedGauges gauges =
       game::partner::needGaugesOf(state, partner.species(), rules);
   return {
-      .species = state.species,
-      .nickname = {},
-      .level = partner.species().level,
-      .alive = partner.alive(),
-      .ageDays = state.life.age,
-      .lives = state.life.lives,
-      .lifetimeHoursLeft = state.life.remainingLifetime,
-      .stats = state.stats.base,
-      .currentHp = state.stats.currentHp,
-      .currentMp = state.stats.currentMp,
       .happiness = {.value = state.mood.happiness,
                     .min = limits.happinessMin,
                     .max = limits.happinessMax},
@@ -40,15 +33,34 @@ PartnerView viewOf(const game::partner::Partner& partner, const game::partner::C
       .stepsToToilet = state.toilet.poopLevel,
       .hungerGauge = {.value = gauges.hunger.value, .min = 0, .max = gauges.hunger.max},
       .toiletGauge = {.value = gauges.toilet.value, .min = 0, .max = gauges.toilet.max},
+  };
+}
+
+} // namespace
+
+PartnerView viewOf(const game::partner::Partner& partner, const game::partner::CareRules& rules) {
+  const game::partner::PartnerState& state = partner.state();
+  return {
+      .species = state.species,
+      .nickname = {},
+      .level = partner.species().level,
+      .alive = partner.alive(),
+      .ageDays = state.life.age,
+      .lives = state.life.lives,
+      .lifetimeHoursLeft = state.life.remainingLifetime,
+      .stats = state.stats.base,
+      .currentHp = state.stats.currentHp,
+      .currentMp = state.stats.currentMp,
+      .meters = metersOf(partner, rules),
       .conditions = state.conditions,
       .needDeadlines = {},
-      .careMistakes = state.evolution.careMistakes,
-      .battles = state.evolution.battles,
-      .evolutionHours = state.evolution.hours,
-      .wakeHour = state.sleep.wakeHour,
-      .wakeMinute = state.sleep.wakeMinute,
-      .sleepyHour = state.sleep.sleepyHour,
-      .sleepyMinute = state.sleep.sleepyMinute,
+      .record = {.careMistakes = state.evolution.careMistakes,
+                 .battles = state.evolution.battles,
+                 .evolutionHours = state.evolution.hours},
+      .schedule = {.wakeHour = state.sleep.wakeHour,
+                   .wakeMinute = state.sleep.wakeMinute,
+                   .sleepyHour = state.sleep.sleepyHour,
+                   .sleepyMinute = state.sleep.sleepyMinute},
   };
 }
 

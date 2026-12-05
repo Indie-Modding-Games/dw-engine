@@ -33,12 +33,12 @@ dwe::session::PartnerView partner() {
   view.stats[Stat::Brain] = 60;
   view.currentHp = 1000;
   view.currentMp = 750;
-  view.weight = {.value = 21, .min = 5, .max = 99};
-  view.happiness = {.value = -10, .min = -100, .max = 100};
-  view.discipline = {.value = 40, .min = 0, .max = 100};
-  view.virusBar = {.value = 2, .min = 0, .max = 16};
-  view.tiredness = {.value = 35, .min = 0, .max = 100};
-  view.careMistakes = 4;
+  view.meters.weight = {.value = 21, .min = 5, .max = 99};
+  view.meters.happiness = {.value = -10, .min = -100, .max = 100};
+  view.meters.discipline = {.value = 40, .min = 0, .max = 100};
+  view.meters.virusBar = {.value = 2, .min = 0, .max = 16};
+  view.meters.tiredness = {.value = 35, .min = 0, .max = 100};
+  view.record.careMistakes = 4;
   view.conditions.set(Condition::Hungry);
   view.conditions.set(Condition::Sick);
   return view;
@@ -158,13 +158,13 @@ TEST_CASE("the status page's extras carry the tiredness and the care mistakes th
 TEST_CASE("the status page's extras carry the battles, the lifetime, the evolution counter and the "
           "waking hours") {
   auto partnerView = partner();
-  partnerView.battles = 7;
+  partnerView.record.battles = 7;
   partnerView.lifetimeHoursLeft = 353;
-  partnerView.evolutionHours = 5;
-  partnerView.wakeHour = 8;
-  partnerView.wakeMinute = 0;
-  partnerView.sleepyHour = 20;
-  partnerView.sleepyMinute = 30;
+  partnerView.record.evolutionHours = 5;
+  partnerView.schedule.wakeHour = 8;
+  partnerView.schedule.wakeMinute = 0;
+  partnerView.schedule.sleepyHour = 20;
+  partnerView.schedule.sleepyMinute = 30;
   const dwe::screens::NameKeys names{nullptr, nullptr, nullptr};
   auto view = dwe::screens::partnerStatusViewOf(partnerView, names);
   CHECK(view.life.battles == 7);
