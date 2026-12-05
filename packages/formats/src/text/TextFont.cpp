@@ -143,6 +143,54 @@ YamlNode fontToYaml(const Font& font, const FontAtlas& atlas) {
   return root;
 }
 
+namespace {
+
+core::Result<void> readClut(const YamlNode& colours, Font& font) {
+  for (std::size_t i = 0; i < FontClutSize; ++i) {
+    const YamlNode& colour = colours.items()[i];
+    std::uint16_t value = 0;
+    const std::string& text = colour.isScalar() ? colour.text() : std::string{};
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value, 16);
+    if (text.empty() || error != std::errc{} || end != text.data() + text.size()) {
+      return core::fail(std::format("colors[{}] is not a 16-bit hex value", i));
+    }
+    font.clut[i] = value;
+  }
+  return {};
+}
+
+// The bits of a glyph's row in the atlas: set where the pixel is not index 0.
+std::uint16_t rowBits(const FontAtlas& atlas, std::size_t x, std::size_t y) {
+  std::uint16_t bits = UnusedBits;
+  for (std::size_t column = 0; column < GlyphColumns; ++column) {
+    if (atlas.indices[(y * atlas.width) + x + column] == 0) {
+      bits = static_cast<std::uint16_t>(bits | 1U << (15 - column));
+    }
+  }
+  return bits;
+}
+
+core::Result<Glyph> readGlyph(const YamlNode& node, const FontAtlas& atlas, std::size_t index) {
+  const auto code = fieldOf(node, "sjis", 16);
+  const auto x = fieldOf(node, "x");
+  const auto y = fieldOf(node, "y");
+  const auto width = fieldOf(node, "width");
+  if (!code || !x || !y || !width || *code > 0xFFFF || *width > 0xFFFF ||
+      *x + GlyphColumns > atlas.width || *y + GlyphRows > atlas.height) {
+    return core::fail(
+        std::format("glyph {}: sjis, x, y or width is missing or outside the atlas", index));
+  }
+  Glyph glyph;
+  glyph.code = static_cast<SjisCode>(*code);
+  glyph.width = static_cast<std::uint16_t>(*width);
+  for (std::size_t row = 0; row < GlyphRows; ++row) {
+    glyph.rows[row] = rowBits(atlas, *x, *y + row);
+  }
+  return glyph;
+}
+
+} // namespace
+
 core::Result<Font> fontFromAtlas(const FontAtlas& atlas, const YamlNode& yaml) {
   const YamlNode* colours = yaml.find("colors");
   const YamlNode* glyphs = yaml.find("glyphs");
@@ -154,38 +202,15 @@ core::Result<Font> fontFromAtlas(const FontAtlas& atlas, const YamlNode& yaml) {
     return core::fail("the atlas does not have one index per pixel");
   }
   Font font;
-  for (std::size_t i = 0; i < FontClutSize; ++i) {
-    const YamlNode& colour = colours->items()[i];
-    std::uint16_t value = 0;
-    const std::string& text = colour.isScalar() ? colour.text() : std::string{};
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value, 16);
-    if (text.empty() || error != std::errc{} || end != text.data() + text.size()) {
-      return core::fail(std::format("colors[{}] is not a 16-bit hex value", i));
-    }
-    font.clut[i] = value;
+  if (auto clut = readClut(*colours, font); !clut) {
+    return std::unexpected(clut.error());
   }
   for (const YamlNode& node : glyphs->items()) {
-    const auto code = fieldOf(node, "sjis", 16);
-    const auto x = fieldOf(node, "x");
-    const auto y = fieldOf(node, "y");
-    const auto width = fieldOf(node, "width");
-    if (!code || !x || !y || !width || *code > 0xFFFF || *width > 0xFFFF ||
-        *x + GlyphColumns > atlas.width || *y + GlyphRows > atlas.height) {
-      return core::fail(std::format("glyph {}: sjis, x, y or width is missing or outside the atlas",
-                                    font.glyphs.size()));
+    auto glyph = readGlyph(node, atlas, font.glyphs.size());
+    if (!glyph) {
+      return std::unexpected(glyph.error());
     }
-    Glyph& glyph = font.glyphs.emplace_back();
-    glyph.code = static_cast<SjisCode>(*code);
-    glyph.width = static_cast<std::uint16_t>(*width);
-    for (std::size_t row = 0; row < GlyphRows; ++row) {
-      std::uint16_t bits = UnusedBits;
-      for (std::size_t column = 0; column < GlyphColumns; ++column) {
-        if (atlas.indices[((*y + row) * atlas.width) + *x + column] == 0) {
-          bits = static_cast<std::uint16_t>(bits | 1U << (15 - column));
-        }
-      }
-      glyph.rows[row] = bits;
-    }
+    font.glyphs.push_back(*glyph);
   }
   return font;
 }

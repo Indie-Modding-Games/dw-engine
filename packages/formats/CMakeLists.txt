@@ -87,6 +87,7 @@ dwe_add_module(formats
         src/text/TextCharset.cpp
         src/text/TextFont.cpp
         src/text/TextGameText.cpp
+        src/text/TextTagSyntax.cpp
         src/text/StringManifest.cpp
         src/video/MdecVlc.cpp
         src/video/VideoMdec.cpp
