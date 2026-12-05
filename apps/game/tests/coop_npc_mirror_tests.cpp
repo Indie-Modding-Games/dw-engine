@@ -43,6 +43,10 @@ struct Side {
     }
   }
 
+  [[nodiscard]] bool hasNpc(std::size_t slot) const {
+    return field.npcs().roster().entityAt(slot).has_value();
+  }
+
   [[nodiscard]] glm::vec3 npcAt(std::size_t slot) const {
     const std::optional<glm::vec3> position = field.npcs().roster().positionAt(slot);
     REQUIRE(position.has_value());
@@ -128,10 +132,10 @@ TEST_CASE("co-op NPCs: one the host took off leaves the guest's map a second lat
   CHECK(show(Millis{2000}, false) == 0);
   CHECK(show(Millis{2100}) == 0);
   CHECK(show(Millis{2900}) == 0);
-  CHECK(guest.field.npcs().roster().entityAt(1).has_value());
+  CHECK(guest.hasNpc(1));
   CHECK(show(Millis{3100}) == 1);
-  CHECK_FALSE(guest.field.npcs().roster().entityAt(1).has_value());
-  CHECK(guest.field.npcs().roster().entityAt(0).has_value());
+  CHECK_FALSE(guest.hasNpc(1));
+  CHECK(guest.hasNpc(0));
 
   // The host's last NPCs went (a battle won against all of them): the guest's go too (#410).
   Side empty;
@@ -178,7 +182,7 @@ TEST_CASE("co-op NPCs: a battle of the guest's own keeps its NPCs where it put t
   }
   CHECK_FALSE(guest.field.npcs().mirrors().mirrored(0));
   CHECK(apart(own, guest.npcAt(0)) < 1.0F);
-  CHECK(guest.field.npcs().roster().entityAt(1).has_value());
+  CHECK(guest.hasNpc(1));
 
   CHECK(mirror.show(guest.field.npcs(), {.world = &world, .mapSerial = 1, .ready = true},
                     Millis{3100}) == 0);
@@ -202,10 +206,10 @@ TEST_CASE("co-op NPCs: the ones that run off the host's battle leave the guests 
 
   CHECK(watch(Millis{0}) == 0);
   CHECK(watch(Millis{900}) == 0);
-  CHECK(guest.field.npcs().roster().entityAt(1).has_value());
+  CHECK(guest.hasNpc(1));
   CHECK(watch(Millis{1100}) == 1);
-  CHECK_FALSE(guest.field.npcs().roster().entityAt(1).has_value());
-  CHECK(guest.field.npcs().roster().entityAt(0).has_value());
+  CHECK_FALSE(guest.hasNpc(1));
+  CHECK(guest.hasNpc(0));
   CHECK_FALSE(guest.field.npcs().mirrors().mirrored(0));
   CHECK(apart(own, guest.npcAt(0)) < 1.0F);
 }

@@ -56,6 +56,37 @@ struct HostSession {
     REQUIRE(rosters.size() == 1);
     roster = rosters.front();
   }
+
+  // Plays a frame at `now`.
+  void frame(Millis now) {
+    (void)host.tick(field, 1, std::nullopt, now);
+    field.tick(1.0F / 60.0F);
+  }
+
+  // Takes the guest's state sent at `sent` and plays a frame at `now`.
+  void hear(const coop::PlayerState& state, Millis sent, Millis now) {
+    host.receive(coop::GuestPlayerId, state, sent);
+    frame(now);
+  }
+
+  // The host's copy of the guest's partner.
+  [[nodiscard]] dwe::game::field::CharacterState guestPartner() const {
+    const auto partner = field.actors().guests().partner(coop::GuestPlayerId);
+    REQUIRE(partner);
+    return partner.value_or(dwe::game::field::CharacterState{});
+  }
+
+  // The guest's state on its spot, its partner held as given.
+  [[nodiscard]] coop::PlayerState heldReport(const coop::HeldPartner& partner) const {
+    return {.player = coop::GuestPlayerId,
+            .sequence = 3,
+            .epoch = placed.epoch,
+            .mapId = "room",
+            .x = placed.x,
+            .y = 0,
+            .z = placed.z,
+            .partner = partner};
+  }
 };
 
 struct GuestSession {
@@ -162,12 +193,8 @@ TEST_CASE("co-op training: a guest's course shows on the host where and as the g
   CHECK(state->action->clip == 5);
 
   // The host's copy of the guest's partner stands there and plays it, instead of following.
-  session.host.receive(coop::GuestPlayerId, *state, Millis{50});
-  (void)session.host.tick(session.field, 1, std::nullopt, Millis{200});
-  session.field.tick(1.0F / 60.0F);
-  const auto partner = session.field.actors().guests().partner(coop::GuestPlayerId);
-  REQUIRE(partner);
-  CHECK(glm::distance(partner->position, equipment) < 1.0F);
+  session.hear(*state, Millis{50}, Millis{200});
+  CHECK(glm::distance(session.guestPartner().position, equipment) < 1.0F);
   const auto entity = *session.field.actors().guests().partnerEntity(coop::GuestPlayerId);
   CHECK(session.field.stage().script().clipOf(entity) == PlayedClip{.clip = 41, .starts = 1});
   CHECK(session.field.stage().script().clipOf(*session.field.actors().guests().playerEntity(
@@ -215,21 +242,12 @@ TEST_CASE("co-op training: two courses at one machine draw everyone where its ga
   session.field.stage().holds().holdForScript(true);
   session.field.stage().script().place(session.field.actors().partner().entity(), equipment);
   session.field.stage().script().animate(session.field.actors().partner().entity(), 41);
-  coop::PlayerState state{
-      .player = coop::GuestPlayerId,
-      .sequence = 3,
-      .epoch = session.placed.epoch,
-      .mapId = "room",
-      .x = session.placed.x,
-      .y = 0,
-      .z = session.placed.z,
-      .partner = coop::HeldPartner{.x = 600, .z = 300, .action = coop::ActionClip{.clip = 41}}};
+  coop::PlayerState state =
+      session.heldReport({.x = 600, .z = 300, .action = coop::ActionClip{.clip = 41}});
   std::int64_t sent = 50;
   std::int64_t now = 200;
   const auto hear = [&] {
-    session.host.receive(coop::GuestPlayerId, state, Millis{sent});
-    (void)session.host.tick(session.field, 1, std::nullopt, Millis{now});
-    session.field.tick(1.0F / 60.0F);
+    session.hear(state, Millis{sent}, Millis{now});
     ++state.sequence;
     sent += 50;
     now += 200;
@@ -238,11 +256,10 @@ TEST_CASE("co-op training: two courses at one machine draw everyone where its ga
     return snapshotPosition(session.field, owner, role);
   };
   const auto everyoneWhereTheirGameHasThem = [&](glm::vec3 hostPartner, glm::vec3 guestPartner) {
-    const auto partner = session.field.actors().guests().partner(coop::GuestPlayerId);
+    const auto partner = session.guestPartner();
     const auto body = session.field.actors().guests().player(coop::GuestPlayerId);
-    REQUIRE(partner);
     REQUIRE(body);
-    CHECK(glm::distance(partner->position, guestPartner) < 1.0F);
+    CHECK(glm::distance(partner.position, guestPartner) < 1.0F);
     CHECK(glm::distance(body->position, placed) < 1.0F);
     CHECK(glm::distance(session.field.actors().partner().state().position, hostPartner) < 1.0F);
     CHECK(glm::distance(entityAt(coop::GuestPlayerId, coop::EntityRole::Partner), guestPartner) <
@@ -286,22 +303,11 @@ TEST_CASE("co-op training: two courses at one machine draw everyone where its ga
 
 TEST_CASE("co-op training: a held partner reported far from its player is not drawn there") {
   HostSession session;
-  coop::PlayerState state{.player = coop::GuestPlayerId,
-                          .sequence = 3,
-                          .epoch = session.placed.epoch,
-                          .mapId = "room",
-                          .x = session.placed.x,
-                          .y = 0,
-                          .z = session.placed.z,
-                          .partner = coop::HeldPartner{.x = session.placed.x + 5000,
-                                                       .z = session.placed.z,
-                                                       .action = coop::ActionClip{.clip = 41}}};
-  session.host.receive(coop::GuestPlayerId, state, Millis{50});
-  (void)session.host.tick(session.field, 1, std::nullopt, Millis{200});
-  session.field.tick(1.0F / 60.0F);
-  const auto partner = session.field.actors().guests().partner(coop::GuestPlayerId);
-  REQUIRE(partner);
-  CHECK(partner->position.x < static_cast<float>(session.placed.x) + 1000.0F);
+  session.hear(session.heldReport({.x = session.placed.x + 5000,
+                                   .z = session.placed.z,
+                                   .action = coop::ActionClip{.clip = 41}}),
+               Millis{50}, Millis{200});
+  CHECK(session.guestPartner().position.x < static_cast<float>(session.placed.x) + 1000.0F);
   CHECK_FALSE(session.field.stage().script().clipOf(
       *session.field.actors().guests().partnerEntity(coop::GuestPlayerId)));
 }
@@ -325,11 +331,8 @@ TEST_CASE("co-op partners: the host draws a guest's partner where the guest's ga
     }
   };
   const auto hostCopy = [&] {
-    (void)session.host.tick(session.field, 1, std::nullopt, pair.now() + Millis{200});
-    session.field.tick(1.0F / 60.0F);
-    const auto partner = session.field.actors().guests().partner(coop::GuestPlayerId);
-    REQUIRE(partner);
-    return partner->position;
+    session.frame(pair.now() + Millis{200});
+    return session.guestPartner().position;
   };
 
   // The guest's partner stands where its own game moved it, unheld, away from where a follow of
