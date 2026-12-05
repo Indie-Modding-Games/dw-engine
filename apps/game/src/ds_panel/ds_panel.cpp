@@ -47,9 +47,8 @@ void DsPanel::apply(ui::Ui& ui, input::touch::TouchControls& controls, bool touc
                .panelHeight = layout_.panelHeight});
   ui.setDirectionsFree(panelPlay);
   ui.setTouchFan(!layout_.active && controls.fanOpen());
-  controls.setPanelMenu(panelPlay && ui.capturesInput());
-  const bool home = panelPlay && play != nullptr && controls.careShown();
-  controls.setPanelHome(home);
+  const bool home = panelPlay && play != nullptr && controls.scene().careShown;
+  controls.frame().setPanel({.menu = panelPlay && ui.capturesInput(), .home = home});
   ui.setPanelHome(DigiBuddyDocument);
   showHome(ui, home);
   panelWalks_ = panelPlay && ui.capturesInput();

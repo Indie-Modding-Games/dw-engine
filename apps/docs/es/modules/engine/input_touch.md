@@ -56,13 +56,13 @@ de un botón para que no pase sus eventos de puntero.
   un ancla: el botón central, la fila inferior o el centro de arriba, más un desplazamiento en unidades), luego la fila
   generada de acciones de menú y el arco del abanico. Una unidad es el lado de un botón; `touch_constants.hpp` guarda
   todos los tamaños, distancias, tintes y tiempos. `layout(width, height)` coloca los botones para una ventana en
-  píxeles; `setArea` los limita a una parte de la ventana (la mitad inferior del formato DS; vacía es la ventana
-  entera, y `inPanel()` dice cuál), y `setSize` y `setOpacity` son los ajustes del jugador. Los tres se aplican desde
-  el siguiente `layout()`.
-- **Alcance.** `reach()` es cuánto llega un dedo más allá del borde de un botón, en píxeles: los botones se usan al
+  píxeles; `frame().setArea` los limita a una parte de la ventana (la mitad inferior del formato DS; vacía es la
+  ventana entera, y `inPanel()` dice cuál), y `frame().setSizing` guarda el tamaño y la opacidad del jugador. Ambos
+  se aplican desde el siguiente `layout()`; `frame()` (`TouchLayout`) da también los controles y sus sitios.
+- **Alcance.** `frame().reach()` es cuánto llega un dedo más allá del borde de un botón, en píxeles: los botones se usan al
   tacto, y dos botones cuyos bordes estén a menos del doble de eso compartirían dedos.
-- **Menús.** `setMenuOpen(true)` impide que un toque arranque el stick, así toda la pantalla es del menú.
-  `setMenuActions(buttons)` muestra un botón por cada acción de mando que pide el menú abierto, hasta
+- **Menús.** El juego fija lo que muestra con `setScene(TouchScene)` en cada fotograma: `menuOpen` impide que un
+  toque arranque el stick, así toda la pantalla es del menú, y `menuActions` muestra un botón por cada acción de mando que pide el menú abierto, hasta
   `MaxMenuActions`; se fija cada fotograma desde el menú abierto. `menuActionButtons(map, actions)` convierte las
   acciones que declara el menú (`Ui::promptActions`) en esos botones: los que un pulgar no puede hacer ya (Aceptar y
   Atrás son el central y Atrás, la cruceta es el toque del menú, Select y Start son las píldoras), primero los gatillos
