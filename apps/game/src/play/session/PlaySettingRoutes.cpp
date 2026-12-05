@@ -27,7 +27,6 @@
 #include "jukebox/music/JukeboxScreen.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -46,17 +45,17 @@ core::Result<void> PlaySettingRoutes::addTo(SessionFeatures& session) {
 }
 
 void PlaySettingRoutes::keep(SettingMember<bool> saved, bool on) {
-  const PlayContext& context = parts_.core.context;
-  settingIn(*context.userSettings, saved) = on;
-  if (context.settingsFile) {
-    saveUserSettings(*context.settingsFile, *context.userSettings);
+  PlayCore& core = parts_.core;
+  settingIn(core.userSettings, saved) = on;
+  if (core.settingsFile) {
+    saveUserSettings(*core.settingsFile, core.userSettings);
   }
 }
 
 template <contract::OptionId Option, auto Saved>
 void PlaySettingRoutes::shownFlag(const ui::UiValue& value) {
   if (const bool* on = std::get_if<bool>(&value)) {
-    parts_.core.context.ui->setSetting(contract::optionName(Option), *on);
+    parts_.core.ui.setSetting(contract::optionName(Option), *on);
     keep(Saved, *on);
   }
 }
@@ -71,7 +70,7 @@ void PlaySettingRoutes::smoothMotion(const ui::UiValue& value) {
     field.actors().timing().smoothMotion() = *smooth;
     keep(&GraphicsSettings::smoothMotion, *smooth);
   }
-  parts_.core.context.ui->setSetting(SmoothMotionSetting, field.actors().timing().smoothMotion());
+  parts_.core.ui.setSetting(SmoothMotionSetting, field.actors().timing().smoothMotion());
 }
 
 void PlaySettingRoutes::minimapEnemies(const ui::UiValue& value) {

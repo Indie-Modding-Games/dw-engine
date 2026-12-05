@@ -65,7 +65,6 @@
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -138,7 +137,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
     enterMap(autotest, stats);
   }
   const game::field::Field& field = parts_.core.scene->field();
-  parts_.core.context.ui->setMinimapMarkers(
+  parts_.core.ui.setMinimapMarkers(
       markerOf(field.actors().host().state()), markerOf(field.actors().partner().state()),
       playing::minimapEnemyMarkers(parts_), playing::minimapItemMarkers(parts_));
   const ScreensIdle idle = updateScreens();
@@ -300,7 +299,7 @@ bool PlayPresenter::followPartnerEvents() {
   const bool changed =
       !partnerEvents.empty() || (parts_.flags.battleRanLastFrame && !battle.active());
   if (parts_.flags.battleRanLastFrame != battle.active()) {
-    parts_.core.context.ui->setSetting(BattleActiveSetting, battle.active());
+    parts_.core.ui.setSetting(BattleActiveSetting, battle.active());
   }
   // The battle draws its own numbers; the field's go with the field it leaves.
   if (battle.active() && parts_.field.fieldNumbers->active()) {
@@ -309,7 +308,7 @@ bool PlayPresenter::followPartnerEvents() {
   parts_.flags.battleRanLastFrame = battle.active();
   if (parts_.flags.evolutionRanLastFrame != parts_.story.evolutionScene.active()) {
     parts_.flags.evolutionRanLastFrame = parts_.story.evolutionScene.active();
-    parts_.core.context.ui->setSetting(EvolutionActiveSetting, parts_.flags.evolutionRanLastFrame);
+    parts_.core.ui.setSetting(EvolutionActiveSetting, parts_.flags.evolutionRanLastFrame);
   }
   return changed;
 }
@@ -407,7 +406,7 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
       season ? game::weather::seasonName(*season) : std::string_view{};
   if (parts_.venues.seasonShown != seasonName) {
     parts_.venues.seasonShown = seasonName;
-    parts_.core.context.ui->setSetting(SeasonNameSetting, std::string{seasonName});
+    parts_.core.ui.setSetting(SeasonNameSetting, std::string{seasonName});
   }
   playing::keepFieldSnapshot(parts_, frameSeconds);
   // Last, after every save this frame could write (the autosave, a command, the save machine).

@@ -42,7 +42,6 @@
 #include "mode_options.hpp"
 #include "play/BattleStart.hpp"
 #include "play/RulesetSpecies.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -106,34 +105,32 @@ RuleChoices ruleChoicesOf(const UserSettings& settings) {
 } // namespace
 
 UserSettings playSettings(const PlayParts& parts) {
-  return parts.core.modeOptions.over(*parts.core.context.userSettings);
+  return parts.core.modeOptions.over(parts.core.userSettings);
 }
 
 bool battleSystemSwitchable(const PlayParts& parts) {
-  const game::modes::GameMode* mode = modeOf(parts.core.context.modes, *parts.core.game.session);
+  const game::modes::GameMode* mode = modeOf(parts.core.modes, *parts.core.game.session);
   return !parts.coop.coopGuest && mode != nullptr && mode->battles.size() > 1;
 }
 
 void publishBattleSystem(PlayParts& parts) {
-  parts.core.context.ui->setSetting(BattleSystemSetting,
-                                    parts.core.game.session->rules().battleSystem());
-  parts.core.context.ui->setSetting(std::string{OptionsLockedPrefix} +
-                                        std::string{BattleSystemSetting},
-                                    !playing::battleSystemSwitchable(parts));
+  parts.core.ui.setSetting(BattleSystemSetting, parts.core.game.session->rules().battleSystem());
+  parts.core.ui.setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting},
+                           !playing::battleSystemSwitchable(parts));
 }
 
 void applyPlayOptions(PlayParts& parts) {
   const UserSettings settings = playing::playSettings(parts);
   for (const PlayOption& option : PlayOptions) {
-    parts.core.context.ui->setSetting(option.setting,
-                                      settingIn(settings, option.saved).value_or(option.fallback));
+    parts.core.ui.setSetting(option.setting,
+                             settingIn(settings, option.saved).value_or(option.fallback));
   }
   const RuleChoices rules = ruleChoicesOf(settings);
-  parts.core.context.ui->setSetting(DifficultySetting, rules.difficulty);
+  parts.core.ui.setSetting(DifficultySetting, rules.difficulty);
   const bool shopJobImproved =
       settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
-  parts.core.context.ui->setSetting(
-      ShopJobModeSetting, std::string{shopJobImproved ? ShopJobImproved : ShopJobOriginal});
+  parts.core.ui.setSetting(ShopJobModeSetting,
+                           std::string{shopJobImproved ? ShopJobImproved : ShopJobOriginal});
   if (parts.core.game.systems.services.shopJob != nullptr) {
     parts.core.game.systems.services.shopJob->setImproved(shopJobImproved);
   }
@@ -146,8 +143,7 @@ void applyPlayOptions(PlayParts& parts) {
   parts.scenes.battleScreen.options().setQuickStart(
       settings.tweaks.quickBattleStart.value_or(false));
   const game::battle::Stance startStance = startStanceOf(settings.rules.battleStartStance);
-  parts.core.context.ui->setSetting(BattleStartStanceSetting,
-                                    std::string{screens::stanceName(startStance)});
+  parts.core.ui.setSetting(BattleStartStanceSetting, std::string{screens::stanceName(startStance)});
   if (parts.core.game.systems.raising.battle != nullptr) {
     parts.core.game.systems.raising.battle->fighters().setBoostedMoves(
         settings.rules.boostedTechniques.value_or(true));
@@ -158,8 +154,8 @@ void applyPlayOptions(PlayParts& parts) {
   parts.rules.evolutionTimerInfo = settings.hud.evolutionTimerInfo.value_or(true);
   parts.notices.lifeCheckedHour.reset();
   parts.rules.coopLevel = coopLevelOf(settings.online.coopDifficulty);
-  parts.core.context.ui->setSetting(CoopDifficultySetting,
-                                    std::string{coopLevelName(parts.rules.coopLevel)});
+  parts.core.ui.setSetting(CoopDifficultySetting,
+                           std::string{coopLevelName(parts.rules.coopLevel)});
   parts.core.scene->field().triggers().talk().setGenerous(
       settings.tweaks.generousTalk.value_or(false));
   parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
@@ -174,7 +170,7 @@ void applyPlayOptions(PlayParts& parts) {
     }
   }
   const std::string_view roamingRares = roamingRareStep(settings.rules.roamingRareChance);
-  parts.core.context.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
+  parts.core.ui.setSetting(RoamingRareChanceSetting, std::string{roamingRares});
   if (parts.core.game.systems.world.story != nullptr) {
     parts.core.game.systems.world.story->scripts().ports().roaming.setChance(
         roamingRarePercent(roamingRares));
@@ -189,9 +185,9 @@ void choosePlayOption(PlayParts& parts, std::string_view setting, const ui::UiVa
     return;
   }
   if (const bool* on = std::get_if<bool>(&value)) {
-    settingIn(*parts.core.context.userSettings, option->saved) = *on;
-    if (parts.core.context.settingsFile) {
-      saveUserSettings(*parts.core.context.settingsFile, *parts.core.context.userSettings);
+    settingIn(parts.core.userSettings, option->saved) = *on;
+    if (parts.core.settingsFile) {
+      saveUserSettings(*parts.core.settingsFile, parts.core.userSettings);
     }
   }
   playing::applyPlayOptions(parts);

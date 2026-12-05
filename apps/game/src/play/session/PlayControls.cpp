@@ -52,7 +52,6 @@
 #include "play/BattleStart.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayInputApi.hpp"
 #include "play/session/PlayParts.hpp"
@@ -122,8 +121,8 @@ core::Result<bool> PlayControls::previewMap(const std::string& mapId, std::strin
                              .baseRights = false,
                              .file = "preview",
                              .text = std::move(text)};
-  if (pack && parts_.core.context.files != nullptr) {
-    for (const assets::MountedPack& mounted : parts_.core.context.files->packs()) {
+  if (pack) {
+    for (const assets::MountedPack& mounted : parts_.core.files.packs()) {
       if (mounted.manifest.id == *pack) {
         patch.baseRights = assets::hasBaseRights(mounted.origin, mounted.manifest.layer);
       }
@@ -296,11 +295,9 @@ TraceFrame PlayControls::traceFrame(std::uint64_t tick, const input::InputState&
     TraceBattle traced;
     traced.frame = battle->state().frame;
     traced.rolls = battle->rollState();
-    if (parts_.core.context.ui != nullptr) {
-      const ui::UiValue phase = parts_.core.context.ui->setting(BattlePhaseSetting);
-      if (const auto* text = std::get_if<std::string>(&phase)) {
-        traced.phase = *text;
-      }
+    const ui::UiValue phase = parts_.core.ui.setting(BattlePhaseSetting);
+    if (const auto* text = std::get_if<std::string>(&phase)) {
+      traced.phase = *text;
     }
     for (game::battle::FighterId id = 0; id < battle->state().fighters.size(); ++id) {
       const game::battle::Fighter& fighter = battle->state().fighters[id];

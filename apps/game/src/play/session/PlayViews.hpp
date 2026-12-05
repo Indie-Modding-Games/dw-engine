@@ -76,7 +76,7 @@ public:
     return playing::speciesScale(parts_, species);
   }
   // The guest: what its view of the host's battle plays the techniques' effects with.
-  [[nodiscard]] const assets::VirtualFileSystem* files() const { return parts_.core.context.files; }
+  [[nodiscard]] const assets::VirtualFileSystem* files() const { return &parts_.core.files; }
 
 private:
   PlayParts& parts_;

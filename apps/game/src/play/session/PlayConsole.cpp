@@ -63,7 +63,6 @@
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -274,7 +273,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
   }
   if (const auto on = std::exchange(commands.modelCharacters, std::nullopt)) {
     parts_.core.scene->parts().actors.spriteStandIns.setModelCharacters(*on);
-    parts_.core.context.ui->setSetting(ModelCharactersSetting, *on);
+    parts_.core.ui.setSetting(ModelCharactersSetting, *on);
   }
   if (const auto course = std::exchange(commands.gym, std::nullopt)) {
     if (auto started = parts_.menus.gymScreen.start(*course); !started) {
