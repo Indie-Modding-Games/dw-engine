@@ -21,7 +21,7 @@ Con `--progress` al final, `dwx cook` y `dwx pack` escriben en la salida de erro
 `progress <porcentaje> <paso>` (`cook` o `pack`) cada vez que cambia el porcentaje de ficheros cocinados o copiados, o escritos en el
 `.pak`. Lo que la caché ya tiene no cuenta, así que un segundo `dwx cook` sin cambios no escribe ninguna. Los scripts
 de empaquetado los usan para los paquetes del equipo (`packages/tooling/package/cook_team_packs.sh`). Lo prueban
-`tests/cook_tests.cpp` y el test de avance de `packages/engine/assets/tests/pak_tests.cpp`.
+`tests/CookPackTests.cpp` y el test de avance de `packages/engine/assets/tests/pak_tests.cpp`.
 
 ## Cocinar a un `.pak` de una vez (`dwx cook-pak`)
 
