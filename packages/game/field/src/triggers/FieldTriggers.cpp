@@ -9,6 +9,21 @@
 
 namespace dwe::game::field {
 
+namespace {
+
+// The warp of a trigger of the exits band that leads to another map, if any.
+const assets::MapWarp* exitWarpOf(const Field& field, std::int32_t trigger) {
+  const auto exit = field.rules().triggers.exitOf(trigger);
+  if (!exit) {
+    return nullptr;
+  }
+  const auto& table = field.terrain().warps();
+  const auto warp = std::ranges::find(table, *exit, &assets::MapWarp::exit);
+  return warp != table.end() && warp->targetMapId ? &*warp : nullptr;
+}
+
+} // namespace
+
 void CellEvents::clear() {
   steps_.clear();
   sections_.clear();
@@ -38,14 +53,8 @@ void FieldTriggers::rememberCell(glm::vec3 position) {
 }
 
 bool FieldTriggers::warpsOn(std::int32_t trigger) const {
-  if (const auto exit = field_->rules().triggers.exitOf(trigger)) {
-    const auto& table = field_->terrain().warps();
-    const auto warp = std::ranges::find(table, *exit, &assets::MapWarp::exit);
-    if (warp != table.end() && warp->targetMapId) {
-      return true;
-    }
-  }
-  return std::ranges::contains(warps_.stepExits(), trigger);
+  return exitWarpOf(*field_, trigger) != nullptr ||
+         std::ranges::contains(warps_.stepExits(), trigger);
 }
 
 // tamer.c: checkMapInteraction and map_collision.c: getTileTrigger: the exits band (110-119 in the
@@ -72,16 +81,12 @@ void FieldTriggers::checkTriggers() {
   if (value == std::exchange(lastTrigger_, value) || value == 0) {
     return;
   }
-  if (const auto exit = bands.exitOf(value)) {
-    const auto& table = field_->terrain().warps();
-    const auto warp = std::ranges::find(table, *exit, &assets::MapWarp::exit);
-    if (warp != table.end() && warp->targetMapId) {
-      MapChange change{.map = *warp->targetMapId, .exit = warp->targetExit, .trigger = value};
-      if (exits_.open(change)) {
-        field_->transition().leave(std::move(change));
-      }
-      return;
+  if (const assets::MapWarp* warp = exitWarpOf(*field_, value)) {
+    MapChange change{.map = *warp->targetMapId, .exit = warp->targetExit, .trigger = value};
+    if (exits_.open(change)) {
+      field_->transition().leave(std::move(change));
     }
+    return;
   }
   if (exploration_.staticWarps() && step) {
     if (auto scripted = warps_.take(WarpVia::Step, value)) {

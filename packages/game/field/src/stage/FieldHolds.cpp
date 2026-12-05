@@ -126,11 +126,9 @@ void FieldHolds::holdForCare(bool held, CareClock clock) {
     // partner.c: setCameraFollowPlayer.
     field_->stage().camera().release();
   }
-  field_->actors().host().walk().target().clear();
-  field_->actors().partner().placement().stuckSeconds() = 0.0F;
+  standPlayer();
   entt::registry& registry = bodies_->world->registry();
   const Motion partnerMotion = registry.get<AnimationIntent>(bodies_->partner).motion;
-  registry.get<AnimationIntent>(bodies_->player) = {};
   registry.get<AnimationIntent>(bodies_->partner) = {};
   core::logDebug("[port:care] tamerSetState({}) (partner.c: the care scenes hold the player)",
                  held ? "6" : "0");
@@ -147,6 +145,12 @@ void FieldHolds::holdForCare(bool held, CareClock clock) {
           partnerMotion == Motion::Run ? PartnerRunClip : PartnerWalkClip, frame, {});
     }
   }
+}
+
+void FieldHolds::standPlayer() {
+  field_->actors().host().walk().target().clear();
+  field_->actors().partner().placement().stuckSeconds() = 0.0F;
+  bodies_->world->registry().get<AnimationIntent>(bodies_->player) = {};
 }
 
 void FieldHolds::tickCare(float seconds) {
@@ -175,12 +179,9 @@ void FieldHolds::holdForItem(ItemHold hold) {
   }
   core::logDebug("[port:field_items] tamerSetState({})", state);
   item_ = hold;
-  field_->actors().host().walk().target().clear();
-  field_->actors().partner().placement().stuckSeconds() = 0.0F;
-  entt::registry& registry = bodies_->world->registry();
-  registry.get<AnimationIntent>(bodies_->player) = {};
+  standPlayer();
   if (hold == ItemHold::Chest) {
-    registry.get<AnimationIntent>(bodies_->partner) = {};
+    bodies_->world->registry().get<AnimationIntent>(bodies_->partner) = {};
     field_->actors().partner().follow().standHeld();
   }
 }
