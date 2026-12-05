@@ -115,6 +115,11 @@ needed. `packages/tooling/ci/clone_check.py` finds token-level clones (50 tokens
 the C++, Lua, Rust and TypeScript sources. A clone that touches a line of code the change adds is an error; the clones
 that were there before print their count as a warning (`--top N` lists the biggest).
 
+In C++ a member declaration that ends in `override;`, with no body and no initializer (`= default`, `= delete` and
+`= 0` still count), is left out like a comment: classes that implement the same interface list the same overrides,
+and that list is not shared code. The code around it still counts, and code on both sides of such a list is compared
+as one run.
+
 ## The lint
 
 `packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints and, on the host,

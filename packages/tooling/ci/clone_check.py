@@ -8,7 +8,8 @@ Every source becomes a list of tokens without comments or spaces; a run of at le
 places is a clone. With --since, a clone that touches a line of code added since the commit is an error (a line whose
 change is only a comment does not count): reuse the code that is already there (a function, a table, a package)
 instead of copying it. The clones that were there before only print their count, as a warning, and with --top the
-biggest of them.
+biggest of them. In C++, a member declaration that ends in `override;` (no body, no initializer) is left out like a
+comment: classes that implement the same interface list the same overrides, and the code around them still counts.
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ DOC = "apps/docs/architecture/modules.md#duplication"
 MIN_TOKENS = 50
 SOURCES = ("*.cpp", "*.hpp", "*.h", "*.lua", "*.rs", "*.ts", "*.tsx")
 NOT_CHECKED = ("vendors/", "content/story/", "apps/docs/")
+CPP = (".cpp", ".hpp", ".h")
+ACCESS = ("public", "protected", "private")
 LINE_COMMENT = {".lua": "--", ".rs": "//", ".ts": "//", ".tsx": "//"}
 TOKEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|[A-Za-z_]\w*|\d[\w.]*|::|->|=>|==|!=|<=|>=|&&|\|\||\S')
 C_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
@@ -55,7 +58,7 @@ def without_comments(path: str, text: str) -> str:
 
 
 def tokens_of(path: str, text: str) -> list[tuple[str, int]]:
-    """Each token with its line."""
+    """Each token with its line, override declarations left out."""
     text = without_comments(path, text)
     found = []
     line, position = 1, 0
@@ -63,7 +66,26 @@ def tokens_of(path: str, text: str) -> list[tuple[str, int]]:
         line += text.count("\n", position, match.start())
         position = match.start()
         found.append((match.group(0), line))
-    return found
+    if not path.endswith(CPP):
+        return found
+    declared = override_declarations(found)
+    return [token for token, left_out in zip(found, declared) if not left_out]
+
+
+def override_declarations(stream: list[tuple[str, int]]) -> list[bool]:
+    """For each token, whether it belongs to a member declaration that ends in `override;` without a body or an
+    initializer (`= default`, `= delete` and `= 0` included)."""
+    marked = [False] * len(stream)
+    start = 0
+    for index, (token, _) in enumerate(stream):
+        after_access = token == ":" and index > 0 and stream[index - 1][0] in ACCESS
+        if token not in (";", "{", "}") and not after_access:
+            continue
+        declaration = {text for text, _ in stream[start:index]}
+        if token == ";" and index > start and stream[index - 1][0] == "override" and not declaration & {"{", "}", "="}:
+            marked[start:index + 1] = [True] * (index + 1 - start)
+        start = index + 1
+    return marked
 
 
 def list_sources(root: Path) -> list[str]:
