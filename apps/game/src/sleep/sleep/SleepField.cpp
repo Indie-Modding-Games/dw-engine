@@ -33,9 +33,7 @@ SleepField::Change SleepField::tick(FieldFeature& scene, float seconds, SleepPha
   if (std::exchange(pending_.release, false)) {
     // partner.c:356-358: the partner's state 1 and the player's state 0: the two are the field's
     // again.
-    scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
-    scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-    scene.field().stage().holds().holdForCare(false);
+    releaseCareHold(scene);
   }
   switch (phase) {
   case SleepPhase::WalkingUp:

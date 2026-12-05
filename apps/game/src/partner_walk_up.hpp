@@ -10,6 +10,10 @@ namespace dwe::app {
 // follow stops 2.5 to 3.5 radii away, so it walks on its own).
 void sendPartnerToPlayer(game::field::Field& field);
 
+// Ends a care scene's hold: the player and the partner take their field clips back and the field
+// lets them go (partner.c: the partner's state 1 and the player's state 0).
+void releaseCareHold(FieldFeature& scene);
+
 // The partner comes to the player before it is praised or scolded (partner.c:
 // partnerTickPraiseScold, sub states 0 and 1): the field holds the player, and the partner, unless
 // it is beside the player already, walks straight up to it until it is beside

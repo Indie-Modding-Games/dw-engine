@@ -75,9 +75,7 @@ void PraiseScoldCall::apply() {
 }
 
 void PraiseScoldCall::finish(FieldFeature& scene) {
-  scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
-  scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-  scene.field().stage().holds().holdForCare(false);
+  releaseCareHold(scene);
   step_ = Step::None;
   core::logDebug("[port:partner_call] partnerTickPraiseScold (partner.c:412): the partner's clip "
                  "ended");

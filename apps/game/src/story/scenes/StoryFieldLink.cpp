@@ -157,24 +157,25 @@ bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool sho
     scene_->field().transition().releaseShade();
     return false;
   }
+  // The player stays: the notice shows, and a fled battle's way back that held the screen black for
+  // this change gives it back.
+  const auto stay = [this](bool coop) {
+    lock_.stalledCell = assets::collisionCellAt(scene_->field().actors().host().state().position);
+    lock_.coopNoticed = lock_.coopNoticed || coop;
+    lock_.noticed = true;
+    scene_->field().transition().releaseShade();
+    return false;
+  };
   if (!story_->lock().exitOpen(scene_->field().terrain().mapId(), entry->id)) {
     core::logInfo("[port:story-lock] scriptTickChangeMap (map.c:5277): stage {} keeps {} closed; "
                   "the player stays on {}",
                   story_->lock().stage(), entry->id, scene_->field().terrain().mapId());
-    lock_.stalledCell = assets::collisionCellAt(scene_->field().actors().host().state().position);
-    lock_.noticed = true;
-    // A fled battle's way back held the screen black for this change: it comes back.
-    scene_->field().transition().releaseShade();
-    return false;
+    return stay(false);
   }
   if (coopClosed(entry->id)) {
     core::logInfo("coop: {} is a group map the host is not on; the guest stays on {}", entry->id,
                   scene_->field().terrain().mapId());
-    lock_.stalledCell = assets::collisionCellAt(scene_->field().actors().host().state().position);
-    lock_.coopNoticed = true;
-    lock_.noticed = true;
-    scene_->field().transition().releaseShade();
-    return false;
+    return stay(true);
   }
   scene_->field().transition().startScriptedMapChange(
       {.map = entry->id, .exit = exit, .trigger = 0}, showName);
