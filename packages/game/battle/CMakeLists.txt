@@ -50,6 +50,7 @@ dwe_add_module(battle
         src/mechanics/effects/EffectTouchOps.cpp
         src/mechanics/effects/EffectTransformOps.cpp
         src/mechanics/effects/EffectVectorOps.cpp
+        src/mechanics/effects/FighterParticles.cpp
         src/mechanics/effects/HitParticles.cpp
         src/mechanics/movement/Facings.cpp
         src/mechanics/movement/movement.cpp

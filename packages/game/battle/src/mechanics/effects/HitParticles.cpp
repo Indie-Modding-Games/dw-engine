@@ -2,6 +2,11 @@
 #include <HitParticles.hpp>
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
 
 namespace dwe::game::battle {
 
@@ -28,9 +33,8 @@ constexpr std::int32_t CloudFrames = 4;
 constexpr std::int32_t CloudsOver = 2;
 // tickCloudFX: a cloud is gone on its 14th frame.
 constexpr std::int32_t CloudLife = 0xE;
-// tickEntityParticleFX: every 4th frame a particle moves to another node and takes one of the 9
-// looks.
-constexpr std::int32_t NodeEvery = 4;
+// createCloudFX: at most 60 clouds (CLOUD_FX_DATA).
+constexpr std::size_t CloudSlots = 0x3C;
 // math.c _sin and _cos: 512 a turn; libgte's rsin and rcos 4096.
 constexpr std::int32_t FixedShift = 12;
 
@@ -43,6 +47,77 @@ std::int32_t sin512(std::int32_t angle) {
 }
 std::int32_t cos512(std::int32_t angle) {
   return core::original::cos512(angle);
+}
+
+using Cloud = HitParticles::Cloud;
+using Spark = HitParticles::Spark;
+using SparkFx = HitParticles::SparkFx;
+
+// createCloudFX: at most 60.
+void addCloud(std::vector<Cloud>& clouds, std::int32_t x, std::int32_t z) {
+  if (clouds.size() >= CloudSlots) {
+    return;
+  }
+  clouds.push_back({.x = x, .z = z, .state = 0});
+}
+
+// tickParticleFX on its 10th and 13th frames: the particles it leaves on the fighter. A plain
+// spark leaves them only on a fighter; the battle's always have one.
+void burst(ruleset::Random& random, const SparkFx& spark, FighterParticles& particles) {
+  if (spark.state == FirstBurst) {
+    const std::int32_t timer = spark.spark == Spark::Hit ? LongParticle : ShortParticle;
+    if (spark.spark != Spark::Block) {
+      for (int particle = 0; particle < FirstBurstParticles; ++particle) {
+        particles.add(random, spark.fighter, timer);
+      }
+    }
+    return;
+  }
+  if (spark.spark == Spark::Plain) {
+    particles.add(random, spark.fighter, ShortParticle);
+    particles.add(random, spark.fighter, ShortParticle);
+  } else if (spark.spark == Spark::Hit) {
+    particles.add(random, spark.fighter, LongParticle);
+    particles.add(random, spark.fighter, ShortParticle);
+  }
+}
+
+// A hit's clouds around the fighter's root node: where the fighter stands (the original's z is
+// the world's negated).
+void puff(ruleset::Random& random, const SparkFx& spark, std::span<const Fighter> fighters,
+          std::vector<Cloud>& clouds) {
+  const Fighter* fighter = spark.fighter < fighters.size() ? &fighters[spark.fighter] : nullptr;
+  const std::int32_t baseX = fighter != nullptr ? fighter->position.x : 0;
+  const std::int32_t baseZ = fighter != nullptr ? -fighter->position.z : 0;
+  const std::int32_t radius = fighter != nullptr ? fighter->combatant.radius : 0;
+  const std::int32_t spread = radius >> 1;
+  for (std::int32_t i = 0; i < spark.endFrame + CloudsOver; ++i) {
+    const std::int32_t angle = rand(random);
+    const std::int32_t roll = rand(random);
+    const std::int32_t distance = radius + (spread > 0 ? roll % spread : 0);
+    addCloud(clouds, baseX + ((distance * sin512(angle)) >> FixedShift),
+             baseZ - ((distance * cos512(angle)) >> FixedShift));
+  }
+}
+
+// tickParticleFX.
+void tickSpark(ruleset::Random& random, std::span<const Fighter> fighters,
+               std::optional<SparkFx>& slot, FighterParticles& particles,
+               std::vector<Cloud>& clouds) {
+  SparkFx& spark = *slot;
+  ++spark.state;
+  --spark.endFrame;
+  if (spark.state == FirstBurst || spark.state == SecondBurst) {
+    burst(random, spark, particles);
+    return;
+  }
+  if (spark.endFrame >= 0 && spark.endFrame < CloudFrames && spark.spark == Spark::Hit) {
+    puff(random, spark, fighters, clouds);
+    return;
+  }
+  if (spark.state >= spark.timer && spark.endFrame < 0) {
+    slot.reset();
+  }
 }
 
 } // namespace
@@ -94,14 +169,10 @@ void HitParticles::tick(ruleset::Random& random, std::span<const Fighter> fighte
   // (measured: a hit on frame 87 left 3 particles on frame 96 that rolled their nodes on 98).
   for (std::optional<SparkFx>& slot : sparks_) {
     if (slot) {
-      tickSpark(random, fighters, slot);
+      tickSpark(random, fighters, slot, particles_, clouds_);
     }
   }
-  for (std::optional<FighterParticle>& slot : fighterParticles_) {
-    if (slot) {
-      tickFighterParticle(random, slot);
-    }
-  }
+  particles_.tick(random);
   for (Cloud& cloud : clouds_) {
     ++cloud.state;
   }
@@ -109,116 +180,20 @@ void HitParticles::tick(ruleset::Random& random, std::span<const Fighter> fighte
 }
 
 void HitParticles::attach(ruleset::Random& random, FighterId fighter, std::int32_t timer) {
-  if (std::optional<FighterParticle>* added = addFighterParticle(random, fighter, timer)) {
-    tickFighterParticle(random, *added);
+  if (std::optional<FighterParticle>* added = particles_.add(random, fighter, timer)) {
+    particles_.tick(random, *added);
   }
 }
 
 void HitParticles::clear() {
   sparks_.fill(std::nullopt);
-  fighterParticles_.fill(std::nullopt);
+  particles_.clear();
   clouds_.clear();
-}
-
-void HitParticles::tickFighterParticle(ruleset::Random& random,
-                                       std::optional<FighterParticle>& slot) const {
-  FighterParticle& particle = *slot;
-  if (particle.timer <= 0) {
-    slot.reset();
-    return;
-  }
-  if (particle.timer % NodeEvery == 0) {
-    particle.node = rollNode(random, particle.fighter);
-    particle.look = rand(random) % FighterParticleLooks;
-  }
-  --particle.timer;
-}
-
-void HitParticles::tickSpark(ruleset::Random& random, std::span<const Fighter> fighters,
-                             std::optional<SparkFx>& slot) {
-  SparkFx& spark = *slot;
-  ++spark.state;
-  --spark.endFrame;
-  if (spark.state == FirstBurst) {
-    // A plain spark leaves them only on a fighter; the battle's always have one.
-    const std::int32_t timer = spark.spark == Spark::Hit ? LongParticle : ShortParticle;
-    if (spark.spark != Spark::Block) {
-      for (int particle = 0; particle < FirstBurstParticles; ++particle) {
-        addFighterParticle(random, spark.fighter, timer);
-      }
-    }
-    return;
-  }
-  if (spark.state == SecondBurst) {
-    if (spark.spark == Spark::Plain) {
-      addFighterParticle(random, spark.fighter, ShortParticle);
-      addFighterParticle(random, spark.fighter, ShortParticle);
-    } else if (spark.spark == Spark::Hit) {
-      addFighterParticle(random, spark.fighter, LongParticle);
-      addFighterParticle(random, spark.fighter, ShortParticle);
-    }
-    return;
-  }
-  if (spark.endFrame >= 0 && spark.endFrame < CloudFrames && spark.spark == Spark::Hit) {
-    // The root node's x and z: where the fighter stands (the original's z is the world's
-    // negated).
-    const Fighter* fighter = spark.fighter < fighters.size() ? &fighters[spark.fighter] : nullptr;
-    const std::int32_t baseX = fighter != nullptr ? fighter->position.x : 0;
-    const std::int32_t baseZ = fighter != nullptr ? -fighter->position.z : 0;
-    const std::int32_t radius = fighter != nullptr ? fighter->combatant.radius : 0;
-    const std::int32_t spread = radius >> 1;
-    for (std::int32_t i = 0; i < spark.endFrame + CloudsOver; ++i) {
-      const std::int32_t angle = rand(random);
-      const std::int32_t roll = rand(random);
-      const std::int32_t distance = radius + (spread > 0 ? roll % spread : 0);
-      addCloud(baseX + ((distance * sin512(angle)) >> FixedShift),
-               baseZ - ((distance * cos512(angle)) >> FixedShift));
-    }
-    return;
-  }
-  if (spark.state >= spark.timer && spark.endFrame < 0) {
-    slot.reset();
-  }
-}
-
-std::optional<HitParticles::FighterParticle>*
-HitParticles::addFighterParticle(ruleset::Random& random, FighterId fighter, std::int32_t timer) {
-  const auto free =
-      std::ranges::find_if(fighterParticles_, [](const std::optional<FighterParticle>& slot) {
-        return !slot.has_value();
-      });
-  if (free == fighterParticles_.end()) {
-    return nullptr;
-  }
-  *free = FighterParticle{
-      .fighter = fighter, .timer = timer, .node = rollNode(random, fighter), .look = 0};
-  return &*free;
-}
-
-void HitParticles::addCloud(std::int32_t x, std::int32_t z) {
-  if (clouds_.size() >= CloudSlots) {
-    return;
-  }
-  clouds_.push_back({.x = x, .z = z, .state = 0});
-}
-
-std::int32_t HitParticles::rollNode(ruleset::Random& random, FighterId fighter) const {
-  const std::int32_t roll = rand(random);
-  const std::int32_t nodes = fighter < nodeCounts_.size() ? nodeCounts_[fighter] : 0;
-  // A species with a single node never comes here in the original; it would divide by 0.
-  return nodes > 1 ? (roll % (nodes - 1)) + 1 : 0;
 }
 
 std::size_t HitParticles::sparks() const {
   return static_cast<std::size_t>(std::ranges::count_if(
       sparks_, [](const std::optional<SparkFx>& slot) { return slot.has_value(); }));
-}
-
-std::size_t HitParticles::fighterParticles() const {
-  return static_cast<std::size_t>(
-      std::ranges::count_if(fighterParticles_, [](const std::optional<FighterParticle>& slot) {
-        return slot.has_value();
-      }));
 }
 
 } // namespace dwe::game::battle
