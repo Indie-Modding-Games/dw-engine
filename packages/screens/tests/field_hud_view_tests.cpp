@@ -2,12 +2,13 @@
 
 #include <doctest/doctest.h>
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <ostream>
 #include <string>
 #include <string_view>
+
+#include "packages/screens/tests/ScreensTestFixture.hpp"
 
 namespace {
 
@@ -30,8 +31,8 @@ dwe::session::PartnerView partner() {
 }
 
 const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::string_view name) {
-  const auto found = std::ranges::find(settings, name, &dwe::screens::ScreenSetting::name);
-  return found == settings.end() ? nullptr : &found->value;
+  const dwe::screens::ScreenSetting* setting = screens_test::settingNamed(settings, name);
+  return setting == nullptr ? nullptr : &setting->value;
 }
 
 } // namespace
