@@ -200,7 +200,7 @@ bytes. It reads 8-bit (`C420jpeg`) and 10-bit (`C420p10`) Y4M; another depth is 
 `assets::readIvfHeader` checks the header (`dwx validate`, `dwe-game --check-content`) and `video::Av1Reader`
 decodes it frame by frame. The reasons and measurements are in [movies](../architecture/movies.md#cooked-format-and-later-work).
 
-`packages/formats/src/video/VideoMdec.cpp` and `restore.cpp` are compiled optimized in debug builds too (like
+`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp` and `VideoRestore.cpp` are compiled optimized in debug builds too (like
 `sha1.cpp`): without that, the extraction in `ci` (debug with sanitizers) took almost 9 minutes with the hardware
 decoding. When extracting, each frame only goes through the VLC stage (`decodeBitstream`, which checks its bitstream and its
 size); precise decoding and restoration run only once, when writing the Y4M. With them, the whole

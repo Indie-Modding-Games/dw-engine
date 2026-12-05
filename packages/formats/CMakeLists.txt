@@ -88,7 +88,9 @@ dwe_add_module(formats
         src/text/TextFont.cpp
         src/text/TextGameText.cpp
         src/text/StringManifest.cpp
+        src/video/MdecVlc.cpp
         src/video/VideoMdec.cpp
+        src/video/VideoMdecBitstream.cpp
         src/video/VideoMediaFiles.cpp
         src/video/VideoMovie.cpp
         src/video/VideoRestore.cpp
@@ -111,7 +113,8 @@ endif()
 # dwx decodes and cleans up every frame of the movies, about 13 000 of them, and the unoptimised MDEC decoder and
 # filters take minutes for that, so these files are optimised in debug builds too; they keep their debug info and
 # sanitizers.
-set_source_files_properties(src/video/VideoMdec.cpp src/video/VideoRestore.cpp PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:-O2>")
+set_source_files_properties(src/video/MdecVlc.cpp src/video/VideoMdec.cpp src/video/VideoMdecBitstream.cpp
+    src/video/VideoRestore.cpp PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:-O2>")
 
 # The tests check the YAML documents against the JSON Schemas of packages/content/schemas.
 if(TARGET dwe_formats_tests)
