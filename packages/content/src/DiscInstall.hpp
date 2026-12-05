@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <PlatformProcess.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -85,6 +85,22 @@ enum class InstallProblem : std::uint8_t {
   CueNeedsBin,
 };
 
+enum class InstallStage : std::uint8_t { Identifying, Extracting, Finished, Failed };
+
+// Where an install stands.
+struct InstallStatus {
+  InstallStage stage = InstallStage::Failed;
+  // Within Extracting: dwx cook-pak runs, after dwx extract.
+  bool cooking = false;
+  InstallProblem problem = InstallProblem::None;
+  std::string detail;
+  std::string version;
+  int percent = 0;
+  std::string step;
+};
+
+class InstallPipeline;
+
 // Installs the player's disc into the installed content folder: dwx identify, then dwx extract
 // --progress into the partial folder, then dwx cook-pak --progress cooks the extracted base pack
 // into base.pak there, and the packs move into place: base.pak, which replaces a base folder of an
@@ -92,7 +108,7 @@ enum class InstallProblem : std::uint8_t {
 // waiting, so a screen can show its progress every frame.
 class DiscInstall {
 public:
-  enum class Stage : std::uint8_t { Identifying, Extracting, Finished, Failed };
+  using Stage = InstallStage;
 
   // Starts with the image. userData is the user's data folder; dwx is the tool to run.
   static DiscInstall start(const std::filesystem::path& image,
@@ -100,10 +116,8 @@ public:
   // An install that failed before it started (no dwx, no user data folder).
   static DiscInstall failed(InstallProblem problem, std::string detail);
 
-  DiscInstall(DiscInstall&&) noexcept = default;
-  DiscInstall& operator=(DiscInstall&&) noexcept = default;
-  DiscInstall(const DiscInstall&) = delete;
-  DiscInstall& operator=(const DiscInstall&) = delete;
+  DiscInstall(DiscInstall&&) noexcept;
+  DiscInstall& operator=(DiscInstall&&) noexcept;
   ~DiscInstall();
 
   // Reads what dwx said and starts the next step when one ends.
@@ -112,46 +126,24 @@ public:
   // Stops it and removes what it wrote.
   void cancel();
 
-  [[nodiscard]] Stage stage() const { return stage_; }
-  [[nodiscard]] InstallProblem problem() const { return problem_; }
+  [[nodiscard]] Stage stage() const;
+  [[nodiscard]] InstallProblem problem() const;
   // dwx's own words for a failure, or the missing file's name; empty when there is nothing to add.
-  [[nodiscard]] const std::string& detail() const { return detail_; }
+  [[nodiscard]] const std::string& detail() const;
   // The release's version that dwx identify gave ("us", "eu"...), once known.
-  [[nodiscard]] const std::string& version() const { return version_; }
+  [[nodiscard]] const std::string& version() const;
   // Of the whole install: the extraction, then the cook into base.pak.
-  [[nodiscard]] int percent() const { return percent_; }
+  [[nodiscard]] int percent() const;
   // The step of dwx extract --progress (read, extract, write, check, upscale), then of dwx cook-pak
   // --progress (cook, pack, check), then done.
-  [[nodiscard]] const std::string& step() const { return step_; }
+  [[nodiscard]] const std::string& step() const;
   // The content folder the packs went to, once finished.
-  [[nodiscard]] const std::filesystem::path& contentFolder() const { return content_; }
+  [[nodiscard]] const std::filesystem::path& contentFolder() const;
 
 private:
-  DiscInstall() = default;
+  explicit DiscInstall(std::unique_ptr<InstallPipeline> pipeline);
 
-  void fail(InstallProblem problem, std::string detail);
-  void startExtraction();
-  void finishIdentify(int exitCode);
-  void finishExtraction(int exitCode);
-  void startCooking();
-  void finishCooking(int exitCode);
-  void startDwx(std::span<const std::string> arguments);
-  void removePartial();
-
-  std::filesystem::path image_;
-  std::filesystem::path dwx_;
-  std::filesystem::path content_;
-  std::filesystem::path partial_;
-  std::optional<platform::ChildProcess> process_;
-  std::vector<std::string> output_;
-  Stage stage_ = Stage::Failed;
-  // Within Extracting: dwx cook-pak runs, after dwx extract.
-  bool cooking_ = false;
-  InstallProblem problem_ = InstallProblem::None;
-  std::string detail_;
-  std::string version_;
-  int percent_ = 0;
-  std::string step_;
+  std::unique_ptr<InstallPipeline> pipeline_;
 };
 
 // What dwx said last about a failure: its last line that starts with "dwx: ", without that, or

@@ -11,6 +11,9 @@ dwe_add_module(content
         src/disc_image/ContentPickedImage.cpp
         src/DiscInstall.cpp
         src/folder.cpp
+        src/install/DwxRun.cpp
+        src/install/InstallPipeline.cpp
+        src/install/PackInstall.cpp
         src/GameContent.cpp
         src/team_packs/ContentTeamPacks.cpp
         src/text.cpp

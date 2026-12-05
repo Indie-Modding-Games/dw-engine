@@ -5,7 +5,7 @@ from the source tree when there is no `game` pack, and the mod folders, all in o
 ([vfs](../../architecture/vfs.md)). The game and `dwe-sim` both use it, so a simulation sees the same packs as a
 playthrough.
 
-`disc_install.hpp` handles the player's own content: on first launch `DiscInstall` reads their disc image with
+`DiscInstall.hpp` handles the player's own content: on first launch `DiscInstall` reads their disc image with
 `dwx identify` and `dwx extract --progress` into `content.partial/` in the user data folder and moves the packs to
 `content/` when done, with an `install.yaml` (`InstallRecord`: extractor version and image) so it can read it again
 without asking when the extractor changes (`installIsOutdated`). Without `--content`, `defaultContentFolder` uses a
