@@ -902,8 +902,8 @@ STD_addLoseScene = { status = "portado", dwe = "packages/game/tournament/src/sho
 STD_tickLoseScene = { status = "portado", dwe = "packages/game/tournament/src/show/MatchLetters.cpp:1", what = "Animates the defeat scene of the cup match." }
 STD_addWinScene = { status = "portado", dwe = "packages/game/tournament/src/show/MatchLetters.cpp:1", note = "victory letters; drawn by apps/game/src/tournament/medals/StoryTournament.cpp", what = "Starts the victory scene of the cup match." }
 STD_tickWinScene = { status = "portado", dwe = "packages/game/tournament/src/show/MatchLetters.cpp:1", what = "Animates the victory sign of the cup match." }
-STD_handleCommands = { status = "portado", dwe = "packages/game/battle/src/core/Battle.cpp:1", note = "the match's command strip without run (fixed match) and the finisher", what = "Navigates and confirms the commands to the partner in the cup match, including the finisher." }
-STD_tickTamerTournament = { status = "portado", dwe = "packages/game/battle/src/core/Battle.cpp:1", note = "the commands; select toggles BATTLE_TOGGLE_LIFEBAR, which nothing reads in the cup (only BTL_renderEnemyHPBars in wild battles)", what = "Reads the player's input in the cup: toggles life bars and gives commands." }
+STD_handleCommands = { status = "portado", dwe = "packages/game/battle/src/core/BattleInputs.cpp:1", note = "the match's command strip without run (fixed match) and the finisher", what = "Navigates and confirms the commands to the partner in the cup match, including the finisher." }
+STD_tickTamerTournament = { status = "portado", dwe = "packages/game/battle/src/core/BattleInputs.cpp:1", note = "the commands; select toggles BATTLE_TOGGLE_LIFEBAR, which nothing reads in the cup (only BTL_renderEnemyHPBars in wild battles)", what = "Reads the player's input in the cup: toggles life bars and gives commands." }
 STD_offsetTMDObjectUVs = { status = "no-aplica", note = "UV adjustment of the original's models", what = "Shifts the texture coordinates of a model piece." }
 STD_loadVersusSceneModel = { status = "no-aplica", note = "loading of the original's models", what = "Loads and places the versus sign model." }
 STD_addVersusModelScene = { status = "portado", dwe = "packages/game/tournament/src/show/MatchLetters.cpp:1", note = "the DRAW sign after time runs out", what = "Starts the versus sign animation before the match." }
@@ -1001,7 +1001,7 @@ VS_startCameraIntro = { status = "falta", what = "Starts the camera pass between
 VS_applyEntityViewpoint = { status = "falta", what = "Versus camera anchored to the fighter's view." }
 VS_addFighterCounter = { status = "portado", dwe = "packages/game/battle/src/core/Battle.cpp:1", what = "Starts the versus match's time clock." }
 VS_tickFighterCounter = { status = "portado", dwe = "packages/game/battle/src/core/Battle.cpp:1", what = "Counts down the versus match's clock." }
-"VS__combatInit" = { status = "parcial", dwe = "packages/game/battle/src/core/Battle.cpp:152", note = "without the player markers or the 3D HUD records; online versus is shown as a panel", what = "Prepares the versus match: damage, clock, markers and both fighters' records." }
+"VS__combatInit" = { status = "parcial", dwe = "packages/game/battle/src/core/BattleStart.cpp:164", note = "without the player markers or the 3D HUD records; online versus is shown as a panel", what = "Prepares the versus match: damage, clock, markers and both fighters' records." }
 VS_setupDemoCombat = { status = "falta", note = "title demo: only the trial version's main calls it; this version's main plays the movie", what = "Prepares the demo's automatic match." }
 VS_checkDemoEndCondition = { status = "falta", note = "title demo: only the trial version's main calls it; this version's main plays the movie", what = "Checks whether the demo ends by KO, time or a button." }
 VS_cleanupDemoCombat = { status = "falta", note = "title demo: only the trial version's main calls it; this version's main plays the movie", what = "Closes the demo match and frees its objects." }
@@ -1024,7 +1024,7 @@ VS_cleanupDemoCombat = { status = "falta", note = "title demo: only the trial ve
 VS_runDemoCombat = { status = "falta", note = "title demo: only the trial version's main calls it; this version's main plays the movie", what = "Runs the demo match with music and no menus." }
 "VS__combatMain" = { status = "portado", dwe = "packages/session/src/SessionVersusSeries.cpp:1", what = "Main loop of a versus match up to the result." }
 "VS__tickVSInput" = { status = "portado", dwe = "packages/engine/net/src/NetLockstep.cpp:1", note = "online: each machine's commands travel by lockstep", what = "Reads the players' commands during the versus match." }
-"VS___tickVSInput" = { status = "portado", dwe = "packages/game/battle/src/core/Battle.cpp:1", what = "Processes a versus player's commands with their own controller." }
+"VS___tickVSInput" = { status = "portado", dwe = "packages/game/battle/src/core/BattleInputs.cpp:1", what = "Processes a versus player's commands with their own controller." }
 "VS__tickDigimonP1" = { status = "portado", dwe = "packages/game/battle/src/classic/commanded_decisions.cpp:1", what = "Updates player 1's fighter every frame." }
 "VS__tickDigimonP2" = { status = "portado", dwe = "packages/game/battle/src/classic/commanded_decisions.cpp:1", what = "Updates player 2's fighter every frame." }
 VS_setupDemoBattle = { status = "falta", note = "title demo: only the trial version's main calls it; this version's main plays the movie", what = "Sets up the demo: arena, two random fighters and their sounds." }
