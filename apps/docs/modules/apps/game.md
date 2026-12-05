@@ -562,7 +562,7 @@ on changing maps.
 - Healing particles (`particle.c`): 44 frames; a spiral that descends from above the head (one particle per
   frame for 20) and, with large items, a ring of 4 per frame. Which items throw them and which carry a
   ring is in `inventory.yaml` (`effects.healing_particles`); medicine only when it cures the sickness.
-  `InventoryAdapter::takeHealingParticles` passes them to `PlaySession`.
+  `PartnerItemUse::takeHealingParticles` passes them to `PlaySession`.
 - Butterfly (`butterfly.c`): while the partner's only condition is being distracted and it is in its normal state;
   it flies in a circle around the `CONDITION_FX_OFFSETS` point of its species (species table: `condition_fx`, a model
   node and an offset) and flaps its wings every 2 frames.
@@ -1495,7 +1495,7 @@ improvement `favorite_food` (row "Show favourite food", Interface tab,
 
 - On the partner's sheet (both skins), a "Favourite food" row with the name from the item
   table (`partner.favorite_food`). Newborn species have item 0 as favorite, which is not a
-  food: the row says "None". `InventoryAdapter::favoriteFood` only gives the favorite if it is a food
+  food: the row says "None". `ItemCatalog::favoriteFood` only gives the favorite if it is a food
   (`item_use.meals`). In the original skin it goes in the free end of the "Profile" label's row (the profile rows
   are already full); in the modern one, under the weight, with the profile rows at 24dp so the conditions still
   end before the cards.
@@ -2295,7 +2295,7 @@ and its detail) with the option off, and with it on the four Megas on one page a
 
 An optional improvement, off by default: the `rare_items` setting (row "Rare items", the last
 of the Game tab of the pause menu's options and the title's, saved in the user's settings) arrives
-from `PlaySession` (`RareItemsSetting`) at `FieldItemsAdapter::setRareItems`. On, and only in a game with
+from `PlaySession` (`RareItemsSetting`) at `RareItems::setEnabled`. On, and only in a game with
 hidden content (rulesets `oculto` or `oculto_mega`, which bring the `rare_items` section), some random item
 spots may leave a rare evolution item instead of their own
 ([evolution.md](../game/evolution.md#rare-evolution-items)). Off, or with the `original` ruleset, the field's

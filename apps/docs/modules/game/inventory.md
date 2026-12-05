@@ -111,7 +111,7 @@ Status: **Same** (same behavior), **Approved deviation** (a change decided by de
 | Autopilot and potty | `item.c: handleChips`, `handlePortaPotty` | `effects.chip.script`, `effects.chip.toilet` | `effects_tests`: "chips give…" | Same |
 | Food, favorite, potty −1 | `item.c: handleFood` | `describeFood`; `data/item_effects`, `effects.food` | `effects_tests`: "food gives…" | Same |
 | Evolution by table and fixed | `item.c: handleEvoItems`, `EVOLUTION_ITEM_TARGET` | `describeEvolution`; `effects.evolution` | `effects_tests`: "evolution items…" | Same |
-| Healing particles: with a ring for the large items; medicine only if it cures the sickness | `item.c` (`addHealingParticleEffect`), `handleMedicineHealing` | `ItemEffect::healingParticles`; `effects.healing_particles`; `InventoryAdapter::takeHealingParticles` | `effects_tests`: "the larger items show…" | Same |
+| Healing particles: with a ring for the large items; medicine only if it cures the sickness | `item.c` (`addHealingParticleEffect`), `handleMedicineHealing` | `ItemEffect::healingParticles`; `effects.healing_particles`; `PartnerItemUse::takeHealingParticles` | `effects_tests`: "the larger items show…" | Same |
 | Stock by trigger `0x180 + i` | `script_common.c: shopFillBuyItemList` | `shopStock`, `StockTriggers`; `shop.stock_trigger_base` | `shop_tests`: "the stock is…" | Same |
 | When it can be bought | `script_common.c: shopFillBuyItemList` | `shop.cpp: isBuyable` | `shop_tests`: "the stock is…", "with the bag full…" | Same |
 | Price, 90% baby discount | `script_common.c: tickItemMenuAmountBox`, `isPartnerBaby` | `buyPrice`, `buy`; `shop.baby_discount_percent` | `shop_tests`: "buying pays…" | Same |

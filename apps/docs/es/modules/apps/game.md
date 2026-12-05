@@ -570,7 +570,7 @@ cambiar de mapa.
 - Partículas de curación (`particle.c`): 44 cuadros; una espiral que baja desde encima de la cabeza (una partícula por
   cuadro durante 20) y, con los objetos grandes, un anillo de 4 por cuadro. Qué objetos las lanzan y cuáles llevan
   anillo está en `inventory.yaml` (`effects.healing_particles`); la medicina solo cuando cura la enfermedad.
-  `InventoryAdapter::takeHealingParticles` las pasa a `PlaySession`.
+  `PartnerItemUse::takeHealingParticles` las pasa a `PlaySession`.
 - Mariposa (`butterfly.c`): mientras la única condición del compañero es estar distraído y está en su estado normal;
   vuela en círculo alrededor del punto de `CONDITION_FX_OFFSETS` de su especie (tabla de especies: `condition_fx`, un nodo
   del modelo y un desplazamiento) y bate las alas cada 2 cuadros.
@@ -1508,7 +1508,7 @@ opcional `favorite_food` (fila «Mostrar la comida favorita», «Show favourite 
 
 - En la ficha del compañero (las dos pieles), una fila «Comida favorita» con el nombre de la tabla de
   objetos (`partner.favorite_food`). Las especies recién nacidas tienen como favorita el objeto 0, que no es una
-  comida: la fila dice «Ninguna». `InventoryAdapter::favoriteFood` solo da la favorita si es una comida
+  comida: la fila dice «Ninguna». `ItemCatalog::favoriteFood` solo da la favorita si es una comida
   (`item_use.meals`). En la piel original va en el final libre de la fila del rótulo «Perfil» (las filas del perfil
   ya están llenas); en la moderna, bajo el peso, con las filas del perfil a 24dp para que las condiciones sigan
   acabando antes de las tarjetas.
@@ -2314,7 +2314,7 @@ y su detalle) con la opción apagada, y con ella encendida los cuatro Megas en u
 
 Mejora opcional, apagada por defecto: el ajuste `rare_items` (fila «Objetos raros», «Rare items» en inglés, la última
 de la pestaña Juego de las opciones del menú de pausa y de las del título, guardado en los ajustes del usuario) llega
-desde `PlaySession` (`RareItemsSetting`) a `FieldItemsAdapter::setRareItems`. Encendido, y solo en una partida con el
+desde `PlaySession` (`RareItemsSetting`) a `RareItems::setEnabled`. Encendido, y solo en una partida con el
 contenido oculto (rulesets `oculto` u `oculto_mega`, que traen la sección `rare_items`), algunos puntos de objetos al
 azar pueden dejar un objeto raro de evolución en vez del suyo
 ([evolution.md](../game/evolution.md#objetos-raros-de-evolución)). Apagado, o con el ruleset `original`, los objetos
