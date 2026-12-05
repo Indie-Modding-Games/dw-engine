@@ -101,9 +101,9 @@ TEST_CASE("a form with no model is no chart's target and is drawn as the form it
   CHECK(tables.routes().drawnAs(TableFixture::index("agum")) == TableFixture::index("agum"));
 
   cutRow.from = {std::string{"veda"}};
-  CHECK(fixture.build().drawnAs(cut) == TableFixture::index("veda"));
+  CHECK(fixture.build().routes().drawnAs(cut) == TableFixture::index("veda"));
   cutRow.from = {};
-  CHECK(fixture.build().drawnAs(cut) == cut);
+  CHECK(fixture.build().routes().drawnAs(cut) == cut);
 }
 
 TEST_CASE("the developer's evolve reaches every form with a model, borrowing the stats it lacks") {
