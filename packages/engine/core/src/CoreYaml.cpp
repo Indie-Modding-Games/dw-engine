@@ -12,70 +12,73 @@
 
 namespace dwe::core {
 
-YamlNode::YamlNode(Kind kind) : kind_(kind) {}
+YamlNode::YamlNode(Value value) : value_(std::move(value)) {}
 
 YamlNode YamlNode::scalar(std::string text, ScalarStyle style) {
-  YamlNode node{Kind::Scalar};
-  node.text_ = std::move(text);
-  node.style_ = style;
-  return node;
+  return YamlNode{ScalarValue{.text = std::move(text), .style = style}};
 }
 
 YamlNode YamlNode::sequence() {
-  return YamlNode{Kind::Sequence};
+  return YamlNode{std::vector<YamlNode>{}};
 }
 
 YamlNode YamlNode::mapping() {
-  return YamlNode{Kind::Mapping};
+  return YamlNode{std::vector<YamlEntry>{}};
 }
 
 const std::string& YamlNode::text() const {
   DWE_ASSERT(isScalar());
-  return text_;
+  return std::get<ScalarValue>(value_).text;
+}
+
+YamlNode::ScalarStyle YamlNode::style() const {
+  return std::get<ScalarValue>(value_).style;
 }
 
 std::span<const YamlNode> YamlNode::items() const {
   DWE_ASSERT(isSequence());
-  return items_;
+  return std::get<std::vector<YamlNode>>(value_);
 }
 
 std::span<const YamlEntry> YamlNode::entries() const {
   DWE_ASSERT(isMapping());
-  return entries_;
+  return std::get<std::vector<YamlEntry>>(value_);
 }
 
 const YamlNode* YamlNode::find(std::string_view key) const {
   DWE_ASSERT(isMapping());
-  const auto entry = std::ranges::find(entries_, key, &YamlEntry::key);
-  return entry == entries_.end() ? nullptr : &entry->value;
+  const auto& entries = std::get<std::vector<YamlEntry>>(value_);
+  const auto entry = std::ranges::find(entries, key, &YamlEntry::key);
+  return entry == entries.end() ? nullptr : &entry->value;
 }
 
 void YamlNode::append(YamlNode item) {
   DWE_ASSERT(isSequence());
-  items_.push_back(std::move(item));
+  std::get<std::vector<YamlNode>>(value_).push_back(std::move(item));
 }
 
 void YamlNode::set(std::string key, YamlNode value) {
   DWE_ASSERT(isMapping());
-  const auto entry = std::ranges::find(entries_, key, &YamlEntry::key);
-  if (entry != entries_.end()) {
+  auto& entries = std::get<std::vector<YamlEntry>>(value_);
+  const auto entry = std::ranges::find(entries, key, &YamlEntry::key);
+  if (entry != entries.end()) {
     entry->value = std::move(value);
   } else {
-    entries_.push_back(YamlEntry{.key = std::move(key), .value = std::move(value)});
+    entries.push_back(YamlEntry{.key = std::move(key), .value = std::move(value)});
   }
 }
 
 bool operator==(const YamlNode& lhs, const YamlNode& rhs) {
-  if (lhs.kind_ != rhs.kind_) {
+  if (lhs.kind() != rhs.kind()) {
     return false;
   }
-  switch (lhs.kind_) {
+  switch (lhs.kind()) {
   case YamlNode::Kind::Scalar:
-    return lhs.text_ == rhs.text_;
+    return lhs.text() == rhs.text();
   case YamlNode::Kind::Sequence:
-    return lhs.items_ == rhs.items_;
+    return std::ranges::equal(lhs.items(), rhs.items());
   case YamlNode::Kind::Mapping:
-    return std::ranges::equal(lhs.entries_, rhs.entries_,
+    return std::ranges::equal(lhs.entries(), rhs.entries(),
                               [](const YamlEntry& a, const YamlEntry& b) {
                                 return a.key == b.key && a.value == b.value;
                               });
@@ -189,21 +192,22 @@ private:
     }
     OpenNode& parent = open_.back();
     if (parent.node.isSequence()) {
-      parent.node.items_.push_back(std::move(node));
+      parent.node.append(std::move(node));
     } else if (parent.key) {
-      parent.node.entries_.push_back(
-          YamlEntry{.key = std::move(*parent.key), .value = std::move(node)});
+      std::get<std::vector<YamlEntry>>(parent.node.value_)
+          .push_back(YamlEntry{.key = std::move(*parent.key), .value = std::move(node)});
       parent.key.reset();
     } else {
       if (!node.isScalar()) {
         return fail(std::format("line {}, column {}: mapping keys must be scalars", node.line(),
                                 node.column()));
       }
-      if (!parent.keys.insert(node.text_).second) {
+      std::string& keyText = std::get<YamlNode::ScalarValue>(node.value_).text;
+      if (!parent.keys.insert(keyText).second) {
         return fail(std::format("line {}, column {}: duplicate key '{}'", node.line(),
-                                node.column(), node.text_));
+                                node.column(), keyText));
       }
-      parent.key = std::move(node.text_);
+      parent.key = std::move(keyText);
     }
     return true;
   }
