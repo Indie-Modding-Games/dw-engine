@@ -177,7 +177,7 @@ void RecycleStock::sold(assets::ItemHandle item, std::int32_t amount) {
   recycled_[counter_->trade_.items().at(item).id] -= amount;
 }
 
-ShopCounter::ShopCounter(ShopCounterDesc desc) : desc_(desc) {}
+ShopCounter::ShopCounter(ShopCounterDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks ShopCounter::sectionChecks() const {
   return {{std::string{ShopSection}, checkShopSection}};

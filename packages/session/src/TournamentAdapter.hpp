@@ -27,7 +27,7 @@ class TournamentAdapter final : public SessionSystem {
 public:
   using ArenaStage = TournamentArenaStage;
 
-  explicit TournamentAdapter(TournamentAdapterDesc desc)
+  explicit TournamentAdapter(const TournamentAdapterDesc& desc)
       : desc_{desc}, tables_{desc.files}, run_{desc, tables_}, registration_{desc, tables_},
         lines_{desc.files, desc.lineCache, tables_} {}
 

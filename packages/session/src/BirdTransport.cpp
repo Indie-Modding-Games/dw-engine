@@ -136,7 +136,7 @@ std::vector<BirdRow> birdRows(const BirdTransportRules& rules, const game::story
   return rows;
 }
 
-BirdTransport::BirdTransport(BirdTransportDesc desc) : desc_(desc) {}
+BirdTransport::BirdTransport(BirdTransportDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks BirdTransport::sectionChecks() const {
   return {{std::string{BirdTransportSection}, checkBirdTransportSection}};

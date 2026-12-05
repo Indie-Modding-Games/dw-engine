@@ -293,7 +293,7 @@ std::string CardShopTalk::confirmKey() const {
   return rules ? lines_.keyOf(rules->confirmSection, rules->confirmLine) : std::string{};
 }
 
-CardShop::CardShop(CardShopDesc desc) : desc_(desc) {}
+CardShop::CardShop(CardShopDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks CardShop::sectionChecks() const {
   return {{std::string{CardShopSection}, checkCardShopSection}};

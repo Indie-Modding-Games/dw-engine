@@ -37,7 +37,7 @@ struct StoryAdapterDesc {
 // the field link, the new game and the save section.
 class StoryAdapter final : public SessionSystem {
 public:
-  explicit StoryAdapter(StoryAdapterDesc desc) : parts_{desc.files, desc.lineCache} {}
+  explicit StoryAdapter(StoryAdapterDesc desc) : parts_{desc.files, std::move(desc.lineCache)} {}
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   // Reads data/new_game_story, field/warps' start and the ruleset's digimon table, any of which may

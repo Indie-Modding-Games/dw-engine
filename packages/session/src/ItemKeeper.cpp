@@ -230,7 +230,7 @@ bool KeeperStore::keep(assets::ItemHandle item, std::int32_t count) {
   return true;
 }
 
-ItemKeeper::ItemKeeper(ItemKeeperDesc desc) : desc_(desc) {}
+ItemKeeper::ItemKeeper(ItemKeeperDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks ItemKeeper::sectionChecks() const {
   return {{std::string{ItemKeeperSection}, checkItemKeeperSection}};

@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include "Composition.hpp"
 #include "battle/screen/BattleScreen.hpp"
@@ -161,8 +162,8 @@ void startWorld(PlayParts& parts) {
     parts.hud.minimapEnemies.emplace(*context.files, storyFights);
     // The shops' and services' lines, read as the game loads rather than on the first visit's
     // frame (#221); they keep what this read (GameSystems::mapHeadLines).
-    static_cast<void>(
-        session::readMapHeadLineTables(*context.files, parts.core.game.systems.mapHeadLines.get()));
+    std::ignore =
+        session::readMapHeadLineTables(*context.files, parts.core.game.systems.mapHeadLines.get());
   }
   // The items on the ground on the minimap, on unless turned off.
   parts.hud.minimapItemsShown = context.userSettings->hud.minimapItems.value_or(true);

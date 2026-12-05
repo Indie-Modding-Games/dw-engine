@@ -21,7 +21,7 @@ class TournamentTables;
 // them and, at the end, the record, the cup's trigger and the wins the script reads.
 class TournamentRun {
 public:
-  TournamentRun(TournamentAdapterDesc desc, const TournamentTables& tables)
+  TournamentRun(const TournamentAdapterDesc& desc, const TournamentTables& tables)
       : desc_(desc), tables_(&tables) {}
 
   // Starts the cup in the cup variable on the active map's script: draws its rivals and its

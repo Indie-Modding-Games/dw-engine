@@ -60,7 +60,7 @@ core::Result<DiscardMenuRules> readDiscardMenuRules(const ruleset::Section& sect
   return reader.finish(std::move(rules), section.file);
 }
 
-DiscardMenu::DiscardMenu(DiscardMenuDesc desc) : desc_(desc) {}
+DiscardMenu::DiscardMenu(DiscardMenuDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks DiscardMenu::sectionChecks() const {
   return {{std::string{DiscardMenuSection}, checkDiscardMenuSection}};

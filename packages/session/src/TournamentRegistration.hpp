@@ -18,7 +18,7 @@ class TournamentTables;
 // reminder each frame (tournament.c: updateTournamentRegistration).
 class TournamentRegistration {
 public:
-  TournamentRegistration(TournamentAdapterDesc desc, const TournamentTables& tables)
+  TournamentRegistration(const TournamentAdapterDesc& desc, const TournamentTables& tables)
       : desc_(desc), tables_(&tables) {}
 
   // Whether the partner is registered already (trigger 37): the routine then ends at once.

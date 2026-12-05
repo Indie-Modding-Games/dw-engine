@@ -222,7 +222,7 @@ std::int32_t makeTrades(const ItemTraderRules& rules, std::size_t table, std::si
   return made;
 }
 
-ItemTrader::ItemTrader(ItemTraderDesc desc) : desc_(desc) {}
+ItemTrader::ItemTrader(ItemTraderDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks ItemTrader::sectionChecks() const {
   return {{std::string{ItemTraderSection}, checkItemTraderSection}};

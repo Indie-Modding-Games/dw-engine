@@ -238,7 +238,7 @@ std::optional<std::int32_t> JukeboxList::rowOf(const std::optional<MusicSong>& s
   return std::nullopt;
 }
 
-Jukebox::Jukebox(JukeboxDesc desc) : desc_(desc) {}
+Jukebox::Jukebox(JukeboxDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks Jukebox::sectionChecks() const {
   return {{std::string{JukeboxSection}, checkJukeboxSection}};

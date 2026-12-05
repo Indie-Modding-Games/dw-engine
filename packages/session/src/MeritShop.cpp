@@ -80,7 +80,7 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
   return reader.finish(std::move(rules), section.file);
 }
 
-MeritShop::MeritShop(MeritShopDesc desc) : desc_(desc) {}
+MeritShop::MeritShop(MeritShopDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks MeritShop::sectionChecks() const {
   return {{std::string{MeritShopSection}, checkMeritShopSection}};
