@@ -2,12 +2,23 @@
 
 The seeded randomizer of a new game: the run's settings and seed, the rules that say what it may change, and the
 deterministic picks the systems ask it for (evolutions, starter, technique learning, field enemies, items, drops).
+Read [modules/game/randomizer](https://indie-modding-games.github.io/dw-engine/modules/game/randomizer).
 
-- Folder: `packages/game/randomizer`; CMake targets: `dwe::randomizer` (`game` layer).
-- Depends on: `assets`, `core`, `ruleset`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/game/randomizer](https://indie-modding-games.github.io/dw-engine/modules/game/randomizer).
+## Public files
+
+- `RunSettings.hpp`: the run's settings and seed
+- `Randomizer.hpp`: the rules of a ruleset and the deterministic picks
+- `RandomizerMapEnemies.hpp`: the field enemies of a map, by level
+
+## Diagram
+
+```mermaid
+graph LR
+  Rules[rules/id/randomizer.yaml] --> Randomizer
+  RunSettings --> Randomizer
+  Randomizer --> Picks[evolutions, starter, learning, items, drops]
+  Randomizer --> RandomizerMapEnemies
+```
 
 Build and test only this package:
 
