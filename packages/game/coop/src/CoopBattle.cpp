@@ -151,37 +151,6 @@ BattleBegin BattleReferee::beginDuel(PlayerId starter, PlayerId rival, std::uint
   return began;
 }
 
-std::optional<BattleFighterProfile> BattleReferee::lastProfile(PlayerId guest) const {
-  if (!validGuest(guest) || !present_.at(guest) || !offers_.at(guest)) {
-    return std::nullopt;
-  }
-  return offers_.at(guest)->fighter;
-}
-
-void BattleReferee::receive(PlayerId guest, const BattleOffer& offer) {
-  if (validGuest(guest)) {
-    offers_.at(guest) = offer;
-  }
-}
-
-std::optional<BattleFighterProfile> BattleReferee::offered(PlayerId guest) const {
-  if (!validGuest(guest) || !present_.at(guest)) {
-    return std::nullopt;
-  }
-  const std::optional<BattleOffer>& offer = offers_.at(guest);
-  if (!offer || !offer->available) {
-    return std::nullopt;
-  }
-  return offer->fighter;
-}
-
-bool BattleReferee::partnerDying(std::span<const PlayerId> guests) const {
-  return std::ranges::any_of(guests, [this](PlayerId guest) {
-    return validGuest(guest) && present_.at(guest) && offers_.at(guest) &&
-           offers_.at(guest)->partnerDying;
-  });
-}
-
 std::optional<BattleRole> BattleReferee::roleOf(PlayerId player) const {
   if (!running_) {
     return std::nullopt;
@@ -227,73 +196,27 @@ BattleReferee::end(BattleOutcome outcome, std::vector<std::int16_t> leftMap, std
   return ends;
 }
 
-void BattleReferee::guestJoined(PlayerId guest) {
-  if (validGuest(guest)) {
-    present_.at(guest) = true;
-  }
-}
-
 void BattleReferee::guestLeft(PlayerId guest) {
   if (validGuest(guest)) {
-    present_.at(guest) = false;
-    offers_.at(guest).reset();
+    dropGuest(guest);
     forget(guest);
   }
-}
-
-bool BattleReferee::present(PlayerId guest) const {
-  return validGuest(guest) && present_.at(guest);
-}
-
-std::vector<PlayerId> BattleReferee::guests() const {
-  std::vector<PlayerId> there;
-  for (PlayerId guest = GuestPlayerId; validPlayer(guest); ++guest) {
-    if (present_.at(guest)) {
-      there.push_back(guest);
-    }
-  }
-  return there;
 }
 
 bool BattleReferee::starterPresent() const {
   return !running_ || running_->starter == HostPlayerId || present(running_->starter);
 }
 
-BattleAsk BattleMirror::ask(std::string mapId, std::vector<std::int16_t> enemyNpcs, bool fixedFight,
-                            bool predefined, BattleFighterProfile fighter) {
-  const std::uint32_t number = nextAsk_++;
-  if (nextAsk_ == 0) {
-    nextAsk_ = 1;
-  }
-  pending_ = number;
-  return {.ask = number,
-          .mapId = std::move(mapId),
-          .enemyNpcs = std::move(enemyNpcs),
-          .fixedFight = fixedFight,
-          .predefined = predefined,
-          .fighter = std::move(fighter)};
-}
-
 void BattleMirror::receive(const BattleBegin& begin) {
+  // A begin for an ask that is not the one waiting (an old one, or none) is not this guest's to
+  // run: it still shows it.
   if (begin.starter == self_) {
-    // A begin for an ask that is not the one waiting (an old one, or none) is not this guest's to
-    // run: it still shows it.
-    if (pending_ && *pending_ == begin.ask) {
-      pending_.reset();
-    }
+    answered(begin.ask);
   }
   running_ = begin;
   frame_.reset();
   began_ = begin;
   ended_.reset();
-}
-
-void BattleMirror::receive(const BattleRefused& refused) {
-  if (!pending_ || *pending_ != refused.ask) {
-    return;
-  }
-  pending_.reset();
-  refused_ = refused;
 }
 
 void BattleMirror::receive(const BattleFrame& frame) {
@@ -321,10 +244,6 @@ void BattleMirror::receive(const BattleEnd& end) {
 
 std::optional<BattleBegin> BattleMirror::takeBegan() {
   return std::exchange(began_, std::nullopt);
-}
-
-std::optional<BattleRefused> BattleMirror::takeRefused() {
-  return std::exchange(refused_, std::nullopt);
 }
 
 std::optional<BattleEnd> BattleMirror::takeEnded() {
@@ -363,17 +282,6 @@ std::optional<PlayerId> BattleMirror::waitingFor() const {
   return running_->starter;
 }
 
-std::optional<BattleOffer> BattleMirror::offer(bool available, BattleFighterProfile fighter,
-                                               bool partnerDying) {
-  BattleOffer next{
-      .available = available, .fighter = std::move(fighter), .partnerDying = partnerDying};
-  if (offered_ && *offered_ == next) {
-    return std::nullopt;
-  }
-  offered_ = next;
-  return next;
-}
-
 std::optional<BattleAction> BattleMirror::action(BattleActionKind kind, std::int32_t value,
                                                  std::string item) const {
   const std::optional<BattleRole> mine = role();
@@ -385,12 +293,10 @@ std::optional<BattleAction> BattleMirror::action(BattleActionKind kind, std::int
 }
 
 BattleMirror::Dropped BattleMirror::hostLeft() {
-  Dropped dropped{.ask = std::exchange(pending_, std::nullopt), .battle = running_.has_value()};
-  offered_.reset();
+  Dropped dropped{.ask = dropAsks(), .battle = running_.has_value()};
   running_.reset();
   frame_.reset();
   began_.reset();
-  refused_.reset();
   ended_.reset();
   return dropped;
 }

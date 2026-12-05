@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CoopBattleAsks.hpp>
+#include <CoopBattleGuests.hpp>
 #include <CoopProtocol.hpp>
 
 #include <array>
@@ -61,7 +63,7 @@ struct BattleAskVerdict {
 // each battle, knows who started the running one and whose partners fight in it, keeps each
 // guest's newest offer and judges the guests' asks and actions. It holds no game state: the app
 // starts and runs the battle and tells it what happened.
-class BattleReferee {
+class BattleReferee : private BattleGuests {
 public:
   struct Running {
     std::uint32_t battle = 0;
@@ -97,14 +99,10 @@ public:
   // duel's number for a guest starter). Its rival commands as an ally does.
   BattleBegin beginDuel(PlayerId starter, PlayerId rival, std::uint32_t duel, std::string mapId,
                         std::vector<std::string> species);
-  // Guest `guest`'s newest offer of its partner for the host's battles.
-  void receive(PlayerId guest, const BattleOffer& offer);
-  // The partner of guest `guest`'s newest offer, free or not (a duel's fighter).
-  [[nodiscard]] std::optional<BattleFighterProfile> lastProfile(PlayerId guest) const;
-  // The partner `guest` offers now: none when it is not free to join or not there.
-  [[nodiscard]] std::optional<BattleFighterProfile> offered(PlayerId guest) const;
-  // Whether the partner of any of `guests` there dies or waits to be reborn (their offers say so).
-  [[nodiscard]] bool partnerDying(std::span<const PlayerId> guests) const;
+  using BattleGuests::lastProfile;
+  using BattleGuests::offered;
+  using BattleGuests::partnerDying;
+  using BattleGuests::receive;
   [[nodiscard]] const std::optional<Running>& running() const { return running_; }
   // The role of a player in the running battle; none without one.
   [[nodiscard]] std::optional<BattleRole> roleOf(PlayerId player) const;
@@ -116,14 +114,12 @@ public:
   std::vector<Addressed> end(BattleOutcome outcome, std::vector<std::int16_t> leftMap,
                              std::int32_t bits,
                              std::span<const std::pair<PlayerId, BattleSpoils>> spoils);
-  // A guest's link is up: it sees the battles from now on.
-  void guestJoined(PlayerId guest);
+  using BattleGuests::guestJoined;
   // A guest dropped. A battle its partner fights goes on: the partner fights on its own call (it
   // takes no more commands) and nothing is sent back; the others keep playing.
   void guestLeft(PlayerId guest);
-  [[nodiscard]] bool present(PlayerId guest) const;
-  // The guests there, in id order.
-  [[nodiscard]] std::vector<PlayerId> guests() const;
+  using BattleGuests::guests;
+  using BattleGuests::present;
   // Whether the fighting partner takes commands from its starter: not when that is a guest who
   // dropped.
   [[nodiscard]] bool starterPresent() const;
@@ -132,45 +128,37 @@ private:
   std::uint32_t next_ = 1;
   std::optional<Running> running_;
   std::vector<WaitingAsk> waiting_;
-  std::array<std::optional<BattleOffer>, MaxPlayers> offers_{};
-  std::array<bool, MaxPlayers> present_{};
 };
 
 // The guest's side: its asks, the battle the host runs and the newest frame of it. It holds no
 // game state either; the app shows the frames and gives the outcome to the guest's own script.
-class BattleMirror {
+class BattleMirror : private BattleAsks {
 public:
   // The mirror of player `self` (the id the host's welcome gave this guest).
   explicit BattleMirror(PlayerId self = GuestPlayerId) : self_{self} {}
   [[nodiscard]] PlayerId self() const { return self_; }
 
-  // An ask for the battle the guest's map script started, to send to the host; the guest waits
-  // for the answer (a begin or a refusal).
-  BattleAsk ask(std::string mapId, std::vector<std::int16_t> enemyNpcs, bool fixedFight,
-                bool predefined, BattleFighterProfile fighter);
-  [[nodiscard]] std::optional<std::uint32_t> pendingAsk() const { return pending_; }
+  using BattleAsks::ask;
+  using BattleAsks::pendingAsk;
 
   // The host's battle messages, in the order they arrive.
   void receive(const BattleBegin& begin);
-  void receive(const BattleRefused& refused);
+  using BattleAsks::receive;
   void receive(const BattleFrame& frame);
   void receive(const BattleEnd& end);
 
   // Once each: the battle that began, the guest's ask the host refused, the battle that ended.
   [[nodiscard]] std::optional<BattleBegin> takeBegan();
-  [[nodiscard]] std::optional<BattleRefused> takeRefused();
+  using BattleAsks::takeRefused;
   [[nodiscard]] std::optional<BattleEnd> takeEnded();
 
   // Whether this guest's partner is free to join the host's battles: never while one of them runs,
   // and while its own ask waits for the host even though its game waits on that battle, so an
   // encounter the host starts meanwhile takes it as an ally, not a helper.
   [[nodiscard]] bool partnerFree(bool gameFree) const {
-    return !running_ && (gameFree || pending_.has_value());
+    return !running_ && (gameFree || pendingAsk().has_value());
   }
-  // The offer of this guest's partner for the host's battles to send, when it changed since the
-  // last one sent (`available` with its fighter, and whether its partner dies); none when not.
-  [[nodiscard]] std::optional<BattleOffer> offer(bool available, BattleFighterProfile fighter,
-                                                 bool partnerDying = false);
+  using BattleAsks::offer;
   // The running battle, its newest frame and this player's role in it.
   [[nodiscard]] const std::optional<BattleBegin>& running() const { return running_; }
   [[nodiscard]] const std::optional<BattleFrame>& frame() const { return frame_; }
@@ -195,13 +183,9 @@ public:
 
 private:
   PlayerId self_ = GuestPlayerId;
-  std::uint32_t nextAsk_ = 1;
-  std::optional<BattleOffer> offered_;
-  std::optional<std::uint32_t> pending_;
   std::optional<BattleBegin> running_;
   std::optional<BattleFrame> frame_;
   std::optional<BattleBegin> began_;
-  std::optional<BattleRefused> refused_;
   std::optional<BattleEnd> ended_;
 };
 

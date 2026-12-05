@@ -2,6 +2,8 @@ dwe_add_module(coop
     LAYER game
     SOURCES
         src/CoopBattle.cpp
+        src/CoopBattleAsks.cpp
+        src/CoopBattleGuests.cpp
         src/CoopAuthority.cpp
         src/CoopPlayerRegistry.cpp
         src/CoopProfileTransfer.cpp
