@@ -25,6 +25,7 @@
 #include <PoopCareAdapter.hpp>
 #include <Ruleset.hpp>
 #include <SessionJukebox.hpp>
+#include <SessionMapHeadLines.hpp>
 #include <SessionMessages.hpp>
 #include <ShopCounter.hpp>
 #include <ShopJobAdapter.hpp>
@@ -127,6 +128,7 @@ System* add(GameSystems& game, std::unique_ptr<System> system) {
 
 // The adapters the others wire to, made in the order they wire up, before they join the list.
 struct WiredAdapters {
+  std::shared_ptr<MapHeadLineCache> lines;
   std::unique_ptr<StoryAdapter> story;
   std::unique_ptr<EvolutionAdapter> evolution;
   std::unique_ptr<CardsAdapter> cards;
@@ -151,7 +153,8 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
                  SystemTables& tables) {
   // The story owns the raised forms the evolution rules read; a save from before the story section
   // takes them from the evolution section, which is read first.
-  made.story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &files});
+  made.story =
+      std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &files, .lineCache = made.lines});
   made.evolution = std::make_unique<EvolutionAdapter>(EvolutionAdapterDesc{
       .files = &files, .tables = std::move(tables.evolution), .story = made.story.get()});
   made.story->record().setSavedRaised(
@@ -187,30 +190,34 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
 void makeServices(WiredAdapters& made, const assets::VirtualFileSystem& files) {
   InventoryAdapter* inventory = made.inventory.get();
   StoryAdapter* story = made.story.get();
-  made.shop = std::make_unique<ShopCounter>(
-      ShopCounterDesc{.files = &files, .inventory = inventory, .story = story});
+  made.shop = std::make_unique<ShopCounter>(ShopCounterDesc{
+      .files = &files, .lineCache = made.lines, .inventory = inventory, .story = story});
   // handleItemLoss: what a lost battle takes goes to the recycle shop.
   inventory->setLossListener(
       [shop = made.shop.get()](const std::vector<game::inventory::Stack>& lost) {
         shop->recycleStock().recycleLost(lost);
       });
-  made.itemKeeper =
-      std::make_unique<ItemKeeper>(ItemKeeperDesc{.files = &files, .inventory = inventory});
+  made.itemKeeper = std::make_unique<ItemKeeper>(
+      ItemKeeperDesc{.files = &files, .lineCache = made.lines, .inventory = inventory});
   // dailyPStatTrigger: each new day also rolls the card shop's stock; the shop trades after the
   // cards started.
-  made.cardShop = std::make_unique<CardShop>(
-      CardShopDesc{.files = &files, .cards = made.cards.get(), .inventory = inventory});
+  made.cardShop = std::make_unique<CardShop>(CardShopDesc{
+      .files = &files, .lineCache = made.lines, .cards = made.cards.get(), .inventory = inventory});
   made.calendar->setNewDayListener(
       [shop = made.cardShop.get()](std::int32_t days) { shop->startNewDays(days); });
-  made.meritShop = std::make_unique<MeritShop>(MeritShopDesc{
-      .files = &files, .cards = made.cards.get(), .inventory = inventory, .story = story});
-  made.discardMenu = std::make_unique<DiscardMenu>(
-      DiscardMenuDesc{.files = &files, .inventory = inventory, .story = story});
-  made.jukebox = std::make_unique<Jukebox>(JukeboxDesc{.files = &files, .story = story});
-  made.itemTrader = std::make_unique<ItemTrader>(
-      ItemTraderDesc{.files = &files, .inventory = inventory, .story = story});
-  made.birdTransport = std::make_unique<BirdTransport>(
-      BirdTransportDesc{.files = &files, .inventory = inventory, .story = story});
+  made.meritShop = std::make_unique<MeritShop>(MeritShopDesc{.files = &files,
+                                                            .lineCache = made.lines,
+                                                            .cards = made.cards.get(),
+                                                            .inventory = inventory,
+                                                            .story = story});
+  made.discardMenu = std::make_unique<DiscardMenu>(DiscardMenuDesc{
+      .files = &files, .lineCache = made.lines, .inventory = inventory, .story = story});
+  made.jukebox = std::make_unique<Jukebox>(
+      JukeboxDesc{.files = &files, .lineCache = made.lines, .story = story});
+  made.itemTrader = std::make_unique<ItemTrader>(ItemTraderDesc{
+      .files = &files, .lineCache = made.lines, .inventory = inventory, .story = story});
+  made.birdTransport = std::make_unique<BirdTransport>(BirdTransportDesc{
+      .files = &files, .lineCache = made.lines, .inventory = inventory, .story = story});
   // The story's scenes tick before the story, so what the app reported is seen the same tick.
   made.scenes = std::make_unique<StoryScenes>(StoryScenesDesc{.story = story,
                                                               .evolution = made.evolution.get(),
@@ -255,6 +262,7 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   raising.tournament =
       add(game,
           std::make_unique<TournamentAdapter>(TournamentAdapterDesc{.files = &files,
+                                                                    .lineCache = game.mapHeadLines,
                                                                     .story = &story,
                                                                     .battle = raising.battle,
                                                                     .inventory = raising.inventory,
@@ -310,9 +318,11 @@ GameSystems createGameSystems(const assets::VirtualFileSystem& files, SystemTabl
   loadMissing(tables.cards, files, &assets::loadCardTable);
   loadMissing(tables.fishing, files, &assets::loadFishingTable);
   WiredAdapters made;
+  made.lines = std::make_shared<MapHeadLineCache>();
   makeRaising(made, files, tables);
   makeServices(made, files);
   GameSystems game;
+  game.mapHeadLines = made.lines;
   listWired(game, std::move(made));
   listArena(game, files, std::move(tables.fishing));
   listExtras(game);

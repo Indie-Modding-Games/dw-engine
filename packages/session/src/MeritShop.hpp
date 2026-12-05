@@ -8,6 +8,7 @@
 #include <SessionSystem.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -67,6 +68,8 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
 struct MeritShopDesc {
   // The mounted packs, for script/maphead; they must outlive the exchange.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The player's cards, the bag and the story's triggers; they must outlive the exchange.
   CardsAdapter* cards = nullptr;
   InventoryAdapter* inventory = nullptr;
@@ -111,8 +114,9 @@ private:
 // What the exchange says and plays, and whether cancel answers its choices.
 class MeritShopTalk {
 public:
-  MeritShopTalk(const MeritShop* shop, const assets::VirtualFileSystem* files)
-      : shop_(shop), lines_(files) {}
+  MeritShopTalk(const MeritShop* shop, const assets::VirtualFileSystem* files,
+                std::shared_ptr<MapHeadLineCache> cache)
+      : shop_(shop), lines_(files, std::move(cache)) {}
 
   void load() { lines_.load("merit"); }
   // tickSelectionDialogue: whether cancel answers a choice (the last one).
@@ -172,7 +176,7 @@ private:
   bool visiting_ = false;
   GameSession* session_ = nullptr;
   MeritExchange exchange_{this};
-  MeritShopTalk talk_{this, desc_.files};
+  MeritShopTalk talk_{this, desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

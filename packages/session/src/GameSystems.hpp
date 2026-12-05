@@ -43,6 +43,7 @@ class ItemKeeper;
 class DiscardMenu;
 class Jukebox;
 class ItemTrader;
+class MapHeadLineCache;
 class BirdTransport;
 class ModScripts;
 class StoryAdapter;
@@ -139,6 +140,9 @@ struct ServiceSystems {
 // game and its menus. The session owns the adapters once given them: the typed pointers are valid
 // while it lives.
 struct GameSystems {
+  // MAPHEAD's line tables the shops, services, tournaments and story share; the game reads them as
+  // it loads (#221).
+  std::shared_ptr<MapHeadLineCache> mapHeadLines;
   std::vector<std::unique_ptr<SessionSystem>> systems;
   RaisingSystems raising;
   WorldSystems world;

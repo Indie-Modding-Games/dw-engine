@@ -2,6 +2,7 @@
 
 #include <CoreAssert.hpp>
 #include <CoreError.hpp>
+#include <SessionMapHeadLines.hpp>
 #include <SessionStoryDialogue.hpp>
 #include <SessionSystem.hpp>
 #include <StoryParts.hpp>
@@ -9,6 +10,7 @@
 #include <StorySectionRules.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -23,6 +25,8 @@ struct StoryAdapterDesc {
   // The mounted packs, for data/new_game_story, field/warps and the digimon table; they must
   // outlive the adapter.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
 };
 
 // Glues the story (packages/game/story) to the session: starts its state as a new game leaves it,
@@ -33,7 +37,7 @@ struct StoryAdapterDesc {
 // the field link, the new game and the save section.
 class StoryAdapter final : public SessionSystem {
 public:
-  explicit StoryAdapter(StoryAdapterDesc desc) : parts_{desc.files} {}
+  explicit StoryAdapter(StoryAdapterDesc desc) : parts_{desc.files, desc.lineCache} {}
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   // Reads data/new_game_story, field/warps' start and the ruleset's digimon table, any of which may
@@ -138,6 +142,7 @@ public:
     return self.parts_.scripts.vm();
   }
   [[nodiscard]] const assets::VirtualFileSystem& files() const { return *parts_.files; }
+  [[nodiscard]] MapHeadLineCache* lineCache() const { return parts_.lineCache.get(); }
 
 private:
   core::Result<void> wire(const StorySectionRules& story,

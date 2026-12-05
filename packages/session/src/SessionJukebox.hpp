@@ -5,6 +5,7 @@
 #include <SessionSystem.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -93,6 +94,8 @@ struct JukeboxDesc {
   // The mounted packs, for data/music, music/<font>/font_meta and script/maphead; they must outlive
   // the jukebox.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The story's trigger and variable; it must outlive the jukebox.
   StoryAdapter* story = nullptr;
 };
@@ -172,7 +175,7 @@ private:
   // MAIN_D_80134F8F: the song it played last, which the chosen variable is compared with.
   std::optional<std::int32_t> played_;
   JukeboxList list_{desc_.files};
-  MapHeadLineKeys lines_{desc_.files};
+  MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -101,6 +102,8 @@ using BirdPlaceOpen = std::function<bool(std::int32_t map)>;
 struct BirdTransportDesc {
   // The mounted packs, for script/maphead; they must outlive the transport.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The money and the story's triggers and variables; they must outlive the transport.
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
@@ -171,7 +174,7 @@ public:
 private:
   BirdTransportDesc desc_;
   std::optional<BirdTransportRules> rules_;
-  MapHeadLineKeys lines_{desc_.files};
+  MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
   BirdTrip trip_{&desc_, &rules_};
 };
 

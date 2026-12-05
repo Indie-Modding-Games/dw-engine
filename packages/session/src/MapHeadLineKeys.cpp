@@ -16,7 +16,7 @@ core::Result<void> MapHeadLineKeys::tryLoad() {
   if (tables_ || files_ == nullptr) {
     return {};
   }
-  auto tables = readMapHeadLineTables(*files_);
+  auto tables = readMapHeadLineTables(*files_, cache_.get());
   if (!tables) {
     return std::unexpected{tables.error()};
   }

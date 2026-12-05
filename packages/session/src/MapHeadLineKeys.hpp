@@ -4,9 +4,11 @@
 #include <SessionMapHeadLines.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace dwe::session {
 
@@ -14,7 +16,10 @@ namespace dwe::session {
 // tables it reads on its first visit.
 class MapHeadLineKeys {
 public:
-  explicit MapHeadLineKeys(const assets::VirtualFileSystem* files) : files_(files) {}
+  // Through `cache` when there is one (GameSystems::mapHeadLines).
+  explicit MapHeadLineKeys(const assets::VirtualFileSystem* files,
+                           std::shared_ptr<MapHeadLineCache> cache = nullptr)
+      : files_(files), cache_(std::move(cache)) {}
 
   // Reads the tables once; a failure is logged under `port` ("[port:<port>]") and they stay unread.
   void load(std::string_view port);
@@ -26,6 +31,7 @@ public:
 
 private:
   const assets::VirtualFileSystem* files_ = nullptr;
+  std::shared_ptr<MapHeadLineCache> cache_;
   std::optional<MapHeadLineTables> tables_;
 };
 

@@ -6,6 +6,7 @@
 #include <SessionSystem.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -49,6 +50,8 @@ struct DiscardRow {
 struct DiscardMenuDesc {
   // The mounted packs, for script/maphead; they must outlive the menu.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The bag and the story's trigger and variable; they must outlive the menu.
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
@@ -97,7 +100,7 @@ private:
   DiscardMenuDesc desc_;
   std::optional<DiscardMenuRules> rules_;
   bool open_ = false;
-  MapHeadLineKeys lines_{desc_.files};
+  MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

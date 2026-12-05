@@ -13,6 +13,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "shop_messages.hpp"
 
@@ -124,12 +125,8 @@ core::Result<MapHeadLineTables> parseMapHeadLineTables(std::string_view text) {
   return tables;
 }
 
-} // namespace
-
-// The shops and services show these lines whole, one page each (script_textbox.c:
-// showTextboxReady marks the page as the text's last before showTextbox writes it), and confirm
-// closes it.
-core::Result<MapHeadLineTables> readMapHeadLineTables(const assets::VirtualFileSystem& files) {
+// MAPHEAD's listing, script/maphead, as text.
+core::Result<std::string> readMapHeadListing(const assets::VirtualFileSystem& files) {
   const auto id = assets::AssetId::parse(MapHeadListing);
   if (!id) {
     return std::unexpected{id.error()};
@@ -138,21 +135,40 @@ core::Result<MapHeadLineTables> readMapHeadLineTables(const assets::VirtualFileS
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  const std::string_view text{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
-  // Every shop and service reads the same listing on its first visit, and parsing it (a quarter of
-  // a megabyte) stalled the frame it opened on (#221): the last listing read keeps its tables, so
-  // each content's is parsed once.
-  static std::mutex mutex;
-  static std::string lastText;
-  static std::optional<MapHeadLineTables> lastTables;
-  const std::scoped_lock lock{mutex};
-  if (lastTables && lastText == text) {
-    return *lastTables;
+  return std::string{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
+}
+
+} // namespace
+
+// The shops and services show these lines whole, one page each (script_textbox.c:
+// showTextboxReady marks the page as the text's last before showTextbox writes it), and confirm
+// closes it.
+core::Result<MapHeadLineTables> readMapHeadLineTables(const assets::VirtualFileSystem& files) {
+  auto text = readMapHeadListing(files);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto tables = parseMapHeadLineTables(text);
+  return parseMapHeadLineTables(*text);
+}
+
+core::Result<MapHeadLineTables> readMapHeadLineTables(const assets::VirtualFileSystem& files,
+                                                      MapHeadLineCache* cache) {
+  return cache != nullptr ? cache->read(files) : readMapHeadLineTables(files);
+}
+
+core::Result<MapHeadLineTables> MapHeadLineCache::read(const assets::VirtualFileSystem& files) {
+  auto text = readMapHeadListing(files);
+  if (!text) {
+    return std::unexpected{text.error()};
+  }
+  const std::scoped_lock lock{mutex_};
+  if (tables_ && text_ == *text) {
+    return *tables_;
+  }
+  auto tables = parseMapHeadLineTables(*text);
   if (tables) {
-    lastText = text;
-    lastTables = *tables;
+    text_ = std::move(*text);
+    tables_ = *tables;
   }
   return tables;
 }

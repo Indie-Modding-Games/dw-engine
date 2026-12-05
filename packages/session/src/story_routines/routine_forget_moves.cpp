@@ -81,7 +81,7 @@ private:
 
 // MAPHEAD's line of the box, or empty when the listing does not have it.
 std::string boxLine(const StoryScenesContext& scenes, const StoryForgetMovesRules& rules) {
-  auto tables = readMapHeadLineTables(scenes.desc.story->files());
+  auto tables = readMapHeadLineTables(scenes.desc.story->files(), scenes.desc.story->lineCache());
   if (!tables) {
     core::logWarning("[port:story] lostAllLives (script_common.c:2517): {}",
                      tables.error().message);

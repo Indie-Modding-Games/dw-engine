@@ -29,22 +29,26 @@ public:
 
   explicit TournamentAdapter(TournamentAdapterDesc desc)
       : desc_{desc}, tables_{desc.files}, run_{desc, tables_}, registration_{desc, tables_},
-        lines_{desc.files, tables_} {}
+        lines_{desc.files, desc.lineCache, tables_} {}
 
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   // tournament.c: updateTournamentRegistration, each frame of the game loop: the entry's reminder.
   void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
 
-  template <class Self> [[nodiscard]] auto& tables(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& tables(this Self& self) {
     return std::forward_like<Self&>(self.tables_);
   }
-  template <class Self> [[nodiscard]] auto& run(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& run(this Self& self) {
     return std::forward_like<Self&>(self.run_);
   }
-  template <class Self> [[nodiscard]] auto& registration(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& registration(this Self& self) {
     return std::forward_like<Self&>(self.registration_);
   }
-  template <class Self> [[nodiscard]] auto& lines(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& lines(this Self& self) {
     return std::forward_like<Self&>(self.lines_);
   }
 

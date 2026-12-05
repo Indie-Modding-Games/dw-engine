@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -131,6 +132,8 @@ struct ItemTraderVisit {
 struct ItemTraderDesc {
   // The mounted packs, for script/maphead; they must outlive the trader.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The bag and the story's triggers and variables; they must outlive the trader.
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
@@ -203,7 +206,7 @@ private:
   std::optional<ItemTraderRules> rules_;
   std::optional<ItemTraderVisit> visit_;
   std::size_t table_ = 0;
-  MapHeadLineKeys lines_{desc_.files};
+  MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
   ItemTraderDeal deal_{this};
 };
 

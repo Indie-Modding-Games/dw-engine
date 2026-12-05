@@ -9,6 +9,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -64,6 +65,8 @@ enum class CardShopKind : std::uint8_t { Pack, Buy, Sell };
 struct CardShopDesc {
   // The mounted packs, for script/maphead; they must outlive the shop.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The player's cards and the bag's money; they must outlive the shop.
   CardsAdapter* cards = nullptr;
   InventoryAdapter* inventory = nullptr;
@@ -156,8 +159,9 @@ private:
 // What the keeper says and the shop's sounds.
 class CardShopTalk {
 public:
-  CardShopTalk(const CardShop* shop, const assets::VirtualFileSystem* files)
-      : shop_(shop), lines_(files) {}
+  CardShopTalk(const CardShop* shop, const assets::VirtualFileSystem* files,
+               std::shared_ptr<MapHeadLineCache> cache)
+      : shop_(shop), lines_(files, std::move(cache)) {}
 
   void load() { lines_.load("cards"); }
   // The sound of a slot that cannot be bought, and the one a trade plays on the trade sound's map.
@@ -225,7 +229,7 @@ private:
   GameSession* session_ = nullptr;
   CardCounter counter_{this};
   CardPacks packs_{this};
-  CardShopTalk talk_{this, desc_.files};
+  CardShopTalk talk_{this, desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

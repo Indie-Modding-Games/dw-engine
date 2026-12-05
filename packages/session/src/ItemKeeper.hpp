@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -68,6 +69,8 @@ struct ItemKeeperVisit {
 struct ItemKeeperDesc {
   // The mounted packs, for script/maphead; they must outlive the keeper.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The bag; it must outlive the keeper.
   InventoryAdapter* inventory = nullptr;
 };
@@ -146,7 +149,7 @@ private:
   ItemKeeperDesc desc_;
   std::optional<ItemKeeperRules> rules_;
   std::optional<ItemKeeperVisit> visit_;
-  MapHeadLineKeys lines_{desc_.files};
+  MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
   KeeperStore store_{&desc_, &rules_};
 };
 

@@ -3,8 +3,10 @@
 #include <SessionMapHeadLines.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace dwe::assets {
 class VirtualFileSystem;
@@ -18,8 +20,9 @@ class TournamentTables;
 // medal, read once when first asked for.
 class TournamentLines {
 public:
-  TournamentLines(const assets::VirtualFileSystem* files, const TournamentTables& tables)
-      : files_(files), tables_(&tables) {}
+  TournamentLines(const assets::VirtualFileSystem* files, std::shared_ptr<MapHeadLineCache> cache,
+                  const TournamentTables& tables)
+      : files_(files), cache_(std::move(cache)), tables_(&tables) {}
 
   // A cup's grade mark (TOURNAMENT_GRADES); empty when unknown.
   [[nodiscard]] std::string grade(std::int32_t cup) const;
@@ -30,6 +33,7 @@ public:
 
 private:
   const assets::VirtualFileSystem* files_;
+  std::shared_ptr<MapHeadLineCache> cache_;
   const TournamentTables* tables_;
   std::optional<MapHeadLineTables> lineTables_;
 };

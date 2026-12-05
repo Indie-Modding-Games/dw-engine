@@ -160,8 +160,9 @@ void startWorld(PlayParts& parts) {
     }
     parts.hud.minimapEnemies.emplace(*context.files, storyFights);
     // The shops' and services' lines, read as the game loads rather than on the first visit's
-    // frame (#221); they keep what this read (map_head_lines.cpp).
-    static_cast<void>(session::readMapHeadLineTables(*context.files));
+    // frame (#221); they keep what this read (GameSystems::mapHeadLines).
+    static_cast<void>(
+        session::readMapHeadLineTables(*context.files, parts.core.game.systems.mapHeadLines.get()));
   }
   // The items on the ground on the minimap, on unless turned off.
   parts.hud.minimapItemsShown = context.userSettings->hud.minimapItems.value_or(true);

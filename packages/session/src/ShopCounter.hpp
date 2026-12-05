@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -80,6 +81,8 @@ struct ShopVisit {
 struct ShopCounterDesc {
   // The mounted packs, for data/shops and script/maphead; they must outlive the counter.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The bag and the story's stock triggers; they must outlive the counter.
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
@@ -165,8 +168,9 @@ private:
 // on the first visit.
 class ShopKeeperTalk {
 public:
-  ShopKeeperTalk(const ShopCounter* counter, const assets::VirtualFileSystem* files)
-      : counter_(counter), files_(files), lines_(files) {}
+  ShopKeeperTalk(const ShopCounter* counter, const assets::VirtualFileSystem* files,
+                 std::shared_ptr<MapHeadLineCache> cache)
+      : counter_(counter), files_(files), lines_(files, std::move(cache)) {}
 
   core::Result<void> load();
   // The MAPHEAD section of a visit's keeper.
@@ -237,7 +241,7 @@ private:
   StoryStock storyStock_{desc_.story};
   RecycleStock recycleStock_{this};
   ShopTrade trade_{this};
-  ShopKeeperTalk talk_{this, desc_.files};
+  ShopKeeperTalk talk_{this, desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

@@ -26,7 +26,7 @@ std::string TournamentLines::sectionLineKey(std::int32_t section, std::int32_t l
     return {};
   }
   if (!lineTables_) {
-    auto tables = readMapHeadLineTables(*files_);
+    auto tables = readMapHeadLineTables(*files_, cache_.get());
     if (!tables) {
       core::logWarning("[port:tournament] showMapHeadTextbox (dget.c:704): {}",
                        tables.error().message);
