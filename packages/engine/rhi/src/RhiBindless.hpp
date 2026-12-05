@@ -7,11 +7,9 @@
 
 #include <vulkan/vulkan.h>
 
-#include <array>
 #include <cstdint>
 #include <limits>
 #include <memory>
-#include <optional>
 #include <vector>
 
 namespace dwe::rhi {
@@ -43,6 +41,8 @@ struct TextureId {
 // Bytes of push constants every pipeline may use: the minimum every GPU supports. Shared by all
 // stages.
 inline constexpr std::uint32_t PushConstantBytes = 128;
+
+class BindlessDescriptors;
 
 // The one descriptor set of the engine (apps/docs/architecture/render.md): binding 0 is an array of
 // sampled images that shaders index with a TextureId, binding 1 the fixed samplers. Every pipeline
@@ -77,29 +77,26 @@ public:
   // Whether the id names a registered texture, generation included.
   [[nodiscard]] bool contains(TextureId texture) const;
 
-  [[nodiscard]] VkPipelineLayout pipelineLayout() const { return pipelineLayout_; }
-  [[nodiscard]] VkDescriptorSet descriptorSet() const { return set_; }
+  [[nodiscard]] VkPipelineLayout pipelineLayout() const;
+  [[nodiscard]] VkDescriptorSet descriptorSet() const;
   [[nodiscard]] std::uint32_t capacity() const;
   [[nodiscard]] std::uint32_t used() const;
+  [[nodiscard]] Device& device() const { return *device_; }
 
 private:
-  explicit BindlessTable(Device& device) : device_(&device) {}
-  // Points the shaders' texture `slot` at the image.
-  void write(std::uint32_t slot, const Image& image);
+  // Per slot: its current generation and whether a texture is registered in it.
+  struct Registration {
+    std::uint32_t generation = 0;
+    bool live = false;
+  };
 
-  // What every unregistered slot points at. Declared first, so it is retired after the set.
-  std::optional<Image> fallback_;
+  explicit BindlessTable(Device& device);
+
   Device* device_;
-  VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
-  VkDescriptorPool pool_ = VK_NULL_HANDLE;
-  VkDescriptorSet set_ = VK_NULL_HANDLE;
-  VkPipelineLayout pipelineLayout_ = VK_NULL_HANDLE;
-  std::array<VkSampler, SamplerKindCount> samplers_{};
+  std::unique_ptr<BindlessDescriptors> descriptors_;
   // Shared with the deferred releases, which may run after the table is gone.
   std::shared_ptr<SlotAllocator> slots_;
-  // Per slot: its current generation and whether a texture is registered in it.
-  std::vector<std::uint32_t> generations_;
-  std::vector<bool> live_;
+  std::vector<Registration> registrations_;
 };
 
 } // namespace dwe::rhi
