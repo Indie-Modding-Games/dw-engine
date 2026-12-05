@@ -18,6 +18,9 @@ dwe_add_module(battle
         src/rules/BattleEnemyDifficulty.cpp
         src/rules/folder_rules_reader.cpp
         src/rules/BattleMoves.cpp
+        src/rules/AftermathRulesReader.cpp
+        src/rules/FighterRulesReader.cpp
+        src/rules/ModeRulesReader.cpp
         src/rules/rules_reader.cpp
         src/mechanics/actions/fighter_actions.cpp
         src/mechanics/actions/FighterAttacks.cpp

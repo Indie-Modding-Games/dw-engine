@@ -117,5 +117,19 @@ private:
 
 // folder_rules_reader.cpp: the `folder:` group (apps/docs/architecture/folder-battle.md).
 [[nodiscard]] FolderRules readFolder(ValueReader& in, const YamlNode& node);
+[[nodiscard]] VersusRules readVersus(ValueReader& in, const YamlNode& node);
+[[nodiscard]] CoopScalingRules readCoopScaling(ValueReader& in, const YamlNode& node);
+[[nodiscard]] EnemyDifficultyRules readEnemyDifficulty(ValueReader& in, const YamlNode& node);
+[[nodiscard]] JoiningRules readJoining(ValueReader& in, const YamlNode& node);
+[[nodiscard]] PartnerAiRules readPartnerAi(ValueReader& in, const YamlNode& node);
+[[nodiscard]] EnemyAiRules readEnemyAi(ValueReader& in, const YamlNode& node);
+[[nodiscard]] HitRules readHit(ValueReader& in, const YamlNode& node);
+[[nodiscard]] DamageRules readDamage(ValueReader& in, const YamlNode& node);
+[[nodiscard]] StatusRules readStatus(ValueReader& in, const YamlNode& node);
+[[nodiscard]] FinisherRules readFinisher(ValueReader& in, const YamlNode& node);
+[[nodiscard]] ConditionRules readCondition(ValueReader& in, const YamlNode& node);
+[[nodiscard]] EndingRules readEnding(ValueReader& in, const YamlNode& node);
+[[nodiscard]] ConsequenceRules readConsequences(ValueReader& in, const YamlNode& node);
+[[nodiscard]] RewardRules readRewards(ValueReader& in, const YamlNode& node);
 
 } // namespace dwe::game::battle

@@ -82,7 +82,7 @@ results open. The numbers, foes' bars and shouts over the fighters move out of t
 ```text
 packages/game/battle/src/
 ├── core/        Battle, BattleContext, the BattleSystem interface and its factory (battle_systems.cpp)
-├── rules/       ruleset readers (rules_reader.cpp, folder_rules_reader.cpp), moves, boosted moves, co-op scaling
+├── rules/       ruleset readers (rules_reader.cpp, FighterRulesReader.cpp, AftermathRulesReader.cpp, ModeRulesReader.cpp, folder_rules_reader.cpp), moves, boosted moves, co-op scaling
 ├── mechanics/   what both systems share: decisions, actions, attacks, movement, status, animation, effects, player,
 │                strategies (the original AI, obedience and damage)
 ├── classic/     ClassicBattle: the command strip, the commanded partner and enemy AI, the original hit and block

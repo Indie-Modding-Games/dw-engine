@@ -299,279 +299,6 @@ Menus readMenus(ValueReader& in, const YamlNode& node) {
   return menus;
 }
 
-VersusRules readVersus(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "versus", {"series", "time_limit_seconds", "arenas"})) {
-    return {};
-  }
-  VersusRules versus{
-      .series = {}, .timeLimitSeconds = in.positive(node, "time_limit_seconds"), .arenas = {}};
-  for (const YamlNode& item : in.yaml().sequence(in.field(node, "series"), "series")) {
-    const auto battles = in.yaml().integer<std::int32_t>(item);
-    if (in.yaml().ok() && battles <= 0) {
-      in.yaml().fail(item, messages::formatMessage(messages::NotPositive, "series"));
-    }
-    versus.series.push_back(battles);
-  }
-  for (const YamlNode& item : in.yaml().sequence(in.field(node, "arenas"), "arenas")) {
-    const auto arena = in.yaml().integer<std::int32_t>(item);
-    if (in.yaml().ok() && arena < 0) {
-      in.yaml().fail(item, messages::formatMessage(messages::NotPositive, "arenas"));
-    }
-    versus.arenas.push_back(arena);
-  }
-  return versus;
-}
-
-CoopScalingTable readCoopScalingTable(ValueReader& in, const YamlNode& node,
-                                      std::string_view what) {
-  if (!in.group(node, what,
-                {"hp_percent", "mp_percent", "offense_percent", "finisher_fill_percent"})) {
-    return {};
-  }
-  const auto row = [&](std::string_view key) {
-    auto values = in.numbers<CoopScalingPartners>(node, key, false);
-    for (const std::int32_t value : values) {
-      if (in.yaml().ok() && value <= 0) {
-        in.yaml().fail(in.field(node, key), messages::formatMessage(messages::NotPositive, key));
-      }
-    }
-    return values;
-  };
-  return {.hpPercent = row("hp_percent"),
-          .mpPercent = row("mp_percent"),
-          .offensePercent = row("offense_percent"),
-          .finisherFillPercent = row("finisher_fill_percent")};
-}
-
-CoopScalingRules readCoopScaling(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "coop_scaling",
-                {"normal", "fixed", "helper_hp_percent", "hard_hp_bonus_percent"})) {
-    return {};
-  }
-  return {.normal = readCoopScalingTable(in, in.field(node, "normal"), "normal"),
-          .fixed = readCoopScalingTable(in, in.field(node, "fixed"), "fixed"),
-          .helperHpPercent = in.count(node, "helper_hp_percent"),
-          .hardHpBonusPercent = in.count(node, "hard_hp_bonus_percent")};
-}
-
-EnemyDifficultyRules readEnemyDifficulty(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "enemy_difficulty",
-                {"hp_percent", "offense_percent", "defense_percent", "speed_percent",
-                 "brain_percent", "finisher_power_percent", "damage_floor_percent", "hp_cap",
-                 "stat_cap", "fixed_fights", "late"})) {
-    return {};
-  }
-  const YamlNode& late = in.field(node, "late");
-  if (!in.group(late, "late", {"from_hp", "full_hp", "hp_percent", "damage_floor_percent"})) {
-    return {};
-  }
-  EnemyDifficultyRules rules{.hpPercent = in.positive(node, "hp_percent"),
-                             .offensePercent = in.positive(node, "offense_percent"),
-                             .defensePercent = in.positive(node, "defense_percent"),
-                             .speedPercent = in.positive(node, "speed_percent"),
-                             .brainPercent = in.positive(node, "brain_percent"),
-                             .finisherPowerPercent = in.positive(node, "finisher_power_percent"),
-                             .damageFloorPercent = in.percent(node, "damage_floor_percent"),
-                             .hpCap = in.positive(node, "hp_cap"),
-                             .statCap = in.positive(node, "stat_cap"),
-                             .fixedFights = in.yaml().boolean(in.field(node, "fixed_fights")),
-                             .lateFromHp = in.count(late, "from_hp"),
-                             .lateFullHp = in.count(late, "full_hp"),
-                             .lateHpPercent = in.positive(late, "hp_percent"),
-                             .lateFloorPercent = in.percent(late, "damage_floor_percent")};
-  in.ordered(late, "from_hp", rules.lateFromHp, "full_hp", rules.lateFullHp);
-  return rules;
-}
-
-PartnerAiRules readPartnerAi(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "partner_ai",
-                {"status_target_brain", "switch_margin", "scored_target_brain", "power_weights",
-                 "mp_weights", "reach_weights", "even_weight", "empty_slot_weight", "area_brain",
-                 "area_min_enemies", "area_weight_per_enemy", "low_hp_percent",
-                 "buff_priority_brain_divisor", "buff_priority_base", "buff_priority_decay_frames",
-                 "confused_air_percent", "confused_swing_percent", "confused_turn_roll",
-                 "confused_turn_from"})) {
-    return {};
-  }
-  PartnerAiRules ai{.statusTargetBrain = in.count(node, "status_target_brain"),
-                    .switchMargin = in.any(node, "switch_margin"),
-                    .scoredTargetBrain = in.count(node, "scored_target_brain"),
-                    .powerWeights = in.numbers<4>(node, "power_weights", false),
-                    .mpWeights = in.numbers<4>(node, "mp_weights", false),
-                    .reachWeights = in.numbers<4>(node, "reach_weights", false),
-                    .evenWeight = in.count(node, "even_weight"),
-                    .emptySlotWeight = in.count(node, "empty_slot_weight"),
-                    .areaBrain = in.count(node, "area_brain"),
-                    .areaMinEnemies = in.count(node, "area_min_enemies"),
-                    .areaWeightPerEnemy = in.numbers<3>(node, "area_weight_per_enemy", false),
-                    .lowHpPercent = in.percent(node, "low_hp_percent"),
-                    .buffPriorityBrainDivisor = in.positive(node, "buff_priority_brain_divisor"),
-                    .buffPriorityBase = in.count(node, "buff_priority_base"),
-                    .buffPriorityDecayFrames = in.positive(node, "buff_priority_decay_frames"),
-                    .confusedAirPercent = in.percent(node, "confused_air_percent"),
-                    .confusedSwingPercent = in.percent(node, "confused_swing_percent"),
-                    .confusedTurnRoll = in.positive(node, "confused_turn_roll"),
-                    .confusedTurnFrom = in.count(node, "confused_turn_from")};
-  in.ordered(node, "confused_turn_from", ai.confusedTurnFrom, "confused_turn_roll",
-             ai.confusedTurnRoll);
-  return ai;
-}
-
-EnemyAiRules readEnemyAi(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "enemy_ai", {"area_weight", "match_cautious_roll"})) {
-    return {};
-  }
-  return {.areaWeight = in.count(node, "area_weight"),
-          .matchCautiousRoll = in.positive(node, "match_cautious_roll")};
-}
-
-HitRules readHit(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "hit",
-                {"always_hit_below_level", "accuracy_divisor", "attacker_speed_divisor",
-                 "speed_scale", "standing_evasion_percent", "block_frames",
-                 "blocked_melee_min_percent", "blocked_melee_max_percent", "big_hit_percent"})) {
-    return {};
-  }
-  HitRules hit{.alwaysHitBelowLevel = in.count(node, "always_hit_below_level"),
-               .accuracyDivisor = in.positive(node, "accuracy_divisor"),
-               .attackerSpeedDivisor = in.positive(node, "attacker_speed_divisor"),
-               .speedScale = in.positive(node, "speed_scale"),
-               .standingEvasionPercent = in.count(node, "standing_evasion_percent"),
-               .blockFrames = in.count(node, "block_frames"),
-               .blockedMeleeMinPercent = in.percent(node, "blocked_melee_min_percent"),
-               .blockedMeleeMaxPercent = in.percent(node, "blocked_melee_max_percent"),
-               .bigHitPercent = in.percent(node, "big_hit_percent")};
-  in.ordered(node, "blocked_melee_min_percent", hit.blockedMeleeMinPercent,
-             "blocked_melee_max_percent", hit.blockedMeleeMaxPercent);
-  return hit;
-}
-
-DamageRules readDamage(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "damage",
-                {"affinity_divisor", "difference_cap", "power_scale", "variance_min",
-                 "variance_max", "counter_defense_percent", "finisher_charge_divisor",
-                 "enemy_finisher_min", "enemy_finisher_max", "min", "max"},
-                {"partner_dealt_percent", "partner_taken_percent"})) {
-    return {};
-  }
-  DamageRules damage{.affinityDivisor = in.positive(node, "affinity_divisor"),
-                     .differenceCap = in.count(node, "difference_cap"),
-                     .powerScale = in.positive(node, "power_scale"),
-                     .varianceMin = in.count(node, "variance_min"),
-                     .varianceMax = in.count(node, "variance_max"),
-                     .counterDefensePercent = in.percent(node, "counter_defense_percent"),
-                     .finisherChargeDivisor = in.positive(node, "finisher_charge_divisor"),
-                     .enemyFinisherMin = in.count(node, "enemy_finisher_min"),
-                     .enemyFinisherMax = in.count(node, "enemy_finisher_max"),
-                     .min = in.count(node, "min"),
-                     .max = in.positive(node, "max")};
-  in.ordered(node, "variance_min", damage.varianceMin, "variance_max", damage.varianceMax);
-  in.ordered(node, "enemy_finisher_min", damage.enemyFinisherMin, "enemy_finisher_max",
-             damage.enemyFinisherMax);
-  in.ordered(node, "min", damage.min, "max", damage.max);
-  if (node.find("partner_dealt_percent") != nullptr) {
-    damage.partnerDealtPercent = in.count(node, "partner_dealt_percent");
-  }
-  if (node.find("partner_taken_percent") != nullptr) {
-    damage.partnerTakenPercent = in.count(node, "partner_taken_percent");
-  }
-  return damage;
-}
-
-StatusRules readStatus(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "status",
-                {"poison_every_frames", "poison_min_percent", "poison_max_percent",
-                 "confusion_min_frames", "confusion_max_frames", "stun_min_frames",
-                 "stun_max_frames", "flatten_transition_frames", "flatten_min_frames",
-                 "flatten_max_frames"})) {
-    return {};
-  }
-  StatusRules status{.poisonEveryFrames = in.positive(node, "poison_every_frames"),
-                     .poisonMinPercent = in.percent(node, "poison_min_percent"),
-                     .poisonMaxPercent = in.percent(node, "poison_max_percent"),
-                     .confusionMinFrames = in.positive(node, "confusion_min_frames"),
-                     .confusionMaxFrames = in.positive(node, "confusion_max_frames"),
-                     .stunMinFrames = in.positive(node, "stun_min_frames"),
-                     .stunMaxFrames = in.positive(node, "stun_max_frames"),
-                     .flattenTransitionFrames = in.positive(node, "flatten_transition_frames"),
-                     .flattenMinFrames = in.positive(node, "flatten_min_frames"),
-                     .flattenMaxFrames = in.positive(node, "flatten_max_frames")};
-  in.ordered(node, "poison_min_percent", status.poisonMinPercent, "poison_max_percent",
-             status.poisonMaxPercent);
-  in.ordered(node, "confusion_min_frames", status.confusionMinFrames, "confusion_max_frames",
-             status.confusionMaxFrames);
-  in.ordered(node, "stun_min_frames", status.stunMinFrames, "stun_max_frames",
-             status.stunMaxFrames);
-  in.ordered(node, "flatten_transition_frames", status.flattenTransitionFrames,
-             "flatten_min_frames", status.flattenMinFrames);
-  in.ordered(node, "flatten_min_frames", status.flattenMinFrames, "flatten_max_frames",
-             status.flattenMaxFrames);
-  return status;
-}
-
-FinisherRules readFinisher(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "finisher",
-                {"goal_base", "per_frame", "per_attack", "per_block", "per_blocked_attack",
-                 "progress_divisor", "aura_frames", "charge_per_press", "charge_cap"})) {
-    return {};
-  }
-  return {.goalBase = in.positive(node, "goal_base"),
-          .perFrame = in.count(node, "per_frame"),
-          .perAttack = in.count(node, "per_attack"),
-          .perBlock = in.count(node, "per_block"),
-          .perBlockedAttack = in.count(node, "per_blocked_attack"),
-          .progressDivisor = in.positive(node, "progress_divisor"),
-          .auraFrames = in.count(node, "aura_frames"),
-          .chargePerPress = in.count(node, "charge_per_press"),
-          .chargeCap = in.count(node, "charge_cap")};
-}
-
-ConditionRules readCondition(ValueReader& in, const YamlNode& node) {
-  ConditionRules condition;
-  if (!in.group(node, "condition",
-                {"stat_penalty_percent", "mp_cost_extra_percent", "mp_discounts"})) {
-    return condition;
-  }
-  condition.statPenaltyPercent = in.percent(node, "stat_penalty_percent");
-  condition.mpCostExtraPercent = in.count(node, "mp_cost_extra_percent");
-  for (const YamlNode& item : in.yaml().sequence(in.field(node, "mp_discounts"), "mp_discounts")) {
-    if (!in.group(item, "an MP discount", {"brain", "percent"})) {
-      break;
-    }
-    const MpDiscount discount{.brain = in.count(item, "brain"),
-                              .percent = in.percent(item, "percent")};
-    if (in.yaml().ok() && !condition.mpDiscounts.empty() &&
-        condition.mpDiscounts.back().brain <= discount.brain) {
-      in.yaml().fail(item, messages::DiscountsNotSorted);
-    }
-    condition.mpDiscounts.push_back(discount);
-  }
-  return condition;
-}
-
-EndingRules readEnding(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "ending",
-                {"flee_frames", "flee_ignores_hits_from", "revive_frames",
-                 "revive_countdown_shown_at", "flee_fade_from", "flee_fade_frames", "flee_way_out",
-                 "stalemate_seconds"})) {
-    return {};
-  }
-  EndingRules ending{.fleeFrames = in.positive(node, "flee_frames"),
-                     .fleeIgnoresHitsFrom = in.count(node, "flee_ignores_hits_from"),
-                     .reviveFrames = in.positive(node, "revive_frames"),
-                     .reviveCountdownShownAt = in.count(node, "revive_countdown_shown_at"),
-                     .fleeFadeFrom = in.count(node, "flee_fade_from"),
-                     .fleeFadeFrames = in.positive(node, "flee_fade_frames"),
-                     .fleeWayOut = in.count(node, "flee_way_out"),
-                     .stalemateSeconds = in.positive(node, "stalemate_seconds")};
-  in.ordered(node, "flee_fade_from", ending.fleeFadeFrom, "flee_frames", ending.fleeFrames);
-  in.ordered(node, "flee_ignores_hits_from", ending.fleeIgnoresHitsFrom, "flee_frames",
-             ending.fleeFrames);
-  in.ordered(node, "revive_countdown_shown_at", ending.reviveCountdownShownAt, "revive_frames",
-             ending.reviveFrames);
-  return ending;
-}
-
 ItemThrowRules readItemThrow(ValueReader& in, const YamlNode& node) {
   if (!in.group(node, "item_throw", {"release_frame", "flight_frames"})) {
     return {};
@@ -588,96 +315,6 @@ HudRules readHud(ValueReader& in, const YamlNode& node) {
   return {.enemyHpBarFrames = in.positive(node, "enemy_hp_bar_frames"),
           .endCountDelayFrames = in.count(node, "end_count_delay_frames"),
           .endWaitFrames = in.count(node, "end_wait_frames")};
-}
-
-CareChange readCareChange(ValueReader& in, const YamlNode& node, std::string_view what) {
-  if (!in.group(node, what, {"happiness", "discipline", "tiredness", "battles"})) {
-    return {};
-  }
-  return {.happiness = in.any(node, "happiness"),
-          .discipline = in.any(node, "discipline"),
-          .tiredness = in.any(node, "tiredness"),
-          .battles = in.count(node, "battles")};
-}
-
-ConsequenceRules readConsequences(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "consequences",
-                {"victory", "flee", "defeat", "after_battle_tiredness", "after_battle_food",
-                 "mp_tiredness_below_percent", "mp_tiredness_scale", "defeat_lives",
-                 "elapsed_minutes"})) {
-    return {};
-  }
-  return {.victory = readCareChange(in, in.field(node, "victory"), "victory"),
-          .flee = readCareChange(in, in.field(node, "flee"), "flee"),
-          .defeat = readCareChange(in, in.field(node, "defeat"), "defeat"),
-          .afterBattleTiredness = in.any(node, "after_battle_tiredness"),
-          .afterBattleFood = in.any(node, "after_battle_food"),
-          .mpTirednessBelowPercent = in.percent(node, "mp_tiredness_below_percent"),
-          .mpTirednessScale = in.count(node, "mp_tiredness_scale"),
-          .defeatLives = in.count(node, "defeat_lives"),
-          .elapsedMinutes = in.count(node, "elapsed_minutes")};
-}
-
-StatGainFallback readFallback(ValueReader& in, const YamlNode& node) {
-  if (!in.group(node, "fallback",
-                {"hp_lost_percent", "attacks", "big_hits", "blocks", "speed_hp_lost_percent",
-                 "brain_attacks", "brain_big_hits"})) {
-    return {};
-  }
-  return {.hpLostPercent = in.percent(node, "hp_lost_percent"),
-          .attacks = in.count(node, "attacks"),
-          .bigHits = in.count(node, "big_hits"),
-          .blocks = in.count(node, "blocks"),
-          .speedHpLostPercent = in.percent(node, "speed_hp_lost_percent"),
-          .brainAttacks = in.count(node, "brain_attacks"),
-          .brainBigHits = in.count(node, "brain_big_hits")};
-}
-
-RewardRules readRewards(ValueReader& in, const YamlNode& node) {
-  RewardRules rewards;
-  if (!in.group(node, "rewards",
-                {"enemy_factors", "partner_scale", "fallback", "no_drop_maps", "tracked_moves"})) {
-    return rewards;
-  }
-  for (const YamlNode& item :
-       in.yaml().sequence(in.field(node, "enemy_factors"), "enemy_factors")) {
-    rewards.enemyFactors.push_back(in.yaml().integer<std::int32_t>(item));
-  }
-  rewards.partnerScale = in.positive(node, "partner_scale");
-  rewards.fallback = readFallback(in, in.field(node, "fallback"));
-  for (const YamlNode& item : in.yaml().sequence(in.field(node, "no_drop_maps"), "no_drop_maps")) {
-    rewards.noDropMaps.push_back(in.yaml().text(item));
-  }
-  rewards.trackedMoves = in.count(node, "tracked_moves");
-  return rewards;
-}
-
-JoiningRules readJoining(ValueReader& in, const YamlNode& node) {
-  JoiningRules joining;
-  if (!in.group(node, "joining",
-                {"chances", "untyped_chance", "bell_item", "bell_roll", "repel_item", "repel_roll"},
-                {"concave_maps"})) {
-    return joining;
-  }
-  const std::span<const YamlNode> rows =
-      in.yaml().sequence(in.field(node, "chances"), "chances", 3);
-  for (std::size_t row = 0; row < rows.size(); ++row) {
-    const std::span<const YamlNode> cells = in.yaml().sequence(rows[row], "a row of chances", 3);
-    for (std::size_t column = 0; column < cells.size(); ++column) {
-      joining.chances.at(row).at(column) = in.percentOf(cells[column], "chances");
-    }
-  }
-  joining.untypedChance = in.percent(node, "untyped_chance");
-  joining.bellItem = in.text(node, "bell_item");
-  joining.bellRoll = in.any(node, "bell_roll");
-  joining.repelItem = in.text(node, "repel_item");
-  joining.repelRoll = in.any(node, "repel_roll");
-  if (const YamlNode* maps = node.find("concave_maps")) {
-    for (const YamlNode& map : in.yaml().sequence(*maps, "concave_maps")) {
-      joining.concaveMaps.push_back(in.yaml().text(map));
-    }
-  }
-  return joining;
 }
 
 TimingRules readTiming(ValueReader& in, const YamlNode& node) {
@@ -753,37 +390,31 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section) {
                 {"effects", "versus", "coop_scaling", "folder", "enemy_difficulty"})) {
     return std::unexpected{reader.error(section.file)};
   }
-  BattleRules rules{.strategies = readStrategies(in, in.field(root, "strategies")),
-                    .limits = readLimits(in, in.field(root, "limits")),
-                    .damageTick = readDamageTick(in, in.field(root, "damage_tick")),
-                    .affinity = readAffinity(in, in.field(root, "affinity")),
-                    .moves = readMoves(in, in.field(root, "moves")),
-                    .speedReserve = readSpeedReserve(in, in.field(root, "speed_reserve")),
-                    .pacing = readPacing(in, in.field(root, "pacing")),
-                    .spacing = readSpacing(in, in.field(root, "spacing")),
-                    .obedience = readObedience(in, in.field(root, "obedience")),
-                    .menus = {},
-                    .versusMenus = {},
-                    .partnerAi = readPartnerAi(in, in.field(root, "partner_ai")),
-                    .enemyAi = readEnemyAi(in, in.field(root, "enemy_ai")),
-                    .hit = readHit(in, in.field(root, "hit")),
-                    .damage = readDamage(in, in.field(root, "damage")),
-                    .status = readStatus(in, in.field(root, "status")),
-                    .finisher = readFinisher(in, in.field(root, "finisher")),
-                    .condition = readCondition(in, in.field(root, "condition")),
-                    .ending = readEnding(in, in.field(root, "ending")),
-                    .itemThrow = readItemThrow(in, in.field(root, "item_throw")),
-                    .hud = readHud(in, in.field(root, "hud")),
-                    .consequences = readConsequences(in, in.field(root, "consequences")),
-                    .rewards = readRewards(in, in.field(root, "rewards")),
-                    .joining = readJoining(in, in.field(root, "joining")),
-                    .timing = readTiming(in, in.field(root, "timing")),
-                    .versus = {},
-                    .coopScaling = {},
-                    .folder = {},
-                    .quirks = {},
-                    .effects = readEffects(in, root),
-                    .enemyDifficulty = {}};
+  BattleRules rules{};
+  rules.strategies = readStrategies(in, in.field(root, "strategies"));
+  rules.limits = readLimits(in, in.field(root, "limits"));
+  rules.damageTick = readDamageTick(in, in.field(root, "damage_tick"));
+  rules.affinity = readAffinity(in, in.field(root, "affinity"));
+  rules.moves = readMoves(in, in.field(root, "moves"));
+  rules.speedReserve = readSpeedReserve(in, in.field(root, "speed_reserve"));
+  rules.pacing = readPacing(in, in.field(root, "pacing"));
+  rules.spacing = readSpacing(in, in.field(root, "spacing"));
+  rules.obedience = readObedience(in, in.field(root, "obedience"));
+  rules.partnerAi = readPartnerAi(in, in.field(root, "partner_ai"));
+  rules.enemyAi = readEnemyAi(in, in.field(root, "enemy_ai"));
+  rules.hit = readHit(in, in.field(root, "hit"));
+  rules.damage = readDamage(in, in.field(root, "damage"));
+  rules.status = readStatus(in, in.field(root, "status"));
+  rules.finisher = readFinisher(in, in.field(root, "finisher"));
+  rules.condition = readCondition(in, in.field(root, "condition"));
+  rules.ending = readEnding(in, in.field(root, "ending"));
+  rules.itemThrow = readItemThrow(in, in.field(root, "item_throw"));
+  rules.hud = readHud(in, in.field(root, "hud"));
+  rules.consequences = readConsequences(in, in.field(root, "consequences"));
+  rules.rewards = readRewards(in, in.field(root, "rewards"));
+  rules.joining = readJoining(in, in.field(root, "joining"));
+  rules.timing = readTiming(in, in.field(root, "timing"));
+  rules.effects = readEffects(in, root);
   if (root.find("versus") != nullptr) {
     rules.versus = readVersus(in, in.field(root, "versus"));
   }
