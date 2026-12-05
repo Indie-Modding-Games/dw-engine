@@ -263,7 +263,7 @@ core::Result<ApiValue> learnMove(const StoryGameContext& context, std::int64_t m
     return std::unexpected{battle.error()};
   }
   core::logDebug("[port:story] learn_move (script_interp.c:2475, utils2.c:320): move {}", move);
-  return done((*battle)->learnMoveNumber(move));
+  return done((*battle)->moveBook().learnMoveNumber(move));
 }
 
 core::Result<ApiValue> knowsMove(const StoryGameContext& context, std::int64_t move) {
@@ -272,7 +272,7 @@ core::Result<ApiValue> knowsMove(const StoryGameContext& context, std::int64_t m
   if (!battle) {
     return std::unexpected{battle.error()};
   }
-  const auto known = (*battle)->knowsMoveNumber(move);
+  const auto known = (*battle)->moveBook().knowsMoveNumber(move);
   if (!known) {
     return std::unexpected{known.error()};
   }
@@ -308,83 +308,6 @@ core::Result<ApiValue> storeSpeciesType(const StoryGameContext& context, std::in
 }
 
 } // namespace
-
-core::Result<void> BattleAdapter::learnMoveNumber(std::int64_t number) {
-  if (catalog_ == nullptr) {
-    return core::fail(std::string{msg::NoMoves});
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    if (catalog_->at(move).index != number) {
-      continue;
-    }
-    learn(moves_, catalog_->at(move).id);
-    for (const game::battle::MoveRef together : catalog_->learnedWith(move)) {
-      core::logDebug("[port:story] learnMove (utils2.c:322): {} comes with {}",
-                     catalog_->at(move).id, catalog_->at(together).id);
-      learn(moves_, catalog_->at(together).id);
-    }
-    return {};
-  }
-  return core::fail(msg::formatMessage(msg::NoSuchMove, number));
-}
-
-core::Result<bool> BattleAdapter::knowsMoveNumber(std::int64_t number) const {
-  if (catalog_ == nullptr) {
-    return core::fail(std::string{msg::NoMoves});
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    if (catalog_->at(move).index == number) {
-      return knows(moves_, catalog_->at(move).id);
-    }
-  }
-  return core::fail(msg::formatMessage(msg::NoSuchMove, number));
-}
-
-std::vector<std::int32_t> BattleAdapter::knownMoveNumbers() const {
-  std::vector<std::int32_t> known;
-  if (catalog_ == nullptr) {
-    return known;
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    const game::battle::BattleMove& entry = catalog_->at(move);
-    if (entry.index < ForgettableMoves && knows(moves_, entry.id)) {
-      known.push_back(entry.index);
-    }
-  }
-  std::ranges::sort(known);
-  const auto repeats = std::ranges::unique(known);
-  known.erase(repeats.begin(), repeats.end());
-  return known;
-}
-
-std::vector<std::string> BattleAdapter::unlearnMoveNumber(const GameSession& session,
-                                                          std::int32_t number) {
-  std::vector<std::string> forgotten;
-  if (catalog_ == nullptr) {
-    return forgotten;
-  }
-  // The first place whose move is this one empties (stats.base.moves[i] = 0xFF).
-  if (const assets::DigimonRow* row = rowOf(session.partner().state().species)) {
-    for (std::optional<MoveSlot>& place : moves_.equipped) {
-      if (!place || *place < 0 || std::cmp_greater_equal(*place, row->moves.size())) {
-        continue;
-      }
-      const std::optional<std::string>& id = row->moves.at(static_cast<std::size_t>(*place));
-      const auto move = id ? catalog_->find(*id) : std::nullopt;
-      if (move && catalog_->at(*move).index == number) {
-        place.reset();
-        break;
-      }
-    }
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    const game::battle::BattleMove& entry = catalog_->at(move);
-    if (entry.index == number && forget(moves_, entry.id)) {
-      forgotten.push_back(entry.id);
-    }
-  }
-  return forgotten;
-}
 
 std::int64_t scriptStatOf(const GameSession& session, ScriptStat stat) {
   if (stat == ScriptStat::TamerLevel) {

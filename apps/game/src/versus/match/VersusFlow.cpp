@@ -72,7 +72,7 @@ std::int32_t seriesLength(const VersusFlowState& s) {
   if (s.series && s.series->link().setup()) {
     return s.series->link().setup()->battles;
   }
-  const auto* rules = s.desc.battles != nullptr ? &s.desc.battles->rules() : nullptr;
+  const auto* rules = s.desc.battles != nullptr ? &s.desc.battles->tables().rules() : nullptr;
   if (rules == nullptr || !rules->versus || rules->versus->series.empty()) {
     return 1;
   }
@@ -83,7 +83,7 @@ std::int32_t arenaOf(const VersusFlowState& s) {
   if (s.series && s.series->link().setup()) {
     return s.series->link().setup()->arena;
   }
-  const auto* rules = s.desc.battles != nullptr ? &s.desc.battles->rules() : nullptr;
+  const auto* rules = s.desc.battles != nullptr ? &s.desc.battles->tables().rules() : nullptr;
   if (rules == nullptr || !rules->versus || rules->versus->arenas.empty()) {
     return 0;
   }

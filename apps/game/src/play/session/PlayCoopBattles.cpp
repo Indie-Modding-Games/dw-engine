@@ -90,20 +90,22 @@ core::Result<void> PlayCoopBattles::startVisitorBattle(game::field::PlayerId own
 }
 
 session::VisitingPartner PlayCoopBattles::coopFighter() const {
-  return parts_.core.game.systems.raising.battle->visitorOf(*parts_.core.game.session);
+  return parts_.core.game.systems.raising.battle->fighters().visitorOf(*parts_.core.game.session);
 }
 
 std::optional<game::battle::Fighter> PlayCoopBattles::coopBattleFighter() const {
   if (parts_.core.game.systems.raising.battle == nullptr) {
     return std::nullopt;
   }
-  auto combatant = parts_.core.game.systems.raising.battle->visitingCombatant(coopFighter());
+  auto combatant =
+      parts_.core.game.systems.raising.battle->fighters().visitingCombatant(coopFighter());
   if (!combatant) {
     return std::nullopt;
   }
   game::battle::Fighter fighter;
   fighter.combatant = std::move(*combatant);
-  const game::battle::MoveCatalog& catalog = parts_.core.game.systems.raising.battle->catalog();
+  const game::battle::MoveCatalog& catalog =
+      parts_.core.game.systems.raising.battle->tables().catalog();
   for (std::size_t slot = 0; slot < fighter.moves.size(); ++slot) {
     if (const auto& id = fighter.combatant.moves.at(slot)) {
       fighter.moves.at(slot) = catalog.find(*id);
@@ -118,7 +120,7 @@ game::story::SoundPort* PlayCoopBattles::coopSound() {
 
 const game::battle::EffectRules* PlayCoopBattles::coopEffectRules() const {
   return parts_.core.game.systems.raising.battle != nullptr
-             ? &parts_.core.game.systems.raising.battle->rules().effects
+             ? &parts_.core.game.systems.raising.battle->tables().rules().effects
              : nullptr;
 }
 

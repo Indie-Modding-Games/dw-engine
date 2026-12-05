@@ -5,6 +5,12 @@ dwe_add_module(session
     LAYER session
     SOURCES
         src/BattleAdapter.cpp
+        src/BattleAdapterThrows.cpp
+        src/BattleFighters.cpp
+        src/BattleMoveBook.cpp
+        src/BattleMoveNumbers.cpp
+        src/BattlePartnerForms.cpp
+        src/BattleTables.cpp
         src/BattleRegistry.cpp
         src/CalendarAdapter.cpp
         src/CityAdapter.cpp

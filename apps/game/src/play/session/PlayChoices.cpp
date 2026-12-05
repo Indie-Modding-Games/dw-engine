@@ -149,9 +149,9 @@ void applyPlayOptions(PlayParts& parts) {
   parts.core.context.ui->setSetting(BattleStartStanceSetting,
                                     std::string{screens::stanceName(startStance)});
   if (parts.core.game.systems.raising.battle != nullptr) {
-    parts.core.game.systems.raising.battle->setBoostedMoves(
+    parts.core.game.systems.raising.battle->fighters().setBoostedMoves(
         settings.rules.boostedTechniques.value_or(true));
-    parts.core.game.systems.raising.battle->setStartStance(startStance);
+    parts.core.game.systems.raising.battle->fighters().setStartStance(startStance);
   }
   parts.rules.skipEvolution = settings.tweaks.skipEvolution.value_or(false);
   parts.rules.holdToCancelEvolution = settings.tweaks.holdToCancelEvolution.value_or(true);

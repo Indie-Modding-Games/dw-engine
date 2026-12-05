@@ -168,7 +168,7 @@ void SaveMachine::follow() {
 // registry's rows, the slot chosen and the save's dialog.
 void SaveMachine::publish() {
   const session::GameSession& session = *desc_.session;
-  const auto* catalog = desc_.battle != nullptr ? &desc_.battle->catalog() : nullptr;
+  const auto* catalog = desc_.battle != nullptr ? &desc_.battle->tables().catalog() : nullptr;
   const screens::NameKeys names{desc_.species, nullptr, catalog};
   screens::ScreenSettings settings{
       {.name = "save_machine.view", .value = text(saveMachineViewName(flow_.view()))},

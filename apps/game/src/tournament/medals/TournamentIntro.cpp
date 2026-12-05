@@ -44,7 +44,7 @@ bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldFea
       show.request->enemies.empty()) {
     return false;
   }
-  auto partner = ports.battleAdapter->partnerCombatant(*ports.session);
+  auto partner = ports.battleAdapter->fighters().partnerCombatant(*ports.session);
   if (!partner) {
     core::logWarning("[port:tournament] STD_runIntro (std_setup.c:263): {}; no intro",
                      partner.error().message);
@@ -84,7 +84,7 @@ bool startChampion(TournamentParts& parts) {
   if (!parts.arena.stage || ports.matchScreen == nullptr || ports.battleAdapter == nullptr) {
     return false;
   }
-  auto partner = ports.battleAdapter->partnerCombatant(*ports.session);
+  auto partner = ports.battleAdapter->fighters().partnerCombatant(*ports.session);
   if (!partner) {
     core::logWarning("[port:tournament] STD_initializeChampionScene (std_hud.c:1372): {}; no "
                      "champion scene",

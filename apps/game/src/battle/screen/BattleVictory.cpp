@@ -318,7 +318,7 @@ void publishEndBox(const BattleScreenState& s, const game::battle::BattleResult&
   if (s.desc.inventory != nullptr) {
     view.money = s.desc.inventory->inventory().money();
   }
-  const game::battle::HudRules& hud = s.desc.battle->rules().hud;
+  const game::battle::HudRules& hud = s.desc.battle->tables().rules().hud;
   view.countDelayFrames = hud.endCountDelayFrames;
   view.waitFrames = hud.endWaitFrames;
   screens::publish(*s.desc.ui, screens::settingsOf(view), screens::BattleRevisionSetting);

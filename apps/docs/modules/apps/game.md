@@ -312,7 +312,7 @@ section 0x3C plays as the original's (Whamon at (1465, 2906), rotation 0). Sheet
 ## Boosted techniques
 
 The `boosted_techniques` setting (row "Boosted techniques", "Técnicas potenciadas" in Spanish, Game tab, on by
-default, saved in the user's settings) reaches `session::BattleAdapter::setBoostedMoves` in `PlaySession`'s
+default, saved in the user's settings) reaches `session::BattleFighters::setBoostedMoves` in `PlaySession`'s
 `applyPlayOptions`, so it takes effect from the next battle. With it on, the partner fights with its species' boosted
 technique once it knows it ([battle](../game/battle.md#boosted-techniques)). Classic Enhanced fixes it off. The versus
 screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `SeriesSetup::boostedMoves`).
@@ -321,7 +321,7 @@ screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `S
 
 The `battle_start_stance` setting (row "Starting stance", "Postura inicial" in Spanish, Game tab, values `aggressive`,
 the default, `hold`, `distance` and `guard`, saved in the user's settings) reaches
-`session::BattleAdapter::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
+`session::BattleFighters::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
 `game::battle::BattleSetup::startStance`: a Folder battle starts the partner in that stance
 ([Folder](../../architecture/folder-battle.md#the-strip)). Classic has no stances and ignores it. `BattleScreen` lets a
 Folder stance through during the opening, which takes no other command. In co-op every player's partner starts in that
@@ -1564,7 +1564,7 @@ then of the same level and type, then of the same level and if not that of a Roo
   requested species.
 - The attacks: those of its row in the species table. Enemy copies have none in the table (they fight with
   those of their map): these learn, equip and fight with the stand-in's list (`assets::listsMoves`,
-  `BattleAdapter::partnerRow`), without changing the table the enemies read. A form whose first specialty does not
+  `BattleSpeciesRows::rowOf`), without changing the table the enemies read. A form whose first specialty does not
   teach any of its attacks (evolution would give it no technique) learns and equips the first of its list
   (`Evolution::evolveByCheat`).
 - The care (`game/partner`, `SpeciesTable::addBorrowed`: hunger, sleep, toilet, weight, favorite food) and the placement
@@ -1583,7 +1583,7 @@ then of the same level and type, then of the same level and if not that of a Roo
 - `partner_set("lives <n>")` and `partner_set("lifetime <hours>")`, to reach the death scenes: the last life lost in a
   battle and the death of old age.
 - `learn_all("")` (the menu's Techniques entry, which then says it is done): the partner learns every technique its
-  current species can learn (`BattleAdapter::learnAllMoves`, `session::learnableMoves`): the moves of its species'
+  current species can learn (`BattleMoveBook::learnAllMoves`, `session::learnableMoves`): the moves of its species'
   list that the catalog marks learnable (below 0x3A, as `battleMoveLearning` and `TRN_tryLearnMove` teach them), so
   never its finisher nor a technique another species animates. Each is learned as `learnMove` teaches it (`dynamite_kick`
   brings its pair), into the same learned list, so they show in the technique list, can be equipped, are saved
@@ -1712,7 +1712,7 @@ over each wild monster on the field that would crush the partner. Off, none show
 The rule (`crushes`, `apps/game/src/danger_alert.hpp`): the wild one's HP × (offense + defense) is at least 2.5 times
 the partner's. Each side counts what its battle would use: the wild one, its map record (`map/<id>/data.yaml`: `hp`,
 `current_hp` when the record keeps some, `off`, `def`), as `game::battle::enemyFromMap` reads it; the partner, its HP
-now and its offense and defense, as `session::BattleAdapter::visitorOf` sends it into battle. The marks are worked out
+now and its offense and defense, as `session::BattleFighters::visitorOf` sends it into battle. The marks are worked out
 every frame, so they follow the partner's stats and HP as they change.
 
 What a wild monster is: one whose section of the map's script can reach `start_battle` without the story's marks of a

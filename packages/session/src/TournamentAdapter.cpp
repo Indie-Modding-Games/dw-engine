@@ -164,7 +164,7 @@ core::Result<std::pair<std::uint16_t, core::YamlNode>> TournamentAdapter::mapLis
 
 const assets::DigimonRow* TournamentAdapter::rowOfNumber(std::int32_t number) const {
   const assets::DigimonTable* table =
-      desc_.battle != nullptr ? desc_.battle->digimonTable() : nullptr;
+      desc_.battle != nullptr ? desc_.battle->tables().species().table() : nullptr;
   if (table == nullptr) {
     return nullptr;
   }
@@ -175,7 +175,7 @@ const assets::DigimonRow* TournamentAdapter::rowOfNumber(std::int32_t number) co
 core::Result<void> TournamentAdapter::begin(GameSession& session) {
   bracket_.reset();
   if (!rules_ || desc_.story == nullptr || desc_.battle == nullptr ||
-      desc_.battle->digimonTable() == nullptr) {
+      desc_.battle->tables().species().table() == nullptr) {
     return core::fail("there are no tournament rules");
   }
   const game::tournament::TournamentRules& rules = *rules_;
@@ -193,7 +193,7 @@ core::Result<void> TournamentAdapter::begin(GameSession& session) {
     return std::unexpected{data.error()};
   }
   const assets::DigimonRow* partner =
-      desc_.battle->digimonTable()->find(session.partner().state().species);
+      desc_.battle->tables().species().table()->find(session.partner().state().species);
   if (partner == nullptr) {
     return core::fail(
         std::format("the partner's species {} is unknown", session.partner().state().species));
@@ -293,7 +293,7 @@ core::Result<BattleRequest> TournamentAdapter::matchRequest(GameSession& session
   }
   const std::int32_t number = bracket_->opponents.at(round_);
   const assets::DigimonRow* row = rowOfNumber(number);
-  const assets::MoveTable* moves = desc_.battle->moveTable();
+  const assets::MoveTable* moves = desc_.battle->tables().moveTable();
   if (row == nullptr || moves == nullptr) {
     return core::fail(std::format("the rival species {} is unknown", number));
   }
@@ -404,7 +404,7 @@ bool TournamentAdapter::registered() const {
 
 core::Result<game::tournament::Schedule> TournamentAdapter::openSchedule(GameSession& session) {
   if (!rules_ || !schedule_ || !table_ || desc_.story == nullptr || desc_.battle == nullptr ||
-      desc_.battle->digimonTable() == nullptr) {
+      desc_.battle->tables().species().table() == nullptr) {
     return core::fail("there are no registration rules");
   }
   const game::tournament::TournamentRules& rules = *rules_;
@@ -418,7 +418,7 @@ core::Result<game::tournament::Schedule> TournamentAdapter::openSchedule(GameSes
     return std::unexpected{listing.error()};
   }
   const assets::DigimonRow* partner =
-      desc_.battle->digimonTable()->find(session.partner().state().species);
+      desc_.battle->tables().species().table()->find(session.partner().state().species);
   if (partner == nullptr) {
     return core::fail(
         std::format("the partner's species {} is unknown", session.partner().state().species));
@@ -526,13 +526,14 @@ core::Result<void> TournamentAdapter::markOverlevel(bool overlevel) {
 
 void TournamentAdapter::tick(GameSession& session, const ruleset::ClockAdvance& /*advance*/) {
   if (!rules_ || !schedule_ || !schedule_->notice || running() || desc_.story == nullptr ||
-      desc_.battle == nullptr || desc_.battle->digimonTable() == nullptr || !registered()) {
+      desc_.battle == nullptr || desc_.battle->tables().species().table() == nullptr ||
+      !registered()) {
     return;
   }
   const game::tournament::ScheduleRules& schedule = *schedule_;
   game::story::StoryState& story = desc_.story->state();
   const assets::DigimonRow* partner =
-      desc_.battle->digimonTable()->find(session.partner().state().species);
+      desc_.battle->tables().species().table()->find(session.partner().state().species);
   const auto day = story.variable(schedule.dayVariable);
   const auto species = story.variable(schedule.speciesVariable);
   if (partner == nullptr || !day || !species) {
@@ -583,7 +584,7 @@ void TournamentAdapter::tick(GameSession& session, const ruleset::ClockAdvance& 
 
 core::Result<void> TournamentAdapter::enter(GameSession& session, std::size_t column) {
   if (!rules_ || !schedule_ || desc_.story == nullptr || desc_.battle == nullptr ||
-      desc_.battle->digimonTable() == nullptr) {
+      desc_.battle->tables().species().table() == nullptr) {
     return core::fail("there are no registration rules");
   }
   const game::tournament::ScheduleRules& schedule = *schedule_;
@@ -602,7 +603,7 @@ core::Result<void> TournamentAdapter::enter(GameSession& session, std::size_t co
     return written;
   }
   const assets::DigimonRow* partner =
-      desc_.battle->digimonTable()->find(session.partner().state().species);
+      desc_.battle->tables().species().table()->find(session.partner().state().species);
   if (partner == nullptr) {
     return core::fail(
         std::format("the partner's species {} is unknown", session.partner().state().species));

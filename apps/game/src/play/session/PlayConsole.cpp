@@ -104,7 +104,7 @@ core::Result<void> learnMove(session::BattleAdapter* battle, const session::Game
   if (battle == nullptr || move.empty()) {
     return core::fail(core::formatMessage(messages::LearnMoveUsage, lesson));
   }
-  battle->learnMove(move);
+  battle->moveBook().learnMove(move);
   if (!place) {
     return {};
   }
@@ -117,8 +117,8 @@ core::Result<void> learnMove(session::BattleAdapter* battle, const session::Game
   if (found == row->moves.end()) {
     return core::fail(core::formatMessage(messages::LearnMoveNotInSpecies, partner, move));
   }
-  return battle->equip(session, *place,
-                       static_cast<session::MoveSlot>(std::distance(row->moves.begin(), found)));
+  return battle->moveBook().equip(
+      session, *place, static_cast<session::MoveSlot>(std::distance(row->moves.begin(), found)));
 }
 
 } // namespace
@@ -228,7 +228,7 @@ void PlayConsole::applyPartnerCommands(SessionCommands& commands,
     core::logWarning("{}", core::formatMessage(messages::LearnAllFailed, messages::NoBattles));
     return;
   }
-  const std::vector<std::string> learned = battle->learnAllMoves(session);
+  const std::vector<std::string> learned = battle->moveBook().learnAllMoves(session);
   core::logInfo("{}", core::formatMessage(messages::LearnAllDone, session.partner().state().species,
                                           learned.size()));
 }

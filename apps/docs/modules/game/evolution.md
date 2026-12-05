@@ -269,7 +269,7 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Stat gains and scale | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Same |
 | Stat caps | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
 | Weight, care, battles, counter, life, tamer level | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Same |
-| Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleAdapter::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
+| Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleMoveBook::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
 | Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `Evolution::rebirth`, `rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |
 | Item refusal | `partner_impl.c`: `partnerWillRefuseItem` | — | — | Out of scope (item system) |
 

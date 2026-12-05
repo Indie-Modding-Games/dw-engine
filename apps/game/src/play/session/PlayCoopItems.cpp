@@ -35,7 +35,7 @@ bool throwable(const assets::ItemEntry& entry) {
 
 const game::battle::MoveCatalog* PlayCoopItems::coopMoves() const {
   return parts_.core.game.systems.raising.battle != nullptr
-             ? &parts_.core.game.systems.raising.battle->catalog()
+             ? &parts_.core.game.systems.raising.battle->tables().catalog()
              : nullptr;
 }
 

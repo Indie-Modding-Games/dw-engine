@@ -254,7 +254,7 @@ void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSess
   // translateConditionFXToEntity: the point of the species' original type (getOriginalType).
   const game::battle::EffectRules* originals =
       parts.core.game.systems.raising.battle != nullptr
-          ? parts.core.game.systems.raising.battle->effectRules()
+          ? parts.core.game.systems.raising.battle->tables().effectRules()
           : nullptr;
   const assets::DigimonRow* row = parts.core.species.table() != nullptr
                                       ? conditionPointRow(*parts.core.species.table(), originals,

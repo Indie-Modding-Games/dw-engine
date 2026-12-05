@@ -81,8 +81,8 @@ TEST_CASE("main_menu.c registerBattleData: a registered partner travels as its r
 TEST_CASE("vs_scene.c VS_loadFighterEntities: the record at full HP and MP with its finisher") {
   const TestPacks packs;
   Machine machine{packs};
-  auto combatant =
-      machine.battle->versusCombatant(fighterOf(registered("pal", "first_kind", 300, 70)), false);
+  auto combatant = machine.battle->fighters().versusCombatant(
+      fighterOf(registered("pal", "first_kind", 300, 70)), false);
   REQUIRE_MESSAGE(combatant, errorOf(combatant));
   CHECK(combatant->stats.maxHp == 400);
   CHECK(combatant->hp == 400);
@@ -95,16 +95,16 @@ TEST_CASE("vs_scene.c VS_loadFighterEntities: the record at full HP and MP with 
   CHECK(combatant->moves.at(dwe::game::battle::FinisherSlot) == "big_finish");
 
   VersusFighter stranger = fighterOf(registered("odd", "no_such_kind", 300, 70));
-  CHECK_FALSE(machine.battle->versusCombatant(stranger, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(stranger, false));
   VersusFighter badMove = fighterOf(registered("odd", "first_kind", 300, 70));
   badMove.techniques.at(2) = "no_such_move";
-  CHECK_FALSE(machine.battle->versusCombatant(badMove, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(badMove, false));
   VersusFighter tooStrong = fighterOf(registered("odd", "first_kind", 300, 70));
   tooStrong.offense = 5000;
-  CHECK_FALSE(machine.battle->versusCombatant(tooStrong, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(tooStrong, false));
   tooStrong.offense = 100;
   tooStrong.hp = 0;
-  CHECK_FALSE(machine.battle->versusCombatant(tooStrong, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(tooStrong, false));
 }
 
 TEST_CASE("a versus battle: host 1P against guest 2P, each with its brain's menu and discipline") {

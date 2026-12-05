@@ -167,8 +167,8 @@ void PartnerMenu::toggleTechnique(const ui::UiValue& slot) {
       *number >= 16 || *number != static_cast<double>(static_cast<int>(*number))) {
     return;
   }
-  const auto result =
-      desc_.battle->toggleTechnique(*desc_.session, static_cast<session::MoveSlot>(*number));
+  const auto result = desc_.battle->moveBook().toggleTechnique(
+      *desc_.session, static_cast<session::MoveSlot>(*number));
   desc_.ui->setSetting("partner.technique.result",
                        std::string{result == session::TechniqueToggle::Full
                                        ? "partner_menu.tech.full"

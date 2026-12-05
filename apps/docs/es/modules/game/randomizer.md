@@ -19,7 +19,7 @@ ofrece.
 | Compañero inicial | El primer compañero es un Novato al azar | `GameSession::startNewGame` |
 | Enemigos salvajes | Cada enemigo salvaje de la lista es una especie al azar de su etapa | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |
 | Objetos del mapa | Los objetos del suelo y de los cofres | `FieldItemsAdapter::spawnItem`, `spawnChest` |
-| Botín | Cada especie suelta un objeto al azar en vez del de su tabla | `BattleAdapter::randomizeDrops` |
+| Botín | Cada especie suelta un objeto al azar en vez del de su tabla | `randomizeDrops` en `BattleAdapter.cpp` |
 
 Los preajustes son **Apagado** (todo apagado) y **Caos** (todas las opciones encendidas y probabilidad de aprender
 del 100%: toda técnica vista en combate se aprende). Sobre un preajuste, la línea de descripción de la pantalla dice

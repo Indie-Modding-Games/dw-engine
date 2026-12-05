@@ -217,7 +217,7 @@ TEST_CASE(
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const PartnerMoves& moves = adapters.battle->moves();
+  const PartnerMoves& moves = adapters.battle->moveBook().moves();
   CHECK(moves.learned == std::vector<std::string>{"punch"});
   CHECK(moves.equipped.at(0) == 0);
   CHECK_FALSE(moves.equipped.at(1).has_value());
@@ -229,12 +229,13 @@ TEST_CASE("a partner of a species that lists no move fights with its namesake's 
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const DigimonRow* copy = adapters.battle->partnerRow("agum_copy");
+  const DigimonRow* copy = adapters.battle->tables().species().rowOf("agum_copy");
   REQUIRE(copy != nullptr);
   CHECK(copy->id == "agum_copy");
-  CHECK(copy->moves == adapters.battle->partnerRow("agum")->moves);
+  CHECK(copy->moves == adapters.battle->tables().species().rowOf("agum")->moves);
   // The table itself keeps the enemy's row as it is.
-  CHECK_FALSE(dwe::assets::listsMoves(*adapters.battle->digimonTable()->find("agum_copy")));
+  CHECK_FALSE(
+      dwe::assets::listsMoves(*adapters.battle->tables().species().table()->find("agum_copy")));
 }
 
 TEST_CASE("a new game's partner of a species with its own position learns and equips that one") {
@@ -247,7 +248,7 @@ TEST_CASE("a new game's partner of a species with its own position learns and eq
   // The session reads changed rules on its next tick.
   session->tick(0.0);
   REQUIRE(session->startNewGame());
-  const PartnerMoves& moves = adapters.battle->moves();
+  const PartnerMoves& moves = adapters.battle->moveBook().moves();
   CHECK(moves.learned == std::vector<std::string>{"dynamite_kick"});
   CHECK(moves.equipped.at(0) == 2);
   CHECK_FALSE(moves.equipped.at(1).has_value());
@@ -257,8 +258,8 @@ TEST_CASE("a new game's partner of a species with its own position learns and eq
   REQUIRE(session->rules().store().setValue("partner_moves", "new_game_species_slots", "{foe: 2}"));
   session->tick(0.0);
   REQUIRE(session->startNewGame());
-  CHECK(adapters.battle->moves().learned == std::vector<std::string>{"punch"});
-  CHECK(adapters.battle->moves().equipped.at(0) == 0);
+  CHECK(adapters.battle->moveBook().moves().learned == std::vector<std::string>{"punch"});
+  CHECK(adapters.battle->moveBook().moves().equipped.at(0) == 0);
 }
 
 TEST_CASE(
@@ -284,7 +285,7 @@ TEST_CASE(
     BattleResult result = victory();
     result.learnedMoves = {move};
     REQUIRE(adapters.battle->finish(*session, result).has_value());
-    REQUIRE(dwe::session::knows(adapters.battle->moves(), move));
+    REQUIRE(dwe::session::knows(adapters.battle->moveBook().moves(), move));
     changePartner(*session, [](PartnerState& state) { state.evolution.hours = RookieHours - 1; });
     session->clock().setSpeed(dwe::session::testing::GameHourPerSecond);
     session->tick(1.0);
@@ -299,7 +300,7 @@ TEST_CASE("the partner fights with its stats, HP, MP and the moves at its equipp
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   changePartner(*session, [](PartnerState& state) { state.stats.currentHp = 77; });
-  const auto fighter = adapters.battle->partnerCombatant(*session);
+  const auto fighter = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
   const auto& base = session->partner().state().stats.base;
   CHECK(fighter->species == "agum");
@@ -322,12 +323,12 @@ TEST_CASE("a ruleset's species patches give the partner its own type and move va
        "      punch: { power: 240, iframes: 1 }\n"}};
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "patched");
-  const auto fighter = adapters.battle->partnerCombatant(*session);
+  const auto fighter = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
   CHECK(fighter->type == dwe::game::battle::DigimonType::Virus);
   const auto variant = fighter->moveVariants.find("punch");
   REQUIRE(variant != fighter->moveVariants.end());
-  const auto& catalog = adapters.battle->catalog();
+  const auto& catalog = adapters.battle->tables().catalog();
   CHECK(catalog.at(variant->second).power == 240);
   CHECK(catalog.at(variant->second).iframes == 1);
   // Everyone else's punch is the table's.
@@ -356,20 +357,20 @@ TEST_CASE("the partner fights with its boosted technique once it knows it and th
   const TestPacks packs = boostedPacks("punch");
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
-  CHECK(adapters.battle->boostedMoveOf("agum") == "punch");
-  CHECK_FALSE(adapters.battle->boostedMoveOf("nobody"));
+  CHECK(adapters.battle->tables().forms().boostedMoveOf("agum") == "punch");
+  CHECK_FALSE(adapters.battle->tables().forms().boostedMoveOf("nobody"));
 
   // The option starts off: no boost.
-  auto off = adapters.battle->partnerCombatant(*session);
+  auto off = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(off.has_value(), errorOf(off));
   CHECK_FALSE(off->moveVariants.contains("punch"));
 
-  adapters.battle->setBoostedMoves(true);
-  auto on = adapters.battle->partnerCombatant(*session);
+  adapters.battle->fighters().setBoostedMoves(true);
+  auto on = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(on.has_value(), errorOf(on));
   const auto variant = on->moveVariants.find("punch");
   REQUIRE(variant != on->moveVariants.end());
-  const auto& catalog = adapters.battle->catalog();
+  const auto& catalog = adapters.battle->tables().catalog();
   CHECK(catalog.at(variant->second).boosted);
   CHECK(catalog.at(variant->second).power == 37);
   CHECK(catalog.at(variant->second).mpCost == 12);
@@ -380,8 +381,8 @@ TEST_CASE("the partner fights with its boosted technique once it knows it and th
   CHECK(battle->state().partner().moves.at(0) == variant->second);
   CHECK(battle->state().fighters.at(1).moves.at(0) == catalog.find("punch"));
 
-  adapters.battle->setBoostedMoves(false);
-  auto offAgain = adapters.battle->partnerCombatant(*session);
+  adapters.battle->fighters().setBoostedMoves(false);
+  auto offAgain = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(offAgain.has_value(), errorOf(offAgain));
   CHECK_FALSE(offAgain->moveVariants.contains("punch"));
 }
@@ -390,9 +391,9 @@ TEST_CASE("a boosted technique the partner has not learned stays the table's") {
   const TestPacks packs = boostedPacks("shot");
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
-  adapters.battle->setBoostedMoves(true);
-  REQUIRE_FALSE(dwe::session::knows(adapters.battle->moves(), "shot"));
-  auto fighter = adapters.battle->partnerCombatant(*session);
+  adapters.battle->fighters().setBoostedMoves(true);
+  REQUIRE_FALSE(dwe::session::knows(adapters.battle->moveBook().moves(), "shot"));
+  auto fighter = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
   CHECK_FALSE(fighter->moveVariants.contains("shot"));
 }
@@ -404,8 +405,8 @@ TEST_CASE("a boosted pick the species cannot learn is left out") {
     const TestPacks packs = boostedPacks(move);
     Adapters adapters;
     auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
-    CHECK_FALSE(adapters.battle->boostedMoveOf("agum"));
-    CHECK(adapters.battle->boostedMoveOf("foe") == "punch");
+    CHECK_FALSE(adapters.battle->tables().forms().boostedMoveOf("agum"));
+    CHECK(adapters.battle->tables().forms().boostedMoveOf("foe") == "punch");
   }
 }
 
@@ -432,11 +433,11 @@ TEST_CASE("a species drawn at another size fights with its body at that size") {
       {"rules/patched/species_extra.yaml", "species:\n  agum:\n    field_scale: 0.5\n"}};
   Adapters usualAdapters;
   auto usualSession = sessionWithBattle(packs, usualAdapters);
-  const auto usual = usualAdapters.battle->partnerCombatant(*usualSession);
+  const auto usual = usualAdapters.battle->fighters().partnerCombatant(*usualSession);
   REQUIRE_MESSAGE(usual.has_value(), errorOf(usual));
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters, nullptr, "patched");
-  const auto halved = adapters.battle->partnerCombatant(*session);
+  const auto halved = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(halved.has_value(), errorOf(halved));
   REQUIRE(usual->radius > 0);
   CHECK(halved->radius == (usual->radius + 1) / 2);
@@ -449,11 +450,11 @@ TEST_CASE("the partner fights with its own charge mode, 0 unless something chang
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const auto usual = adapters.battle->partnerCombatant(*session);
+  const auto usual = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(usual.has_value(), errorOf(usual));
   CHECK(usual->chargeMode == dwe::game::battle::ChargeMode::Aggressive);
   changePartner(*session, [](PartnerState& state) { state.stats.chargeMode = 2; });
-  const auto cautious = adapters.battle->partnerCombatant(*session);
+  const auto cautious = adapters.battle->fighters().partnerCombatant(*session);
   REQUIRE_MESSAGE(cautious.has_value(), errorOf(cautious));
   CHECK(cautious->chargeMode == dwe::game::battle::ChargeMode::Cautious);
 }
@@ -462,13 +463,13 @@ TEST_CASE("only learned techniques are equipped, at positions the species has a 
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  CHECK_FALSE(adapters.battle->equip(*session, 1, ShotPosition).has_value());
-  CHECK_FALSE(adapters.battle->equip(*session, 1, 5).has_value());
-  CHECK_FALSE(adapters.battle->equip(*session, 4, 0).has_value());
+  CHECK_FALSE(adapters.battle->moveBook().equip(*session, 1, ShotPosition).has_value());
+  CHECK_FALSE(adapters.battle->moveBook().equip(*session, 1, 5).has_value());
+  CHECK_FALSE(adapters.battle->moveBook().equip(*session, 4, 0).has_value());
   REQUIRE(adapters.battle->finish(*session, victory()).has_value());
-  REQUIRE(adapters.battle->equip(*session, 1, 2).has_value());
-  REQUIRE(adapters.battle->equip(*session, 2, std::nullopt).has_value());
-  CHECK(adapters.battle->moves().equipped.at(1) == 2);
+  REQUIRE(adapters.battle->moveBook().equip(*session, 1, 2).has_value());
+  REQUIRE(adapters.battle->moveBook().equip(*session, 2, std::nullopt).has_value());
+  CHECK(adapters.battle->moveBook().moves().equipped.at(1) == 2);
 }
 
 TEST_CASE(
@@ -497,7 +498,7 @@ TEST_CASE(
   CHECK(after.evolution.battles == before.evolution.battles + 1);
   CHECK(session->clock().time().minute == (minute + 20) % 60);
   CHECK(aftermath->learnedMoves == std::vector<std::string>{"dynamite_kick"});
-  CHECK(dwe::session::knows(adapters.battle->moves(), "dynamite_kick"));
+  CHECK(dwe::session::knows(adapters.battle->moveBook().moves(), "dynamite_kick"));
   CHECK(adapters.inventory->inventory().money() == money + Bits);
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Tonic)) == tonics);
   CHECK(aftermath->drops == result.drops);
@@ -643,7 +644,7 @@ TEST_CASE("a reborn partner equips one move again and keeps the learned ones") {
   auto session = sessionWithBattle(packs, adapters);
   REQUIRE(adapters.battle->finish(*session, victory()).has_value());
   adapters.battle->routePartnerEvent(*session, {.kind = EventKind::Reborn, .value = 0});
-  const PartnerMoves& moves = adapters.battle->moves();
+  const PartnerMoves& moves = adapters.battle->moveBook().moves();
   CHECK(moves.equipped.at(0) == 0);
   CHECK_FALSE(moves.equipped.at(dwe::game::battle::FinisherSlot).has_value());
   CHECK(dwe::session::knows(moves, "dynamite_kick"));
@@ -665,18 +666,19 @@ TEST_CASE("utils2.c unlearnMove: the partner forgets only that move and its plac
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   REQUIRE(adapters.battle->finish(*session, victory()).has_value());
-  REQUIRE(adapters.battle->learnMoveNumber(1).has_value());
-  REQUIRE(adapters.battle->learnMoveNumber(22).has_value());
-  REQUIRE(adapters.battle->equip(*session, 1, ShotPosition).has_value());
-  const std::vector<std::int32_t> known = adapters.battle->knownMoveNumbers();
+  REQUIRE(adapters.battle->moveBook().learnMoveNumber(1).has_value());
+  REQUIRE(adapters.battle->moveBook().learnMoveNumber(22).has_value());
+  REQUIRE(adapters.battle->moveBook().equip(*session, 1, ShotPosition).has_value());
+  const std::vector<std::int32_t> known = adapters.battle->moveBook().knownMoveNumbers();
   CHECK(std::ranges::contains(known, 1));
   CHECK(std::ranges::contains(known, 22));
   CHECK(std::ranges::contains(known, 46));
-  const std::vector<std::string> forgotten = adapters.battle->unlearnMoveNumber(*session, 1);
+  const std::vector<std::string> forgotten =
+      adapters.battle->moveBook().unlearnMoveNumber(*session, 1);
   // The original's 16-bit mask also cleared aqua_magic (22), in the word's upper half.
   CHECK(forgotten == std::vector<std::string>{"shot"});
-  CHECK(dwe::session::knows(adapters.battle->moves(), "aqua_magic"));
-  const PartnerMoves& moves = adapters.battle->moves();
+  CHECK(dwe::session::knows(adapters.battle->moveBook().moves(), "aqua_magic"));
+  const PartnerMoves& moves = adapters.battle->moveBook().moves();
   CHECK_FALSE(moves.equipped.at(1).has_value());
   CHECK(dwe::session::knows(moves, "dynamite_kick"));
   CHECK_FALSE(dwe::session::knows(moves, "shot"));
@@ -689,17 +691,17 @@ TEST_CASE("an evolution teaches the new form's move and sets the four places aga
   auto session = sessionWithBattle(packs, adapters);
   const std::array<std::optional<dwe::session::MoveSlot>, dwe::game::battle::EquippedSlots>
       equipped{2, std::nullopt, std::nullopt, 5};
-  adapters.battle->evolveMoves(std::string{"dynamite_kick"}, equipped);
-  const PartnerMoves& moves = adapters.battle->moves();
+  adapters.battle->moveBook().evolveMoves(std::string{"dynamite_kick"}, equipped);
+  const PartnerMoves& moves = adapters.battle->moveBook().moves();
   CHECK(dwe::session::knows(moves, "dynamite_kick"));
   CHECK(dwe::session::knows(moves, "punch"));
   CHECK(moves.equipped == equipped);
 
   // A form that learns nothing (an in-training one) only has its places set.
   const std::vector<std::string> learned = moves.learned;
-  adapters.battle->evolveMoves(std::nullopt, {});
-  CHECK(adapters.battle->moves().learned == learned);
-  CHECK_FALSE(adapters.battle->moves().equipped.at(0).has_value());
+  adapters.battle->moveBook().evolveMoves(std::nullopt, {});
+  CHECK(adapters.battle->moveBook().moves().learned == learned);
+  CHECK_FALSE(adapters.battle->moveBook().moves().equipped.at(0).has_value());
 }
 
 TEST_CASE("the ending's save finishes the game and gives the registry's last record") {
@@ -739,7 +741,7 @@ TEST_CASE("the partner's moves go in the save and come back") {
   Adapters saving;
   auto saved = sessionWithBattle(packs, saving);
   REQUIRE(saving.battle->finish(*saved, victory()).has_value());
-  REQUIRE(saving.battle->equip(*saved, 2, 2).has_value());
+  REQUIRE(saving.battle->moveBook().equip(*saved, 2, 2).has_value());
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("moves"));
@@ -748,7 +750,7 @@ TEST_CASE("the partner's moves go in the save and come back") {
   auto loaded = sessionWithBattle(packs, loading);
   const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loading.battle->moves() == saving.battle->moves());
+  CHECK(loading.battle->moveBook().moves() == saving.battle->moveBook().moves());
 }
 
 TEST_CASE("learn_all: the partner learns every move its species can learn, once, and saves them") {
@@ -759,33 +761,33 @@ TEST_CASE("learn_all: the partner learns every move its species can learn, once,
   const DigimonTable table = madeUpDigimon();
   const DigimonRow* row = table.find("agum");
   REQUIRE(row != nullptr);
-  CHECK(dwe::session::learnableMoves(*row, saving.battle->catalog()) ==
+  CHECK(dwe::session::learnableMoves(*row, saving.battle->tables().catalog()) ==
         std::vector<std::string>{"punch", "shot", "dynamite_kick", "war_cry", "poison_bite"});
-  const PartnerMoves before = saving.battle->moves();
-  const std::vector<std::string> learned = saving.battle->learnAllMoves(*saved);
+  const PartnerMoves before = saving.battle->moveBook().moves();
+  const std::vector<std::string> learned = saving.battle->moveBook().learnAllMoves(*saved);
   // Each as learnMove teaches it: dynamite_kick brings its pair; what it knew is not new.
   for (const std::string_view move :
        {"punch", "shot", "dynamite_kick", "dynamite_kick_48", "war_cry", "poison_bite"}) {
     CAPTURE(move);
-    CHECK(dwe::session::knows(saving.battle->moves(), move));
+    CHECK(dwe::session::knows(saving.battle->moveBook().moves(), move));
     CHECK(std::ranges::contains(learned, move) != dwe::session::knows(before, move));
   }
-  CHECK_FALSE(dwe::session::knows(saving.battle->moves(), "big_finish"));
-  CHECK(saving.battle->moves().learned.size() == 6);
-  CHECK(saving.battle->moves().equipped == before.equipped);
+  CHECK_FALSE(dwe::session::knows(saving.battle->moveBook().moves(), "big_finish"));
+  CHECK(saving.battle->moveBook().moves().learned.size() == 6);
+  CHECK(saving.battle->moveBook().moves().equipped == before.equipped);
   // Again: nothing new.
-  CHECK(saving.battle->learnAllMoves(*saved).empty());
-  CHECK(saving.battle->moves().learned.size() == 6);
+  CHECK(saving.battle->moveBook().learnAllMoves(*saved).empty());
+  CHECK(saving.battle->moveBook().moves().learned.size() == 6);
   // They can be equipped, and go in the save.
-  REQUIRE(saving.battle->equip(*saved, 1, 8).has_value());
-  REQUIRE(saving.battle->equip(*saved, 2, 3).has_value());
+  REQUIRE(saving.battle->moveBook().equip(*saved, 1, 8).has_value());
+  REQUIRE(saving.battle->moveBook().equip(*saved, 2, 3).has_value());
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   Adapters loading;
   auto loaded = sessionWithBattle(packs, loading);
   const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loading.battle->moves() == saving.battle->moves());
+  CHECK(loading.battle->moveBook().moves() == saving.battle->moveBook().moves());
 }
 
 TEST_CASE("the moves' save form is checked: four places, positions in the list") {
@@ -917,11 +919,11 @@ TEST_CASE("the user's disc, extracted: every boosted pick is a technique its spe
   REQUIRE(section != nullptr);
   const auto rules = dwe::game::battle::readBoostedMoveRules(*section);
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
-  const auto& catalog = extracted->battle->catalog();
+  const auto& catalog = extracted->battle->tables().catalog();
   for (const auto& [species, move] : rules->species) {
     CAPTURE(species);
     CAPTURE(move);
-    CHECK(extracted->battle->boostedMoveOf(species) == move);
+    CHECK(extracted->battle->tables().forms().boostedMoveOf(species) == move);
     const auto ref = catalog.find(move);
     REQUIRE(ref.has_value());
     CHECK(catalog.at(*ref).learnable);
@@ -938,11 +940,11 @@ TEST_CASE(
   }
   const auto started = extracted->session->startNewGame();
   REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  const auto fighter = extracted->battle->partnerCombatant(*extracted->session);
+  const auto fighter = extracted->battle->fighters().partnerCombatant(*extracted->session);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
   // partner_impl.c: initializePartner(3): moves[0] = 0x2E with learnMove(2); the finisher is the
   // list's last.
-  CHECK(extracted->battle->moves().learned == std::vector<std::string>{"spit_fire"});
+  CHECK(extracted->battle->moveBook().moves().learned == std::vector<std::string>{"spit_fire"});
   CHECK(fighter->moves.at(0) == "spit_fire");
   CHECK_FALSE(fighter->moves.at(1).has_value());
   CHECK_FALSE(fighter->moves.at(2).has_value());
@@ -964,12 +966,12 @@ TEST_CASE(
   choice.partner = "gabu";
   const auto started = extracted->session->startNewGame(choice);
   REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  const auto fighter = extracted->battle->partnerCombatant(*extracted->session);
+  const auto fighter = extracted->battle->fighters().partnerCombatant(*extracted->session);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
   // partner_impl.c: initializePartner(0x11): moves[0] = 0x30 with learnMove(0x2B). Measured in the
   // original: moves = [0x30, 0xFF, 0xFF, 0x35], learnedMoves = [0, 0x800] (move 43 only). Position
   // 0 would be a 155-power move against this one's 52.
-  CHECK(extracted->battle->moves().learned == std::vector<std::string>{"sonic_jab"});
+  CHECK(extracted->battle->moveBook().moves().learned == std::vector<std::string>{"sonic_jab"});
   CHECK(fighter->moves.at(0) == "sonic_jab");
   CHECK_FALSE(fighter->moves.at(1).has_value());
   CHECK_FALSE(fighter->moves.at(2).has_value());
@@ -1036,18 +1038,18 @@ TEST_CASE("the rules read again stay where the field and a running battle point 
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const dwe::game::battle::BattleRules* rules = &adapters.battle->rules();
-  const dwe::game::battle::EffectRules* effects = adapters.battle->effectRules();
-  const dwe::game::battle::MoveCatalog* catalog = &adapters.battle->catalog();
+  const dwe::game::battle::BattleRules* rules = &adapters.battle->tables().rules();
+  const dwe::game::battle::EffectRules* effects = adapters.battle->tables().effectRules();
+  const dwe::game::battle::MoveCatalog* catalog = &adapters.battle->tables().catalog();
   REQUIRE(effects != nullptr);
   REQUIRE(session->rules()
               .store()
               .setValue("battle", "damage.partner_dealt_percent", "150")
               .has_value());
   session->tick(0.0);
-  CHECK(&adapters.battle->rules() == rules);
-  CHECK(adapters.battle->effectRules() == effects);
-  CHECK(&adapters.battle->catalog() == catalog);
+  CHECK(&adapters.battle->tables().rules() == rules);
+  CHECK(adapters.battle->tables().effectRules() == effects);
+  CHECK(&adapters.battle->tables().catalog() == catalog);
   CHECK(rules->damage.partnerDealtPercent == 150);
   CHECK(catalog->find("punch").has_value());
 }
@@ -1078,13 +1080,14 @@ TEST_CASE(
     choice.partner = std::string{partner.species};
     const auto started = extracted->session->startNewGame(choice);
     REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-    const std::vector<std::string> learned = extracted->battle->learnAllMoves(*extracted->session);
-    std::vector<std::string> known = extracted->battle->moves().learned;
+    const std::vector<std::string> learned =
+        extracted->battle->moveBook().learnAllMoves(*extracted->session);
+    std::vector<std::string> known = extracted->battle->moveBook().moves().learned;
     std::ranges::sort(known);
     CHECK(known == partner.learned);
     // The starting technique was known already.
     CHECK(learned.size() == partner.learned.size() - 1);
-    CHECK(extracted->battle->learnAllMoves(*extracted->session).empty());
+    CHECK(extracted->battle->moveBook().learnAllMoves(*extracted->session).empty());
   }
 }
 
@@ -1092,7 +1095,7 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  dwe::session::VisitingPartner visitor = adapters.battle->visitorOf(*session);
+  dwe::session::VisitingPartner visitor = adapters.battle->fighters().visitorOf(*session);
   CHECK(visitor.species == "agum");
   CHECK(visitor.stats == session->partner().state().stats.base);
   // Another game's partner: its own stats, HP and moves (one slot past its row stays empty).
@@ -1102,7 +1105,7 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
   visitor.mp = 12;
   visitor.equipped = {2, 40, std::nullopt, FinisherPosition};
   visitor.condition.knownMoves = {"dynamite_kick"};
-  const auto fighter = adapters.battle->visitingCombatant(visitor);
+  const auto fighter = adapters.battle->fighters().visitingCombatant(visitor);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
   CHECK(fighter->stats.maxHp == 2000);
   CHECK(fighter->stats.offense == 333);
@@ -1130,14 +1133,14 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
   CHECK(adapters.inventory->inventory().money() == money + Bits);
   CHECK(aftermath->drops.size() == 1);
   CHECK(aftermath->itemsLost.empty());
-  CHECK(adapters.battle->moves().learned == std::vector<std::string>{"punch"});
+  CHECK(adapters.battle->moveBook().moves().learned == std::vector<std::string>{"punch"});
 }
 
 TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this session's own") {
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  dwe::session::VisitingPartner visitor = adapters.battle->visitorOf(*session);
+  dwe::session::VisitingPartner visitor = adapters.battle->fighters().visitorOf(*session);
   visitor.hp = 900;
   BattleRequest request = duelWithFoe();
   request.visitor = visitor;
@@ -1165,7 +1168,7 @@ TEST_CASE("a friendly duel: the other player's partner is the commanded rival, n
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  dwe::session::VisitingPartner rival = adapters.battle->visitorOf(*session);
+  dwe::session::VisitingPartner rival = adapters.battle->fighters().visitorOf(*session);
   rival.hp = 700;
   rival.condition.discipline = 33;
   BattleRequest request = duelWithFoe();

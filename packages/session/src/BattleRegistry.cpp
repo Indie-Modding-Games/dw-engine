@@ -193,7 +193,7 @@ std::size_t BattleRegistry::registeredCount() const {
 
 core::Result<RegisteredPartner> registeredPartnerOf(const GameSession& session,
                                                     const BattleAdapter& battle) {
-  auto fighter = battle.partnerCombatant(session);
+  auto fighter = battle.fighters().partnerCombatant(session);
   if (!fighter) {
     return std::unexpected{fighter.error()};
   }

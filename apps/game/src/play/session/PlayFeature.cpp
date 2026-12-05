@@ -198,9 +198,10 @@ void wireScreens(PlayParts& parts) {
   const PlayContext& context = parts.core.context;
   session::GameSession& session = *parts.core.game.session;
   parts.scenes.storyProps.setSpecies(parts.core.species.table());
-  parts.scenes.storyProps.setEffectRules(parts.core.game.systems.raising.battle != nullptr
-                                             ? parts.core.game.systems.raising.battle->effectRules()
-                                             : nullptr);
+  parts.scenes.storyProps.setEffectRules(
+      parts.core.game.systems.raising.battle != nullptr
+          ? parts.core.game.systems.raising.battle->tables().effectRules()
+          : nullptr);
   parts.scenes.storyProps.setBossArrival(&parts.scenes.bossArrival);
   parts.scenes.bossArrival.setSound(session.audio().sound());
   parts.venues.cardShopScreen.setSpecies(parts.core.species.table());

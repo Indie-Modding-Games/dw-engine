@@ -172,7 +172,7 @@ void pressFinisher(BattleScreenState& s) {
 
 screens::NameKeys names(const BattleScreenState& s) {
   return {s.desc.species, s.desc.inventory != nullptr ? &s.desc.inventory->items() : nullptr,
-          &s.desc.battle->catalog()};
+          &s.desc.battle->tables().catalog()};
 }
 
 void publish(const BattleScreenState& s) {

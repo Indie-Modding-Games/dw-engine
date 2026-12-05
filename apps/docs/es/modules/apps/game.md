@@ -316,7 +316,7 @@ hace nada y la sección 0x3C se juega como la del original (Whamon en (1465, 290
 ## Técnicas potenciadas
 
 El ajuste `boosted_techniques` (fila «Técnicas potenciadas», «Boosted techniques» en inglés, pestaña Juego, activo por
-defecto, guardado en los ajustes del usuario) llega a `session::BattleAdapter::setBoostedMoves` en `applyPlayOptions`
+defecto, guardado en los ajustes del usuario) llega a `session::BattleFighters::setBoostedMoves` en `applyPlayOptions`
 de `PlaySession`, así que vale desde el siguiente combate. Activo, el compañero pelea con la técnica potenciada de su
 especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)). El Clásico Mejorado lo fija en
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
@@ -326,7 +326,7 @@ apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusS
 
 El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» en inglés, pestaña Juego, valores
 `aggressive`, el de por defecto, `hold`, `distance` y `guard`, guardado en los ajustes del usuario) llega a
-`session::BattleAdapter::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
+`session::BattleFighters::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
 `game::battle::BattleSetup::startStance`: un combate Folder empieza con el compañero en esa postura
 ([Folder](../../architecture/folder-battle.md#la-tira)). Classic no tiene posturas y lo ignora. `BattleScreen` deja
 pasar una postura Folder durante la entrada, que no acepta ninguna otra orden. En el cooperativo el compañero de cada
@@ -1577,7 +1577,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   especie pedida.
 - Los ataques: los de su fila de la tabla de especies. Las copias de enemigo no tienen ninguno en la tabla (pelean con
   los de su mapa): esas aprenden, equipan y pelean con la lista del sustituto (`assets::listsMoves`,
-  `BattleAdapter::partnerRow`), sin cambiar la tabla que leen los enemigos. Una forma cuya primera especialidad no
+  `BattleSpeciesRows::rowOf`), sin cambiar la tabla que leen los enemigos. Una forma cuya primera especialidad no
   enseña ninguno de sus ataques (la evolución no le daría ninguna técnica) aprende y equipa el primero de su lista
   (`Evolution::evolveByCheat`).
 - Los cuidados (`game/partner`, `SpeciesTable::addBorrowed`: hambre, sueño, baño, peso, comida favorita) y la colocación
@@ -1596,7 +1596,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
 - `partner_set("lives <n>")` y `partner_set("lifetime <horas>")`, para llegar a las escenas de muerte: la última
   vida perdida en una batalla y la muerte de vejez.
 - `learn_all("")` (la entrada Técnicas del menú, que luego dice que está hecho): el compañero aprende todas las técnicas
-  que puede aprender su especie actual (`BattleAdapter::learnAllMoves`, `session::learnableMoves`): los ataques de la
+  que puede aprender su especie actual (`BattleMoveBook::learnAllMoves`, `session::learnableMoves`): los ataques de la
   lista de su especie que el catálogo marca como aprendibles (por debajo de 0x3A, como los enseñan `battleMoveLearning`
   y `TRN_tryLearnMove`), así que nunca su final ni una técnica que anima otra especie. Cada una se aprende como la
   enseña `learnMove` (`dynamite_kick` trae su pareja), en la misma lista de aprendidas, así que salen en la lista de
@@ -1726,7 +1726,7 @@ pequeño diablo morado sobre cada monstruo salvaje del campo que aplastaría al 
 La regla (`crushes`, `apps/game/src/danger_alert.hpp`): los PV del salvaje × (ataque + defensa) son al menos 2,5 veces
 los del compañero. Cada lado cuenta lo que usaría su batalla: el salvaje, su registro del mapa (`map/<id>/data.yaml`:
 `hp`, `current_hp` cuando el registro guarda algo, `off`, `def`), como lo lee `game::battle::enemyFromMap`; el
-compañero, sus PV actuales y su ataque y defensa, como los manda a la batalla `session::BattleAdapter::visitorOf`. Las
+compañero, sus PV actuales y su ataque y defensa, como los manda a la batalla `session::BattleFighters::visitorOf`. Las
 marcas se calculan en cada frame, así que siguen los stats y los PV del compañero cuando cambian.
 
 Qué es un monstruo salvaje: uno cuya sección del script del mapa puede llegar a `start_battle` sin las marcas de pelea

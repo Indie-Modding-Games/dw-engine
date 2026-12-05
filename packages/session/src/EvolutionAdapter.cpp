@@ -615,8 +615,9 @@ std::int32_t EvolutionAdapter::masteredMoves() const {
   if (battle_ == nullptr || !evolution_) {
     return 0;
   }
-  return game::evolution::countMasteredMoves(
-      evolution_->rules().requirements, battle_->moves().learned, evolution_->tables().moves());
+  return game::evolution::countMasteredMoves(evolution_->rules().requirements,
+                                             battle_->moveBook().moves().learned,
+                                             evolution_->tables().moves());
 }
 
 std::string EvolutionAdapter::mapIdOf(const GameSession& session) {
@@ -641,7 +642,7 @@ void EvolutionAdapter::apply(GameSession& session, const EvolutionResult& result
   }
   applyStats(session, result);
   if (battle_ != nullptr) {
-    battle_->evolveMoves(result.learnedMove, result.equippedMoves);
+    battle_->moveBook().evolveMoves(result.learnedMove, result.equippedMoves);
   }
   partner.setWeight(result.weight);
   game::partner::EvolutionCounters counters = partner.state().evolution;

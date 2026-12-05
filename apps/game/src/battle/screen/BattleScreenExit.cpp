@@ -148,7 +148,7 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
   }
   const FieldFeature& scene = *s.desc.scene;
   const game::field::Field& field = scene.field();
-  const game::battle::BattleRules& rules = s.desc.battle->rules();
+  const game::battle::BattleRules& rules = s.desc.battle->tables().rules();
   const bool concave = std::ranges::contains(rules.joining.concaveMaps, field.mapId());
   const assets::CollisionCell player = assets::collisionCellAt(field.player().position);
   const assets::CollisionCell partner = assets::collisionCellAt(field.partner().position);
@@ -212,7 +212,7 @@ float walkSpeed(const BattleScreenState& s, std::int32_t npc) {
       return speed;
     }
   }
-  return static_cast<float>(s.desc.battle->rules().timing.walkSpeed *
+  return static_cast<float>(s.desc.battle->tables().rules().timing.walkSpeed *
                             game::battle::FramesPerSecond);
 }
 

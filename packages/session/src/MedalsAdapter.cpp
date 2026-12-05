@@ -178,7 +178,8 @@ void MedalsAdapter::check(GameSession& session) {
   const game::story::MedalFacts facts{
       .knowsMove =
           [this](std::int32_t move) {
-            return desc_.battle != nullptr && desc_.battle->knowsMoveNumber(move).value_or(false);
+            return desc_.battle != nullptr &&
+                   desc_.battle->moveBook().knowsMoveNumber(move).value_or(false);
           },
       .stats = {.hp = base[Stat::Hp],
                 .mp = base[Stat::Mp],

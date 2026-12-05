@@ -92,7 +92,7 @@ std::vector<session::TournamentAdapter::ArenaStage>
 arenasFor(const assets::VirtualFileSystem& files, const ruleset::Ruleset& rules,
           const session::BattleAdapter& battles) {
   std::vector<session::TournamentAdapter::ArenaStage> stages;
-  const auto& versus = battles.rules().versus;
+  const auto& versus = battles.tables().rules().versus;
   if (!versus || versus->arenas.empty()) {
     return stages;
   }
@@ -125,7 +125,7 @@ std::unique_ptr<VersusArena> arenaFor(const assets::VirtualFileSystem& files,
   }
   auto arena = VersusArena::create(VersusArenaDesc{.renderer = renderer,
                                                    .files = &files,
-                                                   .species = battles.digimonTable(),
+                                                   .species = battles.tables().species().table(),
                                                    .audio = audio,
                                                    .arenas = std::move(stages),
                                                    .clock = {},

@@ -62,7 +62,7 @@ screens::ScreenSettings partnerStatusOf(const PartnerMenuDesc& desc) {
   if (!desc.session->playing()) {
     return {};
   }
-  const auto* catalog = desc.battle != nullptr ? &desc.battle->catalog() : nullptr;
+  const auto* catalog = desc.battle != nullptr ? &desc.battle->tables().catalog() : nullptr;
   const screens::NameKeys names{desc.species, &desc.inventory->items(), catalog};
   auto view = screens::partnerStatusViewOf(desc.session->care().partnerView(), names);
   if (desc.species != nullptr) {
@@ -78,12 +78,12 @@ screens::ScreenSettings partnerStatusOf(const PartnerMenuDesc& desc) {
     }
   }
   if (catalog != nullptr) {
-    if (auto partner = desc.battle->partnerCombatant(*desc.session); partner) {
+    if (auto partner = desc.battle->fighters().partnerCombatant(*desc.session); partner) {
       view.techniques = screens::equippedTechniqueViewsOf(*partner, *catalog, names);
       // The fighter carries the ruleset's partner type (a species with no table type).
       view.type = static_cast<std::int32_t>(partner->type);
-      if (const auto* species = desc.battle->partnerRow(partner->species)) {
-        screens::setTechniqueChoices(view, *species, desc.battle->moves(), *catalog,
+      if (const auto* species = desc.battle->tables().species().rowOf(partner->species)) {
+        screens::setTechniqueChoices(view, *species, desc.battle->moveBook().moves(), *catalog,
                                      partner->moveVariants, names);
       }
     }

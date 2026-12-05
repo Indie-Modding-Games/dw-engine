@@ -49,11 +49,11 @@ void learnMove(const GymScreenDesc& desc, session::GymFieldPorts& ports,
   if (row == nullptr) {
     return;
   }
-  const game::battle::MoveCatalog& catalog = desc.battle->catalog();
+  const game::battle::MoveCatalog& catalog = desc.battle->tables().catalog();
   const auto learnable = [&](std::int32_t number) {
     const auto id = moveIdOf(catalog, number);
     return id && std::ranges::contains(row->moves, id) &&
-           !session::knows(desc.battle->moves(), *id);
+           !session::knows(desc.battle->moveBook().moves(), *id);
   };
   const auto move =
       game::gym::trainingMove(learning, row->special, learnable, ports.randomBelow(Hundred));
@@ -64,7 +64,7 @@ void learnMove(const GymScreenDesc& desc, session::GymFieldPorts& ports,
   const screens::NameKeys names{desc.species, nullptr, &catalog};
   // The move's name on the first row and "was mastered!" on the second
   // (TRN_renderMoveLearnedBox).
-  for (const std::string& learned : desc.battle->learnMove(*id)) {
+  for (const std::string& learned : desc.battle->moveBook().learnMove(*id)) {
     notices.push_back({.text = names.move(learned), .row = NoteFirstRow, .move = true});
     notices.push_back({.text = std::string{MasteredText}, .row = NoteSecondRow, .move = true});
   }
