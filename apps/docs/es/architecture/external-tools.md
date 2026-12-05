@@ -27,7 +27,7 @@ con los mismos lectores que usa el juego, así que un paquete que pasa la valida
 - Cada modelo `.glb` con `parseModel` (`packages/engine/assets/src/ModelData.cpp`): nodos, una sola piel, articulaciones y
   pesos de cada vértice (que suman 1 y nombran articulaciones de la piel), imágenes PNG incrustadas y los `extras` de
   cada clip (`readClipExtras`: `ticksPerSecond`, `tickCount`, `loops`, `rootMotionNode`…).
-- Cada `map/<id>/data.yaml` con `parseMapDocument` (`packages/engine/assets/src/MapDocument.cpp`).
+- Cada `map/<id>/data.yaml` con `parseMapDocument` (`packages/engine/assets/src/MapDocumentReader.cpp`).
 - `data/maps.yaml` con `parseMapTable` (`packages/engine/assets/src/MapTable.cpp`).
 - `data/digimon.yaml`, `data/raise.yaml`, `data/moves.yaml` y `data/evolution.yaml` con sus lectores
   (`parseDigimonTable`, `parseRaiseTable`, `parseMoveTable` y `parseEvolutionTable`, en `packages/engine/assets/src/`).
@@ -54,7 +54,7 @@ esquema. Cada fallo sale como un problema con el fichero, el ID del asset y el m
 | IDs de los Digimon | `apps/dwx/src/asset_names.cpp` (`digimonSlug`) | Studio | `SPCA` → `digimon/spca/...` |
 | IDs de los mapas | `apps/dwx/src/asset_names.cpp`, a partir de `MAP_ENTRIES` | Editor | La carpeta del mapa es el primer registro de `MAP_ENTRIES` que nombra el fichero |
 | Modelo `.glb` | `packages/formats/src/model/ModelGltf.cpp` (`writeModelGlb`), [modelos](../formats/models.md) | Studio | Nodos `bone_NN`, una piel rígida, ejes `(x, -y, -z)`, escala 4096 = 1 |
-| Animaciones | `packages/formats/src/model/ModelAnimation.cpp`, [modelos](../formats/models.md#animaciones) | Studio | `anim_NN` con NN el id, un fotograma por tick a 20 por segundo, movimiento raíz en el hueso 0 y `extras` (`id`, `frameCount`, `hasScale`, `ticksPerSecond`, `tickCount`, `endsInLoop`, `rootMotionNode`, `loops`, `textureMoves`, `sounds`). El motor los lee en `packages/engine/assets/src/ModelData.cpp` (`parseModel`, que llama a `readClipExtras`) |
+| Animaciones | `packages/formats/src/model/ModelAnimation.cpp`, [modelos](../formats/models.md#animaciones) | Studio | `anim_NN` con NN el id, un fotograma por tick a 20 por segundo, movimiento raíz en el hueso 0 y `extras` (`id`, `frameCount`, `hasScale`, `ticksPerSecond`, `tickCount`, `endsInLoop`, `rootMotionNode`, `loops`, `textureMoves`, `sounds`). El motor los lee en `packages/engine/assets/src/model/ModelClips.cpp` (`readClipExtras`, al que llega `parseModel`) |
 | Contrato del modelo | `packages/content/schemas/model_contract.schema.json`, `digimon/<slug>/contract.yaml` | Studio | Lo que `dwx validate` exige a un modelo que sustituye al original |
 | Tabla de mapas `data/maps.yaml` | `packages/content/schemas/maps.schema.json`, `packages/engine/assets/src/MapTable.cpp` | Editor | El editor solo la lee, y solo usa `maps[].index` y `maps[].id`; no la escribe. El lector del motor es estricto con las claves: una clave que sobra o que falta hace fallar la tabla |
 | Tablas `data/digimon.yaml`, `data/skeletons.yaml` y `data/items.yaml` | `packages/content/schemas/digimon.schema.json`, `skeletons.schema.json`, `items.schema.json` | Editor | El editor las lee |

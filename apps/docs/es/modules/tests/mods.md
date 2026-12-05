@@ -28,7 +28,7 @@ Los dos ficheros binarios los escribe [`make_example_mod.py`](https://github.com
 - `model.glb`: un tetraedro de 4 vértices sobre un solo hueso (`bone_00`), en las unidades y ejes de los modelos de
   `dwx` (Y hacia abajo), con una textura PNG de 8x8 incrustada. Tiene las animaciones `anim_00` a `anim_04` que el
   campo pide a un compañero, cada una un balanceo de 2 ticks a 20 ticks por segundo que acaba en un bucle (los
-  `extras` que lee `packages/engine/assets/src/ModelData.cpp`). Cumple `contract.yaml` (un hueso raíz y esas animaciones).
+  `extras` que lee `packages/engine/assets/src/model/ModelClips.cpp`). Cumple `contract.yaml` (un hueso raíz y esas animaciones).
 
 Para cambiarlos basta con otro PNG o glTF que cumpla lo mismo; `dwx validate --with <base> --with packages/content/packs/game
 packages/testing/mods/example_mod` dice si el paquete sigue valiendo.
@@ -38,7 +38,7 @@ packages/testing/mods/example_mod` dice si el paquete sigue valiendo.
 - `packages/session/tests/example_mod_tests.cpp`: las tablas componen, el campo entra en el mapa nuevo por un warp de un
   mapa original y sale por el suyo, una partida nueva empieza con el Digimon nuevo de compañero y los textos nombran
   lo nuevo en los dos idiomas. Con `DWE_CONTENT`, lo mismo sobre la base extraída con todos los sistemas del juego.
-- `apps/dwx/tests/validate_tests.cpp`: con `DWE_CONTENT`, `dwx validate` del mod sobre la base y el paquete `game`.
+- `apps/dwx/tests/ValidateGamePackTests.cpp`: con `DWE_CONTENT`, `dwx validate` del mod sobre la base y el paquete `game`.
 - `packages/testing/autotest/route-mod-map.yaml`: el juego con `--mods packages/testing/mods/example_mod` empieza en el mapa nuevo y sale a
   File City ([prueba vertical](../../guides/vertical-slice.md)).
 

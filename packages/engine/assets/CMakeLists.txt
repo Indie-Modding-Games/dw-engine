@@ -32,6 +32,11 @@ dwe_add_module(assets
         src/AssetsImage.cpp
         src/AssetsModel.cpp
         src/ModelData.cpp
+        src/model/GltfFields.cpp
+        src/model/ModelReader.cpp
+        src/model/ModelMaterials.cpp
+        src/model/ModelPrimitives.cpp
+        src/model/ModelClips.cpp
         src/AssetsMediaHeaders.cpp
         src/AssetsContentCheck.cpp
         src/TextTable.cpp
