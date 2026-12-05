@@ -173,9 +173,9 @@ confirming; in a choice, a click outside the options does nothing (Enter or the 
 
 These are not rules of the original but nets against runaway scripts, far above what the disc asks for:
 
-- **Call depth in a jump:** 256 (`StoryRunner::MaxLinkDepth`), adding up the sections that wait under
+- **Call depth in a jump:** 256 (`MaxLinkDepth`), adding up the sections that wait under
   a jump. The original's stack has 8 frames (`pushScriptStack`), but it is a limit of its memory, not of the game.
-- **Resumes per frame:** 1024 (`StoryRunner::MaxResumesPerFrame`). The original has no limit; this only
+- **Resumes per frame:** 1024 (`MaxResumesPerFrame`). The original has no limit; this only
   stops a section that never waits from hanging the game.
 - **A battle that cannot start:** `start_battle` (`tamer.c: startBattle`) always starts in the original; when the
   port cannot build the battle (a content error), `BattleOutcome::NotStarted` logs the error and the story takes it as

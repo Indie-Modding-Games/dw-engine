@@ -151,7 +151,7 @@ core::Result<void> TournamentAdapter::readRules(const ruleset::Ruleset& rules) {
 core::Result<std::pair<std::uint16_t, core::YamlNode>> TournamentAdapter::mapListing() const {
   const game::story::StoryRunner* runner = desc_.story != nullptr ? desc_.story->runner() : nullptr;
   const std::optional<std::uint16_t> script =
-      runner != nullptr ? runner->mapScript() : std::nullopt;
+      runner != nullptr ? runner->map().script() : std::nullopt;
   if (!script) {
     return core::fail("no map script is active");
   }
@@ -557,7 +557,7 @@ void TournamentAdapter::tick(GameSession& session, const ruleset::ClockAdvance& 
     return;
   }
   if (reminder.kind != Kind::Dropped) {
-    const game::story::SectionRef section{.script = game::story::StoryRunner::MapHeadScript,
+    const game::story::SectionRef section{.script = game::story::MapHeadScript,
                                           .section = static_cast<std::uint16_t>(reminder.section)};
     if (desc_.story->request(section, game::story::StartTiming::NextFrame) !=
         game::story::RequestOutcome::Accepted) {

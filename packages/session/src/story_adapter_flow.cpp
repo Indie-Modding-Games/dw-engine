@@ -132,7 +132,7 @@ void StoryAdapter::runCellSections(std::span<const std::int32_t> sections,
 }
 
 bool StoryAdapter::scriptsMap(std::int32_t map) const {
-  return runner_ && runner_->scriptsMap(map);
+  return runner_ && runner_->map().scriptsMap(map);
 }
 
 } // namespace dwe::session

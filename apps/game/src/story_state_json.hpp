@@ -36,7 +36,7 @@ struct StoryStateView {
   // sections running now, the first requested first, with the lines of code they stand at.
   bool busy = false;
   std::optional<std::uint16_t> mapScript;
-  std::vector<game::story::StoryRunner::RunningSectionLines> sections;
+  std::vector<game::story::RunningSectionLines> sections;
   // The story lock's stage (session::StoryLock), empty when none.
   std::string stage;
   // None while no map is shown.

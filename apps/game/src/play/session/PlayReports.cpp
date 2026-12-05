@@ -155,7 +155,7 @@ BugReportState PlayReports::reportState() const {
   session::StoryAdapter* story = parts_.core.game.systems.story;
   state.scriptRunning = story != nullptr && story->scriptRunning();
   if (story != nullptr && story->runner() != nullptr) {
-    for (const game::story::SectionRef& section : story->runner()->runningSections()) {
+    for (const game::story::SectionRef& section : story->runner()->sections().running()) {
       state.scriptSections.push_back(
           std::format("script {} section {}", section.script, section.section));
     }

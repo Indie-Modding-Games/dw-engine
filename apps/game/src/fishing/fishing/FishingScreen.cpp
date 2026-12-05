@@ -73,9 +73,9 @@ void askSeaSerpentScene(session::StoryAdapter* story, std::int32_t section) {
     core::logInfo("{}", messages::SeaSerpentScene);
     return;
   }
-  const auto outcome = story->request({.script = game::story::StoryRunner::MapHeadScript,
-                                       .section = static_cast<std::uint16_t>(section)},
-                                      game::story::StartTiming::NextFrame);
+  const auto outcome = story->request(
+      {.script = game::story::MapHeadScript, .section = static_cast<std::uint16_t>(section)},
+      game::story::StartTiming::NextFrame);
   core::logDebug("[port:fishing] triggerSeadramonCutscene (script_common.c:3057): section {} of "
                  "the map-head script {}",
                  section,

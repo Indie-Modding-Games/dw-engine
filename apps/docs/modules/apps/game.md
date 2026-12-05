@@ -1685,7 +1685,7 @@ settings (key `minimap_enemies`). Off, the minimap stays as before: only the pla
 What an enemy is: the original marks no character on the map as wild. A character fights because its
 section of the map's script (the one with its script id that runs when touched or spoken to) reaches the command to start a
 battle, which fights whoever was spoken to. `fightingSections` (`apps/game/src/minimap_enemies.hpp`) walks the listing
-of the active script (`script/dg/<n>`, the one `StoryRunner::mapScript()` gives) from the start of each section following
+of the active script (`script/dg/<n>`, the one `StoryRunner::map().script()` gives) from the start of each section following
 jumps, conditions, choices, `switch` and calls, and the section fights if it reaches `start_battle`. The following
 mode will not do: many wild ones only turn toward the player and some that chase only talk (across all
 maps: mode 2, 102 that fight and 73 that do not; mode 12, 352 and 89). `MinimapEnemyFinder` reads the listing once per script.
@@ -2327,7 +2327,7 @@ in 10, MetalMamemon 1 in 8 in their town spots) or common characters (Otamamon 1
 **The improvement.** The rolls are data: the `roaming_rares` list of the ruleset's story section
 (`rules/original/story.yaml`, schema `ruleset_story`), each `{script, section, variable, highest, hits_at_most}`, so a
 mod lists its own. `StoryOrders::storeRandom` asks a `StoryRollPort` at each roll; the adapter's answers only when a
-step other than `original` is chosen, the running section (`StoryRunner::runningSections`, the last one) is listed and
+step other than `original` is chosen, the running section (`StoryRunner::sections().running()`, the last one) is listed and
 the variable and highest match. Then `game::story::tunedRollValue` turns the same single draw into the value: a hit
 (0 to `hits_at_most`) for the lowest `percent * 32768 / 100` draws, a miss (above it, up to 99) for the rest, spread
 evenly. Only the chance changes: the section's own conditions (the joined trigger, the time of day) still decide, and

@@ -247,10 +247,9 @@ void PlayPresenter::showItemEffects() {
   // item.c: handleChips: the auto pilot chip calls its map-head section if no script runs; the
   // story drops the request otherwise, and the chip is gone either way.
   if (const auto section = parts_.core.game.systems.inventory->takeScriptSection(); section) {
-    const auto outcome =
-        parts_.core.game.systems.story->request({.script = game::story::StoryRunner::MapHeadScript,
-                                                 .section = static_cast<std::uint16_t>(*section)},
-                                                game::story::StartTiming::NextFrame);
+    const auto outcome = parts_.core.game.systems.story->request(
+        {.script = game::story::MapHeadScript, .section = static_cast<std::uint16_t>(*section)},
+        game::story::StartTiming::NextFrame);
     core::logDebug("[port:items] handleChips (item.c:2260): section {} of the map-head script {}",
                    *section,
                    outcome == game::story::RequestOutcome::Accepted ? "asked for" : "dropped");
