@@ -31,6 +31,7 @@ dwe_add_module(script
         src/print_to_log.cpp
         src/script_assets.cpp
         src/ScriptCoroutine.cpp
+        src/ScriptLuaStack.cpp
         src/ScriptVm.cpp
         src/string_patterns.cpp
         src/text_bindings.cpp

@@ -1,10 +1,10 @@
 #include <CoreMessage.hpp>
 #include <ScriptEngineCode.hpp>
 
-#include <algorithm>
 #include <string_view>
 
 #include "messages.hpp"
+#include "script_assets.hpp"
 
 namespace dwe::script {
 namespace {
@@ -17,14 +17,7 @@ core::Result<void> checkEngineCode(const assets::VirtualFileSystem& files,
   if (source == nullptr) {
     return core::fail(core::formatMessage(messages::NoCodeAsset, id.str()));
   }
-  const auto pack =
-      std::ranges::find(files.packs(), source->packId,
-                        [](const assets::MountedPack& mounted) { return mounted.manifest.id; });
-  // A pack the stack does not list is no engine pack.
-  const assets::PackOrigin origin =
-      pack != files.packs().end() ? pack->origin : assets::PackOrigin::Mod;
-  const assets::Layer layer =
-      pack != files.packs().end() ? pack->manifest.layer : assets::Layer::User;
+  const auto [layer, origin] = detail::packPlaceOf(files, *source);
   if (!isEngineCode(origin, layer)) {
     return core::fail(core::formatMessage(message, id.str(), source->packId,
                                           assets::originName(origin), assets::layerName(layer)));

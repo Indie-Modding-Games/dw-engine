@@ -43,14 +43,12 @@ core::Result<ModEnvironment> ModEnvironment::forPack(ScriptVm& vm,
 core::Result<void> ModEnvironment::runPackScript(ScriptVm& vm,
                                                  const assets::VirtualFileSystem& files,
                                                  const assets::AssetId& id) {
-  const assets::AssetSource* source = files.resolve(id);
-  if (source == nullptr) {
-    return core::fail(core::formatMessage(messages::NoScriptAsset, id.str()));
+  auto source = detail::resolveScript(files, id);
+  if (!source) {
+    return std::unexpected{source.error()};
   }
-  const auto pack =
-      std::ranges::find(files.packs(), source->packId,
-                        [](const assets::MountedPack& mounted) { return mounted.manifest.id; });
-  if (pack == files.packs().end()) {
+  const assets::MountedPack* pack = detail::mountedPackOf(files, **source);
+  if (pack == nullptr) {
     return core::fail(core::formatMessage(messages::NoScriptAsset, id.str()));
   }
   auto environment = forPack(vm, pack->manifest);
