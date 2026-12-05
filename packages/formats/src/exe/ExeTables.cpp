@@ -49,7 +49,7 @@ core::Result<std::vector<DigimonPara>> readDigimonData(const MemoryImage& image,
 }
 
 core::Result<std::vector<std::vector<SkeletonBone>>>
-readDigimonSkeletons(const MemoryImage& image, const ExecutableLayout& layout,
+readDigimonSkeletons(const MemoryImage& image, const ExeSpeciesLayout& layout,
                      const std::vector<DigimonPara>& digimonData) {
   auto pointers = readScalars<std::uint32_t>(image, layout.digimonSkeletons, "DIGIMON_SKELETONS");
   if (!pointers) {
@@ -83,7 +83,7 @@ readDigimonSkeletons(const MemoryImage& image, const ExecutableLayout& layout,
 }
 
 core::Result<std::vector<Move>> readMoveData(const MemoryImage& image,
-                                             const ExecutableLayout& layout) {
+                                             const ExeMoveLayout& layout) {
   return readRecords<Move>(image, layout.moveData, "MOVE_DATA", 16, [](ByteCursor& c) {
     return Move{.distance = c.i32(),
                 .power = c.i16(),
@@ -117,7 +117,7 @@ core::Result<std::vector<Item>> readItemPara(const MemoryImage& image,
 }
 
 core::Result<std::vector<EvoRequirements>>
-readEvolutionRequirements(const MemoryImage& image, const ExecutableLayout& layout) {
+readEvolutionRequirements(const MemoryImage& image, const ExeEvolutionLayout& layout) {
   return readRecords<EvoRequirements>(image, layout.evolutionRequirements, "EVOLUTION_REQS", 28,
                                       [](ByteCursor& c) {
                                         return EvoRequirements{.digimon = c.i16(),
@@ -138,7 +138,7 @@ readEvolutionRequirements(const MemoryImage& image, const ExecutableLayout& layo
 }
 
 core::Result<std::vector<EvoStatsGains>> readEvolutionStatsGains(const MemoryImage& image,
-                                                                 const ExecutableLayout& layout) {
+                                                                 const ExeEvolutionLayout& layout) {
   return readRecords<EvoStatsGains>(image, layout.evolutionStatsGains, "EVOLUTION_STATS_GAINS", 14,
                                     [](ByteCursor& c) {
                                       return EvoStatsGains{.hp = c.i16(),
@@ -152,7 +152,7 @@ core::Result<std::vector<EvoStatsGains>> readEvolutionStatsGains(const MemoryIma
 }
 
 core::Result<std::vector<EvolutionPath>> readEvolutionPaths(const MemoryImage& image,
-                                                            const ExecutableLayout& layout) {
+                                                            const ExeEvolutionLayout& layout) {
   return readRecords<EvolutionPath>(image, layout.evolutionPaths, "EVOLUTION_PATHS", 11,
                                     [](ByteCursor& c) {
                                       EvolutionPath path;
@@ -162,8 +162,8 @@ core::Result<std::vector<EvolutionPath>> readEvolutionPaths(const MemoryImage& i
                                     });
 }
 
-core::Result<std::vector<EvolutionChartEntry>> readEvolutionChart(const MemoryImage& image,
-                                                                  const ExecutableLayout& layout) {
+core::Result<std::vector<EvolutionChartEntry>>
+readEvolutionChart(const MemoryImage& image, const ExeEvolutionLayout& layout) {
   auto entries = readRecords<EvolutionChartEntry>(
       image, layout.evolutionChart, "EVO_CHART_BOXES", 8, [](ByteCursor& c) {
         EvolutionChartEntry entry{
@@ -182,7 +182,7 @@ core::Result<std::vector<EvolutionChartEntry>> readEvolutionChart(const MemoryIm
 }
 
 core::Result<EvolutionChartDetail> readChartDetail(const MemoryImage& image,
-                                                   const ExecutableLayout& layout) {
+                                                   const ExeEvolutionLayout& layout) {
   constexpr std::size_t DetailBytes = 564;
   auto bytes = image.bytesAt(layout.evolutionChartDetail.address, DetailBytes);
   if (!bytes)
@@ -218,7 +218,7 @@ core::Result<EvolutionChartDetail> readChartDetail(const MemoryImage& image,
 }
 
 core::Result<std::vector<RaiseData>> readRaiseData(const MemoryImage& image,
-                                                   const ExecutableLayout& layout) {
+                                                   const ExeEvolutionLayout& layout) {
   return readRecords<RaiseData>(image, layout.raiseData, "RAISE_DATA", 28, [](ByteCursor& c) {
     RaiseData raise;
     raise.hungerTimes = readArray<std::int8_t, 8>([&] { return c.i8(); });
@@ -242,14 +242,14 @@ core::Result<std::vector<RaiseData>> readRaiseData(const MemoryImage& image,
 }
 
 core::Result<std::vector<CardData>> readCardData(const MemoryImage& image,
-                                                 const ExecutableLayout& layout) {
+                                                 const ExeCardLayout& layout) {
   return readRecords<CardData>(image, layout.cardData, "CARD_DATA", 4, [](ByteCursor& c) {
     return CardData{.digimonId = c.u8(), .spriteId = c.u8(), .meritValue = c.i16()};
   });
 }
 
 core::Result<std::vector<MapEntry>> readMapEntries(const MemoryImage& image,
-                                                   const ExecutableLayout& layout) {
+                                                   const ExeWorldLayout& layout) {
   return readRecords<MapEntry>(image, layout.mapEntries, "MAP_ENTRIES", 16, [](ByteCursor& c) {
     MapEntry entry;
     entry.filename = readFixedString(c, 10);
@@ -264,7 +264,7 @@ core::Result<std::vector<MapEntry>> readMapEntries(const MemoryImage& image,
 }
 
 core::Result<std::vector<DoorMapData>> readDoorMapData(const MemoryImage& image,
-                                                       const ExecutableLayout& layout) {
+                                                       const ExeWorldLayout& layout) {
   return readRecords<DoorMapData>(image, layout.doorMapData, "DOOR_MAPDATA", 54, [](ByteCursor& c) {
     DoorMapData door;
     door.modelId = readArray<std::int8_t, 6>([&] { return c.i8(); });
@@ -278,14 +278,14 @@ core::Result<std::vector<DoorMapData>> readDoorMapData(const MemoryImage& image,
 }
 
 core::Result<std::vector<ToiletData>> readToiletData(const MemoryImage& image,
-                                                     const ExecutableLayout& layout) {
+                                                     const ExeWorldLayout& layout) {
   return readRecords<ToiletData>(image, layout.toiletData, "TOILET_DATA", 8, [](ByteCursor& c) {
     return ToiletData{.posX1 = c.i16(), .posY1 = c.i16(), .posX2 = c.i16(), .posY2 = c.i16()};
   });
 }
 
 core::Result<std::vector<TransportTarget>> readTransportTargets(const MemoryImage& image,
-                                                                const ExecutableLayout& layout) {
+                                                                const ExeWorldLayout& layout) {
   return readRecords<TransportTarget>(
       image, layout.transportTargets, "BIRDRA_TRANSPORT_TARGETS", 8, [](ByteCursor& c) {
         return TransportTarget{
@@ -293,8 +293,8 @@ core::Result<std::vector<TransportTarget>> readTransportTargets(const MemoryImag
       });
 }
 
-core::Result<std::vector<MapLightUpdateData>>
-readMapLightUpdateData(const MemoryImage& image, const ExecutableLayout& layout) {
+core::Result<std::vector<MapLightUpdateData>> readMapLightUpdateData(const MemoryImage& image,
+                                                                     const ExeWorldLayout& layout) {
   return readRecords<MapLightUpdateData>(image, layout.mapLightUpdateData, "MAP_LIGHT_UPDATE_DATA",
                                          8, [](ByteCursor& c) {
                                            return MapLightUpdateData{.mapId = c.u8(),
@@ -306,14 +306,14 @@ readMapLightUpdateData(const MemoryImage& image, const ExecutableLayout& layout)
 }
 
 core::Result<std::vector<MapSoundPara>> readMapSoundPara(const MemoryImage& image,
-                                                         const ExecutableLayout& layout) {
+                                                         const ExeMusicLayout& layout) {
   return readRecords<MapSoundPara>(
       image, layout.mapSoundPara, "MAP_SOUND_PARA", 4,
       [](ByteCursor& c) { return MapSoundPara{.sectorId = c.u16(), .sectorCount = c.u16()}; });
 }
 
 core::Result<std::vector<JukeboxTrack>> readJukeboxTracks(const MemoryImage& image,
-                                                          const ExecutableLayout& layout) {
+                                                          const ExeMusicLayout& layout) {
   return readRecords<JukeboxTrack>(
       image, layout.jukeboxTracks, "MAIN_D_801303B8", 2,
       [](ByteCursor& c) { return JukeboxTrack{.font = c.u8(), .track = c.u8()}; });

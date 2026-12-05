@@ -23,7 +23,7 @@ constexpr std::int16_t LoopContinuously = 1;
 
 using EnvelopeCache = std::map<std::pair<std::uint16_t, std::uint16_t>, VolumeEnvelope>;
 
-const VolumeEnvelope& envelopeOf(EnvelopeCache& cache, const ToneAttributes& tone) {
+const VolumeEnvelope& envelopeOf(EnvelopeCache& cache, const ToneModulation& tone) {
   const auto key = std::pair{tone.adsr1, tone.adsr2};
   auto found = cache.find(key);
   if (found == cache.end()) {
@@ -32,7 +32,7 @@ const VolumeEnvelope& envelopeOf(EnvelopeCache& cache, const ToneAttributes& ton
   return found->second;
 }
 
-Sf2Zone zoneOf(const Vab& vab, std::size_t program, const ToneAttributes& tone,
+Sf2Zone zoneOf(const Vab& vab, std::size_t program, const TonePlayback& tone,
                const VolumeEnvelope& envelope, const DecodedSample& sample,
                std::size_t sampleIndex) {
   const auto& programAttributes = vab.programs[program];

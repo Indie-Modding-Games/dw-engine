@@ -95,7 +95,7 @@ void readSwitchValues(const MemoryImage& image, const ConstantSwitch& code, std:
 } // namespace
 
 core::Result<std::vector<ItemEffectCode>> readItemEffects(const MemoryImage& image,
-                                                          const ExecutableLayout& layout) {
+                                                          const ExeItemLayout& layout) {
   auto pointers =
       readTable<std::uint32_t>(image, layout.itemFunctions, ItemFunctionsName, PointerSize);
   if (!pointers) {

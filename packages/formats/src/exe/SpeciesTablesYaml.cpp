@@ -20,7 +20,7 @@ using yaml::quoted;
 
 } // namespace
 
-YamlNode digimonDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode digimonDocument(const ExeSpeciesTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.digimonData.size(); ++i) {
     const DigimonPara& para = tables.digimonData[i];
@@ -68,7 +68,7 @@ YamlNode digimonDocument(const ExecutableTables& tables, TableReferences& refs) 
   root.set("digimon", std::move(list));
   return root;
 }
-YamlNode skeletonsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode skeletonsDocument(const ExeSpeciesTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.digimonSkeletons.size() && i < refs.ids().digimon.size();
        ++i) {
@@ -89,7 +89,7 @@ YamlNode skeletonsDocument(const ExecutableTables& tables, TableReferences& refs
   root.set("skeletons", std::move(list));
   return root;
 }
-YamlNode movesDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode movesDocument(const ExeMoveTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.moveData.size(); ++i) {
     const Move& move = tables.moveData[i];

@@ -17,7 +17,7 @@ constexpr double ChipRate = 44100.0;
 
 std::map<std::size_t, formats::audio::ToneAttributes>
 firstToneOfEachSample(const formats::audio::Vab& vab);
-std::uint32_t playbackRate(const formats::audio::ToneAttributes& tone);
+std::uint32_t playbackRate(const formats::audio::TonePlayback& tone);
 core::YamlNode vabNode(const formats::audio::Vab& vab);
 core::YamlNode programsNode(const formats::audio::Vab& vab);
 core::YamlNode notInSoundFontNode(const formats::audio::Vab& vab);

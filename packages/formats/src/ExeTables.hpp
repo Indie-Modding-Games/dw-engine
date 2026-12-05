@@ -338,37 +338,36 @@ core::Result<std::vector<DigimonPara>> readDigimonData(const MemoryImage& image,
 
 // Reads the bone list of each Digimon type; DIGIMON_DATA gives how many bones each list has.
 core::Result<std::vector<std::vector<SkeletonBone>>>
-readDigimonSkeletons(const MemoryImage& image, const ExecutableLayout& layout,
+readDigimonSkeletons(const MemoryImage& image, const ExeSpeciesLayout& layout,
                      const std::vector<DigimonPara>& digimonData);
 
-core::Result<std::vector<Move>> readMoveData(const MemoryImage& image,
-                                             const ExecutableLayout& layout);
+core::Result<std::vector<Move>> readMoveData(const MemoryImage& image, const ExeMoveLayout& layout);
 core::Result<std::vector<Item>> readItemPara(const MemoryImage& image,
                                              const ExecutableLayout& layout);
 core::Result<std::vector<EvoRequirements>>
-readEvolutionRequirements(const MemoryImage& image, const ExecutableLayout& layout);
+readEvolutionRequirements(const MemoryImage& image, const ExeEvolutionLayout& layout);
 core::Result<std::vector<EvoStatsGains>> readEvolutionStatsGains(const MemoryImage& image,
-                                                                 const ExecutableLayout& layout);
+                                                                 const ExeEvolutionLayout& layout);
 core::Result<std::vector<EvolutionPath>> readEvolutionPaths(const MemoryImage& image,
-                                                            const ExecutableLayout& layout);
+                                                            const ExeEvolutionLayout& layout);
 core::Result<std::vector<RaiseData>> readRaiseData(const MemoryImage& image,
-                                                   const ExecutableLayout& layout);
+                                                   const ExeEvolutionLayout& layout);
 core::Result<std::vector<EvolutionChartEntry>> readEvolutionChart(const MemoryImage& image,
-                                                                  const ExecutableLayout& layout);
+                                                                  const ExeEvolutionLayout& layout);
 core::Result<std::vector<CardData>> readCardData(const MemoryImage& image,
-                                                 const ExecutableLayout& layout);
+                                                 const ExeCardLayout& layout);
 core::Result<std::vector<MapEntry>> readMapEntries(const MemoryImage& image,
-                                                   const ExecutableLayout& layout);
+                                                   const ExeWorldLayout& layout);
 core::Result<std::vector<DoorMapData>> readDoorMapData(const MemoryImage& image,
-                                                       const ExecutableLayout& layout);
+                                                       const ExeWorldLayout& layout);
 core::Result<std::vector<ToiletData>> readToiletData(const MemoryImage& image,
-                                                     const ExecutableLayout& layout);
-core::Result<std::vector<MapLightUpdateData>>
-readMapLightUpdateData(const MemoryImage& image, const ExecutableLayout& layout);
+                                                     const ExeWorldLayout& layout);
+core::Result<std::vector<MapLightUpdateData>> readMapLightUpdateData(const MemoryImage& image,
+                                                                     const ExeWorldLayout& layout);
 core::Result<std::vector<MapSoundPara>> readMapSoundPara(const MemoryImage& image,
-                                                         const ExecutableLayout& layout);
+                                                         const ExeMusicLayout& layout);
 core::Result<std::vector<JukeboxTrack>> readJukeboxTracks(const MemoryImage& image,
-                                                          const ExecutableLayout& layout);
+                                                          const ExeMusicLayout& layout);
 
 // Reads every table of the layout. Fails on the first table that is not located or does not fit in
 // the image.

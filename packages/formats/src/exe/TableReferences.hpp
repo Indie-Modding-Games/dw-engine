@@ -70,20 +70,20 @@ private:
 };
 
 // The documents, each from its group of tables.
-core::YamlNode digimonDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode skeletonsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode movesDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode itemsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode itemEffectsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode cardsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode shopsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode evolutionDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode evolutionChartDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode chartDetailDocument(const ExecutableTables& tables);
-core::YamlNode raiseDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode tournamentsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode medalsDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode musicDocument(const ExecutableTables& tables, TableReferences& refs);
-core::YamlNode mapsDocument(const ExecutableTables& tables, TableReferences& refs);
+core::YamlNode digimonDocument(const ExeSpeciesTables& tables, TableReferences& refs);
+core::YamlNode skeletonsDocument(const ExeSpeciesTables& tables, TableReferences& refs);
+core::YamlNode movesDocument(const ExeMoveTables& tables, TableReferences& refs);
+core::YamlNode itemsDocument(const ExeItemTables& tables, TableReferences& refs);
+core::YamlNode itemEffectsDocument(const ExeItemTables& tables, TableReferences& refs);
+core::YamlNode cardsDocument(const ExeCardTables& tables, TableReferences& refs);
+core::YamlNode shopsDocument(const ExeWorldTables& tables, TableReferences& refs);
+core::YamlNode evolutionDocument(const ExeEvolutionTables& tables, TableReferences& refs);
+core::YamlNode evolutionChartDocument(const ExeEvolutionTables& tables, TableReferences& refs);
+core::YamlNode chartDetailDocument(const ExeEvolutionTables& tables);
+core::YamlNode raiseDocument(const ExeEvolutionTables& tables, TableReferences& refs);
+core::YamlNode tournamentsDocument(const ExeTournamentTables& tables, TableReferences& refs);
+core::YamlNode medalsDocument(const ExeTournamentTables& tables, TableReferences& refs);
+core::YamlNode musicDocument(const ExeMusicTables& tables, TableReferences& refs);
+core::YamlNode mapsDocument(const ExeWorldTables& tables, TableReferences& refs);
 
 } // namespace dwe::formats::exe

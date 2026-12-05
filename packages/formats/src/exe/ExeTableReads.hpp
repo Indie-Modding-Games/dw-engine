@@ -125,8 +125,8 @@ namespace dwe::formats::exe {
 
 // The Chart detail's line, colour, sprite and inset records.
 core::Result<EvolutionChartDetail> readChartDetail(const MemoryImage& image,
-                                                   const ExecutableLayout& layout);
+                                                   const ExeEvolutionLayout& layout);
 core::Result<std::vector<TransportTarget>> readTransportTargets(const MemoryImage& image,
-                                                                const ExecutableLayout& layout);
+                                                                const ExeWorldLayout& layout);
 
 } // namespace dwe::formats::exe

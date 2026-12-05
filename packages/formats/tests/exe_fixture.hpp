@@ -115,7 +115,7 @@ struct ExecutableFixture {
 
 // Builds an executable where every table of the layout has two or three made-up records.
 // The species: their records, file names and skeletons.
-inline void placeSpecies(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeSpecies(ImageBuilder& image, exe::ExeSpeciesLayout& layout) {
   // Three of them: 20-byte name, then the 0x20 bytes of DigimonPara.
   layout.digimonData = {.address = image.place(156), .count = 3};
   const std::array<std::string_view, 3> names = {"Testmon", "Testmon", "Other mon"};
@@ -149,7 +149,7 @@ inline void placeSpecies(ImageBuilder& image, exe::ExecutableLayout& layout) {
 }
 
 // The moves, their names and learn chances.
-inline void placeMoves(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeMoves(ImageBuilder& image, exe::ExeMoveLayout& layout) {
   layout.moveData = {.address = image.place(32), .count = 2};
   image.u32(layout.moveData.address, 1000);
   image.i16(layout.moveData.address + 4, 120);
@@ -163,7 +163,7 @@ inline void placeMoves(ImageBuilder& image, exe::ExecutableLayout& layout) {
 }
 
 // The items, their descriptions and icon palettes.
-inline void placeItems(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeItems(ImageBuilder& image, exe::ExeItemLayout& layout) {
   layout.itemPara = {.address = image.place(64), .count = 2};
   image.bytes(layout.itemPara.address, "Meat");
   image.bytes(layout.itemPara.address + 32, "Odd\x82\xA0\\");
@@ -177,7 +177,7 @@ inline void placeItems(ImageBuilder& image, exe::ExecutableLayout& layout) {
 }
 
 // The evolution requirements, stat gains and paths.
-inline void placeEvolution(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeEvolution(ImageBuilder& image, exe::ExeEvolutionLayout& layout) {
   layout.evolutionRequirements = {.address = image.place(56), .count = 2};
   image.i16(layout.evolutionRequirements.address, -1);
   image.i16(layout.evolutionRequirements.address + 28, 2);
@@ -194,7 +194,7 @@ inline void placeEvolution(ImageBuilder& image, exe::ExecutableLayout& layout) {
 }
 
 // The raise data.
-inline void placeRaise(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeRaise(ImageBuilder& image, exe::ExeEvolutionLayout& layout) {
   layout.raiseData = {.address = image.place(28), .count = 1};
   image.u8(layout.raiseData.address, 6);
   image.u8(layout.raiseData.address + 0xA, 9);     // energyUsage
@@ -204,7 +204,7 @@ inline void placeRaise(ImageBuilder& image, exe::ExecutableLayout& layout) {
 }
 
 // The cards, their prices and icon palettes.
-inline void placeCards(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeCards(ImageBuilder& image, exe::ExeCardLayout& layout) {
   layout.cardData = {.address = image.place(8), .count = 2};
   image.u8(layout.cardData.address, 2);
   image.i16(layout.cardData.address + 2, 300);
@@ -239,7 +239,7 @@ inline void placeTournamentsAndShops(ImageBuilder& image, exe::ExecutableLayout&
 }
 
 // The maps, doors, toilets and light updates.
-inline void placeMaps(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeMaps(ImageBuilder& image, exe::ExeWorldLayout& layout) {
   layout.mapEntries = {.address = image.place(32), .count = 2};
   image.bytes(layout.mapEntries.address, "START");
   image.u8(layout.mapEntries.address + 0xA, 1);
@@ -285,7 +285,7 @@ inline void placeSoundsAndTransports(ImageBuilder& image, exe::ExecutableLayout&
 
 // The item code: item 0 is food, item 1 heals HP; the HP handler's code is never run, so any
 // address names it.
-inline void placeItemCode(ImageBuilder& image, exe::ExecutableLayout& layout) {
+inline void placeItemCode(ImageBuilder& image, exe::ExeItemLayout& layout) {
   using namespace mips;
   const std::array foodCode{li(V0, 0), bne(A0, Zero, 2), Nop, li(V0, 12), jr(Ra), Nop};
   const std::uint32_t food = placeCode(image, std::span<const std::uint32_t>{foodCode});

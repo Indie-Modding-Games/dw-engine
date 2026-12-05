@@ -80,7 +80,7 @@ core::Result<std::optional<BattleMusicCode>> readBattleMusic(const MemoryImage& 
 
 } // namespace
 
-core::Result<MusicCode> readMusicCode(const MemoryImage& image, const ExecutableLayout& layout) {
+core::Result<MusicCode> readMusicCode(const MemoryImage& image, const ExeMusicLayout& layout) {
   MusicCode code;
   auto overrides = readFieldOverrides(image, layout.musicCode);
   if (!overrides) {

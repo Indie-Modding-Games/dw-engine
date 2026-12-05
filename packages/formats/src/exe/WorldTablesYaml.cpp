@@ -29,7 +29,7 @@ YamlNode oneBased(std::int8_t id) {
 
 } // namespace
 
-YamlNode tournamentsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode tournamentsDocument(const ExeTournamentTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.tournamentNames.size(); ++i) {
     YamlNode node = YamlNode::mapping();
@@ -63,7 +63,7 @@ YamlNode tournamentsDocument(const ExecutableTables& tables, TableReferences& re
   root.set("medal_ids", numbers(tables.tournamentMedalIds));
   return root;
 }
-YamlNode medalsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode medalsDocument(const ExeTournamentTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.medalNames.size(); ++i) {
     YamlNode node = YamlNode::mapping();
@@ -83,7 +83,7 @@ YamlNode medalsDocument(const ExecutableTables& tables, TableReferences& refs) {
   root.set("medals", std::move(list));
   return root;
 }
-YamlNode musicDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode musicDocument(const ExeMusicTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.bgmTrackNames.size(); ++i) {
     YamlNode node = YamlNode::mapping();
@@ -126,7 +126,7 @@ YamlNode musicDocument(const ExecutableTables& tables, TableReferences& refs) {
   }
   return root;
 }
-YamlNode mapsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode mapsDocument(const ExeWorldTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.mapEntries.size(); ++i) {
     const MapEntry& entry = tables.mapEntries[i];

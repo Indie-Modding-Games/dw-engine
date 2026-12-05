@@ -40,6 +40,6 @@ struct MusicCode {
 };
 
 // Reads what the layout locates; fails when a located instruction or case is not what it should be.
-core::Result<MusicCode> readMusicCode(const MemoryImage& image, const ExecutableLayout& layout);
+core::Result<MusicCode> readMusicCode(const MemoryImage& image, const ExeMusicLayout& layout);
 
 } // namespace dwe::formats::exe

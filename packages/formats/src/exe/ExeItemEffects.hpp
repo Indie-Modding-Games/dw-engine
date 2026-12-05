@@ -104,6 +104,6 @@ struct ItemEffectCode {
 
 // Reads the effect of every item: ITEM_FUNCTIONS has one entry per item of ITEM_PARA.
 core::Result<std::vector<ItemEffectCode>> readItemEffects(const MemoryImage& image,
-                                                          const ExecutableLayout& layout);
+                                                          const ExeItemLayout& layout);
 
 } // namespace dwe::formats::exe

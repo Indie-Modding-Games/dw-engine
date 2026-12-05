@@ -62,7 +62,7 @@ struct SceneReport {
 
 // The maps whose doors include a door model (map_object.c: loadDoors runs after the map's images
 // are uploaded).
-[[nodiscard]] std::vector<SceneSource> doorMaps(const formats::exe::ExecutableTables& tables,
+[[nodiscard]] std::vector<SceneSource> doorMaps(const formats::exe::ExeWorldTables& tables,
                                                 std::int8_t door);
 
 } // namespace dwe::dwx

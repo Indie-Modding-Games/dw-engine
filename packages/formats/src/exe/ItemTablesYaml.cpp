@@ -44,7 +44,7 @@ YamlNode switchValues(const ItemEffectCode& effect) {
 }
 } // namespace
 
-YamlNode itemsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode itemsDocument(const ExeItemTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.itemPara.size(); ++i) {
     const Item& item = tables.itemPara[i];
@@ -73,7 +73,7 @@ YamlNode itemsDocument(const ExecutableTables& tables, TableReferences& refs) {
 }
 
 // What using each item does, as far as the executable says it (exe/item_effects.hpp).
-YamlNode itemEffectsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode itemEffectsDocument(const ExeItemTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.itemEffects.size() && i < refs.ids().items.size(); ++i) {
     const ItemEffectCode& effect = tables.itemEffects[i];
@@ -97,7 +97,7 @@ YamlNode itemEffectsDocument(const ExecutableTables& tables, TableReferences& re
   root.set(std::string{ItemEffectsKey}, std::move(list));
   return root;
 }
-YamlNode cardsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode cardsDocument(const ExeCardTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.cardData.size(); ++i) {
     const CardData& card = tables.cardData[i];
@@ -117,7 +117,7 @@ YamlNode cardsDocument(const ExecutableTables& tables, TableReferences& refs) {
   root.set("cards", std::move(list));
   return root;
 }
-YamlNode shopsDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode shopsDocument(const ExeWorldTables& tables, TableReferences& refs) {
   YamlNode maps = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.shopMaps.size(); ++i) {
     maps.append(refs.reference<std::int16_t>(refs.ids().maps, tables.shopMaps[i], std::nullopt,

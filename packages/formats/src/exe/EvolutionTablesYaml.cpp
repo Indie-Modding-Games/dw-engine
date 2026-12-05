@@ -20,7 +20,7 @@ using yaml::quoted;
 
 } // namespace
 
-YamlNode evolutionDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode evolutionDocument(const ExeEvolutionTables& tables, TableReferences& refs) {
   YamlNode requirements = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.evolutionRequirements.size(); ++i) {
     const EvoRequirements& r = tables.evolutionRequirements[i];
@@ -85,7 +85,7 @@ YamlNode evolutionDocument(const ExecutableTables& tables, TableReferences& refs
   root.set("paths", std::move(paths));
   return root;
 }
-YamlNode evolutionChartDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode evolutionChartDocument(const ExeEvolutionTables& tables, TableReferences& refs) {
   YamlNode entries = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.evolutionChart.size(); ++i) {
     const auto& entry = tables.evolutionChart[i];
@@ -108,7 +108,7 @@ YamlNode evolutionChartDocument(const ExecutableTables& tables, TableReferences&
   root.set("entries", std::move(entries));
   return root;
 }
-YamlNode chartDetailDocument(const ExecutableTables& tables) {
+YamlNode chartDetailDocument(const ExeEvolutionTables& tables) {
   const auto& detail = *tables.evolutionChartDetail;
   YamlNode root = YamlNode::mapping();
   const auto records = [](const auto& values) {
@@ -123,7 +123,7 @@ YamlNode chartDetailDocument(const ExecutableTables& tables) {
   root.set("insets", records(detail.insets));
   return root;
 }
-YamlNode raiseDocument(const ExecutableTables& tables, TableReferences& refs) {
+YamlNode raiseDocument(const ExeEvolutionTables& tables, TableReferences& refs) {
   YamlNode list = YamlNode::sequence();
   for (std::size_t i = 0; i < tables.raiseData.size(); ++i) {
     const RaiseData& r = tables.raiseData[i];

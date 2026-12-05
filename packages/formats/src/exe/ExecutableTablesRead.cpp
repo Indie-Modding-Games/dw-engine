@@ -52,7 +52,7 @@ bool readItemEvolutionAndCardTables(const MemoryImage& image, const ExecutableLa
 }
 
 // The tournaments' and medals' tables.
-bool readTournamentTables(const MemoryImage& image, const ExecutableLayout& layout,
+bool readTournamentTables(const MemoryImage& image, const ExeTournamentLayout& layout,
                           ExecutableTables& tables, core::Error& error) {
   return store(readNamedStringTable(image, layout.tournamentNames, "TOURNAMENT_NAMES"),
                tables.tournamentNames, error) &&

@@ -298,7 +298,7 @@ std::vector<NamedScene> readScenes(const Disc& disc, const GameTables& game,
 
 // The maps whose doors include a door model (map_object.c: loadDoors runs after the map's images
 // are uploaded).
-std::vector<SceneSource> doorMaps(const formats::exe::ExecutableTables& tables, std::int8_t door) {
+std::vector<SceneSource> doorMaps(const formats::exe::ExeWorldTables& tables, std::int8_t door) {
   std::vector<SceneSource> maps;
   for (std::size_t mapId = 0; mapId < tables.mapEntries.size(); ++mapId) {
     const std::int8_t doors = tables.mapEntries[mapId].doorsId;
