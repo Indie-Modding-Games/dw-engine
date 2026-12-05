@@ -482,8 +482,8 @@ TEST_CASE("vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides b
     show.tick();
   }
   CHECK(show.round() == 1);
-  CHECK(frames == ScoreRows::SlideFrames + ScoreRows::PauseFrames + 1 +
-                      ScoreRows::SlideFrames + ScoreRows::FlashFrames + 4);
+  CHECK(frames == ScoreRows::SlideFrames + ScoreRows::PauseFrames + 1 + ScoreRows::SlideFrames +
+                      ScoreRows::FlashFrames + 4);
 
   // After the last battle: back, the pause, then until VS_STATE_TIMER reaches 80, which the pause
   // left at 10, and no fade.
