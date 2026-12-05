@@ -71,7 +71,9 @@ dwe_add_module(ui
         src/SkinCatalog.cpp
         src/skin_styler.cpp
         src/UiSpriteSheetRcss.cpp
-        src/text_fit.cpp
+        src/text_fit/DrawnRects.cpp
+        src/text_fit/ElementGeometry.cpp
+        src/text_fit/TextOverflows.cpp
         src/UiTextFont.cpp
         src/UiAddon.cpp
         src/split_layout/split_layout.cpp

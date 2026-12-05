@@ -2281,7 +2281,7 @@ level 5 is called "Ultra" in Spanish in the tree too (before "Definitivo").
 
 The options list no longer fits whole at 1280x720 in any skin: it scrolls (`#page-options`, `overflow-y: auto`),
 navigation brings the focused row into view and the mouse wheel moves it. The text check does not count the
-rows the list leaves outside its box (`text_fit.cpp`); they are checked on reaching them.
+rows the list leaves outside its box (`text_fit/TextOverflows.cpp`); they are checked on reaching them.
 
 `route-canonical-stages.yaml` (en/es, original and modern skin) turns the option on with hidden content, captures the
 tree of a page with the Mega box, opens `species_v`'s detail ("Mega") and `species_w`'s, turns it off and

@@ -61,7 +61,7 @@ como un valor que un hijo puede volver a poner (las entradas no disponibles del 
 página del jugador), y esos hijos se veían solos los cinco frames del contorno, como el «Dormir» fantasma al cerrar el
 menú. No se oculta con `visibility`: un elemento oculto no toma el foco, y una caja lo toma antes de abrirse.
 
-`Ui::overflowingTexts()` (`text_fit.cpp`) da los textos que no caben en los documentos que se ven: cada texto que el
+`Ui::overflowingTexts()` (`text_fit/TextOverflows.cpp`) da los textos que no caben en los documentos que se ven: cada texto que el
 jugador ve se compara con la caja dibujada que lo rodea (fondo opaco, decorador, borde, o el marco de piezas de un
 cuadro), con lo que lo recorta y con la ventana, y luego con los bordes de las cajas y los textos de al lado. Lo que
 tapa una caja opaca posterior no cuenta. El margen es un píxel del original (3dp). Lo usan el paso de autotest

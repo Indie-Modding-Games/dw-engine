@@ -2300,7 +2300,7 @@ el nivel 5 se llama «Ultra» también en el árbol (antes «Definitivo»).
 
 La lista de opciones ya no cabe entera a 1280x720 en ninguna piel: se desplaza (`#page-options`, `overflow-y: auto`),
 la navegación lleva la fila enfocada a la vista y la rueda del ratón la mueve. La comprobación de textos no cuenta las
-filas que la lista deja fuera de su caja (`text_fit.cpp`); se comprueban al llegar a ellas.
+filas que la lista deja fuera de su caja (`text_fit/TextOverflows.cpp`); se comprueban al llegar a ellas.
 
 `route-canonical-stages.yaml` (en/es, piel original y moderna) enciende la opción con el contenido oculto, captura el
 árbol de una página con la caja Mega, abre el detalle de `species_v` («Supremo») y el de `species_w`, la apaga y
