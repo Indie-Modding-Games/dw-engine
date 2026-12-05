@@ -26,9 +26,18 @@ void pushOne(lua_State* state, const LuaElement& element) {
   }
 }
 
+// A text is pushed from where it is: a Lua error raised while pushing (out of memory) must not
+// leave a copy of it behind.
 void pushOne(lua_State* state, const UiValue& value) {
-  script::pushApiValue(state,
-                       std::visit([](const auto& held) { return script::ApiValue{held}; }, value));
+  if (const auto* text = std::get_if<std::string>(&value)) {
+    pushOne(state, *text);
+  } else if (const auto* flag = std::get_if<bool>(&value)) {
+    script::pushApiValue(state, *flag);
+  } else if (const auto* number = std::get_if<double>(&value)) {
+    script::pushApiValue(state, *number);
+  } else {
+    lua_pushnil(state);
+  }
 }
 
 void pushOne(lua_State* state, const std::vector<std::string>& texts) {
