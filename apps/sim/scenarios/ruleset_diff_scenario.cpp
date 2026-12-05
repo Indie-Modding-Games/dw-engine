@@ -71,11 +71,11 @@ private:
 
 ScenarioInfo rulesetDiffScenario() {
   return {
-    .name = "ruleset-diff",
-    .description =
-        "Lists every value in which the ruleset (with its --set values) differs from --param against=<id> "
-        "(original by default).",
-    .create = [] { return std::make_unique<RulesetDiffScenario>(); },
+      .name = "ruleset-diff",
+      .description =
+          "Lists every value in which the ruleset (with its --set values) differs from --param against=<id> "
+          "(original by default).",
+      .create = [] { return std::make_unique<RulesetDiffScenario>(); },
   };
 }
 

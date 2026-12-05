@@ -100,12 +100,14 @@ void PartnerMenu::publishPlayer(bool withCity) const {
     return;
   }
   desc_.ui->setSetting("player.name", desc_.session->progress().names().tamer);
-  desc_.ui->setSetting("player.level", static_cast<double>(desc_.session->progress().tamer().level));
+  desc_.ui->setSetting("player.level",
+                       static_cast<double>(desc_.session->progress().tamer().level));
   desc_.ui->setSetting("player.bits", static_cast<double>(desc_.inventory->inventory().money()));
   const auto minutes = static_cast<std::int64_t>(desc_.session->progress().playSeconds()) / 60;
   desc_.ui->setSetting("player.seconds", static_cast<double>(minutes * 60));
   // game_menu.c: renderPlayerInfoView shows the player's raised count and the medals held.
-  desc_.ui->setSetting("player.raised", static_cast<double>(desc_.session->progress().tamer().raised));
+  desc_.ui->setSetting("player.raised",
+                       static_cast<double>(desc_.session->progress().tamer().raised));
   if (desc_.cards != nullptr) {
     // renderCardsView and renderCardCount: the copies of each card, a held one with its icon.
     desc_.ui->setSetting("player.cards.copies", numberList(PlayerCardSlots, [&](std::int32_t card) {

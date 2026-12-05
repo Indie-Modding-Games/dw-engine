@@ -48,8 +48,10 @@ assets::VirtualFileSystem mountedFonts(assets::MemoryFileSystem& memory) {
 
 // How many songs start (sound.c: seqPlay) and how many stop (sound.c: stopBGM) from now on.
 struct MusicLog {
-  std::shared_ptr<const std::size_t> starts = session::testing::countLogLinesWith("seqPlay (sound.c:488)");
-  std::shared_ptr<const std::size_t> stops = session::testing::countLogLinesWith("stopBGM (sound.c:779)");
+  std::shared_ptr<const std::size_t> starts =
+      session::testing::countLogLinesWith("seqPlay (sound.c:488)");
+  std::shared_ptr<const std::size_t> stops =
+      session::testing::countLogLinesWith("stopBGM (sound.c:779)");
 };
 
 struct MusicRig {

@@ -1,9 +1,9 @@
 #include "care_commands.hpp"
 
 #include <CoreLog.hpp>
-#include <SessionActivities.hpp>
 #include <CoreMessage.hpp>
 #include <CoreNumberText.hpp>
+#include <SessionActivities.hpp>
 
 #include <charconv>
 #include <string>
@@ -59,7 +59,9 @@ core::Result<void> CareCommands::run(session::GameSession& session, const Queued
     if (!session.activities().canSleep()) {
       return core::fail(std::string{messages::CannotSleep});
     }
-    if (auto slept = session.activities().sleep({.hasPillow = false, .area = session.field().areaResponse()}); !slept) {
+    if (auto slept = session.activities().sleep(
+            {.hasPillow = false, .area = session.field().areaResponse()});
+        !slept) {
       return slept;
     }
     core::logInfo("{}", messages::CareSlept);

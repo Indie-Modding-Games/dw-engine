@@ -205,9 +205,10 @@ void CoopTraining::guestTick(session::GameSession& session, std::string_view own
   }
   for (const game::coop::Message& message : host.drain(game::coop::MessageFeature::Training)) {
     if (const auto* clock = std::get_if<game::coop::WorldClock>(&message)) {
-      session.world().hearWorldClock({.elapsedFrames = clock->elapsedFrames,
-                              .running = clock->running,
-                              .speed = static_cast<double>(clock->speedThousandths) / Thousand});
+      session.world().hearWorldClock(
+          {.elapsedFrames = clock->elapsedFrames,
+           .running = clock->running,
+           .speed = static_cast<double>(clock->speedThousandths) / Thousand});
       weather_.heard = game::weather::WeatherRoll{.seed = clock->weatherSeed,
                                                   .seasonal = clock->seasonalWeather};
     } else if (const auto* status = std::get_if<game::coop::TrainingStatus>(&message);

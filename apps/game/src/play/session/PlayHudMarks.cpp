@@ -107,8 +107,8 @@ bool partnerLifeShort(const PlayParts& parts) {
     return false;
   }
   std::optional<std::int32_t> check;
-  if (const auto* evolution = parts.core.game.systems.evolution != nullptr
-                                  ? parts.core.game.systems.evolution->evolution()
+  if (const auto* evolution = parts.core.game.systems.raising.evolution != nullptr
+                                  ? parts.core.game.systems.raising.evolution->evolution()
                                   : nullptr;
       evolution != nullptr) {
     if (const auto form = evolution->tables().find(session.partner().state().species)) {
@@ -126,7 +126,7 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
     return {};
   }
   const game::story::StoryRunner* runner =
-      parts.core.game.systems.story != nullptr ? parts.core.game.systems.story->runner() : nullptr;
+      parts.core.game.systems.world.story != nullptr ? parts.core.game.systems.world.story->runner() : nullptr;
   const std::set<std::int32_t>& fighting =
       parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
@@ -139,8 +139,8 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   if (parts.hud.minimapEnemies && parts.core.scene != nullptr && fieldRunning &&
       parts.core.game.session->playing() &&
       parts.core.context.userSettings->hud.dangerAlert.value_or(true)) {
-    const game::story::StoryRunner* runner = parts.core.game.systems.story != nullptr
-                                                 ? parts.core.game.systems.story->runner()
+    const game::story::StoryRunner* runner = parts.core.game.systems.world.story != nullptr
+                                                 ? parts.core.game.systems.world.story->runner()
                                                  : nullptr;
     const std::set<std::int32_t>& wild = parts.hud.minimapEnemies->wildSectionsOf(
         runner != nullptr ? runner->mapScript() : std::nullopt);
@@ -179,14 +179,14 @@ void refreshMinimap(PlayParts& parts) {
 }
 
 std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {
-  if (parts.core.scene == nullptr || parts.core.game.systems.fieldItems == nullptr ||
-      parts.core.game.systems.inventory == nullptr) {
+  if (parts.core.scene == nullptr || parts.core.game.systems.raising.fieldItems == nullptr ||
+      parts.core.game.systems.raising.inventory == nullptr) {
     return {};
   }
   // The ones the field draws (FieldItemsScreen::show): an item with an icon (ItemEntry::icon).
-  const assets::ItemTable& table = parts.core.game.systems.inventory->items();
+  const assets::ItemTable& table = parts.core.game.systems.raising.inventory->items();
   return minimapItems(parts.hud.minimapItemsShown,
-                      parts.core.game.systems.fieldItems->items().ground(),
+                      parts.core.game.systems.raising.fieldItems->items().ground(),
                       [&](assets::ItemHandle item) {
                         const assets::ItemEntry& entry = table.at(item);
                         return entry.icon().has_value();
@@ -204,9 +204,9 @@ void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
 void publishShopJob(PlayParts& parts) {
   ShopJobFrame frame{.enabled = parts.core.context.userSettings->hud.shopJobBar.value_or(true),
                      .map = parts.core.scene->field().mapId()};
-  const session::StoryAdapter* story = parts.core.game.systems.story;
-  if (story != nullptr && parts.core.game.systems.scenes != nullptr) {
-    if (const auto& job = parts.core.game.systems.scenes->rules().shopJob; job.has_value()) {
+  const session::StoryAdapter* story = parts.core.game.systems.world.story;
+  if (story != nullptr && parts.core.game.systems.world.scenes != nullptr) {
+    if (const auto& job = parts.core.game.systems.world.scenes->rules().shopJob; job.has_value()) {
       frame.customer =
           story->state().variable(static_cast<std::int32_t>(job->customersVariable)).value_or(0);
       frame.tally = story->shopTally();
@@ -214,7 +214,7 @@ void publishShopJob(PlayParts& parts) {
   }
   // The line's perfect score, kept through the job's ending (the bonus closes the line) until the
   // bar hides.
-  const session::ShopJobAdapter* job = parts.core.game.systems.shopJob;
+  const session::ShopJobAdapter* job = parts.core.game.systems.services.shopJob;
   const bool improved = job != nullptr && job->improved();
   if (improved && job->lineup() != nullptr) {
     parts.hud.shopJobTop = job->lineup()->perfectScore;
@@ -251,13 +251,13 @@ void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSess
     return;
   }
   // translateConditionFXToEntity: the point of the species' original type (getOriginalType).
-  const game::battle::EffectRules* originals = parts.core.game.systems.battle != nullptr
-                                                   ? parts.core.game.systems.battle->effectRules()
+  const game::battle::EffectRules* originals = parts.core.game.systems.raising.battle != nullptr
+                                                   ? parts.core.game.systems.raising.battle->effectRules()
                                                    : nullptr;
-  const assets::DigimonRow* row =
-      parts.core.species.table() != nullptr
-          ? conditionPointRow(*parts.core.species.table(), originals, session.care().partnerView().species)
-          : nullptr;
+  const assets::DigimonRow* row = parts.core.species.table() != nullptr
+                                      ? conditionPointRow(*parts.core.species.table(), originals,
+                                                          session.care().partnerView().species)
+                                      : nullptr;
   if (row == nullptr || !row->conditionFx) {
     effects.unsetButterfly();
     parts.core.scene->parts().overlays.fx.setPartnerConditionPoint(std::nullopt);

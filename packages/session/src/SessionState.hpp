@@ -3,12 +3,12 @@
 #include <Field.hpp>
 #include <GameClock.hpp>
 #include <GameMode.hpp>
-#include <SessionRecords.hpp>
 #include <Partner.hpp>
 #include <PartnerRules.hpp>
 #include <PartnerSpecies.hpp>
 #include <Randomizer.hpp>
 #include <RulesetRandom.hpp>
+#include <SessionRecords.hpp>
 #include <SessionRules.hpp>
 
 #include <cstdint>

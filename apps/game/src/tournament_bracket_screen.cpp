@@ -184,7 +184,8 @@ void TournamentBracketScreen::hide() {
 }
 
 void TournamentBracketScreen::playMusic(std::int32_t track) {
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
+  session::SessionMusic* music =
+      desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   if (music == nullptr) {
     return;
   }
@@ -194,14 +195,16 @@ void TournamentBracketScreen::playMusic(std::int32_t track) {
 }
 
 void TournamentBracketScreen::stopMusic() const {
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
+  session::SessionMusic* music =
+      desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   if (music != nullptr) {
     music->stopSong();
   }
 }
 
 void TournamentBracketScreen::sounds() {
-  game::story::SoundPort* port = desc_.session != nullptr ? desc_.session->audio().sound() : nullptr;
+  game::story::SoundPort* port =
+      desc_.session != nullptr ? desc_.session->audio().sound() : nullptr;
   for (const std::int32_t sound : animation_->takeSounds()) {
     if (port != nullptr) {
       port->playSound(BoardSoundSlot, sound);

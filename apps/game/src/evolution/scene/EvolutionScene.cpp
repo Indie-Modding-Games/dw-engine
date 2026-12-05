@@ -183,9 +183,9 @@ void EvolutionScene::glow() {
   // getEvoSequenceState (main/evl.c:107): loadVLALL loads the new form's vball into slot 4 now,
   // but only reads its vlall: slot 3 keeps the old form's voices until the swap.
   // A held evolution has not changed the partner yet: the slot takes the new form's bank by name.
-  desc.session->audio().keepPartnerSounds(PartnerBankSlot, parts_.cancel.heldScene
-                                                       ? std::optional<std::string>{run.target}
-                                                       : std::nullopt);
+  desc.session->audio().keepPartnerSounds(
+      PartnerBankSlot,
+      parts_.cancel.heldScene ? std::optional<std::string>{run.target} : std::nullopt);
   run.pendingSeconds = 0.0;
   run.setPhase(EvolutionPhase::Glowing);
 }

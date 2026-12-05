@@ -177,7 +177,8 @@ void DeathScene::tick(double seconds) {
 void DeathScene::begin(const DeathPending& pending) {
   DeathRun& run = parts_.run;
   const DeathSceneDesc& desc = parts_.stage.desc();
-  const std::optional<game::partner::LifeScenes>& scenes = desc.session->rules().partnerRules().life.scenes;
+  const std::optional<game::partner::LifeScenes>& scenes =
+      desc.session->rules().partnerRules().life.scenes;
   if (!scenes.has_value()) {
     // The scenes went from the ruleset since the event came: the baby is drawn at once.
     if (!run.baby.empty() &&

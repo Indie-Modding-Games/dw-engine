@@ -2,8 +2,8 @@
 
 #include <GameMode.hpp>
 #include <PartnerSpecies.hpp>
-#include <RunSettings.hpp>
 #include <Ruleset.hpp>
+#include <RunSettings.hpp>
 #include <SaveStorage.hpp>
 #include <SessionSystem.hpp>
 #include <VirtualFileSystem.hpp>

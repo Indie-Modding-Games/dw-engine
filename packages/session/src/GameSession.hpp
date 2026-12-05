@@ -41,48 +41,61 @@ public:
   [[nodiscard]] bool playing() const;
 
   // The partner; only while playing().
-  template <class Self> [[nodiscard]] auto& partner(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& partner(this Self& self) {
     return std::forward_like<Self&>(self.parts_->state->partner);
   }
-  template <class Self> [[nodiscard]] auto& clock(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& clock(this Self& self) {
     return std::forward_like<Self&>(self.parts_->state->clock);
   }
   // The random numbers of the systems besides the partner (an evolution's special roll, a chip's
   // tamer level, the items lost in a defeat), saved with the game. A new game starts them from the
   // seed.
-  template <class Self> [[nodiscard]] auto& random(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& random(this Self& self) {
     return std::forward_like<Self&>(self.parts_->state->random);
   }
   // The game events mods handle (GameHooks.hpp); they fire once ModScripts bound them.
-  template <class Self> [[nodiscard]] auto& hooks(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& hooks(this Self& self) {
     return std::forward_like<Self&>(self.parts_->hooks);
   }
-  template <class Self> [[nodiscard]] auto& rules(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& rules(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->rules);
   }
-  template <class Self> [[nodiscard]] auto& saves(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& saves(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->saves);
   }
-  template <class Self> [[nodiscard]] auto& autosave(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& autosave(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->autosave);
   }
-  template <class Self> [[nodiscard]] auto& care(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& care(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->care);
   }
   // Sleep and training (SessionActivities.hpp).
-  template <class Self> [[nodiscard]] auto& activities(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& activities(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->activities);
   }
-  template <class Self> [[nodiscard]] auto& world(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& world(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->world);
   }
-  template <class Self> [[nodiscard]] auto& progress(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& progress(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->progress);
   }
-  template <class Self> [[nodiscard]] auto& field(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& field(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->field);
   }
-  template <class Self> [[nodiscard]] auto& audio(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& audio(this Self& self) {
     return std::forward_like<Self&>(*self.parts_->audio);
   }
 

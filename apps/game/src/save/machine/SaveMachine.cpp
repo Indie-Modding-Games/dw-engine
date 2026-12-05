@@ -41,7 +41,8 @@ double number(std::int32_t value) {
 SaveMachineFacts factsOf(const session::GameSession& session) {
   return {.hasSlot = session.saves().homeSlot().has_value() && session.saves().slots() != nullptr,
           .belowRookie = session.partner().species().level < game::partner::Level::Rookie,
-          .playthrough = {.home = session.saves().homeSlot(), .started = session.saves().playthroughStarted()}};
+          .playthrough = {.home = session.saves().homeSlot(),
+                          .started = session.saves().playthroughStarted()}};
 }
 
 // Where the ending's save continues: the map of getFileCityTopMap, if the maps name it.
@@ -63,9 +64,10 @@ std::optional<std::string> clearedMapOf(const SaveMachine::Desc& desc) {
 
 SaveMachine::SaveMachine(const Desc& desc)
     : desc_(desc),
-      flow_(GameSaves(
-                desc.session->saves().slots(),
-                [session = desc.session](game::save::SlotId slot) { return session->saves().save(slot); }),
+      flow_(GameSaves(desc.session->saves().slots(),
+                      [session = desc.session](game::save::SlotId slot) {
+                        return session->saves().save(slot);
+                      }),
             *desc.registry,
             [desc] { return session::registeredPartnerOf(*desc.session, *desc.battle); }),
       document_(*desc.ui, SaveMachineDocument) {}

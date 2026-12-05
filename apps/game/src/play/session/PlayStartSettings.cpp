@@ -128,8 +128,8 @@ void startWorld(PlayParts& parts) {
   session::GameSession& session = *parts.core.game.session;
   // The weather, on unless turned off: the playthrough's seed from the save, a kind --weather
   // forces, and its sound.
-  if (parts.core.game.systems.weather != nullptr) {
-    parts.core.scene->parts().look.weather.setWeatherSeed(parts.core.game.systems.weather->seed());
+  if (parts.core.game.systems.world.weather != nullptr) {
+    parts.core.scene->parts().look.weather.setWeatherSeed(parts.core.game.systems.world.weather->seed());
   }
   parts.core.scene->parts().look.weather.forceWeather(context.options->weather);
   const bool weather = context.userSettings->graphics.weather.value_or(
@@ -151,8 +151,8 @@ void startWorld(PlayParts& parts) {
   parts.core.context.ui->setSetting(MinimapEnemiesSetting, parts.hud.minimapEnemiesShown);
   if (context.files != nullptr) {
     StoryFightMarks storyFights;
-    if (parts.core.game.systems.scenes != nullptr) {
-      const game::story::StoryBattleRules& battle = parts.core.game.systems.scenes->rules().battle;
+    if (parts.core.game.systems.world.scenes != nullptr) {
+      const game::story::StoryBattleRules& battle = parts.core.game.systems.world.scenes->rules().battle;
       storyFights = {.fixedFightTrigger = battle.fixedFightTrigger,
                      .predefinedVariable = battle.predefinedVariable};
     }
@@ -169,7 +169,7 @@ void startWorld(PlayParts& parts) {
                                     context.userSettings->hud.canonicalStages.value_or(false));
   // The rare items, off unless turned on.
   const bool rareItems = playing::playSettings(parts).rules.rareItems.value_or(false);
-  parts.core.game.systems.fieldItems->setRareItems(rareItems);
+  parts.core.game.systems.raising.fieldItems->setRareItems(rareItems);
   parts.core.context.ui->setSetting(RareItemsSetting, rareItems);
   // The save indicator's document goes up before the HUD's, which takes the focus.
   parts.notices.saveIndicator.emplace(*parts.core.context.ui,
@@ -186,8 +186,9 @@ void startWorld(PlayParts& parts) {
                                    parts.core.scene->field().rules().transition.frameSeconds);
   // The tuning panel tunes the game's ruleset, sets the speed of its clock, pauses it and jumps it.
   // It is attached last and detached first, so it never points at a game half built or half gone.
-  parts.core.context.debugUi->attachTuning(
-      {.files = parts.core.context.files, .store = &session.rules().store(), .clock = &session.clock()});
+  parts.core.context.debugUi->attachTuning({.files = parts.core.context.files,
+                                            .store = &session.rules().store(),
+                                            .clock = &session.clock()});
   parts.core.context.debugUi->addTuningTab(partnerTab(session));
 }
 

@@ -1,8 +1,7 @@
-#include <SessionSaveSections.hpp>
-
 #include <CoreNumberText.hpp>
 #include <PartnerStateYaml.hpp>
 #include <SessionMessages.hpp>
+#include <SessionSaveSections.hpp>
 #include <SessionSlotNames.hpp>
 #include <YamlReader.hpp>
 

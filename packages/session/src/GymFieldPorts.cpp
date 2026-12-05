@@ -288,11 +288,11 @@ Award GymFieldPorts::award(const CourseRules& course, std::int32_t slotTenths) {
     }
   }
   auto trained = session.activities().train({.place = course.place,
-                                .course = course.gains,
-                                .countsPractice = course.countsPractice,
-                                .slotTenths = slotTenths,
-                                .gymUpgraded = upgraded,
-                                .hasTrainingManual = manual});
+                                             .course = course.gains,
+                                             .countsPractice = course.countsPractice,
+                                             .slotTenths = slotTenths,
+                                             .gymUpgraded = upgraded,
+                                             .hasTrainingManual = manual});
   if (!trained) {
     core::logWarning("{}",
                      std::vformat(GymTrainFailed, std::make_format_args(trained.error().message)));

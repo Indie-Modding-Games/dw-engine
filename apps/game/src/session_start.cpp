@@ -126,10 +126,10 @@ void reportSaveFallbacks(const GameStart& game, modules::LoadReport& report) {
         modules::Reference::PartnerSpecies, standIn->species,
         std::format("not installed; the partner plays as {}", session.partner().state().species));
   }
-  if (game.systems.inventory == nullptr) {
+  if (game.systems.raising.inventory == nullptr) {
     return;
   }
-  for (const auto& stack : game.systems.inventory->itemsSetAside()) {
+  for (const auto& stack : game.systems.raising.inventory->itemsSetAside()) {
     report.add(modules::Reference::SaveData, std::format("item {}", stack.item),
                std::format("no pack has it: {} kept out of the bag", stack.count));
   }
@@ -160,9 +160,9 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
                                  : saveStorageFor(options, keepsSaves),
                   .session = nullptr,
                   .systems = session::createGameSystems(files)};
-  start.systems.story->setStoryStage(options.storyStage);
-  if (start.systems.scenes != nullptr) {
-    start.systems.scenes->setNewGameChain(options.newGameChain);
+  start.systems.world.story->setStoryStage(options.storyStage);
+  if (start.systems.world.scenes != nullptr) {
+    start.systems.world.scenes->setNewGameChain(options.newGameChain);
   }
   const std::uint64_t seed = options.seed ? *options.seed : newSeed();
   auto session = session::GameSession::create(
@@ -193,8 +193,8 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
   if (options.clockSpeed) {
     start.session->clock().setSpeed(*options.clockSpeed);
   }
-  if (start.systems.battle != nullptr) {
-    start.systems.battle->useOriginalRolls(options.originalRolls);
+  if (start.systems.raising.battle != nullptr) {
+    start.systems.raising.battle->useOriginalRolls(options.originalRolls);
   }
   return start;
 }

@@ -177,7 +177,8 @@ void CoopPeerSync::hostJoins(PlaySession* play, const Guests& guestsIn, net::Mil
     ctx_.state.hostWorld->setRoam(
         ctx_.lobby.options().coopRoam().value_or(game::coop::CoopRoam::Free));
     ctx_.state.hostWorld->freeRoam().restoreSeats(std::exchange(ctx_.state.seatsKept, {}));
-    play->gameSession().world().setRoamsFree(ctx_.state.hostWorld->roam() == game::coop::CoopRoam::Free);
+    play->gameSession().world().setRoamsFree(ctx_.state.hostWorld->roam() ==
+                                             game::coop::CoopRoam::Free);
   }
   ctx_.state.hostWorld->freeRoam().setGroupMaps(
       [play](std::string_view to) { return play->coopGroupMap(to); });

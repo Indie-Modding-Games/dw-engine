@@ -22,7 +22,8 @@ class SessionRuleBook {
 public:
   SessionRuleBook(SessionParts& parts, ruleset::RulesetStore store);
 
-  template <class Self> [[nodiscard]] auto& store(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& store(this Self& self) {
     return std::forward_like<Self&>(self.store_);
   }
   [[nodiscard]] const SessionRules& sessionRules() const;

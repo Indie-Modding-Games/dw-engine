@@ -2,10 +2,10 @@
 
 #include <CareRules.hpp>
 #include <CoreLog.hpp>
-#include <SessionActivities.hpp>
 #include <FieldRules.hpp>
 #include <GameSession.hpp>
 #include <ScreenSettings.hpp>
+#include <SessionActivities.hpp>
 
 #include <algorithm>
 #include <array>
@@ -76,7 +76,8 @@ void publishWait(ui::Ui& ui, const session::GameSession& session, SleepPhase pha
 SleepRun::SleepRun(session::GameSession& session, ui::Ui& ui,
                    const game::field::TransitionRules& transition)
     : deps_{.session = &session, .ui = &ui, .transition = transition},
-      saves_(session.saves().slots(), [&session](game::save::SlotId slot) { return session.saves().save(slot); }),
+      saves_(session.saves().slots(),
+             [&session](game::save::SlotId slot) { return session.saves().save(slot); }),
       field_(session.rules().partnerRules().care.sleep.scene) {
   ui.setSetting("save.last_result", std::string{});
 }
@@ -184,8 +185,8 @@ void SleepRun::sleepOnly() {
 
 void SleepRun::sleepAndSave() {
   deps_.ui->hide(SleepMenuDocument);
-  follow(saves_.save(
-      {.home = deps_.session->saves().homeSlot(), .started = deps_.session->saves().playthroughStarted()}));
+  follow(saves_.save({.home = deps_.session->saves().homeSlot(),
+                      .started = deps_.session->saves().playthroughStarted()}));
 }
 
 bool SleepRun::answerDialog(const ui::UiValue& answer) {
@@ -211,8 +212,8 @@ void SleepRun::update(bool fieldIdle) {
 }
 
 void SleepRun::fallAsleep() {
-  if (auto slept =
-          deps_.session->activities().fallAsleep({.hasPillow = false, .area = deps_.session->field().areaResponse()});
+  if (auto slept = deps_.session->activities().fallAsleep(
+          {.hasPillow = false, .area = deps_.session->field().areaResponse()});
       !slept) {
     core::logWarning(messages::SleepFailed, slept.error().message);
     startFadeIn();
@@ -263,7 +264,8 @@ void SleepRun::setPhase(SleepPhase phase) {
 void SleepRun::startFadeIn() {
   // A guest's partner sleeps until the world's morning (apps/docs/architecture/coop-training.md
   // §5).
-  if (state_.asleep && state_.phase != SleepPhase::WaitingWorld && deps_.session->world().aheadOfWorld()) {
+  if (state_.asleep && state_.phase != SleepPhase::WaitingWorld &&
+      deps_.session->world().aheadOfWorld()) {
     setPhase(SleepPhase::WaitingWorld);
     return;
   }

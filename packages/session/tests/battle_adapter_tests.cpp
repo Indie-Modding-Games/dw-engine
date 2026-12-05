@@ -242,7 +242,8 @@ TEST_CASE("a new game's partner of a species with its own position learns and eq
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  REQUIRE(session->rules().store().setValue("partner_moves", "new_game_species_slots", "{agum: 2}"));
+  REQUIRE(
+      session->rules().store().setValue("partner_moves", "new_game_species_slots", "{agum: 2}"));
   // The session reads changed rules on its next tick.
   session->tick(0.0);
   REQUIRE(session->startNewGame());
@@ -805,14 +806,20 @@ TEST_CASE("the battle adapter registers the battle and partner_moves sections' c
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  CHECK_FALSE(session->rules().store().setValue("partner_moves", "new_game_slot", "16").has_value());
+  CHECK_FALSE(
+      session->rules().store().setValue("partner_moves", "new_game_slot", "16").has_value());
   CHECK_FALSE(session->rules()
-                  .store().setValue("partner_moves", "new_game_species_slots", "{agum: 16}")
+                  .store()
+                  .setValue("partner_moves", "new_game_species_slots", "{agum: 16}")
                   .has_value());
-  CHECK_FALSE(
-      session->rules().store().setValue("partner_moves", "new_game_species_slots", "[2]").has_value());
-  CHECK_FALSE(
-      session->rules().store().setValue("battle", "consequences.elapsed_minutes", "soon").has_value());
+  CHECK_FALSE(session->rules()
+                  .store()
+                  .setValue("partner_moves", "new_game_species_slots", "[2]")
+                  .has_value());
+  CHECK_FALSE(session->rules()
+                  .store()
+                  .setValue("battle", "consequences.elapsed_minutes", "soon")
+                  .has_value());
 }
 
 namespace {
@@ -1033,7 +1040,10 @@ TEST_CASE("the rules read again stay where the field and a running battle point 
   const dwe::game::battle::EffectRules* effects = adapters.battle->effectRules();
   const dwe::game::battle::MoveCatalog* catalog = &adapters.battle->catalog();
   REQUIRE(effects != nullptr);
-  REQUIRE(session->rules().store().setValue("battle", "damage.partner_dealt_percent", "150").has_value());
+  REQUIRE(session->rules()
+              .store()
+              .setValue("battle", "damage.partner_dealt_percent", "150")
+              .has_value());
   session->tick(0.0);
   CHECK(&adapters.battle->rules() == rules);
   CHECK(adapters.battle->effectRules() == effects);

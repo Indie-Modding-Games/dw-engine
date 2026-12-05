@@ -364,7 +364,8 @@ void CardShop::playFailSound() {
 }
 
 void CardShop::playTradeSound(std::string_view mapId) {
-  if (!rules_ || session_ == nullptr || session_->audio().sound() == nullptr || mapId != rules_->tradeMap) {
+  if (!rules_ || session_ == nullptr || session_->audio().sound() == nullptr ||
+      mapId != rules_->tradeMap) {
     return;
   }
   session_->audio().sound()->playSound(rules_->tradeSound.slot, rules_->tradeSound.sound);

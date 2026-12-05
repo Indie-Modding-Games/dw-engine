@@ -7,7 +7,6 @@
 #include <BattleAdapter.hpp>
 #include <BattleCombatant.hpp>
 #include <DigimonTable.hpp>
-#include <SessionActivities.hpp>
 #include <EvolutionAdapter.hpp>
 #include <EvolutionInputs.hpp>
 #include <EvolutionResult.hpp>
@@ -28,6 +27,7 @@
 #include <PartnerEvents.hpp>
 #include <PartnerState.hpp>
 #include <RulesetStore.hpp>
+#include <SessionActivities.hpp>
 #include <SimHeadlessSession.hpp>
 #include <TestSupportUserAssets.hpp>
 #include <TrainingRules.hpp>
@@ -355,7 +355,8 @@ private:
 
   void train() {
     const partner::PartnerState before = session_->partner().state();
-    const auto trained = session_->activities().train({.place = course_.place, .course = course_.course->id});
+    const auto trained =
+        session_->activities().train({.place = course_.place, .course = course_.course->id});
     REQUIRE_MESSAGE(trained.has_value(), errorOf(trained));
     const partner::PartnerState& after = session_->partner().state();
     // A session raises the trained stat by what it gave and tires the partner (trn_reward.c).

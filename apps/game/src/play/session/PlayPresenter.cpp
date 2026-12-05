@@ -173,10 +173,10 @@ void PlayPresenter::enterMap(Autotest* autotest, FrameStats& stats) {
 
 std::vector<std::int32_t> PlayPresenter::recruitedResidents() const {
   std::vector<std::int32_t> residents;
-  if (parts_.core.game.systems.city == nullptr) {
+  if (parts_.core.game.systems.world.city == nullptr) {
     return residents;
   }
-  for (const game::story::CityResident& resident : parts_.core.game.systems.city->residents()) {
+  for (const game::story::CityResident& resident : parts_.core.game.systems.world.city->residents()) {
     if (resident.recruited) {
       residents.push_back(resident.species);
     }
@@ -232,7 +232,7 @@ void PlayPresenter::continueGymBatch(bool playerIdle) {
       {.fieldIdle = playerIdle && !parts_.scenes.fieldToilet.active() &&
                     !parts_.scenes.fieldPoop.active() && !parts_.field.praiseScold.active() &&
                     !parts_.story.sleepScreen.active() && !parts_.field.awardScreen.active() &&
-                    !field.heldByScript() && !parts_.core.game.systems.story->scriptRunning(),
+                    !field.heldByScript() && !parts_.core.game.systems.world.story->scriptRunning(),
        .partnerNeedsCare = conditions.has(Condition::Hungry) ||
                            conditions.has(Condition::NeedsToilet) ||
                            conditions.has(Condition::Sleepy) || conditions.has(Condition::Tired),
@@ -246,9 +246,9 @@ void PlayPresenter::showItemEffects() {
   const session::GameSession& session = *parts_.core.game.session;
   // item.c: handleChips: the auto pilot chip calls its map-head section if no script runs; the
   // story drops the request otherwise, and the chip is gone either way.
-  if (const auto section = parts_.core.game.systems.inventory->takeScriptSection(); section) {
+  if (const auto section = parts_.core.game.systems.raising.inventory->takeScriptSection(); section) {
     const auto outcome =
-        parts_.core.game.systems.story->request({.script = game::story::StoryRunner::MapHeadScript,
+        parts_.core.game.systems.world.story->request({.script = game::story::StoryRunner::MapHeadScript,
                                                  .section = static_cast<std::uint16_t>(*section)},
                                                 game::story::StartTiming::NextFrame);
     core::logDebug("[port:items] handleChips (item.c:2260): section {} of the map-head script {}",
@@ -256,7 +256,7 @@ void PlayPresenter::showItemEffects() {
                    outcome == game::story::RequestOutcome::Accepted ? "asked for" : "dropped");
   }
   // particle.c: addHealingParticleEffect, from the item the partner just took in the field.
-  const auto healing = parts_.core.game.systems.inventory->takeHealingParticles();
+  const auto healing = parts_.core.game.systems.raising.inventory->takeHealingParticles();
   if (!healing) {
     return;
   }

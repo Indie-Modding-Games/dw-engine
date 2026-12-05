@@ -280,7 +280,8 @@ core::Result<void> start(BattleScreenState& s, session::BattleRequest request,
   s.leave.onScreenAtStart = s.coop.duelRival ? std::vector<std::int32_t>{} : npcsOnScreen(s);
   takeFigures(s);
   showFighters(s, 0.0);
-  if (session::SessionMusic* sessionMusic = s.desc.session->audio().music(); sessionMusic != nullptr) {
+  if (session::SessionMusic* sessionMusic = s.desc.session->audio().music();
+      sessionMusic != nullptr) {
     sessionMusic->startBattle(music);
   }
   core::logInfo("{}", core::formatMessage(messages::BattleStarted, enemies, map));

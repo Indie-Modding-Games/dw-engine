@@ -193,8 +193,9 @@ namespace {
 
 // How many warnings the log has from now on.
 std::shared_ptr<const std::size_t> countWarnings() {
-  return session::testing::countLogLines(
-      [](core::LogLevel level, std::string_view /*message*/) { return level == core::LogLevel::Warning; });
+  return session::testing::countLogLines([](core::LogLevel level, std::string_view /*message*/) {
+    return level == core::LogLevel::Warning;
+  });
 }
 
 } // namespace

@@ -84,8 +84,8 @@ void applyStats(GameSession& session, const EvolutionResult& result) {
     // Back from the virus form: set, then each stat at its limit, with no cap per gain (decision of
     // 2026-10-20).
     game::partner::PartnerStats stats = partner.state().stats;
-    stats.base =
-        clampedToLimits(statBlockOf(*result.restoredStats), session.rules().partnerRules().care.limits);
+    stats.base = clampedToLimits(statBlockOf(*result.restoredStats),
+                                 session.rules().partnerRules().care.limits);
     partner.setStats(stats);
   } else {
     partner.addStatGains(statBlockOf(result.statChange));
@@ -585,7 +585,8 @@ std::optional<EvolutionInputs> EvolutionAdapter::inputsOf(const GameSession& ses
                          .map = mapIdOf(session),
                          .tamerFree = session.field().careContext().tamerIdle,
                          .scriptPaused = !scriptRunning,
-                         .virusForm = tables.find(session.rules().partnerRules().care.toilet.virusForm),
+                         .virusForm =
+                             tables.find(session.rules().partnerRules().care.toilet.virusForm),
                          .virusBackup = backup,
                          // The hidden content's gates: story triggers, the hour of the day and
                          // the cups won.
@@ -650,7 +651,8 @@ void EvolutionAdapter::apply(GameSession& session, const EvolutionResult& result
   partner.setEvolutionCounters(counters);
   partner.addLifetime(result.lifetimeBonusHours);
   if (result.tamerLevelChance > 0) {
-    session.progress().addTamerLevel(result.tamerLevelChance, session.rules().sessionRules().tamer.evolutionLevelGain);
+    session.progress().addTamerLevel(result.tamerLevelChance,
+                                     session.rules().sessionRules().tamer.evolutionLevelGain);
   }
   if (result.restartsVirusBar) {
     partner.restartVirusBar();

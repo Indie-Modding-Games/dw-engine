@@ -149,7 +149,7 @@ bool PlayConsole::applyItemCommands(SessionCommands& commands) {
   }
   if (const auto item = std::exchange(commands.groundDrop, std::nullopt)) {
     const game::field::Field& field = parts_.core.scene->field();
-    if (!parts_.core.game.systems.fieldItems->dropItem(
+    if (!parts_.core.game.systems.raising.fieldItems->dropItem(
             field.mapId(), *item, field.player().position, field.collision())) {
       core::logWarning("{}", core::formatMessage(messages::DropItemFailed, *item));
     }
@@ -172,28 +172,28 @@ bool PlayConsole::applyItemCommands(SessionCommands& commands) {
 
 void PlayConsole::writeStory(const std::string& what) {
   auto write = storyWriteFromText(what);
-  if (write && parts_.core.game.systems.story == nullptr) {
+  if (write && parts_.core.game.systems.world.story == nullptr) {
     write = core::fail(std::string{messages::NoStory});
   }
   if (write && write->kind == StoryWrite::Kind::Money) {
-    if (parts_.core.game.systems.inventory == nullptr) {
+    if (parts_.core.game.systems.raising.inventory == nullptr) {
       write = core::fail(std::string{messages::NoGame});
     } else {
-      game::inventory::Inventory& bag = parts_.core.game.systems.inventory->inventory();
+      game::inventory::Inventory& bag = parts_.core.game.systems.raising.inventory->inventory();
       bag.spendMoney(bag.money());
       bag.addMoney(write->value);
     }
   } else if (write && write->kind == StoryWrite::Kind::Tally) {
-    parts_.core.game.systems.story->setShopTally(write->value);
+    parts_.core.game.systems.world.story->setShopTally(write->value);
   } else if (write && write->kind == StoryWrite::Kind::Card) {
-    auto given = parts_.core.game.systems.cards != nullptr
-                     ? applyCardWrite(*parts_.core.game.systems.cards, *write)
+    auto given = parts_.core.game.systems.raising.cards != nullptr
+                     ? applyCardWrite(*parts_.core.game.systems.raising.cards, *write)
                      : core::fail(std::format("card {}: the game has no cards", write->number));
     if (!given) {
       write = std::unexpected{given.error()};
     }
   } else if (write) {
-    if (auto written = applyStoryWrite(parts_.core.game.systems.story->state(), *write); !written) {
+    if (auto written = applyStoryWrite(parts_.core.game.systems.world.story->state(), *write); !written) {
       write = std::unexpected{written.error()};
     }
   }
@@ -205,7 +205,7 @@ void PlayConsole::writeStory(const std::string& what) {
 void PlayConsole::applyPartnerCommands(SessionCommands& commands,
                                        const assets::DigimonTable* species) {
   session::GameSession& session = *parts_.core.game.session;
-  session::BattleAdapter* battle = parts_.core.game.systems.battle;
+  session::BattleAdapter* battle = parts_.core.game.systems.raising.battle;
   for (const std::string& what : std::exchange(commands.partnerWrites, {})) {
     if (auto write = partnerWriteFromText(what)) {
       applyPartnerWrite(session.partner(), *write);
@@ -258,11 +258,11 @@ void PlayConsole::applyBattleCommands(SessionCommands& commands,
 bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotest,
                                     const assets::DigimonTable* species) {
   session::GameSession& session = *parts_.core.game.session;
-  if (parts_.core.game.systems.scenes != nullptr) {
-    parts_.scenes.storyScenes.update(*parts_.core.game.systems.scenes, parts_.scenes.battleScreen,
+  if (parts_.core.game.systems.world.scenes != nullptr) {
+    parts_.scenes.storyScenes.update(*parts_.core.game.systems.world.scenes, parts_.scenes.battleScreen,
                                      species, *parts_.core.scene);
-    parts_.scenes.storyProps.update(*parts_.core.game.systems.scenes);
-    if (parts_.core.game.systems.scenes->takeGameEnded()) {
+    parts_.scenes.storyProps.update(*parts_.core.game.systems.world.scenes);
+    if (parts_.core.game.systems.world.scenes->takeGameEnded()) {
       parts_.core.composition.modules().events.publish(GameEnded{});
     }
   }
@@ -292,7 +292,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
   if (const auto evolution = std::exchange(commands.evolution, std::nullopt)) {
     changed = true;
     const std::string& form = *evolution;
-    if (auto evolved = parts_.core.game.systems.evolution->evolveByCheat(session, form); !evolved) {
+    if (auto evolved = parts_.core.game.systems.raising.evolution->evolveByCheat(session, form); !evolved) {
       core::logWarning("{}", core::formatMessage(messages::EvolveFailed, evolved.error().message));
     } else if (!*evolved) {
       core::logWarning("{}", core::formatMessage(messages::EvolveRefused, form));

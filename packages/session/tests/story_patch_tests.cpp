@@ -230,7 +230,8 @@ end } }
 
 TEST_CASE("a broken story patch is left out and the module's section runs") {
   const auto noScript = dwe::session::testing::countLogLinesWith("`script` must be a script id");
-  const auto failed = dwe::session::testing::countLogLinesWith("story patch bad_mod:story/patches/syntax");
+  const auto failed =
+      dwe::session::testing::countLogLinesWith("story patch bad_mod:story/patches/syntax");
   const PatchPacks packs{
       {.id = "bad_mod",
        .layer = "mods",

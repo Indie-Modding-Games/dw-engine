@@ -1,6 +1,6 @@
 #include <GameSession.hpp>
-#include <SessionActivities.hpp>
 #include <SaveStorage.hpp>
+#include <SessionActivities.hpp>
 #include <SessionSharedClock.hpp>
 
 #include <doctest/doctest.h>
@@ -204,8 +204,8 @@ TEST_CASE("coop clock: a guest's own skip goes back to the world's time and is n
   CHECK(guest->partner().state().evolution.hours == hours);
   // Past them it lives the world's hours again.
   guest->world().hearWorldClock({.elapsedFrames = world + (2 * FramesPerHour) + FramesPerHour,
-                         .running = true,
-                         .speed = 1.0});
+                                 .running = true,
+                                 .speed = 1.0});
   run(*guest, 0.1);
   CHECK(guest->partner().state().evolution.hours == hours + 1);
 }
@@ -235,9 +235,10 @@ TEST_CASE(
   guest->world().shareClock(ClockShare::Guest);
   const std::int64_t world = guest->clock().elapsedFrames();
   const dwe::game::partner::PartnerState before = guest->partner().state();
-  guest->world().hearWorldClock({.elapsedFrames = world + (3 * 24 * FramesPerHour) + (5 * FramesPerHour),
-                         .running = true,
-                         .speed = 1.0});
+  guest->world().hearWorldClock(
+      {.elapsedFrames = world + (3 * 24 * FramesPerHour) + (5 * FramesPerHour),
+       .running = true,
+       .speed = 1.0});
   guest->tick(Tick);
   CHECK(guest->clock().time().hour == 13);
   CHECK(guest->clock().elapsedFrames() >= world + (3 * 24 * FramesPerHour));
@@ -246,9 +247,10 @@ TEST_CASE(
   CHECK(after.life.remainingLifetime == before.life.remainingLifetime);
   CHECK(after.evolution.hours == before.evolution.hours);
   // From there it lives the world's hours as they pass.
-  guest->world().hearWorldClock({.elapsedFrames = world + (3 * 24 * FramesPerHour) + (6 * FramesPerHour),
-                         .running = true,
-                         .speed = 1.0});
+  guest->world().hearWorldClock(
+      {.elapsedFrames = world + (3 * 24 * FramesPerHour) + (6 * FramesPerHour),
+       .running = true,
+       .speed = 1.0});
   run(*guest, 0.1);
   CHECK(guest->partner().state().evolution.hours == before.evolution.hours + 1);
 }

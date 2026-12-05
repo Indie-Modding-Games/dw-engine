@@ -3,10 +3,9 @@
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <SaveSections.hpp>
+#include <SessionState.hpp>
 
 #include <string_view>
-
-#include <SessionState.hpp>
 
 // The session's save sections: each wraps one part of the playthrough in a packages/game/save
 // SectionSerializer.

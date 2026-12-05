@@ -118,9 +118,9 @@ core::Result<void> SessionSaves::loadFile(const game::save::SaveFile& file) {
   }
   file_ = file;
   homeSlot_ = manualSlotFromName(file.header.summary.slot);
-  parts_->progress->restart({.tamer = file.header.summary.tamer,
-                             .partner = file.header.summary.nickname},
-                            static_cast<double>(file.header.playSeconds));
+  parts_->progress->restart(
+      {.tamer = file.header.summary.tamer, .partner = file.header.summary.nickname},
+      static_cast<double>(file.header.playSeconds));
   parts_->care->forgetEvents();
   state.playing = true;
   for (const std::unique_ptr<SessionSystem>& system : parts_->desc.systems) {

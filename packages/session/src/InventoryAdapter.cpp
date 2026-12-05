@@ -128,7 +128,8 @@ public:
       partner.addLifetime(effect.care->lifetimeHours);
     }
     if (effect.tamerLevel) {
-      session_->progress().addTamerLevel(effect.tamerLevel->chancePercent, effect.tamerLevel->amount);
+      session_->progress().addTamerLevel(effect.tamerLevel->chancePercent,
+                                         effect.tamerLevel->amount);
     }
     if (effect.relievesToilet) {
       partner.usePortableToilet();

@@ -58,7 +58,9 @@ struct Game {
   Game& operator=(Game&&) = delete;
   ~Game() { --alive; }
 
-  [[nodiscard]] dwe::core::Result<void> saveTo(SlotId slot) const { return session->saves().save(slot); }
+  [[nodiscard]] dwe::core::Result<void> saveTo(SlotId slot) const {
+    return session->saves().save(slot);
+  }
 
   [[nodiscard]] std::int32_t tonics() const {
     return inventory->inventory().countOf(items::handleOf(items::Tonic));

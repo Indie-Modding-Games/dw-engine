@@ -97,12 +97,13 @@ void RulesetSpecies::attachTo(FieldFeature& scene,
     scene.parts().actors.speciesModels.attachMapNpcs(
         [this, pools = game::randomizer::stagePools(*table_, session_.rules().roster())](
             std::string_view map, std::span<assets::MapNpc> npcs) {
-          game::randomizer::randomizeMapEnemies(session_.rules().randomizer(), map, npcs, *table_, pools);
+          game::randomizer::randomizeMapEnemies(session_.rules().randomizer(), map, npcs, *table_,
+                                                pools);
         });
   }
-  scene.parts().actors.clipSounds.attachSound(session_.audio().sound(), [this](std::string_view species) {
-    return speciesBoxOf(table(), species);
-  });
+  scene.parts().actors.clipSounds.attachSound(
+      session_.audio().sound(),
+      [this](std::string_view species) { return speciesBoxOf(table(), species); });
 }
 
 void RulesetSpecies::attachShapes(FieldFeature& scene) const {

@@ -128,7 +128,8 @@ Field fieldOnHiddenContent(const TestPacks& packs) {
   systems.push_back(std::move(story));
   systems.push_back(std::move(fieldItems));
   field.session = newGameWith(packs, std::move(systems), nullptr, 7, "oculto");
-  const auto certain = field.session->rules().store().setValue("rare_items", "chance_percent", "100");
+  const auto certain =
+      field.session->rules().store().setValue("rare_items", "chance_percent", "100");
   REQUIRE_MESSAGE(certain.has_value(), errorOf(certain));
   field.session->tick(dwe::session::testing::Tick);
   REQUIRE(field.fieldItems->rareItemRules());

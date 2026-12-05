@@ -3,13 +3,13 @@
 #include <FileSystem.hpp>
 #include <GameClock.hpp>
 #include <GameSession.hpp>
-#include <SessionActivities.hpp>
 #include <PartnerEvents.hpp>
 #include <PartnerState.hpp>
 #include <PartnerView.hpp>
 #include <SaveFile.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
+#include <SessionActivities.hpp>
 #include <SessionSlotNames.hpp>
 #include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
@@ -481,8 +481,9 @@ TEST_CASE("an autosave never writes over another game's slot") {
   std::optional<Autosave> autosave = autosaveNow(*session);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == SlotId{.kind = SlotKind::Manual, .index = 2});
-  CHECK(session->saves().slots()->load({.kind = SlotKind::Manual, .index = 1}).value().header.label ==
-        "other");
+  CHECK(
+      session->saves().slots()->load({.kind = SlotKind::Manual, .index = 1}).value().header.label ==
+      "other");
 
   // The playthrough's slot taken by another game since: the autosave moves to an empty slot.
   storage.put("slot_02.yaml", dwe::game::save::writeSaveFile(other).value());

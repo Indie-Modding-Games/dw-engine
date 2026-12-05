@@ -28,7 +28,9 @@ public:
   // Counts a tick of play time (GameSession::countPlayTime, clock.c: tickPlaytime): the app calls
   // it on every tick of a played game but the paused ones and those of a movie, menus, battles and
   // scenes included.
-  void countPlayTime(double seconds) { parts_.core.game.session->progress().countPlayTime(seconds); }
+  void countPlayTime(double seconds) {
+    parts_.core.game.session->progress().countPlayTime(seconds);
+  }
   // How much the map change's or the sleep's fade takes away from the screen, from 0 to 1.
   [[nodiscard]] float fadeLevel() const { return playing::fadeLevel(parts_); }
   // How much white the story's fade to white adds to the screen, from 0 to 1.

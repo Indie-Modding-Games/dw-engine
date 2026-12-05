@@ -313,10 +313,10 @@ private:
 
 ScenarioInfo battleScenario() {
   return {
-    .name = "battle",
-    .description =
-        "Plays a partner against one to three enemies of the Digimon table and counts how the battles end.",
-    .create = [] { return std::make_unique<BattleScenario>(); },
+      .name = "battle",
+      .description =
+          "Plays a partner against one to three enemies of the Digimon table and counts how the battles end.",
+      .create = [] { return std::make_unique<BattleScenario>(); },
   };
 }
 

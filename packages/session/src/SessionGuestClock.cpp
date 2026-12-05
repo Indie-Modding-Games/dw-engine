@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <SessionGuestClock.hpp>
-#include <SessionParts.hpp>
 #include <SessionPartnerLead.hpp>
+#include <SessionParts.hpp>
 
 namespace dwe::session {
 
@@ -19,8 +19,7 @@ bool SessionGuestClock::ahead(const ruleset::GameClock& clock) const {
 
 std::optional<double> SessionGuestClock::secondsAhead(const ruleset::GameClock& clock) const {
   const ruleset::ClockRules& rules = clock.rules();
-  return follower_.waitSeconds(clock.elapsedFrames(), rules.framesPerSecond,
-                               rules.framesPerMinute);
+  return follower_.waitSeconds(clock.elapsedFrames(), rules.framesPerSecond, rules.framesPerMinute);
 }
 
 std::optional<std::int64_t> SessionGuestClock::worldFrames(const ruleset::GameClock& clock) const {

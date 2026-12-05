@@ -155,8 +155,7 @@ void SessionCare::routeEvents() {
 void SessionCare::rebirthPartner(std::optional<std::size_t> egg) {
   SessionState& state = *parts_->state;
   if (auto reborn = state.partner.rebirth(state.clock, state.tamer.level, egg); !reborn) {
-    core::logError("{}",
-                   messages::formatMessage(messages::RebirthFailed, reborn.error().message));
+    core::logError("{}", messages::formatMessage(messages::RebirthFailed, reborn.error().message));
     return;
   }
   state.tamer.raised = std::min(state.tamer.raised + 1, MaxRaisedCount);

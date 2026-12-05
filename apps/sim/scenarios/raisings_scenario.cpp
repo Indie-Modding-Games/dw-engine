@@ -212,11 +212,11 @@ private:
 
 ScenarioInfo raisingsScenario() {
   return {
-    .name = "raisings",
-    .description =
-        "Raises a partner from --param from=<form> for --days days with random care and counts the form "
-        "each raising ends in.",
-    .create = [] { return std::make_unique<RaisingsScenario>(); },
+      .name = "raisings",
+      .description =
+          "Raises a partner from --param from=<form> for --days days with random care and counts the form "
+          "each raising ends in.",
+      .create = [] { return std::make_unique<RaisingsScenario>(); },
   };
 }
 

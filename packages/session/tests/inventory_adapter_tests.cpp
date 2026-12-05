@@ -117,7 +117,8 @@ TEST_CASE("the session puts a ruleset's new-game items in the bag, and refuses a
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
   REQUIRE(session->rules()
-              .store().setValue("inventory", "bag.new_game_items",
+              .store()
+              .setValue("inventory", "bag.new_game_items",
                         "[{item: tonic, count: 3}, {item: bun, count: 2}]")
               .has_value());
   session->tick(dwe::session::testing::Tick);
@@ -126,7 +127,8 @@ TEST_CASE("the session puts a ruleset's new-game items in the bag, and refuses a
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Bun)) == 2);
 
   REQUIRE(session->rules()
-              .store().setValue("inventory", "bag.new_game_items", "[{item: 'mymod:lantern', count: 1}]")
+              .store()
+              .setValue("inventory", "bag.new_game_items", "[{item: 'mymod:lantern', count: 1}]")
               .has_value());
   session->tick(dwe::session::testing::Tick);
   CHECK_FALSE(session->startNewGame().has_value());
@@ -489,7 +491,8 @@ TEST_CASE(
 
   // The ruleset adds it by id, with no code.
   REQUIRE(session->rules()
-              .store().setValue("item_use", "meals",
+              .store()
+              .setValue("item_use", "meals",
                         std::format("[{{from: 38, to: 70}}, {{from: 121, to: 122}}, {}]", HoneyBun))
               .has_value());
   session->tick(0.0);
@@ -501,7 +504,9 @@ TEST_CASE("the inventory adapter registers the inventory and item_use sections' 
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
   CHECK_FALSE(session->rules()
-                  .store().setValue("inventory", "bag.new_game_items", "[{item: tonic, count: 0}]")
+                  .store()
+                  .setValue("inventory", "bag.new_game_items", "[{item: tonic, count: 0}]")
                   .has_value());
-  CHECK_FALSE(session->rules().store().setValue("item_use", "meals", "[{from: 70, to: 38}]").has_value());
+  CHECK_FALSE(
+      session->rules().store().setValue("item_use", "meals", "[{from: 70, to: 38}]").has_value());
 }

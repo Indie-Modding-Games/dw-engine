@@ -46,7 +46,8 @@ bool JukeboxScreen::take(const session::StoryScreenRequest& request, const Field
       owner_ = *npc.digimon;
     }
   }
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
+  session::SessionMusic* music =
+      desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   core::logDebug("[port:jukebox] call_routine 9 (script_interp.c:454): owner script id {}, '{}'",
                  request.first, owner_);
   if (desc_.jukebox == nullptr || music == nullptr || !desc_.jukebox->open(*music)) {

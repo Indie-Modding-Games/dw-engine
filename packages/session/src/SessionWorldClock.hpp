@@ -51,7 +51,8 @@ public:
   // The co-op host: the world's clock jumps `minutes` on the next tick (every player busy as a
   // session ended).
   void jumpWorld(std::int32_t minutes);
-  template <class Self> [[nodiscard]] auto& lead(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& lead(this Self& self) {
     return std::forward_like<Self&>(self.lead_);
   }
 

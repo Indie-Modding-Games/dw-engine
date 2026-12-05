@@ -151,7 +151,7 @@ struct SessionScreens {
 
   SessionScreens(ui::Ui& ui, session::GameSession& session, session::GameSystems& systems)
       : award(nullptr, session, ui, nullptr),
-        fishing(*systems.fishing, *systems.inventory, session, ui, nullptr, nullptr) {}
+        fishing(*systems.raising.fishing, *systems.raising.inventory, session, ui, nullptr, nullptr) {}
 
   core::Result<void> addRoutes(routing::CommandRouter& router) {
     return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, trade,
@@ -201,8 +201,8 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   composition->session().start({.session = *session, .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
   session::GameSystems systems = session::createGameSystems(packs.files());
-  REQUIRE(systems.fishing != nullptr);
-  REQUIRE(systems.inventory != nullptr);
+  REQUIRE(systems.raising.fishing != nullptr);
+  REQUIRE(systems.raising.inventory != nullptr);
   SessionScreens screens{*menu.ui, *session, systems};
   REQUIRE(screens.addRoutes(composition->router()).has_value());
   const routing::CommandRouter& router = composition->router();

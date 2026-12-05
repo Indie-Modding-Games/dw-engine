@@ -361,8 +361,9 @@ namespace {
 // evolution_scene.hpp).
 std::size_t evolvedEvents(GameSession& session) {
   session.care().afterCommand();
-  return static_cast<std::size_t>(std::ranges::count(
-      session.care().takePartnerEvents(), EventKind::Evolved, &dwe::game::partner::PartnerEvent::kind));
+  return static_cast<std::size_t>(std::ranges::count(session.care().takePartnerEvents(),
+                                                     EventKind::Evolved,
+                                                     &dwe::game::partner::PartnerEvent::kind));
 }
 
 } // namespace
@@ -426,7 +427,8 @@ TEST_CASE("the evolution adapter registers the evolution section's check") {
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  CHECK_FALSE(session->rules().store().setValue("evolution", "check_hours.baby", "soon").has_value());
+  CHECK_FALSE(
+      session->rules().store().setValue("evolution", "check_hours.baby", "soon").has_value());
 }
 
 TEST_CASE(

@@ -3,10 +3,10 @@
 #include <CoreError.hpp>
 #include <FileSystem.hpp>
 #include <GameSession.hpp>
-#include <SessionActivities.hpp>
 #include <PartnerSpecies.hpp>
 #include <PartnerState.hpp>
 #include <SaveStorage.hpp>
+#include <SessionActivities.hpp>
 #include <StandInBasePacks.hpp>
 #include <VirtualFileSystem.hpp>
 

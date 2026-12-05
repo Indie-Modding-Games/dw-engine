@@ -233,8 +233,8 @@ void restoreField(BattleScreenState& s, const std::optional<game::battle::Battle
     s.desc.session->audio().keepPartnerSounds(std::nullopt);
   }
   s.desc.session->audio().endBattleSounds(!finished ||
-                                  finished->outcome == game::battle::Outcome::Victory ||
-                                  finished->kind == game::battle::BattleKind::Tournament);
+                                          finished->outcome == game::battle::Outcome::Victory ||
+                                          finished->kind == game::battle::BattleKind::Tournament);
 }
 
 void showResult(BattleScreenState& s, const game::battle::BattleResult& result) {

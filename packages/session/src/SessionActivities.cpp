@@ -17,7 +17,8 @@ bool isGuest(const SessionParts& parts) {
 }
 
 // A night with each of its rests changed by `part`.
-template <class Night, class Part> Night restsOf(const Night& night, Part part) {
+template <class Night, class Part>
+Night restsOf(const Night& night, Part part) {
   return {.start = night.start,
           .morning = night.morning,
           .hp = part(night.hp),

@@ -152,7 +152,7 @@ BugReportState PlayReports::reportState() const {
   if (parts_.scenes.battleScreen.active() || parts_.coop.coopBattleHold) {
     state.battlePhase = valueText(ui.setting(BattlePhaseSetting));
   }
-  session::StoryAdapter* story = parts_.core.game.systems.story;
+  session::StoryAdapter* story = parts_.core.game.systems.world.story;
   state.scriptRunning = story != nullptr && story->scriptRunning();
   if (story != nullptr && story->runner() != nullptr) {
     for (const game::story::SectionRef& section : story->runner()->runningSections()) {

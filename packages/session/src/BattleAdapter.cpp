@@ -639,8 +639,9 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
                                   .recruitOnVictory = std::move(request.recruitOnVictory),
                                   .versus = std::nullopt,
                                   .allies = {},
-                                  .system = game::battle::battleSystemOf(session.rules().battleSystem())
-                                                .value_or(game::battle::BattleSystemId::Classic),
+                                  .system =
+                                      game::battle::battleSystemOf(session.rules().battleSystem())
+                                          .value_or(game::battle::BattleSystemId::Classic),
                                   .startStance = fighting.startStance,
                                   .coopScaling = request.coopScaling,
                                   .learnChance = session.rules().randomizer().learnChance()};
