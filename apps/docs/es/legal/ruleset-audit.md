@@ -777,7 +777,7 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/game/partner/src/PoopPiles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | bandas de orientación | a | Mecánica. |
 | `packages/game/evolution/src/EvolutionTables.hpp` | centinela de requisito y bits 0x01/0x10 | a | Formato. |
 | `packages/screens/src/PartnerStatusView.cpp`, `bag_view.cpp`; `apps/game/src/field/light/TimeOfDayLight.cpp` | topes de barra 999 y 9999, color 255, luz ambiente 0,5 | a | Mecánica de presentación. |
-| `packages/session/src/BattleAdapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |
+| `packages/session/src/BattleAdapter.cpp`, `EvolutionActions.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | la energía y el peso que da la carne del original | **b** | Efecto de un objeto concreto copiado en C++ (`handleFood`). Destino: leerlo de `data/item_effects` o usar valores inventados. |
 | `apps/sim/tests/stand-in/*.yaml`, `packages/testing/mods/example_mod/data/*.yaml` | especies y técnicas inventadas, con ids e índices del original | a | Inventados. «Decidido por el coordinador (2026-10-21)»: una prueba con disco comprueba que ningún valor de un fixture coincide con la tabla real de su entidad. |
 | `packages/content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radio y velocidades del partner inicial y del jugador | **b** | D11. «Decidido por el coordinador (2026-10-21)»: radio de `data/digimon`, velocidades del movimiento raíz del modelo. |
@@ -807,20 +807,20 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/game/partner/tests/sleep_tests.cpp:41-45` | las horas de sueño de un bebé y de un entrenamiento, que salen de sus horarios | **b** | Repite valores (b) (D3). |
 | `packages/game/partner/tests/hunger_tests.cpp:172-185` | la hora de despertar de un horario, de la que depende la comida siguiente | **b** | Repite valores (b) (D3). |
 | `packages/game/partner/tests/life_tests.cpp:180` | el primer bebé de la lista del renacer | **b** | Repite valores (b). |
-| `packages/session/tests/session_tests.cpp:373-374` | los cuatro bebés del renacer | **b** | Repite valores (b). |
-| `packages/game/partner/tests/partner_fixture.hpp:129`, `packages/session/tests/session_fixture.hpp:103`, `packages/session/tests/example_mod_tests.cpp:110` | fixtures que crean las especies de los cuatro bebés del renacer, en su orden | **b** | Repite valores (b). |
+| `packages/session/tests/SessionPartnerLifeTests.cpp:68-69` | los cuatro bebés del renacer | **b** | Repite valores (b). |
+| `packages/game/partner/tests/partner_fixture.hpp:129`, `packages/session/tests/session_fixture.hpp:77`, `packages/session/tests/example_mod_tests.cpp:105` | fixtures que crean las especies de los cuatro bebés del renacer, en su orden | **b** | Repite valores (b). |
 | `packages/game/partner/tests/toilet_tests.cpp:152-153, 167` | que una especie come caca y otra no | **b** | Repite valores (b) (D2). |
 | `packages/game/evolution/tests/selection_tests.cpp:62-67, 108-116` | el destino de un bebé, y un bebé que se quita de `baby_targets` | **b** | Repite valores (b). |
 | `packages/game/evolution/tests/state_tests.cpp:150-160` | que un bebé tiene destino de entrenamiento | **b** | Repite valores (b). |
 | `packages/game/evolution/tests/effects_tests.cpp:58-66` | los cambios de stats de dos especies de `scaled_targets` | **b** | Repite valores (b) (D2). |
-| `packages/session/tests/evolution_adapter_tests.cpp:91-99` | el destino de un bebé (`baby_targets`) | **b** | Repite valores (b). |
-| `packages/session/tests/evolution_adapter_tests.cpp:201-203, 231-243` | el destino fijo de un objeto de evolución (`items.fixed`) | **b** | Repite valores (b). |
+| `packages/session/tests/EvolutionNaturalCheckTests.cpp:29-50` | el destino de un bebé (`baby_targets`) | **b** | Repite valores (b). |
+| `packages/session/tests/EvolutionWaysTests.cpp:61-78, 169-171` | el destino fijo de un objeto de evolución (`items.fixed`) | **b** | Repite valores (b). |
 | `packages/game/inventory/tests/effects_tests.cpp:77-83, 86` | un chip de la lista de nivel de tamer, y uno que queda fuera de las listas de chips | **b** | Repite valores (b) (D7). |
 | `packages/game/inventory/tests/effects_tests.cpp:111-114` | el destino fijo de un objeto de evolución | **b** | Repite valores (b). |
 | `packages/game/inventory/tests/use_tests.cpp:91, 100-101` | un chip que queda fuera de las listas de chips y no hace nada | **b** | Repite valores (b) (D7). |
 | `packages/game/inventory/tests/bag_tests.cpp:114-129` | dos órdenes de `ITEM_SORT_ORDER`, en comentarios y en el orden esperado | **b** | Repite valores (b) (D3). |
-| `packages/session/tests/inventory_adapter_tests.cpp:162-171` | un objeto de `refusal.never_taken` | **b** | Repite valores (b) (D5). |
-| `packages/session/tests/inventory_adapter_tests.cpp:173-190` | el nivel de aceptación de un objeto de evolución fija (`refusal.fixed_level_evolutions`) | **b** | Repite valores (b). |
+| `packages/session/tests/InventoryAdapterUseTests.cpp:181-190` | un objeto de `refusal.never_taken` | **b** | Repite valores (b) (D5). |
+| `packages/session/tests/InventoryAdapterUseTests.cpp:192-210` | el nivel de aceptación de un objeto de evolución fija (`refusal.fixed_level_evolutions`) | **b** | Repite valores (b). |
 | `packages/game/battle/tests/core/battle_tests.cpp:245-251, 355-360` | una técnica de `moves.buffs` y su porcentaje de subida | **b** | Repite valores (b). |
 | `packages/game/battle/tests/core/battle_tests.cpp:439-442` | el mapa de `rewards.no_drop_maps` | **b** | Repite valores (b). |
 | `packages/game/battle/tests/core/battle_tests.cpp:256-266` | el rango de daño esperado, que sale de una celda de la diagonal de `TYPE_FACTORS` | **b** | Repite valores (b) (D3). |

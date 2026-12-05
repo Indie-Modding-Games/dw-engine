@@ -43,25 +43,25 @@ const char* phaseName(std::uint8_t phase) {
 // Plays a track of the board's font; false without the session's music.
 bool playMusic(session::GameSession* session, const game::tournament::BracketRules& rules,
                std::int32_t track) {
-  session::SessionMusic* music = session != nullptr ? session->music() : nullptr;
+  session::SessionMusic* music = session != nullptr ? session->audio().music() : nullptr;
   if (music == nullptr) {
     return false;
   }
   // stopBGM(), playMusic(0x1d, track).
-  music->playSong({.font = rules.musicFont, .track = track});
+  music->jukebox().playSong({.font = rules.musicFont, .track = track});
   return true;
 }
 
 void stopMusic(session::GameSession* session) {
-  session::SessionMusic* music = session != nullptr ? session->music() : nullptr;
+  session::SessionMusic* music = session != nullptr ? session->audio().music() : nullptr;
   if (music != nullptr) {
-    music->stopSong();
+    music->jukebox().stopSong();
   }
 }
 
 // The sounds the board asked for this frame.
 void playBoardSounds(session::GameSession* session, game::tournament::BracketAnimation& animation) {
-  game::story::SoundPort* port = session != nullptr ? session->sound() : nullptr;
+  game::story::SoundPort* port = session != nullptr ? session->audio().sound() : nullptr;
   for (const std::int32_t sound : animation.takeSounds()) {
     if (port != nullptr) {
       port->playSound(BoardSoundSlot, sound);
@@ -110,25 +110,25 @@ bool TournamentBracketScreen::open() {
   animation_.reset();
   const session::TournamentAdapter* tournament = desc_.tournament;
   const game::tournament::BracketLayout* layout =
-      tournament != nullptr ? tournament->bracketLayout() : nullptr;
+      tournament != nullptr ? tournament->tables().arenas().bracketLayout() : nullptr;
   const game::tournament::Bracket* bracket =
-      tournament != nullptr ? tournament->bracket() : nullptr;
-  if (layout == nullptr || tournament->bracketRules() == nullptr || bracket == nullptr ||
-      desc_.ui == nullptr) {
+      tournament != nullptr ? tournament->run().bracket() : nullptr;
+  if (layout == nullptr || tournament->tables().arenas().bracketRules() == nullptr ||
+      bracket == nullptr || desc_.ui == nullptr) {
     core::logWarning("[port:tournament] STD_initializeBracket (std_main.c): no bracket tables in "
                      "the extraction or no bracket rules; the cup is fought without the board");
     return false;
   }
-  rules_ = *tournament->bracketRules();
-  cup_ = {.card = tournament->cardImage(),
-          .grade = tournament->grade(tournament->cup()),
+  rules_ = *tournament->tables().arenas().bracketRules();
+  cup_ = {.card = tournament->run().cardImage(),
+          .grade = tournament->lines().grade(tournament->run().cup()),
           .species = bracket->entrants};
   showing_ = {};
   musicPlayed_ = false;
   animation_.emplace(*layout, *bracket);
   // STD_tournamentMain: loadMapSounds(0x10), then STD_addBracketIntro.
   if (desc_.session != nullptr) {
-    desc_.session->useSceneSounds(rules_->soundBank);
+    desc_.session->audio().useSceneSounds(rules_->soundBank);
   }
   musicPlayed_ = playMusic(desc_.session, *rules_, rules_->introTrack) || musicPlayed_;
   animation_->startIntro();
@@ -137,7 +137,7 @@ bool TournamentBracketScreen::open() {
   screens::publish(*desc_.ui, settings(), Revision);
   desc_.ui->show(TournamentBracketDocument);
   core::logInfo("[port:tournament] STD_addBracketIntro (std_main.c:3672): cup {} card '{}'",
-                tournament->cup(), cup_.card);
+                tournament->run().cup(), cup_.card);
   return true;
 }
 
@@ -145,10 +145,11 @@ void TournamentBracketScreen::show(game::tournament::BracketShow show) {
   if (!animation_) {
     return;
   }
-  showing_ = {.show = show, .round = desc_.tournament != nullptr ? desc_.tournament->round() : 0};
+  showing_ = {.show = show,
+              .round = desc_.tournament != nullptr ? desc_.tournament->run().round() : 0};
   // A match gave slot 8 to the battle: loadMapSounds(0x10) again.
   if (desc_.session != nullptr) {
-    desc_.session->useSceneSounds(rules_->soundBank);
+    desc_.session->audio().useSceneSounds(rules_->soundBank);
   }
   const std::int32_t track =
       show == game::tournament::BracketShow::Champion ? rules_->championTrack : rules_->matchTrack;
@@ -180,8 +181,8 @@ void TournamentBracketScreen::close() {
   }
   // STD_deinitializeTournament: the map's sounds; after the champion's climb its music still
   // plays, and the map's comes back.
-  desc_.session->useSceneSounds(std::nullopt);
-  session::SessionMusic* music = desc_.session->music();
+  desc_.session->audio().useSceneSounds(std::nullopt);
+  session::SessionMusic* music = desc_.session->audio().music();
   if (music != nullptr && musicPlayed_ &&
       showing_.show == game::tournament::BracketShow::Champion) {
     music->replayActive();
@@ -255,7 +256,8 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
     return out;
   }
   const game::tournament::BracketAnimation::View view = animation_->view();
-  const game::tournament::BracketLayout& layout = *desc_.tournament->bracketLayout();
+  const game::tournament::BracketLayout& layout =
+      *desc_.tournament->tables().arenas().bracketLayout();
   const auto number = [](auto value) { return static_cast<double>(value); };
   out.push_back({.name = setting("fade"), .value = number(view.fade)});
   out.push_back({.name = setting("card"), .value = number(view.card)});

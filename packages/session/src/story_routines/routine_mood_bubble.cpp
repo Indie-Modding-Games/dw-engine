@@ -32,7 +32,7 @@ core::Result<void> registerMoodBubbleRoutine(StoryScenesContext& scenes) {
         core::logDebug("[port:story] call_routine 28: createMonochromonMoodBubble character {} "
                        "mood {}",
                        character, mood);
-        scenes.propRequests.emplace_back(MoodBubbleShown{
+        scenes.requests.propRequests.emplace_back(MoodBubbleShown{
             .character = character,
             .mood = mood < Moods ? std::optional{static_cast<std::int32_t>(mood)} : std::nullopt});
         return game::story::RoutineGoesOn{};

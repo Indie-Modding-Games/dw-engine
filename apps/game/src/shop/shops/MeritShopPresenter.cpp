@@ -42,7 +42,7 @@ std::int32_t lineOf(const session::MeritShop& shop, const MeritShopVisit& visit)
   case Phase::CardList:
     return lines.cardPrompt;
   case Phase::CardWorth:
-    return visit.card ? shop.worthLine(*visit.card) : lines.cardPrompt;
+    return visit.card ? shop.exchange().worthLine(*visit.card) : lines.cardPrompt;
   case Phase::CardChoice:
     return lines.giveCard;
   case Phase::ItemList:
@@ -79,7 +79,7 @@ void addRow(screens::ScreenSettings& out, std::size_t slot, ListRow row) {
 
 ListRow cardRow(const session::MeritShop& shop, const screens::NameKeys& names,
                 const std::optional<game::inventory::CardSaleRow>& row) {
-  const assets::CardEntry* entry = row ? shop.cards().table().find(row->card) : nullptr;
+  const assets::CardEntry* entry = row ? shop.exchange().cards().table().find(row->card) : nullptr;
   return {.name = entry != nullptr ? names.species(entry->digimon) : std::string{},
           .value = static_cast<double>(row ? row->copies : 0),
           .rarity = static_cast<double>(entry != nullptr ? entry->rarity : -1)};
@@ -98,7 +98,7 @@ void addListRows(screens::ScreenSettings& out, std::size_t total, const MeritSho
 
 void addCardRows(screens::ScreenSettings& out, const session::MeritShop& shop,
                  const screens::NameKeys& names, const MeritShopVisit& visit) {
-  const auto rows = shop.cardRows();
+  const auto rows = shop.exchange().cardRows();
   addListRows(out, rows.size(), visit, [&](std::size_t at) {
     return cardRow(shop, names, at < rows.size() ? rows[at] : std::nullopt);
   });
@@ -110,7 +110,7 @@ ListRow itemRow(const session::MeritShop& shop, const screens::NameKeys& names,
     return {};
   }
   const std::optional<screens::ItemIconView> icon =
-      screens::itemIconOf(shop.items().at(offer->item));
+      screens::itemIconOf(shop.exchange().items().at(offer->item));
   // calculateItemMenuStrings: an item the player cannot take is red (colour 3).
   return {.name = names.item(offer->item),
           .value = static_cast<double>(offer->price),
@@ -121,7 +121,7 @@ ListRow itemRow(const session::MeritShop& shop, const screens::NameKeys& names,
 
 void addItemRows(screens::ScreenSettings& out, const session::MeritShop& shop,
                  const screens::NameKeys& names, const MeritShopVisit& visit) {
-  const auto offers = shop.itemOffers();
+  const auto offers = shop.exchange().itemOffers();
   addListRows(out, offers.size(), visit, [&](std::size_t at) {
     return itemRow(shop, names, at < offers.size() ? &offers[at] : nullptr);
   });
@@ -143,14 +143,14 @@ std::int32_t meritShopChoiceCount(MeritShopPhase phase) {
 
 std::int32_t meritShopRowCount(const session::MeritShop& shop, const MeritShopVisit& visit) {
   if (visit.phase == Phase::CardList) {
-    return static_cast<std::int32_t>(shop.cardRows().size());
+    return static_cast<std::int32_t>(shop.exchange().cardRows().size());
   }
-  return static_cast<std::int32_t>(shop.itemOffers().size());
+  return static_cast<std::int32_t>(shop.exchange().itemOffers().size());
 }
 
 screens::ScreenSettings meritShopSettings(const MeritShopView& view, const MeritShopVisit& visit) {
   const session::MeritShop& shop = view.shop;
-  const screens::NameKeys names{view.species, &shop.items(), nullptr};
+  const screens::NameKeys names{view.species, &shop.exchange().items(), nullptr};
   const bool player = choosing(visit.phase);
   const bool cards = cardPhase(visit.phase);
   const bool items = itemPhase(visit.phase);
@@ -163,13 +163,13 @@ screens::ScreenSettings meritShopSettings(const MeritShopView& view, const Merit
                                                       : names.species(visit.keeperSpecies)},
       {.name = "merit_shop.player",
        .value = player ? playerDisplayName(view.session, names) : std::string{}},
-      {.name = "merit_shop.line_key", .value = shop.lineKey(lineOf(shop, visit))},
+      {.name = "merit_shop.line_key", .value = shop.talk().lineKey(lineOf(shop, visit))},
       {.name = "merit_shop.shopvar", .value = static_cast<double>(visit.worth)},
       {.name = "merit_shop.choice", .value = static_cast<double>(visit.choice)},
       // createShopBitsBox(0) at state 3, closed with the visit at state 6.
       {.name = "merit_shop.points_shown", .value = visit.phase != Phase::Greeting},
-      {.name = "merit_shop.points_key", .value = shop.pointsKey()},
-      {.name = "merit_shop.points", .value = static_cast<double>(shop.merit())},
+      {.name = "merit_shop.points_key", .value = shop.talk().pointsKey()},
+      {.name = "merit_shop.points", .value = static_cast<double>(shop.exchange().merit())},
       {.name = "merit_shop.top", .value = static_cast<double>(visit.list.top)},
       {.name = "merit_shop.cursor", .value = static_cast<double>(visit.list.cursor)},
   };

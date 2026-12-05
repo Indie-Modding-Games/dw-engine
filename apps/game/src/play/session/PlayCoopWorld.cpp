@@ -74,8 +74,8 @@ void PlayCoopWorld::setCoopMapGate(std::function<bool(std::string_view to)> gate
 }
 
 bool PlayCoopWorld::coopGroupMap(std::string_view mapId) const {
-  return parts_.core.game.systems.story != nullptr &&
-         parts_.core.game.systems.story->coopGroupMap(mapId);
+  return parts_.core.game.systems.world.story != nullptr &&
+         parts_.core.game.systems.world.story->coop().coopGroupMap(mapId);
 }
 
 void PlayCoopWorld::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
@@ -83,7 +83,7 @@ void PlayCoopWorld::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis 
   const bool sameMap = world != nullptr && world->mapId == field.terrain().mapId() &&
                        !field.transition().mapChangePending() &&
                        !parts_.core.scene->parts().coop.coopViews.movingCoopSelf();
-  const session::StoryAdapter* story = parts_.core.game.systems.story;
+  const session::StoryAdapter* story = parts_.core.game.systems.world.story;
   (void)parts_.coop.coopNpcMirror.show(parts_.core.scene->field().npcs(),
                                        {.world = sameMap ? world : nullptr,
                                         .mapSerial = parts_.core.scene->queries().mapSerial(),
@@ -95,7 +95,7 @@ void PlayCoopWorld::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis 
 
 void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
                                     std::span<const CoopFactChange> ownFacts) {
-  session::StoryAdapter* story = parts_.core.game.systems.story;
+  session::StoryAdapter* story = parts_.core.game.systems.world.story;
   if (story == nullptr) {
     return;
   }
@@ -119,7 +119,7 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
   const bool ready = !field.terrain().mapId().empty() && !field.transition().mapChangePending() &&
                      !story->scriptRunning();
   game::field::GuardFacts now = session::fieldGuardFacts(
-      *parts_.core.game.session, parts_.core.game.systems.inventory, *story);
+      *parts_.core.game.session, parts_.core.game.systems.raising.inventory, *story);
   now.variables = [story](std::int32_t variable) -> std::optional<std::int64_t> {
     const auto value = story->state().variable(variable);
     return value ? std::optional<std::int64_t>{*value} : std::nullopt;
@@ -128,23 +128,24 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
                                     parts_.core.scene->queries().mapSerial(), ready, now,
                                     {.npcs = &parts_.core.scene->field().npcs(),
                                      .spawn = [story](const game::field::NpcSpawnRule& spawn) {
-                                       return story->spawnNpc(spawn.species,
-                                                              static_cast<std::int64_t>(spawn.slot),
-                                                              spawn.autotalk);
+                                       return story->npcs().spawnNpc(
+                                           spawn.species, static_cast<std::int64_t>(spawn.slot),
+                                           spawn.autotalk);
                                      }});
 }
 
 CoopWorldView PlayCoopWorld::takeCoopWorld() {
   const game::field::Field& field = parts_.core.scene->field();
   CoopWorldView view{
-      .story = parts_.core.game.systems.story != nullptr ? &parts_.core.game.systems.story->state()
-                                                         : nullptr,
-      .items = parts_.core.game.systems.fieldItems != nullptr
-                   ? &parts_.core.game.systems.fieldItems->items()
+      .story = parts_.core.game.systems.world.story != nullptr
+                   ? &parts_.core.game.systems.world.story->state()
+                   : nullptr,
+      .items = parts_.core.game.systems.raising.fieldItems != nullptr
+                   ? &parts_.core.game.systems.raising.fieldItems->items()
                    : nullptr,
       .npcs = &parts_.core.scene->field().npcs(),
-      .itemTable = parts_.core.game.systems.inventory != nullptr
-                       ? &parts_.core.game.systems.inventory->items()
+      .itemTable = parts_.core.game.systems.raising.inventory != nullptr
+                       ? &parts_.core.game.systems.raising.inventory->items()
                        : nullptr,
       .mapId = field.terrain().mapId(),
       .mapSerial = parts_.core.scene->queries().mapSerial(),
@@ -152,17 +153,18 @@ CoopWorldView PlayCoopWorld::takeCoopWorld() {
       .mapEdits = std::exchange(parts_.coop.coopMapEdits, {}),
       .shared = {},
       .claim = parts_.coop.coopGuest ? &parts_.field.fieldItemsScreen.claim() : nullptr,
-      .piles = parts_.core.game.systems.poop != nullptr ? parts_.core.game.systems.poop->piles()
-                                                        : nullptr,
+      .piles = parts_.core.game.systems.raising.poop != nullptr
+                   ? parts_.core.game.systems.raising.poop->store().piles()
+                   : nullptr,
       .random = &parts_.core.game.session->random(),
       .pileShare = parts_.coop.coopGuest ? &parts_.scenes.fieldPoop.pileShare() : nullptr};
-  if (const session::StoryAdapter* story = parts_.core.game.systems.story; story != nullptr) {
+  if (const session::StoryAdapter* story = parts_.core.game.systems.world.story; story != nullptr) {
     view.shared = [story](const game::coop::WorldEdit& edit) {
       switch (edit.kind) {
       case game::coop::WorldEditKind::Trigger:
-        return !story->playerOwnTrigger(edit.key);
+        return !story->coop().playerOwnTrigger(edit.key);
       case game::coop::WorldEditKind::Variable:
-        return !story->playerOwnVariable(edit.key);
+        return !story->coop().playerOwnVariable(edit.key);
       default:
         return true;
       }
@@ -185,14 +187,15 @@ void PlayCoopPresence::holdForCoopBattle(bool on) {
 }
 
 void PlayCoopPresence::endEventOfGoneNpc() {
-  if (parts_.core.game.systems.story != nullptr) {
-    static_cast<void>(parts_.core.game.systems.story->endEventOfGoneNpc());
+  if (parts_.core.game.systems.world.story != nullptr) {
+    static_cast<void>(parts_.core.game.systems.world.story->npcs().endEventOfGoneNpc());
   }
 }
 
 std::optional<std::int32_t> PlayCoopPresence::eventNpc() const {
-  return parts_.core.game.systems.story != nullptr ? parts_.core.game.systems.story->eventNpc()
-                                                   : std::nullopt;
+  return parts_.core.game.systems.world.story != nullptr
+             ? parts_.core.game.systems.world.story->npcs().eventNpc()
+             : std::nullopt;
 }
 
 } // namespace dwe::app

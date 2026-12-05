@@ -87,10 +87,9 @@ bool FieldToilet::checkCell() {
 }
 
 void FieldToilet::goNow() {
-  session_->useToilet();
-  const auto& rules = fieldItems_->rules();
-  if (rules && session_->sound() != nullptr) {
-    session_->sound()->playSound(rules->toiletSound.slot, rules->toiletSound.sound);
+  session_->care().useToilet();
+  if (const auto& rules = fieldItems_->rules()) {
+    session::playCue(session_, rules->toiletSound);
   }
 }
 
@@ -125,7 +124,7 @@ bool FieldToilet::tick(float seconds) {
   case Step::Going:
     // Sub state 3: handleToilet once the clip ends; the camera goes back to the player.
     if (scene_->parts().actors.partnerSceneClip.partnerClipFinished()) {
-      session_->useToilet();
+      session_->care().useToilet();
       scene_->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
       field.stage().camera().pan(field.actors().host().state().position,
                                  frames(rules_->cameraFrames));
@@ -138,9 +137,8 @@ bool FieldToilet::tick(float seconds) {
   case Step::Back:
     // Sub state 4: back on the first point the script goes on and plays its sound.
     if (!field.actors().care().walking()) {
-      const auto& rules = fieldItems_->rules();
-      if (rules && session_->sound() != nullptr) {
-        session_->sound()->playSound(rules->toiletSound.slot, rules->toiletSound.sound);
+      if (const auto& rules = fieldItems_->rules()) {
+        session::playCue(session_, rules->toiletSound);
       }
       finish();
     }

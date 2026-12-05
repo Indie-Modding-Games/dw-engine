@@ -60,7 +60,7 @@ struct Guest {
         guestLink{coop::CoopLink::guest(network.link(1), identity(), "Guest")},
         hostSide{hostLink, onHost}, guestSide{guestLink, unused},
         session{dwe::session::testing::newGame(packs, &storage)} {
-    session->shareClock(ClockShare::Guest);
+    session->world().shareClock(ClockShare::Guest);
   }
 };
 
@@ -74,7 +74,7 @@ struct Room {
   Millis now{0};
 
   explicit Room(std::size_t players) {
-    host->shareClock(ClockShare::Host);
+    host->world().shareClock(ClockShare::Host);
     for (coop::PlayerId id = 1; id < players; ++id) {
       guests.push_back(std::make_unique<Guest>(id, packs, storage));
     }
@@ -157,9 +157,9 @@ TEST_CASE("coop training: four players train at once, the world's clock runs onl
   }
   for (int second = 0; second < 20; ++second) {
     // Each player's session ends and pays its hour; the next starts at once.
-    REQUIRE(room.host->train(hpCourse()).has_value());
+    REQUIRE(room.host->activities().train(hpCourse()).has_value());
     for (auto& guest : room.guests) {
-      REQUIRE(guest->session->train(hpCourse()).has_value());
+      REQUIRE(guest->session->activities().train(hpCourse()).has_value());
     }
     room.run(1.0);
   }
@@ -294,12 +294,12 @@ TEST_CASE("coop training: a partner three hours ahead of the world is refused wi
   room.run(0.2);
   Guest& guest = *room.guests.at(0);
   for (int session = 0; session < 3; ++session) {
-    guest.session->holdForCourse(true);
-    REQUIRE(guest.session->train(hpCourse()).has_value());
-    guest.session->holdForCourse(false);
+    guest.session->world().lead().holdForCourse(true);
+    REQUIRE(guest.session->activities().train(hpCourse()).has_value());
+    guest.session->world().lead().holdForCourse(false);
   }
   room.run(0.2);
-  REQUIRE(guest.session->partnerLeadMinutes() > 120);
+  REQUIRE(guest.session->world().lead().leadMinutes() > 120);
   CHECK(room.ask(guest.training, "trn_hp") == GymGate::Answer::Refused);
   const auto notice = guest.training.takeNotice();
   REQUIRE(notice);
@@ -315,19 +315,19 @@ TEST_CASE("coop training: alone in a co-op room a skipped session moves the worl
   room.run(0.2);
   REQUIRE(room.ask(room.training, "trn_hp") == GymGate::Answer::Go);
   const std::int64_t start = room.host->clock().elapsedFrames();
-  room.host->holdForCourse(true);
+  room.host->world().lead().holdForCourse(true);
   room.run(2.0);
-  REQUIRE(room.host->train(hpCourse()).has_value());
+  REQUIRE(room.host->activities().train(hpCourse()).has_value());
   room.training.phase(coop::TrainingPhase::Awarding);
   room.run(0.2);
-  room.host->holdForCourse(false);
+  room.host->world().lead().holdForCourse(false);
   room.training.phase(coop::TrainingPhase::Idle);
   room.run(0.2);
   // The world ran the course's seconds, then jumped by the partner's lead: about an hour in all.
   const std::int64_t ran = room.host->clock().elapsedFrames() - start;
   CHECK(ran >= 59 * FramesPerMinute);
   CHECK(ran <= 62 * FramesPerMinute);
-  CHECK(room.host->partnerLeadMinutes() <= 1);
+  CHECK(room.host->world().lead().leadMinutes() <= 1);
 }
 
 TEST_CASE("coop training: the world does not jump while another player plays on; the trainer's "
@@ -337,13 +337,13 @@ TEST_CASE("coop training: the world does not jump while another player plays on;
   Guest& guest = *room.guests.at(0);
   REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
   const std::int64_t start = room.host->clock().elapsedFrames();
-  guest.session->holdForCourse(true);
+  guest.session->world().lead().holdForCourse(true);
   room.run(2.0);
-  REQUIRE(guest.session->train(hpCourse()).has_value());
+  REQUIRE(guest.session->activities().train(hpCourse()).has_value());
   guest.training.phase(coop::TrainingPhase::Awarding);
   room.run(0.5);
   CHECK(room.host->clock().elapsedFrames() - start < 4 * FramesPerMinute);
-  CHECK(guest.session->partnerLeadMinutes() > 50);
+  CHECK(guest.session->world().lead().leadMinutes() > 50);
   const auto notice = guest.training.takeNotice();
   REQUIRE(notice);
   CHECK(notice->text == CoopTrainingLeadText);

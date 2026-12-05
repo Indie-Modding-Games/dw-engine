@@ -51,13 +51,13 @@ core::Result<void> registerTournamentMedalRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       Routine,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-        if (scenes.tournament == nullptr || scenes.session == nullptr ||
+        if (scenes.setup.tournament == nullptr || scenes.session == nullptr ||
             scenes.desc.story == nullptr) {
           core::logDebug("[port:story] call_routine 22 (script_interp.c:1662): no tournaments; "
                          "it goes on");
           return game::story::RoutineGoesOn{};
         }
-        auto line = scenes.tournament->awardMedal(*scenes.session);
+        auto line = scenes.setup.tournament->awardMedal(*scenes.session);
         if (!line) {
           core::logWarning("[port:tournament] scriptCheckTournamentMedal (tournament.c:248): {}",
                            line.error().message);

@@ -83,7 +83,7 @@ game::gym::BoxRect partnerOnScreen(const GymScreenDesc& desc) {
 }
 
 void playUiSound(session::GameSession& session, std::int32_t sound) {
-  if (game::story::SoundPort* port = session.sound(); port != nullptr) {
+  if (game::story::SoundPort* port = session.audio().sound(); port != nullptr) {
     port->playSound(BoxSoundSlot, sound);
   }
 }

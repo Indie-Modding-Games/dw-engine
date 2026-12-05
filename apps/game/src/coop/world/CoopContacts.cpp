@@ -11,7 +11,7 @@ std::vector<game::field::NpcContact> CoopContacts::free(const game::field::Field
 }
 
 void CoopContacts::run(const game::field::Field& field, session::StoryAdapter& story) const {
-  story.runNpcContacts(free(field), npcsLeftBe_);
+  story.npcs().runNpcContacts(free(field), npcsLeftBe_);
 }
 
 } // namespace dwe::app

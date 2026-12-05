@@ -91,20 +91,22 @@ core::Result<void> PlayCoopBattles::startVisitorBattle(game::field::PlayerId own
 }
 
 session::VisitingPartner PlayCoopBattles::coopFighter() const {
-  return parts_.core.game.systems.battle->visitorOf(*parts_.core.game.session);
+  return parts_.core.game.systems.raising.battle->fighters().visitorOf(*parts_.core.game.session);
 }
 
 std::optional<game::battle::Fighter> PlayCoopBattles::coopBattleFighter() const {
-  if (parts_.core.game.systems.battle == nullptr) {
+  if (parts_.core.game.systems.raising.battle == nullptr) {
     return std::nullopt;
   }
-  auto combatant = parts_.core.game.systems.battle->visitingCombatant(coopFighter());
+  auto combatant =
+      parts_.core.game.systems.raising.battle->fighters().visitingCombatant(coopFighter());
   if (!combatant) {
     return std::nullopt;
   }
   game::battle::Fighter fighter;
   fighter.combatant = std::move(*combatant);
-  const game::battle::MoveCatalog& catalog = parts_.core.game.systems.battle->catalog();
+  const game::battle::MoveCatalog& catalog =
+      parts_.core.game.systems.raising.battle->tables().catalog();
   for (std::size_t slot = 0; slot < fighter.moves.size(); ++slot) {
     if (const auto& id = fighter.combatant.moves.at(slot)) {
       fighter.moves.at(slot) = catalog.find(*id);
@@ -114,20 +116,21 @@ std::optional<game::battle::Fighter> PlayCoopBattles::coopBattleFighter() const 
 }
 
 game::story::SoundPort* PlayCoopBattles::coopSound() {
-  return parts_.core.game.session->sound();
+  return parts_.core.game.session->audio().sound();
 }
 
 const game::battle::EffectRules* PlayCoopBattles::coopEffectRules() const {
-  return parts_.core.game.systems.battle != nullptr
-             ? &parts_.core.game.systems.battle->rules().effects
+  return parts_.core.game.systems.raising.battle != nullptr
+             ? &parts_.core.game.systems.raising.battle->tables().rules().effects
              : nullptr;
 }
 
 core::Result<void> PlayCoopBattles::applyCoopSpoils(const game::battle::BattleResult& result) {
-  if (parts_.core.game.systems.battle == nullptr) {
+  if (parts_.core.game.systems.raising.battle == nullptr) {
     return core::fail("no battles in this game");
   }
-  auto finished = parts_.core.game.systems.battle->finish(*parts_.core.game.session, result);
+  auto finished =
+      parts_.core.game.systems.raising.battle->finish(*parts_.core.game.session, result);
   if (!finished) {
     return std::unexpected{finished.error()};
   }
@@ -137,9 +140,9 @@ core::Result<void> PlayCoopBattles::applyCoopSpoils(const game::battle::BattleRe
 void PlayCoopBattles::useCoopBattleSounds(std::span<const std::string> enemies,
                                           std::span<const std::string> partners) {
   if (!enemies.empty()) {
-    parts_.core.game.session->useEnemySounds(enemies);
+    parts_.core.game.session->audio().useEnemySounds(enemies);
   }
-  parts_.core.game.session->useAllySounds(partners);
+  parts_.core.game.session->audio().useAllySounds(partners);
 }
 
 core::Result<void> PlayCoopBattles::startDuelBattle(std::optional<DuelFighter> visitor,

@@ -26,7 +26,7 @@ cambiarían una opción fija (`PlaySession::refusesFixedOption`). El archivo de 
 El campo dibuja al compañero con el modelo de su especie: `digimon/<especie>/model` del paquete base, con las
 animaciones de `models/partner` del paquete `game`, que tienen los mismos ids en todos los compañeros
 ([modelos](../../architecture/models.md)). Al empezar, una partida cargada lo dibuja con la especie guardada; después,
-el juego toma cada fotograma los eventos del compañero (`GameSession::takePartnerEvents`). La
+el juego toma cada fotograma los eventos del compañero (`SessionCare::takePartnerEvents`). La
 [escena de evolución](#la-escena-de-evolución) y la de [muerte y renacer](#muerte-y-renacer) se quedan los suyos y
 `showPartnerEvents` (`partner_events.cpp`) mira el resto: `Evolved` (una evolución, la forma virus o su vuelta) y
 `Reborn` cargan el modelo de la especie nueva (`SpeciesModels::showPartnerSpecies`) y `GotSick` sale en el
@@ -35,7 +35,7 @@ en el log de depuración. Si el modelo de una especie no se puede cargar, el com
 lo avisa.
 
 `evolve("<especie>")`, en la consola y en los pasos `script` de las rutas, hace evolucionar al compañero como un guion
-de mapa (`EvolutionAdapter::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
+de mapa (`EvolutionActions::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
 `packages/testing/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
 
 El radio de colisión sí es el de la especie (el de la tabla de especies): `showPartnerSpecies` lo pasa al campo
@@ -316,7 +316,7 @@ hace nada y la sección 0x3C se juega como la del original (Whamon en (1465, 290
 ## Técnicas potenciadas
 
 El ajuste `boosted_techniques` (fila «Técnicas potenciadas», «Boosted techniques» en inglés, pestaña Juego, activo por
-defecto, guardado en los ajustes del usuario) llega a `session::BattleAdapter::setBoostedMoves` en `applyPlayOptions`
+defecto, guardado en los ajustes del usuario) llega a `session::BattleFighters::setBoostedMoves` en `applyPlayOptions`
 de `PlaySession`, así que vale desde el siguiente combate. Activo, el compañero pelea con la técnica potenciada de su
 especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)). El Clásico Mejorado lo fija en
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
@@ -326,7 +326,7 @@ apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusS
 
 El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» en inglés, pestaña Juego, valores
 `aggressive`, el de por defecto, `hold`, `distance` y `guard`, guardado en los ajustes del usuario) llega a
-`session::BattleAdapter::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
+`session::BattleFighters::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
 `game::battle::BattleSetup::startStance`: un combate Folder empieza con el compañero en esa postura
 ([Folder](../../architecture/folder-battle.md#la-tira)). Classic no tiene posturas y lo ignora. `BattleScreen` deja
 pasar una postura Folder durante la entrada, que no acepta ninguna otra orden. En el cooperativo el compañero de cada
@@ -432,8 +432,8 @@ Una caca en el campo tiene su escena (`partner.c: tickWildPoop`, estado 7), con 
 mira al compañero, que corre hacia él hasta su distancia de correr (`CareWalks::runUp`), se agacha (`squat_clip`),
 deja el montón delante de él y hace `after_clip`; luego el jugador queda libre. La escena empieza cuando el compañero
 tiene una caca esperando (`Partner::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
-dejarlo (`GameSession::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
-(`GameSession::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
+dejarlo (`SessionCare::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
+(`SessionCare::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
 una noche de sueño sale sin escena (`handleSleeping`). Con `poop_piles.eat`, un compañero que come cacas (`care.toilet.poop_eaters`) busca con el
 campo libre un montón del mapa con el jugador a menos de `small_reach` de su centro en x y en z (`large_reach` desde
 el tamaño `large_from`; `tickPoopDetection`), va andando a él, hace `eat_clip` y se lo come (`handleEatingPoop`). Las
@@ -493,7 +493,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   entidad sin cambiar), y el HUD pone la clase `evolving` en el globo en vez de las necesidades. El aspecto original lo
   dibuja con sus sprites (`ow-evolving`, paleta 2 de `FEEL_EF`); el moderno no enseña el globo, como con las
   necesidades. Pruebas: `evolving_bubble_tests.cpp`, `field_hud_view_tests.cpp` («the evolving bubble's frame goes to
-  the field HUD…»), `ui_tests` («the evolving bubble shows over the partner…») y `evolution_adapter_tests.cpp` («every
+  the field HUD…»), `ui_tests` («the evolving bubble shows over the partner…») y `EvolutionWaysTests.cpp` («every
   way to evolve reports one evolution…»); capturas en vivo con `evolve` desde la consola y desde el menú de desarrollo.
 - Igual (2026-11-09): antes de la escena el compañero va andando hasta el jugador (`partner.c: partnerTickEvolving`,
   subestado 0: para la hora, cierra los menús, retiene al jugador, que se gira hacia el compañero, y pone el clip 2,
@@ -530,7 +530,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   Así, el grito del estallido es el de la forma vieja y el de después del cambio el de la nueva. dwe evoluciona al
   compañero en la sesión antes de la escena y los slots 3 y 4 lo seguían enseguida: el grito del estallido (sonido
   0x32) sonaba desde el vlall de Greymon (`sound/vlall/002` en vez de `001`). Ahora la escena deja los bancos de la
-  forma vieja en los slots 3 y 4 desde su inicio (`GameSession::keepPartnerSounds`, `SessionSound::keepPartnerBank`),
+  forma vieja en los slots 3 y 4 desde su inicio (`SessionAudio::keepPartnerSounds`, `SessionSound::keepPartnerBank`),
   devuelve el slot 4 al compañero en `getEvoSequenceState` (el inicio de `Glowing`) y el slot 3 cuando dibuja la
   nueva forma (`drawNewForm`, 0x11C), y suelta ambos al terminar o al saltarla. Todas las formas de evolucionar
   (natural, Numemon y Sukamon, objeto, virus, la vuelta por guion, la consola) pasan por el estado 13 y esta escena;
@@ -570,7 +570,7 @@ cambiar de mapa.
 - Partículas de curación (`particle.c`): 44 cuadros; una espiral que baja desde encima de la cabeza (una partícula por
   cuadro durante 20) y, con los objetos grandes, un anillo de 4 por cuadro. Qué objetos las lanzan y cuáles llevan
   anillo está en `inventory.yaml` (`effects.healing_particles`); la medicina solo cuando cura la enfermedad.
-  `InventoryAdapter::takeHealingParticles` las pasa a `PlaySession`.
+  `PartnerItemUse::takeHealingParticles` las pasa a `PlaySession`.
 - Mariposa (`butterfly.c`): mientras la única condición del compañero es estar distraído y está en su estado normal;
   vuela en círculo alrededor del punto de `CONDITION_FX_OFFSETS` de su especie (tabla de especies: `condition_fx`, un nodo
   del modelo y un desplazamiento) y bate las alas cada 2 cuadros.
@@ -882,7 +882,7 @@ Suposiciones:
 compañero en una de las 39 ranuras (`session::BattleRegistry`), «¿Quieres guardar?», el aviso sin ranura (se cierra
 solo a los 0x79 cuadros del original) y el de por debajo de Novato. Guarda con `GameSaves`, como al dormir, y deshace el
 registro si el guardado no se escribe. Si se abre mientras una escena de cuidados retiene al jugador
-(`GameSession::savesWait`), la apertura espera y la máquina sale al acabar la escena (regla de seguridad de dwe,
+(`SessionSaves::savesWait`), la apertura espera y la máquina sale al acabar la escena (regla de seguridad de dwe,
 [session](session.md#paridad-con-el-original)). El documento `ui/save_machine` dibuja las cajas del original donde el original
 las dibuja; el cursor se para en los extremos y solo suena al moverse. Detalle en
 [save-and-load.md, 3.7](../../architecture/save-and-load.md#37-máquina-de-guardado-y-fin-del-juego).
@@ -1017,7 +1017,7 @@ las tres líneas de la medalla en el color 7 («Congratulations!», `main.tamer_
 (subida en el color 7, bajada en el 3), suena `award_sound` (0, 7) y el campo y el reloj esperan hasta confirmar
 (Intro / Espacio; cruz en el mando), que borra los dos avisos. Medido en el original: el cuadro sale con 999999 bits en
 twna01, el HUD se oculta mientras está y vuelve al cerrarlo (igual en dwe). Las medallas son los disparadores 0x16c +
-medalla que la página del jugador ya lee (`StoryAdapter::hasMedal`).
+medalla que la página del jugador ya lee (`StoryPlayerRecord::hasMedal`).
 
 Igual en el aspecto original: el cuadro del aviso y el del aviso de objetos (`ui/field_item_notice`). Los dos son la
 caja de la historia (borde cian del original) en x 30 a 292, y 162 a 221 (`tamer.c`, los estados del jugador del
@@ -1043,7 +1043,7 @@ los sucesos del compañero (`noteSickness`); si en el mismo cuadro hay una medal
 original, donde el texto de la medalla pisa al de la enfermedad. Medido en el original (DuckStation, la bandera 0x40
 puesta a mano con 11 horas de herida): «AAis Sick!» en la primera línea del cuadro; en dwe «CODEX is Sick!». Diferencia
 a propósito: el original pega el nombre a la frase sin espacio; dwe pone uno. Los sucesos del compañero (enfermar,
-morir, evolucionar) esperan en la sesión hasta que el juego los recoge (`GameSession::takePartnerEvents`): antes se
+morir, evolucionar) esperan en la sesión hasta que el juego los recoge (`SessionCare::takePartnerEvents`): antes se
 borraban al empezar cada tick y se perdían en los cuadros que corren más de un tick.
 
 ## Exploración libre
@@ -1202,13 +1202,13 @@ junto a «Guardando» («Saving» en inglés, clave `save.saving`) en la esquina
 (fila «Aviso de guardado» de las opciones del menú de pausa, guardado en los ajustes del usuario) llega a
 `SaveIndicator::setEnabled` desde `PlaySession`; apagado, no se ve nada.
 
-- **Cuándo.** `GameSession::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
+- **Cuándo.** `SessionSaves::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
   guardado, `save("slot_NN")`, el del menú de dormir y el de la ranura de una partida nueva. `SaveIndicator` lo mira al
   final de `PlaySession::update`, cuando ya se escribió todo lo del frame, y con un guardado nuevo arranca
   `SaveNotice`: entero 1,5 s desde la escritura y después se desvanece en 0,5 s; otro guardado en ese tiempo lo empieza
   de nuevo. Un guardado que espera a que acabe una escena de cuidados (`savesWait`) no lo enseña hasta que se escribe.
   El aviso nunca retrasa la escritura: solo mira el contador. Un autoguardado que se salta porque la partida no tiene
-  ranura y todas tienen otra partida (`GameSession::autosavesSkipped`, ver [Autoguardado](#autoguardado)) enseña el
+  ranura y todas tienen otra partida (`SessionAutosave::autosavesSkipped`, ver [Autoguardado](#autoguardado)) enseña el
   mismo aviso con otro texto y sin la figura: «Sin autoguardado: todas las ranuras tienen otra aventura. Guarda desde
   el menú.» (`save.autosave_no_slot`, ajuste `save_indicator.text`).
 - **Dónde.** El documento `ui/save_indicator` está mostrado toda la partida, transparente entre guardados (así está
@@ -1256,7 +1256,7 @@ nueva sin ranura → primera vacía; nunca sobre otra partida; sin vacías se sa
 
 La fila envía la orden `autosave` (verdadero o falso); `changeAutosave` (`save_indicator.hpp`) publica el ajuste
 `autosave` y lo guarda en los ajustes del usuario (`autosave: false`), y `PlaySession` lo pasa a
-`GameSession::setAutosaveEnabled`. Apagado, la partida no autoguarda nunca (descarta una petición pendiente) y no sale
+`SessionAutosave::setAutosaveEnabled`. Apagado, la partida no autoguarda nunca (descarta una petición pendiente) y no sale
 aviso; los guardados del jugador (dormir, máquina de guardado, `save("slot_NN")`) no cambian.
 
 En las listas del título (las dos pieles) solo están las ranuras manuales; «Continuar» empieza con el cursor en la
@@ -1335,7 +1335,7 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 
 Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de las opciones del menú de
 pausa, guardado en los ajustes del usuario) llega desde `PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a
-`CardShop::setBulkPacks`. Encendido, el trueque de objetos y los sobres de la tienda de cartas preguntan cuántos de una
+`CardPacks::setBulkPacks`. Encendido, el trueque de objetos y los sobres de la tienda de cartas preguntan cuántos de una
 vez; apagado, van de uno en uno como el original. Las reglas y la prueba de igualdad están en
 [screens.md](screens.md#cambios-en-lote).
 
@@ -1380,7 +1380,7 @@ número), le da bayas grandes para mover el peso (con una `species_bb` queda con
 opción. Tests: `apps/game/tests/chart_requirements_tests.cpp` (rangos, filas y formas no descubiertas), `packages/game/evolution/tests/report_tests.cpp`
 (los puntos del informe son los de la puntuación en cada mezcla de grupos; la forma que da `outlook` es la que elige
 `checkNatural`) y `the chart's outlook names the form the next check evolves the partner into`
-(`packages/session/tests/evolution_adapter_tests.cpp`).
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`).
 
 ## Carteles traducidos
 
@@ -1410,7 +1410,7 @@ piel y de dónde sale cada valor: [screens.md](screens.md#extras-de-la-ficha).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Ficha del compañero con más datos | La vista de estado (`game_menu.c`) dibuja nombre, edad, peso, vidas, HP, MP, stats, especialidades, tipo, patrón de actividad, felicidad, disciplina y virus (sin número); el cansancio, los errores, los combates, el horario de sueño, la vida restante y el contador de evolución existen en `PartnerPara` pero no salen | Con la opción: cansancio y número de las barras de cuidado, errores y combates, horas despierto de hoy, vida restante y contador de evolución con las horas de la comprobación de su nivel, en las dos pieles y los dos idiomas; todo leído del estado del compañero y de las reglas de evolución. Apagada, la ficha del original | `partner_status_view_tests.cpp` («…tiredness and the care mistakes…», «…battles, the lifetime, the evolution counter and the waking hours»); `session_tests.cpp` («the partner view carries the lifetime, the counters and the sleep schedule it lives by»); `report_tests.cpp` («a form's check hours are its level's…»); `user_settings_tests`; ruta `route-status-extras.yaml`; capturas antes/después en las dos pieles | Mejora (opción) |
+| Ficha del compañero con más datos | La vista de estado (`game_menu.c`) dibuja nombre, edad, peso, vidas, HP, MP, stats, especialidades, tipo, patrón de actividad, felicidad, disciplina y virus (sin número); el cansancio, los errores, los combates, el horario de sueño, la vida restante y el contador de evolución existen en `PartnerPara` pero no salen | Con la opción: cansancio y número de las barras de cuidado, errores y combates, horas despierto de hoy, vida restante y contador de evolución con las horas de la comprobación de su nivel, en las dos pieles y los dos idiomas; todo leído del estado del compañero y de las reglas de evolución. Apagada, la ficha del original | `partner_status_view_tests.cpp` («…tiredness and the care mistakes…», «…battles, the lifetime, the evolution counter and the waking hours»); `SessionPlayTests.cpp` («the partner view carries the lifetime, the counters and the sleep schedule it lives by»); `report_tests.cpp` («a form's check hours are its level's…»); `user_settings_tests`; ruta `route-status-extras.yaml`; capturas antes/después en las dos pieles | Mejora (opción) |
 
 ## Nombres largos
 
@@ -1462,7 +1462,7 @@ de sus letras con tilde después de la latina (`after_rows: true`): «ÄÖÜ» (
 La caja publica `naming_box.pages`, `naming_box.page` y `naming_box.page_name`, y `naming.state()` los devuelve como
 `page` (index, count, name_key). Los nombres de las páginas (`naming.page.*`) son sus primeras letras, iguales en todos
 los idiomas. Probado: `apps/game/tests/naming_box_tests.cpp`, `hangul_input_tests.cpp` y la ida y vuelta de la partida
-en `packages/session/tests/session_tests.cpp`.
+en `packages/session/tests/SessionSaveTests.cpp`.
 
 ## Espacio tras los nombres
 
@@ -1493,7 +1493,7 @@ Mejora opcional, apagada por defecto: el ajuste `shop_extras` (fila «Extras de 
 de la pestaña Interfaz de las opciones, guardado en los ajustes del usuario). Lo leen los documentos como ajuste de la
 UI; `Game` lo cambia en el título y en la partida (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). Encendido, la tienda
 enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada objeto en venta
-(`ShopCounter::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
+(`ShopTrade::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
 le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_after`). El dinero ya estaba siempre a la
 vista. Apagado, la tienda del original. Cubre las tiendas de objetos y el reciclaje; las tiendas de cartas y de
 méritos no. Lo comprueban la ruta `route-shop-description.yaml` (compra uno y la fila pasa a `x1`) y
@@ -1508,7 +1508,7 @@ opcional `favorite_food` (fila «Mostrar la comida favorita», «Show favourite 
 
 - En la ficha del compañero (las dos pieles), una fila «Comida favorita» con el nombre de la tabla de
   objetos (`partner.favorite_food`). Las especies recién nacidas tienen como favorita el objeto 0, que no es una
-  comida: la fila dice «Ninguna». `InventoryAdapter::favoriteFood` solo da la favorita si es una comida
+  comida: la fila dice «Ninguna». `ItemCatalog::favoriteFood` solo da la favorita si es una comida
   (`item_use.meals`). En la piel original va en el final libre de la fila del rótulo «Perfil» (las filas del perfil
   ya están llenas); en la moderna, bajo el peso, con las filas del perfil a 24dp para que las condiciones sigan
   acabando antes de las tarjetas.
@@ -1561,7 +1561,7 @@ consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, l
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
 (`dev_menu.<lista>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). La de evolucionar es la de todas las especies con modelo
-(`EvolutionAdapter::cheatTargets`, `StatReferences::cheatTargets`), en el orden de la tabla: las formas de compañero,
+(`EvolutionCatalog::cheatTargets`, `StatReferences::cheatTargets`), en el orden de la tabla: las formas de compañero,
 las especiales (virus, de objeto o evento, las Mega que añada un conjunto de reglas) y también los enemigos, los jefes y
 los personajes, aunque ninguna evolución del juego los alcance. Con los datos del original son 178 (todas salvo las dos
 sin modelo). Muchas comparten nombre: la forma de compañero muestra el nombre solo, y cada otra copia dice qué es, "(NPC)" la copia de un personaje del mapa, cuyo modelo camina, o "(escena)" la copia de una escena de la historia, cuyo contrato no tiene `anim_02` (`devMenuSpecies`); las copias de un mismo tipo van numeradas, como las dos copias de mapa de MetalGreymon ("NPC 1", "NPC 2"). Una especie sin modelo queda fuera aunque tenga fila de evolución propia, y `evolve` la rechaza:
@@ -1577,7 +1577,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   especie pedida.
 - Los ataques: los de su fila de la tabla de especies. Las copias de enemigo no tienen ninguno en la tabla (pelean con
   los de su mapa): esas aprenden, equipan y pelean con la lista del sustituto (`assets::listsMoves`,
-  `BattleAdapter::partnerRow`), sin cambiar la tabla que leen los enemigos. Una forma cuya primera especialidad no
+  `BattleSpeciesRows::rowOf`), sin cambiar la tabla que leen los enemigos. Una forma cuya primera especialidad no
   enseña ninguno de sus ataques (la evolución no le daría ninguna técnica) aprende y equipa el primero de su lista
   (`Evolution::evolveByCheat`).
 - Los cuidados (`game/partner`, `SpeciesTable::addBorrowed`: hambre, sueño, baño, peso, comida favorita) y la colocación
@@ -1596,7 +1596,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
 - `partner_set("lives <n>")` y `partner_set("lifetime <horas>")`, para llegar a las escenas de muerte: la última
   vida perdida en una batalla y la muerte de vejez.
 - `learn_all("")` (la entrada Técnicas del menú, que luego dice que está hecho): el compañero aprende todas las técnicas
-  que puede aprender su especie actual (`BattleAdapter::learnAllMoves`, `session::learnableMoves`): los ataques de la
+  que puede aprender su especie actual (`BattleMoveBook::learnAllMoves`, `session::learnableMoves`): los ataques de la
   lista de su especie que el catálogo marca como aprendibles (por debajo de 0x3A, como los enseñan `battleMoveLearning`
   y `TRN_tryLearnMove`), así que nunca su final ni una técnica que anima otra especie. Cada una se aprende como la
   enseña `learnMove` (`dynamite_kick` trae su pareja), en la misma lista de aprendidas, así que salen en la lista de
@@ -1604,11 +1604,11 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   nada nuevo; no hay forma de deshacerlo. Con los datos del original Agumon acaba con 7 aprendidas y Gabumon con 8.
 
 Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus listas), `tables_tests.cpp` y
-`evolution_adapter_tests.cpp` (la lista de evolucionar tiene todas las especies con modelo y cada una evoluciona),
+`EvolutionWaysTests.cpp` (la lista de evolucionar tiene todas las especies con modelo y cada una evoluciona),
 `game_table_tests.cpp` (el orden de los sustitutos), `species_tests.cpp` (los cuidados prestados),
-`partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `battle_adapter_tests.cpp` (los ataques prestados;
-`learn_all`: el conjunto aprendible, una vez, equipado y guardado, y los dos compañeros iniciales con el contenido
-extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
+`partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `BattleAdapterPartnerTests.cpp` (los ataques prestados),
+`BattleAdapterSaveTests.cpp` (`learn_all`: el conjunto aprendible, una vez, equipado y guardado),
+`BattleAdapterDiscTests.cpp` (los dos compañeros iniciales con el contenido extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
 y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
 apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
 que solo las tres teclas juntas lo abren, y `user_settings_tests.cpp` la migración de una sola vez.
@@ -1631,8 +1631,8 @@ de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Barra del trabajo en la tienda | No existe: el final (sección 0x52) paga por la variable 243, el byte alto de la cuenta que deja la rutina 56: hasta 6, 500 bits; de 7 a 11, 1500; desde 12, se une (2000 bits y el disparador 247) | `ShopJobBar` (`shop_job_bar.hpp`) lee la regla `story_scenes.shop_job` (mapa, variable 123 de clientes, 20 clientes, `better_pay_from: 7`, `joins_from: 12`) y la cuenta (`StoryAdapter::shopTally`); la barra va de 0 a 3072 (12 × 256, `ShopJobRules::tallyFrom`) con la marca en 1792 (7 × 256). Sale desde el primer cliente (la variable 123 sube en el mapa de la tienda) hasta que el jugador sale del mapa (el salto del final); una cuenta de un trabajo anterior no la enseña hasta el primer cliente del siguiente. Publica `shop_job.*` y sube `shop_job.revision`; el HUD (`ui/hud/view.lua`, `#shop-job`) dibuja el relleno, la marca y los textos (los clientes, que no pasan de 20 aunque algún cliente cuente dos al irse, y la próxima marca a la derecha), con las clases `better` y `joins` al pasar cada marca, en las dos pieles | `shop_job_bar_tests.cpp` («the shop job's bar shows from the first customer…», «a count left over…», «…hidden with the option off…»); `the game pack's shop job joins from a tally of 3072…` (`story_props_tests.cpp`); captura a media partida en las dos pieles | Mejora (opción) |
-| Trabajo en la tienda mejorado: mostrador, reglas y barra | El original elige el precio en menús («Subir» tira el recargo al azar) y la barra no existe | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) toma la pantalla `ShopHaggle` de la rutina 259: publica `shop_haggle.*` (`shopHaggleSettings`: cliente, objeto, las 9 filas con lo que suman, la probabilidad y la cara probable, las ofertas y la cuenta), enseña `ui/shop_haggle` y con `shop_haggle_offer`, `shop_haggle_talk` o `shop_haggle_dismiss` juega el turno (`ShopJobAdapter::play`), quita la pantalla y la historia sigue. `ShopJobRulesPanel` (`shop_job/job/ShopJobRulesPanel.hpp`) enseña `ui/shop_job_rules` con `shop_job_rules` (el **?** de la barra o el botón de menú del mostrador) y solo en el primer cliente de cada trabajo; `shop_job_rules_close` lo cierra. Con el modo mejorado la barra va de 0 a la puntuación perfecta de la fila (`shop_job.top`) con la marca del premio y su icono (`shop_job.bonus`), y `shop_job.tier` da la clase del relleno (`tier-lowest`…`tier-bonus`); en el original va de 0 a la meta. Opción `shop_job_mode` (pestaña Juego) | `shop_job_bar_tests.cpp` («the improved job's bar runs to the line's perfect score…», «the original job's bar keeps its goal…»), `shop_haggle_screen_tests.cpp`, `FieldHudTests.cpp` («the improved shop job's bar runs to the perfect score with the bonus mark») | Mejora (opción) |
+| Barra del trabajo en la tienda | No existe: el final (sección 0x52) paga por la variable 243, el byte alto de la cuenta que deja la rutina 56: hasta 6, 500 bits; de 7 a 11, 1500; desde 12, se une (2000 bits y el disparador 247) | `ShopJobBar` (`shop_job_bar.hpp`) lee la regla `story_scenes.shop_job` (mapa, variable 123 de clientes, 20 clientes, `better_pay_from: 7`, `joins_from: 12`) y la cuenta (`StoryAdapter::shopTally`); la barra va de 0 a 3072 (12 × 256, `ShopJobRules::tallyFrom`) con la marca en 1792 (7 × 256). Sale desde el primer cliente (la variable 123 sube en el mapa de la tienda) hasta que el jugador sale del mapa (el salto del final); una cuenta de un trabajo anterior no la enseña hasta el primer cliente del siguiente. Publica `shop_job.*` y sube `shop_job.revision`; el HUD (`ui/hud/view.lua`, `#shop-job`) dibuja el relleno, la marca y los textos (los clientes, que no pasan de 20 aunque algún cliente cuente dos al irse, y la próxima marca a la derecha), con las clases `better` y `joins` al pasar cada marca, en las dos pieles | `shop_job_bar_tests.cpp` («the shop job's bar shows from the first customer…», «a count left over…», «…hidden with the option off…»); `the game pack's shop job joins from a tally of 3072…` (`story_routine_props_tests.cpp`); captura a media partida en las dos pieles | Mejora (opción) |
+| Trabajo en la tienda mejorado: mostrador, reglas y barra | El original elige el precio en menús («Subir» tira el recargo al azar) y la barra no existe | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) toma la pantalla `ShopHaggle` de la rutina 259: publica `shop_haggle.*` (`shopHaggleSettings`: cliente, objeto, las 9 filas con lo que suman, la probabilidad y la cara probable, las ofertas y la cuenta), enseña `ui/shop_haggle` y con `shop_haggle_offer`, `shop_haggle_talk` o `shop_haggle_dismiss` juega el turno (`ShopJobCounter::play`), quita la pantalla y la historia sigue. `ShopJobRulesPanel` (`shop_job/job/ShopJobRulesPanel.hpp`) enseña `ui/shop_job_rules` con `shop_job_rules` (el **?** de la barra o el botón de menú del mostrador) y solo en el primer cliente de cada trabajo; `shop_job_rules_close` lo cierra. Con el modo mejorado la barra va de 0 a la puntuación perfecta de la fila (`shop_job.top`) con la marca del premio y su icono (`shop_job.bonus`), y `shop_job.tier` da la clase del relleno (`tier-lowest`…`tier-bonus`); en el original va de 0 a la meta. Opción `shop_job_mode` (pestaña Juego) | `shop_job_bar_tests.cpp` («the improved job's bar runs to the line's perfect score…», «the original job's bar keeps its goal…»), `shop_haggle_screen_tests.cpp`, `FieldHudTests.cpp` («the improved shop job's bar runs to the perfect score with the bonus mark») | Mejora (opción) |
 | Barra de la partida de las piedras | No existe: el guion 206 (sección 0x0a, al volver a frzl15) lee el resultado que deja `KAR_finishMatch` en la variable 121: 0 pierde o empata (sin unión), 1 gana, 2 gana con 10 puntos o más (además la medalla, disparador 372); con 1 o 2 `species_l` se une a la ciudad (disparador 257, prosperidad +1). Solo el primer rival se une | `curlingRecruitOf` (`curling_recruit_bar.hpp`) lee la partida (`Match::teams`: puntos y tiradas hechas); la puntuación perfecta sigue al alcance mientras las piedras del jugador que siguen en juego (en el soporte, en la mano o en el hielo) puedan sumar los 10 en el anillo que más vale (2), es decir, mientras ninguna haya salido. `CurlingScreen::showRecruitBar` publica `curling_recruit.*` y sube `curling_recruit.revision`; el documento `curling_hud` (`#recruit`) la dibuja en y 222 a 240 del original, en las dos pieles (la original con su caja). Sale solo en la partida del primer rival y se quita al acabar | `curling_recruit_bar_tests.cpp` («…shows only during a match, and not with the option off», «…follows the score and the throws left», «the perfect score shows while…»); capturas a media partida en las dos pieles | Mejora (opción) |
 
 ## Burbuja con varias necesidades
@@ -1726,7 +1726,7 @@ pequeño diablo morado sobre cada monstruo salvaje del campo que aplastaría al 
 La regla (`crushes`, `apps/game/src/danger_alert.hpp`): los PV del salvaje × (ataque + defensa) son al menos 2,5 veces
 los del compañero. Cada lado cuenta lo que usaría su batalla: el salvaje, su registro del mapa (`map/<id>/data.yaml`:
 `hp`, `current_hp` cuando el registro guarda algo, `off`, `def`), como lo lee `game::battle::enemyFromMap`; el
-compañero, sus PV actuales y su ataque y defensa, como los manda a la batalla `session::BattleAdapter::visitorOf`. Las
+compañero, sus PV actuales y su ataque y defensa, como los manda a la batalla `session::BattleFighters::visitorOf`. Las
 marcas se calculan en cada frame, así que siguen los stats y los PV del compañero cuando cambian.
 
 Qué es un monstruo salvaje: uno cuya sección del script del mapa puede llegar a `start_battle` sin las marcas de pelea
@@ -2314,7 +2314,7 @@ y su detalle) con la opción apagada, y con ella encendida los cuatro Megas en u
 
 Mejora opcional, apagada por defecto: el ajuste `rare_items` (fila «Objetos raros», «Rare items» en inglés, la última
 de la pestaña Juego de las opciones del menú de pausa y de las del título, guardado en los ajustes del usuario) llega
-desde `PlaySession` (`RareItemsSetting`) a `FieldItemsAdapter::setRareItems`. Encendido, y solo en una partida con el
+desde `PlaySession` (`RareItemsSetting`) a `RareItems::setEnabled`. Encendido, y solo en una partida con el
 contenido oculto (rulesets `oculto` u `oculto_mega`, que traen la sección `rare_items`), algunos puntos de objetos al
 azar pueden dejar un objeto raro de evolución en vez del suyo
 ([evolution.md](../game/evolution.md#objetos-raros-de-evolución)). Apagado, o con el ruleset `original`, los objetos
@@ -2326,7 +2326,7 @@ Una mejora opcional, 10 % por defecto, de una propuesta de la comunidad: en el o
 poco que los jugadores pasan horas entrando y saliendo de sus mapas. El ajuste `roaming_rare_chance` (fila "Raros
 errantes", "Roaming rares" en inglés, pestaña Juego de las opciones del menú de pausa y de las del título, valores
 `original`, `percent_5`, `percent_10`, `percent_25` y `percent_50`, guardado en los ajustes del usuario) llega a
-`session::StoryAdapter::setRoamingRareChance` desde `PlaySession::applyPlayOptions` (`rule_options.hpp`:
+`session::StoryRoamingRares::setChance` desde `PlaySession::applyPlayOptions` (`rule_options.hpp`:
 `roamingRareStep`, `roamingRarePercent`). Clásico Mejorado lo fija en `original` (`modes/classic/mode.yaml`); Folder
 Mode lo deja al jugador.
 
@@ -2368,7 +2368,7 @@ Tests: "without a tuned roll store_random is the original's…", "a tuned roll h
 the same single draw", "a tuned roll hits about its chance over many seeded draws" y "a tuned roll's hits stay at
 hits_at_most or less…" (`story_orders_tests.cpp`); "a roaming rare's tuned chance places it about that often, with the
 original's draws" y "the tuned chance leaves the original's conditions and other rolls alone"
-(`story_adapter_tests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
+(`story_adapter_rules_tests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
 (`mode_options_tests.cpp`).
 
 ## Combates rápidos
@@ -2493,7 +2493,7 @@ evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, 
 aplican al momento y no se pueden detener. Cada escena empieza con el estado de cancelar a cero, así que un cancelar
 nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido. Mientras
 la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en cooperativo.
-Pruebas: `evolution_adapter_tests.cpp` («hold to cancel: …»).
+Pruebas: `EvolutionHoldTests.cpp` («hold to cancel: …»).
 
 **Info del tiempo de evolución** (`evolution_timer_info`, fila «Info del tiempo de evolución», encendida por defecto).
 La página del compañero muestra las horas que faltan para la comprobación de su nivel (`partner.evolution.hours_left`,
@@ -2683,7 +2683,7 @@ compañero (`BattleScreen::fighterOf`), la pantalla de combate muestra la tarjet
 resultado del aliado vuelve en el botín (`BattleScreen::takeAllyResults`);
 `BattleAdapter::finishVisitor` deja los bits y los objetos en el mundo del anfitrión, y la parte del compañero vuelve
 como `BattleSpoils`, que aplica el `BattleAdapter::finish` del invitado. El botón `extra` ordena el remate al jugador cuyo
-compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/Battle*Tests.cpp`, `packages/session/tests/battle_adapter_tests.cpp`.
+compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/Battle*Tests.cpp`, `packages/session/tests/BattleAdapterMatchTests.cpp`.
 
 **Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
 (`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada

@@ -28,32 +28,32 @@ core::Result<void> registerDirtCartRoutines(StoryScenesContext& scenes) {
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
     // setDirtCartModel takes the operand as a signed byte.
     const auto model = static_cast<std::int8_t>(static_cast<std::uint8_t>(scenes.operand()));
-    scenes.propRequests.emplace_back(DirtCartShown{.model = model});
+    scenes.requests.propRequests.emplace_back(DirtCartShown{.model = model});
     return game::story::RoutineYields{};
   };
   auto shrinkPile =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
     // DIRT_PILE_SIZE_COUNTER is an int8_t that only goes down.
-    scenes.dirtPileSize = static_cast<std::int8_t>(scenes.dirtPileSize - 1);
+    scenes.marks.dirtPileSize = static_cast<std::int8_t>(scenes.marks.dirtPileSize - 1);
     core::logDebug("[port:story] decreaseDirtPileSize (map_object.c:1109): size {}",
-                   scenes.dirtPileSize);
-    scenes.propRequests.emplace_back(DirtPileShown{.size = scenes.dirtPileSize});
+                   scenes.marks.dirtPileSize);
+    scenes.requests.propRequests.emplace_back(DirtPileShown{.size = scenes.marks.dirtPileSize});
     return game::story::RoutineYields{};
   };
   auto loadCart =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-    scenes.propRequests.emplace_back(DirtCartShown{.model = DirtCartHidden});
+    scenes.requests.propRequests.emplace_back(DirtCartShown{.model = DirtCartHidden});
     return game::story::RoutineGoesOn{};
   };
   auto loadPile =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-    scenes.propRequests.emplace_back(DirtPileShown{.size = scenes.dirtPileSize});
+    scenes.requests.propRequests.emplace_back(DirtPileShown{.size = scenes.marks.dirtPileSize});
     return game::story::RoutineGoesOn{};
   };
   auto pileGone =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-    scenes.dirtPileSize = 0;
-    scenes.propRequests.emplace_back(DirtPileShown{.size = scenes.dirtPileSize});
+    scenes.marks.dirtPileSize = 0;
+    scenes.requests.propRequests.emplace_back(DirtPileShown{.size = scenes.marks.dirtPileSize});
     return game::story::RoutineGoesOn{};
   };
   for (auto [number, handler] :

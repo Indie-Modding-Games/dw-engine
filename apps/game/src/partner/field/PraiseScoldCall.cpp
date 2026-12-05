@@ -29,10 +29,10 @@ void PraiseScoldCall::update(bool fieldIdle) {
 }
 
 void PraiseScoldCall::gesture(FieldFeature& scene, const session::FieldItemsRules* rules) {
-  if (rules != nullptr && session_->sound() != nullptr) {
+  if (rules != nullptr && session_->audio().sound() != nullptr) {
     // partner.c:389 plays the praise's sound, tamer.c:1646 the scold's.
     const session::SoundCue& cue = scold_ ? rules->scoldSound : rules->praiseSound;
-    session_->sound()->playSound(cue.slot, cue.sound);
+    session_->audio().sound()->playSound(cue.slot, cue.sound);
   }
   const session::PraiseScoldRules* clips =
       rules != nullptr && rules->praiseScold ? &*rules->praiseScold : nullptr;
@@ -68,9 +68,9 @@ void PraiseScoldCall::apply() {
                  "({})",
                  scold_ ? "scold" : "praise");
   if (scold_) {
-    session_->scold();
+    session_->care().scold();
   } else {
-    session_->praise();
+    session_->care().praise();
   }
 }
 

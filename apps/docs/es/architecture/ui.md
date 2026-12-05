@@ -350,7 +350,7 @@ dibuja los mismos datos con su propio documento).
 
 - **Modelo:** `FieldHudView` (`packages/screens`: `field_hud_view.hpp`), solo números y booleanos. Lo construye
   `fieldHudViewOf(hora, compañero, shown)` desde `GameSession::clock().time()` (`ruleset::GameTime`) y
-  `GameSession::partnerView()` (`packages/session`: `partner_view.cpp: viewOf`), sin decidir ninguna regla: los rangos
+  `SessionCare::partnerView()` (`packages/session`: `partner_view.cpp: viewOf`), sin decidir ninguna regla: los rangos
   salen del ruleset (`care.yaml`: `limits`) y las necesidades son las condiciones que ya tiene el compañero.
 - **Enlace:** `FieldHud` (`apps/game/src/field_hud.*`) publica las etiquetas una vez al crearse
   (`fieldHudLabelSettings`) y, en cada frame, construye la vista y la compara con la última que publicó. Solo si
@@ -383,7 +383,7 @@ con valor entero.
 | `hud.danger.revision` | número | Sube en uno cuando cambia alguna marca (evento `field.danger`) |
 | `hud.pool.<i>.{value,max}` | números | HP (0) y MP (1): lo que le queda y su máximo |
 | `hud.pool.<i>.label` | clave | Una vez: las etiquetas del original, `main.stat_labels.0000` (HP) y `.0001` (MP) |
-| `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `GameSession::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
+| `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `SessionField::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
 | `hud.partner.revision` | número | Sube en uno cada vez que cambia alguno de los tres de abajo. Va aparte de `hud.revision` porque cambia mientras el compañero anda, y así el resto del estado no se redibuja con él |
 | `hud.partner.x`, `hud.partner.y` | 0–100, décimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a décimas (menos de un píxel en una ventana de 1000). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (`BubbleDrop` y `BubbleRise` en `apps/game/src/play/session/PlayPresenter.cpp: partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
 | `hud.partner.visible` | booleano | `false` con el campo parado (como `hud.shown`; el original no dibuja las burbujas en un menú), salvo mientras sale el globo de la evolución, en una escena de cuidado (`handleConditionBubble` solo corre en el estado normal del compañero) o con el punto fuera de la ventana o detrás de la cámara; entonces `x` e `y` valen 0 |
@@ -607,7 +607,7 @@ objetivos); el controlador no cambia. Las pantallas que solo dejan el menú cerr
 En la consola de depuración (y en los pasos `script` de los autotests), `battle("")` empieza un combate contra el
 primer NPC del mapa que puede luchar, o contra los NPC que se le den (`battle("0,2")`), y `give_item("meat 3")` mete
 objetos en la bolsa. `evolve("species_b")` hace evolucionar al compañero a esa forma como lo hace un guion de mapa
-(`EvolutionAdapter::evolveByScript`). Son ayudas de depuración: el original empieza los combates desde los scripts de los NPC (`script_interp.c`: la operación
+(`EvolutionActions::evolveByScript`). Son ayudas de depuración: el original empieza los combates desde los scripts de los NPC (`script_interp.c`: la operación
 `START_BATTLE`), que ahora corre el intérprete de la historia, y la partida nueva empieza con la bolsa vacía. `use_item("medicine")` usa uno de la bolsa
 con el compañero, y `toilet("")`, `sleep("")`, `save_machine("")` (la máquina de guardado), `gym("hp")` (un curso del gimnasio, solo en su mapa), `scold("")`, `train("trn brain")` y `clock_speed("600")` llaman a los
 comandos de cuidado de la sesión y aceleran el reloj; la lista está en [la guía de la prueba

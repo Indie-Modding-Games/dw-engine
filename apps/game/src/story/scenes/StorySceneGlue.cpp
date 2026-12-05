@@ -92,7 +92,7 @@ void StorySceneGlue::updateScreens(session::StoryScenes& scenes) {
 }
 
 void StorySceneGlue::takeScreens(session::StoryScenes& scenes, FieldFeature& scene) {
-  while (const auto screen = scenes.takeScreenRequest()) {
+  while (const auto screen = scenes.requests().takeScreenRequest()) {
     if (takeScreen(*screen, scenes, scene)) {
       continue;
     }

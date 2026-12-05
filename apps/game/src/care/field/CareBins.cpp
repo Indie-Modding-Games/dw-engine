@@ -21,7 +21,7 @@ void CareBins::load(const assets::VirtualFileSystem& files, session::PoopCareAda
   } else {
     bins_ = std::move(*bins);
   }
-  care.setCityBins(game::carer::cityBins(bins_));
+  care.cleanup().setCityBins(game::carer::cityBins(bins_));
 }
 
 void CareBins::block(game::field::Field& field) const {

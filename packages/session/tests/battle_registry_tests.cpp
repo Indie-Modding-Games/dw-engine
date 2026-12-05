@@ -50,13 +50,13 @@ TEST_CASE("a partner registered at the save machine goes in the save and comes b
   auto saved = sessionWithRegistry(packs, saving);
   CHECK_FALSE(saving->at(4).has_value());
   REQUIRE(saving->registerAt(4, partner()).has_value());
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("battle_registry"));
 
   BattleRegistry* loading = nullptr;
   auto loaded = sessionWithRegistry(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   REQUIRE(loading->at(4).has_value());
   CHECK(*loading->at(4) == partner());

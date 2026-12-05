@@ -79,7 +79,7 @@ public:
   using GymFieldPorts::GymFieldPorts;
 
   bool animationEnded(dwe::game::gym::Actor actor) override {
-    return !anyEntityOf(actor).has_value();
+    return !dwe::session::gymEntityOf(field(), actor).has_value();
   }
   void storeObjects(const dwe::game::gym::ObjectGroup& group) override {
     stored_.clear();
@@ -328,13 +328,13 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
   std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
   systems.push_back(std::move(gym));
   const auto session = newGameWith(packs, std::move(systems));
-  session->shareClock(share);
+  session->world().shareClock(share);
   const dwe::game::gym::GymRules& rules = adapter.rules();
   const CourseRules& course = courseOf(rules, "trai00", "hp");
   dwe::scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("trai00"), {.position = dwe::session::gymWorldOf(course.spot, 0.0F)});
-  session->attachField(field);
+  session->field().attachField(field);
   for (int tick = 0; tick < 120; ++tick) {
     field.tick(static_cast<float>(Tick));
     session->tick(Tick);
@@ -355,7 +355,7 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
   field.stage().holds().holdForScript(false);
   REQUIRE(run.finished());
   const std::int64_t ran = session->clock().elapsedFrames() - before;
-  session->detachField();
+  session->field().detachField();
   return ran;
 }
 

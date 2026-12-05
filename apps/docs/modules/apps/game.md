@@ -26,7 +26,7 @@ before the option router (`PlaySession::refusesFixedOption`). The player's setti
 The field draws the partner with the model of its species: `digimon/<species>/model` of the base pack, with the
 animations of `models/partner` of the `game` pack, which have the same ids on all partners
 ([models](../../architecture/models.md)). At the start, a loaded game draws it with the saved species; after that,
-the game takes the partner's events every frame (`GameSession::takePartnerEvents`). The
+the game takes the partner's events every frame (`SessionCare::takePartnerEvents`). The
 [evolution scene](#the-evolution-scene) and the one for [death and rebirth](#death-and-rebirth) keep their own and
 `showPartnerEvents` (`partner_events.cpp`) looks at the rest: `Evolved` (an evolution, the virus form or its return) and
 `Reborn` load the model of the new species (`SpeciesModels::showPartnerSpecies`) and `GotSick` appears in the
@@ -35,7 +35,7 @@ to the debug log. If the model of a species cannot be loaded, the partner keeps 
 warns about it.
 
 `evolve("<species>")`, in the console and in the `script` steps of the routes, makes the partner evolve like a map
-script (`EvolutionAdapter::evolveByScript`, the same path the scripts use); it is a debugging aid. The route
+script (`EvolutionActions::evolveByScript`, the same path the scripts use); it is a debugging aid. The route
 `packages/testing/autotest/route-evolve.yaml` uses it to check that the model changes (`wait: {partner_model: ...}`).
 
 The collision radius is the species' own (the one from the species table): `showPartnerSpecies` passes it to the field
@@ -312,7 +312,7 @@ section 0x3C plays as the original's (Whamon at (1465, 2906), rotation 0). Sheet
 ## Boosted techniques
 
 The `boosted_techniques` setting (row "Boosted techniques", "Técnicas potenciadas" in Spanish, Game tab, on by
-default, saved in the user's settings) reaches `session::BattleAdapter::setBoostedMoves` in `PlaySession`'s
+default, saved in the user's settings) reaches `session::BattleFighters::setBoostedMoves` in `PlaySession`'s
 `applyPlayOptions`, so it takes effect from the next battle. With it on, the partner fights with its species' boosted
 technique once it knows it ([battle](../game/battle.md#boosted-techniques)). Classic Enhanced fixes it off. The versus
 screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `SeriesSetup::boostedMoves`).
@@ -321,7 +321,7 @@ screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `S
 
 The `battle_start_stance` setting (row "Starting stance", "Postura inicial" in Spanish, Game tab, values `aggressive`,
 the default, `hold`, `distance` and `guard`, saved in the user's settings) reaches
-`session::BattleAdapter::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
+`session::BattleFighters::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
 `game::battle::BattleSetup::startStance`: a Folder battle starts the partner in that stance
 ([Folder](../../architecture/folder-battle.md#the-strip)). Classic has no stances and ignores it. `BattleScreen` lets a
 Folder stance through during the opening, which takes no other command. In co-op every player's partner starts in that
@@ -426,8 +426,8 @@ A poop on the field has its own scene (`partner.c: tickWildPoop`, state 7), with
 looks at the partner, which runs toward them up to its running distance (`CareWalks::runUp`), squats (`squat_clip`),
 leaves the pile in front of them and does `after_clip`; then the player is free. The scene starts when the partner
 has a poop waiting (`Partner::wildPoopDue`); the pile and its effects (care error, mood, weight) arrive when it is
-left (`GameSession::leaveWildPile`, `handleWildPoop`), and the possible drop in tamer level at the end
-(`GameSession::finishWildPoop`, substate 3), as in the original. Without `poop_piles.wild` everything arrives at once. The poop
+left (`SessionCare::leaveWildPile`, `handleWildPoop`), and the possible drop in tamer level at the end
+(`SessionCare::finishWildPoop`, substate 3), as in the original. Without `poop_piles.wild` everything arrives at once. The poop
 of a night's sleep comes out without a scene (`handleSleeping`). With `poop_piles.eat`, a partner that eats poops (`care.toilet.poop_eaters`) looks, with the
 field free, for a pile on the map with the player less than `small_reach` from its center in x and z (`large_reach` from
 size `large_from`; `tickPoopDetection`), walks to it, does `eat_clip` and eats it (`handleEatingPoop`). Both
@@ -487,7 +487,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   without changing it), and the HUD puts the class `evolving` on the bubble instead of the needs. The original skin
   draws it with its sprites (`ow-evolving`, palette 2 of `FEEL_EF`); the modern one does not show the bubble, as with
   the needs. Tests: `evolving_bubble_tests.cpp`, `field_hud_view_tests.cpp` ("the evolving bubble's frame goes to
-  the field HUD…"), `ui_tests` ("the evolving bubble shows over the partner…") and `evolution_adapter_tests.cpp` ("every
+  the field HUD…"), `ui_tests` ("the evolving bubble shows over the partner…") and `EvolutionWaysTests.cpp` ("every
   way to evolve reports one evolution…"); live captures with `evolve` from the console and from the development menu.
 - Same (2026-11-09): before the scene the partner walks up to the player (`partner.c: partnerTickEvolving`,
   substate 0: stops time, closes the menus, holds the player, who turns toward the partner, and sets clip 2,
@@ -524,7 +524,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   form's and the one after the change the new form's. dwe evolves the partner in the session before the scene, and
   slots 3 and 4 followed it at once: the burst cry (sound 0x32) played from Greymon's vlall (`sound/vlall/002`
   instead of `001`). Now the scene keeps the old form's banks in slots 3 and 4 from its start
-  (`GameSession::keepPartnerSounds`, `SessionSound::keepPartnerBank`), gives slot 4 back to the partner at
+  (`SessionAudio::keepPartnerSounds`, `SessionSound::keepPartnerBank`), gives slot 4 back to the partner at
   `getEvoSequenceState` (the start of `Glowing`) and slot 3 when it draws the new form (`drawNewForm`, 0x11C), and
   lets both go at its end or on skipping. Every way to evolve (natural, Numemon and Sukamon, item, virus, the
   script's return, the console) goes through state 13 and this scene; death and rebirth (`dooa.c`) load the new
@@ -562,7 +562,7 @@ on changing maps.
 - Healing particles (`particle.c`): 44 frames; a spiral that descends from above the head (one particle per
   frame for 20) and, with large items, a ring of 4 per frame. Which items throw them and which carry a
   ring is in `inventory.yaml` (`effects.healing_particles`); medicine only when it cures the sickness.
-  `InventoryAdapter::takeHealingParticles` passes them to `PlaySession`.
+  `PartnerItemUse::takeHealingParticles` passes them to `PlaySession`.
 - Butterfly (`butterfly.c`): while the partner's only condition is being distracted and it is in its normal state;
   it flies in a circle around the `CONDITION_FX_OFFSETS` point of its species (species table: `condition_fx`, a model
   node and an offset) and flaps its wings every 2 frames.
@@ -873,7 +873,7 @@ Assumptions:
 partner in one of the 39 slots (`session::BattleRegistry`), "Do you want to save?", the notice without a slot (it closes
 by itself at the original's 0x79 frames) and the one for below Rookie. It saves with `GameSaves`, as when sleeping, and undoes the
 registration if the save is not written. If it opens while a care scene holds the player
-(`GameSession::savesWait`), the opening waits and the machine appears when the scene ends (a dwe safety rule,
+(`SessionSaves::savesWait`), the opening waits and the machine appears when the scene ends (a dwe safety rule,
 [session](session.md#parity-with-the-original)). The `ui/save_machine` document draws the original's boxes where the original
 draws them; the cursor stops at the ends and only sounds when it moves. Detail in
 [save-and-load.md, 3.7](../../architecture/save-and-load.md#37-save-machine-and-end-of-the-game).
@@ -1008,7 +1008,7 @@ the medal's three lines in color 7 ("Congratulations!", `main.tamer_messages.000
 (up in color 7, down in 3), `award_sound` (0, 7) plays and the field and the clock wait until confirmed
 (Enter / Space; cross on the gamepad), which clears both notices. Measured in the original: the box appears with 999999 bits in
 twna01, the HUD hides while it is up and comes back on closing it (the same in dwe). The medals are the triggers 0x16c +
-medal that the player page already reads (`StoryAdapter::hasMedal`).
+medal that the player page already reads (`StoryPlayerRecord::hasMedal`).
 
 Same in the original skin: the notice's box and the item notice's (`ui/field_item_notice`). Both are the
 story's box (the original's cyan border) at x 30 to 292, and 162 to 221 (`tamer.c`, the player's states for the
@@ -1034,7 +1034,7 @@ the partner's events (`noteSickness`); if on the same frame there is a medal or 
 original, where the medal's text overwrites the sickness's. Measured in the original (DuckStation, flag 0x40
 set by hand with 11 hours of injury): "AAis Sick!" on the box's first line; in dwe "CODEX is Sick!". A difference
 on purpose: the original glues the name to the phrase without a space; dwe puts one. The partner's events (getting sick,
-dying, evolving) wait in the session until the game picks them up (`GameSession::takePartnerEvents`): before, they were
+dying, evolving) wait in the session until the game picks them up (`SessionCare::takePartnerEvents`): before, they were
 deleted at the start of each tick and lost on frames that run more than one tick.
 
 ## Free exploration
@@ -1193,13 +1193,13 @@ next to "Saving" (key `save.saving`) in the bottom right corner. The `save_notic
 (row "Save notice" of the pause menu's options, saved in the user's settings) reaches
 `SaveIndicator::setEnabled` from `PlaySession`; off, nothing is seen.
 
-- **When.** `GameSession::savesWritten` counts each save the session writes: the autosave, the save
+- **When.** `SessionSaves::savesWritten` counts each save the session writes: the autosave, the save
   machine, `save("slot_NN")`, the sleep menu's and the one for a new game's slot. `SaveIndicator` looks at it at the
   end of `PlaySession::update`, when everything of the frame has already been written, and with a new save it starts
   `SaveNotice`: whole for 1.5 s from the write and then it fades in 0.5 s; another save in that time starts it
   again. A save that waits for a care scene to end (`savesWait`) does not show it until it is written.
   The notice never delays the write: it only looks at the counter. An autosave that is skipped because the game has no
-  slot and all have another game (`GameSession::autosavesSkipped`, see [Autosave](#autosave)) shows the
+  slot and all have another game (`SessionAutosave::autosavesSkipped`, see [Autosave](#autosave)) shows the
   same notice with another text and without the figure: "Not autosaved: every slot holds another adventure. Save from
   the menu." (`save.autosave_no_slot`, setting `save_indicator.text`).
 - **Where.** The `ui/save_indicator` document is shown the whole game, transparent between saves (so it is
@@ -1246,7 +1246,7 @@ there are no separate autosave slots and "Continue" always loads the latest. The
 
 The row sends the `autosave` command (true or false); `changeAutosave` (`save_indicator.hpp`) publishes the `autosave`
 setting and saves it in the user's settings (`autosave: false`), and `PlaySession` passes it to
-`GameSession::setAutosaveEnabled`. Off, the game never autosaves (it discards a pending request) and no
+`SessionAutosave::setAutosaveEnabled`. Off, the game never autosaves (it discards a pending request) and no
 notice appears; the player's saves (sleeping, save machine, `save("slot_NN")`) do not change.
 
 In the title's lists (both skins) only the manual slots appear; "Continue" starts with the cursor on the
@@ -1324,7 +1324,7 @@ and shows a moment after it leaves` and `the HUD draws no minimap under a window
 
 An optional improvement, on by default: the `bulk_trades` setting (row "Bulk trades" of the pause menu's options,
 saved in the user's settings) goes from `PlaySession::setBulkTrades` to `TradeScreen::setBulk` and to
-`CardShop::setBulkPacks`. On, the item trade and the card shop's packs ask how many at
+`CardPacks::setBulkPacks`. On, the item trade and the card shop's packs ask how many at
 once; off, they go one at a time like the original. The rules and the equality test are in
 [screens.md](screens.md#bulk-trades).
 
@@ -1369,7 +1369,7 @@ number), gives it big berries to move the weight (with a `species_bb` it ends wi
 option off and on. Tests: `apps/game/tests/chart_requirements_tests.cpp` (ranges, rows and undiscovered forms), `packages/game/evolution/tests/report_tests.cpp`
 (the report's points are those of the score in each mix of groups; the form `outlook` gives is the one `checkNatural`
 chooses) and `the chart's outlook names the form the next check evolves the partner into`
-(`packages/session/tests/evolution_adapter_tests.cpp`).
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`).
 
 ## Translated signs
 
@@ -1399,7 +1399,7 @@ skin and where each value comes from: [screens.md](screens.md#sheet-extras).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Partner's sheet with more data | The status view (`game_menu.c`) draws name, age, weight, lives, HP, MP, stats, specialties, type, activity pattern, happiness, discipline and virus (without a number); tiredness, mistakes, battles, sleep schedule, remaining life and evolution counter exist in `PartnerPara` but are not shown | With the option: tiredness and the number of the care bars, mistakes and battles, hours awake today, remaining life and evolution counter with the hours of its level's check, in both skins and both languages; everything read from the partner's state and the evolution rules. Off, the original's sheet | `partner_status_view_tests.cpp` ("…tiredness and the care mistakes…", "…battles, the lifetime, the evolution counter and the waking hours"); `session_tests.cpp` ("the partner view carries the lifetime, the counters and the sleep schedule it lives by"); `report_tests.cpp` ("a form's check hours are its level's…"); `user_settings_tests`; route `route-status-extras.yaml`; before/after captures in both skins | Improvement (option) |
+| Partner's sheet with more data | The status view (`game_menu.c`) draws name, age, weight, lives, HP, MP, stats, specialties, type, activity pattern, happiness, discipline and virus (without a number); tiredness, mistakes, battles, sleep schedule, remaining life and evolution counter exist in `PartnerPara` but are not shown | With the option: tiredness and the number of the care bars, mistakes and battles, hours awake today, remaining life and evolution counter with the hours of its level's check, in both skins and both languages; everything read from the partner's state and the evolution rules. Off, the original's sheet | `partner_status_view_tests.cpp` ("…tiredness and the care mistakes…", "…battles, the lifetime, the evolution counter and the waking hours"); `SessionPlayTests.cpp` ("the partner view carries the lifetime, the counters and the sleep schedule it lives by"); `report_tests.cpp` ("a form's check hours are its level's…"); `user_settings_tests`; route `route-status-extras.yaml`; before/after captures in both skins | Improvement (option) |
 
 ## Long names
 
@@ -1449,7 +1449,7 @@ without an alphabet of their own, keep the Latin page.
 The box publishes `naming_box.pages`, `naming_box.page` and `naming_box.page_name`, and `naming.state()` returns them
 as `page` (index, count, name_key). The pages' names (`naming.page.*`) are their first letters, the same in every
 language. Tested: `apps/game/tests/naming_box_tests.cpp`, `hangul_input_tests.cpp`, and the save round trip in
-`packages/session/tests/session_tests.cpp`.
+`packages/session/tests/SessionSaveTests.cpp`.
 
 ## Space after names
 
@@ -1480,7 +1480,7 @@ An optional improvement, off by default: the `shop_extras` setting (row "Shop ex
 Interface tab, saved in the user's settings). The documents read it as a UI
 setting; `Game` changes it on the title and in game (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). On, the shop
 shows under the list the description of the focused row, how many the player already has of each item on sale
-(`ShopCounter::owned`, the sum of the bag's cells), and in the quantity box how many they have and the money they
+(`ShopTrade::owned`, the sum of the bag's cells), and in the quantity box how many they have and the money they
 will have left after the purchase or sale (`shop.amount.owned`, `shop.amount.money_after`). The money was already always in
 view. Off, the original's shop. It covers item shops and recycling; the card and
 merit shops do not. They are checked by the route `route-shop-description.yaml` (buys one and the row goes to `x1`) and
@@ -1495,7 +1495,7 @@ improvement `favorite_food` (row "Show favourite food", Interface tab,
 
 - On the partner's sheet (both skins), a "Favourite food" row with the name from the item
   table (`partner.favorite_food`). Newborn species have item 0 as favorite, which is not a
-  food: the row says "None". `InventoryAdapter::favoriteFood` only gives the favorite if it is a food
+  food: the row says "None". `ItemCatalog::favoriteFood` only gives the favorite if it is a food
   (`item_use.meals`). In the original skin it goes in the free end of the "Profile" label's row (the profile rows
   are already full); in the modern one, under the weight, with the profile rows at 24dp so the conditions still
   end before the cards.
@@ -1548,7 +1548,7 @@ giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
 (`dev_menu.<list>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). The evolve one is that of all species with a model
-(`EvolutionAdapter::cheatTargets`, `StatReferences::cheatTargets`), in the table's order: the partner forms,
+(`EvolutionCatalog::cheatTargets`, `StatReferences::cheatTargets`), in the table's order: the partner forms,
 the special ones (virus, by item or event, the Megas a ruleset adds) and also the enemies, the bosses and
 the characters, even if no evolution in the game reaches them. With the original's data there are 178 (all but the two
 with no model). Many share a name: the partner form shows the name alone, and each other copy says what it is, "(NPC)" for a map character's copy, whose own model walks, or "(scene)" for a story scene's copy, whose contract has no `anim_02` (`devMenuSpecies`); copies of one kind are numbered, as MetalGreymon's two map copies ("NPC 1", "NPC 2"). A species with no model is left out even with an evolution row of its own, and `evolve` refuses
@@ -1564,7 +1564,7 @@ then of the same level and type, then of the same level and if not that of a Roo
   requested species.
 - The attacks: those of its row in the species table. Enemy copies have none in the table (they fight with
   those of their map): these learn, equip and fight with the stand-in's list (`assets::listsMoves`,
-  `BattleAdapter::partnerRow`), without changing the table the enemies read. A form whose first specialty does not
+  `BattleSpeciesRows::rowOf`), without changing the table the enemies read. A form whose first specialty does not
   teach any of its attacks (evolution would give it no technique) learns and equips the first of its list
   (`Evolution::evolveByCheat`).
 - The care (`game/partner`, `SpeciesTable::addBorrowed`: hunger, sleep, toilet, weight, favorite food) and the placement
@@ -1583,7 +1583,7 @@ then of the same level and type, then of the same level and if not that of a Roo
 - `partner_set("lives <n>")` and `partner_set("lifetime <hours>")`, to reach the death scenes: the last life lost in a
   battle and the death of old age.
 - `learn_all("")` (the menu's Techniques entry, which then says it is done): the partner learns every technique its
-  current species can learn (`BattleAdapter::learnAllMoves`, `session::learnableMoves`): the moves of its species'
+  current species can learn (`BattleMoveBook::learnAllMoves`, `session::learnableMoves`): the moves of its species'
   list that the catalog marks learnable (below 0x3A, as `battleMoveLearning` and `TRN_tryLearnMove` teach them), so
   never its finisher nor a technique another species animates. Each is learned as `learnMove` teaches it (`dynamite_kick`
   brings its pair), into the same learned list, so they show in the technique list, can be equipped, are saved
@@ -1591,10 +1591,10 @@ then of the same level and type, then of the same level and if not that of a Roo
   original's data Agumon ends with 7 and Gabumon with 8 learned.
 
 Tests: `dev_tools_tests.cpp` (which lines the menu accepts and how it publishes its lists), `tables_tests.cpp` and
-`evolution_adapter_tests.cpp` (the evolve list has all species with a model and each one evolves),
+`EvolutionWaysTests.cpp` (the evolve list has all species with a model and each one evolves),
 `game_table_tests.cpp` (the order of the stand-ins), `species_tests.cpp` (the borrowed care),
-`partner_clip_fallbacks_tests.cpp` (the stand-in clips), `battle_adapter_tests.cpp` (the borrowed attacks; `learn_all`:
-the learnable set, once, equipped and saved, and the two starting partners on extracted content),
+`partner_clip_fallbacks_tests.cpp` (the stand-in clips), `BattleAdapterPartnerTests.cpp` (the borrowed attacks), `BattleAdapterSaveTests.cpp` (`learn_all`:
+the learnable set, once, equipped and saved), `BattleAdapterDiscTests.cpp` (the two starting partners on extracted content),
 `dev_menu_tests.cpp` (the Techniques entry in every skin and language), `partner_set_command_tests.cpp`
 and the route `route-dev-menu.yaml` (F2 and F9 alone open nothing, the combo does; money, an item, the tools off from the
 settings page, and the combo still opens the menu). `dev_tools_tests.cpp` also checks that only the three keys
@@ -1618,8 +1618,8 @@ from `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| The job's bar in the shop | Does not exist: the ending (section 0x52) pays by variable 243, the high byte of the tally that routine 56 leaves: up to 6, 500 bits; from 7 to 11, 1500; from 12, joins (2000 bits and trigger 247) | `ShopJobBar` (`shop_job_bar.hpp`) reads the rule `story_scenes.shop_job` (map, variable 123 of customers, 20 customers, `better_pay_from: 7`, `joins_from: 12`) and the tally (`StoryAdapter::shopTally`); the bar goes from 0 to 3072 (12 × 256, `ShopJobRules::tallyFrom`) with the mark at 1792 (7 × 256). It appears from the first customer (variable 123 rises on the shop's map) until the player leaves the map (the ending's jump); a tally left from an earlier job is not shown until the next one's first customer. It publishes `shop_job.*` and raises `shop_job.revision`; the HUD (`ui/hud/view.lua`, `#shop-job`) draws the fill, the mark and the texts (the customers, which do not go past 20 even if some customer counts twice when leaving, and the next mark on the right), with the classes `better` and `joins` on passing each mark, in both skins | `shop_job_bar_tests.cpp` ("the shop job's bar shows from the first customer…", "a count left over…", "…hidden with the option off…"); `the game pack's shop job joins from a tally of 3072…` (`story_props_tests.cpp`); mid-game capture in both skins | Improvement (option) |
-| Improved shop job: counter, rules and bar | The original picks the price in menus ("Raise" rolls the markup at random) and the bar does not exist | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) takes the `ShopHaggle` screen from routine 259: it publishes `shop_haggle.*` (`shopHaggleSettings`: customer, item, the 9 rows with what they add, the chance and the most likely face, the offers and the tally), shows `ui/shop_haggle` and with `shop_haggle_offer`, `shop_haggle_talk` or `shop_haggle_dismiss` plays the turn (`ShopJobAdapter::play`), removes the screen and the story goes on. `ShopJobRulesPanel` (`shop_job/job/ShopJobRulesPanel.hpp`) shows `ui/shop_job_rules` with `shop_job_rules` (the bar's **?** or the counter's menu button) and only at the first customer of each job; `shop_job_rules_close` closes it. In the improved mode the bar runs from 0 to the line's perfect score (`shop_job.top`) with the bonus mark and its icon (`shop_job.bonus`), and `shop_job.tier` gives the fill's class (`tier-lowest`…`tier-bonus`); in the original it runs from 0 to the goal. Option `shop_job_mode` (Game tab) | `shop_job_bar_tests.cpp` ("the improved job's bar runs to the line's perfect score…", "the original job's bar keeps its goal…"), `shop_haggle_screen_tests.cpp`, `FieldHudTests.cpp` ("the improved shop job's bar runs to the perfect score with the bonus mark") | Improvement (option) |
+| The job's bar in the shop | Does not exist: the ending (section 0x52) pays by variable 243, the high byte of the tally that routine 56 leaves: up to 6, 500 bits; from 7 to 11, 1500; from 12, joins (2000 bits and trigger 247) | `ShopJobBar` (`shop_job_bar.hpp`) reads the rule `story_scenes.shop_job` (map, variable 123 of customers, 20 customers, `better_pay_from: 7`, `joins_from: 12`) and the tally (`StoryAdapter::shopTally`); the bar goes from 0 to 3072 (12 × 256, `ShopJobRules::tallyFrom`) with the mark at 1792 (7 × 256). It appears from the first customer (variable 123 rises on the shop's map) until the player leaves the map (the ending's jump); a tally left from an earlier job is not shown until the next one's first customer. It publishes `shop_job.*` and raises `shop_job.revision`; the HUD (`ui/hud/view.lua`, `#shop-job`) draws the fill, the mark and the texts (the customers, which do not go past 20 even if some customer counts twice when leaving, and the next mark on the right), with the classes `better` and `joins` on passing each mark, in both skins | `shop_job_bar_tests.cpp` ("the shop job's bar shows from the first customer…", "a count left over…", "…hidden with the option off…"); `the game pack's shop job joins from a tally of 3072…` (`story_routine_props_tests.cpp`); mid-game capture in both skins | Improvement (option) |
+| Improved shop job: counter, rules and bar | The original picks the price in menus ("Raise" rolls the markup at random) and the bar does not exist | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) takes the `ShopHaggle` screen from routine 259: it publishes `shop_haggle.*` (`shopHaggleSettings`: customer, item, the 9 rows with what they add, the chance and the most likely face, the offers and the tally), shows `ui/shop_haggle` and with `shop_haggle_offer`, `shop_haggle_talk` or `shop_haggle_dismiss` plays the turn (`ShopJobCounter::play`), removes the screen and the story goes on. `ShopJobRulesPanel` (`shop_job/job/ShopJobRulesPanel.hpp`) shows `ui/shop_job_rules` with `shop_job_rules` (the bar's **?** or the counter's menu button) and only at the first customer of each job; `shop_job_rules_close` closes it. In the improved mode the bar runs from 0 to the line's perfect score (`shop_job.top`) with the bonus mark and its icon (`shop_job.bonus`), and `shop_job.tier` gives the fill's class (`tier-lowest`…`tier-bonus`); in the original it runs from 0 to the goal. Option `shop_job_mode` (Game tab) | `shop_job_bar_tests.cpp` ("the improved job's bar runs to the line's perfect score…", "the original job's bar keeps its goal…"), `shop_haggle_screen_tests.cpp`, `FieldHudTests.cpp` ("the improved shop job's bar runs to the perfect score with the bonus mark") | Improvement (option) |
 | The stones game's bar | Does not exist: script 206 (section 0x0a, on returning to frzl15) reads the result `KAR_finishMatch` leaves in variable 121: 0 loses or ties (no joining), 1 wins, 2 wins with 10 points or more (also the medal, trigger 372); with 1 or 2 `species_l` joins the city (trigger 257, prosperity +1). Only the first rival joins | `curlingRecruitOf` (`curling_recruit_bar.hpp`) reads the match (`Match::teams`: points and throws made); the perfect score stays within reach while the player's stones still in play (on the rack, in hand or on the ice) can add the 10 in the ring that is worth most (2), that is, while none has left. `CurlingScreen::showRecruitBar` publishes `curling_recruit.*` and raises `curling_recruit.revision`; the `curling_hud` document (`#recruit`) draws it at y 222 to 240 of the original, in both skins (the original one with its box). It appears only in the first rival's match and is removed when it ends | `curling_recruit_bar_tests.cpp` ("…shows only during a match, and not with the option off", "…follows the score and the throws left", "the perfect score shows while…"); mid-game captures in both skins | Improvement (option) |
 
 ## Bubble with several needs
@@ -1712,7 +1712,7 @@ over each wild monster on the field that would crush the partner. Off, none show
 The rule (`crushes`, `apps/game/src/danger_alert.hpp`): the wild one's HP × (offense + defense) is at least 2.5 times
 the partner's. Each side counts what its battle would use: the wild one, its map record (`map/<id>/data.yaml`: `hp`,
 `current_hp` when the record keeps some, `off`, `def`), as `game::battle::enemyFromMap` reads it; the partner, its HP
-now and its offense and defense, as `session::BattleAdapter::visitorOf` sends it into battle. The marks are worked out
+now and its offense and defense, as `session::BattleFighters::visitorOf` sends it into battle. The marks are worked out
 every frame, so they follow the partner's stats and HP as they change.
 
 What a wild monster is: one whose section of the map's script can reach `start_battle` without the story's marks of a
@@ -2295,7 +2295,7 @@ and its detail) with the option off, and with it on the four Megas on one page a
 
 An optional improvement, off by default: the `rare_items` setting (row "Rare items", the last
 of the Game tab of the pause menu's options and the title's, saved in the user's settings) arrives
-from `PlaySession` (`RareItemsSetting`) at `FieldItemsAdapter::setRareItems`. On, and only in a game with
+from `PlaySession` (`RareItemsSetting`) at `RareItems::setEnabled`. On, and only in a game with
 hidden content (rulesets `oculto` or `oculto_mega`, which bring the `rare_items` section), some random item
 spots may leave a rare evolution item instead of their own
 ([evolution.md](../game/evolution.md#rare-evolution-items)). Off, or with the `original` ruleset, the field's
@@ -2307,7 +2307,7 @@ An optional improvement, 10% by default, from a community proposal: in the origi
 that players spend hours walking in and out of their maps. The `roaming_rare_chance` setting (row "Roaming rares",
 "Raros errantes" in Spanish, Game tab of the pause menu's options and the title's, values `original`, `percent_5`,
 `percent_10`, `percent_25` and `percent_50`, saved in the user's settings) reaches
-`session::StoryAdapter::setRoamingRareChance` from `PlaySession::applyPlayOptions` (`rule_options.hpp`:
+`session::StoryRoamingRares::setChance` from `PlaySession::applyPlayOptions` (`rule_options.hpp`:
 `roamingRareStep`, `roamingRarePercent`). Classic Enhanced fixes it at `original` (`modes/classic/mode.yaml`); Folder
 Mode leaves it to the player.
 
@@ -2346,7 +2346,7 @@ Tests: "without a tuned roll store_random is the original's…", "a tuned roll h
 the same single draw", "a tuned roll hits about its chance over many seeded draws" and "a tuned roll's hits stay at
 hits_at_most or less…" (`story_orders_tests.cpp`); "a roaming rare's tuned chance places it about that often, with the
 original's draws" and "the tuned chance leaves the original's conditions and other rolls alone"
-(`story_adapter_tests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
+(`story_adapter_rules_tests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
 (`mode_options_tests.cpp`).
 
 ## Quick battles
@@ -2469,7 +2469,7 @@ instead of applied: the scene starts with the old form and the evolution is comm
 virus evolutions apply at once and cannot be stopped. Every scene starts with the cancel state cleared, so a cancel
 never leaves the next scene stuck. The `evolution_notice` document shows the prompt with the hold's bar. While the
 scene can be stopped, cancel only holds and `skip_evolution` answers to confirm. Off in co-op games. Tests:
-`evolution_adapter_tests.cpp` ("hold to cancel: …").
+`EvolutionHoldTests.cpp` ("hold to cancel: …").
 
 **Evolution timer info** (`evolution_timer_info`, row "Evolution timer info", on by default). The partner page shows the
 hours left to its level's check (`partner.evolution.hours_left`, `screens::evolutionHoursLeft`, never below 0: "Due
@@ -2650,7 +2650,7 @@ bag throws from its own bag. The `coop_battle` document is only the end box the 
 in the spoils (`BattleScreen::takeAllyResults`); `BattleAdapter::finishVisitor` keeps the bits and drops in the host's world, and the partner's part goes
 back as `BattleSpoils`, which the guest's `BattleAdapter::finish` applies. The `extra` button orders the finisher for a
 player whose partner fights and cheers for a helper. Tests: `packages/game/coop/tests/Battle*Tests.cpp`,
-`packages/session/tests/battle_adapter_tests.cpp`.
+`packages/session/tests/BattleAdapterMatchTests.cpp`.
 
 **Item trades** ([multiplayer, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop/trades/CoopTrades.hpp`)
 runs the host's `game::coop::TradeBroker` and every player's own `TradeParty`. The `trade` action (T) asks the nearest

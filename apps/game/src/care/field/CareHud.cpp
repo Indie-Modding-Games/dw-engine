@@ -47,12 +47,12 @@ void CareHud::publish(const session::PoopCareAdapter& care, const std::string& p
   }
   const std::size_t level = game::carer::levelOf(*rules, record.score);
   const bool top = level + 1 >= rules->levels.size();
-  ui_->setSetting("poop_care.kit", care.hasKit());
+  ui_->setSetting("poop_care.kit", care.gifts().hasKit());
   ui_->setSetting("poop_care.prompt", prompt);
   ui_->setSetting("poop_care.prompt_x", static_cast<double>(promptAt.x));
   ui_->setSetting("poop_care.prompt_y", static_cast<double>(promptAt.y));
   ui_->setSetting("poop_care.bag", static_cast<double>(record.bag));
-  ui_->setSetting("poop_care.capacity", static_cast<double>(care.capacity()));
+  ui_->setSetting("poop_care.capacity", static_cast<double>(care.cleanup().capacity()));
   ui_->setSetting("poop_care.score", static_cast<double>(record.score));
   ui_->setSetting("poop_care.level", levelKey(rules->levels[level].id));
   ui_->setSetting("poop_care.level_index", static_cast<double>(level));

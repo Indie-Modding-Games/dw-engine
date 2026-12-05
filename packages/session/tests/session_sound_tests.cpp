@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "LogCounter.hpp"
 #include "packages/engine/assets/tests/map_documents.hpp"
 
 using namespace dwe;
@@ -190,17 +191,11 @@ TEST_CASE("a won battle gives slot 8 back to the map's bank; a fled one keeps th
 
 namespace {
 
-// How many warnings the log has had.
-std::size_t warningCount() {
-  static std::size_t count = 0;
-  static const bool added = [] {
-    core::addLogSink([](core::LogLevel level, std::string_view /*message*/) {
-      count += level == core::LogLevel::Warning ? 1 : 0;
-    });
-    return true;
-  }();
-  static_cast<void>(added);
-  return count;
+// How many warnings the log has from now on.
+std::shared_ptr<const std::size_t> countWarnings() {
+  return session::testing::countLogLines([](core::LogLevel level, std::string_view /*message*/) {
+    return level == core::LogLevel::Warning;
+  });
 }
 
 } // namespace
@@ -209,19 +204,19 @@ TEST_CASE("a sound or a bank that fails warns once, across maps too") {
   SoundRig rig;
   session::SessionSound sound{rig.audio, rig.files};
   sound.enterMap("base:room08");
-  const std::size_t before = warningCount();
+  const auto warnings = countWarnings();
   sound.playSound(1, 3);
   sound.playSound(1, 3);
   sound.playSound(0, 4);
   sound.playSound(0, 4);
   sound.playSound(4, 3);
   sound.playSound(4, 3);
-  CHECK(warningCount() == before + 3);
+  CHECK(*warnings == 3);
 
   sound.enterMap("base:twna01");
   sound.playSound(1, 3);
   sound.playSound(0, 4);
-  CHECK(warningCount() == before + 3);
+  CHECK(*warnings == 3);
 }
 
 namespace {

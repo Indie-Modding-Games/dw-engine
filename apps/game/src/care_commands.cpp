@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <CoreNumberText.hpp>
+#include <SessionActivities.hpp>
 
 #include <charconv>
 #include <string>
@@ -51,14 +52,16 @@ bool CareCommands::apply(session::GameSession& session) {
 core::Result<void> CareCommands::run(session::GameSession& session, const Queued& command) {
   switch (command.kind) {
   case Kind::Toilet:
-    session.useToilet();
+    session.care().useToilet();
     core::logInfo("{}", messages::CareToilet);
     return {};
   case Kind::Sleep:
-    if (!session.canSleep()) {
+    if (!session.activities().canSleep()) {
       return core::fail(std::string{messages::CannotSleep});
     }
-    if (auto slept = session.sleep({.hasPillow = false, .area = session.areaResponse()}); !slept) {
+    if (auto slept = session.activities().sleep(
+            {.hasPillow = false, .area = session.field().areaResponse()});
+        !slept) {
       return slept;
     }
     core::logInfo("{}", messages::CareSlept);
@@ -66,7 +69,7 @@ core::Result<void> CareCommands::run(session::GameSession& session, const Queued
   case Kind::Train:
     return train(session, command.argument);
   case Kind::Scold:
-    session.scold();
+    session.care().scold();
     core::logInfo("{}", messages::CareScolded);
     return {};
   case Kind::ClockSpeed:
@@ -82,7 +85,7 @@ core::Result<void> CareCommands::train(session::GameSession& session, std::strin
   }
   const std::string place{argument.substr(0, separator)};
   const std::string course{argument.substr(separator + 1)};
-  auto trained = session.train({.place = place, .course = course});
+  auto trained = session.activities().train({.place = place, .course = course});
   if (!trained) {
     return std::unexpected{trained.error()};
   }

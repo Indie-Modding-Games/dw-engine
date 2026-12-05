@@ -2,12 +2,13 @@
 
 #include <doctest/doctest.h>
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <ostream>
 #include <string>
 #include <string_view>
+
+#include "packages/screens/tests/ScreensTestFixture.hpp"
 
 namespace {
 
@@ -20,8 +21,8 @@ dwe::session::PartnerView partner() {
   view.stats[Stat::Mp] = 400;
   view.currentHp = 650;
   view.currentMp = 120;
-  view.happiness = {.value = -30, .min = -100, .max = 100};
-  view.discipline = {.value = 70, .min = 0, .max = 100};
+  view.meters.happiness = {.value = -30, .min = -100, .max = 100};
+  view.meters.discipline = {.value = 70, .min = 0, .max = 100};
   view.conditions.set(Condition::Hungry);
   view.conditions.set(Condition::NeedsToilet);
   view.conditions.set(Condition::Sick);
@@ -30,8 +31,8 @@ dwe::session::PartnerView partner() {
 }
 
 const dwe::ui::UiValue* find(const dwe::screens::ScreenSettings& settings, std::string_view name) {
-  const auto found = std::ranges::find(settings, name, &dwe::screens::ScreenSetting::name);
-  return found == settings.end() ? nullptr : &found->value;
+  const dwe::screens::ScreenSetting* setting = screens_test::settingNamed(settings, name);
+  return setting == nullptr ? nullptr : &setting->value;
 }
 
 } // namespace
@@ -64,7 +65,7 @@ TEST_CASE("the field HUD's view changes only when something it shows changes") {
   const auto before = dwe::screens::fieldHudViewOf(time, partner(), true);
   auto aged = partner();
   aged.ageDays = 3;
-  aged.weight.value = 40;
+  aged.meters.weight.value = 40;
   CHECK(dwe::screens::fieldHudViewOf(time, aged, true) == before);
   CHECK_FALSE(dwe::screens::fieldHudViewOf(time, partner(), false) == before);
   const dwe::ruleset::GameTime later{.year = 0, .day = 0, .hour = 8, .minute = 1};
@@ -240,9 +241,9 @@ TEST_CASE("the field HUD tells the night, the part of the day and a bar's low ha
 
 TEST_CASE("the need meters take hunger, the toilet and tiredness from the session's gauges") {
   auto gauges = partner();
-  gauges.hungerGauge = {.value = 180, .min = 0, .max = 240};
-  gauges.toiletGauge = {.value = 15, .min = 0, .max = 60};
-  gauges.tiredness = {.value = 80, .min = 0, .max = 100};
+  gauges.meters.hungerGauge = {.value = 180, .min = 0, .max = 240};
+  gauges.meters.toiletGauge = {.value = 15, .min = 0, .max = 60};
+  gauges.meters.tiredness = {.value = 80, .min = 0, .max = 100};
   const dwe::ruleset::GameTime time{.year = 0, .day = 0, .hour = 8, .minute = 0};
   const auto view = dwe::screens::fieldHudViewOf(time, gauges, true);
   CHECK(view.gauges.at(0) == dwe::screens::FieldMeterView{.value = 180, .min = 0, .max = 240});
@@ -255,7 +256,7 @@ TEST_CASE("the need meters take hunger, the toilet and tiredness from the sessio
   CHECK(*find(settings, "hud.gauge.1.fill") == dwe::ui::UiValue{25.0});
   CHECK(*find(settings, "hud.gauge.2.fill") == dwe::ui::UiValue{80.0});
   auto later = gauges;
-  later.hungerGauge.value = 181;
+  later.meters.hungerGauge.value = 181;
   CHECK_FALSE(dwe::screens::fieldHudViewOf(time, later, true) == view);
 }
 

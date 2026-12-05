@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include "Composition.hpp"
 #include "battle/screen/BattleScreen.hpp"
@@ -105,7 +106,7 @@ void applyStartSettings(PlayParts& parts) {
                                     context.userSettings->ui.nameSpacing.value_or(true));
   // Continuous music across the maps that share a song, on unless turned off.
   const bool continuousMusic = context.userSettings->sound.continuousMusic.value_or(true);
-  if (session::SessionMusic* music = parts.core.game.session->music(); music != nullptr) {
+  if (session::SessionMusic* music = parts.core.game.session->audio().music(); music != nullptr) {
     music->setContinuousMusic(continuousMusic);
   }
   parts.core.context.ui->setSetting(ContinuousMusicSetting, continuousMusic);
@@ -128,8 +129,9 @@ void startWorld(PlayParts& parts) {
   session::GameSession& session = *parts.core.game.session;
   // The weather, on unless turned off: the playthrough's seed from the save, a kind --weather
   // forces, and its sound.
-  if (parts.core.game.systems.weather != nullptr) {
-    parts.core.scene->parts().look.weather.setWeatherSeed(parts.core.game.systems.weather->seed());
+  if (parts.core.game.systems.world.weather != nullptr) {
+    parts.core.scene->parts().look.weather.setWeatherSeed(
+        parts.core.game.systems.world.weather->seed());
   }
   parts.core.scene->parts().look.weather.forceWeather(context.options->weather);
   const bool weather = context.userSettings->graphics.weather.value_or(
@@ -151,15 +153,17 @@ void startWorld(PlayParts& parts) {
   parts.core.context.ui->setSetting(MinimapEnemiesSetting, parts.hud.minimapEnemiesShown);
   if (context.files != nullptr) {
     StoryFightMarks storyFights;
-    if (parts.core.game.systems.scenes != nullptr) {
-      const game::story::StoryBattleRules& battle = parts.core.game.systems.scenes->rules().battle;
+    if (parts.core.game.systems.world.scenes != nullptr) {
+      const game::story::StoryBattleRules& battle =
+          parts.core.game.systems.world.scenes->rules().battle;
       storyFights = {.fixedFightTrigger = battle.fixedFightTrigger,
                      .predefinedVariable = battle.predefinedVariable};
     }
     parts.hud.minimapEnemies.emplace(*context.files, storyFights);
     // The shops' and services' lines, read as the game loads rather than on the first visit's
-    // frame (#221); they keep what this read (map_head_lines.cpp).
-    static_cast<void>(session::readMapHeadLineTables(*context.files));
+    // frame (#221); they keep what this read (GameSystems::mapHeadLines).
+    std::ignore =
+        session::readMapHeadLineTables(*context.files, parts.core.game.systems.mapHeadLines.get());
   }
   // The items on the ground on the minimap, on unless turned off.
   parts.hud.minimapItemsShown = context.userSettings->hud.minimapItems.value_or(true);
@@ -169,16 +173,16 @@ void startWorld(PlayParts& parts) {
                                     context.userSettings->hud.canonicalStages.value_or(false));
   // The rare items, off unless turned on.
   const bool rareItems = playing::playSettings(parts).rules.rareItems.value_or(false);
-  parts.core.game.systems.fieldItems->setRareItems(rareItems);
+  parts.core.game.systems.raising.fieldItems->rare().setEnabled(rareItems);
   parts.core.context.ui->setSetting(RareItemsSetting, rareItems);
   // The save indicator's document goes up before the HUD's, which takes the focus.
   parts.notices.saveIndicator.emplace(*parts.core.context.ui,
-                                      parts.core.game.session->savesWritten(),
+                                      parts.core.game.session->saves().savesWritten(),
                                       context.userSettings->hud.saveNotice.value_or(true));
   parts.notices.evolutionNotice.emplace(*parts.core.context.ui);
   // The autosave, on unless turned off.
   const bool autosave = context.userSettings->rules.autosave.value_or(true);
-  parts.core.game.session->setAutosaveEnabled(autosave);
+  parts.core.game.session->autosave().setAutosaveEnabled(autosave);
   parts.core.context.ui->setSetting(AutosaveSetting, autosave);
   parts.venues.bulkTrades.start();
   parts.core.context.ui->show("hud");
@@ -186,8 +190,9 @@ void startWorld(PlayParts& parts) {
                                    parts.core.scene->field().rules().transition.frameSeconds);
   // The tuning panel tunes the game's ruleset, sets the speed of its clock, pauses it and jumps it.
   // It is attached last and detached first, so it never points at a game half built or half gone.
-  parts.core.context.debugUi->tuning().attach(
-      {.files = parts.core.context.files, .store = &session.rules(), .clock = &session.clock()});
+  parts.core.context.debugUi->tuning().attach({.files = parts.core.context.files,
+                                               .store = &session.rules().store(),
+                                               .clock = &session.clock()});
   parts.core.context.debugUi->tuning().addTab(partnerTab(session));
 }
 

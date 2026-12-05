@@ -81,7 +81,7 @@ Estudio sobre `main` en `aa27246b2`. Es lo que obliga a cambiar cosas antes de p
 | Entrada | `input::InputState` es un objeto con estado y consultas por nombre. `game.cpp` arma cada tick un `field::FieldInput` (`stick`, `run`, `moveTarget`, `cancelTarget`, `confirm`), que ya es un valor plano. Los diálogos, menús, combate, objetos y minijuegos leen `InputState` directamente (`pressStory`, `pressBattle`, …). | `FieldInput` es la base de `PlayerCommands`. Lo demás se convierte en comandos (§4.2). |
 | Reloj | Tick fijo de 1/60 s (`core::FixedStep`). El campo da «frames del original» a 20 fps con un acumulador float; la historia, un frame cada 3 ticks; el combate, su propio `FixedStep` a 20 fps. | Sirve tal cual en el host. El cliente no simula el mundo, así que no necesita el mismo reloj. |
 | Determinismo | Las posiciones del campo son floats de glm: dan lo mismo en un binario, pero no está garantizado entre máquinas. Hay aleatorios fuera de `ruleset::Random` (`std::minstd_rand` en efectos y gimnasio, `gestureRandom_`). El combate sí es determinista: enteros, `checksum()`, «misma semilla, mismo combate». | El mundo se **replica**, no se sincroniza en lockstep. El checksum del combate queda como herramienta de diagnóstico. |
-| Estado del mundo | `PlaySession`/`GameSession` son dueños de todo. `GameSession::saveFile()` da un `SaveFile` YAML determinista con unas 30 secciones, pero solo vale con el campo libre (`savesWait`/`busyWith`). Los scripts en curso, el estado pasajero de los NPCs, los combates y los fundidos no van en el guardado. | El guardado sirve para **unirse en un punto seguro**, no para replicar en vivo. |
+| Estado del mundo | `PlaySession`/`GameSession` son dueños de todo. `SessionSaves::saveFile()` da un `SaveFile` YAML determinista con unas 30 secciones, pero solo vale con el campo libre (`savesWait`/`busyWith`). Los scripts en curso, el estado pasajero de los NPCs, los combates y los fundidos no van en el guardado. | El guardado sirve para **unirse en un punto seguro**, no para replicar en vivo. |
 | Combate | `FighterId` es el índice en `fighters`: compañero 0, enemigos del 1 al 3. La IA enemiga y los golpes apuntan a `PartnerId`. La enfermedad, la bolsa, los objetos lanzados y el revivir son solo del luchador 0. | Hoy cabe **un solo compañero** por combate. Dos compañeros obligan a rehacer los lados (§6, decisión 3). |
 | Red | `net::PeerLink`/`RtcPeerLink` con dos canales («control» fiable y ordenado, «inputs» sin retransmisión). `SignalClient` con códigos de sala de 4 letras sobre el Worker de señalización. `ReliableChannel`, `WireWriter`/`WireReader`, y un saludo cooperativo con semántica compatible con `Identity`/`contentHash`. `Lockstep` es solo de dos lados. | Se reutiliza transporte, señalización y primitivas wire; no se importa el módulo `versus` desde `game/coop`, por la regla de independencia entre módulos de juego. El lockstep sirve como mucho para combates. |
 | Pausas | Los menús pausan la simulación según la visibilidad local de la interfaz (`PlaySession::tickSystems`, `paused()`, `screenStops()`). La pausa de Start lo congela todo. Los scripts congelan jugador, compañero, reloj y cámara (`holdForScript`, `scriptPauseGame`). | En cooperativo, abrir un menú no puede parar el mundo del otro (§6, decisión 5). |
@@ -480,7 +480,7 @@ invitado. La primera escritura de una partida cooperativa deja la ranura como es
 (`slot_NN.yaml.before_coop`), y cada escritura deja la anterior como la copia de seguridad de siempre (`.bak`). El
 guardado escrito lleva una nota (sección `coop_return`: el nombre del anfitrión y el compañero) que el juego muestra una
 vez cuando aparece el campo tras cargar el guardado (`online.coop.came_home`, «De vuelta del mundo de {name}...») y que el siguiente guardado
-quita (`GameSession::takeUnreadSection`); al terminar la partida del invitado, el HUD también lo dice
+quita (`SessionSaves::takeUnreadSection`); al terminar la partida del invitado, el HUD también lo dice
 (`online.coop.went_home`).
 
 **Sin duplicados.** El anfitrión manda sobre cada objeto que entra en la bolsa del invitado desde el mundo (reclamos,
@@ -658,7 +658,7 @@ el resultado.
 | La bolsa, los bits, el compañero y sus cuidados, los menús, los diálogos en pantalla, la cámara | sistemas de la sesión | local | nunca se envían (batallas: §6.1) |
 | Las cacas que los compañeros dejan en el campo | el `poop_piles` del anfitrión, el de cada mapa | compartida: cada partida muestra las cacas del anfitrión del mapa en el que está, la que deja cualquier compañero se ve en todas las partidas de ese mapa, y una caca se come o se recoge una sola vez (el anfitrión concede cada recogida, así dos jugadores nunca se llevan la misma; la puntuación, la bolsita y los logros son de cada jugador); lo que dejar o comerse una hace al compañero y a sus estadísticas sigue siendo de su jugador | `PoopPiles` del anfitrión; la caca que deja o se come el compañero de un invitado es un `PileAsk`, y comerse una se responde con `PileAnswer` |
 
-Los hechos locales salen de las reglas de la historia (`StoryAdapter::playerOwnTrigger` y `playerOwnVariable`): un
+Los hechos locales salen de las reglas de la historia (`StoryCoopShares::playerOwnTrigger` y `playerOwnVariable`): un
 ruleset que mueve la congelación o el encarar a otro número los mueve también.
 
 **Cómo funciona.** Tras cada tick cada partida compara su historia con lo último que acordó con la sesión
@@ -783,7 +783,7 @@ sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
 del Lua, con el parche de un mod), el caso MAPHEAD de
 `packages/formats/tests/ScriptWarpsTests.cpp`, el caso cooperativo de
-`packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/story_adapter_tests.cpp`; las cacas:
+`packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/story_adapter_events_tests.cpp`; las cacas:
 `apps/game/tests/coop_poop_piles_tests.cpp` (un anfitrión y dos invitados con enlaces reales: cacas dejadas en cada
 lado, una caca que se comen dos compañeros a la vez, uno que entra tarde y un mapa nuevo) y el caso de cacas compartidas
 de `packages/game/partner/tests/toilet_tests.cpp`.

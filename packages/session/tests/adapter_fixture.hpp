@@ -37,19 +37,13 @@ inline std::unique_ptr<GameSession> newGameWith(const TestPacks& packs,
                                                 game::save::SaveStorage* storage = nullptr,
                                                 std::uint64_t seed = 7,
                                                 std::string_view rulesetId = "original") {
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = std::string{rulesetId},
-                                      .rules = std::nullopt,
-                                      .species = fixtureFormsTable(),
-                                      .seed = seed,
-                                      .storage = storage,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return SaveDate; },
-                                      .systems = std::move(systems)});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  return std::move(*session);
+  SessionDesc desc = testSessionDesc(packs.files());
+  desc.rulesetId = std::string{rulesetId};
+  desc.species = fixtureFormsTable();
+  desc.seed = seed;
+  desc.storage = storage;
+  desc.systems = std::move(systems);
+  return startedSession(std::move(desc));
 }
 
 // The evolution adapter on the made-up tables of `fixture`.

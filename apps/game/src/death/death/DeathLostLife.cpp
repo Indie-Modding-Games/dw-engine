@@ -83,7 +83,7 @@ void stepLostLife(DeathParts& parts) {
     stage.show();
     core::logDebug("[port:death] MURD_createLivesBox (murd.c:416): lives={}", run.lives);
     parts.livesBox.open(stage.partnerPoint(), run.lives,
-                        stage.desc().session->partnerRules().life.lives);
+                        stage.desc().session->rules().partnerRules().life.lives);
   }
   switch (run.phase) {
   case DeathPhase::LostLifeAlone:

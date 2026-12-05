@@ -168,7 +168,7 @@ void battlesOver(VersusArenaState& s) {
     s.world.matchScreen->hide();
   }
   if (s.world.music) {
-    s.world.music->stopSong();
+    s.world.music->jukebox().stopSong();
   }
   hideBattleOverlays(s);
   s.world.scene->parts().battle.fighters.releaseFighters();
@@ -222,7 +222,7 @@ void menuSound(VersusArenaState& s, std::int32_t sound) {
 
 void playSong(VersusArenaState& s, std::int32_t track) {
   if (s.world.music && arena(s).musicFont) {
-    s.world.music->playSong({.font = *arena(s).musicFont, .track = track});
+    s.world.music->jukebox().playSong({.font = *arena(s).musicFont, .track = track});
   }
 }
 

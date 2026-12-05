@@ -38,9 +38,9 @@ HeadlessSessions::start(std::uint64_t seed) const {
 core::Result<HeadlessGame> HeadlessSessions::startGame(std::uint64_t seed) const {
   session::GameSystems systems = session::createGameSystems(*context_.files, tables_);
   HeadlessGame game{.session = nullptr,
-                    .evolution = systems.evolution,
-                    .inventory = systems.inventory,
-                    .battle = systems.battle};
+                    .evolution = systems.raising.evolution,
+                    .inventory = systems.raising.inventory,
+                    .battle = systems.raising.battle};
   auto session = session::GameSession::create({.files = context_.files,
                                                .rulesetId = context_.rules->id(),
                                                .rules = *context_.rules,

@@ -297,7 +297,7 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 |---|---|
 | `scriptInstruction5Ato5F` (`script_interp.c:1569`, 0x5D and 0x5E) | `packages/session/src/SessionStoryMusicApi.cpp`: `story.set_bgm(source)`, `story.stop_bgm(operand)` |
 | `playBGM` (`script_interp.c:2587`), `resetBGM` (`:2377`), `handleMusicOverride` (`:1584`, modes 0 and 1) | `SessionMusic` (`packages/session`), behind the `MusicPort` port of `packages/game/story` |
-| `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `SessionMusic::playMusic`, `stopBgm` and `load` |
+| `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `MusicPlayer::play`, `stop` and `load` |
 | `seqPlay` (`sound.c:488`) and the sound library's sequencer | `audio::Audio::playMusic` → `MusicPlayer` (audio thread) with TinySoundFont |
 | The SMF and `font_meta.yaml` | `assets::readSong`, `assets::readMusicFont` (`packages/engine/assets/src/AssetsMusic.cpp`) |
 
@@ -320,18 +320,18 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
   with `tsf_load_memory`: the latter converts functions of one type to the stream's, and UBSan's `function` check
   flags it on every read (`ci` preset).
 - **Who connects it:** `StoryAdapter` publishes `publishStoryMusic` into the story VM (instead of the silent
-  markers from before) and, on every tick, passes the commands to `GameSession::music()` and `sound()`; a silent session
+  markers from before) and, on every tick, passes the commands to `SessionAudio::music()` and `sound()`; a silent session
   (null port) makes no sound.
 
 ### 6.6 Modes, day and night, battle in detail
 
 | Original function | Where it lives now |
 |---|---|
-| `handleMusicOverride` (`script_interp.c:1584`, modes 2–10) | `SessionMusic::overridden` with `field_overrides` from `data/music.yaml` |
+| `handleMusicOverride` (`script_interp.c:1584`, modes 2–10) | `MusicChoice::fieldSong` with `field_overrides` from `data/music.yaml` |
 | `updateBGM` (`script_interp.c:2607`), called at the end of `tickGameClock` (`clock.c:171`) | `SessionMusic::updateBgm`, on every `GameSession` tick while the game time runs |
-| `START_BATTLE` (`script_interp.c:1913`) and `loadBattleData` (`btl.c:346`) | `SessionMusic::startBattle`, from `BattleScreen::start` (`apps/game`) |
-| `stopBGM` of `BTL_handleVictorySequence` and `BTL_deinitializeCombat` (`battle_main.c:887`, `:814`) | `SessionMusic::endBattle`, when the battle ends |
-| `playBGM(ACTIVE_BGM_FONT)` after winning (`tamer.c:862`) | `SessionMusic::leaveBattle`, when the end box closes |
+| `START_BATTLE` (`script_interp.c:1913`) and `loadBattleData` (`btl.c:346`) | `BattleMusic::start`, from `BattleScreen::start` (`apps/game`) |
+| `stopBGM` of `BTL_handleVictorySequence` and `BTL_deinitializeCombat` (`battle_main.c:887`, `:814`) | `BattleMusic::end`, when the battle ends |
+| `playBGM(ACTIVE_BGM_FONT)` after winning (`tamer.c:862`) | `BattleMusic::leave`, when the end box closes |
 
 - **Where the numbers come from (Q7):** `dwx` reads them from the code of the user's executable
   (`packages/formats/src/exe/MusicCode.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
@@ -386,7 +386,7 @@ ticks per second. What is a game rule stays the same in the `original` ruleset; 
 | A sequence is never paused or resumed | (there is no `SsSeqPause`) | Same: the field music is not resumed after a battle |
 | Loops: the sequence's NRPN markers (in the MIDI, `loopStart`/`loopEnd`); the tournament tracks of source 0x1D (except 1) and of 0x1E–0x20 (except 2) sound once; the rest, endlessly | `sound.c: seqPlay`; the sound library for the markers | Same: `plays` from `font_meta.yaml` and the markers |
 | Sequence volume fixed at 0x50/0x7F (≈ 63 %); the master, at maximum | `sound.c: seqPlay`, `initializeMusic` | Same, as gain of the music bus **before** the player's volume: with the sliders at maximum it sounds like the original |
-| The jukebox plays (source, track) on confirm, without changing the active music, and on leaving, the map's music returns from the beginning | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Same: `session::Jukebox` with `SessionMusic::playSong` and `replayActive`; the source and track of each song, in `bgm_tracks` of `data/music.yaml` |
+| The jukebox plays (source, track) on confirm, without changing the active music, and on leaving, the map's music returns from the beginning | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Same: `session::Jukebox` with `SessionJukeboxMusic::playSong` and `replayActive`; the source and track of each song, in `bgm_tracks` of `data/music.yaml` |
 | The title screen (the "Press Start" screen and the main menu) has no music: the game ends with `cleanupGame` and `finalizeMusic`, which stop its song before the ending movie and before returning to the title screen | `main.c: main`, `runLandingScreen`, `runMainMenu` | Same: the game's song stops when the game is torn down (`SessionMusic` stops it when destroyed), so "Return to title", the ending and a failed load leave the title screen silent; loading a game from the title screen sets the song of its map from the beginning. Test: `the game's song stops when the game ends, so the title screen is silent` |
 
 ### 7.2 Effects

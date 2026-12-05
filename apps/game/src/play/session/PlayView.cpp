@@ -47,8 +47,9 @@ screens::ScreenSettings PlayView::partnerStatus() const {
 }
 
 const game::story::StoryState* PlayView::storyState() const {
-  return parts_.core.game.systems.story != nullptr ? &parts_.core.game.systems.story->state()
-                                                   : nullptr;
+  return parts_.core.game.systems.world.story != nullptr
+             ? &parts_.core.game.systems.world.story->state()
+             : nullptr;
 }
 
 core::Result<assets::RaiseTable>

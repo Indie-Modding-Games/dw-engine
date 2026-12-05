@@ -721,7 +721,7 @@ handlePause = { status = "portado", dwe = "apps/game/src/pause_box.cpp", what = 
 createPauseBox = { status = "portado", dwe = "packages/content/packs/game/ui/pause_box/document.rml", what = "Pause box." }
 unlearnMove = { status = "portado", dwe = "packages/session/src/PartnerMoves.cpp", what = "Makes the partner forget a move." }
 isTamerOnScreen = { status = "no-aplica", note = "draw query", what = "Says whether the tamer is on screen." }
-startTournament = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:1", what = "Loads and plays a tournament; adds up the wins." }
+startTournament = { status = "portado", dwe = "packages/session/src/TournamentRun.cpp:1", what = "Loads and plays a tournament; adds up the wins." }
 
 # --- Fishing
 FISH_panCameraTo = { status = "portado", dwe = "packages/game/fishing/src/FishingView.cpp:32", what = "Pans the camera toward a point (the bobber) with a per-frame limit.", note = "Dead zone 40 x 30 and 16 pixels per frame; measured: when the rod comes out the view is at (480, 8) in both and the cast drags it frame by frame." }
@@ -769,14 +769,14 @@ FISH_waterTestStub1 = { status = "no-aplica", what = "Empty water test of the fi
 FISH_waterTestStub2 = { status = "no-aplica", what = "Empty water test of the second map.", note = "Empty in the original." }
 FISH_getBoneTransform = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:224", what = "Gives the position of the tamer's hand bone for the rod and bait." }
 FISH_endFishing = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:403", what = "Stores the rod, returns the camera and leaves the tamer still." }
-FISH_init = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:153", what = "Prepares the map's fishing on entering a map with water." }
+FISH_init = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:136", what = "Prepares the map's fishing on entering a map with water." }
 FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp:106", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
-FISH_deinitialize = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:144", what = "Closes fishing when leaving the map.", note = "When the map changes the water (Fishing) is destroyed and the screen closes the bait menu, the notice and the meter." }
+FISH_deinitialize = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:127", what = "Closes fishing when leaving the map.", note = "When the map changes the water (Fishing) is destroyed and the screen closes the bait menu, the notice and the meter." }
 FISH_scrollCameraTo = { status = "portado", dwe = "packages/game/fishing/src/FishingView.cpp:28", what = "Scrolls the map background to a point on the screen.", note = "The app centers the map camera on that background pixel (MapRenderer::setFocusPixel)." }
 FISH_enableCameraControl = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:148", what = "Saves the view when the rod comes out to restore it at the end.", note = "The view starts where the field left it." }
 FISH_loadTMDModel = { status = "no-aplica", what = "Loads a 3D model (the rod or the sea serpent).", note = "Model loading; the asset engine does it." }
 FISH_getModelObject = { status = "no-aplica", what = "Gives a piece of a loaded model.", note = "Access to loaded models; the render engine does it." }
-setFishingEnabled = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:216", what = "Allows fishing again after the partner's death or rebirth scene.", note = "EvolutionScene calls it when the evolution ends and DeathScene when the death light and the rebirth end, like partnerTickEvolving, partnerTickDying and partnerTickDying2." }
+setFishingEnabled = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:170", what = "Allows fishing again after the partner's death or rebirth scene.", note = "EvolutionScene calls it when the evolution ends and DeathScene when the death light and the rebirth end, like partnerTickEvolving, partnerTickDying and partnerTickDying2." }
 
 # --- Curling, movies and the ending, death and rebirth, evolution
 KAR_setupMatch = { status = "portado", dwe = "packages/game/curling/src/flow/MatchFlow.cpp:31", what = "Sets up the curling match: each team's stones, obstacles and opponent." }
@@ -885,12 +885,12 @@ fillEnabledTournamentTable = { status = "portado", dwe = "packages/game/tourname
 buildScheduleLabels = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the header with the days of the cup calendar on the notice board." }
 buildScheduleEntries = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the calendar grid with each cup and its rank per day." }
 initTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Opens the box with the selected cup's information (requirements and prize)." }
-tournamentCheckFair = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:1", what = "Tells whether the partner's species is among those the cup admits." }
+tournamentCheckFair = { status = "portado", dwe = "packages/session/src/TournamentRegistration.cpp:1", what = "Tells whether the partner's species is among those the cup admits." }
 isTournamentEnabled = { status = "portado", dwe = "packages/game/tournament/src/schedule.cpp:1", what = "Tells whether a cup is available according to story progress." }
-tournamentCheckEligible = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:1", what = "Checks whether the partner meets the cup's entry requirements." }
+tournamentCheckEligible = { status = "portado", dwe = "packages/session/src/TournamentRegistration.cpp:1", what = "Checks whether the partner meets the cup's entry requirements." }
 tickTournamentSchedule = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Moves the calendar cursor and confirms or cancels the cup choice." }
 tickTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Closes the cup information box when a button is pressed." }
-updateTournamentRegistration = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:497", note = "the decision in packages/game/tournament/src/schedule.cpp:245 (entryReminder); hours and sections in tournament.yaml (schedule.notice)", what = "Validates the pending registration and warns when the cup's day and time arrive." }
+updateTournamentRegistration = { status = "portado", dwe = "packages/session/src/TournamentRegistration.cpp:226", note = "the decision in packages/game/tournament/src/schedule.cpp:245 (entryReminder); hours and sections in tournament.yaml (schedule.notice)", what = "Validates the pending registration and warns when the cup's day and time arrive." }
 minutesOfDay = { status = "no-aplica", note = "generic clock utility", what = "Converts the current game time to minutes of the day." }
 getCupDataJumpTable = { status = "portado", dwe = "packages/game/tournament/src/cup_data.cpp:1", what = "Looks up a cup's data in the map script by section and id." }
 getCupDataJumpTableEntry = { status = "no-aplica", note = "reading pointers from the original's script", what = "Resolves an entry of the cup data jump table." }
@@ -1097,5 +1097,5 @@ BTL_tickEnemyAI = { status = "portado", what = "AI of the opponents: chooses a m
 BTL_handleBattleIntro = { status = "portado", what = "Battle entrance: who joins, who flees and the start banner.", note = "they join by the flee table; the others on screen flee and the banner waits; those off screen leave the map" }
 tamerTickBattleLostLife = { status = "portado", note = "life and MP are returned by the defeat map's script (dg 212, section 0x48), as in the original", what = "Scene of losing a life in battle." }
 tamerTickSicknessLostLife = { status = "portado", note = "the cure and life and MP are returned by the defeat map's script (dg 212, section 0x48), as in the original", what = "Scene of losing a life to sickness." }
-handleChips = { status = "portado", dwe = "packages/session/src/InventoryAdapter.cpp", note = "autopilot requests section 0x4dd of MAPHEAD (InventoryAdapter::takeScriptSection)", what = "Uses a chip: raises a stat and launches its script section." }
+handleChips = { status = "portado", dwe = "packages/session/src/PartnerItemUse.cpp:78", note = "autopilot requests section 0x4dd of MAPHEAD (PartnerItemUse::takeScriptSection)", what = "Uses a chip: raises a stat and launches its script section." }
 TRN_advanceTrainingTime = { status = "parcial", note = "the original uses a 31-day year when training; the engine, the clock's (30). Decided this way (partner.md:188)", what = "Advances the time and day after a training session." }

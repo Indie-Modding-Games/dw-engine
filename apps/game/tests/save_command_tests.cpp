@@ -90,7 +90,7 @@ TEST_CASE("a script's save command saves the game to its slot between frames") {
   REQUIRE(written(storage, "slot_03.yaml"));
 
   const auto loaded = newGame(packs, &storage, 3);
-  const auto read = loaded->load({.kind = SlotKind::Manual, .index = 3});
+  const auto read = loaded->saves().load({.kind = SlotKind::Manual, .index = 3});
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state() == session->partner().state());
 }
@@ -131,7 +131,7 @@ TEST_CASE("a save command waits while a care scene holds the field and saves onc
   dwe::game::field::Field field(world, dwe::game::field::testing::originalRules());
   const auto map = dwe::game::field::testing::roomMap("town");
   REQUIRE(field.enterMap(map, 0).has_value());
-  session->attachField(field);
+  session->field().attachField(field);
   SaveCommand command;
   const auto scripts = scriptsWith(command);
 
@@ -155,7 +155,7 @@ TEST_CASE("a save command waits while a care scene holds the field and saves onc
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   CHECK_FALSE(command.pending());
   CHECK(written(storage, "slot_05.yaml"));
-  session->detachField();
+  session->field().detachField();
 }
 
 TEST_CASE("the quick save writes the playthrough's home slot when it has one") {
@@ -193,14 +193,14 @@ TEST_CASE("a quick save from a new game writes the first slot and keeps it as it
   const auto session = newGame(packs, &storage);
 
   // A new game has no home: the quick save takes the first empty manual slot...
-  REQUIRE(session->slots() != nullptr);
-  CHECK(quickSaveSlot(session->homeSlot(), session->slots()->list()) ==
+  REQUIRE(session->saves().slots() != nullptr);
+  CHECK(quickSaveSlot(session->saves().homeSlot(), session->saves().slots()->list()) ==
         SlotId{.kind = SlotKind::Manual, .index = 1});
 
   // ...and from its first write on, every quick save returns to that same slot.
-  const auto first = session->save({.kind = SlotKind::Manual, .index = 1});
+  const auto first = session->saves().save({.kind = SlotKind::Manual, .index = 1});
   REQUIRE_MESSAGE(first.has_value(), errorOf(first));
-  CHECK(quickSaveSlot(session->homeSlot(), session->slots()->list()) ==
+  CHECK(quickSaveSlot(session->saves().homeSlot(), session->saves().slots()->list()) ==
         SlotId{.kind = SlotKind::Manual, .index = 1});
   CHECK(written(storage, "slot_01.yaml"));
 }

@@ -32,7 +32,7 @@ inline constexpr std::string_view DifficultySection = "difficulty";
 inline constexpr std::string_view ChooseEggAfterLivesLostSetting = "choose_egg_after_lives_lost";
 inline constexpr std::string_view RandomEligibleEvolutionSetting = "random_eligible_evolution";
 
-// The roaming rares' chance (session::StoryAdapter::setRoamingRareChance): how often a map
+// The roaming rares' chance (session::StoryRoamingRares::setChance): how often a map
 // entry's roll places a roaming rare, with the original's single draw. percent_10 is the default;
 // original rolls as the original, 3 in 100.
 inline constexpr std::string_view RoamingRareChanceSetting = "roaming_rare_chance";

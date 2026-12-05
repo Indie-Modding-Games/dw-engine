@@ -85,8 +85,8 @@ SleepField::Change SleepField::walkUp(FieldFeature& scene, float seconds,
   field.actors().faceEachOther();
   core::logDebug("[port:sleep] partnerTickSleep (partner.c:296): the partner is beside the "
                  "player");
-  if (arrived && session.sound() != nullptr) {
-    session.sound()->playSound(arrived->slot, arrived->sound);
+  if (arrived && session.audio().sound() != nullptr) {
+    session.audio().sound()->playSound(arrived->slot, arrived->sound);
   }
   apply(scene, steps_.start());
   return Change::Settling;

@@ -34,14 +34,14 @@ instructions:
 - {at: "0x200", op: show_textbox}
 )";
 
-session::MapHeadLineTables readListing(std::string_view listing) {
+session::MapHeadLineTables readListing(session::MapHeadLineCache& cache, std::string_view listing) {
   assets::MemoryFileSystem memory;
   memory.addFile("pack/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
   memory.addFile("pack/script/maphead.yaml", std::string{listing});
   const std::vector<std::filesystem::path> roots{"pack"};
   const auto files = assets::VirtualFileSystem::mount(memory, roots);
   REQUIRE(files);
-  auto tables = session::readMapHeadLineTables(*files);
+  auto tables = cache.read(*files);
   REQUIRE(tables);
   return *tables;
 }
@@ -49,15 +49,16 @@ session::MapHeadLineTables readListing(std::string_view listing) {
 } // namespace
 
 TEST_CASE("the map head's line tables are read again only when the listing changes") {
-  const session::MapHeadLineTables first = readListing(TwoSections);
+  session::MapHeadLineCache cache;
+  const session::MapHeadLineTables first = readListing(cache, TwoSections);
   REQUIRE(first.size() == 2);
   CHECK(first.at(5) == std::vector<std::string>{"story_000.text.0200", "story_000.text.0210"});
   CHECK(first.at(6) == std::vector<std::string>{"story_000.text.0220"});
   // The same listing again (the next shop's first visit): the same tables.
-  CHECK(readListing(TwoSections) == first);
+  CHECK(readListing(cache, TwoSections) == first);
   // Another content's listing is its own, and the first comes back whole after it.
-  const session::MapHeadLineTables other = readListing(OneLine);
+  const session::MapHeadLineTables other = readListing(cache, OneLine);
   REQUIRE(other.size() == 1);
   CHECK(other.at(5) == std::vector<std::string>{"story_000.text.0200"});
-  CHECK(readListing(TwoSections) == first);
+  CHECK(readListing(cache, TwoSections) == first);
 }

@@ -4,12 +4,12 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MeritShop.hpp>
+#include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <format>
 #include <utility>
 
 namespace dwe::session {
@@ -34,22 +34,6 @@ constexpr std::string_view MostMeritKey = "most_merit";
 constexpr std::string_view ChoiceLockTriggerKey = "choice_lock_trigger";
 constexpr std::string_view FailSoundKey = "fail_sound";
 constexpr std::string_view TradeSoundKey = "trade_sound";
-constexpr std::string_view MapKey = "map";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
-
-std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value < 0) {
-    reader.fail(node, std::format("{} cannot be negative", key));
-  }
-  return value;
-}
-
-SoundCue soundCue(YamlReader& reader, const YamlNode& node) {
-  return {.slot = nonNegative(reader, node, SlotKey), .sound = nonNegative(reader, node, SoundKey)};
-}
 
 core::Result<void> checkMeritShopSection(const ruleset::Section& section) {
   if (auto read = readMeritShopRules(section); !read) {
@@ -68,12 +52,12 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
                           ChoiceLockTriggerKey, FailSoundKey, TradeSoundKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  MeritShopRules rules{.linesSection = nonNegative(reader, root, LinesSectionKey),
+  MeritShopRules rules{.linesSection = nonNegativeField(reader, root, LinesSectionKey),
                        .lines = {},
-                       .pointsSection = nonNegative(reader, root, PointsSectionKey),
-                       .pointsLine = nonNegative(reader, root, PointsLineKey),
-                       .mostMerit = nonNegative(reader, root, MostMeritKey),
-                       .choiceLockTrigger = nonNegative(reader, root, ChoiceLockTriggerKey),
+                       .pointsSection = nonNegativeField(reader, root, PointsSectionKey),
+                       .pointsLine = nonNegativeField(reader, root, PointsLineKey),
+                       .mostMerit = nonNegativeField(reader, root, MostMeritKey),
+                       .choiceLockTrigger = nonNegativeField(reader, root, ChoiceLockTriggerKey),
                        .failSound = {},
                        .tradeMap = {},
                        .tradeSound = {}};
@@ -81,27 +65,22 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
   if (reader.expectKeys(lines, LinesKey,
                         {GreetingKey, ChoicesKey, GiveCardKey, TakeItemKey, CardPromptKey,
                          ItemPromptKey, CardWorthKey})) {
-    rules.lines = {.greeting = nonNegative(reader, lines, GreetingKey),
-                   .choices = nonNegative(reader, lines, ChoicesKey),
-                   .giveCard = nonNegative(reader, lines, GiveCardKey),
-                   .takeItem = nonNegative(reader, lines, TakeItemKey),
-                   .cardPrompt = nonNegative(reader, lines, CardPromptKey),
-                   .itemPrompt = nonNegative(reader, lines, ItemPromptKey),
-                   .cardWorth = nonNegative(reader, lines, CardWorthKey)};
+    rules.lines = {.greeting = nonNegativeField(reader, lines, GreetingKey),
+                   .choices = nonNegativeField(reader, lines, ChoicesKey),
+                   .giveCard = nonNegativeField(reader, lines, GiveCardKey),
+                   .takeItem = nonNegativeField(reader, lines, TakeItemKey),
+                   .cardPrompt = nonNegativeField(reader, lines, CardPromptKey),
+                   .itemPrompt = nonNegativeField(reader, lines, ItemPromptKey),
+                   .cardWorth = nonNegativeField(reader, lines, CardWorthKey)};
   }
-  const YamlNode& fail = reader.field(root, FailSoundKey);
-  if (reader.expectKeys(fail, FailSoundKey, {SlotKey, SoundKey})) {
-    rules.failSound = soundCue(reader, fail);
-  }
-  const YamlNode& trade = reader.field(root, TradeSoundKey);
-  if (reader.expectKeys(trade, TradeSoundKey, {MapKey, SlotKey, SoundKey})) {
-    rules.tradeMap = reader.text(reader.field(trade, MapKey));
-    rules.tradeSound = soundCue(reader, trade);
-  }
+  ShopSounds sounds = readShopSounds(reader, root);
+  rules.failSound = sounds.fail;
+  rules.tradeMap = std::move(sounds.tradeMap);
+  rules.tradeSound = sounds.trade;
   return reader.finish(std::move(rules), section.file);
 }
 
-MeritShop::MeritShop(MeritShopDesc desc) : desc_(desc) {}
+MeritShop::MeritShop(MeritShopDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks MeritShop::sectionChecks() const {
   return {{std::string{MeritShopSection}, checkMeritShopSection}};
@@ -147,15 +126,10 @@ bool MeritShop::open() {
                    "merit_shop section, cards, bag or game; the visit closes at once");
     return false;
   }
-  if (!lineTables_ && desc_.files != nullptr) {
-    if (auto tables = readMapHeadLineTables(*desc_.files); tables) {
-      lineTables_ = std::move(*tables);
-    } else {
-      core::logWarning("[port:merit] resolveMapHeadEntry: {}", tables.error().message);
-    }
-  }
+  talk_.load();
   visiting_ = true;
-  core::logDebug("[port:merit] openMeritShop (shop/script_menu.c:788): {} merit", merit());
+  core::logDebug("[port:merit] openMeritShop (shop/script_menu.c:788): {} merit",
+                 exchange_.merit());
   return true;
 }
 
@@ -168,126 +142,116 @@ const MeritShopRules& MeritShop::rules() const {
   return *rules_;
 }
 
-std::int32_t MeritShop::merit() const {
-  return session_ != nullptr ? session_->tamer().record.merit : 0;
+std::int32_t MeritExchange::merit() const {
+  const GameSession* session = shop_->session();
+  return session != nullptr ? session->progress().tamer().record.merit : 0;
 }
 
-const game::inventory::CardCollection& MeritShop::cards() const {
-  DWE_ASSERT(available());
-  return *desc_.cards->collection();
+const game::inventory::CardCollection& MeritExchange::cards() const {
+  DWE_ASSERT(shop_->available());
+  return *shop_->desc().cards->collection();
 }
 
-const assets::ItemTable& MeritShop::items() const {
-  DWE_ASSERT(available());
-  return desc_.inventory->items();
+const assets::ItemTable& MeritExchange::items() const {
+  DWE_ASSERT(shop_->available());
+  return shop_->desc().inventory->items();
 }
 
-void MeritShop::setMerit(std::int32_t merit) {
-  TamerRecord record = session_->tamer().record;
+void MeritExchange::setMerit(std::int32_t merit) {
+  GameSession& session = *shop_->session();
+  TamerRecord record = session.progress().tamer().record;
   record.merit = merit;
-  session_->setTamerRecord(record);
+  session.progress().setTamerRecord(record);
 }
 
-std::vector<std::optional<game::inventory::CardSaleRow>> MeritShop::cardRows() const {
-  if (!available()) {
+std::vector<std::optional<game::inventory::CardSaleRow>> MeritExchange::cardRows() const {
+  if (!shop_->available()) {
     return {};
   }
-  return game::inventory::cardSaleRows(*desc_.cards->collection());
+  return game::inventory::cardSaleRows(*shop_->desc().cards->collection());
 }
 
-std::optional<std::int32_t> MeritShop::cardWorth(std::int32_t card) const {
-  if (!available() || desc_.cards->collection()->copies(card) <= 0) {
+std::optional<std::int32_t> MeritExchange::cardWorth(std::int32_t card) const {
+  if (!shop_->available() || shop_->desc().cards->collection()->copies(card) <= 0) {
     return std::nullopt;
   }
-  return game::inventory::cardMerit(*desc_.cards->collection(), card);
+  return game::inventory::cardMerit(*shop_->desc().cards->collection(), card);
 }
 
-std::int32_t MeritShop::worthLine(std::int32_t card) const {
-  if (!available()) {
+std::int32_t MeritExchange::worthLine(std::int32_t card) const {
+  if (!shop_->available()) {
     return 0;
   }
-  const assets::CardEntry* entry = desc_.cards->collection()->table().find(card);
+  const assets::CardEntry* entry = shop_->desc().cards->collection()->table().find(card);
   // createMeritCardTradeDialogue: line CARD_DATA[card].spriteId + 7.
-  return rules_->lines.cardWorth + (entry != nullptr ? entry->rarity : 0);
+  return shop_->rules().lines.cardWorth + (entry != nullptr ? entry->rarity : 0);
 }
 
-bool MeritShop::giveCard(std::int32_t card) {
+bool MeritExchange::giveCard(std::int32_t card) {
   const std::optional<std::int32_t> worth = cardWorth(card);
-  if (!worth || !desc_.cards->collection()->takeCopy(card)) {
+  game::inventory::CardCollection* collection = shop_->desc().cards->collection();
+  if (!worth || !collection->takeCopy(card)) {
     return false;
   }
   const std::int32_t before = merit();
-  setMerit(game::inventory::addMerit(before, *worth, rules_->mostMerit));
+  setMerit(game::inventory::addMerit(before, *worth, shop_->rules().mostMerit));
   core::logDebug("[port:merit] openMeritShop state 8 (shop/script_menu.c:850): card {} given, "
                  "merit {} -> {}, {} copies left",
-                 card, before, merit(), desc_.cards->collection()->copies(card));
+                 card, before, merit(), collection->copies(card));
   return true;
 }
 
-std::vector<game::inventory::MeritOffer> MeritShop::itemOffers() const {
-  if (!available()) {
+std::vector<game::inventory::MeritOffer> MeritExchange::itemOffers() const {
+  if (!shop_->available()) {
     return {};
   }
-  return game::inventory::meritOffers(desc_.inventory->inventory(), desc_.inventory->items(),
-                                      merit());
+  const InventoryAdapter& inventory = *shop_->desc().inventory;
+  return game::inventory::meritOffers(inventory.inventory(), inventory.items(), merit());
 }
 
-bool MeritShop::takeItem(assets::ItemHandle item) {
+bool MeritExchange::takeItem(assets::ItemHandle item) {
   const std::vector<game::inventory::MeritOffer> offers = itemOffers();
   const auto offer = std::ranges::find(offers, item, &game::inventory::MeritOffer::item);
   if (offer == offers.end() || !offer->buyable) {
     return false;
   }
+  InventoryAdapter& inventory = *shop_->desc().inventory;
   const std::int32_t before = merit();
   setMerit(before - offer->price);
-  desc_.inventory->inventory().add(item, 1);
+  inventory.inventory().add(item, 1);
   core::logDebug("[port:merit] openMeritShop state 0xc (shop/script_menu.c:880): item {} taken "
                  "for {}, merit {} -> {}",
-                 desc_.inventory->items().at(item).id, offer->price, before, merit());
+                 inventory.items().at(item).id, offer->price, before, merit());
   return true;
 }
 
-bool MeritShop::choiceCancellable() const {
-  return rules_ && desc_.story != nullptr &&
-         !desc_.story->state().trigger(rules_->choiceLockTrigger).value_or(false);
+bool MeritShopTalk::choiceCancellable() const {
+  const StoryAdapter* story = shop_->desc().story;
+  return shop_->hasRules() && story != nullptr &&
+         !story->state().trigger(shop_->rules().choiceLockTrigger).value_or(false);
 }
 
-void MeritShop::playSound(const SoundCue& cue) {
-  if (session_ != nullptr && session_->sound() != nullptr) {
-    session_->sound()->playSound(cue.slot, cue.sound);
+void MeritShopTalk::playFailSound() {
+  if (shop_->hasRules()) {
+    playCue(shop_->session(), shop_->rules().failSound);
   }
 }
 
-void MeritShop::playFailSound() {
-  if (rules_) {
-    playSound(rules_->failSound);
+void MeritShopTalk::playTradeSound(std::string_view mapId) {
+  if (shop_->hasRules() && mapId == shop_->rules().tradeMap) {
+    playCue(shop_->session(), shop_->rules().tradeSound);
   }
 }
 
-void MeritShop::playTradeSound(std::string_view mapId) {
-  if (rules_ && mapId == rules_->tradeMap) {
-    playSound(rules_->tradeSound);
-  }
+std::string MeritShopTalk::lineKey(std::int32_t line) const {
+  return shop_->hasRules() ? lines_.keyOf(shop_->rules().linesSection, line) : std::string{};
 }
 
-std::string MeritShop::keyOf(std::int32_t section, std::int32_t line) const {
-  if (!lineTables_ || line < 0) {
+std::string MeritShopTalk::pointsKey() const {
+  if (!shop_->hasRules()) {
     return {};
   }
-  const auto table = lineTables_->find(section);
-  const auto at = static_cast<std::size_t>(line);
-  if (table == lineTables_->end() || at >= table->second.size()) {
-    return {};
-  }
-  return table->second[at];
-}
-
-std::string MeritShop::lineKey(std::int32_t line) const {
-  return rules_ ? keyOf(rules_->linesSection, line) : std::string{};
-}
-
-std::string MeritShop::pointsKey() const {
-  return rules_ ? keyOf(rules_->pointsSection, rules_->pointsLine) : std::string{};
+  return lines_.keyOf(shop_->rules().pointsSection, shop_->rules().pointsLine);
 }
 
 } // namespace dwe::session

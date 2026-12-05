@@ -96,7 +96,7 @@ TEST_CASE("E0, the opening: the new game's map head asks for the names and leave
   const TestPacks packs{{modulePath(MapHeadScript), head}};
   StageRig rig = stageRig(packs, "stage_1");
 
-  rig.story().mapEntered(NewGameMap);
+  rig.story().field().mapEntered(NewGameMap);
   rig.run();
 
   CHECK(rig.log().screens == std::vector{StoryScreen::NewGameMenu});

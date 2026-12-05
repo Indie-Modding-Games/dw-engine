@@ -108,45 +108,47 @@ void logRuleset(const ruleset::Ruleset& rules) {
 void wireStory(PlayParts& parts) {
   const PlayContext& context = parts.core.context;
   session::GameSession& session = *parts.core.game.session;
-  if (parts.core.game.systems.story != nullptr) {
-    parts.story.storyTextbox.emplace(*context.ui, *parts.core.game.systems.story, session);
+  if (parts.core.game.systems.world.story != nullptr) {
+    parts.story.storyTextbox.emplace(*context.ui, *parts.core.game.systems.world.story, session);
   }
-  session.attachField(parts.core.scene->field());
+  session.field().attachField(parts.core.scene->field());
   // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
-  parts.core.game.systems.evolution->setDaytimeFade([&parts] {
+  parts.core.game.systems.raising.evolution->sources().setDaytimeFade([&parts] {
     return parts.core.scene != nullptr &&
            parts.core.scene->parts().look.timeOfDayLight.daytimeFadeRunning();
   });
-  parts.core.game.systems.story->attachNpcs(&parts.core.scene->field().npcs());
-  parts.story.storyLink = std::make_unique<StoryFieldLink>(
-      *parts.core.game.systems.story, *parts.core.scene, &parts.core.composition.modules().events);
+  parts.core.game.systems.world.story->npcs().attachNpcs(&parts.core.scene->field().npcs());
+  parts.story.storyLink =
+      std::make_unique<StoryFieldLink>(*parts.core.game.systems.world.story, *parts.core.scene,
+                                       &parts.core.composition.modules().events);
   parts.story.storyLink->setCoopMapGate(parts.coop.coopMapGate);
-  if (parts.core.game.systems.scenes != nullptr) {
-    parts.story.storyLink->followScreens(&parts.core.game.systems.scenes->screens());
+  if (parts.core.game.systems.world.scenes != nullptr) {
+    parts.story.storyLink->followScreens(&parts.core.game.systems.world.scenes->screens());
   }
-  parts.scenes.storyScenes.attach(StoryScreens{.shop = parts.core.game.systems.shop,
-                                               .itemKeeper = parts.core.game.systems.itemKeeper,
-                                               .gym = &parts.menus.gymScreen,
-                                               .tournament = parts.core.game.systems.tournament,
-                                               .session = &session,
-                                               .bracket = &parts.venues.bracketScreen,
-                                               .match = &parts.venues.matchScreen,
-                                               .battle = parts.core.game.systems.battle,
-                                               .species = parts.core.species.table(),
-                                               .eggBox = &parts.story.eggBoxScreen,
-                                               .shopHaggle = &parts.menus.shopHaggleScreen,
-                                               .discard = &parts.menus.discardScreen,
-                                               .jukebox = &parts.menus.jukeboxScreen,
-                                               .schedule = &parts.venues.scheduleScreen,
-                                               .trade = &parts.venues.tradeScreen,
-                                               .cardShop = &parts.venues.cardShopScreen,
-                                               .meritShop = &parts.venues.meritShopScreen,
-                                               .moneyBox = &parts.venues.moneyBoxScreen,
-                                               .saveMachine = &parts.story.saveMachine,
-                                               .partners = {.death = &parts.story.deathScene,
-                                                            .curling = &parts.field.curlingScreen,
-                                                            .boss = &parts.scenes.bossArrival,
-                                                            .ending = &parts.story.endingScene}});
+  parts.scenes.storyScenes.attach(
+      StoryScreens{.shop = parts.core.game.systems.services.shop,
+                   .itemKeeper = parts.core.game.systems.services.itemKeeper,
+                   .gym = &parts.menus.gymScreen,
+                   .tournament = parts.core.game.systems.raising.tournament,
+                   .session = &session,
+                   .bracket = &parts.venues.bracketScreen,
+                   .match = &parts.venues.matchScreen,
+                   .battle = parts.core.game.systems.raising.battle,
+                   .species = parts.core.species.table(),
+                   .eggBox = &parts.story.eggBoxScreen,
+                   .shopHaggle = &parts.menus.shopHaggleScreen,
+                   .discard = &parts.menus.discardScreen,
+                   .jukebox = &parts.menus.jukeboxScreen,
+                   .schedule = &parts.venues.scheduleScreen,
+                   .trade = &parts.venues.tradeScreen,
+                   .cardShop = &parts.venues.cardShopScreen,
+                   .meritShop = &parts.venues.meritShopScreen,
+                   .moneyBox = &parts.venues.moneyBoxScreen,
+                   .saveMachine = &parts.story.saveMachine,
+                   .partners = {.death = &parts.story.deathScene,
+                                .curling = &parts.field.curlingScreen,
+                                .boss = &parts.scenes.bossArrival,
+                                .ending = &parts.story.endingScene}});
   parts.menus.itemKeeperScreen.setSpecies(parts.core.species.table());
   parts.menus.discardScreen.setSpecies(parts.core.species.table());
   parts.menus.shopScreen.setSpecies(parts.core.species.table());
@@ -157,13 +159,14 @@ void wireStory(PlayParts& parts) {
   parts.core.composition.modules().events.subscribe<StoryBattleHanded>(parts.coop);
   parts.menus.shopJobRules.setClosed([&parts] { parts.menus.shopHaggleScreen.refocus(); });
   parts.venues.tradeScreen.setSpecies(parts.core.species.table());
-  parts.core.composition.session().start({.session = *parts.core.game.session,
-                                          .birdTransport = parts.core.game.systems.birdTransport,
-                                          .sound = parts.core.game.session->sound(),
-                                          .storyLock = parts.core.game.systems.story != nullptr
-                                                           ? &parts.core.game.systems.story->lock()
-                                                           : nullptr,
-                                          .species = parts.core.species.table()});
+  parts.core.composition.session().start(
+      {.session = *parts.core.game.session,
+       .birdTransport = parts.core.game.systems.services.birdTransport,
+       .sound = parts.core.game.session->audio().sound(),
+       .storyLock = parts.core.game.systems.world.story != nullptr
+                        ? &parts.core.game.systems.world.story->lock()
+                        : nullptr,
+       .species = parts.core.species.table()});
   parts.scenes.storyScenes.attachBirdTransport(&parts.core.composition.session().birdTransport());
 }
 
@@ -195,43 +198,46 @@ void wireScreens(PlayParts& parts) {
   const PlayContext& context = parts.core.context;
   session::GameSession& session = *parts.core.game.session;
   parts.scenes.storyProps.setSpecies(parts.core.species.table());
-  parts.scenes.storyProps.setEffectRules(parts.core.game.systems.battle != nullptr
-                                             ? parts.core.game.systems.battle->effectRules()
-                                             : nullptr);
+  parts.scenes.storyProps.setEffectRules(
+      parts.core.game.systems.raising.battle != nullptr
+          ? parts.core.game.systems.raising.battle->tables().effectRules()
+          : nullptr);
   parts.scenes.storyProps.setBossArrival(&parts.scenes.bossArrival);
-  parts.scenes.bossArrival.setSound(session.sound());
+  parts.scenes.bossArrival.setSound(session.audio().sound());
   parts.venues.cardShopScreen.setSpecies(parts.core.species.table());
   parts.venues.meritShopScreen.setSpecies(parts.core.species.table());
-  if (parts.core.game.systems.cards != nullptr) {
-    parts.core.game.systems.cards->setDigimon(parts.core.species.table());
+  if (parts.core.game.systems.raising.cards != nullptr) {
+    parts.core.game.systems.raising.cards->setDigimon(parts.core.species.table());
   }
-  if (parts.core.game.systems.poopCare != nullptr && parts.core.game.systems.poop != nullptr) {
-    parts.field.fieldCare =
-        std::make_unique<FieldCare>(session, *parts.core.game.systems.poopCare,
-                                    *parts.core.game.systems.poop, *context.ui, session.sound());
+  if (parts.core.game.systems.raising.poopCare != nullptr &&
+      parts.core.game.systems.raising.poop != nullptr) {
+    parts.field.fieldCare = std::make_unique<FieldCare>(
+        session, *parts.core.game.systems.raising.poopCare, *parts.core.game.systems.raising.poop,
+        *context.ui, session.audio().sound());
     parts.field.fieldCare->loadBins(*context.files);
     parts.field.fieldCare->setNames(parts.core.species.table(),
-                                    &parts.core.game.systems.inventory->items());
-    if (const auto& rules = parts.core.game.systems.fieldItems->rules(); rules) {
+                                    &parts.core.game.systems.raising.inventory->items());
+    if (const auto& rules = parts.core.game.systems.raising.fieldItems->rules(); rules) {
       parts.field.fieldCare->setPickup(rules->pickupPlayerClip, rules->pickupSound);
     }
-    parts.scenes.fieldPoop.setCare(parts.core.game.systems.poopCare);
+    parts.scenes.fieldPoop.setCare(parts.core.game.systems.raising.poopCare);
   }
-  if (auto newGameScene = loadNewGameSceneRules(*context.files, session.rules().current().id())) {
+  if (auto newGameScene =
+          loadNewGameSceneRules(*context.files, session.rules().store().current().id())) {
     parts.scenes.namingBox = std::make_unique<NamingBox>(
         *context.ui, std::move(newGameScene->naming), newGameScene->sounds);
-    parts.scenes.namingBox->setSound(session.sound());
+    parts.scenes.namingBox->setSound(session.audio().sound());
     parts.scenes.namingBox->setLongNames(context.userSettings->ui.longNames.value_or(true));
     parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
   }
   // A loaded game's partner may be another species than the game pack's partner model.
-  parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.evolution);
+  parts.core.species.attachTo(*parts.core.scene, parts.core.game.systems.raising.evolution);
   if (auto shown = parts.core.scene->parts().actors.speciesModels.showPartnerSpecies(
-          session.partnerView().species);
+          session.care().partnerView().species);
       !shown) {
-    core::logWarning("{}",
-                     core::formatMessage(messages::PartnerModelNotShown,
-                                         session.partnerView().species, shown.error().message));
+    core::logWarning("{}", core::formatMessage(messages::PartnerModelNotShown,
+                                               session.care().partnerView().species,
+                                               shown.error().message));
   }
 }
 
@@ -248,17 +254,17 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   if (context.composition != nullptr) {
     reportSaveFallbacks(*game, context.composition->modules().report);
   }
-  logRuleset(session.rules().current());
+  logRuleset(session.rules().store().current());
   if (context.ui != nullptr) {
-    publishRulesetChart(*context.ui, *context.files, session.rules().current());
+    publishRulesetChart(*context.ui, *context.files, session.rules().store().current());
   }
   // A loaded game starts where it was saved, unless --start says otherwise.
   const std::optional<session::FieldPlace> savedPlace =
-      options.startMap ? std::nullopt : session.savedPlace();
+      options.startMap ? std::nullopt : session.field().savedPlace();
   // A new game on the original chain starts where the story's opening runs (story_scenes).
   const std::optional<session::NewGameStart> newGameStart =
-      !start.load && !options.startMap && game->systems.scenes != nullptr
-          ? game->systems.scenes->newGameStart()
+      !start.load && !options.startMap && game->systems.world.scenes != nullptr
+          ? game->systems.world.scenes->newGameStart()
           : std::nullopt;
   auto scene = FieldFeature::create(
       *context.renderer, *context.files,
@@ -271,9 +277,9 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .startOriginalExit = newGameStart ? newGameStart->exit : 0,
        .clock = &session.clock(),
        .time = options.time,
-       .facts =
-           session::fieldGuardFacts(*game->session, game->systems.inventory, *game->systems.story),
-       .writeTrigger = session::fieldTriggerWriter(*game->systems.story),
+       .facts = session::fieldGuardFacts(*game->session, game->systems.raising.inventory,
+                                         *game->systems.world.story),
+       .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
        .upscaleCache = context.upscaleCache});
   if (!scene) {
@@ -289,7 +295,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
     (*scene)->field().actors().spacing().yieldOnLoad();
   }
   (*scene)->parts().look.timeOfDayLight.shareClock(start.coop());
-  const bool cleared = start.load.has_value() && session.gameCleared();
+  const bool cleared = start.load.has_value() && session.progress().gameCleared();
   auto play = std::make_unique<PlaySession>(
       Key{}, std::make_unique<PlayParts>(context, std::move(*game), std::move(*scene)));
   PlayParts& parts = *play->owned_;
@@ -297,14 +303,14 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   parts.coop.coopGuest = start.coopGuest();
   playing::publishBattleSystem(parts);
   // Co-op (apps/docs/architecture/coop-training.md): one clock for the world, the host's.
-  session.shareClock(start.coopGuest() ? session::ClockShare::Guest
-                     : start.coop()    ? session::ClockShare::Host
-                                       : session::ClockShare::Own);
+  session.world().shareClock(start.coopGuest() ? session::ClockShare::Guest
+                             : start.coop()    ? session::ClockShare::Host
+                                               : session::ClockShare::Own);
   // Co-op (#357): a guest's chest or ground take waits for the host's word.
   parts.field.fieldItemsScreen.setCoop(start.coop(), start.coopGuest());
   parts.scenes.fieldPoop.setCoopGuest(start.coopGuest());
   if (parts.field.fieldCare != nullptr) {
-    parts.core.game.systems.poopCare->setCoop(start.coop());
+    parts.core.game.systems.raising.poopCare->cleanup().setCoop(start.coop());
     parts.field.fieldCare->setCoopGuest(start.coopGuest() ? &parts.scenes.fieldPoop.pileShare()
                                                           : nullptr);
   }
@@ -341,10 +347,10 @@ PlaySession::~PlaySession() {
   // The frames in flight may still draw the field's textures.
   parts.core.context.device->waitIdle();
   parts.core.context.debugUi->tuning().detach();
-  parts.core.game.session->detachField();
-  parts.core.game.systems.evolution->setDaytimeFade({});
+  parts.core.game.session->field().detachField();
+  parts.core.game.systems.raising.evolution->sources().setDaytimeFade({});
   parts.story.storyLink.reset();
-  parts.core.game.systems.story->attachNpcs(nullptr);
+  parts.core.game.systems.world.story->npcs().attachNpcs(nullptr);
   for (const std::string_view document : {std::string_view{"hud"},
                                           BattleDocument,
                                           PartnerMenuDocument,

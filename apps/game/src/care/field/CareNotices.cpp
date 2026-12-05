@@ -36,7 +36,7 @@ void toastLevel(const session::PoopCareAdapter& care, const session::CareNotice&
 } // namespace
 
 void CareNotices::take(session::PoopCareAdapter& care, CareToasts& toasts) {
-  for (const session::CareNotice& notice : care.takeNotices()) {
+  for (const session::CareNotice& notice : care.rewards().takeNotices()) {
     ++counts_.revision;
     switch (notice.kind) {
     case session::CareNotice::Kind::Points:
@@ -81,7 +81,7 @@ void CareNotices::queueGiven(session::PoopCareAdapter& care, const session::Care
                     .name = name};
     if (given.card) {
       toast.key = name.empty() ? "poop_care.notice.prize_card" : "poop_care.notice.gift_card";
-      toast.thing = speciesKey(care.cardDigimon(*given.card));
+      toast.thing = speciesKey(care.gifts().cardDigimon(*given.card));
     } else if (given.item) {
       toast.thing = names.item(given.item->item);
       toast.number = given.item->count;

@@ -178,7 +178,8 @@ void MedalsAdapter::check(GameSession& session) {
   const game::story::MedalFacts facts{
       .knowsMove =
           [this](std::int32_t move) {
-            return desc_.battle != nullptr && desc_.battle->knowsMoveNumber(move).value_or(false);
+            return desc_.battle != nullptr &&
+                   desc_.battle->moveBook().knowsMoveNumber(move).value_or(false);
           },
       .stats = {.hp = base[Stat::Hp],
                 .mp = base[Stat::Mp],
@@ -188,7 +189,7 @@ void MedalsAdapter::check(GameSession& session) {
                 .brain = base[Stat::Brain]},
       .money = desc_.inventory != nullptr ? desc_.inventory->inventory().money() : 0,
       .year = session.clock().time().year,
-      .raised = [this](std::int32_t species) { return desc_.story->raised(species); },
+      .raised = [this](std::int32_t species) { return desc_.story->record().raised(species); },
       .fishCaught = partner.evolution.fishCaught,
       .cardCopies =
           [this](std::int32_t card) {
@@ -207,7 +208,7 @@ void MedalsAdapter::check(GameSession& session) {
   awardPending_ = true;
   if (earned->tamerLevels != 0) {
     // tamer.c:769: the raised medal adds a level with no notice of its own, up to the limit.
-    session.setTamerLevel(session.tamer().level + earned->tamerLevels);
+    session.progress().setTamerLevel(session.progress().tamer().level + earned->tamerLevels);
   }
 }
 

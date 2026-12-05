@@ -48,7 +48,7 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
   if (feed == nullptr) {
     return core::fail(std::string{NoFeedRules});
   }
-  auto offered = deps_.inventory->offer(*deps_.session, item);
+  auto offered = deps_.inventory->partnerUse().offer(*deps_.session, item);
   if (!offered) {
     return std::unexpected{offered.error()};
   }
@@ -65,7 +65,7 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
   meal_.relieves = meal_.accepted && offered->relievesToilet;
   game::field::Field& field = deps_.scene->field();
   field.stage().holds().holdForCare(true);
-  field.actors().care().walkToRange(feed->rangeOf(deps_.session->partnerView().species));
+  field.actors().care().walkToRange(feed->rangeOf(deps_.session->care().partnerView().species));
   meal_.step = Step::Walk;
   core::logDebug("[port:feed] startFeedingItem (game_menu.c:2228): partner state 5, {}",
                  meal_.accepted ? "it takes it" : "it refuses it");
@@ -91,8 +91,8 @@ void FeedScene::offer() {
   const session::FeedRules& feed = *meal_.feed;
   deps_.scene->parts().actors.playerSceneClip.setPlayerClip(feed.clips.playerOffer);
   deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(feed.clips.partnerIdle);
-  if (deps_.session->sound() != nullptr) {
-    deps_.session->sound()->playSound(feed.sound.slot, feed.sound.sound);
+  if (deps_.session->audio().sound() != nullptr) {
+    deps_.session->audio().sound()->playSound(feed.sound.slot, feed.sound.sound);
   }
   core::logDebug("[port:feed] partnerTickFeedItem (partner.c:459): the player holds it out "
                  "(renderFeedingItem)");
@@ -176,7 +176,7 @@ bool FeedScene::tick(float seconds) {
     }
     if (deps_.scene->parts().actors.partnerSceneClip.partnerClipFinished() &&
         meal_.item.has_value()) {
-      if (auto given = deps_.inventory->give(*deps_.session, *meal_.item); !given) {
+      if (auto given = deps_.inventory->partnerUse().give(*deps_.session, *meal_.item); !given) {
         core::logWarning("[port:feed] partnerTickFeedItem: {}", given.error().message);
       }
       core::logDebug("[port:feed] partnerTickFeedItem (partner.c:491): the partner ate it");

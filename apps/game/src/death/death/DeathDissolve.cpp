@@ -186,7 +186,7 @@ void startDissolve(DeathParts& parts, bool livesLeft) {
   DeathRun& run = parts.run;
   const DeathSceneDesc& desc = parts.stage.desc();
   const game::partner::DeathScene& rules = run.rules.death;
-  desc.session->useSceneSounds(rules.soundBank);
+  desc.session->audio().useSceneSounds(rules.soundBank);
   // partnerTickDying (partner.c:664): the fishing stops while DOOA_tick runs.
   if (desc.fishing != nullptr) {
     desc.fishing->setFishingDisabled();

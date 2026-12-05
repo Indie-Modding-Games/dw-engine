@@ -95,7 +95,7 @@ void tickIntro(BattleScreenState& s, double seconds) {
     if (after == before) {
       continue;
     }
-    game::story::SoundPort* sound = s.desc.session->sound();
+    game::story::SoundPort* sound = s.desc.session->audio().sound();
     if (after == screens::IntroStep::Banner) {
       if (s.fight.battle && s.fight.battle->state().matchClock) {
         s.hud.menu.openForMatch();
@@ -151,7 +151,7 @@ void skipIntro(BattleScreenState& s) {
     standPlayer(s);
     s.desc.scene->field().actors().partner().placement().startBattleTrail(partnerWorld(s));
   }
-  if (game::story::SoundPort* sound = s.desc.session->sound(); sound != nullptr) {
+  if (game::story::SoundPort* sound = s.desc.session->audio().sound(); sound != nullptr) {
     sound->playSound(0, BurstSound);
   }
   core::logDebug("[port:battle] quick battle start: BTL_handleBattleIntro (battle_setup.c:207) "

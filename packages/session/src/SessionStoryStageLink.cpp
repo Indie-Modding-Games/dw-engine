@@ -1,6 +1,5 @@
 #include <CoreLog.hpp>
 #include <SessionStoryStageLink.hpp>
-#include <StoryAdapter.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -95,39 +94,6 @@ void StoryActorsLink::placeMapSprite(std::int64_t object, glm::ivec2 position) {
   if (target_ != nullptr) {
     target_->placeMapSprite(object, position);
   }
-}
-
-// The scripted moves' rules come with the stage, from the field rules: until then the moves have
-// none, which no order reaches since no character is on the map.
-void StoryAdapter::attachStage(game::story::ScriptActorsPort* stage,
-                               const game::story::MotionRules& rules) {
-  if (actors_ == nullptr || !motion_.has_value()) {
-    return;
-  }
-  actors_->setTarget(stage);
-  if (stage != nullptr) {
-    // In place, so the runner and the move orders keep pointing at it; a stage comes with a game's
-    // field, before any script of it runs.
-    motion_.emplace(*actors_, rules);
-  }
-}
-
-void StoryAdapter::setPartnerSync(bool raised) {
-  if (!motion_.has_value()) {
-    return;
-  }
-  motion_->waits().connectPartnerSync();
-  motion_->waits().setPartnerSync(raised);
-}
-
-core::Result<void> StoryAdapter::publishMotion() {
-  if (!runner_ || !motion_) {
-    return {};
-  }
-  if (auto published = host_->publishMotionApi(*runner_, *motion_); !published) {
-    return published;
-  }
-  return {};
 }
 
 } // namespace dwe::session

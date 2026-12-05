@@ -128,11 +128,12 @@ Field fieldOnHiddenContent(const TestPacks& packs) {
   systems.push_back(std::move(story));
   systems.push_back(std::move(fieldItems));
   field.session = newGameWith(packs, std::move(systems), nullptr, 7, "oculto");
-  const auto certain = field.session->rules().setValue("rare_items", "chance_percent", "100");
+  const auto certain =
+      field.session->rules().store().setValue("rare_items", "chance_percent", "100");
   REQUIRE_MESSAGE(certain.has_value(), errorOf(certain));
   field.session->tick(dwe::session::testing::Tick);
-  REQUIRE(field.fieldItems->rareItemRules());
-  REQUIRE(field.fieldItems->rareItemRules()->chancePercent == 100);
+  REQUIRE(field.fieldItems->rare().rules());
+  REQUIRE(field.fieldItems->rare().rules()->chancePercent == 100);
   return field;
 }
 
@@ -221,14 +222,14 @@ TEST_CASE("the field lays a rare item as the forest loads, only with the option 
   std::uint32_t load = 0;
 
   // Off (the default): nothing lies and nothing is drawn.
-  CHECK_FALSE(adapter.rareItems());
+  CHECK_FALSE(adapter.rare().enabled());
   const std::uint64_t before = random.state();
   adapter.loadMap(Forest, ++load, 0.0F, random);
   CHECK(lyingCount(adapter) == 0);
   CHECK(random.state() == before);
 
   // On: the first spot lays the pool's item; the head's own item for that spot does not come.
-  adapter.setRareItems(true);
+  adapter.rare().setEnabled(true);
   adapter.loadMap(Forest, ++load, 0.0F, random);
   REQUIRE(lyingCount(adapter) == 1);
   CHECK(adapter.items().ground().slots()[0]->item == *moon);
@@ -263,7 +264,7 @@ TEST_CASE("a bag with the rare items goes in the save by their ids and comes bac
     REQUIRE(item);
     saving.inventory->inventory().add(*item, 1);
   }
-  const auto file = saving.session->saveFile();
+  const auto file = saving.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   const auto text = dwe::core::emitYaml(file->sections.at("inventory").state);
   REQUIRE_MESSAGE(text.has_value(), errorOf(text));
@@ -271,7 +272,7 @@ TEST_CASE("a bag with the rare items goes in the save by their ids and comes bac
   CHECK(text->contains("item: \"game:steel_heart\""));
 
   Field loading = fieldOnHiddenContent(packs);
-  const auto read = loading.session->loadFile(*file);
+  const auto read = loading.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   for (const std::string_view id : {"game:blood_moon", "game:steel_heart"}) {
     CAPTURE(id);

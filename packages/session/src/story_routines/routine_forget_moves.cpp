@@ -53,14 +53,15 @@ protected:
                         : game::story::TaskStep{game::story::TaskRunning{}};
     }
     BattleAdapter& battle = *scenes.desc.battle;
-    const std::vector<std::int32_t> known = battle.knownMoveNumbers();
+    const std::vector<std::int32_t> known = battle.moveBook().knownMoveNumbers();
     if (known.empty()) {
       return game::story::TaskDone{};
     }
     const auto pick = static_cast<std::size_t>(
         scenes.session->random().below(static_cast<std::int32_t>(known.size())));
     const std::int32_t move = known.at(pick);
-    const std::vector<std::string> forgotten = battle.unlearnMoveNumber(*scenes.session, move);
+    const std::vector<std::string> forgotten =
+        battle.moveBook().unlearnMoveNumber(*scenes.session, move);
     core::logDebug("[port:story] lostAllLives (script_common.c:2514): unlearnMove({:#x}) forgot "
                    "{} move(s), {} box(es) left",
                    move, forgotten.size(), left_);
@@ -80,7 +81,7 @@ private:
 
 // MAPHEAD's line of the box, or empty when the listing does not have it.
 std::string boxLine(const StoryScenesContext& scenes, const StoryForgetMovesRules& rules) {
-  auto tables = readMapHeadLineTables(scenes.desc.story->files());
+  auto tables = readMapHeadLineTables(scenes.desc.story->files(), scenes.desc.story->lineCache());
   if (!tables) {
     core::logWarning("[port:story] lostAllLives (script_common.c:2517): {}",
                      tables.error().message);
@@ -110,11 +111,12 @@ core::Result<void> registerForgetMovesRoutine(StoryScenesContext& scenes) {
           return game::story::RoutineGoesOn{};
         }
         const StoryForgetMovesRules& rules = *scenes.rules.forgetMoves;
-        const auto known = static_cast<std::int32_t>(scenes.desc.battle->knownMoveNumbers().size());
-        const std::int32_t count = movesToForget(known, scenes.session->tamer().level);
+        const auto known =
+            static_cast<std::int32_t>(scenes.desc.battle->moveBook().knownMoveNumbers().size());
+        const std::int32_t count = movesToForget(known, scenes.session->progress().tamer().level);
         core::logDebug("[port:story] lostAllLives (script_common.c:2485): {} known, trainer level "
                        "{}, {} to forget",
-                       known, scenes.session->tamer().level, count);
+                       known, scenes.session->progress().tamer().level, count);
         if (count == 0) {
           return game::story::RoutineGoesOn{};
         }

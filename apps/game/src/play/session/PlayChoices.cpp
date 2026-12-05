@@ -115,7 +115,8 @@ bool battleSystemSwitchable(const PlayParts& parts) {
 }
 
 void publishBattleSystem(PlayParts& parts) {
-  parts.core.context.ui->setSetting(BattleSystemSetting, parts.core.game.session->battleSystem());
+  parts.core.context.ui->setSetting(BattleSystemSetting,
+                                    parts.core.game.session->rules().battleSystem());
   parts.core.context.ui->setSetting(std::string{OptionsLockedPrefix} +
                                         std::string{BattleSystemSetting},
                                     !playing::battleSystemSwitchable(parts));
@@ -133,24 +134,24 @@ void applyPlayOptions(PlayParts& parts) {
       settings.rules.shopJobMode.value_or(std::string{ShopJobImproved}) != ShopJobOriginal;
   parts.core.context.ui->setSetting(
       ShopJobModeSetting, std::string{shopJobImproved ? ShopJobImproved : ShopJobOriginal});
-  if (parts.core.game.systems.shopJob != nullptr) {
-    parts.core.game.systems.shopJob->setImproved(shopJobImproved);
+  if (parts.core.game.systems.services.shopJob != nullptr) {
+    parts.core.game.systems.services.shopJob->setImproved(shopJobImproved);
   }
-  if (parts.core.game.systems.scenes != nullptr) {
-    parts.core.game.systems.scenes->setImprovement(session::StoryImprovement::AngemonZone,
-                                                   settings.tweaks.angemonEventZone.value_or(true));
-    parts.core.game.systems.scenes->setImprovement(session::StoryImprovement::WhamonInWater,
-                                                   settings.tweaks.whamonInWater.value_or(true));
+  if (parts.core.game.systems.world.scenes != nullptr) {
+    parts.core.game.systems.world.scenes->setup().setImprovement(
+        session::StoryImprovement::AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
+    parts.core.game.systems.world.scenes->setup().setImprovement(
+        session::StoryImprovement::WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
   }
   parts.scenes.battleScreen.options().setQuickStart(
       settings.tweaks.quickBattleStart.value_or(false));
   const game::battle::Stance startStance = startStanceOf(settings.rules.battleStartStance);
   parts.core.context.ui->setSetting(BattleStartStanceSetting,
                                     std::string{screens::stanceName(startStance)});
-  if (parts.core.game.systems.battle != nullptr) {
-    parts.core.game.systems.battle->setBoostedMoves(
+  if (parts.core.game.systems.raising.battle != nullptr) {
+    parts.core.game.systems.raising.battle->fighters().setBoostedMoves(
         settings.rules.boostedTechniques.value_or(true));
-    parts.core.game.systems.battle->setStartStance(startStance);
+    parts.core.game.systems.raising.battle->fighters().setStartStance(startStance);
   }
   parts.rules.skipEvolution = settings.tweaks.skipEvolution.value_or(false);
   parts.rules.holdToCancelEvolution = settings.tweaks.holdToCancelEvolution.value_or(true);
@@ -163,20 +164,23 @@ void applyPlayOptions(PlayParts& parts) {
       settings.tweaks.generousTalk.value_or(false));
   parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
   parts.core.scene->parts().maps.props.showExtraToilets();
-  if (parts.core.game.systems.poopCare != nullptr) {
-    const bool wasOn = parts.core.game.systems.poopCare->active();
-    parts.core.game.systems.poopCare->setEnabled(settings.tweaks.poopCleanup.value_or(true));
-    if (parts.field.fieldCare != nullptr && !wasOn && parts.core.game.systems.poopCare->active()) {
+  if (parts.core.game.systems.raising.poopCare != nullptr) {
+    const bool wasOn = parts.core.game.systems.raising.poopCare->active();
+    parts.core.game.systems.raising.poopCare->setEnabled(
+        settings.tweaks.poopCleanup.value_or(true));
+    if (parts.field.fieldCare != nullptr && !wasOn &&
+        parts.core.game.systems.raising.poopCare->active()) {
       parts.field.fieldCare->enterMap(*parts.core.scene);
     }
   }
   const std::string_view roamingRares = roamingRareStep(settings.rules.roamingRareChance);
   parts.core.context.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
-  if (parts.core.game.systems.story != nullptr) {
-    parts.core.game.systems.story->setRoamingRareChance(roamingRarePercent(roamingRares));
+  if (parts.core.game.systems.world.story != nullptr) {
+    parts.core.game.systems.world.story->scripts().ports().roaming.setChance(
+        roamingRarePercent(roamingRares));
   }
   parts.rules.ruleOptions.choose(rules);
-  parts.rules.ruleOptions.keep(parts.core.game.session->rules());
+  parts.rules.ruleOptions.keep(parts.core.game.session->rules().store());
 }
 
 void choosePlayOption(PlayParts& parts, std::string_view setting, const ui::UiValue& value) {

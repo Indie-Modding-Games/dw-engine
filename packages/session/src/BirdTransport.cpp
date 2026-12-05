@@ -136,9 +136,7 @@ std::vector<BirdRow> birdRows(const BirdTransportRules& rules, const game::story
   return rows;
 }
 
-BirdTransport::BirdTransport(BirdTransportDesc desc) : desc_(desc) {}
-
-BirdTransport::~BirdTransport() = default;
+BirdTransport::BirdTransport(BirdTransportDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks BirdTransport::sectionChecks() const {
   return {{std::string{BirdTransportSection}, checkBirdTransportSection}};
@@ -159,7 +157,7 @@ core::Result<void> BirdTransport::readRules(const ruleset::Ruleset& rules) {
 }
 
 core::Result<void> BirdTransport::startNewGame(GameSession& /*session*/) {
-  close();
+  trip_.close();
   return {};
 }
 
@@ -178,32 +176,38 @@ bool BirdTransport::open(const BirdPlaceOpen& placeOpen) {
                    "section, money or story; the routine closes at once");
     return false;
   }
-  if (!lineTables_ && desc_.files != nullptr) {
-    if (auto tables = readMapHeadLineTables(*desc_.files); tables) {
-      lineTables_ = std::move(*tables);
-    } else {
-      core::logWarning("[port:bird] resolveMapHeadEntry: {}", tables.error().message);
-    }
-  }
-  rows_ = birdRows(*rules_, desc_.story->state(), money(), placeOpen);
-  picked_.reset();
-  open_ = true;
+  lines_.load("bird");
+  trip_.start(birdRows(*rules_, desc_.story->state(), money(), placeOpen));
   core::logDebug("[port:bird] tickBirdraTransport (shop/script_menu.c:987): state 0, {} places",
-                 rows_.size());
+                 trip_.rows().size());
   return true;
 }
 
-void BirdTransport::close() {
+std::string BirdTransport::lineKey(std::int32_t line) const {
+  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
+}
+
+std::string BirdTransport::bitsKey() const {
+  return rules_ ? lines_.keyOf(rules_->bitsSection, rules_->lines.bits) : std::string{};
+}
+
+void BirdTrip::start(std::vector<BirdRow> rows) {
+  rows_ = std::move(rows);
+  picked_.reset();
+  open_ = true;
+}
+
+void BirdTrip::close() {
   open_ = false;
   rows_.clear();
   picked_.reset();
 }
 
-bool BirdTransport::pick(std::size_t row) {
+bool BirdTrip::pick(std::size_t row) {
   if (row >= rows_.size() || !rows_[row].pickable()) {
     if (row < rows_.size() && !rows_[row].open) {
       core::logInfo("[port:story-lock] the bird transport keeps map {} closed",
-                    rules_->destinations[rows_[row].destination].map);
+                    (*rules_)->destinations[rows_[row].destination].map);
     }
     return false;
   }
@@ -211,43 +215,24 @@ bool BirdTransport::pick(std::size_t row) {
   return true;
 }
 
-std::int32_t BirdTransport::travel() {
+std::int32_t BirdTrip::travel() {
   DWE_ASSERT(picked_.has_value() && *picked_ < rows_.size());
-  const BirdDestination& place = rules_->destinations[rows_[*picked_].destination];
-  game::story::StoryState& story = desc_.story->state();
-  setVariable(story, rules_->mapVariable, place.map);
-  setVariable(story, rules_->entryVariable, place.entry);
+  const BirdTransportRules& rules = **rules_;
+  const BirdDestination& place = rules.destinations[rows_[*picked_].destination];
+  game::story::StoryState& story = desc_->story->state();
+  setVariable(story, rules.mapVariable, place.map);
+  setVariable(story, rules.entryVariable, place.entry);
   // MONEY -= SHOP_VARIABLE: the price the confirm kept.
-  desc_.inventory->inventory().spendMoney(place.cost);
+  desc_->inventory->inventory().spendMoney(place.cost);
   core::logDebug("[port:bird] tickBirdraTransport (shop/script_menu.c:1021): state 5, map {} "
                  "entry {}, {} bits; MAPHEAD section {:#x}",
-                 place.map, place.entry, place.cost, rules_->travelSection);
-  return rules_->travelSection;
+                 place.map, place.entry, place.cost, rules.travelSection);
+  return rules.travelSection;
 }
 
-bool BirdTransport::choiceCancellable() const {
-  return rules_ && desc_.story != nullptr &&
-         !desc_.story->state().trigger(rules_->choiceLockTrigger).value_or(false);
-}
-
-std::string BirdTransport::lineKey(std::int32_t line) const {
-  return rules_ ? sectionLine(rules_->linesSection, line) : std::string{};
-}
-
-std::string BirdTransport::bitsKey() const {
-  return rules_ ? sectionLine(rules_->bitsSection, rules_->lines.bits) : std::string{};
-}
-
-std::string BirdTransport::sectionLine(std::int32_t section, std::int32_t line) const {
-  if (!lineTables_) {
-    return {};
-  }
-  const auto table = lineTables_->find(section);
-  const auto at = static_cast<std::size_t>(line);
-  if (table == lineTables_->end() || line < 0 || at >= table->second.size()) {
-    return {};
-  }
-  return table->second[at];
+bool BirdTrip::choiceCancellable() const {
+  return *rules_ && desc_->story != nullptr &&
+         !desc_->story->state().trigger((*rules_)->choiceLockTrigger).value_or(false);
 }
 
 } // namespace dwe::session

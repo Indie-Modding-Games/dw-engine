@@ -152,7 +152,7 @@ BugReportState PlayReports::reportState() const {
   if (parts_.scenes.battleScreen.active() || parts_.coop.coopBattleHold) {
     state.battlePhase = valueText(ui.setting(BattlePhaseSetting));
   }
-  session::StoryAdapter* story = parts_.core.game.systems.story;
+  session::StoryAdapter* story = parts_.core.game.systems.world.story;
   state.scriptRunning = story != nullptr && story->scriptRunning();
   if (story != nullptr && story->runner() != nullptr) {
     for (const game::story::SectionRef& section : story->runner()->sections().running()) {
@@ -182,7 +182,7 @@ std::optional<std::string> PlayReports::reportSave(ReportSave& save) const {
   const std::string_view busy = playing::busyWith(parts_);
   std::optional<game::save::SaveFile> file;
   if (busy.empty()) {
-    if (auto now = parts_.core.game.session->saveFile()) {
+    if (auto now = parts_.core.game.session->saves().saveFile()) {
       file = std::move(*now);
       save = {.kind = ReportSaveKind::Now, .secondsAgo = 0.0, .reason = {}};
     } else {
@@ -213,10 +213,10 @@ std::optional<std::string> PlayReports::reportSave(ReportSave& save) const {
 
 std::optional<game::save::SaveFile> PlayReports::coopGuestSave() const {
   if (!parts_.coop.coopGuest || !playing::busyWith(parts_).empty() ||
-      parts_.core.game.session->savesWait()) {
+      parts_.core.game.session->autosave().savesWait()) {
     return std::nullopt;
   }
-  auto file = parts_.core.game.session->saveFile();
+  auto file = parts_.core.game.session->saves().saveFile();
   if (!file) {
     return std::nullopt;
   }
@@ -224,7 +224,7 @@ std::optional<game::save::SaveFile> PlayReports::coopGuestSave() const {
 }
 
 std::optional<CoopReturnNote> PlayReports::takeCoopReturnNote() {
-  const auto section = parts_.core.game.session->takeUnreadSection(CoopReturnSection);
+  const auto section = parts_.core.game.session->saves().takeUnreadSection(CoopReturnSection);
   if (!section) {
     return std::nullopt;
   }

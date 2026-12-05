@@ -2,6 +2,7 @@
 
 #include <ContentId.hpp>
 #include <CoreYaml.hpp>
+#include <PackYaml.hpp>
 #include <RenderCamera.hpp>
 
 #include <cmath>
@@ -52,12 +53,7 @@ SaveFigure::SaveFigure(std::unique_ptr<FigureTexture> figure)
 SaveFigure::~SaveFigure() = default;
 
 core::Result<std::string> SaveFigure::species(const assets::VirtualFileSystem& files) {
-  return assets::AssetId::parse(FigureAsset)
-      .and_then([&files](const assets::AssetId& id) { return files.read(id); })
-      .and_then([](const std::vector<std::byte>& bytes) {
-        return core::parseYaml(
-            std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()});
-      })
+  return session::readPackYaml(files, FigureAsset)
       .and_then([](const core::YamlNode& root) -> core::Result<std::string> {
         const core::YamlNode* species = root.find("species");
         if (species == nullptr || !species->isScalar() || species->text().empty()) {

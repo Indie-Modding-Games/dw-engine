@@ -56,7 +56,7 @@ screens::ScreenSettings BirdTransportPresenter::settings() const {
 void BirdTransportPresenter::addRows(screens::ScreenSettings& out) const {
   const session::BirdTransport& transport = deps_.service.transport();
   const assets::MapTable* maps = deps_.service.talk().opening.maps;
-  const std::vector<session::BirdRow>& rows = transport.rows();
+  const std::vector<session::BirdRow>& rows = transport.trip().rows();
   out.push_back({.name = "bird.total", .value = static_cast<double>(rows.size())});
   for (std::size_t i = 0; i < rows.size(); ++i) {
     const session::BirdDestination& place = transport.rules().destinations[rows[i].destination];
@@ -82,7 +82,7 @@ std::string BirdTransportPresenter::speaker() const {
 }
 
 std::string BirdTransportPresenter::playerName() const {
-  if (const std::string& name = deps_.session.names().tamer; !name.empty()) {
+  if (const std::string& name = deps_.session.progress().names().tamer; !name.empty()) {
     return name;
   }
   return localization::tr(screens::NameKeys{&deps_.species, nullptr, nullptr}.playerDefault());

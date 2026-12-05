@@ -204,7 +204,7 @@ void addMapSprites(Prims& prims, FieldFeature& scene, const session::FishingAdap
     addMarkers(prims, scene, water, *map, frame);
   }
   addFishingRod(scene, water, frame, prims);
-  const std::optional<assets::ItemHandle> item = fishing.itemOfNumber(water.baitItem());
+  const std::optional<assets::ItemHandle> item = fishing.tackle().itemOfNumber(water.baitItem());
   if (const std::optional<glm::vec3> bait = water.bait(); map != nullptr && bait && item) {
     addBait(prims, scene, items.at(*item), *bait, static_cast<float>(map->splash), frame);
   }

@@ -2,7 +2,6 @@
 
 #include <ApiRegistry.hpp>
 #include <CoreError.hpp>
-#include <CoreLog.hpp>
 #include <ScriptVm.hpp>
 #include <SectionHost.hpp>
 #include <SessionStoryLua.hpp>
@@ -17,7 +16,6 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <format>
 #include <limits>
 #include <memory>
@@ -325,23 +323,6 @@ inline dwe::script::ApiFunction recordedCall(Recorder& recorder, std::string nam
     }
     return result;
   };
-}
-
-// Counts the log lines that contain a text, from the first call on.
-inline std::size_t& loggedLinesWith(std::string_view text) {
-  static std::deque<std::pair<std::string, std::size_t>> counters;
-  const auto found = std::ranges::find(counters, text, &std::pair<std::string, std::size_t>::first);
-  if (found != counters.end()) {
-    return found->second;
-  }
-  if (counters.empty()) {
-    dwe::core::addLogSink([](dwe::core::LogLevel /*level*/, std::string_view message) {
-      for (auto& [wanted, count] : counters) {
-        count += message.contains(wanted) ? 1 : 0;
-      }
-    });
-  }
-  return counters.emplace_back(std::string{text}, 0).second;
 }
 
 } // namespace story_play

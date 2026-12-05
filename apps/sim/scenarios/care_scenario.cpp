@@ -385,15 +385,17 @@ private:
   std::int64_t days_ = 1;
 };
 
-const ScenarioRegistration registration{{
-    .name = std::string{ScenarioName},
-    .description =
-        "Raises a partner for --days days at --speed with a scripted carer (feeds, toilet, sleep, "
-        "training; --param changes each habit) and reports lifespan, care mistakes, sicknesses, deaths, "
-        "final stats and weight.",
-    .create = [] { return std::make_unique<CareScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo careScenario() {
+  return {
+      .name = std::string{ScenarioName},
+      .description =
+          "Raises a partner for --days days at --speed with a scripted carer (feeds, toilet, sleep, "
+          "training; --param changes each habit) and reports lifespan, care mistakes, sicknesses, deaths, "
+          "final stats and weight.",
+      .create = [] { return std::make_unique<CareScenario>(); },
+  };
+}
 
 } // namespace dwe::sim

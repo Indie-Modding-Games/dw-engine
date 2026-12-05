@@ -1,30 +1,20 @@
 #pragma once
 
 #include <Audio.hpp>
-#include <EffectBank.hpp>
-#include <MapTable.hpp>
+#include <SoundEffects.hpp>
+#include <SpeciesSoundSlots.hpp>
+#include <StageSoundBank.hpp>
 #include <StoryPorts.hpp>
 #include <VirtualFileSystem.hpp>
 
-#include <array>
-#include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <map>
 #include <optional>
-#include <set>
 #include <span>
 #include <string>
 #include <string_view>
-#include <utility>
-#include <vector>
 
 namespace dwe::session {
-
-// An engine addition: the slots of a co-op battle's other partners (game::battle::AllyState), one
-// per ally in the battle's order, past the original's (apps/docs/architecture/coop-combat.md §4).
-inline constexpr std::int64_t FirstAllySoundSlot = 16;
-inline constexpr std::size_t AllySoundSlots = 3;
 
 // The original's sound slots on the game's audio
 // (apps/docs/architecture/audio.md#64-effects-in-detail): slot 0 plays sound/ss, slot 1 sound/sl,
@@ -76,50 +66,13 @@ public:
   void stopHeldSound(std::int64_t held) override;
 
 private:
-  // Reads the map table (again), for the banks of the maps.
-  void readMaps();
-  // Plays a sound and returns its voices, warning once when it cannot.
-  std::optional<std::vector<audio::VoiceId>> playVoices(std::int64_t slot, std::int64_t sound);
   [[nodiscard]] std::optional<std::string> folderOf(std::int64_t slot);
-  // The vlall (or vball) folder of a species, read the first time from the banks' used_by.
-  std::optional<std::string> speciesFolder(std::string_view species, bool partnerBank);
-  void readSpeciesBanks();
-  const audio::EffectBank* bank(const std::string& folder);
   // Lets go of the banks no slot uses.
   void dropUnusedBanks();
-  // Whether a sound has not warned yet; marks it as warned.
-  bool firstWarning(std::int64_t slot, std::int64_t sound);
 
-  audio::Audio* audio_;
-  const assets::VirtualFileSystem* files_;
-  std::optional<assets::MapTable> maps_;
-  bool mapsRead_ = false;
-  std::optional<std::string> mapBank_;
-  std::optional<std::string> sceneBank_;
-  bool inBattle_ = false;
-  // A fled or lost battle's bank, still in slot 8.
-  bool battleBankKept_ = false;
-  std::function<std::string()> partnerSpecies_;
-  // The species slots 3 and 4 keep instead of the partner's (keepPartnerBank), empty to follow it.
-  std::array<std::optional<std::string>, 2> keptPartnerBanks_;
-  // The vball folders in slots 5 to 7, empty for a slot nothing loaded.
-  std::array<std::optional<std::string>, 3> enemyBanks_;
-  // The vball folders of the co-op allies' slots (useAllyBanks).
-  std::array<std::optional<std::string>, AllySoundSlots> allyBanks_;
-  // Species id (and the original's number) -> folder, from the used_by of sound/vball/* and
-  // sound/vlall/*.
-  bool speciesBanksRead_ = false;
-  std::map<std::string, std::string, std::less<>> vballOf_;
-  std::map<std::int32_t, std::string> vballOfType_;
-  std::map<std::string, std::string, std::less<>> vlallOf_;
-  std::optional<std::string> vlallFallback_;
-  std::map<std::string, audio::EffectBank, std::less<>> banks_;
-  // Kept across maps, so a bank that failed to load is not tried (or reported) again.
-  std::set<std::string, std::less<>> failedBanks_;
-  std::set<std::pair<std::int64_t, std::int64_t>> warnedSounds_;
-  // The voices of the held sounds, by handle.
-  std::map<std::int64_t, std::vector<audio::VoiceId>> held_;
-  std::int64_t nextHeld_ = 0;
+  StageSoundBank stage_;
+  SpeciesSoundSlots species_;
+  SoundEffects effects_;
 };
 
 } // namespace dwe::session

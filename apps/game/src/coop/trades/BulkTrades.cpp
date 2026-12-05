@@ -24,8 +24,8 @@ void BulkTrades::change(bool enabled) {
 
 void BulkTrades::apply(bool enabled) {
   deps_.trades.setBulk(enabled);
-  if (deps_.systems.cardShop != nullptr) {
-    deps_.systems.cardShop->setBulkPacks(enabled);
+  if (deps_.systems.services.cardShop != nullptr) {
+    deps_.systems.services.cardShop->packs().setBulkPacks(enabled);
   }
   deps_.ui.setSetting(BulkTradesSetting, enabled);
 }

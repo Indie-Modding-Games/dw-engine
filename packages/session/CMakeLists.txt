@@ -5,29 +5,75 @@ dwe_add_module(session
     LAYER session
     SOURCES
         src/BattleAdapter.cpp
+        src/BattleAdapterThrows.cpp
+        src/BattleFighters.cpp
+        src/BattleMoveBook.cpp
+        src/BattleMoveNumbers.cpp
+        src/BattlePartnerForms.cpp
+        src/BattleTables.cpp
         src/BattleRegistry.cpp
         src/CalendarAdapter.cpp
         src/CityAdapter.cpp
         src/MedalsAdapter.cpp
+        src/EvolutionActions.cpp
         src/EvolutionAdapter.cpp
+        src/EvolutionCatalog.cpp
+        src/EvolutionHold.cpp
+        src/EvolutionRecord.cpp
+        src/EvolutionSources.cpp
         src/SessionFieldFacts.cpp
         src/FieldItemsAdapter.cpp
+        src/FieldItemPickups.cpp
+        src/FieldItemPlacement.cpp
+        src/FieldItemsRules.cpp
+        src/RareItems.cpp
         src/FishingAdapter.cpp
+        src/FishingTackle.cpp
         src/GameHooks.cpp
         src/TournamentAdapter.cpp
+        src/TournamentArenas.cpp
+        src/TournamentLines.cpp
+        src/TournamentLookups.cpp
+        src/TournamentRegistration.cpp
+        src/TournamentRun.cpp
+        src/TournamentTables.cpp
         src/SessionVersusMatch.cpp
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
         src/ShopJobAdapter.cpp
+        src/MapHeadLineKeys.cpp
         src/PoopAdapter.cpp
         src/PoopCareAdapter.cpp
+        src/PoopCareCleanup.cpp
+        src/PoopCareGifts.cpp
+        src/PoopCareRewards.cpp
+        src/PoopCareSave.cpp
+        src/PoopPileStore.cpp
         src/CardsAdapter.cpp
+        src/PlayerCards.cpp
         src/SessionGameClear.cpp
         src/GameSession.cpp
+        src/SessionActivities.cpp
+        src/SessionAudio.cpp
+        src/SessionAutosave.cpp
+        src/SessionCare.cpp
+        src/SessionField.cpp
+        src/SessionGuestClock.cpp
+        src/SessionHostClock.cpp
+        src/SessionParts.cpp
+        src/SessionPartnerLead.cpp
+        src/SessionProgress.cpp
+        src/SessionRuleBook.cpp
+        src/SessionSaves.cpp
+        src/SessionWorldClock.cpp
         src/GameSystems.cpp
         src/GymAdapter.cpp
+        src/GymFieldActors.cpp
         src/GymFieldPorts.cpp
         src/InventoryAdapter.cpp
+        src/InventoryBag.cpp
+        src/ItemCatalog.cpp
+        src/PartnerItemUse.cpp
         src/ItemsSetAside.cpp
         src/ItemUseRules.cpp
         src/SessionMapHeadLines.cpp
@@ -35,10 +81,16 @@ dwe_add_module(session
         src/WeatherSeed.cpp
         src/PartnerMoves.cpp
         src/PartnerView.cpp
-        src/save_sections.cpp
+        src/SessionSaveSections.cpp
         src/SessionRules.cpp
+        src/SessionYamlFields.cpp
+        src/MusicPlayer.cpp
         src/SessionMusic.cpp
         src/SessionSound.cpp
+        src/SoundEffects.cpp
+        src/SpeciesSoundBanks.cpp
+        src/SpeciesSoundSlots.cpp
+        src/StageSoundBank.cpp
         src/SessionSharedClock.cpp
         src/BattleEffects.cpp
         src/SessionEffectFixes.cpp
@@ -53,9 +105,18 @@ dwe_add_module(session
         src/ShopCounter.cpp
         src/SessionSlotNames.cpp
         src/StoryAdapter.cpp
-        src/story_adapter_flow.cpp
-        src/story_adapter_npc.cpp
+        src/StoryAdapterPorts.cpp
+        src/StoryCoopShares.cpp
+        src/StoryFieldLink.cpp
+        src/StoryNewGame.cpp
+        src/StoryNpcContacts.cpp
+        src/StoryPlayerRecord.cpp
+        src/StorySaveSection.cpp
+        src/StoryScripts.cpp
+        src/StorySectionRules.cpp
         src/SessionStoryLua.cpp
+        src/StoryModules.cpp
+        src/StoryPatches.cpp
         src/SessionStoryDialogue.cpp
         src/story_lua_flow.cpp
         src/story_lua_npc.cpp
@@ -74,6 +135,7 @@ dwe_add_module(session
         src/SessionStoryProps.cpp
         src/story_scene_api.cpp
         src/StoryScenes.cpp
+        src/StoryScenePorts.cpp
         src/story_scenes_rules.cpp
         src/story_routines/opening_routines.cpp
         src/story_routines/routine_angemon_pedestal.cpp

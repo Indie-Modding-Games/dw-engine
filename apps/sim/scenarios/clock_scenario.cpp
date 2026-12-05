@@ -98,14 +98,16 @@ private:
   std::int64_t frames_ = 0;
 };
 
-const ScenarioRegistration registration{{
-    .name = "clock",
-    .description =
-        "Plays the game clock for --days days at --speed in uneven frames and checks it crosses the same "
-        "minutes, hours and days as advancing those frames at once.",
-    .create = [] { return std::make_unique<ClockScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo clockScenario() {
+  return {
+      .name = "clock",
+      .description =
+          "Plays the game clock for --days days at --speed in uneven frames and checks it crosses the same "
+          "minutes, hours and days as advancing those frames at once.",
+      .create = [] { return std::make_unique<ClockScenario>(); },
+  };
+}
 
 } // namespace dwe::sim

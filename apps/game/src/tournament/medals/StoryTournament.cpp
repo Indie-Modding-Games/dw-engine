@@ -28,7 +28,7 @@ bool StoryTournament::take(const session::StoryScreenRequest& request, session::
   }
   const TournamentPorts& ports = parts_.ports;
   auto started = ports.tournament != nullptr && ports.session != nullptr
-                     ? ports.tournament->begin(*ports.session)
+                     ? ports.tournament->run().begin(*ports.session)
                      : core::Result<void>{core::fail("the app has no tournament")};
   if (!started) {
     core::logWarning("[port:tournament] scriptStartTournament (tournament.c:128): {}; the "
@@ -56,7 +56,7 @@ bool StoryTournament::take(const session::StoryScreenRequest& request, session::
 void StoryTournament::matchOver(game::battle::Outcome outcome) {
   TournamentFlow& flow = parts_.flow;
   flow.matchRunning = false;
-  flow.matchDue = parts_.ports.tournament->matchOver(*parts_.ports.session, outcome);
+  flow.matchDue = parts_.ports.tournament->run().matchOver(*parts_.ports.session, outcome);
   flow.boardShown = false;
   const bool won = outcome == game::battle::Outcome::Victory;
   if (won) {
@@ -157,8 +157,8 @@ void StoryTournament::startNextMatch(session::StoryScenes& scenes, BattleScreen&
     tamer = partner;
     showArena(parts_, scene, arena->start.partner, arena->start.rival);
   }
-  auto request = parts_.ports.tournament->matchRequest(*parts_.ports.session, partner, tamer,
-                                                       field.terrain().mapId(), rival);
+  auto request = parts_.ports.tournament->run().matchRequest(*parts_.ports.session, partner, tamer,
+                                                             field.terrain().mapId(), rival);
   if (!request) {
     core::logWarning("[port:tournament] STD_runMatch (std_setup.c:401): {}; the tournament ends",
                      request.error().message);
@@ -265,7 +265,7 @@ void StoryTournament::end(session::StoryScenes& scenes, FieldFeature& scene) {
     parts_.ports.bracket->close();
   }
   leaveArena(parts_, scene);
-  if (auto finished = parts_.ports.tournament->finish(*parts_.ports.session); !finished) {
+  if (auto finished = parts_.ports.tournament->run().finish(*parts_.ports.session); !finished) {
     core::logWarning("[port:tournament] startTournament (utils2.c:662): {}",
                      finished.error().message);
   }

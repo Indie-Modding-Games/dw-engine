@@ -26,11 +26,11 @@ screens::ScreenSettings counterSettings(const session::ShopCounter& shop, const 
   return {
       {.name = "shop.phase", .value = std::string{shopPhaseName(visit.phase)}},
       {.name = "shop.mode", .value = std::string{visit.mode == ShopMode::Buy ? "buy" : "sell"}},
-      {.name = "shop.line_key", .value = shop.lineKey(lineShown)},
+      {.name = "shop.line_key", .value = shop.talk().lineKey(lineShown)},
       {.name = "shop.choice_count",
        .value = static_cast<double>(shop.recycling() ? RecycleChoiceCount : ChoiceCount)},
-      {.name = "shop.bits_key", .value = shop.lineKey(lines.bits)},
-      {.name = "shop.money", .value = static_cast<double>(shop.money())},
+      {.name = "shop.bits_key", .value = shop.talk().lineKey(lines.bits)},
+      {.name = "shop.money", .value = static_cast<double>(shop.trade().money())},
       {.name = "shop.bits_shown", .value = visit.bitsShown},
       {.name = "shop.saved", .value = static_cast<double>(visit.saved)},
       {.name = "shop.described",
@@ -40,7 +40,7 @@ screens::ScreenSettings counterSettings(const session::ShopCounter& shop, const 
 
 // The names the shop's lines show: its items' and the species'.
 screens::NameKeys shopNames(const ShopScreenDesc& desc) {
-  return {desc.species, &desc.shop->items(), nullptr};
+  return {desc.species, &desc.shop->trade().items(), nullptr};
 }
 
 void addRows(screens::ScreenSettings& out, const ShopScreenDesc& desc, const ShopVisit& visit) {
@@ -50,7 +50,7 @@ void addRows(screens::ScreenSettings& out, const ShopScreenDesc& desc, const Sho
   // The partner's favourite food, which the list marks with the favorite_food option.
   std::optional<std::string> favorite;
   if (desc.inventory != nullptr && desc.session != nullptr && desc.session->playing()) {
-    favorite = desc.inventory->favoriteFood(*desc.session);
+    favorite = desc.inventory->catalog().favoriteFood(*desc.session);
   }
   out.push_back({.name = "shop.rows", .value = static_cast<double>(shown.size())});
   for (std::size_t i = 0; i < shown.size(); ++i) {
@@ -66,8 +66,9 @@ void addRows(screens::ScreenSettings& out, const ShopScreenDesc& desc, const Sho
     out.push_back({.name = entry("description"), .value = names.itemDescription(row.item)});
     out.push_back(
         {.name = entry("description_species"), .value = names.itemDescriptionSpecies(row.item)});
-    out.push_back({.name = entry("favorite"),
-                   .value = favorite.has_value() && shop.items().at(row.item).id == *favorite});
+    out.push_back(
+        {.name = entry("favorite"),
+         .value = favorite.has_value() && shop.trade().items().at(row.item).id == *favorite});
   }
 }
 
@@ -77,14 +78,15 @@ void addAmountBox(screens::ScreenSettings& out, const ShopScreenDesc& desc,
   const screens::NameKeys names = shopNames(desc);
   const assets::ItemHandle picked = *visit.picked;
   const bool buying = visit.mode == ShopMode::Buy;
-  const std::int32_t price = buying ? shop.shownBuyPrice(picked) : shop.sellPrice(picked);
+  const std::int32_t price =
+      buying ? shop.trade().shownBuyPrice(picked) : shop.trade().sellPrice(picked);
   // createItemMenuAmountBox: the total shown stops at the most money.
-  const std::int64_t total =
-      std::min<std::int64_t>(static_cast<std::int64_t>(price) * visit.amount, shop.maxMoney());
+  const std::int64_t total = std::min<std::int64_t>(static_cast<std::int64_t>(price) * visit.amount,
+                                                    shop.trade().maxMoney());
   // Shop extras: what the bag holds and the money the trade leaves.
-  const auto money = static_cast<std::int64_t>(shop.money());
+  const auto money = static_cast<std::int64_t>(shop.trade().money());
   const std::int64_t after =
-      buying ? money - total : std::min<std::int64_t>(money + total, shop.maxMoney());
+      buying ? money - total : std::min<std::int64_t>(money + total, shop.trade().maxMoney());
   out.push_back({.name = "shop.amount.name", .value = names.item(picked)});
   out.push_back({.name = "shop.amount.price", .value = static_cast<double>(price)});
   out.push_back({.name = "shop.amount.value", .value = static_cast<double>(visit.amount)});
@@ -93,7 +95,8 @@ void addAmountBox(screens::ScreenSettings& out, const ShopScreenDesc& desc,
   out.push_back({.name = "shop.amount.total", .value = static_cast<double>(total)});
   out.push_back(
       {.name = "shop.amount.step", .value = static_cast<double>(shop.rules().amountStep)});
-  out.push_back({.name = "shop.amount.owned", .value = static_cast<double>(shop.owned(picked))});
+  out.push_back(
+      {.name = "shop.amount.owned", .value = static_cast<double>(shop.trade().owned(picked))});
   out.push_back({.name = "shop.amount.money_after",
                  .value = static_cast<double>(std::max<std::int64_t>(0, after))});
 }
@@ -103,20 +106,20 @@ void addAmountBox(screens::ScreenSettings& out, const ShopScreenDesc& desc,
 std::vector<ShopRow> shopRows(const session::ShopCounter& shop, ShopMode mode) {
   std::vector<ShopRow> shown;
   if (mode == ShopMode::Buy) {
-    for (const auto& offer : shop.stock()) {
+    for (const auto& offer : shop.trade().stock()) {
       shown.push_back({.item = offer.item,
-                       .price = shop.shownBuyPrice(offer.item),
+                       .price = shop.trade().shownBuyPrice(offer.item),
                        .count = 0,
-                       .owned = shop.owned(offer.item),
+                       .owned = shop.trade().owned(offer.item),
                        .enabled = offer.buyable});
     }
     return shown;
   }
-  for (const auto& offer : shop.saleOffers()) {
+  for (const auto& offer : shop.trade().saleOffers()) {
     shown.push_back({.item = offer.item,
-                     .price = shop.sellPrice(offer.item),
+                     .price = shop.trade().sellPrice(offer.item),
                      .count = offer.count,
-                     .owned = shop.owned(offer.item),
+                     .owned = shop.trade().owned(offer.item),
                      .enabled = offer.sellable});
   }
   return shown;
@@ -127,10 +130,10 @@ std::int32_t shopMostAmount(const ShopScreenDesc& desc, const ShopVisit& visit) 
     return 0;
   }
   if (visit.mode == ShopMode::Buy) {
-    return desc.shop->maxPurchase(*desc.session, *visit.picked);
+    return desc.shop->trade().maxPurchase(*desc.session, *visit.picked);
   }
   // A sale's most is the stack the player has.
-  for (const auto& offer : desc.shop->saleOffers()) {
+  for (const auto& offer : desc.shop->trade().saleOffers()) {
     if (offer.item == *visit.picked) {
       return offer.count;
     }

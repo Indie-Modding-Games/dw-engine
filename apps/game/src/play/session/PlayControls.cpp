@@ -152,7 +152,7 @@ core::Result<bool> PlayControls::clearPreview() {
 }
 
 core::Result<void> PlayControls::storySet(const StoryWrite& write) {
-  session::StoryAdapter* story = parts_.core.game.systems.story;
+  session::StoryAdapter* story = parts_.core.game.systems.world.story;
   if (story == nullptr) {
     return core::fail(std::string{messages::NoStory});
   }
@@ -163,7 +163,7 @@ core::Result<void> PlayControls::storySet(const StoryWrite& write) {
 }
 
 core::Result<void> PlayControls::storyRun(const StoryRun& run) {
-  session::StoryAdapter* story = parts_.core.game.systems.story;
+  session::StoryAdapter* story = parts_.core.game.systems.world.story;
   game::story::StoryRunner* runner = story != nullptr ? story->runner() : nullptr;
   if (runner == nullptr || story->host() == nullptr) {
     return core::fail(std::string{messages::NoStory});
@@ -173,13 +173,14 @@ core::Result<void> PlayControls::storyRun(const StoryRun& run) {
   }
   const game::story::SectionRef section{.script = run.script, .section = run.section};
   if (run.code) {
-    if (auto staged = story->host()->stageSection(section, *run.code, run.pack); !staged) {
+    if (auto staged = story->host()->modules().stageSection(section, *run.code, run.pack);
+        !staged) {
       return staged;
     }
   }
   if (runner->request(section, game::story::StartTiming::NextFrame) !=
       game::story::RequestOutcome::Accepted) {
-    story->host()->unstageSection();
+    story->host()->modules().unstageSection();
     return core::fail("the story did not take the section");
   }
   return {};
@@ -225,7 +226,7 @@ core::Result<void> PlayControls::reloadMap(std::optional<std::int32_t> exit) {
     return editable;
   }
   // Edited and new story modules and patches load on the map's next section.
-  if (session::StoryAdapter* story = parts_.core.game.systems.story) {
+  if (session::StoryAdapter* story = parts_.core.game.systems.world.story) {
     if (auto reloaded = story->reloadScripts(); !reloaded) {
       return reloaded;
     }
@@ -236,7 +237,7 @@ core::Result<void> PlayControls::reloadMap(std::optional<std::int32_t> exit) {
 StoryStateView PlayControls::storyStateView() const {
   StoryStateView view;
   view.map = parts_.core.scene->field().terrain().mapId();
-  if (session::StoryAdapter* story = parts_.core.game.systems.story) {
+  if (session::StoryAdapter* story = parts_.core.game.systems.world.story) {
     view.state = story->state();
     view.busy = story->scriptRunning();
     view.stage = std::string{story->lock().stage()};

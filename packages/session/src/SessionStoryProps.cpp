@@ -20,30 +20,30 @@ public:
   explicit ScenePropOrders(StoryScenesContext& scenes) : scenes_{&scenes} {}
 
   void spawnBoulder() override {
-    scenes_->boulder = BoulderStart;
+    scenes_->marks.boulder = BoulderStart;
     core::logDebug("[port:story] spawn_boulder (map_object.c:616 spawnBoulder)");
-    scenes_->propRequests.emplace_back(scenes_->boulder);
+    scenes_->requests.propRequests.emplace_back(scenes_->marks.boulder);
   }
 
   void moveBoulder(std::int64_t down, std::int64_t forward) override {
     // moveBoulder takes int16_t operands and moves the boulder even when it is not shown: only
     // its object is removed, not its place.
-    BoulderShown& boulder = scenes_->boulder;
+    BoulderShown& boulder = scenes_->marks.boulder;
     boulder.y += static_cast<std::int16_t>(down);
     boulder.z += static_cast<std::int16_t>(forward);
     boulder.pitch += BoulderPitchStep;
-    scenes_->propRequests.emplace_back(boulder);
+    scenes_->requests.propRequests.emplace_back(boulder);
   }
 
   void despawnBoulder() override {
-    scenes_->boulder.shown = false;
+    scenes_->marks.boulder.shown = false;
     core::logDebug("[port:story] despawn_boulder (script_interp.c:2138, removeObject 0xFB6)");
-    scenes_->propRequests.emplace_back(scenes_->boulder);
+    scenes_->requests.propRequests.emplace_back(scenes_->marks.boulder);
   }
 
   void spriteAtCharacter(std::int64_t character, std::int64_t node, std::int64_t object) override {
     // The script gives the node and the sprite as bytes (pollNextTwoScriptBytes).
-    scenes_->propRequests.emplace_back(
+    scenes_->requests.propRequests.emplace_back(
         SpriteAtCharacter{.character = character,
                           .node = static_cast<std::int8_t>(static_cast<std::uint8_t>(node)),
                           .object = static_cast<std::uint8_t>(object)});

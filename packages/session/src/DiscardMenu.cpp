@@ -60,9 +60,7 @@ core::Result<DiscardMenuRules> readDiscardMenuRules(const ruleset::Section& sect
   return reader.finish(std::move(rules), section.file);
 }
 
-DiscardMenu::DiscardMenu(DiscardMenuDesc desc) : desc_(desc) {}
-
-DiscardMenu::~DiscardMenu() = default;
+DiscardMenu::DiscardMenu(DiscardMenuDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks DiscardMenu::sectionChecks() const {
   return {{std::string{DiscardMenuSection}, checkDiscardMenuSection}};
@@ -121,13 +119,7 @@ bool DiscardMenu::open() {
     }
     return false;
   }
-  if (!lineTables_ && desc_.files != nullptr) {
-    if (auto tables = readMapHeadLineTables(*desc_.files); tables) {
-      lineTables_ = std::move(*tables);
-    } else {
-      core::logWarning("[port:discard] resolveMapHeadEntry: {}", tables.error().message);
-    }
-  }
+  lines_.load("discard");
   core::logDebug("[port:discard] openDiscardItem (script_common.c:1815): state 3, {} slots, "
                  "cancel {}",
                  found.size(), cancellable() ? "allowed" : "refused");
@@ -195,15 +187,7 @@ bool DiscardMenu::finish(std::int64_t item) {
 }
 
 std::string DiscardMenu::confirmKey() const {
-  if (!lineTables_ || !rules_) {
-    return {};
-  }
-  const auto table = lineTables_->find(rules_->confirmSection);
-  const auto line = static_cast<std::size_t>(rules_->confirmLine);
-  if (table == lineTables_->end() || line >= table->second.size()) {
-    return {};
-  }
-  return table->second[line];
+  return rules_ ? lines_.keyOf(rules_->confirmSection, rules_->confirmLine) : std::string{};
 }
 
 } // namespace dwe::session

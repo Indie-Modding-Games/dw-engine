@@ -45,7 +45,7 @@ void own(CoopTrainingState& s, game::coop::PlayerId self, std::string_view cours
 }
 
 void follow(CoopTrainingState& s, const session::GameSession& session, bool asleep) {
-  s.lead = session.partnerLeadMinutes();
+  s.lead = session.world().lead().leadMinutes();
   s.client.setLead(s.lead);
   s.client.setAsleep(asleep);
   s.client.tick(s.now);
@@ -119,7 +119,7 @@ void watchSessions(CoopTrainingState& s, session::GameSession& session) {
   core::logInfo("coop: every player is busy as a session ends: the world's clock jumps {} "
                 "minutes",
                 jump);
-  session.jumpWorld(jump);
+  session.world().jumpWorld(jump);
   s.host.worldJumped(jump);
   if (s.notice && s.notice->text == CoopTrainingLeadText) {
     s.notice.reset();
@@ -181,7 +181,7 @@ void CoopTraining::hostTick(session::GameSession& session, std::string_view ownC
     s.tableSince = 0.0;
   }
   tellTable(s, guests, resync);
-  const session::WorldTime now = session.worldTime();
+  const session::WorldTime now = session.world().worldTime();
   const bool due = s.teller.due(now, realSeconds, session.clock().rules().framesPerSecond) ||
                    weather_.told != weather_.weather;
   weather_.told = weather_.weather;
@@ -205,9 +205,10 @@ void CoopTraining::guestTick(session::GameSession& session, std::string_view own
   }
   for (const game::coop::Message& message : host.drain(game::coop::MessageFeature::Training)) {
     if (const auto* clock = std::get_if<game::coop::WorldClock>(&message)) {
-      session.hearWorldClock({.elapsedFrames = clock->elapsedFrames,
-                              .running = clock->running,
-                              .speed = static_cast<double>(clock->speedThousandths) / Thousand});
+      session.world().hearWorldClock(
+          {.elapsedFrames = clock->elapsedFrames,
+           .running = clock->running,
+           .speed = static_cast<double>(clock->speedThousandths) / Thousand});
       weather_.heard = game::weather::WeatherRoll{.seed = clock->weatherSeed,
                                                   .seasonal = clock->seasonalWeather};
     } else if (const auto* status = std::get_if<game::coop::TrainingStatus>(&message);

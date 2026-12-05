@@ -97,7 +97,8 @@ void PlaySettingRoutes::enemyHpBars(const ui::UiValue& value) {
 
 void PlaySettingRoutes::continuousMusic(const ui::UiValue& value) {
   if (const bool* continuous = std::get_if<bool>(&value)) {
-    if (session::SessionMusic* music = parts_.core.game.session->music(); music != nullptr) {
+    if (session::SessionMusic* music = parts_.core.game.session->audio().music();
+        music != nullptr) {
       music->setContinuousMusic(*continuous);
     }
     shownFlag<contract::OptionId::ContinuousMusic, &SoundSettings::continuousMusic>(value);
@@ -112,7 +113,7 @@ void PlaySettingRoutes::bulkTrades(const ui::UiValue& value) {
 
 void PlaySettingRoutes::rareItems(const ui::UiValue& value) {
   if (const bool* rare = std::get_if<bool>(&value)) {
-    parts_.core.game.systems.fieldItems->setRareItems(*rare);
+    parts_.core.game.systems.raising.fieldItems->rare().setEnabled(*rare);
     shownFlag<contract::OptionId::RareItems, &RuleSettings::rareItems>(value);
   }
 }

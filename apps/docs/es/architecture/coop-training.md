@@ -48,7 +48,7 @@ El resto de una sesión, según el [módulo gym](../modules/game/gym.md) y la [f
 
 ## 2. Qué hacía el cooperativo antes de este ticket
 
-Medido en el código (`GameSession::advanceGameTime`, `Partner::passTrainingHour`, el puente cooperativo):
+Medido en el código (`SessionWorldClock::advance`, `Partner::passTrainingHour`, el puente cooperativo):
 
 | Qué | Antes | Por qué se rompe |
 |---|---|---|
@@ -117,7 +117,7 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
   compañero vaya por delante del mundo (§10.4).
 
 Mientras corre un curso en cooperativo el reloj del mundo sigue. El curso toma la siguiente hora del compañero al
-empezar (`GameSession::holdForCourse`): desde entonces el compañero no vive ningún frame del mundo hasta que el mundo
+empezar (`SessionPartnerLead::holdForCourse`): desde entonces el compañero no vive ningún frame del mundo hasta que el mundo
 pase esa hora, así que vive cada hora una vez, en el curso o en el campo (la **ventaja** del compañero, §10.4). Un curso
 completo ocupa más o menos una hora del mundo, así que no deja ventaja, y los pocos frames que corre de más se viven
 como siempre. Un curso soltado sin su premio devuelve la hora. El sueño y la comprobación de vida infeliz del premio
@@ -187,21 +187,21 @@ Dormir salta la noche, y la noche es del mundo. Las reglas:
   cada invitado salta esas horas (§4.1).
 - **El sueño de un invitado no mueve el mundo, y el mundo no lo deshace.** El compañero duerme como a solas (el descanso
   de la noche, las horas de vida y de evolución, su siguiente hora de dormir), y luego la pantalla del invitado queda a
-  oscuras hasta que el reloj del mundo llega a esa mañana (`SleepScreen` espera mientras `GameSession::aheadOfWorld`),
+  oscuras hasta que el reloj del mundo llega a esa mañana (`SleepScreen` espera mientras `SessionWorldClock::aheadOfWorld`),
   con un aviso que lo dice (`online.coop.sleep_wait`); el panel del menú de sueño cuenta atrás lo que falta para esa
   mañana (`sleep_menu.wait_seconds`, de `WorldClockFollower::waitSeconds`). Si el anfitrión duerme entretanto el
   invitado despierta al momento. Mientras espera, el reloj del invitado nunca vuelve a la noche y el compañero nunca
   vive esas horas dos veces.
 - **Un invitado puede despertar antes.** La tecla del menú (Tab) o cancelar corta la espera (`sleep_wake`): la
   pantalla vuelve, el reloj del invitado vuelve a la noche del mundo y el compañero, ya descansado, no vive esas horas
-  otra vez (`GameSession::unlived`).
+  otra vez (`SessionPartnerLead::unlived`).
 - **Una noche cortada descansa menos (#448).** El `sleepRegen` del original cura según las horas dormidas: PV y PM
   suben (horas dormidas / la noche habitual del compañero) × un 70 a 79 % del máximo, y el cansancio baja igual. Un invitado que despierta antes solo conserva la parte de ese descanso que corrió el reloj del mundo desde que
-  se acostó (`GameSession::wakeEarly`, `Partner::loseRest`): si despierta al momento no conserva nada, a media noche la
+  se acostó (`SessionActivities::wakeEarly`, `Partner::loseRest`): si despierta al momento no conserva nada, a media noche la
   mitad y en la mañana del mundo (o a menos de cinco minutos de ella) todo. Las horas de vida y de evolución de la noche
   quedan pagadas, porque el compañero no vuelve a vivir esas horas. A solas, y en el anfitrión, dormir cura como antes.
 - **Volver a la cama esa noche (#454).** Hasta la mañana del mundo, un invitado que despertó antes puede acostarse otra
-  vez aunque su compañero no tenga sueño (`GameSession::canSleep`): el compañero recupera la parte del descanso perdido
+  vez aunque su compañero no tenga sueño (`SessionActivities::canSleep`): el compañero recupera la parte del descanso perdido
   que corresponde a lo que queda de noche (`Partner::regainRest`) y su reloj salta a la misma mañana. Los días y las
   horas de vida y de evolución no se cuentan dos veces.
 - **Quien duerme queda fuera de los combates (#448).** Mientras corre el sueño de un jugador (de ir a la cama a que la
@@ -237,7 +237,7 @@ Las mismas reglas valen para cualquier tamaño de sala; nada escala con el núme
 ### 4.7 Resultados y autoridad
 
 - **Las ganancias de cada compañero son de su partida.** La partida de quien entrena corre el curso, tira la ruleta con
-  el estado aleatorio de su compañero y aplica ganancias, costes y la hora (`GameSession::train`). Ningún resultado
+  el estado aleatorio de su compañero y aplica ganancias, costes y la hora (`SessionActivities::train`). Ningún resultado
   viaja por sí solo: los demás ven la etiqueta y los clips.
 - **El anfitrión no valida las ganancias de un invitado**, igual que no valida sus cuidados: el cooperativo confía a cada
   partida su propio compañero ([ADR 0024](../adr/0024-co-op-with-authoritative-host.md)). Una sesión la aplica una sola
@@ -263,17 +263,17 @@ pantalla completa suya. Ninguno de los dos para ya el reloj del mundo:
 - **El compañero del anfitrión se queda quieto mientras tanto,** como a solas, y vive ese tiempo cuando su jugador queda
   libre, igual que el compañero de un invitado se pone al día con el mundo tras su propio diálogo (§4.1): las horas
   enteras como un salto de tiempo (`skipHours`), el resto frame a frame en el reloj del mundo
-  (`GameSession::liveStoodTime`). Así una charla larga le cuesta los mismos cuidados que el mismo tiempo en el campo, y
+  (`SessionHostClock::liveStood`). Así una charla larga le cuesta los mismos cuidados que el mismo tiempo en el campo, y
   ningún tiempo se vive dos veces: un salto de tiempo o de depuración durante la retención no cuenta, y el menú del
   gimnasio se vive al empezar el curso, así que la hora del curso no.
 - **Los invitados** siguen jugando: el anfitrión dice su reloj en marcha y ellos lo siguen.
 - **A solas nada cambia:** el script o la pantalla paran el reloj, como en el original. **La charla o escena propia de
   un invitado** sigue el reloj del mundo como la del anfitrión (su cielo y un combate que vea tienen la hora del mundo),
-  y su compañero vive ese tiempo cuando queda libre (`GameSession::heldByOwnScript`); sus pantallas propias siguen como
+  y su compañero vive ese tiempo cuando queda libre (`heldByOwnScript` en `SessionWorldClock.cpp`); sus pantallas propias siguen como
   antes: su reloj se para con ellas y luego se pone al día con el mundo.
 
-Las piezas: `GameSession::hostHeldByOwnScript` (una retención de script que no es un cambio de mapa),
-`runWorldPastHeldPlayer` (el reloj corre y los frames se guardan en `stoodFrames_`) y `tickHeldPlayer`, que
+Las piezas: `SessionWorldClock.cpp: heldByOwnScript` (una retención de script que no es un cambio de mapa),
+`SessionHostClock::runPastHeldPlayer` (el reloj corre y los frames se guardan en `stoodFrames_`) y `tickHeldPlayer`, que
 `PlaySession::tickSystems` llama en los ticks en que una pantalla propia del jugador corre en lugar del tick de la
 sesión (no hace nada a solas ni en un invitado).
 
@@ -312,13 +312,13 @@ Los casos que lista el issue:
 | Pieza | Dónde |
 |---|---|
 | La hora del compañero sin salto | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
-| Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
+| Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| La ventaja del compañero | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
-| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
+| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
+| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
-| El anfitrión retenido por su propio script o pantalla | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
+| El anfitrión retenido por su propio script o pantalla | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
 | La etiqueta | `packages/content/packs/game/ui/coop_hud`, API de UI 0.25.0 |
 
@@ -386,7 +386,7 @@ Lo que se construyó y lo que queda, como tickets de implementación. Todos mant
 | T6. Una sesión dura su hora | El curso esperaba la hora del mundo antes de terminar (#411); lo sustituye #446: el jugador queda libre al contarse el premio | Hecho (#446) |
 | T7. Diálogos del anfitrión y el reloj del mundo | El reloj del mundo corre mientras un script propio del anfitrión lo retiene; su compañero vive ese tiempo al quedar libre (§4.8) | Hecho |
 | T8. Máquinas compartidas | Dos jugadores pueden usar una máquina a la vez; el paso a un lado de cada vista se quitó en #452 porque dibujaba a los compañeros en sitios distintos en cada vista (§4.6) | Hecho (#452) |
-| T9. Pantallas locales del anfitrión | Las tiendas y otras pantallas completas propias del anfitrión dejan correr el reloj del mundo (`GameSession::tickHeldPlayer`, §4.8) | Hecho |
+| T9. Pantallas locales del anfitrión | Las tiendas y otras pantallas completas propias del anfitrión dejan correr el reloj del mundo (`SessionWorldClock::tickHeldPlayer`, §4.8) | Hecho |
 | T10. Validación de ganancias por el anfitrión | Opcional: el anfitrión comprueba las ganancias de un invitado contra los límites de la fórmula | Abierto, solo si importan las trampas |
 | T11. Tabla de sesiones | `TrainingHost`/`TrainingClient`, mensajes del protocolo 17, idempotentes por id de sesión (§10.1) | Hecho (#460) |
 | T12. Sitios reservados | Sitios por máquina que da el anfitrión, sitios laterales en cada partida (§10.2) | Hecho (#460) |
@@ -447,7 +447,7 @@ Mensajes (protocolo 17, fiables, en su propio bloque `0xC8`-`0xCB`):
 - Cada máquina (un id de curso) tiene cuatro sitios: el suyo (0) y tres laterales a 260 unidades (`gymSpotOffset`).
 - El anfitrión da el sitio libre más bajo de esa máquina y nunca da un sitio a dos compañeros. Sin ninguno libre
   rechaza con **sin sitio** (`online.coop.training_full`).
-- La partida del que entrena corre su curso en ese sitio (`GymFieldPorts::setSpot`): el compañero camina hasta el sitio
+- La partida del que entrena corre su curso en ese sitio (`GymFieldActors::setSpot`): el compañero camina hasta el sitio
   y el curso lo ve como si estuviera en el de la máquina. Cada vista dibuja a cada compañero donde lo tiene su partida
   (#452), así que todas dibujan el sitio lateral. Al acabar el curso el compañero vuelve a su jugador; nadie choca con
   él (#438).

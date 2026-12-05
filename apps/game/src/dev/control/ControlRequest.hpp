@@ -17,7 +17,7 @@ namespace dwe::app {
 
 // story_run: a section of a story script run as a cell or a talk would (the map editor's play),
 // or, with `code`, a story patch's text for that script whose function for the section runs once
-// in its place (StoryLuaHost::stageSection), in the environment of `pack` when given.
+// in its place (StoryModules::stageSection), in the environment of `pack` when given.
 struct StoryRun {
   std::uint16_t script = 0;
   std::uint16_t section = 0;

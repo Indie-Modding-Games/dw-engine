@@ -144,7 +144,7 @@ partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not d
   folder (`PlayStart::withoutSaving`): that game writes nothing, neither saves nor autosaves, as its
   question warns.
 - **Autosave and slot**: the autosave **writes the game's slot**, the same one as the player's saves
-  (`GameSession::writeRequestedAutosave`), with its atomic write and the previous game in `.bak`. Saving and
+  (`SessionAutosave::writeRequested`), with its atomic write and the previous game in `.bak`. Saving and
   autosaving are a single game: there are no two files to choose from. Without a slot (a new game outside the title screen) it goes
   to the first empty one; it never writes over another game; with no empty ones it is skipped and the notice says so (rules in
   [save.md](save.md#slots-autosave-and-backups)). The "Autosave" option (Yes/No, in the title screen's and the game's
@@ -240,7 +240,7 @@ could be opened over the field: no combat or fade (`tamer.c: 517-528`). On choos
    [game module](../modules/apps/game.md#sleeping)); then the screen fades to black: `sleep.fade.out_frames` (40)
    original frames, with the stepped curve
    of `fade.c` (the step is `160 / (frames + 1)`, the same calculation that gives the 7 of the map change). On the
-   last frame, `GameSession::fallAsleep` (the clock jumps to the morning; it already existed). `SleepScreen`
+   last frame, `SessionActivities::fallAsleep` (the clock jumps to the morning; it already existed). `SleepScreen`
    (`apps/game/src/sleep/sleep/`, with `SleepRun` and `SleepField`) carries it; the clock waits, the field goes on without the player and the pause menu does not open
    on top.
 2. If the game has a slot, `sleep_menu`: "Go to sleep" / "Save and go to sleep". Cancel does nothing, like the original.
@@ -249,7 +249,7 @@ could be opened over the field: no combat or fade (`tamer.c: 517-528`). On choos
    (`SaveSlots::list`): if it no longer holds this game, it asks or warns instead of writing over it ([4](#4-errors)). If it
    fails, a notice with the error and back to step 2. The questions start on "No".
 4. Fade in of `sleep.fade.in_frames` (40) frames. On frame `sleep.fade.control_frame` (35) the player
-   regains control, the clock goes on and `GameSession::wakeUp` runs the special wake-up evolutions
+   regains control, the clock goes on and `SessionActivities::wakeUp` runs the special wake-up evolutions
    (`SessionSystem::afterWakeUp`): the save of step 3 saves the partner from before evolving, like the original.
    The last frames of the fade are drawn with the player already moving and the pause menu does not open until it ends
    (`FADE_PROTECTION`).
@@ -300,7 +300,7 @@ the game ([1.6](#16-returning-to-the-title-screen)). It does not change rules an
 [in-game options](../modules/apps/game.md#in-game-options)) (in
 the modern one they are also on the main page; in the original, where the icon grid stays faithful, it is the
 visible place). With `quick_save` → `PlaySession::quickSave` writes the game
-to the adventure's manual slot (`GameSession::homeSlot`: the one that loaded it or the one it last saved to) or, in a
+to the adventure's manual slot (`SessionSaves::homeSlot`: the one that loaded it or the one it last saved to) or, in a
 new game that has not saved yet, to the first free manual slot; with no free slots, a `dialog` warns about it
 (`save.slots.full`) and a write failure does too (`save.failed`). It works at any moment when the menu can be
 opened (never during a sleep, a combat or a care scene, like `to_title`), shows the save notice

@@ -135,7 +135,7 @@ void PlayInputs::toggleDevMenu() {
     return;
   }
   DevMenuLists lists;
-  const assets::ItemTable& items = parts_.core.game.systems.inventory->items();
+  const assets::ItemTable& items = parts_.core.game.systems.raising.inventory->items();
   const screens::NameKeys names{parts_.core.species.table(), &items, nullptr};
   for (const assets::ItemEntry& entry : items.entries()) {
     lists.items.push_back({.id = entry.id, .nameKey = names.item(items.handleOf(entry))});
@@ -143,7 +143,8 @@ void PlayInputs::toggleDevMenu() {
   // Every species with a model: the forms the partner can evolve into (the virus, item and event
   // forms and a ruleset's Mega step too) and the enemies' and characters', which borrow the rows
   // they lack (StatReferences::cheatReference, the species table's borrowed care).
-  const std::vector<std::string> forms = parts_.core.game.systems.evolution->cheatTargets();
+  const std::vector<std::string> forms =
+      parts_.core.game.systems.raising.evolution->catalog().cheatTargets();
   const auto nameKey = [&](std::string_view form) { return names.species(form); };
   if (parts_.core.species.table() != nullptr && parts_.core.context.files != nullptr) {
     lists.species =
@@ -155,7 +156,8 @@ void PlayInputs::toggleDevMenu() {
       lists.species.push_back({.id = form, .nameKey = nameKey(form)});
     }
   }
-  if (const session::MapVisits* visits = parts_.core.game.systems.mapVisits; visits != nullptr) {
+  if (const session::MapVisits* visits = parts_.core.game.systems.world.mapVisits;
+      visits != nullptr) {
     for (const std::string& map : visits->maps()) {
       lists.maps.push_back({.id = map, .nameKey = parts_.core.scene->queries().nameKeyOf(map)});
     }
@@ -165,7 +167,7 @@ void PlayInputs::toggleDevMenu() {
 
 void PlayInputs::openWorldMap() {
   static const std::set<std::string, std::less<>> None;
-  const session::MapVisits* visits = parts_.core.game.systems.mapVisits;
+  const session::MapVisits* visits = parts_.core.game.systems.world.mapVisits;
   parts_.venues.worldMapScreen.open(*parts_.core.scene, visits != nullptr ? visits->maps() : None);
 }
 

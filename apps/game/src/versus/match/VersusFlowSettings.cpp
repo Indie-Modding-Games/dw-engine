@@ -80,7 +80,8 @@ std::string_view resultFor(RoundResult result, Side side) {
 void addHud(const VersusFlowState& s, screens::ScreenSettings& out) {
   const Add add{out};
   const session::BattleAdapter& battles = *s.desc.battles;
-  const screens::NameKeys names{battles.digimonTable(), nullptr, &battles.catalog()};
+  const screens::NameKeys names{battles.tables().species().table(), nullptr,
+                                &battles.tables().catalog()};
   const game::battle::Battle& battle = *s.series->battle();
   const game::battle::BattleState& state = battle.state();
   add("versus.blink", (s.shownFrames / BlinkFrames) % 2 == 1);
@@ -145,7 +146,7 @@ void addScore(const VersusFlowState& s, screens::ScreenSettings& out) {
                     : result == RoundResult::GuestWon ? "guest"
                                                       : "draw"});
   }
-  const assets::DigimonTable* species = s.desc.battles->digimonTable();
+  const assets::DigimonTable* species = s.desc.battles->tables().species().table();
   for (const Side side : {Side::Host, Side::Guest}) {
     const std::size_t slot = side == Side::Host ? 0 : 1;
     std::int32_t losses = 0;
@@ -174,13 +175,13 @@ void addScore(const VersusFlowState& s, screens::ScreenSettings& out) {
 
 screens::NameKeys namesOf(const VersusFlowState& s) {
   const session::BattleAdapter* battles = s.desc.battles;
-  return {battles != nullptr ? battles->digimonTable() : nullptr, nullptr,
-          battles != nullptr ? &battles->catalog() : nullptr};
+  return {battles != nullptr ? battles->tables().species().table() : nullptr, nullptr,
+          battles != nullptr ? &battles->tables().catalog() : nullptr};
 }
 
 void addSetup(const VersusFlowState& s, const Add& add) {
   const session::BattleAdapter* battles = s.desc.battles;
-  const auto* rules = battles != nullptr ? &battles->rules() : nullptr;
+  const auto* rules = battles != nullptr ? &battles->tables().rules() : nullptr;
   const auto choices = rules != nullptr && rules->versus ? rules->versus->series.size() : 0;
   const auto arenas = rules != nullptr && rules->versus ? rules->versus->arenas.size() : 0;
   add("versus.choice", static_cast<double>(s.menu.seriesChoice));

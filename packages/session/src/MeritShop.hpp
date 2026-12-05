@@ -4,13 +4,15 @@
 #include <FieldItemsAdapter.hpp>
 #include <InventoryCardShop.hpp>
 #include <InventoryMeritShop.hpp>
-#include <SessionMapHeadLines.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::assets {
@@ -66,10 +68,72 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
 struct MeritShopDesc {
   // The mounted packs, for script/maphead; they must outlive the exchange.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The player's cards, the bag and the story's triggers; they must outlive the exchange.
   CardsAdapter* cards = nullptr;
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
+};
+
+class MeritShop;
+
+// The merit (the player record's) and the two sides of the exchange: cards given for merit and
+// items taken for it.
+class MeritExchange {
+public:
+  explicit MeritExchange(MeritShop* shop) : shop_(shop) {}
+
+  [[nodiscard]] std::int32_t merit() const;
+  // The cards and the items, for the lists' names; only while the shop is available().
+  [[nodiscard]] const game::inventory::CardCollection& cards() const;
+  [[nodiscard]] const assets::ItemTable& items() const;
+
+  // shopFillSellCardList: the card list, one row per card number (nothing for one not held).
+  [[nodiscard]] std::vector<std::optional<game::inventory::CardSaleRow>> cardRows() const;
+  // createMeritCardTradeDialogue: what a copy of the card is worth, and the line that says it (the
+  // card's rarity past cardWorth); nothing for a card the player does not hold.
+  [[nodiscard]] std::optional<std::int32_t> cardWorth(std::int32_t card) const;
+  [[nodiscard]] std::int32_t worthLine(std::int32_t card) const;
+  // openMeritShop state 8: the merit grows by the card's worth (up to the most) and a copy goes.
+  // False, changing nothing, for a card the player does not hold.
+  bool giveCard(std::int32_t card);
+
+  // shopFillMeritItemList: the item list.
+  [[nodiscard]] std::vector<game::inventory::MeritOffer> itemOffers() const;
+  // openMeritShop state 0xc: the item's price is paid in merit and one goes in the bag. False,
+  // changing nothing, for an item that cannot be taken now.
+  bool takeItem(assets::ItemHandle item);
+
+private:
+  void setMerit(std::int32_t merit);
+
+  MeritShop* shop_ = nullptr;
+};
+
+// What the exchange says and plays, and whether cancel answers its choices.
+class MeritShopTalk {
+public:
+  MeritShopTalk(const MeritShop* shop, const assets::VirtualFileSystem* files,
+                std::shared_ptr<MapHeadLineCache> cache)
+      : shop_(shop), lines_(files, std::move(cache)) {}
+
+  void load() { lines_.load("merit"); }
+  // tickSelectionDialogue: whether cancel answers a choice (the last one).
+  [[nodiscard]] bool choiceCancellable() const;
+
+  void playFailSound();
+  void playTradeSound(std::string_view mapId);
+
+  // The text key of a line of the exchange's section (resolveMapHeadEntry); empty when MAPHEAD's
+  // listing does not have it.
+  [[nodiscard]] std::string lineKey(std::int32_t line) const;
+  // The points box's line.
+  [[nodiscard]] std::string pointsKey() const;
+
+private:
+  const MeritShop* shop_ = nullptr;
+  MapHeadLineKeys lines_;
 };
 
 // The merit exchange the story opens (script_interp.c: CALL_ROUTINE 1 -> shop/script_menu.c:
@@ -91,52 +155,28 @@ public:
   void close();
   [[nodiscard]] bool visiting() const { return visiting_; }
   [[nodiscard]] bool available() const;
+  [[nodiscard]] bool hasRules() const { return rules_.has_value(); }
   [[nodiscard]] const MeritShopRules& rules() const;
+  [[nodiscard]] const MeritShopDesc& desc() const { return desc_; }
+  // The session whose player record holds the merit: the last one that ticked, loaded or started.
+  [[nodiscard]] GameSession* session() const { return session_; }
 
-  [[nodiscard]] std::int32_t merit() const;
-  // The cards and the items, for the lists' names; only while available().
-  [[nodiscard]] const game::inventory::CardCollection& cards() const;
-  [[nodiscard]] const assets::ItemTable& items() const;
-
-  // shopFillSellCardList: the card list, one row per card number (nothing for one not held).
-  [[nodiscard]] std::vector<std::optional<game::inventory::CardSaleRow>> cardRows() const;
-  // createMeritCardTradeDialogue: what a copy of the card is worth, and the line that says it (the
-  // card's rarity past cardWorth); nothing for a card the player does not hold.
-  [[nodiscard]] std::optional<std::int32_t> cardWorth(std::int32_t card) const;
-  [[nodiscard]] std::int32_t worthLine(std::int32_t card) const;
-  // openMeritShop state 8: the merit grows by the card's worth (up to the most) and a copy goes.
-  // False, changing nothing, for a card the player does not hold.
-  bool giveCard(std::int32_t card);
-
-  // shopFillMeritItemList: the item list.
-  [[nodiscard]] std::vector<game::inventory::MeritOffer> itemOffers() const;
-  // openMeritShop state 0xc: the item's price is paid in merit and one goes in the bag. False,
-  // changing nothing, for an item that cannot be taken now.
-  bool takeItem(assets::ItemHandle item);
-
-  // tickSelectionDialogue: whether cancel answers a choice (the last one).
-  [[nodiscard]] bool choiceCancellable() const;
-
-  void playFailSound();
-  void playTradeSound(std::string_view mapId);
-
-  // The text key of a line of the exchange's section (resolveMapHeadEntry); empty when MAPHEAD's
-  // listing does not have it.
-  [[nodiscard]] std::string lineKey(std::int32_t line) const;
-  // The points box's line.
-  [[nodiscard]] std::string pointsKey() const;
+  template <class Self>
+  [[nodiscard]] auto& exchange(this Self& self) {
+    return std::forward_like<Self&>(self.exchange_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& talk(this Self& self) {
+    return std::forward_like<Self&>(self.talk_);
+  }
 
 private:
-  [[nodiscard]] std::string keyOf(std::int32_t section, std::int32_t line) const;
-  void playSound(const SoundCue& cue);
-  void setMerit(std::int32_t merit);
-
   MeritShopDesc desc_;
   std::optional<MeritShopRules> rules_;
   bool visiting_ = false;
-  // The session whose player record holds the merit: the last one that ticked, loaded or started.
   GameSession* session_ = nullptr;
-  std::optional<MapHeadLineTables> lineTables_;
+  MeritExchange exchange_{this};
+  MeritShopTalk talk_{this, desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

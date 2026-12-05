@@ -7,11 +7,13 @@
 #include <SessionStoryProps.hpp>
 #include <SessionSystem.hpp>
 #include <StoryBattle.hpp>
+#include <StorySceneRequests.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -164,52 +166,6 @@ struct StoryScenesRules {
 
 core::Result<StoryScenesRules> readStoryScenesRules(const ruleset::Section& section);
 
-// The menus and the scenes the story's routines open on the app's screens (script_common.c and
-// the SHOP, DGET and DOO2 overlays). Neutral names; the comments give the original's.
-enum class StoryScreen : std::uint8_t {
-  DiscardItem,        // routine 0, openDiscardItem
-  MeritShop,          // routine 1, openMeritShop
-  TradeShop,          // routine 2, the item trader's shop (openMojyamonShop)
-  BirdTransport,      // routine 10, the bird transport (tickBirdraTransport)
-  Tournament,         // routine 6, scriptStartTournament
-  Shop,               // routine 8, openShop
-  RecycleShop,        // routine 8 while the selling trigger is set, openRecycleShop
-  Jukebox,            // routine 9, openJukebox
-  ItemKeeper,         // routine 11, tickItemKeeper
-  CardBuy,            // routine 14 while the card-buying trigger is set, openBuyCardMenu
-  CardSell,           // routine 14 while the selling trigger is set, openSellCardMenu
-  TournamentSchedule, // routine 18, initTournamentSchedule
-  TournamentMedal,    // routine 22, scriptCheckTournamentMedal
-  EggBox,             // routine 29, DOO2_openEggBox and DOO2_tickEggInput
-  MoneyBox,           // routine 15, createShopBitsBox(1): shown over the talk, not waited for
-  SmokeEffect,        // routine 38, createNinjamonEffect: shown, not waited for
-  CloseTextBox,       // routine 16, triggerBoxCloseFlag(2): the second text box closes
-  EndAnimationLoop,   // routine 55, setLoopCountToOne: the entity's animation plays once more
-  ObjectAnimation,    // routine 21, resetMapObjectAnimation(pstat 247, pstat 248)
-  NewGameMenu,        // routine 32, newGameStateMachine: the opening's questions and the names
-  SaveMenu,           // routine 48, tickSaveMachine
-  ClearSave,          // routine 54, gameClearSave and scriptTickMainMenu: the ending's save
-  GymLibrary,         // routine 39, loadTrainingLibrary: the next course is not complete yet
-  GymCourse,          // routine 7, the gym course pstat 254 picks, waited for to its end
-  CardPacks,          // routine 14's pack with the bulk purchase on: how many packs, then the cards
-  ShopHaggle,         // engine routine 259: the improved shop job's counter, one turn (shop_job)
-};
-
-// A screen a routine asks the app for. `waits`: the script waits until the app closes it.
-struct StoryScreenRequest {
-  StoryScreen screen = StoryScreen::DiscardItem;
-  std::int64_t routine = 0;
-  // The routine's operands (the operand variable, or two for the object animation).
-  std::int64_t first = 0;
-  std::int64_t second = 0;
-  bool waits = false;
-};
-
-// A scene of call_partner_routine the app plays: the evolutions the session runs itself.
-struct PartnerSceneRequest {
-  game::story::PartnerScene scene = game::story::PartnerScene::Toilet;
-};
-
 struct StoryScenesDesc {
   StoryAdapter* story = nullptr;
   EvolutionAdapter* evolution = nullptr;
@@ -223,32 +179,45 @@ struct StoryScenesContext;
 class TournamentAdapter;
 class ShopJobAdapter;
 
+// What the app sets on the scenes before play: the new game's chain, the systems made after the
+// scenes and the improvements turned off.
+struct StorySceneSetup {
+  // How a new game starts instead of the section's chain (--new-game-chain, an autotest route's
+  // new_game); call it before the session reads its rules.
+  void setNewGameChain(std::optional<NewGameChain> chain) { chainOverride = chain; }
+  // The tournaments routine 22 gives the medal of (created after the scenes); without it the
+  // routine goes on at once.
+  void attachTournament(TournamentAdapter* adapter) { tournament = adapter; }
+  // The improved shop job the engine's shop routines play (shop_job_adapter.hpp); it must outlive
+  // the scenes.
+  void attachShopJob(ShopJobAdapter* adapter) { shopJob = adapter; }
+  // Turns a story improvement on or off (the game options); every one is on until told.
+  void setImprovement(StoryImprovement improvement, bool on) {
+    if (on) {
+      improvementsOff.erase(improvement);
+    } else {
+      improvementsOff.insert(improvement);
+    }
+  }
+
+  std::optional<NewGameChain> chainOverride;
+  TournamentAdapter* tournament = nullptr;
+  ShopJobAdapter* shopJob = nullptr;
+  // The story improvements turned off; the others are on.
+  std::set<StoryImprovement> improvementsOff;
+};
+
 // The story's battles, partner scenes and routines (S6): it publishes start_battle,
 // call_partner_routine and call_routine in the story's script VM and registers the routines, and
 // it is the app's side of them: the battles, screens and scenes the story asks for wait in queues
-// the app takes, and the app reports when each is over. It ticks before the story, so what the app
-// reported is seen by the story the same tick.
+// the app takes (StorySceneRequests), and the app reports when each is over. It ticks before the
+// story, so what the app reported is seen by the story the same tick.
 class StoryScenes final : public SessionSystem {
 public:
   explicit StoryScenes(StoryScenesDesc desc);
   ~StoryScenes() override;
-  StoryScenes(const StoryScenes&) = delete;
-  StoryScenes& operator=(const StoryScenes&) = delete;
-  StoryScenes(StoryScenes&&) = delete;
-  StoryScenes& operator=(StoryScenes&&) = delete;
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // How a new game starts instead of the section's chain (--new-game-chain, an autotest route's
-  // new_game); call it before the session reads its rules.
-  void setNewGameChain(std::optional<NewGameChain> chain);
-  // The tournaments routine 22 gives the medal of (created after the scenes); without it the
-  // routine goes on at once.
-  void attachTournament(TournamentAdapter* tournament);
-  // The improved shop job the engine's shop routines play (shop_job_adapter.hpp); it must outlive
-  // the scenes.
-  void attachShopJob(ShopJobAdapter* shopJob);
-  // Turns a story improvement on or off (the game options); every one is on until told.
-  void setImprovement(StoryImprovement improvement, bool on);
   // Reads the section and tells the story how a new game starts.
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   // The previous screen a fled battle goes back to, saved as the original saves it.
@@ -258,20 +227,13 @@ public:
   // A lost life or a death waits for the death section (rules.death).
   void routePartnerEvent(GameSession& session, const game::partner::PartnerEvent& event) override;
 
-  // The battle the story asks for, once.
-  [[nodiscard]] std::optional<game::story::ScriptedBattle> takeBattleRequest();
-  // The battle and its end box are over.
-  void battleFinished(game::story::BattleOutcome outcome);
-  [[nodiscard]] std::optional<StoryScreenRequest> takeScreenRequest();
-  // What the story puts on the field (story_props.hpp), in order, each once.
-  [[nodiscard]] std::optional<StoryPropRequest> takePropRequest();
+  // What the app sets before play.
+  [[nodiscard]] StorySceneSetup& setup();
+  // What the story asks the app to play and what the app answers.
+  [[nodiscard]] StorySceneRequests& requests();
   // The screen the story waits for is closed; with `jump`, the script goes on at that section
   // instead of after its call_routine (tickBirdraTransport's state 5 moves the script pointer).
   void screenClosed(std::optional<game::story::SectionRef> jump = std::nullopt);
-  [[nodiscard]] std::optional<PartnerSceneRequest> takePartnerScene();
-  // Whether routine 53 ended the game since the last call: the app closes it, plays the ending
-  // movie and goes back to the title (main.c: main, MAIN_STATE 3).
-  [[nodiscard]] bool takeGameEnded();
   // What the mist of the field's `screen` draws this frame (story_props.hpp: mistThisFrame): its
   // drawing reads the story's triggers and clears the mist's palettes as the original's renderMist
   // does, once a frame drawn. Nothing off the mist screens.
@@ -280,9 +242,6 @@ public:
   // Whether the story plays the lost lives, the deaths and the rebirths as partner scenes; the app
   // then plays them when the story asks, not when the partner's events come.
   [[nodiscard]] bool playsDeath() const;
-  // The egg the player took in the egg box, by its place in the rebirth's babies; the rebirth's
-  // scene gives it to the partner.
-  void chooseEgg(std::size_t egg);
 
   // What the original keeps of the screens and the battles (map.c, script_interp.c), and where a
   // new game starts.
@@ -295,10 +254,6 @@ public:
   [[nodiscard]] std::optional<NewGameStart> newGameStart() const;
 
 private:
-  void bind(GameSession& session);
-  void watchRecruits(GameSession& session);
-  void askForDeath(const GameSession& session);
-
   std::unique_ptr<StoryScenesContext> context_;
 };
 

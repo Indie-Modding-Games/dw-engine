@@ -4,6 +4,7 @@
 #include <EntryClass.hpp>
 #include <InventoryShop.hpp>
 #include <ItemTable.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
@@ -13,6 +14,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::assets {
@@ -79,47 +81,63 @@ struct ShopVisit {
 struct ShopCounterDesc {
   // The mounted packs, for data/shops and script/maphead; they must outlive the counter.
   const assets::VirtualFileSystem* files = nullptr;
+  // MAPHEAD's line tables the game's systems share; without one, a read of their own.
+  std::shared_ptr<MapHeadLineCache> lineCache = nullptr;
   // The bag and the story's stock triggers; they must outlive the counter.
   InventoryAdapter* inventory = nullptr;
   StoryAdapter* story = nullptr;
 };
 
-// The shop the story opens (script_interp.c: CALL_ROUTINE 8 -> script_common.c: openShop): it
-// holds the open visit until the game's shop screen closes it, and trades through the bag with the
-// story's stock triggers. The story waits while a visit is open.
-class ShopCounter final : public SessionSystem {
+class ShopCounter;
+
+// The story's triggers as the stock of the shop (shopFillBuyItemList), and the items it also sells
+// while the extra stock says so (the poop cleanup's kit; not the recycle shop).
+class StoryStock final : public game::inventory::StockTriggers {
 public:
-  explicit ShopCounter(ShopCounterDesc desc);
-  ~ShopCounter() override;
+  explicit StoryStock(const StoryAdapter* story) : story_(story) {}
 
-  // Items the shop also sells while this says so (the poop cleanup's kit); not the recycle shop.
-  void setExtraStock(std::function<bool(const assets::ItemEntry&)> stocked);
-  ShopCounter(const ShopCounter&) = delete;
-  ShopCounter& operator=(const ShopCounter&) = delete;
-  ShopCounter(ShopCounter&&) = delete;
-  ShopCounter& operator=(ShopCounter&&) = delete;
+  [[nodiscard]] bool isSet(std::int32_t trigger) const override;
+  [[nodiscard]] bool stocksExtra(const assets::ItemEntry& item) const override;
+  void setExtra(std::function<bool(const assets::ItemEntry&)> stocked) {
+    extra_ = std::move(stocked);
+  }
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // Reads the shop section; a ruleset without one has no shops, and a visit then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
-  // The recycle shop's stock is saved; a save without it starts empty.
-  core::Result<void> addSaveSections(game::save::SaveSections& sections) override;
-  core::Result<void> startNewGame(GameSession& session) override;
+private:
+  const StoryAdapter* story_ = nullptr;
+  std::function<bool(const assets::ItemEntry&)> extra_;
+};
 
-  void open(ShopVisit visit);
-  void close();
-  [[nodiscard]] const std::optional<ShopVisit>& visit() const { return visit_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
-  [[nodiscard]] const ShopCounterRules& rules() const;
-  // Whether the recycle shop opens instead (its trigger is set).
-  [[nodiscard]] bool recycles() const;
-  // Whether the open visit is the recycle shop's.
-  [[nodiscard]] bool recycling() const { return visit_ && visit_->recycle; }
+// The recycle shop's stock, by item id (SCRIPT_STATE smth[6 + recycle id]; saved, a save without it
+// starts empty), and its items as stock triggers: an item is in stock while the shop holds some
+// (fillRecycleShopItemList).
+class RecycleStock final : public game::save::SectionSerializer,
+                           public game::inventory::StockTriggers {
+public:
+  explicit RecycleStock(const ShopCounter* counter) : counter_(counter) {}
+
+  [[nodiscard]] core::Result<core::YamlNode> write() const override;
+  core::Result<void> read(const core::YamlNode& state) override;
+  core::Result<void> readMissing() override;
+  [[nodiscard]] bool isSet(std::int32_t trigger) const override;
+
+  void clear() { recycled_.clear(); }
   // How many of an item the recycle shop holds.
-  [[nodiscard]] std::int32_t recycleCount(assets::ItemHandle item) const;
+  [[nodiscard]] std::int32_t count(assets::ItemHandle item) const;
   // handleItemLoss (script_common.c:1357): the recyclable items a lost battle took go to the
   // recycle shop.
   void recycleLost(const std::vector<game::inventory::Stack>& lost);
+  // tickItemMenuAmountBox: the recycle shop gives up what it sold.
+  void sold(assets::ItemHandle item, std::int32_t amount);
+
+private:
+  const ShopCounter* counter_ = nullptr;
+  std::map<std::string, std::int32_t, std::less<>> recycled_;
+};
+
+// The trades of the open visit through the bag: the stock, the prices and the purchases and sales.
+class ShopTrade {
+public:
+  explicit ShopTrade(ShopCounter* counter) : counter_(counter) {}
 
   // The open visit's stock: the story's stock triggers, or the recycle shop's items.
   [[nodiscard]] std::vector<game::inventory::ShopOffer> stock() const;
@@ -139,6 +157,24 @@ public:
   core::Result<std::int32_t> sell(GameSession& session, assets::ItemHandle item,
                                   std::int32_t amount);
 
+private:
+  [[nodiscard]] const game::inventory::StockTriggers& triggers() const;
+  [[nodiscard]] game::inventory::Inventory& bag() const;
+
+  ShopCounter* counter_ = nullptr;
+};
+
+// What the shopkeepers say: their MAPHEAD lines (getShopkeeperLine) and data/shops' keepers, read
+// on the first visit.
+class ShopKeeperTalk {
+public:
+  ShopKeeperTalk(const ShopCounter* counter, const assets::VirtualFileSystem* files,
+                 std::shared_ptr<MapHeadLineCache> cache)
+      : counter_(counter), files_(files), lines_(files, std::move(cache)) {}
+
+  core::Result<void> load();
+  // The MAPHEAD section of a visit's keeper.
+  [[nodiscard]] std::int32_t linesSection(const ShopVisit& visit) const;
   // The text key of a line of the open visit's keeper (getShopkeeperLine); empty when MAPHEAD's
   // listing does not have it.
   [[nodiscard]] std::string lineKey(std::int32_t line) const;
@@ -147,24 +183,65 @@ public:
   [[nodiscard]] std::string keeperLineKey(const ShopVisit& visit, std::int32_t line);
 
 private:
-  class StockPort;
-  class RecyclePort;
-  class Serializer;
+  const ShopCounter* counter_ = nullptr;
+  const assets::VirtualFileSystem* files_ = nullptr;
+  std::vector<std::string> keepers_;
+  MapHeadLineKeys lines_;
+};
 
-  [[nodiscard]] std::int32_t linesSection(const ShopVisit& visit) const;
-  core::Result<void> loadLines();
+// The shop the story opens (script_interp.c: CALL_ROUTINE 8 -> script_common.c: openShop): it
+// holds the open visit until the game's shop screen closes it, and trades through the bag with the
+// story's stock triggers (trade). The story waits while a visit is open.
+class ShopCounter final : public SessionSystem {
+public:
+  explicit ShopCounter(ShopCounterDesc desc);
+
+  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
+  // Reads the shop section; a ruleset without one has no shops, and a visit then closes at once.
+  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
+  // The recycle shop's stock is saved; a save without it starts empty.
+  core::Result<void> addSaveSections(game::save::SaveSections& sections) override;
+  core::Result<void> startNewGame(GameSession& session) override;
+
+  void open(ShopVisit visit);
+  void close();
+  [[nodiscard]] const std::optional<ShopVisit>& visit() const { return visit_; }
+  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] const ShopCounterRules& rules() const;
+  // Whether the recycle shop opens instead (its trigger is set).
+  [[nodiscard]] bool recycles() const;
+  // Whether the open visit is the recycle shop's.
+  [[nodiscard]] bool recycling() const { return visit_ && visit_->recycle; }
+
+  template <class Self>
+  [[nodiscard]] auto& storyStock(this Self& self) {
+    return std::forward_like<Self&>(self.storyStock_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& recycleStock(this Self& self) {
+    return std::forward_like<Self&>(self.recycleStock_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& trade(this Self& self) {
+    return std::forward_like<Self&>(self.trade_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& talk(this Self& self) {
+    return std::forward_like<Self&>(self.talk_);
+  }
+
+private:
+  friend class RecycleStock;
+  friend class ShopTrade;
+  friend class ShopKeeperTalk;
 
   ShopCounterDesc desc_;
   std::optional<ShopCounterRules> rules_;
   std::optional<ShopVisit> visit_;
-  std::unique_ptr<StockPort> stockPort_;
-  std::unique_ptr<RecyclePort> recyclePort_;
-  std::unique_ptr<Serializer> serializer_;
-  // The recycle shop's stock, by item id (SCRIPT_STATE smth[6 + recycle id]).
-  std::map<std::string, std::int32_t, std::less<>> recycled_;
-  std::vector<std::string> keepers_;
-  // MAPHEAD's sections as jump tables of text keys, read on the first visit.
-  std::optional<std::map<std::int32_t, std::vector<std::string>>> lineTables_;
+  StoryStock storyStock_{desc_.story};
+  RecycleStock recycleStock_{this};
+  ShopTrade trade_{this};
+  ShopKeeperTalk talk_{this, desc_.files, desc_.lineCache};
 };
 
 } // namespace dwe::session

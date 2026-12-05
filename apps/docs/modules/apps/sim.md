@@ -6,7 +6,7 @@ Markdown and CSV with the distribution of each metric. Usage, options and how to
 
 | File | What it has |
 |---|---|
-| `scenario.hpp` | `Scenario` (`setup`, `run(seed)`, `tables`), `ScenarioRegistry`, `builtInScenarios()` and `ScenarioRegistration` |
+| `scenario.hpp` | `Scenario` (`setup`, `run(seed)`, `tables`), `ScenarioRegistry`, `builtInScenarios()` and one `ScenarioInfo` function per scenario |
 | `runner.hpp` | `runScenario`: the runs split across threads, in order and with their seed (`seedOfRun`, SplitMix64) |
 | `report.hpp` | `summarize`, `percentileOf` and the report in Markdown and CSV |
 | `sim_options.hpp` | The command line, the `--set` overrides (`parseValueOverride`, `applyOverrides`) |

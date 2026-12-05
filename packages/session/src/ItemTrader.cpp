@@ -222,9 +222,7 @@ std::int32_t makeTrades(const ItemTraderRules& rules, std::size_t table, std::si
   return made;
 }
 
-ItemTrader::ItemTrader(ItemTraderDesc desc) : desc_(desc) {}
-
-ItemTrader::~ItemTrader() = default;
+ItemTrader::ItemTrader(ItemTraderDesc desc) : desc_(std::move(desc)) {}
 
 ruleset::SectionChecks ItemTrader::sectionChecks() const {
   return {{std::string{ItemTraderSection}, checkItemTraderSection}};
@@ -246,7 +244,7 @@ core::Result<void> ItemTrader::readRules(const ruleset::Ruleset& rules) {
 
 core::Result<void> ItemTrader::startNewGame(GameSession& /*session*/) {
   visit_.reset();
-  offeredRow_.reset();
+  deal_.withdraw();
   return {};
 }
 
@@ -281,14 +279,8 @@ bool ItemTrader::open(ItemTraderVisit visit) {
       !set) {
     core::logWarning("[port:trader] openMojyamonShop: {}", set.error().message);
   }
-  if (!lineTables_ && desc_.files != nullptr) {
-    if (auto tables = readMapHeadLineTables(*desc_.files); tables) {
-      lineTables_ = std::move(*tables);
-    } else {
-      core::logWarning("[port:trader] resolveMapHeadEntry: {}", tables.error().message);
-    }
-  }
-  offeredRow_.reset();
+  lines_.load("trader");
+  deal_.withdraw();
   visit_ = std::move(visit);
   core::logDebug("[port:trader] openMojyamonShop (shop/script_menu.c:1051): state 0, table {}, "
                  "trader '{}'",
@@ -298,7 +290,7 @@ bool ItemTrader::open(ItemTraderVisit visit) {
 
 void ItemTrader::close() {
   visit_.reset();
-  offeredRow_.reset();
+  deal_.withdraw();
 }
 
 std::vector<TradeRow> ItemTrader::rows() const {
@@ -308,16 +300,21 @@ std::vector<TradeRow> ItemTrader::rows() const {
   return tradeRows(*rules_, table_, desc_.inventory->inventory(), items(), desc_.story->state());
 }
 
-bool ItemTrader::offer(std::size_t row) {
-  const std::vector<TradeRow> shown = rows();
+std::string ItemTrader::lineKey(std::int32_t line) const {
+  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
+}
+
+bool ItemTraderDeal::offer(std::size_t row) {
+  const std::vector<TradeRow> shown = trader_->rows();
   if (row >= shown.size() || !shown[row].owned) {
     return false;
   }
   // tickMojyaTradeMenu: writePStat(249, item & 0x7f), for the "you'll really give me" line.
-  const std::int32_t index = items().at(shown[row].give).index;
-  if (index >= 0 && index < rules_->noItem) {
-    if (auto set = desc_.story->state().setVariable(
-            static_cast<std::int32_t>(rules_->tableVariable), static_cast<std::uint8_t>(index));
+  const ItemTraderRules& rules = trader_->rules();
+  const std::int32_t index = trader_->items().at(shown[row].give).index;
+  if (index >= 0 && index < rules.noItem) {
+    if (auto set = trader_->desc().story->state().setVariable(
+            static_cast<std::int32_t>(rules.tableVariable), static_cast<std::uint8_t>(index));
         !set) {
       core::logWarning("[port:trader] tickMojyaTradeMenu: {}", set.error().message);
     }
@@ -326,57 +323,51 @@ bool ItemTrader::offer(std::size_t row) {
   return true;
 }
 
-std::optional<assets::ItemHandle> ItemTrader::offered() const {
-  const std::vector<TradeRow> shown = rows();
+std::optional<assets::ItemHandle> ItemTraderDeal::offered() const {
+  const std::vector<TradeRow> shown = trader_->rows();
   if (!offeredRow_ || *offeredRow_ >= shown.size()) {
     return std::nullopt;
   }
   return shown[*offeredRow_].give;
 }
 
-TradeOutcome ItemTrader::trade() {
+TradeOutcome ItemTraderDeal::trade() {
   DWE_ASSERT(offeredRow_.has_value());
-  const TradeOutcome outcome = makeTrade(
-      *rules_, table_, *offeredRow_, desc_.inventory->inventory(), items(), desc_.story->state());
+  const ItemTraderDesc& desc = trader_->desc();
+  const TradeOutcome outcome =
+      makeTrade(trader_->rules(), trader_->table(), *offeredRow_, desc.inventory->inventory(),
+                trader_->items(), desc.story->state());
   core::logDebug("[port:trader] openMojyamonShop (shop/script_menu.c:1088): state 5, row {}, {}",
                  *offeredRow_, outcome == TradeOutcome::Traded ? "traded" : "bag full");
   return outcome;
 }
 
-std::int32_t ItemTrader::tradeLimit() const {
-  if (!rules_ || !visit_ || !offeredRow_) {
+std::int32_t ItemTraderDeal::tradeLimit() const {
+  if (!trader_->available() || !trader_->visit() || !offeredRow_) {
     return 0;
   }
-  return session::tradeLimit(*rules_, table_, *offeredRow_, desc_.inventory->inventory(), items(),
-                             desc_.story->state());
+  const ItemTraderDesc& desc = trader_->desc();
+  return session::tradeLimit(trader_->rules(), trader_->table(), *offeredRow_,
+                             desc.inventory->inventory(), trader_->items(), desc.story->state());
 }
 
-std::int32_t ItemTrader::tradeMany(std::int32_t count) {
-  if (!rules_ || !visit_ || !offeredRow_) {
+std::int32_t ItemTraderDeal::tradeMany(std::int32_t count) {
+  if (!trader_->available() || !trader_->visit() || !offeredRow_) {
     return 0;
   }
-  const std::int32_t made = makeTrades(*rules_, table_, *offeredRow_, count,
-                                       desc_.inventory->inventory(), items(), desc_.story->state());
+  const ItemTraderDesc& desc = trader_->desc();
+  const std::int32_t made =
+      makeTrades(trader_->rules(), trader_->table(), *offeredRow_, count,
+                 desc.inventory->inventory(), trader_->items(), desc.story->state());
   core::logDebug("[port:trader] bulk trade: row {}, {} of {} asked made", *offeredRow_, made,
                  count);
   return made;
 }
 
-bool ItemTrader::choiceCancellable() const {
-  return rules_ && desc_.story != nullptr &&
-         !triggerSet(desc_.story->state(), rules_->choiceLockTrigger);
-}
-
-std::string ItemTrader::lineKey(std::int32_t line) const {
-  if (!lineTables_ || !rules_) {
-    return {};
-  }
-  const auto table = lineTables_->find(rules_->linesSection);
-  const auto at = static_cast<std::size_t>(line);
-  if (table == lineTables_->end() || line < 0 || at >= table->second.size()) {
-    return {};
-  }
-  return table->second[at];
+bool ItemTraderDeal::choiceCancellable() const {
+  const ItemTraderDesc& desc = trader_->desc();
+  return trader_->available() && desc.story != nullptr &&
+         !triggerSet(desc.story->state(), trader_->rules().choiceLockTrigger);
 }
 
 } // namespace dwe::session

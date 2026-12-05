@@ -68,7 +68,7 @@ void actInMenu(VersusFlowState& s, const Press& press) {
 }
 
 void actInSetup(VersusFlowState& s, const Press& press, bool across) {
-  const auto* rules = s.desc.battles != nullptr ? &s.desc.battles->rules() : nullptr;
+  const auto* rules = s.desc.battles != nullptr ? &s.desc.battles->tables().rules() : nullptr;
   const auto choices = rules != nullptr && rules->versus
                            ? static_cast<std::int32_t>(rules->versus->series.size())
                            : 1;

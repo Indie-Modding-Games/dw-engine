@@ -150,7 +150,7 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
   }
   const FieldFeature& scene = *s.desc.scene;
   const game::field::Field& field = scene.field();
-  const game::battle::BattleRules& rules = s.desc.battle->rules();
+  const game::battle::BattleRules& rules = s.desc.battle->tables().rules();
   const bool concave = std::ranges::contains(rules.joining.concaveMaps, field.terrain().mapId());
   const assets::CollisionCell player =
       assets::collisionCellAt(field.actors().host().state().position);
@@ -176,7 +176,7 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
     return joined;
   }
   const assets::DigimonRow* partnerRow =
-      s.desc.species->find(s.desc.session->partnerView().species);
+      s.desc.species->find(s.desc.session->care().partnerView().species);
   std::vector<std::string> carried;
   if (s.desc.inventory != nullptr) {
     for (const std::optional<game::inventory::Stack>& stack :
@@ -216,7 +216,7 @@ float walkSpeed(const BattleScreenState& s, std::int32_t npc) {
       return speed;
     }
   }
-  return static_cast<float>(s.desc.battle->rules().timing.walkSpeed *
+  return static_cast<float>(s.desc.battle->tables().rules().timing.walkSpeed *
                             game::battle::FramesPerSecond);
 }
 
@@ -439,8 +439,8 @@ void endExit(BattleScreenState& s) {
     }
   }
   s.fight.figures.clear();
-  if (session::SessionMusic* music = s.desc.session->music(); music != nullptr) {
-    music->leaveBattle(std::exchange(s.fight.won, false));
+  if (session::SessionMusic* music = s.desc.session->audio().music(); music != nullptr) {
+    music->battle().leave(std::exchange(s.fight.won, false));
   }
 }
 

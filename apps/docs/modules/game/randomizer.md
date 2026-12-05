@@ -14,12 +14,12 @@ offer it.
 
 | Option | What changes | Where |
 | --- | --- | --- |
-| Evolutions | Each natural evolution gives a random form of the target's stage | `Evolution::mapNaturalTargets`, `EvolutionAdapter::mapEvolutions` |
+| Evolutions | Each natural evolution gives a random form of the target's stage | `Evolution::mapNaturalTargets`, `EvolutionCatalog::mapEvolutions` |
 | Technique learning | Original, 25, 50, 75 or 100 % for every technique the partner saw and can learn | `BattleSetup::learnChance`, `learnedMoves` in `aftermath.cpp` |
 | Starter | The first partner is a random Rookie | `GameSession::startNewGame` |
 | Wild enemies | Each listed wild enemy is a random species of its stage | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |
 | Field items | Items lying on the ground or in chests | `FieldItemsAdapter::spawnItem`, `spawnChest` |
-| Drops | Each species drops one random item instead of its table's | `BattleAdapter::randomizeDrops` |
+| Drops | Each species drops one random item instead of its table's | `randomizeDrops` in `BattleAdapter.cpp` |
 
 The presets are **Off** (everything off) and **Chaos** (every option on and a 100% learning chance: every technique
 seen in battle is learned). On a preset the screen's description line says what the run has now: Chaos lists

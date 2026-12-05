@@ -43,10 +43,10 @@ TEST_CASE(
   const auto& mood = session->partner().state().mood;
   const PraiseOrScold beforeScold{
       .scolded = true, .disciplineBefore = mood.discipline, .happinessBefore = mood.happiness};
-  session->scold();
+  session->care().scold();
   const PraiseOrScold beforePraise{
       .scolded = false, .disciplineBefore = mood.discipline, .happinessBefore = mood.happiness};
-  session->praise();
+  session->care().praise();
   REQUIRE(seen.size() == 2);
   CHECK(seen[0].scolded == beforeScold.scolded);
   CHECK(seen[0].disciplineBefore == beforeScold.disciplineBefore);
@@ -59,9 +59,9 @@ TEST_CASE(
 TEST_CASE("a tamer level chance of 100 always gives the level, within the tamer section's limits") {
   const TestPacks packs;
   auto session = newGameWith(packs, {});
-  const auto start = session->tamer().level;
-  session->addTamerLevel(100, 1);
-  CHECK(session->tamer().level == start + 1);
-  session->addTamerLevel(0, 1);
-  CHECK(session->tamer().level == start + 1);
+  const auto start = session->progress().tamer().level;
+  session->progress().addTamerLevel(100, 1);
+  CHECK(session->progress().tamer().level == start + 1);
+  session->progress().addTamerLevel(0, 1);
+  CHECK(session->progress().tamer().level == start + 1);
 }

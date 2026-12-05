@@ -28,7 +28,9 @@ public:
   // Counts a tick of play time (GameSession::countPlayTime, clock.c: tickPlaytime): the app calls
   // it on every tick of a played game but the paused ones and those of a movie, menus, battles and
   // scenes included.
-  void countPlayTime(double seconds) { parts_.core.game.session->countPlayTime(seconds); }
+  void countPlayTime(double seconds) {
+    parts_.core.game.session->progress().countPlayTime(seconds);
+  }
   // How much the map change's or the sleep's fade takes away from the screen, from 0 to 1.
   [[nodiscard]] float fadeLevel() const { return playing::fadeLevel(parts_); }
   // How much white the story's fade to white adds to the screen, from 0 to 1.
@@ -47,7 +49,7 @@ public:
   }
   // Saves the game to a slot (AppFlow, for a new game's slot).
   [[nodiscard]] core::Result<void> saveTo(game::save::SlotId slot) const {
-    return parts_.core.game.session->save(slot);
+    return parts_.core.game.session->saves().save(slot);
   }
   // The game's session: co-op tells it the world's clock (coop_training.hpp).
   [[nodiscard]] session::GameSession& gameSession() { return *parts_.core.game.session; }

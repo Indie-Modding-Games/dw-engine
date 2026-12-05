@@ -70,7 +70,8 @@ std::string failureKey(LinkFailure failure) {
 
 void takeEvents(VersusFlowState& s, const game::battle::BattleEvents& events) {
   const session::BattleAdapter& battles = *s.desc.battles;
-  const screens::NameKeys names{battles.digimonTable(), nullptr, &battles.catalog()};
+  const screens::NameKeys names{battles.tables().species().table(), nullptr,
+                                &battles.tables().catalog()};
   const auto& host = s.series->link().lineup(Side::Host);
   const auto& guest = s.series->link().lineup(Side::Guest);
   const auto round = static_cast<std::size_t>(s.series->link().series().round());

@@ -88,7 +88,7 @@ void EndingScene::show() {
 }
 
 void EndingScene::playSounds() {
-  game::story::SoundPort* port = session_ != nullptr ? session_->sound() : nullptr;
+  game::story::SoundPort* port = session_ != nullptr ? session_->audio().sound() : nullptr;
   for (const EndingSound& sound : effects_.takeSounds()) {
     if (port == nullptr) {
       continue;

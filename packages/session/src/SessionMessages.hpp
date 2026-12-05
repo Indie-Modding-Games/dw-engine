@@ -14,6 +14,7 @@ inline constexpr std::string_view NewGameSectionText = "the new_game section";
 inline constexpr std::string_view TamerSectionText = "the tamer section";
 inline constexpr std::string_view StatsText = "stats";
 inline constexpr std::string_view NegativeValue = "{} cannot be negative";
+inline constexpr std::string_view NotPositive = "{} must be more than zero";
 inline constexpr std::string_view InFile = "{}: {}";
 inline constexpr std::string_view LevelLimitsReversed = "level_min ({}) is above level_max ({})";
 inline constexpr std::string_view StartLevelOutside =

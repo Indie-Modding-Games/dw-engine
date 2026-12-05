@@ -75,14 +75,14 @@ bool takesText(const PlayParts& parts) {
 
 bool walksByPointer(const PlayParts& parts) {
   const game::field::Field& field = parts.core.scene->field();
-  const auto& story = parts.core.game.systems.story;
+  const auto& story = parts.core.game.systems.world.story;
   return parts.flags.fieldWalks && !parts.scenes.battleScreen.active() &&
          field.actors().timing().playerFree() && !field.transition().mapChangePending() &&
          (story == nullptr || !parts.story.storyTextbox || !story->dialogue().view().open);
 }
 
 bool storyBusy(const PlayParts& parts) {
-  const session::StoryAdapter* story = parts.core.game.systems.story;
+  const session::StoryAdapter* story = parts.core.game.systems.world.story;
   return story != nullptr && story->scriptRunning();
 }
 
@@ -212,7 +212,7 @@ std::string_view busyWith(const PlayParts& parts) {
   if (field.transition().mapChangePending() || field.transition().fadeLevel() > 0.0F) {
     return "map_change";
   }
-  const session::StoryAdapter* story = parts.core.game.systems.story;
+  const session::StoryAdapter* story = parts.core.game.systems.world.story;
   if (field.stage().holds().heldByScript() || (story != nullptr && story->scriptRunning())) {
     return "script";
   }
@@ -225,7 +225,7 @@ bool fadeProtected(const PlayParts& parts) {
 
 std::string_view menuShutBy(const PlayParts& parts) {
   const game::field::Field& field = parts.core.scene->field();
-  const auto& story = parts.core.game.systems.story;
+  const auto& story = parts.core.game.systems.world.story;
   const std::string_view shutBy = playerMenuShutBy({
       .playerWalks = field.actors().timing().playerFree(),
       .scriptRuns =

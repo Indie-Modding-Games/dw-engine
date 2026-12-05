@@ -6,6 +6,7 @@
 #include <PartnerSpecies.hpp>
 #include <PartnerState.hpp>
 #include <SaveStorage.hpp>
+#include <SessionActivities.hpp>
 #include <StandInBasePacks.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -82,22 +83,35 @@ inline std::shared_ptr<const game::partner::SpeciesTable> madeUpTable() {
   return std::make_shared<const game::partner::SpeciesTable>(std::move(table));
 }
 
-// A session on the test packs with the made-up species, saving to `storage`, its game started.
-inline std::unique_ptr<GameSession>
-newGame(const TestPacks& packs, game::save::SaveStorage* storage, std::uint64_t seed = 7) {
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .species = madeUpTable(),
-                                      .seed = seed,
-                                      .storage = storage,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return SaveDate; },
-                                      .systems = {}});
+// A test session's description: the original ruleset, seed 7, saves dated SaveDate, no species
+// table, no storage and no system.
+inline SessionDesc testSessionDesc(const assets::VirtualFileSystem& files) {
+  SessionDesc desc;
+  desc.files = &files;
+  desc.rulesetId = "original";
+  desc.seed = 7;
+  desc.gameVersion = "test";
+  desc.wallClock = [] { return SaveDate; };
+  return desc;
+}
+
+// The session `desc` describes, its game started.
+inline std::unique_ptr<GameSession> startedSession(SessionDesc desc) {
+  auto session = GameSession::create(std::move(desc));
   REQUIRE_MESSAGE(session.has_value(), errorOf(session));
   auto started = (*session)->startNewGame();
   REQUIRE_MESSAGE(started.has_value(), errorOf(started));
   return std::move(*session);
+}
+
+// A session on the test packs with the made-up species, saving to `storage`, its game started.
+inline std::unique_ptr<GameSession>
+newGame(const TestPacks& packs, game::save::SaveStorage* storage, std::uint64_t seed = 7) {
+  SessionDesc desc = testSessionDesc(packs.files());
+  desc.species = madeUpTable();
+  desc.seed = seed;
+  desc.storage = storage;
+  return startedSession(std::move(desc));
 }
 
 // A tamer that answers every need as soon as it shows, at the end of each tick: feeds, takes it to
@@ -111,17 +125,17 @@ inline void careFor(GameSession& session, double realSeconds, double tick = Care
     session.tick(tick);
     const game::partner::Conditions& conditions = session.partner().state().conditions;
     if (conditions.has(game::partner::Condition::Hungry)) {
-      session.feed(meal);
+      session.care().feed(meal);
     }
     if (conditions.has(game::partner::Condition::NeedsToilet)) {
-      session.useToilet();
+      session.care().useToilet();
     }
     if (conditions.has(game::partner::Condition::Sick) ||
         conditions.has(game::partner::Condition::Injured)) {
-      session.cure({.injuryPercent = 100, .sicknessPercent = 100});
+      session.care().cure({.injuryPercent = 100, .sicknessPercent = 100});
     }
     if (session.partner().canSleep()) {
-      CHECK(session.sleep({}).has_value());
+      CHECK(session.activities().sleep({}).has_value());
     }
   }
 }

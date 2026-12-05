@@ -171,13 +171,13 @@ TEST_CASE("routine 261 tells a story patch whether a story improvement is on") {
   // On until the options turn it off.
   constexpr auto Zone = static_cast<std::int32_t>(AngemonZone);
   CHECK(ask(Zone) == 1);
-  scenes.improvementsOff.insert(StoryImprovement::AngemonZone);
+  scenes.setup.improvementsOff.insert(StoryImprovement::AngemonZone);
   CHECK(ask(Zone) == 0);
-  scenes.improvementsOff.erase(StoryImprovement::AngemonZone);
+  scenes.setup.improvementsOff.erase(StoryImprovement::AngemonZone);
   CHECK(ask(Zone) == 1);
   constexpr auto Whamon = static_cast<std::int32_t>(WhamonInWater);
   CHECK(ask(Whamon) == 1);
-  scenes.improvementsOff.insert(StoryImprovement::WhamonInWater);
+  scenes.setup.improvementsOff.insert(StoryImprovement::WhamonInWater);
   CHECK(ask(Whamon) == 0);
   CHECK(ask(Zone) == 1);
   // An improvement the engine does not know is off.

@@ -29,7 +29,7 @@ void startLetters(VersusArenaState& s, std::optional<std::size_t> winner) {
     // VS__deinitializeCombat: a draw stops the song and shows the drawn letters.
     s.show.drawLetters.emplace(game::tournament::MatchEnding::Drawn, s.fight.cameraRolls);
     if (s.world.music) {
-      s.world.music->stopSong();
+      s.world.music->jukebox().stopSong();
     }
     core::logInfo("versus: the battle is drawn: its letters");
     return;

@@ -48,7 +48,7 @@ public:
     systems.push_back(std::move(adapter));
     systems.push_back(std::move(scenes));
     startGame(files, std::move(species), std::move(systems));
-    story_->setMapChangeTarget(app_.mapChangeTarget());
+    story_->field().setMapChangeTarget(app_.mapChangeTarget());
     // The game's first frame: the scenes see the new game's residents before any event.
     runFor(1);
     app_.clearLog();
@@ -92,7 +92,8 @@ public:
 
   // The story lock of the ruleset this game plays, at another stage.
   [[nodiscard]] dwe::session::StoryLock lockAt(std::string_view stage) const {
-    const dwe::ruleset::Section* section = session_->rules().current().section("story_lock");
+    const dwe::ruleset::Section* section =
+        session_->rules().store().current().section("story_lock");
     REQUIRE(section != nullptr);
     auto rules = dwe::session::readStoryLockRules(*section);
     REQUIRE(rules.has_value());
@@ -103,20 +104,11 @@ private:
   void startGame(const dwe::assets::VirtualFileSystem& files,
                  std::shared_ptr<const dwe::game::partner::SpeciesTable> species,
                  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems) {
-    auto session = dwe::session::GameSession::create(
-        {.files = &files,
-         .rulesetId = "original",
-         .rules = std::nullopt,
-         .species = std::move(species),
-         .seed = 7,
-         .storage = &storage_,
-         .gameVersion = "test",
-         .wallClock = [] { return dwe::session::testing::SaveDate; },
-         .systems = std::move(systems)});
-    REQUIRE_MESSAGE(session.has_value(), dwe::session::testing::errorOf(session));
-    session_ = std::move(*session);
-    auto started = session_->startNewGame();
-    REQUIRE_MESSAGE(started.has_value(), dwe::session::testing::errorOf(started));
+    dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(files);
+    desc.species = std::move(species);
+    desc.storage = &storage_;
+    desc.systems = std::move(systems);
+    session_ = dwe::session::testing::startedSession(std::move(desc));
     REQUIRE(story_->runner() != nullptr);
   }
 

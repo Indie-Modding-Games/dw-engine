@@ -163,28 +163,28 @@ void setUpBodies(BattleScreenState& s) {
 }
 
 void useSounds(BattleScreenState& s, const std::vector<game::battle::Combatant>& introEnemies) {
-  s.desc.session->startBattleSounds();
+  s.desc.session->audio().startBattleSounds();
   // btl.c: loadBattleData loads each enemy's species bank into slot 4 + its place.
   std::vector<std::string> enemySpecies;
   for (const game::battle::Combatant& enemy : introEnemies) {
     enemySpecies.push_back(enemy.species);
   }
-  s.desc.session->useEnemySounds(enemySpecies);
+  s.desc.session->audio().useEnemySounds(enemySpecies);
   // A co-op battle: each ally sounds as its own species, and in a visitor's battle the fighting
   // partner as the visitor's (an engine addition, apps/docs/architecture/coop-combat.md §4).
   std::vector<std::string> allySpecies;
   for (const game::battle::AllyState& ally : s.fight.battle->state().allies) {
     allySpecies.push_back(s.fight.battle->state().fighters.at(ally.id).combatant.species);
   }
-  s.desc.session->useAllySounds(allySpecies);
+  s.desc.session->audio().useAllySounds(allySpecies);
   if (s.coop.visiting) {
-    s.desc.session->keepPartnerSounds(s.fight.battle->state().partner().combatant.species);
+    s.desc.session->audio().keepPartnerSounds(s.fight.battle->state().partner().combatant.species);
   }
 }
 
 void setUpEffects(BattleScreenState& s) {
   if (s.desc.files != nullptr) {
-    if (game::story::SoundPort* sound = s.desc.session->sound(); sound != nullptr) {
+    if (game::story::SoundPort* sound = s.desc.session->audio().sound(); sound != nullptr) {
       s.fight.effects.emplace(*s.desc.files, *sound);
     } else {
       s.fight.effects.emplace(*s.desc.files);
@@ -280,8 +280,9 @@ core::Result<void> start(BattleScreenState& s, session::BattleRequest request,
   s.leave.onScreenAtStart = s.coop.duelRival ? std::vector<std::int32_t>{} : npcsOnScreen(s);
   takeFigures(s);
   showFighters(s, 0.0);
-  if (session::SessionMusic* sessionMusic = s.desc.session->music(); sessionMusic != nullptr) {
-    sessionMusic->startBattle(music);
+  if (session::SessionMusic* sessionMusic = s.desc.session->audio().music();
+      sessionMusic != nullptr) {
+    sessionMusic->battle().start(music);
   }
   core::logInfo("{}", core::formatMessage(messages::BattleStarted, enemies, map));
   openIntro(s, std::move(introEnemies));

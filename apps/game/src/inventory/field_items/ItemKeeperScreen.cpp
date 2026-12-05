@@ -58,7 +58,7 @@ void ItemKeeperScreen::update() {
     visit_.phase = ItemKeeperPhase::Ask;
     desc_.ui->show(ItemKeeperDocument, true);
     core::logDebug("[port:keeper] tickItemKeeper (shop/script_menu.c:892): state 0, {} kept",
-                   desc_.keeper->keptRows().size());
+                   desc_.keeper->store().keptRows().size());
   }
   if (visit_.phase != ItemKeeperPhase::Closed) {
     screens::publish(*desc_.ui, itemKeeperSettings(*desc_.keeper, species_, visit_), Revision);
@@ -186,12 +186,12 @@ void ItemKeeperScreen::moveRow(KeeperAmount amount) {
   session::ItemKeeper& keeper = *desc_.keeper;
   const std::optional<KeeperRow> row =
       keeperRowAt(*desc_.keeper, visit_.side, visit_.list(visit_.side).index());
-  if (!row || !keeper.move(visit_.side, *row, amount)) {
+  if (!row || !keeper.store().move(visit_.side, *row, amount)) {
     return;
   }
   // keeperScrollLeftToItem and keeperScrollRightToItem: both windows show the item moved.
-  const std::vector<KeeperRow> kept = keeper.keptRows();
-  const std::vector<std::optional<KeeperRow>> bag = keeper.bagRows();
+  const std::vector<KeeperRow> kept = keeper.store().keptRows();
+  const std::vector<std::optional<KeeperRow>> bag = keeper.store().bagRows();
   visit_.kept.scrollTo(indexOf(kept, row->item), static_cast<std::int32_t>(kept.size()), true);
   visit_.bag.scrollTo(indexOf(bag, row->item), static_cast<std::int32_t>(bag.size()), false);
 }

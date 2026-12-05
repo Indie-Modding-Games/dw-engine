@@ -75,17 +75,18 @@ void TradeScreen::act(std::string_view action) {
       visit_.choice = (visit_.choice + (action == "up" ? ChoiceCount - 1 : 1)) % ChoiceCount;
     } else if (action == "confirm" && visit_.choice == Yes && visit_.count > 1) {
       // The bulk trade: that many state 5s at once; the first the bag refuses ends them.
-      visit_.phase =
-          desc_.trader->tradeMany(visit_.count) > 0 ? TradePhase::Thanks : TradePhase::BagFull;
+      visit_.phase = desc_.trader->deal().tradeMany(visit_.count) > 0 ? TradePhase::Thanks
+                                                                      : TradePhase::BagFull;
     } else if (action == "confirm" && visit_.choice == Yes) {
       // State 5: the trade; the menu closes.
-      visit_.phase = desc_.trader->trade() == session::TradeOutcome::Traded ? TradePhase::Thanks
-                                                                            : TradePhase::BagFull;
+      visit_.phase = desc_.trader->deal().trade() == session::TradeOutcome::Traded
+                         ? TradePhase::Thanks
+                         : TradePhase::BagFull;
     } else if (action == "confirm") {
       visit_.phase = TradePhase::Farewell;
     } else if (action == "cancel") {
       // tickSelectionDialogue: cancel answers the last choice, no, unless trigger 0x31 is set.
-      if (desc_.trader->choiceCancellable()) {
+      if (desc_.trader->deal().choiceCancellable()) {
         visit_.phase = TradePhase::Farewell;
       } else {
         refuse();
@@ -116,10 +117,10 @@ void TradeScreen::actInList(std::string_view action) {
   } else if (action == "confirm") {
     // tickMojyaTradeMenu: an item the bag holds goes on to the question; one it does not hold
     // only sounds (playSound(0, 0xb)).
-    if (desc_.trader->offer(static_cast<std::size_t>(visit_.cursor.row))) {
+    if (desc_.trader->deal().offer(static_cast<std::size_t>(visit_.cursor.row))) {
       visit_.count = 1;
       // The bulk trade: an item the bag could trade more than once asks how many first.
-      if (const std::int32_t limit = bulk_ ? desc_.trader->tradeLimit() : 0; limit > 1) {
+      if (const std::int32_t limit = bulk_ ? desc_.trader->deal().tradeLimit() : 0; limit > 1) {
         visit_.amount.reset(limit);
         visit_.phase = TradePhase::Amount;
         return;

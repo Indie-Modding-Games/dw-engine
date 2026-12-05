@@ -206,9 +206,9 @@ bool PlayController::quickSave() {
     return false;
   }
   session::GameSession& session = *parts_.core.game.session;
-  const std::optional<game::save::SlotId> home = session.homeSlot();
+  const std::optional<game::save::SlotId> home = session.saves().homeSlot();
   std::vector<game::save::SlotInfo> listed;
-  if (const game::save::SaveSlots* slots = session.slots(); slots != nullptr) {
+  if (const game::save::SaveSlots* slots = session.saves().slots(); slots != nullptr) {
     listed = slots->list();
   } else {
     // A session with no save storage (a run that must not write, --saves-less autotests): the
@@ -224,7 +224,7 @@ bool PlayController::quickSave() {
     showLockNotice("save.slots.full");
     return false;
   }
-  if (auto saved = session.save(*slot); !saved) {
+  if (auto saved = session.saves().save(*slot); !saved) {
     core::logError("play session: the quick save failed: {}", saved.error().message);
     showLockNotice("save.failed");
     return false;

@@ -56,7 +56,7 @@ screens::ScreenSettings tradeSettings(const TradeView& view, const TradeVisit& v
   const screens::NameKeys names{view.species, &trader.items(), nullptr};
   const std::int32_t line = lineOf(lines, visit.phase);
   const std::string& speaker = trader.visit() ? trader.visit()->traderSpecies : std::string{};
-  const auto offered = trader.offered();
+  const auto offered = trader.deal().offered();
   screens::ScreenSettings out{
       {.name = "trade.phase", .value = std::string{tradePhaseName(visit.phase)}},
       // showMapheadSelection(..., 0xfd, ...): the yes-or-no is the player's.

@@ -21,7 +21,7 @@ GymCourse::~GymCourse() {
 }
 
 core::Result<GymStart> GymCourse::prepare(std::string_view course) {
-  auto rules = game::gym::readGymRules(desc_->session->rules().current());
+  auto rules = game::gym::readGymRules(desc_->session->rules().store().current());
   if (!rules) {
     return std::unexpected{rules.error()};
   }

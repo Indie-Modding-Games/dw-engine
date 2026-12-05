@@ -59,7 +59,7 @@ const dwe::game::modes::GameMode* mode = catalog.defaultMode();   // folder, o e
   [configuración del aleatorizador](randomizer.md) (`ui/new_game_randomizer`).
 - **Guardado**: la sesión guarda el modo en la sección `mode` (`id`) y en el resumen de la cabecera (formato 4); una
   partida guardada antes de los modos no la tiene, y una guardada antes de las variantes tiene `original`: ambas se
-  cargan como `folder` (`currentModeId`, `session::ModeSave`). `GameSession::mode()` lo devuelve.
+  cargan como `folder` (`currentModeId`, `session::ModeSave`). `SessionRuleBook::mode()` lo devuelve.
 
 ## Pendiente
 

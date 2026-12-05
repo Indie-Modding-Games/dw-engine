@@ -11,7 +11,7 @@ No dibuja nada: depende de `core`, `assets` y `ruleset`. Los números salen de l
 
 ```cpp
 auto rules = dwe::game::shop_job::parseShopJobRules(*ruleset.section("shop_job"));
-dwe::ruleset::Random random{dwe::game::shop_job::lineupSeed(session.seed(), job)};
+dwe::ruleset::Random random{dwe::game::shop_job::lineupSeed(session.rules().seed(), job)};
 auto line = dwe::game::shop_job::makeLineup(*rules, random);   // 20 clientes, perfecta en [4000, 4300]
 dwe::game::shop_job::Haggle haggle{*rules, line.customers[0]};
 haggle.chance(5);                    // % de compra a precio normal, con lo que el jugador sabe

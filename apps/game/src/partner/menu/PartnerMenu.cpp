@@ -74,7 +74,7 @@ core::Result<void> PartnerMenu::useItem(std::string_view id) {
   if (!item) {
     return core::fail(core::formatMessage(messages::UnknownItem, id));
   }
-  auto used = desc_.inventory->use(*desc_.session, *item);
+  auto used = desc_.inventory->partnerUse().use(*desc_.session, *item);
   if (!used) {
     return std::unexpected{used.error()};
   }
@@ -99,13 +99,15 @@ void PartnerMenu::publishPlayer(bool withCity) const {
   if (!desc_.session->playing()) {
     return;
   }
-  desc_.ui->setSetting("player.name", desc_.session->names().tamer);
-  desc_.ui->setSetting("player.level", static_cast<double>(desc_.session->tamer().level));
+  desc_.ui->setSetting("player.name", desc_.session->progress().names().tamer);
+  desc_.ui->setSetting("player.level",
+                       static_cast<double>(desc_.session->progress().tamer().level));
   desc_.ui->setSetting("player.bits", static_cast<double>(desc_.inventory->inventory().money()));
-  const auto minutes = static_cast<std::int64_t>(desc_.session->playSeconds()) / 60;
+  const auto minutes = static_cast<std::int64_t>(desc_.session->progress().playSeconds()) / 60;
   desc_.ui->setSetting("player.seconds", static_cast<double>(minutes * 60));
   // game_menu.c: renderPlayerInfoView shows the player's raised count and the medals held.
-  desc_.ui->setSetting("player.raised", static_cast<double>(desc_.session->tamer().raised));
+  desc_.ui->setSetting("player.raised",
+                       static_cast<double>(desc_.session->progress().tamer().raised));
   if (desc_.cards != nullptr) {
     // renderCardsView and renderCardCount: the copies of each card, a held one with its icon.
     desc_.ui->setSetting("player.cards.copies", numberList(PlayerCardSlots, [&](std::int32_t card) {
@@ -114,19 +116,19 @@ void PartnerMenu::publishPlayer(bool withCity) const {
   }
   if (desc_.story != nullptr) {
     const session::StoryAdapter& story = *desc_.story;
-    desc_.ui->setSetting("player.medals", static_cast<double>(story.medalCount()));
+    desc_.ui->setSetting("player.medals", static_cast<double>(story.record().medalCount()));
     // renderMedalView: a held medal shows uncovered, with its name and lines.
     desc_.ui->setSetting("player.medals.held",
                          numberList(session::ChartedMedalCount, [&](std::int32_t medal) {
-                           return story.hasMedal(medal) ? 1 : 0;
+                           return story.record().hasMedal(medal) ? 1 : 0;
                          }));
     // renderPlayerInfoView: the item boxes' icons.
     desc_.ui->setSetting("player.items.held",
                          numberList(session::PlayerItemCount, [&](std::int32_t slot) {
-                           return story.hasPlayerItem(slot) ? 1 : 0;
+                           return story.record().hasPlayerItem(slot) ? 1 : 0;
                          }));
     std::string raised;
-    for (const auto index : desc_.story->raisedSpecies()) {
+    for (const auto index : desc_.story->record().raisedSpecies()) {
       if (!raised.empty())
         raised += ',';
       raised += std::to_string(index);
@@ -165,8 +167,8 @@ void PartnerMenu::toggleTechnique(const ui::UiValue& slot) {
       *number >= 16 || *number != static_cast<double>(static_cast<int>(*number))) {
     return;
   }
-  const auto result =
-      desc_.battle->toggleTechnique(*desc_.session, static_cast<session::MoveSlot>(*number));
+  const auto result = desc_.battle->moveBook().toggleTechnique(
+      *desc_.session, static_cast<session::MoveSlot>(*number));
   desc_.ui->setSetting("partner.technique.result",
                        std::string{result == session::TechniqueToggle::Full
                                        ? "partner_menu.tech.full"
@@ -222,9 +224,9 @@ void PartnerMenu::care(bool scold) {
     return;
   }
   if (scold) {
-    desc_.session->scold();
+    desc_.session->care().scold();
   } else {
-    desc_.session->praise();
+    desc_.session->care().praise();
   }
   desc_.ui->setSetting(CareResultSetting, std::string{scold ? ScoldedKey : PraisedKey});
   bag().publish();

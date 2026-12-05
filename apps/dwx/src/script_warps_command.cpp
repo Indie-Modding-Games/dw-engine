@@ -27,7 +27,7 @@
 #include <system_error>
 #include <utility>
 
-#include "StoryModules.hpp"
+#include "PackStoryModules.hpp"
 #include "dwx.hpp"
 #include "messages.hpp"
 

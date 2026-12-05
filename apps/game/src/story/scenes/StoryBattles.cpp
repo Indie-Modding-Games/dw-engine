@@ -60,7 +60,7 @@ void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
                           StoryTournament& tournament) {
   if (const auto outcome = std::exchange(ended_, std::nullopt); outcome && storyBattle_) {
     storyBattle_ = false;
-    scenes.battleFinished(storyOutcome(*outcome));
+    scenes.requests().battleFinished(storyOutcome(*outcome));
   } else if (outcome && tournament.matchRunning()) {
     tournament.matchOver(*outcome);
   } else if (outcome == game::battle::Outcome::Fled) {
@@ -68,7 +68,7 @@ void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
     scene.field().transition().releaseShade();
   }
   if (const auto handed = std::exchange(handedOutcome_, std::nullopt)) {
-    scenes.battleFinished(*handed);
+    scenes.requests().battleFinished(*handed);
   }
   if (std::exchange(runHandedHere_, false) && handedWaits_ && handedRequest_) {
     // The host could not run it: a solo battle here, as with no other player around.
@@ -78,7 +78,7 @@ void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
     startBattle(scenes, battle, species, scene, request);
     handOver_ = handOver;
   }
-  if (const auto request = scenes.takeBattleRequest()) {
+  if (const auto request = scenes.requests().takeBattleRequest()) {
     startBattle(scenes, battle, species, scene, *request);
   }
 }
@@ -90,7 +90,7 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
   if (holdBattles_) {
     core::logInfo("coop: no battle starts while a partner dies or waits to be reborn");
     publishOn(events_, StoryBattleHeld{});
-    scenes.battleFinished(game::story::BattleOutcome::Refused);
+    scenes.requests().battleFinished(game::story::BattleOutcome::Refused);
     return;
   }
   if (handOver_) {
@@ -111,7 +111,7 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
   }();
   if (!started) {
     core::logError("[port:battle] startBattle (tamer.c:832): {}", started.error().message);
-    scenes.battleFinished(game::story::BattleOutcome::NotStarted);
+    scenes.requests().battleFinished(game::story::BattleOutcome::NotStarted);
     return;
   }
   storyBattle_ = true;
@@ -120,7 +120,7 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
 void StoryBattles::handOver(session::StoryScenes& scenes, const std::vector<std::size_t>& npcs,
                             const game::story::ScriptedBattle& request) {
   if (npcs.empty()) {
-    scenes.battleFinished(game::story::BattleOutcome::NotStarted);
+    scenes.requests().battleFinished(game::story::BattleOutcome::NotStarted);
     return;
   }
   HandedBattle handed{

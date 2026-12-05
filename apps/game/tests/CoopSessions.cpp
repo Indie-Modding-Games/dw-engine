@@ -48,7 +48,7 @@ CoopSessions::CoopSessions() {
   guest_.lobby = std::make_unique<CoopScreen>(seats_.guestDesc(), *ui_, guest_.events);
   guest_.lobby->connection().player().setPlayerName("Ana");
   guest_.atHome = WindowlessGame::started(packs_, &guest_.home, 11);
-  const auto saved = guest_.atHome->session().save(GuestHomeSlot);
+  const auto saved = guest_.atHome->session().saves().save(GuestHomeSlot);
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
 }
 

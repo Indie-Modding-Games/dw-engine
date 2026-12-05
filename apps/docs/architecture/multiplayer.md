@@ -59,7 +59,7 @@ A study of `main` at `aa27246b2`. It is what forces changes before anything is p
 | Input | `input::InputState` is an object with state and queries by name. `game.cpp` builds a `field::FieldInput` each tick (`stick`, `run`, `moveTarget`, `cancelTarget`, `confirm`), which is already a flat value. Dialogs, menus, battle, items and minigames read `InputState` directly (`pressStory`, `pressBattle`, …). | `FieldInput` is the basis of `PlayerCommands`. The rest becomes commands (§4.2). |
 | Clock | Fixed tick of 1/60 s (`core::FixedStep`). The field gives "original frames" at 20 fps with a float accumulator; the story, one frame every 3 ticks; battle, its own `FixedStep` at 20 fps. | It works as is on the host. The client does not simulate the world, so it does not need the same clock. |
 | Determinism | The field positions are glm floats: they give the same result in one binary, but it is not guaranteed across machines. There are randoms outside `ruleset::Random` (`std::minstd_rand` in effects and the gym, `gestureRandom_`). Battle is deterministic: integers, `checksum()`, "same seed, same battle". | The world is **replicated**, not synchronized in lockstep. The battle checksum remains as a diagnostic tool. |
-| World state | `PlaySession`/`GameSession` own everything. `GameSession::saveFile()` gives a deterministic YAML `SaveFile` with about 30 sections, but it is only valid with the field free (`savesWait`/`busyWith`). Running scripts, the transient state of NPCs, battles and fades are not in the save. | The save serves for **joining at a safe point**, not for live replication. |
+| World state | `PlaySession`/`GameSession` own everything. `SessionSaves::saveFile()` gives a deterministic YAML `SaveFile` with about 30 sections, but it is only valid with the field free (`savesWait`/`busyWith`). Running scripts, the transient state of NPCs, battles and fades are not in the save. | The save serves for **joining at a safe point**, not for live replication. |
 | Battle | `FighterId` is the index in `fighters`: partner 0, enemies 1 to 3. The enemy AI and the hits target `PartnerId`. Sickness, the bag, thrown items and reviving belong only to fighter 0. | Today there is room for **a single partner** per battle. Two partners force the sides to be redone (§6, decision 3). |
 | Network | `net::PeerLink`/`RtcPeerLink` with two channels ("control" reliable and ordered, "inputs" without retransmission). `SignalClient` with 4-letter room codes over the signaling Worker. `ReliableChannel`, `WireWriter`/`WireReader`, the `Identity` handshake with `contentHash` and the message-type byte of the versus protocol. `Lockstep` is only for two sides. | Everything is reused except lockstep, which at most serves for battles. |
 | Pauses | Menus pause the simulation according to the local visibility of the interface (`PlaySession::tickSystems`, `paused()`, `screenStops()`). The Start pause freezes everything. Scripts freeze the player, partner, clock and camera (`holdForScript`, `scriptPauseGame`). | In co-op, opening a menu cannot stop the other player's world (§6, decision 5). |
@@ -390,7 +390,7 @@ broken host cannot write garbage into the guest's save. The first write of a co-
 beside it (`slot_NN.yaml.before_coop`), and every write keeps the previous one as the slot's usual backup
 (`.bak`). The written save carries a note (`coop_return` section: the host's name and the partner) that the game shows
 once its field shows after the load (`online.coop.came_home`, "Back from {name}'s world...") and the next save drops
-(`GameSession::takeUnreadSection`); as the guest's game ends the HUD says it too (`online.coop.went_home`).
+(`SessionSaves::takeUnreadSection`); as the guest's game ends the HUD says it too (`online.coop.went_home`).
 
 **Anti-dupe.** The host is the authority over every item that enters the guest's bag from the world (claims, §5.8;
 trades, §6.2): a refused claim gives nothing. A return replaces the slot's bag with the game's bag, it never adds to
@@ -554,7 +554,7 @@ applies a shared interaction to the world; the others' games ask, and are told t
 | The bag, bits, the partner and its care, menus, dialogs on screen, the camera | session systems | local | never sent (battles: §6.1) |
 | Poop piles the partners leave on the field | the host's `poop_piles`, every map's | shared: every game shows the host's piles of the map it stands on, a pile any partner leaves shows in every game on that map, and a pile is eaten or scooped up once (the host grants each scoop, so two players never take one pile; score, bag and achievements stay each player's own); what leaving or eating one does to the partner and its stats stays its player's own | `PoopPiles` from the host; a guest's pile left or eaten is a `PileAsk`, an eat answered by `PileAnswer` |
 
-The local facts come from the story rules (`StoryAdapter::playerOwnTrigger` and `playerOwnVariable`): a ruleset that
+The local facts come from the story rules (`StoryCoopShares::playerOwnTrigger` and `playerOwnVariable`): a ruleset that
 moves the freeze or the talk facing to another number moves them too.
 
 **How it works.** After every tick each game compares its story with what it last agreed with the session
@@ -668,7 +668,7 @@ guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a 
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
 from the Lua, a mod's patch included), the MAPHEAD case of
 `packages/formats/tests/ScriptWarpsTests.cpp`, the co-op case of
-`packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/story_adapter_tests.cpp`; the piles:
+`packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/story_adapter_events_tests.cpp`; the piles:
 `apps/game/tests/coop_poop_piles_tests.cpp` (a host and two guests over real links: piles left on either side, one
 pile eaten by two partners at once, a late joiner and a new map) and the shared piles case of
 `packages/game/partner/tests/toilet_tests.cpp`.

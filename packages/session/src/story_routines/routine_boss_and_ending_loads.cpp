@@ -44,16 +44,16 @@ std::optional<RoutineSpeciesBank> loadRoutineSpeciesBank(game::story::RoutineNum
 }
 
 void dropRoutineSoundsOnNewMap(StoryScenesContext& scenes, GameSession& session) {
-  if (!scenes.routineSoundsMap) {
+  if (!scenes.marks.routineSoundsMap) {
     return;
   }
-  const std::optional<FieldPlace> place = session.currentPlace();
-  if (place && place->map == *scenes.routineSoundsMap) {
+  const std::optional<FieldPlace> place = session.field().currentPlace();
+  if (place && place->map == *scenes.marks.routineSoundsMap) {
     return;
   }
   // map.c: loadMap puts the new map's bank in slot 8 again.
-  scenes.routineSoundsMap.reset();
-  session.useSceneSounds(std::nullopt);
+  scenes.marks.routineSoundsMap.reset();
+  session.audio().useSceneSounds(std::nullopt);
 }
 
 // Routines 51 and 52 (script_interp.c: call_routine 0x33 and 0x34): the final boss's files
@@ -69,11 +69,11 @@ core::Result<void> registerBossAndEndingLoadRoutines(StoryScenesContext& scenes)
                    "slot 8",
                    routine, bank.value_or(-1));
     if (scenes.session != nullptr) {
-      const std::optional<FieldPlace> place = scenes.session->currentPlace();
-      scenes.routineSoundsMap = place ? place->map : std::string{};
-      scenes.session->useSceneSounds(bank);
+      const std::optional<FieldPlace> place = scenes.session->field().currentPlace();
+      scenes.marks.routineSoundsMap = place ? place->map : std::string{};
+      scenes.session->audio().useSceneSounds(bank);
       if (const std::optional<RoutineSpeciesBank> species = loadRoutineSpeciesBank(routine)) {
-        scenes.session->useSpeciesSounds(species->slot, species->type);
+        scenes.session->audio().useSpeciesSounds(species->slot, species->type);
       }
     }
     return game::story::RoutineGoesOn{};

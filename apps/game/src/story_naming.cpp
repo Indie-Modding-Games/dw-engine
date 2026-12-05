@@ -29,7 +29,7 @@ bool StoryNaming::take(const session::StoryScreenRequest& request) {
     return true;
   }
   target_ = (request.first & PartnerBit) != 0 ? NameTarget::Partner : NameTarget::Tamer;
-  const session::PlayerNames& names = session_->names();
+  const session::PlayerNames& names = session_->progress().names();
   core::logDebug("[port:story] initializeNamingBuffer (script_menu.c:1121): flags {}, the {} name",
                  request.first, target_ == NameTarget::Tamer ? "tamer's" : "partner's");
   box_->open(target_, target_ == NameTarget::Tamer ? names.tamer : names.partner);
@@ -44,9 +44,9 @@ bool StoryNaming::press(const input::InputState& input) {
   }
   if (box_->press(input)) {
     // newGameStateMachine 0x15: the name goes to DIGIMON_NAME(0) or PARTNER_ENTITY.name.
-    session::PlayerNames names = session_->names();
+    session::PlayerNames names = session_->progress().names();
     (target_ == NameTarget::Tamer ? names.tamer : names.partner) = box_->name();
-    session_->setNames(std::move(names));
+    session_->progress().setNames(std::move(names));
     box_->close();
     done_ = true;
   }

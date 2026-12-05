@@ -35,6 +35,8 @@
 #include <utility>
 #include <vector>
 
+#include "DigimonRows.hpp"
+#include "ExtractedPacks.hpp"
 #include "fixture.hpp"
 #include "packages/engine/assets/tests/map_documents.hpp"
 #include "session_fixture.hpp"
@@ -46,6 +48,7 @@ using dwe::assets::VirtualFileSystem;
 using dwe::game::field::Field;
 using dwe::game::field::MapChange;
 using dwe::session::GameSession;
+using dwe::session::testing::digimonYamlRow;
 using dwe::session::testing::errorOf;
 
 constexpr std::string_view NewSpecies = "example_mod:pebblemon";
@@ -55,24 +58,6 @@ constexpr float Tick = 1.0F / 60.0F;
 constexpr int MaxWalkTicks = 1200;
 
 // A made-up row of data/digimon, in the shape the base pack has.
-std::string madeUpDigimon(std::string_view id, int index, int level) {
-  return std::format(R"(- id: "{}"
-  index: {}
-  name: "{}"
-  file_name: null
-  bone_count: 1
-  radius: 100
-  height: 200
-  type: 1
-  level: {}
-  special: [0, null, null]
-  drop_item: null
-  drop_chance: 0
-  moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-)",
-                     id, index, id, level);
-}
-
 // A made-up row of data/raise.
 std::string madeUpRaise(std::string_view id, int index) {
   return std::format(R"(- digimon: "{}"
@@ -118,7 +103,7 @@ public:
     std::string raise = "raise:\n";
     int index = 0;
     for (const std::string_view id : {"bota", "puni", "poyo", "yura", "agum"}) {
-      digimon += madeUpDigimon(id, index, id == "agum" ? 3 : 1);
+      digimon += digimonYamlRow(id, index, id == "agum" ? 3 : 1);
       raise += madeUpRaise(id, index);
       ++index;
     }
@@ -181,19 +166,11 @@ dwe::ruleset::Ruleset rulesWithNewPartner(const VirtualFileSystem& files) {
 std::unique_ptr<GameSession>
 newGameWithNewPartner(const VirtualFileSystem& files,
                       std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems) {
-  auto session = GameSession::create({.files = &files,
-                                      .rulesetId = std::string{dwe::ruleset::OriginalRuleset},
-                                      .rules = rulesWithNewPartner(files),
-                                      .species = nullptr,
-                                      .seed = 7,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = std::move(systems)});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  return std::move(*session);
+  dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(files);
+  desc.rulesetId = std::string{dwe::ruleset::OriginalRuleset};
+  desc.rules = rulesWithNewPartner(files);
+  desc.systems = std::move(systems);
+  return dwe::session::testing::startedSession(std::move(desc));
 }
 
 // Pushes the stick east until the field leaves the map.
@@ -286,27 +263,14 @@ TEST_CASE(
     return;
   }
   const dwe::assets::DiskFileSystem disk;
-  std::vector<dwe::assets::PackLocation> locations{
-      dwe::assets::PackLocation{.fileSystem = &disk,
-                                .root = *content / "base",
-                                .fillsGaps = false,
-                                .origin = dwe::assets::PackOrigin::Engine},
-      dwe::assets::PackLocation{.fileSystem = &disk,
-                                .root = DWE_GAME_PACK,
-                                .fillsGaps = false,
-                                .origin = dwe::assets::PackOrigin::Engine},
-      dwe::assets::PackLocation{.fileSystem = &disk, .root = DWE_EXAMPLE_MOD}};
-  // The disc species' tables, as the game makes them from their folders.
-  const auto species = dwe::assets::addCatalogPack(locations);
-  REQUIRE_MESSAGE(species.has_value(), errorOf(species));
-  auto files = VirtualFileSystem::mount(locations);
-  REQUIRE_MESSAGE(files.has_value(), errorOf(files));
-  dwe::session::GameSystems systems = dwe::session::createGameSystems(*files);
+  const auto files = dwe::session::testing::mountExtracted(
+      disk, *content, {dwe::assets::PackLocation{.fileSystem = &disk, .root = DWE_EXAMPLE_MOD}});
+  dwe::session::GameSystems systems = dwe::session::createGameSystems(files);
   const std::unique_ptr<GameSession> session =
-      newGameWithNewPartner(*files, std::move(systems.systems));
+      newGameWithNewPartner(files, std::move(systems.systems));
   CHECK(session->partner().state().species == NewSpecies);
   session->tick(1.0);
-  CHECK(dwe::assets::loadMapDocument(*files, NewMap).has_value());
+  CHECK(dwe::assets::loadMapDocument(files, NewMap).has_value());
 }
 
 namespace {
@@ -319,9 +283,38 @@ dwe::game::save::SaveFile savedWithInstalledPartner(const ExampleModPacks& packs
   const std::unique_ptr<GameSession> session = newGameWithNewPartner(packs.files(), {});
   REQUIRE(session->partner().changeSpecies(Rookie, session->clock()).has_value());
   REQUIRE(session->partner().changeSpecies(Installed, session->clock()).has_value());
-  auto file = session->saveFile();
+  auto file = session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   return std::move(*file);
+}
+
+// `saved` loaded without the installed species, its partner standing in as `standIn`, and saved
+// again.
+dwe::game::save::SaveFile resavedWithoutSpecies(const dwe::game::save::SaveFile& saved,
+                                                std::string_view standIn,
+                                                const char* loadsMessage) {
+  const dwe::test_support::TempFolder empty;
+  const ExampleModPacks removed{empty.path()};
+  const std::unique_ptr<GameSession> session = newGameWithNewPartner(removed.files(), {});
+  REQUIRE_MESSAGE(session->saves().loadFile(saved).has_value(), loadsMessage);
+  CHECK(session->partner().state().species == standIn);
+  REQUIRE(session->partner().standingInFor().has_value());
+  CHECK(session->partner().standingInFor()->species == Installed);
+  auto resaved = session->saves().saveFile();
+  REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
+  return std::move(*resaved);
+}
+
+// `resaved` loaded with the installed species back, its partner the species again; `check` looks
+// at the session.
+template <typename Check>
+void loadWithSpeciesBack(const dwe::game::save::SaveFile& resaved, Check check) {
+  const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
+  const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
+  REQUIRE_MESSAGE(back->saves().loadFile(resaved).has_value(),
+                  "the save loads with the species back");
+  CHECK(back->partner().state().species == Installed);
+  check(*back);
 }
 
 } // namespace
@@ -347,23 +340,13 @@ TEST_CASE("a save whose partner's species was removed loads with the last instal
   const dwe::game::save::SaveFile saved =
       savedWithInstalledPartner(ExampleModPacks{DWE_SPECIES_EXAMPLES});
 
-  const dwe::test_support::TempFolder empty;
-  const ExampleModPacks removed{empty.path()};
-  const std::unique_ptr<GameSession> standIn = newGameWithNewPartner(removed.files(), {});
-  REQUIRE_MESSAGE(standIn->loadFile(saved).has_value(), "the save loads without the species");
-  CHECK(standIn->partner().state().species == Rookie);
-  REQUIRE(standIn->partner().standingInFor().has_value());
-  CHECK(standIn->partner().standingInFor()->species == Installed);
-  auto resaved = standIn->saveFile();
-  REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
-
-  const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
-  const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
-  REQUIRE_MESSAGE(back->loadFile(*resaved).has_value(), "the save loads with the species back");
-  CHECK(back->partner().state().species == Installed);
-  CHECK_FALSE(back->partner().standingInFor().has_value());
-  CHECK(back->partner().state().line ==
-        std::vector<std::string>{std::string{NewSpecies}, std::string{Rookie}});
+  const dwe::game::save::SaveFile resaved =
+      resavedWithoutSpecies(saved, Rookie, "the save loads without the species");
+  loadWithSpeciesBack(resaved, [](GameSession& back) {
+    CHECK_FALSE(back.partner().standingInFor().has_value());
+    CHECK(back.partner().state().line ==
+          std::vector<std::string>{std::string{NewSpecies}, std::string{Rookie}});
+  });
 }
 
 TEST_CASE(
@@ -375,19 +358,9 @@ TEST_CASE(
   line.append(dwe::core::YamlNode::scalar(std::string{Installed}));
   saved.sections.at("partner").state.set("line", std::move(line));
 
-  const dwe::test_support::TempFolder empty;
-  const ExampleModPacks removed{empty.path()};
-  const std::unique_ptr<GameSession> standIn = newGameWithNewPartner(removed.files(), {});
-  REQUIRE_MESSAGE(standIn->loadFile(saved).has_value(), "the save loads without its line");
-  CHECK(standIn->partner().state().species == NewSpecies);
-  REQUIRE(standIn->partner().standingInFor().has_value());
-  CHECK(standIn->partner().standingInFor()->species == Installed);
-  auto resaved = standIn->saveFile();
-  REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
-
-  const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
-  const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
-  REQUIRE_MESSAGE(back->loadFile(*resaved).has_value(), "the save loads with the species back");
-  CHECK(back->partner().state().species == Installed);
-  CHECK(back->partner().state().line == std::vector<std::string>{std::string{Installed}});
+  const dwe::game::save::SaveFile resaved =
+      resavedWithoutSpecies(saved, NewSpecies, "the save loads without its line");
+  loadWithSpeciesBack(resaved, [](GameSession& back) {
+    CHECK(back.partner().state().line == std::vector<std::string>{std::string{Installed}});
+  });
 }

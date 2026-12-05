@@ -40,7 +40,7 @@ void GymScreen::loadLibrary() {
 }
 
 core::Result<void> GymScreen::startChosen() {
-  auto rules = game::gym::readGymRules(desc_.session->rules().current());
+  auto rules = game::gym::readGymRules(desc_.session->rules().store().current());
   if (!rules) {
     return std::unexpected{rules.error()};
   }

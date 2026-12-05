@@ -136,7 +136,7 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
 - **Slots.** Each new target takes the first free slot of `to` **after** the origin's last target, so in a tie the
   original's target wins (the plan said slot 0 for `species_ak`; it was changed so as not to touch the priority of the
   usual targets).
-- **Cups.** The `cup` gate is the cup number in `data/tournaments`. `EvolutionAdapter::cupReader` reads it from
+- **Cups.** The `cup` gate is the cup number in `data/tournaments`. `EvolutionSources::inputsOf` reads it from
   `TournamentAdapter::cupWon` (the trigger 15 + cup that the won cup sets and that is saved with the game); without
   tournaments (`setCupSource` not called, as in the adapter's tests alone) `cupWon` is empty and the gate is open. The
   prizes go in `extra_prizes` of the same file, which the tournaments add to those of `tournament.yaml`: Noble Mane (126)
@@ -165,7 +165,7 @@ targets after the original's and each path picked by the check),
 `the game pack's optional rulesets follow their schemas and read` (`packages/engine/ruleset/tests/species_extra_tests.cpp`)
 and `extra_prizes: the hidden content's species patches give each new form's item`
 (`packages/game/tournament/tests/cup_extras_tests.cpp`), `a species past the raised triggers is kept apart, and a new game clears it`
-(`packages/session/tests/evolution_adapter_tests.cpp`). Routes: `route-hidden-content.yaml`,
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`). Routes: `route-hidden-content.yaml`,
 `route-hidden-content-off.yaml` and `route-mega-step.yaml` ([vertical slice](../../guides/vertical-slice.md)).
 
 ### Ultimate → Mega step
@@ -191,7 +191,7 @@ counts as level 5.
 
 Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/battle_tests.cpp`),
 `a ruleset's species patches give the partner its own type and move values`
-(`packages/session/tests/battle_adapter_tests.cpp`) and those of "Hidden content".
+(`packages/session/tests/BattleAdapterRulesTests.cpp`) and those of "Hidden content".
 
 The canonical stages (Mega for `species_v`, `species_bd`, `species_o` and `species_t`) are UI only: the rules still see
 level 5 ([game.md](../apps/game.md#canonical-stages)).
@@ -269,7 +269,7 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Stat gains and scale | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Same |
 | Stat caps | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
 | Weight, care, battles, counter, life, tamer level | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Same |
-| Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleAdapter::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
+| Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleMoveBook::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
 | Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `rebirth(Evolution)`, `EvolutionEffects::rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |
 | Item refusal | `partner_impl.c`: `partnerWillRefuseItem` | — | — | Out of scope (item system) |
 

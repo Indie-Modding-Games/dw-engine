@@ -4,16 +4,14 @@
 #include <Fishing.hpp>
 #include <FishingRules.hpp>
 #include <FishingTable.hpp>
-#include <InventoryStacking.hpp>
-#include <ItemTable.hpp>
+#include <FishingTackle.hpp>
 #include <SessionSystem.hpp>
 
 #include <array>
 #include <cstdint>
 #include <optional>
-#include <span>
-#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::session {
@@ -30,31 +28,6 @@ enum class FishingAvailability : std::uint8_t {
   Ready,
 };
 
-// The bait menu's rows (fish.c: FISH_openBaitMenu): one per bag slot holding food (hasFoodItem's
-// sorting value 2), in the bag's order and with that slot's count, so a second stack of an item is
-// a second row. Measured: a bag of Sirloin 3, a non-food item, Meat 5, Sirloin 2 and Giant Meat 4
-// lists Sirloin 3, Meat 5, Sirloin 2, Giant Meat 4.
-[[nodiscard]] std::vector<game::inventory::Stack>
-baitRows(std::span<const std::optional<game::inventory::Stack>> slots,
-         const assets::ItemTable& items);
-
-// What the player got from one tick's events, for the screen's messages.
-struct FishingCatch {
-  enum class Kind : std::uint8_t {
-    Fish,
-    // Something that got stuck on the hook.
-    Snag,
-  };
-  Kind kind = Kind::Fish;
-  assets::ItemHandle item;
-  // Fish only: its kind and size in centimetres, and whether it beat the kind's record.
-  std::int32_t fishKind = 0;
-  std::int32_t size = 0;
-  bool newRecord = false;
-  // False when the bag had no room and the player let it go.
-  bool kept = false;
-};
-
 // The fishing of the fishing maps (main/fish.c, the FISH overlay): the `fishing` rules,
 // data/fishing and the rod triggers. It owns the water of the map the player is on; the game's
 // screen ticks it and hands the events back to apply(). Without the table or the rules no map has
@@ -68,12 +41,17 @@ public:
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
 
+  template <class Self>
+  [[nodiscard]] auto& tackle(this Self& self) {
+    return std::forward_like<Self&>(self.tackle_);
+  }
+
   // The player entered a map (checkFishingMap): a fishing map gets its water, any other none.
   void enterMap(std::string_view mapId);
   // The water of the current map, or nullptr off a fishing map.
-  [[nodiscard]] game::fishing::Fishing* fishing() { return fishing_ ? &*fishing_ : nullptr; }
-  [[nodiscard]] const game::fishing::Fishing* fishing() const {
-    return fishing_ ? &*fishing_ : nullptr;
+  template <class Self>
+  [[nodiscard]] auto* fishing(this Self& self) {
+    return self.fishing_ ? &*self.fishing_ : nullptr;
   }
   // The data of the current map's fishing (its image and scale), or nullptr off a fishing map.
   [[nodiscard]] const assets::FishingMapEntry* map() const { return fishing_ ? map_ : nullptr; }
@@ -89,14 +67,6 @@ public:
   // fishing map.
   void setFishingDisabled();
   void setFishingEnabled();
-  // The best rod the player has (getBestFishingRod).
-  [[nodiscard]] std::optional<game::fishing::Rod> bestRod() const;
-  // The food in the bag, which baits the hook: the bait menu's rows (baitRows).
-  [[nodiscard]] std::vector<game::inventory::Stack> baits() const;
-  // The item number Fishing::chooseBait takes for a bag item.
-  [[nodiscard]] std::int32_t itemNumber(assets::ItemHandle item) const;
-  // The bag item of an item number (Fishing::baitItem), or nothing.
-  [[nodiscard]] std::optional<assets::ItemHandle> itemOfNumber(std::int32_t number) const;
 
   // Applies a tick's events: an eaten bait leaves the bag, a catch goes in it (FISH_tickRod), a
   // landed fish counts for the partner and the records, and the sea serpent stops fishing on the
@@ -109,14 +79,7 @@ public:
   [[nodiscard]] std::int32_t soundSlot() const { return rules_ ? rules_->sounds.slot : 0; }
 
 private:
-  [[nodiscard]] std::optional<std::int32_t> numberOf(std::string_view id) const;
-  [[nodiscard]] std::optional<game::fishing::FishingTables> resolveTables() const;
-  [[nodiscard]] std::optional<game::fishing::FishingPlace>
-  resolvePlace(const assets::FishingMapEntry& map) const;
-  std::optional<FishingCatch> give(const game::fishing::FishingEvent& event);
-
-  InventoryAdapter* inventory_;
-  StoryAdapter* story_;
+  FishingTackle tackle_;
   std::optional<assets::FishingTable> table_;
   std::optional<game::fishing::FishingRules> rules_;
   std::optional<game::fishing::Fishing> fishing_;

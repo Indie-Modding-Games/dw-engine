@@ -309,12 +309,15 @@ private:
   std::int64_t frameLimit_ = battle::DefaultFrameLimit;
 };
 
-const ScenarioRegistration registration{{
-    .name = "battle",
-    .description =
-        "Plays a partner against one to three enemies of the Digimon table and counts how the battles end.",
-    .create = [] { return std::make_unique<BattleScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo battleScenario() {
+  return {
+      .name = "battle",
+      .description =
+          "Plays a partner against one to three enemies of the Digimon table and counts how the battles end.",
+      .create = [] { return std::make_unique<BattleScenario>(); },
+  };
+}
+
 } // namespace dwe::sim

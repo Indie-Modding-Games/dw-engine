@@ -120,7 +120,7 @@ skips), joining and the room's options stay the host's, as today.
 - **The host's map change** still stands the world's clock for its fade (coop-training.md §4.8, "What still stands it:
   a map change (it takes every player)"). In free roam it takes only the host, so it no longer stands the world (F2).
 - **A guest's own cutscene** follows the world's clock and its partner lives that time once let go
-  (`GameSession::heldByOwnScript`). Unchanged.
+  (`heldByOwnScript` in `SessionWorldClock.cpp`). Unchanged.
 
 ## 5. Battles
 
@@ -246,7 +246,7 @@ battles away from the host, rejoin onto one's map, the world map markers.
 
 Tests: `packages/game/coop/tests/authority_tests.cpp` (free roam cases), `packages/game/coop/tests/protocol_tests.cpp`
 (lobby and roster round trip), `apps/game/tests/coop_roam_tests.cpp`, `apps/game/tests/coop/world/` (no
-relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_tests.cpp`
+relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_rules_tests.cpp`
 (`coop_group_maps`).
 
 ## 11. F2 in detail
@@ -265,7 +265,7 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
   them when the host comes to a map the guests stand on, and a map nobody stands on any more is dropped, so it loads
   fresh as in the single game. «Together» keeps no log.
 - **Clock.** The host's own map change no longer stands the shared clock in free roam
-  (`GameSession::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
+  (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
 - **Island map.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) and
   `WorldMapScreen::setPlayers` publish `world_map.players` and `world_map.player.<i>.*`; the document draws up to three
   dots with names, spread around an area's centre when several stand there. `RosterEntry.fighting` (from a guest's

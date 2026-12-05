@@ -23,7 +23,8 @@ core::Result<void> registerFade(StoryScenesContext& scenes, game::story::Routine
         const auto frames = static_cast<std::int32_t>(scenes.operand() & 0xFF);
         core::logDebug("[port:story] call_routine {}: {}({})", routine,
                        toWhite ? "fadeToWhite" : "fadeFromWhite", frames);
-        scenes.propRequests.emplace_back(WhiteFadeStarted{.toWhite = toWhite, .frames = frames});
+        scenes.requests.propRequests.emplace_back(
+            WhiteFadeStarted{.toWhite = toWhite, .frames = frames});
         return game::story::RoutineGoesOn{};
       });
 }

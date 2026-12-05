@@ -57,7 +57,7 @@ public:
   [[nodiscard]] FieldFeature* arenaScene();
   // Once per drawn frame, before the arena is drawn: alpha between the last two ticks.
   void update(double frameSeconds, float alpha, const GraphicsOptions& graphics);
-  // The smooth_motion setting (game::field::Field::setSmoothMotion) for the arena's drawing, now
+  // The smooth_motion setting (game::field::FieldTiming::smoothMotion) for the arena's drawing, now
   // and for an arena built later.
   void setSmoothMotion(bool on);
   // Connect the next links through the signaling server's relay (TURN) only (the online

@@ -44,8 +44,8 @@ sorteos nunca mueven los otros números aleatorios del juego.
 - `PoopCareAdapter` (packages/session): sección de partida `poop_care` (una partida anterior la lee como ausente y
   empieza en 0), el kit con la primera caca en el suelo (al guardaobjetos si la bolsa no tiene sitio), los premios a la
   bolsa, las cartas al álbum, +5 de felicidad por nivel, la penalización del fin del día, la marca de cooperativo (una
-  caca del compañero de otro jugador cuenta para Buen vecino) y `sellsInShop` para el stock extra de las tiendas
-  (`ShopCounter::setExtraStock`, `StockTriggers::stocksExtra`).
+  caca del compañero de otro jugador cuenta para Buen vecino) y `gifts().sellsInShop` para el stock extra de las tiendas
+  (`StoryStock::setExtra`, `StockTriggers::stocksExtra`).
 - `FieldCare` (apps/game): los avisos de Recoger y Tirar, el agacharse con el clip de recoger del ruleset, las canecas
   dibujadas con `setProps` y sólidas en cada entrada al mapa, los vecinos que se cruzan en File City (los NPC de la
   ciudad son copias de historia de la especie, como `eand` para Andromon, que se emparejan con el vecino por el nombre)

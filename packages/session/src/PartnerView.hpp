@@ -23,6 +23,40 @@ struct CareMeter {
   [[nodiscard]] float fill() const;
 };
 
+// The care meters of a partner view.
+struct PartnerMeters {
+  CareMeter happiness;
+  CareMeter discipline;
+  CareMeter tiredness;
+  CareMeter energy;
+  CareMeter weight;
+  CareMeter virusBar;
+  // Game minutes to the next meal and steps to the next need of the toilet.
+  std::int32_t minutesToMeal = 0;
+  std::int32_t stepsToToilet = 0;
+  // How far hunger and the toilet have built up, for the need meters (game::partner::NeedGauges):
+  // 0 right after the need was met, max when it is due.
+  CareMeter hungerGauge;
+  CareMeter toiletGauge;
+};
+
+// When the partner wakes up and gets sleepy today (PartnerPara: wakeUpHour, sleepyHour and their
+// minutes); the schedule moves when it sleeps late or early.
+struct PartnerSchedule {
+  std::int32_t wakeHour = 0;
+  std::int32_t wakeMinute = 0;
+  std::int32_t sleepyHour = 0;
+  std::int32_t sleepyMinute = 0;
+};
+
+// What the partner has gone through since its last change of level.
+struct PartnerRecord {
+  std::int32_t careMistakes = 0;
+  std::int32_t battles = 0;
+  // Hours since the last change of level (evoTimer).
+  std::int32_t evolutionHours = 0;
+};
+
 // What the partner UI and the tuning panel show of the partner: a read-only copy made from its
 // state and rules, so they bind to plain values and never change the partner.
 struct PartnerView {
@@ -41,37 +75,15 @@ struct PartnerView {
   std::int32_t currentHp = 0;
   std::int32_t currentMp = 0;
 
-  // The care meters.
-  CareMeter happiness;
-  CareMeter discipline;
-  CareMeter tiredness;
-  CareMeter energy;
-  CareMeter weight;
-  CareMeter virusBar;
-  // Game minutes to the next meal and steps to the next need of the toilet.
-  std::int32_t minutesToMeal = 0;
-  std::int32_t stepsToToilet = 0;
-  // How far hunger and the toilet have built up, for the need meters (game::partner::NeedGauges):
-  // 0 right after the need was met, max when it is due.
-  CareMeter hungerGauge;
-  CareMeter toiletGauge;
-
+  PartnerMeters meters;
   game::partner::Conditions conditions;
   // How soon each need does lasting harm if left alone, from the clock's time now
   // (game::partner::needDeadlinesOf; GameSession::partnerView fills it, viewOf leaves it empty).
   game::partner::NeedDeadlines needDeadlines;
   // How the partner feels about the map it is on.
   game::partner::AreaResponse area = game::partner::AreaResponse::Neutral;
-  std::int32_t careMistakes = 0;
-  std::int32_t battles = 0;
-  // Hours since the last change of level (evoTimer).
-  std::int32_t evolutionHours = 0;
-  // When it wakes up and gets sleepy today (PartnerPara: wakeUpHour, sleepyHour and their
-  // minutes); the schedule moves when it sleeps late or early.
-  std::int32_t wakeHour = 0;
-  std::int32_t wakeMinute = 0;
-  std::int32_t sleepyHour = 0;
-  std::int32_t sleepyMinute = 0;
+  PartnerRecord record;
+  PartnerSchedule schedule;
 };
 
 // The view of a partner under its rules.

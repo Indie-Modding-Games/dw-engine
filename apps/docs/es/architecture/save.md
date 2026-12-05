@@ -159,7 +159,7 @@ autosave:
 - **Ranuras manuales**: `slot_01.yaml` a `slot_NN.yaml`. El original guardaba un fichero por ranura, hasta 15 por
   tarjeta de memoria (`main_menu.c: SAVEGAME_SLOT_INFO`).
 - **Autoguardado**: no tiene ranuras propias (desde 2026-11-04). Escribe **la ranura de la partida**
-  (`GameSession::homeSlot`): la que se cargó o a la que el jugador guardó por última vez, así que guardar y
+  (`SessionSaves::homeSlot`): la que se cargó o a la que el jugador guardó por última vez, así que guardar y
   autoguardar son la misma partida y «Continuar» carga siempre lo último. Escribe como cualquier guardado (atómico, con
   la partida anterior en `.bak`, así que un autoguardado malo se recupera). Reglas, en orden:
   - La ranura de la partida, si todavía es suya: vacía (el fichero ya no está, se escribe de nuevo) o con una partida
@@ -178,7 +178,7 @@ autosave:
   autoguardados antiguos. `autosave_slots` en `save/settings` se lee y se ignora, para que un paquete viejo cargue.
 - **Opción del jugador**: «Autoguardado» (Sí/No, `autosave` en los ajustes del usuario, encendida por defecto), en
   Opciones del menú de partida (Tab) y del título, en las dos pieles. Apagada, la sesión no autoguarda nunca
-  (`GameSession::setAutosaveEnabled`, que descarta una petición pendiente) y no sale aviso; los guardados del jugador
+  (`SessionAutosave::setAutosaveEnabled`, que descarta una petición pendiente) y no sale aviso; los guardados del jugador
   no cambian. Cuándo se autoguarda sigue siendo cosa del ruleset.
 - Guardar sobre una ranura dañada que ya tiene copia no la cambia por la dañada.
 

@@ -1,3 +1,4 @@
+#include <BattleView.hpp>
 #include <CommandShout.hpp>
 #include <LocalizationCatalog.hpp>
 
@@ -52,10 +53,7 @@ std::string shoutTextKey(battle::Command command, const battle::Fighter& partner
   if (number < FirstTechnique) {
     return localization::gameTextKey(BattleText, ShoutsBlock, number - First);
   }
-  const std::size_t slot =
-      command == battle::Command::Finisher ? battle::FinisherSlot : number - FirstTechnique;
-  const auto& move = partner.moves.at(slot);
-  return move ? names.move(*move) : std::string{};
+  return commandLabelOf(command, partner, names);
 }
 
 void CommandShout::shout(std::string textKey, std::optional<WindowFraction> node, double aspect) {

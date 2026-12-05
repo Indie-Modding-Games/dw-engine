@@ -82,6 +82,13 @@ constexpr float DangerMarkLift = 30.0F;
 // How often a free field's snapshot is taken again, in real seconds.
 constexpr double SnapshotSeconds = 5.0;
 
+// The script of the map the story runs, if any.
+std::optional<std::uint16_t> storyMapScript(const PlayParts& parts) {
+  session::StoryAdapter* story = parts.core.game.systems.world.story;
+  const game::story::StoryRunner* runner = story != nullptr ? story->runner() : nullptr;
+  return runner != nullptr ? runner->map().script() : std::nullopt;
+}
+
 } // namespace
 
 void publishEvolutionNotice(PlayParts& parts, double frameSeconds) {
@@ -102,13 +109,13 @@ void publishEvolutionNotice(PlayParts& parts, double frameSeconds) {
 
 bool partnerLifeShort(const PlayParts& parts) {
   const session::GameSession& session = *parts.core.game.session;
-  const session::PartnerView view = session.partnerView();
+  const session::PartnerView view = session.care().partnerView();
   if (!view.alive) {
     return false;
   }
   std::optional<std::int32_t> check;
-  if (const auto* evolution = parts.core.game.systems.evolution != nullptr
-                                  ? parts.core.game.systems.evolution->evolution()
+  if (const auto* evolution = parts.core.game.systems.raising.evolution != nullptr
+                                  ? parts.core.game.systems.raising.evolution->catalog().evolution()
                                   : nullptr;
       evolution != nullptr) {
     if (const auto form = evolution->tables().find(session.partner().state().species)) {
@@ -116,7 +123,7 @@ bool partnerLifeShort(const PlayParts& parts) {
     }
   }
   return screens::lifeIsShort(view.lifetimeHoursLeft,
-                              screens::evolutionHoursLeft(view.evolutionHours, check));
+                              screens::evolutionHoursLeft(view.record.evolutionHours, check));
 }
 
 // The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they
@@ -125,10 +132,8 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   if (!parts.hud.minimapEnemies || parts.core.scene == nullptr) {
     return {};
   }
-  const game::story::StoryRunner* runner =
-      parts.core.game.systems.story != nullptr ? parts.core.game.systems.story->runner() : nullptr;
-  const std::set<std::int32_t>& fighting = parts.hud.minimapEnemies->sectionsOf(
-      runner != nullptr ? runner->map().script() : std::nullopt);
+  const std::set<std::int32_t>& fighting =
+      parts.hud.minimapEnemies->sectionsOf(storyMapScript(parts));
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
   return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->queries().map().npcs,
                         fighting,
@@ -140,15 +145,12 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   if (parts.hud.minimapEnemies && parts.core.scene != nullptr && fieldRunning &&
       parts.core.game.session->playing() &&
       parts.core.context.userSettings->hud.dangerAlert.value_or(true)) {
-    const game::story::StoryRunner* runner = parts.core.game.systems.story != nullptr
-                                                 ? parts.core.game.systems.story->runner()
-                                                 : nullptr;
-    const std::set<std::int32_t>& wild = parts.hud.minimapEnemies->wildSectionsOf(
-        runner != nullptr ? runner->map().script() : std::nullopt);
+    const std::set<std::int32_t>& wild =
+        parts.hud.minimapEnemies->wildSectionsOf(storyMapScript(parts));
     const FieldFeature& fieldScene = *parts.core.scene;
     marks = dangerMarksOf(
         true, fieldScene.queries().map().npcs, wild,
-        strengthOf(parts.core.game.session->partnerView()),
+        strengthOf(parts.core.game.session->care().partnerView()),
         [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
           std::optional<glm::vec3> at = fieldScene.field().npcs().roster().positionAt(slot);
           if (!at) {
@@ -181,14 +183,14 @@ void refreshMinimap(PlayParts& parts) {
 }
 
 std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {
-  if (parts.core.scene == nullptr || parts.core.game.systems.fieldItems == nullptr ||
-      parts.core.game.systems.inventory == nullptr) {
+  if (parts.core.scene == nullptr || parts.core.game.systems.raising.fieldItems == nullptr ||
+      parts.core.game.systems.raising.inventory == nullptr) {
     return {};
   }
   // The ones the field draws (FieldItemsScreen::show): an item with an icon (ItemEntry::icon).
-  const assets::ItemTable& table = parts.core.game.systems.inventory->items();
+  const assets::ItemTable& table = parts.core.game.systems.raising.inventory->items();
   return minimapItems(parts.hud.minimapItemsShown,
-                      parts.core.game.systems.fieldItems->items().ground().slots(),
+                      parts.core.game.systems.raising.fieldItems->items().ground().slots(),
                       [&](assets::ItemHandle item) {
                         const assets::ItemEntry& entry = table.at(item);
                         return entry.icon().has_value();
@@ -206,9 +208,9 @@ void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
 void publishShopJob(PlayParts& parts) {
   ShopJobFrame frame{.enabled = parts.core.context.userSettings->hud.shopJobBar.value_or(true),
                      .map = parts.core.scene->field().terrain().mapId()};
-  const session::StoryAdapter* story = parts.core.game.systems.story;
-  if (story != nullptr && parts.core.game.systems.scenes != nullptr) {
-    if (const auto& job = parts.core.game.systems.scenes->rules().shopJob; job.has_value()) {
+  session::StoryAdapter* story = parts.core.game.systems.world.story;
+  if (story != nullptr && parts.core.game.systems.world.scenes != nullptr) {
+    if (const auto& job = parts.core.game.systems.world.scenes->rules().shopJob; job.has_value()) {
       frame.customer =
           story->state().variable(static_cast<std::int32_t>(job->customersVariable)).value_or(0);
       frame.tally = story->shopTally();
@@ -216,7 +218,7 @@ void publishShopJob(PlayParts& parts) {
   }
   // The line's perfect score, kept through the job's ending (the bonus closes the line) until the
   // bar hides.
-  const session::ShopJobAdapter* job = parts.core.game.systems.shopJob;
+  const session::ShopJobAdapter* job = parts.core.game.systems.services.shopJob;
   const bool improved = job != nullptr && job->improved();
   if (improved && job->lineup() != nullptr) {
     parts.hud.shopJobTop = job->lineup()->perfectScore;
@@ -253,13 +255,14 @@ void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSess
     return;
   }
   // translateConditionFXToEntity: the point of the species' original type (getOriginalType).
-  const game::battle::EffectRules* originals = parts.core.game.systems.battle != nullptr
-                                                   ? parts.core.game.systems.battle->effectRules()
-                                                   : nullptr;
-  const assets::DigimonRow* row =
-      parts.core.species.table() != nullptr
-          ? conditionPointRow(*parts.core.species.table(), originals, session.partnerView().species)
+  const game::battle::EffectRules* originals =
+      parts.core.game.systems.raising.battle != nullptr
+          ? parts.core.game.systems.raising.battle->tables().effectRules()
           : nullptr;
+  const assets::DigimonRow* row = parts.core.species.table() != nullptr
+                                      ? conditionPointRow(*parts.core.species.table(), originals,
+                                                          session.care().partnerView().species)
+                                      : nullptr;
   if (row == nullptr || !row->conditionFx) {
     effects.unsetButterfly();
     parts.core.scene->parts().overlays.fx.setPartnerConditionPoint(std::nullopt);
@@ -281,7 +284,7 @@ void keepFieldSnapshot(PlayParts& parts, double frameSeconds) {
   if (!playing::busyWith(parts).empty()) {
     return;
   }
-  if (auto file = parts.core.game.session->saveFile()) {
+  if (auto file = parts.core.game.session->saves().saveFile()) {
     parts.notices.fieldSnapshot = std::move(*file);
     parts.notices.snapshotSeconds = 0.0;
   }

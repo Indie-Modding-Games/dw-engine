@@ -193,11 +193,11 @@ std::size_t BattleRegistry::registeredCount() const {
 
 core::Result<RegisteredPartner> registeredPartnerOf(const GameSession& session,
                                                     const BattleAdapter& battle) {
-  auto fighter = battle.partnerCombatant(session);
+  auto fighter = battle.fighters().partnerCombatant(session);
   if (!fighter) {
     return std::unexpected{fighter.error()};
   }
-  RegisteredPartner partner{.name = session.names().partner,
+  RegisteredPartner partner{.name = session.progress().names().partner,
                             .species = fighter->species,
                             .hp = fighter->stats.maxHp,
                             .mp = fighter->stats.maxMp,
@@ -205,7 +205,7 @@ core::Result<RegisteredPartner> registeredPartnerOf(const GameSession& session,
                             .defense = fighter->stats.defense,
                             .speed = fighter->stats.speed,
                             .brains = fighter->stats.brain,
-                            .discipline = session.partnerView().discipline.value};
+                            .discipline = session.care().partnerView().meters.discipline.value};
   for (std::size_t place = 0; place < RegisteredPartner::Techniques; ++place) {
     partner.techniques.at(place) = fighter->moves.at(place);
   }

@@ -42,7 +42,7 @@ void AwardScreen::tick() {
   // with it (tamerTickAwardSomething clears both). Either clears the text area the sickness line
   // was drawn in, so a sickness due with them shows no line of its own.
   const bool medal = medals_ != nullptr && medals_->awardPending();
-  const auto& level = session_->tamerLevelAward();
+  const auto& level = session_->progress().tamerLevelAward();
   if (medal || level) {
     sickPartner_.reset();
     open(medal, level.value_or(session::TamerLevelChange::Up));
@@ -93,7 +93,7 @@ void AwardScreen::dismiss() {
   if (medals_ != nullptr) {
     medals_->clearAward();
   }
-  session_->clearTamerLevelAward();
+  session_->progress().clearTamerLevelAward();
   ui_->hide(AwardNoticeDocument);
 }
 

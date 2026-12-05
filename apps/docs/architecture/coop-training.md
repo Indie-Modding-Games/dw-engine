@@ -43,7 +43,7 @@ The rest of a session, from the [gym module](../modules/game/gym.md) and the [ca
 
 ## 2. What co-op did before this ticket
 
-Measured in the code (`GameSession::advanceGameTime`, `Partner::passTrainingHour`, the co-op bridge):
+Measured in the code (`SessionWorldClock::advance`, `Partner::passTrainingHour`, the co-op bridge):
 
 | What | Before | Why it breaks |
 |---|---|---|
@@ -110,7 +110,7 @@ every cost of §1 **without** the clock jump and without the day roll:
   the world (§10.4).
 
 While a course runs in co-op the world's clock keeps running. The course takes the partner's next hour when it starts
-(`GameSession::holdForCourse`): from then on the partner lives none of the world's frames until the world passes that
+(`SessionPartnerLead::holdForCourse`): from then on the partner lives none of the world's frames until the world passes that
 hour, so it lives each hour once, on the course or on the field (the partner's **lead**, §10.4). A whole course takes
 about an hour of the world, so it leaves no lead, and the few frames it runs past its hour are lived as usual. A course
 let go without its award gives the hour back. The sleepiness and the unhappy-lifetime checks of the award read the
@@ -179,21 +179,21 @@ Sleeping skips the night, and the night is the world's. The rules:
   skips those hours (§4.1).
 - **A guest's sleep does not move the world, and the world does not undo it.** The partner sleeps as alone (the night's
   rest, lifetime and evolution hours, its next bedtime), then the guest's screen stays dark until the world's clock
-  reaches that morning (`SleepScreen` waits while `GameSession::aheadOfWorld`), with a notice that says so
+  reaches that morning (`SleepScreen` waits while `SessionWorldClock::aheadOfWorld`), with a notice that says so
   (`online.coop.sleep_wait`); the sleep menu's panel counts down the time left to that morning
   (`sleep_menu.wait_seconds`, from `WorldClockFollower::waitSeconds`). If the host sleeps meanwhile the guest wakes at
   once. While it waits the guest's clock never goes back to the night, and the partner never lives those hours twice.
 - **A guest may wake early.** The menu key (Tab) or cancel ends the wait (`sleep_wake`): the screen fades in, the
   guest's clock goes back to the world's night and the partner, already rested, does not live those hours again
-  (`GameSession::unlived`).
+  (`SessionPartnerLead::unlived`).
 - **A night cut short rests less (#448).** The original's `sleepRegen` heals by the hours slept: HP and MP rise by
   (hours slept / the partner's usual night) × 70 to 79 % of the maximum, and tiredness falls the same way. A guest
   that wakes early keeps only the share of that rest the world's clock ran since it went to bed
-  (`GameSession::wakeEarly`, `Partner::loseRest`): woken at once it keeps none, at half the night half, and at the
+  (`SessionActivities::wakeEarly`, `Partner::loseRest`): woken at once it keeps none, at half the night half, and at the
   world's morning (or within five minutes of it) all. The night's lifetime and evolution hours stay paid, as the
   partner does not live those hours again. Alone, and on the host, a sleep heals as before.
 - **Back to bed the same night (#454).** Until the world's morning, a guest woken early may go to bed again even if
-  its partner is not sleepy (`GameSession::canSleep`): the partner gets back the share of the lost rest for the part
+  its partner is not sleepy (`SessionActivities::canSleep`): the partner gets back the share of the lost rest for the part
   of the night still ahead (`Partner::regainRest`), and its clock jumps to the same morning. Days, lifetime and
   evolution hours are not counted twice.
 - **A sleeper is out of battles (#448).** While a player's sleep runs (from walking to bed to the fade back in) its
@@ -228,7 +228,7 @@ The same rules hold for every size of room; nothing scales with the number of pl
 ### 4.7 Results and authority
 
 - **Each partner's gains are its own game's.** The trainer's game runs the course, rolls the roulette with its
-  partner's own random state and applies the gains, costs and the hour (`GameSession::train`). No result travels on
+  partner's own random state and applies the gains, costs and the hour (`SessionActivities::train`). No result travels on
   its own: the others see the tag and the clips.
 - **The host does not validate a guest's gains**, as it does not validate a guest's care: co-op trusts each game with
   its own partner ([ADR 0024](../adr/0024-co-op-with-authoritative-host.md)). A session is applied once, by one game, so it cannot be
@@ -252,16 +252,16 @@ its own. Neither stands the world's clock any more:
   a tournament, the death and ending scenes, and a battle.
 - **The host's partner stands meanwhile,** as it would alone, and lives that time once its player is let go, as a
   guest's partner catches up with the world after its own dialog (§4.1): whole hours as a time skip (`skipHours`), the
-  rest frame by frame on the world's clock (`GameSession::liveStoodTime`). So a long talk costs the partner the same
+  rest frame by frame on the world's clock (`SessionHostClock::liveStood`). So a long talk costs the partner the same
   care as the same time on the field, and no time is lived twice: a time skip or a debug jump during the hold is not
   counted, and the gym's menu is lived when the course starts, so the course's hour is not.
 - **The guests** keep playing: the host tells its clock as running, and they follow it.
 - **Alone nothing changes:** the script or screen stands the clock, as in the original. **A guest's own** talk or
   scene follows the world's clock as the host's does (its sky and a battle it sees keep the world's hour), and its
-  partner lives that time once let go (`GameSession::heldByOwnScript`); its own screens are as before: its clock stands
+  partner lives that time once let go (`heldByOwnScript` in `SessionWorldClock.cpp`); its own screens are as before: its clock stands
   with them and catches up with the world afterwards.
 
-The pieces: `GameSession::hostHeldByOwnScript` (a script hold that is not a map change), `runWorldPastHeldPlayer` (the
+The pieces: `SessionWorldClock.cpp: heldByOwnScript` (a script hold that is not a map change), `SessionHostClock::runPastHeldPlayer` (the
 clock runs, the frames are kept in `stoodFrames_`) and `tickHeldPlayer`, which `PlaySession::tickSystems` calls on the
 ticks a screen of the player's own runs instead of the session's tick (a no-op alone and on a guest).
 
@@ -300,13 +300,13 @@ The cases the issue lists:
 | Piece | Where |
 |---|---|
 | The partner's hour without a jump | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
-| Clock sharing, follow and tell | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
+| Clock sharing, follow and tell | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| The partner's lead | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
-| The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
+| The partner's lead | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
+| The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
-| The host held by its own script or screen | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
+| The host held by its own script or screen | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
 | The tag | `packages/content/packs/game/ui/coop_hud`, UI API 0.25.0 |
 
@@ -372,7 +372,7 @@ What was built, and what is left, as implementation tickets. Each keeps rule zer
 | T6. A session lasts its hour | The course waited for the world's hour before it ended (#411); replaced by #446: the player is free when the award is counted | Done (#446) |
 | T7. Host dialogs and the world's clock | The world's clock runs while a script of the host's own holds it; its partner lives that time once let go (§4.8) | Done |
 | T8. Shared machines | Two players can use one machine at once; the per-view step aside was dropped in #452 because it drew the partners in different places in each view (§4.6) | Done (#452) |
-| T9. Host local screens | The host's shops and other full screens of its own run the world's clock on (`GameSession::tickHeldPlayer`, §4.8) | Done |
+| T9. Host local screens | The host's shops and other full screens of its own run the world's clock on (`SessionWorldClock::tickHeldPlayer`, §4.8) | Done |
 | T10. Host validation of gains | Optional: the host checks a guest's gains against the formula's bounds | Open, only if cheating matters |
 | T11. Session table | `TrainingHost`/`TrainingClient`, protocol 17 messages, idempotent by session id (§10.1) | Done (#460) |
 | T12. Reserved spots | Per-machine spots granted by the host, side spots in every game (§10.2) | Done (#460) |
@@ -431,7 +431,7 @@ Messages (protocol 17, reliable, their own block `0xC8`-`0xCB`):
 - Every machine (a course id) has four spots: its own (0) and three side spots 260 units beside it (`gymSpotOffset`).
 - The host grants the lowest free spot of that machine and never gives one spot to two partners. With none free it
   refuses with **no spot** (`online.coop.training_full`).
-- The trainer's game runs its course on that spot (`GymFieldPorts::setSpot`): the partner walks to the spot and the
+- The trainer's game runs its course on that spot (`GymFieldActors::setSpot`): the partner walks to the spot and the
   course sees it as on the machine's own. Every view draws each partner where its own game has it (#452), so every view
   draws the side spot. When the course ends the partner walks back to its own player; nobody collides with it (#438).
 

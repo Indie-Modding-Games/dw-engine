@@ -34,13 +34,14 @@ bool throwable(const assets::ItemEntry& entry) {
 } // namespace
 
 const game::battle::MoveCatalog* PlayCoopItems::coopMoves() const {
-  return parts_.core.game.systems.battle != nullptr ? &parts_.core.game.systems.battle->catalog()
-                                                    : nullptr;
+  return parts_.core.game.systems.raising.battle != nullptr
+             ? &parts_.core.game.systems.raising.battle->tables().catalog()
+             : nullptr;
 }
 
 std::vector<std::pair<std::string, std::int32_t>> PlayCoopItems::coopThrowableItems() const {
   std::vector<std::pair<std::string, std::int32_t>> items;
-  const session::InventoryAdapter* inventory = parts_.core.game.systems.inventory;
+  const session::InventoryAdapter* inventory = parts_.core.game.systems.raising.inventory;
   if (inventory == nullptr) {
     return items;
   }
@@ -57,21 +58,21 @@ std::vector<std::pair<std::string, std::int32_t>> PlayCoopItems::coopThrowableIt
 }
 
 screens::NameKeys PlayCoopItems::coopNameKeys() const {
-  const session::InventoryAdapter* inventory = parts_.core.game.systems.inventory;
+  const session::InventoryAdapter* inventory = parts_.core.game.systems.raising.inventory;
   return {parts_.core.species.table(), inventory != nullptr ? &inventory->items() : nullptr,
           coopMoves()};
 }
 
 session::InventoryAdapter* PlayCoopItems::coopInventory() {
-  return parts_.core.game.systems.inventory;
+  return parts_.core.game.systems.raising.inventory;
 }
 
 const session::InventoryAdapter* PlayCoopItems::coopInventory() const {
-  return parts_.core.game.systems.inventory;
+  return parts_.core.game.systems.raising.inventory;
 }
 
 bool PlayCoopItems::takeCoopItem(std::string_view itemId) {
-  session::InventoryAdapter* inventory = parts_.core.game.systems.inventory;
+  session::InventoryAdapter* inventory = parts_.core.game.systems.raising.inventory;
   if (inventory == nullptr) {
     return false;
   }

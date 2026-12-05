@@ -28,7 +28,7 @@ void CareTarget::find(const game::field::Field& field, session::PoopAdapter& poo
   const glm::vec3 player = field.actors().host().state().position;
   if (scoops) {
     float nearest = PileReach;
-    for (const game::partner::PoopPile& pile : poop.onMap(field.terrain().mapId())) {
+    for (const game::partner::PoopPile& pile : poop.store().onMap(field.terrain().mapId())) {
       const float distance = flatDistance(
           player, assets::collisionCellCenter({.column = pile.tile.x, .row = pile.tile.y}));
       if (distance <= nearest) {

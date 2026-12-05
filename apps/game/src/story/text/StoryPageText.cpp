@@ -115,7 +115,7 @@ std::string StoryPageText::speakerName(const Speaker& speaker, const FieldFeatur
 
 std::string StoryPageText::tamerName(const screens::NameKeys& names) const {
   // script_value.c: getSpeakerName, speaker 0xFD: DIGIMON_NAME(0), the name the opening asked for.
-  if (const std::string& name = session_->names().tamer; !name.empty()) {
+  if (const std::string& name = session_->progress().names().tamer; !name.empty()) {
     return name;
   }
   return localization::tr(names.playerDefault());
@@ -123,10 +123,10 @@ std::string StoryPageText::tamerName(const screens::NameKeys& names) const {
 
 std::string StoryPageText::partnerName(const screens::NameKeys& names) const {
   // PARTNER_ENTITY.name: the name the opening asked for, else the species'.
-  if (std::string name = session_->partnerView().nickname; !name.empty()) {
+  if (std::string name = session_->care().partnerView().nickname; !name.empty()) {
     return name;
   }
-  return localization::tr(names.species(session_->partnerView().species));
+  return localization::tr(names.species(session_->care().partnerView().species));
 }
 
 std::int64_t StoryPageText::nameColor(const Speaker& speaker) const {

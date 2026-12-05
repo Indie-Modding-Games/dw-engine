@@ -23,9 +23,9 @@ void pickEgg(DeathParts& parts) {
   // is the baby's place among the rebirth's babies.
   DeathRun& run = parts.run;
   session::GameSession& session = *parts.stage.desc().session;
-  run.baby = session.partnerView().species;
+  run.baby = session.care().partnerView().species;
   const std::vector<game::partner::RebirthBaby>& babies =
-      session.partnerRules().life.rebirth.babies;
+      session.rules().partnerRules().life.rebirth.babies;
   const auto found = std::ranges::find(babies, run.baby, &game::partner::RebirthBaby::digimon);
   run.eggSlot = found != babies.end() ? static_cast<std::int32_t>(found - babies.begin()) : 0;
 }
@@ -59,7 +59,7 @@ void beginRebirth(DeathParts& parts) {
   DeathRun& run = parts.run;
   DeathStage& stage = parts.stage;
   core::logDebug("[port:death] partnerTickDying2 (call_partner_routine 4): the rebirth");
-  stage.desc().session->useSceneSounds(run.rules.death.soundBank);
+  stage.desc().session->audio().useSceneSounds(run.rules.death.soundBank);
   stage.stage().sceneryHidden = true;
   stage.stage().partnerHidden = true;
   // The wake map's host, shown since the death's hostFrame, stays on black (nothing hides

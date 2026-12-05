@@ -1,10 +1,8 @@
 #include <CardsAdapter.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <CoreYaml.hpp>
 #include <SaveSections.hpp>
 #include <StoryAdapter.hpp>
-#include <YamlReader.hpp>
 
 #include <string>
 #include <utility>
@@ -15,66 +13,14 @@ namespace dwe::session {
 
 namespace {
 
-using core::YamlNode;
-using game::inventory::CardCollection;
-using game::inventory::CardState;
-
 // showCardTextbox: PSTAT_249 holds the card's Digimon for the pack's line.
 constexpr std::int32_t PackDigimonVariable = 249;
 
 } // namespace
 
-class CardsAdapter::Serializer final : public game::save::SectionSerializer {
-public:
-  explicit Serializer(CardsAdapter& adapter) : adapter_(&adapter) {}
-
-  [[nodiscard]] core::Result<YamlNode> write() const override {
-    YamlNode copies = YamlNode::sequence();
-    if (adapter_->collection_) {
-      for (const std::int32_t count : adapter_->collection_->state().copies) {
-        copies.append(YamlNode::scalar(std::to_string(count)));
-      }
-    }
-    YamlNode root = YamlNode::mapping();
-    root.set(std::string{cards_messages::CopiesKey}, std::move(copies));
-    return root;
-  }
-
-  core::Result<void> read(const YamlNode& state) override {
-    assets::YamlReader reader;
-    if (!reader.expectKeys(state, cards_messages::SaveText, {cards_messages::CopiesKey})) {
-      return std::unexpected{reader.error(cards_messages::SaveName)};
-    }
-    CardState cards;
-    for (const YamlNode& count : reader.sequence(reader.field(state, cards_messages::CopiesKey),
-                                                 cards_messages::CopiesKey)) {
-      cards.copies.push_back(reader.integer<std::int32_t>(count));
-    }
-    auto read = reader.finish(std::move(cards), cards_messages::SaveName);
-    if (!read) {
-      return std::unexpected{read.error()};
-    }
-    if (adapter_->collection_) {
-      adapter_->collection_->restore(std::move(*read));
-    }
-    return {};
-  }
-
-  core::Result<void> readMissing() override {
-    core::logWarning("{}", cards_messages::MissingInSave);
-    if (adapter_->collection_) {
-      adapter_->collection_->restore({});
-    }
-    return {};
-  }
-
-private:
-  CardsAdapter* adapter_;
-};
-
 CardsAdapter::CardsAdapter(StoryAdapter& story, std::optional<assets::CardTable> table,
                            const assets::DigimonTable* digimon)
-    : story_{&story}, table_{std::move(table)}, serializer_{std::make_unique<Serializer>(*this)} {
+    : story_{&story}, table_{std::move(table)} {
   setDigimon(digimon);
 }
 
@@ -97,8 +43,6 @@ void CardsAdapter::setDigimon(const assets::DigimonTable* digimon) {
   }
 }
 
-CardsAdapter::~CardsAdapter() = default;
-
 ruleset::SectionChecks CardsAdapter::sectionChecks() const {
   return {{std::string{game::inventory::CardsSectionName},
            [](const ruleset::Section& section) -> core::Result<void> {
@@ -114,42 +58,37 @@ core::Result<void> CardsAdapter::readRules(const ruleset::Ruleset& rules) {
   const ruleset::Section* section = rules.section(game::inventory::CardsSectionName);
   if (section == nullptr || !table_) {
     core::logDebug("{}", cards_messages::NoCards);
-    collection_.reset();
+    cards_.drop();
     return {};
   }
   auto read = game::inventory::parseCardRules(*section);
   if (!read) {
     return std::unexpected{read.error()};
   }
-  if (collection_) {
-    collection_->setRules(std::move(*read));
-  } else {
-    collection_.emplace(std::move(*read), *table_);
-  }
+  cards_.setRules(std::move(*read), *table_);
   return {};
 }
 
 core::Result<void> CardsAdapter::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{cards_messages::SaveName}, *serializer_,
-                      game::save::MigrationChain{});
+  return sections.add(std::string{cards_messages::SaveName}, cards_, game::save::MigrationChain{});
 }
 
 core::Result<void> CardsAdapter::startNewGame(GameSession& /*session*/) {
-  if (collection_) {
-    collection_->restore({});
-  }
+  cards_.clear();
   return {};
 }
 
 std::int32_t CardsAdapter::packDraws() const {
-  return collection_ ? collection_->rules().pack.draws : 0;
+  const game::inventory::CardCollection* collection = cards_.collection();
+  return collection != nullptr ? collection->rules().pack.draws : 0;
 }
 
 std::optional<PackCard> CardsAdapter::drawPackCard(ruleset::Random& random) {
-  if (!collection_) {
+  game::inventory::CardCollection* collection = cards_.collection();
+  if (collection == nullptr) {
     return std::nullopt;
   }
-  const std::optional<game::inventory::DrawnCard> drawn = collection_->drawPackCard(random);
+  const std::optional<game::inventory::DrawnCard> drawn = collection->drawPackCard(random);
   if (!drawn) {
     return std::nullopt;
   }
@@ -185,19 +124,21 @@ core::Result<void> changeCopy(game::inventory::CardCollection* collection, std::
 } // namespace
 
 core::Result<void> CardsAdapter::giveCopy(std::int32_t card) {
-  return changeCopy(collection_ ? &*collection_ : nullptr, card, true);
+  return changeCopy(cards_.collection(), card, true);
 }
 
 core::Result<void> CardsAdapter::takeCopy(std::int32_t card) {
-  return changeCopy(collection_ ? &*collection_ : nullptr, card, false);
+  return changeCopy(cards_.collection(), card, false);
 }
 
 std::int32_t CardsAdapter::copies(std::int32_t card) const {
-  return collection_ ? collection_->copies(card) : 0;
+  const game::inventory::CardCollection* collection = cards_.collection();
+  return collection != nullptr ? collection->copies(card) : 0;
 }
 
 std::vector<game::inventory::HeldCard> CardsAdapter::heldCards() const {
-  return collection_ ? collection_->heldCards() : std::vector<game::inventory::HeldCard>{};
+  const game::inventory::CardCollection* collection = cards_.collection();
+  return collection != nullptr ? collection->heldCards() : std::vector<game::inventory::HeldCard>{};
 }
 
 } // namespace dwe::session

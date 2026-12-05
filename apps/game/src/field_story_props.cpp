@@ -137,7 +137,7 @@ void FieldStoryProps::update(session::StoryScenes& scenes) {
                    whiteFade_.shade());
     whiteFade_.stop();
   }
-  while (const auto request = scenes.takePropRequest()) {
+  while (const auto request = scenes.requests().takePropRequest()) {
     take(*request);
   }
   mapProps_.openPile();

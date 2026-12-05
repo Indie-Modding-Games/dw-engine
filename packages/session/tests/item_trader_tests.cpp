@@ -214,11 +214,11 @@ TEST_CASE("openMojyamonShop takes the table from variable 249 and writes 255 the
   CHECK(visit.visit());
   CHECK(state.state().variable(TableVariable).value_or(0) == NoItem);
   // The made-up item table has none of the original's trade items: no row can be offered.
-  CHECK_FALSE(visit.offer(0));
-  CHECK_FALSE(visit.offered());
-  CHECK(visit.choiceCancellable());
+  CHECK_FALSE(visit.deal().offer(0));
+  CHECK_FALSE(visit.deal().offered());
+  CHECK(visit.deal().choiceCancellable());
   REQUIRE(state.state().setTrigger(0x31, true));
-  CHECK_FALSE(visit.choiceCancellable());
+  CHECK_FALSE(visit.deal().choiceCancellable());
   visit.close();
   CHECK_FALSE(visit.visit());
 }

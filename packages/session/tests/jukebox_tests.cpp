@@ -120,13 +120,13 @@ TEST_CASE("jukeboxFillTitleList lists 62 songs, and 63 once trigger 50 is set") 
   const Visit visit = sessionWithJukebox(packs);
   FakeMusic music;
   REQUIRE(visit.jukebox->open(music));
-  CHECK(visit.jukebox->rows().size() == 62);
-  CHECK(visit.jukebox->rows().back() == 61);
+  CHECK(visit.jukebox->list().rows().size() == 62);
+  CHECK(visit.jukebox->list().rows().back() == 61);
   visit.jukebox->close();
   visit.unlock();
   REQUIRE(visit.jukebox->open(music));
-  CHECK(visit.jukebox->rows().size() == 63);
-  CHECK(visit.jukebox->rows().back() == 62);
+  CHECK(visit.jukebox->list().rows().size() == 63);
+  CHECK(visit.jukebox->list().rows().back() == 62);
 }
 
 TEST_CASE("the map's song is marked in variable 249 and the list opens on its row") {

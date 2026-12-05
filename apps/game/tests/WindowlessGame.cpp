@@ -45,13 +45,13 @@ std::unique_ptr<WindowlessGame> WindowlessGame::loaded(const session::testing::T
   auto game = started(packs, nullptr, 1);
   const auto file = game::save::parseSaveFile(saveText);
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
-  const auto loaded = game->session().loadFile(*file);
+  const auto loaded = game->session().saves().loadFile(*file);
   REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
   return game;
 }
 
 std::string WindowlessGame::saveText() const {
-  const auto file = session_->saveFile();
+  const auto file = session_->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   const auto text = game::save::writeSaveFile(*file);
   REQUIRE_MESSAGE(text.has_value(), errorOf(text));
@@ -59,7 +59,7 @@ std::string WindowlessGame::saveText() const {
 }
 
 void WindowlessGame::standOn(std::string_view map) {
-  auto file = session_->saveFile();
+  auto file = session_->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   core::YamlNode origin = core::YamlNode::sequence();
   for (int axis = 0; axis < 3; ++axis) {
@@ -70,7 +70,7 @@ void WindowlessGame::standOn(std::string_view map) {
   place.set("position", std::move(origin));
   place.set("yaw", core::YamlNode::scalar("0"));
   file->sections["field"].state = std::move(place);
-  const auto loaded = session_->loadFile(*file);
+  const auto loaded = session_->saves().loadFile(*file);
   REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
 }
 

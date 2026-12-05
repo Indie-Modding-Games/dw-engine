@@ -114,18 +114,19 @@ bool onScreen(const WindowFraction& point) {
 
 FieldHudView fieldHudViewOf(const ruleset::GameTime& time, const session::PartnerView& partner,
                             bool shown) {
-  FieldHudView view{.shown = shown,
-                    .clock = {.hour = time.hour,
-                              .minute = time.minute,
-                              .day = time.day + FirstShownDay,
-                              .year = time.year + FirstShownYear},
-                    .meters = {meterOf(partner.happiness), meterOf(partner.discipline)},
-                    .needs = {},
-                    .urgency = {},
-                    .gauges = {meterOf(partner.hungerGauge), meterOf(partner.toiletGauge),
-                               meterOf(partner.tiredness)},
-                    .pools = {},
-                    .area = partner.area};
+  FieldHudView view{
+      .shown = shown,
+      .clock = {.hour = time.hour,
+                .minute = time.minute,
+                .day = time.day + FirstShownDay,
+                .year = time.year + FirstShownYear},
+      .meters = {meterOf(partner.meters.happiness), meterOf(partner.meters.discipline)},
+      .needs = {},
+      .urgency = {},
+      .gauges = {meterOf(partner.meters.hungerGauge), meterOf(partner.meters.toiletGauge),
+                 meterOf(partner.meters.tiredness)},
+      .pools = {},
+      .area = partner.area};
   for (std::size_t index = 0; index < NeedLabels.size(); ++index) {
     view.needs.at(index) = partner.conditions.has(NeedLabels.at(index).first);
   }

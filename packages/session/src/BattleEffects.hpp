@@ -34,6 +34,21 @@ namespace dwe::session {
 std::optional<assets::EffectScript> readMoveEffect(const assets::VirtualFileSystem& files,
                                                    std::string_view move);
 
+// The running effect of a fighter: its slot and the section start() gave.
+struct BattleEffectRun {
+  std::size_t slot = 0;
+  std::optional<std::size_t> section;
+};
+
+// Each move's script as read from the packs, the slot of each fighter's copy of it, the move of
+// each slot and the moves without a script.
+struct BattleEffectCopies {
+  std::map<std::string, assets::EffectScript, std::less<>> scripts;
+  std::map<std::pair<game::battle::FighterId, std::string>, std::size_t, std::less<>> slots;
+  std::map<std::size_t, std::string> moves;
+  std::set<std::string, std::less<>> missing;
+};
+
 class BattleEffects {
 public:
   // Both must outlive this.
@@ -79,12 +94,6 @@ private:
     BattleEffects* owner_;
   };
 
-  // The running effect of a fighter: its slot and the section start() gave.
-  struct Running {
-    std::size_t slot = 0;
-    std::optional<std::size_t> section;
-  };
-
   std::optional<std::size_t> slotOf(game::battle::FighterId fighter, const std::string& move);
   void startAttack(game::battle::FighterId fighter, std::optional<game::battle::FighterId> target,
                    const std::string& move);
@@ -94,12 +103,8 @@ private:
   game::story::SoundPort* sound_ = nullptr;
   Sounds sounds_{*this};
   game::battle::EffectRunner runner_{sounds_};
-  // Each move's script as read from the packs, and the slot of each fighter's copy of it.
-  std::map<std::string, assets::EffectScript, std::less<>> scripts_;
-  std::map<std::pair<game::battle::FighterId, std::string>, std::size_t, std::less<>> slots_;
-  std::map<std::size_t, std::string> moves_;
-  std::set<std::string, std::less<>> missing_;
-  std::map<game::battle::FighterId, Running> running_;
+  BattleEffectCopies copies_;
+  std::map<game::battle::FighterId, BattleEffectRun> running_;
 };
 
 } // namespace dwe::session

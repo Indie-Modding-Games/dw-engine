@@ -63,7 +63,7 @@ void meetResidents(FieldFeature& scene, session::GameSession& session,
       continue;
     }
     if (const auto resident = residentOf(residents, species, record->typeId)) {
-      care.meetResident(session, *resident);
+      care.cleanup().meetResident(session, *resident);
     }
   }
 }
@@ -92,8 +92,9 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
   }
   meetResidents(scene, *session_, *care_, residents_, hud_.notices().species());
   hud_.take(*care_);
-  const bool scoops = care_->hasKit() && (share_ == nullptr ||
-                                          share_->scoop.state != FieldPileShare::Eat::State::Sent);
+  const bool scoops =
+      care_->gifts().hasKit() &&
+      (share_ == nullptr || share_->scoop.state != FieldPileShare::Eat::State::Sent);
   target_.find(scene.field(), *poop_, bins_, scoops, care_->record().bag > 0);
   if (!confirm || target_.prompt().empty()) {
     return false;
@@ -103,7 +104,7 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
     return true;
   }
   const game::carer::TrashBin& bin = *target_.bin();
-  if (care_->throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
+  if (care_->cleanup().throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
     scene.field().actors().host().turnTo(binCentre(bin));
     pose_.playSound();
   }
@@ -113,7 +114,7 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
 
 void FieldCare::scoop(FieldFeature& scene, game::partner::Tile tile) {
   const std::string map = scene.field().terrain().mapId();
-  if (care_->record().bag >= care_->capacity()) {
+  if (care_->record().bag >= care_->cleanup().capacity()) {
     hud_.toast({.key = "poop_care.notice.bag_full"});
     return;
   }
@@ -126,7 +127,7 @@ void FieldCare::scoop(FieldFeature& scene, game::partner::Tile tile) {
     pose_.start(scene);
     return;
   }
-  if (care_->scoop(*session_, map, tile) == session::ScoopResult::Scooped) {
+  if (care_->cleanup().scoop(*session_, map, tile) == session::ScoopResult::Scooped) {
     pose_.start(scene);
     pose_.playSound();
   }
@@ -139,10 +140,11 @@ void FieldCare::settleScoop(FieldFeature& scene) {
   }
   FieldPileShare::Eat& asked = share_->scoop;
   if (asked.state == FieldPileShare::Eat::State::Granted) {
-    if (care_->scoop(*session_, asked.mapId, asked.tile, false) == session::ScoopResult::Scooped) {
+    if (care_->cleanup().scoop(*session_, asked.mapId, asked.tile, false) ==
+        session::ScoopResult::Scooped) {
       pose_.playSound();
     }
-    (void)poop_->remove(asked.mapId, asked.tile);
+    (void)poop_->store().remove(asked.mapId, asked.tile);
     asked = {};
     hud_.take(*care_);
   } else if (asked.state == FieldPileShare::Eat::State::Refused) {

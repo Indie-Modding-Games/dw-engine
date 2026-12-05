@@ -27,8 +27,8 @@ const char* phaseName(std::uint8_t phase) {
 } // namespace
 
 std::int32_t keeperRowCount(const session::ItemKeeper& keeper, KeeperSide side) {
-  return side == KeeperSide::Kept ? static_cast<std::int32_t>(keeper.keptRows().size())
-                                  : static_cast<std::int32_t>(keeper.bagRows().size());
+  return side == KeeperSide::Kept ? static_cast<std::int32_t>(keeper.store().keptRows().size())
+                                  : static_cast<std::int32_t>(keeper.store().bagRows().size());
 }
 
 std::optional<KeeperRow> keeperRowAt(const session::ItemKeeper& keeper, KeeperSide side,
@@ -38,10 +38,10 @@ std::optional<KeeperRow> keeperRowAt(const session::ItemKeeper& keeper, KeeperSi
   }
   const auto at = static_cast<std::size_t>(index);
   if (side == KeeperSide::Kept) {
-    const std::vector<KeeperRow> rows = keeper.keptRows();
+    const std::vector<KeeperRow> rows = keeper.store().keptRows();
     return at < rows.size() ? std::optional{rows[at]} : std::nullopt;
   }
-  const std::vector<std::optional<KeeperRow>> rows = keeper.bagRows();
+  const std::vector<std::optional<KeeperRow>> rows = keeper.store().bagRows();
   return at < rows.size() ? rows[at] : std::nullopt;
 }
 
@@ -91,11 +91,11 @@ screens::ScreenSettings itemKeeperSettings(const session::ItemKeeper& keeper,
     }
   };
   std::vector<std::optional<KeeperRow>> kept;
-  for (const KeeperRow& row : keeper.keptRows()) {
+  for (const KeeperRow& row : keeper.store().keptRows()) {
     kept.emplace_back(row);
   }
   addList(KeptList, visit.kept, kept);
-  addList(BagList, visit.bag, keeper.bagRows());
+  addList(BagList, visit.bag, keeper.store().bagRows());
   return out;
 }
 

@@ -85,8 +85,9 @@ nothing to change it.
 
 ## Adding a scenario
 
-A scenario is **one file** in `apps/sim/scenarios/`: CMake picks them all up, and `dwe-sim` can use all the modules in
-`packages/game/`, so nothing else needs to be touched.
+A scenario is **one file** in `apps/sim/scenarios/` with a function that returns its `ScenarioInfo`: declare it in
+`SimScenario.hpp` and add it to the list in `scenarios/BuiltInScenarios.cpp`. CMake picks up every file, and `dwe-sim`
+can use all the modules in `packages/game/`.
 
 ```cpp
 // apps/sim/scenarios/evolution_scenario.cpp
@@ -113,13 +114,16 @@ public:
     [[nodiscard]] std::vector<ReportTable> tables() const override { return {}; }
 };
 
-const ScenarioRegistration registration{{
-    .name = "raisings",
-    .description = "Raises a partner from its egg and counts what it becomes.",
-    .create = [] { return std::make_unique<RaisingScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo raisingsScenario() {
+  return {
+      .name = "raisings",
+      .description = "Raises a partner from its egg and counts what it becomes.",
+      .create = [] { return std::make_unique<RaisingScenario>(); },
+  };
+}
+
 } // namespace dwe::sim
 ```
 

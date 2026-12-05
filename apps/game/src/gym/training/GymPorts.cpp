@@ -38,7 +38,7 @@ GymPorts::GymPorts(const GymScreenDesc& desc, const game::gym::GymRules& rules,
       desc_(&desc), notices_(&notices) {}
 
 bool GymPorts::animationEnded(Actor actor) {
-  const std::optional<scene::Entity> entity = anyEntityOf(actor);
+  const std::optional<scene::Entity> entity = session::gymEntityOf(field(), actor);
   return !entity || desc_->scene->parts().actors.actorAnimation.clipPlayedThrough(*entity);
 }
 

@@ -124,19 +124,10 @@ HookSession hookSession(const ModPacks& packs) {
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(story));
   systems.push_back(std::move(mods));
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .species = dwe::session::testing::fixtureFormsTable(),
-                                      .seed = 7,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = std::move(systems)});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  made.session = std::move(*session);
+  dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(packs.files());
+  desc.species = dwe::session::testing::fixtureFormsTable();
+  desc.systems = std::move(systems);
+  made.session = dwe::session::testing::startedSession(std::move(desc));
   return made;
 }
 
@@ -167,10 +158,10 @@ TEST_CASE("a mod's entry script runs in its environment and hears the game's eve
     CHECK_MESSAGE(heard(*game.story, index), "event " << index);
   }
 
-  auto file = game.session->saveFile();
+  auto file = game.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(game.story->state().setTrigger(FirstHeardTrigger + 1, false).has_value());
-  REQUIRE(game.session->loadFile(*file).has_value());
+  REQUIRE(game.session->saves().loadFile(*file).has_value());
   CHECK(heard(*game.story, 1));
 }
 

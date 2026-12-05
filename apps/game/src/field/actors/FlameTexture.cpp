@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
+#include <PackYaml.hpp>
 
 #include <charconv>
 #include <format>
@@ -29,23 +30,17 @@ FlameWidths FlameWidths::load(const assets::VirtualFileSystem& files) {
     if (!text.starts_with(prefix) || !text.ends_with(FlameLeaf)) {
       continue;
     }
-    const auto width =
-        files.read(id)
-            .and_then([](const std::vector<std::byte>& bytes) {
-              return core::parseYaml(
-                  std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()});
-            })
-            .and_then([&id](const core::YamlNode& root) -> core::Result<std::uint32_t> {
-              const core::YamlNode* node = root.find(WidthKey);
-              std::uint32_t value = 0;
-              if (node == nullptr || !node->isScalar() ||
-                  std::from_chars(node->text().data(), node->text().data() + node->text().size(),
-                                  value)
-                          .ec != std::errc{}) {
-                return core::fail(std::format("{}: no width", id.str()));
-              }
-              return value;
-            });
+    const auto width = session::readPackYaml(files, id).and_then(
+        [&id](const core::YamlNode& root) -> core::Result<std::uint32_t> {
+          const core::YamlNode* node = root.find(WidthKey);
+          std::uint32_t value = 0;
+          if (node == nullptr || !node->isScalar() ||
+              std::from_chars(node->text().data(), node->text().data() + node->text().size(), value)
+                      .ec != std::errc{}) {
+            return core::fail(std::format("{}: no width", id.str()));
+          }
+          return value;
+        });
     if (!width) {
       core::logWarning("field: flame strip: {}", width.error().message);
       continue;

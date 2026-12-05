@@ -85,7 +85,7 @@ void PlayTick::tick(const PlayerCommands& commands, std::span<const GuestFieldIn
       (parts_.scenes.battleScreen.active() || parts_.coop.coopBattleHold)) {
     playing::putAwayFieldMenus(parts_);
   }
-  if (parts_.core.game.session->takeWorldJump()) {
+  if (parts_.core.game.session->world().takeWorldJump()) {
     parts_.core.scene->parts().look.timeOfDayLight.matchClock();
   }
   tickWater();
@@ -150,7 +150,7 @@ bool PlayTick::tickBesideField() {
   parts_.venues.bracketScreen.tick(TickSeconds);
   parts_.scenes.storyScenes.tournament().tick(TickSeconds, parts_.scenes.battleScreen,
                                               *parts_.core.scene);
-  const auto& fieldRules = parts_.core.game.systems.fieldItems->rules();
+  const auto& fieldRules = parts_.core.game.systems.raising.fieldItems->rules();
   parts_.story.sleepScreen.tickField(*parts_.core.scene, static_cast<float>(TickSeconds),
                                      fieldRules ? std::optional{fieldRules->sleepSound}
                                                 : std::nullopt);
@@ -177,36 +177,36 @@ bool PlayTick::tickBesideField() {
 
 bool PlayTick::careSceneHolds(session::GameSession& session) {
   if (playing::heldScreenOpen(parts_)) {
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.scenes.fieldPoop.active()) {
     parts_.flags.guardFactsChanged =
         parts_.scenes.fieldPoop.tick(static_cast<float>(TickSeconds)) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.scenes.fieldToilet.active()) {
     parts_.flags.guardFactsChanged =
         parts_.scenes.fieldToilet.tick(static_cast<float>(TickSeconds)) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.scenes.feedScene.active()) {
     parts_.flags.guardFactsChanged =
         parts_.scenes.feedScene.tick(static_cast<float>(TickSeconds)) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.field.praiseScold.active()) {
     parts_.flags.guardFactsChanged =
         parts_.field.praiseScold.tick(*parts_.core.scene, static_cast<float>(TickSeconds),
-                                      *parts_.core.game.systems.fieldItems) ||
+                                      *parts_.core.game.systems.raising.fieldItems) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   return false;
@@ -214,13 +214,13 @@ bool PlayTick::careSceneHolds(session::GameSession& session) {
 
 bool PlayTick::partnerSceneHolds(session::GameSession& session) {
   // partner.c: partnerTickEvolving stops the game time and holds the player for the scene.
-  if (parts_.core.game.systems.evolution != nullptr) {
-    parts_.core.game.systems.evolution->setHoldNaturalEvolutions(
+  if (parts_.core.game.systems.raising.evolution != nullptr) {
+    parts_.core.game.systems.raising.evolution->hold().setHoldNaturalEvolutions(
         parts_.rules.holdToCancelEvolution && !parts_.coop.coopGame);
   }
   parts_.story.evolutionScene.tick(TickSeconds);
   if (parts_.story.evolutionScene.active()) {
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   // murd.c and dooa.c: a lost life's or a death's scene holds the field once a battle is over; one
@@ -247,7 +247,7 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   // The fishing runs instead of the field and the game time (clock.c: tickGameClock).
   if (parts_.field.fishingScreen.active()) {
     parts_.field.fishingScreen.tick(*parts_.core.scene, fishing, TickSeconds);
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return;
   }
   // kar.c: the stones game runs instead of the field while the story waits on it. It starts on
@@ -255,7 +255,7 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   if (parts_.field.curlingScreen.active()) {
     parts_.core.scene->field().transition().fade().tick(static_cast<float>(TickSeconds));
     parts_.field.curlingScreen.tick(*parts_.core.scene, TickSeconds);
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return;
   }
   const game::field::FieldInput fieldIntent = takeConfirm(intent);
@@ -264,12 +264,13 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   const game::field::Field& field = parts_.core.scene->field();
   if (!field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F &&
       !parts_.menus.gymScreen.active() && !field.stage().holds().heldByScript() &&
-      !parts_.core.game.systems.story->scriptRunning() && !parts_.field.fieldItemsScreen.active()) {
+      !parts_.core.game.systems.world.story->scriptRunning() &&
+      !parts_.field.fieldItemsScreen.active()) {
     parts_.field.awardScreen.tick();
   }
   if (parts_.field.awardScreen.holdsField(
           parts_.core.scene->parts().coop.coopViews.movingCoopSelf())) {
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return;
   }
   runField(intent, fieldIntent, guests, session);
@@ -279,8 +280,8 @@ game::field::FieldInput PlayTick::takeConfirm(const game::field::FieldInput& int
   // tamer.c: checkMapInteraction talks and confirms on a cell only while no script runs
   // (IS_SCRIPT_PAUSED 1), so the press that closes a textbox never starts a talk again.
   game::field::FieldInput fieldIntent = intent;
-  if (fieldIntent.confirm && parts_.core.game.systems.story != nullptr &&
-      parts_.core.game.systems.story->scriptRunning()) {
+  if (fieldIntent.confirm && parts_.core.game.systems.world.story != nullptr &&
+      parts_.core.game.systems.world.story->scriptRunning()) {
     core::logDebug("[port:dialogue] checkMapInteraction (tamer.c:671): confirm ignored while a "
                    "script runs");
     fieldIntent.confirm = false;
@@ -300,7 +301,7 @@ game::field::FieldInput PlayTick::takeConfirm(const game::field::FieldInput& int
                                    !field.stage().holds().heldByScript() &&
                                        !parts_.field.fieldItemsScreen.active() &&
                                        !parts_.scenes.fieldPoop.active() &&
-                                       !parts_.core.game.systems.story->scriptRunning())) {
+                                       !parts_.core.game.systems.world.story->scriptRunning())) {
     parts_.flags.fieldTookConfirm = parts_.flags.fieldTookConfirm || fieldIntent.confirm;
     fieldIntent.confirm = false;
   }
@@ -317,18 +318,18 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
   // Without a course it only closes the last one's stats box.
   parts_.menus.gymScreen.tick(TickSeconds, intent);
   parts_.core.scene->tick(fieldIntent, guests, static_cast<float>(TickSeconds));
-  parts_.coop.coopContacts.run(parts_.core.scene->field(), *parts_.core.game.systems.story);
+  parts_.coop.coopContacts.run(parts_.core.scene->field(), *parts_.core.game.systems.world.story);
   parts_.story.storyLink->afterFieldTick();
   session.tick(TickSeconds);
   std::vector<game::coop::WorldEdit> mapEdits =
-      applyStoryMapEdits(*parts_.core.scene, parts_.core.game.systems.storyOrders);
+      applyStoryMapEdits(*parts_.core.scene, parts_.core.game.systems.world.storyOrders);
   if (parts_.coop.coopGame) {
     parts_.coop.coopMapEdits.insert(parts_.coop.coopMapEdits.end(), mapEdits.begin(),
                                     mapEdits.end());
   }
-  if (parts_.core.game.systems.storyOrders != nullptr) {
+  if (parts_.core.game.systems.world.storyOrders != nullptr) {
     const std::vector<std::int32_t> damage =
-        parts_.core.game.systems.storyOrders->takePartnerDamage();
+        parts_.core.game.systems.world.storyOrders->takePartnerDamage();
     std::optional<screens::WindowFraction> feet;
     if (!damage.empty()) {
       if (const auto shown =
@@ -345,7 +346,7 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
   // map's too (a script's warp back onto it), before its head script spawns this load's: none of
   // them is drawn over the new map's fade in, and a warp back does not pile them up.
   // The rare items (the option rare_items) roll there too, at the height the player stands.
-  parts_.core.game.systems.fieldItems->loadMap(
+  parts_.core.game.systems.raising.fieldItems->loadMap(
       parts_.core.scene->field().terrain().mapId(), parts_.core.scene->queries().mapSerial(),
       parts_.core.scene->field().actors().host().state().position.y,
       parts_.core.game.session->random());
