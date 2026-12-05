@@ -1,6 +1,9 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <CoopTrainingBoard.hpp>
+#include <CoopTrainingGate.hpp>
+#include <CoopTrainingWord.hpp>
 
 #include <array>
 #include <cstddef>
@@ -53,7 +56,7 @@ struct TrainingRelease {
 };
 
 // The host's side: the table, the spots and the watchdogs.
-class TrainingHost {
+class TrainingHost : private TrainingBoard {
 public:
   explicit TrainingHost(TrainingBounds bounds = {});
 
@@ -79,11 +82,10 @@ public:
   // The host's clock jumped `minutes`: every lead it knows shrinks by that until the next report.
   void worldJumped(std::int32_t minutes);
 
-  [[nodiscard]] const TrainingTable& table() const { return table_; }
-  [[nodiscard]] const TrainingSeat& seat(PlayerId player) const;
+  using TrainingBoard::seat;
+  using TrainingBoard::table;
   [[nodiscard]] bool connected(PlayerId player) const;
-  // Whether the table changed since the last take; the host then tells everyone.
-  [[nodiscard]] bool takeChanged();
+  using TrainingBoard::takeChanged;
 
   // The invariants of the design (no spot held twice, every active seat with a course and within
   // its bound, Idle seats hold nothing, no lead past the cap). Empty when they hold.
@@ -99,39 +101,35 @@ private:
   [[nodiscard]] std::optional<std::uint8_t> freeSpot(std::string_view course) const;
   void enter(PlayerId player, TrainingPhase phase, double now);
   TrainingRelease release(PlayerId player, TrainingEnd end);
-  void noteEnding(PlayerId player);
 
   TrainingBounds bounds_;
-  TrainingTable table_;
   std::array<Watch, MaxPlayers> watch_{};
   std::array<bool, MaxPlayers> connected_{true, false, false, false};
-  bool changed_ = true;
   bool endingDue_ = false;
   PlayerId ender_ = HostPlayerId;
 };
 
 // A player's side, the host's own player included: it asks, waits for the answer, follows its
 // game's phases and hears the host's table.
-class TrainingClient {
+class TrainingClient : private TrainingGate, private TrainingWord {
 public:
-  enum class Gate : std::uint8_t { None, Waiting, Go, Refused };
+  using Gate = TrainingGate::Gate;
 
   explicit TrainingClient(PlayerId self, TrainingBounds bounds = {});
 
   // The player's game wants to start `course` with its partner `leadMinutes` ahead of the world.
   // Refused at once, without asking, when the lead is too far ahead.
   void want(std::string_view course, std::int32_t leadMinutes, double now);
-  [[nodiscard]] Gate gate() const { return gate_; }
-  [[nodiscard]] std::uint8_t spot() const { return spot_; }
-  [[nodiscard]] TrainingRefusal refusal() const { return refusal_; }
-  [[nodiscard]] std::int32_t waitMinutes() const { return waitMinutes_; }
-  // The game took the answer: Go starts the course, Refused ends the ask.
-  void taken();
+  using TrainingGate::gate;
+  using TrainingGate::refusal;
+  using TrainingGate::spot;
+  using TrainingGate::taken;
+  using TrainingGate::waitMinutes;
 
   // The game's course moved on: Running, Awarding, Releasing, then Idle once its partner is back.
   void phase(TrainingPhase phase, double now);
-  void setLead(std::int32_t minutes);
-  void setAsleep(bool asleep);
+  using TrainingWord::setAsleep;
+  using TrainingWord::setLead;
 
   void hear(const TrainingAnswer& answer, double now);
   void hear(const TrainingTable& table);
@@ -144,30 +142,21 @@ public:
   // The ask got no answer in time.
   void tick(double now);
 
-  [[nodiscard]] TrainingPhase phase() const { return phase_; }
-  [[nodiscard]] std::uint32_t session() const { return session_; }
+  using TrainingWord::lead;
+  using TrainingWord::phase;
+  using TrainingWord::session;
   [[nodiscard]] const TrainingTable& table() const { return table_; }
-  [[nodiscard]] std::int32_t lead() const { return lead_; }
   // A link lost or a new game: everything starts again; the session count goes on.
   void reset();
 
 private:
-  [[nodiscard]] bool acknowledged() const;
+  // The ask ends without a course: refused (why, minutes to wait) and back to Idle.
+  void giveUp(TrainingRefusal refusal, std::int32_t waitMinutes);
 
-  PlayerId self_ = HostPlayerId;
   TrainingBounds bounds_;
-  std::uint32_t session_ = 0;
   std::string course_;
-  Gate gate_ = Gate::None;
-  TrainingPhase phase_ = TrainingPhase::Idle;
-  std::uint8_t spot_ = 0;
-  TrainingRefusal refusal_ = TrainingRefusal::None;
-  std::int32_t waitMinutes_ = 0;
-  std::int32_t lead_ = 0;
-  bool asleep_ = false;
   bool aborted_ = false;
   double askedAt_ = 0.0;
-  double sentAt_ = -1.0e9;
   TrainingTable table_;
 };
 
