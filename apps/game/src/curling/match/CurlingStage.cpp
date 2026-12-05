@@ -1,6 +1,8 @@
 #include "CurlingStage.hpp"
 
 #include <CoreMath.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
 
@@ -10,8 +12,6 @@
 #include <span>
 
 #include "CurlingStones.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

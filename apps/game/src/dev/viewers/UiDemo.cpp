@@ -69,7 +69,8 @@ boundPortrait(render::Renderer& renderer, ui::UiRenderer& uiRenderer, std::strin
   if (!portrait) {
     return portrait;
   }
-  if (auto bound = uiRenderer.bindTexture(std::string{texture}, (*portrait)->texture()); !bound) {
+  if (auto bound = uiRenderer.bindTexture(std::string{texture}, (*portrait)->figure().texture());
+      !bound) {
     return std::unexpected{bound.error()};
   }
   return portrait;

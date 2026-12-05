@@ -59,7 +59,9 @@ public:
                                   const std::shared_ptr<const render::UpscaleCache>& upscales);
 
   [[nodiscard]] render::ScreenFade& fade() { return *screenFade_; }
-  [[nodiscard]] bool saveFigureLoaded() const { return saveFigure_ && saveFigure_->loaded(); }
+  [[nodiscard]] bool saveFigureLoaded() const {
+    return saveFigure_ && saveFigure_->figure().model().has_value();
+  }
   // The models of the figures that exist, for the texture filter.
   [[nodiscard]] std::vector<render::ModelRenderer*> models();
   // The portrait follows the partner's form ahead of the status page.

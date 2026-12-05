@@ -12,6 +12,18 @@
 
 namespace dwe::game::field::testing {
 
+namespace {
+
+// Stands the player still for half a second, then presses confirm for one tick.
+void standAndConfirm(Field& field) {
+  field.actors().host().setInput({});
+  run(field, 0.5F);
+  field.actors().host().setInput({.confirm = true});
+  field.tick(Tick);
+}
+
+} // namespace
+
 TEST_CASE("an NPC off screen is out of the collision, as Etemon up in his tree") {
   // mayo04a: Etemon waits 1000 units up over the tree's door until the story drops him; off screen
   // (entity.isOnScreen 0) the original's collision skips him (utils2.c: isInvisible), so the
@@ -23,8 +35,7 @@ TEST_CASE("an NPC off screen is out of the collision, as Etemon up in his tree")
   field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
   REQUIRE(spawnNpc(field, slot));
   const auto walkRight = [&] {
-    field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
-    run(field, 1.0F);
+    runHost(field, {1.0F, 0.0F}, 1.0F);
     field.actors().host().setInput({});
     const float reached = field.actors().host().state().position.x;
     placeAt(world, field.actors().host().entity(), 0.0F, 0.0F);
@@ -68,10 +79,7 @@ TEST_CASE("a confirm talks to an NPC the player's square reaches, 50 further the
     // The player west of the NPC: both squares are 100 from their middles.
     field.enterMapAt(map, at(-(200.0F + gap), 0.0F, yaw));
     REQUIRE(spawnNpc(field, slot));
-    field.actors().host().setInput({});
-    run(field, 0.5F);
-    field.actors().host().setInput({.confirm = true});
-    field.tick(Tick);
+    standAndConfirm(field);
     return std::ranges::any_of(field.npcs().talk().contacts(), [](const auto& contact) {
       return contact.scriptId == 7 && contact.cause == NpcContactCause::Confirm;
     });
@@ -100,10 +108,7 @@ TEST_CASE("with the generous talk range a confirm reads the sign's cell in front
     Field field{world, originalRules()};
     field.triggers().talk().setGenerous(generous);
     field.enterMapAt(house, at(150.0F, 0.0F, Pi / 2.0F));
-    field.actors().host().setInput({});
-    run(field, 0.5F);
-    field.actors().host().setInput({.confirm = true});
-    field.tick(Tick);
+    standAndConfirm(field);
     const bool asked = std::ranges::contains(field.triggers().events().cellSections(), 80);
     // The confirm cell is named apart, only on the press's tick: the story keeps it for its frame.
     CHECK(field.triggers().events().confirmSection() ==
@@ -140,10 +145,7 @@ TEST_CASE(
     field.enterMapAt(map, at(x, 0.0F, East));
     REQUIRE(field.npcs().spawn(
         {.slot = slot, .species = 1, .autotalk = false, .model = "npc", .radius = 400.0F}));
-    field.actors().host().setInput({});
-    run(field, 0.5F);
-    field.actors().host().setInput({.confirm = true});
-    field.tick(Tick);
+    standAndConfirm(field);
     return Outcome{
         .talk = std::ranges::any_of(field.npcs().talk().contacts(),
                                     [](const auto& contact) { return contact.scriptId == 7; }),

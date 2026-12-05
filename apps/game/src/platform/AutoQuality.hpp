@@ -6,7 +6,7 @@
 #include <optional>
 #include <string>
 
-#include "core/display/GraphicsOptions.hpp"
+#include "core/display/GraphicsChanger.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "software_mode.hpp"
 

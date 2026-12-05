@@ -1,6 +1,8 @@
 #include "story/text/StoryTextbox.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 #include <ScreenSettings.hpp>
 
@@ -12,8 +14,6 @@
 #include <string_view>
 #include <utility>
 
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "story/commands/StoryCommands.hpp"
 
 namespace dwe::app {

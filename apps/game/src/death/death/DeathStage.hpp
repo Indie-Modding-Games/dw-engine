@@ -1,16 +1,16 @@
 #pragma once
 
+#include <FieldFeature.hpp>
 #include <FieldHudView.hpp>
+#include <FieldStage.hpp>
 #include <LifeRules.hpp>
+#include <ScenePrims.hpp>
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 #include "death/death/DeathSceneState.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldStage.hpp"
-#include "scene_prims.hpp"
 #include "scene_sounds.hpp"
 
 namespace dwe::app {

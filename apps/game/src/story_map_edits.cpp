@@ -1,5 +1,7 @@
 #include "story_map_edits.hpp"
 
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 #include <SessionStoryMapEdits.hpp>
 #include <StoryGameOrders.hpp>
@@ -7,9 +9,6 @@
 #include <cstdint>
 #include <utility>
 #include <variant>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

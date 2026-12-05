@@ -8,11 +8,15 @@
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
+#include <PlaceCommand.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -46,8 +50,6 @@
 #include "core/ui/Messages.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "dev/tools/FreeExploration.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -58,12 +60,10 @@
 #include "partner/PartnerMenuController.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "partner_set_command.hpp"
-#include "place_command.hpp"
 #include "play/BattleStart.hpp"
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -71,7 +71,6 @@
 #include "save_command.hpp"
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/scenes/StorySceneGlue.hpp"
 #include "story/text/StoryTextbox.hpp"
@@ -274,7 +273,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
   }
   if (const auto on = std::exchange(commands.modelCharacters, std::nullopt)) {
     parts_.core.scene->parts().actors.spriteStandIns.setModelCharacters(*on);
-    parts_.core.context.ui->setSetting(ModelCharactersSetting, *on);
+    parts_.core.ui.setSetting(ModelCharactersSetting, *on);
   }
   if (const auto course = std::exchange(commands.gym, std::nullopt)) {
     if (auto started = parts_.menus.gymScreen.start(*course); !started) {

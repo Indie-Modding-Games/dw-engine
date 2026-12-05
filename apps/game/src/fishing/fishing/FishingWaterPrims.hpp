@@ -1,10 +1,9 @@
 #pragma once
 
+#include <FieldFeature.hpp>
 #include <Fishing.hpp>
 #include <FishingAdapter.hpp>
 #include <ItemTable.hpp>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

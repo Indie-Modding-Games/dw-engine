@@ -1,6 +1,7 @@
 #include "net/CoopPlaySync.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
 #include <algorithm>
 #include <utility>
@@ -14,7 +15,6 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 #include "routes/RouteRun.hpp"
 

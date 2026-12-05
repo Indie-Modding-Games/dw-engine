@@ -27,9 +27,7 @@ void CareWalks::walkToRange(float range) {
   if (!field_->stage().holds().heldForCare()) {
     return;
   }
-  entt::registry& registry = bodies_->world->registry();
-  const float distance = groundDistance(registry.get<Transform>(bodies_->partner).position,
-                                        registry.get<Transform>(bodies_->player).position);
+  const float distance = groundDistance(bodies_->partnerPosition(), bodies_->playerPosition());
   // partner.c: checkEatDistance is close at the range or nearer; close walks away (sub state 1),
   // far walks up (sub state 2).
   walk_ = Walk{.range = range,
@@ -86,7 +84,7 @@ void CareWalks::tick(float seconds) {
   }
   entt::registry& registry = bodies_->world->registry();
   const auto& transform = registry.get<Transform>(bodies_->partner);
-  const glm::vec3 playerPosition = registry.get<Transform>(bodies_->player).position;
+  const glm::vec3 playerPosition = bodies_->playerPosition();
   const bool toPoint = walk_->point.has_value();
   const glm::vec3 target = walk_->point.value_or(playerPosition);
   const float distance = groundDistance(transform.position, target);

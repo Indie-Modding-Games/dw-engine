@@ -28,8 +28,7 @@ struct NpcField {
 } // namespace
 
 TEST_CASE_FIXTURE(RoomField, "the player and the partner are drawn gliding over a frame's ticks") {
-  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
-  run(field, 4.0F * Tick); // the press's frame and the first step's
+  runHost(field, {1.0F, 0.0F}, 4.0F * Tick); // the press's frame and the first step's
   const scene::Entity player = field.actors().host().entity();
   REQUIRE(field.actors().host().state().position.x == doctest::Approx(50.0F));
   // The step's tick draws from where the last frame left it to a third of the way.
@@ -105,8 +104,7 @@ TEST_CASE("with smooth motion off the characters are drawn where their tick left
   CHECK(field.actors().timing().smoothMotion());
   field.actors().timing().smoothMotion() = false;
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
-  run(field, 4.0F * Tick);
+  runHost(field, {1.0F, 0.0F}, 4.0F * Tick);
   const scene::Entity player = field.actors().host().entity();
   // The step's tick: the whole step at once, whatever the alpha, as the original's frame.
   CHECK(field.actors().timing().drawnPose(player, 0.0F).position.x == doctest::Approx(50.0F));

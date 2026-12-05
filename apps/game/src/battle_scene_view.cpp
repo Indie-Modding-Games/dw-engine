@@ -1,5 +1,7 @@
 #include "battle_scene_view.hpp"
 
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
 #include <SessionSound.hpp>
@@ -14,8 +16,6 @@
 #include <utility>
 
 #include "condition_point.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

@@ -3,6 +3,7 @@
 #include <FieldItemsAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
+#include <SectionRules.hpp>
 #include <StoryAdapter.hpp>
 
 #include <format>
@@ -17,22 +18,8 @@ FieldItemsAdapter::FieldItemsAdapter(InventoryAdapter& inventory, StoryAdapter& 
       placement_{&inventory}, pickups_{&items_, &inventory, &story} {}
 
 ruleset::SectionChecks FieldItemsAdapter::sectionChecks() const {
-  return {
-      {std::string{FieldItemsSection},
-       [](const ruleset::Section& section) -> core::Result<void> {
-         auto rules = readFieldItemRules(section);
-         if (!rules) {
-           return std::unexpected{rules.error()};
-         }
-         return {};
-       }},
-      {std::string{RareItemsSection}, [](const ruleset::Section& section) -> core::Result<void> {
-         auto rules = readRareItemRules(section);
-         if (!rules) {
-           return std::unexpected{rules.error()};
-         }
-         return {};
-       }}};
+  return {{std::string{FieldItemsSection}, checkWith(readFieldItemRules)},
+          {std::string{RareItemsSection}, checkWith(readRareItemRules)}};
 }
 
 core::Result<void> FieldItemsAdapter::readRules(const ruleset::Ruleset& rules) {

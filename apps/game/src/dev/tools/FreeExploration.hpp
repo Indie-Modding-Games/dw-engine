@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <FieldFeature.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
 
@@ -9,7 +10,6 @@
 #include <string_view>
 
 #include "core/settings/UserSettings.hpp"
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

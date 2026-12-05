@@ -2,15 +2,15 @@
 
 #include <AnimationPlayer.hpp>
 #include <ModelData.hpp>
-#include <ModelRenderer.hpp>
 #include <RaiseTable.hpp>
 
-#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string_view>
 #include <vector>
+
+#include "figures/FigureTexture.hpp"
 
 namespace dwe::app {
 
@@ -20,13 +20,11 @@ namespace dwe::app {
 class PartnerPortrait {
 public:
   static core::Result<std::unique_ptr<PartnerPortrait>> create(render::Renderer& renderer);
-  ~PartnerPortrait();
   // `scale` is the species' size in the field (a ruleset's species patches: field_scale).
   core::Result<void> load(const assets::VirtualFileSystem& files, std::string_view species,
                           const assets::RaiseRow& raise, float scale = 1.0F);
-  render::TextureId texture() const { return texture_; }
-  // Its models, for the graphics options (graphics_options.hpp: applyTextureFilter).
-  [[nodiscard]] render::ModelRenderer& models() { return *models_; }
+  // Its texture and models (the graphics options' texture filter: applyTextureFilter).
+  [[nodiscard]] auto& figure(this auto& self) { return *self.figure_; }
   // Plays this clip (an original animation id) from now on, from its start when it changes; a clip
   // the model lacks plays its idle. A clip that does not repeat starts again once it ends.
   void play(std::uint32_t clip);
@@ -35,16 +33,13 @@ public:
   void clear();
 
 private:
-  PartnerPortrait(render::Renderer& renderer, std::unique_ptr<render::ModelRenderer> models,
-                  render::TextureId texture);
-  render::Renderer* renderer_;
-  std::unique_ptr<render::ModelRenderer> models_;
-  render::TextureId texture_;
-  std::array<render::Drawer*, 2> drawers_;
+  explicit PartnerPortrait(std::unique_ptr<FigureTexture> figure);
+
+  // The model's data outlives the player that poses it and the figure's model.
   std::unique_ptr<assets::ModelData> data_;
   std::optional<animation::AnimationPlayer> pose_;
+  std::unique_ptr<FigureTexture> figure_;
   std::uint32_t clip_ = 0;
-  std::optional<render::ModelHandle> model_;
   glm::mat4 world_{1.F};
   std::vector<glm::mat4> joints_;
 };

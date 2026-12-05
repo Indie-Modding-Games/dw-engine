@@ -1,6 +1,8 @@
 #pragma once
 
+#include <BattleTypes.hpp>
 #include <CoopProtocol.hpp>
+#include <FieldFeature.hpp>
 #include <StatusVisuals.hpp>
 
 #include <glm/vec2.hpp>
@@ -13,8 +15,6 @@
 #include "coop/battle_view/CoopBattleEffects.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/FollowedBattle.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/battle/BattleTypes.hpp"
 
 namespace dwe::app {
 

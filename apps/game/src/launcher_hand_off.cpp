@@ -3,13 +3,13 @@
 #include <ContentUserData.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <CustomImages.hpp>
 #include <FileSystem.hpp>
 #include <Platform.hpp>
 
 #include <cstdlib>
 
 #include "core/ui/Messages.hpp"
-#include "custom_images/custom_images.hpp"
 #include "first_run/first_run.hpp"
 #include "launcher_choices/launcher_choices.hpp"
 #include "platform/android/AndroidBridge.hpp"

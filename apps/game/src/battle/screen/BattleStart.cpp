@@ -14,6 +14,8 @@
 #include <CoreYaml.hpp>
 #include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
+#include <FieldActor.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
@@ -57,8 +59,6 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/actors/FieldActor.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {

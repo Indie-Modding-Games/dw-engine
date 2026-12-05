@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <ShopJobRulesPanel.hpp>
 
 #include <format>
 #include <string>
@@ -8,7 +9,6 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "core/ui/Messages.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "story_text_rows.hpp"
 
 namespace dwe::app {

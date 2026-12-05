@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <DebugUi.hpp>
 #include <InputKeys.hpp>
+#include <MouseSteering.hpp>
 #include <RhiDevice.hpp>
 
 #include <SDL3/SDL_events.h>
@@ -11,7 +12,6 @@
 
 #include "common.hpp"
 #include "core/settings/SettingsApply.hpp"
-#include "field/input/MouseSteering.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "frame_stats.hpp"

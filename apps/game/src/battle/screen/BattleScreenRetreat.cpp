@@ -10,7 +10,9 @@
 #include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
@@ -38,8 +40,6 @@
 
 #include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

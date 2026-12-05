@@ -1,11 +1,12 @@
 #include "loop/FramePresenter.hpp"
 
+#include <FieldParts.hpp>
+#include <GraphicsOptions.hpp>
+
 #include <array>
 #include <functional>
 
-#include "core/display/GraphicsOptions.hpp"
 #include "debug/MapOverlay.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "loop/FrameClock.hpp"

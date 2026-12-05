@@ -3,9 +3,13 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <EvolutionEffects.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 #include <SceneComponents.hpp>
+#include <ScenePrims.hpp>
 #include <StoryPorts.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -18,11 +22,7 @@
 #include <utility>
 #include <vector>
 
-#include "evolution/scene/EvolutionEffects.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/PlayEvents.hpp"
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 

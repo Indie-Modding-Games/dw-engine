@@ -2,7 +2,9 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <FieldFeature.hpp>
 #include <InputState.hpp>
+#include <MapShown.hpp>
 #include <PlatformEvents.hpp>
 
 #include <cstdint>
@@ -15,8 +17,6 @@
 #include "autotest/AutotestHost.hpp"
 #include "autotest/AutotestRoute.hpp"
 #include "autotest/RouteStart.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/MapShown.hpp"
 
 namespace dwe::app {
 

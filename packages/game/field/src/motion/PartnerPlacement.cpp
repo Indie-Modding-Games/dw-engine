@@ -44,7 +44,7 @@ bool PartnerPlacement::makeRoom(float seconds) {
   // distance, and out of the camera's line to the player, then follows as the original.
   entt::registry& registry = bodies_->world->registry();
   auto& transform = registry.get<Transform>(bodies_->partner);
-  const glm::vec3 playerPosition = registry.get<Transform>(bodies_->player).position;
+  const glm::vec3 playerPosition = bodies_->playerPosition();
   const PartnerRules& rules = bodies_->rules.partner;
   const float radius = rules.mover.radius;
   const float touching = bodies_->rules.player.radius + radius;
@@ -115,7 +115,7 @@ bool PartnerPlacement::placeAt(const assets::SpawnPoint& spot) {
   entt::registry& registry = bodies_->world->registry();
   scene::place(registry.get<Transform>(bodies_->partner), spot.position, spot.yaw);
   registry.get<AnimationIntent>(bodies_->partner) = {};
-  settle(registry.get<Transform>(bodies_->player).position);
+  settle(bodies_->playerPosition());
   core::logDebug("[port:field] initializeLoadedMap (main.c:3803): the partner back at its saved "
                  "spot ({:.0f}, {:.0f})",
                  spot.position.x, spot.position.z);
@@ -128,8 +128,8 @@ bool PartnerPlacement::placeOffScreen() {
   // cell off screen. The engine also wants it free, in a clear line from the player and a cell
   // nearer than the partner already is.
   entt::registry& registry = bodies_->world->registry();
-  const glm::vec3 player = registry.get<Transform>(bodies_->player).position;
-  const glm::vec3 partner = registry.get<Transform>(bodies_->partner).position;
+  const glm::vec3 player = bodies_->playerPosition();
+  const glm::vec3 partner = bodies_->partnerPosition();
   const float nearer = groundDistance(partner, player) - assets::CollisionCellSize;
   const assets::CollisionCell from = assets::originalCellAt(player);
   const assets::CollisionCell to = assets::originalCellAt(partner);
@@ -203,7 +203,7 @@ void PartnerPlacement::startBattleTrail(glm::vec3 partner) {
 }
 
 void PartnerPlacement::tickBattleTrail(glm::vec3 partner) {
-  const glm::vec3 player = bodies_->world->registry().get<Transform>(bodies_->player).position;
+  const glm::vec3 player = bodies_->playerPosition();
   field_->actors().partner().follow().trail().tickBattle(
       field_->terrain().collision(), originalPointOf(player), originalPointOf(partner));
 }

@@ -52,13 +52,6 @@ std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_vie
   return value;
 }
 
-core::Result<void> checkItemTraderSection(const ruleset::Section& section) {
-  if (auto read = readItemTraderRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 // The trade's place across the tables: ITEM_MENU_TYPE (the table times its length) plus the row.
 std::size_t tradeNumber(const ItemTraderRules& rules, std::size_t table, std::size_t row) {
   std::size_t number = row;
@@ -222,25 +215,9 @@ std::int32_t makeTrades(const ItemTraderRules& rules, std::size_t table, std::si
   return made;
 }
 
-ItemTrader::ItemTrader(ItemTraderDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks ItemTrader::sectionChecks() const {
-  return {{std::string{ItemTraderSection}, checkItemTraderSection}};
-}
-
-core::Result<void> ItemTrader::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(ItemTraderSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readItemTraderRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
+ItemTrader::ItemTrader(ItemTraderDesc desc)
+    : SectionSystem{{.section = ItemTraderSection, .read = readItemTraderRules}},
+      desc_(std::move(desc)) {}
 
 core::Result<void> ItemTrader::startNewGame(GameSession& /*session*/) {
   visit_.reset();
@@ -249,8 +226,8 @@ core::Result<void> ItemTrader::startNewGame(GameSession& /*session*/) {
 }
 
 const ItemTraderRules& ItemTrader::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 const assets::ItemTable& ItemTrader::items() const {
@@ -259,23 +236,23 @@ const assets::ItemTable& ItemTrader::items() const {
 }
 
 bool ItemTrader::open(ItemTraderVisit visit) {
-  if (!rules_ || desc_.inventory == nullptr || desc_.story == nullptr) {
+  if (!sectionRules() || desc_.inventory == nullptr || desc_.story == nullptr) {
     core::logDebug("[port:trader] openMojyamonShop (shop/script_menu.c:1051): no item_trader "
                    "section, bag or story; the routine closes at once");
     return false;
   }
   auto& state = desc_.story->state();
-  const auto table = state.variable(static_cast<std::int32_t>(rules_->tableVariable));
-  if (!table || *table < 0 || static_cast<std::size_t>(*table) >= rules_->tables.size()) {
+  const auto table = state.variable(static_cast<std::int32_t>(sectionRules()->tableVariable));
+  if (!table || *table < 0 || static_cast<std::size_t>(*table) >= sectionRules()->tables.size()) {
     core::logWarning("[port:trader] openMojyamonShop (shop/script_menu.c:1051): variable {} names "
                      "no trade table; the routine closes at once",
-                     rules_->tableVariable);
+                     sectionRules()->tableVariable);
     return false;
   }
   // State 0: the table, then writePStat(249, 0xff).
   table_ = static_cast<std::size_t>(*table);
-  if (auto set = state.setVariable(static_cast<std::int32_t>(rules_->tableVariable),
-                                   static_cast<std::uint8_t>(rules_->noItem));
+  if (auto set = state.setVariable(static_cast<std::int32_t>(sectionRules()->tableVariable),
+                                   static_cast<std::uint8_t>(sectionRules()->noItem));
       !set) {
     core::logWarning("[port:trader] openMojyamonShop: {}", set.error().message);
   }
@@ -294,14 +271,15 @@ void ItemTrader::close() {
 }
 
 std::vector<TradeRow> ItemTrader::rows() const {
-  if (!rules_ || !visit_) {
+  if (!sectionRules() || !visit_) {
     return {};
   }
-  return tradeRows(*rules_, table_, desc_.inventory->inventory(), items(), desc_.story->state());
+  return tradeRows(*sectionRules(), table_, desc_.inventory->inventory(), items(),
+                   desc_.story->state());
 }
 
 std::string ItemTrader::lineKey(std::int32_t line) const {
-  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
+  return sectionRules() ? lines_.keyOf(sectionRules()->linesSection, line) : std::string{};
 }
 
 bool ItemTraderDeal::offer(std::size_t row) {

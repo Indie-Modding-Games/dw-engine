@@ -3,6 +3,7 @@
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
 #include <FieldAnimation.hpp>
+#include <GraphicsOptions.hpp>
 #include <Platform.hpp>
 #include <Ui.hpp>
 #include <UiRenderer.hpp>
@@ -13,7 +14,6 @@
 #include <utility>
 
 #include "common.hpp"
-#include "core/display/GraphicsOptions.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "play/session/PlaySession.hpp"
@@ -24,8 +24,7 @@ namespace dwe::app {
 namespace {
 
 // Binds a figure's texture for the UI; a figure the UI cannot show ends the run.
-template <class Figure>
-std::expected<void, int> bindFigure(ui::UiRenderer& uiRenderer, Figure& figure,
+std::expected<void, int> bindFigure(ui::UiRenderer& uiRenderer, const FigureTexture& figure,
                                     std::string_view name, std::string_view what) {
   if (auto bound = uiRenderer.bindTexture(std::string{name}, figure.texture()); !bound) {
     core::logError("{}: {}", what, bound.error().message);
@@ -65,9 +64,9 @@ std::expected<void, int> MenuFigures::createPortraits(render::Renderer& renderer
                                                       const assets::VirtualFileSystem& files) {
   if (auto portrait = PartnerPortrait::create(renderer); portrait) {
     portrait_ = std::move(*portrait);
-    prepare_(portrait_->models());
-    if (auto bound =
-            bindFigure(uiRenderer, *portrait_, "runtime/partner-portrait", "Status portrait");
+    prepare_(portrait_->figure().models());
+    if (auto bound = bindFigure(uiRenderer, portrait_->figure(), "runtime/partner-portrait",
+                                "Status portrait");
         !bound) {
       return bound;
     }
@@ -87,9 +86,9 @@ std::expected<void, int> MenuFigures::createPortraits(render::Renderer& renderer
     return {};
   }
   playerPortrait_ = std::move(*player);
-  prepare_(playerPortrait_->models());
-  if (auto bound =
-          bindFigure(uiRenderer, *playerPortrait_, "runtime/player-portrait", "Player portrait");
+  prepare_(playerPortrait_->figure().models());
+  if (auto bound = bindFigure(uiRenderer, playerPortrait_->figure(), "runtime/player-portrait",
+                              "Player portrait");
       !bound) {
     return bound;
   }
@@ -112,8 +111,9 @@ std::expected<void, int> MenuFigures::createSaveAndMedal(render::Renderer& rende
                                                          const assets::VirtualFileSystem& files) {
   if (auto figure = SaveFigure::create(renderer); figure) {
     saveFigure_ = std::move(*figure);
-    prepare_(saveFigure_->models());
-    if (auto bound = bindFigure(uiRenderer, *saveFigure_, SaveFigureTexture, "Save figure");
+    prepare_(saveFigure_->figure().models());
+    if (auto bound =
+            bindFigure(uiRenderer, saveFigure_->figure(), SaveFigureTexture, "Save figure");
         !bound) {
       return bound;
     }
@@ -125,8 +125,9 @@ std::expected<void, int> MenuFigures::createSaveAndMedal(render::Renderer& rende
   }
   if (auto figure = MedalFigure::create(renderer); figure) {
     medalFigure_ = std::move(*figure);
-    prepare_(medalFigure_->models());
-    if (auto bound = bindFigure(uiRenderer, *medalFigure_, MedalFigureTexture, "Medal figure");
+    prepare_(medalFigure_->figure().models());
+    if (auto bound =
+            bindFigure(uiRenderer, medalFigure_->figure(), MedalFigureTexture, "Medal figure");
         !bound) {
       return bound;
     }
@@ -141,10 +142,10 @@ std::expected<void, int> MenuFigures::createSaveAndMedal(render::Renderer& rende
 
 std::vector<render::ModelRenderer*> MenuFigures::models() {
   std::vector<render::ModelRenderer*> found;
-  for (auto* figure : {portrait_ ? &portrait_->models() : nullptr,
-                       playerPortrait_ ? &playerPortrait_->models() : nullptr,
-                       saveFigure_ ? &saveFigure_->models() : nullptr,
-                       medalFigure_ ? &medalFigure_->models() : nullptr}) {
+  for (auto* figure : {portrait_ ? &portrait_->figure().models() : nullptr,
+                       playerPortrait_ ? &playerPortrait_->figure().models() : nullptr,
+                       saveFigure_ ? &saveFigure_->figure().models() : nullptr,
+                       medalFigure_ ? &medalFigure_->figure().models() : nullptr}) {
     if (figure != nullptr) {
       found.push_back(figure);
     }
@@ -201,7 +202,7 @@ void MenuFigures::addScenes(const FigureFrame& frame, ui::Ui& ui,
     scenes.push_back(playerPortrait_->scene());
   // game_menu.c: renderMedalView draws the medal (renderDigiviceMedals) while the selected medal
   // is held: the page says which (pause_menu.medal).
-  if (medalFigure_ && medalFigure_->loaded() && ui.isVisible("pause_menu") && menu.medal) {
+  if (medalFigure_ && medalFigure_->figure().model() && ui.isVisible("pause_menu") && menu.medal) {
     medalFigure_->show(*menu.medal);
     scenes.push_back(medalFigure_->scene(frame.seconds));
   }

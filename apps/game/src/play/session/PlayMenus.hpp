@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ShopJobRulesPanel.hpp>
+
 #include "dev/tools/DevMenuScreen.hpp"
 #include "gym/training/GymScreen.hpp"
 #include "inventory/bag/DiscardScreen.hpp"
@@ -7,7 +9,6 @@
 #include "jukebox/music/JukeboxScreen.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 
 namespace dwe::app {
 

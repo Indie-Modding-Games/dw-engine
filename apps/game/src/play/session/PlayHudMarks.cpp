@@ -6,6 +6,8 @@
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
@@ -13,6 +15,8 @@
 #include <ScreenSettings.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobBar.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -43,8 +47,6 @@
 #include "danger_alert.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
 #include "evolution_notice.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -57,14 +59,11 @@
 #include "play/BattleStart.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
 #include "save_indicator.hpp"
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "shop_job_bar.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/text/StoryTextbox.hpp"
 #include "story_map_edits.hpp"
@@ -126,7 +125,7 @@ bool partnerLifeShort(const PlayParts& parts) {
                               screens::evolutionHoursLeft(view.record.evolutionHours, check));
 }
 
-// The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they
+// The shop job's bar (ShopJobBar.hpp): the customer count and the tally, published when they
 // change.
 std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   if (!parts.hud.minimapEnemies || parts.core.scene == nullptr) {
@@ -144,7 +143,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   DangerMarks marks{};
   if (parts.hud.minimapEnemies && parts.core.scene != nullptr && fieldRunning &&
       parts.core.game.session->playing() &&
-      parts.core.context.userSettings->hud.dangerAlert.value_or(true)) {
+      parts.core.userSettings.hud.dangerAlert.value_or(true)) {
     const std::set<std::int32_t>& wild =
         parts.hud.minimapEnemies->wildSectionsOf(storyMapScript(parts));
     const FieldFeature& fieldScene = *parts.core.scene;
@@ -170,7 +169,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   if (parts.hud.publishedDanger == marks) {
     return;
   }
-  screens::publish(*parts.core.context.ui, settingsOf(marks), DangerRevisionSetting);
+  screens::publish(parts.core.ui, settingsOf(marks), DangerRevisionSetting);
   parts.hud.publishedDanger = marks;
 }
 
@@ -178,8 +177,8 @@ void refreshMinimap(PlayParts& parts) {
   const std::span<const std::int32_t> stepExits =
       parts.core.scene->field().triggers().warps().stepExits();
   parts.hud.minimapStepExits.assign(stepExits.begin(), stepExits.end());
-  parts.core.context.ui->setMinimap(ui::minimapGridOf(parts.core.scene->queries().map(), stepExits),
-                                    parts.core.scene->queries().mapNameKey());
+  parts.core.ui.setMinimap(ui::minimapGridOf(parts.core.scene->queries().map(), stepExits),
+                           parts.core.scene->queries().mapNameKey());
 }
 
 std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {
@@ -201,12 +200,12 @@ void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
   const bool allowed = minimapAllowed(scene);
   if (parts.hud.minimapAllowed != allowed) {
     parts.hud.minimapAllowed = allowed;
-    parts.core.context.ui->setSetting(MinimapAllowedSetting, allowed);
+    parts.core.ui.setSetting(MinimapAllowedSetting, allowed);
   }
 }
 
 void publishShopJob(PlayParts& parts) {
-  ShopJobFrame frame{.enabled = parts.core.context.userSettings->hud.shopJobBar.value_or(true),
+  ShopJobFrame frame{.enabled = parts.core.userSettings.hud.shopJobBar.value_or(true),
                      .map = parts.core.scene->field().terrain().mapId()};
   session::StoryAdapter* story = parts.core.game.systems.world.story;
   if (story != nullptr && parts.core.game.systems.world.scenes != nullptr) {
@@ -239,7 +238,7 @@ void publishShopJob(PlayParts& parts) {
   if (parts.hud.publishedShopJob == view) {
     return;
   }
-  screens::publish(*parts.core.context.ui, settingsOf(view), ShopJobRevisionSetting);
+  screens::publish(parts.core.ui, settingsOf(view), ShopJobRevisionSetting);
   parts.hud.publishedShopJob = view;
 }
 

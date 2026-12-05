@@ -1,6 +1,7 @@
 // An engine addition: the original has no online play (apps/docs/architecture/multiplayer.md, §6
 // decision 3).
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
 #include <optional>
 #include <string>
@@ -10,7 +11,6 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/battles/HostBattles.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 // The friendly duels the host runs (coop/duels/CoopDuels.hpp; coop-combat.md, "Friendly duels").

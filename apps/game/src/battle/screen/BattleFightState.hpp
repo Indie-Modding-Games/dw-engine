@@ -3,6 +3,7 @@
 #include <Battle.hpp>
 #include <BattleEffects.hpp>
 #include <BattleFlights.hpp>
+#include <FighterFigure.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -12,7 +13,6 @@
 #include "battle_effect_bodies.hpp"
 #include "battle_ground.hpp"
 #include "battle_scene_view.hpp"
-#include "fighter_figure.hpp"
 
 namespace dwe::app {
 

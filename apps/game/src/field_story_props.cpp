@@ -6,10 +6,13 @@
 #include <CoreMath.hpp>
 #include <DigimonTable.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
 #include <RenderMapLayers.hpp>
 #include <SceneComponents.hpp>
+#include <ScenePrims.hpp>
 #include <ScriptMotion.hpp>
 #include <StoryScenes.hpp>
 
@@ -29,9 +32,6 @@
 
 #include "boss_arrival_scene.hpp"
 #include "condition_point.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
-#include "scene_prims.hpp"
 #include "story/props/StoryCharacters.hpp"
 
 namespace dwe::app {

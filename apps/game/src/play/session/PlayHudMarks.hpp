@@ -33,7 +33,7 @@ void refreshMinimap(PlayParts& parts);
 // The items lying on the ground the minimap marks now: none while minimap_items is off.
 [[nodiscard]] std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts);
 void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene);
-// The shop job's progress bar (shop_job_bar.hpp), published when what it shows changed.
+// The shop job's progress bar (ShopJobBar.hpp), published when what it shows changed.
 void publishShopJob(PlayParts& parts);
 // The sulking partner's butterfly (butterfly.c), shown or taken away.
 void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSession& session);

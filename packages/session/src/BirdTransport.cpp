@@ -57,13 +57,6 @@ std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_vie
   return value;
 }
 
-core::Result<void> checkBirdTransportSection(const ruleset::Section& section) {
-  if (auto read = readBirdTransportRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 void setVariable(game::story::StoryState& story, std::int32_t variable, std::int32_t value) {
   if (auto set = story.setVariable(variable, static_cast<std::uint8_t>(value)); !set) {
     core::logWarning("[port:bird] tickBirdraTransport: {}", set.error().message);
@@ -136,25 +129,9 @@ std::vector<BirdRow> birdRows(const BirdTransportRules& rules, const game::story
   return rows;
 }
 
-BirdTransport::BirdTransport(BirdTransportDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks BirdTransport::sectionChecks() const {
-  return {{std::string{BirdTransportSection}, checkBirdTransportSection}};
-}
-
-core::Result<void> BirdTransport::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(BirdTransportSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readBirdTransportRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
+BirdTransport::BirdTransport(BirdTransportDesc desc)
+    : SectionSystem{{.section = BirdTransportSection, .read = readBirdTransportRules}},
+      desc_(std::move(desc)) {}
 
 core::Result<void> BirdTransport::startNewGame(GameSession& /*session*/) {
   trip_.close();
@@ -162,8 +139,8 @@ core::Result<void> BirdTransport::startNewGame(GameSession& /*session*/) {
 }
 
 const BirdTransportRules& BirdTransport::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 std::int32_t BirdTransport::money() const {
@@ -171,24 +148,25 @@ std::int32_t BirdTransport::money() const {
 }
 
 bool BirdTransport::open(const BirdPlaceOpen& placeOpen) {
-  if (!rules_ || desc_.inventory == nullptr || desc_.story == nullptr) {
+  if (!sectionRules() || desc_.inventory == nullptr || desc_.story == nullptr) {
     core::logDebug("[port:bird] tickBirdraTransport (shop/script_menu.c:987): no bird_transport "
                    "section, money or story; the routine closes at once");
     return false;
   }
   lines_.load("bird");
-  trip_.start(birdRows(*rules_, desc_.story->state(), money(), placeOpen));
+  trip_.start(birdRows(*sectionRules(), desc_.story->state(), money(), placeOpen));
   core::logDebug("[port:bird] tickBirdraTransport (shop/script_menu.c:987): state 0, {} places",
                  trip_.rows().size());
   return true;
 }
 
 std::string BirdTransport::lineKey(std::int32_t line) const {
-  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
+  return sectionRules() ? lines_.keyOf(sectionRules()->linesSection, line) : std::string{};
 }
 
 std::string BirdTransport::bitsKey() const {
-  return rules_ ? lines_.keyOf(rules_->bitsSection, rules_->lines.bits) : std::string{};
+  return sectionRules() ? lines_.keyOf(sectionRules()->bitsSection, sectionRules()->lines.bits)
+                        : std::string{};
 }
 
 void BirdTrip::start(std::vector<BirdRow> rows) {

@@ -2,14 +2,13 @@
 
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 
 #include <map>
 #include <utility>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

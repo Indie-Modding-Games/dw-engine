@@ -2,14 +2,13 @@
 
 #include <ContentId.hpp>
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <LocalizationCatalog.hpp>
 
 #include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 namespace {

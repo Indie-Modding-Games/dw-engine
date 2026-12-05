@@ -1,9 +1,9 @@
 #include "debug/MapOverlay.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "map_debug_overlay.hpp"
 #include "play/session/PlaySession.hpp"
 

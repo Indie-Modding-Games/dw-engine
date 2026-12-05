@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -144,19 +144,16 @@ private:
 // player picks one he can pay for and says yes, the money goes and the script goes on at the
 // MAPHEAD section that flies him there. The rows are taken when the visit opens, as the original
 // fills the list once.
-class BirdTransport final : public SessionSystem {
+class BirdTransport final : public SectionSystem<BirdTransportRules> {
 public:
   explicit BirdTransport(BirdTransportDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no transport: the routine then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   core::Result<void> startNewGame(GameSession& session) override;
 
   // tickBirdraTransport state 0: the list. False (closed) without rules, money or story.
   // `placeOpen` (the story lock) marks the places the player may not be taken to.
   bool open(const BirdPlaceOpen& placeOpen = {});
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] bool available() const { return sectionRules().has_value(); }
   [[nodiscard]] const BirdTransportRules& rules() const;
   [[nodiscard]] std::int32_t money() const;
   // The visit open now (close, rows, pick, travel).
@@ -173,9 +170,8 @@ public:
 
 private:
   BirdTransportDesc desc_;
-  std::optional<BirdTransportRules> rules_;
   MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
-  BirdTrip trip_{&desc_, &rules_};
+  BirdTrip trip_{&desc_, &sectionRules()};
 };
 
 } // namespace dwe::session

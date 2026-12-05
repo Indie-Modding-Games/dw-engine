@@ -1,6 +1,8 @@
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
+#include <PlaceCommand.hpp>
 
 #include <string_view>
 #include <utility>
@@ -8,8 +10,6 @@
 #include "arena_letters.hpp"
 #include "arena_lighting.hpp"
 #include "arena_view.hpp"
-#include "field/scene/FieldParts.hpp"
-#include "place_command.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"
 #include "tournament_match_screen.hpp"

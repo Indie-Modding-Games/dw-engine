@@ -35,13 +35,6 @@ constexpr std::string_view ChoiceLockTriggerKey = "choice_lock_trigger";
 constexpr std::string_view FailSoundKey = "fail_sound";
 constexpr std::string_view TradeSoundKey = "trade_sound";
 
-core::Result<void> checkMeritShopSection(const ruleset::Section& section) {
-  if (auto read = readMeritShopRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 } // namespace
 
 core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section) {
@@ -80,25 +73,9 @@ core::Result<MeritShopRules> readMeritShopRules(const ruleset::Section& section)
   return reader.finish(std::move(rules), section.file);
 }
 
-MeritShop::MeritShop(MeritShopDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks MeritShop::sectionChecks() const {
-  return {{std::string{MeritShopSection}, checkMeritShopSection}};
-}
-
-core::Result<void> MeritShop::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(MeritShopSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readMeritShopRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
+MeritShop::MeritShop(MeritShopDesc desc)
+    : SectionSystem{{.section = MeritShopSection, .read = readMeritShopRules}},
+      desc_(std::move(desc)) {}
 
 core::Result<void> MeritShop::startNewGame(GameSession& session) {
   session_ = &session;
@@ -116,7 +93,7 @@ void MeritShop::afterLoad(GameSession& session) {
 }
 
 bool MeritShop::available() const {
-  return rules_.has_value() && session_ != nullptr && desc_.cards != nullptr &&
+  return sectionRules().has_value() && session_ != nullptr && desc_.cards != nullptr &&
          desc_.cards->collection() != nullptr && desc_.inventory != nullptr;
 }
 
@@ -138,8 +115,8 @@ void MeritShop::close() {
 }
 
 const MeritShopRules& MeritShop::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 std::int32_t MeritExchange::merit() const {

@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 #include <StoryLock.hpp>
 #include <YamlReader.hpp>
@@ -210,13 +211,7 @@ core::Result<StoryLock> storyLockOf(const ruleset::Ruleset& rules, std::string_v
 }
 
 ruleset::SectionChecks storyLockSectionChecks() {
-  return {
-      {std::string{StoryLockSection}, [](const ruleset::Section& section) -> core::Result<void> {
-         if (auto read = readStoryLockRules(section); !read) {
-           return std::unexpected{read.error()};
-         }
-         return {};
-       }}};
+  return {{std::string{StoryLockSection}, checkWith(readStoryLockRules)}};
 }
 
 } // namespace dwe::session

@@ -208,6 +208,14 @@ TEST_CASE("the launcher's choices are written and read back") {
   CHECK_FALSE(empty->contains("touch_scale"));
 }
 
+TEST_CASE("3D characters are on until the player turns them off, and the choice is saved") {
+  const UserSettings fresh;
+  CHECK(fresh.graphics.modelCharacters.value_or(true));
+  const auto read = parseUserSettings("model_characters: false\n");
+  REQUIRE(read);
+  CHECK(read->graphics.modelCharacters == std::optional<bool>{false});
+}
+
 } // namespace dwe::app
 
 TEST_CASE("the developer switches a player turned on go off once, when they leave the menus") {

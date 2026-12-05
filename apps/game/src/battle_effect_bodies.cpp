@@ -1,5 +1,8 @@
 #include "battle_effect_bodies.hpp"
 
+#include <BattleClips.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <ModelData.hpp>
 
 #include <glm/vec3.hpp>
@@ -11,10 +14,6 @@
 #include <span>
 #include <string>
 #include <vector>
-
-#include "battle_motion.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

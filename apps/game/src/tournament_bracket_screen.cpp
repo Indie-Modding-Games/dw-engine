@@ -76,6 +76,18 @@ std::string pageSource(const game::tournament::BracketRules& rules, std::int32_t
   return std::format("/{}?palette={}", rules.pages.at(index), palette);
 }
 
+// A board sprite's settings under `base`: where it stands, its page and cell, and its facing.
+void pushSprite(screens::ScreenSettings& out, const std::string& base, const auto& shown,
+                const game::tournament::BracketRules& rules,
+                const game::tournament::BracketCell& cell) {
+  out.push_back({.name = setting(base + "x"), .value = static_cast<double>(shown.x)});
+  out.push_back({.name = setting(base + "y"), .value = static_cast<double>(shown.y)});
+  out.push_back(
+      {.name = setting(base + "src"), .value = pageSource(rules, cell.page, cell.palette)});
+  out.push_back({.name = setting(base + "rect"), .value = rectOf(cell)});
+  out.push_back({.name = setting(base + "flip"), .value = shown.flipped});
+}
+
 std::string speciesName(const TournamentBracketScreenDesc& desc, std::int32_t number) {
   if (desc.tournament == nullptr) {
     return {};
@@ -282,12 +294,7 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
     const game::tournament::BracketCell cell =
         game::tournament::bracketSpriteCell(layout, shown.species, shown.face);
     const std::string base = std::format("slot.{}.", slot);
-    out.push_back({.name = setting(base + "x"), .value = number(shown.x)});
-    out.push_back({.name = setting(base + "y"), .value = number(shown.y)});
-    out.push_back(
-        {.name = setting(base + "src"), .value = pageSource(*rules_, cell.page, cell.palette)});
-    out.push_back({.name = setting(base + "rect"), .value = rectOf(cell)});
-    out.push_back({.name = setting(base + "flip"), .value = shown.flipped});
+    pushSprite(out, base, shown, *rules_, cell);
     out.push_back(
         {.name = setting(base + "name"), .value = speciesName(desc_, cup_.species.at(slot))});
   }
@@ -297,12 +304,7 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
     const game::tournament::BracketCell cell =
         game::tournament::bracketShotCell(layout, shown.species);
     const std::string base = std::format("shot.{}.", shot);
-    out.push_back({.name = setting(base + "x"), .value = number(shown.x)});
-    out.push_back({.name = setting(base + "y"), .value = number(shown.y)});
-    out.push_back(
-        {.name = setting(base + "src"), .value = pageSource(*rules_, cell.page, cell.palette)});
-    out.push_back({.name = setting(base + "rect"), .value = rectOf(cell)});
-    out.push_back({.name = setting(base + "flip"), .value = shown.flipped});
+    pushSprite(out, base, shown, *rules_, cell);
     out.push_back({.name = setting(base + "doubled"), .value = shown.doubled});
   }
   out.push_back({.name = setting("flashes"), .value = number(view.flashes.size())});

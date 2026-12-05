@@ -3,6 +3,7 @@
 #include "coop/battles/GuestBattleHud.hpp"
 
 #include <BagView.hpp>
+#include <FieldParts.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapCamera.hpp>
 #include <ScreenSettings.hpp>
@@ -18,7 +19,6 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/GuestBattleDocument.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "play/session/PlaySession.hpp"
 

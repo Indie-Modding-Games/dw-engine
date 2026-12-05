@@ -1,11 +1,10 @@
 #include "CurlingScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <InputState.hpp>
 
 #include <utility>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

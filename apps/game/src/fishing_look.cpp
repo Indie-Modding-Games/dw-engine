@@ -1,13 +1,13 @@
 #include "fishing_look.hpp"
 
+#include <BodyFace.hpp>
+#include <EvolutionEffects.hpp>
+#include <FieldParts.hpp>
+
 #include <cmath>
 #include <cstddef>
 #include <format>
 #include <string_view>
-
-#include "body_face.hpp"
-#include "evolution/scene/EvolutionEffects.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

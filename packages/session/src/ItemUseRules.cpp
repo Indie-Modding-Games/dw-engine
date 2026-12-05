@@ -148,11 +148,4 @@ core::Result<ItemUseRules> readItemUseRules(const ruleset::Section& section) {
   return reader.finish(std::move(rules), section.file);
 }
 
-core::Result<void> checkItemUseSection(const ruleset::Section& section) {
-  if (auto read = readItemUseRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 } // namespace dwe::session

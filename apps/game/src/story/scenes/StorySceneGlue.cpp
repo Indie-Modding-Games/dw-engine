@@ -1,6 +1,7 @@
 #include "story/scenes/StorySceneGlue.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <RenderMapLayers.hpp>
 
 #include <algorithm>
@@ -11,7 +12,6 @@
 #include "StoryBirdTransport.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "coop/trades/TradeScreen.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "inventory/bag/DiscardScreen.hpp"
 #include "jukebox/music/JukeboxScreen.hpp"
 #include "money_box_screen.hpp"

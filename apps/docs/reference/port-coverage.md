@@ -256,7 +256,7 @@ Ported 41, partial 4, missing 60.
 | `VS_addVersusModelScene` | `vs/vs_hud.c:1349` | missing (cited in docs) | Starts the versus sign animation. | — |
 | `VS_tickVersusModelScene` | `vs/vs_hud.c:1355` | missing (cited in docs) | Animates the versus sign. | — |
 | `VS_isVersusModelSceneFinished` | `vs/vs_hud.c:1401` | missing (cited in docs) | Tells whether the versus sign has finished. | — |
-| `VS_loadStageModels` | `vs/vs_hud.c:1410` | missing | Computes the curves of the result signs and loads their models. | `apps/game/src/arena_letters.hpp:27` |
+| `VS_loadStageModels` | `vs/vs_hud.c:1410` | missing | Computes the curves of the result signs and loads their models. | `apps/game/src/arena_letters.hpp:26` |
 | `VS_addResultModelScene` | `vs/vs_hud.c:1445` | missing | Shows the victory sign of the winning versus player. | `apps/game/src/versus/match/VersusArenaFight.cpp:99` |
 | `VS_setVersusModelSceneTimer` | `vs/vs_hud.c:1549` | missing | Sets the timer of the versus sign scene. | `apps/game/src/versus/match/VersusArenaEnd.cpp:21` |
 | `VS__setPostIntroPosition` | `vs/vs_intro.c:256` | missing (cited in docs) | Leaves the fighter in its final position after the versus introduction. | — |

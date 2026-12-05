@@ -10,7 +10,7 @@
 
 #include "app_flow.hpp"
 #include "commands/SharedCommandTargets.hpp"
-#include "core/display/GraphicsOptions.hpp"
+#include "core/display/GraphicsChanger.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "flow/new_game/NewGameInterview.hpp"
 #include "new_game_scene_rules.hpp"

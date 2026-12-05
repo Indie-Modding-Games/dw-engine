@@ -1,6 +1,8 @@
 #include "FishingScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <InventoryAdapter.hpp>
 #include <NameKeys.hpp>
 #include <StoryAdapter.hpp>
@@ -12,8 +14,6 @@
 #include "FishingCameraView.hpp"
 #include "FishingWaterPrims.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "fishing_look.hpp"
 
 namespace dwe::app {

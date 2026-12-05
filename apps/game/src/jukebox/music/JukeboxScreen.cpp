@@ -1,6 +1,7 @@
 #include "JukeboxScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <NameKeys.hpp>
 #include <SessionMusic.hpp>
 
@@ -9,8 +10,6 @@
 #include <optional>
 #include <string>
 #include <utility>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 namespace {

@@ -3,6 +3,8 @@
 #include <AssetId.hpp>
 #include <CoreMath.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapDocument.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -14,9 +16,6 @@
 #include <utility>
 #include <variant>
 #include <vector>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

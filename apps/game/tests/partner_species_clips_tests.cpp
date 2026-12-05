@@ -5,6 +5,7 @@
 #include <DigimonTable.hpp>
 #include <FileSystem.hpp>
 #include <ModelData.hpp>
+#include <PartnerClipFallbacks.hpp>
 #include <RaiseTable.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
@@ -25,8 +26,6 @@
 #include <string_view>
 #include <tuple>
 #include <vector>
-
-#include "partner_clip_fallbacks.hpp"
 
 namespace {
 

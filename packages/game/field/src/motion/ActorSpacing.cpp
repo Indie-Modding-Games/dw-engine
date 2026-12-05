@@ -111,7 +111,7 @@ void ActorSpacing::releaseHandoff(std::string_view why) {
   // Where the partner followed the player before the hold says nothing now: the trail, the stuck
   // time and the player's last cell start over, as on entering a map. A battle keeps the trail its
   // partner left (battle_main.c: BTL_tickPartnerWaypointTrail), which the partner walks back.
-  const glm::vec3 player = bodies_->world->registry().get<Transform>(bodies_->player).position;
+  const glm::vec3 player = bodies_->playerPosition();
   if (!std::exchange(field_->actors().partner().placement().battleTrail(), false)) {
     field_->actors().partner().follow().trail().forget(originalPointOf(player));
   }

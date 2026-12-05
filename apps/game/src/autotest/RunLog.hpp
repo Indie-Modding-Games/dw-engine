@@ -1,5 +1,8 @@
 #pragma once
 
+#include <FieldFeature.hpp>
+#include <MapShown.hpp>
+
 #include <atomic>
 #include <cstdint>
 #include <memory>
@@ -9,8 +12,6 @@
 #include <vector>
 
 #include "autotest/AutotestRoute.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/MapShown.hpp"
 #include "frame_stats.hpp"
 
 namespace dwe::app {

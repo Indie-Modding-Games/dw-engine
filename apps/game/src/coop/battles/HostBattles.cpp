@@ -3,6 +3,7 @@
 #include "coop/battles/HostBattles.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
 #include <algorithm>
 #include <array>
@@ -22,7 +23,6 @@
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/battles/CoopBattleEvents.hpp"
 #include "coop/world/CoopWorld.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

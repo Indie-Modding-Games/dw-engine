@@ -39,13 +39,6 @@ constexpr std::string_view PackPriceKey = "pack_price";
 // The save section of the stock; a sold slot is saved as SoldCard.
 constexpr std::string_view ShopSaveName = "card_shop";
 
-core::Result<void> checkCardShopSection(const ruleset::Section& section) {
-  if (auto read = readCardShopRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 } // namespace
 
 core::Result<CardShopRules> readCardShopRules(const ruleset::Section& section) {
@@ -133,10 +126,10 @@ core::Result<void> CardCounter::readMissing() {
 }
 
 void CardCounter::roll() {
-  if (!shop_->rules_ || shop_->session_ == nullptr) {
+  if (!shop_->sectionRules() || shop_->session_ == nullptr) {
     return;
   }
-  stock_ = game::inventory::rollCardStock(shop_->rules_->stock, shop_->session_->random());
+  stock_ = game::inventory::rollCardStock(shop_->sectionRules()->stock, shop_->session_->random());
 }
 
 void CardCounter::restock() {
@@ -201,7 +194,7 @@ std::optional<std::int32_t> CardCounter::sellPrice(std::int32_t card) const {
   if (!shop_->available()) {
     return std::nullopt;
   }
-  return game::inventory::cardSellPrice(cards(), card, shop_->rules_->sellDivisor);
+  return game::inventory::cardSellPrice(cards(), card, shop_->sectionRules()->sellDivisor);
 }
 
 bool CardCounter::sell(std::int32_t card, std::int32_t count) {
@@ -227,11 +220,11 @@ std::optional<PackCard> CardPacks::drawPackCard() {
 }
 
 bool CardPacks::bulkPacks() const {
-  return bulkPacks_ && shop_->rules_ && shop_->rules_->packPrice > 0;
+  return bulkPacks_ && shop_->sectionRules() && shop_->sectionRules()->packPrice > 0;
 }
 
 std::int32_t CardPacks::packLimit() const {
-  const std::optional<CardShopRules>& rules = shop_->rules_;
+  const std::optional<CardShopRules>& rules = shop_->sectionRules();
   if (!rules || rules->packPrice <= 0) {
     return 1;
   }
@@ -244,7 +237,7 @@ std::vector<PackCard> CardPacks::openPacks(std::int32_t packs) {
   for (std::int32_t pack = 0; pack < count; ++pack) {
     // Script 126: reduce_money(500) for every pack but the first, which it paid before routine 14.
     if (pack > 0) {
-      shop_->desc_.inventory->inventory().spendMoney(shop_->rules_->packPrice);
+      shop_->desc_.inventory->inventory().spendMoney(shop_->sectionRules()->packPrice);
     }
     // rollCardPack: the pack's draws, one after the other (a draw with no card gives none).
     for (std::int32_t draw = 0; draw < packDraws(); ++draw) {
@@ -273,45 +266,30 @@ std::vector<PackSummaryRow> summarizePacks(const std::vector<PackCard>& drawn) {
 }
 
 void CardShopTalk::playFailSound() {
-  if (shop_->rules_) {
-    playCue(shop_->session_, shop_->rules_->failSound);
+  if (shop_->sectionRules()) {
+    playCue(shop_->session_, shop_->sectionRules()->failSound);
   }
 }
 
 void CardShopTalk::playTradeSound(std::string_view mapId) {
-  if (shop_->rules_ && mapId == shop_->rules_->tradeMap) {
-    playCue(shop_->session_, shop_->rules_->tradeSound);
+  if (shop_->sectionRules() && mapId == shop_->sectionRules()->tradeMap) {
+    playCue(shop_->session_, shop_->sectionRules()->tradeSound);
   }
 }
 
 std::string CardShopTalk::lineKey(std::int32_t line) const {
-  return shop_->rules_ ? lines_.keyOf(shop_->rules_->linesSection, line) : std::string{};
+  return shop_->sectionRules() ? lines_.keyOf(shop_->sectionRules()->linesSection, line)
+                               : std::string{};
 }
 
 std::string CardShopTalk::confirmKey() const {
-  const std::optional<CardShopRules>& rules = shop_->rules_;
+  const std::optional<CardShopRules>& rules = shop_->sectionRules();
   return rules ? lines_.keyOf(rules->confirmSection, rules->confirmLine) : std::string{};
 }
 
-CardShop::CardShop(CardShopDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks CardShop::sectionChecks() const {
-  return {{std::string{CardShopSection}, checkCardShopSection}};
-}
-
-core::Result<void> CardShop::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(CardShopSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readCardShopRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
+CardShop::CardShop(CardShopDesc desc)
+    : SectionSystem{{.section = CardShopSection, .read = readCardShopRules}},
+      desc_(std::move(desc)) {}
 
 core::Result<void> CardShop::addSaveSections(game::save::SaveSections& sections) {
   return sections.add(std::string{ShopSaveName}, counter_, game::save::MigrationChain{});
@@ -340,8 +318,8 @@ void CardShop::startNewDays(std::int32_t days) {
 }
 
 bool CardShop::available() const {
-  return rules_.has_value() && desc_.cards != nullptr && desc_.cards->collection() != nullptr &&
-         desc_.inventory != nullptr;
+  return sectionRules().has_value() && desc_.cards != nullptr &&
+         desc_.cards->collection() != nullptr && desc_.inventory != nullptr;
 }
 
 bool CardShop::open(CardShopKind kind) {
@@ -356,8 +334,8 @@ bool CardShop::open(CardShopKind kind) {
 }
 
 const CardShopRules& CardShop::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 } // namespace dwe::session

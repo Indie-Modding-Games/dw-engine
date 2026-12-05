@@ -123,9 +123,12 @@ TEST_CASE("a partner left too far comes back from the first cell out of view tow
                          glm::vec2{field.actors().host().state().position.x,
                                    field.actors().host().state().position.z}) > 650.0F;
   });
-  placeAt(world, field.actors().partner().entity(), 1850.0F, 0.0F);
-  run(field, 0.1F);
-  CHECK(field.actors().partner().placement().teleports() == 1);
+  const auto teleportsFromFar = [&] {
+    placeAt(world, field.actors().partner().entity(), 1850.0F, 0.0F);
+    run(field, 0.1F);
+    return field.actors().partner().placement().teleports();
+  };
+  CHECK(teleportsFromFar() == 1);
   // The first cell out of view on the partner's side, not behind the player.
   CHECK(field.actors().partner().state().position.x >= 650.0F);
   CHECK(field.actors().partner().state().position.x <= 750.0F);
@@ -133,9 +136,7 @@ TEST_CASE("a partner left too far comes back from the first cell out of view tow
 
   // Far but in view, it is left where it is.
   field.actors().partner().cues().setOffScreenTest([](glm::vec3) { return false; });
-  placeAt(world, field.actors().partner().entity(), 1850.0F, 0.0F);
-  run(field, 0.1F);
-  CHECK(field.actors().partner().placement().teleports() == 1);
+  CHECK(teleportsFromFar() == 1);
   CHECK(field.actors().partner().state().position.x > 1800.0F);
 }
 
@@ -210,11 +211,9 @@ TEST_CASE("after a script the partner makes room by the player, then stops") {
   CHECK(field.actors().partner().placement().teleports() == 0);
 }
 
-TEST_CASE(
+TEST_CASE_FIXTURE(
+    RoomField,
     "the partner's size follows its species: follow distances, and a release check if bigger") {
-  scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   // Standing still 260 away: within 2.5 radii of 120 (300).
   placeAt(world, field.actors().partner().entity(), 260.0F, 0.0F);
   run(field, 0.5F);

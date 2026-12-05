@@ -1,11 +1,10 @@
 #include "GymScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 
 #include <format>
 #include <utility>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 namespace {

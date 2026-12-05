@@ -9,8 +9,8 @@
 #include <tuple>
 #include <utility>
 
-#include "chibi_style.hpp"
-#include "core/display/GraphicsOptions.hpp"
+#include "core/display/GraphicsChanger.hpp"
+#include "core/settings/ChibiModeChanger.hpp"
 #include "core/settings/OptionContext.hpp"
 #include "hd_scenery_setting.hpp"
 #include "walk_control.hpp"

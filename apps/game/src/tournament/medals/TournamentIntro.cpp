@@ -1,5 +1,7 @@
+#include <BattleClips.hpp>
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
+#include <FieldParts.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapDocument.hpp>
 #include <NameKeys.hpp>
@@ -12,8 +14,6 @@
 #include <utility>
 
 #include "arena_view.hpp"
-#include "battle_motion.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"

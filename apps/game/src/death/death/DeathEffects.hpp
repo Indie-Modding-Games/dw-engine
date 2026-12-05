@@ -1,6 +1,9 @@
 #pragma once
 
+#include <BodyFace.hpp>
+#include <EvolutionEffects.hpp>
 #include <RulesetRandom.hpp>
+#include <ScenePrims.hpp>
 
 #include <glm/glm.hpp>
 
@@ -8,12 +11,9 @@
 #include <optional>
 #include <vector>
 
-#include "body_face.hpp"
 #include "death/death/DeathIris.hpp"
 #include "death/death/DeathShards.hpp"
 #include "death/death/RebirthEgg.hpp"
-#include "evolution/scene/EvolutionEffects.hpp"
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 

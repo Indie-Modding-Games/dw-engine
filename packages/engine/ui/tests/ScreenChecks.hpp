@@ -31,14 +31,14 @@ inline Ui::Rect windowOf(int width, int height) {
 }
 
 // Says which texts overflow their boxes, for the checks that follow.
-inline void reportOverflows(const Ui& ui) {
-  for (const Ui::TextOverflow& overflow : ui.overflowingTexts()) {
+inline void reportOverflows(const UiInspection& ui) {
+  for (const UiInspection::TextOverflow& overflow : ui.overflowingTexts()) {
     MESSAGE(overflow.element << " '" << overflow.text << "' " << overflow.box << " by "
                              << overflow.overflow << " dp");
   }
 }
 
-inline void checkNoOverflow(const Ui& ui) {
+inline void checkNoOverflow(const UiInspection& ui) {
   reportOverflows(ui);
   CHECK(ui.overflowingTexts().empty());
 }

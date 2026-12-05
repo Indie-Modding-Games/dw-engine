@@ -4,6 +4,7 @@
 #include <BattleEffects.hpp>
 #include <DigimonTable.hpp>
 #include <EffectRunner.hpp>
+#include <FighterFigure.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <cstdint>
@@ -13,8 +14,6 @@
 #include <span>
 #include <string>
 #include <vector>
-
-#include "fighter_figure.hpp"
 
 namespace dwe::render {
 class MapCamera;

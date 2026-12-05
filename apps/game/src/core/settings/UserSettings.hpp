@@ -67,7 +67,7 @@ struct HudSettings {
   // The canonical stages (canonical_stages: true, false): the chart names the stages as the series
   // does (Digi-Egg to Ultra) and draws a Mega box; off when not chosen yet.
   std::optional<bool> canonicalStages = std::nullopt;
-  // The shop job's progress bar (shop_job_bar: true, false; shop_job_bar.hpp): the canyon shop's
+  // The shop job's progress bar (shop_job_bar: true, false; ShopJobBar.hpp): the canyon shop's
   // tally against the join while its job runs; on when not chosen yet.
   std::optional<bool> shopJobBar = std::nullopt;
   // The need bubble with several needs at once (need_bubble_stack: true, false; ui/hud): up to

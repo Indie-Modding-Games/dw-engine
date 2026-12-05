@@ -5,6 +5,7 @@
 #include <BattleIntro.hpp>
 #include <CommandShout.hpp>
 #include <DamageNumbers.hpp>
+#include <FighterFigure.hpp>
 #include <PlayerRetreat.hpp>
 #include <ScreensCommandMenu.hpp>
 #include <ScreensPartnerBars.hpp>
@@ -14,8 +15,6 @@
 #include <functional>
 #include <optional>
 #include <vector>
-
-#include "fighter_figure.hpp"
 
 namespace dwe::app {
 

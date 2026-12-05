@@ -2,6 +2,7 @@
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcSpawns.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
@@ -12,6 +13,8 @@
 #include <SessionFieldFacts.hpp>
 #include <SessionMapHeadLines.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobBar.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -39,7 +42,6 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
-#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -54,7 +56,6 @@
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayInputApi.hpp"
 #include "play/session/PlayParts.hpp"
@@ -63,8 +64,6 @@
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "shop_job_bar.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/scenes/StorySceneGlue.hpp"
 #include "story/text/StoryTextbox.hpp"
@@ -131,7 +130,7 @@ void PlayInputs::toggleDevMenu() {
     parts_.menus.devMenu.close();
     return;
   }
-  if (parts_.core.context.ui->hasModal() || playing::screenStops(parts_)) {
+  if (parts_.core.ui.hasModal() || playing::screenStops(parts_)) {
     return;
   }
   DevMenuLists lists;
@@ -146,10 +145,10 @@ void PlayInputs::toggleDevMenu() {
   const std::vector<std::string> forms =
       parts_.core.game.systems.raising.evolution->catalog().cheatTargets();
   const auto nameKey = [&](std::string_view form) { return names.species(form); };
-  if (parts_.core.species.table() != nullptr && parts_.core.context.files != nullptr) {
+  if (parts_.core.species.table() != nullptr) {
     lists.species =
         devMenuSpecies(forms, *parts_.core.species.table(), nameKey, [&](std::string_view form) {
-          return walksOnItsOwn(*parts_.core.context.files, form);
+          return walksOnItsOwn(parts_.core.files, form);
         });
   } else {
     for (const std::string& form : forms) {
@@ -172,7 +171,7 @@ void PlayInputs::openWorldMap() {
 }
 
 void PlayInputs::pressWorldMap(const input::InputState& input, bool canOpen) {
-  const ui::UiValue enabled = parts_.core.context.ui->setting(WorldMapSetting);
+  const ui::UiValue enabled = parts_.core.ui.setting(WorldMapSetting);
   const WorldMapKeyStep step = worldMapKeyStep({
       .mapPressed = input.wasPressed(WorldMapAction),
       .cancelPressed = false,
@@ -189,13 +188,13 @@ void PlayInputs::pressWorldMap(const input::InputState& input, bool canOpen) {
 }
 
 void PlayInputs::pressItemKeeper(const input::InputState& input) {
-  // The shop job's rules (shop_job/job/ShopJobRulesPanel.hpp): help while the job's bar shows, over
+  // The shop job's rules (packages/features/shop_job): help while the job's bar shows, over
   // the field or the counter, never over another menu.
   const bool jobRuns =
       parts_.hud.publishedShopJob.has_value() && parts_.hud.publishedShopJob->shown;
   parts_.menus.shopJobRules.press(
       input.wasPressed(HelpAction), input.wasPressed(SettingsAction),
-      jobRuns && (parts_.menus.shopHaggleScreen.open() || !parts_.core.context.ui->hasModal()));
+      jobRuns && (parts_.menus.shopHaggleScreen.open() || !parts_.core.ui.hasModal()));
   parts_.menus.itemKeeperScreen.press(input);
   parts_.menus.discardScreen.press(input);
   parts_.menus.shopScreen.press(input);

@@ -19,7 +19,7 @@ abajo, nunca una de arriba. De abajo hacia arriba:
 | `session` | `packages/session` | La sesión de juego que une los sistemas | `rhi`, `platform`, `render` |
 | `presentation` | `packages/screens` | Los modelos de vista de las pantallas | `rhi`, `platform`, `render` |
 | `features` | `packages/features/<feature>` | La capa de aplicación de cada feature: su módulo, services, controllers, presenters y gateways, sobre su dominio en `packages/game/<feature>` | `rhi`, `platform` |
-| `apps` | `apps/*`, `packages/content` | Los programas; `apps/game` es una raíz de composición delgada que arma las features y las corre | |
+| `apps` | `apps/*`, `packages/content`, `packages/field_scene` | Los programas; `apps/game` es una raíz de composición delgada que arma las features y las corre; `packages/field_scene` dibuja el campo detrás de los puertos de `packages/features/field` | |
 
 Qué hacer cuando una regla te frena:
 
@@ -119,6 +119,11 @@ Reutiliza el código en vez de copiarlo: la lógica compartida va en una funció
 todos lados donde haga falta. `packages/tooling/ci/clone_check.py` busca clones a nivel de tokens (50 tokens o más, sin
 contar comentarios ni espacios) en el código C++, Lua, Rust y TypeScript. Un clon que toca una línea de código que el
 cambio agrega es un error; los clones que ya estaban muestran su cantidad como aviso (`--top N` lista los más grandes).
+
+En C++, una declaración de miembro que termina en `override;`, sin cuerpo ni inicializador (`= default`, `= delete` y
+`= 0` sí cuentan), se deja fuera como un comentario: las clases que implementan la misma interfaz repiten la misma
+lista de overrides, y esa lista no es código compartido. El código alrededor sigue contando, y el código a ambos lados
+de una lista así se compara como un solo tramo.
 
 ## El lint {#the-lint}
 

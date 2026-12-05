@@ -3,6 +3,7 @@
 #include "coop/trades/CoopTrades.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <InputState.hpp>
 
 #include <cmath>
@@ -13,7 +14,6 @@
 #include <vector>
 
 #include "coop/trades/CoopTradeSteps.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

@@ -5,12 +5,15 @@
 #include <CoreMessage.hpp>
 #include <DebugUi.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <RhiDevice.hpp>
 #include <Ruleset.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -45,8 +48,6 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/FreeExploration.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -75,7 +76,6 @@
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/scenes/StorySceneGlue.hpp"
@@ -106,10 +106,10 @@ void logRuleset(const ruleset::Ruleset& rules) {
 }
 
 void wireStory(PlayParts& parts) {
-  const PlayContext& context = parts.core.context;
+  PlayCore& core = parts.core;
   session::GameSession& session = *parts.core.game.session;
   if (parts.core.game.systems.world.story != nullptr) {
-    parts.story.storyTextbox.emplace(*context.ui, *parts.core.game.systems.world.story, session);
+    parts.story.storyTextbox.emplace(core.ui, *parts.core.game.systems.world.story, session);
   }
   session.field().attachField(parts.core.scene->field());
   // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
@@ -195,7 +195,7 @@ void addRoutes(PlayParts& parts, PlayController& controller, PlaySettingRoutes& 
 }
 
 void wireScreens(PlayParts& parts) {
-  const PlayContext& context = parts.core.context;
+  PlayCore& core = parts.core;
   session::GameSession& session = *parts.core.game.session;
   parts.scenes.storyProps.setSpecies(parts.core.species.table());
   parts.scenes.storyProps.setEffectRules(
@@ -213,8 +213,8 @@ void wireScreens(PlayParts& parts) {
       parts.core.game.systems.raising.poop != nullptr) {
     parts.field.fieldCare = std::make_unique<FieldCare>(
         session, *parts.core.game.systems.raising.poopCare, *parts.core.game.systems.raising.poop,
-        *context.ui, session.audio().sound());
-    parts.field.fieldCare->loadBins(*context.files);
+        core.ui, session.audio().sound());
+    parts.field.fieldCare->loadBins(core.files);
     parts.field.fieldCare->setNames(parts.core.species.table(),
                                     &parts.core.game.systems.raising.inventory->items());
     if (const auto& rules = parts.core.game.systems.raising.fieldItems->rules(); rules) {
@@ -223,11 +223,11 @@ void wireScreens(PlayParts& parts) {
     parts.scenes.fieldPoop.setCare(parts.core.game.systems.raising.poopCare);
   }
   if (auto newGameScene =
-          loadNewGameSceneRules(*context.files, session.rules().store().current().id())) {
-    parts.scenes.namingBox = std::make_unique<NamingBox>(
-        *context.ui, std::move(newGameScene->naming), newGameScene->sounds);
+          loadNewGameSceneRules(core.files, session.rules().store().current().id())) {
+    parts.scenes.namingBox =
+        std::make_unique<NamingBox>(core.ui, std::move(newGameScene->naming), newGameScene->sounds);
     parts.scenes.namingBox->setSound(session.audio().sound());
-    parts.scenes.namingBox->setLongNames(context.userSettings->ui.longNames.value_or(true));
+    parts.scenes.namingBox->setLongNames(core.userSettings.ui.longNames.value_or(true));
     parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
   }
   // A loaded game's partner may be another species than the game pack's partner model.
@@ -341,12 +341,12 @@ PlaySession::~PlaySession() {
   controller_.detach();
   parts.scenes.storyScenes.attachBirdTransport(nullptr);
   parts.core.composition.session().end();
-  parts.core.context.ui->setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
-  parts.core.context.ui->setSetting(
-      std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting}, true);
+  parts.core.ui.setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
+  parts.core.ui.setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting},
+                           true);
   // The frames in flight may still draw the field's textures.
-  parts.core.context.device->waitIdle();
-  parts.core.context.debugUi->tuning().detach();
+  parts.core.device.waitIdle();
+  parts.core.debugUi.tuning().detach();
   parts.core.game.session->field().detachField();
   parts.core.game.systems.raising.evolution->sources().setDaytimeFade({});
   parts.story.storyLink.reset();
@@ -383,7 +383,7 @@ PlaySession::~PlaySession() {
                                           WorldMapDocument,
                                           CareHudDocument,
                                           CareAchievementsDocument}) {
-    parts.core.context.ui->hide(document);
+    parts.core.ui.hide(document);
   }
 }
 

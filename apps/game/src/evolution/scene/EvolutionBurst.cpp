@@ -1,6 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <MapCamera.hpp>
 
@@ -9,7 +10,6 @@
 
 #include "core/ui/Messages.hpp"
 #include "evolution/scene/EvolutionSteps.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

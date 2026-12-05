@@ -1,6 +1,7 @@
 #include <CalendarAdapter.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <SectionRules.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
@@ -74,13 +75,7 @@ core::Result<NewDayRules> readCalendarRules(const ruleset::Section& section) {
 CalendarAdapter::CalendarAdapter(StoryAdapter& story) : story_{&story} {}
 
 ruleset::SectionChecks CalendarAdapter::sectionChecks() const {
-  return {{std::string{CalendarSection}, [](const ruleset::Section& section) -> core::Result<void> {
-             auto rules = readCalendarRules(section);
-             if (!rules) {
-               return std::unexpected{rules.error()};
-             }
-             return {};
-           }}};
+  return {{std::string{CalendarSection}, checkWith(readCalendarRules)}};
 }
 
 core::Result<void> CalendarAdapter::readRules(const ruleset::Ruleset& rules) {

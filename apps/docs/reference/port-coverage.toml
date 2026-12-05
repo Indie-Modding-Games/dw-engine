@@ -332,19 +332,19 @@ BTL_resetPoisonBubbles = { status = "portado", dwe = "packages/game/battle/src/m
 BTL_addPoisonBubble = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:53", what = "Releases a poison bubble over the poisoned fighter." }
 BTL_tickPoisonBubble = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:95", what = "Makes a poison bubble rise." }
 BTL_tickPoisonEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:18", what = "Keeps the poison visual effect on the fighter." }
-BTL_initializePoisonBubble = { status = "portado", dwe = "apps/game/src/field/battle/BattleVisuals.cpp:24", what = "Sets up a poison bubble." }
+BTL_initializePoisonBubble = { status = "portado", dwe = "packages/field_scene/src/battle/BattleVisuals.cpp:24", what = "Sets up a poison bubble." }
 BTL_addPoisonEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:116", what = "Puts the poison visual effect." }
 BTL_tickConfusionEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:27", what = "Animates the confusion visual effect." }
-BTL_initializeConfusionEffect = { status = "portado", dwe = "apps/game/src/field/battle/StatusBillboards.cpp", what = "Sets up the confusion visual effect." }
+BTL_initializeConfusionEffect = { status = "portado", dwe = "packages/field_scene/src/battle/StatusBillboards.cpp", what = "Sets up the confusion visual effect." }
 BTL_addConfusionEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:107", what = "Puts the confusion visual effect." }
 BTL_resetStunSubEffects = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:192", what = "Resets the stun stars." }
 BTL_tickStunEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:18", what = "Animates the stun visual effect." }
 BTL_addStunSubEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:67", what = "Adds a stun star." }
 BTL_tickStunSubEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:95", what = "Spins a stun star." }
-BTL_setTMDObjectColor = { status = "portado", dwe = "apps/game/src/field/battle/BattleVisualModels.cpp:100", note = "the gray of the aura objects (0x3C and 0x5A over the file's 0x80) as the model's tint", what = "Tints an object of a model (auras, status glows)." }
+BTL_setTMDObjectColor = { status = "portado", dwe = "packages/field_scene/src/battle/BattleVisualModels.cpp:100", note = "the gray of the aura objects (0x3C and 0x5A over the file's 0x80) as the model's tint", what = "Tints an object of a model (auras, status glows)." }
 BTL_tickFinisherAura = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:146", what = "Animates the charged finisher's aura around the partner." }
 BTL_addFinisherAura = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:112", what = "Puts the charged finisher's aura." }
-BTL_tickAuraProjectile = { status = "portado", dwe = "packages/game/battle/src/mechanics/attacks/flattened_shots.cpp:99", note = "the flattened fighter's shot: 35 per frame, 58 frames, box 45/200; drawn in apps/game/src/field/battle/BattleVisualPrims.cpp", what = "Moves an aura projectile." }
+BTL_tickAuraProjectile = { status = "portado", dwe = "packages/game/battle/src/mechanics/attacks/flattened_shots.cpp:99", note = "the flattened fighter's shot: 35 per frame, 58 frames, box 45/200; drawn in packages/field_scene/src/battle/BattleVisualPrims.cpp", what = "Moves an aura projectile." }
 BTL_initializeAuraProjectiles = { status = "portado", dwe = "packages/game/battle/src/BattleFighter.hpp:184", note = "the 8 slots start free with the battle state", what = "Sets up the aura projectiles." }
 BTL_addAuraProjectile = { status = "portado", dwe = "packages/game/battle/src/mechanics/attacks/flattened_shots.cpp:75", note = "each species' drawing comes from the disc (data/battle: flattened_shots)", what = "Launches an aura projectile." }
 BTL_initializeItemParticleVelocities = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:23", note = "with the effects' own rolls, not the battle's (Assumption)", what = "Gives velocities to the particles of an item used in battle." }
@@ -361,8 +361,8 @@ startThrowingItem = { status = "portado", dwe = "apps/game/src/battle/screen/Bat
 tickThrownItem = { status = "portado", dwe = "packages/game/battle/src/mechanics/player/thrown_item.cpp:204", what = "Carries the thrown item from the hand to the partner and applies it on arrival.", note = "in the hand until frame 7 of the animation, then 24 flight steps in an arc (ITEM_THROW_HEIGHT as a formula) toward the partner; measured in the original: it lands 29 frames after the throw" }
 BTL_tickBuffRings = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusBuffs.cpp:55", what = "Animates the rings of a stat buff." }
 BTL_initializeUnk2 = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:40", note = "with the effects' own rolls (Assumption)", what = "Sets up the rings of a stat buff." }
-tickBuffModel = { status = "portado", dwe = "apps/game/src/field/battle/BattleVisualModels.cpp:188", note = "the parity of the battle frames (StatusVisuals::frames)", what = "Animates the model that accompanies a stat buff." }
-morphBuffModel = { status = "portado", dwe = "apps/game/src/field/battle/BattleVisualModels.cpp:202", note = "the disk is drawn with row 491 or a copy of the model with 492", what = "Alternates the palette of the buff model." }
+tickBuffModel = { status = "portado", dwe = "packages/field_scene/src/battle/BattleVisualModels.cpp:188", note = "the parity of the battle frames (StatusVisuals::frames)", what = "Animates the model that accompanies a stat buff." }
+morphBuffModel = { status = "portado", dwe = "packages/field_scene/src/battle/BattleVisualModels.cpp:202", note = "the disk is drawn with row 491 or a copy of the model with 492", what = "Alternates the palette of the buff model." }
 initializeParticleFX = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "the 50 directions measured in FX_PARTICLE_DATA (it rolls them at startup)", what = "Sets up the effects' particles." }
 tickParticleFX = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "field: the sparks with no fighter (gym); battle: packages/game/battle/src/mechanics/effects/HitParticles.cpp, with its clouds and particles (battle.md)", what = "Moves the effects' particles." }
 addEntityParticleFX = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/FighterParticles.cpp:26", note = "drawing: apps/game/src/field_effects.cpp (battle.md)", what = "Launches particles attached to a fighter." }
@@ -376,7 +376,7 @@ findEFEDATFile = { status = "no-aplica", note = "disc read", what = "Finds the e
 initializeEFE = { status = "no-aplica", note = "setup of the original", what = "Sets up the effects system." }
 getEFEDATEntry = { status = "no-aplica", note = "disc read", what = "Gives an entry of the effects file." }
 fillEFEXTable = { status = "no-aplica", note = "jump table of the original", what = "Fills the effect command table." }
-translateConditionFXToEntity = { status = "portado", dwe = "apps/game/src/field/battle/BattleVisuals.cpp:61", note = "the partner's butterfly and the battle's poison and confusion (CONDITION_FX_OFFSETS in the species table: condition_fx); the field's need bubble takes the point's x and z (renderConditionBubble, apps/game/src/play/session/PlayPresenter.cpp partnerBubbleOf)", what = "Attaches a status effect to a character's position." }
+translateConditionFXToEntity = { status = "portado", dwe = "packages/field_scene/src/battle/BattleVisuals.cpp:61", note = "the partner's butterfly and the battle's poison and confusion (CONDITION_FX_OFFSETS in the species table: condition_fx); the field's need bubble takes the point's x and z (renderConditionBubble, apps/game/src/play/session/PlayPresenter.cpp partnerBubbleOf)", what = "Attaches a status effect to a character's position." }
 doSomethingWithSomePoints = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/EffectTouchOps.cpp:53", what = "Tests whether an in-line hit crosses a fighter's box." }
 DOOA_storeDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Stores the creature's height for the rebirth scene." }
 DOOA_getStoredDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Reads the stored height for the rebirth scene." }
@@ -402,7 +402,7 @@ entityIsInEntity = { status = "portado", dwe = "packages/game/field/src/FieldNpc
 isOffScreen = { status = "no-aplica", note = "screen calculation of the original", what = "Tells whether a point is off the screen." }
 getMapSoundId = { status = "portado", dwe = "apps/docs/formats/audio.md:24", what = "Gives the map's sound bank." }
 readMapTFS = { status = "no-aplica", note = "disc read; extraction does it", what = "Reads the map's background images." }
-isInDaytimeTransition = { status = "portado", dwe = "apps/game/src/field/light/TimeOfDayLight.cpp", note = "the name is backwards: it returns 1 with no fade; its only use stops the partner's natural evolution during the palette fade (packages/session/src/EvolutionAdapter.cpp)", what = "Tells whether the map is changing between day and night." }
+isInDaytimeTransition = { status = "portado", dwe = "packages/field_scene/src/light/TimeOfDayLight.cpp", note = "the name is backwards: it returns 1 with no fade; its only use stops the partner's natural evolution during the palette fade (packages/session/src/EvolutionAdapter.cpp)", what = "Tells whether the map is changing between day and night." }
 handleTileUpdate = { status = "no-aplica", note = "background chunk loading of the original", what = "Loads the parts of the background as the camera moves." }
 reinitializeAfterTournament = { status = "portado", dwe = "apps/game/src/tournament/medals/StoryTournament.cpp:1", what = "Returns to the map after a tournament." }
 createMeramonShake = { status = "portado", dwe = "packages/session/src/story_routines/routine_screen_shake.cpp", what = "Starts the screen shake of the mountain fire scene." }
@@ -428,7 +428,7 @@ partnerGetState = { status = "no-aplica", note = "internal query", what = "Retur
 # --- NPCs and map objects
 resetMomentumData = { status = "no-aplica", note = "original's animation; the engine animates its own clips", what = "Resets the animation momentum." }
 animateEntityTexture = { status = "portado", dwe = "apps/game/src/flame_texture.cpp", what = "Animates by code the flames of the fire and bird species (strips of their texture).", note = "apps/docs/formats/models.md; not measured in the original" }
-tickMomentum = { status = "portado", dwe = "apps/game/src/field/scene/FieldScene.cpp", what = "Moves the character with its animation's displacement." }
+tickMomentum = { status = "portado", dwe = "packages/field_scene/src/scene/FieldScene.cpp", what = "Moves the character with its animation's displacement." }
 tickAnimation = { status = "portado", note = "Clip sounds (0x4000) in the field, battle and care scenes: FieldCamera::playClipSounds; the species' banks are in SessionSound.", what = "Advances a character's animation." }
 animHandleKeyFrameInstruction = { status = "portado", dwe = "apps/docs/formats/models.md:113", what = "Runs an animation keyframe command." }
 initializeConditionBubbles = { status = "portado", dwe = "packages/content/packs/game/ui/hud/logic.lua", what = "Sets up the partner's need bubbles." }
@@ -478,7 +478,7 @@ _atan = { status = "portado", dwe = "packages/engine/core/src/CoreOriginalMath.c
 gameLoop = { status = "portado", dwe = "apps/game/src/common.hpp", note = "Improvement: 60 fixed ticks with interpolated drawing; each system counts its frames at 20 per second like the original", what = "The loop of each frame: input, script, objects and drawing." }
 clearMapDigimon = { status = "portado", dwe = "packages/game/field/src/FieldNpcs.cpp:102", what = "Removes the characters from the map." }
 scriptNPCStartAnimation = { status = "portado", dwe = "packages/game/story/src/orders_npc.cpp", what = "Script command: sets an animation on a character." }
-setPartnerIdling = { status = "portado", dwe = "apps/game/src/field/actors/ActorAnimation.cpp", note = "ActorAnimation::restOnIdle with FieldClock::MenuRest: rest behind the menu (measured)", what = "Puts the partner at rest when the game menu opens." }
+setPartnerIdling = { status = "portado", dwe = "packages/field_scene/src/actors/ActorAnimation.cpp", note = "ActorAnimation::restOnIdle with FieldClock::MenuRest: rest behind the menu (measured)", what = "Puts the partner at rest when the game menu opens." }
 initializeWorldObjects = { status = "no-aplica", note = "the original's object table", what = "Sets up the table of world objects." }
 tickObjects = { status = "no-aplica", note = "the original's object loop; the engine has its own loop", what = "Advances all the world objects." }
 
@@ -622,7 +622,7 @@ keeperMoveTen = { status = "portado", dwe = "packages/session/src/ItemKeeper.hpp
 keeperMoveStack = { status = "portado", dwe = "packages/session/src/ItemKeeper.hpp:112", what = "Item keeper: moves the whole stack." }
 keeperScrollLeftToItem = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:33", what = "Item keeper: the stored items window shows the moved item." }
 keeperScrollRightToItem = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:33", what = "Item keeper: the bag window shows the moved item." }
-tickJukeboxMenu = { status = "portado", dwe = "packages/session/src/SessionJukebox.hpp:136", what = "Jukebox: chooses and plays a song." }
+tickJukeboxMenu = { status = "portado", dwe = "packages/session/src/SessionJukebox.hpp:132", what = "Jukebox: chooses and plays a song." }
 tickBirdraTransportMenu = { status = "portado", dwe = "apps/game/src/bird_transport_screen.cpp", what = "Chooses the bird transport's destination and travels." }
 tickMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade: chooses the item to trade." }
 updateMojyaTradeStrings = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade texts." }
@@ -866,18 +866,18 @@ DOOA_updateShards = { status = "portado", what = "Moves, shrinks and turns off t
 DOOA_spawnBoneShards = { status = "portado", what = "Creates the wireframe shards of one of the partner's bones." }
 MURD_storeDigimonTexture = { status = "no-aplica", what = "Saves the partner's palette to fade it to black.", note = "video memory copy; the engine fades with its shading" }
 MURD_isDigimonLargerThanIris = { status = "portado", what = "Says whether the closing iris already covers the partner on a lost life." }
-EVL_initShardSets = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:195", what = "Prepares the evolution's shard groups." }
+EVL_initShardSets = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:195", what = "Prepares the evolution's shard groups." }
 EVL_setScratchTop = { status = "no-aplica", what = "Sets the top of the evolution's working memory.", note = "original memory management" }
-EVL_resetParticles = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:195", what = "Empties the evolution's light particles." }
-EVL_resetSparks = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:195", what = "Empties the evolution's sparks." }
+EVL_resetParticles = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:195", what = "Empties the evolution's light particles." }
+EVL_resetSparks = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:195", what = "Empties the evolution's sparks." }
 EVL_setOtherEntitiesVisible = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionScene.cpp:170", what = "Hides everyone but the partner during evolution and then restores them." }
-EVL_spawnParticle = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:290", what = "Creates a light particle of the evolution." }
-EVL_releaseAllParticles = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:236", what = "Removes all evolution particles." }
-EVL_tickShardSet = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:350", what = "Moves a group of shards that detach from the partner as it evolves." }
-EVL_buildShardSet = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:257", what = "Splits one of the partner's bones into shards that fly off." }
-EVL_tickParticle = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:350", what = "Moves a light particle of the evolution." }
-EVL_tickSpark = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:350", what = "Uses up the life of an evolution spark and removes it." }
-EVL_initEvoSequence = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionEffects.cpp:216", what = "Starts the evolution scene and draws the order in which the bones break." }
+EVL_spawnParticle = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:290", what = "Creates a light particle of the evolution." }
+EVL_releaseAllParticles = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:236", what = "Removes all evolution particles." }
+EVL_tickShardSet = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:350", what = "Moves a group of shards that detach from the partner as it evolves." }
+EVL_buildShardSet = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:257", what = "Splits one of the partner's bones into shards that fly off." }
+EVL_tickParticle = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:350", what = "Moves a light particle of the evolution." }
+EVL_tickSpark = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:350", what = "Uses up the life of an evolution spark and removes it." }
+EVL_initEvoSequence = { status = "portado", dwe = "packages/field_scene/src/EvolutionEffects.cpp:216", what = "Starts the evolution scene and draws the order in which the bones break." }
 evoSequenceAlwaysTrue = { status = "portado", dwe = "apps/game/src/evolution/scene/EvolutionScene.cpp:145", what = "Wait condition for loading the evolution, always true." }
 
 # --- Tournaments and versus

@@ -5,7 +5,7 @@
 #include <FieldItemsAdapter.hpp>
 #include <InventoryCardShop.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -180,13 +180,10 @@ private:
 // The card shop the story opens (CALL_ROUTINE 14): the stock of the day and its buy and sell lists
 // (counter), the packs (packs) and the keeper's lines (talk). The game's screen shows the visit and
 // closes it.
-class CardShop final : public SessionSystem {
+class CardShop final : public SectionSystem<CardShopRules> {
 public:
   explicit CardShop(CardShopDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no card shop: routine 14 then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   // A save without the section gets a new stock once loaded.
   core::Result<void> addSaveSections(game::save::SaveSections& sections) override;
   // script_interp.c: initializeScripts runs a new day, which rolls the first stock.
@@ -223,7 +220,6 @@ private:
   friend class CardShopTalk;
 
   CardShopDesc desc_;
-  std::optional<CardShopRules> rules_;
   std::optional<CardShopKind> visit_;
   // The session whose generator the rolls use: the last one that ticked, loaded or started a game.
   GameSession* session_ = nullptr;
