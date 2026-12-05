@@ -622,7 +622,7 @@ keeperMoveTen = { status = "portado", dwe = "packages/session/src/ItemKeeper.hpp
 keeperMoveStack = { status = "portado", dwe = "packages/session/src/ItemKeeper.hpp:112", what = "Item keeper: moves the whole stack." }
 keeperScrollLeftToItem = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:33", what = "Item keeper: the stored items window shows the moved item." }
 keeperScrollRightToItem = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:33", what = "Item keeper: the bag window shows the moved item." }
-tickJukeboxMenu = { status = "portado", dwe = "packages/session/src/SessionJukebox.hpp:136", what = "Jukebox: chooses and plays a song." }
+tickJukeboxMenu = { status = "portado", dwe = "packages/session/src/SessionJukebox.hpp:132", what = "Jukebox: chooses and plays a song." }
 tickBirdraTransportMenu = { status = "portado", dwe = "apps/game/src/bird_transport_screen.cpp", what = "Chooses the bird transport's destination and travels." }
 tickMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade: chooses the item to trade." }
 updateMojyaTradeStrings = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade texts." }
