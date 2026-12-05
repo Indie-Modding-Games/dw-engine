@@ -9,6 +9,7 @@
 #include <deque>
 #include <format>
 #include <map>
+#include <memory>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -407,14 +408,11 @@ TEST_CASE("script_interp.c callScriptSection: a talk on a section the script lac
 }
 
 TEST_CASE("tamer.c checkMapInteraction: a step cell on a section the script lacks ends at once") {
-  static std::vector<dwe::core::LogLevel> levels;
-  static const bool added = [] {
-    dwe::core::addLogSink(
-        [](dwe::core::LogLevel level, std::string_view /*message*/) { levels.push_back(level); });
-    return true;
-  }();
-  static_cast<void>(added);
-  levels.clear();
+  const auto logged = std::make_shared<std::vector<dwe::core::LogLevel>>();
+  dwe::core::addLogSink([logged](dwe::core::LogLevel level, std::string_view /*message*/) {
+    logged->push_back(level);
+  });
+  const std::vector<dwe::core::LogLevel>& levels = *logged;
   ScriptedHost host;
   StoryRunner runner = makeRunner(host);
   REQUIRE(runner.request(Step, StartTiming::Now, SectionSource::Cell) == RequestOutcome::Accepted);
@@ -423,10 +421,10 @@ TEST_CASE("tamer.c checkMapInteraction: a step cell on a section the script lack
   // The original reads the bytes at address 0 and ends the script: nothing went wrong.
   CHECK_FALSE(std::ranges::contains(levels, dwe::core::LogLevel::Error));
   // The cell asks again every frame: that ends at once too, without another line.
-  const std::size_t logged = levels.size();
+  const std::size_t linesBefore = levels.size();
   REQUIRE(runner.request(Step, StartTiming::Now, SectionSource::Cell) == RequestOutcome::Accepted);
   CHECK_FALSE(runner.busy());
-  CHECK(levels.size() == logged);
+  CHECK(levels.size() == linesBefore);
   // Another source on a missing section is a content error.
   REQUIRE(runner.request(Step, StartTiming::Now, SectionSource::Plain) == RequestOutcome::Accepted);
   CHECK(std::ranges::contains(levels, dwe::core::LogLevel::Error));

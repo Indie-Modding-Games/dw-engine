@@ -104,6 +104,16 @@ core::Result<void> SaveSlots::save(SlotId slot, const SaveFile& file) {
   return storage_->write(slotFileName(slot), *text, keepBackup ? "" : slotBackupName(slot));
 }
 
+namespace {
+
+// Whether an autosave belongs to the playthrough of the manual slot whose file name, without its
+// extension, is `manual`.
+bool isAutosaveOf(const SlotInfo& autosave, std::string_view manual) {
+  return autosave.header && autosave.header->summary.slot == manual;
+}
+
+} // namespace
+
 core::Result<void> SaveSlots::erase(SlotId slot) {
   if (auto valid = checkSlot(slot); !valid) {
     return valid;
@@ -122,19 +132,17 @@ core::Result<void> SaveSlots::erase(SlotId slot) {
   }
   // An old autosave names the manual slot of its playthrough in its summary; erasing that
   // playthrough erases its old autosaves too, so no autosave of a deleted save is left behind.
-  if (slot.kind == SlotKind::Manual) {
-    std::string erased = slotFileName(slot);
-    erased.erase(erased.size() - SlotFileExtension.size());
-    for (const SlotId old : slots()) {
-      if (old.kind != SlotKind::Autosave) {
-        continue;
-      }
-      const SlotInfo oldInfo = info(old);
-      if (oldInfo.header && oldInfo.header->summary.slot == erased) {
-        if (auto removed = eraseFiles(old); !removed) {
-          return removed;
-        }
-      }
+  if (slot.kind != SlotKind::Manual) {
+    return {};
+  }
+  std::string erased = slotFileName(slot);
+  erased.erase(erased.size() - SlotFileExtension.size());
+  for (const SlotId old : slots()) {
+    if (old.kind != SlotKind::Autosave || !isAutosaveOf(info(old), erased)) {
+      continue;
+    }
+    if (auto removed = eraseFiles(old); !removed) {
+      return removed;
     }
   }
   return {};

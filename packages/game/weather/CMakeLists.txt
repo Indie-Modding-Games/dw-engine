@@ -2,6 +2,7 @@ dwe_add_module(weather
     LAYER game
     SOURCES
         src/WeatherClimate.cpp
+        src/ClimateRulesYaml.cpp
         src/WeatherLook.cpp
     DEPS core assets)
 
