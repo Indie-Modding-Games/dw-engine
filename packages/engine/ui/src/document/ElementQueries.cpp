@@ -55,18 +55,18 @@ std::optional<BorderBox> borderBoxOf(const UiCore& ui, std::string_view document
   return borderBoxOf(*element);
 }
 
-std::vector<Ui::Rect> drawnRectsUnder(const UiCore& ui, Rml::Element& root,
-                                      Rml::Element* except = nullptr) {
+std::vector<UiInspection::Rect> drawnRectsUnder(const UiCore& ui, Rml::Element& root,
+                                                Rml::Element* except = nullptr) {
   const Rml::Vector2i size = ui.rml.context->GetDimensions();
   return findDrawnRects(root, static_cast<float>(size.x), static_cast<float>(size.y), except);
 }
 
 } // namespace
 
-std::vector<std::string> Ui::promptActions() const {
-  const Document* modal = impl_->documents.modalStack.empty()
+std::vector<std::string> UiFrame::promptActions() const {
+  const Document* modal = core_.documents.modalStack.empty()
                               ? nullptr
-                              : impl_->documents.find(impl_->documents.modalStack.back());
+                              : core_.documents.find(core_.documents.modalStack.back());
   std::vector<std::string> actions;
   if (modal == nullptr || !modal->element->IsVisible()) {
     return actions;
@@ -85,9 +85,9 @@ std::vector<std::string> Ui::promptActions() const {
   return actions;
 }
 
-std::optional<Ui::Area> Ui::editingField() const {
+std::optional<UiFrame::Area> UiFrame::editingField() const {
   Rml::ElementList found;
-  impl_->rml.context->GetRootElement()->QuerySelectorAll(found, Rml::String{EditingFieldSelector});
+  core_.rml.context->GetRootElement()->QuerySelectorAll(found, Rml::String{EditingFieldSelector});
   for (Rml::Element* element : found) {
     if (!element->IsVisible(true)) {
       continue;
@@ -101,37 +101,37 @@ std::optional<Ui::Area> Ui::editingField() const {
   return std::nullopt;
 }
 
-std::string Ui::focusedElementId(std::string_view document) const {
-  const Document* found = impl_->documents.findScreen(document);
-  Rml::Element* focus = impl_->rml.context->GetFocusElement();
+std::string UiInspection::focusedElementId(std::string_view document) const {
+  const Document* found = core_.documents.findScreen(document);
+  Rml::Element* focus = core_.rml.context->GetFocusElement();
   if (found == nullptr || focus == nullptr || focus->GetOwnerDocument() != found->element) {
     return {};
   }
   return focus->GetId();
 }
 
-std::string Ui::styleProperty(std::string_view document, std::string_view elementId,
-                              std::string_view property) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId, true);
+std::string UiInspection::styleProperty(std::string_view document, std::string_view elementId,
+                                        std::string_view property) const {
+  Rml::Element* element = elementOf(core_, document, elementId, true);
   const Rml::Property* value =
       element != nullptr ? element->GetProperty(std::string{property}) : nullptr;
   return value != nullptr ? value->ToString() : std::string{};
 }
 
-std::string Ui::elementText(std::string_view document, std::string_view elementId) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId);
+std::string UiInspection::elementText(std::string_view document, std::string_view elementId) const {
+  Rml::Element* element = elementOf(core_, document, elementId);
   return element != nullptr ? element->GetInnerRML() : std::string{};
 }
 
-bool Ui::elementHasClass(std::string_view document, std::string_view elementId,
-                         std::string_view className) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId, true);
+bool UiInspection::elementHasClass(std::string_view document, std::string_view elementId,
+                                   std::string_view className) const {
+  Rml::Element* element = elementOf(core_, document, elementId, true);
   return element != nullptr && element->IsClassSet(std::string{className});
 }
 
-std::optional<Ui::Point> Ui::elementCenter(std::string_view document,
-                                           std::string_view elementId) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId);
+std::optional<UiInspection::Point> UiInspection::elementCenter(std::string_view document,
+                                                               std::string_view elementId) const {
+  Rml::Element* element = elementOf(core_, document, elementId);
   if (element == nullptr) {
     return std::nullopt;
   }
@@ -159,26 +159,27 @@ std::optional<Ui::Point> Ui::elementCenter(std::string_view document,
   return Point{.x = laidOut.x + shift.x, .y = laidOut.y + shift.y};
 }
 
-bool Ui::elementShown(std::string_view document, std::string_view elementId) const {
-  const Rml::Element* element = elementOf(*impl_, document, elementId);
+bool UiInspection::elementShown(std::string_view document, std::string_view elementId) const {
+  const Rml::Element* element = elementOf(core_, document, elementId);
   return element != nullptr && element->IsVisible(true);
 }
 
-std::vector<Ui::TextOverflow> Ui::overflowingTexts() const {
+std::vector<UiInspection::TextOverflow> UiInspection::overflowingTexts() const {
   std::vector<TextOverflow> found;
-  const Rml::Vector2i size = impl_->rml.context->GetDimensions();
-  for (const auto& [name, document] : impl_->documents.entries) {
-    auto overflows = findTextOverflows(*document.element, name, dpRatio(),
-                                       static_cast<float>(size.x), static_cast<float>(size.y));
+  const Rml::Vector2i size = core_.rml.context->GetDimensions();
+  const float dpRatio = core_.rml.context->GetDensityIndependentPixelRatio();
+  for (const auto& [name, document] : core_.documents.entries) {
+    auto overflows = findTextOverflows(*document.element, name, dpRatio, static_cast<float>(size.x),
+                                       static_cast<float>(size.y));
     found.insert(found.end(), std::make_move_iterator(overflows.begin()),
                  std::make_move_iterator(overflows.end()));
   }
   return found;
 }
 
-std::optional<Ui::Rect> Ui::elementRect(std::string_view document,
-                                        std::string_view elementId) const {
-  const std::optional<BorderBox> box = borderBoxOf(*impl_, document, elementId);
+std::optional<UiInspection::Rect> UiInspection::elementRect(std::string_view document,
+                                                            std::string_view elementId) const {
+  const std::optional<BorderBox> box = borderBoxOf(core_, document, elementId);
   if (!box) {
     return std::nullopt;
   }
@@ -187,9 +188,9 @@ std::optional<Ui::Rect> Ui::elementRect(std::string_view document,
       .left = offset.x, .top = offset.y, .right = offset.x + size.x, .bottom = offset.y + size.y};
 }
 
-std::optional<Ui::Rect> Ui::elementDrawnRect(std::string_view document,
-                                             std::string_view elementId) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId);
+std::optional<UiInspection::Rect> UiInspection::elementDrawnRect(std::string_view document,
+                                                                 std::string_view elementId) const {
+  Rml::Element* element = elementOf(core_, document, elementId);
   if (element == nullptr) {
     return std::nullopt;
   }
@@ -201,41 +202,41 @@ std::optional<Ui::Rect> Ui::elementDrawnRect(std::string_view document,
       .left = drawn.Left(), .top = drawn.Top(), .right = drawn.Right(), .bottom = drawn.Bottom()};
 }
 
-std::vector<Ui::Rect> Ui::drawnRects(std::string_view exceptDocument) const {
+std::vector<UiInspection::Rect> UiInspection::drawnRects(std::string_view exceptDocument) const {
   std::vector<Rect> found;
-  for (const auto& [name, document] : impl_->documents.entries) {
+  for (const auto& [name, document] : core_.documents.entries) {
     if (name == exceptDocument) {
       continue;
     }
-    auto rects = drawnRectsUnder(*impl_, *document.element);
+    auto rects = drawnRectsUnder(core_, *document.element);
     found.insert(found.end(), rects.begin(), rects.end());
   }
   return found;
 }
 
-std::vector<Ui::Rect> Ui::drawnRectsIn(std::string_view document) const {
-  const Document* found = impl_->documents.findScreen(document);
+std::vector<UiInspection::Rect> UiInspection::drawnRectsIn(std::string_view document) const {
+  const Document* found = core_.documents.findScreen(document);
   if (found == nullptr) {
     return {};
   }
-  return drawnRectsUnder(*impl_, *found->element);
+  return drawnRectsUnder(core_, *found->element);
 }
 
-std::vector<Ui::Rect> Ui::drawnRectsOf(std::string_view document,
-                                       std::string_view elementId) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId);
+std::vector<UiInspection::Rect> UiInspection::drawnRectsOf(std::string_view document,
+                                                           std::string_view elementId) const {
+  Rml::Element* element = elementOf(core_, document, elementId);
   if (element == nullptr) {
     return {};
   }
-  return drawnRectsUnder(*impl_, *element);
+  return drawnRectsUnder(core_, *element);
 }
 
-std::vector<Ui::Rect> Ui::drawnRectsAround(std::string_view document,
-                                           std::string_view elementId) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId);
+std::vector<UiInspection::Rect> UiInspection::drawnRectsAround(std::string_view document,
+                                                               std::string_view elementId) const {
+  Rml::Element* element = elementOf(core_, document, elementId);
   std::vector<Rect> found;
-  for (const auto& [name, shown] : impl_->documents.entries) {
-    auto rects = drawnRectsUnder(*impl_, *shown.element, name == document ? element : nullptr);
+  for (const auto& [name, shown] : core_.documents.entries) {
+    auto rects = drawnRectsUnder(core_, *shown.element, name == document ? element : nullptr);
     found.insert(found.end(), rects.begin(), rects.end());
   }
   return found;

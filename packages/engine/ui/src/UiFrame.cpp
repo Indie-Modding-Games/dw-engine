@@ -1,0 +1,106 @@
+#include <UiFrame.hpp>
+
+#include <RmlUi/Core/Context.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+#include "UiCore.hpp"
+#include "document/SkinSwitch.hpp"
+
+namespace dwe::ui {
+
+bool UiFrame::handleEvent(const platform::Event& event) {
+  Rml::Context& context = *core_.rml.context;
+  if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
+    return core_.pointer.moved(*moved, context, core_.documents);
+  }
+  if (std::holds_alternative<platform::FocusLost>(event)) {
+    core_.pointer.focusLost(context);
+    return false;
+  }
+  if (const auto* button = std::get_if<platform::MouseButtonChanged>(&event)) {
+    return core_.pointer.buttonChanged(*button, context, core_.documents, core_.menu.pendingSteps);
+  }
+  if (const auto* wheel = std::get_if<platform::MouseWheelMoved>(&event)) {
+    return core_.pointer.wheel(*wheel, context, core_.documents);
+  }
+  if (const auto* resized = std::get_if<platform::WindowResized>(&event)) {
+    applySize(core_, resized->width, resized->height);
+    core_.pointer.forget();
+  }
+  return false;
+}
+
+void UiFrame::tick(const input::InputState& input, double seconds) {
+  // Defensive cleanup: drop any modal-stack entries whose documents are no longer visible, so a
+  // stale modal never keeps capturesInput() true.
+  Documents& documents = core_.documents;
+  std::erase_if(documents.modalStack, [&documents](const std::string& name) {
+    const Document* document = documents.find(name);
+    return document == nullptr || !document->element->IsVisible();
+  });
+  core_.pointer.tick(seconds);
+  core_.menu.tick(input, seconds, *core_.rml.context, documents, core_.queue);
+}
+
+void UiFrame::update() {
+  warmOne(core_);
+  const int windowWidth = core_.rml.context->GetDimensions().x;
+  const std::vector<std::string>& modals = core_.documents.modalStack;
+  for (auto& [name, document] : core_.documents.entries) {
+    if (document.element != nullptr) {
+      const bool modal = std::ranges::find(modals, name) != modals.end();
+      core_.layout.split.apply(*document.element, name, modal, windowWidth, document.placement);
+    }
+  }
+  core_.rml.context->Update();
+  if (core_.layout.wholeWords.fit(core_.rml.context->GetDensityIndependentPixelRatio())) {
+    core_.rml.context->Update();
+  }
+  core_.rml.render.beginFrame();
+  core_.rml.context->Render();
+}
+
+bool UiFrame::capturesInput() const {
+  return !core_.documents.modalStack.empty() || core_.menu.capturedThisTick;
+}
+
+bool UiFrame::hasModal() const {
+  return !core_.documents.modalStack.empty();
+}
+
+void UiFrame::setDirectionsFree(bool free) {
+  core_.menu.directionsFree = free;
+}
+
+std::vector<UiCommand> UiFrame::takeCommands() {
+  return core_.queue.takeCommands();
+}
+
+UiValue UiFrame::reported(std::string_view name) const {
+  return core_.queue.reported(name);
+}
+
+std::vector<UiCue> UiFrame::takeCues() {
+  return core_.queue.takeCues();
+}
+
+void UiFrame::setSetting(std::string_view name, UiValue value) {
+  core_.settings.set(name, std::move(value), core_.documents);
+}
+
+UiValue UiFrame::setting(std::string_view name) const {
+  return core_.settings.value(name);
+}
+
+std::size_t UiFrame::fireEvent(std::string_view event, const UiArguments& table) {
+  return core_.documents.fireEvent(event, table);
+}
+
+} // namespace dwe::ui

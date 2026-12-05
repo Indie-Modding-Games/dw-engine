@@ -74,6 +74,12 @@ dwe_add_module(ui
         src/split_layout/split_layout.cpp
         src/touch_scroll/rml_touch_scroll.cpp
         src/Ui.cpp
+        src/UiAddonHost.cpp
+        src/UiFrame.cpp
+        src/UiHudFeed.cpp
+        src/UiLook.cpp
+        src/UiScreens.cpp
+        src/UiValue.cpp
         src/UiCore.cpp
         src/UiContractEntry.cpp
         src/contract/ContractJson.cpp
