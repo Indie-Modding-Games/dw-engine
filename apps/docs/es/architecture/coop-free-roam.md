@@ -129,7 +129,7 @@ como hoy.
   que todavía lo para: un cambio de mapa (se lleva a todos los jugadores)»). En exploración libre solo se lleva al
   anfitrión, así que deja de parar el mundo (F2).
 - **Una escena propia de un invitado** sigue el reloj del mundo y su compañero vive ese tiempo al quedar libre
-  (`GameSession::heldByOwnScript`). Sin cambios.
+  (`heldByOwnScript` en `SessionWorldClock.cpp`). Sin cambios.
 
 ## 5. Combates
 
@@ -285,7 +285,7 @@ reinicio sigue recolocando), `packages/session/tests/story_adapter_tests.cpp` (`
   invitados, y un mapa en el que ya no queda nadie se descarta, así que se carga de nuevo como en el juego de uno.
   «Juntos» no guarda registro.
 - **Reloj.** El cambio de mapa del propio anfitrión ya no detiene el reloj compartido en exploración libre
-  (`GameSession::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
+  (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
 - **Mapa de la isla.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) y
   `WorldMapScreen::setPlayers` publican `world_map.players` y `world_map.player.<i>.*`; el documento dibuja hasta tres
   puntos con nombre, repartidos alrededor del centro de una zona cuando hay varios. `RosterEntry.fighting` (del

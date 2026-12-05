@@ -3,6 +3,7 @@
 #include <CoreError.hpp>
 #include <FileSystem.hpp>
 #include <GameSession.hpp>
+#include <SessionActivities.hpp>
 #include <PartnerSpecies.hpp>
 #include <PartnerState.hpp>
 #include <SaveStorage.hpp>
@@ -111,17 +112,17 @@ inline void careFor(GameSession& session, double realSeconds, double tick = Care
     session.tick(tick);
     const game::partner::Conditions& conditions = session.partner().state().conditions;
     if (conditions.has(game::partner::Condition::Hungry)) {
-      session.feed(meal);
+      session.care().feed(meal);
     }
     if (conditions.has(game::partner::Condition::NeedsToilet)) {
-      session.useToilet();
+      session.care().useToilet();
     }
     if (conditions.has(game::partner::Condition::Sick) ||
         conditions.has(game::partner::Condition::Injured)) {
-      session.cure({.injuryPercent = 100, .sicknessPercent = 100});
+      session.care().cure({.injuryPercent = 100, .sicknessPercent = 100});
     }
     if (session.partner().canSleep()) {
-      CHECK(session.sleep({}).has_value());
+      CHECK(session.activities().sleep({}).has_value());
     }
   }
 }

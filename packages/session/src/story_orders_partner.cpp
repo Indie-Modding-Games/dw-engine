@@ -134,13 +134,13 @@ void writeStat(const StoryGameContext& context, ScriptStat stat, std::int64_t va
   const auto number = static_cast<std::int32_t>(std::clamp<std::int64_t>(
       value, std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max()));
   if (stat == ScriptStat::TamerLevel) {
-    session.setTamerLevel(number);
+    session.progress().setTamerLevel(number);
     return;
   }
-  TamerRecord record = session.tamer().record;
+  TamerRecord record = session.progress().tamer().record;
   if (std::int32_t* count = recordField(record, stat)) {
     *count = number;
-    session.setTamerRecord(record);
+    session.progress().setTamerRecord(record);
     return;
   }
   PartnerState partner = session.partner().state();
@@ -183,12 +183,12 @@ core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t 
 // 0, so the merit became 0 whatever it was; no script of the disc uses it. dwe takes the amount
 // off and stops at 0, as its name says and as a mod's script expects.
 core::Result<ApiValue> reduceMerit(const StoryGameContext& context, std::int64_t amount) {
-  TamerRecord record = context.game().tamer().record;
+  TamerRecord record = context.game().progress().tamer().record;
   const auto merit = std::max<std::int64_t>(record.merit - amount, 0);
   core::logDebug("[port:story] reduce_merit (script_interp.c:1173): by {}: {} -> {}", amount,
                  record.merit, merit);
   record.merit = static_cast<std::int32_t>(merit);
-  context.game().setTamerRecord(record);
+  context.game().progress().setTamerRecord(record);
   return ApiValue{};
 }
 
@@ -388,9 +388,9 @@ std::vector<std::string> BattleAdapter::unlearnMoveNumber(const GameSession& ses
 
 std::int64_t scriptStatOf(const GameSession& session, ScriptStat stat) {
   if (stat == ScriptStat::TamerLevel) {
-    return session.tamer().level;
+    return session.progress().tamer().level;
   }
-  TamerRecord record = session.tamer().record;
+  TamerRecord record = session.progress().tamer().record;
   if (const std::int32_t* count = recordField(record, stat)) {
     return *count;
   }

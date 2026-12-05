@@ -194,7 +194,7 @@ PlayVenues::PlayVenues(PlayCore& core)
                      .ui = core.context.ui}),
       matchScreen(core.context.ui), tradeScreen({.trader = core.game.systems.itemTrader,
                                                  .session = core.game.session.get(),
-                                                 .sound = core.game.session->sound(),
+                                                 .sound = core.game.session->audio().sound(),
                                                  .ui = core.context.ui}),
       bulkTrades({.trades = tradeScreen,
                   .systems = core.game.systems,
@@ -210,14 +210,14 @@ PlayVenues::PlayVenues(PlayCore& core)
 
 PlayField::PlayField(PlayCore& core)
     : fieldItemsScreen(*core.game.systems.fieldItems, *core.game.systems.inventory,
-                       *core.context.ui, core.game.session->sound()),
+                       *core.context.ui, core.game.session->audio().sound()),
       awardScreen(core.game.systems.medals, *core.game.session, *core.context.ui,
-                  core.game.session->sound()),
+                  core.game.session->audio().sound()),
       praiseScold(*core.game.session, *core.context.ui),
       fishingScreen(*core.game.systems.fishing, *core.game.systems.inventory, *core.game.session,
-                    *core.context.ui, core.game.session->sound(), core.game.systems.story),
+                    *core.context.ui, core.game.session->audio().sound(), core.game.systems.story),
       curlingScreen(*core.game.systems.curling, *core.game.session, *core.context.ui,
-                    core.game.session->sound(), &core.context.composition->modules().events) {}
+                    core.game.session->audio().sound(), &core.context.composition->modules().events) {}
 
 PlayParts::PlayParts(const PlayContext& context, GameStart game,
                      std::unique_ptr<FieldFeature> scene)

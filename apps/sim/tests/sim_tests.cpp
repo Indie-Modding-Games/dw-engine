@@ -427,7 +427,7 @@ TEST_CASE(
   auto second = sessions->start(5);
   REQUIRE_MESSAGE(first.has_value(), errorOf(first));
   REQUIRE_MESSAGE(second.has_value(), errorOf(second));
-  CHECK((*first)->sessionRules().tamer.levelMax == 7);
+  CHECK((*first)->rules().sessionRules().tamer.levelMax == 7);
   CHECK((*first)->clock().speed() == doctest::Approx(3600.0));
   constexpr double Tick = 0.1;
   constexpr int Ticks = 60;

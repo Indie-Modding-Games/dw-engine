@@ -85,7 +85,7 @@ void applyStats(GameSession& session, const EvolutionResult& result) {
     // 2026-10-20).
     game::partner::PartnerStats stats = partner.state().stats;
     stats.base =
-        clampedToLimits(statBlockOf(*result.restoredStats), session.partnerRules().care.limits);
+        clampedToLimits(statBlockOf(*result.restoredStats), session.rules().partnerRules().care.limits);
     partner.setStats(stats);
   } else {
     partner.addStatGains(statBlockOf(result.statChange));
@@ -254,7 +254,7 @@ void EvolutionAdapter::afterLoad(GameSession& session) {
 }
 
 void EvolutionAdapter::bindRandomizer(const GameSession& session) {
-  randomizer_ = &session.randomizer();
+  randomizer_ = &session.rules().randomizer();
   mapEvolutions();
 }
 
@@ -424,7 +424,7 @@ bool EvolutionAdapter::returnFromVirus(GameSession& session) {
     return false;
   }
   apply(session, *result);
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return true;
 }
 
@@ -447,7 +447,7 @@ core::Result<bool> EvolutionAdapter::evolveByScript(GameSession& session,
     return false;
   }
   apply(session, *result);
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return true;
 }
 
@@ -469,7 +469,7 @@ core::Result<bool> EvolutionAdapter::evolveByCheat(GameSession& session, std::st
     return false;
   }
   apply(session, *result);
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return true;
 }
 
@@ -583,9 +583,9 @@ std::optional<EvolutionInputs> EvolutionAdapter::inputsOf(const GameSession& ses
                          .ageDays = partner.life.age,
                          .evolutionTimer = partner.evolution.hours,
                          .map = mapIdOf(session),
-                         .tamerFree = session.careContext().tamerIdle,
+                         .tamerFree = session.field().careContext().tamerIdle,
                          .scriptPaused = !scriptRunning,
-                         .virusForm = tables.find(session.partnerRules().care.toilet.virusForm),
+                         .virusForm = tables.find(session.rules().partnerRules().care.toilet.virusForm),
                          .virusBackup = backup,
                          // The hidden content's gates: story triggers, the hour of the day and
                          // the cups won.
@@ -619,7 +619,7 @@ std::int32_t EvolutionAdapter::masteredMoves() const {
 }
 
 std::string EvolutionAdapter::mapIdOf(const GameSession& session) {
-  const std::optional<FieldPlace> place = session.currentPlace();
+  const std::optional<FieldPlace> place = session.field().currentPlace();
   return place ? place->map : std::string{};
 }
 
@@ -650,7 +650,7 @@ void EvolutionAdapter::apply(GameSession& session, const EvolutionResult& result
   partner.setEvolutionCounters(counters);
   partner.addLifetime(result.lifetimeBonusHours);
   if (result.tamerLevelChance > 0) {
-    session.addTamerLevel(result.tamerLevelChance, session.sessionRules().tamer.evolutionLevelGain);
+    session.progress().addTamerLevel(result.tamerLevelChance, session.rules().sessionRules().tamer.evolutionLevelGain);
   }
   if (result.restartsVirusBar) {
     partner.restartVirusBar();
@@ -661,7 +661,7 @@ void EvolutionAdapter::apply(GameSession& session, const EvolutionResult& result
   }
   game::evolution::recordEvolution(state_, result);
   raise(result.target);
-  session.requestAutosave(game::save::AutosaveReason::Evolution);
+  session.autosave().requestAutosave(game::save::AutosaveReason::Evolution);
   session.hooks().evolved(from, target);
   evolutions_.push_back(result);
 }

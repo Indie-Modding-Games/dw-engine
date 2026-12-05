@@ -243,7 +243,7 @@ void standPartner(BattleScreenState& s, std::uint32_t clip, std::string_view ori
 }
 
 void playSound(const BattleScreenState& s, std::int64_t sound) {
-  if (game::story::SoundPort* port = s.desc.session->sound(); port != nullptr) {
+  if (game::story::SoundPort* port = s.desc.session->audio().sound(); port != nullptr) {
     port->playSound(0, sound);
   }
 }

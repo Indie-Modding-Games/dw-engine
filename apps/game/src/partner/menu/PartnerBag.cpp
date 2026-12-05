@@ -64,7 +64,7 @@ screens::ScreenSettings partnerStatusOf(const PartnerMenuDesc& desc) {
   }
   const auto* catalog = desc.battle != nullptr ? &desc.battle->catalog() : nullptr;
   const screens::NameKeys names{desc.species, &desc.inventory->items(), catalog};
-  auto view = screens::partnerStatusViewOf(desc.session->partnerView(), names);
+  auto view = screens::partnerStatusViewOf(desc.session->care().partnerView(), names);
   if (desc.species != nullptr) {
     if (const auto* species = desc.species->find(desc.session->partner().state().species)) {
       screens::setProfileSpecies(view, *species, desc.session->partner().species().sleepPattern);

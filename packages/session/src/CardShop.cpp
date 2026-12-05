@@ -358,16 +358,16 @@ bool CardShop::sell(std::int32_t card, std::int32_t count) {
 }
 
 void CardShop::playFailSound() {
-  if (rules_ && session_ != nullptr && session_->sound() != nullptr) {
-    session_->sound()->playSound(rules_->failSound.slot, rules_->failSound.sound);
+  if (rules_ && session_ != nullptr && session_->audio().sound() != nullptr) {
+    session_->audio().sound()->playSound(rules_->failSound.slot, rules_->failSound.sound);
   }
 }
 
 void CardShop::playTradeSound(std::string_view mapId) {
-  if (!rules_ || session_ == nullptr || session_->sound() == nullptr || mapId != rules_->tradeMap) {
+  if (!rules_ || session_ == nullptr || session_->audio().sound() == nullptr || mapId != rules_->tradeMap) {
     return;
   }
-  session_->sound()->playSound(rules_->tradeSound.slot, rules_->tradeSound.sound);
+  session_->audio().sound()->playSound(rules_->tradeSound.slot, rules_->tradeSound.sound);
 }
 
 std::int32_t CardShop::money() const {

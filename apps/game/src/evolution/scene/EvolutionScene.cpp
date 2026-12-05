@@ -68,7 +68,7 @@ void EvolutionRun::setPhase(EvolutionPhase next) {
 }
 
 EvolutionParts::EvolutionParts(const EvolutionSceneDesc& sceneDesc) : desc(sceneDesc) {
-  run.drawn = sceneDesc.session->partnerView().species;
+  run.drawn = sceneDesc.session->care().partnerView().species;
 }
 
 EvolutionScene::EvolutionScene(const EvolutionSceneDesc& desc) : parts_(desc) {}
@@ -77,7 +77,7 @@ std::vector<PartnerEvent> EvolutionScene::take(std::span<const PartnerEvent> eve
   const EvolutionSceneDesc& desc = parts_.desc;
   std::vector<PartnerEvent> rest;
   for (const PartnerEvent& event : events) {
-    const std::string species = desc.session->partnerView().species;
+    const std::string species = desc.session->care().partnerView().species;
     if (event.kind == EventKind::Evolved && desc.evolution != nullptr &&
         desc.evolution->sceneRules() != nullptr && desc.frameSeconds > 0.0) {
       start(species);
@@ -122,8 +122,8 @@ void EvolutionScene::start(const std::string& target) {
   run.burstClipPlaying = false;
   // The partner is the new form already, but until getEvoSequenceState its sound slots still hold
   // the old form's banks.
-  desc.session->keepPartnerSounds(PartnerVoiceSlot, run.drawn);
-  desc.session->keepPartnerSounds(PartnerBankSlot, run.drawn);
+  desc.session->audio().keepPartnerSounds(PartnerVoiceSlot, run.drawn);
+  desc.session->audio().keepPartnerSounds(PartnerBankSlot, run.drawn);
   // partnerTickEvolving (partner.c:751): the fishing stops for the scene.
   if (desc.fishing != nullptr) {
     desc.fishing->setFishingDisabled();
@@ -179,11 +179,11 @@ void EvolutionScene::glow() {
                        field.field().partner().position, run.effectSeed);
   // getEvoSequenceState: the idle clip, the scene's sound bank in slot 8.
   desc.scene->parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.idle);
-  desc.session->useSceneSounds(run.rules.soundBank);
+  desc.session->audio().useSceneSounds(run.rules.soundBank);
   // getEvoSequenceState (main/evl.c:107): loadVLALL loads the new form's vball into slot 4 now,
   // but only reads its vlall: slot 3 keeps the old form's voices until the swap.
   // A held evolution has not changed the partner yet: the slot takes the new form's bank by name.
-  desc.session->keepPartnerSounds(PartnerBankSlot, parts_.cancel.heldScene
+  desc.session->audio().keepPartnerSounds(PartnerBankSlot, parts_.cancel.heldScene
                                                        ? std::optional<std::string>{run.target}
                                                        : std::nullopt);
   run.pendingSeconds = 0.0;
@@ -288,7 +288,7 @@ void EvolutionScene::skip() {
   parts_.stage = {};
   parts_.desc.scene->setStage(parts_.stage);
   parts_.effects.clear();
-  parts_.desc.session->useSceneSounds(std::nullopt);
+  parts_.desc.session->audio().useSceneSounds(std::nullopt);
   run.burstClipPlaying = false;
   finishEvolution(parts_);
 }
@@ -305,8 +305,8 @@ void finishEvolution(EvolutionParts& parts) {
   if (run.drawn != run.target) {
     drawNewForm(parts);
   }
-  desc.session->keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
-  desc.session->keepPartnerSounds(PartnerBankSlot, std::nullopt);
+  desc.session->audio().keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
+  desc.session->audio().keepPartnerSounds(PartnerBankSlot, std::nullopt);
   desc.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   desc.scene->setStage({});
   // partnerTickEvolving (partner.c:780): and comes back.

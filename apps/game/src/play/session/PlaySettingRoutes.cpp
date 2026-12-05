@@ -97,7 +97,7 @@ void PlaySettingRoutes::enemyHpBars(const ui::UiValue& value) {
 
 void PlaySettingRoutes::continuousMusic(const ui::UiValue& value) {
   if (const bool* continuous = std::get_if<bool>(&value)) {
-    if (session::SessionMusic* music = parts_.core.game.session->music(); music != nullptr) {
+    if (session::SessionMusic* music = parts_.core.game.session->audio().music(); music != nullptr) {
       music->setContinuousMusic(*continuous);
     }
     shownFlag<contract::OptionId::ContinuousMusic, &SoundSettings::continuousMusic>(value);

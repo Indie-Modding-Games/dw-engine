@@ -161,7 +161,7 @@ TEST_CASE("the story is saved in its section and loaded back") {
                         {"data/new_game_story.yaml", newGameStory}};
   const auto saved = storySession(packs);
   REQUIRE(saved.story->state().setTrigger(PlayedTrigger, true).has_value());
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains(std::string{StorySaveName}));
   CHECK(file->sections.at(std::string{StorySaveName}).version ==
@@ -169,7 +169,7 @@ TEST_CASE("the story is saved in its section and loaded back") {
 
   const auto loaded = storySession(packs);
   CHECK_FALSE(isSet(*loaded.story, PlayedTrigger));
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded.story->state() == saved.story->state());
 }
@@ -181,12 +181,12 @@ TEST_CASE("a save neither keeps nor brings back the trigger of a fight that cann
   const auto unaware = storySession(packs);
   REQUIRE(unaware.story->state().setTrigger(FixedFightTrigger, true).has_value());
   REQUIRE(unaware.story->state().setTrigger(PlayedTrigger, true).has_value());
-  auto stale = unaware.session->saveFile();
+  auto stale = unaware.session->saves().saveFile();
   REQUIRE_MESSAGE(stale.has_value(), errorOf(stale));
 
   const auto loaded = storySession(packs);
   loaded.story->setFixedFightTrigger(FixedFightTrigger);
-  const auto read = loaded.session->loadFile(*stale);
+  const auto read = loaded.session->saves().loadFile(*stale);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK_FALSE(isSet(*loaded.story, FixedFightTrigger));
   CHECK(isSet(*loaded.story, PlayedTrigger));
@@ -201,11 +201,11 @@ TEST_CASE("a save neither keeps nor brings back the trigger of a fight that cann
   const auto fighting = newGameWith(packs, std::move(systems));
   REQUIRE(story->state().setTrigger(FixedFightTrigger, true).has_value());
   REQUIRE(story->state().setTrigger(PlayedTrigger, true).has_value());
-  auto midFight = fighting->saveFile();
+  auto midFight = fighting->saves().saveFile();
   REQUIRE_MESSAGE(midFight.has_value(), errorOf(midFight));
   CHECK(isSet(*story, FixedFightTrigger));
   const auto reloaded = storySession(packs);
-  const auto again = reloaded.session->loadFile(*midFight);
+  const auto again = reloaded.session->saves().loadFile(*midFight);
   REQUIRE_MESSAGE(again.has_value(), errorOf(again));
   CHECK_FALSE(isSet(*reloaded.story, FixedFightTrigger));
   CHECK(isSet(*reloaded.story, PlayedTrigger));
@@ -215,13 +215,13 @@ TEST_CASE("a save made before the story section loads, with the story as a new g
   const TestPacks packs{{"data/digimon.yaml", digimonTable},
                         {"data/new_game_story.yaml", newGameStory}};
   const auto saved = storySession(packs);
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   file->sections.erase(std::string{StorySaveName});
 
   const auto loaded = storySession(packs);
   REQUIRE(loaded.story->state().setTrigger(PlayedTrigger, true).has_value());
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   // What the new game sets, and nothing the loaded session had played; which partner came first is
   // not saved.
@@ -288,10 +288,10 @@ TEST_CASE("a ruleset's capacity sizes the story and gives more species raised tr
   CHECK(story.raisedSpecies().contains(95));
 
   REQUIRE(story.state().setVariable(259, 90'000).has_value());
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   const auto loaded = moddedStorySession(packs);
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(isSet(*loaded.story, 807));
   CHECK(loaded.story->state().variable(259).value() == 90'000);
@@ -366,7 +366,7 @@ TEST_CASE("a story section saved at version 1 still loads") {
   const auto saved = storySession(packs);
   REQUIRE(saved.story->state().setTrigger(PlayedTrigger, true).has_value());
   REQUIRE(saved.story->state().setVariable(20, 9).has_value());
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   auto& section = file->sections.at(std::string{StorySaveName});
   // What a version 1 save holds: the 100 trigger bytes and the 35 variables, nothing else.
@@ -374,7 +374,7 @@ TEST_CASE("a story section saved at version 1 still loads") {
   section.state = dwe::game::save::withoutKey(section.state, "extra_variables");
 
   const auto loaded = storySession(packs);
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(isSet(*loaded.story, PlayedTrigger));
   CHECK(loaded.story->state().variable(20).value() == 9);

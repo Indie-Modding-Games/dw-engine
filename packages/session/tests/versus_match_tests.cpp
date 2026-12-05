@@ -149,8 +149,8 @@ TEST_CASE("the content hash is the same for the same content and differs for ano
   const TestPacks packs;
   Machine one{packs};
   Machine two{packs};
-  auto first = dwe::session::versusContentHash(one.session->rules().current(), packs.files());
-  auto second = dwe::session::versusContentHash(two.session->rules().current(), packs.files());
+  auto first = dwe::session::versusContentHash(one.session->rules().store().current(), packs.files());
+  auto second = dwe::session::versusContentHash(two.session->rules().store().current(), packs.files());
   REQUIRE_MESSAGE(first, errorOf(first));
   REQUIRE_MESSAGE(second, errorOf(second));
   CHECK(first->size() == 40);
@@ -158,7 +158,7 @@ TEST_CASE("the content hash is the same for the same content and differs for ano
   const TestPacks otherTable{{"data/moves.yaml", "moves: []\n# another edition\n"}};
   Machine three{otherTable};
   auto third =
-      dwe::session::versusContentHash(three.session->rules().current(), otherTable.files());
+      dwe::session::versusContentHash(three.session->rules().store().current(), otherTable.files());
   REQUIRE_MESSAGE(third, errorOf(third));
   CHECK(*third != *first);
 }
@@ -168,7 +168,7 @@ TEST_CASE("a whole versus series between two machines over a bad link plays the 
   Machine hostMachine{packs};
   Machine guestMachine{packs};
   auto identity =
-      dwe::session::versusIdentity("0.1.0", hostMachine.session->rules().current(), packs.files());
+      dwe::session::versusIdentity("0.1.0", hostMachine.session->rules().store().current(), packs.files());
   REQUIRE_MESSAGE(identity, errorOf(identity));
   LoopbackNetwork network{{.latency = Millis{30}, .jitter = Millis{40}, .lossPercent = 10}, 9};
   const SeriesSetup setup{

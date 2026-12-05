@@ -39,7 +39,7 @@ void DeathRun::setPhase(DeathPhase next) {
 void showLivesBox(DeathParts& parts) {
   const DeathSceneDesc& desc = parts.stage.desc();
   if (const std::optional<std::int64_t> sound = parts.livesBox.takeSound()) {
-    if (game::story::SoundPort* port = desc.session->sound()) {
+    if (game::story::SoundPort* port = desc.session->audio().sound()) {
       port->playSound(BoxSoundSlot, *sound);
     }
   }
@@ -62,7 +62,7 @@ void finishDeath(DeathParts& parts) {
   parts.effects.clear();
   parts.stage.clearIris();
   run.baby.clear();
-  desc.session->useSceneSounds(std::nullopt);
+  desc.session->audio().useSceneSounds(std::nullopt);
   desc.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   parts.stage.stage() = {};
   parts.stage.show();
@@ -83,7 +83,7 @@ void finishDeath(DeathParts& parts) {
 
 bool DeathScene::scenesOff() const {
   const DeathSceneDesc& desc = parts_.stage.desc();
-  return !desc.session->partnerRules().life.scenes || desc.transition.frameSeconds <= 0.0F;
+  return !desc.session->rules().partnerRules().life.scenes || desc.transition.frameSeconds <= 0.0F;
 }
 
 std::vector<PartnerEvent> DeathScene::take(std::span<const PartnerEvent> events) {
@@ -117,7 +117,7 @@ std::vector<PartnerEvent> DeathScene::take(std::span<const PartnerEvent> events)
       break;
     case EventKind::Reborn:
       // The new baby is drawn on the rebirth's frame, not now; its egg is the baby's place.
-      parts_.run.baby = desc.session->partnerView().species;
+      parts_.run.baby = desc.session->care().partnerView().species;
       parts_.run.eggSlot = static_cast<std::int32_t>(event.value);
       core::logDebug("[port:death] reborn as '{}' from egg {}", parts_.run.baby,
                      parts_.run.eggSlot);
@@ -177,7 +177,7 @@ void DeathScene::tick(double seconds) {
 void DeathScene::begin(const DeathPending& pending) {
   DeathRun& run = parts_.run;
   const DeathSceneDesc& desc = parts_.stage.desc();
-  const std::optional<game::partner::LifeScenes>& scenes = desc.session->partnerRules().life.scenes;
+  const std::optional<game::partner::LifeScenes>& scenes = desc.session->rules().partnerRules().life.scenes;
   if (!scenes.has_value()) {
     // The scenes went from the ruleset since the event came: the baby is drawn at once.
     if (!run.baby.empty() &&

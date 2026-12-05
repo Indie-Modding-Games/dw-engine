@@ -7,6 +7,7 @@
 #include <BattleAdapter.hpp>
 #include <BattleCombatant.hpp>
 #include <DigimonTable.hpp>
+#include <SessionActivities.hpp>
 #include <EvolutionAdapter.hpp>
 #include <EvolutionInputs.hpp>
 #include <EvolutionResult.hpp>
@@ -255,7 +256,7 @@ public:
   // One carer's turn: the clock moves a turn, then the carer does one thing, as a player would.
   void turn(double seconds) {
     session_->tick(seconds);
-    const auto events = session_->takePartnerEvents();
+    const auto events = session_->care().takePartnerEvents();
     // Good care keeps the partner alive: a death would start the loop again from a reborn baby.
     REQUIRE_FALSE(hasEvent(events, partner::EventKind::Died));
     const partner::Partner& raised = session_->partner();
@@ -324,21 +325,21 @@ private:
   }
 
   void useToilet() {
-    session_->useToilet();
+    session_->care().useToilet();
     const partner::PartnerState& after = session_->partner().state();
     CHECK_FALSE(after.conditions.has(partner::Condition::NeedsToilet));
-    CHECK(hasEvent(session_->takePartnerEvents(), partner::EventKind::UsedToilet));
+    CHECK(hasEvent(session_->care().takePartnerEvents(), partner::EventKind::UsedToilet));
     ++tally_.toilets;
   }
 
   void sleep() {
     const std::int64_t before = session_->clock().elapsedFrames();
-    const auto slept = session_->sleep({});
+    const auto slept = session_->activities().sleep({});
     REQUIRE_MESSAGE(slept.has_value(), errorOf(slept));
     // Sleeping moves the clock to the wake hour and wakes the partner (partner_impl.c:
     // handleSleep).
     CHECK(session_->clock().elapsedFrames() > before);
-    CHECK(hasEvent(session_->takePartnerEvents(), partner::EventKind::Slept));
+    CHECK(hasEvent(session_->care().takePartnerEvents(), partner::EventKind::Slept));
     CHECK_FALSE(session_->partner().state().conditions.has(partner::Condition::Sleepy));
     ++tally_.sleeps;
   }
@@ -347,14 +348,14 @@ private:
     const partner::PartnerState& state = session_->partner().state();
     const std::int32_t minimum =
         minimumsOf(*aim_.requirement).at(static_cast<std::size_t>(aim_.stat));
-    const std::int32_t overwork = session_->partnerRules().training.overworkTiredness;
+    const std::int32_t overwork = session_->rules().partnerRules().training.overworkTiredness;
     return state.stats.base[aim_.stat] < minimum &&
            state.mood.tiredness + course_.course->tiredness < overwork;
   }
 
   void train() {
     const partner::PartnerState before = session_->partner().state();
-    const auto trained = session_->train({.place = course_.place, .course = course_.course->id});
+    const auto trained = session_->activities().train({.place = course_.place, .course = course_.course->id});
     REQUIRE_MESSAGE(trained.has_value(), errorOf(trained));
     const partner::PartnerState& after = session_->partner().state();
     // A session raises the trained stat by what it gave and tires the partner (trn_reward.c).
@@ -371,7 +372,7 @@ private:
 
   void scold() {
     const partner::PartnerState before = session_->partner().state();
-    session_->scold();
+    session_->care().scold();
     const partner::PartnerState& after = session_->partner().state();
     // A scold raises the discipline and costs happiness (partner_impl.c: handlePraiseScold).
     CHECK(after.mood.discipline > before.mood.discipline);
@@ -388,7 +389,7 @@ private:
         requirement.battles != evolution::NoRequirement && !requirement.battlesAreMaximum;
     const std::int32_t goal =
         asksBattles ? std::max(requirement.battles, LoopBattles) : LoopBattles;
-    const std::int32_t overwork = session_->partnerRules().training.overworkTiredness;
+    const std::int32_t overwork = session_->rules().partnerRules().training.overworkTiredness;
     return tally_.battles < goal && state.mood.tiredness < overwork &&
            !state.conditions.has(partner::Condition::Injured);
   }
@@ -405,7 +406,7 @@ private:
     const game::battle::BattleResult result = ended.value_or(game::battle::BattleResult{});
     const auto aftermath = game_->battle->finish(*session_, result);
     REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
-    REQUIRE_FALSE(hasEvent(session_->takePartnerEvents(), partner::EventKind::Died));
+    REQUIRE_FALSE(hasEvent(session_->care().takePartnerEvents(), partner::EventKind::Died));
     const partner::PartnerState& after = session_->partner().state();
     // The battle's result is the partner's (battle_ui.c: battleStatsGainsAndDrops, tamer.c:
     // startBattle): the stat raises as the partner took them and HP of the end; a victory counts
@@ -496,13 +497,13 @@ TEST_CASE(
 
     // A new game: the partner of the new_game section (main.c: initializePartner).
     const std::string start = session.partner().state().species;
-    CHECK(start == session.sessionRules().newGame.partner);
+    CHECK(start == session.rules().sessionRules().newGame.partner);
     const auto startForm = tables.find(start);
     REQUIRE(startForm.has_value());
     REQUIRE(tables.levelOf(*startForm) == evolution::Level::Rookie);
     const auto aim = aimedFormOf(tables, *startForm);
     REQUIRE(aim.has_value());
-    const auto course = courseFor(session.partnerRules().training, aim->stat);
+    const auto course = courseFor(session.rules().partnerRules().training, aim->stat);
     REQUIRE(course.has_value());
 
     // The loop, a carer's turn at a time, until the partner evolves or the rookie fallback's hours

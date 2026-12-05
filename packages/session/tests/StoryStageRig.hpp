@@ -92,7 +92,7 @@ public:
 
   // The story lock of the ruleset this game plays, at another stage.
   [[nodiscard]] dwe::session::StoryLock lockAt(std::string_view stage) const {
-    const dwe::ruleset::Section* section = session_->rules().current().section("story_lock");
+    const dwe::ruleset::Section* section = session_->rules().store().current().section("story_lock");
     REQUIRE(section != nullptr);
     auto rules = dwe::session::readStoryLockRules(*section);
     REQUIRE(rules.has_value());

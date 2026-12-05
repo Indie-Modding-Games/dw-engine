@@ -82,9 +82,9 @@ void FieldPoop::update() {
   if (deps_.session->partner().wildPoopDue()) {
     if (wildOf(*deps_.poop) == nullptr) {
       // Without the scene's rules the pile and its care effects come at once.
-      deps_.session->leaveWildPile();
+      deps_.session->care().leaveWildPile();
       placeOne();
-      deps_.session->finishWildPoop();
+      deps_.session->care().finishWildPoop();
       return;
     }
     // partner.c: tickWildPoop sub state 0: the player stops and looks at the partner, which runs
@@ -100,14 +100,14 @@ void FieldPoop::update() {
 
 void FieldPoop::leavePile() {
   // Sub state 2: createPoopPile and handleWildPoop, the care mistake, mood and weight with it.
-  deps_.session->leaveWildPile();
+  deps_.session->care().leaveWildPile();
   placeOne();
   core::logDebug("[port:poop] tickWildPoop (partner.c:620): createPoopPile, handleWildPoop");
 }
 
 void FieldPoop::endScene() {
   // Sub state 3: the player is free again and the tamer level may drop.
-  deps_.session->finishWildPoop();
+  deps_.session->care().finishWildPoop();
   finish();
   core::logDebug("[port:poop] tickWildPoop (partner.c): sub state 3, addTamerLevel");
 }
@@ -218,7 +218,7 @@ bool FieldPoop::eatPile(const game::field::Field& field) {
   }
   const std::optional<std::int32_t> size = deps_.poop->remove(field.mapId(), scene_.pileTile);
   if (size) {
-    deps_.session->eatPoop(*size);
+    deps_.session->care().eatPoop(*size);
     core::logDebug("[port:poop] partnerTickEatShit (partner.c:721): handleEatingPoop, size {}",
                    *size);
   }
@@ -232,7 +232,7 @@ bool FieldPoop::settleEat(float seconds) {
   switch (eat.state) {
   case State::Granted:
     (void)deps_.poop->remove(eat.mapId, eat.tile);
-    deps_.session->eatPoop(eat.size);
+    deps_.session->care().eatPoop(eat.size);
     core::logDebug("[port:poop] partnerTickEatShit (partner.c:721): handleEatingPoop, size {}, the "
                    "host's pile",
                    eat.size);

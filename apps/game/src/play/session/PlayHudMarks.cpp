@@ -102,7 +102,7 @@ void publishEvolutionNotice(PlayParts& parts, double frameSeconds) {
 
 bool partnerLifeShort(const PlayParts& parts) {
   const session::GameSession& session = *parts.core.game.session;
-  const session::PartnerView view = session.partnerView();
+  const session::PartnerView view = session.care().partnerView();
   if (!view.alive) {
     return false;
   }
@@ -147,7 +147,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
     const FieldFeature& fieldScene = *parts.core.scene;
     marks = dangerMarksOf(
         true, fieldScene.queries().map().npcs, wild,
-        strengthOf(parts.core.game.session->partnerView()),
+        strengthOf(parts.core.game.session->care().partnerView()),
         [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
           std::optional<glm::vec3> at = fieldScene.field().npcs().positionAt(slot);
           if (!at) {
@@ -256,7 +256,7 @@ void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSess
                                                    : nullptr;
   const assets::DigimonRow* row =
       parts.core.species.table() != nullptr
-          ? conditionPointRow(*parts.core.species.table(), originals, session.partnerView().species)
+          ? conditionPointRow(*parts.core.species.table(), originals, session.care().partnerView().species)
           : nullptr;
   if (row == nullptr || !row->conditionFx) {
     effects.unsetButterfly();
@@ -279,7 +279,7 @@ void keepFieldSnapshot(PlayParts& parts, double frameSeconds) {
   if (!playing::busyWith(parts).empty()) {
     return;
   }
-  if (auto file = parts.core.game.session->saveFile()) {
+  if (auto file = parts.core.game.session->saves().saveFile()) {
     parts.notices.fieldSnapshot = std::move(*file);
     parts.notices.snapshotSeconds = 0.0;
   }

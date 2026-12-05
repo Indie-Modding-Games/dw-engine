@@ -639,11 +639,11 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
                                   .recruitOnVictory = std::move(request.recruitOnVictory),
                                   .versus = std::nullopt,
                                   .allies = {},
-                                  .system = game::battle::battleSystemOf(session.battleSystem())
+                                  .system = game::battle::battleSystemOf(session.rules().battleSystem())
                                                 .value_or(game::battle::BattleSystemId::Classic),
                                   .startStance = fighting.startStance,
                                   .coopScaling = request.coopScaling,
-                                  .learnChance = session.randomizer().learnChance()};
+                                  .learnChance = session.rules().randomizer().learnChance()};
   if (request.duel) {
     auto rival = visitingCombatant(request.duel->rival);
     if (!rival) {
@@ -797,7 +797,7 @@ core::Result<game::battle::Battle> BattleAdapter::startVersus(
 
 void BattleAdapter::randomizeDrops(const GameSession& session,
                                    std::vector<game::battle::Combatant>& enemies) const {
-  const game::randomizer::Randomizer& randomizer = session.randomizer();
+  const game::randomizer::Randomizer& randomizer = session.rules().randomizer();
   if (!randomizer.settings().drops || desc_.inventory == nullptr) {
     return;
   }
@@ -847,17 +847,17 @@ core::Result<BattleAftermath> BattleAdapter::finish(GameSession& session,
   }
   giveRewards(session, result, aftermath);
   aftermath.recruitJoined = result.recruitJoined;
-  session.requestAutosave(AutosaveReason::BattleEnd);
+  session.autosave().requestAutosave(AutosaveReason::BattleEnd);
   if (aftermath.recruitJoined) {
-    session.requestAutosave(AutosaveReason::RecruitJoin);
+    session.autosave().requestAutosave(AutosaveReason::RecruitJoin);
   }
   if (result.kind != game::battle::BattleKind::Normal) {
-    session.requestAutosave(AutosaveReason::TournamentResult);
+    session.autosave().requestAutosave(AutosaveReason::TournamentResult);
   }
   session.hooks().battleEnded({.kind = kindName(result.kind),
                                .outcome = outcomeName(result.outcome),
                                .recruit = aftermath.recruitJoined.value_or(std::string{})});
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return aftermath;
 }
 
@@ -871,10 +871,10 @@ core::Result<BattleAftermath> BattleAdapter::finishVisitor(GameSession& session,
   if (desc_.inventory != nullptr) {
     desc_.inventory->inventory().addMoney(result.bits);
   }
-  session.requestAutosave(AutosaveReason::BattleEnd);
+  session.autosave().requestAutosave(AutosaveReason::BattleEnd);
   session.hooks().battleEnded(
       {.kind = kindName(result.kind), .outcome = outcomeName(result.outcome), .recruit = {}});
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return aftermath;
 }
 

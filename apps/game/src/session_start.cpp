@@ -39,13 +39,13 @@ core::Result<void> begin(session::GameSession& session, const PlayStart& start,
     auto file = game::save::parseSaveFile(*start.networkSaveText);
     if (!file)
       return std::unexpected{file.error()};
-    if (auto loaded = session.loadFile(*file); !loaded)
+    if (auto loaded = session.saves().loadFile(*file); !loaded)
       return loaded;
     core::logInfo("coop: loaded the host's shared save in memory");
     return {};
   }
   if (start.load) {
-    if (auto loaded = session.load(*start.load, start.backup); !loaded) {
+    if (auto loaded = session.saves().load(*start.load, start.backup); !loaded) {
       return loaded;
     }
     core::logInfo("{}", core::formatMessage(messages::SessionLoaded,
@@ -188,7 +188,7 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
   }
 
   if (options.battle) {
-    (void)start.session->setBattleSystem(*options.battle);
+    (void)start.session->rules().setBattleSystem(*options.battle);
   }
   if (options.clockSpeed) {
     start.session->clock().setSpeed(*options.clockSpeed);

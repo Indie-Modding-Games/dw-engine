@@ -94,11 +94,11 @@ void growPartner(EvolutionParts& parts) {
 } // namespace
 
 void playEvolutionSound(EvolutionParts& parts, std::int32_t sound) {
-  parts.sounds.play(parts.desc.session->sound(), sound);
+  parts.sounds.play(parts.desc.session->audio().sound(), sound);
 }
 
 void stopEvolutionSounds(EvolutionParts& parts) {
-  parts.sounds.stopAll(parts.desc.session->sound());
+  parts.sounds.stopAll(parts.desc.session->audio().sound());
 }
 
 void stepDimming(EvolutionParts& parts) {
@@ -175,7 +175,7 @@ void drawNewForm(EvolutionParts& parts) {
   }
   run.drawn = run.target;
   // evl.c:539: the new form's voices reach slot 3 with the new model.
-  parts.desc.session->keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
+  parts.desc.session->audio().keepPartnerSounds(PartnerVoiceSlot, std::nullopt);
   parts.stage.partnerScale = glm::vec3{1.0F};
   scene.setStage(parts.stage);
   run.burstClipPlaying = false;
@@ -188,7 +188,7 @@ void restoreScenery(EvolutionParts& parts) {
   parts.stage = {};
   parts.desc.scene->setStage(parts.stage);
   parts.effects.clear();
-  parts.desc.session->useSceneSounds(std::nullopt);
+  parts.desc.session->audio().useSceneSounds(std::nullopt);
   parts.desc.scene->parts().actors.partnerSceneClip.playPartnerClip(parts.run.rules.clips.finish);
   parts.run.waitFrames = 0;
   parts.run.setPhase(EvolutionPhase::Finishing);

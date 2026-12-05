@@ -198,7 +198,7 @@ private:
       return false;
     }
     if (!rebirthOpensEggBox(session->partner().state().life.lives,
-                            session->partnerRules().life.rebirth.randomEggWithoutLives,
+                            session->rules().partnerRules().life.rebirth.randomEggWithoutLives,
                             scenes_->egg.has_value())) {
       return false;
     }
@@ -248,7 +248,7 @@ private:
     const std::optional<std::size_t> egg = std::exchange(scenes_->egg, std::nullopt);
     core::logDebug("[port:death] DOOA_getSequenceState (dooa.c:1745): egg {}",
                    egg.has_value() ? static_cast<std::int64_t>(*egg) : -1);
-    session->rebirthPartner(egg);
+    session->care().rebirthPartner(egg);
   }
 
   void evolve(PartnerScene scene, std::optional<std::int64_t> species) const {
@@ -402,7 +402,7 @@ void StoryScenes::bind(GameSession& session) {
     return;
   }
   scenes.published = true;
-  session.setRebirthByStory(scenes.rules.death.has_value());
+  session.care().setRebirthByStory(scenes.rules.death.has_value());
   scenes.battlePort = std::make_unique<SceneBattlePort>(scenes);
   scenes.partnerPort = std::make_unique<ScenePartnerPort>(scenes);
   scenes.battles = std::make_unique<game::story::StoryBattles>(scenes.state(), *scenes.battlePort,
@@ -483,7 +483,7 @@ void StoryScenes::askForDeath(const GameSession& session) {
     // tickDeathCondition asks again while the partner is dead.
     scenes.deathPending = true;
   }
-  if (!scenes.deathPending || scenes.runner().busy() || !session.playerFree()) {
+  if (!scenes.deathPending || scenes.runner().busy() || !session.field().playerFree()) {
     return;
   }
   const StoryDeathRules& death = *scenes.rules.death;
@@ -517,7 +517,7 @@ void StoryScenes::watchRecruits(GameSession& session) {
       // map-head sections. The engine autosaves on a new resident.
       core::logDebug("[port:story] recruit: species {} joined the city (trigger {})", species,
                      scenes.rules.firstRecruitTrigger + static_cast<std::int64_t>(species));
-      session.requestAutosave(game::save::AutosaveReason::RecruitJoin);
+      session.autosave().requestAutosave(game::save::AutosaveReason::RecruitJoin);
     }
     scenes.recruits[species] = joined;
   }

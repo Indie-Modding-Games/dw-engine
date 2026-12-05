@@ -58,7 +58,7 @@ struct Game {
   Game& operator=(Game&&) = delete;
   ~Game() { --alive; }
 
-  [[nodiscard]] dwe::core::Result<void> saveTo(SlotId slot) const { return session->save(slot); }
+  [[nodiscard]] dwe::core::Result<void> saveTo(SlotId slot) const { return session->saves().save(slot); }
 
   [[nodiscard]] std::int32_t tonics() const {
     return inventory->inventory().countOf(items::handleOf(items::Tonic));
@@ -91,7 +91,7 @@ AppFlow<Game> flowOn(const TestPacks& packs, MemorySaveStorage& storage,
     systems.push_back(std::move(inventory));
     auto session = newGameWith(packs, std::move(systems), &storage);
     if (start.load) {
-      if (auto loaded = session->load(*start.load); !loaded) {
+      if (auto loaded = session->saves().load(*start.load); !loaded) {
         return std::unexpected{loaded.error()};
       }
     }
@@ -120,14 +120,14 @@ TEST_CASE("the app goes from the title screen to a game and back with nothing le
   GameSession& played = *flow.playing()->session;
   flow.playing()->inventory->inventory().add(items::handleOf(items::Tonic), 1);
   careFor(played, 600.0);
-  const auto saved = played.save(FirstSlot);
+  const auto saved = played.saves().save(FirstSlot);
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   const std::int64_t savedClock = played.clock().elapsedFrames();
   flow.playing()->inventory->inventory().add(items::handleOf(items::Tonic), 2);
   careFor(played, 600.0);
   REQUIRE(savedClock != freshClock(packs));
   // Playing on autosaved, to the game's own slot: the save and the autosave are one save.
-  const std::optional<dwe::session::Autosave> autosaved = played.takeAutosaved();
+  const std::optional<dwe::session::Autosave> autosaved = played.autosave().takeAutosaved();
   REQUIRE(autosaved.has_value());
   CHECK(autosaved->slot == FirstSlot);
 
@@ -138,7 +138,7 @@ TEST_CASE("the app goes from the title screen to a game and back with nothing le
   const auto newOne = flow.play({});
   REQUIRE_MESSAGE(newOne.has_value(), errorOf(newOne));
   CHECK(flow.playing()->session->clock().elapsedFrames() == freshClock(packs));
-  CHECK_FALSE(flow.playing()->session->homeSlot().has_value());
+  CHECK_FALSE(flow.playing()->session->saves().homeSlot().has_value());
   CHECK(flow.playing()->tonics() == 0);
 
   const auto loaded = flow.play(
@@ -146,7 +146,7 @@ TEST_CASE("the app goes from the title screen to a game and back with nothing le
   REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
   // The slot has the later state, the autosave's.
   CHECK(flow.playing()->session->clock().elapsedFrames() > savedClock);
-  CHECK(flow.playing()->session->homeSlot() == FirstSlot);
+  CHECK(flow.playing()->session->saves().homeSlot() == FirstSlot);
   CHECK(flow.playing()->tonics() == 3);
   CHECK(Game::alive == 1);
 }
@@ -193,7 +193,7 @@ TEST_CASE("a new game in a slot is saved to it as it starts, or does not start")
   const auto started = flow.play(inFirst);
   REQUIRE_MESSAGE(started.has_value(), errorOf(started));
   CHECK_FALSE(flow.saveFailed());
-  CHECK(flow.playing()->session->homeSlot() == FirstSlot);
+  CHECK(flow.playing()->session->saves().homeSlot() == FirstSlot);
   const std::string text = storage.read("slot_01.yaml").value().value_or("");
   CHECK(dwe::game::save::parseSaveFile(text).has_value());
   flow.toTitle();

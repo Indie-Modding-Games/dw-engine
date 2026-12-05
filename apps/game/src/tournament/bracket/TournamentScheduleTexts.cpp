@@ -54,11 +54,11 @@ void addRows(screens::ScreenSettings& out, std::string_view box, const std::vect
 }
 
 std::string partnerName(const TournamentScheduleScreenDesc& desc) {
-  if (std::string name = desc.session->partnerView().nickname; !name.empty()) {
+  if (std::string name = desc.session->care().partnerView().nickname; !name.empty()) {
     return name;
   }
   const screens::NameKeys names{desc.species, nullptr, nullptr};
-  return localization::tr(names.species(desc.session->partnerView().species));
+  return localization::tr(names.species(desc.session->care().partnerView().species));
 }
 
 std::vector<TextRow> infoRows(const TournamentScheduleScreenDesc& desc,
@@ -78,7 +78,7 @@ std::vector<TextRow> talkRows(const TournamentScheduleScreenDesc& desc,
   const game::tournament::ScheduleRules& rules = *desc.tournament->scheduleRules();
   const game::story::DialogueRules* dialogue =
       desc.story != nullptr ? &desc.story->dialogue().rules() : nullptr;
-  std::string tamer = desc.session->names().tamer;
+  std::string tamer = desc.session->progress().names().tamer;
   if (tamer.empty()) {
     tamer = localization::tr(screens::NameKeys{desc.species, nullptr, nullptr}.playerDefault());
   }

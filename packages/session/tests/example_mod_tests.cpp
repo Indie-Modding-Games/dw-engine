@@ -319,7 +319,7 @@ dwe::game::save::SaveFile savedWithInstalledPartner(const ExampleModPacks& packs
   const std::unique_ptr<GameSession> session = newGameWithNewPartner(packs.files(), {});
   REQUIRE(session->partner().changeSpecies(Rookie, session->clock()).has_value());
   REQUIRE(session->partner().changeSpecies(Installed, session->clock()).has_value());
-  auto file = session->saveFile();
+  auto file = session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   return std::move(*file);
 }
@@ -350,16 +350,16 @@ TEST_CASE("a save whose partner's species was removed loads with the last instal
   const dwe::test_support::TempFolder empty;
   const ExampleModPacks removed{empty.path()};
   const std::unique_ptr<GameSession> standIn = newGameWithNewPartner(removed.files(), {});
-  REQUIRE_MESSAGE(standIn->loadFile(saved).has_value(), "the save loads without the species");
+  REQUIRE_MESSAGE(standIn->saves().loadFile(saved).has_value(), "the save loads without the species");
   CHECK(standIn->partner().state().species == Rookie);
   REQUIRE(standIn->partner().standingInFor().has_value());
   CHECK(standIn->partner().standingInFor()->species == Installed);
-  auto resaved = standIn->saveFile();
+  auto resaved = standIn->saves().saveFile();
   REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
 
   const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
   const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
-  REQUIRE_MESSAGE(back->loadFile(*resaved).has_value(), "the save loads with the species back");
+  REQUIRE_MESSAGE(back->saves().loadFile(*resaved).has_value(), "the save loads with the species back");
   CHECK(back->partner().state().species == Installed);
   CHECK_FALSE(back->partner().standingInFor().has_value());
   CHECK(back->partner().state().line ==
@@ -378,16 +378,16 @@ TEST_CASE(
   const dwe::test_support::TempFolder empty;
   const ExampleModPacks removed{empty.path()};
   const std::unique_ptr<GameSession> standIn = newGameWithNewPartner(removed.files(), {});
-  REQUIRE_MESSAGE(standIn->loadFile(saved).has_value(), "the save loads without its line");
+  REQUIRE_MESSAGE(standIn->saves().loadFile(saved).has_value(), "the save loads without its line");
   CHECK(standIn->partner().state().species == NewSpecies);
   REQUIRE(standIn->partner().standingInFor().has_value());
   CHECK(standIn->partner().standingInFor()->species == Installed);
-  auto resaved = standIn->saveFile();
+  auto resaved = standIn->saves().saveFile();
   REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
 
   const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
   const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
-  REQUIRE_MESSAGE(back->loadFile(*resaved).has_value(), "the save loads with the species back");
+  REQUIRE_MESSAGE(back->saves().loadFile(*resaved).has_value(), "the save loads with the species back");
   CHECK(back->partner().state().species == Installed);
   CHECK(back->partner().state().line == std::vector<std::string>{std::string{Installed}});
 }

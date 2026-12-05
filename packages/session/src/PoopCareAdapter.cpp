@@ -288,7 +288,7 @@ core::Result<void> PoopCareAdapter::addSaveSections(game::save::SaveSections& se
 }
 
 core::Result<void> PoopCareAdapter::startNewGame(GameSession& session) {
-  record_ = game::carer::newRecord(session.seed());
+  record_ = game::carer::newRecord(session.rules().seed());
   notices_.clear();
   return {};
 }

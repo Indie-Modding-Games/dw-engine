@@ -21,7 +21,7 @@ RegisteredPartner endingGiftRecord(RegisteredPartner partner, const EndingGift& 
 core::Result<void> clearGame(GameSession& session, BattleRegistry& registry,
                              const BattleAdapter& battle, const std::optional<EndingGift>& gift,
                              std::optional<std::string> continueMap) {
-  session.markGameCleared(std::move(continueMap));
+  session.progress().markGameCleared(std::move(continueMap));
   if (!gift) {
     return {};
   }

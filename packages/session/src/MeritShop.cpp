@@ -169,7 +169,7 @@ const MeritShopRules& MeritShop::rules() const {
 }
 
 std::int32_t MeritShop::merit() const {
-  return session_ != nullptr ? session_->tamer().record.merit : 0;
+  return session_ != nullptr ? session_->progress().tamer().record.merit : 0;
 }
 
 const game::inventory::CardCollection& MeritShop::cards() const {
@@ -183,9 +183,9 @@ const assets::ItemTable& MeritShop::items() const {
 }
 
 void MeritShop::setMerit(std::int32_t merit) {
-  TamerRecord record = session_->tamer().record;
+  TamerRecord record = session_->progress().tamer().record;
   record.merit = merit;
-  session_->setTamerRecord(record);
+  session_->progress().setTamerRecord(record);
 }
 
 std::vector<std::optional<game::inventory::CardSaleRow>> MeritShop::cardRows() const {
@@ -253,8 +253,8 @@ bool MeritShop::choiceCancellable() const {
 }
 
 void MeritShop::playSound(const SoundCue& cue) {
-  if (session_ != nullptr && session_->sound() != nullptr) {
-    session_->sound()->playSound(cue.slot, cue.sound);
+  if (session_ != nullptr && session_->audio().sound() != nullptr) {
+    session_->audio().sound()->playSound(cue.slot, cue.sound);
   }
 }
 

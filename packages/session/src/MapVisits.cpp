@@ -93,7 +93,7 @@ bool MapVisits::visited(std::string_view map) const {
 }
 
 void MapVisits::follow(const GameSession& session) {
-  if (const auto place = session.currentPlace()) {
+  if (const auto place = session.field().currentPlace()) {
     visit(place->map);
   }
 }

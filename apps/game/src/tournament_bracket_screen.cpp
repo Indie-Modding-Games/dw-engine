@@ -65,7 +65,7 @@ bool TournamentBracketScreen::open() {
   animation_.emplace(*layout, *bracket);
   // STD_tournamentMain: loadMapSounds(0x10), then STD_addBracketIntro.
   if (desc_.session != nullptr) {
-    desc_.session->useSceneSounds(rules_->soundBank);
+    desc_.session->audio().useSceneSounds(rules_->soundBank);
   }
   playMusic(rules_->introTrack);
   animation_->startIntro();
@@ -86,7 +86,7 @@ void TournamentBracketScreen::show(game::tournament::BracketShow show) {
   round_ = desc_.tournament != nullptr ? desc_.tournament->round() : 0;
   // A match gave slot 8 to the battle: loadMapSounds(0x10) again.
   if (desc_.session != nullptr) {
-    desc_.session->useSceneSounds(rules_->soundBank);
+    desc_.session->audio().useSceneSounds(rules_->soundBank);
   }
   playMusic(show == game::tournament::BracketShow::Champion ? rules_->championTrack
                                                             : rules_->matchTrack);
@@ -117,8 +117,8 @@ void TournamentBracketScreen::close() {
   }
   // STD_deinitializeTournament: the map's sounds; after the champion's climb its music still
   // plays, and the map's comes back.
-  desc_.session->useSceneSounds(std::nullopt);
-  session::SessionMusic* music = desc_.session->music();
+  desc_.session->audio().useSceneSounds(std::nullopt);
+  session::SessionMusic* music = desc_.session->audio().music();
   if (music != nullptr && musicPlayed_ && show_ == game::tournament::BracketShow::Champion) {
     music->replayActive();
   }
@@ -184,7 +184,7 @@ void TournamentBracketScreen::hide() {
 }
 
 void TournamentBracketScreen::playMusic(std::int32_t track) {
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->music() : nullptr;
+  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   if (music == nullptr) {
     return;
   }
@@ -194,14 +194,14 @@ void TournamentBracketScreen::playMusic(std::int32_t track) {
 }
 
 void TournamentBracketScreen::stopMusic() const {
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->music() : nullptr;
+  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   if (music != nullptr) {
     music->stopSong();
   }
 }
 
 void TournamentBracketScreen::sounds() {
-  game::story::SoundPort* port = desc_.session != nullptr ? desc_.session->sound() : nullptr;
+  game::story::SoundPort* port = desc_.session != nullptr ? desc_.session->audio().sound() : nullptr;
   for (const std::int32_t sound : animation_->takeSounds()) {
     if (port != nullptr) {
       port->playSound(BoardSoundSlot, sound);

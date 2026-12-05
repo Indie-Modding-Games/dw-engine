@@ -67,7 +67,7 @@ public:
       story.mapEntered(*entered);
     }
     answerScenes(scenes);
-    if (auto autosave = session.takeAutosaved()) {
+    if (auto autosave = session.autosave().takeAutosaved()) {
       log_.autosaves.insert(log_.autosaves.end(), autosave->reasons.begin(),
                             autosave->reasons.end());
     }

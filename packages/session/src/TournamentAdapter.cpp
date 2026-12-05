@@ -371,7 +371,7 @@ core::Result<std::int32_t> TournamentAdapter::finish(GameSession& session) {
   if (auto cleared = story.setTrigger(rules.registeredTrigger, false); !cleared) {
     return std::unexpected{cleared.error()};
   }
-  TamerRecord record = session.tamer().record;
+  TamerRecord record = session.progress().tamer().record;
   if (wins_ == game::tournament::winsNeeded(rules, cup_)) {
     record.tournamentsWon = capped(std::int64_t{record.tournamentsWon} + 1, wonLimit_);
     if (auto won = story.setTrigger(rules.wonTriggerBase + cup_, true); !won) {
@@ -383,7 +383,7 @@ core::Result<std::int32_t> TournamentAdapter::finish(GameSession& session) {
   }
   record.tournamentWins = capped(std::int64_t{record.tournamentWins} + wins_, winsLimit_);
   record.tournamentsLost = capped(record.tournamentsLost, lostLimit_);
-  session.setTamerRecord(record);
+  session.progress().setTamerRecord(record);
   if (auto written = story.setVariable(rules.resultVariable, static_cast<std::uint8_t>(wins_));
       !written) {
     return std::unexpected{written.error()};
@@ -543,8 +543,8 @@ void TournamentAdapter::tick(GameSession& session, const ruleset::ClockAdvance& 
       .day = session.clock().time().day,
       .enteredDay = static_cast<std::int32_t>(*day),
       .minutes = (session.clock().time().hour * 60) + session.clock().time().minute,
-      .idle = !desc_.story->scriptRunning() && session.playerFree() &&
-              session.careContext().partnerNormal,
+      .idle = !desc_.story->scriptRunning() && session.field().playerFree() &&
+              session.field().careContext().partnerNormal,
   };
   for (std::size_t i = 0; i < facts.remindersLeft.size() && i < schedule.registeredTriggers.size();
        ++i) {
@@ -678,7 +678,7 @@ core::Result<std::optional<std::string>> TournamentAdapter::awardMedal(GameSessi
             const auto set = story.trigger(trigger);
             return set && *set;
           },
-      .tournamentWins = session.tamer().record.tournamentWins,
+      .tournamentWins = session.progress().tamer().record.tournamentWins,
       .cardCopies =
           [this](std::int32_t card) {
             return desc_.cards != nullptr ? desc_.cards->copies(card) : 0;

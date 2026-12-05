@@ -61,7 +61,7 @@ struct Player {
          std::vector<dwe::session::RegisteredPartner> partners, VersusBattleView* view = nullptr)
       : machine{packs} {
     auto identity =
-        dwe::session::versusIdentity("0.1.0", machine.session->rules().current(), packs.files());
+        dwe::session::versusIdentity("0.1.0", machine.session->rules().store().current(), packs.files());
     REQUIRE_MESSAGE(identity, errorOf(identity));
     PeerLink* peer = &network.link(side);
     flow = std::make_unique<VersusFlow>(

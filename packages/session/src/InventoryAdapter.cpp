@@ -128,7 +128,7 @@ public:
       partner.addLifetime(effect.care->lifetimeHours);
     }
     if (effect.tamerLevel) {
-      session_->addTamerLevel(effect.tamerLevel->chancePercent, effect.tamerLevel->amount);
+      session_->progress().addTamerLevel(effect.tamerLevel->chancePercent, effect.tamerLevel->amount);
     }
     if (effect.relievesToilet) {
       partner.usePortableToilet();
@@ -388,7 +388,7 @@ core::Result<game::inventory::UseResult> InventoryAdapter::offer(GameSession& se
   auto offered =
       game::inventory::offerItem(*inventory_, item, UseContext::Field, items(), *effects_, target);
   if (offered && offered->outcome == game::inventory::UseOutcome::Refused) {
-    session.afterSystemCommand();
+    session.care().afterCommand();
   }
   return offered;
 }
@@ -405,12 +405,12 @@ core::Result<game::inventory::UseResult> InventoryAdapter::give(GameSession& ses
     return used;
   }
   if (used->outcome == game::inventory::UseOutcome::Used && used->keyItem) {
-    session.requestAutosave(game::save::AutosaveReason::KeyItem);
+    session.autosave().requestAutosave(game::save::AutosaveReason::KeyItem);
   }
   if (used->outcome == game::inventory::UseOutcome::Used) {
     session.hooks().itemUsed(items().at(item).id, ItemUsedOnField);
   }
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return used;
 }
 
@@ -437,9 +437,9 @@ InventoryAdapter::buy(GameSession& session, assets::ItemHandle item, std::int32_
     return bought;
   }
   if (bought->keyItem) {
-    session.requestAutosave(game::save::AutosaveReason::KeyItem);
+    session.autosave().requestAutosave(game::save::AutosaveReason::KeyItem);
   }
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return bought;
 }
 

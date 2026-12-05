@@ -26,7 +26,7 @@ cambiarían una opción fija (`PlaySession::refusesFixedOption`). El archivo de 
 El campo dibuja al compañero con el modelo de su especie: `digimon/<especie>/model` del paquete base, con las
 animaciones de `models/partner` del paquete `game`, que tienen los mismos ids en todos los compañeros
 ([modelos](../../architecture/models.md)). Al empezar, una partida cargada lo dibuja con la especie guardada; después,
-el juego toma cada fotograma los eventos del compañero (`GameSession::takePartnerEvents`). La
+el juego toma cada fotograma los eventos del compañero (`SessionCare::takePartnerEvents`). La
 [escena de evolución](#la-escena-de-evolución) y la de [muerte y renacer](#muerte-y-renacer) se quedan los suyos y
 `showPartnerEvents` (`partner_events.cpp`) mira el resto: `Evolved` (una evolución, la forma virus o su vuelta) y
 `Reborn` cargan el modelo de la especie nueva (`SpeciesModels::showPartnerSpecies`) y `GotSick` sale en el
@@ -432,8 +432,8 @@ Una caca en el campo tiene su escena (`partner.c: tickWildPoop`, estado 7), con 
 mira al compañero, que corre hacia él hasta su distancia de correr (`Field::runPartnerUp`), se agacha (`squat_clip`),
 deja el montón delante de él y hace `after_clip`; luego el jugador queda libre. La escena empieza cuando el compañero
 tiene una caca esperando (`Partner::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
-dejarlo (`GameSession::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
-(`GameSession::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
+dejarlo (`SessionCare::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
+(`SessionCare::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
 una noche de sueño sale sin escena (`handleSleeping`). Con `poop_piles.eat`, un compañero que come cacas (`care.toilet.poop_eaters`) busca con el
 campo libre un montón del mapa con el jugador a menos de `small_reach` de su centro en x y en z (`large_reach` desde
 el tamaño `large_from`; `tickPoopDetection`), va andando a él, hace `eat_clip` y se lo come (`handleEatingPoop`). Las
@@ -530,7 +530,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   Así, el grito del estallido es el de la forma vieja y el de después del cambio el de la nueva. dwe evoluciona al
   compañero en la sesión antes de la escena y los slots 3 y 4 lo seguían enseguida: el grito del estallido (sonido
   0x32) sonaba desde el vlall de Greymon (`sound/vlall/002` en vez de `001`). Ahora la escena deja los bancos de la
-  forma vieja en los slots 3 y 4 desde su inicio (`GameSession::keepPartnerSounds`, `SessionSound::keepPartnerBank`),
+  forma vieja en los slots 3 y 4 desde su inicio (`SessionAudio::keepPartnerSounds`, `SessionSound::keepPartnerBank`),
   devuelve el slot 4 al compañero en `getEvoSequenceState` (el inicio de `Glowing`) y el slot 3 cuando dibuja la
   nueva forma (`drawNewForm`, 0x11C), y suelta ambos al terminar o al saltarla. Todas las formas de evolucionar
   (natural, Numemon y Sukamon, objeto, virus, la vuelta por guion, la consola) pasan por el estado 13 y esta escena;
@@ -882,7 +882,7 @@ Suposiciones:
 compañero en una de las 39 ranuras (`session::BattleRegistry`), «¿Quieres guardar?», el aviso sin ranura (se cierra
 solo a los 0x79 cuadros del original) y el de por debajo de Novato. Guarda con `GameSaves`, como al dormir, y deshace el
 registro si el guardado no se escribe. Si se abre mientras una escena de cuidados retiene al jugador
-(`GameSession::savesWait`), la apertura espera y la máquina sale al acabar la escena (regla de seguridad de dwe,
+(`SessionSaves::savesWait`), la apertura espera y la máquina sale al acabar la escena (regla de seguridad de dwe,
 [session](session.md#paridad-con-el-original)). El documento `ui/save_machine` dibuja las cajas del original donde el original
 las dibuja; el cursor se para en los extremos y solo suena al moverse. Detalle en
 [save-and-load.md, 3.7](../../architecture/save-and-load.md#37-máquina-de-guardado-y-fin-del-juego).
@@ -1043,7 +1043,7 @@ los sucesos del compañero (`noteSickness`); si en el mismo cuadro hay una medal
 original, donde el texto de la medalla pisa al de la enfermedad. Medido en el original (DuckStation, la bandera 0x40
 puesta a mano con 11 horas de herida): «AAis Sick!» en la primera línea del cuadro; en dwe «CODEX is Sick!». Diferencia
 a propósito: el original pega el nombre a la frase sin espacio; dwe pone uno. Los sucesos del compañero (enfermar,
-morir, evolucionar) esperan en la sesión hasta que el juego los recoge (`GameSession::takePartnerEvents`): antes se
+morir, evolucionar) esperan en la sesión hasta que el juego los recoge (`SessionCare::takePartnerEvents`): antes se
 borraban al empezar cada tick y se perdían en los cuadros que corren más de un tick.
 
 ## Exploración libre
@@ -1202,13 +1202,13 @@ junto a «Guardando» («Saving» en inglés, clave `save.saving`) en la esquina
 (fila «Aviso de guardado» de las opciones del menú de pausa, guardado en los ajustes del usuario) llega a
 `SaveIndicator::setEnabled` desde `PlaySession`; apagado, no se ve nada.
 
-- **Cuándo.** `GameSession::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
+- **Cuándo.** `SessionSaves::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
   guardado, `save("slot_NN")`, el del menú de dormir y el de la ranura de una partida nueva. `SaveIndicator` lo mira al
   final de `PlaySession::update`, cuando ya se escribió todo lo del frame, y con un guardado nuevo arranca
   `SaveNotice`: entero 1,5 s desde la escritura y después se desvanece en 0,5 s; otro guardado en ese tiempo lo empieza
   de nuevo. Un guardado que espera a que acabe una escena de cuidados (`savesWait`) no lo enseña hasta que se escribe.
   El aviso nunca retrasa la escritura: solo mira el contador. Un autoguardado que se salta porque la partida no tiene
-  ranura y todas tienen otra partida (`GameSession::autosavesSkipped`, ver [Autoguardado](#autoguardado)) enseña el
+  ranura y todas tienen otra partida (`SessionAutosave::autosavesSkipped`, ver [Autoguardado](#autoguardado)) enseña el
   mismo aviso con otro texto y sin la figura: «Sin autoguardado: todas las ranuras tienen otra aventura. Guarda desde
   el menú.» (`save.autosave_no_slot`, ajuste `save_indicator.text`).
 - **Dónde.** El documento `ui/save_indicator` está mostrado toda la partida, transparente entre guardados (así está
@@ -1256,7 +1256,7 @@ nueva sin ranura → primera vacía; nunca sobre otra partida; sin vacías se sa
 
 La fila envía la orden `autosave` (verdadero o falso); `changeAutosave` (`save_indicator.hpp`) publica el ajuste
 `autosave` y lo guarda en los ajustes del usuario (`autosave: false`), y `PlaySession` lo pasa a
-`GameSession::setAutosaveEnabled`. Apagado, la partida no autoguarda nunca (descarta una petición pendiente) y no sale
+`SessionAutosave::setAutosaveEnabled`. Apagado, la partida no autoguarda nunca (descarta una petición pendiente) y no sale
 aviso; los guardados del jugador (dormir, máquina de guardado, `save("slot_NN")`) no cambian.
 
 En las listas del título (las dos pieles) solo están las ranuras manuales; «Continuar» empieza con el cursor en la

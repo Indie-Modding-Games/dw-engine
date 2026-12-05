@@ -169,7 +169,7 @@ void TournamentScheduleScreen::close() {
 }
 
 void TournamentScheduleScreen::sound(std::int32_t sound) const {
-  game::story::SoundPort* port = desc_.session != nullptr ? desc_.session->sound() : nullptr;
+  game::story::SoundPort* port = desc_.session != nullptr ? desc_.session->audio().sound() : nullptr;
   if (port != nullptr) {
     port->playSound(desc_.tournament->scheduleRules()->soundSlot, sound);
   }

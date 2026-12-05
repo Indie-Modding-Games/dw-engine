@@ -2,6 +2,7 @@
 
 #include <CareRules.hpp>
 #include <CoreLog.hpp>
+#include <SessionActivities.hpp>
 #include <FieldRules.hpp>
 #include <GameSession.hpp>
 #include <ScreenSettings.hpp>
@@ -44,7 +45,7 @@ std::int32_t fadeFrameOf(const game::field::TransitionRules& transition, double 
 }
 
 bool canSleepNow(SleepPhase phase, const session::GameSession& session, bool fieldIdle) {
-  return fieldIdle && phase == SleepPhase::Awake && session.canSleep();
+  return fieldIdle && phase == SleepPhase::Awake && session.activities().canSleep();
 }
 
 // A co-op guest's wait for the world's morning, in the sleep menu while it lasts.
@@ -52,7 +53,7 @@ void publishWait(ui::Ui& ui, const session::GameSession& session, SleepPhase pha
                  std::optional<double>& shown) {
   std::optional<double> seconds;
   if (phase == SleepPhase::WaitingWorld) {
-    seconds = std::ceil(session.secondsAheadOfWorld().value_or(-1.0));
+    seconds = std::ceil(session.world().secondsAheadOfWorld().value_or(-1.0));
   }
   if (seconds == shown) {
     return;
@@ -75,13 +76,13 @@ void publishWait(ui::Ui& ui, const session::GameSession& session, SleepPhase pha
 SleepRun::SleepRun(session::GameSession& session, ui::Ui& ui,
                    const game::field::TransitionRules& transition)
     : deps_{.session = &session, .ui = &ui, .transition = transition},
-      saves_(session.slots(), [&session](game::save::SlotId slot) { return session.save(slot); }),
-      field_(session.partnerRules().care.sleep.scene) {
+      saves_(session.saves().slots(), [&session](game::save::SlotId slot) { return session.saves().save(slot); }),
+      field_(session.rules().partnerRules().care.sleep.scene) {
   ui.setSetting("save.last_result", std::string{});
 }
 
 float SleepRun::fadeLevel() const {
-  const game::partner::SleepFade& fade = deps_.session->partnerRules().care.sleep.fade;
+  const game::partner::SleepFade& fade = deps_.session->rules().partnerRules().care.sleep.fade;
   switch (state_.phase) {
   case SleepPhase::FadingOut:
   case SleepPhase::Menu:
@@ -136,13 +137,13 @@ void SleepRun::tick(double seconds) {
   }
   state_.fadeSeconds += seconds;
   if (state_.phase == SleepPhase::WaitingWorld) {
-    if (!deps_.session->aheadOfWorld()) {
+    if (!deps_.session->world().aheadOfWorld()) {
       startFadeIn();
     }
     publishWait(*deps_.ui, *deps_.session, state_.phase, state_.waitShown);
     return;
   }
-  const game::partner::SleepFade& fade = deps_.session->partnerRules().care.sleep.fade;
+  const game::partner::SleepFade& fade = deps_.session->rules().partnerRules().care.sleep.fade;
   const std::int32_t frame = fadeFrameOf(deps_.transition, state_.fadeSeconds);
   if (state_.phase == SleepPhase::FadingOut && frame >= fade.outFrames) {
     // partner.c: partnerTickSleep sleeps once FADE_OUT_CURRENT passes 39.
@@ -154,7 +155,7 @@ void SleepRun::tick(double seconds) {
     field_.release();
     if (std::exchange(state_.asleep, false)) {
       core::logDebug("[port:save] partnerTickSleep (partner.c:354): awake at frame {}", frame);
-      deps_.session->wakeUp();
+      deps_.session->activities().wakeUp();
     }
   } else if (state_.phase == SleepPhase::FadeTail && frame > fade.inFrames) {
     setPhase(SleepPhase::Awake);
@@ -171,7 +172,7 @@ void SleepRun::sleep() {
 
 void SleepRun::wake() {
   if (state_.phase == SleepPhase::WaitingWorld) {
-    deps_.session->wakeEarly();
+    deps_.session->activities().wakeEarly();
     wakeNow();
   }
 }
@@ -184,7 +185,7 @@ void SleepRun::sleepOnly() {
 void SleepRun::sleepAndSave() {
   deps_.ui->hide(SleepMenuDocument);
   follow(saves_.save(
-      {.home = deps_.session->homeSlot(), .started = deps_.session->playthroughStarted()}));
+      {.home = deps_.session->saves().homeSlot(), .started = deps_.session->saves().playthroughStarted()}));
 }
 
 bool SleepRun::answerDialog(const ui::UiValue& answer) {
@@ -211,7 +212,7 @@ void SleepRun::update(bool fieldIdle) {
 
 void SleepRun::fallAsleep() {
   if (auto slept =
-          deps_.session->fallAsleep({.hasPillow = false, .area = deps_.session->areaResponse()});
+          deps_.session->activities().fallAsleep({.hasPillow = false, .area = deps_.session->field().areaResponse()});
       !slept) {
     core::logWarning(messages::SleepFailed, slept.error().message);
     startFadeIn();
@@ -220,11 +221,11 @@ void SleepRun::fallAsleep() {
   state_.asleep = true;
   core::logDebug("[port:save] partnerTickSleep (partner.c:325): asleep at frame {}, home slot {}",
                  fadeFrameOf(deps_.transition, state_.fadeSeconds),
-                 deps_.session->homeSlot().has_value());
+                 deps_.session->saves().homeSlot().has_value());
   // Without a slot the playthrough cannot be saved, so there is nothing to ask.
-  if (deps_.session->homeSlot() && deps_.session->slots() != nullptr) {
+  if (deps_.session->saves().homeSlot() && deps_.session->saves().slots() != nullptr) {
     // partner.c:338: the sleep's save menu plays on as a story game (MAIN_STATE 1).
-    deps_.session->resumeStory();
+    deps_.session->progress().resumeStory();
     setPhase(SleepPhase::Menu);
     deps_.ui->show(SleepMenuDocument, true);
   } else {
@@ -262,7 +263,7 @@ void SleepRun::setPhase(SleepPhase phase) {
 void SleepRun::startFadeIn() {
   // A guest's partner sleeps until the world's morning (apps/docs/architecture/coop-training.md
   // §5).
-  if (state_.asleep && state_.phase != SleepPhase::WaitingWorld && deps_.session->aheadOfWorld()) {
+  if (state_.asleep && state_.phase != SleepPhase::WaitingWorld && deps_.session->world().aheadOfWorld()) {
     setPhase(SleepPhase::WaitingWorld);
     return;
   }

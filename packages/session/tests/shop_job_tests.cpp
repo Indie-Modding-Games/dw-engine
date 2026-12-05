@@ -129,21 +129,21 @@ TEST_CASE("the improved shop job's line comes back the same after a save and a l
   const TestPacks packs;
   Job saving = play(packs, 21);
   REQUIRE(saving.job->rules() != nullptr);
-  saving.job->startJob(saving.session->seed());
+  saving.job->startJob(saving.session->rules().seed());
   REQUIRE(saving.job->lineup() != nullptr);
   const std::vector<shop_job::Customer> line = saving.job->lineup()->customers;
-  const auto file = saving.session->saveFile();
+  const auto file = saving.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains(ShopJobAdapter::SaveName));
 
   Job loading = play(packs, 21);
-  const auto read = loading.session->loadFile(throughText(*file));
+  const auto read = loading.session->saves().loadFile(throughText(*file));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   REQUIRE(loading.job->lineup() != nullptr);
   CHECK(loading.job->lineup()->customers == line);
 
   // The next job draws another line.
-  loading.job->startJob(loading.session->seed());
+  loading.job->startJob(loading.session->rules().seed());
   CHECK(loading.job->lineup()->customers != line);
 }
 

@@ -65,7 +65,7 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
   meal_.relieves = meal_.accepted && offered->relievesToilet;
   game::field::Field& field = deps_.scene->field();
   field.holdForCare(true);
-  field.walkPartnerToRange(feed->rangeOf(deps_.session->partnerView().species));
+  field.walkPartnerToRange(feed->rangeOf(deps_.session->care().partnerView().species));
   meal_.step = Step::Walk;
   core::logDebug("[port:feed] startFeedingItem (game_menu.c:2228): partner state 5, {}",
                  meal_.accepted ? "it takes it" : "it refuses it");
@@ -91,8 +91,8 @@ void FeedScene::offer() {
   const session::FeedRules& feed = *meal_.feed;
   deps_.scene->parts().actors.playerSceneClip.setPlayerClip(feed.clips.playerOffer);
   deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(feed.clips.partnerIdle);
-  if (deps_.session->sound() != nullptr) {
-    deps_.session->sound()->playSound(feed.sound.slot, feed.sound.sound);
+  if (deps_.session->audio().sound() != nullptr) {
+    deps_.session->audio().sound()->playSound(feed.sound.slot, feed.sound.sound);
   }
   core::logDebug("[port:feed] partnerTickFeedItem (partner.c:459): the player holds it out "
                  "(renderFeedingItem)");

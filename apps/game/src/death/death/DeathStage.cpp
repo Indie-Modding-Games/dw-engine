@@ -33,7 +33,7 @@ constexpr std::uint32_t BitsPerMask = 64;
 constexpr std::int32_t FullShare = 16;
 
 const assets::DigimonRow* partnerRow(const DeathSceneDesc& desc) {
-  return desc.species != nullptr ? desc.species->find(desc.session->partnerView().species)
+  return desc.species != nullptr ? desc.species->find(desc.session->care().partnerView().species)
                                  : nullptr;
 }
 
@@ -44,11 +44,11 @@ void DeathStage::show() {
 }
 
 void DeathStage::playSound(std::int32_t sound) {
-  sounds_.play(desc_.session->sound(), sound);
+  sounds_.play(desc_.session->audio().sound(), sound);
 }
 
 void DeathStage::stopSounds() {
-  sounds_.stopAll(desc_.session->sound());
+  sounds_.stopAll(desc_.session->audio().sound());
 }
 
 float DeathStage::partnerHeight() const {

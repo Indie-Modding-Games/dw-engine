@@ -85,7 +85,7 @@ void PlayTick::tick(const PlayerCommands& commands, std::span<const GuestFieldIn
       (parts_.scenes.battleScreen.active() || parts_.coop.coopBattleHold)) {
     playing::putAwayFieldMenus(parts_);
   }
-  if (parts_.core.game.session->takeWorldJump()) {
+  if (parts_.core.game.session->world().takeWorldJump()) {
     parts_.core.scene->parts().look.timeOfDayLight.matchClock();
   }
   tickWater();
@@ -177,28 +177,28 @@ bool PlayTick::tickBesideField() {
 
 bool PlayTick::careSceneHolds(session::GameSession& session) {
   if (playing::heldScreenOpen(parts_)) {
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.scenes.fieldPoop.active()) {
     parts_.flags.guardFactsChanged =
         parts_.scenes.fieldPoop.tick(static_cast<float>(TickSeconds)) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.scenes.fieldToilet.active()) {
     parts_.flags.guardFactsChanged =
         parts_.scenes.fieldToilet.tick(static_cast<float>(TickSeconds)) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.scenes.feedScene.active()) {
     parts_.flags.guardFactsChanged =
         parts_.scenes.feedScene.tick(static_cast<float>(TickSeconds)) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   if (parts_.field.praiseScold.active()) {
@@ -206,7 +206,7 @@ bool PlayTick::careSceneHolds(session::GameSession& session) {
         parts_.field.praiseScold.tick(*parts_.core.scene, static_cast<float>(TickSeconds),
                                       *parts_.core.game.systems.fieldItems) ||
         parts_.flags.guardFactsChanged;
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   return false;
@@ -220,7 +220,7 @@ bool PlayTick::partnerSceneHolds(session::GameSession& session) {
   }
   parts_.story.evolutionScene.tick(TickSeconds);
   if (parts_.story.evolutionScene.active()) {
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return true;
   }
   // murd.c and dooa.c: a lost life's or a death's scene holds the field once a battle is over; one
@@ -247,7 +247,7 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   // The fishing runs instead of the field and the game time (clock.c: tickGameClock).
   if (parts_.field.fishingScreen.active()) {
     parts_.field.fishingScreen.tick(*parts_.core.scene, fishing, TickSeconds);
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return;
   }
   // kar.c: the stones game runs instead of the field while the story waits on it. It starts on
@@ -255,7 +255,7 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   if (parts_.field.curlingScreen.active()) {
     parts_.core.scene->field().tickFadeIn(static_cast<float>(TickSeconds));
     parts_.field.curlingScreen.tick(*parts_.core.scene, TickSeconds);
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return;
   }
   const game::field::FieldInput fieldIntent = takeConfirm(intent);
@@ -269,7 +269,7 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   }
   if (parts_.field.awardScreen.holdsField(
           parts_.core.scene->parts().coop.coopViews.movingCoopSelf())) {
-    session.tickHeldPlayer(TickSeconds);
+    session.world().tickHeldPlayer(TickSeconds);
     return;
   }
   runField(intent, fieldIntent, guests, session);

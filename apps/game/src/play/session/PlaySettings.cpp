@@ -81,9 +81,9 @@ const game::modes::GameMode* modeOf(const PlayContext& context,
   if (context.modes == nullptr) {
     return nullptr;
   }
-  const game::modes::GameMode* mode = context.modes->find(session.mode());
+  const game::modes::GameMode* mode = context.modes->find(session.rules().mode());
   if (mode == nullptr) {
-    core::logWarning(messages::ModeNotMounted, session.mode());
+    core::logWarning(messages::ModeNotMounted, session.rules().mode());
   }
   return mode;
 }

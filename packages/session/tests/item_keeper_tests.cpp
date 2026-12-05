@@ -196,17 +196,17 @@ TEST_CASE(
   auto saved = sessionWithKeeper(packs, saving);
   saving.leave(items::Steak, 12);
   saving.leave(items::Tonic, 3);
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("item_keeper"));
 
   Keeping loading;
   auto loaded = sessionWithKeeper(packs, loading);
-  REQUIRE(loaded->loadFile(*file).has_value());
+  REQUIRE(loaded->saves().loadFile(*file).has_value());
   CHECK(loading.kept(items::Steak) == 12);
   CHECK(loading.kept(items::Tonic) == 3);
 
   file->sections.erase("item_keeper");
-  REQUIRE(loaded->loadFile(*file).has_value());
+  REQUIRE(loaded->saves().loadFile(*file).has_value());
   CHECK(loading.keeper->keptRows().empty());
 }

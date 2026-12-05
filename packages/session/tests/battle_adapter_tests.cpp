@@ -168,7 +168,7 @@ bool autosavedFor(GameSession& session, AutosaveReason reason) {
   session.clock().setSpeed(1.0);
   for (int tick = 0; tick < CoalescingTicks; ++tick) {
     session.tick(1.0);
-    if (const auto autosave = session.takeAutosaved()) {
+    if (const auto autosave = session.autosave().takeAutosaved()) {
       return std::ranges::find(autosave->reasons, reason) != autosave->reasons.end();
     }
   }
@@ -242,7 +242,7 @@ TEST_CASE("a new game's partner of a species with its own position learns and eq
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  REQUIRE(session->rules().setValue("partner_moves", "new_game_species_slots", "{agum: 2}"));
+  REQUIRE(session->rules().store().setValue("partner_moves", "new_game_species_slots", "{agum: 2}"));
   // The session reads changed rules on its next tick.
   session->tick(0.0);
   REQUIRE(session->startNewGame());
@@ -253,7 +253,7 @@ TEST_CASE("a new game's partner of a species with its own position learns and eq
   CHECK_FALSE(moves.equipped.at(2).has_value());
   CHECK(moves.equipped.at(dwe::game::battle::FinisherSlot) == FinisherPosition);
   // Another species keeps new_game_slot.
-  REQUIRE(session->rules().setValue("partner_moves", "new_game_species_slots", "{foe: 2}"));
+  REQUIRE(session->rules().store().setValue("partner_moves", "new_game_species_slots", "{foe: 2}"));
   session->tick(0.0);
   REQUIRE(session->startNewGame());
   CHECK(adapters.battle->moves().learned == std::vector<std::string>{"punch"});
@@ -413,7 +413,7 @@ TEST_CASE("the game pack's boosted techniques: power +25% and MP cost -25%") {
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   const dwe::ruleset::Section* section =
-      session->rules().current().section(dwe::game::battle::BoostedMovesSection);
+      session->rules().store().current().section(dwe::game::battle::BoostedMovesSection);
   REQUIRE(section != nullptr);
   const auto rules = dwe::game::battle::readBoostedMoveRules(*section);
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
@@ -712,10 +712,10 @@ TEST_CASE("the ending's save finishes the game and gives the registry's last rec
   REQUIRE_MESSAGE(partner.has_value(), errorOf(partner));
   const dwe::session::EndingGift gift{
       .slot = 39, .species = "foe", .techniques = {"punch", "shot"}};
-  REQUIRE_FALSE(session->gameCleared());
+  REQUIRE_FALSE(session->progress().gameCleared());
   const auto cleared = dwe::session::clearGame(*session, registry, *adapters.battle, gift, "fila");
   REQUIRE_MESSAGE(cleared.has_value(), errorOf(cleared));
-  CHECK(session->gameCleared());
+  CHECK(session->progress().gameCleared());
   REQUIRE(registry.at(39).has_value());
   const dwe::session::RegisteredPartner& record = *registry.at(39);
   CHECK(record.species == "foe");
@@ -729,7 +729,7 @@ TEST_CASE("the ending's save finishes the game and gives the registry's last rec
   // Without a gift the game is finished all the same and nothing is registered.
   dwe::session::BattleRegistry empty;
   REQUIRE(dwe::session::clearGame(*session, empty, *adapters.battle, std::nullopt, std::nullopt));
-  CHECK(session->gameCleared());
+  CHECK(session->progress().gameCleared());
   CHECK_FALSE(empty.at(39).has_value());
 }
 
@@ -739,13 +739,13 @@ TEST_CASE("the partner's moves go in the save and come back") {
   auto saved = sessionWithBattle(packs, saving);
   REQUIRE(saving.battle->finish(*saved, victory()).has_value());
   REQUIRE(saving.battle->equip(*saved, 2, 2).has_value());
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("moves"));
 
   Adapters loading;
   auto loaded = sessionWithBattle(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading.battle->moves() == saving.battle->moves());
 }
@@ -778,11 +778,11 @@ TEST_CASE("learn_all: the partner learns every move its species can learn, once,
   // They can be equipped, and go in the save.
   REQUIRE(saving.battle->equip(*saved, 1, 8).has_value());
   REQUIRE(saving.battle->equip(*saved, 2, 3).has_value());
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   Adapters loading;
   auto loaded = sessionWithBattle(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading.battle->moves() == saving.battle->moves());
 }
@@ -805,14 +805,14 @@ TEST_CASE("the battle adapter registers the battle and partner_moves sections' c
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  CHECK_FALSE(session->rules().setValue("partner_moves", "new_game_slot", "16").has_value());
+  CHECK_FALSE(session->rules().store().setValue("partner_moves", "new_game_slot", "16").has_value());
   CHECK_FALSE(session->rules()
-                  .setValue("partner_moves", "new_game_species_slots", "{agum: 16}")
+                  .store().setValue("partner_moves", "new_game_species_slots", "{agum: 16}")
                   .has_value());
   CHECK_FALSE(
-      session->rules().setValue("partner_moves", "new_game_species_slots", "[2]").has_value());
+      session->rules().store().setValue("partner_moves", "new_game_species_slots", "[2]").has_value());
   CHECK_FALSE(
-      session->rules().setValue("battle", "consequences.elapsed_minutes", "soon").has_value());
+      session->rules().store().setValue("battle", "consequences.elapsed_minutes", "soon").has_value());
 }
 
 namespace {
@@ -906,7 +906,7 @@ TEST_CASE("the user's disc, extracted: every boosted pick is a technique its spe
     return;
   }
   const dwe::ruleset::Section* section =
-      extracted->session->rules().current().section(dwe::game::battle::BoostedMovesSection);
+      extracted->session->rules().store().current().section(dwe::game::battle::BoostedMovesSection);
   REQUIRE(section != nullptr);
   const auto rules = dwe::game::battle::readBoostedMoveRules(*section);
   REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
@@ -1033,7 +1033,7 @@ TEST_CASE("the rules read again stay where the field and a running battle point 
   const dwe::game::battle::EffectRules* effects = adapters.battle->effectRules();
   const dwe::game::battle::MoveCatalog* catalog = &adapters.battle->catalog();
   REQUIRE(effects != nullptr);
-  REQUIRE(session->rules().setValue("battle", "damage.partner_dealt_percent", "150").has_value());
+  REQUIRE(session->rules().store().setValue("battle", "damage.partner_dealt_percent", "150").has_value());
   session->tick(0.0);
   CHECK(&adapters.battle->rules() == rules);
   CHECK(adapters.battle->effectRules() == effects);

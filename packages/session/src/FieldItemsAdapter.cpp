@@ -399,7 +399,7 @@ void FieldItemsAdapter::afterLoad(GameSession& session) {
 }
 
 void FieldItemsAdapter::bindRandomizer(const GameSession& session) {
-  randomizer_ = &session.randomizer();
+  randomizer_ = &session.rules().randomizer();
   randomItems_.clear();
   if (randomizer_->settings().items) {
     randomItems_ = inventory_->randomItems(*randomizer_);

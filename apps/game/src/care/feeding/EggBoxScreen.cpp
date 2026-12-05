@@ -24,7 +24,7 @@ bool EggBoxScreen::take(const session::StoryScreenRequest& request,
   if (const auto& death = scenes.rules().death; death.has_value()) {
     sounds_ = death->eggBox;
   }
-  eggs_ = session_->partnerRules().life.rebirth.babies.size();
+  eggs_ = session_->rules().partnerRules().life.rebirth.babies.size();
   chosen_.reset();
   if (eggs_ == 0 || !request.waits) {
     core::logWarning("[port:death] DOO2_openEggBox (doo2.c:721): no egg to take, the box closes");
@@ -80,7 +80,7 @@ void EggBoxScreen::update(session::StoryScenes& scenes) {
 }
 
 void EggBoxScreen::playSound(const std::optional<session::StorySceneSound>& sound) const {
-  game::story::SoundPort* port = session_->sound();
+  game::story::SoundPort* port = session_->audio().sound();
   if (port != nullptr && sound.has_value()) {
     port->playSound(sound->slot, sound->sound);
   }

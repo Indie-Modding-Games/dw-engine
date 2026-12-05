@@ -318,7 +318,7 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
   with `tsf_load_memory`: the latter converts functions of one type to the stream's, and UBSan's `function` check
   flags it on every read (`ci` preset).
 - **Who connects it:** `StoryAdapter` publishes `publishStoryMusic` into the story VM (instead of the silent
-  markers from before) and, on every tick, passes the commands to `GameSession::music()` and `sound()`; a silent session
+  markers from before) and, on every tick, passes the commands to `SessionAudio::music()` and `sound()`; a silent session
   (null port) makes no sound.
 
 ### 6.6 Modes, day and night, battle in detail

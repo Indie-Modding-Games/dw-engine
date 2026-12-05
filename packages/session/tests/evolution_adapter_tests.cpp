@@ -94,7 +94,7 @@ bool autosavedFor(GameSession& session, AutosaveReason reason) {
   session.clock().setSpeed(1.0);
   for (int tick = 0; tick < CoalescingTicks; ++tick) {
     session.tick(1.0);
-    if (const auto autosave = session.takeAutosaved()) {
+    if (const auto autosave = session.autosave().takeAutosaved()) {
       return std::ranges::find(autosave->reasons, reason) != autosave->reasons.end();
     }
   }
@@ -227,7 +227,7 @@ TEST_CASE(
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  const std::int32_t barLimit = session->partnerRules().care.toilet.virusBarLimit;
+  const std::int32_t barLimit = session->rules().partnerRules().care.toilet.virusBarLimit;
   changePartner(*session, [&](PartnerState& state) {
     state.species = "bota";
     state.evolution.hours = BabyHours - 1;
@@ -259,7 +259,7 @@ TEST_CASE("back from the virus form, the rebuilt stats are set and clamped to ea
   REQUIRE(adapter->returnFromVirus(*session));
   const PartnerState& after = session->partner().state();
   CHECK(after.species == "agum");
-  const auto& limits = session->partnerRules().care.limits;
+  const auto& limits = session->rules().partnerRules().care.limits;
   CHECK(after.stats.base[Stat::Hp] == limits.hpMpMax);
   CHECK(after.stats.base[Stat::Mp] == limits.hpMpMax);
   CHECK(after.stats.base[Stat::Offense] == limits.statMax);
@@ -294,7 +294,7 @@ TEST_CASE(
   REQUIRE(evolutions.size() == 1);
   CHECK(evolutions.front().reason == EvolutionReason::Item);
   const std::int32_t gain = std::min(evolutions.front().statChange.offense,
-                                     session->partnerRules().care.limits.statGainMax);
+                                     session->rules().partnerRules().care.limits.statGainMax);
   CHECK(after.stats.base[Stat::Offense] == before.stats.base[Stat::Offense] + gain);
   CHECK(after.weight == evolutions.front().weight);
 }
@@ -360,9 +360,9 @@ namespace {
 // command: each one starts the field's evolution scene and with it the evolving bubble (apps/game:
 // evolution_scene.hpp).
 std::size_t evolvedEvents(GameSession& session) {
-  session.afterSystemCommand();
+  session.care().afterCommand();
   return static_cast<std::size_t>(std::ranges::count(
-      session.takePartnerEvents(), EventKind::Evolved, &dwe::game::partner::PartnerEvent::kind));
+      session.care().takePartnerEvents(), EventKind::Evolved, &dwe::game::partner::PartnerEvent::kind));
 }
 
 } // namespace
@@ -409,13 +409,13 @@ TEST_CASE("the evolution state goes in the save and comes back") {
   EvolutionAdapter* saving = nullptr;
   auto saved = sessionWithEvolution(packs, fixture, saving);
   REQUIRE(saving->useItem(*saved, "giga_hand"));
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("evolution"));
 
   EvolutionAdapter* loading = nullptr;
   auto loaded = sessionWithEvolution(packs, fixture, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading->state().raised == saving->state().raised);
   CHECK(loaded->partner().state().species == "ggdr");
@@ -426,7 +426,7 @@ TEST_CASE("the evolution adapter registers the evolution section's check") {
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  CHECK_FALSE(session->rules().setValue("evolution", "check_hours.baby", "soon").has_value());
+  CHECK_FALSE(session->rules().store().setValue("evolution", "check_hours.baby", "soon").has_value());
 }
 
 TEST_CASE(
@@ -480,12 +480,12 @@ TEST_CASE("a save without the story section raises the forms its evolution secti
   const TableFixture fixture;
   const auto saved = sessionWithStory(packs, fixture);
   REQUIRE(saved.evolution->evolveByScript(*saved.session, "species_b").value_or(false));
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   file->sections.erase(std::string{dwe::session::StorySaveName});
 
   const auto loaded = sessionWithStory(packs, fixture);
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded.story->raised(TableFixture::index("species_b")));
   CHECK(loaded.story->raisedSpecies() == saved.story->raisedSpecies());

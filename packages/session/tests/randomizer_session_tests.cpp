@@ -55,8 +55,8 @@ TEST_CASE("a randomized run keeps its settings and seed through a save and a loa
   run.learnChance = LearnChance::ThreeQuarters;
   run.items = false;
   const auto game = randomizedGame(packs, run);
-  CHECK(game->randomizer().settings() == run);
-  const auto saved = game->saveFile();
+  CHECK(game->rules().randomizer().settings() == run);
+  const auto saved = game->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   CHECK(saved->header.summary.randomizer == runCode(run));
   CHECK(summaryFromSections(*saved).randomizer == runCode(run));
@@ -66,16 +66,16 @@ TEST_CASE("a randomized run keeps its settings and seed through a save and a loa
   auto parsed = dwe::game::save::parseSaveFile(*text);
   REQUIRE_MESSAGE(parsed.has_value(), errorOf(parsed));
   const auto other = randomizedGame(packs, RunSettings{});
-  const auto loaded = other->loadFile(*parsed);
+  const auto loaded = other->saves().loadFile(*parsed);
   REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
-  CHECK(other->randomizer().settings() == run);
+  CHECK(other->rules().randomizer().settings() == run);
 }
 
 TEST_CASE("a game that is no randomized run saves an inactive randomizer and no run code") {
   const TestPacks packs;
   const auto game = randomizedGame(packs, RunSettings{.seed = RunSeed});
-  CHECK_FALSE(game->randomizer().settings().active());
-  const auto saved = game->saveFile();
+  CHECK_FALSE(game->rules().randomizer().settings().active());
+  const auto saved = game->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   CHECK(saved->header.summary.randomizer.empty());
   CHECK(summaryFromSections(*saved).randomizer.empty());
@@ -104,5 +104,5 @@ TEST_CASE("the same seed starts the same partner, a rookie of the partner's own 
   const auto second = randomizedGame(packs, chaos(RunSeed));
   CHECK(first->partner().state().species == second->partner().state().species);
   CHECK(first->partner().state().species == "agum");
-  CHECK(first->roster().size() == 5);
+  CHECK(first->rules().roster().size() == 5);
 }

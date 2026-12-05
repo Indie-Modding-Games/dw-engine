@@ -6,7 +6,7 @@
 
 #include <string_view>
 
-#include "session_state.hpp"
+#include <SessionState.hpp>
 
 // The session's save sections: each wraps one part of the playthrough in a packages/game/save
 // SectionSerializer.

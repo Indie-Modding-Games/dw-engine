@@ -23,7 +23,7 @@ constexpr std::int32_t ChestReach = 2;
 
 core::Result<ApiValue> spawnItem(StoryGameContext& context, std::int64_t item, std::int64_t column,
                                  std::int64_t row) {
-  const auto place = context.game().currentPlace();
+  const auto place = context.game().field().currentPlace();
   if (!place || context.desc.fieldItems == nullptr) {
     core::logDebug("[port:story] spawn_item with no field shown is dropped");
     return ApiValue{};
@@ -41,7 +41,7 @@ core::Result<ApiValue> spawnItem(StoryGameContext& context, std::int64_t item, s
 
 core::Result<ApiValue> spawnChest(StoryGameContext& context,
                                   const std::array<std::int64_t, 6>& operands) {
-  const auto place = context.game().currentPlace();
+  const auto place = context.game().field().currentPlace();
   if (!place || context.desc.fieldItems == nullptr) {
     core::logDebug("[port:story] spawn_chest with no field shown is dropped");
     return ApiValue{};

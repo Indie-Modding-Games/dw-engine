@@ -127,7 +127,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
                            double frameSeconds, float alpha) {
   session::GameSession& session = *parts_.core.game.session;
   // The options that change the rules follow the ruleset through a reload or a tuned value.
-  parts_.rules.ruleOptions.keep(session.rules());
+  parts_.rules.ruleOptions.keep(session.rules().store());
   const assets::DigimonTable* species = parts_.core.species.table();
   // What the script warps' guards read (bag, money, stats, conditions) may change only on these
   // events; the field decides its cells again once after them (apps/docs/reference/field.md), not
@@ -227,7 +227,7 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens() {
 void PlayPresenter::continueGymBatch(bool playerIdle) {
   using game::partner::Condition;
   const game::field::Field& field = parts_.core.scene->field();
-  const auto& conditions = parts_.core.game.session->partnerView().conditions;
+  const auto& conditions = parts_.core.game.session->care().partnerView().conditions;
   parts_.menus.gymScreen.continueBatch(
       {.fieldIdle = playerIdle && !parts_.scenes.fieldToilet.active() &&
                     !parts_.scenes.fieldPoop.active() && !parts_.field.praiseScold.active() &&
@@ -262,12 +262,12 @@ void PlayPresenter::showItemEffects() {
   }
   const assets::DigimonRow* row =
       parts_.core.species.table() != nullptr
-          ? parts_.core.species.table()->find(session.partnerView().species)
+          ? parts_.core.species.table()->find(session.care().partnerView().species)
           : nullptr;
   const glm::vec3 feet = parts_.core.scene->field().partner().position;
   const float size =
       playing::speciesScale(parts_, parts_.core.scene->parts().actors.speciesModels.drawnSpeciesOf(
-                                        session.partnerView().species));
+                                        session.care().partnerView().species));
   const auto sized = [size](std::int32_t length) {
     return static_cast<std::int32_t>(static_cast<float>(length) * size);
   };
@@ -282,7 +282,7 @@ void PlayPresenter::showItemEffects() {
 bool PlayPresenter::followPartnerEvents() {
   session::GameSession& session = *parts_.core.game.session;
   BattleScreen& battle = parts_.scenes.battleScreen;
-  const auto partnerEvents = session.takePartnerEvents();
+  const auto partnerEvents = session.care().takePartnerEvents();
   if (!battle.active()) {
     parts_.scenes.feedScene.cheer(partnerEvents);
   }
@@ -328,7 +328,7 @@ void PlayPresenter::publishHud(bool fieldIdle, const assets::DigimonTable* speci
   // before the scene): bubble.c: addConditionBubble takes the height of the entity's type.
   const EvolutionScene& evolution = parts_.story.evolutionScene;
   const std::string& bubbleSpecies =
-      evolution.active() ? evolution.drawnSpecies() : session.partnerView().species;
+      evolution.active() ? evolution.drawnSpecies() : session.care().partnerView().species;
   parts_.hud.fieldHud.update(
       fieldRunning, fieldRunning || (!playing::paused(parts_) && parts_.menus.gymScreen.active()),
       partnerBubblePlaced(partnerHeld, evolution.active(),
@@ -405,8 +405,8 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
   }
   playing::keepFieldSnapshot(parts_, frameSeconds);
   // Last, after every save this frame could write (the autosave, a command, the save machine).
-  parts_.notices.saveIndicator->noteSkippedAutosaves(session.autosavesSkipped());
-  parts_.notices.saveIndicator->update(session.savesWritten(), frameSeconds);
+  parts_.notices.saveIndicator->noteSkippedAutosaves(session.autosave().autosavesSkipped());
+  parts_.notices.saveIndicator->update(session.saves().savesWritten(), frameSeconds);
   playing::publishEvolutionNotice(parts_, frameSeconds);
 }
 

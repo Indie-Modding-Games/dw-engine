@@ -46,13 +46,13 @@ TEST_CASE("a save whose partner section is version 1 loads, its virus backup wit
   state.virusBackup = {.species = "agum", .stats = {}};
   state.virusBackup.stats[Stat::Offense] = KeptOffense;
   REQUIRE(saved->partner().restore(state).has_value());
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   CHECK(file->sections.at("partner").version == dwe::game::partner::PartnerStateVersion);
   writeAsVersion1(*file);
 
   auto loaded = newGame(packs, nullptr);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state().virusBackup.species.empty());
   CHECK(loaded->partner().state().virusBackup.stats[Stat::Offense] == KeptOffense);
@@ -63,7 +63,7 @@ TEST_CASE(
     "a save whose random section is version 1 loads, the systems' numbers going on from the partner's") {
   const TestPacks packs;
   auto saved = newGame(packs, nullptr);
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   auto found = file->sections.find("random");
   REQUIRE(found != file->sections.end());
@@ -77,7 +77,7 @@ TEST_CASE(
   found->second.version = 1;
 
   auto loaded = newGame(packs, nullptr);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->random().state() == saved->partner().randomState());
 }

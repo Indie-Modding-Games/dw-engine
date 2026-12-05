@@ -66,13 +66,13 @@ core::Result<void> WeatherSeed::addSaveSections(game::save::SaveSections& sectio
 }
 
 core::Result<void> WeatherSeed::startNewGame(GameSession& session) {
-  setSeed(game::weather::weatherSeedOf(session.seed()));
+  setSeed(game::weather::weatherSeedOf(session.rules().seed()));
   return {};
 }
 
 void WeatherSeed::afterLoad(GameSession& session) {
   if (missing_) {
-    setSeed(game::weather::weatherSeedOf(session.seed()));
+    setSeed(game::weather::weatherSeedOf(session.rules().seed()));
   }
 }
 

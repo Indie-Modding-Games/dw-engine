@@ -318,7 +318,7 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
   con `tsf_load_memory`: esta convierte funciones de otro tipo al de las del stream, y la comprobación `function` de
   UBSan lo avisa en cada lectura (preset `ci`).
 - **Quién lo conecta:** `StoryAdapter` publica `publishStoryMusic` en la VM de la historia (en lugar de los
-  marcadores mudos de antes) y, en cada tick, pasa las órdenes a `GameSession::music()` y `sound()`; una sesión muda
+  marcadores mudos de antes) y, en cada tick, pasa las órdenes a `SessionAudio::music()` y `sound()`; una sesión muda
   (puerto nulo) no suena.
 
 ### 6.6 Modos, día y noche, combate en detalle

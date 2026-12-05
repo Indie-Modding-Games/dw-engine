@@ -777,15 +777,15 @@ void StoryAdapter::tick(GameSession& session, const ruleset::ClockAdvance& /*adv
     return;
   }
   randomPort_->bind(session.random());
-  dialogue_->dialogue().bindSound(session.sound());
-  sound_->bind(session.sound());
-  music_->bind(session.music());
+  dialogue_->dialogue().bindSound(session.audio().sound());
+  sound_->bind(session.audio().sound());
+  music_->bind(session.audio().music());
   playUnplayedChange();
   if (runner_) {
     runner_->tick();
   }
   followNpcHolds();
-  session.setScriptRunning(runner_ && runner_->busy());
+  session.field().setScriptRunning(runner_ && runner_->busy());
 }
 
 game::story::RequestOutcome StoryAdapter::request(game::story::SectionRef section,

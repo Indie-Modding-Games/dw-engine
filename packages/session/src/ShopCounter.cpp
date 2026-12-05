@@ -370,7 +370,7 @@ core::Result<std::int32_t> ShopCounter::sell(GameSession& session, assets::ItemH
   }
   auto sold = game::inventory::sell(desc_.inventory->inventory(), items(), item, amount);
   if (sold) {
-    session.afterSystemCommand();
+    session.care().afterCommand();
     core::logDebug("[port:shop] tickItemMenuAmountBox (script_common.c:1457): sold {} x{} for {}",
                    items().at(item).id, amount, *sold);
   }

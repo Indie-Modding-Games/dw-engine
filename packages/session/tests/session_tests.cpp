@@ -3,6 +3,7 @@
 #include <FileSystem.hpp>
 #include <GameClock.hpp>
 #include <GameSession.hpp>
+#include <SessionActivities.hpp>
 #include <PartnerEvents.hpp>
 #include <PartnerState.hpp>
 #include <PartnerView.hpp>
@@ -70,7 +71,7 @@ SaveFile throughText(const SaveFile& file) {
 
 // The text of a session's save sections, with the header of `header`, to compare two playthroughs.
 std::string sectionsText(const GameSession& session, const SaveFile& header) {
-  auto file = session.saveFile();
+  auto file = session.saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   file->header = header.header;
   const auto text = dwe::game::save::writeSaveFile(*file);
@@ -84,7 +85,7 @@ std::vector<Autosave> playUntilSleepy(GameSession& session) {
   const auto ticks = static_cast<std::int64_t>(SecondsPerGameDay / Tick);
   for (std::int64_t step = 0; step < ticks && !session.partner().canSleep(); ++step) {
     session.tick(Tick);
-    if (const std::optional<Autosave> autosave = session.takeAutosaved()) {
+    if (const std::optional<Autosave> autosave = session.autosave().takeAutosaved()) {
       autosaves.push_back(*autosave);
     }
   }
@@ -97,7 +98,7 @@ std::vector<Autosave> play(GameSession& session, double realSeconds) {
   const auto ticks = static_cast<std::int64_t>(realSeconds / Tick);
   for (std::int64_t step = 0; step < ticks; ++step) {
     session.tick(Tick);
-    if (const std::optional<Autosave> autosave = session.takeAutosaved()) {
+    if (const std::optional<Autosave> autosave = session.autosave().takeAutosaved()) {
       autosaves.push_back(*autosave);
     }
   }
@@ -111,7 +112,7 @@ std::optional<Autosave> waitForAutosave(GameSession& session) {
   const auto ticks = static_cast<std::int64_t>(MaxWaitSeconds / Tick);
   for (std::int64_t step = 0; step < ticks; ++step) {
     session.tick(Tick);
-    if (std::optional<Autosave> autosave = session.takeAutosaved()) {
+    if (std::optional<Autosave> autosave = session.autosave().takeAutosaved()) {
       return autosave;
     }
   }
@@ -120,14 +121,14 @@ std::optional<Autosave> waitForAutosave(GameSession& session) {
 
 // Asks for a map change's autosave and ticks until the session writes (or skips) it.
 std::optional<Autosave> autosaveNow(GameSession& session) {
-  session.requestAutosave(AutosaveReason::MapChange);
+  session.autosave().requestAutosave(AutosaveReason::MapChange);
   return waitForAutosave(session);
 }
 
 // The save in a slot of `storage`, as the slot list reads it.
 dwe::game::save::SlotInfo slotIn(const GameSession& session, SlotId slot) {
-  REQUIRE(session.slots() != nullptr);
-  return session.slots()->info(slot);
+  REQUIRE(session.saves().slots() != nullptr);
+  return session.saves().slots()->info(slot);
 }
 
 // Whether `storage` holds any autosave_NN.yaml: the autosave writes the playthrough's own slot.
@@ -170,16 +171,16 @@ TEST_CASE("a new game starts the partner, the tamer and the clock from the new_g
   CHECK(session->playing());
   const PartnerState& partner = session->partner().state();
   // main.c: main starts a new game with the partner of id 3.
-  CHECK(partner.species == session->sessionRules().newGame.partner);
+  CHECK(partner.species == session->rules().sessionRules().newGame.partner);
   CHECK(partner.species == "agum");
-  CHECK(partner.stats.base[Stat::Hp] == session->sessionRules().newGame.stats[Stat::Hp]);
+  CHECK(partner.stats.base[Stat::Hp] == session->rules().sessionRules().newGame.stats[Stat::Hp]);
   CHECK(partner.stats.currentHp == partner.stats.base[Stat::Hp]);
-  CHECK(session->tamer().level == 0);
+  CHECK(session->progress().tamer().level == 0);
   // main_menu.c: initializeDefaultSavegame starts the day at 8:00.
   CHECK(session->clock().time().hour == session->clock().rules().start.hour);
   CHECK(session->clock().elapsedFrames() ==
         dwe::ruleset::GameClock{session->clock().rules()}.elapsedFrames());
-  CHECK_FALSE(session->savedPlace().has_value());
+  CHECK_FALSE(session->field().savedPlace().has_value());
 }
 
 TEST_CASE(
@@ -302,19 +303,19 @@ TEST_CASE(
   REQUIRE(raised->partner().alive());
   CHECK(raised->partner().state().life.age >= RaisedDays);
 
-  const auto saved = raised->saveFile();
+  const auto saved = raised->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   // Another seed: everything the loaded game plays comes from the save.
   MemorySaveStorage otherStorage;
   const auto loaded = newGame(packs, &otherStorage, 99);
   loaded->clock().setSpeed(SixtyGameHoursPerSecond);
-  const auto read = loaded->loadFile(throughText(*saved));
+  const auto read = loaded->saves().loadFile(throughText(*saved));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state() == raised->partner().state());
   CHECK(loaded->partner().randomState() == raised->partner().randomState());
   CHECK(loaded->clock().elapsedFrames() == raised->clock().elapsedFrames());
   CHECK(loaded->clock().pendingFrames() == doctest::Approx(raised->clock().pendingFrames()));
-  CHECK(loaded->tamer() == raised->tamer());
+  CHECK(loaded->progress().tamer() == raised->progress().tamer());
 
   careFor(*raised, ContinuedDays * SecondsPerGameDay);
   careFor(*loaded, ContinuedDays * SecondsPerGameDay);
@@ -329,45 +330,45 @@ TEST_CASE("a game saved to a slot loads from it") {
   const auto session = newGame(packs, &storage);
   // A new game saves to the slot chosen first, as from the title, so its autosaves go there too.
   const SlotId slot{.kind = SlotKind::Manual, .index = 2};
-  REQUIRE(session->save(slot).has_value());
+  REQUIRE(session->saves().save(slot).has_value());
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   careFor(*session, SecondsPerGameDay);
-  const auto saved = session->save(slot);
+  const auto saved = session->saves().save(slot);
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   REQUIRE(storage.read("slot_02.yaml").value().has_value());
 
-  CHECK(session->homeSlot() == slot);
+  CHECK(session->saves().homeSlot() == slot);
 
   const auto loaded = newGame(packs, &storage, 3);
-  CHECK_FALSE(loaded->homeSlot().has_value());
-  const auto read = loaded->load(slot);
+  CHECK_FALSE(loaded->saves().homeSlot().has_value());
+  const auto read = loaded->saves().load(slot);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state() == session->partner().state());
-  CHECK(loaded->homeSlot() == slot);
+  CHECK(loaded->saves().homeSlot() == slot);
   // The playthrough is the same one, which a save in the game checks its slot against.
-  CHECK(loaded->playthroughStarted() == session->playthroughStarted());
-  REQUIRE(loaded->slots() != nullptr);
-  CHECK(loaded->slots()->list().front().state == dwe::game::save::SlotInfo::State::Empty);
-  const auto file = loaded->saveFile();
+  CHECK(loaded->saves().playthroughStarted() == session->saves().playthroughStarted());
+  REQUIRE(loaded->saves().slots() != nullptr);
+  CHECK(loaded->saves().slots()->list().front().state == dwe::game::save::SlotInfo::State::Empty);
+  const auto file = loaded->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   CHECK(file->header.summary.slot == "slot_02");
   CHECK(file->header.summary.species == session->partner().state().species);
   CHECK_FALSE(file->header.summary.species.empty());
-  CHECK_FALSE(loaded->load({.kind = SlotKind::Manual, .index = 5}).has_value());
+  CHECK_FALSE(loaded->saves().load({.kind = SlotKind::Manual, .index = 5}).has_value());
 
   // A second save keeps the first as the backup, which a damaged slot loads from.
-  REQUIRE(session->save(slot).has_value());
+  REQUIRE(session->saves().save(slot).has_value());
   storage.put("slot_02.yaml", "format: dwe-save\n");
   const auto restored = newGame(packs, &storage, 4);
-  CHECK_FALSE(restored->load(slot).has_value());
-  const auto fromBackup = restored->load(slot, true);
+  CHECK_FALSE(restored->saves().load(slot).has_value());
+  const auto fromBackup = restored->saves().load(slot, true);
   REQUIRE_MESSAGE(fromBackup.has_value(), errorOf(fromBackup));
-  CHECK(restored->homeSlot() == slot);
-  CHECK(errorOf(restored->load({.kind = SlotKind::Manual, .index = 1}, true))
+  CHECK(restored->saves().homeSlot() == slot);
+  CHECK(errorOf(restored->saves().load({.kind = SlotKind::Manual, .index = 1}, true))
             .contains("slot_01.yaml.bak"));
 
   const auto unsaved = newGame(packs, nullptr);
-  CHECK_FALSE(unsaved->save(slot).has_value());
+  CHECK_FALSE(unsaved->saves().save(slot).has_value());
 }
 
 TEST_CASE("names in any alphabet come back from a save as they were typed") {
@@ -382,14 +383,14 @@ TEST_CASE("names in any alphabet come back from a save as they were typed") {
   }};
   for (const dwe::session::PlayerNames& typed : names) {
     const auto session = newGame(packs, &storage);
-    session->setNames(typed);
-    const auto saved = session->save(slot);
+    session->progress().setNames(typed);
+    const auto saved = session->saves().save(slot);
     REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
     const auto loaded = newGame(packs, &storage, 5);
-    const auto read = loaded->load(slot);
+    const auto read = loaded->saves().load(slot);
     REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-    CHECK(loaded->names().tamer == typed.tamer);
-    CHECK(loaded->names().partner == typed.partner);
+    CHECK(loaded->progress().names().tamer == typed.tamer);
+    CHECK(loaded->progress().names().partner == typed.partner);
   }
 }
 
@@ -402,9 +403,9 @@ TEST_CASE("the partner going to sleep autosaves") {
   REQUIRE(session->partner().canSleep());
   CHECK_FALSE(savedFor(before, AutosaveReason::PartnerSleep));
 
-  const auto slept = session->sleep({});
+  const auto slept = session->activities().sleep({});
   REQUIRE_MESSAGE(slept.has_value(), errorOf(slept));
-  CHECK(has(session->takePartnerEvents(), EventKind::Slept));
+  CHECK(has(session->care().takePartnerEvents(), EventKind::Slept));
   // The autosave waits out the coalescing window, so that the new day the sleep brings joins it.
   const std::optional<Autosave> autosave = waitForAutosave(*session);
   if (!autosave) {
@@ -415,12 +416,12 @@ TEST_CASE("the partner going to sleep autosaves") {
   // A new game with no slot yet autosaves to the first empty one, which becomes its slot.
   const SlotId first{.kind = SlotKind::Manual, .index = 1};
   CHECK(autosave->slot == first);
-  CHECK(session->homeSlot() == first);
+  CHECK(session->saves().homeSlot() == first);
   CHECK_FALSE(anyOldAutosave(storage));
 
   // The autosave is a save like any other.
   const auto loaded = newGame(packs, &storage, 5);
-  const auto read = loaded->load(first);
+  const auto read = loaded->saves().load(first);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state() == session->partner().state());
 }
@@ -429,19 +430,19 @@ TEST_CASE("an autosave writes the slot the game was loaded from, keeping a backu
   const TestPacks packs;
   MemorySaveStorage storage;
   const SlotId second{.kind = SlotKind::Manual, .index = 2};
-  REQUIRE(newGame(packs, &storage)->save(second).has_value());
+  REQUIRE(newGame(packs, &storage)->saves().save(second).has_value());
 
   const auto loaded = newGame(packs, &storage, 5);
-  REQUIRE(loaded->load(second).has_value());
+  REQUIRE(loaded->saves().load(second).has_value());
   const std::optional<Autosave> autosave = autosaveNow(*loaded);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == second);
-  CHECK(loaded->homeSlot() == second);
-  const auto written = loaded->slots()->load(second);
+  CHECK(loaded->saves().homeSlot() == second);
+  const auto written = loaded->saves().slots()->load(second);
   REQUIRE_MESSAGE(written.has_value(), errorOf(written));
   CHECK(written->header.autosaveReasons == std::vector<std::string>{"map_change"});
   // The save it replaced stays as the slot's backup, as for any save.
-  const auto backup = loaded->slots()->loadBackup(second);
+  const auto backup = loaded->saves().slots()->loadBackup(second);
   REQUIRE_MESSAGE(backup.has_value(), errorOf(backup));
   CHECK(backup->header.autosaveReasons.empty());
   CHECK(slotIn(*loaded, {.kind = SlotKind::Manual, .index = 1}).state ==
@@ -455,13 +456,13 @@ TEST_CASE("a save by hand to another slot moves the next autosave there") {
   const SlotId second{.kind = SlotKind::Manual, .index = 2};
   const SlotId third{.kind = SlotKind::Manual, .index = 3};
   const auto session = newGame(packs, &storage);
-  REQUIRE(session->save(second).has_value());
-  REQUIRE(session->save(third).has_value());
+  REQUIRE(session->saves().save(second).has_value());
+  REQUIRE(session->saves().save(third).has_value());
   const std::string inSecond = storage.read("slot_02.yaml").value().value_or("");
   const std::optional<Autosave> autosave = autosaveNow(*session);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == third);
-  CHECK(session->slots()->load(third).value().header.autosaveReasons ==
+  CHECK(session->saves().slots()->load(third).value().header.autosaveReasons ==
         std::vector<std::string>{"map_change"});
   CHECK(storage.read("slot_02.yaml").value().value_or("") == inSecond);
 }
@@ -471,7 +472,7 @@ TEST_CASE("an autosave never writes over another game's slot") {
   MemorySaveStorage storage;
   const auto session = newGame(packs, &storage);
   // Another playthrough in slot 1, started at another time.
-  SaveFile other = session->saveFile().value();
+  SaveFile other = session->saves().saveFile().value();
   other.header.created += std::chrono::hours{1};
   other.header.label = "other";
   storage.put("slot_01.yaml", dwe::game::save::writeSaveFile(other).value());
@@ -480,7 +481,7 @@ TEST_CASE("an autosave never writes over another game's slot") {
   std::optional<Autosave> autosave = autosaveNow(*session);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == SlotId{.kind = SlotKind::Manual, .index = 2});
-  CHECK(session->slots()->load({.kind = SlotKind::Manual, .index = 1}).value().header.label ==
+  CHECK(session->saves().slots()->load({.kind = SlotKind::Manual, .index = 1}).value().header.label ==
         "other");
 
   // The playthrough's slot taken by another game since: the autosave moves to an empty slot.
@@ -488,20 +489,20 @@ TEST_CASE("an autosave never writes over another game's slot") {
   autosave = autosaveNow(*session);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == SlotId{.kind = SlotKind::Manual, .index = 3});
-  CHECK(session->homeSlot() == SlotId{.kind = SlotKind::Manual, .index = 3});
+  CHECK(session->saves().homeSlot() == SlotId{.kind = SlotKind::Manual, .index = 3});
 
   // Every slot holds another game: the autosave is skipped, and says so, until the player saves.
   for (std::int32_t index = 1; index <= 15; ++index) {
     storage.put(dwe::game::save::slotFileName({.kind = SlotKind::Manual, .index = index}),
                 dwe::game::save::writeSaveFile(other).value());
   }
-  const std::uint64_t saves = session->savesWritten();
+  const std::uint64_t saves = session->saves().savesWritten();
   autosave = autosaveNow(*session);
   REQUIRE(autosave.has_value());
   CHECK_FALSE(autosave->slot.has_value());
   CHECK(autosave->reasons == std::vector<AutosaveReason>{AutosaveReason::MapChange});
-  CHECK(session->autosavesSkipped() == 1);
-  CHECK(session->savesWritten() == saves);
+  CHECK(session->autosave().autosavesSkipped() == 1);
+  CHECK(session->saves().savesWritten() == saves);
   CHECK_FALSE(anyOldAutosave(storage));
 }
 
@@ -509,17 +510,17 @@ TEST_CASE("the autosave option off writes nothing; saves by hand are unchanged")
   const TestPacks packs;
   MemorySaveStorage storage;
   const auto session = newGame(packs, &storage);
-  CHECK(session->autosaveEnabled());
-  session->setAutosaveEnabled(false);
-  CHECK_FALSE(session->autosaveEnabled());
+  CHECK(session->autosave().autosaveEnabled());
+  session->autosave().setAutosaveEnabled(false);
+  CHECK_FALSE(session->autosave().autosaveEnabled());
   CHECK_FALSE(autosaveNow(*session).has_value());
-  CHECK(session->savesWritten() == 0);
+  CHECK(session->saves().savesWritten() == 0);
   CHECK(slotIn(*session, {.kind = SlotKind::Manual, .index = 1}).state ==
         dwe::game::save::SlotInfo::State::Empty);
-  REQUIRE(session->save({.kind = SlotKind::Manual, .index = 4}).has_value());
-  CHECK(session->savesWritten() == 1);
+  REQUIRE(session->saves().save({.kind = SlotKind::Manual, .index = 4}).has_value());
+  CHECK(session->saves().savesWritten() == 1);
 
-  session->setAutosaveEnabled(true);
+  session->autosave().setAutosaveEnabled(true);
   const std::optional<Autosave> autosave = autosaveNow(*session);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == SlotId{.kind = SlotKind::Manual, .index = 4});
@@ -530,33 +531,33 @@ TEST_CASE("an old autosave still loads and goes on saving to its playthrough's s
   MemorySaveStorage storage;
   const auto session = newGame(packs, &storage);
   const SlotId third{.kind = SlotKind::Manual, .index = 3};
-  REQUIRE(session->save(third).has_value());
+  REQUIRE(session->saves().save(third).has_value());
   // An autosave file of an older game, which named its playthrough's slot.
   storage.put("autosave_02.yaml", storage.read("slot_03.yaml").value().value_or(""));
   const SlotId old{.kind = SlotKind::Autosave, .index = 2};
 
   const auto loaded = newGame(packs, &storage, 5);
-  REQUIRE(loaded->load(old).has_value());
-  CHECK(loaded->homeSlot() == third);
+  REQUIRE(loaded->saves().load(old).has_value());
+  CHECK(loaded->saves().homeSlot() == third);
   const std::optional<Autosave> autosave = autosaveNow(*loaded);
   REQUIRE(autosave.has_value());
   CHECK(autosave->slot == third);
   // The old autosave is never written again.
-  CHECK_FALSE(loaded->save(old).has_value());
+  CHECK_FALSE(loaded->saves().save(old).has_value());
   CHECK(storage.read("autosave_02.yaml.bak").value() == std::nullopt);
 
   // A new game has no slot until it is saved or autosaved; a failed save does not move it.
   const auto fresh = newGame(packs, &storage, 7);
-  CHECK_FALSE(fresh->homeSlot().has_value());
-  CHECK(fresh->saveFile().value().header.summary.slot.empty());
-  CHECK_FALSE(fresh->save({.kind = SlotKind::Manual, .index = 99}).has_value());
-  CHECK_FALSE(fresh->homeSlot().has_value());
+  CHECK_FALSE(fresh->saves().homeSlot().has_value());
+  CHECK(fresh->saves().saveFile().value().header.summary.slot.empty());
+  CHECK_FALSE(fresh->saves().save({.kind = SlotKind::Manual, .index = 99}).has_value());
+  CHECK_FALSE(fresh->saves().homeSlot().has_value());
 }
 
 TEST_CASE("a save from before the summary gets one from its sections") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  SaveFile file = session->saveFile().value();
+  SaveFile file = session->saves().saveFile().value();
   file.header.summary = {};
   dwe::core::YamlNode field = dwe::core::YamlNode::mapping();
   field.set("map", dwe::core::YamlNode::scalar("base:map_01"));
@@ -584,7 +585,7 @@ TEST_CASE("a finished game saves where it continues and loads finished until a s
   // player's position; writeSavegame and loadSavegame keep MAIN_STATE; openSaveMachine sets 1.
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  SaveFile placed = session->saveFile().value();
+  SaveFile placed = session->saves().saveFile().value();
   dwe::core::YamlNode field = dwe::core::YamlNode::mapping();
   field.set("map", dwe::core::YamlNode::scalar("tend"));
   dwe::core::YamlNode position = dwe::core::YamlNode::sequence();
@@ -594,36 +595,36 @@ TEST_CASE("a finished game saves where it continues and loads finished until a s
   field.set("position", position);
   field.set("yaw", dwe::core::YamlNode::scalar("0.5"));
   placed.sections.at("field").state = field;
-  REQUIRE(session->loadFile(throughText(placed)));
-  CHECK_FALSE(session->gameCleared());
+  REQUIRE(session->saves().loadFile(throughText(placed)));
+  CHECK_FALSE(session->progress().gameCleared());
 
-  session->markGameCleared("fila");
-  const SaveFile finished = throughText(session->saveFile().value());
+  session->progress().markGameCleared("fila");
+  const SaveFile finished = throughText(session->saves().saveFile().value());
   CHECK(finished.header.summary.map == "fila");
   const auto loaded = newGame(packs, nullptr, 99);
-  REQUIRE(loaded->loadFile(finished));
-  CHECK(loaded->gameCleared());
-  REQUIRE(loaded->savedPlace().has_value());
-  CHECK(loaded->savedPlace()->map == "fila");
-  CHECK(loaded->savedPlace()->spawn.position.z == doctest::Approx(3.0F));
-  CHECK(loaded->savedPlace()->spawn.yaw == doctest::Approx(0.5F));
+  REQUIRE(loaded->saves().loadFile(finished));
+  CHECK(loaded->progress().gameCleared());
+  REQUIRE(loaded->field().savedPlace().has_value());
+  CHECK(loaded->field().savedPlace()->map == "fila");
+  CHECK(loaded->field().savedPlace()->spawn.position.z == doctest::Approx(3.0F));
+  CHECK(loaded->field().savedPlace()->spawn.yaw == doctest::Approx(0.5F));
 
   // A finished game saved again stays finished; once the story plays on it saves as one.
-  REQUIRE(loaded->loadFile(throughText(loaded->saveFile().value())));
-  CHECK(loaded->gameCleared());
-  loaded->resumeStory();
-  REQUIRE(loaded->loadFile(throughText(loaded->saveFile().value())));
-  CHECK_FALSE(loaded->gameCleared());
+  REQUIRE(loaded->saves().loadFile(throughText(loaded->saves().saveFile().value())));
+  CHECK(loaded->progress().gameCleared());
+  loaded->progress().resumeStory();
+  REQUIRE(loaded->saves().loadFile(throughText(loaded->saves().saveFile().value())));
+  CHECK_FALSE(loaded->progress().gameCleared());
   // A new game is never finished, and a game saved off the field keeps the mark.
-  session->markGameCleared(std::nullopt);
+  session->progress().markGameCleared(std::nullopt);
   REQUIRE(session->startNewGame());
-  CHECK_FALSE(session->gameCleared());
-  session->markGameCleared(std::nullopt);
-  SaveFile placeless = session->saveFile().value();
+  CHECK_FALSE(session->progress().gameCleared());
+  session->progress().markGameCleared(std::nullopt);
+  SaveFile placeless = session->saves().saveFile().value();
   CHECK(placeless.sections.at("field").state.find("map") == nullptr);
-  REQUIRE(loaded->loadFile(throughText(placeless)));
-  CHECK(loaded->gameCleared());
-  CHECK_FALSE(loaded->savedPlace().has_value());
+  REQUIRE(loaded->saves().loadFile(throughText(placeless)));
+  CHECK(loaded->progress().gameCleared());
+  CHECK_FALSE(loaded->field().savedPlace().has_value());
 }
 
 TEST_CASE("a game saved on the field loads with the player's and the partner's places") {
@@ -631,7 +632,7 @@ TEST_CASE("a game saved on the field loads with the player's and the partner's p
   // initializeLoadedMap put both back.
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  SaveFile placed = session->saveFile().value();
+  SaveFile placed = session->saves().saveFile().value();
   const auto axes = [](const char* x, const char* y, const char* z) {
     dwe::core::YamlNode position = dwe::core::YamlNode::sequence();
     for (const char* axis : {x, y, z}) {
@@ -653,12 +654,12 @@ TEST_CASE("a game saved on the field loads with the player's and the partner's p
   }
   field.set("gone_npcs", gone);
   placed.sections.at("field").state = field;
-  REQUIRE(session->loadFile(throughText(placed)));
+  REQUIRE(session->saves().loadFile(throughText(placed)));
 
   // Saved again, both places come back as they were.
   const auto loaded = newGame(packs, nullptr, 11);
-  REQUIRE(loaded->loadFile(throughText(session->saveFile().value())));
-  const auto& place = loaded->savedPlace();
+  REQUIRE(loaded->saves().loadFile(throughText(session->saves().saveFile().value())));
+  const auto& place = loaded->field().savedPlace();
   REQUIRE(place.has_value());
   CHECK(place->map == "room08");
   CHECK(place->spawn.position.x == doctest::Approx(-300.0F));
@@ -673,11 +674,11 @@ TEST_CASE("a game saved on the field loads with the player's and the partner's p
   // A save from before the partner's place was kept loads without one: the field puts the partner
   // next to the player.
   placed.sections.at("field").state = playerOnly;
-  REQUIRE(loaded->loadFile(throughText(placed)));
-  REQUIRE(loaded->savedPlace().has_value());
-  CHECK_FALSE(loaded->savedPlace()->partner.has_value());
-  CHECK(loaded->savedPlace()->goneNpcs.empty());
-  const SaveFile resaved = loaded->saveFile().value();
+  REQUIRE(loaded->saves().loadFile(throughText(placed)));
+  REQUIRE(loaded->field().savedPlace().has_value());
+  CHECK_FALSE(loaded->field().savedPlace()->partner.has_value());
+  CHECK(loaded->field().savedPlace()->goneNpcs.empty());
+  const SaveFile resaved = loaded->saves().saveFile().value();
   CHECK(resaved.sections.at("field").state.find("partner_position") == nullptr);
   CHECK(resaved.sections.at("field").state.find("gone_npcs") == nullptr);
 }
@@ -692,7 +693,7 @@ TEST_CASE("a new day autosaves only when the ruleset says so") {
 
   MemorySaveStorage offStorage;
   const auto off = newGame(packs, &offStorage);
-  REQUIRE(off->rules().setValue("save", "autosave.on_new_day", "false").has_value());
+  REQUIRE(off->rules().store().setValue("save", "autosave.on_new_day", "false").has_value());
   off->clock().setSpeed(SixtyGameHoursPerSecond);
   CHECK_FALSE(savedFor(play(*off, SecondsPerGameDay), AutosaveReason::NewDay));
 }
@@ -700,13 +701,13 @@ TEST_CASE("a new day autosaves only when the ruleset says so") {
 TEST_CASE("a tuned value reaches the running session") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  CHECK(session->sessionRules().tamer.levelMax == 10);
-  REQUIRE(session->rules().setValue("tamer", "level_max", "5").has_value());
+  CHECK(session->rules().sessionRules().tamer.levelMax == 10);
+  REQUIRE(session->rules().store().setValue("tamer", "level_max", "5").has_value());
   session->tick(Tick);
-  CHECK(session->sessionRules().tamer.levelMax == 5);
+  CHECK(session->rules().sessionRules().tamer.levelMax == 5);
   // A value the session cannot use is refused and nothing changes.
-  CHECK_FALSE(session->rules().setValue("tamer", "level_max", "-1").has_value());
-  CHECK(session->sessionRules().tamer.levelMax == 5);
+  CHECK_FALSE(session->rules().store().setValue("tamer", "level_max", "-1").has_value());
+  CHECK(session->rules().sessionRules().tamer.levelMax == 5);
 }
 
 TEST_CASE("a partner that dies is reborn as a baby") {
@@ -717,7 +718,7 @@ TEST_CASE("a partner that dies is reborn as a baby") {
   std::vector<PartnerEvent> events;
   for (std::int32_t step = 0; step < 120 && !has(events, EventKind::Reborn); ++step) {
     session->tick(Tick);
-    const std::vector<PartnerEvent> tickEvents = session->takePartnerEvents();
+    const std::vector<PartnerEvent> tickEvents = session->care().takePartnerEvents();
     events.insert(events.end(), tickEvents.begin(), tickEvents.end());
   }
   CHECK(has(events, EventKind::Died));
@@ -732,7 +733,7 @@ TEST_CASE("the partner's events wait for the game to take them, whatever the tic
   // any of them (a sickness, a death) reaches its notice or its scene.
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  session->setRebirthByStory(true);
+  session->care().setRebirthByStory(true);
   makePartnerDie(*session);
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   for (std::int32_t step = 0; step < 120 && session->partner().alive(); ++step) {
@@ -741,28 +742,28 @@ TEST_CASE("the partner's events wait for the game to take them, whatever the tic
   REQUIRE_FALSE(session->partner().alive());
   session->tick(Tick);
   session->tick(Tick);
-  const std::vector<PartnerEvent> events = session->takePartnerEvents();
+  const std::vector<PartnerEvent> events = session->care().takePartnerEvents();
   CHECK(has(events, EventKind::Died));
-  CHECK(session->takePartnerEvents().empty());
+  CHECK(session->care().takePartnerEvents().empty());
 }
 
 TEST_CASE("a partner whose death the story plays waits for the story's rebirth and its egg") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  session->setRebirthByStory(true);
+  session->care().setRebirthByStory(true);
   makePartnerDie(*session);
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   std::vector<PartnerEvent> events;
   for (std::int32_t step = 0; step < 120 && !has(events, EventKind::Died); ++step) {
     session->tick(Tick);
-    const std::vector<PartnerEvent> tickEvents = session->takePartnerEvents();
+    const std::vector<PartnerEvent> tickEvents = session->care().takePartnerEvents();
     events.insert(events.end(), tickEvents.begin(), tickEvents.end());
   }
   REQUIRE(has(events, EventKind::Died));
   session->tick(Tick);
   CHECK_FALSE(session->partner().alive());
   constexpr std::size_t LastEgg = 3;
-  session->rebirthPartner(LastEgg);
+  session->care().rebirthPartner(LastEgg);
   CHECK(session->partner().alive());
   CHECK(session->partner().state().species == "yura");
 }
@@ -771,26 +772,26 @@ TEST_CASE("the player counts the first partner raised and one more for each part
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
   // main_menu.c: initializeDefaultSavegame sets raisedCount to 1.
-  CHECK(session->tamer().raised == 1);
-  session->setRebirthByStory(true);
+  CHECK(session->progress().tamer().raised == 1);
+  session->care().setRebirthByStory(true);
   makePartnerDie(*session);
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   for (std::int32_t step = 0; step < 120 && session->partner().alive(); ++step) {
     session->tick(Tick);
-    (void)session->takePartnerEvents();
+    (void)session->care().takePartnerEvents();
   }
   REQUIRE_FALSE(session->partner().alive());
-  session->rebirthPartner(0);
+  session->care().rebirthPartner(0);
   REQUIRE(session->partner().alive());
   // partner_impl.c: initializeReincarnatedPartner adds one.
-  CHECK(session->tamer().raised == 2);
+  CHECK(session->progress().tamer().raised == 2);
 
-  const auto saved = session->saveFile();
+  const auto saved = session->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   const auto loaded = newGame(packs, nullptr, 99);
-  const auto read = loaded->loadFile(throughText(*saved));
+  const auto read = loaded->saves().loadFile(throughText(*saved));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loaded->tamer().raised == 2);
+  CHECK(loaded->progress().tamer().raised == 2);
 }
 
 TEST_CASE("a partner reborn after dying autosaves") {
@@ -808,16 +809,16 @@ TEST_CASE("the partner view shows the partner's state within the care limits") {
   const auto session = newGame(packs, nullptr);
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   careFor(*session, SecondsPerGameDay / 2.0);
-  const dwe::session::PartnerView view = session->partnerView();
+  const dwe::session::PartnerView view = session->care().partnerView();
   const PartnerState& state = session->partner().state();
   CHECK(view.species == state.species);
   CHECK(view.alive);
   CHECK(view.happiness.value == state.mood.happiness);
-  CHECK(view.happiness.min == session->partnerRules().care.limits.happinessMin);
+  CHECK(view.happiness.min == session->rules().partnerRules().care.limits.happinessMin);
   CHECK(view.happiness.fill() >= 0.0F);
   CHECK(view.happiness.fill() <= 1.0F);
   CHECK(view.energy.max > 0);
-  CHECK(view.virusBar.max == session->partnerRules().care.toilet.virusBarLimit);
+  CHECK(view.virusBar.max == session->rules().partnerRules().care.toilet.virusBarLimit);
 }
 
 TEST_CASE(
@@ -826,7 +827,7 @@ TEST_CASE(
   const auto session = newGame(packs, nullptr);
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   careFor(*session, SecondsPerGameDay / 2.0);
-  const dwe::session::PartnerView view = session->partnerView();
+  const dwe::session::PartnerView view = session->care().partnerView();
   const PartnerState& state = session->partner().state();
   // Half a day of care moves the counters, so the view cannot be passing the defaults.
   CHECK(state.evolution.hours > 0);
@@ -863,16 +864,16 @@ TEST_CASE(
   // field's game time; PLAYTIME_HOURS stops at 999 with the minutes held at 59.
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  CHECK(session->playSeconds() == doctest::Approx(0.0));
+  CHECK(session->progress().playSeconds() == doctest::Approx(0.0));
   session->tick(Tick);
-  CHECK(session->playSeconds() == doctest::Approx(0.0));
+  CHECK(session->progress().playSeconds() == doctest::Approx(0.0));
   constexpr double Minute = 60.0;
-  session->countPlayTime(Minute);
-  CHECK(session->playSeconds() == doctest::Approx(Minute));
+  session->progress().countPlayTime(Minute);
+  CHECK(session->progress().playSeconds() == doctest::Approx(Minute));
   constexpr double Hour = 3600.0;
   constexpr double ThousandHours = 1000.0 * Hour;
-  session->countPlayTime(ThousandHours);
-  const auto shown = static_cast<std::int64_t>(session->playSeconds());
+  session->progress().countPlayTime(ThousandHours);
+  const auto shown = static_cast<std::int64_t>(session->progress().playSeconds());
   CHECK(shown / static_cast<std::int64_t>(Hour) == 999);
   CHECK(shown % static_cast<std::int64_t>(Hour) / static_cast<std::int64_t>(Minute) == 59);
 }
@@ -894,24 +895,24 @@ TEST_CASE(
   REQUIRE_MESSAGE(created.has_value(), errorOf(created));
   GameSession& session = **created;
   REQUIRE(session.startNewGame());
-  CHECK(session.mode() == "arena");
-  CHECK(session.saveFile().value().header.summary.mode == "arena");
+  CHECK(session.rules().mode() == "arena");
+  CHECK(session.saves().saveFile().value().header.summary.mode == "arena");
 
-  SaveFile file = throughText(session.saveFile().value());
+  SaveFile file = throughText(session.saves().saveFile().value());
   REQUIRE(file.sections.contains("mode"));
   const auto loaded = newGame(packs, nullptr, 99);
-  CHECK(loaded->mode() == "folder");
-  REQUIRE(loaded->loadFile(file));
-  CHECK(loaded->mode() == "arena");
+  CHECK(loaded->rules().mode() == "folder");
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().mode() == "arena");
 
   file.sections.at("mode").state.set("id", dwe::core::YamlNode::scalar("original"));
-  REQUIRE(loaded->loadFile(file));
-  CHECK(loaded->mode() == "folder");
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().mode() == "folder");
   CHECK(summaryFromSections(file).mode == "folder");
 
   file.sections.erase("mode");
-  REQUIRE(loaded->loadFile(file));
-  CHECK(loaded->mode() == "folder");
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().mode() == "folder");
 }
 
 TEST_CASE("a game saves its battle system with the mode; a save without one plays Classic") {
@@ -930,21 +931,21 @@ TEST_CASE("a game saves its battle system with the mode; a save without one play
   REQUIRE_MESSAGE(created.has_value(), errorOf(created));
   GameSession& session = **created;
   REQUIRE(session.startNewGame());
-  CHECK(session.battleSystem() == "folder");
+  CHECK(session.rules().battleSystem() == "folder");
 
-  SaveFile file = throughText(session.saveFile().value());
+  SaveFile file = throughText(session.saves().saveFile().value());
   const auto loaded = newGame(packs, nullptr, 99);
-  CHECK(loaded->battleSystem() == "classic");
-  REQUIRE(loaded->loadFile(file));
-  CHECK(loaded->battleSystem() == "folder");
-  REQUIRE(loaded->setBattleSystem("classic"));
-  CHECK(loaded->battleSystem() == "classic");
-  CHECK_FALSE(loaded->setBattleSystem("turns"));
+  CHECK(loaded->rules().battleSystem() == "classic");
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().battleSystem() == "folder");
+  REQUIRE(loaded->rules().setBattleSystem("classic"));
+  CHECK(loaded->rules().battleSystem() == "classic");
+  CHECK_FALSE(loaded->rules().setBattleSystem("turns"));
 
   file.sections.at("mode").state.set("battle", dwe::core::YamlNode::scalar("turns"));
-  CHECK_FALSE(loaded->loadFile(file));
+  CHECK_FALSE(loaded->saves().loadFile(file));
   file.sections.at("mode").state = dwe::core::YamlNode::mapping();
   file.sections.at("mode").state.set("id", dwe::core::YamlNode::scalar("folder"));
-  REQUIRE(loaded->loadFile(file));
-  CHECK(loaded->battleSystem() == "classic");
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().battleSystem() == "classic");
 }

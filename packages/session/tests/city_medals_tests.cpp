@@ -99,7 +99,7 @@ TEST_CASE("a save of the player's rebuilds the prosperity from the recruit trigg
   set(*story, 200 + 11);
   REQUIRE(story->state().setVariable(3, 0xff).has_value());
   set(*story, 38);
-  const auto saved = session->save(SlotId{.kind = SlotKind::Manual, .index = 1});
+  const auto saved = session->saves().save(SlotId{.kind = SlotKind::Manual, .index = 1});
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   // The champion adds 4 - 2, Numemon 1.
   CHECK(prosperity(*story) == 3);
@@ -112,11 +112,11 @@ TEST_CASE("a load rebuilds the prosperity, whatever the save held") {
   const auto saved = progressSession(packs);
   set(*saved.story, 200 + 5);
   REQUIRE(saved.story->state().setVariable(1, 40).has_value());
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
 
   const auto loaded = progressSession(packs);
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(prosperity(*loaded.story) == 2);
 }
@@ -170,15 +170,15 @@ TEST_CASE("the field's medal check gives a medal once and leaves its notice due"
 TEST_CASE("a tamer level change is announced only when it stays within the limits") {
   const TestPacks packs{{"data/digimon.yaml", digimonTable}};
   const auto [session, story, city, medals] = progressSession(packs);
-  CHECK_FALSE(session->tamerLevelAward().has_value());
-  session->addTamerLevel(100, 1);
-  CHECK(session->tamerLevelAward() == TamerLevelChange::Up);
-  session->clearTamerLevelAward();
-  session->addTamerLevel(100, -1);
-  CHECK(session->tamerLevelAward() == TamerLevelChange::Down);
-  session->clearTamerLevelAward();
+  CHECK_FALSE(session->progress().tamerLevelAward().has_value());
+  session->progress().addTamerLevel(100, 1);
+  CHECK(session->progress().tamerLevelAward() == TamerLevelChange::Up);
+  session->progress().clearTamerLevelAward();
+  session->progress().addTamerLevel(100, -1);
+  CHECK(session->progress().tamerLevelAward() == TamerLevelChange::Down);
+  session->progress().clearTamerLevelAward();
   // tamer.c: addTamerLevel: below the limit the level stays and nothing is announced.
-  session->addTamerLevel(100, -1);
-  CHECK(session->tamer().level == 0);
-  CHECK_FALSE(session->tamerLevelAward().has_value());
+  session->progress().addTamerLevel(100, -1);
+  CHECK(session->progress().tamer().level == 0);
+  CHECK_FALSE(session->progress().tamerLevelAward().has_value());
 }

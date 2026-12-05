@@ -26,7 +26,7 @@ before the option router (`PlaySession::refusesFixedOption`). The player's setti
 The field draws the partner with the model of its species: `digimon/<species>/model` of the base pack, with the
 animations of `models/partner` of the `game` pack, which have the same ids on all partners
 ([models](../../architecture/models.md)). At the start, a loaded game draws it with the saved species; after that,
-the game takes the partner's events every frame (`GameSession::takePartnerEvents`). The
+the game takes the partner's events every frame (`SessionCare::takePartnerEvents`). The
 [evolution scene](#the-evolution-scene) and the one for [death and rebirth](#death-and-rebirth) keep their own and
 `showPartnerEvents` (`partner_events.cpp`) looks at the rest: `Evolved` (an evolution, the virus form or its return) and
 `Reborn` load the model of the new species (`SpeciesModels::showPartnerSpecies`) and `GotSick` appears in the
@@ -426,8 +426,8 @@ A poop on the field has its own scene (`partner.c: tickWildPoop`, state 7), with
 looks at the partner, which runs toward them up to its running distance (`Field::runPartnerUp`), squats (`squat_clip`),
 leaves the pile in front of them and does `after_clip`; then the player is free. The scene starts when the partner
 has a poop waiting (`Partner::wildPoopDue`); the pile and its effects (care error, mood, weight) arrive when it is
-left (`GameSession::leaveWildPile`, `handleWildPoop`), and the possible drop in tamer level at the end
-(`GameSession::finishWildPoop`, substate 3), as in the original. Without `poop_piles.wild` everything arrives at once. The poop
+left (`SessionCare::leaveWildPile`, `handleWildPoop`), and the possible drop in tamer level at the end
+(`SessionCare::finishWildPoop`, substate 3), as in the original. Without `poop_piles.wild` everything arrives at once. The poop
 of a night's sleep comes out without a scene (`handleSleeping`). With `poop_piles.eat`, a partner that eats poops (`care.toilet.poop_eaters`) looks, with the
 field free, for a pile on the map with the player less than `small_reach` from its center in x and z (`large_reach` from
 size `large_from`; `tickPoopDetection`), walks to it, does `eat_clip` and eats it (`handleEatingPoop`). Both
@@ -524,7 +524,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   form's and the one after the change the new form's. dwe evolves the partner in the session before the scene, and
   slots 3 and 4 followed it at once: the burst cry (sound 0x32) played from Greymon's vlall (`sound/vlall/002`
   instead of `001`). Now the scene keeps the old form's banks in slots 3 and 4 from its start
-  (`GameSession::keepPartnerSounds`, `SessionSound::keepPartnerBank`), gives slot 4 back to the partner at
+  (`SessionAudio::keepPartnerSounds`, `SessionSound::keepPartnerBank`), gives slot 4 back to the partner at
   `getEvoSequenceState` (the start of `Glowing`) and slot 3 when it draws the new form (`drawNewForm`, 0x11C), and
   lets both go at its end or on skipping. Every way to evolve (natural, Numemon and Sukamon, item, virus, the
   script's return, the console) goes through state 13 and this scene; death and rebirth (`dooa.c`) load the new
@@ -873,7 +873,7 @@ Assumptions:
 partner in one of the 39 slots (`session::BattleRegistry`), "Do you want to save?", the notice without a slot (it closes
 by itself at the original's 0x79 frames) and the one for below Rookie. It saves with `GameSaves`, as when sleeping, and undoes the
 registration if the save is not written. If it opens while a care scene holds the player
-(`GameSession::savesWait`), the opening waits and the machine appears when the scene ends (a dwe safety rule,
+(`SessionSaves::savesWait`), the opening waits and the machine appears when the scene ends (a dwe safety rule,
 [session](session.md#parity-with-the-original)). The `ui/save_machine` document draws the original's boxes where the original
 draws them; the cursor stops at the ends and only sounds when it moves. Detail in
 [save-and-load.md, 3.7](../../architecture/save-and-load.md#37-save-machine-and-end-of-the-game).
@@ -1034,7 +1034,7 @@ the partner's events (`noteSickness`); if on the same frame there is a medal or 
 original, where the medal's text overwrites the sickness's. Measured in the original (DuckStation, flag 0x40
 set by hand with 11 hours of injury): "AAis Sick!" on the box's first line; in dwe "CODEX is Sick!". A difference
 on purpose: the original glues the name to the phrase without a space; dwe puts one. The partner's events (getting sick,
-dying, evolving) wait in the session until the game picks them up (`GameSession::takePartnerEvents`): before, they were
+dying, evolving) wait in the session until the game picks them up (`SessionCare::takePartnerEvents`): before, they were
 deleted at the start of each tick and lost on frames that run more than one tick.
 
 ## Free exploration
@@ -1193,13 +1193,13 @@ next to "Saving" (key `save.saving`) in the bottom right corner. The `save_notic
 (row "Save notice" of the pause menu's options, saved in the user's settings) reaches
 `SaveIndicator::setEnabled` from `PlaySession`; off, nothing is seen.
 
-- **When.** `GameSession::savesWritten` counts each save the session writes: the autosave, the save
+- **When.** `SessionSaves::savesWritten` counts each save the session writes: the autosave, the save
   machine, `save("slot_NN")`, the sleep menu's and the one for a new game's slot. `SaveIndicator` looks at it at the
   end of `PlaySession::update`, when everything of the frame has already been written, and with a new save it starts
   `SaveNotice`: whole for 1.5 s from the write and then it fades in 0.5 s; another save in that time starts it
   again. A save that waits for a care scene to end (`savesWait`) does not show it until it is written.
   The notice never delays the write: it only looks at the counter. An autosave that is skipped because the game has no
-  slot and all have another game (`GameSession::autosavesSkipped`, see [Autosave](#autosave)) shows the
+  slot and all have another game (`SessionAutosave::autosavesSkipped`, see [Autosave](#autosave)) shows the
   same notice with another text and without the figure: "Not autosaved: every slot holds another adventure. Save from
   the menu." (`save.autosave_no_slot`, setting `save_indicator.text`).
 - **Where.** The `ui/save_indicator` document is shown the whole game, transparent between saves (so it is
@@ -1246,7 +1246,7 @@ there are no separate autosave slots and "Continue" always loads the latest. The
 
 The row sends the `autosave` command (true or false); `changeAutosave` (`save_indicator.hpp`) publishes the `autosave`
 setting and saves it in the user's settings (`autosave: false`), and `PlaySession` passes it to
-`GameSession::setAutosaveEnabled`. Off, the game never autosaves (it discards a pending request) and no
+`SessionAutosave::setAutosaveEnabled`. Off, the game never autosaves (it discards a pending request) and no
 notice appears; the player's saves (sleeping, save machine, `save("slot_NN")`) do not change.
 
 In the title's lists (both skins) only the manual slots appear; "Continue" starts with the cursor on the

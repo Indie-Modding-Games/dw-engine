@@ -72,13 +72,13 @@ TEST_CASE("the piles go in the save and come back") {
   saving->routePartnerEvent(*saved,
                             PartnerEvent{.kind = EventKind::PoopedOnGround, .value = PileSize});
   REQUIRE(saving->placePending(*saved, Map, Standing, 0).has_value());
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("poop_piles"));
 
   PoopAdapter* loading = nullptr;
   auto loaded = sessionWithPoop(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   const auto piles = loading->onMap(Map);
   REQUIRE(piles.size() == 1);

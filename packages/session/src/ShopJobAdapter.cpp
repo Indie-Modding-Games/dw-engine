@@ -111,7 +111,7 @@ void ShopJobAdapter::afterLoad(GameSession& session) {
   turn_.reset();
   // The running job's line comes back from its number: the same customers as before the save.
   if (running_ && jobs_ > 0 && rules_) {
-    makeLine(session.seed());
+    makeLine(session.rules().seed());
   }
 }
 

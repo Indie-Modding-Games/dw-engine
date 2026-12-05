@@ -92,7 +92,7 @@ bool autosaveRequested(GameSession& session, AutosaveReason reason) {
   session.clock().setSpeed(1.0);
   for (int tick = 0; tick < CoalescingTicks; ++tick) {
     session.tick(1.0);
-    if (const auto autosave = session.takeAutosaved()) {
+    if (const auto autosave = session.autosave().takeAutosaved()) {
       return std::ranges::find(autosave->reasons, reason) != autosave->reasons.end();
     }
   }
@@ -117,7 +117,7 @@ TEST_CASE("the session puts a ruleset's new-game items in the bag, and refuses a
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
   REQUIRE(session->rules()
-              .setValue("inventory", "bag.new_game_items",
+              .store().setValue("inventory", "bag.new_game_items",
                         "[{item: tonic, count: 3}, {item: bun, count: 2}]")
               .has_value());
   session->tick(dwe::session::testing::Tick);
@@ -126,7 +126,7 @@ TEST_CASE("the session puts a ruleset's new-game items in the bag, and refuses a
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Bun)) == 2);
 
   REQUIRE(session->rules()
-              .setValue("inventory", "bag.new_game_items", "[{item: 'mymod:lantern', count: 1}]")
+              .store().setValue("inventory", "bag.new_game_items", "[{item: 'mymod:lantern', count: 1}]")
               .has_value());
   session->tick(dwe::session::testing::Tick);
   CHECK_FALSE(session->startNewGame().has_value());
@@ -315,13 +315,13 @@ TEST_CASE("the bag goes in the save and comes back") {
   auto saved = sessionWithItems(packs, saving);
   saving.inventory->inventory().add(items::handleOf(items::Bun), 7);
   saving.inventory->inventory().addMoney(Bits);
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("inventory"));
 
   Adapters loading;
   auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading.inventory->inventory().state() == saving.inventory->inventory().state());
 }
@@ -334,7 +334,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   saving.inventory->inventory().add(items::handleOf(items::Bun), 7);
   saving.inventory->inventory().add(items::handleOf(items::Steak), 1);
   saving.inventory->inventory().addMoney(Bits);
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   auto text = dwe::core::emitYaml(file->sections.at("inventory").state);
   REQUIRE_MESSAGE(text.has_value(), errorOf(text));
@@ -347,7 +347,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
 
   Adapters loading;
   auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.countOf(items::handleOf(items::Bun)) == 7);
@@ -356,7 +356,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   REQUIRE(loading.inventory->itemsSetAside().size() == 1);
   CHECK(loading.inventory->itemsSetAside().front().item == "my_mod:pie");
 
-  auto resaved = loaded->saveFile();
+  auto resaved = loaded->saves().saveFile();
   REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
   REQUIRE(resaved->sections.contains("items_set_aside"));
   auto aside = dwe::core::emitYaml(resaved->sections.at("items_set_aside").state);
@@ -371,7 +371,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   resaved->sections.at("items_set_aside").state = std::move(*back);
   Adapters reinstalled;
   auto again = sessionWithItems(packs, reinstalled);
-  const auto reread = again->loadFile(*resaved);
+  const auto reread = again->saves().loadFile(*resaved);
   REQUIRE_MESSAGE(reread.has_value(), errorOf(reread));
   CHECK(reinstalled.inventory->inventory().countOf(items::handleOf(items::Steak)) == 1);
   CHECK(reinstalled.inventory->itemsSetAside().empty());
@@ -383,7 +383,7 @@ TEST_CASE("a saved bag names its items by id: the section is at version 2, with 
   auto session = sessionWithItems(packs, adapters);
   adapters.inventory->inventory().add(items::handleOf(items::Bun), 7);
   adapters.inventory->inventory().add(items::handleOf(items::GateKey), 1);
-  const auto file = session->saveFile();
+  const auto file = session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   const dwe::game::save::SavedSection& section = file->sections.at("inventory");
   CHECK(section.version == 2);
@@ -407,13 +407,13 @@ TEST_CASE("a save whose bag is at version 1, items by number, loads with the ite
   const TestPacks packs;
   Adapters saving;
   auto saved = sessionWithItems(packs, saving);
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   file->sections.at("inventory") = {.version = 1, .state = *old};
 
   Adapters loading;
   auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.slotCount() == 20);
@@ -421,7 +421,7 @@ TEST_CASE("a save whose bag is at version 1, items by number, loads with the ite
   CHECK(bag.countOf(items::handleOf(items::Tonic)) == 5);
   CHECK(bag.countOf(items::handleOf(items::Steak)) == 2);
   CHECK(bag.countOf(items::handleOf(items::GateKey)) == 1);
-  const auto again = loaded->saveFile();
+  const auto again = loaded->saves().saveFile();
   REQUIRE_MESSAGE(again.has_value(), errorOf(again));
   CHECK(again->sections.at("inventory").version == 2);
 }
@@ -489,7 +489,7 @@ TEST_CASE(
 
   // The ruleset adds it by id, with no code.
   REQUIRE(session->rules()
-              .setValue("item_use", "meals",
+              .store().setValue("item_use", "meals",
                         std::format("[{{from: 38, to: 70}}, {{from: 121, to: 122}}, {}]", HoneyBun))
               .has_value());
   session->tick(0.0);
@@ -501,7 +501,7 @@ TEST_CASE("the inventory adapter registers the inventory and item_use sections' 
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
   CHECK_FALSE(session->rules()
-                  .setValue("inventory", "bag.new_game_items", "[{item: tonic, count: 0}]")
+                  .store().setValue("inventory", "bag.new_game_items", "[{item: tonic, count: 0}]")
                   .has_value());
-  CHECK_FALSE(session->rules().setValue("item_use", "meals", "[{from: 70, to: 38}]").has_value());
+  CHECK_FALSE(session->rules().store().setValue("item_use", "meals", "[{from: 70, to: 38}]").has_value());
 }

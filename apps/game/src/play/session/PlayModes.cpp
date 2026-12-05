@@ -34,7 +34,7 @@
 namespace dwe::app {
 
 const std::string& PlayModes::modeId() const {
-  return parts_.core.game.session->mode();
+  return parts_.core.game.session->rules().mode();
 }
 
 void PlayModes::followOwnVariant(const game::modes::GameMode* own) {
@@ -43,7 +43,7 @@ void PlayModes::followOwnVariant(const game::modes::GameMode* own) {
 }
 
 void PlayModes::setAutosaveEnabled(bool on) {
-  parts_.core.game.session->setAutosaveEnabled(on);
+  parts_.core.game.session->autosave().setAutosaveEnabled(on);
 }
 
 bool PlayModes::refusesFixedOption(const ui::UiCommand& command) {
@@ -53,7 +53,7 @@ bool PlayModes::refusesFixedOption(const ui::UiCommand& command) {
 void PlayModes::changeBattleSystem(std::string_view name) {
   const game::modes::GameMode* mode = modeOf(parts_.core.context, *parts_.core.game.session);
   if (playing::battleSystemSwitchable(parts_) && std::ranges::contains(mode->battles, name)) {
-    if (const auto changed = parts_.core.game.session->setBattleSystem(name); !changed) {
+    if (const auto changed = parts_.core.game.session->rules().setBattleSystem(name); !changed) {
       core::logWarning("options: battle system: {}", changed.error().message);
     } else {
       core::logInfo(messages::BattleSystemChanged, name);
@@ -63,7 +63,7 @@ void PlayModes::changeBattleSystem(std::string_view name) {
 }
 
 void PlayModes::holdMusicForMovie(bool hold) {
-  session::SessionMusic* music = parts_.core.game.session->music();
+  session::SessionMusic* music = parts_.core.game.session->audio().music();
   if (music == nullptr) {
     return;
   }

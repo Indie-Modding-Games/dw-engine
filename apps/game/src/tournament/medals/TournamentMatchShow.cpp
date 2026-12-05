@@ -27,13 +27,13 @@ void playIntroSong(const TournamentParts& parts, std::int32_t turn) {
   const std::optional<session::TournamentAdapter::ArenaStage>& arena = parts.arena.stage;
   session::GameSession* session = parts.ports.session;
   if (!arena || !arena->musicFont || !arena->music || session == nullptr ||
-      session->music() == nullptr) {
+      session->audio().music() == nullptr) {
     return;
   }
   const std::int32_t track = turn == 0 ? arena->music->partnerIntro : arena->music->rivalIntro;
   core::logDebug("[port:audio] STD_runIntro (std_main.c:1918, 1948): playMusic(STD_MUSIC {}, {})",
                  *arena->musicFont, track);
-  session->music()->playSong({.font = *arena->musicFont, .track = track});
+  session->audio().music()->playSong({.font = *arena->musicFont, .track = track});
 }
 
 void introFrame(TournamentParts& parts, FieldFeature& scene, bool confirm,
@@ -45,8 +45,8 @@ void introFrame(TournamentParts& parts, FieldFeature& scene, bool confirm,
   if (const std::optional<std::int32_t> turn = intro.takeMusic()) {
     playIntroSong(parts, *turn);
   }
-  if (intro.counting() && session != nullptr && session->sound() != nullptr) {
-    session->sound()->playSound(SystemSoundSlot, StatsCountSound);
+  if (intro.counting() && session != nullptr && session->audio().sound() != nullptr) {
+    session->audio().sound()->playSound(SystemSoundSlot, StatsCountSound);
   }
   for (std::size_t i = 0; i < 2; ++i) {
     const game::tournament::MatchIntro::Figure& figure = intro.figure(i);

@@ -115,7 +115,7 @@ bool battleSystemSwitchable(const PlayParts& parts) {
 }
 
 void publishBattleSystem(PlayParts& parts) {
-  parts.core.context.ui->setSetting(BattleSystemSetting, parts.core.game.session->battleSystem());
+  parts.core.context.ui->setSetting(BattleSystemSetting, parts.core.game.session->rules().battleSystem());
   parts.core.context.ui->setSetting(std::string{OptionsLockedPrefix} +
                                         std::string{BattleSystemSetting},
                                     !playing::battleSystemSwitchable(parts));
@@ -175,7 +175,7 @@ void applyPlayOptions(PlayParts& parts) {
     parts.core.game.systems.story->setRoamingRareChance(roamingRarePercent(roamingRares));
   }
   parts.rules.ruleOptions.choose(rules);
-  parts.rules.ruleOptions.keep(parts.core.game.session->rules());
+  parts.rules.ruleOptions.keep(parts.core.game.session->rules().store());
 }
 
 void choosePlayOption(PlayParts& parts, std::string_view setting, const ui::UiValue& value) {

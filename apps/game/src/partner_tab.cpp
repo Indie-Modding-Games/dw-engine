@@ -87,7 +87,7 @@ std::vector<debug::TuningRow> rowsOf(const session::PartnerView& view) {
 
 debug::TuningTab partnerTab(const session::GameSession& session) {
   return {.name = std::string{TabName},
-          .rows = [&session] { return rowsOf(session.partnerView()); }};
+          .rows = [&session] { return rowsOf(session.care().partnerView()); }};
 }
 
 } // namespace dwe::app

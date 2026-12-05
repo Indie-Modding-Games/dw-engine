@@ -172,7 +172,7 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
     return joined;
   }
   const assets::DigimonRow* partnerRow =
-      s.desc.species->find(s.desc.session->partnerView().species);
+      s.desc.species->find(s.desc.session->care().partnerView().species);
   std::vector<std::string> carried;
   if (s.desc.inventory != nullptr) {
     for (const std::optional<game::inventory::Stack>& stack :
@@ -435,7 +435,7 @@ void endExit(BattleScreenState& s) {
     }
   }
   s.fight.figures.clear();
-  if (session::SessionMusic* music = s.desc.session->music(); music != nullptr) {
+  if (session::SessionMusic* music = s.desc.session->audio().music(); music != nullptr) {
     music->leaveBattle(std::exchange(s.fight.won, false));
   }
 }

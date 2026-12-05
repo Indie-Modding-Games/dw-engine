@@ -115,7 +115,7 @@ void tickMatchEnd(BattleScreenState& s, double seconds) {
   }
   if (const std::optional<session::MusicSong> song =
           std::exchange(s.victory.matchEndSong, std::nullopt)) {
-    if (session::SessionMusic* music = s.desc.session->music(); music != nullptr) {
+    if (session::SessionMusic* music = s.desc.session->audio().music(); music != nullptr) {
       core::logDebug("[port:audio] STD_deinitializeCombat (std_main.c:4561): playMusic(STD_MUSIC "
                      "{}, {})",
                      song->font, song->track);
@@ -230,9 +230,9 @@ void restoreField(BattleScreenState& s, const std::optional<game::battle::Battle
   // with the arena's bank again (std_setup.c: loadMapSounds(0x10)). A battle that never gave a
   // result ends as a won one.
   if (s.coop.visiting) {
-    s.desc.session->keepPartnerSounds(std::nullopt);
+    s.desc.session->audio().keepPartnerSounds(std::nullopt);
   }
-  s.desc.session->endBattleSounds(!finished ||
+  s.desc.session->audio().endBattleSounds(!finished ||
                                   finished->outcome == game::battle::Outcome::Victory ||
                                   finished->kind == game::battle::BattleKind::Tournament);
 }
@@ -309,7 +309,7 @@ session::BattleAftermath settle(BattleScreenState& s, const game::battle::Battle
 void publishEndBox(const BattleScreenState& s, const game::battle::BattleResult& shown,
                    const session::BattleAftermath& aftermath) {
   screens::BattleEndView view = screens::battleEndViewOf(shown, aftermath, names(s));
-  const game::partner::CareLimits& limits = s.desc.session->partnerRules().care.limits;
+  const game::partner::CareLimits& limits = s.desc.session->rules().partnerRules().care.limits;
   for (const game::partner::Stat stat : game::partner::AllStats) {
     view.statMaxima.at(static_cast<std::size_t>(stat)) =
         stat == game::partner::Stat::Hp || stat == game::partner::Stat::Mp ? limits.hpMpMax
@@ -333,7 +333,7 @@ void publishEndBox(const BattleScreenState& s, const game::battle::BattleResult&
 void finish(BattleScreenState& s) {
   const std::optional<game::battle::BattleResult> finished = endFight(s);
   restoreField(s, finished);
-  session::SessionMusic* music = s.desc.session->music();
+  session::SessionMusic* music = s.desc.session->audio().music();
   if (music != nullptr) {
     music->endBattle();
   }

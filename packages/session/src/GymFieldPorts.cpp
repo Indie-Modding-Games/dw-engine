@@ -1,6 +1,7 @@
 #include <CoreLog.hpp>
 #include <GymFieldPorts.hpp>
 #include <MapDocument.hpp>
+#include <SessionActivities.hpp>
 
 #include <glm/geometric.hpp>
 
@@ -78,7 +79,7 @@ void GymFieldPorts::setTraining(bool training) {
   game::field::Field& field = this->field();
   // In co-op the world's clock runs on while the course holds its player
   // (apps/docs/architecture/coop-training.md); alone, the field's hold stops it as before.
-  session().holdForCourse(training);
+  session().world().lead().holdForCourse(training);
   if (training) {
     ownHold_ = !field.heldByScript();
     field.holdForScript(true);
@@ -189,14 +190,14 @@ void GymFieldPorts::moveCamera(std::optional<Point> spot, std::int32_t speed) {
 }
 
 void GymFieldPorts::playSound(std::int32_t slot, std::int32_t sound) {
-  if (game::story::SoundPort* port = session().sound(); port != nullptr) {
+  if (game::story::SoundPort* port = session().audio().sound(); port != nullptr) {
     port->playSound(slot, sound);
   }
 }
 
 std::optional<std::int64_t> GymFieldPorts::loopSound(std::int32_t slot, std::int32_t sound) {
   // sound.c: playSound2: the voices are kept until thunkStopSoundMask stops them.
-  game::story::SoundPort* port = session().sound();
+  game::story::SoundPort* port = session().audio().sound();
   if (port == nullptr) {
     return std::nullopt;
   }
@@ -208,7 +209,7 @@ std::optional<std::int64_t> GymFieldPorts::loopSound(std::int32_t slot, std::int
 }
 
 void GymFieldPorts::stopSound(std::int64_t handle) {
-  if (game::story::SoundPort* port = session().sound(); port != nullptr) {
+  if (game::story::SoundPort* port = session().audio().sound(); port != nullptr) {
     port->stopHeldSound(handle);
   }
   std::erase(held_, handle);
@@ -270,7 +271,7 @@ Award GymFieldPorts::award(const CourseRules& course, std::int32_t slotTenths) {
   GameSession& session = this->session();
   // TRN_saveBaseStats: the box counts from the stats before the session.
   Award award{.before = statsOf(session.partner().state().stats.base), .gains = {}};
-  const game::partner::TrainingRules& training = session.partnerRules().training;
+  const game::partner::TrainingRules& training = session.rules().partnerRules().training;
   bool upgraded = false;
   if (const auto* place = training.findPlace(course.place);
       place != nullptr && desc_.story != nullptr) {
@@ -286,7 +287,7 @@ Award GymFieldPorts::award(const CourseRules& course, std::int32_t slotTenths) {
       manual = desc_.inventory->inventory().countOf(*item) > 0;
     }
   }
-  auto trained = session.train({.place = course.place,
+  auto trained = session.activities().train({.place = course.place,
                                 .course = course.gains,
                                 .countsPractice = course.countsPractice,
                                 .slotTenths = slotTenths,

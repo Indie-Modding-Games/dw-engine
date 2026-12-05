@@ -82,7 +82,7 @@ std::string BirdTransportPresenter::speaker() const {
 }
 
 std::string BirdTransportPresenter::playerName() const {
-  if (const std::string& name = deps_.session.names().tamer; !name.empty()) {
+  if (const std::string& name = deps_.session.progress().names().tamer; !name.empty()) {
     return name;
   }
   return localization::tr(screens::NameKeys{&deps_.species, nullptr, nullptr}.playerDefault());

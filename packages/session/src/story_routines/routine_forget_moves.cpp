@@ -111,10 +111,10 @@ core::Result<void> registerForgetMovesRoutine(StoryScenesContext& scenes) {
         }
         const StoryForgetMovesRules& rules = *scenes.rules.forgetMoves;
         const auto known = static_cast<std::int32_t>(scenes.desc.battle->knownMoveNumbers().size());
-        const std::int32_t count = movesToForget(known, scenes.session->tamer().level);
+        const std::int32_t count = movesToForget(known, scenes.session->progress().tamer().level);
         core::logDebug("[port:story] lostAllLives (script_common.c:2485): {} known, trainer level "
                        "{}, {} to forget",
-                       known, scenes.session->tamer().level, count);
+                       known, scenes.session->progress().tamer().level, count);
         if (count == 0) {
           return game::story::RoutineGoesOn{};
         }

@@ -105,7 +105,7 @@ void applyStartSettings(PlayParts& parts) {
                                     context.userSettings->ui.nameSpacing.value_or(true));
   // Continuous music across the maps that share a song, on unless turned off.
   const bool continuousMusic = context.userSettings->sound.continuousMusic.value_or(true);
-  if (session::SessionMusic* music = parts.core.game.session->music(); music != nullptr) {
+  if (session::SessionMusic* music = parts.core.game.session->audio().music(); music != nullptr) {
     music->setContinuousMusic(continuousMusic);
   }
   parts.core.context.ui->setSetting(ContinuousMusicSetting, continuousMusic);
@@ -173,12 +173,12 @@ void startWorld(PlayParts& parts) {
   parts.core.context.ui->setSetting(RareItemsSetting, rareItems);
   // The save indicator's document goes up before the HUD's, which takes the focus.
   parts.notices.saveIndicator.emplace(*parts.core.context.ui,
-                                      parts.core.game.session->savesWritten(),
+                                      parts.core.game.session->saves().savesWritten(),
                                       context.userSettings->hud.saveNotice.value_or(true));
   parts.notices.evolutionNotice.emplace(*parts.core.context.ui);
   // The autosave, on unless turned off.
   const bool autosave = context.userSettings->rules.autosave.value_or(true);
-  parts.core.game.session->setAutosaveEnabled(autosave);
+  parts.core.game.session->autosave().setAutosaveEnabled(autosave);
   parts.core.context.ui->setSetting(AutosaveSetting, autosave);
   parts.venues.bulkTrades.start();
   parts.core.context.ui->show("hud");
@@ -187,7 +187,7 @@ void startWorld(PlayParts& parts) {
   // The tuning panel tunes the game's ruleset, sets the speed of its clock, pauses it and jumps it.
   // It is attached last and detached first, so it never points at a game half built or half gone.
   parts.core.context.debugUi->attachTuning(
-      {.files = parts.core.context.files, .store = &session.rules(), .clock = &session.clock()});
+      {.files = parts.core.context.files, .store = &session.rules().store(), .clock = &session.clock()});
   parts.core.context.debugUi->addTuningTab(partnerTab(session));
 }
 

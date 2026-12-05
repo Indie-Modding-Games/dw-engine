@@ -99,13 +99,13 @@ void PartnerMenu::publishPlayer(bool withCity) const {
   if (!desc_.session->playing()) {
     return;
   }
-  desc_.ui->setSetting("player.name", desc_.session->names().tamer);
-  desc_.ui->setSetting("player.level", static_cast<double>(desc_.session->tamer().level));
+  desc_.ui->setSetting("player.name", desc_.session->progress().names().tamer);
+  desc_.ui->setSetting("player.level", static_cast<double>(desc_.session->progress().tamer().level));
   desc_.ui->setSetting("player.bits", static_cast<double>(desc_.inventory->inventory().money()));
-  const auto minutes = static_cast<std::int64_t>(desc_.session->playSeconds()) / 60;
+  const auto minutes = static_cast<std::int64_t>(desc_.session->progress().playSeconds()) / 60;
   desc_.ui->setSetting("player.seconds", static_cast<double>(minutes * 60));
   // game_menu.c: renderPlayerInfoView shows the player's raised count and the medals held.
-  desc_.ui->setSetting("player.raised", static_cast<double>(desc_.session->tamer().raised));
+  desc_.ui->setSetting("player.raised", static_cast<double>(desc_.session->progress().tamer().raised));
   if (desc_.cards != nullptr) {
     // renderCardsView and renderCardCount: the copies of each card, a held one with its icon.
     desc_.ui->setSetting("player.cards.copies", numberList(PlayerCardSlots, [&](std::int32_t card) {
@@ -222,9 +222,9 @@ void PartnerMenu::care(bool scold) {
     return;
   }
   if (scold) {
-    desc_.session->scold();
+    desc_.session->care().scold();
   } else {
-    desc_.session->praise();
+    desc_.session->care().praise();
   }
   desc_.ui->setSetting(CareResultSetting, std::string{scold ? ScoldedKey : PraisedKey});
   bag().publish();

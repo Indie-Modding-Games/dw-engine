@@ -69,7 +69,7 @@ core::Result<game::story::RoutineStart> nextCustomer(StoryScenesContext& scenes)
   }
   const std::int64_t served = customersServed(scenes);
   if (job->lineup() == nullptr || (served == 0 && job->lineBegun())) {
-    job->startJob(scenes.session->seed());
+    job->startJob(scenes.session->rules().seed());
   }
   const shop_job::Customer* customer = job->customerAt(static_cast<std::size_t>(served));
   if (customer == nullptr) {

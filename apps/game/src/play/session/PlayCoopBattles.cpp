@@ -113,7 +113,7 @@ std::optional<game::battle::Fighter> PlayCoopBattles::coopBattleFighter() const 
 }
 
 game::story::SoundPort* PlayCoopBattles::coopSound() {
-  return parts_.core.game.session->sound();
+  return parts_.core.game.session->audio().sound();
 }
 
 const game::battle::EffectRules* PlayCoopBattles::coopEffectRules() const {
@@ -136,9 +136,9 @@ core::Result<void> PlayCoopBattles::applyCoopSpoils(const game::battle::BattleRe
 void PlayCoopBattles::useCoopBattleSounds(std::span<const std::string> enemies,
                                           std::span<const std::string> partners) {
   if (!enemies.empty()) {
-    parts_.core.game.session->useEnemySounds(enemies);
+    parts_.core.game.session->audio().useEnemySounds(enemies);
   }
-  parts_.core.game.session->useAllySounds(partners);
+  parts_.core.game.session->audio().useAllySounds(partners);
 }
 
 core::Result<void> PlayCoopBattles::startDuelBattle(std::optional<DuelFighter> visitor,

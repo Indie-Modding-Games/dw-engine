@@ -84,9 +84,9 @@ struct Exchange {
 
   [[nodiscard]] MeritShop& shop() const { return *meritShop; }
   void setMerit(std::int32_t merit) const {
-    dwe::session::TamerRecord record = session->tamer().record;
+    dwe::session::TamerRecord record = session->progress().tamer().record;
     record.merit = merit;
-    session->setTamerRecord(record);
+    session->progress().setTamerRecord(record);
   }
   [[nodiscard]] dwe::assets::ItemHandle item(std::string_view id) const {
     const auto handle = inventory->items().handleOf(id);

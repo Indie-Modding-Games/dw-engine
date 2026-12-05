@@ -39,9 +39,9 @@ double number(std::int32_t value) {
 }
 
 SaveMachineFacts factsOf(const session::GameSession& session) {
-  return {.hasSlot = session.homeSlot().has_value() && session.slots() != nullptr,
+  return {.hasSlot = session.saves().homeSlot().has_value() && session.saves().slots() != nullptr,
           .belowRookie = session.partner().species().level < game::partner::Level::Rookie,
-          .playthrough = {.home = session.homeSlot(), .started = session.playthroughStarted()}};
+          .playthrough = {.home = session.saves().homeSlot(), .started = session.saves().playthroughStarted()}};
 }
 
 // Where the ending's save continues: the map of getFileCityTopMap, if the maps name it.
@@ -64,14 +64,14 @@ std::optional<std::string> clearedMapOf(const SaveMachine::Desc& desc) {
 SaveMachine::SaveMachine(const Desc& desc)
     : desc_(desc),
       flow_(GameSaves(
-                desc.session->slots(),
-                [session = desc.session](game::save::SlotId slot) { return session->save(slot); }),
+                desc.session->saves().slots(),
+                [session = desc.session](game::save::SlotId slot) { return session->saves().save(slot); }),
             *desc.registry,
             [desc] { return session::registeredPartnerOf(*desc.session, *desc.battle); }),
       document_(*desc.ui, SaveMachineDocument) {}
 
 bool SaveMachine::waitsForCare(Opening opening) {
-  if (!desc_.session->savesWait()) {
+  if (!desc_.session->autosave().savesWait()) {
     return false;
   }
   if (std::exchange(waiting_, opening) == Opening::None) {
@@ -85,7 +85,7 @@ void SaveMachine::open() {
     return;
   }
   // openSaveMachine: MAIN_STATE 1, a story game again.
-  desc_.session->resumeStory();
+  desc_.session->progress().resumeStory();
   flow_.open(factsOf(*desc_.session));
   frameSeconds_ = 0.0;
   follow();
@@ -126,7 +126,7 @@ void SaveMachine::cancel() {
 }
 
 void SaveMachine::tick(double seconds) {
-  if (waiting_ != Opening::None && !desc_.session->savesWait()) {
+  if (waiting_ != Opening::None && !desc_.session->autosave().savesWait()) {
     const Opening opening = std::exchange(waiting_, Opening::None);
     if (opening == Opening::Machine) {
       open();
@@ -173,7 +173,7 @@ void SaveMachine::publish() {
       {.name = "save_machine.chosen_slot", .value = static_cast<double>(flow_.slot())},
       {.name = "save_machine.slots",
        .value = static_cast<double>(session::BattleRegistry::MachineSlots)},
-      {.name = "save_machine.name", .value = session.names().partner}};
+      {.name = "save_machine.name", .value = session.progress().names().partner}};
   if (auto partner = session::registeredPartnerOf(session, *desc_.battle); partner) {
     settings.push_back({.name = "save_machine.species", .value = names.species(partner->species)});
     settings.push_back({.name = "save_machine.hp", .value = number(partner->hp)});

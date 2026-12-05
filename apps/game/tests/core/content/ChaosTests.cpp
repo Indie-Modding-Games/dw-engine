@@ -197,7 +197,7 @@ game::save::SaveFile fullSave(const ChaosWorld& world) {
   REQUIRE(rules->setValue("new_game", "partner", std::format("\"{}\"", ModSpecies)).has_value());
   const auto session = newGame(content->files(), std::move(*rules));
   session->tick(1.0);
-  auto file = session->saveFile();
+  auto file = session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   return std::move(*file);
 }
@@ -214,7 +214,7 @@ std::optional<game::save::SaveFile> playThrough(const ChaosWorld& world,
   modules::LoadReport report;
   const auto content = mounted(world, report);
   const auto session = newGame(content->files(), std::nullopt);
-  const auto loaded = session->loadFile(saved);
+  const auto loaded = session->saves().loadFile(saved);
   CHECK_MESSAGE(loaded.has_value(), errorOf(loaded));
   if (!loaded) {
     return std::nullopt;
@@ -222,7 +222,7 @@ std::optional<game::save::SaveFile> playThrough(const ChaosWorld& world,
   for (int tick = 0; tick < PlayTicks; ++tick) {
     session->tick(TickSeconds);
   }
-  auto resaved = session->saveFile();
+  auto resaved = session->saves().saveFile();
   CHECK_MESSAGE(resaved.has_value(), errorOf(resaved));
   if (!resaved) {
     return std::nullopt;
@@ -252,7 +252,7 @@ void runChaos(const fs::path& root, const fs::path& content) {
   modules::LoadReport report;
   const auto whole = mounted(world, report);
   const auto session = newGame(whole->files(), std::nullopt);
-  const auto loaded = session->loadFile(save);
+  const auto loaded = session->saves().loadFile(save);
   CHECK_MESSAGE(loaded.has_value(), errorOf(loaded));
   if (!loaded) {
     return;

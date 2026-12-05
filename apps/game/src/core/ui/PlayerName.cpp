@@ -6,7 +6,7 @@ namespace dwe::app {
 
 std::string playerDisplayName(const session::GameSession* session, const screens::NameKeys& names) {
   if (session != nullptr) {
-    if (const std::string& name = session->names().tamer; !name.empty()) {
+    if (const std::string& name = session->progress().names().tamer; !name.empty()) {
       return name;
     }
   }

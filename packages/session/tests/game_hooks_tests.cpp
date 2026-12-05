@@ -167,10 +167,10 @@ TEST_CASE("a mod's entry script runs in its environment and hears the game's eve
     CHECK_MESSAGE(heard(*game.story, index), "event " << index);
   }
 
-  auto file = game.session->saveFile();
+  auto file = game.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(game.story->state().setTrigger(FirstHeardTrigger + 1, false).has_value());
-  REQUIRE(game.session->loadFile(*file).has_value());
+  REQUIRE(game.session->saves().loadFile(*file).has_value());
   CHECK(heard(*game.story, 1));
 }
 

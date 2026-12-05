@@ -207,7 +207,7 @@ void MedalsAdapter::check(GameSession& session) {
   awardPending_ = true;
   if (earned->tamerLevels != 0) {
     // tamer.c:769: the raised medal adds a level with no notice of its own, up to the limit.
-    session.setTamerLevel(session.tamer().level + earned->tamerLevels);
+    session.progress().setTamerLevel(session.progress().tamer().level + earned->tamerLevels);
   }
 }
 

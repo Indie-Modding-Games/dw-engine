@@ -144,7 +144,7 @@ partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
   carpeta (`PlayStart::withoutSaving`): esa partida no escribe nada, ni guardados ni autoguardados, como avisa su
   pregunta.
 - **Autoguardado y ranura**: el autoguardado **escribe la ranura de la partida**, la misma que los guardados del
-  jugador (`GameSession::writeRequestedAutosave`), con su escritura atómica y la partida anterior en `.bak`. Guardar y
+  jugador (`SessionAutosave::writeRequested`), con su escritura atómica y la partida anterior en `.bak`. Guardar y
   autoguardar son una sola partida: no hay dos ficheros que elegir. Sin ranura (una partida nueva fuera del título) va
   a la primera vacía; nunca escribe sobre otra partida; sin vacías se salta y lo dice el aviso (reglas en
   [save.md](save.md#ranuras-autoguardado-y-copias)). La opción «Autoguardado» (Sí/No, en las opciones del título y
@@ -241,7 +241,7 @@ podría abrirse sobre el campo: sin combate ni fundido (`tamer.c: 517-528`). Al 
    [módulo game](../modules/apps/game.md#dormir)); después la pantalla funde a negro: `sleep.fade.out_frames` (40)
    frames del original, con la curva
    escalonada de `fade.c` (el paso es `160 / (frames + 1)`, el mismo cálculo que da el 7 del cambio de mapa). En el
-   último frame, `GameSession::fallAsleep` (el reloj salta a la mañana; ya existía). Lo lleva `SleepScreen`
+   último frame, `SessionActivities::fallAsleep` (el reloj salta a la mañana; ya existía). Lo lleva `SleepScreen`
    (`apps/game/src/sleep/sleep/`, con `SleepRun` y `SleepField`); el reloj espera, el campo sigue sin el jugador y el menú de pausa no se abre
    encima.
 2. Si la partida tiene ranura, `sleep_menu`: «Dormir» / «Guardar y dormir». Cancelar no hace nada, como el original.
@@ -250,7 +250,7 @@ podría abrirse sobre el campo: sin combate ni fundido (`tamer.c: 517-528`). Al 
    (`SaveSlots::list`): si ya no tiene esta partida, pregunta o avisa en vez de escribir encima ([4](#4-errores)). Si
    falla, aviso con el error y vuelta al paso 2. Las preguntas empiezan en «No».
 4. Fundido de entrada de `sleep.fade.in_frames` (40) frames. En el frame `sleep.fade.control_frame` (35) el jugador
-   recupera el control, el reloj sigue y `GameSession::wakeUp` corre las evoluciones especiales del despertar
+   recupera el control, el reloj sigue y `SessionActivities::wakeUp` corre las evoluciones especiales del despertar
    (`SessionSystem::afterWakeUp`): el guardado del paso 3 guarda al partner de antes de evolucionar, como el original.
    Los últimos frames del fundido se dibujan con el jugador ya en marcha y el menú de pausa no se abre hasta que acaba
    (`FADE_PROTECTION`).
@@ -301,7 +301,7 @@ juego ([1.6](#16-volver-a-la-portada)). No cambia reglas y quien no la use juega
 [opciones en partida](../modules/apps/game.md#opciones-en-partida)) (en
 el moderno están también en la página principal; en el original, donde la rejilla de iconos se mantiene fiel, es el
 sitio visible). Con `quick_save` → `PlaySession::quickSave` escribe la partida
-en la ranura manual de la aventura (`GameSession::homeSlot`: la que la cargó o la que guardó por última vez) o, en una
+en la ranura manual de la aventura (`SessionSaves::homeSlot`: la que la cargó o la que guardó por última vez) o, en una
 partida nueva que aún no ha guardado, en la primera ranura manual libre; sin ranuras libres, un `dialog` lo avisa
 (`save.slots.full`) y un fallo de escritura también (`save.failed`). Sirve en cualquier momento en que el menú pueda
 abrirse (nunca durante un sueño, un combate o una escena de cuidados, igual que `to_title`), enseña el aviso de

@@ -26,7 +26,7 @@ namespace {
 
 std::optional<assets::DigimonTable> speciesOf(const assets::VirtualFileSystem& files,
                                               session::GameSession& session) {
-  auto species = speciesTable(files, session.rules().current());
+  auto species = speciesTable(files, session.rules().store().current());
   if (!species) {
     core::logWarning("{}",
                      core::formatMessage(messages::BattleStartFailed, species.error().message));
@@ -37,7 +37,7 @@ std::optional<assets::DigimonTable> speciesOf(const assets::VirtualFileSystem& f
 
 // None, with a warning, when the patches do not read.
 ruleset::SpeciesExtra speciesExtraOf(session::GameSession& session) {
-  auto extra = ruleset::readSpeciesExtra(session.rules().current());
+  auto extra = ruleset::readSpeciesExtra(session.rules().store().current());
   if (!extra) {
     core::logWarning("species patches: {}", extra.error().message);
     return {};
@@ -53,7 +53,7 @@ RulesetSpecies::RulesetSpecies(const assets::VirtualFileSystem& files,
 
 core::Result<assets::RaiseTable>
 RulesetSpecies::raiseTable(const assets::VirtualFileSystem& files) const {
-  auto table = ruleset::loadPatchedRaiseTable(files, session_.rules().current());
+  auto table = ruleset::loadPatchedRaiseTable(files, session_.rules().store().current());
   if (!table || !table_) {
     return table;
   }
@@ -95,12 +95,12 @@ void RulesetSpecies::attachTo(FieldFeature& scene,
   attachShapes(scene);
   if (table_) {
     scene.parts().actors.speciesModels.attachMapNpcs(
-        [this, pools = game::randomizer::stagePools(*table_, session_.roster())](
+        [this, pools = game::randomizer::stagePools(*table_, session_.rules().roster())](
             std::string_view map, std::span<assets::MapNpc> npcs) {
-          game::randomizer::randomizeMapEnemies(session_.randomizer(), map, npcs, *table_, pools);
+          game::randomizer::randomizeMapEnemies(session_.rules().randomizer(), map, npcs, *table_, pools);
         });
   }
-  scene.parts().actors.clipSounds.attachSound(session_.sound(), [this](std::string_view species) {
+  scene.parts().actors.clipSounds.attachSound(session_.audio().sound(), [this](std::string_view species) {
     return speciesBoxOf(table(), species);
   });
 }

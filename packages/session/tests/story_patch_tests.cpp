@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "LogCounter.hpp"
 #include "story_lua_fixture.hpp"
 
 #ifndef DWE_WRITTEN_STORY
@@ -174,8 +175,7 @@ return { script = 1, sections = {
 }
 
 TEST_CASE("the patch highest in the pack stack wins a section, and the log names the loser") {
-  std::size_t& shadowed = story_play::loggedLinesWith("section 0x0001 runs high_mod:");
-  const std::size_t before = shadowed;
+  const auto shadowed = dwe::session::testing::countLogLinesWith("section 0x0001 runs high_mod:");
   constexpr std::string_view Low = R"lua(
 return { script = 1, sections = { [1] = function() story.set_trigger(20) end,
                                   [2] = function() story.set_trigger(21) end } }
@@ -197,7 +197,7 @@ return { script = 1, sections = { [1] = function() story.set_trigger(30) end } }
   CHECK(player.host().patchOf({.script = 1, .section = 2}) ==
         std::optional<std::string>{"low_mod:story/patches/a"});
   CHECK_FALSE(player.host().patchOf({.script = 2, .section = 1}).has_value());
-  CHECK(shadowed == before + 1);
+  CHECK(*shadowed == 1);
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"trigger 30 = 1"});
   CHECK(player.play(SectionRef{.script = 1, .section = 2}, 1).events ==
@@ -229,10 +229,8 @@ end } }
 }
 
 TEST_CASE("a broken story patch is left out and the module's section runs") {
-  std::size_t& noScript = story_play::loggedLinesWith("`script` must be a script id");
-  std::size_t& failed = story_play::loggedLinesWith("story patch bad_mod:story/patches/syntax");
-  const std::size_t noScriptBefore = noScript;
-  const std::size_t failedBefore = failed;
+  const auto noScript = dwe::session::testing::countLogLinesWith("`script` must be a script id");
+  const auto failed = dwe::session::testing::countLogLinesWith("story patch bad_mod:story/patches/syntax");
   const PatchPacks packs{
       {.id = "bad_mod",
        .layer = "mods",
@@ -242,8 +240,8 @@ TEST_CASE("a broken story patch is left out and the module's section runs") {
                  {.path = "story/patches/syntax.lua", .text = "return { script = "}}}};
   const Played played = play(packs, 2);
   CHECK(played.events == std::vector<std::string>{"trigger 2 = 1"});
-  CHECK(noScript == noScriptBefore + 1);
-  CHECK(failed == failedBefore + 1);
+  CHECK(*noScript == 1);
+  CHECK(*failed == 1);
 }
 
 TEST_CASE("reloading the scripts reads edited modules and new patches, and keeps the state") {

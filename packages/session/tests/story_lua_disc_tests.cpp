@@ -42,6 +42,7 @@
 #include <utility>
 #include <vector>
 
+#include "LogCounter.hpp"
 #include "story_lua_fixture.hpp"
 #include "story_lua_harness.hpp"
 
@@ -516,8 +517,7 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
   const auto mounted = mountContent(*content);
   StoryPlay play{*mounted->files};
   Stubs stubs{play};
-  std::size_t& tooDeep = story_play::loggedLinesWith("past the guard of");
-  const std::size_t tooDeepBefore = tooDeep;
+  const auto tooDeep = dwe::session::testing::countLogLinesWith("past the guard of");
 
   std::size_t runs = 0;
   std::size_t agreeing = 0;
@@ -583,7 +583,7 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
   CHECK(publishedOnly > 0);
   CHECK(deepestStack <= OriginalStackFrames);
   CHECK(deepestLink <= OriginalStackFrames);
-  CHECK(tooDeep == tooDeepBefore);
+  CHECK(*tooDeep == 0);
 }
 
 TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as tail jumps") {
@@ -596,8 +596,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
   const auto mounted = mountContent(*content);
   StoryPlay play{*mounted->files};
   Stubs stubs{play};
-  std::size_t& tooDeep = story_play::loggedLinesWith("past the guard of");
-  const std::size_t tooDeepBefore = tooDeep;
+  const auto tooDeep = dwe::session::testing::countLogLinesWith("past the guard of");
   std::size_t mostRounds = 0;
   std::size_t mostJumps = 0;
   std::size_t peakSections = 0;
@@ -625,7 +624,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
           ", most sections open at once ", peakSections);
   CHECK(mostRounds == LoopRounds);
   CHECK(mostJumps >= 2 * LoopRounds);
-  CHECK(tooDeep == tooDeepBefore);
+  CHECK(*tooDeep == 0);
 }
 
 // The op names are checked against the emitter's in story_lua_tests.cpp; the values and the reads

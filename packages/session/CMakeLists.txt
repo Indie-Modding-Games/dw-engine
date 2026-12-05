@@ -24,6 +24,19 @@ dwe_add_module(session
         src/CardsAdapter.cpp
         src/SessionGameClear.cpp
         src/GameSession.cpp
+        src/SessionActivities.cpp
+        src/SessionAudio.cpp
+        src/SessionAutosave.cpp
+        src/SessionCare.cpp
+        src/SessionField.cpp
+        src/SessionGuestClock.cpp
+        src/SessionHostClock.cpp
+        src/SessionParts.cpp
+        src/SessionPartnerLead.cpp
+        src/SessionProgress.cpp
+        src/SessionRuleBook.cpp
+        src/SessionSaves.cpp
+        src/SessionWorldClock.cpp
         src/GameSystems.cpp
         src/GymAdapter.cpp
         src/GymFieldPorts.cpp
@@ -35,7 +48,7 @@ dwe_add_module(session
         src/WeatherSeed.cpp
         src/PartnerMoves.cpp
         src/PartnerView.cpp
-        src/save_sections.cpp
+        src/SessionSaveSections.cpp
         src/SessionRules.cpp
         src/SessionMusic.cpp
         src/SessionSound.cpp

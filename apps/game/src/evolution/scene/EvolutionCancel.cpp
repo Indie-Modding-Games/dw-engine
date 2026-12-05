@@ -72,7 +72,7 @@ void stepCancelling(EvolutionParts& parts) {
   parts.stage = {};
   scene.setStage(parts.stage);
   parts.effects.clear();
-  parts.desc.session->useSceneSounds(std::nullopt);
+  parts.desc.session->audio().useSceneSounds(std::nullopt);
   parts.run.burstClipPlaying = false;
   field.releaseShade();
   finishEvolution(parts);

@@ -224,7 +224,7 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   REQUIRE(saving.care->scoop(*saving.session, Map, leavePile(saving, 0)) == ScoopResult::Scooped);
   REQUIRE(saving.care->throwAway(*saving.session, "city_toilet") == ThrowResult::Thrown);
   leavePile(saving, 4);
-  auto file = saving.session->saveFile();
+  auto file = saving.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("poop_care"));
   const auto text = dwe::game::save::writeSaveFile(*file);
@@ -233,7 +233,7 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   REQUIRE(reread);
 
   Care loading = play(packs);
-  const auto read = loading.session->loadFile(*reread);
+  const auto read = loading.session->saves().loadFile(*reread);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading.care->record() == saving.care->record());
   CHECK(loading.care->record().piles.size() == 1);
@@ -249,13 +249,13 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   auto earlierFile = *reread;
   earlierFile.sections.at("poop_care").state = std::move(*withoutThrows);
   Care earlier = play(packs);
-  REQUIRE(earlier.session->loadFile(earlierFile).has_value());
+  REQUIRE(earlier.session->saves().loadFile(earlierFile).has_value());
   CHECK(earlier.care->record().cityThrows == 0);
   CHECK(earlier.care->record().binsUsed.contains("city_toilet"));
 
   reread->sections.erase("poop_care");
   Care older = play(packs);
-  REQUIRE(older.session->loadFile(*reread).has_value());
+  REQUIRE(older.session->saves().loadFile(*reread).has_value());
   CHECK(older.care->record().score == 0);
   CHECK(older.care->record().bag == 0);
   CHECK(older.care->record().achievements.empty());
@@ -278,7 +278,7 @@ TEST_CASE("off, the game is the original's: the same care gives the same game") 
       CHECK(care.care->takeNotices().empty());
       CHECK(care.care->record().score == 0);
     }
-    auto file = care.session->saveFile();
+    auto file = care.session->saves().saveFile();
     REQUIRE(file);
     file->sections.erase("poop_care");
     auto text = dwe::game::save::writeSaveFile(*file);
