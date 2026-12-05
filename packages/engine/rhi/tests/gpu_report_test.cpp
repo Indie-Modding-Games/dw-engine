@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-#include "gpu_report_text.hpp"
+#include "report/GpuReportText.hpp"
 
 using namespace dwe::rhi;
 

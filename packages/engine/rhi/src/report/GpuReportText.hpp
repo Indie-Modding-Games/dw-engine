@@ -10,6 +10,9 @@
 
 namespace dwe::rhi {
 
+// A VkResult's name.
+std::string resultText(VkResult result);
+
 // What a lost device said about its fault (VK_EXT_device_fault).
 std::string describeDeviceFault(const VkDeviceFaultCountsEXT& counts,
                                 const VkDeviceFaultInfoEXT& fault);
