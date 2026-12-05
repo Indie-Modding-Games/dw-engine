@@ -10,6 +10,30 @@
 
 namespace dwe::game::field::testing {
 
+namespace {
+
+glm::vec3 scriptedCamera(const Field& field) {
+  REQUIRE(field.stage().camera().scripted().has_value());
+  return field.stage().camera().scripted().value_or(glm::vec3{});
+}
+
+// With the partner put at world (x, 0), a care walk (or run) up to the player ends at once and
+// leaves it there.
+void checkLeftWhereItIs(scene::World& world, Field& field, float x, Motion motion) {
+  placeAt(world, field.actors().partner().entity(), x, 0.0F);
+  if (motion == Motion::Run) {
+    field.actors().care().runUp();
+  } else {
+    field.actors().care().walkUp();
+  }
+  field.tick(Tick);
+  CHECK_FALSE(field.actors().care().walking());
+  CHECK(field.actors().partner().state().position.x == doctest::Approx(x));
+  field.stage().holds().holdForCare(false);
+}
+
+} // namespace
+
 TEST_CASE_FIXTURE(
     RoomField, "a care scene holds the player and walks the partner to a range, toward or away") {
 
@@ -143,8 +167,7 @@ TEST_CASE_FIXTURE(
   CHECK(field.actors().partner().state().position.x == doctest::Approx(800.0F).epsilon(0.01));
   CHECK(field.actors().partner().state().position.z == doctest::Approx(600.0F).epsilon(0.01));
   run(field, 1.0F);
-  REQUIRE(field.stage().camera().scripted().has_value());
-  CHECK(field.stage().camera().scripted().value_or(glm::vec3{}).x == doctest::Approx(800.0F));
+  CHECK(scriptedCamera(field).x == doctest::Approx(800.0F));
   field.stage().holds().holdForCare(false);
   CHECK_FALSE(field.stage().camera().scripted().has_value());
 }
@@ -157,9 +180,9 @@ TEST_CASE_FIXTURE(RoomField,
   const glm::vec3 rest{300.0F, 0.0F, -200.0F};
   field.stage().camera().setRest(rest);
   field.stage().holds().holdForScript(true);
-  REQUIRE(field.stage().camera().scripted().has_value());
-  CHECK(field.stage().camera().scripted().value_or(glm::vec3{}).x == doctest::Approx(300.0F));
-  CHECK(field.stage().camera().scripted().value_or(glm::vec3{}).z == doctest::Approx(-200.0F));
+  const glm::vec3 camera = scriptedCamera(field);
+  CHECK(camera.x == doctest::Approx(300.0F));
+  CHECK(camera.z == doctest::Approx(-200.0F));
   field.stage().camera().pan(glm::vec3{0.0F}, 1.0F);
   field.tick(Tick);
   CHECK(field.stage().camera().scripted().value_or(glm::vec3{}).x < 300.0F);
@@ -171,15 +194,14 @@ TEST_CASE_FIXTURE(RoomField,
   CHECK(field.stage().camera().scripted().value_or(glm::vec3{1.0F}).x == doctest::Approx(0.0F));
 }
 
-TEST_CASE("a care walk walks from its first frame, and let go on its point the partner walks on") {
+TEST_CASE_FIXTURE(
+    RoomField,
+    "a care walk walks from its first frame, and let go on its point the partner walks on") {
   // partner.c: tickPartnerToilet: sub state 3 starts the walk clip 2 as it sets the walk back,
   // sub state 4 lets the script go on the point with the clip still on, and partnerTickWalking
   // goes on from it. Measured on the original (the toilet by the start's house): clip 2 from the
   // frame the toilet clip ends, still clip 2 when state 1 takes over, and clip 0 only once it
   // stops by the player.
-  scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   placeAt(world, field.actors().partner().entity(), 900.0F, 300.0F);
   field.stage().holds().holdForCare(true);
   const glm::vec3 point{900.0F, field.actors().partner().state().position.y, 700.0F};
@@ -233,12 +255,7 @@ TEST_CASE_FIXTURE(
   CHECK_FALSE(field.actors().care().walking());
   CHECK(partnerDistance(field) <= runRange);
 
-  placeAt(world, field.actors().partner().entity(), -100.0F, 0.0F);
-  field.actors().care().runUp();
-  field.tick(Tick);
-  CHECK_FALSE(field.actors().care().walking());
-  CHECK(field.actors().partner().state().position.x == doctest::Approx(-100.0F));
-  field.stage().holds().holdForCare(false);
+  checkLeftWhereItIs(world, field, -100.0F, Motion::Run);
 }
 
 TEST_CASE("an evolution walks the partner up to its running distance, and not from nearer") {
@@ -266,13 +283,7 @@ TEST_CASE("an evolution walks the partner up to its running distance, and not fr
   CHECK(partnerDistance(field) > partnerWalkRange(field));
   CHECK_FALSE(field.actors().timing().gameTimeRan());
 
-  const float near = 50.0F - runRange;
-  placeAt(world, field.actors().partner().entity(), near, 0.0F);
-  field.actors().care().walkUp();
-  field.tick(Tick);
-  CHECK_FALSE(field.actors().care().walking());
-  CHECK(field.actors().partner().state().position.x == doctest::Approx(near));
-  field.stage().holds().holdForCare(false);
+  checkLeftWhereItIs(world, field, 50.0F - runRange, Motion::Walk);
 }
 
 } // namespace dwe::game::field::testing

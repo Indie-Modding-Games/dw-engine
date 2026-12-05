@@ -73,6 +73,8 @@ TEST_CASE("the player and the partner playing a script's clip move by the clip's
   world.registry().emplace<CharacterClipMotions>(
       field.actors().host().entity(), std::make_shared<const assets::ClipMotions>(clips));
   const auto& registry = world.registry();
+  const scene::Entity partner = field.actors().partner().entity();
+  const scene::Entity player = field.actors().host().entity();
   const auto positionOf = [&registry](scene::Entity entity) {
     return registry.get<scene::Transform>(entity).position;
   };
@@ -81,39 +83,40 @@ TEST_CASE("the player and the partner playing a script's clip move by the clip's
     const glm::vec3 side{forward.z, 0.0F, -forward.x};
     return (forward * forwardUnits) + (side * sideUnits);
   };
+  // How far an entity is from where a clip's steps would have taken it from a start.
+  const auto missBy = [&](scene::Entity entity, glm::vec3 start, float forwardUnits,
+                          float sideUnits) {
+    return groundDistance(positionOf(entity) - start, stepOf(entity, forwardUnits, sideUnits));
+  };
   field.stage().holds().holdForScript(true);
-  const glm::vec3 playerHome = positionOf(field.actors().host().entity());
-  const glm::vec3 partnerHome = positionOf(field.actors().partner().entity());
-  field.stage().script().animate(field.actors().partner().entity(), Back);
-  field.stage().script().animate(field.actors().host().entity(), Hop);
+  const glm::vec3 playerHome = positionOf(player);
+  const glm::vec3 partnerHome = positionOf(partner);
+  field.stage().script().animate(partner, Back);
+  field.stage().script().animate(player, Hop);
   run(field, 1.0F);
-  CHECK(groundDistance(positionOf(field.actors().partner().entity()) - partnerHome,
-                       stepOf(field.actors().partner().entity(), -300.0F, 20.0F)) < 0.01F);
-  CHECK(groundDistance(positionOf(field.actors().host().entity()) - playerHome,
-                       stepOf(field.actors().host().entity(), -100.0F, 0.0F)) < 0.01F);
+  CHECK(missBy(partner, partnerHome, -300.0F, 20.0F) < 0.01F);
+  CHECK(missBy(player, playerHome, -100.0F, 0.0F) < 0.01F);
   // A clip started again starts from its first frame.
-  const glm::vec3 playerBefore = positionOf(field.actors().host().entity());
-  field.stage().script().animate(field.actors().host().entity(), Hop);
+  const glm::vec3 playerBefore = positionOf(player);
+  field.stage().script().animate(player, Hop);
   run(field, 1.0F);
-  CHECK(groundDistance(positionOf(field.actors().host().entity()) - playerBefore,
-                       stepOf(field.actors().host().entity(), -100.0F, 0.0F)) < 0.01F);
+  CHECK(missBy(player, playerBefore, -100.0F, 0.0F) < 0.01F);
   // A scripted move (tickEntityMoveTo, tickEntityMoveToAxis) adds to the clip's steps, as the
   // original's Etemon falls from its tree in mayo04a, carried 349 units by its clip on the way.
-  const glm::vec3 partnerBefore = positionOf(field.actors().partner().entity());
-  field.stage().script().animate(field.actors().partner().entity(), Back);
-  field.stage().script().drive(field.actors().partner().entity(), glm::vec3{0.0F, -50.0F, 0.0F},
+  const glm::vec3 partnerBefore = positionOf(partner);
+  field.stage().script().animate(partner, Back);
+  field.stage().script().drive(partner, glm::vec3{0.0F, -50.0F, 0.0F},
                                ScriptGlide::AddsToClipMotion);
   run(field, 1.0F);
-  const glm::vec3 partnerMoved = positionOf(field.actors().partner().entity()) - partnerBefore;
-  CHECK(groundDistance(partnerMoved, stepOf(field.actors().partner().entity(), -300.0F, 20.0F)) <
-        0.01F);
+  CHECK(missBy(partner, partnerBefore, -300.0F, 20.0F) < 0.01F);
+  const glm::vec3 partnerMoved = positionOf(partner) - partnerBefore;
   CHECK(partnerMoved.y == doctest::Approx(-50.0F).epsilon(0.02));
-  field.stage().script().drive(field.actors().partner().entity(), glm::vec3{0.0F});
+  field.stage().script().drive(partner, glm::vec3{0.0F});
   // Let go, the clip no longer carries them.
-  field.stage().script().animate(field.actors().partner().entity(), Back);
+  field.stage().script().animate(partner, Back);
   field.stage().holds().holdForScript(false);
-  CHECK_FALSE(registry.all_of<ClipRootMotion>(field.actors().partner().entity()));
-  CHECK_FALSE(registry.all_of<ClipRootMotion>(field.actors().host().entity()));
+  CHECK_FALSE(registry.all_of<ClipRootMotion>(partner));
+  CHECK_FALSE(registry.all_of<ClipRootMotion>(player));
 }
 
 TEST_CASE("a clip held in place plays on without carrying its character (animFlag 2)") {

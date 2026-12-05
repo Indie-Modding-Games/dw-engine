@@ -9,6 +9,7 @@
 using dwe::game::field::Chest;
 using dwe::game::field::ChestTrayOut;
 using dwe::game::field::FieldItems;
+using dwe::game::field::GroundItem;
 
 namespace {
 
@@ -27,8 +28,16 @@ const dwe::assets::ItemTable& table() {
   return items;
 }
 
+dwe::assets::ItemHandle firstItem() {
+  return table().handleOf(table().entries().front());
+}
+
+GroundItem groundItem(dwe::assets::ItemHandle item, dwe::assets::CollisionCell cell) {
+  return {.item = item, .cell = cell, .position = {}};
+}
+
 Chest ogreChest(bool taken) {
-  return {.item = table().handleOf(table().entries().front()),
+  return {.item = firstItem(),
           .position = {-1235.0F, 0.0F, -1587.0F},
           .rotation = 3072,
           .trigger = 670,
@@ -101,7 +110,7 @@ TEST_CASE("item.c spawnDroppedItems: a drop on a wall lies on the nearest free c
       collision.setValue({.column = column, .row = row}, 0x80);
     }
   }
-  const auto item = table().handleOf(table().entries().front());
+  const auto item = firstItem();
 
   SUBCASE("on a free cell it stays where the enemy stood, on the ground") {
     FieldItems items = itemsWithRoom();
@@ -162,8 +171,7 @@ TEST_CASE("a drop out of the player's reach moves toward the player to room to s
     CHECK(dropCell(collision, deep) == CollisionCell{.column = 45, .row = 50});
     CHECK(dropCell(collision, deep, East) == CollisionCell{.column = 53, .row = 50});
     FieldItems items = itemsWithRoom();
-    REQUIRE(
-        items.ground().drop(table().handleOf(table().entries().front()), deep, collision, East));
+    REQUIRE(items.ground().drop(firstItem(), deep, collision, East));
     REQUIRE(items.ground().slots()[0]);
     CHECK(items.ground().slots()[0]->cell == CollisionCell{.column = 53, .row = 50});
   }
@@ -191,7 +199,7 @@ TEST_CASE("a drop out of the player's reach moves toward the player to room to s
 TEST_CASE("map.c changeMap: another map clears the last one's ground and chests, its own stay") {
   FieldItems items{{.groundSlots = 2, .chestSlots = 2, .reachCells = 1}};
   items.enterMap("room08");
-  const dwe::assets::ItemHandle item = table().handleOf(table().entries().front());
+  const dwe::assets::ItemHandle item = firstItem();
   REQUIRE(items.ground().spawn(item, {.column = 48, .row = 62}, 0.0F));
   REQUIRE(items.chests().spawn(ogreChest(false)));
   REQUIRE_FALSE(items.ground().slots().empty());
@@ -210,7 +218,7 @@ TEST_CASE("map.c changeMap: another map clears the last one's ground and chests,
 
 TEST_CASE("map.c changeMap: a load of the same map clears the last load's ground and chests") {
   FieldItems items{{.groundSlots = 11, .chestSlots = 2, .reachCells = 1}};
-  const dwe::assets::ItemHandle item = table().handleOf(table().entries().front());
+  const dwe::assets::ItemHandle item = firstItem();
   items.loadMap("trop06", 1);
   REQUIRE(items.ground().spawn(item, {.column = 67, .row = 42}, 0.0F));
   REQUIRE(items.chests().spawn(ogreChest(false)));
@@ -239,12 +247,11 @@ TEST_CASE("co-op: a chest another player took shows taken at once, and the host'
   CHECK_FALSE(items.chests().takenElsewhere(0));
   CHECK_FALSE(items.chests().takenElsewhere(1));
 
-  const dwe::assets::ItemHandle item = table().handleOf(table().entries().front());
+  const dwe::assets::ItemHandle item = firstItem();
   REQUIRE(items.ground().spawn(item, {.column = 1, .row = 1}, 0.0F));
   // The host's list replaces what this game laid; slots past the ground's room are dropped.
-  const std::vector<std::optional<dwe::game::field::GroundItem>> host{
-      dwe::game::field::GroundItem{.item = item, .cell = {.column = 7, .row = 8}, .position = {}},
-      dwe::game::field::GroundItem{.item = item, .cell = {.column = 9, .row = 9}, .position = {}}};
+  const std::vector<std::optional<GroundItem>> host{groundItem(item, {.column = 7, .row = 8}),
+                                                    groundItem(item, {.column = 9, .row = 9})};
   items.ground().replace(host);
   REQUIRE(items.ground().slots().size() == 1);
   CHECK(items.ground().slots()[0]->cell == dwe::assets::CollisionCell{.column = 7, .row = 8});
@@ -255,11 +262,10 @@ TEST_CASE("co-op: a chest another player took shows taken at once, and the host'
 
 TEST_CASE("co-op: a ground slot a notice holds stays readable when the host's list loses it") {
   FieldItems items{{.groundSlots = 11, .chestSlots = 2, .reachCells = 1}};
-  const dwe::assets::ItemHandle item = table().handleOf(table().entries().front());
+  const dwe::assets::ItemHandle item = firstItem();
   REQUIRE(items.ground().spawn(item, {.column = 1, .row = 1}, 0.0F));
   REQUIRE(items.ground().spawn(item, {.column = 3, .row = 1}, 0.0F));
-  const std::vector<std::optional<dwe::game::field::GroundItem>> host{
-      dwe::game::field::GroundItem{.item = item, .cell = {.column = 1, .row = 1}, .position = {}}};
+  const std::vector<std::optional<GroundItem>> host{groundItem(item, {.column = 1, .row = 1})};
   items.ground().replace(host);
   REQUIRE(items.ground().slots().size() == 2);
   CHECK(items.ground().slots()[0]);

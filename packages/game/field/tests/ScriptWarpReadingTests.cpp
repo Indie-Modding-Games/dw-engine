@@ -1,6 +1,23 @@
 #include <doctest/doctest.h>
 
+#include <string_view>
+
 #include "ScriptWarpTestSupport.hpp"
+
+namespace {
+
+using GuardTerms = decltype(WarpGuard::terms);
+
+// The guard terms of the one warp a document reads, two of them.
+GuardTerms twoTermsOf(std::string_view yaml) {
+  const auto warps = parseScriptWarps(yaml);
+  REQUIRE_MESSAGE(warps.has_value(), errorOf(warps));
+  REQUIRE(warps->size() == 1);
+  REQUIRE(warps->front().guard.terms.size() == 2);
+  return warps->front().guard.terms;
+}
+
+} // namespace
 
 TEST_CASE("field script warps read every warp with its guards") {
   const auto warps = parseScriptWarps(R"(warps:
@@ -72,7 +89,7 @@ TEST_CASE("field script warps read every warp with its guards") {
 }
 
 TEST_CASE("field script warps read a recursion term as the routine called again") {
-  const auto warps = parseScriptWarps(R"(warps:
+  const GuardTerms terms = twoTermsOf(R"(warps:
 - map: room08
   via: step
   section: 51
@@ -90,10 +107,6 @@ TEST_CASE("field script warps read a recursion term as the routine called again"
     script: 178
     section: 51
 )");
-  REQUIRE_MESSAGE(warps.has_value(), errorOf(warps));
-  REQUIRE(warps->size() == 1);
-  const auto& terms = (*warps)[0].guard.terms;
-  REQUIRE(terms.size() == 2);
   CHECK(std::get<GuardRecursion>(terms[0]).site == "script 63, offset 0x0120");
   CHECK(std::get<GuardRecursion>(terms[1]).site == "script 64");
   CHECK_FALSE(
@@ -105,7 +118,7 @@ TEST_CASE("field script warps read a recursion term as the routine called again"
 
 TEST_CASE(
     "field script warps read a forget term as the site of game code and the triggers it may write") {
-  const auto warps = parseScriptWarps(R"(warps:
+  const GuardTerms terms = twoTermsOf(R"(warps:
 - map: a
   via: step
   section: 51
@@ -125,10 +138,6 @@ TEST_CASE(
     script: 206
     section: 51
 )");
-  REQUIRE_MESSAGE(warps.has_value(), errorOf(warps));
-  REQUIRE(warps->size() == 1);
-  const auto& terms = (*warps)[0].guard.terms;
-  REQUIRE(terms.size() == 2);
   CHECK(std::get<GuardForget>(terms[0]) ==
         GuardForget{.site = "script 206, offset 0x069e", .triggers = std::vector<std::int32_t>{3}});
   CHECK(std::get<GuardForget>(terms[1]) == GuardForget{.site = "script 7", .triggers = {}});
