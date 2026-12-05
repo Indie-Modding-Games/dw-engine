@@ -43,6 +43,7 @@ dwe_add_module(formats
         src/map/MapFile.cpp
         src/map/MapYaml.cpp
         src/map/TfsFile.cpp
+        src/model/AnimationMomentum.cpp
         src/model/ModelAnimation.cpp
         src/model/GltfAnimation.cpp
         src/model/GltfDocument.cpp
