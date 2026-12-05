@@ -60,6 +60,11 @@ dwe_add_module(ui
         src/Ui.cpp
         src/UiCore.cpp
         src/UiContractEntry.cpp
+        src/contract/ContractJson.cpp
+        src/contract/ContractLuaStubs.cpp
+        src/contract/ContractMarkdown.cpp
+        src/contract/ContractText.cpp
+        src/contract/NativeUiContract.cpp
         src/UiRenderer.cpp
         src/whole_words.cpp
         src/UiWorldMap.cpp
