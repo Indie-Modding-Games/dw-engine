@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <functional>
 #include <utility>
 
 namespace dwe::game::field {
@@ -32,6 +33,24 @@ constexpr std::array<glm::ivec2, 9> NeighbourOffsets{
 
 std::int32_t stepToward(std::int32_t from, std::int32_t to) {
   return (from < to ? 1 : 0) - (from > to ? 1 : 0);
+}
+
+// The open cell of the square ring around own closest by distance.
+std::optional<assets::CollisionCell>
+nearestOpenOnRing(const assets::MapCollision& collision, assets::CollisionCell own,
+                  std::int32_t ring, const std::function<float(assets::CollisionCell)>& distance) {
+  std::optional<assets::CollisionCell> nearest;
+  for (std::int32_t row = own.row - ring; row <= own.row + ring; ++row) {
+    for (std::int32_t column = own.column - ring; column <= own.column + ring; ++column) {
+      const assets::CollisionCell cell{.column = column, .row = row};
+      const bool onRing = std::abs(row - own.row) == ring || std::abs(column - own.column) == ring;
+      if (onRing && !collision.isBlocked(cell) &&
+          (!nearest || distance(cell) < distance(*nearest))) {
+        nearest = cell;
+      }
+    }
+  }
+  return nearest;
 }
 
 } // namespace
@@ -91,19 +110,7 @@ std::optional<assets::CollisionCell> dropCell(const assets::MapCollision& collis
     return (x * x) + (z * z);
   };
   for (std::int32_t ring = 1; ring <= DropSearchCells; ++ring) {
-    std::optional<assets::CollisionCell> nearest;
-    for (std::int32_t row = own.row - ring; row <= own.row + ring; ++row) {
-      for (std::int32_t column = own.column - ring; column <= own.column + ring; ++column) {
-        const assets::CollisionCell cell{.column = column, .row = row};
-        const bool onRing =
-            std::abs(row - own.row) == ring || std::abs(column - own.column) == ring;
-        if (onRing && !collision.isBlocked(cell) &&
-            (!nearest || distance(cell) < distance(*nearest))) {
-          nearest = cell;
-        }
-      }
-    }
-    if (nearest) {
+    if (const auto nearest = nearestOpenOnRing(collision, own, ring, distance)) {
       return nearest;
     }
   }

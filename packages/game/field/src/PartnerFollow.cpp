@@ -345,22 +345,18 @@ void PartnerFollow::tickTrail(const Frame& frame) {
   const auto at = [&](std::int32_t index) -> CollisionCell& {
     return trail_.at(static_cast<std::size_t>(index % TrailCapacity));
   };
-  if (player != playerCell_ && frame.map != nullptr) {
-    if (sightBlocked(*frame.map, player, cellOf(position_))) {
-      if (trailCount_ != 0) {
-        if (sightBlocked(*frame.map, player, at(trailCurrent_ + trailCount_ - 1))) {
-          at(trailCurrent_ + trailCount_) = playerCell_;
-          ++trailCount_;
-        }
-      } else {
-        // initializePartnerWaypoint takes the player's cell as the last one seen first.
-        forgetTrail(frame.player);
-        at(trailCurrent_) = playerCell_;
-        ++trailCount_;
-      }
-    } else {
-      forgetTrail(frame.player);
-    }
+  const bool moved = player != playerCell_ && frame.map != nullptr;
+  const bool hidden = moved && sightBlocked(*frame.map, player, cellOf(position_));
+  if (moved && !hidden) {
+    forgetTrail(frame.player);
+  } else if (hidden && trailCount_ == 0) {
+    // initializePartnerWaypoint takes the player's cell as the last one seen first.
+    forgetTrail(frame.player);
+    at(trailCurrent_) = playerCell_;
+    ++trailCount_;
+  } else if (hidden && sightBlocked(*frame.map, player, at(trailCurrent_ + trailCount_ - 1))) {
+    at(trailCurrent_ + trailCount_) = playerCell_;
+    ++trailCount_;
   }
   // The first of the second, third and fourth newest cells in the player's sight makes the newer
   // ones unnecessary.

@@ -170,6 +170,20 @@ bool enter(Field& field, const std::optional<MapDocument>& map, std::int32_t exi
   return true;
 }
 
+// Back in File City, in front of the house: the player can walk away and the partner follows.
+void checkWalksAwayWithPartner(Field& field, const dwe::game::field::FieldRules& rules) {
+  field.setInput({.stick = {0.0F, -1.0F}, .run = false});
+  for (int i = 0; i < 60; ++i) {
+    field.tick(Tick);
+  }
+  field.setInput({});
+  for (int i = 0; i < 180; ++i) {
+    field.tick(Tick);
+  }
+  CHECK_FALSE(field.mapChangePending());
+  CHECK(partnerDistance(field) < rules.partner.runDistance * rules.partner.mover.radius);
+}
+
 void runRoute(const dwe::assets::VirtualFileSystem& vfs, Drive drive) {
   auto rules = dwe::game::field::loadFieldRules(vfs);
   auto warps = dwe::game::field::loadFieldWarps(vfs);
@@ -240,17 +254,7 @@ void runRoute(const dwe::assets::VirtualFileSystem& vfs, Drive drive) {
   visited.push_back(field.mapId());
   CHECK(visited == std::vector<std::string>{"twna01", "room08", "twna01"});
 
-  // Back in File City, in front of the house: the player can walk away and the partner follows.
-  field.setInput({.stick = {0.0F, -1.0F}, .run = false});
-  for (int i = 0; i < 60; ++i) {
-    field.tick(Tick);
-  }
-  field.setInput({});
-  for (int i = 0; i < 180; ++i) {
-    field.tick(Tick);
-  }
-  CHECK_FALSE(field.mapChangePending());
-  CHECK(partnerDistance(field) < rules->partner.runDistance * rules->partner.mover.radius);
+  checkWalksAwayWithPartner(field, *rules);
 }
 
 } // namespace

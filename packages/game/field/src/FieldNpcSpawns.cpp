@@ -8,7 +8,7 @@
 #include <set>
 #include <utility>
 
-#include "guard_yaml.hpp"
+#include "map/GuardYaml.hpp"
 
 namespace dwe::game::field {
 

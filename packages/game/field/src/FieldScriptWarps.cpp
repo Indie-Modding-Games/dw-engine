@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-#include "guard_yaml.hpp"
+#include "map/GuardYaml.hpp"
 #include "messages.hpp"
 
 namespace dwe::game::field {
@@ -42,7 +42,6 @@ Truth either(Truth a, Truth b) {
   return a == Truth::False && b == Truth::False ? Truth::False : Truth::Unknown;
 }
 
-constexpr std::array<std::string_view, 6> ComparisonNames = {"eq", "ne", "ge", "le", "gt", "lt"};
 // What the original compares of each value (script_value.c): a byte of an item count, the script's
 // 16-bit value of a stat and an item count, the 32 bits of money.
 constexpr std::int64_t ByteMask = 0xFF;
@@ -246,150 +245,6 @@ Truth guardValue(const WarpGuard& guard, const GuardFacts& facts, UnknownPolicy 
   }
   return result;
 }
-
-// "script 206, offset 0x069e", from a term's script and offset.
-std::string siteOf(YamlReader& reader, const YamlNode& node) {
-  std::string site =
-      std::format("script {}", reader.integer<std::int32_t>(reader.field(node, "script")));
-  if (const auto offset = reader.optionalInteger<std::int32_t>(node, "offset")) {
-    site += std::format(", offset 0x{:04x}", *offset);
-  }
-  return site;
-}
-
-Comparison readComparison(YamlReader& reader, const YamlNode& node) {
-  const std::string name = reader.text(reader.field(node, "compare"));
-  const auto named = std::ranges::find(ComparisonNames, name);
-  if (named == ComparisonNames.end()) {
-    reader.fail(reader.field(node, "compare"), "compare is eq, ne, ge, le, gt or lt");
-    return Comparison::Equal;
-  }
-  return static_cast<Comparison>(named - ComparisonNames.begin());
-}
-
-// The operands of a test the field reads; the keys of any other test are not read.
-void readOperands(YamlReader& reader, const YamlNode& node, GuardTest& test) {
-  if (test.test == TriggerTestName && reader.expectKeys(node, "a trigger test", {"test", "trigger"},
-                                                        {"clear", "combine", "code"})) {
-    test.trigger = reader.integer<std::int32_t>(reader.field(node, "trigger"));
-    if (const YamlNode* clear = node.find("clear"); clear != nullptr) {
-      test.clear = reader.boolean(*clear);
-    }
-  } else if (test.test == ItemCountTestName &&
-             reader.expectKeys(node, "an item count test", {"test", "item", "compare", "value"},
-                               {"combine", "code"})) {
-    test.operand = reader.integer<std::int32_t>(reader.field(node, "item"));
-    test.compare = readComparison(reader, node);
-    test.value = reader.integer<std::int64_t>(reader.field(node, "value"));
-  } else if (test.test == MoneyTestName &&
-             reader.expectKeys(node, "a money test", {"test", "compare", "value"},
-                               {"combine", "code"})) {
-    test.compare = readComparison(reader, node);
-    test.value = reader.integer<std::int64_t>(reader.field(node, "value"));
-  } else if (test.test == StatTestName &&
-             reader.expectKeys(node, "a stat test", {"test", "stat", "compare", "value"},
-                               {"combine", "code"})) {
-    test.operand = reader.integer<std::int32_t>(reader.field(node, "stat"));
-    test.compare = readComparison(reader, node);
-    test.value = reader.integer<std::int64_t>(reader.field(node, "value"));
-  } else if (test.test == VariableTestName &&
-             reader.expectKeys(node, "a variable test", {"test", "pstat", "compare", "value"},
-                               {"combine", "code"})) {
-    test.operand = reader.integer<std::int32_t>(reader.field(node, "pstat"));
-    test.compare = readComparison(reader, node);
-    test.value = reader.integer<std::int64_t>(reader.field(node, "value"));
-  } else if (test.test == ConditionTestName &&
-             reader.expectKeys(node, "a condition test", {"test", "mask", "negate"},
-                               {"combine", "code"})) {
-    test.operand = reader.integer<std::int32_t>(reader.field(node, "mask"));
-    test.negate = reader.integer<std::int32_t>(reader.field(node, "negate")) != 0;
-  }
-}
-
-GuardTest readTest(YamlReader& reader, const YamlNode& node) {
-  GuardTest test{.test = reader.text(reader.field(node, "test")),
-                 .combine = TestCombine::Replace,
-                 .trigger = 0,
-                 .clear = false,
-                 .operand = 0,
-                 .compare = Comparison::Equal,
-                 .value = 0,
-                 .negate = false};
-  if (const YamlNode* combine = node.isMapping() ? node.find("combine") : nullptr;
-      combine != nullptr) {
-    const std::string word = reader.text(*combine);
-    if (word == "and") {
-      test.combine = TestCombine::And;
-    } else if (word == "or") {
-      test.combine = TestCombine::Or;
-    } else {
-      reader.fail(*combine, "combine is and or or");
-    }
-  }
-  readOperands(reader, node, test);
-  return test;
-}
-
-} // namespace
-
-WarpGuard readGuard(YamlReader& reader, const YamlNode* node) {
-  WarpGuard guard;
-  if (node == nullptr || !reader.expectKeys(*node, "a guard", {"terms"}, {"unstructured"})) {
-    return guard;
-  }
-  if (const YamlNode* unstructured = node->find("unstructured"); unstructured != nullptr) {
-    guard.unstructured = reader.boolean(*unstructured);
-  }
-  for (const YamlNode& term : reader.sequence(reader.field(*node, "terms"), "terms")) {
-    if (!term.isMapping()) {
-      reader.fail(term, "a term is a mapping");
-      break;
-    }
-    if (const YamlNode* recursion = term.find("recursion"); recursion != nullptr) {
-      if (!reader.expectKeys(term, "a recursion term", {"recursion"}) ||
-          !reader.expectKeys(*recursion, "a recursion", {"script"}, {"offset"})) {
-        break;
-      }
-      guard.terms.emplace_back(GuardRecursion{.site = siteOf(reader, *recursion)});
-      continue;
-    }
-    if (const YamlNode* forget = term.find("forget"); forget != nullptr) {
-      if (!reader.expectKeys(term, "a forget term", {"forget"}) ||
-          !reader.expectKeys(*forget, "a forget", {"script"}, {"offset", "triggers"})) {
-        break;
-      }
-      GuardForget written{.site = siteOf(reader, *forget), .triggers = {}};
-      if (const YamlNode* triggers = forget->find("triggers"); triggers != nullptr) {
-        for (const YamlNode& trigger : reader.sequence(*triggers, "triggers")) {
-          written.triggers.push_back(reader.integer<std::int32_t>(trigger));
-        }
-      }
-      guard.terms.emplace_back(std::move(written));
-      continue;
-    }
-    if (term.find("if") != nullptr) {
-      if (!reader.expectKeys(term, "an IF term", {"if", "holds"})) {
-        break;
-      }
-      GuardBranch branch{.tests = {}, .holds = reader.boolean(reader.field(term, "holds"))};
-      for (const YamlNode& test : reader.sequence(reader.field(term, "if"), "if")) {
-        branch.tests.push_back(readTest(reader, test));
-      }
-      guard.terms.emplace_back(std::move(branch));
-      continue;
-    }
-    const bool selection = term.find("selection") != nullptr;
-    if (!reader.expectKeys(term, "a choice term", {selection ? "selection" : "switch"})) {
-      break;
-    }
-    guard.terms.emplace_back(GuardChoice{
-        .arm = reader.integer<std::int32_t>(reader.field(term, selection ? "selection" : "switch")),
-        .selection = selection});
-  }
-  return guard;
-}
-
-namespace {
 
 ScriptWarp readWarp(YamlReader& reader, const YamlNode& item) {
   ScriptWarp warp;

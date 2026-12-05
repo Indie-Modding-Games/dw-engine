@@ -3,6 +3,7 @@ dwe_add_module(field
     SOURCES
         src/FieldRules.cpp
         src/FieldScriptWarps.cpp
+        src/map/GuardYaml.cpp
         src/FieldNpcSpawns.cpp
         src/TriggerBands.cpp
         src/FieldGrid.cpp

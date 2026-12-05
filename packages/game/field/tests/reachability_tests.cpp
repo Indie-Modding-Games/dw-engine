@@ -1,9 +1,6 @@
-#include <CoreCollisionTriggers.hpp>
-#include <CoreMessage.hpp>
 #include <FieldRules.hpp>
 #include <FieldScriptWarps.hpp>
 #include <FileSystem.hpp>
-#include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <NewGameStory.hpp>
 #include <VirtualFileSystem.hpp>
@@ -15,24 +12,39 @@
 #include <cstdint>
 #include <format>
 #include <iterator>
-#include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
-#include <tuple>
-#include <variant>
 #include <vector>
 
+#include "ReachabilitySurvey.hpp"
 #include "content_fixture.hpp"
-#include "messages.hpp"
 
 // Which maps a player can get to from the start of a new game, and back, through the warps the
 // field takes: the maps' warp tables and the scripts' map changes on stepping on a cell and on
 // confirming on one (field/script_warps). apps/docs/reference/field.md, "Alcance de los mapas", has
 // the counts and the exceptions.
 
+using dwe::game::field::newGameTriggers;
+using dwe::game::field::ScriptWarp;
+using dwe::game::field::TriggerState;
+using dwe::game::field::WarpVia;
+using dwe::game::field::testing::ambiguousSources;
+using dwe::game::field::testing::Exploration;
+using dwe::game::field::testing::exploration;
+using dwe::game::field::testing::MapCells;
+using dwe::game::field::testing::mapCells;
 using dwe::game::field::testing::mountContent;
+using dwe::game::field::testing::NewGameWarps;
+using dwe::game::field::testing::newGameWarps;
+using dwe::game::field::testing::Reach;
+using dwe::game::field::testing::reachFrom;
+using dwe::game::field::testing::sourcesOf;
+using dwe::game::field::testing::StoryWrites;
+using dwe::game::field::testing::storyWrites;
+using dwe::game::field::testing::WarpList;
 
 namespace {
 
@@ -111,68 +123,117 @@ constexpr std::array ExpectedExceptions{
         .map = "tend02", .kind = Exception::WithoutWayBack, .reason = "the ending (script 184)"},
 };
 
-using Graph = std::map<std::string, std::set<std::string>>;
+void checkWarpCounts(std::span<const ScriptWarp> scriptWarps) {
+  const auto countVia = [&scriptWarps](WarpVia via) {
+    return static_cast<std::size_t>(std::ranges::count(scriptWarps, via, &ScriptWarp::via));
+  };
+  CHECK(countVia(WarpVia::Talk) == ExpectedTalkWarps);
+  CHECK(countVia(WarpVia::Other) == ExpectedOtherWarps);
+  CHECK(static_cast<std::size_t>(std::ranges::count_if(scriptWarps, [](const ScriptWarp& warp) {
+          return warp.transport.has_value();
+        })) == ExpectedTransportPicks);
+}
 
-std::set<std::string> reach(const Graph& graph, const std::string& from) {
-  std::set<std::string> seen{from};
-  std::vector<std::string> pending{from};
-  while (!pending.empty()) {
-    const std::string map = pending.back();
-    pending.pop_back();
-    const auto next = graph.find(map);
-    if (next == graph.end()) {
+void checkNewGameReach(const Reach& vanilla, const Reach& open, std::size_t mapsWithData) {
+  MESSAGE("maps with data ", mapsWithData, "; a new game reaches ", vanilla.reached.size(), " (",
+          vanilla.withWayBack.size(), " with a way back); every script warp reaches ",
+          open.reached.size(), " (", open.withWayBack.size(), " with a way back)");
+  CHECK(vanilla.reached == vanilla.withWayBack);
+  CHECK(vanilla.withWayBack ==
+        std::set<std::string>(ExpectedNewGameMaps.begin(), ExpectedNewGameMaps.end()));
+  CHECK(vanilla.reached.contains("room08"));
+  CHECK(open.reached.size() == ExpectedOpenReached);
+  CHECK(open.withWayBack.size() == ExpectedOpenWithWayBack);
+}
+
+// Free exploration, through the field's own choice of places: every script warp's map, and the
+// same way back.
+void checkExploration(const Reach& explored, const Reach& open) {
+  CHECK(explored.reached == open.reached);
+  CHECK(explored.withWayBack == open.withWayBack);
+  CHECK(explored.withWayBack.size() == ExpectedOpenWithWayBack);
+}
+
+// The triggers the warps a new game takes set on their way (sets_flags), written until nothing
+// changes: they open no other map.
+void checkStoryWrites(const StoryWrites& writes, const Reach& vanilla) {
+  std::string writtenText;
+  for (const auto& [trigger, set] : writes.written) {
+    writtenText += std::format(" {}{}", set ? "+" : "-", trigger);
+  }
+  MESSAGE("the warps a new game takes write:", writtenText);
+  CHECK(writes.reach.reached == vanilla.reached);
+  CHECK(writes.reach.withWayBack == vanilla.withWayBack);
+  // None: the opening's 54, 55 and 75 are set by the opening's warp, which the field's start skips.
+  CHECK(writes.written.empty());
+}
+
+WarpList inVanilla(const WarpList& found, const Reach& vanilla) {
+  WarpList kept;
+  std::ranges::copy_if(found, std::back_inserter(kept), [&vanilla](const auto* warp) {
+    return vanilla.reached.contains(warp->map);
+  });
+  return kept;
+}
+
+// What the vanilla policy decides: the warps whose path goes through a recursion the extraction
+// cut, the ones of the maps a new game reaches that it takes only because the policy allows what
+// is not known, and the ones there that no policy takes because their path is unstructured (exits
+// the field's caution hides; parts (b) and S2).
+void checkPolicy(const NewGameWarps& found, const Reach& vanilla) {
+  CHECK_MESSAGE(found.withRecursion.size() == ExpectedWarpsWithRecursion,
+                "script warps with a recursion term: ", found.withRecursion.size(),
+                sourcesOf(found.withRecursion));
+  const auto allowedInVanilla = inVanilla(found.allowed, vanilla);
+  const auto unstructuredInVanilla = inVanilla(found.unstructured, vanilla);
+  CHECK_MESSAGE(allowedInVanilla.size() == ExpectedAllowedInNewGame,
+                "warps of the maps a new game reaches taken only by the unknown policy: ",
+                allowedInVanilla.size(), sourcesOf(allowedInVanilla));
+  CHECK_MESSAGE(
+      unstructuredInVanilla.size() == ExpectedUnstructuredInNewGame,
+      "warps of the maps a new game reaches not taken because their path is unstructured: ",
+      unstructuredInVanilla.size(), sourcesOf(unstructuredInVanilla));
+  const auto forgetInVanilla = inVanilla(found.forgetDependent, vanilla);
+  MESSAGE(
+      "warps of the maps a new game reaches taken only because game code may have written a trigger: ",
+      forgetInVanilla.size(), sourcesOf(forgetInVanilla));
+  CHECK_MESSAGE(forgetInVanilla.size() == ExpectedForgetDependentInNewGame,
+                "forget-dependent warps of the maps a new game reaches: ", forgetInVanilla.size());
+}
+
+void checkAmbiguous(const std::vector<WarpList>& ambiguous, const Reach& vanilla) {
+  std::string ambiguousList;
+  std::size_t ambiguousInVanilla = 0;
+  for (const auto& warpsOfSource : ambiguous) {
+    ambiguousInVanilla += vanilla.reached.contains(warpsOfSource.front()->map) ? 1 : 0;
+    ambiguousList += sourcesOf(warpsOfSource);
+  }
+  MESSAGE("sources whose warps the policy takes to more than one place: ", ambiguous.size(), " (",
+          ambiguousInVanilla, " on the maps a new game reaches)", ambiguousList);
+  CHECK_MESSAGE(ambiguous.size() == ExpectedAmbiguousSources,
+                "ambiguous sources: ", ambiguous.size());
+  CHECK_MESSAGE(ambiguousInVanilla == ExpectedAmbiguousInNewGame,
+                "ambiguous sources on the maps a new game reaches: ", ambiguousInVanilla);
+}
+
+void checkExceptions(const MapCells& maps, const Reach& open) {
+  for (const auto& [map, cellsOfMap] : maps.cells) {
+    static_cast<void>(cellsOfMap);
+    std::optional<Exception> found;
+    if (!open.reached.contains(map)) {
+      found = Exception::Unreached;
+    } else if (!open.withWayBack.contains(map)) {
+      found = Exception::WithoutWayBack;
+    }
+    const auto expected = std::ranges::find(ExpectedExceptions, map, &MapException::map);
+    if (expected == ExpectedExceptions.end()) {
+      CHECK_MESSAGE(!found.has_value(),
+                    "a map every script warp leaves out, and not in the table: ", map);
       continue;
     }
-    for (const std::string& target : next->second) {
-      if (seen.insert(target).second) {
-        pending.push_back(target);
-      }
-    }
+    INFO(map, ": ", expected->reason);
+    CHECK(found == expected->kind);
   }
-  return seen;
-}
-
-Graph reversed(const Graph& graph) {
-  Graph back;
-  for (const auto& [from, targets] : graph) {
-    for (const std::string& target : targets) {
-      back[target].insert(from);
-    }
-  }
-  return back;
-}
-
-struct Reach {
-  std::set<std::string> reached;
-  std::set<std::string> withWayBack;
-};
-
-bool hasRecursion(const dwe::game::field::WarpGuard& guard) {
-  return std::ranges::any_of(guard.terms, [](const auto& term) {
-    return std::holds_alternative<dwe::game::field::GuardRecursion>(term);
-  });
-}
-
-bool hasRecursion(const dwe::game::field::ScriptWarp& warp) {
-  return hasRecursion(warp.scriptGuard) || hasRecursion(warp.guard);
-}
-
-// The warps by map, cell and source, for a test's message.
-std::string sourcesOf(const std::vector<const dwe::game::field::ScriptWarp*>& warps) {
-  std::string text;
-  for (const auto* warp : warps) {
-    text += std::format("\n  {} cell {} -> {}: {}", warp->map, warp->section,
-                        warp->targetMap.value_or("?"), warp->source);
-  }
-  return text;
-}
-
-Reach reachFrom(const Graph& graph, const std::string& start) {
-  Reach result{.reached = reach(graph, start), .withWayBack = {}};
-  const std::set<std::string> back = reach(reversed(graph), start);
-  std::ranges::set_intersection(result.reached, back,
-                                std::inserter(result.withWayBack, result.withWayBack.begin()));
-  return result;
 }
 
 } // namespace
@@ -196,236 +257,26 @@ TEST_CASE(
   REQUIRE_MESSAGE(
       (!scriptWarps->empty() && story->has_value()),
       "the content has no field/script_warps or data/new_game_story: extract it again with this dwx");
-  const dwe::game::field::TriggerState newGame =
-      dwe::game::field::newGameTriggers(**story, warps->startMap, warps->startExit);
-  const auto countVia = [&scriptWarps](dwe::game::field::WarpVia via) {
-    return static_cast<std::size_t>(
-        std::ranges::count(*scriptWarps, via, &dwe::game::field::ScriptWarp::via));
-  };
-  CHECK(countVia(dwe::game::field::WarpVia::Talk) == ExpectedTalkWarps);
-  CHECK(countVia(dwe::game::field::WarpVia::Other) == ExpectedOtherWarps);
-  CHECK(static_cast<std::size_t>(
-            std::ranges::count_if(*scriptWarps, [](const dwe::game::field::ScriptWarp& warp) {
-              return warp.transport.has_value();
-            })) == ExpectedTransportPicks);
+  const TriggerState newGame = newGameTriggers(**story, warps->startMap, warps->startExit);
+  checkWarpCounts(*scriptWarps);
 
-  // The cells of each map with data, and the edges of its warp table that a cell fires.
-  std::map<std::string, std::set<std::int32_t>> cells;
-  Graph tableWarps;
-  for (const dwe::assets::MapEntry& entry : table->maps) {
-    const auto map = dwe::assets::loadMapDocument(*vfs, entry.id);
-    if (!map) {
-      continue;
-    }
-    std::set<std::int32_t>& values = cells[entry.id];
-    for (std::int32_t row = 0; row < dwe::assets::MapCollision::Size; ++row) {
-      for (std::int32_t column = 0; column < dwe::assets::MapCollision::Size; ++column) {
-        values.insert(map->collision.trigger({.column = column, .row = row}).value_or(0));
-      }
-    }
-    for (const dwe::assets::MapWarp& warp : map->warps) {
-      if (warp.targetMapId && values.contains(dwe::core::collision::FirstWarpTrigger + warp.exit)) {
-        tableWarps[entry.id].insert(*warp.targetMapId);
-      }
-    }
-  }
-  // The scripts' warps the field runs: on a cell the map has, to a map with data.
-  Graph newGameWarps = tableWarps;
-  Graph anyWarps = tableWarps;
-  std::vector<const dwe::game::field::ScriptWarp*> withRecursion;
-  std::vector<const dwe::game::field::ScriptWarp*> allowed;
-  std::vector<const dwe::game::field::ScriptWarp*> unstructured;
-  std::vector<const dwe::game::field::ScriptWarp*> forgetDependent;
-  const std::string gameCode =
-      dwe::core::formatMessage(dwe::game::field::messages::GameCodeSite, "");
-  std::set<std::tuple<std::string, dwe::game::field::WarpVia, std::int32_t>> cellsDecided;
-  for (const dwe::game::field::ScriptWarp& warp : *scriptWarps) {
-    if (hasRecursion(warp)) {
-      withRecursion.push_back(&warp);
-    }
-    const bool runs = warp.via == dwe::game::field::WarpVia::Step ||
-                      warp.via == dwe::game::field::WarpVia::Confirm;
-    const auto map = cells.find(warp.map);
-    if (!runs || map == cells.end() || !map->second.contains(warp.section) || !warp.targetMap ||
-        !cells.contains(*warp.targetMap)) {
-      continue;
-    }
-    anyWarps[warp.map].insert(*warp.targetMap);
-    const auto decision =
-        dwe::game::field::decide(warp, newGame, dwe::game::field::VanillaUnknownPolicy);
-    if (decision.truth == dwe::game::field::Truth::Unknown &&
-        (warp.guard.unstructured || warp.scriptGuard.unstructured)) {
-      unstructured.push_back(&warp);
-    }
-    // A new game takes on each cell only the first warp that is taken, as the field does.
-    const auto key = std::tuple{warp.map, warp.via, warp.section};
-    if (!cellsDecided.insert(key).second) {
-      continue;
-    }
-    const auto cell = dwe::game::field::warpOnCell(*scriptWarps, warp.map, warp.via, warp.section,
-                                                   newGame, dwe::game::field::VanillaUnknownPolicy);
-    if (cell.warp != nullptr && cell.warp->targetMap && cells.contains(*cell.warp->targetMap)) {
-      newGameWarps[warp.map].insert(*cell.warp->targetMap);
-      if (!cell.decision.allowed.empty()) {
-        allowed.push_back(cell.warp);
-      }
-      if (std::ranges::any_of(cell.decision.allowed, [&](const std::string& reason) {
-            return reason.contains(gameCode);
-          })) {
-        forgetDependent.push_back(cell.warp);
-      }
-    }
-  }
+  // The cells of each map with data, and the edges of its warp table that a cell fires; the
+  // scripts' warps the field runs: on a cell the map has, to a map with data.
+  const MapCells maps = mapCells(*vfs, *table);
+  const NewGameWarps found = newGameWarps(*scriptWarps, maps, newGame);
+  const Reach vanilla = reachFrom(found.newGame, warps->startMap);
+  const Reach open = reachFrom(found.any, warps->startMap);
+  checkNewGameReach(vanilla, open, maps.cells.size());
+
+  const Exploration explored = exploration(*scriptWarps, maps);
+  checkExploration(reachFrom(explored.warps, warps->startMap), open);
+  checkStoryWrites(storyWrites(*scriptWarps, maps, explored, newGame, vanilla, warps->startMap),
+                   vanilla);
+
+  checkPolicy(found, vanilla);
   // The cells and sections the policy cannot tell apart, every one the scripts have.
-  std::set<std::tuple<std::string, dwe::game::field::WarpVia, std::int32_t>> sources;
-  std::vector<std::vector<const dwe::game::field::ScriptWarp*>> ambiguous;
-  for (const dwe::game::field::ScriptWarp& warp : *scriptWarps) {
-    if (!sources.insert(std::tuple{warp.map, warp.via, warp.section}).second) {
-      continue;
-    }
-    auto cell = dwe::game::field::warpOnCell(*scriptWarps, warp.map, warp.via, warp.section,
-                                             newGame, dwe::game::field::VanillaUnknownPolicy);
-    if (!cell.ambiguous.empty()) {
-      ambiguous.push_back(std::move(cell.ambiguous));
-    }
-  }
-
-  const Reach vanilla = reachFrom(newGameWarps, warps->startMap);
-  const Reach open = reachFrom(anyWarps, warps->startMap);
-  MESSAGE("maps with data ", cells.size(), "; a new game reaches ", vanilla.reached.size(), " (",
-          vanilla.withWayBack.size(), " with a way back); every script warp reaches ",
-          open.reached.size(), " (", open.withWayBack.size(), " with a way back)");
-  CHECK(vanilla.reached == vanilla.withWayBack);
-  CHECK(vanilla.withWayBack ==
-        std::set<std::string>(ExpectedNewGameMaps.begin(), ExpectedNewGameMaps.end()));
-  CHECK(vanilla.reached.contains("room08"));
-  CHECK(open.reached.size() == ExpectedOpenReached);
-  CHECK(open.withWayBack.size() == ExpectedOpenWithWayBack);
-
-  // Free exploration, through the field's own choice of places: every script warp's map, and the
-  // same way back.
-  Graph exploreWarps = tableWarps;
-  const dwe::game::field::MapFilter hasMap = [&](std::string_view map) {
-    return cells.contains(std::string{map});
-  };
-  std::set<std::tuple<std::string, dwe::game::field::WarpVia, std::int32_t>> cellsExplored;
-  for (const dwe::game::field::ScriptWarp& warp : *scriptWarps) {
-    const bool runs = warp.via == dwe::game::field::WarpVia::Step ||
-                      warp.via == dwe::game::field::WarpVia::Confirm;
-    const auto map = cells.find(warp.map);
-    if (!runs || map == cells.end() || !map->second.contains(warp.section) ||
-        !cellsExplored.insert(std::tuple{warp.map, warp.via, warp.section}).second) {
-      continue;
-    }
-    for (const dwe::game::field::ScriptWarp* place : dwe::game::field::explorationWarps(
-             *scriptWarps, warp.map, warp.via, warp.section, hasMap)) {
-      exploreWarps[warp.map].insert(*place->targetMap);
-    }
-  }
-  const Reach explored = reachFrom(exploreWarps, warps->startMap);
-  CHECK(explored.reached == open.reached);
-  CHECK(explored.withWayBack == open.withWayBack);
-  CHECK(explored.withWayBack.size() == ExpectedOpenWithWayBack);
-
-  // The triggers the warps a new game takes set on their way (sets_flags), written until nothing
-  // changes: they open no other map.
-  std::map<std::int32_t, bool> written;
-  Reach withWrites = vanilla;
-  for (bool changed = true; changed;) {
-    changed = false;
-    const dwe::game::field::TriggerState state = [&](std::int32_t trigger) -> std::optional<bool> {
-      const auto found = written.find(trigger);
-      return found != written.end() ? std::optional{found->second} : newGame(trigger);
-    };
-    Graph storyWarps = tableWarps;
-    for (const auto& [map, via, section] : cellsExplored) {
-      if (!withWrites.reached.contains(map)) {
-        continue;
-      }
-      const auto cell = dwe::game::field::warpOnCell(*scriptWarps, map, via, section, state,
-                                                     dwe::game::field::VanillaUnknownPolicy);
-      if (cell.warp == nullptr || !cell.warp->targetMap || !cells.contains(*cell.warp->targetMap)) {
-        continue;
-      }
-      storyWarps[map].insert(*cell.warp->targetMap);
-      for (const dwe::game::field::FlagEffect& effect : cell.warp->setsFlags) {
-        const auto [entry, added] = written.try_emplace(effect.trigger, effect.set);
-        changed = changed || added;
-        CHECK_MESSAGE(entry->second == effect.set, "trigger ", effect.trigger,
-                      " both set and cleared");
-      }
-    }
-    withWrites = reachFrom(storyWarps, warps->startMap);
-  }
-  std::string writtenText;
-  for (const auto& [trigger, set] : written) {
-    writtenText += std::format(" {}{}", set ? "+" : "-", trigger);
-  }
-  MESSAGE("the warps a new game takes write:", writtenText);
-  CHECK(withWrites.reached == vanilla.reached);
-  CHECK(withWrites.withWayBack == vanilla.withWayBack);
-  // None: the opening's 54, 55 and 75 are set by the opening's warp, which the field's start skips.
-  CHECK(written.empty());
-
-  // What the vanilla policy decides: the warps whose path goes through a recursion the extraction
-  // cut, the ones of the maps a new game reaches that it takes only because the policy allows what
-  // is not known, and the ones there that no policy takes because their path is unstructured (exits
-  // the field's caution hides; parts (b) and S2).
-  CHECK_MESSAGE(withRecursion.size() == ExpectedWarpsWithRecursion,
-                "script warps with a recursion term: ", withRecursion.size(),
-                sourcesOf(withRecursion));
-  const auto inVanilla = [&vanilla](const std::vector<const dwe::game::field::ScriptWarp*>& found) {
-    std::vector<const dwe::game::field::ScriptWarp*> kept;
-    std::ranges::copy_if(found, std::back_inserter(kept), [&vanilla](const auto* warp) {
-      return vanilla.reached.contains(warp->map);
-    });
-    return kept;
-  };
-  const auto allowedInVanilla = inVanilla(allowed);
-  const auto unstructuredInVanilla = inVanilla(unstructured);
-  CHECK_MESSAGE(allowedInVanilla.size() == ExpectedAllowedInNewGame,
-                "warps of the maps a new game reaches taken only by the unknown policy: ",
-                allowedInVanilla.size(), sourcesOf(allowedInVanilla));
-  CHECK_MESSAGE(
-      unstructuredInVanilla.size() == ExpectedUnstructuredInNewGame,
-      "warps of the maps a new game reaches not taken because their path is unstructured: ",
-      unstructuredInVanilla.size(), sourcesOf(unstructuredInVanilla));
-  const auto forgetInVanilla = inVanilla(forgetDependent);
-  MESSAGE(
-      "warps of the maps a new game reaches taken only because game code may have written a trigger: ",
-      forgetInVanilla.size(), sourcesOf(forgetInVanilla));
-  CHECK_MESSAGE(forgetInVanilla.size() == ExpectedForgetDependentInNewGame,
-                "forget-dependent warps of the maps a new game reaches: ", forgetInVanilla.size());
-  std::string ambiguousList;
-  std::size_t ambiguousInVanilla = 0;
-  for (const auto& warpsOfSource : ambiguous) {
-    ambiguousInVanilla += vanilla.reached.contains(warpsOfSource.front()->map) ? 1 : 0;
-    ambiguousList += sourcesOf(warpsOfSource);
-  }
-  MESSAGE("sources whose warps the policy takes to more than one place: ", ambiguous.size(), " (",
-          ambiguousInVanilla, " on the maps a new game reaches)", ambiguousList);
-  CHECK_MESSAGE(ambiguous.size() == ExpectedAmbiguousSources,
-                "ambiguous sources: ", ambiguous.size());
-  CHECK_MESSAGE(ambiguousInVanilla == ExpectedAmbiguousInNewGame,
-                "ambiguous sources on the maps a new game reaches: ", ambiguousInVanilla);
-
-  for (const auto& [map, mapCells] : cells) {
-    static_cast<void>(mapCells);
-    std::optional<Exception> found;
-    if (!open.reached.contains(map)) {
-      found = Exception::Unreached;
-    } else if (!open.withWayBack.contains(map)) {
-      found = Exception::WithoutWayBack;
-    }
-    const auto expected = std::ranges::find(ExpectedExceptions, map, &MapException::map);
-    if (expected == ExpectedExceptions.end()) {
-      CHECK_MESSAGE(!found.has_value(),
-                    "a map every script warp leaves out, and not in the table: ", map);
-      continue;
-    }
-    INFO(map, ": ", expected->reason);
-    CHECK(found == expected->kind);
-  }
+  checkAmbiguous(ambiguousSources(*scriptWarps, newGame), vanilla);
+  checkExceptions(maps, open);
 }
 
 TEST_CASE(

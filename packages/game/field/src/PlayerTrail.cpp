@@ -88,19 +88,17 @@ void PlayerTrail::add(std::int32_t index, assets::CollisionCell cell) {
 // two or more kept, the active one walks back from the newest, and once it is in sight the newer
 // ones are dropped.
 void PlayerTrail::tick(assets::CollisionCell cell, const assets::MapCollision& collision) {
-  if (cell != previous_) {
-    if (isCellLineBlocked(collision, cell, start_)) {
-      if (count_ != 0) {
-        const std::int32_t newest = (current_ + count_ - 1) % Capacity;
-        if (isCellLineBlocked(collision, cell, cells_.at(static_cast<std::size_t>(newest)))) {
-          add((current_ + count_) % Capacity, previous_);
-        }
-      } else {
-        add(0, previous_);
-      }
-    } else {
-      clear();
-    }
+  const bool moved = cell != previous_;
+  const bool hidden = moved && isCellLineBlocked(collision, cell, start_);
+  const auto newest = [&] {
+    return cells_.at(static_cast<std::size_t>((current_ + count_ - 1) % Capacity));
+  };
+  if (moved && !hidden) {
+    clear();
+  } else if (hidden && count_ == 0) {
+    add(0, previous_);
+  } else if (hidden && isCellLineBlocked(collision, cell, newest())) {
+    add((current_ + count_) % Capacity, previous_);
   }
   if (count_ > 1) {
     const auto active = static_cast<std::size_t>(std::clamp(active_, 0, Capacity - 1));
