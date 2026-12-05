@@ -4,19 +4,57 @@
 
 namespace dwe::ruleset {
 
+// PCG32 (pcg-random.org, XSH RR): the step of a 64-bit state and the 32 bits it gives.
+namespace pcg32 {
+
+inline constexpr std::uint32_t OutputBits = 32;
+
+constexpr std::uint32_t next(std::uint64_t& state) {
+  constexpr std::uint64_t Multiplier = 6364136223846793005ULL;
+  constexpr std::uint64_t Increment = 1442695040888963407ULL;
+  constexpr std::uint32_t XorShift = 18;
+  constexpr std::uint32_t OutputShift = 27;
+  constexpr std::uint32_t RotationShift = 59;
+  constexpr std::uint32_t RotationMask = 31;
+  const std::uint64_t old = state;
+  state = (old * Multiplier) + Increment;
+  const auto xorShifted = static_cast<std::uint32_t>(((old >> XorShift) ^ old) >> OutputShift);
+  const auto rotation = static_cast<std::uint32_t>(old >> RotationShift);
+  return (xorShifted >> rotation) | (xorShifted << ((~rotation + 1U) & RotationMask));
+}
+
+} // namespace pcg32
+
+// The original's generator, libc rand: the 32-bit state times 0x41C64E6D plus 0x3039, 15 bits out.
+namespace libc_rand {
+
+inline constexpr std::uint32_t OutputBits = 15;
+
+constexpr std::uint32_t next(std::uint64_t& state) {
+  constexpr std::uint64_t Multiplier = 0x41C64E6DULL;
+  constexpr std::uint64_t Increment = 0x3039ULL;
+  constexpr std::uint64_t StateMask = 0xFFFFFFFFULL;
+  constexpr std::uint32_t OutputShift = 16;
+  constexpr std::uint32_t OutputMask = 0x7FFFU;
+  state = ((state * Multiplier) + Increment) & StateMask;
+  return static_cast<std::uint32_t>(state >> OutputShift) & OutputMask;
+}
+
+} // namespace libc_rand
+
 // The random numbers of the game rules: seedable, so a test or a simulation with the same seed
 // plays the same game on every platform (the standard distributions differ between standard
 // libraries, so none is used). The rulesets keep the original's probabilities and distributions,
 // not its generator: the design owner decided on 2026-10-20 that the rolls need not repeat the
-// original's bit for bit. PCG32 (pcg-random.org, XSH RR).
+// original's bit for bit, so it rolls with PCG32.
 // An oracle run can instead roll with the original's generator from the state the original had
 // (original()), so that both sides take the same first decisions; never in a normal game.
 class Random {
 public:
   explicit Random(std::uint64_t seed) { reseed(seed); }
 
-  // The original's generator (libc rand: the state times 0x41C64E6D plus 0x3039, 15 bits out) from
-  // its 32-bit state; next() then gives 15 bits and below() rolls as math.c: randomLimit does.
+  // The original's generator (libc_rand) from its 32-bit state; next() then gives 15 bits and
+  // below() rolls as math.c: randomLimit does.
   [[nodiscard]] static Random original(std::uint32_t state) {
     Random random{0};
     random.original_ = true;
@@ -37,17 +75,7 @@ public:
   void restoreState(std::uint64_t state) { state_ = state; }
 
   // The next 32 random bits (15 with the original's generator).
-  std::uint32_t next() {
-    if (original_) {
-      state_ = ((state_ * OriginalMultiplier) + OriginalIncrement) & OriginalStateMask;
-      return static_cast<std::uint32_t>(state_ >> OriginalOutputShift) & OriginalOutputMask;
-    }
-    const std::uint64_t old = state_;
-    state_ = (old * Multiplier) + Increment;
-    const auto xorShifted = static_cast<std::uint32_t>(((old >> XorShift) ^ old) >> OutputShift);
-    const auto rotation = static_cast<std::uint32_t>(old >> RotationShift);
-    return (xorShifted >> rotation) | (xorShifted << ((~rotation + 1U) & RotationMask));
-  }
+  std::uint32_t next() { return original_ ? libc_rand::next(state_) : pcg32::next(state_); }
 
   // A whole number from 0 to limit - 1, as the original's roll of a limit (math.c: randomLimit); 0
   // when the limit is 0 or less. Like the original, a multiply and a shift rather than a remainder.
@@ -58,30 +86,18 @@ public:
     if (original_) {
       return static_cast<std::int32_t>(
           (static_cast<std::int64_t>(limit) * static_cast<std::int64_t>(next())) >>
-          OriginalOutputBits);
+          libc_rand::OutputBits);
     }
     return static_cast<std::int32_t>(
-        (static_cast<std::uint64_t>(next()) * static_cast<std::uint64_t>(limit)) >> ResultBits);
+        (static_cast<std::uint64_t>(next()) * static_cast<std::uint64_t>(limit)) >>
+        pcg32::OutputBits);
   }
 
   // Whether a roll of 100 falls under `percent`: true `percent` times in 100.
   bool chance(std::int32_t percent) { return below(PercentLimit) < percent; }
 
 private:
-  static constexpr std::uint64_t Multiplier = 6364136223846793005ULL;
-  static constexpr std::uint64_t Increment = 1442695040888963407ULL;
-  static constexpr std::uint32_t XorShift = 18;
-  static constexpr std::uint32_t OutputShift = 27;
-  static constexpr std::uint32_t RotationShift = 59;
-  static constexpr std::uint32_t RotationMask = 31;
-  static constexpr std::uint32_t ResultBits = 32;
   static constexpr std::int32_t PercentLimit = 100;
-  static constexpr std::uint64_t OriginalMultiplier = 0x41C64E6DULL;
-  static constexpr std::uint64_t OriginalIncrement = 0x3039ULL;
-  static constexpr std::uint64_t OriginalStateMask = 0xFFFFFFFFULL;
-  static constexpr std::uint32_t OriginalOutputShift = 16;
-  static constexpr std::uint32_t OriginalOutputMask = 0x7FFFU;
-  static constexpr std::uint32_t OriginalOutputBits = 15;
 
   std::uint64_t state_ = 0;
   bool original_ = false;

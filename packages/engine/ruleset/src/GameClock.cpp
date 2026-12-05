@@ -90,54 +90,49 @@ core::Result<ClockRules> readClockRules(const Ruleset& ruleset) {
   return readClockRules(**section);
 }
 
-GameClock::GameClock(const ClockRules& rules) : rules_(rules), elapsed_(framesAt(rules.start)) {}
+GameClock::GameClock(const ClockRules& rules)
+    : calendar_(rules), elapsed_(calendar_.framesAt(rules.start)) {}
 
 void GameClock::setRules(const ClockRules& rules) {
   const GameTime now = time();
-  const std::int64_t frameOfMinute = frameOfDay() % rules_.framesPerMinute;
-  rules_ = rules;
-  const GameTime kept{.year = std::min(now.year, rules_.yearLimit - 1),
-                      .day = std::min(now.day, rules_.daysPerYear - 1),
+  const std::int64_t frameOfMinute = frameOfDay() % calendar_.rules().framesPerMinute;
+  calendar_ = GameCalendar{rules};
+  const GameTime kept{.year = std::min(now.year, rules.yearLimit - 1),
+                      .day = std::min(now.day, rules.daysPerYear - 1),
                       .hour = now.hour,
                       .minute = now.minute};
-  elapsed_ = framesAt(kept) + std::min(frameOfMinute, rules_.framesPerMinute - 1);
-}
-
-std::int64_t GameClock::framesAt(const GameTime& time) const {
-  return (time.year * framesPerYear()) + (time.day * framesPerDay()) +
-         (time.hour * framesPerHour()) + (time.minute * rules_.framesPerMinute);
+  elapsed_ = calendar_.framesAt(kept) + std::min(frameOfMinute, rules.framesPerMinute - 1);
 }
 
 GameTime GameClock::time() const {
-  const std::int64_t ofDay = frameOfDay();
-  const std::int64_t days = elapsed_ / framesPerDay();
-  return {.year = static_cast<std::int32_t>((days / rules_.daysPerYear) % rules_.yearLimit),
-          .day = static_cast<std::int32_t>(days % rules_.daysPerYear),
-          .hour = static_cast<std::int32_t>(ofDay / framesPerHour()),
-          .minute = static_cast<std::int32_t>((ofDay % framesPerHour()) / rules_.framesPerMinute)};
+  return calendar_.timeAt(elapsed_);
 }
 
 std::int64_t GameClock::frameOfDay() const {
-  return elapsed_ % framesPerDay();
+  return elapsed_ % calendar_.framesPerDay();
 }
 
 void GameClock::restore(std::int64_t elapsedFrames, double pendingFrames) {
   elapsed_ = std::max<std::int64_t>(elapsedFrames, 0);
-  pendingFrames_ = std::max(pendingFrames, 0.0);
+  pace_.pendingFrames = std::max(pendingFrames, 0.0);
 }
 
 void GameClock::setSpeed(double multiplier) {
-  speed_ = std::max(multiplier, 0.0);
+  pace_.speed = std::max(multiplier, 0.0);
+}
+
+std::int64_t ClockPace::takeFrames(double realSeconds, double framesPerSecond) {
+  pendingFrames += realSeconds * framesPerSecond * speed;
+  const double whole = std::floor(pendingFrames);
+  pendingFrames -= whole;
+  return static_cast<std::int64_t>(whole);
 }
 
 ClockAdvance GameClock::advance(double realSeconds) {
   if (!running_ || !(realSeconds > 0.0)) {
     return {};
   }
-  pendingFrames_ += realSeconds * rules_.framesPerSecond * speed_;
-  const double whole = std::floor(pendingFrames_);
-  pendingFrames_ -= whole;
-  return moveTo(elapsed_ + static_cast<std::int64_t>(whole));
+  return moveTo(elapsed_ + pace_.takeFrames(realSeconds, calendar_.rules().framesPerSecond));
 }
 
 ClockAdvance GameClock::advanceFrames(std::int64_t frames) {
@@ -148,10 +143,10 @@ ClockAdvance GameClock::advanceFrames(std::int64_t frames) {
 }
 
 ClockAdvance GameClock::jumpTo(std::int32_t hour, std::int32_t minute) {
-  const std::int64_t target =
-      ((hour % HoursPerDay) * framesPerHour()) + (minute * rules_.framesPerMinute);
+  const std::int64_t target = ((hour % HoursPerDay) * calendar_.framesPerHour()) +
+                              (minute * calendar_.rules().framesPerMinute);
   const std::int64_t today = elapsed_ - frameOfDay();
-  const std::int64_t day = target < frameOfDay() ? today + framesPerDay() : today;
+  const std::int64_t day = target < frameOfDay() ? today + calendar_.framesPerDay() : today;
   ClockAdvance jumped = moveTo(day + target);
   // clock.c: advanceToTime moves the clock without the minute and hour rules of tickGameClock.
   jumped.frames = 0;
@@ -161,14 +156,7 @@ ClockAdvance GameClock::jumpTo(std::int32_t hour, std::int32_t minute) {
 }
 
 ClockAdvance GameClock::moveTo(std::int64_t elapsed) {
-  const auto crossed = [&](std::int64_t length) {
-    return (elapsed / length) - (elapsed_ / length);
-  };
-  const ClockAdvance advance{.frames = elapsed - elapsed_,
-                             .minutes = crossed(rules_.framesPerMinute),
-                             .hours = crossed(framesPerHour()),
-                             .days = crossed(framesPerDay()),
-                             .years = crossed(framesPerYear())};
+  const ClockAdvance advance = calendar_.crossed(elapsed_, elapsed);
   elapsed_ = elapsed;
   return advance;
 }
