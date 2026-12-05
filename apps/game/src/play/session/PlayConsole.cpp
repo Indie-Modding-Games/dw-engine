@@ -263,7 +263,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
     parts_.scenes.storyScenes.update(*parts_.core.game.systems.world.scenes,
                                      parts_.scenes.battleScreen, species, *parts_.core.scene);
     parts_.scenes.storyProps.update(*parts_.core.game.systems.world.scenes);
-    if (parts_.core.game.systems.world.scenes->takeGameEnded()) {
+    if (parts_.core.game.systems.world.scenes->requests().takeGameEnded()) {
       parts_.core.composition.modules().events.publish(GameEnded{});
     }
   }

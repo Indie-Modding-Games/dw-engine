@@ -173,13 +173,14 @@ core::Result<void> PlayControls::storyRun(const StoryRun& run) {
   }
   const game::story::SectionRef section{.script = run.script, .section = run.section};
   if (run.code) {
-    if (auto staged = story->host()->stageSection(section, *run.code, run.pack); !staged) {
+    if (auto staged = story->host()->modules().stageSection(section, *run.code, run.pack);
+        !staged) {
       return staged;
     }
   }
   if (runner->request(section, game::story::StartTiming::NextFrame) !=
       game::story::RequestOutcome::Accepted) {
-    story->host()->unstageSection();
+    story->host()->modules().unstageSection();
     return core::fail("the story did not take the section");
   }
   return {};

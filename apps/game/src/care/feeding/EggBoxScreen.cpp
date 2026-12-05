@@ -73,7 +73,7 @@ void EggBoxScreen::update(session::StoryScenes& scenes) {
   }
   over_ = false;
   if (chosen_.has_value()) {
-    scenes.chooseEgg(*chosen_);
+    scenes.requests().chooseEgg(*chosen_);
   }
   chosen_.reset();
   scenes.screenClosed();

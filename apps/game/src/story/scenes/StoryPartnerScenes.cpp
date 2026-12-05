@@ -45,7 +45,7 @@ void StoryPartnerScenes::update(session::StoryScenes& scenes, FieldFeature& scen
     waits_.ending = false;
     scenes.partnerSceneFinished();
   }
-  if (const auto partner = scenes.takePartnerScene();
+  if (const auto partner = scenes.requests().takePartnerScene();
       partner && !play(partner->scene, scenes, scene)) {
     // callDigimonRoutine 5 gives the player its opening tick (tamerTickOpening). Only the debug
     // room's script calls it: it waits two frames and turns the map layer back on, which the engine

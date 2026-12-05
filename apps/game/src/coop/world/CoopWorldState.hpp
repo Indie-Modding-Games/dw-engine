@@ -44,7 +44,7 @@ struct CoopWorldView {
   bool settled = false;
   // The doors and mechanisms this game's scripts moved in the last tick (MapObject, MapBlock).
   std::vector<game::coop::WorldEdit> mapEdits;
-  // What is shared and what is one player's own (StoryAdapter::playerOwnTrigger and Variable).
+  // What is shared and what is one player's own (StoryCoopShares::playerOwnTrigger and Variable).
   game::coop::WorldScope shared;
   // A guest's item notice's take waiting for the host (FieldItemsScreen::claim); none on the host.
   FieldItemClaim* claim = nullptr;

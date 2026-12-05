@@ -116,19 +116,19 @@ void PartnerMenu::publishPlayer(bool withCity) const {
   }
   if (desc_.story != nullptr) {
     const session::StoryAdapter& story = *desc_.story;
-    desc_.ui->setSetting("player.medals", static_cast<double>(story.medalCount()));
+    desc_.ui->setSetting("player.medals", static_cast<double>(story.record().medalCount()));
     // renderMedalView: a held medal shows uncovered, with its name and lines.
     desc_.ui->setSetting("player.medals.held",
                          numberList(session::ChartedMedalCount, [&](std::int32_t medal) {
-                           return story.hasMedal(medal) ? 1 : 0;
+                           return story.record().hasMedal(medal) ? 1 : 0;
                          }));
     // renderPlayerInfoView: the item boxes' icons.
     desc_.ui->setSetting("player.items.held",
                          numberList(session::PlayerItemCount, [&](std::int32_t slot) {
-                           return story.hasPlayerItem(slot) ? 1 : 0;
+                           return story.record().hasPlayerItem(slot) ? 1 : 0;
                          }));
     std::string raised;
-    for (const auto index : desc_.story->raisedSpecies()) {
+    for (const auto index : desc_.story->record().raisedSpecies()) {
       if (!raised.empty())
         raised += ',';
       raised += std::to_string(index);

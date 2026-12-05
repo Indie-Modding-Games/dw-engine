@@ -25,15 +25,15 @@ constexpr std::string_view CoopGroupMapNotice = "online.coop.group_map";
 StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldFeature& scene,
                                modules::EventBus* events)
     : story_(&story), scene_(&scene), events_(events) {
-  story_->setMapChangeTarget([this](std::int32_t map, std::int32_t exit, bool showName) {
+  story_->field().setMapChangeTarget([this](std::int32_t map, std::int32_t exit, bool showName) {
     return playMapChange(map, exit, showName);
   });
   stage_ = std::make_unique<StoryStage>(scene);
   const game::field::FieldRules& rules = scene.field().rules();
-  story_->attachStage(stage_.get(), {.frameSeconds = rules.transition.frameSeconds,
-                                     .lookTurnPerFrame = rules.scriptMotion.lookTurnSpeed *
-                                                         rules.transition.frameSeconds});
-  story_->setFieldHoldTarget([this](bool held) {
+  story_->field().attachStage(stage_.get(), {.frameSeconds = rules.transition.frameSeconds,
+                                             .lookTurnPerFrame = rules.scriptMotion.lookTurnSpeed *
+                                                                 rules.transition.frameSeconds});
+  story_->field().setFieldHoldTarget([this](bool held) {
     if (held) {
       stage_->freeze();
     } else {
@@ -47,9 +47,9 @@ StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldFeature& scene
 
 StoryFieldLink::~StoryFieldLink() {
   scene_->field().setExitFilter({});
-  story_->setMapChangeTarget({});
-  story_->setFieldHoldTarget({});
-  story_->attachStage(nullptr, {});
+  story_->field().setMapChangeTarget({});
+  story_->field().setFieldHoldTarget({});
+  story_->field().attachStage(nullptr, {});
 }
 
 void StoryFieldLink::afterFieldTick() {
@@ -67,7 +67,7 @@ void StoryFieldLink::afterFieldTick() {
   if (confirmed && !std::ranges::contains(open, *confirmed)) {
     confirmed.reset();
   }
-  story_->runCellSections(open, confirmed);
+  story_->field().runCellSections(open, confirmed);
 }
 
 std::vector<std::int32_t> StoryFieldLink::openCellSections() {
@@ -128,14 +128,15 @@ void StoryFieldLink::afterMapChange() {
     if (entry != nullptr && entry->originalIndex) {
       map_.number = entry->index;
       followScreen(entry->index);
-      story_->mapEntered(entry->index, scene_->queries().mapArrival().section);
+      story_->field().mapEntered(entry->index, scene_->queries().mapArrival().section);
     } else {
       core::logDebug("[port:story] changeMap (map.c: changeMap): map {} has no number of the "
                      "original, so no map-head section",
                      scene_->field().mapId());
     }
   }
-  scene_->field().setStoryCells(map_.number.has_value() && story_->scriptsMap(*map_.number));
+  scene_->field().setStoryCells(map_.number.has_value() &&
+                                story_->field().scriptsMap(*map_.number));
   publishLockNotice();
 }
 

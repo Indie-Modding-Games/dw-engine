@@ -162,7 +162,7 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
                   .systems = session::createGameSystems(files)};
   start.systems.world.story->setStoryStage(options.storyStage);
   if (start.systems.world.scenes != nullptr) {
-    start.systems.world.scenes->setNewGameChain(options.newGameChain);
+    start.systems.world.scenes->setup().setNewGameChain(options.newGameChain);
   }
   const std::uint64_t seed = options.seed ? *options.seed : newSeed();
   auto session = session::GameSession::create(
