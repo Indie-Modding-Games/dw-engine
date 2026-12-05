@@ -61,7 +61,7 @@ inline StoryEvolution sessionWithStory(const TestPacks& packs, const TableFixtur
   auto story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &packs.files()});
   auto evolution = std::make_unique<EvolutionAdapter>(EvolutionAdapterDesc{
       .files = &packs.files(), .tables = fixture.build(), .story = story.get()});
-  story->setSavedRaised([adapter = evolution.get()] { return adapter->record().state().raised; });
+  story->record().setSavedRaised([adapter = evolution.get()] { return adapter->record().state().raised; });
   StoryEvolution made{.session = nullptr, .evolution = evolution.get(), .story = story.get()};
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(evolution));

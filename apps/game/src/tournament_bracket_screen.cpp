@@ -46,18 +46,18 @@ bool TournamentBracketScreen::open() {
   animation_.reset();
   const session::TournamentAdapter* tournament = desc_.tournament;
   const game::tournament::BracketLayout* layout =
-      tournament != nullptr ? tournament->bracketLayout() : nullptr;
+      tournament != nullptr ? tournament->tables().arenas().bracketLayout() : nullptr;
   const game::tournament::Bracket* bracket =
-      tournament != nullptr ? tournament->bracket() : nullptr;
-  if (layout == nullptr || tournament->bracketRules() == nullptr || bracket == nullptr ||
+      tournament != nullptr ? tournament->run().bracket() : nullptr;
+  if (layout == nullptr || tournament->tables().arenas().bracketRules() == nullptr || bracket == nullptr ||
       desc_.ui == nullptr) {
     core::logWarning("[port:tournament] STD_initializeBracket (std_main.c): no bracket tables in "
                      "the extraction or no bracket rules; the cup is fought without the board");
     return false;
   }
-  rules_ = *tournament->bracketRules();
-  card_ = tournament->cardImage();
-  grade_ = tournament->grade(tournament->cup());
+  rules_ = *tournament->tables().arenas().bracketRules();
+  card_ = tournament->run().cardImage();
+  grade_ = tournament->lines().grade(tournament->run().cup());
   species_ = bracket->entrants;
   round_ = 0;
   show_ = game::tournament::BracketShow::Match;
@@ -74,7 +74,7 @@ bool TournamentBracketScreen::open() {
   screens::publish(*desc_.ui, settings(), Revision);
   desc_.ui->show(TournamentBracketDocument);
   core::logInfo("[port:tournament] STD_addBracketIntro (std_main.c:3672): cup {} card '{}'",
-                tournament->cup(), card_);
+                tournament->run().cup(), card_);
   return true;
 }
 
@@ -83,7 +83,7 @@ void TournamentBracketScreen::show(game::tournament::BracketShow show) {
     return;
   }
   show_ = show;
-  round_ = desc_.tournament != nullptr ? desc_.tournament->round() : 0;
+  round_ = desc_.tournament != nullptr ? desc_.tournament->run().round() : 0;
   // A match gave slot 8 to the battle: loadMapSounds(0x10) again.
   if (desc_.session != nullptr) {
     desc_.session->audio().useSceneSounds(rules_->soundBank);
@@ -253,7 +253,7 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
     return out;
   }
   const game::tournament::BracketAnimation::View view = animation_->view();
-  const game::tournament::BracketLayout& layout = *desc_.tournament->bracketLayout();
+  const game::tournament::BracketLayout& layout = *desc_.tournament->tables().arenas().bracketLayout();
   const auto number = [](auto value) { return static_cast<double>(value); };
   out.push_back({.name = setting("fade"), .value = number(view.fade)});
   out.push_back({.name = setting("card"), .value = number(view.card)});

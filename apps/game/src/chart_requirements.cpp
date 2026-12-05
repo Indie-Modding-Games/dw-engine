@@ -211,11 +211,11 @@ void ChartRequirements::publishRequirements(const game::evolution::Evolution& ev
 }
 
 void ChartRequirements::update(const session::GameSession& session) {
-  if (evolution_ == nullptr || evolution_->evolution() == nullptr || !ui_->isVisible(PauseMenu)) {
+  if (evolution_ == nullptr || evolution_->catalog().evolution() == nullptr || !ui_->isVisible(PauseMenu)) {
     return;
   }
   if (!published_) {
-    publishRequirements(*evolution_->evolution());
+    publishRequirements(*evolution_->catalog().evolution());
     published_ = true;
   }
   // The same forms the chart draws with their picture.
@@ -223,10 +223,10 @@ void ChartRequirements::update(const session::GameSession& session) {
   const auto* raisedList = std::get_if<std::string>(&raised);
   const DiscoveredForms discovered =
       parseDiscovered(raisedList != nullptr ? std::string_view{*raisedList} : std::string_view{});
-  const auto outlook = evolution_->outlook(session);
+  const auto outlook = evolution_->actions().outlook(session);
   std::string line = outlook ? encodeOutlook(*outlook, discovered) : std::string{"-1"};
   const bool random =
-      evolution_->evolution()->rules().selection == game::evolution::RandomEligibleStrategy;
+      evolution_->catalog().evolution()->rules().selection == game::evolution::RandomEligibleStrategy;
   bool changed = line != outlook_ || random != random_;
   if (random != random_) {
     random_ = random;

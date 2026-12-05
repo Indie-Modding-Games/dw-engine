@@ -135,7 +135,7 @@ public:
       partner.usePortableToilet();
     }
     if (effect.evolution && adapter_->desc_.evolution != nullptr) {
-      adapter_->desc_.evolution->useItem(*session_, effect.item);
+      adapter_->desc_.evolution->actions().useItem(*session_, effect.item);
     }
     // item.c: handleChips case 0x16: callScriptSection(0, 0x4dd, 0) while no script runs.
     if (effect.scriptSection) {
@@ -179,7 +179,7 @@ private:
     if (adapter_->desc_.evolution == nullptr) {
       return false;
     }
-    const auto target = adapter_->desc_.evolution->itemTargetLevel(effect.item);
+    const auto target = adapter_->desc_.evolution->catalog().itemTargetLevel(effect.item);
     if (!target) {
       return false;
     }

@@ -138,9 +138,9 @@ void applyPlayOptions(PlayParts& parts) {
     parts.core.game.systems.services.shopJob->setImproved(shopJobImproved);
   }
   if (parts.core.game.systems.world.scenes != nullptr) {
-    parts.core.game.systems.world.scenes->setImprovement(
+    parts.core.game.systems.world.scenes->setup().setImprovement(
         session::StoryImprovement::AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
-    parts.core.game.systems.world.scenes->setImprovement(
+    parts.core.game.systems.world.scenes->setup().setImprovement(
         session::StoryImprovement::WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
   }
   parts.scenes.battleScreen.options().setQuickStart(
@@ -175,7 +175,7 @@ void applyPlayOptions(PlayParts& parts) {
   const std::string_view roamingRares = roamingRareStep(settings.rules.roamingRareChance);
   parts.core.context.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
   if (parts.core.game.systems.world.story != nullptr) {
-    parts.core.game.systems.world.story->setRoamingRareChance(roamingRarePercent(roamingRares));
+    parts.core.game.systems.world.story->scripts().ports().roaming.setChance(roamingRarePercent(roamingRares));
   }
   parts.rules.ruleOptions.choose(rules);
   parts.rules.ruleOptions.keep(parts.core.game.session->rules().store());

@@ -71,7 +71,7 @@ screens::ScreenSettings partnerStatusOf(const PartnerMenuDesc& desc) {
     }
   }
   screens::setFavoriteFood(view, desc.inventory->favoriteFood(*desc.session), names);
-  if (const auto* evolution = desc.evolution != nullptr ? desc.evolution->evolution() : nullptr;
+  if (const auto* evolution = desc.evolution != nullptr ? desc.evolution->catalog().evolution() : nullptr;
       evolution != nullptr) {
     if (const auto form = evolution->tables().find(desc.session->partner().state().species)) {
       view.life.evolutionCheckHours = evolution->checkHoursFor(*form);

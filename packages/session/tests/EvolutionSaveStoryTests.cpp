@@ -54,22 +54,22 @@ TEST_CASE(
   const TableFixture fixture;
   const auto made = sessionWithStory(packs, fixture);
   const auto target = TableFixture::index("species_b");
-  CHECK_FALSE(made.story->raised(target));
+  CHECK_FALSE(made.story->record().raised(target));
 
   const auto evolved = made.evolution->actions().evolveByScript(*made.session, "species_b");
   REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
   CHECK(*evolved);
-  CHECK(made.story->raised(target));
+  CHECK(made.story->record().raised(target));
   const dwe::game::field::GuardFacts facts =
       dwe::session::fieldGuardFacts(*made.session, nullptr, *made.story);
   CHECK(facts.triggers(FirstRaisedTrigger + target) == std::optional<bool>{true});
 
   // evolution.c: reincarnatePartner raises the new baby.
   const auto baby = TableFixture::index("bota");
-  CHECK_FALSE(made.story->raised(baby));
+  CHECK_FALSE(made.story->record().raised(baby));
   changePartner(*made.session, [](PartnerState& state) { state.species = "bota"; });
   made.evolution->routePartnerEvent(*made.session, {.kind = EventKind::Reborn});
-  CHECK(made.story->raised(baby));
+  CHECK(made.story->record().raised(baby));
   CHECK(facts.triggers(FirstRaisedTrigger + baby) == std::optional<bool>{true});
 
   // A form a script raised in the story is one the rules see as raised.
@@ -85,13 +85,13 @@ TEST_CASE("a species past the raised triggers is kept apart, and a new game clea
   const auto made = sessionWithStory(packs, fixture);
   // The hidden content's partners are numbered from 0x3f: no trigger of their own.
   constexpr std::int32_t Hidden = dwe::session::RaisedSpeciesLimit + 2;
-  CHECK_FALSE(made.story->raised(Hidden));
-  made.story->markRaised(Hidden);
-  CHECK(made.story->raised(Hidden));
-  CHECK(made.story->raisedSpecies().contains(Hidden));
+  CHECK_FALSE(made.story->record().raised(Hidden));
+  made.story->record().markRaised(Hidden);
+  CHECK(made.story->record().raised(Hidden));
+  CHECK(made.story->record().raisedSpecies().contains(Hidden));
   CHECK_FALSE(made.story->state().trigger(FirstRaisedTrigger + Hidden).value_or(false));
   REQUIRE(made.story->startNewGame(*made.session).has_value());
-  CHECK_FALSE(made.story->raised(Hidden));
+  CHECK_FALSE(made.story->record().raised(Hidden));
 }
 
 TEST_CASE("a save without the story section raises the forms its evolution section kept") {
@@ -106,8 +106,8 @@ TEST_CASE("a save without the story section raises the forms its evolution secti
   const auto loaded = sessionWithStory(packs, fixture);
   const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loaded.story->raised(TableFixture::index("species_b")));
-  CHECK(loaded.story->raisedSpecies() == saved.story->raisedSpecies());
+  CHECK(loaded.story->record().raised(TableFixture::index("species_b")));
+  CHECK(loaded.story->record().raisedSpecies() == saved.story->record().raisedSpecies());
 }
 
 TEST_CASE("the chart's outlook names the form the next check evolves the partner into") {

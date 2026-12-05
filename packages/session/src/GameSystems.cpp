@@ -154,8 +154,8 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
   made.story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &files});
   made.evolution = std::make_unique<EvolutionAdapter>(EvolutionAdapterDesc{
       .files = &files, .tables = std::move(tables.evolution), .story = made.story.get()});
-  made.story->setSavedRaised(
-      [evolution = made.evolution.get()] { return evolution->state().raised; });
+  made.story->record().setSavedRaised(
+      [evolution = made.evolution.get()] { return evolution->record().state().raised; });
   // The cards name their Digimon by number; the table goes to the battle next.
   made.cards = std::make_unique<CardsAdapter>(*made.story, std::move(tables.cards),
                                               tables.digimon ? &*tables.digimon : nullptr);
@@ -170,7 +170,7 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
                                                         .moves = std::move(tables.moves),
                                                         .inventory = made.inventory.get()});
   // The evolution requirements read the partner's learned moves from the battle adapter.
-  made.evolution->setMoveSource(*made.battle);
+  made.evolution->sources().setMoveSource(*made.battle);
   made.calendar = std::make_unique<CalendarAdapter>(*made.story);
   made.fieldItems = std::make_unique<FieldItemsAdapter>(*made.inventory, *made.story);
   made.storyOrders =
@@ -192,7 +192,7 @@ void makeServices(WiredAdapters& made, const assets::VirtualFileSystem& files) {
   // handleItemLoss: what a lost battle takes goes to the recycle shop.
   inventory->setLossListener(
       [shop = made.shop.get()](const std::vector<game::inventory::Stack>& lost) {
-        shop->recycleLost(lost);
+        shop->recycleStock().recycleLost(lost);
       });
   made.itemKeeper =
       std::make_unique<ItemKeeper>(ItemKeeperDesc{.files = &files, .inventory = inventory});
@@ -259,9 +259,9 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
                                                                     .battle = raising.battle,
                                                                     .inventory = raising.inventory,
                                                                     .cards = raising.cards}));
-  game.world.scenes->attachTournament(raising.tournament);
+  game.world.scenes->setup().attachTournament(raising.tournament);
   // A species' cup gate reads the cups won.
-  raising.evolution->setCupSource(*raising.tournament);
+  raising.evolution->sources().setCupSource(*raising.tournament);
   raising.curling =
       add(game, std::make_unique<CurlingAdapter>(CurlingAdapterDesc{.story = &story}));
   raising.poop = add(game, std::make_unique<PoopAdapter>());
@@ -286,7 +286,7 @@ void listExtras(GameSystems& game) {
           std::make_unique<ShopJobAdapter>(ShopJobAdapterDesc{.story = game.world.story,
                                                               .inventory = raising.inventory,
                                                               .keeper = game.services.itemKeeper}));
-  game.world.scenes->attachShopJob(game.services.shopJob);
+  game.world.scenes->setup().attachShopJob(game.services.shopJob);
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,
                                                                  .keeper = game.services.itemKeeper,
                                                                  .cards = raising.cards,
@@ -294,7 +294,7 @@ void listExtras(GameSystems& game) {
                                                                  .story = game.world.story,
                                                                  .poop = raising.poop});
   if (game.services.shop != nullptr) {
-    game.services.shop->setExtraStock([care = poopCare.get()](const assets::ItemEntry& item) {
+    game.services.shop->storyStock().setExtra([care = poopCare.get()](const assets::ItemEntry& item) {
       return care->sellsInShop(item.id);
     });
   }

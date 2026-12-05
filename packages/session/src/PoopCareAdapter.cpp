@@ -434,8 +434,8 @@ game::carer::GiftPool PoopCareAdapter::giftPool() const {
     }
   }
   if (desc_.inventory != nullptr && desc_.evolution != nullptr &&
-      desc_.evolution->evolution() != nullptr && desc_.story != nullptr) {
-    const auto& tables = desc_.evolution->evolution()->tables();
+      desc_.evolution->catalog().evolution() != nullptr && desc_.story != nullptr) {
+    const auto& tables = desc_.evolution->catalog().evolution()->tables();
     for (const assets::ItemEntry& item : desc_.inventory->items().entries()) {
       const auto target = tables.itemTarget(item.id);
       if (target && !desc_.story->record().raised(*target)) {

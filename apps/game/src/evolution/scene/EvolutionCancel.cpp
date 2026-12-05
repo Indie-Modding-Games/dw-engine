@@ -18,7 +18,7 @@ constexpr std::int32_t CancelFadeFrames = 16;
 
 bool cancelWindow(const EvolutionParts& parts) {
   const EvolutionRun& run = parts.run;
-  return parts.cancel.heldScene && parts.desc.evolution->heldTarget() &&
+  return parts.cancel.heldScene && parts.desc.evolution->hold().heldTarget() &&
          (run.phase == EvolutionPhase::Closing ||
           (run.phase == EvolutionPhase::Bursting && run.frame < run.rules.grow.from));
 }
@@ -31,7 +31,7 @@ bool stepCancelHold(EvolutionParts& parts) {
   }
   if (!cancelWindow(parts)) {
     if (run.phase == EvolutionPhase::Bursting || run.phase == EvolutionPhase::Restoring ||
-        run.phase == EvolutionPhase::Finishing || !parts.desc.evolution->heldTarget()) {
+        run.phase == EvolutionPhase::Finishing || !parts.desc.evolution->hold().heldTarget()) {
       commitHeld(parts);
     }
     return false;
@@ -52,7 +52,7 @@ void commitHeld(EvolutionParts& parts) {
     return;
   }
   parts.cancel.hold.reset();
-  parts.desc.evolution->commitHeld(*parts.desc.session);
+  parts.desc.evolution->actions().commitHeld(*parts.desc.session);
 }
 
 void stepCancelling(EvolutionParts& parts) {
@@ -65,7 +65,7 @@ void stepCancelling(EvolutionParts& parts) {
   if (cancel.fade < CancelFadeFrames) {
     return;
   }
-  parts.desc.evolution->cancelHeld();
+  parts.desc.evolution->hold().cancelHeld();
   cancel.heldScene = false;
   cancel.hold.reset();
   parts.run.target = parts.run.drawn;

@@ -64,7 +64,7 @@ std::string partnerName(const TournamentScheduleScreenDesc& desc) {
 std::vector<TextRow> infoRows(const TournamentScheduleScreenDesc& desc,
                               const ScheduleState& state) {
   std::vector<TextRow> rows;
-  const std::string key = desc.tournament->cupTextKey(
+  const std::string key = desc.tournament->registration().cupTextKey(
       state.phase == SchedulePhase::Peek && state.cell() ? state.cell()->cup : state.cup);
   if (!key.empty()) {
     appendPageRows(rows, localization::tr(key, colorArguments()));
@@ -75,7 +75,7 @@ std::vector<TextRow> infoRows(const TournamentScheduleScreenDesc& desc,
 std::vector<TextRow> talkRows(const TournamentScheduleScreenDesc& desc,
                               const ScheduleState& state) {
   std::vector<TextRow> rows;
-  const game::tournament::ScheduleRules& rules = *desc.tournament->scheduleRules();
+  const game::tournament::ScheduleRules& rules = *desc.tournament->tables().scheduleRules();
   const game::story::DialogueRules* dialogue =
       desc.story != nullptr ? &desc.story->dialogue().rules() : nullptr;
   std::string tamer = desc.session->progress().names().tamer;
@@ -102,13 +102,13 @@ std::vector<TextRow> talkRows(const TournamentScheduleScreenDesc& desc,
   }
   const std::int32_t line =
       asking ? (state.overlevel ? rules.askOverlevelLine : rules.askLine) : rules.choiceLine;
-  const std::string key = desc.tournament->lineKey(line);
+  const std::string key = desc.tournament->lines().lineKey(line);
   if (key.empty()) {
     return rows;
   }
   std::vector<localization::TextArgument> arguments = colorArguments();
   const std::string tournamentTag =
-      std::format("tournament:pstat={}", desc.tournament->cupVariable());
+      std::format("tournament:pstat={}", desc.tournament->tables().cupVariable());
   arguments.push_back({.name = PartnerArgument, .value = partnerName(desc)});
   arguments.push_back({.name = TamerArgument, .value = tamer});
   arguments.push_back({.name = tournamentTag,
@@ -130,9 +130,9 @@ screens::ScreenSettings settings(const TournamentScheduleScreenDesc& desc,
   if (state.phase == SchedulePhase::Closed) {
     return out;
   }
-  const game::tournament::ScheduleRules& rules = *desc.tournament->scheduleRules();
+  const game::tournament::ScheduleRules& rules = *desc.tournament->tables().scheduleRules();
   out.push_back({.name = setting("title"),
-                 .value = localization::tr(desc.tournament->lineKey(rules.titleLine))});
+                 .value = localization::tr(desc.tournament->lines().lineKey(rules.titleLine))});
   out.push_back({.name = setting("column"), .value = static_cast<double>(state.column)});
   out.push_back({.name = setting("row"), .value = static_cast<double>(state.row)});
   for (std::size_t column = 0; column < game::tournament::ScheduleDays; ++column) {
@@ -148,7 +148,7 @@ screens::ScreenSettings settings(const TournamentScheduleScreenDesc& desc,
         cellState = !entry->enterable() ? "closed" : (entry->overlevel ? "overlevel" : "open");
       }
       out.push_back({.name = setting(std::format("cell.{}.{}.grade", column, row)),
-                     .value = entry ? desc.tournament->grade(entry->cup) : std::string{}});
+                     .value = entry ? desc.tournament->lines().grade(entry->cup) : std::string{}});
       out.push_back({.name = setting(std::format("cell.{}.{}.state", column, row)),
                      .value = std::move(cellState)});
     }

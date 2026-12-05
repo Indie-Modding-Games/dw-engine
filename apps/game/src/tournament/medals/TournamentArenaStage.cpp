@@ -42,7 +42,7 @@ FieldStage arenaStage(const TournamentParts& parts, glm::vec3 eye, glm::vec3 tar
 void enterArena(TournamentParts& parts, FieldFeature& scene) {
   TournamentArena& arena = parts.arena;
   arena.stage.reset();
-  auto found = parts.ports.tournament->arenaStage(scene.field().mapId());
+  auto found = parts.ports.tournament->tables().arenas().arenaStage(scene.field().mapId());
   if (!found) {
     core::logWarning("[port:tournament] STD_initializeTournament (std_setup.c:243): {}; the cup "
                      "is fought on the map",

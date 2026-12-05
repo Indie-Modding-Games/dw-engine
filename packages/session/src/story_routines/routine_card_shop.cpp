@@ -32,19 +32,19 @@ protected:
       }
       waiting_ = false;
     }
-    if (drawn_ >= shop_->packDraws()) {
+    if (drawn_ >= shop_->packs().packDraws()) {
       shop_->close();
       return game::story::TaskDone{};
     }
     ++drawn_;
-    const std::optional<PackCard> card = shop_->drawPackCard();
+    const std::optional<PackCard> card = shop_->packs().drawPackCard();
     if (!card) {
       return game::story::TaskRunning{};
     }
     core::logDebug("[port:cards] rollCardPack (shop/script_menu.c:683): draw {} card {} line {}",
                    drawn_, card->card, card->line);
     dialogue.setOwner(game::story::PlayerSpeaker);
-    static_cast<void>(dialogue.showText(shop_->lineKey(card->line)));
+    static_cast<void>(dialogue.showText(shop_->talk().lineKey(card->line)));
     waiting_ = true;
     return game::story::TaskRunning{};
   }
@@ -82,7 +82,7 @@ core::Result<void> registerCardShopRoutine(StoryScenesContext& scenes) {
         CardShop* shop = scenes.desc.cardShop;
         // The bulk purchase (an engine improvement, the bulk_trades option): with money for more
         // than the pack the script has paid, the app asks how many packs and shows their cards.
-        if (shop != nullptr && shop->available() && shop->bulkPacks() && shop->packLimit() > 1) {
+        if (shop != nullptr && shop->available() && shop->packs().bulkPacks() && shop->packs().packLimit() > 1) {
           return scenes.requests.openScreen({.screen = StoryScreen::CardPacks,
                                              .routine = routine,
                                              .first = scenes.operand(),

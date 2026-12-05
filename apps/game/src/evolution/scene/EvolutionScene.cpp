@@ -79,7 +79,7 @@ std::vector<PartnerEvent> EvolutionScene::take(std::span<const PartnerEvent> eve
   for (const PartnerEvent& event : events) {
     const std::string species = desc.session->care().partnerView().species;
     if (event.kind == EventKind::Evolved && desc.evolution != nullptr &&
-        desc.evolution->sceneRules() != nullptr && desc.frameSeconds > 0.0) {
+        desc.evolution->catalog().sceneRules() != nullptr && desc.frameSeconds > 0.0) {
       start(species);
       continue;
     }
@@ -91,12 +91,12 @@ std::vector<PartnerEvent> EvolutionScene::take(std::span<const PartnerEvent> eve
   if (active() || desc.evolution == nullptr) {
     return rest;
   }
-  if (const auto held = desc.evolution->heldTarget()) {
-    if (desc.evolution->sceneRules() != nullptr && desc.frameSeconds > 0.0) {
+  if (const auto held = desc.evolution->hold().heldTarget()) {
+    if (desc.evolution->catalog().sceneRules() != nullptr && desc.frameSeconds > 0.0) {
       start(*held);
       parts_.cancel.heldScene = true;
     } else {
-      desc.evolution->commitHeld(*desc.session);
+      desc.evolution->actions().commitHeld(*desc.session);
     }
   }
   return rest;
@@ -114,7 +114,7 @@ void EvolutionScene::start(const std::string& target) {
   }
   run.target = target;
   parts_.cancel = {};
-  run.rules = *desc.evolution->sceneRules();
+  run.rules = *desc.evolution->catalog().sceneRules();
   core::logDebug("[port:evolution] partnerTickEvolving (partner.c:741): scene {} -> {}", run.drawn,
                  run.target);
   parts_.stage = {};

@@ -75,7 +75,7 @@ void PlayCoopWorld::setCoopMapGate(std::function<bool(std::string_view to)> gate
 
 bool PlayCoopWorld::coopGroupMap(std::string_view mapId) const {
   return parts_.core.game.systems.world.story != nullptr &&
-         parts_.core.game.systems.world.story->coopGroupMap(mapId);
+         parts_.core.game.systems.world.story->coop().coopGroupMap(mapId);
 }
 
 void PlayCoopWorld::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
@@ -127,7 +127,7 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
       *parts_.coop.npcSpawns, field.mapId(), parts_.core.scene->queries().mapSerial(), ready, now,
       {.npcs = &parts_.core.scene->field().npcs(),
        .spawn = [story](const game::field::NpcSpawnRule& spawn) {
-         return story->spawnNpc(spawn.species, static_cast<std::int64_t>(spawn.slot),
+         return story->npcs().spawnNpc(spawn.species, static_cast<std::int64_t>(spawn.slot),
                                 spawn.autotalk);
        }});
 }
@@ -160,9 +160,9 @@ CoopWorldView PlayCoopWorld::takeCoopWorld() {
     view.shared = [story](const game::coop::WorldEdit& edit) {
       switch (edit.kind) {
       case game::coop::WorldEditKind::Trigger:
-        return !story->playerOwnTrigger(edit.key);
+        return !story->coop().playerOwnTrigger(edit.key);
       case game::coop::WorldEditKind::Variable:
-        return !story->playerOwnVariable(edit.key);
+        return !story->coop().playerOwnVariable(edit.key);
       default:
         return true;
       }
@@ -186,13 +186,13 @@ void PlayCoopPresence::holdForCoopBattle(bool on) {
 
 void PlayCoopPresence::endEventOfGoneNpc() {
   if (parts_.core.game.systems.world.story != nullptr) {
-    static_cast<void>(parts_.core.game.systems.world.story->endEventOfGoneNpc());
+    static_cast<void>(parts_.core.game.systems.world.story->npcs().endEventOfGoneNpc());
   }
 }
 
 std::optional<std::int32_t> PlayCoopPresence::eventNpc() const {
   return parts_.core.game.systems.world.story != nullptr
-             ? parts_.core.game.systems.world.story->eventNpc()
+             ? parts_.core.game.systems.world.story->npcs().eventNpc()
              : std::nullopt;
 }
 

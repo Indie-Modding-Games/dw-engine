@@ -56,12 +56,12 @@ TEST_CASE("the partner view shows the partner's state within the care limits") {
   const PartnerState& state = session->partner().state();
   CHECK(view.species == state.species);
   CHECK(view.alive);
-  CHECK(view.happiness.value == state.mood.happiness);
-  CHECK(view.happiness.min == session->rules().partnerRules().care.limits.happinessMin);
-  CHECK(view.happiness.fill() >= 0.0F);
-  CHECK(view.happiness.fill() <= 1.0F);
-  CHECK(view.energy.max > 0);
-  CHECK(view.virusBar.max == session->rules().partnerRules().care.toilet.virusBarLimit);
+  CHECK(view.meters.happiness.value == state.mood.happiness);
+  CHECK(view.meters.happiness.min == session->rules().partnerRules().care.limits.happinessMin);
+  CHECK(view.meters.happiness.fill() >= 0.0F);
+  CHECK(view.meters.happiness.fill() <= 1.0F);
+  CHECK(view.meters.energy.max > 0);
+  CHECK(view.meters.virusBar.max == session->rules().partnerRules().care.toilet.virusBarLimit);
 }
 
 TEST_CASE(
@@ -75,13 +75,13 @@ TEST_CASE(
   // Half a day of care moves the counters, so the view cannot be passing the defaults.
   CHECK(state.evolution.hours > 0);
   CHECK(view.lifetimeHoursLeft == state.life.remainingLifetime);
-  CHECK(view.evolutionHours == state.evolution.hours);
-  CHECK(view.careMistakes == state.evolution.careMistakes);
-  CHECK(view.battles == state.evolution.battles);
-  CHECK(view.wakeHour == state.sleep.wakeHour);
-  CHECK(view.wakeMinute == state.sleep.wakeMinute);
-  CHECK(view.sleepyHour == state.sleep.sleepyHour);
-  CHECK(view.sleepyMinute == state.sleep.sleepyMinute);
+  CHECK(view.record.evolutionHours == state.evolution.hours);
+  CHECK(view.record.careMistakes == state.evolution.careMistakes);
+  CHECK(view.record.battles == state.evolution.battles);
+  CHECK(view.schedule.wakeHour == state.sleep.wakeHour);
+  CHECK(view.schedule.wakeMinute == state.sleep.wakeMinute);
+  CHECK(view.schedule.sleepyHour == state.sleep.sleepyHour);
+  CHECK(view.schedule.sleepyMinute == state.sleep.sleepyMinute);
 }
 
 TEST_CASE(

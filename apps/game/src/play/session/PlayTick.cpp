@@ -215,7 +215,7 @@ bool PlayTick::careSceneHolds(session::GameSession& session) {
 bool PlayTick::partnerSceneHolds(session::GameSession& session) {
   // partner.c: partnerTickEvolving stops the game time and holds the player for the scene.
   if (parts_.core.game.systems.raising.evolution != nullptr) {
-    parts_.core.game.systems.raising.evolution->setHoldNaturalEvolutions(
+    parts_.core.game.systems.raising.evolution->hold().setHoldNaturalEvolutions(
         parts_.rules.holdToCancelEvolution && !parts_.coop.coopGame);
   }
   parts_.story.evolutionScene.tick(TickSeconds);

@@ -199,8 +199,8 @@ void ShopHaggleScreen::speciesSprite(std::int32_t number, ShopHaggleNames& names
   if (desc_.tournament == nullptr) {
     return;
   }
-  const game::tournament::BracketLayout* layout = desc_.tournament->bracketLayout();
-  const game::tournament::BracketRules* rules = desc_.tournament->bracketRules();
+  const game::tournament::BracketLayout* layout = desc_.tournament->tables().arenas().bracketLayout();
+  const game::tournament::BracketRules* rules = desc_.tournament->tables().arenas().bracketRules();
   if (layout == nullptr || rules == nullptr || rules->pages.empty()) {
     return;
   }

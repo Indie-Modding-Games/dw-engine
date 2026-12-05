@@ -254,14 +254,14 @@ private:
       return;
     }
     if (scene == PartnerScene::ReturnFromVirus) {
-      const bool changed = evolution->returnFromVirus(*session);
+      const bool changed = evolution->actions().returnFromVirus(*session);
       core::logDebug("[port:partner] callDigimonRoutine 2 (partner.c:1153): back from the virus, "
                      "changed={}",
                      changed);
       return;
     }
     const std::string target = speciesId(species.value_or(-1));
-    auto evolved = evolution->evolveByScript(*session, target);
+    auto evolved = evolution->actions().evolveByScript(*session, target);
     core::logDebug("[port:partner] callDigimonRoutine 10 (partner.c:1208): into {} ({}), "
                    "evolved={}",
                    target, species.value_or(-1), evolved.value_or(false));

@@ -183,7 +183,7 @@ PlayedLoop playLoop(HeadlessGame& game, const LoopSetup& setup) {
 void checkEvolution(HeadlessGame& game, const LoopSetup& setup, const PlayedLoop& played) {
   const evolution::EvolutionTables& tables = *setup.tables;
   const AimedForm& aim = played.aim;
-  const auto evolutions = game.evolution->takeEvolutions();
+  const auto evolutions = game.evolution->record().takeEvolutions();
   const partner::PartnerState& ended = game.session->partner().state();
   CAPTURE(ended.species);
   CAPTURE(ended.evolution.hours);

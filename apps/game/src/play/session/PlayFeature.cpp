@@ -113,11 +113,11 @@ void wireStory(PlayParts& parts) {
   }
   session.field().attachField(parts.core.scene->field());
   // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
-  parts.core.game.systems.raising.evolution->setDaytimeFade([&parts] {
+  parts.core.game.systems.raising.evolution->sources().setDaytimeFade([&parts] {
     return parts.core.scene != nullptr &&
            parts.core.scene->parts().look.timeOfDayLight.daytimeFadeRunning();
   });
-  parts.core.game.systems.world.story->attachNpcs(&parts.core.scene->field().npcs());
+  parts.core.game.systems.world.story->npcs().attachNpcs(&parts.core.scene->field().npcs());
   parts.story.storyLink =
       std::make_unique<StoryFieldLink>(*parts.core.game.systems.world.story, *parts.core.scene,
                                        &parts.core.composition.modules().events);
@@ -347,9 +347,9 @@ PlaySession::~PlaySession() {
   parts.core.context.device->waitIdle();
   parts.core.context.debugUi->detachTuning();
   parts.core.game.session->field().detachField();
-  parts.core.game.systems.raising.evolution->setDaytimeFade({});
+  parts.core.game.systems.raising.evolution->sources().setDaytimeFade({});
   parts.story.storyLink.reset();
-  parts.core.game.systems.world.story->attachNpcs(nullptr);
+  parts.core.game.systems.world.story->npcs().attachNpcs(nullptr);
   for (const std::string_view document : {std::string_view{"hud"},
                                           BattleDocument,
                                           PartnerMenuDocument,

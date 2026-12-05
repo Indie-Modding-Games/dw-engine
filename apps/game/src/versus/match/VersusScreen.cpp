@@ -105,7 +105,7 @@ arenasFor(const assets::VirtualFileSystem& files, const ruleset::Ruleset& rules,
   }
   const std::int32_t last = std::ranges::max(versus->arenas);
   for (std::int32_t index = 0; index <= last; ++index) {
-    auto stage = arenas.arenaStageAt(static_cast<std::size_t>(index));
+    auto stage = arenas.tables().arenas().arenaStageAt(static_cast<std::size_t>(index));
     if (!stage) {
       core::logWarning("versus: arenas from {} on are missing: {}", index, stage.error().message);
       break;

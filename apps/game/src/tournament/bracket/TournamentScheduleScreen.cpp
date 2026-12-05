@@ -35,17 +35,17 @@ bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
     }
   }
   session::TournamentAdapter* tournament = desc_.tournament;
-  if (tournament == nullptr || desc_.session == nullptr || tournament->scheduleRules() == nullptr) {
+  if (tournament == nullptr || desc_.session == nullptr || tournament->tables().scheduleRules() == nullptr) {
     core::logWarning("[port:tournament] initTournamentSchedule (dget.c:664): no registration "
                      "rules; the routine ends at once");
     return true;
   }
   // State 0: a partner registered already ends the routine at once.
-  if (tournament->registered()) {
+  if (tournament->registration().registered()) {
     core::logDebug("[port:tournament] initTournamentSchedule (dget.c:673): registered already");
     return true;
   }
-  auto opened = tournament->openSchedule(*desc_.session);
+  auto opened = tournament->registration().openSchedule(*desc_.session);
   if (!opened) {
     core::logWarning("[port:tournament] initTournamentSchedule (dget.c:679): {}; the routine "
                      "ends at once",
@@ -71,7 +71,7 @@ void TournamentScheduleScreen::press(const input::InputState& input) {
     if (state_.cell()) {
       state_.phase = SchedulePhase::Peek;
     } else {
-      sound(desc_.tournament->scheduleRules()->refuseSound);
+      sound(desc_.tournament->tables().scheduleRules()->refuseSound);
     }
   } else if (state_.phase == SchedulePhase::Peek) {
     state_.phase = SchedulePhase::Schedule;
@@ -123,7 +123,7 @@ void TournamentScheduleScreen::actInSchedule(std::string_view action) {
     if (state_.cell() && state_.cell()->enterable()) {
       pick();
     } else {
-      sound(desc_.tournament->scheduleRules()->refuseSound);
+      sound(desc_.tournament->tables().scheduleRules()->refuseSound);
     }
   } else if (action == "left" || action == "right") {
     state_.column = wrap(state_.column, game::tournament::ScheduleDays, action == "right");
@@ -138,11 +138,11 @@ void TournamentScheduleScreen::pick() {
   session::TournamentAdapter& tournament = *desc_.tournament;
   state_.cup = state_.cell()->cup;
   state_.overlevel = state_.cell()->overlevel;
-  if (auto chosen = tournament.chooseCup(state_.cup); !chosen) {
+  if (auto chosen = tournament.registration().chooseCup(state_.cup); !chosen) {
     core::logWarning("[port:tournament] tickTournamentSchedule (dget.c:489): {}",
                      chosen.error().message);
   }
-  if (auto marked = tournament.markOverlevel(state_.overlevel); !marked) {
+  if (auto marked = tournament.registration().markOverlevel(state_.overlevel); !marked) {
     core::logWarning("[port:tournament] initTournamentSchedule (dget.c:705): {}",
                      marked.error().message);
   }
@@ -154,7 +154,7 @@ void TournamentScheduleScreen::pick() {
 // States 5 and 6: entered, or not.
 void TournamentScheduleScreen::answer(std::size_t option) {
   if (option != DontEnter) {
-    if (auto entered = desc_.tournament->enter(*desc_.session, state_.column); !entered) {
+    if (auto entered = desc_.tournament->registration().enter(*desc_.session, state_.column); !entered) {
       core::logWarning("[port:tournament] initTournamentSchedule (dget.c:722): {}",
                        entered.error().message);
     }
@@ -172,7 +172,7 @@ void TournamentScheduleScreen::sound(std::int32_t sound) const {
   game::story::SoundPort* port =
       desc_.session != nullptr ? desc_.session->audio().sound() : nullptr;
   if (port != nullptr) {
-    port->playSound(desc_.tournament->scheduleRules()->soundSlot, sound);
+    port->playSound(desc_.tournament->tables().scheduleRules()->soundSlot, sound);
   }
 }
 

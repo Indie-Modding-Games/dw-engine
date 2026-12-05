@@ -108,7 +108,7 @@ bool partnerLifeShort(const PlayParts& parts) {
   }
   std::optional<std::int32_t> check;
   if (const auto* evolution = parts.core.game.systems.raising.evolution != nullptr
-                                  ? parts.core.game.systems.raising.evolution->evolution()
+                                  ? parts.core.game.systems.raising.evolution->catalog().evolution()
                                   : nullptr;
       evolution != nullptr) {
     if (const auto form = evolution->tables().find(session.partner().state().species)) {
@@ -116,7 +116,7 @@ bool partnerLifeShort(const PlayParts& parts) {
     }
   }
   return screens::lifeIsShort(view.lifetimeHoursLeft,
-                              screens::evolutionHoursLeft(view.evolutionHours, check));
+                              screens::evolutionHoursLeft(view.record.evolutionHours, check));
 }
 
 // The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they

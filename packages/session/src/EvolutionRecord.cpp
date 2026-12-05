@@ -34,7 +34,7 @@ core::Result<void> EvolutionRecord::read(const core::YamlNode& state) {
 
 const game::evolution::EvolutionState& EvolutionRecord::synced() {
   if (story_ != nullptr) {
-    state_.raised = story_->raisedSpecies();
+    state_.raised = story_->record().raisedSpecies();
   }
   return state_;
 }
@@ -42,7 +42,7 @@ const game::evolution::EvolutionState& EvolutionRecord::synced() {
 game::evolution::EvolutionState EvolutionRecord::syncedCopy() const {
   game::evolution::EvolutionState state = state_;
   if (story_ != nullptr) {
-    state.raised = story_->raisedSpecies();
+    state.raised = story_->record().raisedSpecies();
   }
   return state;
 }
@@ -55,7 +55,7 @@ void EvolutionRecord::reset() {
 void EvolutionRecord::raise(game::evolution::Species species) {
   state_.raised.insert(species);
   if (story_ != nullptr) {
-    story_->markRaised(species);
+    story_->record().markRaised(species);
   }
 }
 
