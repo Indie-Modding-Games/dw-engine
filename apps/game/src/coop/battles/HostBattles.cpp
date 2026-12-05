@@ -206,8 +206,9 @@ void answer(HostBattleState& s, PlaySession& play, coop::PlayerId from,
 bool refuses(HostBattleState& s, PlaySession& play, coop::PlayerId from,
              const coop::BattleAsk& ask) {
   const game::field::Field& field = play.scene().field();
-  const std::string_view hostMap =
-      field.mapChangePending() ? std::string_view{} : std::string_view{field.mapId()};
+  const std::string_view hostMap = field.transition().mapChangePending()
+                                       ? std::string_view{}
+                                       : std::string_view{field.terrain().mapId()};
   const bool elsewhere = s.engagements != nullptr && !hostMap.empty() && ask.mapId != hostMap;
   const coop::BattleAskVerdict verdict = s.referee.judge(
       ask, {.map = hostMap,
@@ -334,7 +335,7 @@ coop::BattleBegin beginOf(HostBattleState& s, PlaySession& play, coop::PlayerId 
   s.frames = 0;
   s.runningEnemies = enemies;
   coop::BattleBegin begin =
-      s.referee.begin(starter, ask, play.scene().field().mapId(), std::move(enemies),
+      s.referee.begin(starter, ask, play.scene().field().terrain().mapId(), std::move(enemies),
                       std::move(species), screen.fixedFight(), std::move(allies), folder);
   if (const game::battle::Battle* battle = screen.battle()) {
     begin.moves = coopBattleMovesOf(*battle);

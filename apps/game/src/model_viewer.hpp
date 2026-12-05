@@ -15,7 +15,13 @@
 #include <string>
 #include <vector>
 
+namespace dwe::assets {
+class VirtualFileSystem;
+} // namespace dwe::assets
+
 namespace dwe::app {
+
+struct ChibiStyleData;
 
 // How the model viewer shows its characters.
 struct ModelViewerStyle {
@@ -67,20 +73,36 @@ private:
     std::unique_ptr<animation::AnimationPlayer> player;
     bool chibi = false;
   };
+  // A loaded model, at a fixed address for its animation players.
+  struct LoadedModel {
+    std::unique_ptr<assets::ModelData> data;
+    animation::ChibiRig rig;
+    render::ModelHandle handle;
+  };
+  // What the camera frames: the row's width and the tallest model.
+  struct Framing {
+    float rowWidth = 0.0F;
+    float tallest = 0.0F;
+  };
+  // The chibi look's scratch matrices, kept between frames.
+  struct ChibiScratch {
+    std::vector<glm::mat4> world;
+    std::vector<glm::mat4> joints;
+  };
 
   explicit ModelViewer(std::unique_ptr<render::ModelRenderer> models)
       : models_(std::move(models)) {}
 
+  core::Result<void> addRow(const assets::VirtualFileSystem& vfs, const std::string& characterId,
+                            std::size_t row, const ChibiStyleData& chibiStyle);
+  core::Result<void> placeActors(const assets::CharacterModel& character, std::size_t row,
+                                 float spacing, std::size_t looks);
+
   std::unique_ptr<render::ModelRenderer> models_;
-  std::vector<std::unique_ptr<assets::ModelData>> data_;
-  std::vector<animation::ChibiRig> rigs_;
+  std::vector<LoadedModel> loaded_;
   ModelViewerStyle style_;
-  // What the camera frames: the row's width and the tallest model.
-  float rowWidth_ = 0.0F;
-  float tallest_ = 0.0F;
-  std::vector<glm::mat4> chibiWorld_;
-  std::vector<glm::mat4> chibiJoints_;
-  std::vector<render::ModelHandle> handles_;
+  Framing framing_;
+  ChibiScratch chibi_;
   std::vector<Actor> actors_;
   double time_ = 0.0;
 };

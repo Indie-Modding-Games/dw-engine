@@ -116,6 +116,30 @@ private:
                                                std::span<const ui::Ui::Rect> drawn, float gap,
                                                float top);
 
+// The indicator's document: its text, its lift clear of the windows on screen and what it last
+// published to the document's settings.
+class IndicatorDocument {
+public:
+  explicit IndicatorDocument(ui::Ui& ui) : ui_(&ui) {}
+
+  void showText(std::string_view key);
+  // A new notice: it looks for a place again.
+  void unplace() { placed_ = false; }
+  // Places it clear of the windows on screen (the last frame's layout); false while no place on its
+  // side is clear.
+  bool place();
+  // Its opacity, at its lift.
+  void publish(float opacity);
+
+private:
+  ui::Ui* ui_;
+  std::string_view text_;
+  bool placed_ = false;
+  float lift_ = 0.0F;
+  float publishedOpacity_ = -1.0F;
+  float publishedLift_ = -1.0F;
+};
+
 // Shows the indicator for each save the session writes, while the option is on. Its document is
 // shown for the whole game, transparent between saves, so it is always laid out and showing it
 // never takes the focus from a menu.
@@ -141,20 +165,13 @@ public:
   [[nodiscard]] bool shown() const { return shown_; }
 
 private:
-  void publish(float opacity, float lift);
-  void showText(std::string_view key);
-
   ui::Ui* ui_;
   std::uint64_t savesSeen_;
   std::optional<std::uint64_t> skipsSeen_;
-  std::string_view text_;
   bool enabled_;
   SaveNotice notice_;
   bool shown_ = false;
-  bool placed_ = false;
-  float lift_ = 0.0F;
-  float publishedOpacity_ = -1.0F;
-  float publishedLift_ = -1.0F;
+  IndicatorDocument document_;
 };
 
 } // namespace dwe::app

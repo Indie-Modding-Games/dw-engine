@@ -5,7 +5,7 @@ scrolling with a fling, the bug report's Select + Start gesture and the DS forma
 `systems` package (`packages/engine/input_touch`, `<dwe/input/touch/...>`, namespace `dwe::input::touch`) on top of
 `core`, `platform` and `input`. The game turns SDL's finger events into `FingerEvent`s
 (`apps/game/src/touch/finger_events.cpp`), draws the controls (`apps/game/src/touch/touch_controls_drawer.cpp`) and
-gives them the phone's haptic tick (`apps/game/src/android/haptics.cpp`). The rules the layout keeps are in
+gives them the phone's haptic tick (`apps/game/src/platform/android/Haptics.cpp`). The rules the layout keeps are in
 [Controls](../../architecture/controls.md#touch-controls-android).
 
 ## Folders
@@ -77,7 +77,7 @@ button so its pointer events are not passed on.
 
 `FlingScroller` is one finger-scroll physics shared by the UI's lists (RmlUi) and the first start's screen (Dear
 ImGui). It moves a `ScrollTarget` (`offset()`, `maxOffset()`, `scrollTo()`), which each side adapts: `RmlTouchScroll`
-in `packages/engine/ui/src/touch_scroll/` and `scrollByDragging` in `apps/game/src/touch/imgui_touch_scroll.cpp`.
+in `packages/engine/ui/src/touch_scroll/` and `ImGuiTouchScroll::dragWindow` in `apps/game/src/touch/ImGuiTouchScroll.cpp`.
 
 - `press` remembers where the finger landed; `move` returns `DragStep::Started` on the move that passes the threshold
   (along the scroll axis, and at least as far along as across), `Continued` after it and `None` before it.
@@ -127,7 +127,7 @@ the touch buttons. `dsTarget(width, height, angle)` is 1 in that pose and 0 othe
 With a menu open in the panel, its bottom `MenuBandFraction` stays free of it: the stick and the contextual buttons
 live there, so the partner keeps walking on the game's half while the menu is read.
 
-The hinge's angle, the battery and the shake count come from Android (`apps/game/src/android/device_sensors.cpp`,
+The hinge's angle, the battery and the shake count come from Android (`apps/game/src/platform/android/DeviceSensors.cpp`,
 see [Android](../../architecture/android.md)).
 
 ## Tests

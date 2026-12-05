@@ -259,7 +259,7 @@ coopContactsBesides(std::span<const game::field::NpcContact> contacts,
                     std::span<const std::size_t> fighters, const game::field::FieldNpcs& npcs) {
   std::vector<game::field::NpcContact> free{contacts.begin(), contacts.end()};
   std::erase_if(free, [&](const game::field::NpcContact& contact) {
-    const auto slot = npcs.slotOf(contact.entity);
+    const auto slot = npcs.roster().slotOf(contact.entity);
     return slot && std::ranges::contains(fighters, *slot);
   });
   return free;

@@ -3,11 +3,9 @@
 #include <CommandId.hpp>
 #include <CoreLog.hpp>
 #include <OptionId.hpp>
-#include <SessionSystem.hpp>
 
 #include <memory>
 
-#include "SessionLifecycle.hpp"
 #include "routes/GameplayRoutes.hpp"
 
 namespace dwe::app {
@@ -18,7 +16,15 @@ std::unique_ptr<Composition> Composition::create(const CompositionDeps& deps) {
     core::logError("game: the shared commands' routes: {}", added.error().message);
     return nullptr;
   }
-  composition->addLinkFeatures();
+  // The co-op, online, versus and battle routes, each on its null port until the run binds the part
+  // behind it: a run without co-op or versus routes their commands to nothing.
+  composition->gameplay_ = std::make_unique<GameplayRoutes>();
+  composition->battleBag_ =
+      modules::OptionalPort<BattleBagPort>{composition->gameplay_->battleBag()};
+  if (auto added = composition->gameplay_->addTo(composition->router_); !added) {
+    composition->modules_.report.add(modules::Reference::OptionalFeature, "gameplay",
+                                     added.error().message);
+  }
   return composition;
 }
 
@@ -28,20 +34,6 @@ Composition::Composition(const CompositionDeps& deps)
 
 Composition::~Composition() {
   session_.end();
-}
-
-std::unique_ptr<session::SessionSystem> Composition::sessionLifecycle() {
-  return std::make_unique<SessionLifecycle>(modules_.scheduler);
-}
-
-// The co-op, online, versus and battle routes, each on its null port until the run binds the part
-// behind it: a run without co-op or versus routes their commands to nothing.
-void Composition::addLinkFeatures() {
-  gameplay_ = std::make_unique<GameplayRoutes>();
-  battleBag_ = modules::OptionalPort<BattleBagPort>{gameplay_->battleBag()};
-  if (auto added = gameplay_->addTo(router_); !added) {
-    modules_.report.add(modules::Reference::OptionalFeature, "gameplay", added.error().message);
-  }
 }
 
 } // namespace dwe::app

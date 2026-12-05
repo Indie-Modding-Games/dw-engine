@@ -147,9 +147,9 @@ bool StoryTournament::betweenMatches(session::StoryScenes& scenes, FieldFeature&
 void StoryTournament::startNextMatch(session::StoryScenes& scenes, BattleScreen& battle,
                                      FieldFeature& scene) {
   const game::field::Field& field = scene.field();
-  game::battle::Point partner = battlePointOf(field.partner().position);
+  game::battle::Point partner = battlePointOf(field.actors().partner().state().position);
   game::battle::Point rival{.x = partner.x - RivalDistance, .z = partner.z};
-  game::battle::Point tamer = battlePointOf(field.player().position);
+  game::battle::Point tamer = battlePointOf(field.actors().host().state().position);
   if (const auto& arena = parts_.arena.stage) {
     // STD_runIntro ends with the fighters where STD_setPostIntroPosition puts them.
     partner = battlePointOf(arena->start.partner);
@@ -158,7 +158,7 @@ void StoryTournament::startNextMatch(session::StoryScenes& scenes, BattleScreen&
     showArena(parts_, scene, arena->start.partner, arena->start.rival);
   }
   auto request = parts_.ports.tournament->matchRequest(*parts_.ports.session, partner, tamer,
-                                                       field.mapId(), rival);
+                                                       field.terrain().mapId(), rival);
   if (!request) {
     core::logWarning("[port:tournament] STD_runMatch (std_setup.c:401): {}; the tournament ends",
                      request.error().message);

@@ -77,9 +77,9 @@ struct CoopRoamGame {
             .items = nullptr,
             .npcs = &field.npcs(),
             .itemTable = nullptr,
-            .mapId = field.mapId(),
+            .mapId = field.terrain().mapId(),
             .mapSerial = serial,
-            .settled = !field.mapChangePending(),
+            .settled = !field.transition().mapChangePending(),
             .mapEdits = {},
             .shared = {},
             .claim = nullptr,
@@ -89,7 +89,7 @@ struct CoopRoamGame {
   }
 
   [[nodiscard]] std::optional<game::field::NpcPose> npc(std::size_t slot) const {
-    for (const game::field::NpcPose& pose : field.npcs().poses()) {
+    for (const game::field::NpcPose& pose : field.npcs().mirrors().poses()) {
       if (pose.slot == slot) {
         return pose;
       }

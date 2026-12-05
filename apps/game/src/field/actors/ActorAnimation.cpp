@@ -170,7 +170,7 @@ bool ActorAnimation::animateFighter(FieldActor& actor) const {
   // Smooth motion draws the clip between the last two ticks (battle_glide.hpp: ClipTween).
   actor.clipTween.follow(*actor.player, core_.frame.fighterSeconds > 0.0,
                          core_.frame.tickSeconds * static_cast<double>(actor.fighter->pace));
-  if (core_.frame.drawAhead && core_.field->smoothMotion()) {
+  if (core_.frame.drawAhead && core_.field->actors().timing().smoothMotion()) {
     actor.clipTween.pose(*actor.model, core_.frame.drawAlpha);
   }
   return true;

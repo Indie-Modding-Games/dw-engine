@@ -47,19 +47,21 @@ float FieldToilet::frames(std::int32_t count) const {
 
 bool FieldToilet::checkCell() {
   game::field::Field& field = scene_->field();
-  const assets::CollisionCell cell = assets::collisionCellAt(field.player().position);
+  const assets::CollisionCell cell =
+      assets::collisionCellAt(field.actors().host().state().position);
   if (active() ||
-      std::cmp_not_equal(field.collision().trigger(cell).value_or(0),
+      std::cmp_not_equal(field.terrain().collision().trigger(cell).value_or(0),
                          field.rules().triggers.toilet) ||
       !session_->partner().goesToToilet()) {
     return false;
   }
   const session::ToiletWalkRules* rules = toiletWalkOf(*fieldItems_);
   // An extra toilet's cell (an engine improvement) goes to that toilet, any other to the map's.
-  const game::field::ExtraToilet* extra = field.extraToiletAt(cell);
+  const game::field::ExtraToilet* extra = field.terrain().toilets().at(cell);
   extraPoints_ = extra != nullptr ? std::optional{extra->points()} : std::nullopt;
   const assets::MapToilet* toilet =
-      extraPoints_ ? &*extraPoints_ : toiletOf(scene_->queries().mapTable(), field.mapId());
+      extraPoints_ ? &*extraPoints_
+                   : toiletOf(scene_->queries().mapTable(), field.terrain().mapId());
   if (rules == nullptr || toilet == nullptr) {
     core::logDebug("[port:toilet] checkMapInteraction (tamer.c:689): toilet cell ({}, {}): no "
                    "toilet walk {}, the partner goes where it stands",
@@ -70,13 +72,13 @@ bool FieldToilet::checkCell() {
   // partner.c: tickPartnerToilet sub state 0: the points at the partner's height, the camera to
   // the second one, and a run to the first. TOILET_DATA is on the original's axes: its z is the
   // world's the other way (core::fromOriginalAxes).
-  const float height = field.partner().position.y;
+  const float height = field.actors().partner().state().position.y;
   first_ = toilet->firstPoint(height);
   second_ = toilet->secondPoint(height);
   rules_ = rules;
-  field.holdForCare(true);
-  field.panCameraByScript(second_, frames(rules->cameraFrames));
-  field.walkPartnerTo(first_, scene::Motion::Run);
+  field.stage().holds().holdForCare(true);
+  field.stage().camera().pan(second_, frames(rules->cameraFrames));
+  field.actors().care().walkTo(first_, scene::Motion::Run);
   step_ = Step::ToFirst;
   core::logDebug("[port:toilet] checkMapInteraction (tamer.c:689): toilet cell ({}, {}): section "
                  "0x4e2, call_partner_routine(0): tickPartnerToilet to toilet {}",
@@ -94,7 +96,7 @@ void FieldToilet::goNow() {
 
 void FieldToilet::finish() {
   scene_->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-  scene_->field().holdForCare(false);
+  scene_->field().stage().holds().holdForCare(false);
   step_ = Step::None;
   rules_ = nullptr;
 }
@@ -109,13 +111,13 @@ bool FieldToilet::tick(float seconds) {
   game::field::Field& field = scene_->field();
   switch (step_) {
   case Step::ToFirst:
-    if (!field.partnerWalking()) {
-      field.walkPartnerTo(second_, scene::Motion::Run);
+    if (!field.actors().care().walking()) {
+      field.actors().care().walkTo(second_, scene::Motion::Run);
       step_ = Step::ToSecond;
     }
     return false;
   case Step::ToSecond:
-    if (!field.partnerWalking()) {
+    if (!field.actors().care().walking()) {
       scene_->parts().actors.partnerSceneClip.playPartnerClip(rules_->partnerClip);
       step_ = Step::Going;
     }
@@ -125,8 +127,9 @@ bool FieldToilet::tick(float seconds) {
     if (scene_->parts().actors.partnerSceneClip.partnerClipFinished()) {
       session_->useToilet();
       scene_->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-      field.panCameraByScript(field.player().position, frames(rules_->cameraFrames));
-      field.walkPartnerTo(first_, scene::Motion::Walk);
+      field.stage().camera().pan(field.actors().host().state().position,
+                                 frames(rules_->cameraFrames));
+      field.actors().care().walkTo(first_, scene::Motion::Walk);
       step_ = Step::Back;
       core::logDebug("[port:toilet] tickPartnerToilet (partner.c:577): handleToilet");
       return true;
@@ -134,7 +137,7 @@ bool FieldToilet::tick(float seconds) {
     return false;
   case Step::Back:
     // Sub state 4: back on the first point the script goes on and plays its sound.
-    if (!field.partnerWalking()) {
+    if (!field.actors().care().walking()) {
       const auto& rules = fieldItems_->rules();
       if (rules && session_->sound() != nullptr) {
         session_->sound()->playSound(rules->toiletSound.slot, rules->toiletSound.sound);

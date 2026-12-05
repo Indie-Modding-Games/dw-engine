@@ -94,7 +94,7 @@ void PlayTick::tick(const PlayerCommands& commands, std::span<const GuestFieldIn
   // A tick that did not leave the player walking freely (a talk, a battle, a gym course, a screen)
   // drops the click's target, so the player does not walk on to it once he is let go.
   if (!playing::walksByPointer(parts_)) {
-    parts_.core.scene->field().dropMoveTarget();
+    parts_.core.scene->field().actors().host().dropMoveTarget();
   }
 }
 
@@ -127,7 +127,7 @@ void PlayTick::tickSystems(const game::field::FieldInput& intent, const FishingB
   const LocalScreens open = playing::localScreens(parts_);
   if (parts_.scenes.battleScreen.active()) {
     // fade.c: a fade in the battle started under runs on with the drawing.
-    parts_.core.scene->field().tickFadeIn(static_cast<float>(TickSeconds));
+    parts_.core.scene->field().transition().fade().tick(static_cast<float>(TickSeconds));
     if (!localScreensHoldWorld({.gameMenu = open.gameMenu}, parts_.coop.worldShared)) {
       parts_.scenes.battleScreen.tick(TickSeconds);
     }
@@ -253,7 +253,7 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   // kar.c: the stones game runs instead of the field while the story waits on it. It starts on
   // the arrival at the rink, under the map's fade in, which runs on with the drawing (fade.c).
   if (parts_.field.curlingScreen.active()) {
-    parts_.core.scene->field().tickFadeIn(static_cast<float>(TickSeconds));
+    parts_.core.scene->field().transition().fade().tick(static_cast<float>(TickSeconds));
     parts_.field.curlingScreen.tick(*parts_.core.scene, TickSeconds);
     session.tickHeldPlayer(TickSeconds);
     return;
@@ -262,9 +262,9 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
   // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
   // player walks freely; the notice stops the field and the game time until it is confirmed.
   const game::field::Field& field = parts_.core.scene->field();
-  if (!field.mapChangePending() && field.fadeLevel() == 0.0F && !parts_.menus.gymScreen.active() &&
-      !field.heldByScript() && !parts_.core.game.systems.story->scriptRunning() &&
-      !parts_.field.fieldItemsScreen.active()) {
+  if (!field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F &&
+      !parts_.menus.gymScreen.active() && !field.stage().holds().heldByScript() &&
+      !parts_.core.game.systems.story->scriptRunning() && !parts_.field.fieldItemsScreen.active()) {
     parts_.field.awardScreen.tick();
   }
   if (parts_.field.awardScreen.holdsField(
@@ -288,15 +288,16 @@ game::field::FieldInput PlayTick::takeConfirm(const game::field::FieldInput& int
   // An item on the ground or a chest in reach takes the confirm; its notice holds the player
   // while the field runs on (Field::holdForItem).
   const game::field::Field& field = parts_.core.scene->field();
-  if (!field.mapChangePending() && field.fadeLevel() == 0.0F &&
+  if (!field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F &&
       parts_.field.fieldItemsScreen.tick(*parts_.core.scene, fieldIntent.confirm, TickSeconds,
-                                         !field.heldByScript())) {
+                                         !field.stage().holds().heldByScript())) {
     parts_.flags.fieldTookConfirm = fieldIntent.confirm;
     fieldIntent.confirm = false;
   }
-  if (parts_.field.fieldCare != nullptr && !field.mapChangePending() && field.fadeLevel() == 0.0F &&
+  if (parts_.field.fieldCare != nullptr && !field.transition().mapChangePending() &&
+      field.transition().fadeLevel() == 0.0F &&
       parts_.field.fieldCare->tick(*parts_.core.scene, fieldIntent.confirm, TickSeconds,
-                                   !field.heldByScript() &&
+                                   !field.stage().holds().heldByScript() &&
                                        !parts_.field.fieldItemsScreen.active() &&
                                        !parts_.scenes.fieldPoop.active() &&
                                        !parts_.core.game.systems.story->scriptRunning())) {
@@ -337,15 +338,17 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
     }
     parts_.field.fieldNumbers->add(damage, feet);
   }
-  parts_.field.fieldNumbers->tick(TickSeconds, parts_.core.scene->field().smoothMotion());
+  parts_.field.fieldNumbers->tick(TickSeconds,
+                                  parts_.core.scene->field().actors().timing().smoothMotion());
   parts_.core.scene->finishTick();
   // map.c: changeMap clears the last load's dropped items and chests as a map loads, the same
   // map's too (a script's warp back onto it), before its head script spawns this load's: none of
   // them is drawn over the new map's fade in, and a warp back does not pile them up.
   // The rare items (the option rare_items) roll there too, at the height the player stands.
   parts_.core.game.systems.fieldItems->loadMap(
-      parts_.core.scene->field().mapId(), parts_.core.scene->queries().mapSerial(),
-      parts_.core.scene->field().player().position.y, parts_.core.game.session->random());
+      parts_.core.scene->field().terrain().mapId(), parts_.core.scene->queries().mapSerial(),
+      parts_.core.scene->field().actors().host().state().position.y,
+      parts_.core.game.session->random());
   // After the map change: the story lock's message, if something closed was asked for
   // (StoryLockNoticed).
   parts_.story.storyLink->afterMapChange();

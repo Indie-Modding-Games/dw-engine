@@ -17,6 +17,7 @@
 #include "frame_stats.hpp"
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
+#include "platform/PlatformShell.hpp"
 #include "platform/TouchControls.hpp"
 #include "play/session/PlaySession.hpp"
 #include "walk_control.hpp"
@@ -51,9 +52,9 @@ bool isPointerOrKey(const platform::Event& event) {
 
 EventPump::EventPump(const Deps& deps, FrameState& state)
     : deps_{deps}, state_{state}, host_{.platform = &deps.platform,
-                                        .window = &deps.window,
-                                        .renderer = &deps.renderer,
-                                        .device = &deps.device,
+                                        .window = &deps.shell.window(),
+                                        .renderer = &deps.shell.renderer(),
+                                        .device = &deps.shell.device(),
                                         .scene = nullptr,
                                         .ui = &deps.ui,
                                         .input = &deps.input,
@@ -87,7 +88,7 @@ void EventPump::poll() {
   // (someone using the computer, the pointer resting over the window) would move the pointer
   // under a click or a hold.
   const std::size_t injected = events_.size();
-  const platform::PixelSize windowPixels = deps_.window.pixelSize();
+  const platform::PixelSize windowPixels = deps_.shell.window().pixelSize();
   deps_.touch.motion.update(deps_.flow.playing());
   deps_.touch.dsPanel.measure(windowPixels);
   deps_.touch.hud.prepare({.ds = deps_.touch.dsPanel,
@@ -96,7 +97,7 @@ void EventPump::poll() {
                            .events = events_});
   deps_.platform.pollEvents(events_, [&](const SDL_Event& raw) {
     if (!deps_.autotest || !isPointerOrKeyEvent(raw)) {
-      deps_.debugUi.handleRawEvent(raw);
+      deps_.shell.debugUi().handleRawEvent(raw);
     }
     deps_.touch.hud.handleRaw(raw, events_);
     if (deps_.touch.hud.visible()) {
@@ -137,12 +138,12 @@ EventPump::Typed EventPump::handleEvents() {
       }
     }
     const auto* key = std::get_if<platform::KeyChanged>(&event);
-    if (key != nullptr && key->down && deps_.debugUi.capturesKeyboard() &&
+    if (key != nullptr && key->down && deps_.shell.debugUi().capturesKeyboard() &&
         !togglesConsole(deps_.input.actionMap(), key->key)) {
       continue;
     }
     const auto* button = std::get_if<platform::MouseButtonChanged>(&event);
-    if (button != nullptr && button->down && deps_.debugUi.capturesMouse()) {
+    if (button != nullptr && button->down && deps_.shell.debugUi().capturesMouse()) {
       continue;
     }
     if (deps_.ui.handleEvent(event)) {
@@ -177,7 +178,8 @@ void EventPump::type(const Typed& typed) {
   // With a real gamepad the naming box keeps its own letters' grid
   // (apps/docs/architecture/controls.md).
   const bool gamepadPlay = deps_.touch.hud.available() && !deps_.touch.hud.visible();
-  if (auto switched = textInputFocus_.update(deps_.window, deps_.ui, takesText, gamepadPlay);
+  if (auto switched =
+          textInputFocus_.update(deps_.shell.window(), deps_.ui, takesText, gamepadPlay);
       !switched) {
     core::logDebug("game: {}", switched.error().message);
   }

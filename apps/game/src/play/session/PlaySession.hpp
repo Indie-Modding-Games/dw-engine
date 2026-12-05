@@ -3,8 +3,6 @@
 #include <memory>
 #include <span>
 
-#include "app_flow.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayController.hpp"
 #include "play/session/PlayCoopApi.hpp"
 #include "play/session/PlayInputApi.hpp"
@@ -13,9 +11,12 @@
 #include "play/session/PlaySettings.hpp"
 #include "play/session/PlayTick.hpp"
 #include "play/session/PlayViews.hpp"
-#include "play/session/SessionCommands.hpp"
 
 namespace dwe::app {
+
+struct PlayContext;
+struct PlayStart;
+struct SessionCommands;
 
 // What lives as long as one game (apps/docs/architecture/save-and-load.md, 3.1): the session, the
 // field, the battle, the partner's menu and the HUD. It is built whole from a new game or a save

@@ -129,10 +129,10 @@ std::optional<float> liftClearOf(const ui::Ui::Rect& atCorner, std::span<const u
 }
 
 SaveIndicator::SaveIndicator(ui::Ui& ui, std::uint64_t savesWritten, bool enabled)
-    : ui_(&ui), savesSeen_(savesWritten), enabled_(enabled) {
+    : ui_(&ui), savesSeen_(savesWritten), enabled_(enabled), document_(ui) {
   ui_->setSetting(SaveNoticeSetting, enabled_);
-  showText(SavingText);
-  publish(0.0F, 0.0F);
+  document_.showText(SavingText);
+  document_.publish(0.0F);
   ui_->show(SaveIndicatorDocument);
 }
 
@@ -153,16 +153,9 @@ void SaveIndicator::noteSkippedAutosaves(std::uint64_t autosavesSkipped) {
   const bool skipped = skipsSeen_ && autosavesSkipped != *skipsSeen_;
   skipsSeen_ = autosavesSkipped;
   if (skipped && enabled_) {
-    showText(AutosaveNoSlotText);
+    document_.showText(AutosaveNoSlotText);
     notice_.start();
-    placed_ = false;
-  }
-}
-
-void SaveIndicator::showText(std::string_view key) {
-  if (key != text_) {
-    text_ = key;
-    ui_->setSetting(SaveIndicatorTextSetting, std::string{key});
+    document_.unplace();
   }
 }
 
@@ -170,39 +163,51 @@ void SaveIndicator::update(std::uint64_t savesWritten, double seconds) {
   const bool saved = savesWritten != savesSeen_;
   savesSeen_ = savesWritten;
   if (saved && enabled_) {
-    showText(SavingText);
+    document_.showText(SavingText);
     notice_.start();
-    placed_ = false;
+    document_.unplace();
   } else {
     notice_.advance(seconds);
   }
   if (!notice_.active()) {
     shown_ = false;
-    publish(0.0F, lift_);
+    document_.publish(0.0F);
     return;
   }
-  // The last frame's layout, with the lift it was laid out with taken back off: the corner.
-  if (const std::optional<ui::Ui::Rect> rect =
-          ui_->elementRect(SaveIndicatorDocument, IndicatorElement)) {
-    const ui::Ui::Rect corner = raised(*rect, -std::max(publishedLift_, 0.0F));
-    const std::vector<ui::Ui::Rect> drawn = ui_->drawnRects(SaveIndicatorDocument);
-    const float gap = GapDp * ui_->dpRatio();
-    // It moves only when a window comes over it, so it does not follow a sliding window down.
-    if (!placed_ || !clearOf(raised(corner, lift_), drawn, gap)) {
-      const std::optional<float> lift = liftClearOf(corner, drawn, gap, gap);
-      placed_ = lift.has_value();
-      lift_ = lift.value_or(0.0F);
-    }
-  } else {
-    placed_ = false;
-  }
-  shown_ = placed_;
-  publish(shown_ ? notice_.opacity() : 0.0F, lift_);
+  shown_ = document_.place();
+  document_.publish(shown_ ? notice_.opacity() : 0.0F);
 }
 
-void SaveIndicator::publish(float opacity, float lift) {
+void IndicatorDocument::showText(std::string_view key) {
+  if (key != text_) {
+    text_ = key;
+    ui_->setSetting(SaveIndicatorTextSetting, std::string{key});
+  }
+}
+
+bool IndicatorDocument::place() {
+  // The last frame's layout, with the lift it was laid out with taken back off: the corner.
+  const std::optional<ui::Ui::Rect> rect =
+      ui_->elementRect(SaveIndicatorDocument, IndicatorElement);
+  if (!rect) {
+    placed_ = false;
+    return false;
+  }
+  const ui::Ui::Rect corner = raised(*rect, -std::max(publishedLift_, 0.0F));
+  const std::vector<ui::Ui::Rect> drawn = ui_->drawnRects(SaveIndicatorDocument);
+  const float gap = GapDp * ui_->dpRatio();
+  // It moves only when a window comes over it, so it does not follow a sliding window down.
+  if (!placed_ || !clearOf(raised(corner, lift_), drawn, gap)) {
+    const std::optional<float> lift = liftClearOf(corner, drawn, gap, gap);
+    placed_ = lift.has_value();
+    lift_ = lift.value_or(0.0F);
+  }
+  return placed_;
+}
+
+void IndicatorDocument::publish(float opacity) {
   const float stepped = std::ceil(opacity * OpacitySteps) / OpacitySteps;
-  const float rounded = std::round(lift);
+  const float rounded = std::round(lift_);
   if (rounded != publishedLift_) {
     publishedLift_ = rounded;
     ui_->setSetting(SaveIndicatorLiftSetting, static_cast<double>(rounded));

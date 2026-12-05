@@ -22,13 +22,13 @@ void loadFieldExtrasInto(game::field::Field& field, const assets::VirtualFileSys
     core::logWarning("field: no collision fixes: {}", fixes.error().message);
     fixes.emplace();
   }
-  field.setCollisionFixes(std::move(*fixes));
+  field.terrain().setCollisionFixes(std::move(*fixes));
   auto toilets = game::field::loadExtraToilets(files);
   if (!toilets) {
     core::logWarning("field: no extra toilets: {}", toilets.error().message);
     toilets.emplace();
   }
-  field.setExtraToilets(std::move(*toilets));
+  field.terrain().toilets().set(std::move(*toilets));
 }
 
 } // namespace dwe::app

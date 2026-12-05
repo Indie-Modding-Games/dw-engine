@@ -195,7 +195,7 @@ BTL_initializeBattleStartTextBurst = { status = "portado", dwe = "packages/scree
 BTL_isBattleStartTextFinished = { status = "portado", dwe = "packages/screens/src/BattleIntro.hpp:95", what = "Tells whether the start banner has finished, so the fight can begin." }
 BTL_initializePartnerStatusBars = { status = "portado", dwe = "packages/screens/src/ScreensPartnerBars.cpp:24", what = "Builds the partner's HP and MP bars in the HUD." }
 BTL_tickPartnerStatusBars = { status = "portado", dwe = "packages/screens/src/ScreensPartnerBars.cpp:30", what = "Updates the partner's HP and MP bars." }
-BTL_tickPartnerWaypointTrail = { status = "portado", dwe = "packages/game/field/src/PartnerFollow.cpp", what = "During battle, stores the partner's tile trail so it can later return next to the player without getting stuck." }
+BTL_tickPartnerWaypointTrail = { status = "portado", dwe = "packages/game/field/src/partner/PartnerTrail.cpp", what = "During battle, stores the partner's tile trail so it can later return next to the player without getting stuck." }
 BTL_resetFlatten = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status.hpp:19", what = "Restores the flattened fighter to its normal shape." }
 BTL_getMoveWithHighestDistance = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/actions.hpp:23", what = "The longest range among the opponent's moves, so the partner keeps its distance." }
 BTL_maintainDistanceRange = { status = "portado", dwe = "packages/game/battle/src/mechanics/movement/movement.hpp:38", what = "Keeps the fighter between a minimum and a maximum distance from the target." }
@@ -388,7 +388,7 @@ addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play/sessi
 findAABBHitEntity = { status = "portado", note = "only in the effects' hit checks; the field collides with its grid", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_subops.cpp:719", what = "Finds the entity whose box touches another." }
 hasAABBOverlap = { status = "no-aplica", note = "box test of the original", what = "Tells whether two boxes touch." }
 initializePartnerWaypoint = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "Clears the partner's trail when the map changes." }
-popPartnerWaypoint = { status = "portado", dwe = "packages/game/field/src/PartnerFollow.cpp", what = "Removes the first point of the partner's trail." }
+popPartnerWaypoint = { status = "portado", dwe = "packages/game/field/src/partner/PartnerTrail.cpp", what = "Removes the first point of the partner's trail." }
 addTamerWaypoint = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "Adds a point to the trail the player leaves." }
 initializeTamerWaypoints = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "Sets up the player's trail." }
 clearTamerWaypoints = { status = "portado", dwe = "packages/game/field/src/Field.cpp:858", what = "Clears the player's trail." }
@@ -457,7 +457,7 @@ moveAngemonPedestal = { status = "portado", dwe = "packages/session/src/story_ro
 activateMedalTexture = { status = "portado", dwe = "apps/game/src/medal_figure.cpp", what = "Puts the face of the chosen medal on the medals chart model." }
 renderDigiviceMedals = { status = "portado", dwe = "apps/game/src/medal_figure.cpp", what = "Draws the medal that spins on the medals chart." }
 loadDirtPileModel = { status = "portado", dwe = "packages/session/src/story_routines/routine_dirt_cart.cpp", what = "Loads the dirt pile that is dug." }
-setEntityPosition = { status = "portado", dwe = "packages/game/field/src/field_positions.cpp", note = "Field::placeAt", what = "Puts a character at a position." }
+setEntityPosition = { status = "portado", dwe = "packages/game/field/src/motion/ActorSpacing.cpp", note = "ActorSpacing::placeAt", what = "Puts a character at a position." }
 resetFlattenGlobal = { status = "no-aplica", note = "draw state", what = "Resets the flattening of the models." }
 handleNullModel = { status = "no-aplica", note = "the original's empty model", what = "Replaces a model that is missing." }
 initializeModelComponents = { status = "no-aplica", note = "model setup", what = "Sets up a model's parts." }
@@ -466,7 +466,7 @@ getEntityModelComponent = { status = "no-aplica", note = "internal query", what 
 getEntityType = { status = "no-aplica", note = "internal query", what = "Returns a character's species." }
 uploadModelTexture = { status = "no-aplica", note = "the original's texture upload", what = "Uploads a model's texture." }
 clearMapObjects = { status = "no-aplica", note = "the original's cleanup", what = "Removes the objects from the map." }
-moveMapObjects = { status = "portado", dwe = "packages/game/field/src/map_objects.cpp", what = "Moves the map objects with the script." }
+moveMapObjects = { status = "portado", dwe = "packages/game/field/src/stage/MapObjects.cpp", what = "Moves the map objects with the script." }
 spawnSpriteAtEntity = { status = "portado", dwe = "apps/game/src/field_story_props.cpp", note = "With session tests; the trop06 trap shows in route-stage2-amida-trap and matches the original.", what = "Places a sprite (smoke, sign) over a character." }
 tickRemoveMist = { status = "portado", dwe = "packages/session/src/story_routines/routine_remove_mist.cpp", what = "Clears the map's mist.", note = "the mist is drawn with renderMist (apps/game field_mist.cpp)" }
 renderMist = { status = "portado", dwe = "apps/game/src/field_mist.cpp", what = "Draws the mist of Misty Trees and the sewer: two layers that follow the camera.", note = "measured in mist01 and mist05; palettes by StoryScenes::mistOn" }

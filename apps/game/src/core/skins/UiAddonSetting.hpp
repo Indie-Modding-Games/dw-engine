@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "core/settings/UserSettings.hpp"
+#include "core/skins/UiAddonUse.hpp"
 
 namespace dwe::app {
 
@@ -124,38 +125,18 @@ public:
   // up. Every frame.
   void update(double seconds);
 
-  // The addons the packs offer: the UIs, the plugins, the ids offered (the game's own first) and
-  // why each addon that does not read is not offered, by the name of its folder.
-  struct Catalog {
-    std::vector<ui::UiAddon> addons;
-    std::vector<ui::UiAddon> plugins;
-    std::vector<std::string> offered;
-    std::map<std::string, std::string, std::less<>> unreadable;
+  using Catalog = UiAddonCatalog;
 
-    [[nodiscard]] const ui::UiAddon* find(std::string_view id) const;
-  };
-
-  [[nodiscard]] const Catalog& catalog() const { return catalog_; }
+  [[nodiscard]] const Catalog& catalog() const { return use_.catalog(); }
 
 private:
-  void useUi(const std::string& id);
-  void fallBack(std::string_view id, std::string problem, std::string reason);
-  void fallBackIfFailing();
-  void usePlugins(bool on);
-  void addProblem(std::string problem);
   void finish();
   void publish();
-  [[nodiscard]] const ui::UiAddon* find(std::string_view id) const;
 
   // A pick waiting for no modal screen to be shown.
   struct Pending {
     std::optional<std::string> ui;
     std::optional<bool> plugins;
-  };
-  // Why the last pick could not go on, and how long its notice still shows.
-  struct Notice {
-    std::string problem;
-    double left = 0.0;
   };
 
   // The player's settings and where they are saved (nothing: never saved).
@@ -168,14 +149,9 @@ private:
 
   ui::Ui* ui_;
   Saved saved_;
-  Catalog catalog_;
   bool safe_;
-  bool pluginsOn_ = false;
   Pending pending_;
-  Notice notice_;
-  modules::LoadReport* report_;
-  // The addon on's failed script calls when it went on.
-  std::size_t failuresAtStart_ = 0;
+  UiAddonUse use_;
 };
 
 } // namespace dwe::app

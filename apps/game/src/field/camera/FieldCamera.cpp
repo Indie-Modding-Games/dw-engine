@@ -21,7 +21,7 @@ void publishPlayerPoint(ui::Ui& ui, const FieldFeature& scene) {
   // measured).
   constexpr float WaistLift = 120.0F;
   constexpr double Percent = 100.0;
-  glm::vec3 point = scene.field().player().position;
+  glm::vec3 point = scene.field().actors().host().state().position;
   point.y += WaistLift;
   const std::optional<glm::vec2> fraction = scene.parts().view.camera.worldToWindowFraction(point);
   ui.setSetting("field.player_x", fraction ? fraction->x * Percent : 50.0);
@@ -83,7 +83,7 @@ std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool followi
     return std::nullopt;
   }
   std::optional<glm::vec2> script;
-  if (const std::optional<glm::vec3> scripted = core_.field->scriptCamera()) {
+  if (const std::optional<glm::vec3> scripted = core_.field->stage().camera().scripted()) {
     const std::optional<render::BackgroundPoint> point = camera.projectToBackground(*scripted);
     if (!point) {
       return std::nullopt;
@@ -92,7 +92,8 @@ std::optional<glm::vec2> FieldCamera::followPixel(glm::vec3 player, bool followi
   }
   const glm::vec2 focus = state_.cameraFollow.update(playerPoint->pixel, following, script);
   // The point under the focus on the player's ground, where a script's camera starts.
-  core_.field->setCameraRest(camera.pickGround(camera.backgroundToWindow(focus), player.y));
+  core_.field->stage().camera().setRest(
+      camera.pickGround(camera.backgroundToWindow(focus), player.y));
   return focus;
 }
 

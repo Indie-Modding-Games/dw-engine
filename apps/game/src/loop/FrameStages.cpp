@@ -11,10 +11,7 @@ namespace {
 EventPump::Deps pumpDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
   PlatformShell& shell = core.shell;
   return {.platform = *core.platform,
-          .window = shell.window(),
-          .renderer = shell.renderer(),
-          .device = shell.device(),
-          .debugUi = shell.debugUi(),
+          .shell = shell,
           .ui = core.ui.ui(),
           .input = game.input.input(),
           .scripts = game.input.scripts(),
@@ -66,7 +63,7 @@ FrameUpdate::Deps updateDeps(AppCore& core, AppGame& game, const FrameLoop& loop
 FramePresenter::Deps presenterDeps(AppCore& core, AppGame& game) {
   return {.platform = *core.platform,
           .shell = core.shell,
-          .files = core.shell.files(),
+          .files = core.shell.content().files(),
           .input = game.input.input(),
           .scripts = game.input.scripts(),
           .ui = core.ui.ui(),

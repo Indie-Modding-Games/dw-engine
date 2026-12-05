@@ -93,14 +93,14 @@ TEST_CASE("the battle example shows every fighter's HP while a fight runs, and n
 }
 
 TEST_CASE("the story log example keeps the last pages said, with their speakers") {
-  const Problems problems;
+  Problems problems;
   const std::filesystem::path example = std::filesystem::path{DWE_UI_EXAMPLES_DIR} / "story_log";
   const Installed installed{example};
   const ui::UiAddon addon = readExample(installed, example);
   auto ui = installed.createUi();
   ui->setAddonCommandFilter([](std::string_view command) { return addonMaySend(command); });
-  Problems::clear();
-  REQUIRE_MESSAGE(ui->addUiPlugin(addon).has_value(), Problems::joined());
+  problems.clear();
+  REQUIRE_MESSAGE(ui->addUiPlugin(addon).has_value(), problems.joined());
   const std::string log = addon.id + ".document";
   // The story's box shows two pages, one said by a character and one by nobody.
   const auto page = [&](double number, std::string_view speaker, std::string_view text) {
@@ -131,7 +131,7 @@ TEST_CASE("the story log example keeps the last pages said, with their speakers"
   ui->setSetting("story_textbox.revision", 3.0);
   ui->update();
   CHECK(ui->elementHasClass(log, "log", "hidden"));
-  CHECK_MESSAGE(Problems::joined().empty(), Problems::joined());
+  CHECK_MESSAGE(problems.joined().empty(), problems.joined());
   CHECK(ui->takeCommands().empty());
 }
 

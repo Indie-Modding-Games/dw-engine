@@ -279,7 +279,7 @@ TEST_CASE("the enemies of the host's battle a guest left touch no one in its gam
   dwe::app::test::spawnRow(npcs, records, 40);
   std::vector<field::NpcContact> contacts;
   for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    const auto entity = npcs.entityAt(slot);
+    const auto entity = npcs.roster().entityAt(slot);
     REQUIRE(entity.has_value());
     contacts.push_back({.scriptId = records[slot].scriptId,
                         .entity = *entity,

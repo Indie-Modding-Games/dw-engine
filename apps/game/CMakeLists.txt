@@ -209,7 +209,10 @@ dwe_add_app_core(game_core
         src/field/weather/FieldMistLayer.cpp
         src/field/weather/FieldSeasons.cpp
         src/field/weather/FieldWeather.cpp
+        src/first_run/DiscStep.cpp
         src/first_run/file_dialog.cpp
+        src/first_run/FirstRunLanguage.cpp
+        src/first_run/FirstRunPanel.cpp
         src/first_run/first_run.cpp
         src/first_run/first_run_screen.cpp
         src/first_run/imgui_session.cpp
@@ -218,11 +221,11 @@ dwe_add_app_core(game_core
         src/first_run/text_tables.cpp
         src/first_run/texts.cpp
         src/first_run/typed_path.cpp
-        src/android_bridge.cpp
+        src/platform/android/AndroidBridge.cpp
         src/custom_images/custom_images.cpp
         src/launcher_choices/launcher_choices.cpp
         src/player_run.cpp
-        src/touch/imgui_touch_scroll.cpp
+        src/touch/ImGuiTouchScroll.cpp
         src/touch/finger_events.cpp
         src/touch/minimap_tap.cpp
         src/touch/touch_action_rules.cpp
@@ -233,9 +236,9 @@ dwe_add_app_core(game_core
         src/touch/touch_shapes.cpp
         src/ds_panel/ds_panel.cpp
         src/ds_panel/ds_panel_commands.cpp
-        src/android/android_activity.cpp
-        src/android/device_sensors.cpp
-        src/android/haptics.cpp
+        src/platform/android/AndroidActivity.cpp
+        src/platform/android/DeviceSensors.cpp
+        src/platform/android/Haptics.cpp
         src/platform/DeviceMotion.cpp
         src/frame_rate_cap.cpp
         src/text_input_focus.cpp
@@ -329,6 +332,8 @@ dwe_add_app_core(game_core
         src/movie_drawer.cpp
         src/movie_rules.cpp
         src/movie_screen.cpp
+        src/movie/MovieClock.cpp
+        src/movie/MoviePicture.cpp
         src/hangul_input.cpp
         src/flow/options/NamingBox.cpp
         src/flow/options/NamingGrid.cpp
@@ -399,6 +404,8 @@ dwe_add_app_core(game_core
         src/screenshot.cpp
         src/session_start.cpp
         src/sign_dump.cpp
+        src/figures/FigureTexture.cpp
+        src/figures/LaneGaits.cpp
         src/medal_figure.cpp
         src/save_figure.cpp
         src/save_indicator.cpp
@@ -426,6 +433,7 @@ dwe_add_app_core(game_core
         src/battle/PlayBattleOrders.cpp
         src/SessionLifecycle.cpp
         src/SessionFeatures.cpp
+        src/routes/SessionRoutes.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
@@ -471,6 +479,12 @@ dwe_add_app_core(game_core
         src/tournament/bracket/TournamentScheduleScreen.cpp
         src/tournament/bracket/TournamentScheduleTexts.cpp
         src/field_care.cpp
+        src/care/field/CareBins.cpp
+        src/care/field/CareHud.cpp
+        src/care/field/CareNotices.cpp
+        src/care/field/CarePose.cpp
+        src/care/field/CareTarget.cpp
+        src/care/field/CareToasts.cpp
         src/inventory/field_items/FieldItemsScreen.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
@@ -483,6 +497,9 @@ dwe_add_app_core(game_core
         src/care/field/FieldToilet.cpp
         src/care/field/FieldPoop.cpp
         src/field_story_props.cpp
+        src/story/props/StoryCharacters.cpp
+        src/story/props/StoryMapProps.cpp
+        src/story/props/StoryMoodBubble.cpp
         src/boss_arrival_scene.cpp
         src/partner_walk_up.cpp
         src/partner_clip_fallbacks.cpp
@@ -507,6 +524,7 @@ dwe_add_app_core(game_core
         src/dev/viewers/UiDemoOptions.cpp
         src/dev/viewers/UiDemoState.cpp
         src/core/skins/UiAddonSetting.cpp
+        src/core/skins/UiAddonUse.cpp
         src/core/skins/UiSkinSetting.cpp
         src/core/settings/UserSettings.cpp
         src/core/settings/UserSettingsFields.cpp

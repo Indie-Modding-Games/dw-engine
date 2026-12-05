@@ -13,16 +13,15 @@ namespace {
 std::vector<std::string> typed(std::initializer_list<std::string_view> jamo) {
   std::vector<std::string> letters;
   for (const std::string_view letter : jamo) {
-    if (!letters.empty()) {
-      if (const auto join = joinHangul(letters.back(), letter)) {
-        letters.back() = join->joined;
-        if (join->next) {
-          letters.push_back(*join->next);
-        }
-        continue;
-      }
+    const auto join = letters.empty() ? std::nullopt : joinHangul(letters.back(), letter);
+    if (!join) {
+      letters.emplace_back(letter);
+      continue;
     }
-    letters.emplace_back(letter);
+    letters.back() = join->joined;
+    if (join->next) {
+      letters.push_back(*join->next);
+    }
   }
   return letters;
 }

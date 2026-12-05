@@ -118,7 +118,7 @@ void CoopPeerSync::noticeLoss(const CoopPeer& peer, PlaySession* play) {
 
 void CoopPeerSync::endLinks(PlaySession* play) {
   if (play != nullptr) {
-    play->scene().field().holdExits(false);
+    play->scene().field().triggers().exits().hold(false);
     play->setCoopMapGate({});
     play->gameSession().setRoamsFree(false);
   }
@@ -271,7 +271,7 @@ void CoopPeerSync::guestJoins(PlaySession* play) {
   // Together the group goes where the host goes: the guest takes no exit of its own. In free
   // roam it goes where it likes, but a group map only while the host is there (#450).
   const bool freeRoam = ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free;
-  play->scene().field().holdExits(!freeRoam);
+  play->scene().field().triggers().exits().hold(!freeRoam);
   if (freeRoam) {
     play->setCoopMapGate([&guestWorld = ctx_.state.guestWorld, play](std::string_view to) {
       const auto& roster = guestWorld->roster();
@@ -312,17 +312,17 @@ bool CoopPeerSync::attach(CoopPeer& peer, PlaySession& play) {
   }
   const game::field::Field& field = play.scene().field();
   // In free roam the host's field holds only the guests on its map (#450).
-  if (ctx_.state.hostWorld && !ctx_.state.hostWorld->bodyWanted(peer.id, field.mapId())) {
-    if (field.player(peer.id) && !play.battleScreen().active()) {
+  if (ctx_.state.hostWorld && !ctx_.state.hostWorld->bodyWanted(peer.id, field.terrain().mapId())) {
+    if (field.actors().guests().player(peer.id) && !play.battleScreen().active()) {
       play.scene().parts().coop.coopBodies.removeCoopPlayer(peer.id);
     }
     return false;
   }
   const bool partnerMissing =
       !peer.partner.empty() &&
-      (!field.partner(peer.id) ||
+      (!field.actors().guests().partner(peer.id) ||
        play.scene().parts().coop.coopBodies.coopPartnerSpecies(peer.id) != peer.partner);
-  if (field.player(peer.id) && !partnerMissing) {
+  if (field.actors().guests().player(peer.id) && !partnerMissing) {
     return false;
   }
   if (auto added = play.scene().parts().coop.coopBodies.addCoopGuest(peer.id, peer.partner);

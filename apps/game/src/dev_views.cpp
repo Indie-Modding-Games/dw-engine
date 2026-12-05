@@ -193,9 +193,9 @@ FrameDrawers updateContent(DevContent& content, double frameSeconds, double sinc
                            const render::Renderer& renderer) {
   if (content.mapPreview) {
     content.mapPreview->update(frameSeconds);
-    return {
-        .drawers = {&content.mapPreview->backgroundDrawer(), &content.mapPreview->layerDrawer()},
-        .sceneCount = 2};
+    return {.drawers = {&content.mapPreview->map().backgroundDrawer(),
+                        &content.mapPreview->map().layerDrawer()},
+            .sceneCount = 2};
   }
   if (content.modelViewer) {
     content.modelViewer->update(sinceStart, renderer.targetExtent());

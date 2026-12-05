@@ -144,7 +144,7 @@ struct CaveLead {
 
   // The lead's ground is the other guest's too; a pick-up there is claimed through the host.
   void sharesGround() {
-    REQUIRE(session.firstGame.items.spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
+    REQUIRE(session.firstGame.items.ground().spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
     session.exchange();
     session.exchange();
     CHECK(session.secondGame.lying(0));
@@ -162,7 +162,7 @@ struct CaveLead {
 
   // Both reach for the same item: the first claim the host takes gets it, the lead's included.
   void racesForAnItem() {
-    REQUIRE(session.firstGame.items.spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
+    REQUIRE(session.firstGame.items.ground().spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
     session.exchange();
     session.exchange();
     REQUIRE(session.secondGame.lying(0));
@@ -243,7 +243,7 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
   dwe::app::test::spawnRow(npcs, dwe::app::test::npcRow(4, 75, 5), 75);
   const auto standing = [&npcs](std::size_t slot) {
-    return std::ranges::contains(npcs.poses(), slot, &field::NpcPose::slot);
+    return std::ranges::contains(npcs.mirrors().poses(), slot, &field::NpcPose::slot);
   };
   const auto rosterWithHostOn = [](std::string hostMap, std::uint32_t revision) {
     return dwe::app::test::rosterOfThree(revision, std::move(hostMap), true, "cave");
@@ -260,7 +260,7 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   // The battle took its enemy and the NPCs off the screen; only the enemy is news.
   guest.noteFought(std::vector<std::int16_t>{2});
   for (const std::size_t slot : {1U, 2U}) {
-    REQUIRE(npcs.takeOffUntilReload(slot));
+    REQUIRE(npcs.absences().takeOffUntilReload(slot));
   }
   CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId) ==
         std::vector{coop::NpcsGone{.mapId = "cave", .slots = {2}}});
@@ -276,6 +276,6 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   // With the host on the map its battles run there: nothing is told.
   guest.receive(wire(rosterWithHostOn("cave", 6)));
   guest.noteFought(std::vector<std::int16_t>{3});
-  REQUIRE(npcs.takeOffUntilReload(3));
+  REQUIRE(npcs.absences().takeOffUntilReload(3));
   CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
 }

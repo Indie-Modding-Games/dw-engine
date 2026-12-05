@@ -50,17 +50,18 @@ FieldPoop::FieldPoop(session::GameSession& session, session::PoopAdapter& poop, 
 
 void FieldPoop::placeOne() {
   const game::field::Field& field = deps_.field->field();
-  const game::field::CharacterState partner = field.partner();
+  const game::field::CharacterState partner = field.actors().partner().state();
   const assets::CollisionCell cell = assets::collisionCellAt(partner.position);
   const std::optional<session::PendingPile> pending = deps_.poop->nextPending();
-  const std::optional<game::partner::Tile> placed =
-      deps_.poop->placePending(*deps_.session, field.mapId(), {.x = cell.column, .y = cell.row},
-                               assets::yawToOriginal(partner.yaw));
+  const std::optional<game::partner::Tile> placed = deps_.poop->placePending(
+      *deps_.session, field.terrain().mapId(), {.x = cell.column, .y = cell.row},
+      assets::yawToOriginal(partner.yaw));
   if (placed && pending && coop_.guest) {
-    coop_.share.left.push_back({.map = field.mapId(), .tile = *placed, .size = pending->size});
+    coop_.share.left.push_back(
+        {.map = field.terrain().mapId(), .tile = *placed, .size = pending->size});
   }
   if (placed && deps_.care != nullptr) {
-    deps_.care->noteDropped(*deps_.session, field.mapId(), *placed);
+    deps_.care->noteDropped(*deps_.session, field.terrain().mapId(), *placed);
   }
   if (placed) {
     // partner_impl.c: createPoopPile puffs a cloud over the pile's tile (createCloudFX).
@@ -72,7 +73,7 @@ void FieldPoop::placeOne() {
 
 void FieldPoop::update() {
   game::field::Field& field = deps_.field->field();
-  if (active() || field.mapId().empty()) {
+  if (active() || field.terrain().mapId().empty()) {
     return;
   }
   // A pile left off the field's scenes (handleSleeping, on waking) goes down at once.
@@ -89,8 +90,8 @@ void FieldPoop::update() {
     }
     // partner.c: tickWildPoop sub state 0: the player stops and looks at the partner, which runs
     // up to it.
-    field.holdForCare(true);
-    field.runPartnerUp();
+    field.stage().holds().holdForCare(true);
+    field.actors().care().runUp();
     scene_.step = Step::RunUp;
     core::logDebug("[port:poop] tickWildPoop (partner.c:593): partner state 7");
     return;
@@ -118,17 +119,18 @@ void FieldPoop::checkEating() {
     return;
   }
   game::field::Field& field = deps_.field->field();
-  const glm::vec3 player = field.player().position;
+  const glm::vec3 player = field.actors().host().state().position;
   // partner_impl.c: tickPoopDetection: the first pile of the map with the player in its box.
-  for (const game::partner::PoopPile& pile : deps_.poop->onMap(field.mapId())) {
+  for (const game::partner::PoopPile& pile : deps_.poop->onMap(field.terrain().mapId())) {
     const glm::vec3 centre = centreOf(pile.tile);
     const auto reach = static_cast<float>(eat->reachOf(pile.size));
     if (std::abs(player.x - centre.x) >= reach || std::abs(player.z - centre.z) >= reach) {
       continue;
     }
     scene_.pileTile = pile.tile;
-    field.holdForCare(true);
-    field.walkPartnerTo({centre.x, field.partner().position.y, centre.z}, scene::Motion::Walk);
+    field.stage().holds().holdForCare(true);
+    field.actors().care().walkTo({centre.x, field.actors().partner().state().position.y, centre.z},
+                                 scene::Motion::Walk);
     scene_.step = Step::ToPile;
     core::logDebug("[port:poop] tickPoopDetection (partner_impl.c:1688): pile ({}, {}) size {}: "
                    "partner state 9, partnerTickEatShit",
@@ -139,7 +141,7 @@ void FieldPoop::checkEating() {
 
 void FieldPoop::finish() {
   deps_.field->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-  deps_.field->field().holdForCare(false);
+  deps_.field->field().stage().holds().holdForCare(false);
   scene_.step = Step::None;
 }
 
@@ -156,7 +158,7 @@ bool FieldPoop::tick(float seconds) {
   switch (scene_.step) {
   case Step::RunUp:
     // Sub state 1: close enough, the partner squats.
-    if (!field.partnerWalking()) {
+    if (!field.actors().care().walking()) {
       if (wild == nullptr) {
         leavePile();
         endScene();
@@ -185,7 +187,7 @@ bool FieldPoop::tick(float seconds) {
     return false;
   case Step::ToPile:
     // partnerTickEatShit sub state 1: on the pile, the partner eats.
-    if (!field.partnerWalking()) {
+    if (!field.actors().care().walking()) {
       if (eat == nullptr) {
         finish();
         return false;
@@ -208,7 +210,7 @@ bool FieldPoop::tick(float seconds) {
 bool FieldPoop::eatPile(const game::field::Field& field) {
   if (coop_.guest) {
     coop_.share.eat = {.state = FieldPileShare::Eat::State::Asked,
-                       .mapId = field.mapId(),
+                       .mapId = field.terrain().mapId(),
                        .tile = scene_.pileTile,
                        .number = 0,
                        .size = 0};
@@ -216,7 +218,8 @@ bool FieldPoop::eatPile(const game::field::Field& field) {
     scene_.step = Step::EatAsked;
     return false;
   }
-  const std::optional<std::int32_t> size = deps_.poop->remove(field.mapId(), scene_.pileTile);
+  const std::optional<std::int32_t> size =
+      deps_.poop->remove(field.terrain().mapId(), scene_.pileTile);
   if (size) {
     deps_.session->eatPoop(*size);
     core::logDebug("[port:poop] partnerTickEatShit (partner.c:721): handleEatingPoop, size {}",
@@ -266,9 +269,9 @@ void FieldPoop::show() {
   }
   const game::field::Field& field = deps_.field->field();
   // renderPoop: each pile at its tile's centre, at the partner's height, scaled by its size.
-  const float height = field.partner().position.y;
+  const float height = field.actors().partner().state().position.y;
   std::vector<glm::mat4> places;
-  for (const game::partner::PoopPile& pile : deps_.poop->onMap(field.mapId())) {
+  for (const game::partner::PoopPile& pile : deps_.poop->onMap(field.terrain().mapId())) {
     glm::vec3 centre = centreOf(pile.tile);
     centre.y = height;
     const float scale = static_cast<float>(pile.size) / static_cast<float>(rules->look.modelSize);

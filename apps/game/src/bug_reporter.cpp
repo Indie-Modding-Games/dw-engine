@@ -122,8 +122,8 @@ void BugReporter::report(const PlaySession& play, render::Renderer& renderer) {
   }
   const std::tm local = localNow();
   BugReportState state = play.reportState();
-  state.commit = sourceCommit();
-  state.gameVersion = DWE_GAME_VERSION;
+  state.build.commit = sourceCommit();
+  state.build.gameVersion = DWE_GAME_VERSION;
   state.created =
       std::format("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", local.tm_year + 1900, local.tm_mon + 1,
                   local.tm_mday, local.tm_hour, local.tm_min, local.tm_sec);

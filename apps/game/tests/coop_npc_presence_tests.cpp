@@ -178,7 +178,9 @@ struct Game {
         {.npcs = &npcs, .spawn = [this](const field::NpcSpawnRule& rule) { return spawn(rule); }});
   }
 
-  [[nodiscard]] bool standing(std::size_t slot) const { return npcs.entityAt(slot).has_value(); }
+  [[nodiscard]] bool standing(std::size_t slot) const {
+    return npcs.roster().entityAt(slot).has_value();
+  }
 };
 
 coop::Identity identity() {
@@ -257,7 +259,7 @@ TEST_CASE("the host's recruit leaves the guest's map at once and the map head's 
 
   // The host's recruit scene sets the trigger and takes its own NPC off (unload_entity).
   REQUIRE(linked.hostGame.story.setTrigger(Recruited, true));
-  REQUIRE(linked.hostGame.npcs.unloadAt(RecruitSlot));
+  REQUIRE(linked.hostGame.npcs.roster().unloadAt(RecruitSlot));
   linked.hostGame.scriptRuns = true;
   // A script of the guest's game runs: its NPCs wait for it.
   linked.guestGame.scriptRuns = true;
@@ -292,7 +294,7 @@ TEST_CASE("the host's recruit leaves the guest's map at once and the map head's 
 TEST_CASE("the guest's recruit, asked of the host, leaves the host's map at once") {
   Linked linked;
   REQUIRE(linked.guestGame.story.setTrigger(Recruited, true));
-  REQUIRE(linked.guestGame.npcs.unloadAt(RecruitSlot));
+  REQUIRE(linked.guestGame.npcs.roster().unloadAt(RecruitSlot));
   linked.tick(); // the guest's ask crosses its link
   linked.tick(); // the host takes it
   CHECK(linked.hostGame.story.trigger(Recruited).value_or(false));

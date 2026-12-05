@@ -89,7 +89,7 @@ void CoopPlaySync::share(PlaySession* play, std::uint64_t ticksRun) {
       outgoing =
           ctx_.state.hostWorld->tick(play->scene().field(), play->scene().queries().mapSerial(),
                                      play->scene().queries().mapArrival().exit, ctx_.state.now);
-      const auto away = ctx_.state.hostWorld->away(play->scene().field().mapId());
+      const auto away = ctx_.state.hostWorld->away(play->scene().field().terrain().mapId());
       for (const game::field::PlayerId id : play->scene().parts().coop.coopViews.coopPlayers()) {
         play->scene().parts().coop.coopBodies.showCoopGuest(id, !std::ranges::contains(away, id));
       }
@@ -168,7 +168,7 @@ void CoopPlaySync::shareEvents(PlaySession* play) {
                                                                              : nullptr);
   // An event starts once in the shared world: the NPCs in the others' events are left be.
   if (linked_ && (ctx_.lobby.isHost() || ctx_.state.guestWorld)) {
-    const std::string_view eventMap = play->scene().field().mapId();
+    const std::string_view eventMap = play->scene().field().terrain().mapId();
     const std::optional<CoopEvent> ownEvent =
         play->eventNpc().and_then([&](std::int32_t npc) -> std::optional<CoopEvent> {
           if (!std::in_range<std::uint16_t>(npc)) {
@@ -203,7 +203,7 @@ CoopLeadBattles::Part CoopPlaySync::leadBattles(PlaySession* play, const std::st
                                                 std::vector<game::coop::PlayerId>& coopHere) {
   CoopLeadBattles::Part leadPart = CoopLeadBattles::Part::None;
   if (linked_ && ctx_.state.guestWorld) {
-    const bool changing = play->scene().field().mapChangePending();
+    const bool changing = play->scene().field().transition().mapChangePending();
     leadPart = ctx_.leadBattles.update(
         {.self = ctx_.state.guestWorld->self(),
          .roamsFree = ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free,
@@ -234,7 +234,7 @@ CoopLeadBattles::Part CoopPlaySync::leadBattles(PlaySession* play, const std::st
 
 void CoopPlaySync::shareBattles(PlaySession* play) {
   // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
-  const std::string& coopMap = play->scene().field().mapId();
+  const std::string& coopMap = play->scene().field().terrain().mapId();
   std::vector<game::coop::PlayerId> coopHere =
       !linked_               ? std::vector<game::coop::PlayerId>{}
       : ctx_.state.hostWorld ? ctx_.state.hostWorld->playersOn(coopMap)
@@ -253,12 +253,13 @@ void CoopPlaySync::shareBattles(PlaySession* play) {
                                                                  game::coop::CoopRoam::Free
                                          ? &ctx_.state.hostWorld->freeRoam().engagements()
                                          : nullptr);
-  const bool roamShared = ctx_.state.guestWorld &&
-                          ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free &&
-                          ctx_.state.guestWorld->session().sharesMap(play->scene().field().mapId());
+  const bool roamShared =
+      ctx_.state.guestWorld && ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free &&
+      ctx_.state.guestWorld->session().sharesMap(play->scene().field().terrain().mapId());
   ctx_.battles.guest().setRoamShared(roamShared);
   play->battleScreen().options().setNpcsMirrored(
-      roamShared && !ctx_.state.guestWorld->session().leads(play->scene().field().mapId()));
+      roamShared &&
+      !ctx_.state.guestWorld->session().leads(play->scene().field().terrain().mapId()));
   ctx_.battles.host().setSessionLevel(
       ctx_.state.guestWorld && ctx_.lobby.options().coopDifficulty()
           ? std::optional{coopLevelOf(*ctx_.lobby.options().coopDifficulty())}
@@ -296,8 +297,9 @@ void CoopPlaySync::shareTrades(PlaySession* play) {
   std::vector<game::coop::TradePlace> tradeWorld;
   if (linked_ && ctx_.state.hostWorld) {
     const bool battling = play->battleScreen().active();
-    const std::string hostMap =
-        play->scene().field().mapChangePending() ? std::string{} : play->scene().field().mapId();
+    const std::string hostMap = play->scene().field().transition().mapChangePending()
+                                    ? std::string{}
+                                    : play->scene().field().terrain().mapId();
     for (const game::coop::PlayerRecord& record : ctx_.state.hostWorld->authority().players()) {
       std::string map = record.id == game::coop::HostPlayerId ? hostMap
                         : record.pose                         ? record.pose->mapId
@@ -349,7 +351,7 @@ void CoopPlaySync::sendSnapshot(PlaySession* play, std::uint64_t ticksRun) {
   }
   // One capture of the world for every guest, each told the newest of its own commands the host
   // took.
-  const std::string& mapId = play->scene().field().mapId();
+  const std::string& mapId = play->scene().field().terrain().mapId();
   auto snapshot = makeCoopSnapshot(play->scene().field(), mapId, ++ctx_.state.worldTick, 0,
                                    ctx_.state.hostWorld ? ctx_.state.hostWorld->away(mapId)
                                                         : std::vector<game::coop::PlayerId>{},

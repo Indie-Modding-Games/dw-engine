@@ -38,33 +38,23 @@
 namespace dwe::app::ui_addon_examples {
 
 Problems::Problems() {
-  static const bool added = [] {
-    core::addLogSink([](core::LogLevel level, std::string_view message) {
-      if (level == core::LogLevel::Warning || level == core::LogLevel::Error) {
-        lines().emplace_back(message);
-      }
-    });
-    return true;
-  }();
-  static_cast<void>(added);
-  clear();
+  core::addLogSink([lines = lines_](core::LogLevel level, std::string_view message) {
+    if (level == core::LogLevel::Warning || level == core::LogLevel::Error) {
+      lines->emplace_back(message);
+    }
+  });
 }
 
 void Problems::clear() {
-  lines().clear();
+  lines_->clear();
 }
 
-std::string Problems::joined() {
+std::string Problems::joined() const {
   std::string text;
-  for (const std::string& line : lines()) {
+  for (const std::string& line : *lines_) {
     text += line + "\n";
   }
   return text;
-}
-
-std::vector<std::string>& Problems::lines() {
-  static std::vector<std::string> written;
-  return written;
 }
 
 } // namespace dwe::app::ui_addon_examples
@@ -153,7 +143,7 @@ namespace {
 // Puts an installed example on over the game's UI, as the game does, and checks it goes on without
 // a script error and sends only what an addon may.
 void goesOn(const Installed& installed, const std::filesystem::path& example) {
-  const Problems problems;
+  Problems problems;
   const ui::UiAddon addon = readExample(installed, example);
   auto ui = installed.createUi();
   ui->setAddonCommandFilter(
@@ -171,16 +161,16 @@ void goesOn(const Installed& installed, const std::filesystem::path& example) {
   ui->setSetting("hud.clock.hour", 7.0);
   ui->setSetting("hud.clock.minute", 5.0);
   ui->setSetting("hud.clock.day", 3.0);
-  Problems::clear();
+  problems.clear();
   if (addon.type == ui::UiAddonType::Ui) {
-    REQUIRE_MESSAGE(ui->useUiAddon(addon).has_value(), Problems::joined());
+    REQUIRE_MESSAGE(ui->useUiAddon(addon).has_value(), problems.joined());
     for (const auto& [screen, document] : addon.screens) {
       ui->requestScreen(screen);
       CHECK(ui->isScreenOpen(screen));
       CHECK(ui->screenDocument(screen) == std::format("{}.{}", addon.id, screen));
     }
   } else {
-    REQUIRE_MESSAGE(ui->addUiPlugin(addon).has_value(), Problems::joined());
+    REQUIRE_MESSAGE(ui->addUiPlugin(addon).has_value(), problems.joined());
     CHECK(ui->uiPlugins() == std::vector<std::string>{addon.id});
   }
   ui->update();
@@ -197,7 +187,7 @@ void goesOn(const Installed& installed, const std::filesystem::path& example) {
   ui->setSetting("battle.phase", std::string{"end"});
   ui->setSetting("battle.active", false);
   ui->update();
-  CHECK_MESSAGE(Problems::joined().empty(), Problems::joined());
+  CHECK_MESSAGE(problems.joined().empty(), problems.joined());
   // It takes nothing from the game it may not.
   for (const ui::UiCommand& command : ui->takeCommands()) {
     CHECK(addonMaySend(command.name));

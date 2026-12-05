@@ -27,6 +27,7 @@
 #include "play/session/PlayInputApi.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
+#include "play/session/PlaySettings.hpp"
 #include "routes/RouteRun.hpp"
 #include "rule_options.hpp"
 #include "session_start.hpp"
@@ -51,7 +52,7 @@ bool PlayModes::refusesFixedOption(const ui::UiCommand& command) {
 }
 
 void PlayModes::changeBattleSystem(std::string_view name) {
-  const game::modes::GameMode* mode = modeOf(parts_.core.context, *parts_.core.game.session);
+  const game::modes::GameMode* mode = modeOf(parts_.core.context.modes, *parts_.core.game.session);
   if (playing::battleSystemSwitchable(parts_) && std::ranges::contains(mode->battles, name)) {
     if (const auto changed = parts_.core.game.session->setBattleSystem(name); !changed) {
       core::logWarning("options: battle system: {}", changed.error().message);

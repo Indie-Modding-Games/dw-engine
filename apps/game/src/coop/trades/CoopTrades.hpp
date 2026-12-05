@@ -3,7 +3,6 @@
 #include <CommandId.hpp>
 #include <CoopProtocol.hpp>
 #include <CoopTrade.hpp>
-#include <InputState.hpp>
 #include <Inventory.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
@@ -19,6 +18,10 @@
 #include "coop/hud/CoopHud.hpp"
 #include "coop/trades/CoopTradeState.hpp"
 #include "routes/CommandValues.hpp"
+
+namespace dwe::input {
+class InputState;
+} // namespace dwe::input
 
 namespace dwe::app {
 

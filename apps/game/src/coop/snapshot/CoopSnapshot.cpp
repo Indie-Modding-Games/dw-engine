@@ -92,16 +92,18 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
                                 .acknowledgedCommand = acknowledgedCommand,
                                 .entities = {}};
   auto host = toCoopEntityState(1, game::coop::HostPlayerId, game::coop::EntityRole::Player,
-                                field.player());
+                                field.actors().host().state());
   if (!host)
     return std::unexpected{host.error()};
-  host->action = coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player);
+  host->action =
+      coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player);
   snapshot.entities.push_back(*host);
   auto partner = toCoopEntityState(2, game::coop::HostPlayerId, game::coop::EntityRole::Partner,
-                                   field.partner());
+                                   field.actors().partner().state());
   if (!partner)
     return std::unexpected{partner.error()};
-  partner->action = coopActionOf(field.scriptedClipOf(field.partnerEntity()), own.partner);
+  partner->action =
+      coopActionOf(field.stage().script().clipOf(field.actors().partner().entity()), own.partner);
   snapshot.entities.push_back(*partner);
   // Every guest body in the host's field, and its partner: ids 2n+1 and 2n+2 for player n.
   for (game::coop::PlayerId id = game::coop::GuestPlayerId; game::coop::validPlayer(id); ++id) {
@@ -109,22 +111,22 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
     if (std::ranges::contains(away, id)) {
       continue;
     }
-    if (const auto guest = field.player(id)) {
+    if (const auto guest = field.actors().guests().player(id)) {
       auto state = toCoopEntityState(playerId, id, game::coop::EntityRole::Player, *guest);
       if (!state)
         return std::unexpected{state.error()};
-      if (const auto entity = field.playerEntity(id)) {
-        state->action = coopActionOf(field.scriptedClipOf(*entity));
+      if (const auto entity = field.actors().guests().playerEntity(id)) {
+        state->action = coopActionOf(field.stage().script().clipOf(*entity));
       }
       snapshot.entities.push_back(*state);
     }
-    if (const auto guestPartner = field.partner(id)) {
+    if (const auto guestPartner = field.actors().guests().partner(id)) {
       auto state = toCoopEntityState(static_cast<std::uint16_t>(playerId + 1), id,
                                      game::coop::EntityRole::Partner, *guestPartner);
       if (!state)
         return std::unexpected{state.error()};
-      if (const auto entity = field.partnerEntity(id)) {
-        state->action = coopActionOf(field.scriptedClipOf(*entity));
+      if (const auto entity = field.actors().guests().partnerEntity(id)) {
+        state->action = coopActionOf(field.stage().script().clipOf(*entity));
       }
       snapshot.entities.push_back(*state);
     }
@@ -132,7 +134,7 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
   // None when the NPCs don't all fit one datagram, so a guest never takes a listed one for gone.
   const std::size_t players = snapshot.entities.size();
   snapshot.npcsWhole = true;
-  for (const game::field::NpcPose& pose : field.npcs().poses()) {
+  for (const game::field::NpcPose& pose : field.npcs().mirrors().poses()) {
     if (snapshot.entities.size() >= game::coop::MaxSnapshotEntities ||
         pose.slot > std::numeric_limits<std::uint16_t>::max() - game::coop::NpcNetworkBase) {
       snapshot.npcsWhole = false;
@@ -157,7 +159,7 @@ game::coop::LeadNpcs makeCoopLeadNpcs(const game::field::Field& field, std::stri
                                       game::coop::PlayerId lead, std::uint32_t tick) {
   game::coop::LeadNpcs npcs{
       .mapId = std::move(mapId), .lead = lead, .tick = tick, .npcs = {}, .npcsWhole = true};
-  for (const game::field::NpcPose& pose : field.npcs().poses()) {
+  for (const game::field::NpcPose& pose : field.npcs().mirrors().poses()) {
     if (npcs.npcs.size() >= game::coop::MaxSnapshotEntities ||
         pose.slot > std::numeric_limits<std::uint16_t>::max() - game::coop::NpcNetworkBase) {
       npcs.npcsWhole = false;

@@ -127,11 +127,11 @@ thin façade: each job lives in a class of its own in the same package.
 | `DweConstants` | Values shared with the launcher and the game: the log tag, `game.running`, `packs` |
 | `RestartActivity` | Goes back to the launcher after the game ends |
 
-The game calls these by name and JNI signature (`apps/game/src/android/activity_methods.hpp`), so renaming one breaks
-the game silently. Every call goes through `callActivity` (`android/android_activity.cpp`), which keeps the activity's
+The game calls these by name and JNI signature (`apps/game/src/platform/android/ActivityMethods.hpp`), so renaming one breaks
+the game silently. Every call goes through `callActivity` (`platform/android/AndroidActivity.cpp`), which keeps the activity's
 class as a global reference and each method's id after the first lookup (both stay valid on any thread; the `JNIEnv`
 is asked of SDL for each call, being per thread), clears any Java exception and releases its local references. A
-failed call answers what the sensors read without a hinge or a battery (`android/sensor_fallbacks.hpp`); off Android
+failed call answers what the sensors read without a hinge or a battery (`platform/android/SensorFallbacks.hpp`); off Android
 every call says there is no activity:
 
 | Method | Signature | Answer |

@@ -78,7 +78,7 @@ std::size_t CoopNpcPresence::follow(std::span<const game::field::NpcSpawnRule> r
     return found != previous.end() ? std::optional{found->second.value} : std::nullopt;
   };
   const game::field::NpcSlotOccupied occupied = [&npcs](std::size_t slot) {
-    return npcs.entityAt(slot).has_value();
+    return npcs.roster().entityAt(slot).has_value();
   };
   const std::vector<std::size_t> leave =
       std::ranges::any_of(previous, [](const auto& entry) { return entry.second.byOther; })
@@ -89,14 +89,14 @@ std::size_t CoopNpcPresence::follow(std::span<const game::field::NpcSpawnRule> r
       game::field::npcPresenceChange(rules, map, factsBefore(now, byAnyone), now);
   std::size_t moved = 0;
   for (const std::size_t slot : leave) {
-    if (npcs.unloadAt(slot)) {
+    if (npcs.roster().unloadAt(slot)) {
       core::logInfo("coop: another player's story change takes NPC slot {} off {}", slot, map);
       ++moved;
     }
   }
   for (const game::field::NpcSpawnRule* spawn : change.arrive) {
-    if (spawn == nullptr || npcs.entityAt(spawn->slot) ||
-        std::ranges::contains(npcs.goneUntilReload(), spawn->slot)) {
+    if (spawn == nullptr || npcs.roster().entityAt(spawn->slot) ||
+        std::ranges::contains(npcs.absences().goneUntilReload(), spawn->slot)) {
       continue;
     }
     if (stage.spawn && stage.spawn(*spawn)) {

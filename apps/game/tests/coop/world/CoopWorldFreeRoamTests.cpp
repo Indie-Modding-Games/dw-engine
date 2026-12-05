@@ -180,14 +180,14 @@ TEST_CASE("the host that comes to a map a guest led finds its NPCs where the lea
   dwe::app::test::spawnRow(npcs, dwe::app::test::npcRow(3, 75, 5), 75);
   static_cast<void>(session.host.tick(session.field, 2, std::nullopt, Millis{100}));
   const auto pose = [&npcs](std::size_t slot) -> std::optional<field::NpcPose> {
-    const auto poses = npcs.poses();
+    const auto poses = npcs.mirrors().poses();
     const auto found = std::ranges::find(poses, slot, &field::NpcPose::slot);
     return found != poses.end() ? std::optional{*found} : std::nullopt;
   };
   REQUIRE(pose(1));
   CHECK(pose(1)->position.x == doctest::Approx(1234.0F));
   CHECK(pose(1)->position.z == doctest::Approx(-567.0F));
-  CHECK_FALSE(npcs.mirrored(1));
+  CHECK_FALSE(npcs.mirrors().mirrored(1));
   REQUIRE(pose(0));
   CHECK(pose(0)->position.x == doctest::Approx(0.0F));
   CHECK_FALSE(pose(2));

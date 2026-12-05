@@ -29,9 +29,9 @@ double percent(float unit) {
 // The name of the map the player is on: a pack's map has a name of its own (mapNameKeyOf), an
 // original one the place name of its entry.
 std::string hereKey(const FieldFeature& scene, std::optional<std::int32_t> herePlace) {
-  const auto id = assets::ContentId::parse(scene.field().mapId());
+  const auto id = assets::ContentId::parse(scene.field().terrain().mapId());
   if (id && id->isNamespaced()) {
-    return scene.queries().nameKeyOf(scene.field().mapId());
+    return scene.queries().nameKeyOf(scene.field().terrain().mapId());
   }
   return herePlace ? localization::mapNameKey(*herePlace) : std::string{};
 }
@@ -73,7 +73,7 @@ bool WorldMapScreen::open(const FieldFeature& scene,
   if (maps == nullptr || !load()) {
     return false;
   }
-  const std::string& mapId = scene.field().mapId();
+  const std::string& mapId = scene.field().terrain().mapId();
   const std::optional<std::size_t> here = layout_->regionOfMap(*maps, mapId);
   const std::vector<bool> known = knownRegions(*layout_, *maps, visited, here);
   if (image_.empty() || known != paintedKnown_) {
@@ -111,7 +111,7 @@ screens::ScreenSettings WorldMapScreen::settings(const FieldFeature& scene,
                                                  const std::vector<bool>& known) const {
   const WorldMapLayout& layout = *layout_;
   const assets::MapTable& maps = *scene.queries().mapTable();
-  const std::string& mapId = scene.field().mapId();
+  const std::string& mapId = scene.field().terrain().mapId();
   const assets::MapEntry* entry = maps.find(mapId);
   const std::optional<std::int32_t> herePlace =
       entry != nullptr ? std::optional{entry->loadingName} : std::nullopt;

@@ -7,11 +7,10 @@
 
 namespace dwe::app {
 
-SceneOptions::SceneOptions(const OptionContext& context, MouseSteering& mouse, audio::Audio& sound,
+SceneOptions::SceneOptions(const OptionContext& context, MouseSteering& mouse,
                            const GraphicsOptions& startGraphics)
     : context_{context}, mouse_{mouse},
       graphics_{context.config.settings, context.config.file, startGraphics},
-      volumes_{context.config.settings, context.config.file, sound},
       hdScenery_{context.config.settings, context.config.file},
       walkControl_{context.config.settings, context.config.file},
       chibiMode_{context.config.settings, context.config.file} {}
@@ -20,7 +19,6 @@ void SceneOptions::publish(std::optional<bool> routeWalksWithMouse) {
   ui::Ui& ui = context_.ui;
   const UserSettings& settings = context_.config.settings;
   graphics_.publish(ui);
-  volumes_.publish(ui);
   ui.setSetting(ChibiStyleSetting, std::string{chibiModeName(chibiMode_.mode())});
   if (routeWalksWithMouse) {
     walkControl_.use(*routeWalksWithMouse ? WalkControl::Mouse : WalkControl::Keys, nullptr);

@@ -226,7 +226,7 @@ void GuestBattleScene::lookAtBattle(PlaySession& play, const coop::BattleFrame& 
   if (camera == nullptr || !centre) {
     return;
   }
-  const float ground = play.scene().field().player().position.y;
+  const float ground = play.scene().field().actors().host().state().position.y;
   const auto point = camera->projectToBackground({centre->x, ground, centre->y});
   if (!point) {
     return;

@@ -28,11 +28,11 @@ std::optional<scene::Entity> characterOf(const FieldFeature& scene, std::int32_t
   const game::field::Field& field = scene.field();
   switch (who) {
   case ThrowerPlayer:
-    return field.playerEntity();
+    return field.actors().host().entity();
   case ThrowerOpponent:
-    return field.npcs().entityOf(CurlingOpponentScriptId);
+    return field.npcs().roster().entityOf(CurlingOpponentScriptId);
   case ThrowerPartner:
-    return field.partnerEntity();
+    return field.actors().partner().entity();
   default:
     return std::nullopt;
   }
@@ -50,9 +50,9 @@ std::optional<game::curling::Point> rinkPoint(std::optional<glm::vec3> point) {
 // tickCameraMoveTo: the map's camera to the point, at once here.
 void moveCamera(FieldFeature& scene, std::int32_t x, std::int32_t z) {
   game::field::Field& field = scene.field();
-  const glm::vec3 ground = field.player().position;
+  const glm::vec3 ground = field.actors().host().state().position;
   const glm::vec3 to = curlingWorldPoint(x, z, ground.y);
-  field.shiftCameraByScript(to - field.scriptCamera().value_or(ground));
+  field.stage().camera().shift(to - field.stage().camera().scripted().value_or(ground));
 }
 
 } // namespace
@@ -73,7 +73,7 @@ void CurlingStage::apply(FieldFeature& scene, const CurlingEvent& event) {
     break;
   case CurlingEvent::Kind::Follow:
     // moveCameraByDiff: the held camera moves with the thrown stone, without the scroll's clamp.
-    scene.field().shiftCameraByScript(core::fromOriginalAxes(
+    scene.field().stage().camera().shift(core::fromOriginalAxes(
         glm::vec3{static_cast<float>(event.a), 0.0F, static_cast<float>(event.b)}));
     break;
   case CurlingEvent::Kind::Animation:
@@ -90,11 +90,11 @@ void CurlingStage::placeHands(FieldFeature& scene) {
     return;
   }
   const game::field::Field& field = scene.field();
-  const auto player = rinkPoint(
-      scene.parts().actors.actorPoses.entityNodePoint(field.playerEntity(), CurlingPlayerHandNode));
+  const auto player = rinkPoint(scene.parts().actors.actorPoses.entityNodePoint(
+      field.actors().host().entity(), CurlingPlayerHandNode));
   // The first opponent holds its stone beside it on the ground (Match::placeHeldStone).
   std::optional<game::curling::Point> opponent;
-  const auto rival = field.npcs().entityOf(CurlingOpponentScriptId);
+  const auto rival = field.npcs().roster().entityOf(CurlingOpponentScriptId);
   if (rival && match->opponent() == game::curling::Opponent::MetalMamemon) {
     opponent = rinkPoint(
         scene.parts().actors.actorPoses.entityNodePoint(*rival, CurlingSecondOpponentHandNode));
@@ -135,7 +135,8 @@ void CurlingStage::scroll(FieldFeature& scene, std::int32_t dx, std::int32_t dy)
   // that ends up in the centre.
   game::field::Field& field = scene.field();
   const render::MapCamera& camera = scene.parts().view.camera.mapCamera();
-  const glm::vec3 focus = field.scriptCamera().value_or(field.player().position);
+  const glm::vec3 focus =
+      field.stage().camera().scripted().value_or(field.actors().host().state().position);
   const std::optional<render::BackgroundPoint> at = camera.projectToBackground(focus);
   if (!at) {
     return;
@@ -145,7 +146,7 @@ void CurlingStage::scroll(FieldFeature& scene, std::int32_t dx, std::int32_t dy)
   const glm::vec2 pixel =
       glm::clamp(at->pixel + glm::vec2{static_cast<float>(dx), static_cast<float>(dy)}, half, far);
   if (const auto ground = camera.pickGround(camera.backgroundToWindow(pixel), focus.y)) {
-    field.shiftCameraByScript(*ground - focus);
+    field.stage().camera().shift(*ground - focus);
   }
 }
 
@@ -175,13 +176,13 @@ void CurlingStage::animate(FieldFeature& scene, std::int32_t who, std::int32_t a
   }
   game::field::Field& field = scene.field();
   if (who == ThrowerOpponent) {
-    field.npcs().setScriptedAnimation(CurlingOpponentScriptId, animation);
+    field.npcs().scripts().setScriptedAnimation(CurlingOpponentScriptId, animation);
     if (animation == 0) {
-      field.releaseClipByScript(*entity);
+      field.stage().script().releaseClip(*entity);
       return;
     }
   }
-  field.animateByScript(*entity, static_cast<std::uint32_t>(animation));
+  field.stage().script().animate(*entity, static_cast<std::uint32_t>(animation));
 }
 
 } // namespace dwe::app

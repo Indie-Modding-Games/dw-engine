@@ -277,7 +277,7 @@ advance with real time:
 - **Pause and jumps.** `setRunning(false)` is the original's `stopGameTime`. `jumpTo(hour, minute)` is the jump when
   sleeping (`advanceToTime`): it only counts the change of day, not the skipped hours.
 - **One per game.** The clock belongs to the game session (`packages/session`), which advances it only on the ticks in
-  which the field runs game time (`Field::gameTimeRan`) and saves it with its fractions
+  which the field runs game time (`FieldTiming::gameTimeRan`) and saves it with its fractions
   (`restore(frames, pending)`), so a loaded game continues the same as the saved one.
 
 ## Hot reload and tuning

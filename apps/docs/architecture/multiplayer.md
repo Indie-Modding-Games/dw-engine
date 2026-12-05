@@ -446,7 +446,7 @@ agree again. A guest-side jump (a script's `place`) is one of those refusals: it
 [co-op free roam](coop-free-roam.md). The guest's own exits are held
 (`Field::holdExits`); when the host changes map, every guest gets a correction with the new map, the exit and the
 host's spawn spot, and arrives there exactly. Its partner arrives next to it, as on any map entry, and a correction on
-the map it already stands on (a join, a reset) brings the partner along too (`Field::placePlayerWithPartner`). States
+the map it already stands on (a join, a reset) brings the partner along too (`ActorSpacing::placePlayerWithPartner`). States
 from the old map or epoch are refused, and the guest reports nothing while it travels. Each player still has its own current map: a remote player on another map is neither drawn
 nor driven, and is shown again when it arrives.
 
@@ -771,7 +771,7 @@ with or without a guest getting in, and a count told while its waiting seat's so
 so a failed rejoin no longer leaves the room «full».
 
 **Where they stand.** A guest who joins or comes back stands on the nearest free spot around the host
-(`Field::addPlayerNearHost`: ring by ring, clear of the walls, the host pair, the NPCs and the other players and their
+(`GuestPlayers::addNearHost`: ring by ring, clear of the walls, the host pair, the NPCs and the other players and their
 partners), the same search a map change uses to put everyone near the host, so three players who join one after the
 other stand side by side instead of on one spot.
 

@@ -129,7 +129,7 @@ comando o una opción: añade la entrada al YAML de la pantalla, ejecuta
 `python3 -B packages/tooling/codegen/ui_contract.py lua` y dale una ruta. `CommandId` lleva solo los comandos; una
 opción conserva su nombre también como ajuste, así que el juego la compara mediante `OptionId`.
 Las opciones tienen su propio router sobre `OptionNames` (`Composition::options()`), con las mismas tablas de rutas por
-`OptionId`. Durante toda la ejecución sus controladores son los grupos de opciones (`core/settings/SceneOptions`,
+`OptionId`. Durante toda la ejecución sus controladores son los grupos de opciones (`core/settings/SceneOptions`, `SoundOptions`,
 `GameRuleOptions`, `CoopOptions`), los interruptores propios de la UI (`UiToggleOptions`), las opciones de pantalla
 (`DisplayOptions`: idioma, minimapa, ventana, escala, letra, piel) y los complementos de UI (`UiAddonChanger`:
 `ui_addon`, `ui_plugins`). Las opciones que solo aplica una partida tienen dos dueños que nunca coinciden:

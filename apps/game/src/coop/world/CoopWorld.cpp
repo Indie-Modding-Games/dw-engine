@@ -73,7 +73,7 @@ game::field::CharacterState fieldStateOf(const coop::TrackedPose& pose) {
 
 bool coopPlayerHere(const game::field::Field& field, std::span<const coop::PlayerId> here,
                     coop::PlayerId player) {
-  return !field.mapId().empty() && !field.mapChangePending() &&
+  return !field.terrain().mapId().empty() && !field.transition().mapChangePending() &&
          std::ranges::find(here, player) != here.end();
 }
 

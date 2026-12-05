@@ -100,6 +100,25 @@ StartStep handOff(platform::Platform& platform, platform::Window& window, rhi::D
   return {};
 }
 
+// The texts in the language the options, the settings or the system ask for.
+std::expected<localization::Catalog, int> loadTexts(const assets::VirtualFileSystem& files,
+                                                    const Options& options,
+                                                    const UserConfig& config) {
+  const std::vector<std::string> languages = localization::availableLanguages(files);
+  auto language = startLanguage(languages, options.language, config.settings.ui.language,
+                                platform::systemLanguage());
+  if (!language) {
+    core::logError("game: {}", language.error().message);
+    return std::unexpected{EXIT_FAILURE};
+  }
+  auto texts = localization::Catalog::load(files, *language);
+  if (!texts) {
+    core::logError("game: {}", texts.error().message);
+    return std::unexpected{EXIT_FAILURE};
+  }
+  return std::move(*texts);
+}
+
 } // namespace
 
 StartStep PlatformShell::open(platform::Platform& platform, Options& options, UserConfig& config,
@@ -131,17 +150,6 @@ StartStep PlatformShell::open(platform::Platform& platform, Options& options, Us
     return std::unexpected{EXIT_FAILURE};
   }
   renderer_ = std::move(*renderer);
-  return openContent(options, config);
-}
-
-void PlatformShell::close() {
-  uiRenderer_.reset();
-  renderer_.reset();
-  debugUi_.reset();
-  device_.reset();
-}
-
-StartStep PlatformShell::openContent(Options& options, const UserConfig& config) {
   // Safe mode (apps/docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps
   // the game's own UI and leaves the player's addons folder out.
   options.safeUi = options.safeUi || platform::shiftHeld();
@@ -154,17 +162,9 @@ StartStep PlatformShell::openContent(Options& options, const UserConfig& config)
   if (options.tuning) {
     debugUi_->openTuning();
   }
-  const std::vector<std::string> languages = localization::availableLanguages(files());
-  auto language = startLanguage(languages, options.language, config.settings.ui.language,
-                                platform::systemLanguage());
-  if (!language) {
-    core::logError("game: {}", language.error().message);
-    return std::unexpected{EXIT_FAILURE};
-  }
-  auto texts = localization::Catalog::load(files(), *language);
+  auto texts = loadTexts(content_->files(), options, config);
   if (!texts) {
-    core::logError("game: {}", texts.error().message);
-    return std::unexpected{EXIT_FAILURE};
+    return std::unexpected{texts.error()};
   }
   texts_.emplace(std::move(*texts));
   auto uiRenderer = ui::UiRenderer::create(*renderer_);
@@ -174,6 +174,13 @@ StartStep PlatformShell::openContent(Options& options, const UserConfig& config)
   }
   uiRenderer_ = std::move(*uiRenderer);
   return {};
+}
+
+void PlatformShell::close() {
+  uiRenderer_.reset();
+  renderer_.reset();
+  debugUi_.reset();
+  device_.reset();
 }
 
 } // namespace dwe::app

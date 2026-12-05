@@ -110,7 +110,7 @@ UserSettings playSettings(const PlayParts& parts) {
 }
 
 bool battleSystemSwitchable(const PlayParts& parts) {
-  const game::modes::GameMode* mode = modeOf(parts.core.context, *parts.core.game.session);
+  const game::modes::GameMode* mode = modeOf(parts.core.context.modes, *parts.core.game.session);
   return !parts.coop.coopGuest && mode != nullptr && mode->battles.size() > 1;
 }
 
@@ -159,8 +159,9 @@ void applyPlayOptions(PlayParts& parts) {
   parts.rules.coopLevel = coopLevelOf(settings.online.coopDifficulty);
   parts.core.context.ui->setSetting(CoopDifficultySetting,
                                     std::string{coopLevelName(parts.rules.coopLevel)});
-  parts.core.scene->field().setGenerousTalk(settings.tweaks.generousTalk.value_or(false));
-  parts.core.scene->field().setExtraToiletsOn(settings.tweaks.extraToilets.value_or(false));
+  parts.core.scene->field().triggers().talk().setGenerous(
+      settings.tweaks.generousTalk.value_or(false));
+  parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.poopCare->active();

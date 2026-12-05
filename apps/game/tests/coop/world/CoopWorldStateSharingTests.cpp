@@ -26,8 +26,8 @@ TEST_CASE("a chest trigger a guest's game sets is taken in the host's world and 
   const CoopWorldShare change = session.host.share(hostView);
   CHECK(session.hostGame.trigger(ChestTrigger));
   // The host's chest shows taken at once, drawer out.
-  CHECK(session.hostGame.items.chests()[0]->taken);
-  CHECK(session.hostGame.items.chests()[0]->tray == ChestTrayOut);
+  CHECK(session.hostGame.items.chests().slots()[0]->taken);
+  CHECK(session.hostGame.items.chests().slots()[0]->tray == ChestTrayOut);
   const auto toSecond = messagesOf<coop::WorldChange>(change.out, 2);
   REQUIRE(toSecond.size() == 1);
   CHECK(toSecond.front().origin == 1);
@@ -39,7 +39,7 @@ TEST_CASE("a chest trigger a guest's game sets is taken in the host's world and 
   auto secondView = session.secondGame.view();
   const CoopWorldShare taken = session.second.share(secondView);
   CHECK(session.secondGame.trigger(ChestTrigger));
-  CHECK(session.secondGame.items.chests()[0]->taken);
+  CHECK(session.secondGame.items.chests().slots()[0]->taken);
   CHECK(session.second.worldRevision() == revision);
   // What came from the host is never sent back as the guest's own news.
   CHECK(messagesOf<coop::WorldAsk>(taken.out, coop::HostPlayerId).empty());
@@ -77,7 +77,7 @@ TEST_CASE("a guest that joins late or changes map gets the world as it is now") 
   REQUIRE(hostGame.story.setVariable(200, 9));
   REQUIRE(hostGame.story.setTrigger(MedalTrigger, true));
   REQUIRE(hostGame.takeChest());
-  REQUIRE(hostGame.items.spawn(medicineItem(), {.column = 10, .row = 12}, 0.0F));
+  REQUIRE(hostGame.items.ground().spawn(medicineItem(), {.column = 10, .row = 12}, 0.0F));
   auto hostView = hostGame.view();
   (void)host.share(hostView);
 
@@ -97,11 +97,12 @@ TEST_CASE("a guest that joins late or changes map gets the world as it is now") 
   CHECK(late.trigger(300));
   CHECK_FALSE(late.trigger(301));
   CHECK(late.story.variable(200).value() == 9);
-  CHECK(late.items.chests()[0]->taken);
+  CHECK(late.items.chests().slots()[0]->taken);
   CHECK_FALSE(late.trigger(MedalTrigger));
   // On the host's map its ground is the host's.
-  REQUIRE(late.items.ground().size() == 1);
-  CHECK(late.items.ground()[0]->cell == dwe::assets::CollisionCell{.column = 10, .row = 12});
+  REQUIRE(late.items.ground().slots().size() == 1);
+  CHECK(late.items.ground().slots()[0]->cell ==
+        dwe::assets::CollisionCell{.column = 10, .row = 12});
 
   // The host changes map: everyone gets the whole story again, and the new ground.
   hostGame.mapId = "next";

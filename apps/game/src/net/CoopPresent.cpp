@@ -28,7 +28,7 @@ void CoopPresent::beforeUpdate(PlaySession* play) {
     }
     // Free roam: on a map the host is not on, the others there as the host relays them.
     std::optional<PresentedCoopWorld> mapPlayers;
-    if (const std::string& here = play->scene().field().mapId();
+    if (const std::string& here = play->scene().field().terrain().mapId();
         (!presented || presented->mapId != here) &&
         bridgeOf(ctx_.state)->hostView().mapPlayersMap() == here) {
       mapPlayers = bridgeOf(ctx_.state)->hostView().presentedMapPlayers(drawnAt);
@@ -39,7 +39,7 @@ void CoopPresent::beforeUpdate(PlaySession* play) {
     // On a map the host is not on, the NPCs as the map's lead simulates them (none for the
     // lead itself: they are its own).
     std::optional<PresentedCoopWorld> leadNpcs;
-    if (const std::string& here = play->scene().field().mapId();
+    if (const std::string& here = play->scene().field().terrain().mapId();
         (!presented || presented->mapId != here) && !ctx_.state.guestWorld->session().leads(here)) {
       leadNpcs = bridgeOf(ctx_.state)->hostView().presentedLeadNpcs(drawnAt);
     }
@@ -119,9 +119,9 @@ void CoopPresent::showAway(PlaySession* play) {
       others = coopWhereOf(*coopRoster, ctx_.state.guestWorld->self());
       coopGroupMapOf = [play](std::string_view to) { return play->coopGroupMap(to); };
     }
-    const std::string& selfMap = play->scene().field().mapId();
+    const std::string& selfMap = play->scene().field().terrain().mapId();
     const bool selfFree =
-        !play->battleScreen().active() && !play->scene().field().mapChangePending() &&
+        !play->battleScreen().active() && !play->scene().field().transition().mapChangePending() &&
         !play->scene().parts().coop.coopViews.movingCoopSelf() && !play->ownDeathHoldsMap();
     for (const CoopZoneNotice& notice :
          ctx_.whereabouts.update(others, selfMap, ctx_.platform.nowSeconds())) {

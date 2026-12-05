@@ -44,7 +44,7 @@ struct Side {
   }
 
   [[nodiscard]] glm::vec3 npcAt(std::size_t slot) const {
-    const std::optional<glm::vec3> position = field.npcs().positionAt(slot);
+    const std::optional<glm::vec3> position = field.npcs().roster().positionAt(slot);
     REQUIRE(position.has_value());
     return position.value_or(glm::vec3{});
   }
@@ -107,7 +107,7 @@ TEST_CASE("co-op NPCs: a guest's map NPCs walk where the host's do, not their ow
   }
 
   CHECK(mirror.show(guest.field.npcs(), {.world = nullptr}, Millis{100}) == 0);
-  CHECK_FALSE(guest.field.npcs().mirrored(0));
+  CHECK_FALSE(guest.field.npcs().mirrors().mirrored(0));
   const glm::vec3 left = guest.npcAt(0);
   guest.run(1.0F);
   CHECK(apart(left, guest.npcAt(0)) > 50.0F);
@@ -117,7 +117,7 @@ TEST_CASE("co-op NPCs: one the host took off leaves the guest's map a second lat
   Side host;
   Side guest;
   CoopNpcMirror mirror;
-  REQUIRE(host.field.npcs().takeOffUntilReload(1));
+  REQUIRE(host.field.npcs().absences().takeOffUntilReload(1));
   const PresentedCoopWorld world = drawn(host.field);
   const auto show = [&](Millis now, bool ready = true) {
     return mirror.show(guest.field.npcs(), {.world = &world, .mapSerial = 1, .ready = ready}, now);
@@ -128,16 +128,16 @@ TEST_CASE("co-op NPCs: one the host took off leaves the guest's map a second lat
   CHECK(show(Millis{2000}, false) == 0);
   CHECK(show(Millis{2100}) == 0);
   CHECK(show(Millis{2900}) == 0);
-  CHECK(guest.field.npcs().entityAt(1).has_value());
+  CHECK(guest.field.npcs().roster().entityAt(1).has_value());
   CHECK(show(Millis{3100}) == 1);
-  CHECK_FALSE(guest.field.npcs().entityAt(1).has_value());
-  CHECK(guest.field.npcs().entityAt(0).has_value());
+  CHECK_FALSE(guest.field.npcs().roster().entityAt(1).has_value());
+  CHECK(guest.field.npcs().roster().entityAt(0).has_value());
 
   // The host's last NPCs went (a battle won against all of them): the guest's go too (#410).
   Side empty;
   Side other;
-  REQUIRE(empty.field.npcs().unloadAt(0));
-  REQUIRE(empty.field.npcs().unloadAt(1));
+  REQUIRE(empty.field.npcs().roster().unloadAt(0));
+  REQUIRE(empty.field.npcs().roster().unloadAt(1));
   const PresentedCoopWorld none = drawn(empty.field);
   REQUIRE(none.npcsWhole);
   CoopNpcMirror fresh;
@@ -145,7 +145,7 @@ TEST_CASE("co-op NPCs: one the host took off leaves the guest's map a second lat
                    Millis{0}) == 0);
   CHECK(fresh.show(other.field.npcs(), {.world = &none, .mapSerial = 1, .ready = true},
                    Millis{1100}) == 2);
-  CHECK(other.field.npcs().poses().empty());
+  CHECK(other.field.npcs().mirrors().poses().empty());
 
   // A snapshot that left its NPCs out to fit tells nothing of them.
   Side kept;
@@ -156,7 +156,7 @@ TEST_CASE("co-op NPCs: one the host took off leaves the guest's map a second lat
     CHECK(careful.show(kept.field.npcs(), {.world = &partial, .mapSerial = 1, .ready = true},
                        now) == 0);
   }
-  CHECK(kept.field.npcs().poses().size() == 2);
+  CHECK(kept.field.npcs().mirrors().poses().size() == 2);
 }
 
 TEST_CASE("co-op NPCs: a battle of the guest's own keeps its NPCs where it put them") {
@@ -167,7 +167,7 @@ TEST_CASE("co-op NPCs: a battle of the guest's own keeps its NPCs where it put t
   guest.run(0.5F);
   const glm::vec3 own = guest.npcAt(0);
   REQUIRE(apart(host.npcAt(0), own) > 100.0F);
-  REQUIRE(host.field.npcs().takeOffUntilReload(1));
+  REQUIRE(host.field.npcs().absences().takeOffUntilReload(1));
   const PresentedCoopWorld world = drawn(host.field);
 
   // The guest's solo battle runs on the host's map: its fighters are its own, none is taken off.
@@ -176,9 +176,9 @@ TEST_CASE("co-op NPCs: a battle of the guest's own keeps its NPCs where it put t
                       {.world = &world, .mapSerial = 1, .ready = true, .battling = true},
                       now) == 0);
   }
-  CHECK_FALSE(guest.field.npcs().mirrored(0));
+  CHECK_FALSE(guest.field.npcs().mirrors().mirrored(0));
   CHECK(apart(own, guest.npcAt(0)) < 1.0F);
-  CHECK(guest.field.npcs().entityAt(1).has_value());
+  CHECK(guest.field.npcs().roster().entityAt(1).has_value());
 
   CHECK(mirror.show(guest.field.npcs(), {.world = &world, .mapSerial = 1, .ready = true},
                     Millis{3100}) == 0);
@@ -192,7 +192,7 @@ TEST_CASE("co-op NPCs: the ones that run off the host's battle leave the guests 
   host.run(2.0F);
   guest.run(0.5F);
   const glm::vec3 own = guest.npcAt(0);
-  REQUIRE(host.field.npcs().unloadAt(1));
+  REQUIRE(host.field.npcs().roster().unloadAt(1));
   const PresentedCoopWorld world = drawn(host.field);
   REQUIRE(world.npcsWhole);
   const auto watch = [&](Millis now) {
@@ -202,10 +202,10 @@ TEST_CASE("co-op NPCs: the ones that run off the host's battle leave the guests 
 
   CHECK(watch(Millis{0}) == 0);
   CHECK(watch(Millis{900}) == 0);
-  CHECK(guest.field.npcs().entityAt(1).has_value());
+  CHECK(guest.field.npcs().roster().entityAt(1).has_value());
   CHECK(watch(Millis{1100}) == 1);
-  CHECK_FALSE(guest.field.npcs().entityAt(1).has_value());
-  CHECK(guest.field.npcs().entityAt(0).has_value());
-  CHECK_FALSE(guest.field.npcs().mirrored(0));
+  CHECK_FALSE(guest.field.npcs().roster().entityAt(1).has_value());
+  CHECK(guest.field.npcs().roster().entityAt(0).has_value());
+  CHECK_FALSE(guest.field.npcs().mirrors().mirrored(0));
   CHECK(apart(own, guest.npcAt(0)) < 1.0F);
 }

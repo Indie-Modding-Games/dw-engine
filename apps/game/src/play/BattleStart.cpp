@@ -76,6 +76,7 @@ screens::AngerAnchor angerAnchorOf(const FieldFeature& fieldScene,
     }
     const glm::vec3 at = fieldScene.field()
                              .npcs()
+                             .roster()
                              .positionOf(npc.scriptId)
                              .value_or(assets::toWorldPosition(npc.position));
     if (!nearest || glm::distance(glm::vec2{at.x, at.z}, start) <

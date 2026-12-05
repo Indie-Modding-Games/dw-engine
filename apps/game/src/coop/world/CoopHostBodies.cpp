@@ -61,22 +61,23 @@ coop::StateVerdict judge(CoopHostWorldState& s, coop::PlayerId from, const coop:
 // `partner` smooths the guest's partner as its body; without it the partner follows the body.
 void showHeld(game::field::Field& field, coop::PlayerId id, const CoopOwnerHeld& held,
               std::optional<game::field::CharacterState> partnerPose = std::nullopt) {
-  if (const auto player = field.playerEntity(id)) {
-    field.showOwnerClip(*player, playedClipOf(held.action));
+  if (const auto player = field.actors().guests().playerEntity(id)) {
+    field.stage().script().showOwnerClip(*player, playedClipOf(held.action));
   }
-  const auto partner = field.partnerEntity(id);
+  const auto partner = field.actors().guests().partnerEntity(id);
   if (!partner) {
     return;
   }
   std::optional<game::field::CharacterState> at;
   if (held.partner && partnerPose) {
-    const auto body = field.player(id);
+    const auto body = field.actors().guests().player(id);
     if (body && glm::distance(body->position, partnerPose->position) <= HeldPartnerReach) {
       at = partnerPose;
     }
   }
-  (void)field.drivePartner(id, at);
-  field.showOwnerClip(*partner, at ? playedClipOf(held.partner->action) : std::nullopt);
+  (void)field.actors().guests().drivePartner(id, at);
+  field.stage().script().showOwnerClip(*partner,
+                                       at ? playedClipOf(held.partner->action) : std::nullopt);
 }
 
 std::optional<game::field::CharacterState> partnerAt(const CoopHostBodies& bodies,
@@ -119,12 +120,13 @@ bool returnToSeat(CoopHostWorldState& s, coop::PlayerId id, const std::string& m
 void placeBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId id,
                const game::field::CharacterState& body, std::optional<std::int32_t> arrivalExit,
                std::vector<CoopOutgoing>& out) {
-  if (auto correction = s.authority.relocate(id, coopPoseOf(field.mapId(), body), arrivalExit)) {
+  if (auto correction =
+          s.authority.relocate(id, coopPoseOf(field.terrain().mapId(), body), arrivalExit)) {
     out.push_back({.to = id, .message = std::move(*correction)});
   }
   forgetTracks(s, id);
   showHeld(field, id, {});
-  (void)field.drivePlayer(id, std::nullopt);
+  (void)field.actors().guests().drive(id, std::nullopt);
   s.bodies.placed.insert(id);
 }
 
@@ -143,14 +145,14 @@ bool correctBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerI
   back.motion = scene::Motion::Idle;
   forgetTracks(s, id);
   showHeld(field, id, {});
-  (void)field.drivePlayer(id, back);
+  (void)field.actors().guests().drive(id, back);
   out.push_back({.to = id, .message = std::move(*correction)});
   return true;
 }
 
 void driveBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId id,
                net::Millis now) {
-  const std::string& mapId = field.mapId();
+  const std::string& mapId = field.terrain().mapId();
   const auto track = s.bodies.tracks.find(id);
   if (track == s.bodies.tracks.end() || track->second.mapId() != mapId) {
     return;
@@ -161,8 +163,9 @@ void driveBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId 
   if (const auto pose = track->second.sample(now)) {
     const game::field::CharacterState driven = fieldStateOf(*pose);
     // The host's map is the judge of where a body can stand: a pose in a wall is not taken.
-    if (game::field::fitsOnGrid(field.collision(), driven.position, field.rules().player.radius)) {
-      (void)field.drivePlayer(id, driven);
+    if (game::field::fitsOnGrid(field.terrain().collision(), driven.position,
+                                field.rules().player.radius)) {
+      (void)field.actors().guests().drive(id, driven);
     }
   }
 }
@@ -170,10 +173,10 @@ void driveBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId 
 void tickBody(CoopHostWorldState& s, game::field::Field& field, coop::PlayerId id,
               std::optional<std::int32_t> arrivalExit, net::Millis now,
               std::vector<CoopOutgoing>& out) {
-  if (returnToSeat(s, id, field.mapId(), out)) {
+  if (returnToSeat(s, id, field.terrain().mapId(), out)) {
     return;
   }
-  const auto body = field.player(id);
+  const auto body = field.actors().guests().player(id);
   if (!body) {
     if (auto correction =
             s.bodies.placed.contains(id) ? s.authority.correctionDue(id) : std::nullopt) {

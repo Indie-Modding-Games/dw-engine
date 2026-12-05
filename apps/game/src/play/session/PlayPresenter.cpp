@@ -98,7 +98,7 @@ std::optional<screens::WindowFraction> partnerBubbleOf(const FieldFeature& scene
                                                        std::string_view partnerSpecies,
                                                        float fieldScale) {
   const assets::DigimonRow* row = species != nullptr ? species->find(partnerSpecies) : nullptr;
-  glm::vec3 bubble = scene.field().partner().position;
+  glm::vec3 bubble = scene.field().actors().partner().state().position;
   // renderConditionBubble: translateConditionFXToEntity's x and z.
   if (const std::optional<glm::vec3> condition =
           scene.parts().overlays.fx.partnerConditionPoint()) {
@@ -138,16 +138,17 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
     enterMap(autotest, stats);
   }
   const game::field::Field& field = parts_.core.scene->field();
-  parts_.core.context.ui->setMinimapMarkers(markerOf(field.player()), markerOf(field.partner()),
-                                            playing::minimapEnemyMarkers(parts_),
-                                            playing::minimapItemMarkers(parts_));
+  parts_.core.context.ui->setMinimapMarkers(
+      markerOf(field.actors().host().state()), markerOf(field.actors().partner().state()),
+      playing::minimapEnemyMarkers(parts_), playing::minimapItemMarkers(parts_));
   const ScreensIdle idle = updateScreens();
   guardFactsChanged = idle.guardFactsChanged || guardFactsChanged;
   showItemEffects();
   guardFactsChanged = followPartnerEvents() || guardFactsChanged;
   if (guardFactsChanged) {
-    parts_.core.scene->field().refreshScriptWarps();
-    if (!std::ranges::equal(parts_.core.scene->field().stepExits(), parts_.hud.minimapStepExits)) {
+    parts_.core.scene->field().triggers().warps().refresh();
+    if (!std::ranges::equal(parts_.core.scene->field().triggers().warps().stepExits(),
+                            parts_.hud.minimapStepExits)) {
       playing::refreshMinimap(parts_);
     }
   }
@@ -163,7 +164,8 @@ void PlayPresenter::enterMap(Autotest* autotest, FrameStats& stats) {
     parts_.field.fieldCare->enterMap(*parts_.core.scene);
   }
   playing::refreshMinimap(parts_);
-  parts_.field.fishingScreen.enterMap(*parts_.core.scene, parts_.core.scene->field().mapId());
+  parts_.field.fishingScreen.enterMap(*parts_.core.scene,
+                                      parts_.core.scene->field().terrain().mapId());
   if (const auto& change = parts_.core.scene->queries().lastMapChange();
       change && autotest != nullptr) {
     autotest->mapChanged(*change);
@@ -196,12 +198,12 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens() {
   parts_.menus.itemKeeperScreen.update();
   // tamer.c: the menu opens with no script, no fade and no text box; the field has no scripts or
   // text boxes yet.
-  const bool fieldIdle = !parts_.scenes.battleScreen.active() && !parts_.menus.gymScreen.active() &&
-                         !parts_.field.fishingScreen.active() &&
-                         !parts_.story.evolutionScene.active() &&
-                         !parts_.story.deathScene.active() && !parts_.scenes.feedScene.active() &&
-                         !parts_.scenes.fieldToilet.active() && !parts_.scenes.fieldPoop.active() &&
-                         !field.mapChangePending() && field.fadeLevel() == 0.0F;
+  const bool fieldIdle =
+      !parts_.scenes.battleScreen.active() && !parts_.menus.gymScreen.active() &&
+      !parts_.field.fishingScreen.active() && !parts_.story.evolutionScene.active() &&
+      !parts_.story.deathScene.active() && !parts_.scenes.feedScene.active() &&
+      !parts_.scenes.fieldToilet.active() && !parts_.scenes.fieldPoop.active() &&
+      !field.transition().mapChangePending() && field.transition().fadeLevel() == 0.0F;
   parts_.story.sleepScreen.update(fieldIdle);
   parts_.menus.gymScreen.update();
   parts_.field.praiseScold.update(fieldIdle);
@@ -232,7 +234,8 @@ void PlayPresenter::continueGymBatch(bool playerIdle) {
       {.fieldIdle = playerIdle && !parts_.scenes.fieldToilet.active() &&
                     !parts_.scenes.fieldPoop.active() && !parts_.field.praiseScold.active() &&
                     !parts_.story.sleepScreen.active() && !parts_.field.awardScreen.active() &&
-                    !field.heldByScript() && !parts_.core.game.systems.story->scriptRunning(),
+                    !field.stage().holds().heldByScript() &&
+                    !parts_.core.game.systems.story->scriptRunning(),
        .partnerNeedsCare = conditions.has(Condition::Hungry) ||
                            conditions.has(Condition::NeedsToilet) ||
                            conditions.has(Condition::Sleepy) || conditions.has(Condition::Tired),
@@ -263,7 +266,7 @@ void PlayPresenter::showItemEffects() {
       parts_.core.species.table() != nullptr
           ? parts_.core.species.table()->find(session.partnerView().species)
           : nullptr;
-  const glm::vec3 feet = parts_.core.scene->field().partner().position;
+  const glm::vec3 feet = parts_.core.scene->field().actors().partner().state().position;
   const float size =
       playing::speciesScale(parts_, parts_.core.scene->parts().actors.speciesModels.drawnSpeciesOf(
                                         session.partnerView().species));
@@ -315,13 +318,13 @@ void PlayPresenter::publishHud(bool fieldIdle, const assets::DigimonTable* speci
   // partner_impl.c: handleConditionBubble runs in the partner's normal state (partner.c:
   // partnerTickNormal), so a care scene shows no need bubble; and in its training state
   // (partnerSetState(10)), so a course shows it while game time stands still.
-  const bool fieldRunning = !playing::paused(parts_) && field.gameTimeRan();
+  const bool fieldRunning = !playing::paused(parts_) && field.actors().timing().gameTimeRan();
   parts_.flags.fieldRunning = fieldRunning;
   playing::publishMinimapAllowed(parts_, minimapSceneOf(fieldRunning));
   // A chest's notice stands the partner idle (tamer.c: tamerTickTakeChest, partnerSetState(0xb)):
   // out of its normal state, it has no butterfly and no bubble.
-  const bool partnerHeld =
-      field.heldForCare() || field.heldForItem() == game::field::ItemHold::Chest;
+  const bool partnerHeld = field.stage().holds().heldForCare() ||
+                           field.stage().holds().heldForItem() == game::field::ItemHold::Chest;
   playing::showButterfly(parts_, fieldIdle && !partnerHeld, session);
   // The evolving bubble hangs over the form the field still draws (the session evolved the partner
   // before the scene): bubble.c: addConditionBubble takes the height of the entity's type.

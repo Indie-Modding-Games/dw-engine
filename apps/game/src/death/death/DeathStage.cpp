@@ -63,7 +63,7 @@ float DeathStage::partnerRadius() const {
 
 screens::WindowFraction DeathStage::partnerPoint() const {
   const assets::DigimonRow* row = partnerRow(desc_);
-  glm::vec3 middle = desc_.scene->field().partner().position;
+  glm::vec3 middle = desc_.scene->field().actors().partner().state().position;
   if (row != nullptr) {
     middle.y += static_cast<float>(row->height) * PartnerMiddle;
   }
@@ -90,8 +90,8 @@ void DeathStage::showIris(std::int32_t end, std::int32_t frame) {
   const ScenePrimFrame prims{
       .view = map.view(), .projection = map.projection(), .pixelScale = map.scale()};
   const float height = partnerHeight();
-  const glm::vec3 middle =
-      scene.field().partner().position + glm::vec3{0.0F, height * PartnerMiddle, 0.0F};
+  const glm::vec3 middle = scene.field().actors().partner().state().position +
+                           glm::vec3{0.0F, height * PartnerMiddle, 0.0F};
   const float depth = prims.depth(middle);
   if (depth <= 0.0F) {
     return;
@@ -151,7 +151,7 @@ std::optional<scene::Entity> DeathStage::wakeHost() const {
   if (npcs.empty()) {
     return std::nullopt;
   }
-  return desc_.scene->field().npcs().entityOf(npcs.front().scriptId);
+  return desc_.scene->field().npcs().roster().entityOf(npcs.front().scriptId);
 }
 
 std::int32_t DeathStage::deathMap(const game::partner::WakeMap& wake) const {

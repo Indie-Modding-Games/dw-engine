@@ -6,10 +6,11 @@
 #include <LoadReport.hpp>
 #include <OptionalPort.hpp>
 
-#include <functional>
 #include <memory>
 #include <string_view>
 #include <vector>
+
+#include "routes/SessionRoutes.hpp"
 
 namespace dwe::assets {
 struct DigimonTable;
@@ -66,23 +67,18 @@ public:
   // Adds the routes of a controller the game owns; end takes them out.
   template <routing::RouteController C>
   core::Result<void> add(C& controller) {
-    owners_.push_back(C::Name);
-    return router_->add(controller);
+    return routes_.add(controller);
   }
   // Adds the option routes of a controller the game owns; end takes them out.
   template <routing::RouteController C>
   core::Result<void> addOptions(C& controller) {
-    optionOwners_.push_back(C::Name);
-    return options_->add(controller);
+    return routes_.addOptions(controller);
   }
   // Adds the option routes of a controller that applies them while no game runs: start takes them
   // out, end puts them back.
   template <routing::RouteController C>
   core::Result<void> addIdleOptions(C& controller) {
-    idle_.push_back({.owner = C::Name, .add = [&controller](routing::CommandRouter& options) {
-                       return options.add(controller);
-                     }});
-    return idleIn_ ? options_->add(controller) : core::Result<void>{};
+    return routes_.addIdleOptions(controller);
   }
 
   [[nodiscard]] features::bird_transport::BirdTransportPort& birdTransport() {
@@ -90,23 +86,11 @@ public:
   }
 
 private:
-  struct IdleOptions {
-    std::string_view owner;
-    std::function<core::Result<void>(routing::CommandRouter&)> add;
-  };
-
   void addBirdTransport(const SessionDeps& deps);
-  void takeOutIdleOptions();
-  void putBackIdleOptions();
 
   ui::Ui* ui_;
-  routing::CommandRouter* router_;
-  routing::CommandRouter* options_;
   modules::LoadReport* report_;
-  std::vector<std::string_view> owners_;
-  std::vector<std::string_view> optionOwners_;
-  std::vector<IdleOptions> idle_;
-  bool idleIn_ = true;
+  SessionRoutes routes_;
   std::unique_ptr<features::bird_transport::BirdTransportFeature> birdFeature_;
   modules::OptionalPort<features::bird_transport::BirdTransportPort> birdTransport_;
 };

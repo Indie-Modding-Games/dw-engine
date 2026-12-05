@@ -11,6 +11,7 @@
 #include "core/settings/CoopOptions.hpp"
 #include "core/settings/GameRuleOptions.hpp"
 #include "core/settings/SceneOptions.hpp"
+#include "core/settings/SoundOptions.hpp"
 #include "flow/title/TitleOptions.hpp"
 
 namespace dwe::app {
@@ -21,8 +22,8 @@ class SessionFeatures;
 
 // The game's options from the title's options page or the game's, applied at once to the game
 // being played (if any), kept in the settings and published back to the UI. Its groups are option
-// controllers: the scene's, the rules', the co-op's and the UI's own toggles for the whole run, and
-// the toggles only a game applies while none runs.
+// controllers: the scene's, the sound's, the rules', the co-op's and the UI's own toggles for the
+// whole run, and the toggles only a game applies while none runs.
 class SettingsApply {
 public:
   struct Deps {
@@ -53,6 +54,7 @@ public:
 
 private:
   SceneOptions scene_;
+  SoundOptions sound_;
   GameRuleOptions rules_;
   CoopOptions coop_;
   UiToggleOptions uiToggles_;

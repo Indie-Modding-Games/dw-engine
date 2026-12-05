@@ -232,6 +232,44 @@ bool allTouched(LatticePoint point, Visit visit) {
   return true;
 }
 
+constexpr int Unvisited = -1;
+constexpr std::size_t NoPoint = std::numeric_limits<std::size_t>::max();
+
+// One A* search's state over the lattice: its goals, the best cost and the way to each point, and
+// the open points by their estimated total cost.
+struct LatticeSearch {
+  using Entry = std::pair<int, std::size_t>;
+
+  [[nodiscard]] int heuristic(LatticePoint point) const {
+    int best = std::numeric_limits<int>::max();
+    for (const LatticePoint goal : goals) {
+      const int du = std::abs(point.u - goal.u);
+      const int dv = std::abs(point.v - goal.v);
+      best = std::min(best, (StraightCost * std::max(du, dv)) +
+                                ((DiagonalCost - StraightCost) * std::min(du, dv)));
+    }
+    return best;
+  }
+  [[nodiscard]] bool isGoal(LatticePoint point) const {
+    return std::ranges::find(goals, point) != goals.end();
+  }
+
+  std::vector<LatticePoint> goals;
+  std::vector<int> cost = std::vector<int>(LatticeCount, Unvisited);
+  std::vector<std::size_t> cameFrom = std::vector<std::size_t>(LatticeCount, NoPoint);
+  std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
+};
+
+struct SeedPass {
+  bool straight;
+  std::int32_t from;
+  std::int32_t to;
+};
+
+constexpr std::array SeedPasses{SeedPass{.straight = true, .from = 0, .to = 1},
+                                SeedPass{.straight = false, .from = 0, .to = 1},
+                                SeedPass{.straight = false, .from = -1, .to = 2}};
+
 class PathSearch {
 public:
   PathSearch(const MapCollision& collision, std::span<const CollisionCell> goals, float radius,
@@ -240,113 +278,22 @@ public:
         usable_(LatticeCount, Unknown), steps_(LatticeCount * 4, Unknown) {}
 
   std::vector<glm::vec3> run(glm::vec3 from) {
-    std::vector<LatticePoint> goalPoints;
+    LatticeSearch search;
     for (const CollisionCell goal : goals_) {
       if (MapCollision::contains(goal) && !collision_->isBlocked(goal)) {
-        goalPoints.push_back(centreOf(goal));
+        search.goals.push_back(centreOf(goal));
       }
     }
-    if (goalPoints.empty()) {
+    if (search.goals.empty()) {
       return {};
     }
-    const auto heuristic = [&](LatticePoint point) {
-      int best = std::numeric_limits<int>::max();
-      for (const LatticePoint goal : goalPoints) {
-        const int du = std::abs(point.u - goal.u);
-        const int dv = std::abs(point.v - goal.v);
-        best = std::min(best, (StraightCost * std::max(du, dv)) +
-                                  ((DiagonalCost - StraightCost) * std::min(du, dv)));
-      }
-      return best;
-    };
-    const auto isGoal = [&](LatticePoint point) {
-      return std::ranges::find(goalPoints, point) != goalPoints.end();
-    };
-
-    std::vector<int> cost(LatticeCount, Unvisited);
-    std::vector<std::size_t> cameFrom(LatticeCount, NoPoint);
-    using Entry = std::pair<int, std::size_t>; // estimated total cost, lattice index
-    std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
-
-    // Start from the points around `from` that it walks straight to.
-    constexpr auto Origin = static_cast<float>(GridOrigin * 2);
-    const auto nearU = static_cast<std::int32_t>(std::floor((from.x / LatticeStep) + Origin));
-    const auto nearV = static_cast<std::int32_t>(std::floor((from.z / LatticeStep) + Origin));
-    // A character that stands closer to a wall than its probe (a map's arrival point can) walks
-    // off it, the probe sliding along the wall: when no point around is reached straight, the
-    // usable ones are; and when none of those is usable either (a battle's retreat can leave the
-    // player against a wall, its probe on the wall's cells), the usable ones a step further out.
-    struct SeedPass {
-      bool straight;
-      std::int32_t from;
-      std::int32_t to;
-    };
-    for (const SeedPass pass : {SeedPass{.straight = true, .from = 0, .to = 1},
-                                SeedPass{.straight = false, .from = 0, .to = 1},
-                                SeedPass{.straight = false, .from = -1, .to = 2}}) {
-      const bool straight = pass.straight;
-      for (std::int32_t dv = pass.from; dv <= pass.to; ++dv) {
-        for (std::int32_t du = pass.from; du <= pass.to; ++du) {
-          const LatticePoint seed{.u = nearU + du, .v = nearV + dv};
-          if (!insideLattice(seed) || !usable(seed, isGoal(seed))) {
-            continue;
-          }
-          const glm::vec3 position = latticePosition(seed);
-          const GridMove move =
-              moveOnGrid(*collision_, from, {position.x - from.x, position.z - from.z}, radius_);
-          if (straight && (move.blockedX || move.blockedZ)) {
-            continue;
-          }
-          const int seedCost = static_cast<int>(std::lround(
-              glm::distance(from, position) / LatticeStep * static_cast<float>(StraightCost)));
-          const std::size_t index = latticeIndex(seed);
-          cost[index] = seedCost;
-          open.emplace(seedCost + heuristic(seed), index);
-        }
-      }
-      if (!open.empty()) {
-        break;
-      }
-    }
-
-    std::optional<std::size_t> reached;
-    while (!open.empty()) {
-      const auto [estimate, index] = open.top();
-      open.pop();
-      const LatticePoint point = latticeAt(index);
-      const int here = cost[index];
-      if (estimate - heuristic(point) > here) {
-        continue; // a stale entry
-      }
-      if (isGoal(point)) {
-        reached = index;
-        break;
-      }
-      for (const auto& [du, dv] : GridNeighbours) {
-        const LatticePoint next{.u = point.u + du, .v = point.v + dv};
-        if (!insideLattice(next)) {
-          continue;
-        }
-        const bool goal = isGoal(next);
-        if (!usable(next, goal) || !canStep(point, next, goal)) {
-          continue;
-        }
-        const bool diagonal = du != 0 && dv != 0;
-        const int nextCost =
-            here + (diagonal ? DiagonalCost : StraightCost) + (nearWalls(next) ? WallCost : 0);
-        const std::size_t nextIndex = latticeIndex(next);
-        if (cost[nextIndex] == Unvisited || nextCost < cost[nextIndex]) {
-          cost[nextIndex] = nextCost;
-          cameFrom[nextIndex] = index;
-          open.emplace(nextCost + heuristic(next), nextIndex);
-        }
-      }
-    }
+    seed(search, from);
+    const std::optional<std::size_t> reached = expand(search);
     if (!reached) {
       return {};
     }
     std::vector<glm::vec3> path;
-    for (std::size_t index = *reached; index != NoPoint; index = cameFrom[index]) {
+    for (std::size_t index = *reached; index != NoPoint; index = search.cameFrom[index]) {
       path.push_back(latticePosition(latticeAt(index)));
     }
     std::ranges::reverse(path);
@@ -357,9 +304,83 @@ public:
   }
 
 private:
+  // Starts from the points around `from` that it walks straight to. A character that stands
+  // closer to a wall than its probe (a map's arrival point can) walks off it, the probe sliding
+  // along the wall: when no point around is reached straight, the usable ones are; and when none
+  // of those is usable either (a battle's retreat can leave the player against a wall, its probe on
+  // the wall's cells), the usable ones a step further out.
+  void seed(LatticeSearch& search, glm::vec3 from) {
+    constexpr auto Origin = static_cast<float>(GridOrigin * 2);
+    const LatticePoint near{
+        .u = static_cast<std::int32_t>(std::floor((from.x / LatticeStep) + Origin)),
+        .v = static_cast<std::int32_t>(std::floor((from.z / LatticeStep) + Origin))};
+    for (const SeedPass pass : SeedPasses) {
+      for (std::int32_t dv = pass.from; dv <= pass.to; ++dv) {
+        for (std::int32_t du = pass.from; du <= pass.to; ++du) {
+          seedAt(search, from, {.u = near.u + du, .v = near.v + dv}, pass.straight);
+        }
+      }
+      if (!search.open.empty()) {
+        break;
+      }
+    }
+  }
+
+  void seedAt(LatticeSearch& search, glm::vec3 from, LatticePoint seed, bool straight) {
+    if (!insideLattice(seed) || !usable(seed, search.isGoal(seed))) {
+      return;
+    }
+    const glm::vec3 position = latticePosition(seed);
+    const GridMove move =
+        moveOnGrid(*collision_, from, {position.x - from.x, position.z - from.z}, radius_);
+    if (straight && (move.blockedX || move.blockedZ)) {
+      return;
+    }
+    const int seedCost = static_cast<int>(std::lround(glm::distance(from, position) / LatticeStep *
+                                                      static_cast<float>(StraightCost)));
+    const std::size_t index = latticeIndex(seed);
+    search.cost[index] = seedCost;
+    search.open.emplace(seedCost + search.heuristic(seed), index);
+  }
+
+  // A* over the lattice to the first goal it reaches.
+  std::optional<std::size_t> expand(LatticeSearch& search) {
+    while (!search.open.empty()) {
+      const auto [estimate, index] = search.open.top();
+      search.open.pop();
+      const LatticePoint point = latticeAt(index);
+      if (estimate - search.heuristic(point) > search.cost[index]) {
+        continue; // a stale entry
+      }
+      if (search.isGoal(point)) {
+        return index;
+      }
+      for (const auto& [du, dv] : GridNeighbours) {
+        stepTo(search, index, {.u = point.u + du, .v = point.v + dv}, du != 0 && dv != 0);
+      }
+    }
+    return std::nullopt;
+  }
+
+  void stepTo(LatticeSearch& search, std::size_t index, LatticePoint next, bool diagonal) {
+    if (!insideLattice(next)) {
+      return;
+    }
+    const bool goal = search.isGoal(next);
+    if (!usable(next, goal) || !canStep(latticeAt(index), next, goal)) {
+      return;
+    }
+    const int nextCost = search.cost[index] + (diagonal ? DiagonalCost : StraightCost) +
+                         (nearWalls(next) ? WallCost : 0);
+    const std::size_t nextIndex = latticeIndex(next);
+    if (search.cost[nextIndex] == Unvisited || nextCost < search.cost[nextIndex]) {
+      search.cost[nextIndex] = nextCost;
+      search.cameFrom[nextIndex] = index;
+      search.open.emplace(nextCost + search.heuristic(next), nextIndex);
+    }
+  }
+
   static constexpr std::int8_t Unknown = -1;
-  static constexpr int Unvisited = -1;
-  static constexpr std::size_t NoPoint = std::numeric_limits<std::size_t>::max();
 
   [[nodiscard]] bool cellUsable(CollisionCell cell) const {
     if (!MapCollision::contains(cell) || collision_->isBlocked(cell)) {

@@ -59,7 +59,8 @@ core::Result<void> SpeciesModels::showPartnerSpecies(std::string_view species) {
   // map.c and partner.c size the partner by its species' radius in the species table.
   state_.partnerSpeciesScale = state_.speciesScale ? state_.speciesScale(drawn) : 1.0F;
   if (state_.speciesRadius) {
-    core_.field->setPartnerRadius(state_.speciesRadius(drawn) * state_.partnerSpeciesScale);
+    core_.field->actors().spacing().setPartnerRadius(state_.speciesRadius(drawn) *
+                                                     state_.partnerSpeciesScale);
   }
   auto model = assets::AssetId::parse(speciesModelOf(drawn));
   if (!model) {
@@ -80,8 +81,8 @@ core::Result<void> SpeciesModels::showPartnerSpecies(std::string_view species) {
   core_.models->remove(cast_.partnerActor->handle);
   cast_.partnerActor = std::move(*partner);
   partnerSceneClipState_.partnerClipStarted = false;
-  core_.field->setPartnerClips(battleClipsOf(*cast_.partnerActor->model));
-  core_.field->setPartnerMood(partnerFollowLook_.partnerMood());
+  core_.field->actors().partner().setClips(battleClipsOf(*cast_.partnerActor->model));
+  core_.field->actors().partner().cues().setMood(partnerFollowLook_.partnerMood());
   return {};
 }
 

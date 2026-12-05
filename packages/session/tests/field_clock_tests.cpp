@@ -83,12 +83,12 @@ public:
     LoopRun seen;
     for (std::int32_t step = 0; step < ticks; ++step) {
       field_.tick(static_cast<float>(Tick));
-      if (const std::optional<MapChange> change = field_.takeMapChange()) {
+      if (const std::optional<MapChange> change = field_.transition().takeMapChange()) {
         REQUIRE(field_.enterMap(maps_.house, change->exit).has_value());
       }
       session_.tick(Tick);
       ++seen.ticks;
-      if (!field_.gameTimeRan()) {
+      if (!field_.actors().timing().gameTimeRan()) {
         ++seen.stoppedTicks;
       }
       if (const std::optional<Autosave> autosave = session_.takeAutosaved()) {
@@ -100,13 +100,13 @@ public:
 
   // Walks into the house and on until the fade in ends.
   LoopRun walkIntoHouse() {
-    field_.setInput({.stick = {0.0F, 1.0F}});
+    field_.actors().host().setInput({.stick = {0.0F, 1.0F}});
     LoopRun walked;
-    for (std::int32_t step = 0; step < MaxTicks && field_.mapId() != "house"; ++step) {
+    for (std::int32_t step = 0; step < MaxTicks && field_.terrain().mapId() != "house"; ++step) {
       append(walked, run(1));
     }
-    REQUIRE(field_.mapId() == "house");
-    field_.setInput({});
+    REQUIRE(field_.terrain().mapId() == "house");
+    field_.actors().host().setInput({});
     append(walked, run(MaxTicks / 2));
     return walked;
   }
@@ -138,10 +138,11 @@ TEST_CASE(
   GameLoop loop(*session, maps);
   // The first map fades in with game time stopped, as every map does.
   const std::int64_t before = minutesOf(session->clock().time());
-  for (std::int32_t step = 0; step < MaxTicks && !loop.field().gameTimeRan(); ++step) {
+  for (std::int32_t step = 0; step < MaxTicks && !loop.field().actors().timing().gameTimeRan();
+       ++step) {
     static_cast<void>(loop.run(1));
   }
-  REQUIRE(loop.field().gameTimeRan());
+  REQUIRE(loop.field().actors().timing().gameTimeRan());
   CHECK(minutesOf(session->clock().time()) == before);
 
   const std::int64_t start = minutesOf(session->clock().time());
@@ -247,7 +248,7 @@ TEST_CASE("an autosave waits while a care scene holds the field and is written o
   CHECK_FALSE(session->savesWait());
 
   // A new day asks for its autosave while the partner's pile scene holds the player.
-  loop.field().holdForCare(true);
+  loop.field().stage().holds().holdForCare(true);
   CHECK(session->savesWait());
   session->requestAutosave(AutosaveReason::NewDay);
   constexpr std::int32_t SceneSeconds = 10;
@@ -258,7 +259,7 @@ TEST_CASE("an autosave waits while a care scene holds the field and is written o
   CHECK(session->savesWritten() == 0);
 
   // The scene's end writes it on the next tick, with the reasons it was asked for.
-  loop.field().holdForCare(false);
+  loop.field().stage().holds().holdForCare(false);
   CHECK_FALSE(session->savesWait());
   const LoopRun released = loop.run(1);
   REQUIRE(released.autosaves.size() == 1);
@@ -279,7 +280,7 @@ TEST_CASE("a care scene that never ends keeps a save waiting only up to the wait
   GameLoop loop(*session, maps);
   static_cast<void>(loop.run(1));
 
-  loop.field().holdForCare(true);
+  loop.field().stage().holds().holdForCare(true);
   session->requestAutosave(AutosaveReason::NewDay);
   const auto limitTicks =
       static_cast<std::int32_t>(std::floor(dwe::session::SaveWaitLimitSeconds / Tick));
@@ -289,12 +290,12 @@ TEST_CASE("a care scene that never ends keeps a save waiting only up to the wait
   const LoopRun past = loop.run(4);
   CHECK_FALSE(session->savesWait());
   REQUIRE(past.autosaves.size() == 1);
-  CHECK(loop.field().heldForCare());
+  CHECK(loop.field().stage().holds().heldForCare());
 
   // The next care scene waits again from its start.
-  loop.field().holdForCare(false);
+  loop.field().stage().holds().holdForCare(false);
   static_cast<void>(loop.run(1));
-  loop.field().holdForCare(true);
+  loop.field().stage().holds().holdForCare(true);
   CHECK(session->savesWait());
 }
 

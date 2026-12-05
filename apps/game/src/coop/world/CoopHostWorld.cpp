@@ -119,13 +119,13 @@ std::vector<coop::PlayerId> CoopHostWorld::playersOn(std::string_view mapId) con
 std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::uint32_t mapSerial,
                                               std::optional<std::int32_t> arrivalExit,
                                               net::Millis now) {
-  const std::string& mapId = field.mapId();
+  const std::string& mapId = field.terrain().mapId();
   if (mapId.empty()) {
     return {};
   }
   coop::WorldAuthority& authority = state_.authority;
   authority.setWorldMap(mapId);
-  authority.setHostPose(coopPoseOf(mapId, field.player()), now);
+  authority.setHostPose(coopPoseOf(mapId, field.actors().host().state()), now);
   if (state_.bodies.mapSerial != mapSerial) {
     enterHostMap(state_, mapSerial, mapId, now);
   }

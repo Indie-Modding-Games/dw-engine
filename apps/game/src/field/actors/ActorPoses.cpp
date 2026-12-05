@@ -47,7 +47,7 @@ std::optional<glm::mat4> jointSpaceOf(const ActorPoses& poses, const FieldActor&
 } // namespace
 
 void ActorPoses::playerFacePartner() {
-  core_.field->playerFacePartner();
+  core_.field->actors().playerFacePartner();
 }
 
 std::optional<glm::vec3> ActorPoses::playerNodePoint(std::uint32_t node, glm::vec3 offset) const {
@@ -97,7 +97,7 @@ std::span<const glm::mat4> ActorPoses::drawnJoints(const FieldActor& actor) cons
   // While update draws a held fighter with smooth motion, its clip between the ticks
   // (battle_glide.hpp: ClipTween); the battle's logic reads the tick's pose. A scene's clip over
   // the fighter (the victory pose) moves the player alone, so the player draws it.
-  if (core_.frame.drawAhead && actor.fighter && core_.field->smoothMotion() &&
+  if (core_.frame.drawAhead && actor.fighter && core_.field->actors().timing().smoothMotion() &&
       actor.clipTween.follows(*actor.player)) {
     return drawsChibi(state_.chibiMode, actor.originalModel)
                ? state_.chibiJoints.of(*actor.model, actor.chibi, actor.clipTween.nodes(),
@@ -112,7 +112,7 @@ std::span<const glm::mat4> ActorPoses::drawnJoints(const FieldActor& actor) cons
 
 scene::Pose ActorPoses::heldPlace(const FieldActor& actor) const {
   if (core_.frame.drawAhead && actor.fighter && actor.fighterGlide.started() &&
-      core_.field->smoothMotion()) {
+      core_.field->actors().timing().smoothMotion()) {
     return actor.fighterGlide.drawn(*core_.frame.drawAhead);
   }
   const auto& transform = core_.world.registry().get<scene::Transform>(actor.entity);
@@ -120,7 +120,7 @@ scene::Pose ActorPoses::heldPlace(const FieldActor& actor) const {
 }
 
 scene::Pose ActorPoses::drawnPose(scene::Entity entity, float alpha) const {
-  if (core_.frame.drawAhead && core_.field->smoothMotion()) {
+  if (core_.frame.drawAhead && core_.field->actors().timing().smoothMotion()) {
     const auto held = [entity](const FieldActor& actor) {
       return actor.entity == entity && actor.fighter && actor.fighterGlide.started();
     };
@@ -143,7 +143,7 @@ scene::Pose ActorPoses::drawnPose(scene::Entity entity, float alpha) const {
       }
     }
   }
-  return core_.field->drawnPose(entity, alpha);
+  return core_.field->actors().timing().drawnPose(entity, alpha);
 }
 
 std::optional<glm::vec3> ActorPoses::nodePoint(const FieldActor& actor, std::uint32_t node,

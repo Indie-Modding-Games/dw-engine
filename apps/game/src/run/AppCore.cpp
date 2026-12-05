@@ -40,13 +40,14 @@ std::expected<void, int> AppCore::open() {
 std::expected<void, int> AppCore::openScreens() {
   graphicsStart.emplace(shell.device(), options, config.settings, tools.autotest != nullptr,
                         config.file.has_value());
-  if (auto created = figures.create(shell.renderer(), shell.uiRenderer(), shell.files(),
+  if (auto created = figures.create(shell.renderer(), shell.uiRenderer(), shell.content().files(),
                                     graphicsStart->options(), graphicsStart->upscaleCache());
       !created) {
     return created;
   }
-  touch = std::make_unique<TouchControls>(shell.renderer(), shell.files(), config.settings);
-  movies = std::make_unique<MoviePlayer>(shell.renderer(), *sound, shell.files(), options,
+  touch =
+      std::make_unique<TouchControls>(shell.renderer(), shell.content().files(), config.settings);
+  movies = std::make_unique<MoviePlayer>(shell.renderer(), *sound, shell.content().files(), options,
                                          tools.autotest.get());
   return ui.create({.platform = *platform,
                     .shell = shell,

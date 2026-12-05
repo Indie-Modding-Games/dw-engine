@@ -113,10 +113,10 @@ glm::vec3 heldPoint(const FieldFeature& scene, const game::curling::Match& match
   const game::field::Field& field = scene.field();
   std::optional<glm::vec3> hand;
   if (team == game::curling::PlayerTeam) {
-    hand = scene.parts().actors.actorPoses.entityNodePoint(field.playerEntity(),
+    hand = scene.parts().actors.actorPoses.entityNodePoint(field.actors().host().entity(),
                                                            CurlingPlayerHandNode);
   } else if (match.opponent() == game::curling::Opponent::MetalMamemon) {
-    if (const auto rival = field.npcs().entityOf(CurlingOpponentScriptId)) {
+    if (const auto rival = field.npcs().roster().entityOf(CurlingOpponentScriptId)) {
       hand = scene.parts().actors.actorPoses.entityNodePoint(*rival, CurlingSecondOpponentHandNode);
     }
   }
@@ -231,7 +231,7 @@ void showCurlingStones(FieldFeature& scene, const game::curling::Match* match) {
     scene.parts().overlays.storyOverlay.setPointQuads({});
     return;
   }
-  const float ground = scene.field().player().position.y;
+  const float ground = scene.field().actors().host().state().position.y;
   scene.parts().maps.props.setPosedProps(*model, stonePlaces(scene, *match, ground));
   scene.parts().overlays.storyOverlay.setPointQuads(aimArrowQuads(*match, ground));
 }

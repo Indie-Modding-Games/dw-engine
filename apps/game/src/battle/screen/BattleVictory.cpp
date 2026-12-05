@@ -224,7 +224,7 @@ void restoreField(BattleScreenState& s, const std::optional<game::battle::Battle
   endEscape(s);
   if (!fled && s.desc.scene != nullptr) {
     // A partner down under the flee's fade ends the battle another way: the screen comes back.
-    s.desc.scene->field().releaseShade();
+    s.desc.scene->field().transition().releaseShade();
   }
   // BTL_deinitializeCombat reloads the map's bank only after a victory; a tournament's match ends
   // with the arena's bank again (std_setup.c: loadMapSounds(0x10)). A battle that never gave a
@@ -427,11 +427,11 @@ void close(BattleScreenState& s) {
   // The drops land on the battle's map, on a free cell of its collision.
   const assets::MapCollision openGround;
   const assets::MapCollision& collision =
-      s.desc.scene != nullptr ? s.desc.scene->field().collision() : openGround;
+      s.desc.scene != nullptr ? s.desc.scene->field().terrain().collision() : openGround;
   const std::optional<assets::CollisionCell> player =
-      s.desc.scene != nullptr
-          ? std::optional{assets::collisionCellAt(s.desc.scene->field().player().position)}
-          : std::nullopt;
+      s.desc.scene != nullptr ? std::optional{assets::collisionCellAt(
+                                    s.desc.scene->field().actors().host().state().position)}
+                              : std::nullopt;
   for (const game::battle::Drop& drop : std::exchange(s.fight.drops, {})) {
     if (s.desc.fieldItems != nullptr &&
         !s.desc.fieldItems->dropItem(

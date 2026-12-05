@@ -44,10 +44,11 @@ public:
     if (!move) {
       return;
     }
-    if (move->map != game_.field.mapId() || move->reload) {
+    if (move->map != game_.field.terrain().mapId() || move->reload) {
       game_.enter(move->map, move->at);
     }
-    game_.field.placePlayerWithPartner(move->beside ? game_.field.spotBeside(move->at) : move->at);
+    game_.field.actors().spacing().placePlayerWithPartner(
+        move->beside ? game_.field.actors().spacing().spotBeside(move->at) : move->at);
   }
 
   void report(std::uint64_t tick) {
@@ -66,7 +67,7 @@ public:
   // What its screen draws on its map, as game.cpp picks it: the host's snapshot there, else the
   // map players the host relays.
   [[nodiscard]] std::optional<PresentedCoopWorld> shown(net::Millis now) const {
-    const std::string& here = game_.field.mapId();
+    const std::string& here = game_.field.terrain().mapId();
     auto presented = side_->hostView().presentedWorld(now);
     if (presented && presented->mapId == here) {
       return presented;
@@ -91,7 +92,7 @@ public:
   // PlaySession::mirrorCoopNpcs with game.cpp's pick: the host's NPCs on its map, the lead's
   // elsewhere (none for the lead itself).
   void mirror(net::Millis now) {
-    const std::string& here = game_.field.mapId();
+    const std::string& here = game_.field.terrain().mapId();
     auto presented = side_->hostView().presentedWorld(now);
     std::optional<PresentedCoopWorld> lead;
     if ((!presented || presented->mapId != here) && !world_.session().leads(here)) {
@@ -128,7 +129,7 @@ public:
       const auto id = static_cast<game::coop::PlayerId>(index + 1);
       guests_.push_back(std::make_unique<CoopRoamGuest>(id, *links_.guestSides[index]));
       REQUIRE(host_.join("Guest", "gabumon", now_) == id);
-      REQUIRE(hostGame_.field.addPlayerNearHost(id));
+      REQUIRE(hostGame_.field.actors().guests().addNearHost(id));
     }
   }
 
@@ -141,8 +142,8 @@ public:
   void hostEnter(const std::string& mapId) {
     hostGame_.enter(mapId, {.position = {0.0F, 0.0F, 1500.0F}, .yaw = 0.0F});
     for (const auto& guest : guests_) {
-      if (!hostGame_.field.player(guest->world().self())) {
-        REQUIRE(hostGame_.field.addPlayerNearHost(guest->world().self()));
+      if (!hostGame_.field.actors().guests().player(guest->world().self())) {
+        REQUIRE(hostGame_.field.actors().guests().addNearHost(guest->world().self()));
       }
     }
   }
@@ -203,7 +204,7 @@ private:
   }
 
   void sendSnapshots() {
-    const std::string& mapId = hostGame_.field.mapId();
+    const std::string& mapId = hostGame_.field.terrain().mapId();
     auto snapshot = makeCoopSnapshot(hostGame_.field, mapId, ++worldTick_, 0, host_.away(mapId));
     REQUIRE(snapshot);
     for (const auto& side : links_.hostSides) {

@@ -52,8 +52,4 @@ struct PlayContext {
   bool returnsToLauncher = false;
 };
 
-// The game's mode in the app's catalog; null when the catalog has none of that name (logged).
-[[nodiscard]] const game::modes::GameMode* modeOf(const PlayContext& context,
-                                                  const session::GameSession& session);
-
 } // namespace dwe::app

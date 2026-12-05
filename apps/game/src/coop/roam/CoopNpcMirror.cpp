@@ -13,7 +13,7 @@ namespace coop = game::coop;
 
 std::size_t CoopNpcMirror::show(game::field::FieldNpcs& npcs, const View& view, net::Millis now) {
   if (view.world == nullptr || view.battling) {
-    npcs.releaseMirrors();
+    npcs.mirrors().releaseMirrors();
     missingSince_.clear();
     return 0;
   }
@@ -32,30 +32,30 @@ std::size_t CoopNpcMirror::show(game::field::FieldNpcs& npcs, const View& view, 
     if (view.watching) {
       continue;
     }
-    (void)npcs.mirror({.slot = slot,
-                       .position = entity.position,
-                       .yaw = entity.yaw,
-                       .motion = sceneMotionOf(entity.motion)});
+    (void)npcs.mirrors().mirror({.slot = slot,
+                                 .position = entity.position,
+                                 .yaw = entity.yaw,
+                                 .motion = sceneMotionOf(entity.motion)});
   }
   // A snapshot that left NPCs out tells nothing of those missing; one listing them all, even none,
   // does (the last enemy a battle took off).
   const bool whole = view.world->npcsWhole;
   if (view.watching) {
-    npcs.releaseMirrors();
+    npcs.mirrors().releaseMirrors();
   }
   std::size_t removed = 0;
   std::set<std::size_t> missing;
-  for (const game::field::NpcPose& pose : npcs.poses()) {
+  for (const game::field::NpcPose& pose : npcs.mirrors().poses()) {
     if (listed.contains(pose.slot)) {
       continue;
     }
-    (void)npcs.releaseMirror(pose.slot);
+    (void)npcs.mirrors().releaseMirror(pose.slot);
     if (!whole || !view.ready) {
       continue;
     }
     missing.insert(pose.slot);
     const auto [since, added] = missingSince_.try_emplace(pose.slot, now);
-    if (now - since->second >= GoneAfter && npcs.unloadAt(pose.slot)) {
+    if (now - since->second >= GoneAfter && npcs.roster().unloadAt(pose.slot)) {
       core::logInfo("coop: the host's map has no NPC in slot {} any more: taken off", pose.slot);
       missing.erase(pose.slot);
       ++removed;

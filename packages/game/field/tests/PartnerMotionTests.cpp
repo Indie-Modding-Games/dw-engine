@@ -1,3 +1,4 @@
+#include <ActorSpacing.hpp>
 #include <Field.hpp>
 
 #include <doctest/doctest.h>
@@ -15,13 +16,13 @@ TEST_CASE("a placed partner stays where it was put, close to the player") {
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
   // A script let go: the partner would make room.
-  field.holdForScript(true);
+  field.stage().holds().holdForScript(true);
   field.tick(Tick);
-  field.holdForScript(false);
-  field.placeAt(field.partnerEntity(), {0.0F, 0.0F, 192.0F}, Pi);
+  field.stage().holds().holdForScript(false);
+  field.actors().spacing().placeAt(field.actors().partner().entity(), {0.0F, 0.0F, 192.0F}, Pi);
   run(field, 1.0F);
-  CHECK(field.partner().position.z == doctest::Approx(192.0F));
-  CHECK(field.partner().position.x == doctest::Approx(0.0F));
+  CHECK(field.actors().partner().state().position.z == doctest::Approx(192.0F));
+  CHECK(field.actors().partner().state().position.x == doctest::Approx(0.0F));
 }
 
 TEST_CASE("the partner follows, keeps its distance and stops") {
@@ -31,27 +32,28 @@ TEST_CASE("the partner follows, keeps its distance and stops") {
   field.enterMapAt(map, at(-1500.0F, 0.0F, Pi / 2.0F));
   const float radius = field.rules().partner.mover.radius;
 
-  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
   bool ran = false;
   for (int i = 0; i < 150; ++i) {
     field.tick(Tick);
-    ran = ran || field.partner().motion == Motion::Run;
+    ran = ran || field.actors().partner().state().motion == Motion::Run;
   }
   CHECK(ran);
   // It runs slower than the player (870 against 1000 per second), so it falls behind but keeps up.
-  CHECK(field.partner().position.x > 0.0F);
+  CHECK(field.actors().partner().state().position.x > 0.0F);
   CHECK(partnerDistance(field) < 1000.0F);
 
-  field.setInput({});
+  field.actors().host().setInput({});
   run(field, 3.0F);
-  CHECK(field.partner().motion == Motion::Idle);
+  CHECK(field.actors().partner().state().motion == Motion::Idle);
   CHECK(partnerDistance(field) < (field.rules().partner.walkDistance * radius) + 1.0F);
   CHECK(partnerDistance(field) > (field.rules().partner.walkDistance * radius) - 50.0F);
   // While waiting it looks at the player.
   // The original's _atan is good to about one of its 4096ths of a turn.
-  const float off = std::remainder(field.partner().yaw - yawToPlayer(field), 2.0F * Pi);
+  const float off =
+      std::remainder(field.actors().partner().state().yaw - yawToPlayer(field), 2.0F * Pi);
   CHECK(std::abs(off) <= 2.0F * 2.0F * Pi / 4096.0F);
-  CHECK(field.partnerTeleports() == 0);
+  CHECK(field.actors().partner().placement().teleports() == 0);
 }
 
 TEST_CASE("the partner follows the player's trail around a wall") {
@@ -64,17 +66,17 @@ TEST_CASE("the partner follows the player's trail around a wall") {
 
   // Run east to the door, south through it, then west on the other side.
   const auto go = [&](glm::vec2 stick, float seconds) {
-    field.setInput({.stick = stick, .run = true});
+    field.actors().host().setInput({.stick = stick, .run = true});
     run(field, seconds);
   };
   go({1.0F, 0.0F}, 2.7F);  // x -1000 -> 1700
   go({0.0F, -1.0F}, 2.2F); // z -1000 -> 1200
   go({-1.0F, 0.0F}, 2.5F); // x 1700 -> -800
-  field.setInput({});
+  field.actors().host().setInput({});
   run(field, 6.0F);
-  CHECK(field.partner().position.z > 100.0F); // on the player's side of the wall
+  CHECK(field.actors().partner().state().position.z > 100.0F); // on the player's side of the wall
   CHECK(partnerDistance(field) < partnerWalkRange(field) + 1.0F);
-  CHECK(field.partnerTeleports() == 0);
+  CHECK(field.actors().partner().placement().teleports() == 0);
 }
 
 TEST_CASE("a partner in a closed pocket walks through its wall to the player, as the original") {
@@ -86,9 +88,9 @@ TEST_CASE("a partner in a closed pocket walks through its wall to the player, as
   scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
-  placeAt(world, field.partnerEntity(), -1150.0F, -1150.0F);
+  placeAt(world, field.actors().partner().entity(), -1150.0F, -1150.0F);
   run(field, 3.0F);
-  CHECK(field.partnerTeleports() == 0);
+  CHECK(field.actors().partner().placement().teleports() == 0);
   CHECK(partnerDistance(field) < partnerWalkRange(field) + 1.0F);
 }
 
@@ -97,13 +99,13 @@ TEST_CASE("a partner that cannot step for a second is placed behind the player")
   scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
-  field.setPartnerClips(stillPartnerClips());
-  placeAt(world, field.partnerEntity(), -1150.0F, -1150.0F);
+  field.actors().partner().setClips(stillPartnerClips());
+  placeAt(world, field.actors().partner().entity(), -1150.0F, -1150.0F);
   run(field, 1.5F);
-  CHECK(field.partnerTeleports() >= 1);
+  CHECK(field.actors().partner().placement().teleports() >= 1);
   CHECK(partnerDistance(field) < 400.0F);
   // Behind the player, who faces +Z.
-  CHECK(field.partner().position.z < field.player().position.z);
+  CHECK(field.actors().partner().state().position.z < field.actors().host().state().position.z);
 }
 
 TEST_CASE("a partner left too far comes back from the first cell out of view toward it") {
@@ -114,26 +116,27 @@ TEST_CASE("a partner left too far comes back from the first cell out of view tow
   rules.partner.teleportDistance = 1500.0F;
   Field field{world, rules};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
-  field.setPartnerClips(stillPartnerClips());
+  field.actors().partner().setClips(stillPartnerClips());
   // A view 650 units around the player.
-  field.setOffScreenTest([&field](glm::vec3 point) {
+  field.actors().partner().cues().setOffScreenTest([&field](glm::vec3 point) {
     return glm::distance(glm::vec2{point.x, point.z},
-                         glm::vec2{field.player().position.x, field.player().position.z}) > 650.0F;
+                         glm::vec2{field.actors().host().state().position.x,
+                                   field.actors().host().state().position.z}) > 650.0F;
   });
-  placeAt(world, field.partnerEntity(), 1850.0F, 0.0F);
+  placeAt(world, field.actors().partner().entity(), 1850.0F, 0.0F);
   run(field, 0.1F);
-  CHECK(field.partnerTeleports() == 1);
+  CHECK(field.actors().partner().placement().teleports() == 1);
   // The first cell out of view on the partner's side, not behind the player.
-  CHECK(field.partner().position.x >= 650.0F);
-  CHECK(field.partner().position.x <= 750.0F);
-  CHECK(std::abs(field.partner().position.z) <= 50.0F);
+  CHECK(field.actors().partner().state().position.x >= 650.0F);
+  CHECK(field.actors().partner().state().position.x <= 750.0F);
+  CHECK(std::abs(field.actors().partner().state().position.z) <= 50.0F);
 
   // Far but in view, it is left where it is.
-  field.setOffScreenTest([](glm::vec3) { return false; });
-  placeAt(world, field.partnerEntity(), 1850.0F, 0.0F);
+  field.actors().partner().cues().setOffScreenTest([](glm::vec3) { return false; });
+  placeAt(world, field.actors().partner().entity(), 1850.0F, 0.0F);
   run(field, 0.1F);
-  CHECK(field.partnerTeleports() == 1);
-  CHECK(field.partner().position.x > 1800.0F);
+  CHECK(field.actors().partner().placement().teleports() == 1);
+  CHECK(field.actors().partner().state().position.x > 1800.0F);
 }
 
 TEST_CASE("a script's hold stands the partner on its idle clip until it lets go") {
@@ -144,26 +147,26 @@ TEST_CASE("a script's hold stands the partner on its idle clip until it lets go"
   scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(-1500.0F, 0.0F, Pi / 2.0F));
-  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
   run(field, 1.5F);
-  REQUIRE(field.partnerFollowClip());
-  CHECK(field.partnerFollowClip()->id != PartnerIdleClip);
+  REQUIRE(field.actors().partner().followClip());
+  CHECK(field.actors().partner().followClip()->id != PartnerIdleClip);
 
-  const PartnerClip before = *field.partnerFollowClip();
-  field.holdForScript(true);
-  const std::optional<PartnerClip> held = field.partnerFollowClip();
+  const PartnerClip before = *field.actors().partner().followClip();
+  field.stage().holds().holdForScript(true);
+  const std::optional<PartnerClip> held = field.actors().partner().followClip();
   REQUIRE(held);
   CHECK(held->id == PartnerIdleClip);
   CHECK(held->starts != before.starts);
-  const glm::vec3 where = field.partner().position;
+  const glm::vec3 where = field.actors().partner().state().position;
   run(field, 10.0F);
-  CHECK(field.partnerFollowClip() == held);
-  CHECK(field.partner().position == where);
+  CHECK(field.actors().partner().followClip() == held);
+  CHECK(field.actors().partner().state().position == where);
 
   // Let go, it follows again.
-  field.holdForScript(false);
+  field.stage().holds().holdForScript(false);
   run(field, 1.0F);
-  CHECK(field.partner().position != where);
+  CHECK(field.actors().partner().state().position != where);
 }
 
 TEST_CASE("after a script the partner makes room by the player, then stops") {
@@ -178,32 +181,33 @@ TEST_CASE("after a script the partner makes room by the player, then stops") {
   CHECK(partnerDistance(field) == doctest::Approx(rules.partner.spawnDistance));
 
   const auto releaseWithPartnerAt = [&](float x, float z) {
-    field.holdForScript(true);
-    placeAt(world, field.partnerEntity(), x, z);
+    field.stage().holds().holdForScript(true);
+    placeAt(world, field.actors().partner().entity(), x, z);
     run(field, 0.5F);
     CHECK(partnerDistance(field) == doctest::Approx(std::hypot(x, z)));
-    field.holdForScript(false);
+    field.stage().holds().holdForScript(false);
     field.tick(Tick);
-    CHECK(field.partner().motion == Motion::Walk);
+    CHECK(field.actors().partner().state().motion == Motion::Walk);
     run(field, 2.0F);
-    CHECK(field.partner().motion == Motion::Idle);
+    CHECK(field.actors().partner().state().motion == Motion::Idle);
     CHECK(partnerDistance(field) > touching);
     CHECK(partnerDistance(field) < stops);
     // Then it looks back at the player.
-    CHECK(field.partner().yaw == doctest::Approx(yawToPlayer(field)).epsilon(1e-3));
+    CHECK(field.actors().partner().state().yaw ==
+          doctest::Approx(yawToPlayer(field)).epsilon(1e-3));
   };
 
   SUBCASE("left against the player's side, it steps straight away") {
     releaseWithPartnerAt(60.0F, 0.0F);
-    CHECK(field.partner().position.z == doctest::Approx(0.0F));
-    CHECK(field.partner().position.x > 0.0F);
+    CHECK(field.actors().partner().state().position.z == doctest::Approx(0.0F));
+    CHECK(field.actors().partner().state().position.x > 0.0F);
   }
   SUBCASE("left between the camera and the player, it also steps out of the camera's line") {
     // The map's camera looks toward -Z: +Z is nearer the camera.
     releaseWithPartnerAt(0.0F, 60.0F);
-    CHECK(std::abs(field.partner().position.x) >= (touching * 0.75F) - 1.0F);
+    CHECK(std::abs(field.actors().partner().state().position.x) >= (touching * 0.75F) - 1.0F);
   }
-  CHECK(field.partnerTeleports() == 0);
+  CHECK(field.actors().partner().placement().teleports() == 0);
 }
 
 TEST_CASE(
@@ -212,20 +216,20 @@ TEST_CASE(
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   // Standing still 260 away: within 2.5 radii of 120 (300).
-  placeAt(world, field.partnerEntity(), 260.0F, 0.0F);
+  placeAt(world, field.actors().partner().entity(), 260.0F, 0.0F);
   run(field, 0.5F);
-  CHECK(field.partner().position.x == doctest::Approx(260.0F));
+  CHECK(field.actors().partner().state().position.x == doctest::Approx(260.0F));
   // A small species (radius 90) walks up to under 225; zero keeps the size.
-  field.setPartnerRadius(0.0F);
+  field.actors().spacing().setPartnerRadius(0.0F);
   CHECK(field.rules().partner.mover.radius == doctest::Approx(120.0F));
-  field.setPartnerRadius(90.0F);
+  field.actors().spacing().setPartnerRadius(90.0F);
   run(field, 1.0F);
   CHECK(partnerDistance(field) < 225.0F);
   // A big one (radius 300) standing there now stands in the player: it is set apart.
-  field.setPartnerRadius(300.0F);
+  field.actors().spacing().setPartnerRadius(300.0F);
   field.tick(Tick);
-  CHECK_FALSE(Field::overlaps(squareAt(field.player().position, 100.0F),
-                              squareAt(field.partner().position, 300.0F)));
+  CHECK_FALSE(bodiesOverlap(squareAt(field.actors().host().state().position, 100.0F),
+                            squareAt(field.actors().partner().state().position, 300.0F)));
 }
 
 } // namespace dwe::game::field::testing

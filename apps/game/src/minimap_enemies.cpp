@@ -106,6 +106,44 @@ unsigned stateAfter(const core::YamlNode& instruction, std::string_view op, unsi
   return state;
 }
 
+using Labels = std::map<std::string, std::size_t, std::less<>>;
+
+// Whether the code from start reaches a battle (with marks, only while no story mark held it).
+bool reachesBattle(std::span<const core::YamlNode> code, const Labels& labels, std::size_t start,
+                   const std::optional<StoryFightMarks>& marks) {
+  struct Step {
+    std::size_t index;
+    unsigned state;
+  };
+  std::vector<bool> seen(code.size() * WalkStates, false);
+  std::vector<Step> pending{{.index = start, .state = 0}};
+  while (!pending.empty()) {
+    const Step step = pending.back();
+    pending.pop_back();
+    if (step.index >= code.size() || seen[(step.index * WalkStates) + step.state]) {
+      continue;
+    }
+    seen[(step.index * WalkStates) + step.state] = true;
+    const core::YamlNode& instruction = code[step.index];
+    const std::string_view op = opOf(instruction);
+    if (op == BattleOp && (!marks || step.state == 0)) {
+      return true;
+    }
+    const unsigned next = marks ? stateAfter(instruction, op, step.state, *marks) : 0;
+    std::vector<std::string> targets;
+    targetsOf(instruction, targets);
+    for (const std::string& target : targets) {
+      if (const auto found = labels.find(target); found != labels.end()) {
+        pending.push_back({.index = found->second, .state = next});
+      }
+    }
+    if (std::ranges::find(StopOps, op) == StopOps.end()) {
+      pending.push_back({.index = step.index + 1, .state = next});
+    }
+  }
+  return false;
+}
+
 // The sections from whose first instruction a start_battle can be reached, following every jump,
 // branch, choice, switch and call; with `marks`, only along a path that leaves the battle wild.
 std::set<std::int32_t> sectionsReachingBattle(const core::YamlNode& listing,
@@ -118,17 +156,13 @@ std::set<std::int32_t> sectionsReachingBattle(const core::YamlNode& listing,
     return fighting;
   }
   const std::span<const core::YamlNode> code = instructions->items();
-  std::map<std::string, std::size_t, std::less<>> labels;
+  Labels labels;
   for (std::size_t index = 0; index < code.size(); ++index) {
     if (const core::YamlNode* label = code[index].find("label");
         label != nullptr && label->isScalar()) {
       labels.emplace(label->text(), index);
     }
   }
-  struct Step {
-    std::size_t index;
-    unsigned state;
-  };
   for (const core::YamlNode& section : sections->items()) {
     const core::YamlNode* id = section.find("id");
     const core::YamlNode* at = section.find("at");
@@ -140,34 +174,7 @@ std::set<std::int32_t> sectionsReachingBattle(const core::YamlNode& listing,
     if (!sectionId || start == labels.end()) {
       continue;
     }
-    std::vector<bool> seen(code.size() * WalkStates, false);
-    std::vector<Step> pending{{.index = start->second, .state = 0}};
-    bool fights = false;
-    while (!pending.empty() && !fights) {
-      const Step step = pending.back();
-      pending.pop_back();
-      if (step.index >= code.size() || seen[(step.index * WalkStates) + step.state]) {
-        continue;
-      }
-      seen[(step.index * WalkStates) + step.state] = true;
-      const core::YamlNode& instruction = code[step.index];
-      const std::string_view op = opOf(instruction);
-      if (op == BattleOp && (!marks || step.state == 0)) {
-        fights = true;
-        break;
-      }
-      const unsigned next = marks ? stateAfter(instruction, op, step.state, *marks) : 0;
-      std::vector<std::string> targets;
-      targetsOf(instruction, targets);
-      for (const std::string& target : targets) {
-        if (const auto found = labels.find(target); found != labels.end()) {
-          pending.push_back({.index = found->second, .state = next});
-        }
-      }
-      if (std::ranges::find(StopOps, op) == StopOps.end()) {
-        pending.push_back({.index = step.index + 1, .state = next});
-      }
-    }
+    const bool fights = reachesBattle(code, labels, start->second, marks);
     if (fights) {
       fighting.insert(*sectionId);
     }

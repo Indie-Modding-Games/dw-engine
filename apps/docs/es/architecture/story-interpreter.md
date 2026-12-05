@@ -270,7 +270,7 @@ pendientes de todas las secciones en espera pasan de **256**; el disco no pasa d
   [localizadores](#localizadores-del-bucle-y-del-cambio-de-mapa)).
 - Mientras la sección «congela» (`scriptPauseGame`, primera orden que la llama), el reloj del juego para, el jugador
   y el compañero no responden y la cámara se suelta. Es el mismo contrato que ya tiene `Field` para los cambios de
-  mapa (`Field::gameTimeRan`).
+  mapa (`FieldTiming::gameTimeRan`).
 
 ### Localizadores del bucle y del cambio de mapa
 

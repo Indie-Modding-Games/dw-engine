@@ -28,7 +28,7 @@ inline constexpr std::string_view MenuSoundMissing = "ui/ui_sounds gives no soun
 inline constexpr std::string_view UiCommandUnhandled =
     "game: no one handled the UI command {} = {}";
 
-// The app's Android activity over JNI (android/android_activity.cpp).
+// The app's Android activity over JNI (platform/android/AndroidActivity.cpp).
 inline constexpr std::string_view ActivityDoesNotAnswer = "the app's activity does not answer";
 inline constexpr std::string_view NoAndroidActivity =
     "there is no Android activity on this platform";

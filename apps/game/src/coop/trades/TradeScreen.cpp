@@ -1,6 +1,7 @@
 #include "TradeScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <InputState.hpp>
 #include <ScreenSettings.hpp>
 
 #include <cstddef>

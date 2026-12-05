@@ -72,7 +72,8 @@ const assets::MapNpc* recordOf(const FieldFeature& scene, std::int32_t npc) {
 }
 
 std::optional<glm::vec3> positionOf(const FieldFeature& scene, std::int32_t npc) {
-  return npc >= 0 ? scene.field().npcs().positionAt(static_cast<std::size_t>(npc)) : std::nullopt;
+  return npc >= 0 ? scene.field().npcs().roster().positionAt(static_cast<std::size_t>(npc))
+                  : std::nullopt;
 }
 
 auto npcSlots(const FieldFeature& scene) {
@@ -97,7 +98,8 @@ void walkForward(FighterFigure& figure, float step) {
 
 // Every NPC a battle takes off stays off until the map loads again (isOnMap 0).
 bool unload(FieldFeature& scene, std::int32_t npc) {
-  return npc >= 0 && scene.field().npcs().takeOffUntilReload(static_cast<std::size_t>(npc));
+  return npc >= 0 &&
+         scene.field().npcs().absences().takeOffUntilReload(static_cast<std::size_t>(npc));
 }
 
 } // namespace
@@ -149,9 +151,11 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
   const FieldFeature& scene = *s.desc.scene;
   const game::field::Field& field = scene.field();
   const game::battle::BattleRules& rules = s.desc.battle->rules();
-  const bool concave = std::ranges::contains(rules.joining.concaveMaps, field.mapId());
-  const assets::CollisionCell player = assets::collisionCellAt(field.player().position);
-  const assets::CollisionCell partner = assets::collisionCellAt(field.partner().position);
+  const bool concave = std::ranges::contains(rules.joining.concaveMaps, field.terrain().mapId());
+  const assets::CollisionCell player =
+      assets::collisionCellAt(field.actors().host().state().position);
+  const assets::CollisionCell partner =
+      assets::collisionCellAt(field.actors().partner().state().position);
   std::vector<std::int32_t> askedNpcs;
   std::vector<game::battle::DigimonType> asked;
   for (const std::int32_t npc : npcsOnScreen(s)) {
@@ -161,8 +165,8 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
       continue;
     }
     const assets::CollisionCell cell = assets::collisionCellAt(*position);
-    if (concave && (game::field::isCellLineBlocked(field.collision(), player, cell) ||
-                    game::field::isCellLineBlocked(field.collision(), partner, cell))) {
+    if (concave && (game::field::isCellLineBlocked(field.terrain().collision(), player, cell) ||
+                    game::field::isCellLineBlocked(field.terrain().collision(), partner, cell))) {
       continue;
     }
     askedNpcs.push_back(npc);
@@ -203,9 +207,9 @@ std::vector<std::int32_t> joiningNpcs(BattleScreenState& s, std::int32_t touched
 // The walk clip's own ground speed (its root motion moves the entity, animFlag 4); the battle's
 // walk when the clip carries none.
 float walkSpeed(const BattleScreenState& s, std::int32_t npc) {
-  if (const auto entity = npc >= 0
-                              ? s.desc.scene->field().npcs().entityAt(static_cast<std::size_t>(npc))
-                              : std::nullopt) {
+  if (const auto entity =
+          npc >= 0 ? s.desc.scene->field().npcs().roster().entityAt(static_cast<std::size_t>(npc))
+                   : std::nullopt) {
     if (const float speed =
             s.desc.scene->parts().actors.actorAnimation.clipGroundSpeed(*entity, WalkClip);
         speed > 0.0F) {

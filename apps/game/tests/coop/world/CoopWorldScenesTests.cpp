@@ -11,14 +11,14 @@ using namespace dwe::app::test::coop_world;
 TEST_CASE("shared battles see a player here only on this map and not between maps (#351)") {
   HostSession session;
   // The host: its authority puts the guest on the host's map.
-  const auto here = session.host.authority().playersOn(session.field.mapId());
+  const auto here = session.host.authority().playersOn(session.field.terrain().mapId());
   CHECK(coopPlayerHere(session.field, here, coop::GuestPlayerId));
   CHECK(coopPlayerHere(session.field, here, coop::HostPlayerId));
   CHECK_FALSE(coopPlayerHere(session.field, here, 2));
   // A list for another map, or a field on its way to one, has nobody here.
   CHECK_FALSE(coopPlayerHere(session.field, session.host.authority().playersOn("next"),
                              coop::GuestPlayerId));
-  session.field.startScriptedMapChange(
+  session.field.transition().startScriptedMapChange(
       {.map = "next", .exit = 0, .trigger = 0, .arrivalSection = std::nullopt}, true);
   CHECK_FALSE(coopPlayerHere(session.field, here, coop::GuestPlayerId));
 }
@@ -72,7 +72,7 @@ TEST_CASE(
     REQUIRE(held);
     CHECK_FALSE(guest.apply(field, held));
     CHECK_FALSE(guest.report(field, held, 30));
-    CHECK(field.mapId() == "wake");
+    CHECK(field.terrain().mapId() == "wake");
   }
 
   // Reborn and the script over: it follows the host, its offer no longer holds the battles.

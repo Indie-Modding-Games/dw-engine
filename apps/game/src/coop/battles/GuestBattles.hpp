@@ -1,8 +1,6 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <EventBus.hpp>
-#include <InputState.hpp>
 #include <Ui.hpp>
 
 #include <cstddef>
@@ -20,6 +18,14 @@
 #include "coop/battles/GuestBattleScene.hpp"
 #include "routes/CommandPort.hpp"
 #include "routes/RouteRun.hpp"
+
+namespace dwe::input {
+class InputState;
+} // namespace dwe::input
+
+namespace dwe::modules {
+class EventBus;
+} // namespace dwe::modules
 
 namespace dwe::app {
 

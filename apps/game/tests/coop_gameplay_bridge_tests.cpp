@@ -20,6 +20,15 @@ dwe::game::coop::Identity testIdentity() {
           .gameVersion = "test",
           .contentHash = "content"};
 }
+
+// The partner of `owner` among the presented world's entities.
+std::optional<PresentedCoopEntity> partnerOf(const PresentedCoopWorld& world,
+                                             dwe::game::coop::PlayerId owner) {
+  const auto found = std::ranges::find_if(world.entities, [&](const auto& entity) {
+    return entity.owner == owner && entity.role == dwe::game::coop::EntityRole::Partner;
+  });
+  return found == world.entities.end() ? std::nullopt : std::optional{*found};
+}
 } // namespace
 
 TEST_CASE("coop gameplay bridge routes guest movement into the host controller") {
@@ -175,22 +184,18 @@ TEST_CASE("each game sees the other player's partner following them, interpolate
   dwe::game::field::Field field{world, dwe::game::field::testing::originalRules()};
   field.enterMapAt(dwe::game::field::testing::roomMap("room"),
                    {.position = {-1500.0F, 0.0F, 0.0F}, .yaw = 0.0F});
-  REQUIRE(field.addPlayer(dwe::game::coop::GuestPlayerId,
-                          {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
-  REQUIRE(field.addPartner(dwe::game::coop::GuestPlayerId, "models/guest_partner", 120.0F));
-  const glm::vec3 startedAt = field.partner(dwe::game::coop::GuestPlayerId)->position;
-  REQUIRE(field.setInput(dwe::game::coop::GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true}));
+  REQUIRE(field.actors().guests().add(dwe::game::coop::GuestPlayerId,
+                                      {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
+  REQUIRE(field.actors().guests().addPartner(dwe::game::coop::GuestPlayerId, "models/guest_partner",
+                                             120.0F));
+  const glm::vec3 startedAt =
+      field.actors().guests().partner(dwe::game::coop::GuestPlayerId)->position;
+  REQUIRE(field.actors().guests().setInput(dwe::game::coop::GuestPlayerId,
+                                           {.stick = {1.0F, 0.0F}, .run = true}));
 
-  const auto partnerOf = [](const PresentedCoopWorld& world, dwe::game::coop::PlayerId owner) {
-    const auto found = std::ranges::find_if(world.entities, [&](const auto& entity) {
-      return entity.owner == owner && entity.role == EntityRole::Partner;
-    });
-    return found == world.entities.end() ? std::optional<PresentedCoopEntity>{}
-                                         : std::optional<PresentedCoopEntity>{*found};
-  };
   std::uint32_t worldTick = 0;
   const auto send = [&] {
-    auto snapshot = makeCoopSnapshot(field, field.mapId(), ++worldTick, 0);
+    auto snapshot = makeCoopSnapshot(field, field.terrain().mapId(), ++worldTick, 0);
     REQUIRE(snapshot);
     REQUIRE(host.sendHostSnapshot(*snapshot));
     network.advance(dwe::net::Millis{1});

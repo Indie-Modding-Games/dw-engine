@@ -16,7 +16,6 @@
 #include "chart_requirements.hpp"
 #include "core/ui/Messages.hpp"
 #include "play/RulesetSpecies.hpp"
-#include "play/session/PlayContext.hpp"
 
 namespace dwe::app {
 
@@ -76,12 +75,12 @@ game::battle::Stance startStanceOf(const std::optional<std::string>& saved) {
   return Stance::Aggressive;
 }
 
-const game::modes::GameMode* modeOf(const PlayContext& context,
+const game::modes::GameMode* modeOf(const game::modes::ModeCatalog* modes,
                                     const session::GameSession& session) {
-  if (context.modes == nullptr) {
+  if (modes == nullptr) {
     return nullptr;
   }
-  const game::modes::GameMode* mode = context.modes->find(session.mode());
+  const game::modes::GameMode* mode = modes->find(session.mode());
   if (mode == nullptr) {
     core::logWarning(messages::ModeNotMounted, session.mode());
   }

@@ -2,8 +2,8 @@
 
 #include <algorithm>
 
-#include "android/device_sensors.hpp"
 #include "battle/screen/BattleScreen.hpp"
+#include "platform/android/DeviceSensors.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

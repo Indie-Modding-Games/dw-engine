@@ -42,6 +42,7 @@
 #include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayQueries.hpp"
+#include "play/session/PlaySettings.hpp"
 #include "save/machine/SaveMachine.hpp"
 #include "save_indicator.hpp"
 #include "session_start.hpp"
@@ -64,7 +65,7 @@ PlayCore::PlayCore(const PlayContext& playContext, GameStart started,
                    std::unique_ptr<FieldFeature> field)
     : context(playContext), game(std::move(started)), scene(std::move(field)),
       species(*playContext.files, *game.session),
-      modeOptions(modeOf(playContext, *game.session), playContext.ui),
+      modeOptions(modeOf(playContext.modes, *game.session), playContext.ui),
       composition(*playContext.composition) {}
 
 PlayScenes::PlayScenes(PlayCore& core)

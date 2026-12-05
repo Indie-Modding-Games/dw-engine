@@ -47,7 +47,6 @@ public:
   [[nodiscard]] debug::DebugUi& debugUi() { return *debugUi_; }
   [[nodiscard]] render::Renderer& renderer() { return *renderer_; }
   [[nodiscard]] content::GameContent& content() { return *content_; }
-  [[nodiscard]] const assets::VirtualFileSystem& files() const { return content_->files(); }
   [[nodiscard]] localization::Catalog& texts() { return texts_->texts(); }
   [[nodiscard]] ui::UiRenderer& uiRenderer() { return *uiRenderer_; }
   [[nodiscard]] DisplayState& display() { return display_; }
@@ -58,8 +57,6 @@ public:
   void close();
 
 private:
-  StartStep openContent(Options& options, const UserConfig& config);
-
   std::optional<platform::Window> window_;
   DisplayState display_;
   std::unique_ptr<rhi::Device> device_;

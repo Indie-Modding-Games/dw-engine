@@ -6,9 +6,9 @@
 
 #include <cstdint>
 
-#include "../android/device_sensors.hpp"
 #include "../common.hpp"
 #include "core/ui/Messages.hpp"
+#include "platform/android/DeviceSensors.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

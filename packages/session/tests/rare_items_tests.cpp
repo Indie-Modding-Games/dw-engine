@@ -138,7 +138,7 @@ Field fieldOnHiddenContent(const TestPacks& packs) {
 
 std::size_t lyingCount(const FieldItemsAdapter& adapter) {
   return static_cast<std::size_t>(std::ranges::count_if(
-      adapter.items().ground(), [](const auto& item) { return item.has_value(); }));
+      adapter.items().ground().slots(), [](const auto& item) { return item.has_value(); }));
 }
 
 } // namespace
@@ -231,8 +231,8 @@ TEST_CASE("the field lays a rare item as the forest loads, only with the option 
   adapter.setRareItems(true);
   adapter.loadMap(Forest, ++load, 0.0F, random);
   REQUIRE(lyingCount(adapter) == 1);
-  CHECK(adapter.items().ground()[0]->item == *moon);
-  CHECK(adapter.items().ground()[0]->cell == ForestSpots[0]);
+  CHECK(adapter.items().ground().slots()[0]->item == *moon);
+  CHECK(adapter.items().ground().slots()[0]->cell == ForestSpots[0]);
   CHECK(adapter.spawnItem(Forest, 0, ForestSpots[0], 0.0F));
   CHECK(lyingCount(adapter) == 1);
   // The same load again changes nothing; another map has no spots.

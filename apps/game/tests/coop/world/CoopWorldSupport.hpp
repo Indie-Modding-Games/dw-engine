@@ -59,7 +59,7 @@ struct JoinedHost {
   JoinedHost() {
     field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
     REQUIRE(host.join("Guest", "gabumon", Millis{0}) == coop::GuestPlayerId);
-    REQUIRE(field.addPlayer(coop::GuestPlayerId, at(500.0F, 0.0F)));
+    REQUIRE(field.actors().guests().add(coop::GuestPlayerId, at(500.0F, 0.0F)));
   }
 };
 
@@ -82,7 +82,7 @@ struct HostSession : JoinedHost {
   // A second guest, at (-500, 0), as the host's next tick places it.
   std::vector<CoopOutgoing> seatSecond(coop::PlayerId second) {
     REQUIRE(host.join("Other", "patamon", Millis{0}) == second);
-    REQUIRE(field.addPlayer(second, at(-500.0F, 0.0F)));
+    REQUIRE(field.actors().guests().add(second, at(-500.0F, 0.0F)));
     return host.tick(field, serial, std::nullopt, Millis{10});
   }
 

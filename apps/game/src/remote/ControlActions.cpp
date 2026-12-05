@@ -97,7 +97,7 @@ core::Result<ControlReload> ControlActions::reloadMap(std::optional<std::int32_t
   if (auto reloaded = (*play)->reloadMap(exit); !reloaded) {
     return std::unexpected{reloaded.error()};
   }
-  return ControlReload{.map = (*play)->scene().field().mapId(), .exit = exit};
+  return ControlReload{.map = (*play)->scene().field().terrain().mapId(), .exit = exit};
 }
 
 core::Result<std::string> ControlActions::storyState() const {
@@ -134,7 +134,7 @@ core::Result<ControlPreviewCleared> ControlActions::previewClear() {
   if (!cleared) {
     return std::unexpected{cleared.error()};
   }
-  return ControlPreviewCleared{.map = play->scene().field().mapId(), .cleared = *cleared};
+  return ControlPreviewCleared{.map = play->scene().field().terrain().mapId(), .cleared = *cleared};
 }
 
 ControlLogTail ControlActions::logTail(std::optional<std::uint64_t> since) const {

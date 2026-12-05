@@ -189,7 +189,7 @@ ControlLive PlayControls::live() const {
   ControlLive live;
   const game::field::Field& field = parts_.core.scene->field();
   live.mode = parts_.scenes.battleScreen.battle() != nullptr ? "battle" : "field";
-  live.map = field.mapId();
+  live.map = field.terrain().mapId();
   live.busy = playing::storyBusy(parts_);
   if (const auto& preview = parts_.core.scene->parts().maps.mapPreviewer.preview()) {
     live.preview = preview->map;
@@ -197,11 +197,12 @@ ControlLive PlayControls::live() const {
   const auto poseOf = [](glm::vec3 position, float yaw) {
     return ControlPose{.x = position.x, .y = position.y, .z = position.z, .yaw = yaw};
   };
-  live.player = poseOf(field.player().position, field.player().yaw);
-  live.partner = poseOf(field.partner().position, field.partner().yaw);
+  live.player = poseOf(field.actors().host().state().position, field.actors().host().state().yaw);
+  live.partner =
+      poseOf(field.actors().partner().state().position, field.actors().partner().state().yaw);
   const entt::registry& registry = parts_.core.scene->queries().world().registry();
-  live.npcs.reserve(field.npcs().bodies().size());
-  for (const game::field::NpcBody& body : field.npcs().bodies()) {
+  live.npcs.reserve(field.npcs().roster().bodies().size());
+  for (const game::field::NpcBody& body : field.npcs().roster().bodies()) {
     const auto& transform = registry.get<scene::Transform>(body.entity);
     live.npcs.push_back({.id = body.scriptId, .pose = poseOf(transform.position, transform.yaw)});
   }
@@ -234,7 +235,7 @@ core::Result<void> PlayControls::reloadMap(std::optional<std::int32_t> exit) {
 
 StoryStateView PlayControls::storyStateView() const {
   StoryStateView view;
-  view.map = parts_.core.scene->field().mapId();
+  view.map = parts_.core.scene->field().terrain().mapId();
   if (session::StoryAdapter* story = parts_.core.game.systems.story) {
     view.state = story->state();
     view.busy = story->scriptRunning();
@@ -277,13 +278,15 @@ TraceFrame PlayControls::traceFrame(std::uint64_t tick, const input::InputState&
     }
   }
   const game::field::Field& field = parts_.core.scene->field();
-  frame.map = field.mapId();
-  frame.player =
-      TraceCharacter{.position = field.player().position, .yaw = field.player().yaw, .id = {}};
-  frame.partner =
-      TraceCharacter{.position = field.partner().position, .yaw = field.partner().yaw, .id = {}};
+  frame.map = field.terrain().mapId();
+  frame.player = TraceCharacter{.position = field.actors().host().state().position,
+                                .yaw = field.actors().host().state().yaw,
+                                .id = {}};
+  frame.partner = TraceCharacter{.position = field.actors().partner().state().position,
+                                 .yaw = field.actors().partner().state().yaw,
+                                 .id = {}};
   const entt::registry& registry = parts_.core.scene->queries().world().registry();
-  for (const game::field::NpcBody& body : field.npcs().bodies()) {
+  for (const game::field::NpcBody& body : field.npcs().roster().bodies()) {
     const auto& transform = registry.get<scene::Transform>(body.entity);
     frame.npcs.push_back(
         {.position = transform.position, .yaw = transform.yaw, .id = body.scriptId});

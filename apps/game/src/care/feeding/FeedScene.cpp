@@ -64,8 +64,8 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
   meal_.accepted = outcome == UseOutcome::Accepted;
   meal_.relieves = meal_.accepted && offered->relievesToilet;
   game::field::Field& field = deps_.scene->field();
-  field.holdForCare(true);
-  field.walkPartnerToRange(feed->rangeOf(deps_.session->partnerView().species));
+  field.stage().holds().holdForCare(true);
+  field.actors().care().walkToRange(feed->rangeOf(deps_.session->partnerView().species));
   meal_.step = Step::Walk;
   core::logDebug("[port:feed] startFeedingItem (game_menu.c:2228): partner state 5, {}",
                  meal_.accepted ? "it takes it" : "it refuses it");
@@ -137,7 +137,7 @@ void FeedScene::finish() {
   deps_.scene->parts().overlays.itemSprites.setHeldItem(std::nullopt);
   deps_.scene->parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
   deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-  deps_.scene->field().holdForCare(false);
+  deps_.scene->field().stage().holds().holdForCare(false);
   meal_.step = Step::None;
   meal_.item.reset();
   meal_.relieves = false;
@@ -155,7 +155,7 @@ bool FeedScene::tick(float seconds) {
   const session::FeedRules& feed = *meal_.feed;
   switch (meal_.step) {
   case Step::Walk:
-    if (!deps_.scene->field().partnerWalking()) {
+    if (!deps_.scene->field().actors().care().walking()) {
       offer();
     }
     return false;

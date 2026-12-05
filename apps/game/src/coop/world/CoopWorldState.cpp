@@ -22,7 +22,7 @@ std::vector<coop::GroundEntry> groundEntries(const CoopWorldView& view) {
   if (view.items == nullptr || view.itemTable == nullptr) {
     return entries;
   }
-  const auto ground = view.items->ground();
+  const auto ground = view.items->ground().slots();
   for (std::size_t slot = 0; slot < ground.size() && entries.size() < coop::MaxGroundEntries;
        ++slot) {
     const auto& item = ground[slot];
@@ -272,10 +272,11 @@ void applyStorySync(game::story::StoryState& state, CoopStoryBaseline& baseline,
 std::size_t followChestTriggers(game::field::FieldItems& items,
                                 const game::story::StoryState& state) {
   std::size_t changed = 0;
-  const auto chests = items.chests();
+  const auto chests = items.chests().slots();
   for (std::size_t slot = 0; slot < chests.size(); ++slot) {
     if (chests[slot] && !chests[slot]->taken &&
-        state.trigger(chests[slot]->trigger).value_or(false) && items.takenElsewhere(slot)) {
+        state.trigger(chests[slot]->trigger).value_or(false) &&
+        items.chests().takenElsewhere(slot)) {
       core::logDebug("coop: chest {} taken by another player (trigger {})", slot,
                      chests[slot]->trigger);
       ++changed;
@@ -367,7 +368,7 @@ void CoopGroundMirror::show(CoopWorldView& view, bool own) {
                                                               static_cast<float>(entry.z)}};
     shown[entry.slot] = entry.id;
   }
-  const auto now = view.items->ground();
+  const auto now = view.items->ground().slots();
   if (ground.size() < now.size()) {
     ground.resize(now.size());
   }
@@ -379,7 +380,7 @@ void CoopGroundMirror::show(CoopWorldView& view, bool own) {
                (!a || (a->item == b->item && a->cell == b->cell && a->position == b->position));
       });
   if (!same) {
-    view.items->replaceGround(ground);
+    view.items->ground().replace(ground);
   }
   shown_ = std::move(shown);
   shownSerial_ = view.mapSerial;

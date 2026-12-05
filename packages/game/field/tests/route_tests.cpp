@@ -55,7 +55,8 @@ struct Content {
 };
 
 float partnerDistance(const Field& field) {
-  const glm::vec3 delta = field.partner().position - field.player().position;
+  const glm::vec3 delta =
+      field.actors().partner().state().position - field.actors().host().state().position;
   return std::hypot(delta.x, delta.z);
 }
 
@@ -65,7 +66,7 @@ bool isWarpValue(std::int32_t value) {
 
 // A path to the nearest cell with trigger `value` that does not cross other warps.
 std::vector<glm::vec3> pathToTrigger(const Field& field, std::uint8_t value) {
-  const dwe::assets::MapCollision& collision = field.collision();
+  const dwe::assets::MapCollision& collision = field.terrain().collision();
   std::vector<CollisionCell> goals;
   for (std::int32_t row = 0; row < dwe::assets::MapCollision::Size; ++row) {
     for (std::int32_t column = 0; column < dwe::assets::MapCollision::Size; ++column) {
@@ -75,7 +76,7 @@ std::vector<glm::vec3> pathToTrigger(const Field& field, std::uint8_t value) {
     }
   }
   return dwe::game::field::findPath(
-      collision, field.player().position, goals, field.rules().player.radius,
+      collision, field.actors().host().state().position, goals, field.rules().player.radius,
       [&](CollisionCell cell) { return !isWarpValue(collision.trigger(cell).value_or(0)); });
 }
 
@@ -83,15 +84,15 @@ std::vector<glm::vec3> pathToTrigger(const Field& field, std::uint8_t value) {
 std::optional<MapChange> walkToTrigger(Field& field, std::uint8_t value, Drive drive) {
   std::vector<glm::vec3> path = pathToTrigger(field, value);
   if (path.empty()) {
-    FAIL("no path to trigger ", int{value}, " in ", field.mapId());
+    FAIL("no path to trigger ", int{value}, " in ", field.terrain().mapId());
     return std::nullopt;
   }
   // The fade in after entering a map holds the player until its last frame, and a click made while
   // held is dropped: the leg starts once he moves freely, as a player's would.
-  field.setInput({});
-  for (int tick = 0; !field.playerFree(); ++tick) {
+  field.actors().host().setInput({});
+  for (int tick = 0; !field.actors().timing().playerFree(); ++tick) {
     if (tick == MaxTicksPerLeg) {
-      FAIL("the player is never let go in ", field.mapId());
+      FAIL("the player is never let go in ", field.terrain().mapId());
       return std::nullopt;
     }
     field.tick(Tick);
@@ -102,47 +103,47 @@ std::optional<MapChange> walkToTrigger(Field& field, std::uint8_t value, Drive d
   const auto& rules = field.rules();
   const float waypointReach = rules.player.runSpeed * rules.transition.frameSeconds;
   if (drive == Drive::Click) {
-    field.setInput({.run = true, .moveTarget = path.back()});
-    field.setInput({.run = true});
-    CHECK(field.hasMoveTarget());
+    field.actors().host().setInput({.run = true, .moveTarget = path.back()});
+    field.actors().host().setInput({.run = true});
+    CHECK(field.actors().host().hasMoveTarget());
   }
   float warpPartnerDistance = 0.0F;
   for (int tick = 0; tick < MaxTicksPerLeg; ++tick) {
     if (drive == Drive::Stick) {
       // As a gamepad would: point the stick, relative to the camera, at the next waypoint of the
       // path.
-      const glm::vec3 position = field.player().position;
+      const glm::vec3 position = field.actors().host().state().position;
       while (path.size() > 1 && glm::distance(position, path.front()) <= waypointReach) {
         path.erase(path.begin());
       }
       const glm::vec3 aim = path.front() - position;
-      const glm::vec3 forward = field.cameraForward();
+      const glm::vec3 forward = field.stage().camera().forward();
       const glm::vec3 right{-forward.z, 0.0F, forward.x};
       const glm::vec2 direction = glm::normalize(glm::vec2{aim.x, aim.z});
       const glm::vec2 stick{glm::dot(direction, glm::vec2{right.x, right.z}),
                             glm::dot(direction, glm::vec2{forward.x, forward.z})};
-      field.setInput({.stick = stick, .run = true});
+      field.actors().host().setInput({.stick = stick, .run = true});
     }
-    const bool wasLeaving = field.mapChangePending();
+    const bool wasLeaving = field.transition().mapChangePending();
     field.tick(Tick);
-    if (!wasLeaving && field.mapChangePending()) {
+    if (!wasLeaving && field.transition().mapChangePending()) {
       // The partner kept up: it is within running distance of the player when the warp fires (then
       // the player walks on alone while the screen fades out).
       warpPartnerDistance = partnerDistance(field);
     }
-    if (auto change = field.takeMapChange()) {
-      MESSAGE(field.mapId(), ": trigger ", change->trigger, " after ", tick + 1,
-              " ticks; partner at ", warpPartnerDistance, " (teleports ", field.partnerTeleports(),
-              ")");
+    if (auto change = field.transition().takeMapChange()) {
+      MESSAGE(field.terrain().mapId(), ": trigger ", change->trigger, " after ", tick + 1,
+              " ticks; partner at ", warpPartnerDistance, " (teleports ",
+              field.actors().partner().placement().teleports(), ")");
       const auto& partner = field.rules().partner;
       CHECK(warpPartnerDistance < 2.0F * partner.runDistance * partner.mover.radius);
-      CHECK(field.partnerTeleports() == 0);
+      CHECK(field.actors().partner().placement().teleports() == 0);
       return change;
     }
   }
-  const glm::vec3 position = field.player().position;
-  FAIL("the player never reached trigger ", int{value}, " in ", field.mapId(), "; it is at (",
-       position.x, ", ", position.z, ")");
+  const glm::vec3 position = field.actors().host().state().position;
+  FAIL("the player never reached trigger ", int{value}, " in ", field.terrain().mapId(),
+       "; it is at (", position.x, ", ", position.z, ")");
   return std::nullopt;
 }
 
@@ -162,12 +163,26 @@ bool enter(Field& field, const std::optional<MapDocument>& map, std::int32_t exi
     return false;
   }
   const dwe::assets::SpawnPoint spawn = dwe::assets::warpSpawn(*map->warp(exit));
-  CHECK(field.mapId() == map->id);
-  CHECK(glm::distance(field.player().position, spawn.position) < 1e-3F);
-  CHECK(field.player().yaw == doctest::Approx(spawn.yaw));
+  CHECK(field.terrain().mapId() == map->id);
+  CHECK(glm::distance(field.actors().host().state().position, spawn.position) < 1e-3F);
+  CHECK(field.actors().host().state().yaw == doctest::Approx(spawn.yaw));
   // The partner came along and appears next to the player.
   CHECK(partnerDistance(field) <= field.rules().partner.spawnDistance + 1.0F);
   return true;
+}
+
+// Back in File City, in front of the house: the player can walk away and the partner follows.
+void checkWalksAwayWithPartner(Field& field, const dwe::game::field::FieldRules& rules) {
+  field.actors().host().setInput({.stick = {0.0F, -1.0F}, .run = false});
+  for (int i = 0; i < 60; ++i) {
+    field.tick(Tick);
+  }
+  field.actors().host().setInput({});
+  for (int i = 0; i < 180; ++i) {
+    field.tick(Tick);
+  }
+  CHECK_FALSE(field.transition().mapChangePending());
+  CHECK(partnerDistance(field) < rules.partner.runDistance * rules.partner.mover.radius);
 }
 
 void runRoute(const dwe::assets::VirtualFileSystem& vfs, Drive drive) {
@@ -212,7 +227,7 @@ void runRoute(const dwe::assets::VirtualFileSystem& vfs, Drive drive) {
     return;
   }
 
-  std::vector<std::string> visited{field.mapId()};
+  std::vector<std::string> visited{field.terrain().mapId()};
   // File City -> Jijimon's house: twna01's trigger 112 is its exit 2, which leads to room08's exit
   // 0.
   auto change = walkToTrigger(field, 112, drive);
@@ -224,7 +239,7 @@ void runRoute(const dwe::assets::VirtualFileSystem& vfs, Drive drive) {
   if (!enter(field, loadMap(vfs, change->map), change->exit)) {
     return;
   }
-  visited.push_back(field.mapId());
+  visited.push_back(field.terrain().mapId());
 
   // And back: room08 has no warps; its door (trigger 51) is a warp of its script to twna01's exit
   // 2, taken while trigger 203 is clear, as it is in a new game.
@@ -237,20 +252,10 @@ void runRoute(const dwe::assets::VirtualFileSystem& vfs, Drive drive) {
   if (!enter(field, townMap, change->exit)) {
     return;
   }
-  visited.push_back(field.mapId());
+  visited.push_back(field.terrain().mapId());
   CHECK(visited == std::vector<std::string>{"twna01", "room08", "twna01"});
 
-  // Back in File City, in front of the house: the player can walk away and the partner follows.
-  field.setInput({.stick = {0.0F, -1.0F}, .run = false});
-  for (int i = 0; i < 60; ++i) {
-    field.tick(Tick);
-  }
-  field.setInput({});
-  for (int i = 0; i < 180; ++i) {
-    field.tick(Tick);
-  }
-  CHECK_FALSE(field.mapChangePending());
-  CHECK(partnerDistance(field) < rules->partner.runDistance * rules->partner.mover.radius);
+  checkWalksAwayWithPartner(field, *rules);
 }
 
 } // namespace

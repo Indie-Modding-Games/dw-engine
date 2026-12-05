@@ -33,7 +33,7 @@ std::optional<glm::vec2> MouseSteering::steer(const FieldFeature& scene, glm::ve
     return std::nullopt;
   }
   const game::field::Field& field = scene.field();
-  glm::vec3 toPointer = *ground - field.player().position;
+  glm::vec3 toPointer = *ground - field.actors().host().state().position;
   // At the edge of the window the player walks off that edge, even past the pointer: exits are
   // often there, under ground that the camera never shows.
   const float band = EdgeBand * std::min(windowSize.x, windowSize.y);
@@ -47,7 +47,7 @@ std::optional<glm::vec2> MouseSteering::steer(const FieldFeature& scene, glm::ve
   if (length < DeadRadius) {
     return glm::vec2{0.0F};
   }
-  const glm::vec3 forward = field.cameraForward();
+  const glm::vec3 forward = field.stage().camera().forward();
   const glm::vec2 direction{toPointer.x / length, toPointer.z / length};
   return glm::vec2{glm::dot(direction, glm::vec2{-forward.z, forward.x}),
                    glm::dot(direction, glm::vec2{forward.x, forward.z})};

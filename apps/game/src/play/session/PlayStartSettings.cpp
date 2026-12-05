@@ -70,9 +70,9 @@ void applyStartSettings(PlayParts& parts) {
                               : startChibiMode(context.userSettings->graphics.chibiStyle);
   parts.core.scene->parts().actors.actorPoses.setChibiMode(chibi);
   parts.core.context.ui->setSetting(ChibiStyleSetting, std::string{chibiModeName(chibi)});
-  // Smooth motion (game::field::Field::setSmoothMotion), the engine's, on unless turned off.
+  // Smooth motion (game::field::FieldTiming::smoothMotion), the engine's, on unless turned off.
   const bool smooth = context.userSettings->graphics.smoothMotion.value_or(true);
-  parts.core.scene->field().setSmoothMotion(smooth);
+  parts.core.scene->field().actors().timing().smoothMotion() = smooth;
   parts.core.context.ui->setSetting(SmoothMotionSetting, smooth);
   // HD scenery (hd_scenery_setting.hpp), the engine's, on unless turned off.
   parts.core.scene->parts().look.graphics.setHdScenery(startHdScenery(*context.userSettings));

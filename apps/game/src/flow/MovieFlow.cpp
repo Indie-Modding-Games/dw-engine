@@ -62,7 +62,7 @@ bool MovieFlow::play(MovieMoment moment) {
   // playMovie, initializeMusic): a game playing under the movie holds its music until finish.
   core::logDebug("[port:movie] playMovie (main.c:{}): movie {} '{}'", movieCallSite(moment),
                  static_cast<int>(moment), deps_.player.rules().of(moment).file);
-  movies->setFillWindow(
+  movies->picture().setFillWindow(
       deps_.settings.graphics.widescreenPictures.value_or(WidescreenPicturesDefault));
   if (!movies->play(deps_.files, deps_.player.rules().of(moment))) {
     return false;

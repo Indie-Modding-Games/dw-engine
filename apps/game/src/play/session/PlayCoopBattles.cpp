@@ -51,7 +51,8 @@ bool PlayCoopBattles::coopBattleBlocked() const {
   // A partner on a gym course is busy too: it trains on until its session ends (#365).
   return parts_.scenes.battleScreen.active() || playing::screenStops(parts_) ||
          playing::storyBusy(parts_) || parts_.menus.gymScreen.active() ||
-         parts_.story.sleepScreen.active() || parts_.core.scene->field().mapChangePending();
+         parts_.story.sleepScreen.active() ||
+         parts_.core.scene->field().transition().mapChangePending();
 }
 
 core::Result<void> PlayCoopBattles::startVisitorBattle(game::field::PlayerId owner,
@@ -144,14 +145,16 @@ void PlayCoopBattles::useCoopBattleSounds(std::span<const std::string> enemies,
 core::Result<void> PlayCoopBattles::startDuelBattle(std::optional<DuelFighter> visitor,
                                                     DuelFighter rival) {
   const game::field::Field& field = parts_.core.scene->field();
-  const auto body = visitor ? field.player(visitor->owner) : std::optional{field.player()};
-  const auto partner = visitor ? field.partner(visitor->owner) : std::optional{field.partner()};
-  const auto rivalPartner = field.partner(rival.owner);
+  const auto body = visitor ? field.actors().guests().player(visitor->owner)
+                            : std::optional{field.actors().host().state()};
+  const auto partner = visitor ? field.actors().guests().partner(visitor->owner)
+                               : std::optional{field.actors().partner().state()};
+  const auto rivalPartner = field.actors().guests().partner(rival.owner);
   if (!body || !partner || !rivalPartner) {
     return core::fail("a duelist or its partner is not in this field");
   }
   session::BattleRequest request;
-  request.map = field.mapId();
+  request.map = field.terrain().mapId();
   request.tamer = battlePointOf(body->position);
   request.partner = battlePointOf(partner->position);
   request.kind = game::battle::BattleKind::Versus;

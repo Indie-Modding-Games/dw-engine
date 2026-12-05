@@ -59,7 +59,7 @@ std::optional<std::int32_t> numberAfter(std::string_view tag, std::string_view p
 const assets::MapNpc* storyCharacterOf(const FieldFeature& scene, std::int64_t script) {
   if (std::in_range<std::int32_t>(script)) {
     if (const assets::MapNpc* spawned =
-            scene.field().npcs().recordOf(static_cast<std::int32_t>(script))) {
+            scene.field().npcs().roster().recordOf(static_cast<std::int32_t>(script))) {
       return spawned;
     }
   }

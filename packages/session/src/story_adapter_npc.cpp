@@ -85,7 +85,7 @@ void StoryAdapter::runNpcContacts(std::span<const game::field::NpcContact> conta
 bool StoryAdapter::endEventOfGoneNpc() {
   const game::field::FieldNpcs* field = npcs_ != nullptr ? npcs_->field() : nullptr;
   if (field == nullptr || !scriptRunning() || !eventNpc_ || !talkedNpc_ ||
-      field->slotOf(*talkedNpc_)) {
+      field->roster().slotOf(*talkedNpc_)) {
     return false;
   }
   core::logInfo("story: NPC {} left the map during its event; the event ends", *eventNpc_);
@@ -99,7 +99,7 @@ std::optional<std::int64_t> StoryAdapter::talkedEntity() const {
   if (field == nullptr || !talkedNpc_) {
     return std::nullopt;
   }
-  const std::optional<std::size_t> slot = field->slotOf(*talkedNpc_);
+  const std::optional<std::size_t> slot = field->roster().slotOf(*talkedNpc_);
   if (!slot) {
     return std::nullopt;
   }
@@ -111,7 +111,7 @@ std::optional<std::int64_t> StoryAdapter::npcEntity(std::int32_t scriptId) const
   if (field == nullptr) {
     return std::nullopt;
   }
-  const std::optional<std::size_t> instance = field->instanceOf(scriptId);
+  const std::optional<std::size_t> instance = field->roster().instanceOf(scriptId);
   return instance ? std::optional{static_cast<std::int64_t>(*instance)} : std::nullopt;
 }
 

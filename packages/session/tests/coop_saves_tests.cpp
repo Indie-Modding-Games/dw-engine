@@ -55,14 +55,16 @@ public:
   // The guest joins: its body beside the host and its partner behind it, as the app adds them
   // (FieldScene::addCoopGuest).
   void addGuest() {
-    REQUIRE(field_.addPlayer(GuestPlayerId, {.position = {600.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
-    REQUIRE(field_.addPartner(GuestPlayerId, std::string{GuestPartnerModel}, 120.0F));
+    REQUIRE(field_.actors().guests().add(GuestPlayerId,
+                                         {.position = {600.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
+    REQUIRE(
+        field_.actors().guests().addPartner(GuestPlayerId, std::string{GuestPartnerModel}, 120.0F));
   }
 
   // The game loop's ticks; the guest, if any, runs about meanwhile.
   void run() {
     for (std::int32_t step = 0; step < Ticks; ++step) {
-      (void)field_.setInput(GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true});
+      (void)field_.actors().guests().setInput(GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true});
       field_.tick(static_cast<float>(Tick));
       session_->tick(Tick);
     }
@@ -99,8 +101,8 @@ TEST_CASE("a host's save made with a co-op guest in the field is its single-play
   alone.run();
   hosting.run();
   // The guest did run about, so the save had something to leave out.
-  REQUIRE(hosting.field().player(GuestPlayerId).has_value());
-  CHECK(hosting.field().player(GuestPlayerId)->position.x > 600.0F);
+  REQUIRE(hosting.field().actors().guests().player(GuestPlayerId).has_value());
+  CHECK(hosting.field().actors().guests().player(GuestPlayerId)->position.x > 600.0F);
 
   const std::string single = alone.saved();
   const std::string coop = hosting.saved();
@@ -113,7 +115,7 @@ TEST_CASE("a save the host wrote in co-op loads in a single-player game at the h
   HostGame hosting{packs};
   hosting.addGuest();
   hosting.run();
-  const dwe::game::field::CharacterState host = hosting.field().player();
+  const dwe::game::field::CharacterState host = hosting.field().actors().host().state();
   (void)hosting.saved();
 
   // The same save, played alone afterwards: no field of the guest's, the host where it stood.

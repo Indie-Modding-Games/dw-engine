@@ -48,7 +48,7 @@ core::Result<void> GymScreen::startChosen() {
   if (!choice) {
     return std::unexpected{choice.error()};
   }
-  const std::string& map = desc_.scene->field().mapId();
+  const std::string& map = desc_.scene->field().terrain().mapId();
   const CourseRules* course = rules->courseOfChoice(map, *choice);
   if (course == nullptr) {
     return core::fail(std::vformat(GymChoiceUnknown, std::make_format_args(*choice, map)));
@@ -67,8 +67,9 @@ void GymScreen::continueBatch(GymBatchMoment moment) {
     return;
   }
   const game::field::Field& field = desc_.scene->field();
-  moment.map = field.mapId();
-  moment.player = {field.player().position.x, field.player().position.z};
+  moment.map = field.terrain().mapId();
+  moment.player = {field.actors().host().state().position.x,
+                   field.actors().host().state().position.z};
   moment.fieldIdle = moment.fieldIdle && boxes_.closed();
   const int left = batch_.left();
   const bool waited = batch_.waitingForCare();

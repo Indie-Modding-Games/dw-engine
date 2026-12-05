@@ -97,6 +97,49 @@ asPartner(const Content& content, std::string_view species, assets::ModelData& m
   return fallbacks;
 }
 
+// Every clip a partner plays (the book's and its techniques') is there, moves and ends.
+void checkPlayedClips(const Content& content, const assets::DigimonRow& row,
+                      const assets::ModelData& own, const assets::ModelData& model) {
+  std::vector<std::uint32_t> wanted = content.book.clips;
+  for (std::size_t slot = 0; slot < row.moves.size(); ++slot) {
+    if (row.moves.at(slot)) {
+      wanted.push_back(content.book.firstTechnique + static_cast<std::uint32_t>(slot));
+    }
+  }
+  const assets::AnimationClip* idle = own.findClip(IdleClip);
+  REQUIRE(idle != nullptr);
+  for (const std::uint32_t clip : wanted) {
+    CAPTURE(clip);
+    const assets::AnimationClip* played = model.findClip(clip);
+    REQUIRE(played != nullptr);
+    CHECK(played->duration > 0.0F);
+    CHECK(assets::clipMoves(*played));
+    // A technique clip that repeats never ends: the battle would wait on it.
+    if (clip >= content.book.firstTechnique) {
+      CHECK_FALSE(played->repeat.has_value());
+    }
+    if (clip != IdleClip) {
+      CHECK(played->name != std::format("{} as {}", idle->name, clip));
+    }
+  }
+}
+
+// Its own clips that move stay as the disc has them.
+void checkOwnClipsKept(const Content& content, std::string_view id, const assets::ModelData& own,
+                       const assets::ModelData& model) {
+  for (const assets::AnimationClip& clip : own.clips) {
+    CAPTURE(clip.name);
+    const assets::AnimationClip* kept = clip.id ? model.findClip(*clip.id) : nullptr;
+    if (const assets::PartnerClipRecipe* recipe = content.book.find(id);
+        (recipe != nullptr && !recipe->keepAll) || !assets::clipMoves(clip)) {
+      continue;
+    }
+    REQUIRE(kept != nullptr);
+    CHECK(kept->name == clip.name);
+    CHECK(kept->channels.size() == clip.channels.size());
+  }
+}
+
 } // namespace
 
 // Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Every
@@ -138,40 +181,8 @@ TEST_CASE("the user's disc, extracted: every new partner species plays every par
       const auto filled = asPartner(*content, id, *model, patch.clips);
       CHECK_MESSAGE(filled.empty(), "clips left to the walk or idle: ", filled.size());
 
-      std::vector<std::uint32_t> wanted = content->book.clips;
-      for (std::size_t slot = 0; slot < row->moves.size(); ++slot) {
-        if (row->moves.at(slot)) {
-          wanted.push_back(content->book.firstTechnique + static_cast<std::uint32_t>(slot));
-        }
-      }
-      const assets::AnimationClip* idle = own.findClip(IdleClip);
-      REQUIRE(idle != nullptr);
-      for (const std::uint32_t clip : wanted) {
-        CAPTURE(clip);
-        const assets::AnimationClip* played = model->findClip(clip);
-        REQUIRE(played != nullptr);
-        CHECK(played->duration > 0.0F);
-        CHECK(assets::clipMoves(*played));
-        // A technique clip that repeats never ends: the battle would wait on it.
-        if (clip >= content->book.firstTechnique) {
-          CHECK_FALSE(played->repeat.has_value());
-        }
-        if (clip != IdleClip) {
-          CHECK(played->name != std::format("{} as {}", idle->name, clip));
-        }
-      }
-      // Its own clips that move stay as the disc has them.
-      for (const assets::AnimationClip& clip : own.clips) {
-        CAPTURE(clip.name);
-        const assets::AnimationClip* kept = clip.id ? model->findClip(*clip.id) : nullptr;
-        if (const assets::PartnerClipRecipe* recipe = content->book.find(id);
-            (recipe != nullptr && !recipe->keepAll) || !assets::clipMoves(clip)) {
-          continue;
-        }
-        REQUIRE(kept != nullptr);
-        CHECK(kept->name == clip.name);
-        CHECK(kept->channels.size() == clip.channels.size());
-      }
+      checkPlayedClips(*content, *row, own, *model);
+      checkOwnClipsKept(*content, id, own, *model);
     }
   }
   CHECK(checked.size() == 60);

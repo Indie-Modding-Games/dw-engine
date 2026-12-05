@@ -33,7 +33,8 @@ FieldActor* FieldCast::fighterActor(std::optional<std::int32_t> npc) const {
     return staged->second.get();
   }
   const std::optional<scene::Entity> entity =
-      *npc >= 0 ? core.field->npcs().entityAt(static_cast<std::size_t>(*npc)) : std::nullopt;
+      *npc >= 0 ? core.field->npcs().roster().entityAt(static_cast<std::size_t>(*npc))
+                : std::nullopt;
   if (!entity) {
     return nullptr;
   }

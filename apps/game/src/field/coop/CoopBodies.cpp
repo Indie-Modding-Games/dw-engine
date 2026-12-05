@@ -42,7 +42,7 @@ core::Result<void> CoopBodies::addCoopGuest(game::field::PlayerId id,
   }
   CoopBody& body = cast_.coopBodies[id];
   body.fieldBody = true;
-  if (!core_.field->player(id)) {
+  if (!core_.field->actors().guests().player(id)) {
     if (auto added = addCoopGuestPlayer(id, body); !added) {
       cast_.coopBodies.erase(id);
       return added;
@@ -56,18 +56,18 @@ core::Result<void> CoopBodies::addCoopGuest(game::field::PlayerId id,
       speciesModelsState_.speciesScale ? speciesModelsState_.speciesScale(drawn) : 1.0F;
   const float radius =
       speciesModelsState_.speciesRadius ? speciesModelsState_.speciesRadius(drawn) * scale : 0.0F;
-  auto added = core_.field->addPartner(id, speciesModelOf(drawn), radius);
+  auto added = core_.field->actors().guests().addPartner(id, speciesModelOf(drawn), radius);
   if (!added)
     return added;
-  const auto entity = core_.field->partnerEntity(id);
+  const auto entity = core_.field->actors().guests().partnerEntity(id);
   if (!entity)
     return core::fail("cooperative guest partner has no field entity");
   if (auto loaded = loadCoopPartner(partner, *entity, partnerSpecies); !loaded)
     return loaded;
   partner.shown = true;
   // It walks by its clips' root motion, as the host's partner does.
-  return core_.field->addPartner(id, speciesModelOf(drawn), radius,
-                                 battleClipsOf(*partner.actor->model));
+  return core_.field->actors().guests().addPartner(id, speciesModelOf(drawn), radius,
+                                                   battleClipsOf(*partner.actor->model));
 }
 
 void CoopBodies::removeCoopPlayer(game::field::PlayerId id) {
@@ -87,7 +87,7 @@ void CoopBodies::removeCoopPlayer(game::field::PlayerId id) {
     }
   }
   if (body.fieldBody) {
-    core_.field->removePlayer(id);
+    core_.field->actors().guests().remove(id);
   }
   cast_.coopBodies.erase(found);
 }
@@ -199,15 +199,15 @@ bool CoopBodies::coopPlayerClipPlayedThrough(game::field::PlayerId id) const {
 }
 
 core::Result<void> CoopBodies::addCoopGuestPlayer(game::field::PlayerId id, CoopBody& body) {
-  if (auto added = core_.field->addPlayerNearHost(id); !added) {
+  if (auto added = core_.field->actors().guests().addNearHost(id); !added) {
     return added;
   }
-  const auto entity = core_.field->playerEntity(id);
+  const auto entity = core_.field->actors().guests().playerEntity(id);
   if (!entity)
     return core::fail("cooperative guest has no field entity");
   auto actor = speciesModels_.loadActor(PlayerCharacter, *entity, core_.field->rules().player);
   if (!actor) {
-    core_.field->removePlayer(id);
+    core_.field->actors().guests().remove(id);
     return std::unexpected{actor.error()};
   }
   body.player = std::move(*actor);
@@ -217,7 +217,7 @@ core::Result<void> CoopBodies::addCoopGuestPlayer(game::field::PlayerId id, Coop
 
 void CoopBodies::placeCoopProxy(scene::Entity entity, const game::field::CharacterState& state,
                                 std::optional<game::field::PlayedClip> clip) {
-  core_.field->showOwnerClip(entity, clip);
+  core_.field->stage().script().showOwnerClip(entity, clip);
   // The state is already smoothed for this frame, so the transform draws it as it is.
   auto& transform = core_.world.registry().get<scene::Transform>(entity);
   transform.position = state.position;

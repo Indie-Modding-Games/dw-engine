@@ -73,7 +73,7 @@ EvolutionOrbit EvolutionCamera::orbitAt(const game::evolution::EvolutionSceneCam
   // EVL_calculateCameraVectors (evl.c:834) in the original's axes (Y down), turned into world
   // space: the camera looks at half the partner's height from its root, from `distance` away at the
   // orbit angle plus the partner's facing, raised by rise plus twice the height.
-  const game::field::CharacterState partner = scene.field().partner();
+  const game::field::CharacterState partner = scene.field().actors().partner().state();
   const float distance =
       (std::max(size.radius, size.height) * static_cast<float>(rules.distancePerSize)) +
       static_cast<float>(rules.distance);

@@ -127,7 +127,7 @@ option: add the entry to the screen's YAML, run `python3 -B packages/tooling/cod
 `CommandId` holds the commands only; an option keeps its name as a setting too, so the game compares it through
 `OptionId`.
 Options have a router of their own over `OptionNames` (`Composition::options()`), with the same route tables keyed by
-`OptionId`. For the whole run its controllers are the options groups (`core/settings/SceneOptions`, `GameRuleOptions`,
+`OptionId`. For the whole run its controllers are the options groups (`core/settings/SceneOptions`, `SoundOptions`, `GameRuleOptions`,
 `CoopOptions`), the UI's own toggles (`UiToggleOptions`), the display's options (`DisplayOptions`: language, minimap,
 window, scale, font, skin) and the UI addons (`UiAddonChanger`: `ui_addon`, `ui_plugins`). The options only a game
 applies have two owners that never overlap: `PlaySettingRoutes` while a game runs (`SessionFeatures::addOptions`, free

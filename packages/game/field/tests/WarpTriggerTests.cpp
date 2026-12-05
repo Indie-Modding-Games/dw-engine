@@ -22,7 +22,7 @@ namespace {
 
 // Walks east for two seconds and gives the trigger steps taken.
 std::vector<TriggerStep> walkEastForSteps(Field& field) {
-  field.setInput({.stick = {1.0F, 0.0F}});
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}});
   return tickSteps(field, 120);
 }
 
@@ -43,13 +43,15 @@ TEST_CASE("stepping on a warp trigger asks for a map change once") {
   Field field{world, originalRules()};
   REQUIRE(field.enterMap(town, 2).has_value());
   // Exit 2 spawns at the original's (0, 0, 300): world z -300, facing rotation 0 = world +Z.
-  CHECK(glm::distance(field.player().position, glm::vec3{0.0F, 0.0F, -300.0F}) < 1e-3F);
-  CHECK(field.player().yaw == doctest::Approx(0.0F));
+  CHECK(glm::distance(field.actors().host().state().position, glm::vec3{0.0F, 0.0F, -300.0F}) <
+        1e-3F);
+  CHECK(field.actors().host().state().yaw == doctest::Approx(0.0F));
   // The partner appears 200 units behind it (original z + 200 = world z - 200), facing it.
-  CHECK(glm::distance(field.partner().position, glm::vec3{0.0F, 0.0F, -500.0F}) < 1e-3F);
-  CHECK(std::abs(field.partner().yaw) == doctest::Approx(0.0F));
+  CHECK(glm::distance(field.actors().partner().state().position, glm::vec3{0.0F, 0.0F, -500.0F}) <
+        1e-3F);
+  CHECK(std::abs(field.actors().partner().state().yaw) == doctest::Approx(0.0F));
 
-  field.setInput({.stick = {0.0F, 1.0F}});
+  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
   std::optional<MapChange> change = tickToChange(field, 600);
   if (!change) {
     FAIL("no map change");
@@ -58,21 +60,22 @@ TEST_CASE("stepping on a warp trigger asks for a map change once") {
   CHECK(change->map == "house");
   CHECK(change->exit == 0);
   CHECK(change->trigger == 112);
-  CHECK(field.player().position.z < -800.0F);
-  CHECK(field.mapChangePending());
-  CHECK_FALSE(field.takeMapChange().has_value());
+  CHECK(field.actors().host().state().position.z < -800.0F);
+  CHECK(field.transition().mapChangePending());
+  CHECK_FALSE(field.transition().takeMapChange().has_value());
 
   // Nothing moves until the app enters the new map.
-  const glm::vec3 waiting = field.player().position;
+  const glm::vec3 waiting = field.actors().host().state().position;
   run(field, 0.5F);
-  CHECK(field.player().position == waiting);
-  CHECK(field.player().motion == Motion::Idle);
+  CHECK(field.actors().host().state().position == waiting);
+  CHECK(field.actors().host().state().motion == Motion::Idle);
 
   REQUIRE(field.enterMap(house, change->exit).has_value());
-  CHECK(field.mapId() == "house");
-  CHECK_FALSE(field.mapChangePending());
-  CHECK(glm::distance(field.player().position, glm::vec3{-102.0F, 0.0F, 1282.0F}) < 1e-3F);
-  CHECK(assets::yawToOriginal(field.player().yaw) == 2300);
+  CHECK(field.terrain().mapId() == "house");
+  CHECK_FALSE(field.transition().mapChangePending());
+  CHECK(glm::distance(field.actors().host().state().position, glm::vec3{-102.0F, 0.0F, 1282.0F}) <
+        1e-3F);
+  CHECK(assets::yawToOriginal(field.actors().host().state().yaw) == 2300);
   CHECK(partnerDistance(field) == doctest::Approx(200.0F).epsilon(1e-3));
   CHECK_FALSE(field.enterMap(house, 12).has_value());
 }
@@ -87,11 +90,11 @@ TEST_CASE(
   scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(town, at(0.0F, 0.0F));
-  CHECK(field.regions().a == town.regions.a);
-  CHECK(field.regions().b == town.regions.b);
+  CHECK(field.terrain().regions().a == town.regions.a);
+  CHECK(field.terrain().regions().b == town.regions.b);
   field.enterMapAt(house, at(0.0F, 0.0F));
-  CHECK(field.regions().a == house.regions.a);
-  CHECK(field.regions().b == house.regions.b);
+  CHECK(field.terrain().regions().a == house.regions.a);
+  CHECK(field.terrain().regions().b == house.regions.b);
 }
 
 TEST_CASE("a trigger fires when stepped onto, not while standing on it") {
@@ -103,7 +106,7 @@ TEST_CASE("a trigger fires when stepped onto, not while standing on it") {
   Field field{world, originalRules()};
   field.enterMapAt(town, at(50.0F, 50.0F)); // spawned on the warp
   run(field, 0.5F);
-  CHECK_FALSE(field.mapChangePending());
+  CHECK_FALSE(field.transition().mapChangePending());
 
   // walk east over the script trigger
   const std::vector<TriggerStep> steps = walkEastForSteps(field);
@@ -112,11 +115,11 @@ TEST_CASE("a trigger fires when stepped onto, not while standing on it") {
     CHECK(step.trigger == 54);
     CHECK(step.cell == CollisionCell{.column = 55, .row = 50});
   }
-  CHECK_FALSE(field.mapChangePending());
+  CHECK_FALSE(field.transition().mapChangePending());
 
-  field.setInput({.stick = {-1.0F, 0.0F}, .run = true}); // back west onto the warp
+  field.actors().host().setInput({.stick = {-1.0F, 0.0F}, .run = true}); // back west onto the warp
   run(field, 1.0F);
-  CHECK(field.mapChangePending());
+  CHECK(field.transition().mapChangePending());
 }
 
 TEST_CASE("the field reads its cells by the trigger bands of its rules") {
@@ -135,9 +138,9 @@ TEST_CASE("the field reads its cells by the trigger bands of its rules") {
   for (const TriggerStep& step : steps) {
     CHECK(step.trigger == 112);
   }
-  CHECK_FALSE(field.mapChangePending());
+  CHECK_FALSE(field.transition().mapChangePending());
 
-  field.setInput({.stick = {-1.0F, 0.0F}, .run = true}); // back west onto 32
+  field.actors().host().setInput({.stick = {-1.0F, 0.0F}, .run = true}); // back west onto 32
   std::optional<MapChange> change = tickToChange(field);
   if (!change) {
     FAIL("no map change");
@@ -234,12 +237,12 @@ TEST_CASE("a warp from a script on a confirm cell needs the button there") {
   scene::World world;
   Field field{world, originalRules(), {.warps = {sign}, .facts = triggersSet({})}};
   field.enterMapAt(house, at(0.0F, 0.0F));
-  field.setInput({});
+  field.actors().host().setInput({});
   run(field, 0.5F);
-  CHECK_FALSE(field.mapChangePending());
-  field.setInput({.confirm = true});
+  CHECK_FALSE(field.transition().mapChangePending());
+  field.actors().host().setInput({.confirm = true});
   field.tick(Tick);
-  CHECK(field.mapChangePending());
+  CHECK(field.transition().mapChangePending());
 }
 
 } // namespace dwe::game::field::testing
