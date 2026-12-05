@@ -133,7 +133,7 @@ void ItemSprites::drawGroundItems() {
   statusBillboards_.addStatusBillboards(billboards);
   battleVisualModels_.addBattleVisualBillboards(billboards);
   statusBillboards_.addFlatFighterBillboards(billboards);
-  core_.mapRenderer->setBillboards(billboards);
+  core_.mapRenderer->billboards().set(billboards);
 }
 
 std::optional<std::size_t> ItemSprites::groundItemTexture(std::optional<std::uint8_t> palette) {

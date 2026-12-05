@@ -11,7 +11,7 @@
 
 namespace dwe::render {
 
-// HD scenery's target wraps around as the camera scrolls (MapRenderer::hdSceneryScene): these say
+// HD scenery's target wraps around as the camera scrolls (MapHdScenery::scene): these say
 // what a frame filters into it.
 
 // The window's pixels to filter, as rectangles (x, y, end x, end y), for a window `size` pixels

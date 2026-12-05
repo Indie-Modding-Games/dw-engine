@@ -52,7 +52,7 @@ void CharacterShadows::drawShadows(float alpha) {
                                                  ? itemSprites_.groundItemTexture(std::nullopt)
                                                  : std::nullopt;
   if (!texture) {
-    core_.mapRenderer->setGroundBillboards(shadows);
+    core_.mapRenderer->billboards().setGround(shadows);
     return;
   }
   const render::ShadowSpot spot{.texture = *texture, .texel = ShadowTexel, .texels = ShadowTexels};
@@ -101,7 +101,7 @@ void CharacterShadows::drawShadows(float alpha) {
   for (const render::ShadowCaster& caster : casters) {
     shadows.push_back(render::roundShadow(caster, spot));
   }
-  core_.mapRenderer->setGroundBillboards(shadows);
+  core_.mapRenderer->billboards().setGround(shadows);
 }
 
 } // namespace dwe::app

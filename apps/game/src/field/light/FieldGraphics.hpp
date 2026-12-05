@@ -43,7 +43,7 @@ public:
   [[nodiscard]] const GraphicsOptions& graphics() const { return core_.graphics; }
   // HD scenery (hd_scenery_setting.hpp): the map drawn smooth at the window's resolution, or with
   // the original's pixels. Only the look changes.
-  void setHdScenery(bool on) { core_.mapRenderer->setHdScenery(on); }
+  void setHdScenery(bool on) { core_.mapRenderer->scenery().setEnabled(on); }
   // The light and colour pass for FrameDesc::post: while the map is shown and an option wants it,
   // nothing otherwise.
   [[nodiscard]] render::Drawer* postDrawer();
