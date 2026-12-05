@@ -942,7 +942,7 @@ Objetivo: que ninguna tabla (b) esté en git, sin cambiar el juego.
 Tres mecanismos, todos por versión. Las direcciones salen de `config/<versión>/symbols*.txt` del decomp; los valores,
 del disco del usuario. Lo que está en el ejecutable principal se localiza con `ExecutableLayout`
 (`packages/formats/src/exe/ExecutableLayout.cpp`); lo que está en un overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), con el layout
-de overlays de `packages/formats/src/exe/ExeOverlayTables.cpp` (`findOverlayTablesLayout`), que gana las entradas de EVL_REL y
+de overlays de `packages/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), que gana las entradas de EVL_REL y
 BTL_REL. Una versión sin localizar falla con un error claro, como hoy.
 
 1. **Tabla de datos** (`TableLocation`, ya existe): `REINCARNATE_BABY_TYPE` y (D3) `TYPE_FACTORS`,

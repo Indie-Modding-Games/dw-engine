@@ -940,7 +940,7 @@ Goal: that no (b) table is in git, without changing the game.
 Three mechanisms, all per version. The addresses come from the decomp's `config/<version>/symbols*.txt`; the values,
 from the user's disc. What is in the main executable is located with `ExecutableLayout`
 (`packages/formats/src/exe/ExecutableLayout.cpp`); what is in an overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), with the
-overlay layout of `packages/formats/src/exe/ExeOverlayTables.cpp` (`findOverlayTablesLayout`), which gains the entries of
+overlay layout of `packages/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), which gains the entries of
 EVL_REL and BTL_REL. A version that is not located fails with a clear error, as today.
 
 1. **Data table** (`TableLocation`, already exists): `REINCARNATE_BABY_TYPE` and (D3) `TYPE_FACTORS`,

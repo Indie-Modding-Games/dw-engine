@@ -37,8 +37,11 @@ dwe_add_module(formats
         src/exe/MemoryImage.cpp
         src/exe/ExeOverlay.cpp
         src/exe/ExeOverlayTables.cpp
+        src/exe/OverlayLayouts.cpp
+        src/exe/OverlayTableReads.cpp
         src/exe/ExeOverlayYaml.cpp
         src/exe/ExeTables.cpp
+        src/exe/ExecutableTablesRead.cpp
         src/exe/TablesYaml.cpp
         src/image/ImagePng.cpp
         src/image/ImageTim.cpp
