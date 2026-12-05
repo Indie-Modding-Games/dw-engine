@@ -35,6 +35,8 @@ dwe_add_module(ui
         src/glyphs/ModernGlyphs.cpp
         src/UiGlyphArt.cpp
         src/ImageReference.cpp
+        src/images/ImageFile.cpp
+        src/images/ImageReplacement.cpp
         src/input/MenuNavigation.cpp
         src/input/PointerInput.cpp
         src/markers/DotLayer.cpp
