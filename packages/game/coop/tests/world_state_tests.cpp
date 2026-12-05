@@ -71,7 +71,9 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
                       .firstVariable = 0,
                       .variables = {}};
   CHECK(roundTrip(odd) == odd);
+}
 
+TEST_CASE("the ground's items and the claims on them round trip within one datagram") {
   GroundItems ground{.mapId = std::string(255, 'g'), .mapSerial = 4, .items = {}};
   for (std::uint8_t slot = 0; slot < MaxGroundEntries; ++slot) {
     ground.items.push_back({.id = 100U + slot,
@@ -95,7 +97,9 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
         ClaimAnswer{.claim = 4, .granted = true});
   CHECK(roundTrip(ClaimAnswer{.claim = 5, .granted = false}) ==
         ClaimAnswer{.claim = 5, .granted = false});
+}
 
+TEST_CASE("the poop piles and the asks on them round trip within one datagram") {
   const PoopPiles piles{.mapId = std::string(MaxPileMapText, 'p'),
                         .restart = true,
                         .piles =

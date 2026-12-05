@@ -76,7 +76,7 @@ TEST_CASE("coop training: the world clock and the training status round trip, da
 
 TEST_CASE("coop training: the clock goes only from the host, a training status both ways, over a "
           "real link") {
-  // link.cpp (directionAllowed): a kind with no rule is refused by a live game.
+  // CoopLink.cpp (directionAllowed): a kind with no rule is refused by a live game.
   dwe::net::LoopbackNetwork network({});
   const Identity identity{.protocol = ProtocolVersion, .gameVersion = "1", .contentHash = "h"};
   CoopLink host = CoopLink::host(network.link(0), identity);

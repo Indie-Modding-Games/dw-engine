@@ -2683,7 +2683,7 @@ compañero (`BattleScreen::fighterOf`), la pantalla de combate muestra la tarjet
 resultado del aliado vuelve en el botín (`BattleScreen::takeAllyResults`);
 `BattleAdapter::finishVisitor` deja los bits y los objetos en el mundo del anfitrión, y la parte del compañero vuelve
 como `BattleSpoils`, que aplica el `BattleAdapter::finish` del invitado. El botón `extra` ordena el remate al jugador cuyo
-compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/battle_tests.cpp`, `packages/session/tests/battle_adapter_tests.cpp`.
+compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/Battle*Tests.cpp`, `packages/session/tests/battle_adapter_tests.cpp`.
 
 **Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
 (`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada

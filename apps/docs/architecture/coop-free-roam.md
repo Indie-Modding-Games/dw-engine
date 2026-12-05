@@ -316,9 +316,9 @@ host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp
 Not in F3 (F4): battles shared between guests on a host-less map (each still fights solo), the lead's battle relayed
 by the host, the NPC positions handed over when the host arrives (they jump to the host's once).
 
-Tests: `packages/game/coop/tests/map_lead_tests.cpp` (election, hand-over on leave and drop, host's map,
-engagements), `packages/game/coop/tests/battle_tests.cpp` (free roam judge), `packages/game/coop/tests/protocol_tests.cpp`
-(the three kinds, `RosterEntry.lead`, directions), `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (relay of the lead's
+Tests: `packages/game/coop/tests/map_lead_tests.cpp` (election, hand-over on leave and drop, host's map, engagements),
+`packages/game/coop/tests/BattleRefereeTests.cpp` (free roam judge), `packages/game/coop/tests/protocol_tests.cpp` (the
+three kinds, `RosterEntry.lead`, directions), `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (relay of the lead's
 NPCs, NPCs gone even from a guest in battle, the lead's ground claimed by the other guest and by both at once,
 hand-over, arrivals, empty map; a guest tells only its fought enemies and takes off the ones told),
 `apps/game/tests/coop/world/` (the lead sends its NPCs only while shared),
@@ -357,7 +357,7 @@ the other guest, which drops the battle after a second and takes the next one. T
 the wild enemy where the lead had it.
 
 Tests: `packages/game/coop/tests/protocol_tests.cpp` (`LeadBattle` round trips, wrong inner kinds, directions, the
-kind's uniqueness), `packages/game/coop/tests/battle_tests.cpp` (the lead's partner shown as the lead's),
+kind's uniqueness), `packages/game/coop/tests/BattleRefereeTests.cpp` (the lead's partner shown as the lead's),
 `apps/game/tests/coop_lead_battles_tests.cpp` (a lead's battle through the host to the other guest and its command
 back, the relay only in free roam, a lost lead, refusal of an ask, guests that left),
 `apps/game/tests/coop/world/` (the alone lead's NPC pace, the host taking a map over from its lead).

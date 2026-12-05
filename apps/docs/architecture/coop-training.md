@@ -301,7 +301,7 @@ The cases the issue lists:
 |---|---|
 | The partner's hour without a jump | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
 | Clock sharing, follow and tell | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
-| Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
+| Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
 | The partner's lead | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
 | The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
@@ -347,8 +347,8 @@ The cases the issue lists:
   let go when it ends; two courses at one machine, ending in either order, draw every player and partner where its own
   game has it, on the host's field and in its snapshot (#452).
 - `packages/game/coop/tests/training_session_tests.cpp` (#460): every transition, timeout and refusal of the host's
-  table, and a deterministic soak: 2 to 4 players, 6 seeds each, 20 000 ticks per run on links that drop, repeat, delay
-  and reorder, with the invariants checked every tick.
+  table, and a deterministic soak (`TrainingSoakTests.cpp`): 2 to 4 players, 6 seeds each, 20 000 ticks per run on links
+  that drop, repeat, delay and reorder, with the invariants checked every tick.
 - `packages/session/tests/coop_lead_tests.cpp` (#460): the lead of a skipped, whole and let-go course, a midnight inside
   the lead, the all-busy jump on host and guest, and two and four players over two world days.
 - `apps/game/tests/coop_training_tests.cpp` (#460): spots at one machine, the lead cap refusal, the all-busy jump alone in

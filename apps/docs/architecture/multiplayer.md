@@ -405,7 +405,7 @@ Tests: `packages/session/tests/coop_saves_tests.cpp` (a host's save with a guest
 save, and loads at the host's place; the return's note is taken once), `apps/game/tests/coop_guest_profile_tests.cpp`
 (the guest's copy names no slot), `apps/game/tests/coop_guest_return_tests.cpp` (what goes home and what never does,
 another playthrough or a partner out of range left alone, when it is written, the backups, a rejoin bringing the save
-it took home), `packages/game/coop/tests/battle_tests.cpp` (spoils out of range) and
+it took home), `packages/game/coop/tests/BattleMessageTests.cpp` (spoils out of range) and
 `apps/game/tests/app_flow_tests.cpp` (a guest's game is never saved to a slot; only the room's games are co-op).
 
 ### 5.7 Shared world: authority, players and maps
@@ -961,8 +961,8 @@ Limits: the host trusts a guest's check of its own bag (the guest's game is a co
 
 Tests: `packages/game/coop/tests/trade_tests.cpp` (the whole flow, ready marks and stale revisions, refusals, busy,
 apart, full bags, missing and untradeable items, a failed swap reverted, players leaving before and after the commit,
-four players in two trades, foreign messages and the codec), `packages/game/inventory/tests/bag_tests.cpp` (the swap)
-and `apps/game/tests/coop_trades_tests.cpp`.
+four players in two trades and foreign messages), `packages/game/coop/tests/TradeMessageTests.cpp` (the codec and
+directions), `packages/game/inventory/tests/bag_tests.cpp` (the swap) and `apps/game/tests/coop_trades_tests.cpp`.
 
 ## 7. Phases
 

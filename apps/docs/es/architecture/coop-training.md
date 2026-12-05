@@ -313,7 +313,7 @@ Los casos que lista el issue:
 |---|---|
 | La hora del compañero sin salto | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
 | Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
-| Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
+| Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
 | La ventaja del compañero | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
 | La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
@@ -359,8 +359,9 @@ Los casos que lista el issue:
   instantánea, y soltado al acabar; dos cursos en una máquina, acabando en cualquier orden, dibujan a cada jugador y
   compañero donde lo tiene su partida, en el campo del anfitrión y en su instantánea (#452).
 - `packages/game/coop/tests/training_session_tests.cpp` (#460): cada transición, límite de tiempo y rechazo de la tabla
-  del anfitrión, y una prueba de resistencia determinista: de 2 a 4 jugadores, 6 semillas cada uno, 20 000 pasos por
-  pasada en enlaces que pierden, repiten, retrasan y desordenan, con los invariantes comprobados en cada paso.
+  del anfitrión, y una prueba de resistencia determinista (`TrainingSoakTests.cpp`): de 2 a 4 jugadores, 6 semillas cada
+  uno, 20 000 pasos por pasada en enlaces que pierden, repiten, retrasan y desordenan, con los invariantes comprobados
+  en cada paso.
 - `packages/session/tests/coop_lead_tests.cpp` (#460): la ventaja de un curso cortado, completo y soltado, una
   medianoche dentro de la ventaja, el salto con todos ocupados en anfitrión e invitado, y dos y cuatro jugadores durante
   dos días del mundo.
