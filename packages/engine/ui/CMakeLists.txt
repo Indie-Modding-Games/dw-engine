@@ -42,6 +42,8 @@ dwe_add_module(ui
         src/UiNavigation.cpp
         src/original_box.cpp
         src/UiPrompts.cpp
+        src/prompts/PromptGlyphs.cpp
+        src/prompts/PromptMarkup.cpp
         src/rendering/DrawRecorder.cpp
         src/rendering/ImageSmoother.cpp
         src/rendering/RenderBridge.cpp
