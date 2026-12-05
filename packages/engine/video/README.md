@@ -1,14 +1,27 @@
 # video
 
 The game's movies: it reads frame by frame the video that `dwx extract` leaves and gives the image that is due.
+Depends on `assets`, `core` (`systems` layer, target `dwe::video`). Documentation:
+[modules/engine/video](https://indie-modding-games.github.io/dw-engine/modules/engine/video).
 
-- Folder: `packages/engine/video`; CMake targets: `dwe::video` (`systems` layer).
-- Depends on: `assets`, `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/video](https://indie-modding-games.github.io/dw-engine/modules/engine/video).
+## Public files
 
-Build and test only this package:
+- `Av1Reader.hpp`: `Av1Reader`, a cooked movie's AV1 video frame by frame
+- `MoviePlayer.hpp`: `MoviePlayer`, the image of a movie that is due
+- `VideoPicture.hpp`: a decoded 4:2:0 picture
+- `Y4mReader.hpp`: a YUV4MPEG2 stream frame by frame
+
+## Diagram
+
+```mermaid
+graph LR
+  MoviePlayer --> Av1Reader
+  MoviePlayer --> Y4mReader
+  Av1Reader --> VideoPicture
+  Game -->|due image| MoviePlayer
+```
+
+## Build
 
 ```sh
 packages/tooling/dev.sh build --filter video
