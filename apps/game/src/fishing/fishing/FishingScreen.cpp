@@ -234,7 +234,7 @@ void FishingScreen::follow(FieldFeature& scene, const game::fishing::FishingOutp
   if (yaw != scene.field().actors().host().state().yaw) {
     scene.parts().actors.actorPoses.setPlayerYaw(yaw);
   }
-  glm::vec3 catchTarget = deps_.fishing->fishing()->bobber();
+  glm::vec3 catchTarget = deps_.fishing->fishing()->tackle().bobber.position;
   for (const FishingEvent& event : out.events) {
     switch (event.kind) {
     case FishingEventKind::Sound:

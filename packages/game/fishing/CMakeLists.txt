@@ -2,11 +2,15 @@ dwe_add_module(fishing
     LAYER game
     SOURCES
         src/FishingRules.cpp
-        src/Bobber.cpp
-        src/HookedFish.cpp
-        src/pond.cpp
-        src/rod.cpp
-        src/RodStates.cpp
+        src/Fishing.cpp
+        src/steps/BobberMotion.cpp
+        src/steps/FishingCamera.cpp
+        src/steps/FishingFrame.cpp
+        src/steps/FishPopulation.cpp
+        src/steps/HookedFishFight.cpp
+        src/steps/RodCasting.cpp
+        src/steps/RodMachine.cpp
+        src/steps/RodReeling.cpp
         src/FishingView.cpp
         src/FishingEffects.cpp
         src/FishingLook.cpp

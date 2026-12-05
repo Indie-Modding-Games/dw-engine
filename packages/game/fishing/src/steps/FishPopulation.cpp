@@ -1,5 +1,6 @@
+#include "steps/FishPopulation.hpp"
+
 #include <CoreLog.hpp>
-#include <Fishing.hpp>
 
 #include <algorithm>
 #include <array>
@@ -64,6 +65,15 @@ std::size_t scarcestKind(std::span<const Fish> pool, std::span<const FishingSpot
   return best;
 }
 
+// The bite chance of a fish kind for the bait's row of the table; 0 when either is out of it.
+std::int32_t baitChance(const FishingTables& tables, std::int32_t row, std::int32_t kind) {
+  if (row < 0 || std::cmp_greater_equal(row, tables.biteChances.size())) {
+    return 0;
+  }
+  const auto& chances = tables.biteChances[static_cast<std::size_t>(row)];
+  return std::cmp_less(kind, chances.size()) ? chances[static_cast<std::size_t>(kind)] : 0;
+}
+
 void swimAway(Fish& fish, glm::vec3 from) {
   fish.yaw = yawTowards(from, fish.position);
   fish.state = FishState::Leaving;
@@ -72,51 +82,22 @@ void swimAway(Fish& fish, glm::vec3 from) {
 
 } // namespace
 
-std::int32_t Fishing::roll(std::int32_t min, std::int32_t max) {
-  if (max < min) {
-    std::swap(min, max);
-  }
-  return min + random_->below(max - min + 1);
-}
-
-std::optional<glm::vec2> Fishing::visibleScreen(glm::vec3 world) const {
-  const std::optional<glm::vec2> screen = view_->toScreen(world);
-  if (!screen) {
-    return std::nullopt;
-  }
-  const glm::vec2 min = view_->screenMin();
-  const glm::vec2 max = view_->screenMax();
-  if (screen->x < min.x || screen->x > max.x || screen->y < min.y || screen->y > max.y) {
-    return std::nullopt;
-  }
-  return screen;
-}
-
-bool Fishing::onWater(glm::vec3 world) const {
-  const std::optional<glm::vec2> screen = visibleScreen(world);
-  return screen && isWaterOnScreen(*screen);
-}
-
-bool Fishing::isWaterOnScreen(glm::vec2 screen) const {
-  return isWater(place_.shoreline, rules_.shoreByY, glm::ivec2{screen});
-}
-
-std::optional<glm::vec3> Fishing::randomPointInSpot(std::int32_t kind) {
-  const auto& spots = place_.spots;
+std::optional<glm::vec3> FishPopulation::randomPointInSpot(std::int32_t kind) {
+  const auto& spots = frame_.setup.place.spots;
   if (kind < 0 || std::cmp_greater_equal(kind, spots.size()) ||
       spots[static_cast<std::size_t>(kind)].points.size() < SpotCorners) {
     return std::nullopt;
   }
   const auto& points = spots[static_cast<std::size_t>(kind)].points;
-  const glm::vec2 min = view_->screenMin();
-  const glm::vec2 max = view_->screenMax();
+  const glm::vec2 min = frame_.view.screenMin();
+  const glm::vec2 max = frame_.view.screenMax();
   const auto last = static_cast<std::int32_t>(points.size()) - 1;
   for (int attempt = 0; attempt < SpotTries; ++attempt) {
     // Three different corners, clamped to the screen, and a point between them.
     std::array<std::int32_t, SpotCorners> picked{};
     for (std::size_t t = 0; t < SpotCorners; ++t) {
       do {
-        picked[t] = roll(0, last);
+        picked[t] = frame_.roll(0, last);
       } while (std::find(picked.begin(), picked.begin() + static_cast<std::ptrdiff_t>(t),
                          picked[t]) != picked.begin() + static_cast<std::ptrdiff_t>(t));
     }
@@ -127,16 +108,16 @@ std::optional<glm::vec3> Fishing::randomPointInSpot(std::int32_t kind) {
           std::clamp(p.x, static_cast<std::int32_t>(min.x), static_cast<std::int32_t>(max.x)),
           std::clamp(p.y, static_cast<std::int32_t>(min.y), static_cast<std::int32_t>(max.y))};
     }
-    std::int32_t t = roll(0, FixedOne);
+    std::int32_t t = frame_.roll(0, FixedOne);
     glm::ivec2 pos = ((corners[0] * t) + (corners[1] * (FixedOne - t))) >> FixedShift;
-    t = roll(0, FixedOne);
+    t = frame_.roll(0, FixedOne);
     pos = ((corners[2] * t) + (pos * (FixedOne - t))) >> FixedShift;
     const glm::vec2 screen{pos};
     if (screen.x < min.x || screen.x > max.x || screen.y < min.y || screen.y > max.y ||
-        !isWaterOnScreen(glm::vec2{pos})) {
+        !frame_.isWaterOnScreen(glm::vec2{pos})) {
       continue;
     }
-    if (const std::optional<glm::vec3> ground = view_->toGround(screen)) {
+    if (const std::optional<glm::vec3> ground = frame_.view.toGround(screen)) {
       return ground;
     }
   }
@@ -146,65 +127,67 @@ std::optional<glm::vec3> Fishing::randomPointInSpot(std::int32_t kind) {
   return std::nullopt;
 }
 
-void Fishing::spawnRipple(std::int32_t kind, glm::vec3 position, float scareRadius,
-                          std::int32_t spread, std::int32_t scale) {
-  const std::optional<std::size_t> slot = ripples_.spawn(kind, position, scareRadius, scale);
+void FishPopulation::spawnRipple(std::int32_t kind, glm::vec3 position, float scareRadius,
+                                 std::int32_t spread, std::int32_t scale) {
+  const std::optional<std::size_t> slot = pond_.ripples.spawn(kind, position, scareRadius, scale);
   if (!slot) {
     return;
   }
-  Ripple& ripple = ripples_.at(*slot);
-  ripple.position.x += static_cast<float>(roll(-spread, spread));
-  ripple.position.z += static_cast<float>(roll(-spread, spread));
+  Ripple& ripple = pond_.ripples.at(*slot);
+  ripple.position.x += static_cast<float>(frame_.roll(-spread, spread));
+  ripple.position.z += static_cast<float>(frame_.roll(-spread, spread));
   ripple.position.y = 0.0F;
   FishingEvent event{.kind = FishingEventKind::Ripple, .value = kind, .size = scale};
   event.position = ripple.position;
-  out_.events.push_back(event);
+  frame_.out.events.push_back(event);
 }
 
-void Fishing::tickWater() {
-  ripples_.tick();
-  markers_.tick();
+void FishPopulation::tick() {
+  pond_.ripples.tick();
+  pond_.markers.tick();
   tickPopulation();
-  tickHooked();
 }
 
-void Fishing::tickPopulation() {
-  if (scaredPause_ > 0) {
-    --scaredPause_;
+void FishPopulation::tickPopulation() {
+  if (pond_.scaredPause > 0) {
+    --pond_.scaredPause;
   } else {
-    if (std::cmp_less(pool_.size(), rules_.population.spawnBelow)) {
-      spawnFish(static_cast<std::int32_t>(scarcestKind(pool_, place_.spots)));
+    if (std::cmp_less(pond_.fish.size(), frame_.setup.rules.population.spawnBelow)) {
+      spawnFish(static_cast<std::int32_t>(scarcestKind(pond_.fish, frame_.setup.place.spots)));
     }
-    if (frame_ % static_cast<std::uint32_t>(std::max(rules_.seaSerpent.checkEvery, 1)) == 0 &&
-        std::ranges::any_of(place_.seaSerpentTimes,
+    if (scene_.frame %
+                static_cast<std::uint32_t>(std::max(frame_.setup.rules.seaSerpent.checkEvery, 1)) ==
+            0 &&
+        std::ranges::any_of(frame_.setup.place.seaSerpentTimes,
                             [this](std::int32_t time) {
-                              return time != NoSeaSerpent && time / TimeHour == input_->hour;
+                              return time != NoSeaSerpent && time / TimeHour == frame_.input.hour;
                             }) &&
         // FISH_isSeadramonSpawned: one sea serpent at a time.
-        std::ranges::none_of(pool_, [](const Fish& f) { return f.kind == SeaSerpentKind; }) &&
-        !hooked_) {
+        std::ranges::none_of(pond_.fish, [](const Fish& f) { return f.kind == SeaSerpentKind; }) &&
+        !scene_.fight.fish) {
       spawnSeaSerpent();
     }
   }
-  for (std::size_t i = 0; i < pool_.size();) {
-    tickFish(pool_[i]);
-    if (pool_[i].opacity <= 0 && pool_[i].state == FishState::Leaving) {
-      pool_.erase(pool_.begin() + static_cast<std::ptrdiff_t>(i));
+  for (std::size_t i = 0; i < pond_.fish.size();) {
+    tickFish(pond_.fish[i]);
+    if (pond_.fish[i].opacity <= 0 && pond_.fish[i].state == FishState::Leaving) {
+      pond_.fish.erase(pond_.fish.begin() + static_cast<std::ptrdiff_t>(i));
     } else {
       ++i;
     }
   }
 }
 
-void Fishing::spawnFish(std::int32_t kind) {
-  if (std::cmp_greater_equal(pool_.size(), rules_.population.pool) ||
-      std::cmp_greater_equal(kind, tables_.kinds.size())) {
+void FishPopulation::spawnFish(std::int32_t kind) {
+  if (std::cmp_greater_equal(pond_.fish.size(), frame_.setup.rules.population.pool) ||
+      std::cmp_greater_equal(kind, frame_.setup.tables.kinds.size())) {
     return;
   }
-  const FishKind& info = tables_.kinds[static_cast<std::size_t>(kind)];
+  const FishKind& info = frame_.setup.tables.kinds[static_cast<std::size_t>(kind)];
   Fish fish{.kind = kind,
-            .size = roll(info.size.min, info.size.max),
-            .lifetime = roll(rules_.population.lifetime.min, rules_.population.lifetime.max)};
+            .size = frame_.roll(info.size.min, info.size.max),
+            .lifetime = frame_.roll(frame_.setup.rules.population.lifetime.min,
+                                    frame_.setup.rules.population.lifetime.max)};
   const std::optional<glm::vec3> from = randomPointInSpot(kind);
   const std::optional<glm::vec3> to = randomPointInSpot(kind);
   if (!from || !to) {
@@ -212,42 +195,46 @@ void Fishing::spawnFish(std::int32_t kind) {
   }
   fish.position = *from;
   fish.yaw = yawTowards(*from, *to);
-  pool_.push_back(fish);
+  pond_.fish.push_back(fish);
 }
 
-void Fishing::spawnSeaSerpent() {
-  if (std::cmp_greater_equal(pool_.size(), rules_.population.pool) ||
-      place_.seaSerpentPath.size() < 2) {
+void FishPopulation::spawnSeaSerpent() {
+  if (std::cmp_greater_equal(pond_.fish.size(), frame_.setup.rules.population.pool) ||
+      frame_.setup.place.seaSerpentPath.size() < 2) {
     return;
   }
-  const std::optional<glm::vec3> start = view_->toGround(glm::vec2{place_.seaSerpentPath[0]});
-  const std::optional<glm::vec3> next = view_->toGround(glm::vec2{place_.seaSerpentPath[1]});
+  const std::optional<glm::vec3> start =
+      frame_.view.toGround(glm::vec2{frame_.setup.place.seaSerpentPath[0]});
+  const std::optional<glm::vec3> next =
+      frame_.view.toGround(glm::vec2{frame_.setup.place.seaSerpentPath[1]});
   if (!start || !next) {
     return;
   }
   Fish serpent{.kind = SeaSerpentKind,
-               .size = roll(tables_.seaSerpent.size.min, tables_.seaSerpent.size.max),
+               .size = frame_.roll(frame_.setup.tables.seaSerpent.size.min,
+                                   frame_.setup.tables.seaSerpent.size.max),
                .position = *start,
                .yaw = yawTowards(*start, *next),
-               .lifetime = roll(rules_.population.lifetime.min, rules_.population.lifetime.max),
+               .lifetime = frame_.roll(frame_.setup.rules.population.lifetime.min,
+                                       frame_.setup.rules.population.lifetime.max),
                .pathStep = 1};
   // The original's turn history is one global that keeps the last serpent's turns (zero at
   // boot); a new serpent starts with its whole body along its first heading.
   serpent.turns.fill(serpent.yaw);
   core::logDebug("[port:fishing] FISH_spawnSeadramon (fish.c:2599): the sea serpent appears");
-  pool_.push_back(serpent);
+  pond_.fish.push_back(serpent);
 }
 
-void Fishing::tickSeaSerpent(Fish& fish) {
-  if (fish.pathStep >= place_.seaSerpentPath.size()) {
+void FishPopulation::tickSeaSerpent(Fish& fish) {
+  if (fish.pathStep >= frame_.setup.place.seaSerpentPath.size()) {
     fish.speed = std::clamp(fish.speed + SerpentSpeedStep, 0, MaxSwimSpeed);
     fish.position += forward(fish.yaw) * static_cast<float>(fish.speed);
     fish.opacity = std::clamp(fish.opacity - FadeStep, 0, OpaqueFish);
     if (fish.opacity <= 0) {
       fish.state = FishState::Leaving;
     }
-  } else if (const std::optional<glm::vec3> target =
-                 view_->toGround(glm::vec2{place_.seaSerpentPath[fish.pathStep]})) {
+  } else if (const std::optional<glm::vec3> target = frame_.view.toGround(
+                 glm::vec2{frame_.setup.place.seaSerpentPath[fish.pathStep]})) {
     fish.opacity = std::clamp(fish.opacity + FadeStep, 0, OpaqueFish);
     const std::int32_t turn =
         toOriginalAngle(wrapAngle(yawTowards(fish.position, *target) - fish.yaw));
@@ -270,37 +257,37 @@ void Fishing::tickSeaSerpent(Fish& fish) {
 
 // checkAttractor in FISH_tickFish: the scaring ripple sends the fish away; the bait it likes
 // draws it to the bobber.
-void Fishing::watchForBait(Fish& fish, const FishKind& info) {
-  if (const Ripple* scare = ripples_.attractor();
+void FishPopulation::watchForBait(Fish& fish, const FishKind& info) {
+  if (const Ripple* scare = pond_.ripples.attractor();
       scare != nullptr &&
-      groundDistance(scare->position, fish.position) <= ripples_.attractRadius()) {
-    scaredPause_ = rules_.population.scaredPause;
+      groundDistance(scare->position, fish.position) <= pond_.ripples.attractRadius()) {
+    pond_.scaredPause = frame_.setup.rules.population.scaredPause;
     swimAway(fish, scare->position);
     return;
   }
-  if (!info.attractedBy || *info.attractedBy != bait_) {
+  if (!info.attractedBy || *info.attractedBy != scene_.rod.bait) {
     return;
   }
-  const float distance = groundDistance(bobber_.position, fish.position);
-  if (distance <= static_cast<float>(rules_.bites.reach) ||
-      distance >= static_cast<float>(rules_.bites.attractReach)) {
+  const float distance = groundDistance(scene_.tackle.bobber.position, fish.position);
+  if (distance <= static_cast<float>(frame_.setup.rules.bites.reach) ||
+      distance >= static_cast<float>(frame_.setup.rules.bites.attractReach)) {
     return;
   }
-  fish.yaw = yawTowards(fish.position, bobber_.position);
+  fish.yaw = yawTowards(fish.position, scene_.tackle.bobber.position);
   fish.speed = std::clamp(static_cast<std::int32_t>(distance) / SpeedPerDistance, MinApproachSpeed,
                           std::max(MinApproachSpeed, std::min(MaxSwimSpeed, fish.size)));
   fish.state = FishState::Swimming;
   fish.framesOnState = -1;
 }
 
-void Fishing::tickFish(Fish& fish) {
+void FishPopulation::tickFish(Fish& fish) {
   if (fish.kind == SeaSerpentKind) {
     tickSeaSerpent(fish);
     return;
   }
-  const FishKind& info = tables_.kinds[static_cast<std::size_t>(fish.kind)];
+  const FishKind& info = frame_.setup.tables.kinds[static_cast<std::size_t>(fish.kind)];
   const auto pickNextMove = [&] {
-    fish.timeNextMove = roll(info.moveDelay.min, info.moveDelay.max);
+    fish.timeNextMove = frame_.roll(info.moveDelay.min, info.moveDelay.max);
     fish.state = FishState::Idle;
     fish.framesOnState = -1;
   };
@@ -314,7 +301,7 @@ void Fishing::tickFish(Fish& fish) {
     break;
   case FishState::Idle:
     if (--fish.lifetime == 0) {
-      swimAway(fish, input_->player);
+      swimAway(fish, frame_.input.player);
       break;
     }
     if (--fish.timeNextMove == 0) {
@@ -347,6 +334,43 @@ void Fishing::tickFish(Fish& fish) {
   }
   ++fish.framesOnState;
   ++fish.animationPhase;
+}
+
+std::optional<std::size_t> FishPopulation::findFishToBite() {
+  if (scene_.fight.fish) {
+    return std::nullopt;
+  }
+  const BiteRules& bites = frame_.setup.rules.bites;
+  const std::int32_t row = scene_.rod.bait - frame_.setup.tables.firstBait;
+  for (std::size_t i = 0; i < pond_.fish.size(); ++i) {
+    const Fish& fish = pond_.fish[i];
+    if (groundDistance(fish.position, scene_.tackle.bobber.position) >
+        static_cast<float>(bites.reach)) {
+      continue;
+    }
+    std::int32_t chance = 0;
+    if (fish.kind == SeaSerpentKind) {
+      if (scene_.frame %
+              static_cast<std::uint32_t>(std::max(frame_.setup.rules.seaSerpent.biteEvery, 1)) !=
+          0) {
+        continue;
+      }
+      chance = frame_.setup.rules.seaSerpent.biteChance;
+    } else {
+      if (scene_.frame % static_cast<std::uint32_t>(std::max(bites.every, 1)) != 0 ||
+          (fish.state != FishState::Idle && fish.state != FishState::Swimming)) {
+        continue;
+      }
+      chance = baitChance(frame_.setup.tables, row, fish.kind);
+    }
+    pond_.markers.spawn(chance != 0, fish.position);
+    frame_.emitAt(FishingEventKind::Marker, chance == 0 ? 0 : 1, fish.position);
+    if (chance < frame_.roll(1, 100)) {
+      continue;
+    }
+    return i;
+  }
+  return std::nullopt;
 }
 
 } // namespace dwe::game::fishing

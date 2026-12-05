@@ -8,6 +8,8 @@ Fishing: the rod, the float, the line and the fish in a map's water.
 - `FishingEffects.hpp`: the marks and ripples over the water
 - `FishingLook.hpp`: how the rod, the line and the fish are drawn
 - `FishingRules.hpp`: the numbers of the fishing
+- `FishingScene.hpp`: the state of a fishing between frames: the water, the hooked fish, the tackle and the rod
+- `FishingTypes.hpp`: the view, the input, the events, the fish and the rod's states
 - `FishingView.hpp`: the fishing's camera and screen work
 
 ## Diagram
@@ -15,8 +17,9 @@ Fishing: the rod, the float, the line and the fish in a map's water.
 ```mermaid
 graph LR
   Session -->|input, tick| Fishing
-  Fishing --> Rod[rod.cpp]
-  Fishing --> Pond[pond.cpp]
+  Fishing -->|owns| FishingScene
+  Fishing --> Steps[steps: RodMachine, FishPopulation, HookedFishFight, BobberMotion]
+  Steps --> FishingScene
   Fishing -->|fishing rules| FishingRules
   Fishing --> FishingEffects
   FishingLook --> Fishing

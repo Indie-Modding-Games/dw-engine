@@ -50,7 +50,8 @@ Fishing pond() {
 }
 
 bool hasSeaSerpent(const Fishing& water) {
-  return std::ranges::any_of(water.fish(), [](const Fish& f) { return f.kind == SeaSerpentKind; });
+  return std::ranges::any_of(water.pond().fish,
+                             [](const Fish& f) { return f.kind == SeaSerpentKind; });
 }
 
 } // namespace
@@ -66,22 +67,22 @@ TEST_CASE("fishing water: with the rod away the fish come and swim") {
   input.hour = 10;
   (void)water.tick(input, view, random);
   CHECK_FALSE(water.fishing());
-  CHECK(water.fish().size() == 1);
+  CHECK(water.pond().fish.size() == 1);
   for (int frame = 0; frame < 40; ++frame) {
     (void)water.tick(input, view, random);
   }
-  CHECK(water.fish().size() == 32);
+  CHECK(water.pond().fish.size() == 32);
   CHECK_FALSE(water.cameraCentre().has_value());
   std::vector<glm::vec3> before;
-  for (const Fish& fish : water.fish()) {
+  for (const Fish& fish : water.pond().fish) {
     before.push_back(fish.position);
   }
   for (int frame = 0; frame < 60; ++frame) {
     (void)water.tick(input, view, random);
   }
   std::size_t moved = 0;
-  for (std::size_t i = 0; i < before.size() && i < water.fish().size(); ++i) {
-    moved += water.fish()[i].position != before[i] ? 1U : 0U;
+  for (std::size_t i = 0; i < before.size() && i < water.pond().fish.size(); ++i) {
+    moved += water.pond().fish[i].position != before[i] ? 1U : 0U;
   }
   CHECK(moved > 0);
 }
@@ -121,7 +122,7 @@ TEST_CASE("fishing water: switched off it neither moves nor rolls") {
   for (int frame = 0; frame < 10; ++frame) {
     (void)water.tick(input, view, random);
   }
-  CHECK(water.fish().empty());
+  CHECK(water.pond().fish.empty());
   CHECK(random.state() == state);
 }
 
