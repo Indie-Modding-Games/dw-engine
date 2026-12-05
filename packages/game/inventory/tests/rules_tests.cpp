@@ -65,7 +65,7 @@ TEST_CASE("a changed ruleset value changes the bag: a stack of 50") {
   REQUIRE(ruleset.setValue(SectionName, "bag.max_stack", "50").has_value());
   REQUIRE(dwe::ruleset::checkRuleset(ruleset, {{std::string{SectionName}, inventorySectionCheck()}})
               .has_value());
-  auto inventory = Inventory::fromRuleset(ruleset);
+  auto inventory = inventoryFromRuleset(ruleset);
   REQUIRE_MESSAGE(inventory.has_value(), errorOf(inventory));
   const AddResult added = inventory->add(handleOf(Tonic), 60);
   CHECK(added.added == 50);

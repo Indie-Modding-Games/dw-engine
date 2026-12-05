@@ -87,6 +87,15 @@ std::unique_ptr<GameSession> sessionWithItems(const TestPacks& packs, Adapters& 
   return session;
 }
 
+// A session with the items that loaded `file`.
+std::unique_ptr<GameSession> loadedWithItems(const TestPacks& packs, Adapters& adapters,
+                                             const dwe::game::save::SaveFile& file) {
+  auto session = sessionWithItems(packs, adapters);
+  const auto read = session->loadFile(file);
+  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  return session;
+}
+
 bool autosaveRequested(GameSession& session, AutosaveReason reason) {
   constexpr int CoalescingTicks = 3;
   session.clock().setSpeed(1.0);
@@ -107,7 +116,7 @@ TEST_CASE(
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
   const auto& bag = adapters.inventory->inventory();
-  CHECK(bag.slotCount() == 10);
+  CHECK(bag.state().slotCount == 10);
   CHECK(bag.money() == 0);
   CHECK(std::ranges::none_of(bag.slots(), [](const auto& slot) { return slot.has_value(); }));
 }
@@ -320,9 +329,7 @@ TEST_CASE("the bag goes in the save and comes back") {
   REQUIRE(file->sections.contains("inventory"));
 
   Adapters loading;
-  auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  auto loaded = loadedWithItems(packs, loading, *file);
   CHECK(loading.inventory->inventory().state() == saving.inventory->inventory().state());
 }
 
@@ -346,9 +353,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   file->sections.at("inventory").state = std::move(*state);
 
   Adapters loading;
-  auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  auto loaded = loadedWithItems(packs, loading, *file);
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.countOf(items::handleOf(items::Bun)) == 7);
   CHECK(bag.countOf(items::handleOf(items::Steak)) == 0);
@@ -412,11 +417,9 @@ TEST_CASE("a save whose bag is at version 1, items by number, loads with the ite
   file->sections.at("inventory") = {.version = 1, .state = *old};
 
   Adapters loading;
-  auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  auto loaded = loadedWithItems(packs, loading, *file);
   const auto& bag = loading.inventory->inventory();
-  CHECK(bag.slotCount() == 20);
+  CHECK(bag.state().slotCount == 20);
   CHECK(bag.money() == 1234);
   CHECK(bag.countOf(items::handleOf(items::Tonic)) == 5);
   CHECK(bag.countOf(items::handleOf(items::Steak)) == 2);

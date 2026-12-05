@@ -4,13 +4,16 @@ The inventory: the player's bag, their money, item use and trading.
 
 ## Public files
 
-- `Inventory.hpp`: the bag and the money: adding, taking, swapping and sorting items
+- `Inventory.hpp`: the bag and the money: adding and taking items and money
+- `InventoryBagMenu.hpp`: the bag menu's commands: moving, discarding and sorting
+- `InventoryDefeatLoss.hpp`: the items a defeat loses
 - `InventoryCards.hpp`: the player's card collection and the card packs
 - `InventoryCardShop.hpp`: the card shop's stock and trades
 - `InventoryMeritShop.hpp`: the merit exchange
 - `InventoryRules.hpp`: the inventory section of a ruleset
 - `InventoryShop.hpp`: the shops' trade
 - `InventoryStacking.hpp`: how items stack in a bag slot
+- `InventoryTrade.hpp`: a co-op trade's swap of items
 - `InventoryUse.hpp`: what came of using an item
 - `InventoryYaml.hpp`: the inventory's state as YAML for its save section
 - `ItemEffect.hpp`: what using an item does, as a plain description

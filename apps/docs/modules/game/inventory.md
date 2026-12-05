@@ -10,7 +10,7 @@ ruleset's `inventory` section (`rules/<id>/inventory.yaml`) and the per-item dat
 ## Usage
 
 ```cpp
-auto inventory = dwe::game::inventory::Inventory::fromRuleset(ruleset);   // new game: 10 slots, 0 money
+auto inventory = dwe::game::inventory::inventoryFromRuleset(ruleset);   // new game: 10 slots, 0 money
 auto items = dwe::assets::loadItemTable(vfs);
 auto table = dwe::assets::loadItemEffectTable(vfs);
 dwe::game::inventory::ItemEffects effects{*table, inventory->rules().effects, inventory->rules().quirks};
@@ -32,8 +32,10 @@ auto used = useItem(*inventory, item, UseContext::Field, *items, effects, partne
 - **New game**: `bag.new_game_slots`, `bag.new_game_money` and `bag.new_game_items` (`StartingItem`: item id
   and quantity, from 1 to `max_stack`). The inventory does not set them: the session creates the bag and adds the list. In the
   original the list is empty: script `dg 193` removes everything that `initializeDefaultSavegame` leaves.
-- **Bag** (`Inventory`): `add`, `hasRoomFor`, `countOf`, `remove`, `move`, `discard`, `sort`, `setSlotCount`,
-  `loseOnDefeat` (returns the chosen stacks, the ones the recycle shop counts) and `addMoney`, `spendMoney`.
+- **Bag** (`Inventory`): `add`, `hasRoomFor`, `countOf`, `remove`, `setSlotCount`, `addMoney` and `spendMoney`. The bag
+  menu's `moveSlot`, `discardSlot` and `sortBag` (`InventoryBagMenu.hpp`), the co-op trades' `canSwap` and `swapItems`
+  (`InventoryTrade.hpp`) and `loseOnDefeat` (`InventoryDefeatLoss.hpp`; returns the chosen stacks, the ones the recycle
+  shop counts) work on it.
 - **Effects** (`ItemEffect`): a flat description of what an item does (heal, revive, cure statuses, protect,
   medicine, raise stats in battle or permanently, care changes, Tamer level, script section, potty,
   evolution). `ItemEffects::resolve` builds it from the table and the ruleset.
@@ -89,14 +91,14 @@ Status: **Same** (same behavior), **Approved deviation** (a change decided by de
 | Sizes 10, 20 and 30 by script | `script_interp.c: set_inventory_size`; `item.c: setInventorySize` | `Inventory::setSlotCount`; `bag.slot_counts` | `bag_tests`: "the story grows…" | Same |
 | New game: 10 slots and 0 money | script `dg 193`; `main_menu.c: initializeDefaultSavegame` | `Inventory` constructor; `bag.new_game_*` | `bag_tests`: "a new game's bag…" | Same |
 | New game: no items | script `dg 193` (`script_interp.c: remove_item` of the 29 slots of `main_menu.c: initializeDefaultSavegame`, without `give_item`) | `bag.new_game_items: []`; the session sets them (`InventoryAdapter::startNewGame`) | `rules_tests`: "the original starts with an empty bag…"; `packages/session` `inventory_adapter_tests` | Same (when the phase 4 script machine runs `dg 193`, the list stays as a fallback; decided on 2026-10-20) |
-| Moving swaps slots | `inventory.c: selectOptionMenu`, `moveItem` (swaps item, quantity and name of the two slots) | `Inventory::move` | `bag_tests`: "moving swaps…" | Same |
-| Discarding: field, `droppable` 1, whole stack | `inventory.c: selectOptionMenu` | `Inventory::discard`; `use.discard_droppable` | `bag_tests`: "moving swaps…" | Same |
-| Discarding removes the slot's quantity from all the item's stacks | `inventory.c: selectDropItem` (Yes: `tickInventoryUI`, case 7, `removeItem(type, the slot's quantity)`). Measured on 2026-11-04 (`15_item_option_box`): Small Recovery 2 in slot 2 and 5 in slot 5; discarding slot 2 empties it and leaves slot 5 with 3 | `Inventory::discard` calls `remove` with the slot's stack; before, it emptied only that slot (with the original's stacking there are never two stacks of an item, so it only differs with an edited game) | `bag_tests`: "discarding a slot takes…" | Same |
+| Moving swaps slots | `inventory.c: selectOptionMenu`, `moveItem` (swaps item, quantity and name of the two slots) | `moveSlot` | `bag_tests`: "moving swaps…" | Same |
+| Discarding: field, `droppable` 1, whole stack | `inventory.c: selectOptionMenu` | `discardSlot`; `use.discard_droppable` | `bag_tests`: "moving swaps…" | Same |
+| Discarding removes the slot's quantity from all the item's stacks | `inventory.c: selectDropItem` (Yes: `tickInventoryUI`, case 7, `removeItem(type, the slot's quantity)`). Measured on 2026-11-04 (`15_item_option_box`): Small Recovery 2 in slot 2 and 5 in slot 5; discarding slot 2 empties it and leaves slot 5 with 3 | `discardSlot` calls `remove` with the slot's stack; before, it emptied only that slot (with the original's stacking there are never two stacks of an item, so it only differs with an edited game) | `bag_tests`: "discarding a slot takes…" | Same |
 | Spend one on use | `game_menu.c: removeOneSelectedItem` (partner.c, state 6, when eating it); `main.c: startThrowingItem` in battle | `use.cpp: giveItem` (`remove(item, 1)`) | `use_tests` | Same |
 | Key item: `droppable` 0, neither sold nor discarded (no mark of its own) | `script_common.c: shopFillSellItemList`; `inventory.c: selectOptionMenu` | `isKeyItem`; `use.key_item_droppable`; `UseResult::keyItem`, `Purchase::keyItem` | `use_tests`: "using an item says…"; `shop_tests`: "buying a key item…" | Same (8 items; decided on 2026-10-20; the notice is for the autosave, which does not exist in the original) |
-| Sort by categories and number | `inventory.c: sortItems`, `ITEM_SORT_ORDER`; `utils.c: sortItemsById` | `Inventory::sort`; `sort.orders` | `bag_tests`: "sorting groups…" | Same |
+| Sort by categories and number | `inventory.c: sortItems`, `ITEM_SORT_ORDER`; `utils.c: sortItemsById` | `sortBag`; `sort.orders` | `bag_tests`: "sorting groups…" | Same |
 | Money: cap 999,999, floor 0 | `battle_ui.c`; `script_interp.c` | `addMoney`, `spendMoney`; `money.max` | `bag_tests`: "money stops…" | Same |
-| Defeat: 30% of the occupied slots, rounded down and counted once; each roll picks an occupied slot and takes all the stacks of its item; if the bag empties, nothing more is lost | `script_common.c: handleItemLoss`; `item.c: removeItem` | `Inventory::loseOnDefeat`; `defeat.lost_percent` | `bag_tests`: "a defeat loses…", "a defeat's pick takes every stack…", "a defeat that empties the bag…", "a defeat loses what the original's rule loses…" | Same in effect (decided on 2026-10-20): roll with `ruleset::Random`, the game's numbers (`InventoryAdapter::loseOnDefeat`), not the original's. With a mod's `bag.max_stack` above 99 all the item's stacks are removed whole, whereas the original's `removeItem(…, 99)` would leave whatever goes over 99 |
+| Defeat: 30% of the occupied slots, rounded down and counted once; each roll picks an occupied slot and takes all the stacks of its item; if the bag empties, nothing more is lost | `script_common.c: handleItemLoss`; `item.c: removeItem` | `loseOnDefeat` (`InventoryDefeatLoss.hpp`); `defeat.lost_percent` | `bag_tests`: "a defeat loses…", "a defeat's pick takes every stack…", "a defeat that empties the bag…", "a defeat loses what the original's rule loses…" | Same in effect (decided on 2026-10-20): roll with `ruleset::Random`, the game's numbers (`InventoryAdapter::loseOnDefeat`), not the original's. With a mod's `bag.max_stack` above 99 all the item's stacks are removed whole, whereas the original's `removeItem(…, 99)` would leave whatever goes over 99 |
 | Recycle shop with what was lost | `script_common.c: handleItemLoss`, menu 2 | `loseOnDefeat` returns only the chosen stacks, as the original counts them; the session passes them to the shop (`InventoryAdapter::setLossListener` → `ShopCounter::recycleLost`) | — | Outside this module (`packages/session`) |
 | Use according to `item_color` | `inventory.c: selectOptionMenu` | `use.cpp: usableIn`; `use.*_colors` | `use_tests`: "colour 0…" | Same |
 | Field: refusal without spending; spend and apply | `partner.c` (states 4 to 6); `partner_impl.c: partnerWillRefuseItem` | `useItem`, `ItemEffectTarget::accepts` | `use_tests`: "in the field…" | Same (the partner decides the refusal) |

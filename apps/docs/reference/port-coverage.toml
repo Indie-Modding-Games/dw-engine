@@ -580,7 +580,7 @@ tickSortOption = { status = "portado", dwe = "packages/content/packs/game/ui/par
 createDropItemConfirmBox = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Asks whether to throw an item away, with the cursor on No." }
 tickDropItemConfirmBox = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor between Yes and No." }
 updateItemDescription = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Shows the description of the item under the cursor." }
-moveItem = { status = "portado", dwe = "packages/game/inventory/src/Inventory.cpp", what = "Moves an item to another slot in the bag." }
+moveItem = { status = "portado", dwe = "packages/game/inventory/src/InventoryBagMenu.cpp", what = "Moves an item to another slot in the bag." }
 selectSorting = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Sorts the bag and leaves the cursor where it was." }
 selectDropItem = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Throws away the chosen item or returns to the options." }
 selectRegularInventory = { status = "portado", dwe = "packages/screens/src/BagView.cpp", what = "Returns to the normal bag from a submenu." }

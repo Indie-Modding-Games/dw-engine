@@ -233,7 +233,7 @@ core::Result<DemoBag> makeDemoBag(const assets::VirtualFileSystem& files, int sl
   if (!items || !rules) {
     return std::unexpected{!items ? items.error() : rules.error()};
   }
-  auto bag = game::inventory::Inventory::fromRuleset(*rules);
+  auto bag = game::inventory::inventoryFromRuleset(*rules);
   if (!bag) {
     return std::unexpected{bag.error()};
   }

@@ -113,7 +113,7 @@ struct AimedForm {
 std::optional<AimedForm> aimedFormOf(const evolution::EvolutionTables& tables,
                                      evolution::Species from) {
   for (const evolution::Species target : tables.pathTargets(from)) {
-    const evolution::Requirement* requirement = tables.requirement(target);
+    const evolution::Requirement* requirement = tables.routes().requirement(target);
     if (requirement == nullptr) {
       continue;
     }
@@ -478,7 +478,7 @@ TEST_CASE(
   const session::BattleRequest battle = startMapBattle(*map, *sessions->tables().digimon);
   REQUIRE(sessions->tables().items.has_value());
   REQUIRE(sessions->tables().itemEffects.has_value());
-  const auto bag = game::inventory::Inventory::fromRuleset(rules);
+  const auto bag = game::inventory::inventoryFromRuleset(rules);
   REQUIRE_MESSAGE(bag.has_value(), errorOf(bag));
   const game::inventory::ItemEffects effects{*sessions->tables().itemEffects, bag->rules().effects};
   const auto sicknessCure =

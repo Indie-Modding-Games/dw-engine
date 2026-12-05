@@ -21,7 +21,7 @@ TEST_CASE("the bag view lists the usable slots with the items' names, counts and
 
   const auto view = dwe::screens::bagViewOf(inventory, items, names);
   CHECK(view.money == 250);
-  REQUIRE(view.slots.size() == static_cast<std::size_t>(inventory.slotCount()));
+  REQUIRE(view.slots.size() == static_cast<std::size_t>(inventory.state().slotCount));
   // inventory.c: selectOptionMenu: in the field an item with droppable 1 can be discarded.
   CHECK(view.slots[0] == dwe::screens::BagSlotView{.empty = false,
                                                    .item = std::string{Tonic},

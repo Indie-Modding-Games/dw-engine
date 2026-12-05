@@ -46,7 +46,7 @@ TEST_CASE(
   const dwe::ruleset::SectionChecks checks{{std::string{SectionName}, inventorySectionCheck()}};
   const auto ruleset = dwe::ruleset::loadRuleset(*vfs, dwe::ruleset::OriginalRuleset, checks);
   REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
-  const auto inventory = Inventory::fromRuleset(*ruleset);
+  const auto inventory = inventoryFromRuleset(*ruleset);
   REQUIRE_MESSAGE(inventory.has_value(), errorOf(inventory));
 
   const auto items = dwe::assets::loadItemTable(*vfs);

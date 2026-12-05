@@ -3,6 +3,7 @@
 #include <EvolutionAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
+#include <InventoryDefeatLoss.hpp>
 #include <InventoryStacking.hpp>
 #include <InventoryYaml.hpp>
 #include <Partner.hpp>
@@ -444,7 +445,7 @@ InventoryAdapter::buy(GameSession& session, assets::ItemHandle item, std::int32_
 }
 
 std::vector<game::inventory::Stack> InventoryAdapter::loseOnDefeat(GameSession& session) {
-  auto lost = inventory_ ? inventory_->loseOnDefeat(session.random())
+  auto lost = inventory_ ? game::inventory::loseOnDefeat(*inventory_, session.random())
                          : std::vector<game::inventory::Stack>{};
   if (lossListener_ && !lost.empty()) {
     lossListener_(lost);
