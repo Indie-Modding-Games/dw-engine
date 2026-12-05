@@ -779,43 +779,43 @@ FISH_getModelObject = { status = "no-aplica", what = "Gives a piece of a loaded 
 setFishingEnabled = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:216", what = "Allows fishing again after the partner's death or rebirth scene.", note = "EvolutionScene calls it when the evolution ends and DeathScene when the death light and the rebirth end, like partnerTickEvolving, partnerTickDying and partnerTickDying2." }
 
 # --- Curling, movies and the ending, death and rebirth, evolution
-KAR_setupMatch = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Sets up the curling match: each team's stones, obstacles and opponent." }
-KAR_tickStones = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Moves the stones over the ice with their friction and collisions." }
-KAR_finishMatch = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Closes the match: final poses and saves the result (win, win by a lot or lose)." }
+KAR_setupMatch = { status = "portado", dwe = "packages/game/curling/src/flow/MatchFlow.cpp:31", what = "Sets up the curling match: each team's stones, obstacles and opponent." }
+KAR_tickStones = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:340", what = "Moves the stones over the ice with their friction and collisions." }
+KAR_finishMatch = { status = "portado", dwe = "packages/game/curling/src/flow/TurnEndPhases.cpp:38", what = "Closes the match: final poses and saves the result (win, win by a lot or lose)." }
 KAR_tick = { status = "portado", dwe = "apps/game/src/curling/match/CurlingScreen.cpp:1", note = "the match runs at 20 frames per second; stones with their models, animations, aiming arrow and the original's HUD (portraits, scoreboards, power indicator, start sign and hand) in the curling_hud document", what = "Main loop of the curling minigame per frame." }
-KAR_renderNamePlates = { status = "portado", dwe = "packages/content/packs/game/ui/curling_hud/structure.rcss:1", note = "the portraits and scoreboard boxes, with the second opponent according to Match::hud (packages/game/curling/src/match.cpp:228)", what = "Draws the player's and opponent's portraits with their scoreboard boxes." }
-KAR_renderStoneCursor = { status = "portado", dwe = "packages/game/curling/src/match.cpp:228", note = "the hand is placed by ui/curling_hud/logic.lua", what = "Draws the hand over the chosen stone while choosing." }
-KAR_handleAimScroll = { status = "portado", dwe = "packages/game/curling/src/match.cpp:279", note = "the view moves in CurlingScreen::scroll (apps/game/src/curling/match/CurlingScreen.cpp:231)", what = "Scrolls the camera with the D-pad while the player aims." }
-KAR_updateRingMarkers = { status = "portado", dwe = "packages/game/curling/src/match.cpp:296", note = "the objects of each ring are in rules/original/curling.yaml; CurlingScreen::showRings shows them", what = "Marks which ring of the target each stone is in." }
-KAR_checkStonesStopped = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Checks whether all stones have stopped to pass the turn." }
-KAR_updateCollisions = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Detects collisions between stones and against the lane walls." }
-KAR_bounceOffWall = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Bounces a stone off the lane wall." }
+KAR_renderNamePlates = { status = "portado", dwe = "packages/content/packs/game/ui/curling_hud/structure.rcss:1", note = "the portraits and scoreboard boxes, with the second opponent according to Match::hud (packages/game/curling/src/Match.cpp:183)", what = "Draws the player's and opponent's portraits with their scoreboard boxes." }
+KAR_renderStoneCursor = { status = "portado", dwe = "packages/game/curling/src/Match.cpp:183", note = "the hand is placed by ui/curling_hud/logic.lua", what = "Draws the hand over the chosen stone while choosing." }
+KAR_handleAimScroll = { status = "portado", dwe = "packages/game/curling/src/Match.cpp:28", note = "the view moves in CurlingScreen::scroll (apps/game/src/curling/match/CurlingScreen.cpp:231)", what = "Scrolls the camera with the D-pad while the player aims." }
+KAR_updateRingMarkers = { status = "portado", dwe = "packages/game/curling/src/Match.cpp:46", note = "the objects of each ring are in rules/original/curling.yaml; CurlingScreen::showRings shows them", what = "Marks which ring of the target each stone is in." }
+KAR_checkStonesStopped = { status = "portado", dwe = "packages/game/curling/src/rink/Rink.cpp:132", what = "Checks whether all stones have stopped to pass the turn." }
+KAR_updateCollisions = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:322", what = "Detects collisions between stones and against the lane walls." }
+KAR_bounceOffWall = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:198", what = "Bounces a stone off the lane wall." }
 KAR_distance = { status = "portado", dwe = "packages/game/curling/src/kar_math.hpp:1", what = "Computes the distance between two points of the lane." }
-KAR_resolveStoneCollision = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Decides how a collision between two stones is split." }
-KAR_collidePeggedStone = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:373", what = "Collision of a moving stone against a pegged stone." }
-KAR_collideRestingStone = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:403", what = "Collision of a moving stone against a resting stone, which is knocked away." }
-KAR_collideMovingStones = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Collision between two stones moving at the same time." }
+KAR_resolveStoneCollision = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:183", what = "Decides how a collision between two stones is split." }
+KAR_collidePeggedStone = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:154", what = "Collision of a moving stone against a pegged stone." }
+KAR_collideRestingStone = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:127", what = "Collision of a moving stone against a resting stone, which is knocked away." }
+KAR_collideMovingStones = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:127", what = "Collision between two stones moving at the same time." }
 KAR_debugCollisionStone = { status = "no-aplica", what = "Debug adjustment of a stone's collision.", note = "runs at the start in the original: dead code" }
-KAR_computeImpactShare = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Computes how much force each stone receives in a collision." }
-KAR_computeSeparation = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Separates two stones that overlap after colliding." }
+KAR_computeImpactShare = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:127", what = "Computes how much force each stone receives in a collision." }
+KAR_computeSeparation = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:1", what = "Separates two stones that overlap after colliding." }
 KAR_debugCollisionPair = { status = "no-aplica", what = "Debug adjustment of the collision between two stones.", note = "runs at the start in the original: dead code" }
-KAR_getWallZone = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Says which wall zone of the lane a point is in." }
-KAR_placeAtContact = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Places the stone right at the collision's contact point." }
-KAR_beginAiming = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Starts the aiming phase of the player's turn." }
-KAR_selectPreviousStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:502", what = "Chooses the previous stone to throw." }
-KAR_selectNextStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:513", what = "Chooses the next stone to throw." }
-KAR_beginThrow = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Throws the chosen stone toward the aimed point." }
-KAR_tickYesNoPrompt = { status = "portado", dwe = "packages/game/curling/src/match.cpp:358", note = "the options are shown in the curling_hud document", what = "Yes/no prompt of the minigame (confirm the shot or play again)." }
-KAR_tickHintBox = { status = "portado", dwe = "packages/game/curling/src/match.cpp:384", note = "the text of each page comes from kar.yaml (apps/game/src/curling/match/CurlingScreen.cpp:123); in the story's dialog box; the four lines appear at once", what = "Animates the help box with the curling instructions." }
-KAR_classifyStoneRings = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Classifies the stones by ring for scoring." }
-KAR_tickScoreTally = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Counts and shows each team's points at the end of the round." }
-KAR_chooseOpponentShot = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Decides the opponent's shot according to the stones on the lane." }
-KAR_findClearShotAngle = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Looks for an obstacle-free shot angle for the opponent." }
-KAR_setOpponentShot = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1060", what = "Sets the opponent's shot target and force." }
-KAR_aimAtRandomStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "The opponent aims at a random stone." }
-KAR_registerThrownStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:637", what = "Records the just-thrown stone in the thrown list." }
+KAR_getWallZone = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:65", what = "Says which wall zone of the lane a point is in." }
+KAR_placeAtContact = { status = "portado", dwe = "packages/game/curling/src/rink/RinkPhysics.cpp:115", what = "Places the stone right at the collision's contact point." }
+KAR_beginAiming = { status = "portado", dwe = "packages/game/curling/src/flow/ThrowPhases.cpp:48", what = "Starts the aiming phase of the player's turn." }
+KAR_selectPreviousStone = { status = "portado", dwe = "packages/game/curling/src/flow/ThrowPhases.cpp:61", what = "Chooses the previous stone to throw." }
+KAR_selectNextStone = { status = "portado", dwe = "packages/game/curling/src/flow/ThrowPhases.cpp:72", what = "Chooses the next stone to throw." }
+KAR_beginThrow = { status = "portado", dwe = "packages/game/curling/src/flow/ThrowPhases.cpp:84", what = "Throws the chosen stone toward the aimed point." }
+KAR_tickYesNoPrompt = { status = "portado", dwe = "packages/game/curling/src/PromptBox.cpp:22", note = "the options are shown in the curling_hud document", what = "Yes/no prompt of the minigame (confirm the shot or play again)." }
+KAR_tickHintBox = { status = "portado", dwe = "packages/game/curling/src/PromptBox.cpp:48", note = "the text of each page comes from kar.yaml (apps/game/src/curling/match/CurlingScreen.cpp:123); in the story's dialog box; the four lines appear at once", what = "Animates the help box with the curling instructions." }
+KAR_classifyStoneRings = { status = "portado", dwe = "packages/game/curling/src/rink/Rink.cpp:149", what = "Classifies the stones by ring for scoring." }
+KAR_tickScoreTally = { status = "portado", dwe = "packages/game/curling/src/ScoreTally.cpp:39", what = "Counts and shows each team's points at the end of the round." }
+KAR_chooseOpponentShot = { status = "portado", dwe = "packages/game/curling/src/opponent/OpponentShot.cpp:99", what = "Decides the opponent's shot according to the stones on the lane." }
+KAR_findClearShotAngle = { status = "portado", dwe = "packages/game/curling/src/opponent/OpponentShot.cpp:237", what = "Looks for an obstacle-free shot angle for the opponent." }
+KAR_setOpponentShot = { status = "portado", dwe = "packages/game/curling/src/opponent/OpponentShot.cpp:220", what = "Sets the opponent's shot target and force." }
+KAR_aimAtRandomStone = { status = "portado", dwe = "packages/game/curling/src/opponent/OpponentShot.cpp:268", what = "The opponent aims at a random stone." }
+KAR_registerThrownStone = { status = "portado", dwe = "packages/game/curling/src/ScoreTally.cpp:29", what = "Records the just-thrown stone in the thrown list." }
 KAR_rotatePoint = { status = "portado", dwe = "apps/game/src/curling/match/CurlingScreen.cpp", note = "rotates the aiming arrow's tip on the screen", what = "Rotates a point on the lane to position stones and marks." }
-KAR_tickMatchState = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "State machine of the match: turns, shots, rounds and end." }
+KAR_tickMatchState = { status = "portado", dwe = "packages/game/curling/src/flow/MatchFlow.cpp:24", what = "State machine of the match: turns, shots, rounds and end." }
 checkCurlingMap = { status = "no-aplica", what = "When entering the curling map it loads the minigame.", note = "only loads the minigame module from the disc on entering map 136; the engine always has it built in" }
 EAB_setModelColor = { status = "portado", dwe = "apps/game/src/boss_arrival_scene.cpp", what = "Tints the final boss's arrival effect model.", note = "0x3c/0x80 tint of the rings when drawing them" }
 EAB_tickBuildup = { status = "portado", dwe = "packages/game/field/src/BossArrival.cpp", what = "Launches periodic energy rings before the final boss appears.", note = "one every 6 frames; not measured in the original" }

@@ -1,8 +1,8 @@
-#include <Curling.hpp>
+#include <CurlingRink.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdlib>
-#include <utility>
 
 #include "kar_math.hpp"
 
@@ -16,16 +16,10 @@ using kar::alongX;
 using kar::alongZ;
 using kar::distance;
 using kar::ratan2;
-
-// The stone states (KarStone.state).
-constexpr std::int32_t Sliding = 1;
-constexpr std::int32_t Pegged = 2;
-constexpr std::int32_t Shaking = 3;
-constexpr std::int32_t Out = -101;
-constexpr std::int32_t PeggedType = 3;
-constexpr std::int32_t Rolling = 0x0B;
-constexpr std::int32_t RingsState = 0x0C;
-constexpr std::int32_t AimSelectState = 5;
+using kar::shortOf;
+using stone_state::Pegged;
+using stone_state::Shaking;
+using stone_state::Sliding;
 
 // Two stones touch closer than this; they are pushed apart to at least the next unit.
 constexpr std::int32_t Touch = 0x96;
@@ -34,8 +28,6 @@ constexpr std::int32_t Apart = 0x97;
 constexpr std::int32_t Substeps = 10;
 // KAR_resolveStoneCollision: a knock this hard (both speeds) sounds louder.
 constexpr std::int32_t HardKnock = 0xBB8;
-// KAR_checkStonesStopped: a stone at rest this far up the rink is out.
-constexpr std::int32_t OutLine = 0xBE;
 // KAR_getWallZone: the rink's walls. The sides at x -724 and 725 down to z -2000; below it the
 // corner diagonals (z +- 2x < -3524) and the back wall (z < -2524); the front line at z 1125.
 constexpr std::int32_t FrontLine = 0x465;
@@ -68,10 +60,6 @@ constexpr std::int32_t SpinStep = 0x14;
 constexpr std::int32_t LastStepReruns = 8;
 // The walks the original takes a unit at a time until two things part end after this many.
 constexpr std::int32_t WalkLimit = 4 * Apart;
-
-std::int32_t shortOf(std::int32_t value) {
-  return static_cast<std::int16_t>(value);
-}
 
 // KAR_getWallZone: 0 inside, 1 left, 2 right, 3 and 4 the diagonals, 5 the back, 6 past the front.
 std::int32_t wallZone(std::int32_t x, std::int32_t z) {
@@ -161,210 +149,9 @@ bool exchangeAlongCentres(Stone& stoneA, Point a, Stone& stoneB, Point b) {
   return true;
 }
 
-} // namespace
-
-void Match::tickStones() {
-  for (std::size_t team = 0; team < Teams; ++team) {
-    for (std::size_t index = 0; index < StonesPerTeam; ++index) {
-      Stone& stone = teams_.at(team).stones.at(index);
-      if (stone.state != Shaking && stone.state != Pegged) {
-        stone.target = stone.position;
-      }
-      if (state_ == AimSelectState) {
-        if (std::cmp_equal(index, selected_) && std::cmp_equal(team, team_)) {
-          stone.spin += SpinStep;
-        } else {
-          stone.spin = 0;
-        }
-      }
-      if (stone.state <= 0 || stone.speed < 0) {
-        continue;
-      }
-      const std::int32_t move = shortOf(stone.speed / stone.weight);
-      stone.speed = shortOf(
-          static_cast<std::int32_t>(static_cast<std::uint32_t>(stone.speed * rules_->frictionKeep) /
-                                    static_cast<std::uint32_t>(rules_->frictionOf)));
-      if (move < rules_->minMove) {
-        stone.speed = 0;
-      }
-      if (stone.state < Shaking) {
-        stone.position.x += alongX(move, stone.angle);
-        stone.position.z += alongZ(move, stone.angle);
-      }
-      if (stone.state == Shaking) {
-        if (stone.speed > 0) {
-          const std::int32_t step = shortOf(move / ShakeDivisor);
-          stone.angle -= HalfTurn;
-          if (stone.angle < 0) {
-            stone.angle += kar::Turn;
-          }
-          stone.position.x = stone.target.x + alongX(step, stone.angle);
-          stone.position.z = stone.target.z + alongZ(step, stone.angle);
-          if (step == 0) {
-            stone.speed = 0;
-          }
-        } else {
-          stone.speed = 0;
-          stone.state = Pegged;
-        }
-      }
-      if (stone.state == Sliding && move <= 0 && stone.type == PeggedType) {
-        stone.state = Pegged;
-        sound(Bank, PegSound);
-      }
-    }
-  }
-  updateCollisions();
-}
-
-void Match::checkStonesStopped() {
-  if (state_ != Rolling) {
-    return;
-  }
-  bool moving = false;
-  for (Team& team : teams_) {
-    for (Stone& stone : team.stones) {
-      if (stone.state > 0) {
-        if (stone.speed > 0) {
-          moving = true;
-          break;
-        }
-        stone.speed = 0;
-      }
-    }
-  }
-  if (!moving) {
-    state_ = RingsState;
-  }
-  for (Team& team : teams_) {
-    for (Stone& stone : team.stones) {
-      if (stone.state > 0 && stone.position.z >= OutLine && stone.speed <= 0) {
-        stone.state = Out;
-      }
-    }
-  }
-}
-
-void Match::updateCollisions() {
-  bounceOffWall();
-  if (state_ != Rolling) {
-    return;
-  }
-  constexpr std::size_t All = Teams * StonesPerTeam;
-  std::array<Point, All> now{};
-  std::array<Point, All> before{};
-  const auto at = [this](std::size_t slot) -> Stone& {
-    return teams_.at(slot / StonesPerTeam).stones.at(slot % StonesPerTeam);
-  };
-  bool collided = false;
-  std::int32_t reruns = 0;
-  for (std::int32_t step = 0; step <= Substeps; ++step) {
-    for (std::size_t slot = 0; slot < All; ++slot) {
-      const Stone& stone = at(slot);
-      if (stone.state > 0) {
-        now.at(slot).x =
-            ((stone.target.x * (Substeps - step)) + (stone.position.x * step)) / Substeps;
-        now.at(slot).z =
-            ((stone.target.z * (Substeps - step)) + (stone.position.z * step)) / Substeps;
-      }
-    }
-    for (std::size_t a = 0; a < All; ++a) {
-      if (at(a).state <= 0) {
-        continue;
-      }
-      for (std::size_t b = a + 1; b < All; ++b) {
-        if (at(b).state <= 0) {
-          continue;
-        }
-        if (distance(now.at(a).x - now.at(b).x, now.at(a).z - now.at(b).z) < Touch) {
-          collided = true;
-          if (step == 0) {
-            resolveStoneCollision(at(b), now.at(b), at(a), now.at(a));
-          } else {
-            resolveStoneCollision(at(b), before.at(b), at(a), before.at(a));
-          }
-        }
-      }
-    }
-    before = now;
-    // A knock on the last step runs that step again.
-    if (collided && step == Substeps && reruns < LastStepReruns) {
-      --step;
-      ++reruns;
-    }
-    collided = false;
-  }
-}
-
-void Match::bounceOffWall() {
-  for (Team& team : teams_) {
-    for (Stone& stone : team.stones) {
-      if (stone.state <= 0 || stone.speed == 0) {
-        continue;
-      }
-      const std::int32_t zone = wallZone(stone.position.x, stone.position.z);
-      if (zone > 0 && zone < 6) {
-        sound(Bank, WallSound);
-      }
-      switch (zone) {
-      case 1: {
-        const std::int32_t past = stone.position.x + SideMirror;
-        stone.position.x -= past * 2;
-        stone.angle = HalfTurn - stone.angle;
-        break;
-      }
-      case 2: {
-        stone.angle = (kar::Turn + HalfTurn) - stone.angle;
-        const std::int32_t past = stone.position.x - SideMirror;
-        stone.position.x -= past * 2;
-        break;
-      }
-      case 3:
-      case 4: {
-        const bool right = zone == 4;
-        const Point contact = wallContact(stone, right);
-        reflectOffDiagonal(stone, right);
-        placeAtContact(stone, contact);
-        break;
-      }
-      case 5: {
-        stone.angle = -stone.angle;
-        const std::int32_t past = BackMirror - stone.position.z;
-        stone.position.z += past * 2;
-        break;
-      }
-      case 6:
-        if (stone.target.z < FrontLine) {
-          sound(Bank, WallSound);
-          stone.angle = -stone.angle;
-          const std::int32_t past = stone.position.z - FrontLine;
-          stone.position.z -= past * 2;
-        }
-        break;
-      default:
-        break;
-      }
-    }
-  }
-}
-
-void Match::resolveStoneCollision(Stone& a, Point atA, Stone& b, Point atB) {
-  const std::int32_t speed = shortOf(a.speed + b.speed);
-  if (a.pegged() || b.pegged()) {
-    sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
-    if (a.pegged()) {
-      collidePeggedStone(a, atA, b, atB);
-    } else {
-      collidePeggedStone(b, atB, a, atA);
-    }
-  } else if (exchangeAlongCentres(a, atA, b, atB)) {
-    sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
-  }
-}
-
 // KAR_collidePeggedStone: the mover glances off a fixed stone, which shakes with half its speed
 // scaled by how square the knock was.
-void Match::collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b) {
+void collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b) {
   const std::int32_t heading =
       ratan2(mover.target.z - mover.position.z, mover.target.x - mover.position.x) & AngleMask;
   const std::int32_t normal = ratan2(b.z - a.z, b.x - a.x) & AngleMask;
@@ -390,6 +177,188 @@ void Match::collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b) {
   mover.angle = bounce;
   pegged.state = Shaking;
   mover.target = b;
+}
+
+// KAR_resolveStoneCollision.
+void resolveStoneCollision(Stone& a, Point atA, Stone& b, Point atB, EventLog& events) {
+  const std::int32_t speed = shortOf(a.speed + b.speed);
+  if (a.pegged() || b.pegged()) {
+    events.sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
+    if (a.pegged()) {
+      collidePeggedStone(a, atA, b, atB);
+    } else {
+      collidePeggedStone(b, atB, a, atA);
+    }
+  } else if (exchangeAlongCentres(a, atA, b, atB)) {
+    events.sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
+  }
+}
+
+// KAR_bounceOffWall for one stone.
+void bounceOffWall(Stone& stone, EventLog& events) {
+  if (stone.state <= 0 || stone.speed == 0) {
+    return;
+  }
+  const std::int32_t zone = wallZone(stone.position.x, stone.position.z);
+  if (zone > 0 && zone < 6) {
+    events.sound(Bank, WallSound);
+  }
+  switch (zone) {
+  case 1:
+    stone.position.x -= (stone.position.x + SideMirror) * 2;
+    stone.angle = HalfTurn - stone.angle;
+    break;
+  case 2:
+    stone.angle = (kar::Turn + HalfTurn) - stone.angle;
+    stone.position.x -= (stone.position.x - SideMirror) * 2;
+    break;
+  case 3:
+  case 4: {
+    const bool right = zone == 4;
+    const Point contact = wallContact(stone, right);
+    reflectOffDiagonal(stone, right);
+    placeAtContact(stone, contact);
+    break;
+  }
+  case 5:
+    stone.angle = -stone.angle;
+    stone.position.z += (BackMirror - stone.position.z) * 2;
+    break;
+  case 6:
+    if (stone.target.z < FrontLine) {
+      events.sound(Bank, WallSound);
+      stone.angle = -stone.angle;
+      stone.position.z -= (stone.position.z - FrontLine) * 2;
+    }
+    break;
+  default:
+    break;
+  }
+}
+
+// KAR_tickStones: a pegged stone knocked loose shakes about where it was, a tenth of its move.
+void shake(Stone& stone, std::int32_t move) {
+  if (stone.speed <= 0) {
+    stone.speed = 0;
+    stone.state = Pegged;
+    return;
+  }
+  const std::int32_t step = shortOf(move / ShakeDivisor);
+  stone.angle -= HalfTurn;
+  if (stone.angle < 0) {
+    stone.angle += kar::Turn;
+  }
+  stone.position.x = stone.target.x + alongX(step, stone.angle);
+  stone.position.z = stone.target.z + alongZ(step, stone.angle);
+  if (step == 0) {
+    stone.speed = 0;
+  }
+}
+
+// KAR_tickStones for one stone: it slides speed / weight and keeps the friction's share.
+void slide(Stone& stone, const CurlingRules& rules, EventLog& events) {
+  if (stone.state <= 0 || stone.speed < 0) {
+    return;
+  }
+  const std::int32_t move = shortOf(stone.speed / stone.weight);
+  stone.speed = shortOf(
+      static_cast<std::int32_t>(static_cast<std::uint32_t>(stone.speed * rules.frictionKeep) /
+                                static_cast<std::uint32_t>(rules.frictionOf)));
+  if (move < rules.minMove) {
+    stone.speed = 0;
+  }
+  if (stone.state < Shaking) {
+    stone.position.x += alongX(move, stone.angle);
+    stone.position.z += alongZ(move, stone.angle);
+  }
+  if (stone.state == Shaking) {
+    shake(stone, move);
+  }
+  if (stone.state == Sliding && move <= 0 && stone.type == PeggedType) {
+    stone.state = Pegged;
+    events.sound(Bank, PegSound);
+  }
+}
+
+constexpr std::size_t AllStones = Teams * StonesPerTeam;
+using Places = std::array<Point, AllStones>;
+
+Stone& slot(AllTeams& teams, std::size_t at) {
+  return teams.at(at / StonesPerTeam).stones.at(at % StonesPerTeam);
+}
+
+// Where each stone on the ice is `step` tenths of the way through the frame.
+void placeAtSubstep(AllTeams& teams, std::int32_t step, Places& now) {
+  for (std::size_t at = 0; at < AllStones; ++at) {
+    const Stone& stone = slot(teams, at);
+    if (stone.state > 0) {
+      now.at(at).x = ((stone.target.x * (Substeps - step)) + (stone.position.x * step)) / Substeps;
+      now.at(at).z = ((stone.target.z * (Substeps - step)) + (stone.position.z * step)) / Substeps;
+    }
+  }
+}
+
+// Every pair of stones on the ice that touch at `now` knocks, from where they were at `from`;
+// whether any did.
+bool knockTouchingStones(AllTeams& teams, const Places& now, const Places& from, EventLog& events) {
+  bool collided = false;
+  for (std::size_t a = 0; a < AllStones; ++a) {
+    if (slot(teams, a).state <= 0) {
+      continue;
+    }
+    for (std::size_t b = a + 1; b < AllStones; ++b) {
+      if (slot(teams, b).state > 0 &&
+          distance(now.at(a).x - now.at(b).x, now.at(a).z - now.at(b).z) < Touch) {
+        collided = true;
+        resolveStoneCollision(slot(teams, b), from.at(b), slot(teams, a), from.at(a), events);
+      }
+    }
+  }
+  return collided;
+}
+
+// KAR_updateCollisions: the frame is cut in ten steps (eleven tests).
+void collideInSubsteps(AllTeams& teams, EventLog& events) {
+  Places now{};
+  Places before{};
+  std::int32_t reruns = 0;
+  for (std::int32_t step = 0; step <= Substeps; ++step) {
+    placeAtSubstep(teams, step, now);
+    const bool collided = knockTouchingStones(teams, now, step == 0 ? now : before, events);
+    before = now;
+    // A knock on the last step runs that step again.
+    if (collided && step == Substeps && reruns < LastStepReruns) {
+      --step;
+      ++reruns;
+    }
+  }
+}
+
+} // namespace
+
+void Rink::tick(const TurnState& turn, EventLog& events) {
+  for (std::size_t team = 0; team < Teams; ++team) {
+    for (std::size_t index = 0; index < StonesPerTeam; ++index) {
+      Stone& stone = teams_.at(team).stones.at(index);
+      if (stone.state != Shaking && stone.state != Pegged) {
+        stone.target = stone.position;
+      }
+      // The selected stone turns in the rack while a stone is picked.
+      if (turn.is(Phase::Select)) {
+        const bool selected = StoneRef{.team = team, .index = index} == turn.stone();
+        stone.spin = selected ? stone.spin + SpinStep : 0;
+      }
+      slide(stone, *rules_, events);
+    }
+  }
+  for (Team& team : teams_) {
+    for (Stone& stone : team.stones) {
+      bounceOffWall(stone, events);
+    }
+  }
+  if (turn.is(Phase::Rolling)) {
+    collideInSubsteps(teams_, events);
+  }
 }
 
 } // namespace dwe::game::curling
