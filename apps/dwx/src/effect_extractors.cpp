@@ -39,19 +39,6 @@ YamlNode numberNode(std::int64_t value) {
   return YamlNode::scalar(std::to_string(value));
 }
 
-core::Result<OutputFile> yamlFile(const core::Result<assets::AssetId>& id, const YamlNode& node) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
-}
-
 // Ranges of the bytes that are not the fill byte, from the given offset of the file on.
 std::vector<std::string> nonFillRanges(std::span<const std::byte> bytes, std::size_t fileOffset) {
   std::vector<std::string> ranges;
@@ -184,7 +171,7 @@ private:
           "(BTL_setupLoadedEFEFile), so the technique shows no effect; extracted as stored",
           header.effectId, expectedId()));
     }
-    report_.add(yamlFile(names::effectAsset(tables_, slot_, "effect"), root));
+    report_.add(yamlOutput(names::effectAsset(tables_, slot_, "effect"), root));
   }
 
   void writeScripts(std::span<const std::byte> payload, const fx::EfeHeader& header) {
@@ -222,8 +209,8 @@ private:
     if (tables_ != nullptr) {
       ids.digimon = tables_->ids.digimon;
     }
-    report_.add(yamlFile(names::effectAsset(tables_, slot_, "script"),
-                         fx::efeScriptToYaml(payload, header, *scripts, *analysis, ids)));
+    report_.add(yamlOutput(names::effectAsset(tables_, slot_, "script"),
+                           fx::efeScriptToYaml(payload, header, *scripts, *analysis, ids)));
     counts_.instructions += scripts->instructions.size();
   }
 

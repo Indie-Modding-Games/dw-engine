@@ -1,5 +1,8 @@
+#include <algorithm>
+#include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <initializer_list>
 #include <optional>
 #include <print>
 #include <span>
@@ -94,6 +97,27 @@ constexpr std::string_view UsageText = R"(Usage:
 Exit codes: 0 known and consistent (or written), 1 unknown or inconsistent, 2 error, 3 another region's release (identify).
 )";
 
+// Walks a command's options in order: each option, then the value after it when it takes one.
+class OptionReader {
+public:
+  explicit OptionReader(std::span<char*> options) : options_{options} {}
+
+  [[nodiscard]] bool more() const { return next_ < options_.size(); }
+  std::string_view option() { return options_[next_++]; }
+  // Whether something follows the option just read, to be its value.
+  [[nodiscard]] bool hasValue() const { return more(); }
+  // Whether the option just read is one of names and has its value after it.
+  [[nodiscard]] bool takesValue(std::string_view option,
+                                std::initializer_list<std::string_view> names) const {
+    return hasValue() && std::ranges::find(names, option) != names.end();
+  }
+  const char* value() { return options_[next_++]; }
+
+private:
+  std::span<char*> options_;
+  std::size_t next_ = 0;
+};
+
 void printUsage() {
   std::print(stderr, "{}", UsageText);
 }
@@ -120,65 +144,71 @@ int runEvolutionGuide(std::span<char*> options) {
   return evolutionGuideCommand(paths[0], paths[1], language);
 }
 
+// The content folder of a command and the --with folders under it, in mount order.
+struct ContentFolders {
+  std::vector<std::filesystem::path> folders{1};
+  bool hasContent = false;
+
+  // Takes --with <folder> or the content folder; false for any other option.
+  bool take(std::string_view option, OptionReader& reader) {
+    if (option == "--with" && reader.hasValue()) {
+      folders.emplace_back(reader.value());
+      return true;
+    }
+    if (hasContent || option.starts_with('-')) {
+      return false;
+    }
+    folders.front() = option;
+    hasContent = true;
+    return true;
+  }
+};
+
 // dwx export-images <content folder> [--with <folder>]... [--language <code>] -o <folder>.
 int runExportImages(std::span<char*> options) {
-  std::vector<std::filesystem::path> folders(1);
-  bool hasContent = false;
+  ContentFolders content;
   std::optional<std::filesystem::path> out;
   std::string language{DefaultLanguage};
-  for (std::size_t i = 0; i < options.size(); ++i) {
-    const std::string_view option{options[i]};
-    const bool hasValue = i + 1 < options.size();
-    if ((option == "-o" || option == "--out") && hasValue) {
-      out = options[++i];
-    } else if (option == "--with" && hasValue) {
-      folders.emplace_back(options[++i]);
-    } else if (option == "--language" && hasValue) {
-      language = options[++i];
-    } else if (!hasContent && !option.starts_with('-')) {
-      folders.front() = option;
-      hasContent = true;
-    } else {
+  for (OptionReader reader{options}; reader.more();) {
+    const std::string_view option = reader.option();
+    if (reader.takesValue(option, {"-o", "--out"})) {
+      out = reader.value();
+    } else if (reader.takesValue(option, {"--language"})) {
+      language = reader.value();
+    } else if (!content.take(option, reader)) {
       printUsage();
       return ExitFailed;
     }
   }
-  if (!hasContent || !out) {
+  if (!content.hasContent || !out) {
     printUsage();
     return ExitFailed;
   }
-  return exportImagesCommand(folders, *out, language);
+  return exportImagesCommand(content.folders, *out, language);
 }
 
 int runScriptWarps(std::span<char*> options) {
-  std::vector<std::filesystem::path> folders(1);
-  bool hasContent = false;
+  ContentFolders content;
   ScriptWarpsOutputs outputs;
   std::string rules{DefaultTransportRules};
-  for (std::size_t i = 0; i < options.size(); ++i) {
-    const std::string_view option{options[i]};
-    const bool hasValue = i + 1 < options.size();
-    if ((option == "-o" || option == "--out") && hasValue) {
-      outputs.warps = options[++i];
-    } else if (option == "--spawns" && hasValue) {
-      outputs.spawns = options[++i];
-    } else if (option == "--with" && hasValue) {
-      folders.emplace_back(options[++i]);
-    } else if (option == "--rules" && hasValue) {
-      rules = options[++i];
-    } else if (!hasContent && !option.starts_with('-')) {
-      folders.front() = option;
-      hasContent = true;
-    } else {
+  for (OptionReader reader{options}; reader.more();) {
+    const std::string_view option = reader.option();
+    if (reader.takesValue(option, {"-o", "--out"})) {
+      outputs.warps = reader.value();
+    } else if (reader.takesValue(option, {"--spawns"})) {
+      outputs.spawns = reader.value();
+    } else if (reader.takesValue(option, {"--rules"})) {
+      rules = reader.value();
+    } else if (!content.take(option, reader)) {
       printUsage();
       return ExitFailed;
     }
   }
-  if (!hasContent) {
+  if (!content.hasContent) {
     printUsage();
     return ExitFailed;
   }
-  return scriptWarpsCommand(folders, outputs, rules);
+  return scriptWarpsCommand(content.folders, outputs, rules);
 }
 
 // The options of dwx extract.
@@ -200,9 +230,8 @@ struct ExtractOptions {
 
 ExtractOptions readExtractOptions(std::span<char*> options) {
   ExtractOptions read;
-  for (std::size_t i = 0; i < options.size(); ++i) {
-    const std::string_view option{options[i]};
-    const bool hasValue = i + 1 < options.size();
+  for (OptionReader reader{options}; reader.more();) {
+    const std::string_view option = reader.option();
     if (option == "--list") {
       read.list = true;
     } else if (option == "--verify-image") {
@@ -211,10 +240,10 @@ ExtractOptions readExtractOptions(std::span<char*> options) {
       read.force = true;
     } else if (option == "--progress") {
       read.progress = true;
-    } else if (option == "--out" && hasValue) {
-      read.out = options[++i];
-    } else if (option == "--cache" && hasValue) {
-      read.cache = options[++i];
+    } else if (reader.takesValue(option, {"--out"})) {
+      read.out = reader.value();
+    } else if (reader.takesValue(option, {"--cache"})) {
+      read.cache = reader.value();
     } else {
       read.paths.push_back(option);
     }

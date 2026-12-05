@@ -216,20 +216,6 @@ core::Result<void> addNewGameStory(Extraction& extraction, const Disc& disc,
 
 } // namespace
 
-core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
-                                    const core::YamlNode& node) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
-}
-
 core::Result<void>
 addScriptWarps(Extraction& extraction, const Disc& disc,
                const std::map<std::uint16_t, std::span<const std::byte>>& scripts) {

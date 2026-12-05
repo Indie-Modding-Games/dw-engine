@@ -184,20 +184,6 @@ void noteEntries(const Disc& disc, const LoadedMap& loaded, Extraction& extracti
   }
 }
 
-core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
-                                    const core::YamlNode& node) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
-}
-
 // Adds the TIMs of one image section. A section holds one TIM; anything after it that is not zero
 // is reported.
 core::Result<void> addSectionImages(Extraction& extraction, const LoadedMap& loaded,

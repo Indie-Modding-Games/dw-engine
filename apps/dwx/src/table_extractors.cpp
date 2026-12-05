@@ -38,19 +38,6 @@ std::string_view trim(std::string_view text) {
   return text.substr(first, text.find_last_not_of(Blanks) - first + 1);
 }
 
-core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id, const YamlNode& node) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
-}
-
 // Notes the MAP_ENTRIES records whose file is not on the disc; the original never loads those maps.
 void noteMissingMaps(const Disc& disc, const GameTables& tables, std::vector<std::string>& notes) {
   const auto& entries = tables.tables.mapEntries;

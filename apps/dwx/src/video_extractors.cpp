@@ -226,17 +226,6 @@ void setFrameRate(MovieInfo& info, const std::vector<std::uint32_t>& frameStarts
   info.fpsDenominator = static_cast<std::uint32_t>(denominator / divisor);
 }
 
-// Finds a file by name in whatever folder it is, as the original opens its overlays (file.c:
-// lookupFileTable).
-const IsoFile* findByName(const Disc& disc, std::string_view name) {
-  const auto& files = disc.volume().files;
-  const auto found = std::ranges::find_if(files, [name](const IsoFile& file) {
-    return file.path == name ||
-           (file.path.ends_with(name) && file.path[file.path.size() - name.size() - 1] == '/');
-  });
-  return found == files.end() ? nullptr : &*found;
-}
-
 // Looks the movie up in MOV_MOVIES. Leaves the info without an entry, with a note, when the version
 // is not known.
 void findTableEntry(const Disc& disc, MovieInfo& info, Extraction& extraction, Problems& problems) {
@@ -246,7 +235,8 @@ void findTableEntry(const Disc& disc, MovieInfo& info, Extraction& extraction, P
         "the executable's version is not known: the movie's MOV_MOVIES entry is left out");
     return;
   }
-  const IsoFile* overlay = findByName(disc, formats::video::MovieOverlayPath);
+  const auto named = disc.filesNamed(formats::video::MovieOverlayPath);
+  const IsoFile* overlay = named.empty() ? nullptr : named.front();
   if (overlay == nullptr) {
     problems.add(std::format("{} is not on the disc, so MOV_MOVIES cannot be read",
                              formats::video::MovieOverlayPath));
