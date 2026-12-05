@@ -221,7 +221,7 @@ panel with `screen_fit.apply_around`, which puts the transformation on `#scrim`;
 boxes are centered dialogs. The pointer follows what is drawn (RmlUi projects the click with the transformation). The options
 page does not shrink: with less than 700 dp of height (original skin) or 660 dp (modern) the options list
 scrolls in fewer rows (`@media (max-height: …)` rules of each skin), so the description and the actions
-below stay in the window. Tests: `screen_fit_tests.cpp` (status page) and `in_game_options_tests.cpp`
+below stay in the window. Tests: `screen_fit_tests.cpp` (status page) and `OptionsLayoutTests.cpp`
 (options over the title and in game at 1680 × 1050 at 115% and at 1920 × 1080 and 1280 × 720 at 130%). The
 text check (`overflowingTexts`) does not count the boxes of rows that the list has scrolled out of its
 box: they are not drawn.
@@ -333,7 +333,7 @@ enemies, in their `minimap-items` layer, with diamonds instead of dots.
 
 A layer only counts inside the disc (`#minimap-frame`): the options page gives its rows the id of their option, and
 the "Items on minimap" (`minimap-items`) and "Enemies on minimap" (`minimap-enemies`) rows are named the same as
-the layers. Before, the UI took them for layers and hid their text in game. Test: `in_game_options_tests.cpp`.
+the layers. Before, the UI took them for layers and hid their text in game. Test: `OptionsToggleRowsTests.cpp`.
 
 ## Field status
 
@@ -633,7 +633,7 @@ changes and what does not:
 
 - A player who already chose a skin keeps it: the `ui_skin` stored in `settings.yaml` takes precedence over that of the
   packs. Only someone who has not chosen any (no stored `ui_skin`) starts with the original. This is tested by
-  `apps/game/tests/ui_skin_setting_tests.cpp` (both cases) and `packages/engine/ui/tests/skin_switch_tests.cpp`.
+  `apps/game/tests/ui_skin_setting_tests.cpp` (both cases) and `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - The original needs the images that `dwx extract` extracts since version 2 of the extractor (the
   `ui_original` pack and the base images it enlarges). With content extracted earlier, or without it (the tests without a
   disc), the original is not offered and the game starts with the modern one, the fallback, with a warning in the log.
@@ -655,7 +655,7 @@ the same with all skins.
 
 **A skin does not change how you navigate.** It is a convention, also for mods' skins: neither their RCSS nor
 their replacement RML write `nav-*` properties (`nav-up`, `nav-down`, `nav-left`, `nav-right`). A screen's
-navigation is in its `structure.rcss`, which is the same with all skins. A test (`skin_switch_tests.cpp`)
+navigation is in its `structure.rcss`, which is the same with all skins. A test (`ShippedSkinFilesTests.cpp`)
 walks through the skins of the `game` pack and of `packages/testing/mods` and fails if any writes `nav-`. The elements' ids, the classes the scripts use, the scripts
 and the settings and commands they read and send are the contract with the game and do not change with the skin.
 
@@ -1291,7 +1291,7 @@ the preview's isolated inventory; Use is still not simulated.
 `dwe_ui_tests` runs without a GPU: it loads the `game` pack's real documents from the source tree, walks the
 menu with keyboard, gamepad and mouse, checks the prompts, the minimap and its markers, original-look text with a test bitmap font (the on-the-spot font change and the missing characters), scale (also at
 high density), the Lua environments, the shared budget, the limits, running out of memory and hot
-reload. `skin_tests`, `skin_switch_tests` and `image_reference_tests` check reading `skin.yaml`, the
+reload. `skin_tests`, `Skin*Tests` and `image_reference_tests` check reading `skin.yaml`, the
 catalog with the test pack `packages/testing/mods/ui_skin/test_contrast`, the live change on all documents
 (new style, focus and state intact), changing a screen's RML and going back if it does not load, sprite
 sheets along `extends`, hot reload of a skin sheet, the menus' entry, palettes

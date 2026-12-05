@@ -1256,7 +1256,7 @@ autosave" question). The `autosave_NN.yaml` files of earlier versions stay in th
 below): they are loaded and deleted, never written, and on loading them the game continues in the manual slot they name.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
-(`packages/engine/ui/tests/in_game_options_tests.cpp`), `continue starts
+(`packages/engine/ui/tests/OptionsNavigationTests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) and the session's ([session](session.md)).
 
 ## Time in digits
@@ -1632,7 +1632,7 @@ hurts first coming first (`hud.need.<i>.urgency`, from `game::partner::needDeadl
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Bubble with two or more needs | `partner_impl.c: handleConditionBubble`: one at a time, by priority (sleep, tiredness, hunger, toilet, wound, sickness); at 50 frames it switches to the highest of the rest, so the two most urgent alternate and a third does not appear | Up to five in a row of a bubble widened with the original's pieces (50, 68, 86 or 104 pixels), ordered by the time left until each does lasting damage (toilet, hunger, sleep, wound, sickness; tiredness, with no deadline, last; ties by the original's priority), the most urgent on the left, and tucked into the window near an edge; with only one, the original's; off, the original's whole | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: "the need bubble shows several needs side by side ..."; `hud_fit_tests`; `user_settings_tests`; `in_game_options_tests`; captures with 1, 3 and 5 needs at 100 % and at 130 % | Improvement (option) |
+| Bubble with two or more needs | `partner_impl.c: handleConditionBubble`: one at a time, by priority (sleep, tiredness, hunger, toilet, wound, sickness); at 50 frames it switches to the highest of the rest, so the two most urgent alternate and a third does not appear | Up to five in a row of a bubble widened with the original's pieces (50, 68, 86 or 104 pixels), ordered by the time left until each does lasting damage (toilet, hunger, sleep, wound, sickness; tiredness, with no deadline, last; ties by the original's priority), the most urgent on the left, and tucked into the window near an edge; with only one, the original's; off, the original's whole | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: "the need bubble shows several needs side by side ..."; `hud_fit_tests`; `user_settings_tests`; `OptionsTabsTests`; captures with 1, 3 and 5 needs at 100 % and at 130 % | Improvement (option) |
 | Bubble frames: it grows in 10, each need animates by the bubble's counter (the three "Z"s of sleep, the drop that falls for tiredness, the frames of food, toilet, wound and sickness), bursts at 51 and is not seen until 60 | `bubble.c: tickConditionBubble`, `renderConditionBubble` (`CONDITION_ICON_SLEEPY`, `CONDITION_TIRED_FRAME_U`/`_MY`, `CONDITION_HUNGRY_FRAMES`); `partner_impl.c: handleConditionBubble` (`CONDITION_BUBBLE_TIMER`). Measured in DuckStation: 180 vblanks per bubble, 150 on switching need; "Z" on frames 12, 17, 23 and 28 | `ui/hud/presenter.lua` counts the frames and `view.lua` publishes `frame-<n>`; the original skin draws it (`style.rcss`, `skin.yaml`). Before, only the first frame of each need appeared and the "Z" went down | `ui_tests`: "the need bubble plays the original's frames ..." | Same (without the 12-unit sway) |
 
 ## Need meters
@@ -1655,7 +1655,7 @@ red: `hud.need.<i>.active`). The values are the care state's own (`packages/game
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Need meters on the field | Does not exist: a need only shows as the bubble over the partner once it is due (`partner_impl.c: handleConditionBubble`) | Hunger, toilet and tiredness bars with their own pixel icons (meal, toilet, drops), gold while the need builds up, red once due; in the pixel look, left of the happiness and discipline bars, sliding in and out with them. The other looks leave them out | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp` ("the need meters take hunger, the toilet and tiredness…", "a need meter's fill…"); `hud_fit_tests.cpp` ("the need meters fill to the game's share…", "the pixel look's need meters stay in the window…"); `title_options_tests.cpp`; `in_game_options_tests.cpp` ("the options page turns the need meters and the danger alert on and off…") | Improvement (option) |
+| Need meters on the field | Does not exist: a need only shows as the bubble over the partner once it is due (`partner_impl.c: handleConditionBubble`) | Hunger, toilet and tiredness bars with their own pixel icons (meal, toilet, drops), gold while the need builds up, red once due; in the pixel look, left of the happiness and discipline bars, sliding in and out with them. The other looks leave them out | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp` ("the need meters take hunger, the toilet and tiredness…", "a need meter's fill…"); `hud_fit_tests.cpp` ("the need meters fill to the game's share…", "the pixel look's need meters stay in the window…"); `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` ("the options page turns the need meters and the danger alert on and off…") | Improvement (option) |
 
 ## Round minimap
 
@@ -1673,7 +1673,7 @@ hint, and hides under any window (above, "Minimap under the windows").
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Round minimap on the HUD | Does not exist | A disc of the map around the player, with north (−Z) up, the map name above and the day and time below; the player at the center with their orientation, the partner where it is (on the edge if it is outside); with both skins and the same layout: the modern one with a glowing ring and pills; the original with the name and the time in its windows (cyan border with corners, black background and its font), the four-stripe ring of its borders and the N and the player in its yellow; a long name is split into centered lines. It is seen with `on` and outside battles, scenes and minigames | `minimap_setting_tests.cpp` ("the minimap shows only while the field runs…", "the options page's minimap row hides the HUD's minimap at once and saves the choice", modes and saving); `in_game_options_tests.cpp` ("the options page shows and hides the minimap with either look"); `HudMinimapTests.cpp` ("the HUD shows the minimap unless it is off…", "…round the player, north-up"); `minimap_tests.cpp` and `minimap_disc_tests.cpp` (calculation of the disc and the ring); route `route-minimap-clear.yaml` | Improvement (option) |
+| Round minimap on the HUD | Does not exist | A disc of the map around the player, with north (−Z) up, the map name above and the day and time below; the player at the center with their orientation, the partner where it is (on the edge if it is outside); with both skins and the same layout: the modern one with a glowing ring and pills; the original with the name and the time in its windows (cyan border with corners, black background and its font), the four-stripe ring of its borders and the N and the player in its yellow; a long name is split into centered lines. It is seen with `on` and outside battles, scenes and minigames | `minimap_setting_tests.cpp` ("the minimap shows only while the field runs…", "the options page's minimap row hides the HUD's minimap at once and saves the choice", modes and saving); `OptionsToggleRowsTests.cpp` ("the options page shows and hides the minimap with either look"); `HudMinimapTests.cpp` ("the HUD shows the minimap unless it is off…", "…round the player, north-up"); `minimap_tests.cpp` and `minimap_disc_tests.cpp` (calculation of the disc and the ring); route `route-minimap-clear.yaml` | Improvement (option) |
 
 ## Enemies on the minimap
 
@@ -1701,7 +1701,7 @@ do not. An enemy outside the disc's view is not painted (it is not pinned to the
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Enemies on the minimap | Does not exist | An orange-red dot with a dark border for each character on the map that can fight, where it is, under the player's arrow; with both skins. Measured in dwe: on the second map of the fog the three wild ones appear and move with them, one leaves the view; in the tunnel (two that chase but only talk) and in the town, none. Off, none | `minimap_enemies_tests.cpp` (sections that fight, friends out, live positions, off, listing reader); `HudMinimapTests.cpp` ("the minimap marks the enemies in view round the player, under the player's arrow"); `minimap_tests.cpp` (the dot); `in_game_options_tests.cpp` ("the options page turns the enemies on the minimap on and off…"); `user_settings_tests`; route `route-minimap-enemies.yaml` | Improvement (option) |
+| Enemies on the minimap | Does not exist | An orange-red dot with a dark border for each character on the map that can fight, where it is, under the player's arrow; with both skins. Measured in dwe: on the second map of the fog the three wild ones appear and move with them, one leaves the view; in the tunnel (two that chase but only talk) and in the town, none. Off, none | `minimap_enemies_tests.cpp` (sections that fight, friends out, live positions, off, listing reader); `HudMinimapTests.cpp` ("the minimap marks the enemies in view round the player, under the player's arrow"); `minimap_tests.cpp` (the dot); `OptionsToggleRowsTests.cpp` ("the options page turns the enemies on the minimap on and off…"); `user_settings_tests`; route `route-minimap-enemies.yaml` | Improvement (option) |
 
 ## Danger alert
 
@@ -1724,7 +1724,7 @@ publishes `hud.danger.<n>.{visible,x,y}` per NPC slot only while the field runs 
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Danger mark over strong wild monsters | Does not exist | A small purple devil, our own pixel drawing, bobbing gently over each wild monster on screen that would crush the partner; gone in battles, menus and scenes | `danger_alert_tests.cpp` (exactly 2.5 times, a partner with no HP or stats, battle HP, only wild ones on screen, story fights left out); `hud_fit_tests.cpp` ("a danger mark hangs over the point the game names…"); `title_options_tests.cpp`; `in_game_options_tests.cpp` | Improvement (option) |
+| Danger mark over strong wild monsters | Does not exist | A small purple devil, our own pixel drawing, bobbing gently over each wild monster on screen that would crush the partner; gone in battles, menus and scenes | `danger_alert_tests.cpp` (exactly 2.5 times, a partner with no HP or stats, battle HP, only wild ones on screen, story fights left out); `hud_fit_tests.cpp` ("a danger mark hangs over the point the game names…"); `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Improvement (option) |
 
 ## Items on the minimap
 
@@ -1746,7 +1746,7 @@ outside the disc's view is not painted. How it is drawn: [ui.md](../../architect
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Items on the minimap | Does not exist | A light green diamond with a dark border for each item lying on the ground, where it is, under the enemies' dots and the player's arrow; with both skins. It goes away on picking it up. Off, none | `minimap_items_tests.cpp` (those drawn, empty slots out, off); `HudMinimapTests.cpp` ("the minimap marks the items on the ground in view, under the enemies' dots"); `minimap_tests.cpp` (the diamond); `in_game_options_tests.cpp` ("the options page turns the items on the minimap on and off…"); `user_settings_tests` | Improvement (option) |
+| Items on the minimap | Does not exist | A light green diamond with a dark border for each item lying on the ground, where it is, under the enemies' dots and the player's arrow; with both skins. It goes away on picking it up. Off, none | `minimap_items_tests.cpp` (those drawn, empty slots out, off); `HudMinimapTests.cpp` ("the minimap marks the items on the ground in view, under the enemies' dots"); `minimap_tests.cpp` (the diamond); `OptionsToggleRowsTests.cpp` ("the options page turns the items on the minimap on and off…"); `user_settings_tests` | Improvement (option) |
 
 ## Island map
 
@@ -1780,7 +1780,7 @@ closes an open map.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Island map (M) | Does not exist | `WorldMapScreen` (`world_map_screen.hpp`) publishes `world_map.*` and raises `world_map.revision`; the `world_map` document draws it. The pure logic (areas, known, marker, exits, key) is in `world_map.hpp` | `world_map_tests.cpp` of `apps/game` ("a map lies in the area…", "the player knows the areas…", "the marker stands on the centre…", "the exits are the walk warps…", "M opens the island map…", "the game pack's island layout…"); `world_map_tests.cpp` of `packages/engine/ui` (the painter); `map_visits_tests.cpp` (new and old save); `in_game_options_tests`; captures in both skins and two places with `text_fit` | Improvement (option) |
+| Island map (M) | Does not exist | `WorldMapScreen` (`world_map_screen.hpp`) publishes `world_map.*` and raises `world_map.revision`; the `world_map` document draws it. The pure logic (areas, known, marker, exits, key) is in `world_map.hpp` | `world_map_tests.cpp` of `apps/game` ("a map lies in the area…", "the player knows the areas…", "the marker stands on the centre…", "the exits are the walk warps…", "M opens the island map…", "the game pack's island layout…"); `world_map_tests.cpp` of `packages/engine/ui` (the painter); `map_visits_tests.cpp` (new and old save); `OptionsTabsTests`; captures in both skins and two places with `text_fit` | Improvement (option) |
 
 ## HD scenery
 
@@ -1866,7 +1866,7 @@ original's drawings are seen. The console and the routes change it for the game 
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| 3D characters | Prerendered drawings, map objects (`renderMapOverlays`, `buildMapOverlayPrim`), shown and hidden by the scripts (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` draws the species' model with its rest where the drawing was; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (table with `additive`, pose, feet, place on the ground, when it is seen, setting); `map_layers_tests.cpp` ("an instance stood in for is not drawn…"); `in_game_options_tests.cpp`; before and after captures in `topn01`, `tend01`, `tend02`, `twna02`, `room08` and `twnb02` to `twnb09` | Improvement (option) |
+| 3D characters | Prerendered drawings, map objects (`renderMapOverlays`, `buildMapOverlayPrim`), shown and hidden by the scripts (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` draws the species' model with its rest where the drawing was; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (table with `additive`, pose, feet, place on the ground, when it is seen, setting); `map_layers_tests.cpp` ("an instance stood in for is not drawn…"); `OptionsTabsTests.cpp`; before and after captures in `topn01`, `tend01`, `tend02`, `twna02`, `room08` and `twnb02` to `twnb09` | Improvement (option) |
 | Where the opening's babies look | Their drawings (`topn01`, objects 0 to 17) are turned toward the player who wakes up in the middle, lying at (266, −2330) when the scene starts (measured with the original: savestate `00_intro_arrival`; the left one is seen from the side looking right, the right one looking left, those below from behind). The script (193, section 0x36) turns none of them: they are not entities; it only turns entity 10 with `entity_look_at_entity` | All six carry `look_at: [266, -2330]` in `field/sprite_characters.yaml` and their models turn toward that point, like their drawings. Before they all looked at the camera | `sprite_characters_tests.cpp` ("a character with a point to look at faces it, not the camera", the pack's table); before/after captures and the original's | Same (with the option) |
 | The stall shopkeeper's pose | A prerendered drawing (map object, instance at pixel 279, 86 of `twnb02` to `twnb09`, 48×48 frames, 12 ticks each, the same day and night): lying face down on the rug, head toward the camera and to the right, next to the cash register | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` in the eight entries of `field/sprite_characters.yaml`; the model stays still on that tick. Before it floated standing with its rest in front of the rug | `sprite_characters_tests.cpp` ("a sprite character holds the pose its drawing shows…", the pack's table); the original's captures, before and after | Same (with the option) |
 | The opening celebration's sound | After the old man's first sentence the two entities that jump (10 and 12, clip 11) sound `playSound(3, 49)` from their animation (`tickAnimation`, instruction 0x4000), once per jump; the six drawn babies make no sound (they are map objects) and the script requests no sound (measured with the original: savestate `00_intro_arrival`, stop at `playSound`) | The same two calls, from the clip's sounds (`FieldCamera::playClipSounds`, log `[port:anim] … playSound(3, 49)`); the babies' models make no sound, like their drawings | Opening route with the debug log | Same |
@@ -2032,12 +2032,12 @@ automatic route or the control channel neither read nor write those settings. Te
 The page fits in all windows: the design is 720dp high and at least 960dp wide, so a 4:3 window
 leaves 960dp. The modern box measures 900dp; the original, 980dp with the tab keys outside, narrows to
 880dp with the keys on its corners when the page is less than 1060dp wide (`@media` in
-`skins/original/pause_menu/style.rcss`). `in_game_options_tests.cpp` checks it from 640 × 480 to 2560 × 1080 in both
+`skins/original/pause_menu/style.rcss`). `OptionsLayoutTests.cpp` checks it from 640 × 480 to 2560 × 1080 in both
 skins and both languages.
 
 | Change | Original | dwe | Test | Type |
 |---|---|---|---|---|
-| Options from the title | Does not exist: the title menu only has its four entries | "Options" opens the tabbed options page; "Quit game" in its bar | `in_game_options_tests.cpp` ("over the title…", "…fits the window…"); `title_options_tests.cpp`; `MenuInputTests.cpp` (title menu with keyboard and with mouse); routes `route-language.yaml` and `route-skins.yaml` | Improvement |
+| Options from the title | Does not exist: the title menu only has its four entries | "Options" opens the tabbed options page; "Quit game" in its bar | `OptionsNavigationTests.cpp` and `OptionsLayoutTests.cpp` ("over the title…", "…fits the window…"); `title_options_tests.cpp`; `MenuInputTests.cpp` (title menu with keyboard and with mouse); routes `route-language.yaml` and `route-skins.yaml` | Improvement |
 
 ### Data
 
@@ -2058,7 +2058,7 @@ own. The routes and tests choose a tab with `show_tab(document, "<tab>")` and ch
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Options by tabs | Does not exist: the original has no options | Tabs Game, Graphics, Sound and Interface; Q/E and L1/R1; ←/→ both ways; description with tag; "Reset to defaults" with a question | `in_game_options_tests.cpp` (tabs, values both ways, clicks, description, reset in both skins, everything fitting in es and en); `navigation_tests.cpp` ("Q and E, and the pad's shoulders…"); `glyph_art_tests.cpp` (modern arrows); route `route-options-tabs.yaml` in both skins | Improvement |
+| Options by tabs | Does not exist: the original has no options | Tabs Game, Graphics, Sound and Interface; Q/E and L1/R1; ←/→ both ways; description with tag; "Reset to defaults" with a question | `Options*Tests.cpp` (tabs, values both ways, clicks, description, reset in both skins, everything fitting in es and en); `navigation_tests.cpp` ("Q and E, and the pad's shoulders…"); `glyph_art_tests.cpp` (modern arrows); route `route-options-tabs.yaml` in both skins | Improvement |
 
 ## Volume
 
@@ -2083,7 +2083,7 @@ the steps sound evenly spread instead of crowding at the top. The `Master` contr
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Music volume | Does not exist: music always plays at maximum (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Row "Music volume", 0–10 (10 by default = the original); `Music` bus, which also carries the movies' sound (`MovieScreen`) | `volume_setting_tests.cpp` ("the options page's volume rows change the audio at once and save the steps", "the saved volumes reach the audio at start…"); `in_game_options_tests.cpp` ("the options page steps the music's and the effects' volumes from 0 to 10", original and modern skins); `user_settings_tests.cpp` | Improvement (option) |
+| Music volume | Does not exist: music always plays at maximum (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Row "Music volume", 0–10 (10 by default = the original); `Music` bus, which also carries the movies' sound (`MovieScreen`) | `volume_setting_tests.cpp` ("the options page's volume rows change the audio at once and save the steps", "the saved volumes reach the audio at start…"); `OptionsToggleRowsTests.cpp` ("the options page steps the music's and the effects' volumes from 0 to 10", original and modern skins); `user_settings_tests.cpp` | Improvement (option) |
 | Effects volume | Does not exist: same as music | Row "Effects volume", 0–10; `Effects` bus: the game's effects and the menus' sounds | The same | Improvement (option) |
 | Stereo/mono | No option: the game never changes the sound library's mode | Always stereo; no mono row is added | — | Gap (no clear value) |
 | Reverb | The chip's, on at startup and forever (`sound.c`: `initializeMusic`, `STUDIO_B` at 0x7000) on tones with the reverb bit | Same by default ([audio, §7.4](../../architecture/audio.md#74-reverb)); row "Reverb" to turn it off: the command `reverb` (boolean) goes to `VolumeChanger`, which calls `Audio::setReverb` and saves it (`reverb: false`) | `volume_setting_tests.cpp` ("the reverb starts on, as the original, and its row turns it off and saves it"); `reverb_tests.cpp`; `user_settings_tests.cpp` | Same (option to remove it) |
@@ -2117,7 +2117,7 @@ and are saved in `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`
 | Characters' round shadow | `renderDropShadow`: a square of 2 × the species' radius on the ground, SPOT256 (uv 0x40, 0x80, 63 × 63), subtract with color 0x30, behind everything (OT 0xFFD); not on cells with `getTileTrigger` -1 | Same, with the option on `round` or `sun`; drawn right after the background and before the models (`MapRenderer::groundDrawer`) | `scene_light_tests.cpp` ("the round shadow is the original's…"); `graphics_options_tests.cpp` | Ported |
 | Sun shadow | Does not exist | A stretched patch from the feet in the direction opposite the sun, with the clock's time | `scene_light_tests.cpp` ("the sun's shadow turns through the day…", "the sun's shadow stretches from the feet…") | Improvement (option) |
 | Light by time and map lights | The original only fades the palettes and its three model lights with the time (`map.c: updateTimeOfDay`) | A soft tint over the scene and point lights at background pixels, without touching the palette or the map's sampling | `scene_light_tests.cpp` (light table, tints, intensities); `graphics_options_tests.cpp` ("the game pack's light table…") | Improvement (option) |
-| Vivid colors | Does not exist | Vibrance, soft contrast and glow on the field scene, never on the UI | `in_game_options_tests.cpp` ("…cycles the shadows and switches the light and the colours") | Improvement (option) |
+| Vivid colors | Does not exist | Vibrance, soft contrast and glow on the field scene, never on the UI | `OptionsToggleRowsTests.cpp` ("…cycles the shadows and switches the light and the colours") | Improvement (option) |
 
 ## Weather
 
@@ -2613,7 +2613,7 @@ only Campaign is playable. With the developer tools on (or `--online-sample`), t
 source (`SampleDirectory`, `SampleRoomBackend`): seven sample rooms of up to four players, a hosted room that two sample
 guests join and ready, marked «Sample data» on screen; it never starts a game. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`packages/engine/ui/tests/online_screens_tests.cpp`.
+`packages/engine/ui/tests/Online*ScreensTests.cpp`.
 
 ### In the co-op game
 

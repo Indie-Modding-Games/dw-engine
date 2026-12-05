@@ -225,7 +225,7 @@ panel con `screen_fit.apply_around`, que pone la transformación en `#scrim`; en
 cajas son diálogos centrados. El puntero sigue a lo dibujado (RmlUi proyecta el clic con la transformación). La página
 de opciones no se encoge: con menos de 700 dp de alto (aspecto original) o de 660 dp (moderno) la lista de opciones
 pasa a desplazarse en menos filas (reglas `@media (max-height: …)` de cada piel), así que la descripción y las acciones
-de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de estado) e `in_game_options_tests.cpp`
+de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de estado) y `OptionsLayoutTests.cpp`
 (opciones sobre el título y en partida a 1680 × 1050 al 115 % y a 1920 × 1080 y 1280 × 720 al 130 %). La
 comprobación de textos (`overflowingTexts`) no cuenta las cajas de las filas que la lista ha desplazado fuera de su
 caja: no se dibujan.
@@ -340,7 +340,7 @@ enemigos, en su capa `minimap-items`, con rombos en vez de puntos.
 
 Una capa solo cuenta dentro del disco (`#minimap-frame`): la página de opciones da a sus filas el id de su opción, y
 las filas «Objetos en el minimapa» (`minimap-items`) y «Enemigos en el minimapa» (`minimap-enemies`) se llaman igual que
-las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `in_game_options_tests.cpp`.
+las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `OptionsToggleRowsTests.cpp`.
 
 ## Estado del campo
 
@@ -641,7 +641,7 @@ cambia y lo que no:
 
 - Un jugador que ya eligió un aspecto lo conserva: el `ui_skin` guardado en `settings.yaml` manda sobre el de los
   paquetes. Solo quien no ha elegido ninguno (sin `ui_skin` guardado) empieza con el original. Lo prueban
-  `apps/game/tests/ui_skin_setting_tests.cpp` (los dos casos) y `packages/engine/ui/tests/skin_switch_tests.cpp`.
+  `apps/game/tests/ui_skin_setting_tests.cpp` (los dos casos) y `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - El original necesita las imágenes que extrae `dwx extract` desde la versión 2 del extractor (el paquete
   `ui_original` y las imágenes de la base que agranda). Con un contenido extraído antes, o sin él (los tests sin
   disco), el original no se ofrece y el juego empieza con el moderno, el de reserva, con un aviso en el log.
@@ -663,7 +663,7 @@ igual con todos los aspectos.
 
 **Un aspecto no cambia cómo se navega.** Es una convención, también para los aspectos de los mods: ni sus RCSS ni
 sus RML de reemplazo escriben propiedades `nav-*` (`nav-up`, `nav-down`, `nav-left`, `nav-right`). La navegación
-de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`skin_switch_tests.cpp`)
+de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`ShippedSkinFilesTests.cpp`)
 recorre los aspectos del paquete `game` y de `packages/testing/mods` y falla si alguno escribe `nav-`. Los ids de los elementos, las clases que usan los scripts, los scripts
 y los ajustes y comandos que leen y envían son el contrato con el juego y no cambian con el aspecto.
 
@@ -1306,7 +1306,7 @@ el inventario aislado del preview; Use continúa sin simularse.
 menú con teclado, con mando y con ratón, comprueba los avisos, el minimapa y sus marcadores, el texto con aspecto original con una fuente de mapa de bits de
 prueba (el cambio de fuente en el momento y los caracteres que faltan), la escala (también en
 alta densidad), los entornos de Lua, el presupuesto compartido, los límites, la falta de memoria y la recarga en
-caliente. `skin_tests`, `skin_switch_tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
+caliente. `skin_tests`, `Skin*Tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
 catálogo con el paquete de prueba `packages/testing/mods/ui_skin/test_contrast`, el cambio en vivo en todos los documentos
 (estilo nuevo, foco y estado intactos), el cambio de RML de una pantalla y la vuelta atrás si no carga, las hojas
 de sprites a lo largo de `extends`, la recarga en caliente de una hoja del aspecto, la entrada de los menús, las
