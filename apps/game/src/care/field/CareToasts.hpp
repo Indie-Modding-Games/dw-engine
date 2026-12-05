@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Ui.hpp>
+#include <UiFrame.hpp>
 
 #include <cstdint>
 #include <deque>
@@ -20,7 +20,7 @@ struct CareToast {
 // The care HUD's notices, one at a time for ToastSeconds each.
 class CareToasts {
 public:
-  explicit CareToasts(ui::Ui& ui) : ui_(&ui) {}
+  explicit CareToasts(ui::UiFrame& ui) : ui_(&ui) {}
 
   void push(CareToast toast) { toasts_.push_back(std::move(toast)); }
   // Counts the shown notice down; the next one comes up once it runs out.
@@ -29,7 +29,7 @@ public:
   void publish();
 
 private:
-  ui::Ui* ui_;
+  ui::UiFrame* ui_;
   std::deque<CareToast> toasts_;
   double seconds_ = 0.0;
   std::int32_t revision_ = 0;

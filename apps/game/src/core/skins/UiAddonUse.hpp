@@ -1,8 +1,8 @@
 #pragma once
 
 #include <LoadReport.hpp>
-#include <Ui.hpp>
 #include <UiAddon.hpp>
+#include <UiAddonHost.hpp>
 
 #include <cstddef>
 #include <functional>
@@ -38,7 +38,7 @@ class UiAddonUse {
 public:
   // found: the packs' addons; the ones that do not read are logged and not offered. The load
   // report, when given, notes each addon that falls back (D11). Both must outlive the use.
-  UiAddonUse(ui::Ui& ui, std::vector<ui::FoundUiAddon> found, modules::LoadReport* report);
+  UiAddonUse(ui::UiAddonHost& ui, std::vector<ui::FoundUiAddon> found, modules::LoadReport* report);
 
   void useUi(const std::string& id);
   void usePlugins(bool on);
@@ -53,7 +53,7 @@ public:
 private:
   void fallBack(std::string_view id, std::string problem, std::string reason);
 
-  ui::Ui* ui_;
+  ui::UiAddonHost* ui_;
   UiAddonCatalog catalog_;
   UiAddonNotice notice_;
   modules::LoadReport* report_;

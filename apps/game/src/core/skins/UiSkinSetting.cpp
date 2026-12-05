@@ -33,19 +33,19 @@ bool asksUiSkin(const std::optional<std::string>& commandLine,
   return !commandLine && !saved && offered > 1;
 }
 
-bool SkinPickerStep::show(ui::Ui& ui) const {
+bool SkinPickerStep::show(ui::UiScreens& ui) const {
   if (asks_) {
     ui.show(SkinPickerDocument, true);
   }
   return asks_;
 }
 
-void SkinPickerStep::done(ui::Ui& ui) {
+void SkinPickerStep::done(ui::UiScreens& ui) {
   asks_ = false;
   ui.hide(SkinPickerDocument);
 }
 
-void SkinPickerStep::hide(ui::Ui& ui) const {
+void SkinPickerStep::hide(ui::UiScreens& ui) const {
   ui.hide(SkinPickerDocument);
 }
 

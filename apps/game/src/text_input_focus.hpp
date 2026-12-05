@@ -26,7 +26,7 @@ private:
   static constexpr float NameBoxTop = 0.2F;
   static constexpr float NameBoxBottom = 0.4F;
 
-  void followField(platform::Window& window, const ui::Ui& ui);
+  void followField(platform::Window& window, const ui::UiFrame& ui);
 
   bool wanted_ = false;
   bool reopen_ = false;

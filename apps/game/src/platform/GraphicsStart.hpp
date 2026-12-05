@@ -35,7 +35,7 @@ public:
   // Publishes the graphics mode and the start notice, and sets up the changer's automatic part.
   void publish(ui::Ui& ui, GraphicsChanger& graphics) const;
   // Counts down the start notice of the software or the compatible mode, which a movie covers.
-  void tickNotice(double frameSeconds, bool showingMovie, ui::Ui& ui);
+  void tickNotice(double frameSeconds, bool showingMovie, ui::UiScreens& ui);
   void tune(const QualityFrame& frame, GraphicsChanger& graphics, ui::Ui& ui,
             UserSettings& settings, const std::function<void(bool)>& weather) {
     quality_.tune(frame, graphics, ui, settings, weather);

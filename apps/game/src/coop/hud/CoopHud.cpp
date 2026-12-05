@@ -13,7 +13,7 @@ namespace {
 
 constexpr double Percent = 100.0;
 
-void publishLabel(ui::Ui& ui, const CoopPeerLabel& peer, std::string_view name,
+void publishLabel(ui::UiFrame& ui, const CoopPeerLabel& peer, std::string_view name,
                   std::string_view key, std::string_view number) {
   ui.setSetting(name, peer.name);
   ui.setSetting(key, peer.key);
@@ -21,7 +21,7 @@ void publishLabel(ui::Ui& ui, const CoopPeerLabel& peer, std::string_view name,
 }
 
 // Counts a revision setting up, so the document redraws once for what changed with it.
-void countUp(ui::Ui& ui, std::string_view revision) {
+void countUp(ui::UiFrame& ui, std::string_view revision) {
   const ui::UiValue current = ui.setting(revision);
   const double* count = std::get_if<double>(&current);
   ui.setSetting(revision, (count == nullptr ? 0.0 : *count) + 1.0);

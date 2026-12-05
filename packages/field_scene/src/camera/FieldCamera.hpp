@@ -2,7 +2,7 @@
 
 #include <MapCamera.hpp>
 #include <RenderMapLayers.hpp>
-#include <Ui.hpp>
+#include <UiFrame.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -22,7 +22,7 @@ struct FieldCore;
 // createMenuBox and inventory.c: createInventoryView start from getEntityScreenPos(ENTITY_TABLE[0],
 // 1), the player's second bone). Published as the game menu or the bag opens; the player does not
 // move while either is open.
-void publishPlayerPoint(ui::Ui& ui, const FieldFeature& scene);
+void publishPlayerPoint(ui::UiFrame& ui, const FieldFeature& scene);
 
 struct FieldCameraState {
   // What the camera centres on; it stays put during a map change's walk-out.

@@ -56,7 +56,7 @@ private:
 };
 
 // Logs where the entries of the menu's page are, for scripted clicks.
-void logMenuLayout(const ui::Ui& ui);
+void logMenuLayout(const ui::UiInspection& ui);
 
 // What the UI costs the CPU each frame (markers, layout and recording its draws), logged every few
 // seconds.

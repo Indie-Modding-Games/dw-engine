@@ -46,7 +46,7 @@ std::int32_t hintLine(std::int32_t group, std::int32_t page) {
   return (pages + page - 1) * HintLines;
 }
 
-void showScores(ui::Ui& ui, const game::curling::HudView& hud) {
+void showScores(ui::UiFrame& ui, const game::curling::HudView& hud) {
   for (std::size_t team = 0; team < ScoreSettings.size(); ++team) {
     for (std::size_t digit = 0; digit < 2; ++digit) {
       ui.setSetting(ScoreSettings.at(team).at(digit),
@@ -55,7 +55,7 @@ void showScores(ui::Ui& ui, const game::curling::HudView& hud) {
   }
 }
 
-void showHint(ui::Ui& ui, const game::curling::Match& match) {
+void showHint(ui::UiFrame& ui, const game::curling::Match& match) {
   const auto hint = match.hint();
   const std::int32_t first = hint ? hintLine(hint->first, hint->second) : 0;
   for (std::size_t line = 0; line < HintSettings.size(); ++line) {

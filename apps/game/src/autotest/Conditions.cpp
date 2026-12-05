@@ -99,7 +99,7 @@ std::size_t savesFiles(const std::optional<std::filesystem::path>& folder) {
   return files;
 }
 
-std::optional<std::string> hasClassText(const ui::Ui& ui, std::string_view name) {
+std::optional<std::string> hasClassText(const ui::UiInspection& ui, std::string_view name) {
   if (!name.starts_with(HasClassSetting)) {
     return std::nullopt;
   }

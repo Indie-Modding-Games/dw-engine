@@ -16,7 +16,7 @@
 
 namespace dwe::app {
 
-void publishPlayerPoint(ui::Ui& ui, const FieldFeature& scene) {
+void publishPlayerPoint(ui::UiFrame& ui, const FieldFeature& scene) {
   // The bone is about the player's waist; a lift of 120 units over the feet (an estimate, not
   // measured).
   constexpr float WaistLift = 120.0F;

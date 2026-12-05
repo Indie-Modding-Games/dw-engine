@@ -69,7 +69,7 @@ inline std::unique_ptr<ui::Ui> createUi(const assets::VirtualFileSystem* files,
   return std::move(*created);
 }
 
-inline void loadDocument(ui::Ui& ui, std::string_view name, std::string_view asset) {
+inline void loadDocument(ui::UiScreens& ui, std::string_view name, std::string_view asset) {
   auto document = assets::AssetId::parse(asset);
   REQUIRE_MESSAGE(document.has_value(), document.error().message);
   auto loaded = ui.loadDocument(name, *document);

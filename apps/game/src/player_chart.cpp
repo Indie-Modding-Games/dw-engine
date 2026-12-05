@@ -17,7 +17,7 @@
 #include <string_view>
 
 namespace dwe::app {
-void publishChartDetailLayout(ui::Ui& ui, const assets::ChartDetailLayout& detail) {
+void publishChartDetailLayout(ui::UiFrame& ui, const assets::ChartDetailLayout& detail) {
   const auto publishMatrix = [&](std::string_view name, const auto& matrix) {
     for (std::size_t i = 0; i < matrix.size(); ++i)
       for (std::size_t j = 0; j < matrix[i].size(); ++j)
@@ -76,7 +76,7 @@ int chartTarget(const assets::EvolutionChart& chart, const Ref& ref) {
 }
 
 template <typename Refs>
-void publishArrows(ui::Ui& ui, const assets::EvolutionChart& chart, std::size_t cell,
+void publishArrows(ui::UiFrame& ui, const assets::EvolutionChart& chart, std::size_t cell,
                    std::string_view direction, const Refs& refs) {
   for (std::size_t j = 0; j < refs.size(); ++j) {
     ui.setSetting(std::format("player.chart.{}.{}.{}", cell, direction, j),
@@ -86,7 +86,7 @@ void publishArrows(ui::Ui& ui, const assets::EvolutionChart& chart, std::size_t 
 
 } // namespace
 
-void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,
+void publishPlayerChart(ui::UiFrame& ui, const assets::EvolutionChart& chart,
                         const assets::DigimonTable* species) {
   for (std::size_t i = 0; i < chart.entries.size(); ++i) {
     const auto& cell = chart.entries[i];
@@ -239,7 +239,7 @@ void loadPlayerChart(ui::Ui& ui, const assets::VirtualFileSystem& files) {
   loadPlayerChartDetails(ui, files, *chart);
 }
 
-void loadPlayerMedalsAndCards(ui::Ui& ui, const assets::VirtualFileSystem& files) {
+void loadPlayerMedalsAndCards(ui::UiFrame& ui, const assets::VirtualFileSystem& files) {
   if (auto medals = assets::loadMedalTable(files); !medals) {
     core::logWarning("Medals: {}", medals.error().message);
   } else if (*medals) {

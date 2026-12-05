@@ -97,11 +97,11 @@ inline constexpr auto UiToggles = std::to_array<GameToggle>({
 
 // Publishes each option's saved value (or its fallback), so the page shows it before any game; the
 // UI's own toggles too.
-void publishGameToggles(ui::Ui& ui, const UserSettings& settings);
+void publishGameToggles(ui::UiFrame& ui, const UserSettings& settings);
 
 // Keeps a toggle's value in the settings, saves them and publishes it. A value that is not true or
 // false changes nothing but publishes the kept one again.
-void changeToggle(const GameToggle& toggle, const ui::UiValue& value, ui::Ui& ui,
+void changeToggle(const GameToggle& toggle, const ui::UiValue& value, ui::UiFrame& ui,
                   UserConfig& config);
 
 // The rows of one of those tables on the composition's option router (changeToggle).

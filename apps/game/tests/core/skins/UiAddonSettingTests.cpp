@@ -73,7 +73,7 @@ ui::FoundUiAddon brokenPlugin() {
   return ui::FoundUiAddon{.folder = "ui/addons/ticker", .addon = std::move(plugin)};
 }
 
-void loadNotice(ui::Ui& ui) {
+void loadNotice(ui::UiScreens& ui) {
   auto notice = assets::AssetId::parse("ui/ui_notice/document");
   REQUIRE(notice.has_value());
   REQUIRE(ui.loadDocument(UiNoticeDocument, *notice));

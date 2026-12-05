@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ScreenSettings.hpp>
-#include <Ui.hpp>
+#include <UiLook.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +16,7 @@ class NamingLetters {
 public:
   enum class Write : std::uint8_t { Refused, Written, Full };
 
-  NamingLetters(ui::Ui& ui, bool fullDeleteTakesTwo)
+  NamingLetters(ui::UiLook& ui, bool fullDeleteTakesTwo)
       : ui_(&ui), fullDeleteTakesTwo_(fullDeleteTakesTwo) {}
 
   // The name so far (initializeNamingBuffer copies the current name), cut to `length` letters.
@@ -37,7 +37,7 @@ public:
 private:
   [[nodiscard]] Write joinLast(const std::string& jamo);
 
-  ui::Ui* ui_;
+  ui::UiLook* ui_;
   std::vector<std::string> letters_;
   std::size_t length_ = 0;
   bool fullDeleteTakesTwo_ = false;

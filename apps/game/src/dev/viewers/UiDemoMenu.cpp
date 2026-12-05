@@ -104,7 +104,7 @@ void DemoMenuRoutes::openPartnerMenu(const ui::UiValue& value) {
   ui_.show("partner_menu", true);
 }
 
-void logMenuLayout(const ui::Ui& ui) {
+void logMenuLayout(const ui::UiInspection& ui) {
   constexpr std::array Entries{"continue",     "open-minimap", "open-options",  "quit",
                                "minimap-mode", "minimap-size", "minimap-back",  "tab-game",
                                "tab-graphics", "tab-sound",    "tab-interface", "display-mode",

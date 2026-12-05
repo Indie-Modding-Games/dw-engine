@@ -73,10 +73,10 @@ public:
   [[nodiscard]] bool asks() const { return asks_; }
   // Shows the picker while the skin is still to be asked; false when it is not, and the title goes
   // on.
-  bool show(ui::Ui& ui) const;
+  bool show(ui::UiScreens& ui) const;
   // Hides it once a skin is confirmed (skin_picker_done), for the title to go on.
-  void done(ui::Ui& ui);
-  void hide(ui::Ui& ui) const;
+  void done(ui::UiScreens& ui);
+  void hide(ui::UiScreens& ui) const;
 
 private:
   bool asks_;

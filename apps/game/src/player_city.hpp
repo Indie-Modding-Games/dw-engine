@@ -1,6 +1,6 @@
 #pragma once
 #include <StoryProsperity.hpp>
-#include <Ui.hpp>
+#include <UiFrame.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -27,6 +27,6 @@ struct CityTab {
 [[nodiscard]] CityTab cityTab(std::span<const game::story::CityResident> residents);
 
 // Publishes the tab (player.city.*); the UI passes on only what changed.
-void publishCityTab(ui::Ui& ui, const CityTab& tab, std::optional<std::int32_t> prosperity);
+void publishCityTab(ui::UiFrame& ui, const CityTab& tab, std::optional<std::int32_t> prosperity);
 
 } // namespace dwe::app

@@ -49,7 +49,7 @@ void VolumeChanger::changeStep(std::optional<int>& saved, const ui::UiValue& val
   publish(ui);
 }
 
-void VolumeChanger::publish(ui::Ui& ui) const {
+void VolumeChanger::publish(ui::UiFrame& ui) const {
   ui.setSetting(MusicVolumeSetting, static_cast<double>(musicStep()));
   ui.setSetting(EffectsVolumeSetting, static_cast<double>(effectsStep()));
   ui.setSetting(ReverbSetting, reverb());

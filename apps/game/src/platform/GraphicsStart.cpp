@@ -114,7 +114,7 @@ void GraphicsStart::publish(ui::Ui& ui, GraphicsChanger& graphics) const {
   }
 }
 
-void GraphicsStart::tickNotice(double frameSeconds, bool showingMovie, ui::Ui& ui) {
+void GraphicsStart::tickNotice(double frameSeconds, bool showingMovie, ui::UiScreens& ui) {
   if (noticeSeconds_ <= 0.0 || showingMovie) {
     return;
   }

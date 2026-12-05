@@ -8,7 +8,7 @@
 
 namespace dwe::app {
 
-PraiseScoldCall::PraiseScoldCall(session::GameSession& session, ui::Ui& ui)
+PraiseScoldCall::PraiseScoldCall(session::GameSession& session, ui::UiScreens& ui)
     : session_{&session}, ui_{&ui} {}
 
 void PraiseScoldCall::call(bool scold) {

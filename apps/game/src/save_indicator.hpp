@@ -31,7 +31,8 @@ struct UserSettings;
 
 // The autosave option's command: publishes the new value and saves it with the user settings
 // (when `settingsFile` names them). Returns it; nothing when the command's value is not a bool.
-std::optional<bool> changeAutosave(const ui::UiValue& value, ui::Ui& ui, UserSettings& settings,
+std::optional<bool> changeAutosave(const ui::UiValue& value, ui::UiFrame& ui,
+                                   UserSettings& settings,
                                    const std::optional<std::filesystem::path>& settingsFile);
 
 // Whether the player sees it now, for routes.

@@ -66,7 +66,7 @@ bool developerOnly(const ui::UiContractEntry& entry) {
 
 } // namespace
 
-BattleWindows battleWindowsOf(const ui::Ui& ui) {
+BattleWindows battleWindowsOf(const ui::UiFrame& ui) {
   if (ui.setting("battle.active") != ui::UiValue{true}) {
     return {};
   }

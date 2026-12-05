@@ -128,7 +128,7 @@ std::optional<game::battle::MoveCatalog> demoCatalog(const assets::VirtualFileSy
 
 } // namespace
 
-void setPlayerFixture(ui::Ui& ui) {
+void setPlayerFixture(ui::UiFrame& ui) {
   ui.setSetting("player.name", std::string{"CODEX"});
   ui.setSetting("player.level", 0.0);
   ui.setSetting("player.bits", 0.0);
@@ -137,7 +137,7 @@ void setPlayerFixture(ui::Ui& ui) {
   ui.setSetting("player.medals", 0.0);
 }
 
-void setMenuFixture(ui::Ui& ui, const DemoDisplaySettings& settings, bool fishing) {
+void setMenuFixture(ui::UiFrame& ui, const DemoDisplaySettings& settings, bool fishing) {
   ui.setSetting(MinimapSetting, std::string{MinimapOn});
   ui.setSetting("minimap_size", std::string{"medium"});
   ui.setSetting("fullscreen", settings.fullscreen);
@@ -181,7 +181,7 @@ screens::PartnerStatusView partnerStatusFixture() {
   return status;
 }
 
-void publishEmptyBag(ui::Ui& ui) {
+void publishEmptyBag(ui::UiFrame& ui) {
   ui.setSetting("bag.slot.count", 10.0);
   ui.setSetting("bag.money", 0.0);
   for (int slot = 0; slot < 10; ++slot) {

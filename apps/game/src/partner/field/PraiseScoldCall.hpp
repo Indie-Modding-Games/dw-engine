@@ -5,7 +5,7 @@
 #include <FieldItemsAdapter.hpp>
 #include <GameSession.hpp>
 #include <RouteTable.hpp>
-#include <Ui.hpp>
+#include <UiScreens.hpp>
 
 #include <cstdint>
 #include <string_view>
@@ -23,7 +23,7 @@ namespace dwe::app {
 class PraiseScoldCall {
 public:
   // The session and the UI must outlive this object.
-  PraiseScoldCall(session::GameSession& session, ui::Ui& ui);
+  PraiseScoldCall(session::GameSession& session, ui::UiScreens& ui);
 
   // Whether the scene plays: the player waits meanwhile.
   [[nodiscard]] bool active() const { return step_ != Step::None; }
@@ -57,7 +57,7 @@ private:
   void finish(FieldFeature& scene);
 
   session::GameSession* session_;
-  ui::Ui* ui_;
+  ui::UiScreens* ui_;
   PartnerWalkUp walkUp_;
   Step step_ = Step::None;
   bool scold_ = false;

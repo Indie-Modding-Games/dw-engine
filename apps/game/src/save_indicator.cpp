@@ -219,7 +219,8 @@ void IndicatorDocument::publish(float opacity) {
   ui_->setSetting(SaveIndicatorShownSetting, stepped > 0.0F);
 }
 
-std::optional<bool> changeAutosave(const ui::UiValue& value, ui::Ui& ui, UserSettings& settings,
+std::optional<bool> changeAutosave(const ui::UiValue& value, ui::UiFrame& ui,
+                                   UserSettings& settings,
                                    const std::optional<std::filesystem::path>& settingsFile) {
   const bool* autosave = std::get_if<bool>(&value);
   if (autosave == nullptr) {

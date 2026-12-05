@@ -2,7 +2,7 @@
 
 #include <LogRing.hpp>
 #include <Renderer.hpp>
-#include <Ui.hpp>
+#include <UiScreens.hpp>
 
 #include <filesystem>
 #include <memory>
@@ -33,7 +33,7 @@ public:
   void report(const PlaySession& play, render::Renderer& renderer);
 
   // Once per frame: shows the toast once the screenshot is written, and hides it after a while.
-  void update(ui::Ui& ui, double frameSeconds);
+  void update(ui::UiScreens& ui, double frameSeconds);
 
 private:
   // The screenshot's state, written by the renderer's capture.

@@ -70,7 +70,7 @@ struct BattleWindows {
   bool end = false;
 };
 
-[[nodiscard]] BattleWindows battleWindowsOf(const ui::Ui& ui);
+[[nodiscard]] BattleWindows battleWindowsOf(const ui::UiFrame& ui);
 
 // Whether the game takes a command from an addon's documents: the commands and options its UI
 // contract declares (apps/docs/modding/ui-api.md), no more, and a battle's commands only in their

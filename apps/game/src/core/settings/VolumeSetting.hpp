@@ -60,7 +60,7 @@ public:
     changeStep(settings_->sound.effectsVolume, value, ui);
   }
   // Publishes both steps and the reverb.
-  void publish(ui::Ui& ui) const;
+  void publish(ui::UiFrame& ui) const;
 
 private:
   void changeStep(std::optional<int>& saved, const ui::UiValue& value, ui::Ui& ui);

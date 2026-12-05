@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Ui.hpp>
+#include <UiFrame.hpp>
 
 #include <string>
 #include <string_view>
@@ -19,7 +19,7 @@ inline constexpr std::string_view MapTitleKeySetting = "map_title_key";
 // it shows, which the HUD writes in the player's language.
 class MapChangeView {
 public:
-  explicit MapChangeView(ui::Ui& ui) : ui_(&ui) {
+  explicit MapChangeView(ui::UiFrame& ui) : ui_(&ui) {
     ui_->setSetting(ScreenFadeSetting, fade_);
     ui_->setSetting(MapTitleKeySetting, titleKey_);
   }
@@ -31,7 +31,7 @@ private:
   void showFade(double fade);
   void showTitleKey(std::string titleKey);
 
-  ui::Ui* ui_;
+  ui::UiFrame* ui_;
   double fade_ = 0.0;
   std::string titleKey_;
 };

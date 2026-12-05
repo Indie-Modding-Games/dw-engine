@@ -14,11 +14,11 @@
 namespace dwe::app {
 
 // Made-up values for the demo's menus: none is read from or written to a game or a save.
-void setPlayerFixture(ui::Ui& ui);
-void setMenuFixture(ui::Ui& ui, const DemoDisplaySettings& settings, bool fishing);
+void setPlayerFixture(ui::UiFrame& ui);
+void setMenuFixture(ui::UiFrame& ui, const DemoDisplaySettings& settings, bool fishing);
 [[nodiscard]] screens::PartnerStatusView partnerStatusFixture();
 // An empty ten-slot bag exercises layout and navigation without a save or inventory effects.
-void publishEmptyBag(ui::Ui& ui);
+void publishEmptyBag(ui::UiFrame& ui);
 
 // The chart (and its details) from a metadata file; false when it cannot be read (logged).
 bool loadChartFixture(ui::Ui& ui, const assets::VirtualFileSystem& files,

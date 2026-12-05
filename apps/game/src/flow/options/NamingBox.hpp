@@ -83,7 +83,7 @@ public:
   [[nodiscard]] std::string name() const;
 
 private:
-  ui::Ui* ui_;
+  ui::UiScreens* ui_;
   NamingSetup setup_;
   NamingEditor editor_;
   NamingKeys keys_;

@@ -42,7 +42,7 @@ constexpr bool TouchPlatform = false;
 using input::touch::TouchAction;
 using input::touch::TouchControls;
 
-TouchActionScene sceneOf(const ui::Ui& ui, const PlaySession* play) {
+TouchActionScene sceneOf(const ui::UiFrame& ui, const PlaySession* play) {
   TouchActionScene scene{.menuOpen = ui.capturesInput()};
   if (play == nullptr) {
     return scene;

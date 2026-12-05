@@ -57,7 +57,7 @@ void DsPanel::apply(ui::Ui& ui, input::touch::TouchControls& controls, bool touc
   }
 }
 
-void DsPanel::showHome(ui::Ui& ui, bool home) {
+void DsPanel::showHome(ui::UiScreens& ui, bool home) {
   if (home && !ui.isVisible(DigiBuddyDocument)) {
     ui.show(DigiBuddyDocument);
   } else if (!home && homeShown_ && ui.isVisible(DigiBuddyDocument)) {

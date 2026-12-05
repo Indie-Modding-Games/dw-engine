@@ -173,7 +173,7 @@ void BugReporter::report(const PlaySession& play, render::Renderer& renderer) {
                      : "none");
 }
 
-void BugReporter::update(ui::Ui& ui, double frameSeconds) {
+void BugReporter::update(ui::UiScreens& ui, double frameSeconds) {
   // The toast shows once the screenshot is taken, so it is not in it.
   if (shot_ && *shot_ != Shot::Waiting) {
     shot_.reset();

@@ -55,7 +55,7 @@ ui::UiValue pinnedUiValue(std::string_view text) {
   return std::string{text};
 }
 
-ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::Ui* ui) : ui_(ui) {
+ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::UiFrame* ui) : ui_(ui) {
   if (mode != nullptr) {
     for (const game::modes::OptionPin& pin : mode->options) {
       if (!std::ranges::contains(FixableOptions, std::string_view{pin.option})) {

@@ -31,7 +31,7 @@ public:
 private:
   static constexpr float OpenProgress = 0.5F;
 
-  void showHome(ui::Ui& ui, bool home);
+  void showHome(ui::UiScreens& ui, bool home);
 
   platform::PixelSize window_{};
   input::touch::DsLayout layout_;

@@ -70,7 +70,7 @@ std::string endedName(std::string_view name) {
   return ended;
 }
 
-bool spacesAfterNames(const ui::Ui& ui) {
+bool spacesAfterNames(const ui::UiFrame& ui) {
   const ui::UiValue value = ui.setting(NameSpacingSetting);
   const bool* on = std::get_if<bool>(&value);
   return on == nullptr || *on;
