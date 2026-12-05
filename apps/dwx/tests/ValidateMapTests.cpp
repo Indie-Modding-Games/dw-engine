@@ -41,10 +41,7 @@ schemas:
     const std::string_view rule = "equals: mayo02";
     text.replace(text.find(rule), rule.size(), std::format("equals: {}", map));
     files.addFile("packs/my_mod/rules/original/evolution.yaml", text);
-    const std::array<std::filesystem::path, 1> with{"content/base"};
-    const auto report = validatePacks(files, "packs/my_mod", "content/schemas", with);
-    REQUIRE_MESSAGE(report.has_value(), errorOf(report));
-    return textOf(*report);
+    return textOf(validateOverBase(files, "packs/my_mod"));
   };
   CHECK(problems("mayo02").contains("'mayo02' is no entry of data/maps"));
   CHECK_FALSE(problems("twna01").contains("is no entry of data/maps"));
@@ -87,29 +84,14 @@ dependencies:
 schemas:
   map: ["map/*/*/data"]
 )");
-  files.addFile("packs/my_mod/data/maps.yaml", R"(maps:
-- id: "my_mod:meadow"
-  filename: "MEADOW"
-  images_8bpp: 0
-  images_4bpp: 0
-  flags: 64
-  sound_id: 0
-  fixed_time_of_day: true
-  has_npcs: false
-  doors: null
-  toilet: null
-  loading_name: 0
-)");
+  files.addFile("packs/my_mod/data/maps.yaml", MeadowMapsTable);
   addMeadowBackground(files);
   const std::string_view fixtureExit = "  target_map: 118\n  target_map_id: \"room08\"\n";
   const auto withExit = [&](std::string_view exit) {
     std::string map = dwe::assets::testing::fixtureMap();
     map.replace(map.find(fixtureExit), fixtureExit.size(), exit);
     files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml", map);
-    const std::array<std::filesystem::path, 1> with{"content/base"};
-    const auto report = validatePacks(files, "packs/my_mod", "content/schemas", with);
-    REQUIRE_MESSAGE(report.has_value(), errorOf(report));
-    return textOf(*report);
+    return textOf(validateOverBase(files, "packs/my_mod"));
   };
   // The editor's shape: target_map -1 and no id, though the collision has the exit's trigger.
   const std::string dead = withExit("  target_map: -1\n  target_map_id: null\n");
@@ -162,10 +144,7 @@ schemas:
 )");
   const auto withPatch = [&](std::string_view patch) {
     files.addFile("packs/my_mod/map/town/patch.yaml", patch);
-    const std::array<std::filesystem::path, 1> with{"content/base"};
-    const auto report = validatePacks(files, "packs/my_mod", "content/schemas", with);
-    REQUIRE_MESSAGE(report.has_value(), errorOf(report));
-    return textOf(*report);
+    return textOf(validateOverBase(files, "packs/my_mod"));
   };
   CHECK(withPatch("warps:\n- {exit: 0, target_exit: 1}\n").empty());
   // The editor's dead warp, made by the patch: reported at the patch's change, not the data.

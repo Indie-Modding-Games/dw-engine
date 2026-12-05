@@ -51,4 +51,24 @@ private:
   std::unique_ptr<assets::VirtualFileSystem> files_;
 };
 
+// The packs of DWE_CONTENT, then the game pack of the source tree, mounted as one file system;
+// nothing when DWE_CONTENT is not set. The extracted content is folders, so no opened archive has
+// to outlive the mount.
+inline std::optional<assets::VirtualFileSystem>
+mountContentWithGamePack(const assets::DiskFileSystem& disk,
+                         const std::filesystem::path& gamePack) {
+  const std::optional<std::filesystem::path> content = userContent();
+  if (!content) {
+    return std::nullopt;
+  }
+  auto found = assets::findPacks(disk, *content);
+  REQUIRE_MESSAGE(found.has_value(), errorMessage(found));
+  found->packs.push_back({.path = gamePack, .kind = assets::FoundPack::Kind::Folder});
+  const auto opened = assets::openPacks(disk, found->packs, assets::PackOrigin::Engine);
+  REQUIRE_MESSAGE(opened.has_value(), errorMessage(opened));
+  auto files = assets::VirtualFileSystem::mount(opened->locations);
+  REQUIRE_MESSAGE(files.has_value(), errorMessage(files));
+  return std::move(*files);
+}
+
 } // namespace dwe::test_support

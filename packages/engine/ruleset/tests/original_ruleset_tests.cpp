@@ -1,5 +1,5 @@
-#include <AssetsPak.hpp>
 #include <CoreYaml.hpp>
+#include <ExtractedContentPacks.hpp>
 #include <FileSystem.hpp>
 #include <GameClock.hpp>
 #include <JsonSchema.hpp>
@@ -20,6 +20,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ruleset_fixture.hpp"
@@ -53,6 +54,17 @@ std::string schemaOf(const assets::VirtualFileSystem& vfs, const assets::AssetId
   return schema;
 }
 
+// The original ruleset of the extracted content mounted in vfs; nothing, and the case is skipped,
+// when DWE_CONTENT is not set.
+std::optional<Ruleset> originalRulesetOf(const std::optional<assets::VirtualFileSystem>& vfs) {
+  if (!vfs) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+    return std::nullopt;
+  }
+  auto ruleset = loadRuleset(*vfs, OriginalRuleset);
+  REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
+  return std::move(*ruleset);
+}
 } // namespace
 
 TEST_CASE("the game pack's original ruleset loads, with the clock of the original") {
@@ -101,21 +113,12 @@ TEST_CASE("the game pack's original ruleset loads, with the clock of the origina
 // cup rival, partner, versus) reads the species table loadPatchedDigimonTable gives.
 TEST_CASE(
     "the user's disc, extracted: H-Kabuterimon's finisher slot loads as High Electro Shocker") {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const auto vfs = test_support::mountContentWithGamePack(disk, DWE_GAME_PACK);
+  const auto ruleset = originalRulesetOf(vfs);
+  if (!ruleset) {
     return;
   }
-  const assets::DiskFileSystem disk;
-  auto found = assets::findPacks(disk, *mountedContent);
-  REQUIRE_MESSAGE(found.has_value(), errorOf(found));
-  found->packs.push_back({.path = DWE_GAME_PACK, .kind = assets::FoundPack::Kind::Folder});
-  const auto opened = assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), errorOf(opened));
-  const auto vfs = assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-  const auto ruleset = loadRuleset(*vfs, OriginalRuleset);
-  REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
   const auto table = loadPatchedDigimonTable(*vfs, *ruleset);
   REQUIRE_MESSAGE(table.has_value(), errorOf(table));
   const assets::DigimonRow* row = table->find("hkab");
@@ -133,22 +136,12 @@ TEST_CASE(
 // and follows the schema the base pack gives it.
 TEST_CASE(
     "the user's disc, extracted: every table of the original ruleset is in the base pack and follows its schema") {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const auto vfs = test_support::mountContentWithGamePack(disk, DWE_GAME_PACK);
+  const auto ruleset = originalRulesetOf(vfs);
+  if (!ruleset) {
     return;
   }
-  const std::filesystem::path& content = *mountedContent;
-  const assets::DiskFileSystem disk;
-  auto found = assets::findPacks(disk, content);
-  REQUIRE_MESSAGE(found.has_value(), errorOf(found));
-  found->packs.push_back({.path = DWE_GAME_PACK, .kind = assets::FoundPack::Kind::Folder});
-  const auto opened = assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), errorOf(opened));
-  const auto vfs = assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-  const auto ruleset = loadRuleset(*vfs, OriginalRuleset);
-  REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
   CHECK(ruleset->tables().size() == OriginalTables.size());
 
   constexpr std::array<std::string_view, 2> Annotations{"assetReference", "entryReference"};

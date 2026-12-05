@@ -8,10 +8,13 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "glb_builder.hpp"
@@ -106,6 +109,45 @@ schemas:
   files.addFile("content/base/digimon/species_a/model.gltf", skinnedModel(false));
   files.addFile("content/base/digimon/species_a/contract.yaml",
                 "model: model.gltf\njoint_parents: [-1, 0, 1]\nanimations: [walk]\n");
+}
+
+// The schemas, the base pack and the manifest of a mod pack at packs/mod that needs the base.
+inline void addModOverBase(MemoryFileSystem& files) {
+  addSchemas(files);
+  addBasePack(files);
+  files.addFile("packs/mod/pack.yaml", R"(id: mod
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: Mod
+dependencies:
+  - id: base
+    min_version: 1.0.0
+)");
+}
+
+// The maps table of a pack that adds the map my_mod:meadow.
+inline constexpr std::string_view MeadowMapsTable = R"(maps:
+- id: "my_mod:meadow"
+  filename: "MEADOW"
+  images_8bpp: 0
+  images_4bpp: 0
+  flags: 64
+  sound_id: 0
+  fixed_time_of_day: true
+  has_npcs: false
+  doors: null
+  toilet: null
+  loading_name: 0
+)";
+
+// What dwx validate reports on the pack in folder, with the base pack under it; the running case
+// fails when validate cannot run.
+inline ValidationReport validateOverBase(const MemoryFileSystem& files, std::string_view folder) {
+  const std::array<std::filesystem::path, 1> with{"content/base"};
+  auto report = validatePacks(files, folder, "content/schemas", with);
+  REQUIRE_MESSAGE(report.has_value(), (report ? std::string{} : report.error().message));
+  return std::move(*report);
 }
 
 // The problems of a report as dwx validate prints them, one per line.

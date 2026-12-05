@@ -90,6 +90,33 @@ std::vector<Species> targetsOf(const Evolution& evolution, std::string_view id) 
   return std::vector<Species>{targets.begin(), targets.end()};
 }
 
+// A new target of the hidden content and what its route sets to reach it from its source.
+struct TriggerCase {
+  std::string_view from;
+  std::string_view target;
+  std::int32_t trigger;
+  std::int32_t weight;
+};
+
+// Inputs that meet the case's target from its source, with the route's weight and trigger.
+EvolutionInputs triggeredMeeting(const Evolution& evolution, const TriggerCase& each) {
+  EvolutionInputs meeting =
+      inputsMeeting(evolution, idOf(evolution, each.from), idOf(evolution, each.target));
+  meeting.weight = each.weight;
+  meeting.tamerFree = true;
+  const std::int32_t trigger = each.trigger;
+  meeting.trigger = [trigger](std::int32_t set) { return set == trigger; };
+  return meeting;
+}
+
+// The check passes the meeting and picks the target.
+void checkPicks(const Evolution& evolution, const EvolutionInputs& meeting, Species target) {
+  const auto scored = evolution.report(meeting, {}, target);
+  REQUIRE(scored);
+  CHECK(scored->points >= evolution.rules().requirements.passPoints);
+  CHECK(evolution.outlook(meeting, {}).next == target);
+}
+
 } // namespace
 
 TEST_CASE("the user's disc, extracted: every form runs every evolution check without failing") {
@@ -379,27 +406,14 @@ TEST_CASE("the user's disc, extracted: the hidden content's new targets are the 
   }
   const Evolution evolution = loadRulesetEvolution(*vfs, "oculto");
   // Each new target is the one the check picks from its source, with the values the route sets.
-  struct Case {
-    std::string_view from;
-    std::string_view target;
-    std::int32_t trigger;
-    std::int32_t weight;
-  };
-  for (const Case& each : {Case{.from = "penm", .target = "panj", .trigger = 248, .weight = 25},
-                           Case{.from = "sead", .target = "ggdr", .trigger = 0, .weight = 63},
-                           Case{.from = "scum", .target = "mtet", .trigger = 242, .weight = 24}}) {
+  for (const TriggerCase& each :
+       {TriggerCase{.from = "penm", .target = "panj", .trigger = 248, .weight = 25},
+        TriggerCase{.from = "sead", .target = "ggdr", .trigger = 0, .weight = 63},
+        TriggerCase{.from = "scum", .target = "mtet", .trigger = 242, .weight = 24}}) {
     CAPTURE(each.target);
-    const Species target = idOf(evolution, each.target);
-    EvolutionInputs meeting = inputsMeeting(evolution, idOf(evolution, each.from), target);
-    meeting.weight = each.weight;
-    meeting.tamerFree = true;
+    EvolutionInputs meeting = triggeredMeeting(evolution, each);
     meeting.evolutionTimer = 1000;
-    const std::int32_t trigger = each.trigger;
-    meeting.trigger = [trigger](std::int32_t set) { return set == trigger; };
-    const auto scored = evolution.report(meeting, {}, target);
-    REQUIRE(scored);
-    CHECK(scored->points >= evolution.rules().requirements.passPoints);
-    CHECK(evolution.outlook(meeting, {}).next == target);
+    checkPicks(evolution, meeting, idOf(evolution, each.target));
   }
 }
 
@@ -456,28 +470,15 @@ TEST_CASE("the user's disc, extracted: the Mega step's paths") {
   CHECK(std::ranges::find(fromSukamon, mtet) == fromSukamon.end());
   CHECK(targetsOf("mgdr") == std::vector<Species>{muge});
   CHECK(targetsOf("ggdr") == std::vector<Species>{muge});
-  struct Case {
-    std::string_view from;
-    std::string_view target;
-    std::int32_t trigger;
-    std::int32_t weight;
-  };
-  for (const Case& each : {Case{.from = "etem", .target = "mtet", .trigger = 242, .weight = 20},
-                           Case{.from = "mgdr", .target = "muge", .trigger = 50, .weight = 50}}) {
+  for (const TriggerCase& each :
+       {TriggerCase{.from = "etem", .target = "mtet", .trigger = 242, .weight = 20},
+        TriggerCase{.from = "mgdr", .target = "muge", .trigger = 50, .weight = 50}}) {
     CAPTURE(each.target);
-    const Species target = idOf(evolution, each.target);
-    EvolutionInputs meeting = inputsMeeting(evolution, idOf(evolution, each.from), target);
-    meeting.weight = each.weight;
-    meeting.tamerFree = true;
-    const std::int32_t trigger = each.trigger;
-    meeting.trigger = [trigger](std::int32_t set) { return set == trigger; };
+    EvolutionInputs meeting = triggeredMeeting(evolution, each);
     meeting.battles = 150;
     meeting.evolutionTimer = 120;
     CHECK(evolution.outlook(meeting, {}).checkHours == 120);
-    const auto scored = evolution.report(meeting, {}, target);
-    REQUIRE(scored);
-    CHECK(scored->points >= evolution.rules().requirements.passPoints);
-    CHECK(evolution.outlook(meeting, {}).next == target);
+    checkPicks(evolution, meeting, idOf(evolution, each.target));
   }
 }
 
