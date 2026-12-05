@@ -39,8 +39,8 @@ TEST_CASE("free exploration opens a cell the story keeps closed, and logs it") {
               {.warps = {houseDoor()}, .facts = triggersSet({203}), .explore = true}};
   // A step cell: the player is asked first, and the place chosen is taken.
   CHECK_FALSE(walkSouth(field, house).has_value());
-  REQUIRE(field.destinationChoice().has_value());
-  field.chooseDestination(0);
+  REQUIRE(field.triggers().exploration().choice().has_value());
+  field.triggers().exploration().choose(0);
   const auto change = tickToChange(field);
   if (!change) {
     FAIL("no map change");
@@ -72,7 +72,7 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
               originalRules(),
               {.warps = {houseDoor()}, .facts = triggersSet({203}), .explore = true}};
   CHECK_FALSE(walkSouth(field, snowfield).has_value());
-  const auto& found = field.destinationChoice();
+  const auto& found = field.triggers().exploration().choice();
   if (!found) {
     FAIL("no destination choice");
     return;
@@ -82,24 +82,24 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
   CHECK_FALSE(found->vanilla.has_value());
 
   // Staying: the walk goes on south past the band, with no warp and no second question.
-  field.chooseDestination(std::nullopt);
-  field.setInput({.stick = {0.0F, -1.0F}});
+  field.triggers().exploration().choose(std::nullopt);
+  field.actors().host().setInput({.stick = {0.0F, -1.0F}});
   std::optional<MapChange> change;
-  for (int i = 0; i < 120 && !change && !field.destinationChoice(); ++i) {
+  for (int i = 0; i < 120 && !change && !field.triggers().exploration().choice(); ++i) {
     field.tick(Tick);
-    change = field.takeMapChange();
+    change = field.transition().takeMapChange();
   }
   CHECK_FALSE(change.has_value());
-  CHECK_FALSE(field.destinationChoice().has_value());
-  CHECK(assets::originalCellAt(field.player().position).row > BandRow);
+  CHECK_FALSE(field.triggers().exploration().choice().has_value());
+  CHECK(assets::originalCellAt(field.actors().host().state().position).row > BandRow);
 
   // Back north over the band and south over it again: no second question, no warp.
-  const auto rowNow = [&field] { return assets::originalCellAt(field.player().position).row; };
+  const auto rowNow = [&field] { return assets::originalCellAt(field.actors().host().state().position).row; };
   const auto walkUntil = [&](float stick, const auto& there) {
-    field.setInput({.stick = {0.0F, stick}});
-    for (int i = 0; i < 300 && !there() && !change && !field.destinationChoice(); ++i) {
+    field.actors().host().setInput({.stick = {0.0F, stick}});
+    for (int i = 0; i < 300 && !there() && !change && !field.triggers().exploration().choice(); ++i) {
       field.tick(Tick);
-      change = field.takeMapChange();
+      change = field.transition().takeMapChange();
     }
   };
   walkUntil(1.0F, [&] { return rowNow() < BandRow - 1; });
@@ -107,11 +107,11 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
   walkUntil(-1.0F, [&] { return rowNow() > BandRow + 1; });
   CHECK(rowNow() > BandRow);
   CHECK_FALSE(change.has_value());
-  CHECK_FALSE(field.destinationChoice().has_value());
+  CHECK_FALSE(field.triggers().exploration().choice().has_value());
 
   // On the map again (a map change in between), the band asks again.
   CHECK_FALSE(walkSouth(field, snowfield).has_value());
-  CHECK(field.destinationChoice().has_value());
+  CHECK(field.triggers().exploration().choice().has_value());
 }
 
 TEST_CASE(
@@ -121,7 +121,7 @@ TEST_CASE(
   scene::World world;
   Field field{world, originalRules(), exploring(story, {castleDoor(), houseDoor()})};
   CHECK_FALSE(walkSouth(field, house).has_value());
-  const auto& found = field.destinationChoice();
+  const auto& found = field.triggers().exploration().choice();
   if (!found) {
     FAIL("no destination choice");
     return;
@@ -135,19 +135,19 @@ TEST_CASE(
   CHECK(choice.vanilla == std::optional<std::size_t>{1});
 
   // Staying: the player is on the cell, which does not fire again until stepped onto.
-  field.chooseDestination(std::nullopt);
-  CHECK_FALSE(field.destinationChoice().has_value());
-  field.setInput({});
+  field.triggers().exploration().choose(std::nullopt);
+  CHECK_FALSE(field.triggers().exploration().choice().has_value());
+  field.actors().host().setInput({});
   CHECK_FALSE(tickToChange(field).has_value());
-  CHECK_FALSE(field.destinationChoice().has_value());
+  CHECK_FALSE(field.triggers().exploration().choice().has_value());
 
   // Choosing the castle takes it and writes its triggers.
   CHECK_FALSE(walkSouth(field, house).has_value());
-  REQUIRE(field.destinationChoice().has_value());
-  field.chooseDestination(7);
-  REQUIRE(field.destinationChoice().has_value());
-  field.chooseDestination(0);
-  CHECK_FALSE(field.destinationChoice().has_value());
+  REQUIRE(field.triggers().exploration().choice().has_value());
+  field.triggers().exploration().choose(7);
+  REQUIRE(field.triggers().exploration().choice().has_value());
+  field.triggers().exploration().choose(0);
+  CHECK_FALSE(field.triggers().exploration().choice().has_value());
   const auto change = tickToChange(field);
   if (!change) {
     FAIL("no map change");
@@ -164,12 +164,12 @@ TEST_CASE(
   scene::World world;
   Field field{world, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({203})}};
   field.enterMapAt(house, at(0.0F, 1000.0F));
-  CHECK_FALSE(field.explores());
-  CHECK_FALSE(field.warpsOn(51));
-  field.setExplore(true);
-  CHECK(field.warpsOn(51));
-  field.setExplore(false);
-  CHECK_FALSE(field.warpsOn(51));
+  CHECK_FALSE(field.triggers().exploration().explores());
+  CHECK_FALSE(field.triggers().warpsOn(51));
+  field.triggers().exploration().setExplore(true);
+  CHECK(field.triggers().warpsOn(51));
+  field.triggers().exploration().setExplore(false);
+  CHECK_FALSE(field.triggers().warpsOn(51));
   CHECK_FALSE(walkSouth(field, house).has_value());
 }
 
@@ -187,14 +187,14 @@ TEST_CASE("free exploration takes the story's place by the original's warp, with
   scene::World world;
   Field field{world, originalRules(), exploring(story, {castleDoor(), blocked, original})};
   CHECK_FALSE(walkSouth(field, house).has_value());
-  const auto& found = field.destinationChoice();
+  const auto& found = field.triggers().exploration().choice();
   if (!found) {
     FAIL("no destination choice");
     return;
   }
   REQUIRE(found->places.size() == 2);
   CHECK(found->vanilla == std::optional<std::size_t>{1});
-  field.chooseDestination(1);
+  field.triggers().exploration().choose(1);
   const auto change = tickToChange(field);
   if (!change) {
     FAIL("no map change");

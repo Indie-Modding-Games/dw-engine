@@ -46,7 +46,7 @@ bool StoryNpcs::spawnNpc(std::int64_t species, std::int64_t slot, bool autotalk)
     return false;
   }
   const auto index = static_cast<std::size_t>(slot);
-  const assets::MapNpc* record = slot >= 0 ? npcs_->record(index) : nullptr;
+  const assets::MapNpc* record = slot >= 0 ? npcs_->roster().record(index) : nullptr;
   if (record == nullptr || !record->digimon) {
     core::logError("[port:npc] scriptSetDigimon (overworld.c:1093): the map has no NPC record {} "
                    "with a species id",
@@ -72,26 +72,26 @@ bool StoryNpcs::unloadNpc(std::int64_t scriptId) {
   if (npcs_ == nullptr || scriptId < 0 || scriptId > std::numeric_limits<std::int32_t>::max()) {
     return false;
   }
-  return npcs_->unload(static_cast<std::int32_t>(scriptId));
+  return npcs_->roster().unload(static_cast<std::int32_t>(scriptId));
 }
 
 bool StoryNpcs::setAutotalk(std::int64_t scriptId, bool autotalk) {
   if (npcs_ == nullptr || scriptId < 0 || scriptId > std::numeric_limits<std::int32_t>::max()) {
     return false;
   }
-  return npcs_->setAutotalk(static_cast<std::int32_t>(scriptId), autotalk);
+  return npcs_->scripts().setAutotalk(static_cast<std::int32_t>(scriptId), autotalk);
 }
 
 bool StoryNpcs::holdNpc(std::int64_t scriptId, bool held) {
   if (npcs_ == nullptr || scriptId < 0 || scriptId > std::numeric_limits<std::int32_t>::max()) {
     return false;
   }
-  return npcs_->hold(static_cast<std::int32_t>(scriptId), held);
+  return npcs_->scripts().hold(static_cast<std::int32_t>(scriptId), held);
 }
 
 void StoryNpcs::holdAllNpcs(bool held) {
   if (npcs_ != nullptr) {
-    npcs_->holdAll(held);
+    npcs_->scripts().holdAll(held);
   }
 }
 

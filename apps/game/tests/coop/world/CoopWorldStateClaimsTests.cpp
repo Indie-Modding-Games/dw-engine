@@ -24,7 +24,7 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
     REQUIRE(answers.size() == 1);
     CHECK_FALSE(answers.front().granted);
     CHECK(session.firstGame.claimed() == State::Refused);
-    CHECK(session.firstGame.items.chests()[0]->taken);
+    CHECK(session.firstGame.items.chests().slots()[0]->taken);
   }
   SUBCASE("two guests: the first claim the host reads gets it, the other is refused") {
     Session session;
@@ -37,7 +37,7 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
     // Every game shows it taken by the host's word; the host's own player finds it so.
     CHECK(session.hostGame.trigger(ChestTrigger));
     CHECK(session.firstGame.trigger(ChestTrigger));
-    CHECK(session.secondGame.items.chests()[0]->taken);
+    CHECK(session.secondGame.items.chests().slots()[0]->taken);
     CHECK_FALSE(session.hostGame.takeChest());
     // A claim sent again is answered once.
     auto hostView = session.hostGame.view();
@@ -55,16 +55,16 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
 TEST_CASE("an item on the ground goes to the one player who picks it up, once") {
   using State = FieldItemClaim::State;
   Session session;
-  REQUIRE(session.hostGame.items.spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
-  REQUIRE(session.hostGame.items.spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
+  REQUIRE(session.hostGame.items.ground().spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
+  REQUIRE(session.hostGame.items.ground().spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
   session.exchange();
   REQUIRE(session.firstGame.lying(0));
   REQUIRE(session.secondGame.lying(1));
-  CHECK(session.firstGame.items.ground()[0]->item == meatItem());
+  CHECK(session.firstGame.items.ground().slots()[0]->item == meatItem());
 
   // The host and a guest take the same item within one round trip: the host's pick-up is at once
   // and the guest's claim is refused; the item stays on the guest's ground until the host's list.
-  session.hostGame.items.remove(0);
+  session.hostGame.items.ground().remove(0);
   session.firstGame.claimTake(false, 0);
   session.exchange();
   CHECK(session.firstGame.claimed() == State::Sent);
@@ -91,7 +91,7 @@ TEST_CASE("an item on the ground goes to the one player who picks it up, once") 
   session.firstGame.mapId = "elsewhere";
   session.firstGame.serial = 5;
   session.firstGame.items.enterMap("elsewhere");
-  REQUIRE(session.firstGame.items.spawn(medicineItem(), {.column = 1, .row = 1}, 0.0F));
+  REQUIRE(session.firstGame.items.ground().spawn(medicineItem(), {.column = 1, .row = 1}, 0.0F));
   session.exchange();
   CHECK(session.firstGame.lying(0));
   session.firstGame.claimTake(false, 0);
@@ -103,18 +103,18 @@ TEST_CASE("an item on the ground goes to the one player who picks it up, once") 
 TEST_CASE("a guest's granted pick-up of the last item on the ground leaves its slot readable") {
   using State = FieldItemClaim::State;
   Session session;
-  REQUIRE(session.hostGame.items.spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
+  REQUIRE(session.hostGame.items.ground().spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
   session.exchange();
-  REQUIRE(session.firstGame.items.groundAt(0));
+  REQUIRE(session.firstGame.items.ground().at(0));
   session.firstGame.claimTake(false, 0);
   session.exchange();
   session.exchange();
   REQUIRE(session.firstGame.claimed() == State::Granted);
-  CHECK_FALSE(session.hostGame.items.groundAt(0));
+  CHECK_FALSE(session.hostGame.items.ground().at(0));
   // The item notice reads its slot again once the host's word is in (FieldItemsScreen).
-  REQUIRE_FALSE(session.firstGame.items.ground().empty());
-  CHECK_FALSE(session.firstGame.items.ground()[0]);
-  CHECK_FALSE(session.secondGame.items.ground()[0]);
+  REQUIRE_FALSE(session.firstGame.items.ground().slots().empty());
+  CHECK_FALSE(session.firstGame.items.ground().slots()[0]);
+  CHECK_FALSE(session.secondGame.items.ground().slots()[0]);
 }
 
 TEST_CASE("a guest's step from before the host reset the room does not outlive the reset") {

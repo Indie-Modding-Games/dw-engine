@@ -67,7 +67,7 @@ void noticeOf(CoopTradeState& s, const coop::TradeClosed& closed) {
 
 std::optional<coop::PlayerId> nearest(const CoopTradeState& s, const PlaySession& play) {
   const FieldFeature& scene = play.scene();
-  const auto own = scene.field().player();
+  const auto own = scene.field().actors().host().state();
   const CoopViews& views = scene.parts().coop.coopViews;
   std::optional<coop::PlayerId> best;
   float bestDistance = CoopTradeReach;

@@ -406,7 +406,7 @@ guía).
   que pide informa de campo libre y no tiene un traslado pendiente), lo pone allí con una corrección
   (`CoopHostWorld::travel`). Un rechazo muestra `online.coop.go_to_closed`. En los dos casos la partida que llega se
   pone al lado de ese jugador, no encima: el sitio libre más cercano a un ancho de jugador y un paso, primero a sus
-  lados, sin pared en medio, mirándolo (`Field::spotBeside`), y el compañero detrás. Un invitado sabe que una corrección
+  lados, sin pared en medio, mirándolo (`ActorSpacing::spotBeside`), y el compañero detrás. Un invitado sabe que una corrección
   es esa porque cae en el mapa que pidió (`CoopGuestWorld::askedToGo`); el anfitrión toma sus estados desde allí como
   en cualquier llegada.
 - **Traslados a otro mapa.** Un asiento o un «Ir con» ponen el paradero del invitado en el mapa nuevo al momento y lo

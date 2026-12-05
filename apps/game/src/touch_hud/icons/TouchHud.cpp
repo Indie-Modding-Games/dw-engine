@@ -51,7 +51,7 @@ TouchActionScene sceneOf(const ui::Ui& ui, const PlaySession* play) {
   scene.training = play->training();
   scene.battle = play->battleScreen().active();
   scene.fishing = play->fishing();
-  scene.interaction = play->scene().field().interaction();
+  scene.interaction = play->scene().field().triggers().talk().interaction();
   return scene;
 }
 

@@ -68,7 +68,7 @@ core::Result<void> FieldWarpsAdapter::reloadMap(std::optional<std::int32_t> exit
 }
 
 void FieldWarpsAdapter::startScriptedMapChange(game::field::MapChange change, bool showName) {
-  core_.field->startScriptedMapChange(std::move(change), showName);
+  core_.field->transition().startScriptedMapChange(std::move(change), showName);
 }
 
 } // namespace dwe::app

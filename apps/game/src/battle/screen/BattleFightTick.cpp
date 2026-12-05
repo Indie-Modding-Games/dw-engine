@@ -121,7 +121,7 @@ void tickBattle(BattleScreenState& s, double seconds) {
     s.fight.partnerBeforeFrame = s.fight.battle->state().partner().position;
     // battle_main.c: BTL_battleMain: BTL_tickPartnerWaypointTrail after the fighters moved.
     if (s.desc.scene != nullptr) {
-      s.desc.scene->field().tickBattleTrail(partnerWorld(s));
+      s.desc.scene->field().actors().partner().placement().tickBattleTrail(partnerWorld(s));
     }
     if (s.fight.effects) {
       if (const render::MapCamera* camera =

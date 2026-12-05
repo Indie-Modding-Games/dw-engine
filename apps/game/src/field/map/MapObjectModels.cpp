@@ -36,7 +36,7 @@ void MapObjectModels::setMapObjectFlag(std::int32_t object, std::int32_t flag) {
   if (!core_.mapRenderer->hasMap() || object < 0 ||
       static_cast<std::size_t>(object) >= layers.instanceCount()) {
     // The original writes past the map's objects (overworld.c:935); here nothing changes.
-    core::logWarning("{}", core::formatMessage(NoMapObject, object, core_.field->mapId()));
+    core::logWarning("{}", core::formatMessage(NoMapObject, object, core_.field->terrain().mapId()));
     return;
   }
   // The renderer draws only the hidden flag of the original's (map_layers.cpp).
@@ -45,18 +45,18 @@ void MapObjectModels::setMapObjectFlag(std::int32_t object, std::int32_t flag) {
 
 void MapObjectModels::blockCells(assets::CollisionCell from, std::int32_t width,
                                  std::int32_t height) {
-  core_.field->blockCells(from, width, height);
+  core_.field->terrain().blockCells(from, width, height);
 }
 
 void MapObjectModels::placeMapObjects(const assets::MapEntry* entry) {
   const assets::MapDoorSet* doors =
       entry != nullptr && core_.mapTable ? core_.mapTable->doorsOf(*entry) : nullptr;
-  core_.field->placeMapObjects(doors);
+  core_.field->stage().objects().place(doors);
   for (const auto& [model, handle] : mapObjectModels_) {
     core_.models->remove(handle);
   }
   mapObjectModels_.clear();
-  for (const std::optional<game::field::MapObject3D>& object : core_.field->mapObjects()) {
+  for (const std::optional<game::field::MapObject3D>& object : core_.field->stage().objects().slots()) {
     if (!object || mapObjectModels_.contains(object->model)) {
       continue;
     }
@@ -84,7 +84,7 @@ void MapObjectModels::placeMapObjects(const assets::MapEntry* entry) {
 }
 
 void MapObjectModels::submitMapObjects() {
-  for (const std::optional<game::field::MapObject3D>& object : core_.field->mapObjects()) {
+  for (const std::optional<game::field::MapObject3D>& object : core_.field->stage().objects().slots()) {
     if (!object) {
       continue;
     }

@@ -33,11 +33,6 @@ namespace {
 // (packages/content/packs/ui/contract/dev_menu.yaml).
 constexpr std::string_view DevMenuScreen = "dev_menu";
 
-std::string reasonText(std::string_view key, std::string name) {
-  const std::array arguments{localization::TextArgument{.name = "name", .value = std::move(name)}};
-  return localization::tr(key, arguments);
-}
-
 // The battle's commands (battle_screen.hpp) and the window each one works in.
 enum class BattleWindow : std::uint8_t { None, Fight, Bag, End };
 
@@ -133,24 +128,7 @@ UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
                                std::vector<ui::FoundUiAddon> found, bool safe,
                                modules::LoadReport* report)
     : ui_{&ui}, saved_{.settings = &settings, .file = std::move(settingsFile)}, safe_{safe},
-      report_{report} {
-  catalog_.offered.emplace_back(ui::DefaultUiId);
-  for (ui::FoundUiAddon& addon : found) {
-    if (!addon.addon) {
-      core::logWarning(messages::UnreadableUiAddon, addon.folder, addon.addon.error().message);
-      const std::size_t slash = addon.folder.rfind('/');
-      catalog_.unreadable.insert_or_assign(
-          addon.folder.substr(slash == std::string::npos ? 0 : slash + 1),
-          addon.addon.error().message);
-      continue;
-    }
-    if (addon.addon->type == ui::UiAddonType::Plugin) {
-      catalog_.plugins.push_back(std::move(*addon.addon));
-      continue;
-    }
-    catalog_.offered.push_back(addon.addon->id);
-    catalog_.addons.push_back(std::move(*addon.addon));
-  }
+      use_{ui, std::move(found), report} {
   // The battle's commands only in their windows; the story's, the naming box's and the dialog's
   // only while their box waits for them.
   ui_->setAddonCommandFilter([ui = ui_](std::string_view command) {
@@ -160,18 +138,13 @@ UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
   });
 }
 
-const ui::UiAddon* UiAddonChanger::Catalog::find(std::string_view id) const {
-  const auto found = std::ranges::find(addons, id, &ui::UiAddon::id);
-  return found == addons.end() ? nullptr : &*found;
-}
-
 void UiAddonChanger::start() {
   if (safe_) {
     core::logInfo("{}", messages::SafeUiOn);
   }
-  notice_.problem.clear();
-  useUi(startUiAddon(safe_, saved_.settings->ui.uiAddon));
-  usePlugins(!safe_ && saved_.settings->ui.uiPlugins.value_or(true));
+  use_.notice().problem.clear();
+  use_.useUi(startUiAddon(safe_, saved_.settings->ui.uiAddon));
+  use_.usePlugins(!safe_ && saved_.settings->ui.uiPlugins.value_or(true));
   finish();
 }
 
@@ -194,11 +167,11 @@ void UiAddonChanger::changePlugins(bool on) {
 
 void UiAddonChanger::reload() {
   pending_.ui = ui_->uiAddon().empty() ? std::string{ui::DefaultUiId} : std::string{ui_->uiAddon()};
-  pending_.plugins = pluginsOn_;
+  pending_.plugins = use_.pluginsOn();
 }
 
 void UiAddonChanger::changeUi(const std::string& id) {
-  if (safe_ || std::ranges::find(catalog_.offered, id) == catalog_.offered.end()) {
+  if (safe_ || std::ranges::find(use_.catalog().offered, id) == use_.catalog().offered.end()) {
     core::logWarning(messages::UnknownUiAddon, id);
     return;
   }
@@ -210,97 +183,32 @@ void UiAddonChanger::changeUi(const std::string& id) {
 }
 
 void UiAddonChanger::update(double seconds) {
-  fallBackIfFailing();
+  if (use_.fallBackIfFailing()) {
+    finish();
+  }
   if ((pending_.ui || pending_.plugins) && !ui_->capturesInput()) {
-    notice_.problem.clear();
+    use_.notice().problem.clear();
     if (pending_.ui) {
-      useUi(*std::exchange(pending_.ui, std::nullopt));
+      use_.useUi(*std::exchange(pending_.ui, std::nullopt));
     }
     if (pending_.plugins) {
-      usePlugins(*std::exchange(pending_.plugins, std::nullopt));
+      use_.usePlugins(*std::exchange(pending_.plugins, std::nullopt));
     }
     finish();
   }
-  if (notice_.left > 0.0) {
-    notice_.left -= seconds;
-    if (notice_.left <= 0.0) {
+  UiAddonNotice& notice = use_.notice();
+  if (notice.left > 0.0) {
+    notice.left -= seconds;
+    if (notice.left <= 0.0) {
       ui_->hide(UiNoticeDocument);
-    }
-  }
-}
-
-void UiAddonChanger::addProblem(std::string problem) {
-  notice_.problem += (notice_.problem.empty() ? "" : " ") + std::move(problem);
-}
-
-void UiAddonChanger::useUi(const std::string& id) {
-  std::string problem;
-  std::string reason;
-  if (id == ui::DefaultUiId) {
-    ui_->useDefaultUi();
-  } else if (const ui::UiAddon* addon = catalog_.find(id); addon == nullptr) {
-    const auto unreadable = catalog_.unreadable.find(id);
-    if (unreadable != catalog_.unreadable.end()) {
-      problem = unreadable->second;
-      reason = reasonText(UnreadableUiAddonKey, id);
-    } else {
-      problem = core::formatMessage(messages::MissingUiAddon, id);
-      reason = reasonText(MissingUiAddonKey, id);
-    }
-  } else {
-    // Put on again from its files: a reload reads what changed.
-    ui_->useDefaultUi();
-    if (auto used = ui_->useUiAddon(*addon); !used) {
-      problem = used.error().message;
-      reason = reasonText(BrokenUiAddonKey, addon->name);
-    }
-  }
-  if (!problem.empty()) {
-    fallBack(id, std::move(problem), std::move(reason));
-  }
-  failuresAtStart_ = ui_->uiAddonFailures();
-}
-
-void UiAddonChanger::fallBack(std::string_view id, std::string problem, std::string reason) {
-  core::logWarning(messages::UiAddonFellBack, id, problem);
-  ui_->useDefaultUi();
-  addProblem(std::move(reason));
-  if (report_ != nullptr) {
-    report_->add(modules::Reference::UiAddon, id, problem);
-  }
-}
-
-void UiAddonChanger::fallBackIfFailing() {
-  const std::string id{ui_->uiAddon()};
-  if (id.empty() || ui_->uiAddonFailures() < failuresAtStart_ + UiAddonFailuresBeforeFallback) {
-    return;
-  }
-  const ui::UiAddon* addon = catalog_.find(id);
-  notice_.problem.clear();
-  fallBack(id, std::string{messages::UiAddonKeptFailing},
-           reasonText(FailingUiAddonKey, addon != nullptr ? addon->name : id));
-  finish();
-}
-
-void UiAddonChanger::usePlugins(bool on) {
-  // Off and on again: a reload reads what changed.
-  ui_->removeUiPlugins();
-  pluginsOn_ = on;
-  if (!on) {
-    return;
-  }
-  for (const ui::UiAddon& plugin : catalog_.plugins) {
-    if (auto added = ui_->addUiPlugin(plugin); !added) {
-      core::logWarning(messages::UiPluginLeftOut, plugin.id, added.error().message);
-      addProblem(reasonText(BrokenUiPluginKey, plugin.name));
     }
   }
 }
 
 void UiAddonChanger::finish() {
   publish();
-  if (!notice_.problem.empty()) {
-    notice_.left = UiNoticeSeconds;
+  if (UiAddonNotice& notice = use_.notice(); !notice.problem.empty()) {
+    notice.left = UiNoticeSeconds;
     ui_->hide(UiNoticeDocument);
     ui_->show(UiNoticeDocument);
   }
@@ -308,17 +216,18 @@ void UiAddonChanger::finish() {
 
 void UiAddonChanger::publish() {
   std::string offered;
-  for (const std::string& id : catalog_.offered) {
+  const UiAddonCatalog& catalog = use_.catalog();
+  for (const std::string& id : catalog.offered) {
     offered += (offered.empty() ? "" : " ") + id;
   }
   ui_->setSetting(UiAddonsSetting, offered);
-  for (const ui::UiAddon& addon : catalog_.addons) {
+  for (const ui::UiAddon& addon : catalog.addons) {
     ui_->setSetting(std::string{UiAddonNamePrefix} + addon.id, addon.name);
   }
   ui_->setSetting(UiAddonSafeSetting, safe_);
-  ui_->setSetting(UiAddonProblemSetting, notice_.problem);
-  ui_->setSetting(UiPluginsSetting, pluginsOn_);
-  ui_->setSetting(UiPluginsCountSetting, static_cast<double>(catalog_.plugins.size()));
+  ui_->setSetting(UiAddonProblemSetting, use_.notice().problem);
+  ui_->setSetting(UiPluginsSetting, use_.pluginsOn());
+  ui_->setSetting(UiPluginsCountSetting, static_cast<double>(catalog.plugins.size()));
   ui_->setSetting(UiAddonSetting, ui_->uiAddon().empty() ? std::string{ui::DefaultUiId}
                                                          : std::string{ui_->uiAddon()});
 }

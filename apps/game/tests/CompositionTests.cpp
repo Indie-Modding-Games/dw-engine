@@ -72,7 +72,8 @@ constexpr std::array<std::string_view, 0> UnroutedOptions{};
 // The option controllers of the whole run; the title's toggles join them while no game runs and
 // the game's settings while one does.
 using RunOptionTypes =
-    std::tuple<std::type_identity<SceneOptions>, std::type_identity<GameRuleOptions>,
+    std::tuple<std::type_identity<SceneOptions>, std::type_identity<SoundOptions>,
+               std::type_identity<GameRuleOptions>,
                std::type_identity<CoopOptions>, std::type_identity<UiToggleOptions>,
                std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>>;
 

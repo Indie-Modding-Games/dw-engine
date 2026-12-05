@@ -61,7 +61,7 @@ void stepCancelling(EvolutionParts& parts) {
   const game::field::TransitionRules& transition = field.rules().transition;
   EvolutionCancel& cancel = parts.cancel;
   cancel.fade += 1;
-  field.holdShade(transition.shadeMax * std::min(cancel.fade, CancelFadeFrames) / CancelFadeFrames);
+  field.transition().fade().hold(transition.shadeMax * std::min(cancel.fade, CancelFadeFrames) / CancelFadeFrames);
   if (cancel.fade < CancelFadeFrames) {
     return;
   }
@@ -74,7 +74,7 @@ void stepCancelling(EvolutionParts& parts) {
   parts.effects.clear();
   parts.desc.session->useSceneSounds(std::nullopt);
   parts.run.burstClipPlaying = false;
-  field.releaseShade();
+  field.transition().releaseShade();
   finishEvolution(parts);
 }
 

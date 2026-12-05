@@ -22,16 +22,16 @@ TEST_CASE("a reload of the field's data brings new script map changes and rules"
   scene::World world;
   Field field{world, originalRules(), {.warps = {}, .facts = triggersSet({})}};
   field.enterMapAt(house, at(0.0F, 1000.0F));
-  CHECK_FALSE(field.warpsOn(ScriptStep));
+  CHECK_FALSE(field.triggers().warpsOn(ScriptStep));
 
   FieldRules rules = originalRules();
   rules.transition.fadeInFrames += 3;
   field.reloadData(rules, {houseDoor()});
-  CHECK(field.warpsOn(ScriptStep));
+  CHECK(field.triggers().warpsOn(ScriptStep));
   CHECK(field.rules().transition.fadeInFrames == originalRules().transition.fadeInFrames + 3);
 
   field.reloadData(originalRules(), {});
-  CHECK_FALSE(field.warpsOn(ScriptStep));
+  CHECK_FALSE(field.triggers().warpsOn(ScriptStep));
 }
 
 TEST_CASE("a walk to a door keeps off the cells whose script changes the map") {
@@ -48,10 +48,10 @@ TEST_CASE("a walk to a door keeps off the cells whose script changes the map") {
   scene::World world;
   Field field{world, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({})}};
   field.enterMapAt(house, at(0.0F, 1000.0F));
-  CHECK(field.warpsOn(Door));
-  CHECK(field.warpsOn(ScriptStep));
-  CHECK_FALSE(field.warpsOn(ExitWithoutMap));
-  CHECK_FALSE(field.warpsOn(0));
+  CHECK(field.triggers().warpsOn(Door));
+  CHECK(field.triggers().warpsOn(ScriptStep));
+  CHECK_FALSE(field.triggers().warpsOn(ExitWithoutMap));
+  CHECK_FALSE(field.triggers().warpsOn(0));
 
   // The autotest's walk_to plans like this: every cell that changes the map now is out, but the
   // goal's.
@@ -61,17 +61,17 @@ TEST_CASE("a walk to a door keeps off the cells whose script changes the map") {
       goals.push_back({.column = column, .row = row});
     }
   }
-  const MapCollision& collision = field.collision();
+  const MapCollision& collision = field.terrain().collision();
   const std::vector<glm::vec3> path =
-      findPath(collision, field.player().position, goals, field.rules().player.radius,
+      findPath(collision, field.actors().host().state().position, goals, field.rules().player.radius,
                [&](CollisionCell cell) {
                  const std::int32_t value = collision.trigger(cell).value_or(0);
-                 return !field.warpsOn(value) || value == std::int32_t{Door};
+                 return !field.triggers().warpsOn(value) || value == std::int32_t{Door};
                });
   REQUIRE_FALSE(path.empty());
   CHECK(collision.trigger(assets::collisionCellAt(path.back())) == Door);
   constexpr float SampleStep = 10.0F;
-  glm::vec3 from = field.player().position;
+  glm::vec3 from = field.actors().host().state().position;
   for (const glm::vec3& to : path) {
     const auto samples = static_cast<int>(std::ceil(glm::distance(from, to) / SampleStep));
     for (int i = 0; i <= samples; ++i) {
@@ -85,8 +85,8 @@ TEST_CASE("a walk to a door keeps off the cells whose script changes the map") {
   scene::World later;
   Field after{later, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({203})}};
   after.enterMapAt(house, at(0.0F, 1000.0F));
-  CHECK_FALSE(after.warpsOn(ScriptStep));
-  CHECK(after.warpsOn(Door));
+  CHECK_FALSE(after.triggers().warpsOn(ScriptStep));
+  CHECK(after.triggers().warpsOn(Door));
 }
 
 TEST_CASE(
@@ -106,12 +106,12 @@ TEST_CASE(
               originalRules(),
               {.warps = {door, window}, .facts = story.reader(), .writeTrigger = story.writer()}};
   field.enterMapAt(house, at(0.0F, 1200.0F));
-  CHECK(field.warpsOn(OtherStep));
+  CHECK(field.triggers().warpsOn(OtherStep));
   const auto change = walkSouth(field, house);
   REQUIRE(change.has_value());
   CHECK(story.writes == std::vector<std::pair<std::int32_t, bool>>{{203, true}, {7, false}});
   // The walk out still sees the house: its cells follow the triggers the warp wrote.
-  CHECK_FALSE(field.warpsOn(OtherStep));
+  CHECK_FALSE(field.triggers().warpsOn(OtherStep));
 }
 
 TEST_CASE(
@@ -121,16 +121,16 @@ TEST_CASE(
   scene::World world;
   Field field{world, originalRules(), {.warps = {houseDoor()}, .facts = story.reader()}};
   field.enterMapAt(house, at(0.0F, 1000.0F));
-  CHECK(field.warpsOn(51));
-  CHECK(std::ranges::equal(field.stepExits(), std::array{51}));
+  CHECK(field.triggers().warpsOn(51));
+  CHECK(std::ranges::equal(field.triggers().warps().stepExits(), std::array{51}));
   story.set.insert(203);
-  field.refreshScriptWarps();
-  CHECK_FALSE(field.warpsOn(51));
-  CHECK(field.stepExits().empty());
+  field.triggers().warps().refresh();
+  CHECK_FALSE(field.triggers().warpsOn(51));
+  CHECK(field.triggers().warps().stepExits().empty());
   story.set.erase(203);
-  field.refreshScriptWarps();
-  CHECK(field.warpsOn(51));
-  CHECK(std::ranges::equal(field.stepExits(), std::array{51}));
+  field.triggers().warps().refresh();
+  CHECK(field.triggers().warpsOn(51));
+  CHECK(std::ranges::equal(field.triggers().warps().stepExits(), std::array{51}));
 }
 
 TEST_CASE("a script's warp the field takes keeps the arrival section its warp_to runs") {
@@ -154,8 +154,8 @@ TEST_CASE("a script's warp the field takes keeps the arrival section its warp_to
   Field explorer{
       explored, originalRules(), {.warps = {door}, .facts = triggersSet({203}), .explore = true}};
   CHECK_FALSE(walkSouth(explorer, house).has_value());
-  REQUIRE(explorer.destinationChoice().has_value());
-  explorer.chooseDestination(0);
+  REQUIRE(explorer.triggers().exploration().choice().has_value());
+  explorer.triggers().exploration().choose(0);
   const auto chosen = tickToChange(explorer);
   REQUIRE(chosen.has_value());
   CHECK(chosen->arrivalSection == Arrival);

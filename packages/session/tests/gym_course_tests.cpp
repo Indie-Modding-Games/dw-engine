@@ -148,8 +148,8 @@ Played play(std::string_view map, std::string_view id) {
   const glm::vec3 spot = dwe::session::gymWorldOf(course.spot, 0.0F);
   field.enterMapAt(roomMap(std::string{map}), {.position = spot + glm::vec3{0.0F, 0.0F, 300.0F}});
   const auto clips = movingClips();
-  field.setPartnerClips(dwe::assets::ClipMotions{*clips});
-  world.registry().emplace_or_replace<dwe::game::field::CharacterClipMotions>(field.playerEntity(),
+  field.actors().partner().setClips(dwe::assets::ClipMotions{*clips});
+  world.registry().emplace_or_replace<dwe::game::field::CharacterClipMotions>(field.actors().host().entity(),
                                                                               clips);
   FieldPorts ports{{.session = session.get(), .field = &field, .rules = &rules}};
   CourseRun run{rules, course, false};
@@ -158,11 +158,11 @@ Played play(std::string_view map, std::string_view id) {
   for (int tick = 0; tick < MaxTicks && !run.finished(); ++tick) {
     const bool counting = run.record().award.has_value();
     const bool during = run.record().frames > 0 && !counting;
-    const glm::vec3 before = field.player().position;
+    const glm::vec3 before = field.actors().host().state().position;
     run.tick(ports, Tick, frameSeconds, GymInput{.confirm = counting && tick % ConfirmEvery == 0});
     field.tick(static_cast<float>(Tick));
     if (during) {
-      glm::vec3 moved = field.player().position - before;
+      glm::vec3 moved = field.actors().host().state().position - before;
       moved.y = 0.0F;
       played.playerPath += glm::length(moved);
     }
@@ -343,7 +343,7 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
   CourseRun run{rules, course, false};
   const double frameSeconds = 1.0 / session->clock().rules().framesPerSecond;
   const std::int64_t before = session->clock().elapsedFrames();
-  field.holdForScript(true);
+  field.stage().holds().holdForScript(true);
   for (int tick = 0; tick < MaxTicks && !run.finished(); ++tick) {
     const bool counting = run.record().award.has_value();
     const bool skip = skipped && !counting && run.record().frames > 0;
@@ -352,7 +352,7 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
     field.tick(static_cast<float>(Tick));
     session->tick(Tick);
   }
-  field.holdForScript(false);
+  field.stage().holds().holdForScript(false);
   REQUIRE(run.finished());
   const std::int64_t ran = session->clock().elapsedFrames() - before;
   session->detachField();

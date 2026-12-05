@@ -75,7 +75,7 @@ void askForHanded(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) 
     enemies.push_back(static_cast<std::int16_t>(npc));
   }
   coop::BattleAsk ask =
-      mirror.ask(play.scene().field().mapId(), std::move(enemies), handed->fixedFight,
+      mirror.ask(play.scene().field().terrain().mapId(), std::move(enemies), handed->fixedFight,
                  handed->predefined, profileOf(play.coopFighter()));
   s.asked = ask.ask;
   s.askedEnemies = ask.enemyNpcs;
@@ -161,12 +161,12 @@ void noteBegin(GuestBattleState& s, const coop::BattleBegin& begin) {
 // still fights).
 bool watches(const GuestBattleState& s, PlaySession& play, const coop::BattleBegin& begin) {
   const coop::PlayerId self = s.followed.mirror.self();
-  const bool mapChanging = play.scene().field().mapChangePending();
+  const bool mapChanging = play.scene().field().transition().mapChangePending();
   if (s.duelShown) {
     return (begin.starter == self || begin.duelRival == self) && !mapChanging;
   }
   return watchesBattle({.ownBattle = s.ownBattle,
-                        .sameMap = begin.mapId == play.scene().field().mapId(),
+                        .sameMap = begin.mapId == play.scene().field().terrain().mapId(),
                         .mapChanging = mapChanging,
                         .soloBattle = play.battleScreen().active(),
                         .asleep = play.asleep()});
@@ -200,8 +200,8 @@ void startShowing(GuestBattleState& s, PlaySession& play, const coop::BattleBegi
 }
 
 void takeOffBeaten(GuestBattleState& s, PlaySession& play, const coop::BattleEnd& end) {
-  for (const std::size_t npc : coopBeatenNpcsHere(end, s.battleMap, play.scene().field().mapId())) {
-    static_cast<void>(play.scene().field().npcs().takeOffUntilReload(npc));
+  for (const std::size_t npc : coopBeatenNpcsHere(end, s.battleMap, play.scene().field().terrain().mapId())) {
+    static_cast<void>(play.scene().field().npcs().absences().takeOffUntilReload(npc));
   }
   play.endEventOfGoneNpc();
   s.battleMap.clear();
@@ -269,7 +269,7 @@ void followEnd(GuestBattleState& s, PlaySession& play) {
     return;
   }
   core::logInfo("coop: battle {} ended elsewhere", ended->battle);
-  if (!play.scene().field().mapChangePending()) {
+  if (!play.scene().field().transition().mapChangePending()) {
     takeOffBeaten(s, play, *ended);
   }
   applySpoils(s, play, *ended);
@@ -279,7 +279,7 @@ void followEnd(GuestBattleState& s, PlaySession& play) {
 
 void showRunning(GuestBattleState& s, PlaySession& play) {
   const bool running = s.followed.mirror.running().has_value();
-  if (running && s.followed.watching && !s.ownBattle && play.scene().field().mapChangePending()) {
+  if (running && s.followed.watching && !s.ownBattle && play.scene().field().transition().mapChangePending()) {
     walkAway(s, play);
   }
   if (running && s.followed.watching) {
@@ -305,7 +305,7 @@ void follow(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) {
   }
   showRunning(s, play);
   followEnd(s, play);
-  const bool sameMap = s.battleMap == play.scene().field().mapId();
+  const bool sameMap = s.battleMap == play.scene().field().terrain().mapId();
   play.leaveFightersBe(coopFightersLeftBe(s.followed.mirror.running().has_value(),
                                           s.followed.watching, s.duelShown, sameMap)
                            ? s.battleNpcs

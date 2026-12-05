@@ -65,7 +65,7 @@ void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
     tournament.matchOver(*outcome);
   } else if (outcome == game::battle::Outcome::Fled) {
     // A flee the story did not ask for has no map change after it: the black screen fades back in.
-    scene.field().releaseShade();
+    scene.field().transition().releaseShade();
   }
   if (const auto handed = std::exchange(handedOutcome_, std::nullopt)) {
     scenes.battleFinished(*handed);

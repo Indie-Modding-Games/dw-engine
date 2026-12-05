@@ -63,7 +63,7 @@ WalkControl WalkControlChanger::change(const ui::UiValue& value, game::field::Fi
 void WalkControlChanger::use(WalkControl control, game::field::Field* field) {
   control_ = control;
   if (field != nullptr) {
-    field->dropMoveTarget();
+    field->actors().host().dropMoveTarget();
   }
 }
 

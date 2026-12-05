@@ -87,7 +87,7 @@ std::vector<ScenePrim> FieldFx::drawEffects() {
       .butterflyCentre = std::nullopt,
       .battle = nullptr,
       .progress = 1.0F};
-  const bool smooth = core_.field->smoothMotion() && core_.frame.drawAhead.has_value();
+  const bool smooth = core_.field->actors().timing().smoothMotion() && core_.frame.drawAhead.has_value();
   if (smooth) {
     view.progress = state_.fieldEffects.progress(*core_.frame.drawAhead,
                                                  core_.field->rules().transition.frameSeconds);

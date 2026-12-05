@@ -28,6 +28,20 @@ class FieldFeature;
 // round where it stands and plays the hum. The arrival blacks the screen out, shows the boss alone
 // on black (FieldStage) with the camera going round it, the rings, the light squares and its
 // animations and sounds, and then gives the field back. Entering a map takes it all away.
+// The arrival's sounds on the story's sound port: the held one (playSound2: the hum, then the
+// rise) and the others.
+class BossArrivalSounds {
+public:
+  // None plays without a port.
+  void setPort(game::story::SoundPort* sound) { sound_ = sound; }
+  void play(const game::field::BossArrivalCues& cues);
+  void stop();
+
+private:
+  BossArrivalSounds sounds_;
+  std::optional<std::int64_t> held_;
+};
+
 class BossArrivalScene {
 public:
   // The scene must outlive this object. events: where the arrival's end is published
@@ -35,7 +49,7 @@ public:
   BossArrivalScene(FieldFeature& scene, modules::EventBus* events);
 
   // Where the hum and the other sounds play; none plays without it.
-  void setSound(game::story::SoundPort* sound) { sound_ = sound; }
+  void setSound(game::story::SoundPort* sound) { sounds_.setPort(sound); }
 
   // Routine 40's request.
   void startBuildup(const session::BossBuildupStarted& request);
@@ -51,23 +65,17 @@ private:
   void play(const game::field::BossArrivalCues& cues);
   // Publishes the arrival's end once it is over while the story waits on it.
   void settle();
-  void stopSounds();
   [[nodiscard]] std::optional<scene::Entity> boss() const;
-  // The boss's scripted animation when its clip played through (anim.c: animFrame == frameCount).
-  [[nodiscard]] std::optional<std::int32_t> finishedAnimation() const;
   void leaveMapIfChanged();
   void showStage(std::optional<scene::Entity> entity);
-  [[nodiscard]] std::optional<render::Camera> orbitCamera(scene::Entity entity) const;
 
   FieldFeature* scene_;
   modules::EventBus* events_;
-  game::story::SoundPort* sound_ = nullptr;
+  BossArrivalSounds sounds_;
   game::field::BossArrival arrival_;
   // The boss's script id and the map it charges on.
   std::optional<std::int64_t> character_;
   std::string mapId_;
-  // The held sound playing (playSound2): the hum, then the rise.
-  std::optional<std::int64_t> held_;
   double seconds_ = 0.0;
   // Whether the field shows this scene's stage, to give it back once.
   bool staged_ = false;

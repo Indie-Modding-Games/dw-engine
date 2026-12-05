@@ -162,7 +162,7 @@ void publishNumbers(const BattleScreenState& s) {
 }
 
 void publishNumbersBetween(const BattleScreenState& s) {
-  if (s.desc.scene == nullptr || !s.desc.scene->field().smoothMotion() || !s.hud.numbers.moving()) {
+  if (s.desc.scene == nullptr || !s.desc.scene->field().actors().timing().smoothMotion() || !s.hud.numbers.moving()) {
     return;
   }
   const auto progress =

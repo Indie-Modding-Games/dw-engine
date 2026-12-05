@@ -67,8 +67,8 @@ void startRetreat(BattleScreenState& s) {
     return;
   }
   const game::field::Field& field = std::as_const(*s.desc.scene).field();
-  const game::field::PlayerTrail& trail = field.playerTrail();
-  const game::field::CharacterState player = field.player();
+  const game::field::PlayerTrail& trail = field.actors().host().trail();
+  const game::field::CharacterState player = field.actors().host().state();
   s.opening.retreat.emplace(trail.newestFirst(), trail.start(), battlePointOf(player.position),
                             facingOfYaw(player.yaw), s.fight.battle->rules().timing);
   s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerRunClip);
@@ -102,7 +102,7 @@ void endRetreat(BattleScreenState& s) {
     standPlayer(s);
     placePlayer(s, s.opening.retreat->position(), s.opening.retreat->facing());
   }
-  s.desc.scene->field().playerTrail().keepOldest(
+  s.desc.scene->field().actors().host().trail().keepOldest(
       static_cast<std::int32_t>(s.opening.retreat->wayLeft()));
   s.fight.battle->movePlayer(s.opening.retreat->position());
   s.opening.retreat.reset();
@@ -117,12 +117,12 @@ void standPlayer(const BattleScreenState& s) {
 
 void placePlayer(const BattleScreenState& s, game::battle::Point at, game::battle::Facing facing) {
   game::field::Field& field = s.desc.scene->field();
-  glm::vec3 position = field.player().position;
+  glm::vec3 position = field.actors().host().state().position;
   position.x = static_cast<float>(at.x);
   position.z = static_cast<float>(at.z);
-  field.placeByScript(field.playerEntity(), position);
-  field.turnByScript(
-      field.playerEntity(),
+  field.stage().script().place(field.actors().host().entity(), position);
+  field.stage().script().turn(
+      field.actors().host().entity(),
       assets::yawOfDirection({static_cast<float>(facing.x), 0.0F, static_cast<float>(facing.z)}));
 }
 
@@ -146,8 +146,8 @@ void stepEscape(BattleScreenState& s) {
 // (CURRENT_EXIT), 3000 units on against the way it faced as it arrived.
 void startEscape(BattleScreenState& s) {
   game::field::Field& field = s.desc.scene->field();
-  const game::field::PlayerTrail& trail = field.playerTrail();
-  const game::field::CharacterState player = field.player();
+  const game::field::PlayerTrail& trail = field.actors().host().trail();
+  const game::field::CharacterState player = field.actors().host().state();
   const game::battle::BattleRules& rules = s.fight.battle->rules();
   std::optional<game::battle::Point> away;
   if (const std::optional<std::int32_t> exit = s.desc.scene->queries().mapArrival().exit) {
@@ -181,13 +181,13 @@ void fadeEscape(BattleScreenState& s) {
   const game::field::TransitionRules& transition = field.rules().transition;
   if (!s.opening.escapeShadeFrom) {
     s.opening.escapeShadeFrom =
-        field.shadeNow().value_or(game::field::fadeInShade(transition, transition.fadeInFrames));
+        field.transition().fade().shadeNow().value_or(game::field::fadeInShade(transition, transition.fadeInFrames));
     core::logDebug("[port:battle] handleCommands (battle_tick.c:72): flee frame {}: "
                    "fadeToBlack({}) from shade {}",
                    ending.fleeFadeFrom, ending.fleeFadeFrames, *s.opening.escapeShadeFrom);
   }
   const std::int32_t step = transition.shadeMax / (ending.fleeFadeFrames + 1);
-  field.holdShade(std::min(transition.shadeMax, *s.opening.escapeShadeFrom + (step * frame)));
+  field.transition().fade().hold(std::min(transition.shadeMax, *s.opening.escapeShadeFrom + (step * frame)));
 }
 
 // The battle is over: the way back keeps the cells the run did not reach.
@@ -196,7 +196,7 @@ void endEscape(BattleScreenState& s) {
     return;
   }
   if (s.desc.scene != nullptr) {
-    s.desc.scene->field().playerTrail().keepOldest(
+    s.desc.scene->field().actors().host().trail().keepOldest(
         static_cast<std::int32_t>(s.opening.escape->wayLeft()));
   }
   s.opening.escape.reset();
@@ -211,13 +211,13 @@ void facePlayerToPartner(const BattleScreenState& s, game::battle::Point partner
     return;
   }
   game::field::Field& field = s.desc.scene->field();
-  const glm::vec3 at = field.player().position;
+  const glm::vec3 at = field.actors().host().state().position;
   const glm::vec3 toward{static_cast<float>(partner.x) - at.x, 0.0F,
                          static_cast<float>(partner.z) - at.z};
   if (toward.x == 0.0F && toward.z == 0.0F) {
     return;
   }
-  field.turnByScript(field.playerEntity(), assets::yawOfDirection(toward));
+  field.stage().script().turn(field.actors().host().entity(), assets::yawOfDirection(toward));
 }
 
 } // namespace battle_steps

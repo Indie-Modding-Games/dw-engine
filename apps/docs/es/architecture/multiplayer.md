@@ -541,7 +541,7 @@ salto del lado del invitado (un `place` de un script) es uno de esos rechazos: s
 (`Field::holdExits`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
 salida y el punto de aparición del anfitrión, y llega justo allí. Su compañero llega a su lado, como en cualquier
 entrada a un mapa, y una corrección en el mapa en el que ya está (al unirse, un reinicio) también lo trae
-(`Field::placePlayerWithPartner`). Los estados del mapa o la época anteriores se rechazan, y el invitado no informa nada
+(`ActorSpacing::placePlayerWithPartner`). Los estados del mapa o la época anteriores se rechazan, y el invitado no informa nada
 mientras viaja. Cada jugador sigue teniendo su propio mapa actual: un jugador
 remoto en otro mapa no se dibuja ni se mueve, y vuelve a mostrarse cuando llega.
 
@@ -893,7 +893,7 @@ dice otra vez cada vez que termina una de sus plazas, haya entrado o no un invit
 socket de su plaza en espera aún conecta sale cuando se abre, así una vuelta fallida ya no deja la sala «llena».
 
 **Dónde aparecen.** Un invitado que entra o vuelve aparece en el sitio libre más cercano alrededor del anfitrión
-(`Field::addPlayerNearHost`: anillo a anillo, lejos de las paredes, de la pareja del anfitrión, de los NPC y de los
+(`GuestPlayers::addNearHost`: anillo a anillo, lejos de las paredes, de la pareja del anfitrión, de los NPC y de los
 demás jugadores y sus compañeros), la misma búsqueda que usa un cambio de mapa para poner a todos junto al anfitrión,
 así que tres jugadores que entran uno tras otro quedan uno al lado del otro y no en el mismo sitio.
 
@@ -1218,7 +1218,7 @@ Archivos candidatos, sujetos al inventario del paso 1 (no significa que todos de
 
 | Área | Archivos de entrada | Cambio probable |
 |---|---|---|
-| Estado del campo | `packages/game/field/src/Field.hpp`, `src/field.cpp`, `src/motion/`, `src/partner_follow.cpp`, `src/field_positions.cpp`, `src/player_trail.cpp`, `src/npcs.cpp` | Separar datos/operaciones por jugador manteniendo un solo mapa y una sola colección de NPCs; conservar envoltorios de id 0 mientras migra la app. |
+| Estado del campo | `packages/game/field/src/Field.hpp`, `src/Field.cpp`, `src/motion/`, `src/PartnerFollow.cpp`, `src/PlayerTrail.cpp`, `src/FieldNpcs.cpp` | Separar datos/operaciones por jugador manteniendo un solo mapa y una sola colección de NPCs; conservar envoltorios de id 0 mientras migra la app. |
 | Integración de escena | `apps/game/src/field/FieldFeature.hpp`, `field_camera_follow.hpp`, `field/actors/MapNpcActors.cpp` | Preparar vista local por jugador y cerrar el ciclo actual donde `followPixel` escribe el reposo de cámara en `Field`; evaluar vista espejo en spike aislado. |
 | Bucle de entrada/sesión | `apps/game/src/loop/CommandDispatch.cpp`, `play/session/PlaySession.hpp/.cpp` | Adaptador de comandos y tick host que recoge entradas antes de avanzar; mantener UI personal local. |
 | Historia/sesión | `packages/session/src/story_adapter*.cpp`, `game_session.cpp` y cabeceras públicas correspondientes | Pasar el jugador iniciador por los puertos de historia y decidir arbitraje; tocar solo tras inventariar consumidores, ya que `session` junta muchos módulos. |

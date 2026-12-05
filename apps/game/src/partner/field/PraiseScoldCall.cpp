@@ -40,7 +40,7 @@ void PraiseScoldCall::gesture(FieldFeature& scene, const session::FieldItemsRule
     // Without the ruleset's clips it counts at once. The scene ends here, so the care hold the
     // walk-up took has to go too (finish() is not reached on this path).
     apply();
-    scene.field().holdForCare(false);
+    scene.field().stage().holds().holdForCare(false);
     step_ = Step::None;
     return;
   }
@@ -57,7 +57,7 @@ void PraiseScoldCall::gesture(FieldFeature& scene, const session::FieldItemsRule
         static_cast<std::int32_t>(partner.species().level), partner.species().id));
     scene.parts().actors.partnerSceneClip.playPartnerClip(clips->praisePartnerClip);
   }
-  scene.field().holdForCare(true);
+  scene.field().stage().holds().holdForCare(true);
   step_ = Step::Gesture;
   core::logDebug("[port:partner_call] tamerTickPraiseScold (tamer.c:1629): the {} gesture",
                  scold_ ? "scold" : "praise");
@@ -77,7 +77,7 @@ void PraiseScoldCall::apply() {
 void PraiseScoldCall::finish(FieldFeature& scene) {
   scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
   scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-  scene.field().holdForCare(false);
+  scene.field().stage().holds().holdForCare(false);
   step_ = Step::None;
   core::logDebug("[port:partner_call] partnerTickPraiseScold (partner.c:412): the partner's clip "
                  "ended");

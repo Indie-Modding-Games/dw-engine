@@ -66,10 +66,10 @@ FramePresenter::SceneDrawers FramePresenter::sceneDrawers(bool showingMovie) {
   const GraphicsOptions& graphics = deps_.graphics.options();
   if (showingMovie) {
     MovieScreen& movie = *deps_.movies.screen();
-    movieDrawers_ = {&movie.drawer()};
+    movieDrawers_ = {&movie.picture().drawer()};
     // The texture filter «upscaled» upscales the movie too, with a sharpen pass after it.
-    movie.setUpscaled(graphics.textureFilter == TextureFilter::Upscaled);
-    return {.scene = movieDrawers_, .post = movie.postDrawer()};
+    movie.picture().setUpscaled(graphics.textureFilter == TextureFilter::Upscaled);
+    return {.scene = movieDrawers_, .post = movie.picture().postDrawer()};
   }
   if (PlaySession* play = deps_.flow.playing()) {
     FieldFeature& field = play->scene();

@@ -75,13 +75,13 @@ ReportNpc reportNpc(const FieldFeature& scene, entt::entity entity, const game::
   ReportNpc npc;
   npc.scriptId = tag.scriptId;
   npc.pose = {.position = transform.position, .yaw = transform.yaw};
-  npc.held = npcs.heldOf(tag.scriptId).value_or(false);
-  npc.scriptedAnimation = npcs.scriptedAnimationOf(tag.scriptId).value_or(0);
+  npc.held = npcs.scripts().heldOf(tag.scriptId).value_or(false);
+  npc.scriptedAnimation = npcs.scripts().scriptedAnimationOf(tag.scriptId).value_or(0);
   npc.scripted = registry.all_of<game::field::ScriptedActor>(entity);
-  if (const auto instance = npcs.instanceOf(tag.scriptId);
+  if (const auto instance = npcs.roster().instanceOf(tag.scriptId);
       instance && *instance >= game::field::FirstNpcInstance) {
     npc.slot = *instance - game::field::FirstNpcInstance;
-    if (const assets::MapNpc* record = npcs.record(npc.slot)) {
+    if (const assets::MapNpc* record = npcs.roster().record(npc.slot)) {
       npc.species = std::to_string(record->typeId);
     }
   }
@@ -144,7 +144,7 @@ BugReportState PlayReports::reportState() const {
   const game::field::Field& field = parts_.core.scene->field();
   const ui::Ui& ui = *parts_.core.context.ui;
   BugReportState state;
-  state.map = field.mapId();
+  state.map = field.terrain().mapId();
   const ruleset::GameTime time = session.clock().time();
   state.time = {.year = time.year, .day = time.day, .hour = time.hour, .minute = time.minute};
   const std::string_view busy = playing::busyWith(parts_);
@@ -160,19 +160,19 @@ BugReportState PlayReports::reportState() const {
           std::format("script {} section {}", section.script, section.section));
     }
   }
-  state.heldByScript = field.heldByScript();
-  state.heldForCare = field.heldForCare();
+  state.heldByScript = field.stage().holds().heldByScript();
+  state.heldForCare = field.stage().holds().heldForCare();
   state.dialogOpen =
       parts_.story.storyTextbox.has_value() && story != nullptr && story->dialogue().view().open;
   state.menuOpen = ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument);
-  state.mapChanging = field.mapChangePending();
-  state.player = poseOf(field.player());
-  state.partner = poseOf(field.partner());
+  state.mapChanging = field.transition().mapChangePending();
+  state.player = poseOf(field.actors().host().state());
+  state.partner = poseOf(field.actors().partner().state());
   state.npcs = reportNpcs(*parts_.core.scene);
   state.fighters = reportFighters(parts_.scenes.battleScreen, *parts_.core.scene);
-  state.partnerSpecies = session.partner().state().species;
+  state.partnerStats.species = session.partner().state().species;
   for (const screens::ScreenSetting& setting : parts_.hud.partnerMenu.statusSettings()) {
-    state.partnerStatus.push_back({.name = setting.name, .value = valueText(setting.value)});
+    state.partnerStats.status.push_back({.name = setting.name, .value = valueText(setting.value)});
   }
   state.overlaps = field.overlapEpisodes();
   return state;

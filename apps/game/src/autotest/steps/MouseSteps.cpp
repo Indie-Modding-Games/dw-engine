@@ -159,15 +159,15 @@ void walkWithMouse(const StepContext& context) {
   WalkProgress& walk = context.progress.walk;
   const game::field::Field& field = context.host.scene->field();
   const double sinceClick = walk.lastClick < 0.0 ? 1e9 : context.now - walk.lastClick;
-  walk.clickTook = walk.clickTook || field.hasMoveTarget();
-  if (field.hasMoveTarget() ? sinceClick < RefreshClickSeconds : sinceClick < RetryClickSeconds) {
+  walk.clickTook = walk.clickTook || field.actors().host().hasMoveTarget();
+  if (field.actors().host().hasMoveTarget() ? sinceClick < RefreshClickSeconds : sinceClick < RetryClickSeconds) {
     return;
   }
   // A click that set no target (a point the field cannot reach) is followed by one nearer along the
   // path.
   walk.clickBackoff = walk.lastClick >= 0.0 && !walk.clickTook ? walk.clickBackoff + 1 : 0;
   const ClickArea area = clickArea(context.host);
-  const glm::vec3 position = field.player().position;
+  const glm::vec3 position = field.actors().host().state().position;
   const std::vector<glm::vec3> samples = pathSamples(position, walk.path);
   std::optional<ClickPoint> chosen =
       farthestOnScreen(*context.host.scene, area, samples, walk.clickBackoff);

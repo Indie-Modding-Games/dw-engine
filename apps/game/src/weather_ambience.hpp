@@ -40,14 +40,19 @@ public:
   static constexpr float RainStep = 0.125F;
 
 private:
+  // The rain loop, the gust and the thunder; each null when the content lacks it.
+  struct Clips {
+    std::shared_ptr<const audio::Clip> rain;
+    std::shared_ptr<const audio::Clip> gust;
+    std::shared_ptr<const audio::Clip> thunder;
+  };
+
   void loadClips();
 
   audio::Audio* audio_;
   const assets::VirtualFileSystem* files_;
   bool loaded_ = false;
-  std::shared_ptr<const audio::Clip> rain_;
-  std::shared_ptr<const audio::Clip> gust_;
-  std::shared_ptr<const audio::Clip> thunder_;
+  Clips clips_;
   std::optional<audio::VoiceId> rainVoice_;
   float rainPlaying_ = 0.0F;
   double gustSeconds_ = 2.0;

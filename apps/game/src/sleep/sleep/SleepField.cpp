@@ -35,7 +35,7 @@ SleepField::Change SleepField::tick(FieldFeature& scene, float seconds, SleepPha
     // again.
     scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
     scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-    scene.field().holdForCare(false);
+    scene.field().stage().holds().holdForCare(false);
   }
   switch (phase) {
   case SleepPhase::WalkingUp:
@@ -72,17 +72,17 @@ SleepField::Change SleepField::walkUp(FieldFeature& scene, float seconds,
     // partner.c:281-289: sub state 0 stops the game time, holds the player (its state 6) and,
     // unless the partner is beside the player already, walks it straight up to the player (clip
     // 2, looking at the player every frame) until getPartnerTamerCloseness gives 2.
-    field.holdForCare(true, game::field::CareClock::Stops);
+    field.stage().holds().holdForCare(true, game::field::CareClock::Stops);
     sendPartnerToPlayer(field);
   }
   scene.tick({}, seconds);
   scene.finishTick();
-  if (field.partnerWalking()) {
+  if (field.actors().care().walking()) {
     return Change::None;
   }
   // partner.c:292-300: beside the player, the two look at each other, the sound plays and their
   // clips start.
-  field.faceEachOther();
+  field.actors().faceEachOther();
   core::logDebug("[port:sleep] partnerTickSleep (partner.c:296): the partner is beside the "
                  "player");
   if (arrived && session.sound() != nullptr) {

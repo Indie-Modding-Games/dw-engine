@@ -136,7 +136,7 @@ TEST_CASE("a save command waits while a care scene holds the field and saves onc
   const auto scripts = scriptsWith(command);
 
   // Asked for during the partner's pile scene, the save stays queued while the scene plays.
-  field.holdForCare(true);
+  field.stage().holds().holdForCare(true);
   run(*scripts, R"(save("slot_05"))");
   constexpr std::int32_t SceneTicks = 120;
   for (std::int32_t tick = 0; tick < SceneTicks; ++tick) {
@@ -149,7 +149,7 @@ TEST_CASE("a save command waits while a care scene holds the field and saves onc
   CHECK_FALSE(written(storage, "slot_05.yaml"));
 
   // The scene's end lets the next frame write it, once.
-  field.holdForCare(false);
+  field.stage().holds().holdForCare(false);
   session->tick(dwe::session::testing::Tick);
   const auto saved = command.apply(*session);
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));

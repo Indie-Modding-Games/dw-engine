@@ -90,7 +90,7 @@ void logEntry(const FieldCore& core, const render::MapSceneData& scene,
               const MapChangeTiming& timing, std::int32_t exit, const std::string& nameKey) {
   const auto dataId = assets::mapDataId(timing.to);
   const assets::AssetSource* source = dataId ? core.files->resolve(*dataId) : nullptr;
-  const glm::vec3 spawn = core.field->player().position;
+  const glm::vec3 spawn = core.field->actors().host().state().position;
   // The packs whose map patches changed the data, bottom to top.
   std::string patchedBy;
   for (const std::string& pack : scene.document.patches) {
@@ -116,11 +116,11 @@ core::Result<void> MapEntry::enterOriginalMap(std::int32_t index, std::int32_t e
 }
 
 core::Result<void> MapEntry::reloadMap(std::optional<std::int32_t> exit) {
-  const std::string mapId = core_.field->mapId();
+  const std::string mapId = core_.field->terrain().mapId();
   if (mapId.empty()) {
     return core::fail("no map is shown");
   }
-  if (core_.field->mapChangePending()) {
+  if (core_.field->transition().mapChangePending()) {
     return core::fail("a map change is under way");
   }
   auto document = assets::loadMapDocument(*core_.files, mapId);
@@ -218,8 +218,8 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
 }
 
 core::Result<void> MapEntry::enterWhereTheyStand(const std::string& mapId) {
-  const game::field::CharacterState player = core_.field->player();
-  const game::field::CharacterState partner = core_.field->partner();
+  const game::field::CharacterState player = core_.field->actors().host().state();
+  const game::field::CharacterState partner = core_.field->actors().partner().state();
   return enterMap(mapId, 0, assets::SpawnPoint{.position = player.position, .yaw = player.yaw},
                   assets::SpawnPoint{.position = partner.position, .yaw = partner.yaw});
 }
@@ -233,7 +233,7 @@ core::Result<void> MapEntry::swapCollision(const std::string& mapId) {
   if (!document) {
     return core::fail(std::format("map {}: {}", mapId, document.error().message));
   }
-  core_.field->setCollision(document->collision);
+  core_.field->terrain().setCollision(document->collision);
   core_.map.document.collision = std::move(document->collision);
   return {};
 }

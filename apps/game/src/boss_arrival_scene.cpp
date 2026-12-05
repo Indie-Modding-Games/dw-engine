@@ -51,6 +51,42 @@ constexpr std::string_view GlowImage = "texture/etcdat/spot256";
 // The arrival's first NPC when no charge named the boss: ENTITY_TABLE[2].
 constexpr std::size_t FirstNpc = 0;
 
+// The boss's scripted animation when its clip played through (anim.c: animFrame == frameCount).
+std::optional<std::int32_t> finishedAnimation(FieldFeature& scene,
+                                              std::optional<scene::Entity> boss,
+                                              std::optional<std::int64_t> character) {
+  if (!boss || !character || !scene.parts().actors.actorAnimation.clipPlayedThrough(*boss)) {
+    return std::nullopt;
+  }
+  return scene.field().npcs().scripts().scriptedAnimationOf(static_cast<std::int32_t>(*character));
+}
+
+// EAB_calculateCameraOrbit's camera round the boss, while the arrival has an orbit.
+std::optional<render::Camera> orbitCamera(FieldFeature& scene, scene::Entity entity,
+                                          const std::optional<game::field::BossOrbit>& orbit) {
+  if (!orbit) {
+    return std::nullopt;
+  }
+  // EAB_calculateCameraOrbit in the original's axes (y down), turned into world space: the boss's
+  // root bone 100 up, the eye `distance` away at the angle plus the boss's facing, `height` up.
+  const scene::Transform& transform =
+      scene.queries().world().registry().get<scene::Transform>(entity);
+  const glm::vec3 root =
+      scene.parts().actors.actorPoses.entityNodePoint(entity, 0).value_or(transform.position);
+  const glm::vec3 target = root + glm::vec3{0.0F, OrbitLookUp, 0.0F};
+  const float angle = (static_cast<float>(orbit->angle) * 2.0F * std::numbers::pi_v<float> /
+                       static_cast<float>(core::OriginalAnglePerTurn)) -
+                      transform.yaw;
+  const auto distance = static_cast<float>(orbit->distance);
+  const glm::vec3 eye =
+      target +
+      core::fromOriginalAxes({distance * std::sin(angle), 0.0F, distance * std::cos(angle)}) +
+      glm::vec3{0.0F, static_cast<float>(orbit->height), 0.0F};
+  return render::Camera{.view = glm::lookAt(eye, target, glm::vec3{0.0F, 1.0F, 0.0F}),
+                        .projection = scene.parts().view.camera.mapCamera().projection(),
+                        .viewport = {}};
+}
+
 } // namespace
 
 BossArrivalScene::BossArrivalScene(FieldFeature& scene, modules::EventBus* events)
@@ -67,7 +103,7 @@ std::optional<scene::Entity> BossArrivalScene::boss() const {
   if (!character_ || !std::in_range<std::int32_t>(*character_)) {
     return std::nullopt;
   }
-  return scene_->field().npcs().entityOf(static_cast<std::int32_t>(*character_));
+  return scene_->field().npcs().roster().entityOf(static_cast<std::int32_t>(*character_));
 }
 
 void BossArrivalScene::startArrival() {
@@ -90,7 +126,7 @@ void BossArrivalScene::settle() {
 }
 
 void BossArrivalScene::leaveMapIfChanged() {
-  const std::string& mapId = scene_->field().mapId();
+  const std::string& mapId = scene_->field().terrain().mapId();
   if (mapId == mapId_) {
     return;
   }
@@ -98,7 +134,7 @@ void BossArrivalScene::leaveMapIfChanged() {
   if (arrival_.charging() || arrival_.arriving()) {
     core::logDebug("[port:story] the boss's charge goes with the map");
   }
-  stopSounds();
+  sounds_.stop();
   arrival_.clear();
   character_.reset();
   if (std::exchange(staged_, false)) {
@@ -120,30 +156,22 @@ void BossArrivalScene::advance(double seconds) {
   seconds_ += seconds;
   while (seconds_ >= OriginalFrameSeconds) {
     seconds_ -= OriginalFrameSeconds;
-    play(arrival_.frame(point, finishedAnimation()));
+    play(arrival_.frame(point, finishedAnimation(*scene_, entity, character_)));
   }
   settle();
 }
 
-std::optional<std::int32_t> BossArrivalScene::finishedAnimation() const {
-  const std::optional<scene::Entity> entity = boss();
-  if (!entity || !character_ || !scene_->parts().actors.actorAnimation.clipPlayedThrough(*entity)) {
-    return std::nullopt;
-  }
-  return scene_->field().npcs().scriptedAnimationOf(static_cast<std::int32_t>(*character_));
-}
-
 void BossArrivalScene::play(const game::field::BossArrivalCues& cues) {
   if (cues.stopSounds) {
-    stopSounds();
+    sounds_.stop();
   }
   if (cues.animation && character_ && std::in_range<std::int32_t>(*character_)) {
     // startAnimation on the boss, as a script's play_animation (StoryStage::animate).
     game::field::Field& field = scene_->field();
     const auto scriptId = static_cast<std::int32_t>(*character_);
-    if (field.npcs().setScriptedAnimation(scriptId, *cues.animation)) {
+    if (field.npcs().scripts().setScriptedAnimation(scriptId, *cues.animation)) {
       if (const std::optional<scene::Entity> entity = boss()) {
-        field.animateByScript(*entity, static_cast<std::uint32_t>(*cues.animation));
+        field.stage().script().animate(*entity, static_cast<std::uint32_t>(*cues.animation));
       }
     }
   }
@@ -152,6 +180,10 @@ void BossArrivalScene::play(const game::field::BossArrivalCues& cues) {
       scene_->parts().actors.clipSounds.setNpcSoundSlot(*entity, *cues.bossSoundSlot);
     }
   }
+  sounds_.play(cues);
+}
+
+void BossArrivalSounds::play(const game::field::BossArrivalCues& cues) {
   if (sound_ == nullptr) {
     return;
   }
@@ -163,7 +195,7 @@ void BossArrivalScene::play(const game::field::BossArrivalCues& cues) {
   }
 }
 
-void BossArrivalScene::stopSounds() {
+void BossArrivalSounds::stop() {
   if (const std::optional<std::int64_t> held = std::exchange(held_, std::nullopt);
       held && sound_ != nullptr) {
     sound_->stopHeldSound(*held);
@@ -173,7 +205,7 @@ void BossArrivalScene::stopSounds() {
 void BossArrivalScene::show() {
   const std::optional<scene::Entity> entity = boss();
   std::vector<scene::Entity> hidden;
-  if (entity && arrival_.bossHidden()) {
+  if (entity && arrival_.view().bossHidden) {
     hidden.push_back(*entity);
   }
   scene_->parts().actors.mapNpcActors.setHiddenNpcs(std::move(hidden));
@@ -184,7 +216,7 @@ void BossArrivalScene::show() {
         scene_->queries().world().registry().get<scene::Transform>(*entity).position;
     const glm::mat4 turned = glm::rotate(glm::translate(glm::mat4{1.0F}, place),
                                          std::numbers::pi_v<float>, glm::vec3{0.0F, 1.0F, 0.0F});
-    for (const auto& ring : arrival_.rings()) {
+    for (const auto& ring : arrival_.effects().rings()) {
       if (!ring) {
         continue;
       }
@@ -201,31 +233,6 @@ void BossArrivalScene::show() {
     scene_->parts().maps.props.setPosedProps(*id, std::move(rings));
   }
   showStage(entity);
-}
-
-std::optional<render::Camera> BossArrivalScene::orbitCamera(scene::Entity entity) const {
-  const std::optional<game::field::BossOrbit> orbit = arrival_.orbit();
-  if (!orbit) {
-    return std::nullopt;
-  }
-  // EAB_calculateCameraOrbit in the original's axes (y down), turned into world space: the boss's
-  // root bone 100 up, the eye `distance` away at the angle plus the boss's facing, `height` up.
-  const scene::Transform& transform =
-      scene_->queries().world().registry().get<scene::Transform>(entity);
-  const glm::vec3 root =
-      scene_->parts().actors.actorPoses.entityNodePoint(entity, 0).value_or(transform.position);
-  const glm::vec3 target = root + glm::vec3{0.0F, OrbitLookUp, 0.0F};
-  const float angle = (static_cast<float>(orbit->angle) * 2.0F * std::numbers::pi_v<float> /
-                       static_cast<float>(core::OriginalAnglePerTurn)) -
-                      transform.yaw;
-  const auto distance = static_cast<float>(orbit->distance);
-  const glm::vec3 eye =
-      target +
-      core::fromOriginalAxes({distance * std::sin(angle), 0.0F, distance * std::cos(angle)}) +
-      glm::vec3{0.0F, static_cast<float>(orbit->height), 0.0F};
-  return render::Camera{.view = glm::lookAt(eye, target, glm::vec3{0.0F, 1.0F, 0.0F}),
-                        .projection = scene_->parts().view.camera.mapCamera().projection(),
-                        .viewport = {}};
 }
 
 namespace {
@@ -294,7 +301,7 @@ void addParticleLines(FieldStage& stage, const StagePaint& paint,
 
 void addParticles(FieldStage& stage, const StagePaint& paint,
                   const game::field::BossArrival& arrival) {
-  for (const game::field::BossParticle& particle : arrival.particles()) {
+  for (const game::field::BossParticle& particle : arrival.effects().particles()) {
     addParticleLines(stage, paint, particle);
   }
 }
@@ -303,7 +310,7 @@ void addParticles(FieldStage& stage, const StagePaint& paint,
 // in front of everything (ordering-table entry 0x22).
 void addFlashes(FieldStage& stage, const StagePaint& paint,
                 const game::field::BossArrival& arrival) {
-  if (arrival.flashes().empty()) {
+  if (arrival.effects().flashes().empty()) {
     return;
   }
   const std::optional<rhi::TextureId> glow =
@@ -312,7 +319,7 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
     return;
   }
   std::vector<SortedPrim> flashes;
-  for (const game::field::BossFlash& flash : arrival.flashes()) {
+  for (const game::field::BossFlash& flash : arrival.effects().flashes()) {
     addFlashPrims(EvolutionFlash{.position = core::fromOriginalAxes(glm::vec3{flash.point}),
                                  .mode = game::field::BossFlashMode,
                                  .fixedDepth = game::field::BossFlashOrder,
@@ -331,7 +338,7 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
 
 // EAB_renderFlash: the whole screen less the level, in front of everything (subtractive).
 void addBlackout(FieldStage& stage, rhi::TextureId white, const game::field::BossArrival& arrival) {
-  const std::optional<std::int32_t> blackout = arrival.blackout();
+  const std::optional<std::int32_t> blackout = arrival.view().blackout;
   if (!blackout || *blackout <= 0) {
     return;
   }
@@ -356,13 +363,13 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
     return;
   }
   FieldStage stage;
-  if (arrival_.othersHidden()) {
+  if (arrival_.view().othersHidden) {
     stage.sceneryHidden = true;
     stage.partnerHidden = true;
     stage.shownNpc = entity;
     stage.shownProps = {std::string{RingModel}};
   }
-  stage.camera = entity ? orbitCamera(*entity) : std::nullopt;
+  stage.camera = entity ? orbitCamera(*scene_, *entity, arrival_.view().orbit) : std::nullopt;
   const render::Camera seen = stage.camera.value_or(
       render::Camera{.view = scene_->parts().view.camera.mapCamera().view(),
                      .projection = scene_->parts().view.camera.mapCamera().projection(),
@@ -373,10 +380,10 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
   // model.c: renderDigimon draws the boss (entity 2) with renderWireframed while
   // ENTITY1_WIREFRAME_TOTAL is not 16: of its faces, those of the solid shares textured, the
   // others as lines of one grey an object.
-  if (entity && arrival_.othersHidden() &&
-      arrival_.solidShares() != game::field::BossArrival::SolidShares) {
+  if (entity && arrival_.view().othersHidden &&
+      arrival_.view().solidShares != game::field::BossSolidShares) {
     stage.shownNpcWired = true;
-    addWiredBoss(stage, {.scene = *scene_, .frame = frame}, *entity, arrival_.solidShares(),
+    addWiredBoss(stage, {.scene = *scene_, .frame = frame}, *entity, arrival_.view().solidShares,
                  wireRandom_);
   }
   addParticles(stage, {.scene = *scene_, .frame = frame}, arrival_);

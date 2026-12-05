@@ -19,7 +19,7 @@ bool startFreeExploration(bool option, const std::optional<bool>& saved) {
 }
 
 FreeExploration::FreeExploration(FreeExplorationDesc desc, bool explore) : desc_{std::move(desc)} {
-  desc_.scene->field().setExplore(explore);
+  desc_.scene->field().triggers().exploration().setExplore(explore);
   desc_.ui->setSetting(FreeExplorationSetting, explore);
   if (explore) {
     core::logInfo("{}", messages::FreeExplorationAtStart);
@@ -28,33 +28,33 @@ FreeExploration::FreeExploration(FreeExplorationDesc desc, bool explore) : desc_
 
 void FreeExploration::change(const ui::UiValue& value) {
   if (const bool* explore = std::get_if<bool>(&value); explore != nullptr) {
-    desc_.scene->field().setExplore(*explore);
+    desc_.scene->field().triggers().exploration().setExplore(*explore);
     desc_.settings->app.freeExploration = *explore;
     if (desc_.settingsFile) {
       saveUserSettings(*desc_.settingsFile, *desc_.settings);
     }
   }
-  desc_.ui->setSetting(FreeExplorationSetting, desc_.scene->field().explores());
+  desc_.ui->setSetting(FreeExplorationSetting, desc_.scene->field().triggers().exploration().explores());
 }
 
 void FreeExploration::choose(const ui::UiValue& place) {
   if (const double* row = std::get_if<double>(&place); row != nullptr && *row >= 0.0) {
-    desc_.scene->field().chooseDestination(static_cast<std::size_t>(*row));
+    desc_.scene->field().triggers().exploration().choose(static_cast<std::size_t>(*row));
   }
 }
 
 void FreeExploration::stay() {
-  desc_.scene->field().chooseDestination(std::nullopt);
+  desc_.scene->field().triggers().exploration().choose(std::nullopt);
 }
 
 void FreeExploration::pressSettings(bool pressed) const {
-  if (pressed && desc_.scene->field().destinationChoice()) {
-    desc_.scene->field().chooseDestination(std::nullopt);
+  if (pressed && desc_.scene->field().triggers().exploration().choice()) {
+    desc_.scene->field().triggers().exploration().choose(std::nullopt);
   }
 }
 
 void FreeExploration::update() const {
-  const auto& choice = desc_.scene->field().destinationChoice();
+  const auto& choice = desc_.scene->field().triggers().exploration().choice();
   const bool shown = desc_.ui->isVisible(DestinationChoiceDocument);
   if (!choice) {
     if (shown) {

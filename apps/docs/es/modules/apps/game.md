@@ -39,15 +39,15 @@ de mapa (`EvolutionAdapter::evolveByScript`, el mismo camino que usan los guione
 `packages/testing/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
 
 El radio de colisión sí es el de la especie (el de la tabla de especies): `showPartnerSpecies` lo pasa al campo
-(`Field::setPartnerRadius`). Hueco: las velocidades de andar y correr del compañero siguen siendo las de `field/rules`
+(`ActorSpacing::setPartnerRadius`). Hueco: las velocidades de andar y correr del compañero siguen siendo las de `field/rules`
 (medidas en el compañero inicial), no las de la raíz de las animaciones de la especie nueva.
 
 ## Dar un objeto en el campo
 
 Usar un objeto de la bolsa en el campo no lo aplica al momento: juega la escena del original (`game_menu.c:
 startFeedingItem`, `partner.c: partnerTickFeedItem`, en `care/feeding/FeedScene.cpp`). El menú se cierra y el jugador queda quieto
-mientras el tiempo corre (`Field::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
-está lejos y se aleja si está cerca (`Field::walkPartnerToRange`, `checkEatDistance`). Esa distancia va por especie en
+mientras el tiempo corre (`FieldHolds::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
+está lejos y se aleja si está cerca (`CareWalks::walkToRange`, `checkEatDistance`). Esa distancia va por especie en
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). El jugador le tiende el objeto y suena el sonido. Pasado el
 cuadro 7, el compañero lo come y el objeto se aplica al acabar, o lo rechaza y el objeto queda en la bolsa. Un
 Portable Potty no se come: el compañero reproduce la animación del baño (`toilet_walk.partner_clip`, 10) y el objeto
@@ -75,7 +75,7 @@ estado 0: `startAnimation(ENTITY_TABLE[0], 0xc)`). La animación es `field_items
 segundo aviso, sin cambiar de animación) y el jugador vuelve a andar en el tick siguiente (estado 4: `tamerSetState(0)`,
 cuya animación empieza en el fotograma siguiente). Sin la clave, el jugador se queda de pie.
 
-El aviso solo retiene al jugador (estados 7 y 14 del jugador; `Field::holdForItem`): el resto del campo sigue. El reloj
+El aviso solo retiene al jugador (estados 7 y 14 del jugador; `FieldHolds::holdForItem`): el resto del campo sigue. El reloj
 del juego corre y el reloj y las barras siguen en pantalla (`tickGameClock`); los NPC siguen andando, pero no hablan ni
 se tocan con el jugador (sus scripts esperan al estado 0); los cuidados del compañero (necesidades, cacas, sueño) y las
 celdas del mapa (el retrete) esperan, como en el original (`tickConditions` y `checkMapInteraction` miran
@@ -127,9 +127,9 @@ Diferencias con el original:
 `SleepScreen` enruta los comandos, `SleepRun` lleva las fases, los fundidos y el guardado, `SleepField` la parte del
 campo; y `sleep_steps.cpp`); el guardado y los fundidos están en [guardar y cargar](../../architecture/save-and-load.md#36-dormir).
 
-Igual: el reloj se para y el jugador queda quieto (`Field::holdForCare`, estado 6 del jugador). Si el compañero no está
+Igual: el reloj se para y el jugador queda quieto (`FieldHolds::holdForCare`, estado 6 del jugador). Si el compañero no está
 ya junto al jugador (más cerca de 2,5 radios, `getPartnerTamerCloseness` 2), anda recto hacia él
-(`Field::walkPartnerToRange`) y los dos se miran. Entonces suena `playSound(0, 15)`, el jugador hace la animación 8
+(`CareWalks::walkToRange`) y los dos se miran. Entonces suena `playSound(0, 15)`, el jugador hace la animación 8
 (le da una palmada) y el compañero la 0; al acabar la del jugador (31 fotogramas, 89 vblanks medidos) el compañero
 bosteza con la 11 (51 fotogramas, 150 vblanks) y se acuesta con la 9; el fundido a negro empieza 5 fotogramas antes
 del final de la 9 (57 vblanks después de empezarla). La 9 lleva al compañero hacia el jugador por su movimiento raíz
@@ -146,7 +146,7 @@ Igual: sin HUD durante la escena. El original para el tiempo de juego en el prim
 tiempo está parado (50 píxeles por fotograma, de -135 a -220). Medido en twna01 de noche (07_field_night): el menú ya
 había sacado el reloj (-220); al elegir «Dormir» el menú pone el tiempo en marcha un fotograma (-170) y la escena lo
 para enseguida; el reloj vuelve a entrar con el fundido en 35. En dwe el campo sujeta al jugador con el tiempo parado
-(`Field::holdForCare(true, CareClock::Stops)`), así que `gameTimeRan` es falso y el HUD (reloj, «Tab Menú» y barras)
+(`FieldHolds::holdForCare(true, CareClock::Stops)`), así que `gameTimeRan` es falso y el HUD (reloj, «Tab Menú» y barras)
 se va desde que se elige «Dormir» hasta que el jugador recupera el control; el fotograma suelto del original no se
 copia.
 
@@ -170,7 +170,7 @@ va donde está, como antes.
 
 Igual: los puntos de `TOILET_DATA` van en los ejes del original, con la z al revés que el mundo
 (`MapToilet::firstPoint`/`secondPoint`, `core::fromOriginalAxes`), y el compañero corre a ellos sin chocar con el
-mapa (`Field::walkPartnerTo`: en el estado 6 el clip lo lleva sin `partnerTickCollision`), así que entra en la caseta.
+mapa (`CareWalks::walkTo`: en el estado 6 el clip lo lleva sin `partnerTickCollision`), así que entra en la caseta.
 Antes la z no se giraba: en twna02 el compañero corría hacia (−2122, −1930) en vez de (−2122, 1930), se atascaba a unas
 3800 unidades y la cámara se iba a un sitio vacío del mapa, así que la animación del baño no se veía. Medido en el
 original (2026-10-31, `01_field_outside_jijimon_house`, twna01, el mismo baño 8, condición 8 y el jugador en la
@@ -216,7 +216,7 @@ del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo n
   estar libres y la caseta deja de dibujarse.
 - **La rutina del baño.** `FieldToilet` ve la casilla; si es de una caseta (`Field::extraToiletAt`), el compañero
   corre al punto justo delante del frente (`ExtraToiletFront`, 200) y entra hasta el centro, en vez de ir a los puntos
-  del mapa. Esa carrera no choca con el mapa (`Field::walkPartnerTo`), así que entra aunque la caseta sea sólida.
+  del mapa. Esa carrera no choca con el mapa (`CareWalks::walkTo`), así que entra aunque la caseta sea sólida.
 
 La lista trae una caseta: trai00 (el gimnasio verde), en la hierba junto a la valla, a la izquierda del cartel, en
 (−800, −3400) y abierta hacia la cámara y el camino (3584). Comprobado en vivo: se ve desde la cámara del mapa, el
@@ -349,8 +349,8 @@ original sea cual sea el ajuste. Solo cuenta el valor del anfitrión: su juego c
 «Felicitar» y «Regañar» del menú del campo (Tab) juegan la escena del original (`partner.c: partnerTickPraiseScold`,
 `tamer.c: tamerTickPraiseScold`, en `partner/field/PraiseScoldCall.cpp`). El menú se cierra, el jugador queda quieto mientras
 corre el tiempo y el compañero se acerca hasta quedar a su lado; los dos se miran. Como al dormir, el campo sujeta al
-jugador (`Field::holdForCare`) y, si el compañero no está ya a su lado, lo lleva andando en línea recta hasta menos de
-2,5 radios (`walkPartnerToRange`; `partner.c: partnerTickPraiseScold` estados 0 y 1, `getPartnerTamerCloseness` igual
+jugador (`FieldHolds::holdForCare`) y, si el compañero no está ya a su lado, lo lleva andando en línea recta hasta menos de
+2,5 radios (`walkToRange`; `partner.c: partnerTickPraiseScold` estados 0 y 1, `getPartnerTamerCloseness` igual
 a 2). Antes el compañero solo seguía al jugador, y el seguimiento se para entre 2,5 y 3,5 radios: un compañero quieto
 a esa distancia no llegaba nunca y la escena no acababa. Al felicitar suena `playSound(0,
 14)`, el jugador hace la animación 38 (la 39 si el compañero es campeón o más, salvo `species_ba`, `species_au` y
@@ -429,7 +429,7 @@ sin desplazamiento, la raíz del modelo) y la burbuja quedaba dentro del cuerpo.
 confusión de los enemigos en combate y la mariposa del compañero.
 
 Una caca en el campo tiene su escena (`partner.c: tickWildPoop`, estado 7), con `poop_piles.wild`: el jugador se para y
-mira al compañero, que corre hacia él hasta su distancia de correr (`Field::runPartnerUp`), se agacha (`squat_clip`),
+mira al compañero, que corre hacia él hasta su distancia de correr (`CareWalks::runUp`), se agacha (`squat_clip`),
 deja el montón delante de él y hace `after_clip`; luego el jugador queda libre. La escena empieza cuando el compañero
 tiene una caca esperando (`Partner::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
 dejarlo (`GameSession::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
@@ -507,7 +507,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   el primer cuadro. dwe empezaba la escena donde estuviera el compañero. Ahora `EvolutionScene` tiene la fase
   `Approaching`: en su primer tick (cuando otra escena de cuidado ya soltó el campo) retiene el campo con la hora
   parada (`holdForCare(true, CareClock::Stops)`), gira al jugador y manda andar al compañero sin chocar
-  (`Field::walkPartnerUp`, la marcha de `runPartnerUp` con el clip de andar y sin colisión); al llegar se miran y
+  (`CareWalks::walkUp`, la marcha de `runUp` con el clip de andar y sin colisión); al llegar se miran y
   empieza `Glowing`, así que el globo sale a los mismos 56 cuadros de la llegada (`partnerBubblePlaced`: la retención
   no le quita el sitio, como sí en las escenas de cuidado). Al acabar suelta el campo. En dwe, mismo estado y mismas
   posiciones: llega a z −872 en unos 100 ticks, sin moverse el jugador ni abrir el menú con Tab. Diferencia: con un
@@ -968,7 +968,7 @@ puntero que se mueve por la rejilla lleva el cursor con él. Lo mismo vale para 
 elección, la caja de nombres) nunca es una orden de andar: `PlaySession::walksByPointer` solo deja que el clic lleve al
 jugador cuando el campo lo mueve, está libre, no cambia de mapa y no corre ningún script ni cuadro de texto, y al
 quitarle el control (un diálogo, un menú, el gimnasio, el combate, una escena, un cambio de mapa) se suelta el destino
-que llevaba (`Field::dropMoveTarget`): antes, un clic para pasar una página de `species_j` dejaba un destino que el jugador
+que llevaba (`HostPlayer::dropMoveTarget`): antes, un clic para pasar una página de `species_j` dejaba un destino que el jugador
 seguía al cerrar el diálogo, y lo mismo al acabar un entrenamiento. Al revés, un clic en el suelo lejos del jugador
 (a más de dos casillas, `MouseSteering::pressesInPlace`) solo lo lleva allí y no cuenta como confirmar en el campo:
 si no, al salir de una casilla de confirmar (la máquina de guardado junto a la puerta del anciano) cada clic volvía a
@@ -1091,8 +1091,8 @@ ya terminó, en las escenas de cuidado) puede llegar un tick antes o después se
 ## Movimiento suave
 
 Mejora opcional, encendida por defecto: el ajuste `smooth_motion` (fila «Movimiento suave» de las opciones del menú
-de pausa, guardado en los ajustes del usuario) llega a `Field::setSmoothMotion` desde `PlaySession`. Encendido, los
-personajes y la cámara se dibujan deslizándose entre los fotogramas de 1/20 s del original (`Field::drawnPose`, ver
+de pausa, guardado en los ajustes del usuario) llega a `FieldTiming::smoothMotion` desde `PlaySession`. Encendido, los
+personajes y la cámara se dibujan deslizándose entre los fotogramas de 1/20 s del original (`FieldTiming::drawnPose`, ver
 `apps/docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
 fotograma como el original. La lógica es la misma en los dos casos.
 
@@ -1306,7 +1306,7 @@ ningún sitio ni lo arrastra al mantenerlo, así que un clic perdido nunca echa 
 en el suelo lo lleva allí y mantenerlo lo arrastra, y las direcciones del teclado y del mando no lo mueven. Los menús y
 los diálogos aceptan teclas y clics con las dos (un clic sigue siendo confirmar, y cerca del jugador habla o usa lo que
 tiene delante). Está en las opciones del menú de pausa (fila `walk-control`). Cambiarla suelta el destino que llevara
-el jugador (`WalkControlChanger`, `Field::dropMoveTarget`), así que no sigue andando hacia un clic de antes. Un
+el jugador (`WalkControlChanger`, `HostPlayer::dropMoveTarget`), así que no sigue andando hacia un clic de antes. Un
 autotest no lee `settings.yaml`: usa `mouse` en las rutas de ratón y `keys` en las demás, o lo que diga
 `walk_control` en la ruta. Tests: `apps/game/tests/walk_control_tests.cpp` (los dos modos y el cambio, que suelta el
 destino); ruta `route-walk-control.yaml`.
@@ -1933,7 +1933,7 @@ aspecto original pone la clase `wide` en `#scrim`, calcula cada tick con el tama
 de la imagen (`title_picture.layout`), coloca esos elementos y mueve las cajas que cada documento le pasa; apagada,
 las cajas vuelven al sitio de su hoja de estilo. El aspecto dibuja `#picture` con las hojas `title-wide` y
 `boot-wide` (las mismas imágenes con los lados en espejo, [ui](../../architecture/ui.md#aspectos)) y los degradados
-de los lados. Las películas leen el ajuste al empezar cada una (`MovieScreen::setFillWindow`).
+de los lados. Las películas leen el ajuste al empezar cada una (`MoviePicture::setFillWindow`).
 
 Pruebas: `title_picture_tests.cpp` («the title's picture covers the window, its logo whole and the menu off it», «a
 window wider than 16:9 sees the picture's mirrored sides…», «a 4:3 window draws the title as the original…», «the

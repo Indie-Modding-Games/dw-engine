@@ -63,7 +63,7 @@ void FieldProps::showExtraToilets() {
     shown[model];
   }
   extraToiletModels_.clear();
-  for (const game::field::ExtraToilet* toilet : core_.field->extraToiletsHere()) {
+  for (const game::field::ExtraToilet* toilet : core_.field->terrain().toilets().here()) {
     shown[toilet->model].push_back(
         glm::rotate(glm::translate(glm::mat4{1.0F}, toilet->worldPosition()), toilet->yaw(),
                     glm::vec3{0.0F, 1.0F, 0.0F}));

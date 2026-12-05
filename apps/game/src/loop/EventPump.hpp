@@ -10,14 +10,6 @@
 #include "loop/FrameState.hpp"
 #include "text_input_focus.hpp"
 
-namespace dwe::debug {
-class DebugUi;
-}
-
-namespace dwe::rhi {
-class Device;
-}
-
 namespace dwe::routing {
 class CommandRouter;
 }
@@ -28,6 +20,7 @@ class CoopLink;
 class FrameStats;
 class MouseSteering;
 class NewGameFlow;
+class PlatformShell;
 class SettingsApply;
 class TitleScreen;
 class VersusLink;
@@ -39,10 +32,7 @@ class EventPump {
 public:
   struct Deps {
     platform::Platform& platform;
-    platform::Window& window;
-    render::Renderer& renderer;
-    rhi::Device& device;
-    debug::DebugUi& debugUi;
+    PlatformShell& shell;
     ui::Ui& ui;
     input::InputState& input;
     script::ScriptVm& scripts;

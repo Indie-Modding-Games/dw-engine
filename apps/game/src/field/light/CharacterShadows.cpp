@@ -69,20 +69,20 @@ void CharacterShadows::drawShadows(float alpha) {
       return;
     }
     const glm::vec3 feet = actorPoses_.drawnPose(entity, alpha).position;
-    if (castsShadowOn(core_.field->collision(), feet)) {
+    if (castsShadowOn(core_.field->terrain().collision(), feet)) {
       casters.push_back({.feet = feet, .radius = radius});
     }
   };
   // model.c draws one under every character it draws: the player (PLAYER_SHADOW_ENABLED,
   // set but in the ending), the partner and the NPCs, each the size of its species.
   if (core_.stage.playerFade > 0.0F) {
-    cast(core_.field->playerEntity(), core_.field->rules().player.radius);
+    cast(core_.field->actors().host().entity(), core_.field->rules().player.radius);
   }
   if (!core_.stage.partnerHidden) {
-    cast(core_.field->partnerEntity(), core_.field->rules().partner.mover.radius);
+    cast(core_.field->actors().partner().entity(), core_.field->rules().partner.mover.radius);
   }
   std::map<scene::Entity, float> npcRadii;
-  for (const game::field::NpcBody& body : core_.field->npcs().bodies()) {
+  for (const game::field::NpcBody& body : core_.field->npcs().roster().bodies()) {
     npcRadii.emplace(body.entity, body.half);
   }
   for (const std::unique_ptr<FieldActor>& actor : cast_.npcActors) {

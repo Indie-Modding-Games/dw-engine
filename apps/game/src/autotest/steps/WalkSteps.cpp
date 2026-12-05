@@ -58,12 +58,12 @@ void planPath(const StepContext& context) {
   const game::field::Field& field = fieldOf(context);
   const AutotestStep& step = context.step;
   WalkProgress& walk = context.progress.walk;
-  const assets::MapCollision& collision = field.collision();
-  walk.path = game::field::findPath(collision, field.player().position, goalCells(collision, step),
+  const assets::MapCollision& collision = field.terrain().collision();
+  walk.path = game::field::findPath(collision, field.actors().host().state().position, goalCells(collision, step),
                                     field.rules().player.radius, [&](assets::CollisionCell cell) {
                                       const std::int32_t value =
                                           collision.trigger(cell).value_or(0);
-                                      return !field.keepsOff(value) || value == step.walkTo.trigger;
+                                      return !field.triggers().keepsOff(value) || value == step.walkTo.trigger;
                                     });
   // A walk to a point ends on it, not on the centre of its cell.
   if (step.point && !walk.path.empty()) {
@@ -88,21 +88,21 @@ std::optional<bool> walkOver(const StepContext& context) {
                                whereThePlayerIs(context.host.scene)));
       return false;
     }
-    const glm::vec3 position = field.player().position;
+    const glm::vec3 position = field.actors().host().state().position;
     arrived = std::hypot(position.x - step.point->x, position.z - step.point->y) <= walk.radius;
   }
   if (arrived) {
     context.controls.releaseMovement();
     return true;
   }
-  if (field.mapChangePending()) {
+  if (field.transition().mapChangePending()) {
     context.controls.releaseMovement();
     return walk.stopOnWarp;
   }
   const ui::Ui& ui = *context.host.ui;
   // A tournament's step cell (call_routine 6) takes the player to the arena: its board or its
   // first match shows instead.
-  if (walk.stopOnScene && (field.heldByScript() || ui.isVisible(TournamentBracketDocument) ||
+  if (walk.stopOnScene && (field.stage().holds().heldByScript() || ui.isVisible(TournamentBracketDocument) ||
                            ui.isVisible(BattleDocument))) {
     context.controls.releaseMovement();
     return true;
@@ -228,7 +228,7 @@ glm::vec2 stickTowards(const game::field::Field& field, glm::vec3 aim) {
   if (length <= 1e-3F) {
     return glm::vec2{0.0F};
   }
-  const glm::vec3 forward = field.cameraForward();
+  const glm::vec3 forward = field.stage().camera().forward();
   const glm::vec2 direction{aim.x / length, aim.z / length};
   const glm::vec2 right{-forward.z, forward.x};
   return {glm::dot(direction, right), glm::dot(direction, glm::vec2{forward.x, forward.z})};
@@ -281,7 +281,7 @@ bool begin(const StepContext& context, glm::vec3 position) {
   planPath(context);
   if (walk.path.empty()) {
     context.fail(std::format("no path from ({:.0f}, {:.0f}) in {}", position.x, position.z,
-                             fieldOf(context).mapId()));
+                             fieldOf(context).terrain().mapId()));
     return false;
   }
   return true;
@@ -294,7 +294,7 @@ bool runWalkTo(const StepContext& context) {
     return false;
   }
   const game::field::Field& field = fieldOf(context);
-  const glm::vec3 position = field.player().position;
+  const glm::vec3 position = field.actors().host().state().position;
   if (!context.progress.begun && !begin(context, position)) {
     return false;
   }
@@ -302,11 +302,11 @@ bool runWalkTo(const StepContext& context) {
     return *over;
   }
   const ui::Ui& ui = *context.host.ui;
-  if (const auto& choice = field.destinationChoice()) {
+  if (const auto& choice = field.triggers().exploration().choice()) {
     context.controls.releaseMovement();
     return answerChooser(context, *choice);
   }
-  if (context.step.walkTo.encounters && (field.heldByScript() || ui.isVisible(BattleDocument))) {
+  if (context.step.walkTo.encounters && (field.stage().holds().heldByScript() || ui.isVisible(BattleDocument))) {
     context.controls.releaseMovement();
     waitOutEncounter(context);
     return false;

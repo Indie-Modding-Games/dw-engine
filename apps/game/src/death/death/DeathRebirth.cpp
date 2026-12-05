@@ -43,8 +43,8 @@ void swapInBaby(DeathParts& parts) {
     }
   }
   game::field::Field& field = scene.field();
-  const glm::vec3 toPlayer = field.player().position;
-  field.placeAt(field.partnerEntity(), glm::vec3{0.0F}, assets::yawOfDirection(toPlayer));
+  const glm::vec3 toPlayer = field.actors().host().state().position;
+  field.actors().spacing().placeAt(field.actors().partner().entity(), glm::vec3{0.0F}, assets::yawOfDirection(toPlayer));
   // dooa.c:1108: DOOA_setOtherEntitiesVisible(1), ENTITY_TABLE[2] on, DOOA_showPlayerAndPartner
   // and then the partner off again (the egg stands for it until shownFrame): everyone who was on
   // the map before the death, the player included, is drawn again.

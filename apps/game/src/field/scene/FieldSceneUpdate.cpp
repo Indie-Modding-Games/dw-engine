@@ -38,12 +38,12 @@ void beginFrame(FieldCore& core, FieldParts& parts, float alpha) {
   // The status visuals and the hit sparks: between the last frame's and this one's likewise.
   BattleVisualsState& visuals = parts.battle.battleVisualsState;
   visuals.visualsProgress =
-      core.field->smoothMotion() && visuals.statusVisualsFrom
+      core.field->actors().timing().smoothMotion() && visuals.statusVisualsFrom
           ? static_cast<float>(
                 std::clamp((visuals.visualsSeconds + ahead) / BattleFrameSeconds, 0.0, 1.0))
           : 1.0F;
   TechniqueEffectsState& effects = parts.techniques.techniqueEffectsState;
-  if (core.field->smoothMotion() && !effects.effectsTo.empty()) {
+  if (core.field->actors().timing().smoothMotion() && !effects.effectsTo.empty()) {
     effects.effects =
         blendEffects(effects.effectsFrom, effects.effectsTo,
                      static_cast<float>(std::clamp(
@@ -179,10 +179,10 @@ void drawPrims(FieldCore& core, FieldParts& parts, double frameSeconds, bool sce
 // in a battle.
 void pointCamera(FieldCore& core, FieldCast& cast, FieldView& view, float alpha,
                  double frameSeconds, bool sceneryStill) {
-  const scene::Pose player = core.field->drawnPose(cast.playerActor->entity, alpha);
-  const std::optional<glm::vec3> scripted = core.field->scriptCamera();
+  const scene::Pose player = core.field->actors().timing().drawnPose(cast.playerActor->entity, alpha);
+  const std::optional<glm::vec3> scripted = core.field->stage().camera().scripted();
   FieldCameraState& camera = view.cameraState;
-  const bool following = !scripted && !camera.cameraHeld && !core.field->mapChangePending();
+  const bool following = !scripted && !camera.cameraHeld && !core.field->transition().mapChangePending();
   if (scripted) {
     camera.cameraFocus = *scripted;
   } else if (!camera.cameraFocus || following) {
@@ -208,9 +208,9 @@ void followLight(FieldLook& look, double frameSeconds) {
 
 void setMarkers(FieldCore& core, const StoryOverlayState& story) {
   std::vector<render::MapMarker> markers = story.extraMarkers;
-  if (core.field->hasMoveTarget() && !core.field->path().empty()) {
+  if (core.field->actors().host().hasMoveTarget() && !core.field->actors().host().path().empty()) {
     render::MapMarker marker = TargetMarker;
-    marker.feet = core.field->path().back();
+    marker.feet = core.field->actors().host().path().back();
     markers.push_back(marker);
   }
   core.mapRenderer->setMarkers(markers);

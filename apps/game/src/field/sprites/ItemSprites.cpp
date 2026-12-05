@@ -70,7 +70,7 @@ core::Result<assets::Image> groundItemImage(const assets::VirtualFileSystem& fil
 } // namespace
 
 void ItemSprites::setFlyingItem(std::optional<FlyingItemSprite> item) {
-  if (!item || !core_.field->smoothMotion()) {
+  if (!item || !core_.field->actors().timing().smoothMotion()) {
     state_.flyingGlide = {};
   } else {
     state_.flyingGlide.moveTo({.position = item->position, .yaw = 0.0F});
@@ -124,7 +124,7 @@ void ItemSprites::drawGroundItems() {
   // main.c: renderThrownItem: the thrown item through renderOverworldItem.
   if (state_.flyingItem) {
     const bool glides =
-        core_.frame.drawAhead && core_.field->smoothMotion() && state_.flyingGlide.started();
+        core_.frame.drawAhead && core_.field->actors().timing().smoothMotion() && state_.flyingGlide.started();
     addIcon(glides ? state_.flyingGlide.drawn(*core_.frame.drawAhead).position
                    : state_.flyingItem->position,
             state_.flyingItem->icon, state_.flyingItem->palette);

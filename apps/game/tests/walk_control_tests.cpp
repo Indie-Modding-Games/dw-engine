@@ -67,16 +67,16 @@ TEST_CASE("switching the walk control drops the walk target the player had, both
   Room room;
   const glm::vec3 target{300.0F, 0.0F, 0.0F};
 
-  room.field.setInput({.moveTarget = target});
-  REQUIRE(room.field.hasMoveTarget());
+  room.field.actors().host().setInput({.moveTarget = target});
+  REQUIRE(room.field.actors().host().hasMoveTarget());
   CHECK(changer.change(ui::UiValue{std::string{"mouse"}}, &room.field) == WalkControl::Mouse);
-  CHECK_FALSE(room.field.hasMoveTarget());
+  CHECK_FALSE(room.field.actors().host().hasMoveTarget());
   CHECK(settings.ui.walkControl == std::optional<std::string>{"mouse"});
 
-  room.field.setInput({.moveTarget = target});
-  REQUIRE(room.field.hasMoveTarget());
+  room.field.actors().host().setInput({.moveTarget = target});
+  REQUIRE(room.field.actors().host().hasMoveTarget());
   CHECK(changer.change(ui::UiValue{std::string{"keys"}}, &room.field) == WalkControl::Keys);
-  CHECK_FALSE(room.field.hasMoveTarget());
+  CHECK_FALSE(room.field.actors().host().hasMoveTarget());
   CHECK(settings.ui.walkControl == std::optional<std::string>{"keys"});
 
   // A value that is not a walk control changes nothing, and with no game running there is no

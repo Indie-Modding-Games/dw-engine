@@ -159,8 +159,8 @@ void applyPlayOptions(PlayParts& parts) {
   parts.rules.coopLevel = coopLevelOf(settings.online.coopDifficulty);
   parts.core.context.ui->setSetting(CoopDifficultySetting,
                                     std::string{coopLevelName(parts.rules.coopLevel)});
-  parts.core.scene->field().setGenerousTalk(settings.tweaks.generousTalk.value_or(false));
-  parts.core.scene->field().setExtraToiletsOn(settings.tweaks.extraToilets.value_or(false));
+  parts.core.scene->field().triggers().talk().setGenerous(settings.tweaks.generousTalk.value_or(false));
+  parts.core.scene->field().terrain().toilets().setOn(settings.tweaks.extraToilets.value_or(false));
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.poopCare->active();

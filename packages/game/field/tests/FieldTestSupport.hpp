@@ -84,10 +84,10 @@ struct PartnerWalk {
 // Ticks while the partner walks, up to a number of frames, and tells how it moved.
 inline PartnerWalk tickWhileWalking(Field& field, int frames) {
   PartnerWalk walk;
-  for (int i = 0; i < frames && field.partnerWalking(); ++i) {
+  for (int i = 0; i < frames && field.actors().care().walking(); ++i) {
     field.tick(Tick);
-    walk.ran = walk.ran || field.partner().motion == Motion::Run;
-    walk.walked = walk.walked || field.partner().motion == Motion::Walk;
+    walk.ran = walk.ran || field.actors().partner().state().motion == Motion::Run;
+    walk.walked = walk.walked || field.actors().partner().state().motion == Motion::Walk;
   }
   return walk;
 }
@@ -131,11 +131,11 @@ inline float partnerRunRange(const Field& field) {
 
 // The yaw that faces the partner to the player.
 inline float yawToPlayer(const Field& field) {
-  return assets::yawOfDirection(field.player().position - field.partner().position);
+  return assets::yawOfDirection(field.actors().host().state().position - field.actors().partner().state().position);
 }
 
 inline float partnerDistance(const Field& field) {
-  const glm::vec3 delta = field.partner().position - field.player().position;
+  const glm::vec3 delta = field.actors().partner().state().position - field.actors().host().state().position;
   return std::hypot(delta.x, delta.z);
 }
 
@@ -198,7 +198,7 @@ inline std::optional<MapChange> tickToChange(Field& field, int frames = 300) {
   std::optional<MapChange> change;
   for (int i = 0; i < frames && !change; ++i) {
     field.tick(Tick);
-    change = field.takeMapChange();
+    change = field.transition().takeMapChange();
   }
   return change;
 }
@@ -213,7 +213,7 @@ inline MapDocument houseWithDoor() {
 // Walks toward the camera (world +Z) from the middle of the house until a map change or 5 seconds.
 inline std::optional<MapChange> walkSouth(Field& field, const assets::MapDocument& house) {
   field.enterMapAt(house, at(0.0F, 1200.0F));
-  field.setInput({.stick = {0.0F, -1.0F}});
+  field.actors().host().setInput({.stick = {0.0F, -1.0F}});
   return tickToChange(field);
 }
 
@@ -222,7 +222,7 @@ inline std::vector<TriggerStep> tickSteps(Field& field, int frames) {
   std::vector<TriggerStep> steps;
   for (int i = 0; i < frames; ++i) {
     field.tick(Tick);
-    steps.insert(steps.end(), field.triggerSteps().begin(), field.triggerSteps().end());
+    steps.insert(steps.end(), field.triggers().events().triggerSteps().begin(), field.triggers().events().triggerSteps().end());
   }
   return steps;
 }

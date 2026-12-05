@@ -28,7 +28,7 @@ PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes
     PlatformShell& shell = core.shell;
     return PlaySession::create({.options = &core.options,
                                 .keepsSaves = !core.tools.autotest,
-                                .files = &shell.files(),
+                                .files = &shell.content().files(),
                                 .device = &shell.device(),
                                 .renderer = &shell.renderer(),
                                 .ui = &core.ui.ui(),
@@ -46,7 +46,7 @@ PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes
 
 void buildLinks(AppGame& game, AppCore& core) {
   ui::Ui& ui = core.ui.ui();
-  const assets::VirtualFileSystem& files = core.shell.files();
+  const assets::VirtualFileSystem& files = core.shell.content().files();
   auto versus = VersusFeature::create({.files = files,
                                        .options = core.options,
                                        .keepsSaves = !core.tools.autotest,
@@ -86,7 +86,7 @@ void buildFlows(AppGame& game, AppCore& core) {
   PlatformShell& shell = core.shell;
   modules::ScreenStack& screens = game.composition->modules().screens;
   game.movies = std::make_unique<MovieFlow>(MovieFlow::Deps{.player = *core.movies,
-                                                            .files = shell.files(),
+                                                            .files = shell.content().files(),
                                                             .settings = core.config.settings,
                                                             .flow = game.flow,
                                                             .title = game.title->screen(),
@@ -95,7 +95,7 @@ void buildFlows(AppGame& game, AppCore& core) {
       NewGameFlow::Deps{.renderer = shell.renderer(),
                         .ui = core.ui.ui(),
                         .sound = *core.sound,
-                        .files = shell.files(),
+                        .files = shell.content().files(),
                         .options = core.options,
                         .settings = core.config.settings,
                         .graphics = game.settings->graphics(),
@@ -161,7 +161,7 @@ core::Result<void> addAppRoutes(AppGame& game) {
 } // namespace
 
 AppGame::AppGame(AppCore& core)
-    : modes{game::modes::ModeCatalog::load(core.shell.files())},
+    : modes{game::modes::ModeCatalog::load(core.shell.content().files())},
       composition{Composition::create({.ui = core.ui.ui(), .report = core.shell.loadReport()})},
       flow{starterOf(core, modes, composition.get())}, clock{*core.platform} {}
 
@@ -192,7 +192,7 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   }
   game->console.bind(game->input.scripts());
   game->overlay.bind(game->input.scripts());
-  game->title = std::make_unique<TitleFlow>(TitleFlow::Deps{.files = core.shell.files(),
+  game->title = std::make_unique<TitleFlow>(TitleFlow::Deps{.files = core.shell.content().files(),
                                                             .options = core.options,
                                                             .config = core.config,
                                                             .ui = core.ui.ui(),

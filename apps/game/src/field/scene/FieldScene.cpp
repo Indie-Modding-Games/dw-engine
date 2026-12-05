@@ -153,17 +153,17 @@ core::Result<void> loadCharacters(FieldCore& core, FieldCast& cast, FieldActors&
                                   const game::field::FieldRules& rules) {
   actors.actorPosesState.chibiStyle = loadChibiStyleData(*core.files);
   game::field::Field& field = *core.field;
-  auto player = actors.speciesModels.loadActor(PlayerCharacter, field.playerEntity(), rules.player);
+  auto player = actors.speciesModels.loadActor(PlayerCharacter, field.actors().host().entity(), rules.player);
   if (!player) {
     return std::unexpected{player.error()};
   }
   cast.playerActor = std::move(*player);
   // A script's clip carries the player by its root motion (Field::moveByClip).
   core.world.registry().emplace_or_replace<game::field::CharacterClipMotions>(
-      field.playerEntity(),
+      field.actors().host().entity(),
       std::make_shared<const assets::ClipMotions>(battleClipsOf(*cast.playerActor->model)));
   auto partner =
-      actors.speciesModels.loadActor(PartnerCharacter, field.partnerEntity(), rules.partner.mover);
+      actors.speciesModels.loadActor(PartnerCharacter, field.actors().partner().entity(), rules.partner.mover);
   if (!partner) {
     return std::unexpected{partner.error()};
   }
@@ -171,12 +171,12 @@ core::Result<void> loadCharacters(FieldCore& core, FieldCast& cast, FieldActors&
   actors.speciesModelsState.partnerMover = rules.partner.mover;
   // The partner walks by its clips' root motion (anim.c: applyRootMomentum) and waits a random
   // number of idle plays before its gesture (partner.c: randomLimit).
-  field.setPartnerClips(battleClipsOf(*cast.partnerActor->model));
-  field.setPartnerRandom([&look = actors.partnerFollowLookState](std::int32_t limit) {
+  field.actors().partner().setClips(battleClipsOf(*cast.partnerActor->model));
+  field.actors().partner().cues().setRandom([&look = actors.partnerFollowLookState](std::int32_t limit) {
     return look.gestureRandom.below(limit);
   });
-  field.setPartnerMood(actors.partnerFollowLook.partnerMood());
-  field.setOffScreenTest(
+  field.actors().partner().cues().setMood(actors.partnerFollowLook.partnerMood());
+  field.actors().partner().cues().setOffScreenTest(
       [&sounds = actors.clipSounds](glm::vec3 point) { return sounds.offScreen(point); });
   return {};
 }
@@ -231,15 +231,15 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
   }
   // main.c: main: fadeFromBlack(0x28) once the first map is in, with the player free: after
   // initializeMap for a new game, after initializeLoadedMap for a loaded one.
-  scene->core_.field->startPlay();
+  scene->core_.field->transition().startPlay();
   return scene;
 }
 
 void FieldScene::tick(const game::field::FieldInput& input,
                       std::span<const GuestFieldIntent> guests, float seconds) {
-  core_.field->setInput(input);
+  core_.field->actors().host().setInput(input);
   for (const GuestFieldIntent& guest : guests) {
-    (void)core_.field->setInput(guest.id, guest.input);
+    (void)core_.field->actors().guests().setInput(guest.id, guest.input);
   }
   core_.field->tick(seconds);
   // The original's object list ticks the effects once a frame with the field.
@@ -249,7 +249,7 @@ void FieldScene::tick(const game::field::FieldInput& input,
 
 void FieldScene::finishTick() {
   parts_->look.timeOfDayLight.followClock();
-  if (auto change = core_.field->takeMapChange()) {
+  if (auto change = core_.field->transition().takeMapChange()) {
     const std::optional<CoopArrival> coop = parts_->coop.coopViews.claimArrival(change->map);
     const std::optional<assets::SpawnPoint> at = coop ? std::optional{coop->at} : std::nullopt;
     if (auto entered = parts_->maps.mapEntry.enterMap(change->map, change->exit, at); !entered) {
@@ -257,7 +257,7 @@ void FieldScene::finishTick() {
       core::logError("field: {}", entered.error().message);
     } else {
       if (coop && coop->beside) {
-        core_.field->placePlayerWithPartner(core_.field->spotBeside(*at));
+        core_.field->actors().spacing().placePlayerWithPartner(core_.field->actors().spacing().spotBeside(*at));
       }
       core_.shown.arrival.trigger = change->trigger;
       core_.shown.arrival.section = change->arrivalSection;

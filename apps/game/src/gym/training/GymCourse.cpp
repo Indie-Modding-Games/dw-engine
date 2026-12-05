@@ -29,7 +29,7 @@ core::Result<GymStart> GymCourse::prepare(std::string_view course) {
   // TRN_setup*Training and TRN2_setup*Training: each training map has its own courses; off them
   // no course starts. Rather than leave the story waiting forever, the course fails and the story
   // goes on.
-  const std::string& map = desc_->scene->field().mapId();
+  const std::string& map = desc_->scene->field().terrain().mapId();
   const game::gym::CourseRules* found = rules_.findCourse(map, course);
   if (found == nullptr) {
     return core::fail(std::vformat(GymCourseUnknown, std::make_format_args(course, map)));
@@ -43,7 +43,7 @@ core::Result<GymStart> GymCourse::prepare(std::string_view course) {
 }
 
 bool GymCourse::launch(std::string_view course, bool withSlots, std::uint8_t spot) {
-  const game::gym::CourseRules* found = rules_.findCourse(desc_->scene->field().mapId(), course);
+  const game::gym::CourseRules* found = rules_.findCourse(desc_->scene->field().terrain().mapId(), course);
   if (found == nullptr) {
     return false;
   }

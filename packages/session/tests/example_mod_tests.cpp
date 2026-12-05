@@ -198,11 +198,11 @@ newGameWithNewPartner(const VirtualFileSystem& files,
 
 // Pushes the stick east until the field leaves the map.
 std::optional<MapChange> walkEastToWarp(Field& field) {
-  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
   std::optional<MapChange> change;
   for (int tick = 0; tick < MaxWalkTicks && !change; ++tick) {
     field.tick(Tick);
-    change = field.takeMapChange();
+    change = field.transition().takeMapChange();
   }
   return change;
 }
@@ -245,7 +245,7 @@ TEST_CASE(
   const MapDocument meadow = loadedMap(packs.files(), toNewMap->map);
   CHECK(meadow.assets.backgrounds.size() == 1);
   REQUIRE(field.enterMap(meadow, toNewMap->exit).has_value());
-  CHECK(field.mapId() == NewMap);
+  CHECK(field.terrain().mapId() == NewMap);
 
   const std::optional<MapChange> back = walkEastToWarp(field);
   if (!back) {

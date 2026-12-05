@@ -116,7 +116,7 @@ std::optional<OriginalPoint> EndingScene::place(std::int32_t bone, OriginalPoint
   if (!point) {
     return std::nullopt;
   }
-  const glm::vec3 feet = scene_->field().player().position;
+  const glm::vec3 feet = scene_->field().actors().host().state().position;
   const float times = static_cast<float>(scale) / static_cast<float>(EndingScaleOne);
   const glm::vec3 world = feet + ((*point - feet) * times);
   return OriginalPoint{static_cast<std::int32_t>(std::lround(world.x)),

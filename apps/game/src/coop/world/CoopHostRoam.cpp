@@ -123,28 +123,28 @@ void enterHostMap(CoopHostWorldState& s, std::uint32_t mapSerial, const std::str
 
 void takeOverNpcs(CoopHostWorldState& s, game::field::Field& field) {
   auto& arrival = s.bodies.arrival;
-  if (!arrival || field.mapChangePending()) {
+  if (!arrival || field.transition().mapChangePending()) {
     return;
   }
   game::field::FieldNpcs& npcs = field.npcs();
   if (arrival->ticks == 0 && !arrival->handOver.gone.empty()) {
     std::vector<std::size_t> gone(arrival->handOver.gone.begin(), arrival->handOver.gone.end());
-    npcs.keepOffUntilReload(gone);
+    npcs.absences().keepOffUntilReload(gone);
   }
-  for (const game::field::NpcPose& pose : npcs.poses()) {
+  for (const game::field::NpcPose& pose : npcs.mirrors().poses()) {
     const auto seen = std::ranges::find(
         arrival->handOver.npcs, static_cast<std::uint16_t>(coop::NpcNetworkBase + pose.slot),
         &coop::EntityState::networkId);
     if (seen == arrival->handOver.npcs.end() || !arrival->placed.insert(pose.slot).second) {
       continue;
     }
-    if (npcs.mirror(
+    if (npcs.mirrors().mirror(
             {.slot = pose.slot,
              .position = {static_cast<float>(seen->x), static_cast<float>(seen->y),
                           static_cast<float>(seen->z)},
              .yaw = static_cast<float>(seen->yaw) * (std::numbers::pi_v<float> * 2.0F) / 65536.0F,
              .motion = sceneMotionOf(seen->motion)})) {
-      static_cast<void>(npcs.releaseMirror(pose.slot));
+      static_cast<void>(npcs.mirrors().releaseMirror(pose.slot));
     }
   }
   if (++arrival->ticks >= ArrivalTicks || arrival->placed.size() >= arrival->handOver.npcs.size()) {

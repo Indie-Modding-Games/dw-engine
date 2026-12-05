@@ -124,7 +124,7 @@ void tickIntro(BattleScreenState& s, double seconds) {
       }
     } else if (after == screens::IntroStep::Done) {
       if (s.desc.scene != nullptr) {
-        s.desc.scene->field().startBattleTrail(partnerWorld(s));
+        s.desc.scene->field().actors().partner().placement().startBattleTrail(partnerWorld(s));
       }
       core::logDebug("[port:battle] BTL_handleBattleIntro (battle_setup.c:328): GAME_STATE 1, "
                      "the fight starts; command strip timer {}",
@@ -149,7 +149,7 @@ void skipIntro(BattleScreenState& s) {
   endFlight(s);
   if (s.desc.scene != nullptr) {
     standPlayer(s);
-    s.desc.scene->field().startBattleTrail(partnerWorld(s));
+    s.desc.scene->field().actors().partner().placement().startBattleTrail(partnerWorld(s));
   }
   if (game::story::SoundPort* sound = s.desc.session->sound(); sound != nullptr) {
     sound->playSound(0, BurstSound);

@@ -25,7 +25,7 @@ std::expected<void, int> UiShell::open(const Start& start) {
   platform::Platform& platform = start.platform;
   const platform::PixelSize size = start.shell.window().pixelSize();
   auto ui = ui::Ui::create({
-      .files = &start.shell.files(),
+      .files = &start.shell.content().files(),
       .renderer = &start.shell.uiRenderer(),
       .texts = &start.shell.texts(),
       .width = size.width,
@@ -51,7 +51,7 @@ std::expected<void, int> UiShell::create(const Start& start) {
   if (auto opened = open(start); !opened) {
     return opened;
   }
-  const assets::VirtualFileSystem& files = start.shell.files();
+  const assets::VirtualFileSystem& files = start.shell.content().files();
   UserConfig& config = start.config;
   // The skin goes on before the documents load, so they are styled once.
   applyStartUiSkin(*ui_, startUiSkin(start.options.uiSkin, config.settings.ui.uiSkin));

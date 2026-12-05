@@ -25,7 +25,7 @@ namespace dwe::app {
 namespace {
 
 // The field's own value a route can read as a setting: how many times two characters stood in
-// each other (Field::overlapEpisodes).
+// each other (OverlapWatch::episodes).
 constexpr std::string_view FieldOverlapsSetting = "field.overlaps";
 // The story's state a route can read as settings: story.trigger.<n> is true or false and
 // story.var.<n> the variable's value, as the original's script state keeps them.
@@ -81,7 +81,7 @@ std::optional<std::string> fieldNpcText(const FieldFeature& scene, std::string_v
   if (!scriptId) {
     return std::nullopt;
   }
-  return std::string{truth(static_cast<bool>(scene.field().npcs().positionOf(*scriptId)))};
+  return std::string{truth(static_cast<bool>(scene.field().npcs().roster().positionOf(*scriptId)))};
 }
 
 std::size_t savesFiles(const std::optional<std::filesystem::path>& folder) {
@@ -122,7 +122,7 @@ std::optional<std::string> gameSetting(const AutotestHost& host, std::string_vie
     return std::to_string(savesFiles(host.saves));
   }
   if (name == FieldOverlapsSetting && host.scene != nullptr) {
-    return std::to_string(host.scene->field().overlapEpisodes());
+    return std::to_string(host.scene->field().actors().spacing().watch().episodes());
   }
   if (host.scene != nullptr) {
     if (std::optional<std::string> npc = fieldNpcText(*host.scene, name)) {
@@ -176,17 +176,17 @@ bool hasCondition(const AutotestCondition& until) {
 // The parts of the condition on the field, which only hold while a game is played.
 std::string unmetInField(const FieldFeature& scene, const AutotestCondition& until) {
   const game::field::Field& field = scene.field();
-  const glm::vec3 player = field.player().position;
+  const glm::vec3 player = field.actors().host().state().position;
   if (until.mapNameShown) {
-    if (field.mapNameShown() != std::optional<std::string_view>{*until.mapNameShown}) {
+    if (field.transition().mapNameShown() != std::optional<std::string_view>{*until.mapNameShown}) {
       return core::formatMessage(messages::MapNameNotShown, *until.mapNameShown);
     }
-  } else if (field.mapChangePending()) {
+  } else if (field.transition().mapChangePending()) {
     return "a map change is pending";
-  } else if (until.map && field.mapId() != *until.map) {
-    return std::format("the map is {}, not {}", field.mapId(), *until.map);
+  } else if (until.map && field.terrain().mapId() != *until.map) {
+    return std::format("the map is {}, not {}", field.terrain().mapId(), *until.map);
   } else if (until.partnerWithin &&
-             groundDistance(player, field.partner().position) > *until.partnerWithin) {
+             groundDistance(player, field.actors().partner().state().position) > *until.partnerWithin) {
     return std::format("the partner is farther than {:.0f}", *until.partnerWithin);
   } else if (until.playerNear && std::hypot(player.x - until.playerNear->x,
                                             player.z - until.playerNear->y) > until.playerRadius) {
@@ -258,9 +258,9 @@ std::string whereThePlayerIs(const FieldFeature* scene) {
     return "at the title screen";
   }
   const game::field::Field& field = scene->field();
-  const glm::vec3 player = field.player().position;
-  return std::format("map {}, player at ({:.0f}, {:.0f}), partner {:.0f} away", field.mapId(),
-                     player.x, player.z, groundDistance(player, field.partner().position));
+  const glm::vec3 player = field.actors().host().state().position;
+  return std::format("map {}, player at ({:.0f}, {:.0f}), partner {:.0f} away", field.terrain().mapId(),
+                     player.x, player.z, groundDistance(player, field.actors().partner().state().position));
 }
 
 float groundDistance(glm::vec3 a, glm::vec3 b) {

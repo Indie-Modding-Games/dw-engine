@@ -49,8 +49,8 @@ std::optional<glm::vec3> CoopViews::coopDrawnPartnerAt(game::field::PlayerId id)
 }
 
 std::optional<CoopStanding> CoopViews::coopStandingOf(game::field::PlayerId id) const {
-  const auto player = core_.field->player(id);
-  const auto partner = core_.field->partner(id);
+  const auto player = core_.field->actors().guests().player(id);
+  const auto partner = core_.field->actors().guests().partner(id);
   if (player && partner) {
     return CoopStanding{.player = player->position, .partner = partner->position};
   }
@@ -87,13 +87,13 @@ std::optional<glm::vec3> CoopViews::coopPlayerNodePoint(game::field::PlayerId id
 
 void CoopViews::moveCoopSelf(const std::string& mapId, std::optional<std::int32_t> exit,
                              assets::SpawnPoint at, bool reload, bool beside) {
-  if (core_.field->mapId() == mapId && !core_.field->mapChangePending() && !reload) {
+  if (core_.field->terrain().mapId() == mapId && !core_.field->transition().mapChangePending() && !reload) {
     coopArrival_.reset();
-    core_.field->placePlayerWithPartner(beside ? core_.field->spotBeside(at) : at);
+    core_.field->actors().spacing().placePlayerWithPartner(beside ? core_.field->actors().spacing().spotBeside(at) : at);
     return;
   }
   coopArrival_ = CoopArrival{.map = mapId, .at = at, .beside = beside};
-  core_.field->startScriptedMapChange(
+  core_.field->transition().startScriptedMapChange(
       {.map = mapId, .exit = exit.value_or(0), .trigger = 0, .arrivalSection = std::nullopt}, true);
 }
 

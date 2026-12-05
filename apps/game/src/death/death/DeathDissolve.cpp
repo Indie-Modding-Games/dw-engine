@@ -47,10 +47,10 @@ void enterBlack(DeathParts& parts) {
   game::field::Field& field = scene.field();
   const game::partner::DeathScene& rules = run.rules.death;
   parts.camera.captureMap(scene);
-  run.savedFeet = field.partner().position;
-  run.savedYaw = field.partner().yaw;
+  run.savedFeet = field.actors().partner().state().position;
+  run.savedYaw = field.actors().partner().state().yaw;
   parts.stage.enterWakeMap(run.deathMap, run.rules.wakeMap.exit);
-  field.placeAt(field.partnerEntity(), run.savedFeet, run.savedYaw);
+  field.actors().spacing().placeAt(field.actors().partner().entity(), run.savedFeet, run.savedYaw);
   scene.parts().actors.partnerSceneClip.playPartnerClip(run.lives > 0 ? rules.clips.alive
                                                                       : rules.clips.lastLife);
   // dooa.c:401: DOOA_setOtherEntitiesVisible(0), setMapLayerEnabled(0) and
@@ -73,9 +73,9 @@ void standForScene(DeathParts& parts) {
   game::field::Field& field = scene.field();
   parts.camera.captureCentred(scene, run.rules.wakeMap.startOffsetX(run.deathMap));
   run.savedFeet = glm::vec3{0.0F};
-  const glm::vec3 toPlayer = field.player().position - run.savedFeet;
+  const glm::vec3 toPlayer = field.actors().host().state().position - run.savedFeet;
   run.sceneYaw = assets::yawOfDirection(toPlayer);
-  field.placeAt(field.partnerEntity(), run.savedFeet, run.sceneYaw);
+  field.actors().spacing().placeAt(field.actors().partner().entity(), run.savedFeet, run.sceneYaw);
   parts.camera.move(parts.stage, run.savedFeet, run.sceneYaw, 0, CameraSetTo, CameraSetAt);
   if (run.lives > 0) {
     scene.parts().actors.partnerSceneClip.playPartnerClip(run.rules.death.clips.burst);
@@ -104,7 +104,7 @@ void squash(DeathParts& parts) {
     const float leap =
         static_cast<float>(static_cast<std::int32_t>(parts.stage.partnerHeight()) + LeapAbove);
     game::field::Field& field = parts.stage.desc().scene->field();
-    field.placeAt(field.partnerEntity(), glm::vec3{0.0F, leap, 0.0F} + run.savedFeet, run.sceneYaw);
+    field.actors().spacing().placeAt(field.actors().partner().entity(), glm::vec3{0.0F, leap, 0.0F} + run.savedFeet, run.sceneYaw);
   }
   parts.stage.stage().partnerScale =
       glm::vec3{static_cast<float>(wide), static_cast<float>(tall), static_cast<float>(wide)} /
@@ -118,7 +118,7 @@ void vanish(DeathParts& parts) {
   scene.parts().actors.partnerSceneClip.playPartnerClip(rules.clips.vanish);
   parts.stage.stage().partnerHidden = true;
   parts.stage.stage().partnerScale = glm::vec3{1.0F};
-  scene.field().placeAt(scene.field().partnerEntity(), run.savedFeet, run.sceneYaw);
+  scene.field().actors().spacing().placeAt(scene.field().actors().partner().entity(), run.savedFeet, run.sceneYaw);
   parts.stage.show();
   parts.stage.playSound(rules.vanish.sound);
 }
@@ -227,7 +227,7 @@ void stepDissolve(DeathParts& parts) {
   FieldFeature& scene = *stage.desc().scene;
   parts.effects.dissolveStep(
       run.frame, scene.parts().overlays.sceneImages.partnerBody(),
-      {.feet = scene.field().partner().position, .height = stage.partnerHeight()});
+      {.feet = scene.field().actors().partner().state().position, .height = stage.partnerHeight()});
   parts.effects.tickObjects();
   if (run.lives > 0) {
     stage.showIris(DissolveIrisEnd, run.frame);

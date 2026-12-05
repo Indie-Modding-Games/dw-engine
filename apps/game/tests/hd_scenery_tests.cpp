@@ -79,25 +79,25 @@ std::vector<TickRecord> walk(bool hdScenery) {
   game::field::Field field{world, game::field::testing::originalRules()};
   std::vector<TickRecord> ticks;
   const auto run = [&](game::field::FieldInput input, int count) {
-    field.setInput(input);
+    field.actors().host().setInput(input);
     for (int tick = 0; tick < count; ++tick) {
       field.tick(1.0F / 60.0F);
-      camera.follow(field.player().position);
+      camera.follow(field.actors().host().state().position);
       if (changer.on()) {
         CHECK(cutouts.isCutout(0, {2.0F, 2.0F}));
       }
-      TickRecord record{.player = field.player().position,
-                        .yaw = field.player().yaw,
-                        .partner = field.partner().position,
+      TickRecord record{.player = field.actors().host().state().position,
+                        .yaw = field.actors().host().state().yaw,
+                        .partner = field.actors().partner().state().position,
                         .triggers = {},
-                        .mapChangePending = field.mapChangePending(),
+                        .mapChangePending = field.transition().mapChangePending(),
                         .mapChange = std::nullopt,
-                        .onScreen = camera.worldToWindow(field.player().position),
+                        .onScreen = camera.worldToWindow(field.actors().host().state().position),
                         .picked = std::nullopt};
-      for (const game::field::TriggerStep& step : field.triggerSteps()) {
+      for (const game::field::TriggerStep& step : field.triggers().events().triggerSteps()) {
         record.triggers.push_back(step.trigger);
       }
-      if (const auto change = field.takeMapChange()) {
+      if (const auto change = field.transition().takeMapChange()) {
         record.mapChange = change->map;
       }
       if (record.onScreen) {

@@ -142,12 +142,12 @@ TEST_CASE("free roam end to end: a group map opens to a guest only with the host
   room.hostEnter("lake");
   room.run(Settle);
   CHECK(open(First, "lake"));
-  CHECK(room.at(First).game().field.mapId() == "room");
+  CHECK(room.at(First).game().field.terrain().mapId() == "room");
 
   room.at(Second).world().askedToGo("lake");
   REQUIRE(room.at(Second).side().send(coop::TravelAsk{.to = coop::HostPlayerId}));
   room.run(static_cast<int>(CoopZoneLeadTicks) + Settle);
-  CHECK(room.at(Second).game().field.mapId() == "lake");
+  CHECK(room.at(Second).game().field.terrain().mapId() == "lake");
   CHECK(room.host().playersOn("lake") == std::vector{coop::HostPlayerId, Second});
   CHECK(room.at(Second).drawn(room.now()) == std::vector{coop::HostPlayerId});
 
@@ -156,7 +156,7 @@ TEST_CASE("free roam end to end: a group map opens to a guest only with the host
   CHECK_FALSE(open(First, "lake"));
   REQUIRE(room.at(First).side().send(coop::TravelAsk{.to = Second}));
   room.run(static_cast<int>(CoopZoneLeadTicks) + Settle);
-  CHECK(room.at(First).game().field.mapId() == "room");
+  CHECK(room.at(First).game().field.terrain().mapId() == "room");
 }
 
 TEST_CASE("free roam end to end: a guest's NPCs follow the host's on its map, and the lead's "
@@ -168,7 +168,7 @@ TEST_CASE("free roam end to end: a guest's NPCs follow the host's on its map, an
     const auto simulated = source.npc(slot);
     REQUIRE(mirrored);
     REQUIRE(simulated);
-    CHECK(shown.field.npcs().mirrored(slot));
+    CHECK(shown.field.npcs().mirrors().mirrored(slot));
     CHECK(glm::distance(mirrored->position, simulated->position) < 400.0F);
   };
   close(room.at(First).game(), room.hostGame(), 0);
@@ -177,7 +177,7 @@ TEST_CASE("free roam end to end: a guest's NPCs follow the host's on its map, an
   bothOn(room, "cave");
   room.run(Settle * 4);
   REQUIRE(room.at(First).world().session().leads("cave"));
-  CHECK_FALSE(room.at(First).game().field.npcs().mirrored(0));
+  CHECK_FALSE(room.at(First).game().field.npcs().mirrors().mirrored(0));
   close(room.at(Second).game(), room.at(First).game(), 0);
   close(room.at(Second).game(), room.at(First).game(), 1);
 }

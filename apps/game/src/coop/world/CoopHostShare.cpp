@@ -169,7 +169,7 @@ bool grant(CoopHostWorldState& s, CoopWorldView& view, coop::PlayerId from,
       *id != claim.id) {
     return false;
   }
-  view.items->remove(slot);
+  view.items->ground().remove(slot);
   tellGround(s, view, share);
   return true;
 }

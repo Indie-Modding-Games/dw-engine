@@ -131,7 +131,7 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
       parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
   return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->queries().map().npcs,
-                        fighting, [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
+                        fighting, [&](std::int32_t scriptId) { return npcs.roster().positionOf(scriptId); });
 }
 
 void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::DigimonTable* species) {
@@ -149,7 +149,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
         true, fieldScene.queries().map().npcs, wild,
         strengthOf(parts.core.game.session->partnerView()),
         [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
-          std::optional<glm::vec3> at = fieldScene.field().npcs().positionAt(slot);
+          std::optional<glm::vec3> at = fieldScene.field().npcs().roster().positionAt(slot);
           if (!at) {
             return std::nullopt;
           }
@@ -172,7 +172,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
 }
 
 void refreshMinimap(PlayParts& parts) {
-  const std::span<const std::int32_t> stepExits = parts.core.scene->field().stepExits();
+  const std::span<const std::int32_t> stepExits = parts.core.scene->field().triggers().warps().stepExits();
   parts.hud.minimapStepExits.assign(stepExits.begin(), stepExits.end());
   parts.core.context.ui->setMinimap(ui::minimapGridOf(parts.core.scene->queries().map(), stepExits),
                                     parts.core.scene->queries().mapNameKey());
@@ -186,7 +186,7 @@ std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {
   // The ones the field draws (FieldItemsScreen::show): an item with an icon (ItemEntry::icon).
   const assets::ItemTable& table = parts.core.game.systems.inventory->items();
   return minimapItems(parts.hud.minimapItemsShown,
-                      parts.core.game.systems.fieldItems->items().ground(),
+                      parts.core.game.systems.fieldItems->items().ground().slots(),
                       [&](assets::ItemHandle item) {
                         const assets::ItemEntry& entry = table.at(item);
                         return entry.icon().has_value();
@@ -203,7 +203,7 @@ void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
 
 void publishShopJob(PlayParts& parts) {
   ShopJobFrame frame{.enabled = parts.core.context.userSettings->hud.shopJobBar.value_or(true),
-                     .map = parts.core.scene->field().mapId()};
+                     .map = parts.core.scene->field().terrain().mapId()};
   const session::StoryAdapter* story = parts.core.game.systems.story;
   if (story != nullptr && parts.core.game.systems.scenes != nullptr) {
     if (const auto& job = parts.core.game.systems.scenes->rules().shopJob; job.has_value()) {

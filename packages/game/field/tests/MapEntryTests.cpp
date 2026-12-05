@@ -18,13 +18,13 @@ TEST_CASE("a loaded game puts the partner back where it stood, or next to the pl
   scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F), at(600.0F, 400.0F, 1.0F));
-  CHECK(field.partner().position.x == doctest::Approx(600.0F));
-  CHECK(field.partner().position.z == doctest::Approx(400.0F));
-  CHECK(field.partner().yaw == doctest::Approx(1.0F));
+  CHECK(field.actors().partner().state().position.x == doctest::Approx(600.0F));
+  CHECK(field.actors().partner().state().position.z == doctest::Approx(400.0F));
+  CHECK(field.actors().partner().state().yaw == doctest::Approx(1.0F));
   // Close to the player is no reason to move it: only an NPC is (entityCheckCollision).
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F), at(100.0F, 150.0F));
-  CHECK(field.partner().position.x == doctest::Approx(100.0F));
-  CHECK(field.partner().position.z == doctest::Approx(150.0F));
+  CHECK(field.actors().partner().state().position.x == doctest::Approx(100.0F));
+  CHECK(field.actors().partner().state().position.z == doctest::Approx(150.0F));
 
   // A spot off the room's free cells: next to the player, as a save without a partner place.
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F), at(5000.0F, 5000.0F));
@@ -48,7 +48,7 @@ std::pair<MapDocument, MapDocument> townToHouse() {
 struct PlayStart {
   PlayStart() {
     REQUIRE(field.enterMap(roomMap("town"), 0).has_value());
-    field.startPlay();
+    field.transition().startPlay();
   }
 
   scene::World world;
@@ -67,66 +67,66 @@ TEST_CASE("a warp fades out while the player walks on, and fades in on the new m
   const auto darkness = [&](std::int32_t shade) { return shadeDarkness(transition, shade); };
   Field field{world, rules};
   field.enterMapAt(town, at(0.0F, -600.0F, Pi)); // facing world -Z, toward the warp
-  field.setInput({.stick = {0.0F, 1.0F}});
-  for (int i = 0; i < 120 && !field.mapChangePending(); ++i) {
+  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
+  for (int i = 0; i < 120 && !field.transition().mapChangePending(); ++i) {
     field.tick(Tick);
   }
-  REQUIRE(field.mapChangePending());
+  REQUIRE(field.transition().mapChangePending());
   // fade.c: renderFadeOut's first frame: the 20 the last fade in left plus 7.
-  CHECK(field.fadeLevel() == doctest::Approx(darkness(27)));
-  CHECK_FALSE(field.mapNameShown().has_value());
-  const float onWarp = field.player().position.z;
+  CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(27)));
+  CHECK_FALSE(field.transition().mapNameShown().has_value());
+  const float onWarp = field.actors().host().state().position.z;
 
   // Frame 9 of the fade out: the player walks on at walk speed, through the wall, whatever the
   // input says.
-  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
   run(field, 0.4F);
-  CHECK(field.fadeLevel() == doctest::Approx(darkness(83)));
-  CHECK_FALSE(field.mapNameShown().has_value());
-  CHECK(field.player().motion == Motion::Walk);
-  CHECK(field.player().position.z == doctest::Approx(onWarp - 160.0F).epsilon(0.05));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(83)));
+  CHECK_FALSE(field.transition().mapNameShown().has_value());
+  CHECK(field.actors().host().state().motion == Motion::Walk);
+  CHECK(field.actors().host().state().position.z == doctest::Approx(onWarp - 160.0F).epsilon(0.05));
   // Frame 10: the new map's name appears.
   run(field, 0.05F);
-  CHECK(field.fadeLevel() == doctest::Approx(darkness(90)));
-  CHECK(field.mapNameShown() == std::optional<std::string_view>{"house"});
-  CHECK_FALSE(field.takeMapChange().has_value());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(90)));
+  CHECK(field.transition().mapNameShown() == std::optional<std::string_view>{"house"});
+  CHECK_FALSE(field.transition().takeMapChange().has_value());
 
   // The map loads when the fade out reaches frame 20: 19 frames after the warp.
   std::optional<MapChange> change;
   int ticks = 0;
   for (; ticks < 60 && !change; ++ticks) {
     field.tick(Tick);
-    change = field.takeMapChange();
+    change = field.transition().takeMapChange();
   }
   if (!change) {
     FAIL("no map change");
     return;
   }
   CHECK(ticks == 30);
-  CHECK(field.fadeLevel() == doctest::Approx(1.0F));
-  CHECK(field.mapNameShown() == std::optional<std::string_view>{"house"});
+  CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
+  CHECK(field.transition().mapNameShown() == std::optional<std::string_view>{"house"});
 
   // Game time stood still from the warp on.
-  CHECK_FALSE(field.gameTimeRan());
+  CHECK_FALSE(field.actors().timing().gameTimeRan());
 
   // The fade in: the player stands still, and game time with it, until its 20th frame.
   REQUIRE(field.enterMap(house, change->exit).has_value());
-  CHECK_FALSE(field.mapNameShown().has_value());
-  CHECK(field.fadeLevel() == doctest::Approx(1.0F));
-  field.setInput({.stick = {0.0F, 1.0F}});
+  CHECK_FALSE(field.transition().mapNameShown().has_value());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
+  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
   run(field, 0.9F);
-  CHECK(field.fadeLevel() == doctest::Approx(darkness(27)));
-  CHECK(field.player().position == glm::vec3{0.0F});
-  CHECK_FALSE(field.gameTimeRan());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(27)));
+  CHECK(field.actors().host().state().position == glm::vec3{0.0F});
+  CHECK_FALSE(field.actors().timing().gameTimeRan());
   // Frame 20: the player starts walking again, under the fade's last shade, which goes on the next
   // frame; the walk's first frame does not move (anim.c: startAnimation), the next one does.
   run(field, 0.05F);
-  CHECK(field.fadeLevel() == doctest::Approx(darkness(20)));
-  CHECK(field.player().motion == Motion::Walk);
-  CHECK(field.gameTimeRan());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(20)));
+  CHECK(field.actors().host().state().motion == Motion::Walk);
+  CHECK(field.actors().timing().gameTimeRan());
   run(field, 0.05F);
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
-  CHECK(field.player().position != glm::vec3{0.0F});
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
+  CHECK(field.actors().host().state().position != glm::vec3{0.0F});
 }
 
 TEST_CASE("a map change's fade protects the game from the warp until the fade in's end") {
@@ -138,31 +138,31 @@ TEST_CASE("a map change's fade protects the game from the warp until the fade in
   scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(town, at(0.0F, -600.0F, Pi));
-  CHECK_FALSE(field.fadeProtected());
-  field.setInput({.stick = {0.0F, 1.0F}});
-  for (int i = 0; i < 120 && !field.mapChangePending(); ++i) {
-    CHECK_FALSE(field.fadeProtected());
+  CHECK_FALSE(field.transition().fadeProtected());
+  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
+  for (int i = 0; i < 120 && !field.transition().mapChangePending(); ++i) {
+    CHECK_FALSE(field.transition().fadeProtected());
     field.tick(Tick);
   }
-  REQUIRE(field.mapChangePending());
-  CHECK(field.fadeProtected());
+  REQUIRE(field.transition().mapChangePending());
+  CHECK(field.transition().fadeProtected());
   std::optional<MapChange> change;
   for (int ticks = 0; ticks < 60 && !change; ++ticks) {
     field.tick(Tick);
-    change = field.takeMapChange();
-    CHECK(field.fadeProtected());
+    change = field.transition().takeMapChange();
+    CHECK(field.transition().fadeProtected());
   }
   REQUIRE(change.has_value());
   REQUIRE(field.enterMap(house, change->exit).has_value());
-  CHECK(field.fadeProtected());
+  CHECK(field.transition().fadeProtected());
   // Up to the fade in's 20th frame, when the player walks again, the protection holds.
   run(field, 0.95F);
-  CHECK(field.playerFree());
-  CHECK(field.fadeProtected());
+  CHECK(field.actors().timing().playerFree());
+  CHECK(field.transition().fadeProtected());
   // The next frame draws no shade and ends it.
   run(field, 0.05F);
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
-  CHECK_FALSE(field.fadeProtected());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
+  CHECK_FALSE(field.transition().fadeProtected());
 }
 
 TEST_CASE("a step cell is the one the original reads, the neighbour away from 0 on an edge") {
@@ -181,12 +181,12 @@ TEST_CASE("a step cell is the one the original reads, the neighbour away from 0 
   scene::World world;
   Field field{world, originalRules()};
   REQUIRE(field.enterMap(rink, 1).has_value());
-  field.startPlay();
+  field.transition().startPlay();
   field.tick(Tick);
-  CHECK(std::ranges::find(field.cellSections(), 51) != field.cellSections().end());
+  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) != field.triggers().events().cellSections().end());
   // Standing on it, the cell asks again every frame (tamer.c: checkMapInteraction).
   field.tick(Tick);
-  CHECK(std::ranges::find(field.cellSections(), 51) != field.cellSections().end());
+  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) != field.triggers().events().cellSections().end());
 }
 
 TEST_CASE("play starts with a long fade in that holds no one, and a map change then stays dark") {
@@ -203,27 +203,27 @@ TEST_CASE("play starts with a long fade in that holds no one, and a map change t
   CHECK(transition.startFadeInFrames == 40);
   Field field{world, rules};
   REQUIRE(field.enterMap(town, 0).has_value());
-  field.startPlay();
+  field.transition().startPlay();
   // fade.c: renderFadeIn's first frame of 40: 160 - 160 / 41.
-  CHECK(field.fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
   field.tick(Tick);
-  CHECK(std::ranges::find(field.cellSections(), 54) != field.cellSections().end());
-  CHECK(field.gameTimeRan());
+  CHECK(std::ranges::find(field.triggers().events().cellSections(), 54) != field.triggers().events().cellSections().end());
+  CHECK(field.actors().timing().gameTimeRan());
 
-  field.startScriptedMapChange({.map = "house", .exit = 0, .trigger = 54}, false);
+  field.transition().startScriptedMapChange({.map = "house", .exit = 0, .trigger = 54}, false);
   std::optional<MapChange> change;
   for (int i = 0; i < 120 && !change; ++i) {
-    CHECK(field.fadeLevel() == doctest::Approx(1.0F));
+    CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
     field.tick(Tick);
-    change = field.takeMapChange();
+    change = field.transition().takeMapChange();
   }
   CHECK(change.has_value());
 
   // The map change's fade in on the next map is the usual one of 20 frames (fadeFromBlack(20)).
   REQUIRE(field.enterMap(roomMap("house"), 0).has_value());
-  CHECK(field.fadeLevel() == doctest::Approx(shadeDarkness(transition, 153)));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(shadeDarkness(transition, 153)));
   run(field, 1.1F);
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
 }
 
 TEST_CASE("a map change's fade in runs on while a care scene holds the player") {
@@ -231,14 +231,14 @@ TEST_CASE("a map change's fade in runs on while a care scene holds the player") 
   Field field{world, originalRules()};
   REQUIRE(field.enterMap(roomMap("town"), 0).has_value());
   run(field, 1.1F);
-  field.startScriptedMapChange({.map = "house", .exit = 0, .trigger = 54}, false);
+  field.transition().startScriptedMapChange({.map = "house", .exit = 0, .trigger = 54}, false);
   std::optional<MapChange> change = tickToChange(field, 120);
   REQUIRE(change.has_value());
   REQUIRE(field.enterMap(roomMap("house"), 0).has_value());
-  field.holdForCare(true, CareClock::Stops);
-  CHECK(field.fadeLevel() == doctest::Approx(1.0F));
+  field.stage().holds().holdForCare(true, CareClock::Stops);
+  CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
   run(field, 1.1F);
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
 }
 
 TEST_CASE("a loaded game starts with the same long fade in, at its saved place") {
@@ -250,36 +250,36 @@ TEST_CASE("a loaded game starts with the same long fade in, at its saved place")
   Field field{world, rules};
   field.enterMapAt(roomMap("room"), at(200.0F, 0.0F), at(600.0F, 400.0F, 1.0F));
   // Entering at a place has no fade of its own: the screen shows at once without startPlay.
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
-  CHECK_FALSE(field.fadeProtected());
-  field.startPlay();
-  CHECK(field.fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
-  CHECK(field.fadeProtected());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
+  CHECK_FALSE(field.transition().fadeProtected());
+  field.transition().startPlay();
+  CHECK(field.transition().fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
+  CHECK(field.transition().fadeProtected());
   field.tick(Tick);
-  CHECK(field.playerFree());
+  CHECK(field.actors().timing().playerFree());
   run(field, 1.0F);
-  CHECK(field.fadeLevel() > 0.0F);
+  CHECK(field.transition().fadeLevel() > 0.0F);
   run(field, 1.2F);
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
-  CHECK_FALSE(field.fadeProtected());
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
+  CHECK_FALSE(field.transition().fadeProtected());
 }
 
 TEST_CASE_FIXTURE(PlayStart, "the fade in runs on while a battle holds the field") {
   // fade.c: renderFadeIn is a drawn object: it steps on every drawn frame, a battle's too, so a
   // battle started under the start of play's fade in does not stay dark.
-  CHECK(field.fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(shadeDarkness(transition, 157)));
   // The battle ticks only the fade in: 40 frames of 20 a second and the one that ends it.
   for (int i = 0; i < 60; ++i) {
-    field.tickFadeIn(Tick);
+    field.transition().fade().tick(Tick);
   }
-  CHECK(field.fadeLevel() > 0.0F);
+  CHECK(field.transition().fadeLevel() > 0.0F);
   for (int i = 0; i < 90; ++i) {
-    field.tickFadeIn(Tick);
+    field.transition().fade().tick(Tick);
   }
-  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
-  CHECK(field.shadeNow() == std::optional<std::int32_t>{40});
+  CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
+  CHECK(field.transition().fade().shadeNow() == std::optional<std::int32_t>{40});
   // Nothing else moved: no cell ran, no game time passed.
-  CHECK_FALSE(field.gameTimeRan());
+  CHECK_FALSE(field.actors().timing().gameTimeRan());
 }
 
 TEST_CASE_FIXTURE(
@@ -287,29 +287,29 @@ TEST_CASE_FIXTURE(
     "a shade held by a battle stays, a map change fades on from it and a release fades in") {
   // battle_tick.c: handleCommands: a partner called back fades the screen to black (fadeToBlack)
   // while the battle still runs; the field keeps that shade until a map change or a fade in.
-  field.holdShade(transition.shadeMax);
-  CHECK(field.shadeHeld());
-  CHECK(field.shadeNow() == std::optional<std::int32_t>{transition.shadeMax});
+  field.transition().fade().hold(transition.shadeMax);
+  CHECK(field.transition().fade().held());
+  CHECK(field.transition().fade().shadeNow() == std::optional<std::int32_t>{transition.shadeMax});
   for (int i = 0; i < 30; ++i) {
-    field.tickFadeIn(Tick);
+    field.transition().fade().tick(Tick);
   }
-  CHECK(field.fadeLevel() == doctest::Approx(1.0F));
+  CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
 
   SUBCASE("a scripted map change stays black") {
-    field.startScriptedMapChange({.map = "house", .exit = 0, .trigger = 0}, false);
-    CHECK_FALSE(field.shadeHeld());
-    CHECK(field.fadeLevel() == doctest::Approx(1.0F));
-    field.releaseShade();
-    CHECK(field.fadeLevel() == doctest::Approx(1.0F));
+    field.transition().startScriptedMapChange({.map = "house", .exit = 0, .trigger = 0}, false);
+    CHECK_FALSE(field.transition().fade().held());
+    CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
+    field.transition().releaseShade();
+    CHECK(field.transition().fadeLevel() == doctest::Approx(1.0F));
   }
   SUBCASE("a release with no map change fades back in") {
-    field.releaseShade();
-    CHECK_FALSE(field.shadeHeld());
-    CHECK(field.fadeLevel() > 0.0F);
+    field.transition().releaseShade();
+    CHECK_FALSE(field.transition().fade().held());
+    CHECK(field.transition().fadeLevel() > 0.0F);
     for (int i = 0; i < 60; ++i) {
-      field.tickFadeIn(Tick);
+      field.transition().fade().tick(Tick);
     }
-    CHECK(field.fadeLevel() == doctest::Approx(0.0F));
+    CHECK(field.transition().fadeLevel() == doctest::Approx(0.0F));
   }
 }
 

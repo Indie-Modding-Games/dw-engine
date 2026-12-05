@@ -53,8 +53,7 @@ public:
   // One engine tick of the player's buttons for the story's naming box; true when it took them.
   bool pressNaming(const input::InputState& input) { return menus_.naming.press(input); }
   // The cups the story plays: ticked once per engine tick; their intro holds the field.
-  [[nodiscard]] StoryTournament& tournament() { return tournament_; }
-  [[nodiscard]] const StoryTournament& tournament() const { return tournament_; }
+  [[nodiscard]] auto& tournament(this auto& self) { return self.tournament_; }
   [[nodiscard]] StoryBattles& battles() { return battles_; }
 
 private:

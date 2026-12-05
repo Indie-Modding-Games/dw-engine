@@ -36,22 +36,22 @@ bool MapNpcActors::place(const Placement& placement) {
   std::optional<scene::Entity> entity;
   switch (placement.who) {
   case Placement::Who::Player:
-    entity = core_.field->playerEntity();
+    entity = core_.field->actors().host().entity();
     break;
   case Placement::Who::Partner:
-    entity = core_.field->partnerEntity();
+    entity = core_.field->actors().partner().entity();
     break;
   case Placement::Who::Npc:
-    entity = core_.field->npcs().entityOf(placement.npc);
+    entity = core_.field->npcs().roster().entityOf(placement.npc);
     break;
   }
   if (!entity) {
     return false;
   }
   const float height = core_.world.registry().get<scene::Transform>(*entity).position.y;
-  core_.field->placeAt(*entity, {placement.ground.x, height, placement.ground.y}, placement.yaw);
+  core_.field->actors().spacing().placeAt(*entity, {placement.ground.x, height, placement.ground.y}, placement.yaw);
   if (placement.clip) {
-    core_.field->playPartnerFrom(placement.clip->id,
+    core_.field->actors().partner().playFrom(placement.clip->id,
                                  static_cast<std::size_t>(placement.clip->frame),
                                  {.x = placement.clip->fractionX, .z = placement.clip->fractionZ});
   }
@@ -92,7 +92,7 @@ void MapNpcActors::followNpcs() {
   // 0x140, 0xf0); the next tick's collisions leave out the NPCs off screen (utils2.c:
   // isInvisible), like Etemon waiting up in his tree over the door of mayo04a.
   for (const std::unique_ptr<FieldActor>& actor : cast_.npcActors) {
-    core_.field->npcs().setOnScreen(actor->entity, clipSounds_.onScreen(*actor));
+    core_.field->npcs().scripts().setOnScreen(actor->entity, clipSounds_.onScreen(*actor));
   }
 }
 

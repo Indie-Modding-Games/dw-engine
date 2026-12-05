@@ -26,12 +26,12 @@ constexpr std::int64_t PartnerBankSlot = 4;
 // The field's map change and fade in go on under the scene, as the original draws its fades on
 // every frame: the screen never stays black for the whole scene.
 void runFieldFade(FieldFeature& scene, float seconds) {
-  if (scene.field().mapChangePending()) {
+  if (scene.field().transition().mapChangePending()) {
     scene.tick({}, seconds);
     scene.finishTick();
     return;
   }
-  scene.field().tickFadeIn(seconds);
+  scene.field().transition().fade().tick(seconds);
 }
 
 // tickEvoSequenceLoading state 0 (main/evl.c:41): the ready clip and the evolving bubble
@@ -136,10 +136,10 @@ void EvolutionScene::approach(float seconds) {
   FieldFeature& scene = *parts_.desc.scene;
   game::field::Field& field = scene.field();
   if (std::exchange(parts_.run.approachPending, false)) {
-    if (field.heldByScript()) {
+    if (field.stage().holds().heldByScript()) {
       // The script holds the two and moves them itself (its routines 2 and 10 evolve the partner):
       // the scene starts where the partner stands, once a warp the script queued has landed.
-      if (field.mapChangePending()) {
+      if (field.transition().mapChangePending()) {
         parts_.run.approachPending = true;
         runFieldFade(scene, seconds);
         return;
@@ -151,19 +151,19 @@ void EvolutionScene::approach(float seconds) {
     }
     // partner.c:746-756: sub state 0 stops the game time, closes the menus and holds the player,
     // who turns to the partner; the partner walks (clip 2) toward the player.
-    field.holdForCare(true, game::field::CareClock::Stops);
+    field.stage().holds().holdForCare(true, game::field::CareClock::Stops);
     parts_.run.heldField = true;
-    field.playerFacePartner();
-    field.walkPartnerUp();
+    field.actors().playerFacePartner();
+    field.actors().care().walkUp();
   }
   scene.tick({}, seconds);
   scene.finishTick();
-  if (field.partnerWalking()) {
+  if (field.actors().care().walking()) {
     return;
   }
   // partner.c:758-768: sub state 1, the partner turns to the player every frame until
   // getPartnerTamerCloseness > 0, then getEvoSequenceState.
-  field.faceEachOther();
+  field.actors().faceEachOther();
   core::logDebug("[port:evolution] partnerTickEvolving (partner.c:761): the partner is near the "
                  "player");
   glow();
@@ -176,7 +176,7 @@ void EvolutionScene::glow() {
   run.effectSeed = run.effectSeed == 0 ? FirstEffectSeed : run.effectSeed + 1;
   const FieldFeature& field = *desc.scene;
   parts_.effects.start(field.parts().overlays.sceneImages.partnerBody().boneCount(),
-                       field.field().partner().position, run.effectSeed);
+                       field.field().actors().partner().state().position, run.effectSeed);
   // getEvoSequenceState: the idle clip, the scene's sound bank in slot 8.
   desc.scene->parts().actors.partnerSceneClip.playPartnerClip(run.rules.clips.idle);
   desc.session->useSceneSounds(run.rules.soundBank);
@@ -315,7 +315,7 @@ void finishEvolution(EvolutionParts& parts) {
   }
   // partner.c:782-788: the player goes on (tamerSetState(0)), unless a script holds it.
   if (std::exchange(run.heldField, false)) {
-    desc.scene->field().holdForCare(false);
+    desc.scene->field().stage().holds().holdForCare(false);
   }
   run.approachPending = false;
   run.setPhase(EvolutionPhase::Idle);

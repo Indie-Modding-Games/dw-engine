@@ -332,6 +332,8 @@ dwe_add_app_core(game_core
         src/movie_drawer.cpp
         src/movie_rules.cpp
         src/movie_screen.cpp
+        src/movie/MovieClock.cpp
+        src/movie/MoviePicture.cpp
         src/hangul_input.cpp
         src/flow/options/NamingBox.cpp
         src/flow/options/NamingGrid.cpp
@@ -402,6 +404,8 @@ dwe_add_app_core(game_core
         src/screenshot.cpp
         src/session_start.cpp
         src/sign_dump.cpp
+        src/figures/FigureTexture.cpp
+        src/figures/LaneGaits.cpp
         src/medal_figure.cpp
         src/save_figure.cpp
         src/save_indicator.cpp
@@ -429,6 +433,7 @@ dwe_add_app_core(game_core
         src/battle/PlayBattleOrders.cpp
         src/SessionLifecycle.cpp
         src/SessionFeatures.cpp
+        src/routes/SessionRoutes.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
@@ -474,6 +479,12 @@ dwe_add_app_core(game_core
         src/tournament/bracket/TournamentScheduleScreen.cpp
         src/tournament/bracket/TournamentScheduleTexts.cpp
         src/field_care.cpp
+        src/care/field/CareBins.cpp
+        src/care/field/CareHud.cpp
+        src/care/field/CareNotices.cpp
+        src/care/field/CarePose.cpp
+        src/care/field/CareTarget.cpp
+        src/care/field/CareToasts.cpp
         src/inventory/field_items/FieldItemsScreen.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
@@ -486,6 +497,9 @@ dwe_add_app_core(game_core
         src/care/field/FieldToilet.cpp
         src/care/field/FieldPoop.cpp
         src/field_story_props.cpp
+        src/story/props/StoryCharacters.cpp
+        src/story/props/StoryMapProps.cpp
+        src/story/props/StoryMoodBubble.cpp
         src/boss_arrival_scene.cpp
         src/partner_walk_up.cpp
         src/partner_clip_fallbacks.cpp
@@ -510,6 +524,7 @@ dwe_add_app_core(game_core
         src/dev/viewers/UiDemoOptions.cpp
         src/dev/viewers/UiDemoState.cpp
         src/core/skins/UiAddonSetting.cpp
+        src/core/skins/UiAddonUse.cpp
         src/core/skins/UiSkinSetting.cpp
         src/core/settings/UserSettings.cpp
         src/core/settings/UserSettingsFields.cpp

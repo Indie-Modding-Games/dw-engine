@@ -30,13 +30,13 @@ void PartnerFollowLook::setPartnerMood(const game::partner::Conditions& conditio
                                        std::int32_t happiness) {
   state_.partnerConditions = conditions;
   state_.partnerHappiness = happiness;
-  core_.field->setPartnerMood(partnerMood());
+  core_.field->actors().partner().cues().setMood(partnerMood());
 }
 
 bool PartnerFollowLook::animateFollowingPartner(FieldActor& actor, double seconds, bool followed) {
   // The field's follow picks the clip and moves the partner by its root motion, frame by frame
   // (game::field::PartnerFollow); the drawing plays that clip from its start each time it starts.
-  const std::optional<game::field::PartnerClip> clip = core_.field->partnerFollowClip();
+  const std::optional<game::field::PartnerClip> clip = core_.field->actors().partner().followClip();
   if (!clip) {
     return false;
   }

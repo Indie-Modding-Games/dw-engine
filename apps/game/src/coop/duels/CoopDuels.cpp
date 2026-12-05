@@ -160,7 +160,7 @@ std::optional<coop::PlayerId> nearest(const CoopDuelState& s, const PlaySession&
                       .body = pose ? std::optional{pose->position} : std::nullopt,
                       .partner = views.coopDrawnPartnerAt(id)});
   }
-  return nearestDuelist(scene.field().player().position, others);
+  return nearestDuelist(scene.field().actors().host().state().position, others);
 }
 
 void openMenu(CoopDuelState& s, const PlaySession& play) {
@@ -254,7 +254,7 @@ void CoopDuels::tick(PlaySession& play, std::span<const CoopBridgePeer> links, R
   }
   s.world.assign(world.begin(), world.end());
   const game::field::Field& field = play.scene().field();
-  s.arena = field.mapChangePending() ? std::string{} : field.mapId();
+  s.arena = field.transition().mapChangePending() ? std::string{} : field.terrain().mapId();
   receive(s, links);
   // A challenge this player cannot take now is declined by its game, saying why.
   if (s.party->invited()) {

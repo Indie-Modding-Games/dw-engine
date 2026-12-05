@@ -156,7 +156,7 @@ void GymBoxes::publishRecord(const game::gym::CourseRun& run) {
   const GymStats gains = record.award ? record.award->gains : GymStats{};
   core::logInfo("gym: session {} on {}: {} frames, partner {} from its spot, {} covered, gains "
                 "{} {} {} {} {} {}",
-                run.course().id, desc_->scene->field().mapId(), record.frames, record.maxOffset,
+                run.course().id, desc_->scene->field().terrain().mapId(), record.frames, record.maxOffset,
                 record.path, gains[0], gains[1], gains[2], gains[3], gains[4], gains[5]);
 }
 

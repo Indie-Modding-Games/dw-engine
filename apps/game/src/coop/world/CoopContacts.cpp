@@ -7,7 +7,7 @@
 namespace dwe::app {
 
 std::vector<game::field::NpcContact> CoopContacts::free(const game::field::Field& field) const {
-  return coopContactsBesides(field.npcContacts(), fightersLeftBe_, field.npcs());
+  return coopContactsBesides(field.npcs().talk().contacts(), fightersLeftBe_, field.npcs());
 }
 
 void CoopContacts::run(const game::field::Field& field, session::StoryAdapter& story) const {

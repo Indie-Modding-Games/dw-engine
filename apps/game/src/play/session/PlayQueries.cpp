@@ -76,8 +76,8 @@ bool takesText(const PlayParts& parts) {
 bool walksByPointer(const PlayParts& parts) {
   const game::field::Field& field = parts.core.scene->field();
   const auto& story = parts.core.game.systems.story;
-  return parts.flags.fieldWalks && !parts.scenes.battleScreen.active() && field.playerFree() &&
-         !field.mapChangePending() &&
+  return parts.flags.fieldWalks && !parts.scenes.battleScreen.active() && field.actors().timing().playerFree() &&
+         !field.transition().mapChangePending() &&
          (story == nullptr || !parts.story.storyTextbox || !story->dialogue().view().open);
 }
 
@@ -155,7 +155,7 @@ bool heldScreenOpen(const PlayParts& parts) {
 }
 
 float fadeLevel(const PlayParts& parts) {
-  return std::max({parts.core.scene->field().fadeLevel(), parts.story.sleepScreen.fadeLevel(),
+  return std::max({parts.core.scene->field().transition().fadeLevel(), parts.story.sleepScreen.fadeLevel(),
                    parts.story.deathScene.fadeLevel(),
                    parts.scenes.storyScenes.tournament().fadeLevel()});
 }
@@ -200,7 +200,7 @@ std::string_view busyWith(const PlayParts& parts) {
     return "save_machine";
   }
   if (parts.scenes.feedScene.active() || parts.scenes.fieldToilet.active() ||
-      parts.scenes.fieldPoop.active() || field.heldForCare()) {
+      parts.scenes.fieldPoop.active() || field.stage().holds().heldForCare()) {
     return "care_scene";
   }
   if (parts.field.fieldItemsScreen.active()) {
@@ -209,26 +209,26 @@ std::string_view busyWith(const PlayParts& parts) {
   if (parts.field.awardScreen.active()) {
     return "award";
   }
-  if (field.mapChangePending() || field.fadeLevel() > 0.0F) {
+  if (field.transition().mapChangePending() || field.transition().fadeLevel() > 0.0F) {
     return "map_change";
   }
   const session::StoryAdapter* story = parts.core.game.systems.story;
-  if (field.heldByScript() || (story != nullptr && story->scriptRunning())) {
+  if (field.stage().holds().heldByScript() || (story != nullptr && story->scriptRunning())) {
     return "script";
   }
   return {};
 }
 
 bool fadeProtected(const PlayParts& parts) {
-  return parts.core.scene->field().fadeProtected() || playing::fadeLevel(parts) > 0.0F;
+  return parts.core.scene->field().transition().fadeProtected() || playing::fadeLevel(parts) > 0.0F;
 }
 
 std::string_view menuShutBy(const PlayParts& parts) {
   const game::field::Field& field = parts.core.scene->field();
   const auto& story = parts.core.game.systems.story;
   const std::string_view shutBy = playerMenuShutBy({
-      .playerWalks = field.playerFree(),
-      .scriptRuns = field.heldByScript() || (story != nullptr && story->scriptRunning()),
+      .playerWalks = field.actors().timing().playerFree(),
+      .scriptRuns = field.stage().holds().heldByScript() || (story != nullptr && story->scriptRunning()),
       .fadeProtected = playing::fadeProtected(parts),
       .dialogueShown =
           story != nullptr && parts.story.storyTextbox && story->dialogue().view().open,

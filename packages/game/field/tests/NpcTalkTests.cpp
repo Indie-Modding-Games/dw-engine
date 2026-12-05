@@ -23,23 +23,23 @@ TEST_CASE("an NPC off screen is out of the collision, as Etemon up in his tree")
   field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
   REQUIRE(spawnNpc(field, slot));
   const auto walkRight = [&] {
-    field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+    field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
     run(field, 1.0F);
-    field.setInput({});
-    const float reached = field.player().position.x;
-    placeAt(world, field.playerEntity(), 0.0F, 0.0F);
+    field.actors().host().setInput({});
+    const float reached = field.actors().host().state().position.x;
+    placeAt(world, field.actors().host().entity(), 0.0F, 0.0F);
     return reached;
   };
   SUBCASE("on screen it stops the player") {
     CHECK(walkRight() < 600.0F - 200.0F + 1.0F);
   }
   SUBCASE("off screen the player walks through its spot") {
-    field.npcs().setOnScreen(*field.npcs().entityOf(5), false);
+    field.npcs().scripts().setOnScreen(*field.npcs().roster().entityOf(5), false);
     CHECK(walkRight() > 800.0F);
     // It is still on the field, for the state trace.
-    CHECK(field.npcs().bodies().size() == 1);
+    CHECK(field.npcs().roster().bodies().size() == 1);
     // Back on screen it is solid again.
-    field.npcs().setOnScreen(*field.npcs().entityOf(5), true);
+    field.npcs().scripts().setOnScreen(*field.npcs().roster().entityOf(5), true);
     CHECK(walkRight() < 600.0F - 200.0F + 1.0F);
   }
 }
@@ -49,7 +49,7 @@ TEST_CASE_FIXTURE(PathNpcField,
   // dgha02's script id 7 has more path parts than waypoints: the original reads the table's slots
   // that loadMap cleared, so it waits 0 frames and walks to the map's origin.
   run(field, 3.0F);
-  CHECK(groundDistance(*field.npcs().positionOf(7), glm::vec3{0.0F}) < 900.0F);
+  CHECK(groundDistance(*field.npcs().roster().positionOf(7), glm::vec3{0.0F}) < 900.0F);
 }
 
 TEST_CASE("a confirm talks to an NPC the player's square reaches, 50 further the way it faces") {
@@ -62,17 +62,17 @@ TEST_CASE("a confirm talks to an NPC the player's square reaches, 50 further the
   const auto talks = [](float gap, float yaw, bool generous) {
     scene::World world;
     Field field{world, originalRules()};
-    field.setGenerousTalk(generous);
+    field.triggers().talk().setGenerous(generous);
     MapDocument map = roomMap("room");
     const std::size_t slot = addNpc(map, 0.0F, 0.0F, 7);
     // The player west of the NPC: both squares are 100 from their middles.
     field.enterMapAt(map, at(-(200.0F + gap), 0.0F, yaw));
     REQUIRE(spawnNpc(field, slot));
-    field.setInput({});
+    field.actors().host().setInput({});
     run(field, 0.5F);
-    field.setInput({.confirm = true});
+    field.actors().host().setInput({.confirm = true});
     field.tick(Tick);
-    return std::ranges::any_of(field.npcContacts(), [](const auto& contact) {
+    return std::ranges::any_of(field.npcs().talk().contacts(), [](const auto& contact) {
       return contact.scriptId == 7 && contact.cause == NpcContactCause::Confirm;
     });
   };
@@ -98,17 +98,17 @@ TEST_CASE("with the generous talk range a confirm reads the sign's cell in front
     fill(house, {.column = 52, .row = 45}, {.column = 52, .row = 55}, 80);
     scene::World world;
     Field field{world, originalRules()};
-    field.setGenerousTalk(generous);
+    field.triggers().talk().setGenerous(generous);
     field.enterMapAt(house, at(150.0F, 0.0F, Pi / 2.0F));
-    field.setInput({});
+    field.actors().host().setInput({});
     run(field, 0.5F);
-    field.setInput({.confirm = true});
+    field.actors().host().setInput({.confirm = true});
     field.tick(Tick);
-    const bool asked = std::ranges::contains(field.cellSections(), 80);
+    const bool asked = std::ranges::contains(field.triggers().events().cellSections(), 80);
     // The confirm cell is named apart, only on the press's tick: the story keeps it for its frame.
-    CHECK(field.confirmSection() == (asked ? std::optional<std::int32_t>{80} : std::nullopt));
+    CHECK(field.triggers().events().confirmSection() == (asked ? std::optional<std::int32_t>{80} : std::nullopt));
     field.tick(Tick);
-    CHECK_FALSE(field.confirmSection().has_value());
+    CHECK_FALSE(field.triggers().events().confirmSection().has_value());
     return asked;
   };
   CHECK_FALSE(reads(false));
@@ -135,18 +135,18 @@ TEST_CASE(
     const std::size_t slot = addNpc(map, 1439.0F, 0.0F, 7);
     scene::World world;
     Field field{world, originalRules()};
-    field.setGenerousTalk(generous);
+    field.triggers().talk().setGenerous(generous);
     field.enterMapAt(map, at(x, 0.0F, East));
     REQUIRE(field.npcs().spawn(
         {.slot = slot, .species = 1, .autotalk = false, .model = "npc", .radius = 400.0F}));
-    field.setInput({});
+    field.actors().host().setInput({});
     run(field, 0.5F);
-    field.setInput({.confirm = true});
+    field.actors().host().setInput({.confirm = true});
     field.tick(Tick);
     return Outcome{
-        .talk = std::ranges::any_of(field.npcContacts(),
+        .talk = std::ranges::any_of(field.npcs().talk().contacts(),
                                     [](const auto& contact) { return contact.scriptId == 7; }),
-        .cell = std::ranges::contains(field.cellSections(), 82)};
+        .cell = std::ranges::contains(field.triggers().events().cellSections(), 82)};
   };
   for (const bool generous : {false, true}) {
     CAPTURE(generous);
@@ -173,7 +173,7 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
   const MapDocument hall = roomMap("hall");
   scene::World world;
   Field field{world, originalRules()};
-  field.setExtraToilets(
+  field.terrain().toilets().set(
       {ExtraToilet{.map = "room", .position = {1000, -1000}, .facing = 0, .model = "props/booth"}});
   field.enterMapAt(room, at(-1000.0F, -1000.0F, 0.0F));
   const auto count = [](auto&& holds) {
@@ -186,40 +186,40 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
     return found;
   };
   const auto toiletCells = [&] {
-    return count([&field](CollisionCell cell) { return field.collision().trigger(cell) == 120; });
+    return count([&field](CollisionCell cell) { return field.terrain().collision().trigger(cell) == 120; });
   };
   const auto solidCells = [&] {
-    return count([&field](CollisionCell cell) { return field.collision().isBlocked(cell); });
+    return count([&field](CollisionCell cell) { return field.terrain().collision().isBlocked(cell); });
   };
   CHECK(toiletCells() == 0);
   CHECK(solidCells() == 1);
-  CHECK(field.extraToiletsHere().empty());
+  CHECK(field.terrain().toilets().here().empty());
 
-  field.setExtraToiletsOn(true);
+  field.terrain().toilets().setOn(true);
   CHECK(solidCells() == 4);
   CHECK(toiletCells() == 3);
-  CHECK(field.collision().trigger({.column = 60, .row = 61}) == 110);
-  const ExtraToilet* toilet = field.extraToiletAt({.column = 59, .row = 62});
+  CHECK(field.terrain().collision().trigger({.column = 60, .row = 61}) == 110);
+  const ExtraToilet* toilet = field.terrain().toilets().at({.column = 59, .row = 62});
   REQUIRE(toilet != nullptr);
   CHECK(toilet->position == glm::ivec2{1000, -1000});
-  CHECK(field.extraToiletAt({.column = 60, .row = 60}) == nullptr);
-  CHECK(field.extraToiletAt({.column = 60, .row = 61}) == nullptr);
-  REQUIRE(field.extraToiletsHere().size() == 1);
+  CHECK(field.terrain().toilets().at({.column = 60, .row = 60}) == nullptr);
+  CHECK(field.terrain().toilets().at({.column = 60, .row = 61}) == nullptr);
+  REQUIRE(field.terrain().toilets().here().size() == 1);
 
   // Another map has none; coming back gives them again.
   field.enterMapAt(hall, at(-1000.0F, -1000.0F, 0.0F));
   CHECK(toiletCells() == 0);
   CHECK(solidCells() == 0);
-  CHECK(field.extraToiletsHere().empty());
+  CHECK(field.terrain().toilets().here().empty());
   field.enterMapAt(room, at(-1000.0F, -1000.0F, 0.0F));
   CHECK(toiletCells() == 3);
   CHECK(solidCells() == 4);
 
-  field.setExtraToiletsOn(false);
+  field.terrain().toilets().setOn(false);
   CHECK(toiletCells() == 0);
   CHECK(solidCells() == 1);
-  CHECK(field.collision().trigger({.column = 60, .row = 61}) == 110);
-  CHECK(field.extraToiletsHere().empty());
+  CHECK(field.terrain().collision().trigger({.column = 60, .row = 61}) == 110);
+  CHECK(field.terrain().toilets().here().empty());
 }
 
 TEST_CASE_FIXTURE(PillarNpcField,
@@ -228,16 +228,16 @@ TEST_CASE_FIXTURE(PillarNpcField,
   // and 300 frames after (DuckStation, e1-cp28).
   const glm::vec3 home{1050.0F, 0.0F, 1050.0F};
   run(field, 0.5F);
-  CHECK(*field.npcs().positionOf(6) == home);
+  CHECK(*field.npcs().roster().positionOf(6) == home);
   // A talk holds it and lets it go (setMovementEnabled), with the release rule after the script.
-  field.holdForScript(true);
-  REQUIRE(field.npcs().hold(6, true));
+  field.stage().holds().holdForScript(true);
+  REQUIRE(field.npcs().scripts().hold(6, true));
   run(field, 0.5F);
-  field.holdForScript(false);
-  REQUIRE(field.npcs().hold(6, false));
+  field.stage().holds().holdForScript(false);
+  REQUIRE(field.npcs().scripts().hold(6, false));
   run(field, 5.0F);
-  CHECK(*field.npcs().positionOf(6) == home);
-  CHECK(field.separateActors("test") == 0);
+  CHECK(*field.npcs().roster().positionOf(6) == home);
+  CHECK(field.actors().spacing().separate("test") == 0);
 }
 
 TEST_CASE("an autotalk NPC walking into the co-op guest's body runs no section on the host") {
@@ -251,13 +251,13 @@ TEST_CASE("an autotalk NPC walking into the co-op guest's body runs no section o
     scene::World world;
     Field field{world, originalRules()};
     field.enterMapAt(map, guestInTheWay ? at(0.0F, -1500.0F) : at(0.0F, 0.0F));
-    REQUIRE(field.addPlayer(GuestPlayerId, guestInTheWay ? at(0.0F, 0.0F) : at(0.0F, -1500.0F)));
+    REQUIRE(field.actors().guests().add(GuestPlayerId, guestInTheWay ? at(0.0F, 0.0F) : at(0.0F, -1500.0F)));
     REQUIRE(field.npcs().spawn(
         {.slot = slot, .species = 1, .autotalk = true, .model = "npc", .radius = 100.0F}));
     bool touched = false;
     for (int tick = 0; tick < 240 && !touched; ++tick) {
       field.tick(Tick);
-      touched = std::ranges::any_of(field.npcContacts(),
+      touched = std::ranges::any_of(field.npcs().talk().contacts(),
                                     [](const auto& contact) { return contact.scriptId == 7; });
     }
     return touched;

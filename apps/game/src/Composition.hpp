@@ -14,10 +14,6 @@
 #include "battle/BattleBagPort.hpp"
 #include "commands/SharedCommands.hpp"
 
-namespace dwe::session {
-class SessionSystem;
-} // namespace dwe::session
-
 namespace dwe::ui {
 class Ui;
 } // namespace dwe::ui
@@ -71,12 +67,9 @@ public:
   [[nodiscard]] GameplayRoutes& gameplay() { return *gameplay_; }
   // The battles' side of the bag_use route; the null object until the battles bind theirs.
   [[nodiscard]] const modules::OptionalPort<BattleBagPort>& battleBag() const { return battleBag_; }
-  // The features' lifecycle for the session's systems (SessionLifecycle).
-  [[nodiscard]] std::unique_ptr<session::SessionSystem> sessionLifecycle();
 
 private:
   explicit Composition(const CompositionDeps& deps);
-  void addLinkFeatures();
 
   CompositionModules modules_;
   routing::CommandRouter router_;

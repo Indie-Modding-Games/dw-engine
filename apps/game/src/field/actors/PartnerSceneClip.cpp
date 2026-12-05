@@ -32,7 +32,7 @@ void PartnerSceneClip::playPartnerClip(std::optional<std::uint32_t> clipId, bool
   // scene's clip that does not move it stops the one before.
   const bool wasMoving = std::exchange(state_.partnerClipMoves, moves && clipId.has_value());
   if (state_.partnerClipMoves || wasMoving) {
-    core_.field->moveByClip(cast_.partnerActor->entity,
+    core_.field->stage().script().moveByClip(cast_.partnerActor->entity,
                             state_.partnerClipMoves ? clipId : std::nullopt);
   }
   // Back from the scene it stands again with a new wait.
@@ -66,7 +66,7 @@ double PartnerSceneClip::partnerClipFramesLeft() const {
 
 void PartnerSceneClip::playPartnerClipOnce(std::uint32_t clipId) {
   playPartnerClip(clipId);
-  state_.partnerClipOnceAt = core_.field->partner().position;
+  state_.partnerClipOnceAt = core_.field->actors().partner().state().position;
 }
 
 std::optional<game::field::PlayedClip> PartnerSceneClip::partnerSceneClip() const {
@@ -98,7 +98,7 @@ void PartnerSceneClip::releasePartnerClipOnce() {
   if (!state_.partnerClipOnceAt) {
     return;
   }
-  if (partnerClipFinished() || core_.field->partner().position != *state_.partnerClipOnceAt) {
+  if (partnerClipFinished() || core_.field->actors().partner().state().position != *state_.partnerClipOnceAt) {
     playPartnerClip(std::nullopt);
   }
 }

@@ -12,17 +12,12 @@ namespace dwe::app {
 class FieldFeature;
 
 // The story's stage on the field: the characters and the camera its scripted moves drive
-// (game::story::ScriptMotion), and the hold a script keeps on the player (script_interp.c:
-// scriptPauseGame, tickScript). The player and the partner are on every map; the map's NPCs are
+// (game::story::ScriptMotion). The player and the partner are on every map; the map's NPCs are
 // the field's (game::field::FieldNpcs), by script id.
-class StoryStage final : public game::story::ScriptActorsPort,
-                         public game::story::FieldControlPort {
+class StoryStage final : public game::story::ScriptActorsPort {
 public:
   // The scene must outlive the stage.
   explicit StoryStage(FieldFeature& scene) : scene_{&scene} {}
-
-  void freeze() override;
-  void release() override;
 
   [[nodiscard]] std::optional<std::int64_t> slotOf(std::int64_t character) const override;
   [[nodiscard]] glm::vec3 position(std::int64_t character) const override;
@@ -43,11 +38,6 @@ public:
   void placeMapSprite(std::int64_t object, glm::ivec2 position) override;
 
 private:
-  // The entity of a character on the map.
-  [[nodiscard]] std::optional<scene::Entity> entityOf(std::int64_t character) const;
-  // An NPC's place in the world (the player and the partner have theirs in the field).
-  [[nodiscard]] std::optional<scene::Transform> npcTransform(std::int64_t character) const;
-
   FieldFeature* scene_;
 };
 

@@ -95,20 +95,20 @@ core::Result<void> MapPreview::show(std::size_t mapIndex, std::optional<glm::vec
   }
   const auto set = std::chrono::steady_clock::now();
   if (focus) {
-    focus_ = {focus->x, 0.0F, focus->y};
+    marker_.focus = {focus->x, 0.0F, focus->y};
   } else if (const assets::MapWarp* entrance = scene->document.warp(0)) {
-    focus_ = clampToGround(assets::warpSpawn(*entrance).position);
+    marker_.focus = clampToGround(assets::warpSpawn(*entrance).position);
   } else {
-    focus_ = glm::vec3{0.0F};
+    marker_.focus = glm::vec3{0.0F};
   }
-  target_.reset();
+  marker_.target.reset();
   const assets::MapImages& images = scene->images;
   using Milliseconds = std::chrono::duration<double, std::milli>;
   core::logInfo(
       "map preview: {} ({}x{} background, {} variants, {} sprite textures, {} depth-layer instances), "
       "focus ({}, {}); loaded in {:.2f} ms, setMap {:.2f} ms",
       mapId, images.background.width, images.background.height, images.backgroundPalettes.size(),
-      images.sprites.textures.size(), map_->layers().instanceCount(), focus_.x, focus_.z,
+      images.sprites.textures.size(), map_->layers().instanceCount(), marker_.focus.x, marker_.focus.z,
       Milliseconds{loaded - start}.count(), Milliseconds{set - loaded}.count());
   mapIndex_ = mapIndex;
   scene_ = std::move(*scene);
@@ -116,21 +116,12 @@ core::Result<void> MapPreview::show(std::size_t mapIndex, std::optional<glm::vec
   return {};
 }
 
-void MapPreview::showNextMap() {
-  const std::size_t next = (mapIndex_ + 1) % desc_.mapIds.size();
-  if (auto shown = show(next, std::nullopt); !shown) {
-    core::logError("map preview: {}", shown.error().message);
-    return;
-  }
-  framesToLog_ = FramesLoggedAfterSwitch;
-}
-
 void MapPreview::handle(const platform::Event& event) {
   if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
-    cursor_ = {moved->x, moved->y};
+    marker_.cursor = {moved->x, moved->y};
   } else if (const auto* button = std::get_if<platform::MouseButtonChanged>(&event)) {
     if (button->down && button->button == platform::MouseButton::Left && map_->hasMap()) {
-      target_ = map_->camera().pickGround(cursor_);
+      marker_.target = map_->camera().pickGround(marker_.cursor);
     }
   }
 }
@@ -142,26 +133,30 @@ void MapPreview::tick(const input::InputState& input, double seconds) {
     }
   }
   if (input.wasPressed("debug_next_map")) {
-    showNextMap();
+    if (auto shown = show((mapIndex_ + 1) % desc_.mapIds.size(), std::nullopt); shown) {
+      framesToLog_ = FramesLoggedAfterSwitch;
+    } else {
+      core::logError("map preview: {}", shown.error().message);
+    }
   }
   const auto step = static_cast<float>(seconds) * MarkerSpeed;
   const input::Vector2 stick = input.vector("move_left", "move_right", "move_up", "move_down");
   if (stick.x != 0.0F || stick.y != 0.0F) {
-    target_.reset();
+    marker_.target.reset();
     // Up on the stick walks away from the camera, along the ground.
     const render::MapCameraDesc& camera = scene_.camera;
     const glm::vec3 view = camera.target - camera.eye;
     const glm::vec3 forward = glm::normalize(glm::vec3{view.x, 0.0F, view.z});
     const glm::vec3 right = glm::cross(forward, glm::vec3{0.0F, 1.0F, 0.0F});
-    focus_ = clampToGround(focus_ + ((right * stick.x) - (forward * stick.y)) * step);
-  } else if (target_) {
-    const glm::vec3 toTarget = *target_ - focus_;
+    marker_.focus = clampToGround(marker_.focus + ((right * stick.x) - (forward * stick.y)) * step);
+  } else if (marker_.target) {
+    const glm::vec3 toTarget = *marker_.target - marker_.focus;
     const float distance = glm::length(toTarget);
-    focus_ = distance <= std::max(step, ArrivalDistance) ? *target_
-                                                         : focus_ + (toTarget / distance * step);
-    focus_ = clampToGround(focus_);
-    if (focus_ == *target_) {
-      target_.reset();
+    marker_.focus = distance <= std::max(step, ArrivalDistance) ? *marker_.target
+                                                         : marker_.focus + (toTarget / distance * step);
+    marker_.focus = clampToGround(marker_.focus);
+    if (marker_.focus == *marker_.target) {
+      marker_.target.reset();
     }
   }
 }
@@ -172,8 +167,8 @@ void MapPreview::update(double frameSeconds) {
                   FramesLoggedAfterSwitch - framesToLog_, frameSeconds * 1000.0);
     --framesToLog_;
   }
-  map_->update(frameSeconds, frameSeconds, focus_);
-  const std::array markers{render::MapMarker{.feet = focus_}};
+  map_->update(frameSeconds, frameSeconds, marker_.focus);
+  const std::array markers{render::MapMarker{.feet = marker_.focus}};
   map_->setMarkers(markers);
 }
 

@@ -379,7 +379,7 @@ back, the relay only in free roam, a lost lead, refusal of an ask, guests that l
   sends `TravelAsk` and the host, after checking the same rules against its own records (the asker reports a free
   field, no move of its is pending), puts it there with a correction (`CoopHostWorld::travel`). A refusal shows
   `online.coop.go_to_closed`. Either way the arriving game stands beside that player, not on it: the nearest free spot
-  a player's width and a step away, its sides first, with no wall between, facing it (`Field::spotBeside`), and the
+  a player's width and a step away, its sides first, with no wall between, facing it (`ActorSpacing::spotBeside`), and the
   partner after it. A guest knows a correction is that one because it lands on the map it asked for
   (`CoopGuestWorld::askedToGo`); the host takes its states from there as from any arrival.
 - **Moves to another map.** A seat or a «Go to» sets the guest's whereabouts to the new map at once and keeps them

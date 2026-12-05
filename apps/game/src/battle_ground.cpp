@@ -58,7 +58,7 @@ bool FieldBattleGround::blocksStep(game::battle::Point from, game::battle::Point
   // A stage of its own (a tournament arena) brings its ground.
   const std::optional<assets::MapCollision>& staged = scene_->parts().queries.stage().ground;
   return game::field::stepCollides(
-      staged ? *staged : scene_->field().collision(),
+      staged ? *staged : scene_->field().terrain().collision(),
       {static_cast<float>(from.x), 0.0F, static_cast<float>(from.z)},
       {static_cast<float>(to.x - from.x), static_cast<float>(to.z - from.z)},
       static_cast<float>(radius));

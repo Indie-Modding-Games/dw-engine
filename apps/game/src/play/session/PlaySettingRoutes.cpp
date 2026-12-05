@@ -68,10 +68,10 @@ void PlaySettingRoutes::freeExploration(const ui::UiValue& value) {
 void PlaySettingRoutes::smoothMotion(const ui::UiValue& value) {
   game::field::Field& field = parts_.core.scene->field();
   if (const bool* smooth = std::get_if<bool>(&value)) {
-    field.setSmoothMotion(*smooth);
+    field.actors().timing().setSmoothMotion(*smooth);
     keep(&GraphicsSettings::smoothMotion, *smooth);
   }
-  parts_.core.context.ui->setSetting(SmoothMotionSetting, field.smoothMotion());
+  parts_.core.context.ui->setSetting(SmoothMotionSetting, field.actors().timing().smoothMotion());
 }
 
 void PlaySettingRoutes::minimapEnemies(const ui::UiValue& value) {

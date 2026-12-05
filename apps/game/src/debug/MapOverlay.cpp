@@ -28,7 +28,7 @@ void MapOverlay::draw(const PlaySession* play, bool showingMovie, debug::DebugUi
   if (shown_ && !showingMovie && play != nullptr && play->scene().parts().view.camera.camera()) {
     const FieldFeature& scene = play->scene();
     buildMapOverlay(
-        scene.queries().map(), scene.field().collision(), scene.field().rules().triggers,
+        scene.queries().map(), scene.field().terrain().collision(), scene.field().rules().triggers,
         [&scene](glm::vec3 world) {
           return scene.parts().view.camera.worldToWindowFraction(world);
         },

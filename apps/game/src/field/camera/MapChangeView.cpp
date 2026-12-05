@@ -16,7 +16,7 @@ constexpr double FadeEpsilon = 1e-4;
 
 void MapChangeView::show(const FieldFeature& scene, float fade) {
   showFade(fade);
-  const auto named = scene.field().mapNameShown();
+  const auto named = scene.field().transition().mapNameShown();
   showTitleKey(named ? scene.queries().nameKeyOf(*named) : std::string{});
 }
 

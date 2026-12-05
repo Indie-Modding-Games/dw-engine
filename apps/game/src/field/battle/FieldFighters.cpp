@@ -104,13 +104,13 @@ void FieldFighters::releaseFighters(bool fixedFight) {
   // its record's spot, where the map loaded it (an engine improvement,
   // apps/docs/modules/game/battle.md). A fixed fight's enemies stay for the scene that follows.
   const auto standOnFreeGround = [this, fixedFight](std::size_t slot, scene::Entity entity) {
-    const assets::MapNpc* record = core_.field->npcs().record(slot);
+    const assets::MapNpc* record = core_.field->npcs().roster().record(slot);
     if (record == nullptr || !record->digimon || !speciesModelsState_.speciesRadius) {
       return;
     }
     auto& transform = core_.world.registry().get<scene::Transform>(entity);
     const auto spot = game::field::releasedNpcSpot(
-        core_.field->collision(), {.at = transform.position,
+        core_.field->terrain().collision(), {.at = transform.position,
                                    .home = assets::toWorldPosition(record->position),
                                    .radius = speciesModelsState_.speciesRadius(*record->digimon),
                                    .keptForScene = fixedFight});
@@ -129,9 +129,9 @@ void FieldFighters::releaseFighters(bool fixedFight) {
     }
     // The battle moved it: an NPC's path starts over from where it stands (the engine's, as a
     // hold does), so it does not head back to a waypoint target it had before the fight.
-    if (const auto slot = core_.field->npcs().slotOf(actor.entity)) {
+    if (const auto slot = core_.field->npcs().roster().slotOf(actor.entity)) {
       standOnFreeGround(*slot, actor.entity);
-      static_cast<void>(core_.field->npcs().restartPathAt(*slot));
+      static_cast<void>(core_.field->npcs().scripts().restartPathAt(*slot));
     }
   };
   release(*cast_.partnerActor);
@@ -154,7 +154,7 @@ void FieldFighters::releaseFighters(bool fixedFight) {
   core_.frame.fighterSecondsDue = 0.0;
   // The player is no obstacle in battle (as in the original), so the partner may end the fight on
   // the player: the release rule sets whoever stands in someone apart.
-  core_.field->releaseHandoff("battle");
+  core_.field->actors().spacing().releaseHandoff("battle");
   core::logDebug("[port:battle] BTL_battleMain (battle_main.c:778): the field takes the fighters "
                  "back where they stand");
 }
@@ -180,7 +180,7 @@ std::vector<HeldFigure> FieldFighters::heldFigures() const {
     if (!actor->fighter) {
       continue;
     }
-    if (const auto slot = core_.field->npcs().slotOf(actor->entity)) {
+    if (const auto slot = core_.field->npcs().roster().slotOf(actor->entity)) {
       held.push_back({.npc = static_cast<std::int32_t>(*slot), .figure = *actor->fighter});
     }
   }
@@ -188,7 +188,7 @@ std::vector<HeldFigure> FieldFighters::heldFigures() const {
 }
 
 void FieldFighters::settleActors(double seconds) {
-  core_.field->settle();
+  core_.field->actors().timing().settle();
   core_.frame.tickSeconds = seconds;
   const auto glide = [seconds](FieldActor& actor) {
     if (actor.fighter) {

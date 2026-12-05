@@ -40,6 +40,70 @@ const char* phaseName(std::uint8_t phase) {
   return phase < Names.size() ? Names.at(phase) : "?";
 }
 
+// Plays a track of the board's font; false without the session's music.
+bool playMusic(session::GameSession* session, const game::tournament::BracketRules& rules,
+               std::int32_t track) {
+  session::SessionMusic* music = session != nullptr ? session->music() : nullptr;
+  if (music == nullptr) {
+    return false;
+  }
+  // stopBGM(), playMusic(0x1d, track).
+  music->playSong({.font = rules.musicFont, .track = track});
+  return true;
+}
+
+void stopMusic(session::GameSession* session) {
+  session::SessionMusic* music = session != nullptr ? session->music() : nullptr;
+  if (music != nullptr) {
+    music->stopSong();
+  }
+}
+
+// The sounds the board asked for this frame.
+void playBoardSounds(session::GameSession* session, game::tournament::BracketAnimation& animation) {
+  game::story::SoundPort* port = session != nullptr ? session->sound() : nullptr;
+  for (const std::int32_t sound : animation.takeSounds()) {
+    if (port != nullptr) {
+      port->playSound(BoardSoundSlot, sound);
+    }
+  }
+}
+
+std::string pageSource(const game::tournament::BracketRules& rules, std::int32_t page,
+                       std::int32_t palette) {
+  const std::size_t index = std::clamp<std::size_t>(static_cast<std::size_t>(std::max(page, 0)), 0,
+                                                    rules.pages.size() - 1);
+  return std::format("/{}?palette={}", rules.pages.at(index), palette);
+}
+
+std::string speciesName(const TournamentBracketScreenDesc& desc, std::int32_t number) {
+  if (desc.tournament == nullptr) {
+    return {};
+  }
+  const std::string id = desc.tournament->speciesId(number);
+  if (id.empty()) {
+    return {};
+  }
+  const screens::NameKeys names{desc.species, nullptr, nullptr};
+  return localization::tr(names.species(id));
+}
+
+// The board's label: none on the intro, else the round, the final or the champion.
+std::string label(bool intro, game::tournament::BracketShow show, std::size_t round) {
+  if (intro) {
+    return {};
+  }
+  if (show == game::tournament::BracketShow::Champion) {
+    return localization::tr(ChampionKey);
+  }
+  if (round >= FinalRound) {
+    return localization::tr(FinalKey);
+  }
+  const std::array<localization::TextArgument, 1> arguments{
+      {{.name = "round", .value = std::to_string(round + 1)}}};
+  return localization::tr(RoundKey, arguments);
+}
+
 } // namespace
 
 bool TournamentBracketScreen::open() {
@@ -56,25 +120,24 @@ bool TournamentBracketScreen::open() {
     return false;
   }
   rules_ = *tournament->bracketRules();
-  card_ = tournament->cardImage();
-  grade_ = tournament->grade(tournament->cup());
-  species_ = bracket->entrants;
-  round_ = 0;
-  show_ = game::tournament::BracketShow::Match;
+  cup_ = {.card = tournament->cardImage(),
+          .grade = tournament->grade(tournament->cup()),
+          .species = bracket->entrants};
+  showing_ = {};
   musicPlayed_ = false;
   animation_.emplace(*layout, *bracket);
   // STD_tournamentMain: loadMapSounds(0x10), then STD_addBracketIntro.
   if (desc_.session != nullptr) {
     desc_.session->useSceneSounds(rules_->soundBank);
   }
-  playMusic(rules_->introTrack);
+  musicPlayed_ = playMusic(desc_.session, *rules_, rules_->introTrack) || musicPlayed_;
   animation_->startIntro();
   phase_ = Phase::Intro;
   seconds_ = 0.0;
   screens::publish(*desc_.ui, settings(), Revision);
   desc_.ui->show(TournamentBracketDocument);
   core::logInfo("[port:tournament] STD_addBracketIntro (std_main.c:3672): cup {} card '{}'",
-                tournament->cup(), card_);
+                tournament->cup(), cup_.card);
   return true;
 }
 
@@ -82,14 +145,16 @@ void TournamentBracketScreen::show(game::tournament::BracketShow show) {
   if (!animation_) {
     return;
   }
-  show_ = show;
-  round_ = desc_.tournament != nullptr ? desc_.tournament->round() : 0;
+  showing_ = {.show = show,
+              .round = desc_.tournament != nullptr ? desc_.tournament->round() : 0};
   // A match gave slot 8 to the battle: loadMapSounds(0x10) again.
   if (desc_.session != nullptr) {
     desc_.session->useSceneSounds(rules_->soundBank);
   }
-  playMusic(show == game::tournament::BracketShow::Champion ? rules_->championTrack
-                                                            : rules_->matchTrack);
+  const std::int32_t track = show == game::tournament::BracketShow::Champion
+                                 ? rules_->championTrack
+                                 : rules_->matchTrack;
+  musicPlayed_ = playMusic(desc_.session, *rules_, track) || musicPlayed_;
   animation_->show(show);
   phase_ = Phase::Board;
   tailFrames_ = 0;
@@ -119,7 +184,7 @@ void TournamentBracketScreen::close() {
   // plays, and the map's comes back.
   desc_.session->useSceneSounds(std::nullopt);
   session::SessionMusic* music = desc_.session->music();
-  if (music != nullptr && musicPlayed_ && show_ == game::tournament::BracketShow::Champion) {
+  if (music != nullptr && musicPlayed_ && showing_.show == game::tournament::BracketShow::Champion) {
     music->replayActive();
   }
 }
@@ -147,7 +212,7 @@ void TournamentBracketScreen::frame() {
     return;
   case Phase::Intro:
     animation_->tick();
-    sounds();
+    playBoardSounds(desc_.session, *animation_);
     // STD_tickFrames(0x78), STD_removeBracketIntro.
     if (animation_->introDone()) {
       hide();
@@ -155,18 +220,18 @@ void TournamentBracketScreen::frame() {
     return;
   case Phase::Board:
     animation_->tick();
-    sounds();
+    playBoardSounds(desc_.session, *animation_);
     if (!animation_->finished()) {
       return;
     }
-    if (show_ == game::tournament::BracketShow::Champion) {
+    if (showing_.show == game::tournament::BracketShow::Champion) {
       // fadeToBlack(10) and 11 frames before STD_removeBracket(2).
       phase_ = Phase::Tail;
       tailFrames_ = 0;
       return;
     }
     // STD_removeBracket(1): the music stops for the match.
-    stopMusic();
+    stopMusic(desc_.session);
     hide();
     return;
   case Phase::Tail:
@@ -181,65 +246,6 @@ void TournamentBracketScreen::hide() {
   phase_ = Phase::Hidden;
   screens::publish(*desc_.ui, settings(), Revision);
   desc_.ui->hide(TournamentBracketDocument);
-}
-
-void TournamentBracketScreen::playMusic(std::int32_t track) {
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->music() : nullptr;
-  if (music == nullptr) {
-    return;
-  }
-  // stopBGM(), playMusic(0x1d, track).
-  music->playSong({.font = rules_->musicFont, .track = track});
-  musicPlayed_ = true;
-}
-
-void TournamentBracketScreen::stopMusic() const {
-  session::SessionMusic* music = desc_.session != nullptr ? desc_.session->music() : nullptr;
-  if (music != nullptr) {
-    music->stopSong();
-  }
-}
-
-void TournamentBracketScreen::sounds() {
-  game::story::SoundPort* port = desc_.session != nullptr ? desc_.session->sound() : nullptr;
-  for (const std::int32_t sound : animation_->takeSounds()) {
-    if (port != nullptr) {
-      port->playSound(BoardSoundSlot, sound);
-    }
-  }
-}
-
-std::string TournamentBracketScreen::pageSource(std::int32_t page, std::int32_t palette) const {
-  const std::size_t index = std::clamp<std::size_t>(static_cast<std::size_t>(std::max(page, 0)), 0,
-                                                    rules_->pages.size() - 1);
-  return std::format("/{}?palette={}", rules_->pages.at(index), palette);
-}
-
-std::string TournamentBracketScreen::speciesName(std::int32_t number) const {
-  if (desc_.tournament == nullptr) {
-    return {};
-  }
-  const std::string id = desc_.tournament->speciesId(number);
-  if (id.empty()) {
-    return {};
-  }
-  const screens::NameKeys names{desc_.species, nullptr, nullptr};
-  return localization::tr(names.species(id));
-}
-
-std::string TournamentBracketScreen::label() const {
-  if (phase_ == Phase::Intro) {
-    return {};
-  }
-  if (show_ == game::tournament::BracketShow::Champion) {
-    return localization::tr(ChampionKey);
-  }
-  if (round_ >= FinalRound) {
-    return localization::tr(FinalKey);
-  }
-  const std::array<localization::TextArgument, 1> arguments{
-      {{.name = "round", .value = std::to_string(round_ + 1)}}};
-  return localization::tr(RoundKey, arguments);
 }
 
 screens::ScreenSettings TournamentBracketScreen::settings() const {
@@ -264,11 +270,11 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
   out.push_back({.name = setting("blackout"), .value = blackout});
   out.push_back({.name = setting("board"), .value = std::format("/{}", rules_->board)});
   out.push_back({.name = setting("card_src"),
-                 .value = card_.empty() ? std::string{} : std::format("/{}", card_)});
-  out.push_back({.name = setting("label"), .value = label()});
-  const std::array<localization::TextArgument, 1> cup{{{.name = "grade", .value = grade_}}};
+                 .value = cup_.card.empty() ? std::string{} : std::format("/{}", cup_.card)});
+  out.push_back({.name = setting("label"), .value = label(phase_ == Phase::Intro, showing_.show, showing_.round)});
+  const std::array<localization::TextArgument, 1> cup{{{.name = "grade", .value = cup_.grade}}};
   out.push_back({.name = setting("cup"),
-                 .value = grade_.empty() ? std::string{} : localization::tr(CupKey, cup)});
+                 .value = cup_.grade.empty() ? std::string{} : localization::tr(CupKey, cup)});
   for (std::size_t slot = 0; slot < view.slots.size(); ++slot) {
     const auto& shown = view.slots.at(slot);
     const game::tournament::BracketCell cell =
@@ -276,10 +282,10 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
     const std::string base = std::format("slot.{}.", slot);
     out.push_back({.name = setting(base + "x"), .value = number(shown.x)});
     out.push_back({.name = setting(base + "y"), .value = number(shown.y)});
-    out.push_back({.name = setting(base + "src"), .value = pageSource(cell.page, cell.palette)});
+    out.push_back({.name = setting(base + "src"), .value = pageSource(*rules_, cell.page, cell.palette)});
     out.push_back({.name = setting(base + "rect"), .value = rectOf(cell)});
     out.push_back({.name = setting(base + "flip"), .value = shown.flipped});
-    out.push_back({.name = setting(base + "name"), .value = speciesName(species_.at(slot))});
+    out.push_back({.name = setting(base + "name"), .value = speciesName(desc_, cup_.species.at(slot))});
   }
   out.push_back({.name = setting("shots"), .value = number(view.shots.size())});
   for (std::size_t shot = 0; shot < view.shots.size(); ++shot) {
@@ -289,14 +295,14 @@ screens::ScreenSettings TournamentBracketScreen::settings() const {
     const std::string base = std::format("shot.{}.", shot);
     out.push_back({.name = setting(base + "x"), .value = number(shown.x)});
     out.push_back({.name = setting(base + "y"), .value = number(shown.y)});
-    out.push_back({.name = setting(base + "src"), .value = pageSource(cell.page, cell.palette)});
+    out.push_back({.name = setting(base + "src"), .value = pageSource(*rules_, cell.page, cell.palette)});
     out.push_back({.name = setting(base + "rect"), .value = rectOf(cell)});
     out.push_back({.name = setting(base + "flip"), .value = shown.flipped});
     out.push_back({.name = setting(base + "doubled"), .value = shown.doubled});
   }
   out.push_back({.name = setting("flashes"), .value = number(view.flashes.size())});
   out.push_back({.name = setting("flash_src"),
-                 .value = pageSource(rules_->flash.page, rules_->flash.palette)});
+                 .value = pageSource(*rules_, rules_->flash.page, rules_->flash.palette)});
   out.push_back({.name = setting("flash_rect"), .value = rectOf(rules_->flash)});
   for (std::size_t flash = 0; flash < view.flashes.size(); ++flash) {
     const auto& slot = view.slots.at(view.flashes[flash]);

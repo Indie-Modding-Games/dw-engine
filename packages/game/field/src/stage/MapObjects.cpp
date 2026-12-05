@@ -1,0 +1,47 @@
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <CoreMessage.hpp>
+#include <MapDocument.hpp>
+#include <MapObjects.hpp>
+
+#include <cstddef>
+#include <optional>
+
+#include "script_messages.hpp"
+
+namespace dwe::game::field {
+
+void MapObjects::place(const assets::MapDoorSet* doors) {
+  objects_.clear();
+  if (doors == nullptr) {
+    return;
+  }
+  for (const assets::MapDoor& door : doors->doors) {
+    if (!door.modelId) {
+      objects_.emplace_back(std::nullopt);
+      continue;
+    }
+    objects_.emplace_back(MapObject3D{
+        .model = *door.modelId,
+        .position = core::fromOriginalAxes(glm::vec3{door.position}),
+        .yaw = assets::yawFromOriginal(door.rotation),
+    });
+  }
+  core::logDebug(
+      "{}", core::formatMessage(script_messages::MapObjects, doors->index, objects_.size()));
+}
+
+bool MapObjects::turnByScript(std::int64_t slot, std::int64_t direction) {
+  const auto* object = slot >= 0 && static_cast<std::size_t>(slot) < objects_.size()
+                           ? &objects_.at(static_cast<std::size_t>(slot))
+                           : nullptr;
+  if (object == nullptr || !object->has_value()) {
+    core::logDebug("{}", core::formatMessage(script_messages::NoMapObject, slot));
+    return true;
+  }
+  core::logDebug(
+      "{}", core::formatMessage(script_messages::TurnNotPorted, slot, (*object)->model, direction));
+  return true;
+}
+
+} // namespace dwe::game::field

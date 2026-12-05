@@ -77,7 +77,7 @@ struct Game {
 
   Game() {
     items.enterMap(mapId);
-    REQUIRE(items.spawnChest({.item = itemTable().handleOf(itemTable().entries().front()),
+    REQUIRE(items.chests().spawn({.item = itemTable().handleOf(itemTable().entries().front()),
                               .position = {-1235.0F, 0.0F, -1587.0F},
                               .rotation = 3072,
                               .trigger = ChestTrigger,
@@ -99,11 +99,11 @@ struct Game {
 
   // The player takes the chest as FieldItemsAdapter::takeChest does: not once it shows taken.
   bool takeChest() {
-    if (items.chests()[0]->taken) {
+    if (items.chests().slots()[0]->taken) {
       return false;
     }
     REQUIRE(story.setTrigger(ChestTrigger, true));
-    items.markTaken(0);
+    items.chests().markTaken(0);
     return true;
   }
   // The item notice confirms a take of the chest or of a ground slot (FieldItemsScreen).
@@ -113,7 +113,7 @@ struct Game {
   [[nodiscard]] FieldItemClaim::State claimed() const { return claim.state; }
   // Whether an item lies in a ground slot.
   [[nodiscard]] bool lying(std::size_t slot) const {
-    const auto ground = items.ground();
+    const auto ground = items.ground().slots();
     return slot < ground.size() && ground[slot].has_value();
   }
   [[nodiscard]] bool trigger(std::int32_t number) const {

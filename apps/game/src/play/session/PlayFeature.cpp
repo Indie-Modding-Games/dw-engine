@@ -280,12 +280,12 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
     return std::unexpected{scene.error()};
   }
   // The NPCs a battle took off before the save stay off, as if the game had never left the map.
-  if (savedPlace && !savedPlace->goneNpcs.empty() && (*scene)->field().mapId() == savedPlace->map) {
-    (*scene)->field().npcs().keepOffUntilReload(savedPlace->goneNpcs);
+  if (savedPlace && !savedPlace->goneNpcs.empty() && (*scene)->field().terrain().mapId() == savedPlace->map) {
+    (*scene)->field().npcs().absences().keepOffUntilReload(savedPlace->goneNpcs);
   }
   // dwe saves anywhere: a wild enemy the map spawns where the player was saved moves him aside.
   if (savedPlace) {
-    (*scene)->field().yieldPlayerToNpcsOnLoad();
+    (*scene)->field().actors().spacing().yieldOnLoad();
   }
   (*scene)->parts().look.timeOfDayLight.shareClock(start.coop());
   const bool cleared = start.load.has_value() && session.gameCleared();

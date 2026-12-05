@@ -39,8 +39,8 @@ std::optional<CoopGuestMove> arrive(CoopGuestPlacement& placement, const game::f
   placement.pendingBeside = false;
   placement.asked = false;
   placement.zoneLead.reset();
-  if (!move.beside && field.mapId() == move.map &&
-      glm::distance(field.player().position, move.at.position) > 1.0F) {
+  if (!move.beside && field.terrain().mapId() == move.map &&
+      glm::distance(field.actors().host().state().position, move.at.position) > 1.0F) {
     return move;
   }
   return std::nullopt;
@@ -90,24 +90,24 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
   }
   const coop::PlayerCorrection& correction = *placement.pending;
   Move move = moveOf(correction, placement.pendingBeside);
-  if (field.mapChangePending() || moving) {
+  if (field.transition().mapChangePending() || moving) {
     // On its way (the host's move, or one of the guest's own story): wait for the arrival.
     return std::nullopt;
   }
   if (!placement.asked && correction.exit && placement.epoch != 0 &&
-      placement.placedOn == correction.mapId && field.mapId() == correction.mapId) {
+      placement.placedOn == correction.mapId && field.terrain().mapId() == correction.mapId) {
     core::logInfo("coop: the host loaded {} again: this game loads it again too", correction.mapId);
     placement.asked = true;
     placement.zoneLead.reset();
     move.reload = true;
     return move;
   }
-  if (field.mapId() == correction.mapId &&
-      (placement.asked || glm::distance(field.player().position, move.at.position) <= 1.0F)) {
+  if (field.terrain().mapId() == correction.mapId &&
+      (placement.asked || glm::distance(field.actors().host().state().position, move.at.position) <= 1.0F)) {
     return arrive(placement, field, move);
   }
   if (!placement.asked && placement.epoch != 0 && placement.placedOn != correction.mapId &&
-      field.mapId() != correction.mapId) {
+      field.terrain().mapId() != correction.mapId) {
     if (!placement.zoneLead) {
       placement.zoneLead = CoopZoneLeadTicks;
       placement.zoneChange = ZoneChange{.map = correction.mapId, .epoch = correction.epoch};
@@ -120,7 +120,7 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
   // Not there yet: ask for it (again, when a story warp of the guest's own took it elsewhere).
   placement.zoneLead.reset();
   placement.asked = true;
-  if (field.mapId() != correction.mapId) {
+  if (field.terrain().mapId() != correction.mapId) {
     core::logInfo("coop: the host leads to {}", correction.mapId);
   }
   return move;
@@ -131,30 +131,30 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                                                         const CoopSceneClips& own) const {
   const CoopGuestPlacement& placement = state_.placement;
   if (tick % ReportTicks != 0 || placement.pending || placement.epoch == 0 ||
-      field.mapId().empty()) {
+      field.terrain().mapId().empty()) {
     return std::nullopt;
   }
   if (away) {
     return coop::PlayerState{.player = state_.self,
                              .sequence = static_cast<std::uint32_t>(tick),
                              .epoch = placement.epoch,
-                             .mapId = field.mapId(),
+                             .mapId = field.terrain().mapId(),
                              .away = true,
                              .fighting = state_.fighting};
   }
-  if (field.mapChangePending() || moving) {
+  if (field.transition().mapChangePending() || moving) {
     return std::nullopt;
   }
-  const coop::PlayerPose pose = coopPoseOf(field.mapId(), field.player());
+  const coop::PlayerPose pose = coopPoseOf(field.terrain().mapId(), field.actors().host().state());
   // The host draws the partner where this game has it, not on its own drifting follow.
-  const coop::PlayerPose at = coopPoseOf(field.mapId(), field.partner());
+  const coop::PlayerPose at = coopPoseOf(field.terrain().mapId(), field.actors().partner().state());
   const coop::HeldPartner partner{
       .x = at.x,
       .y = at.y,
       .z = at.z,
       .yaw = at.yaw,
       .motion = at.motion,
-      .action = coopActionOf(field.scriptedClipOf(field.partnerEntity()), own.partner)};
+      .action = coopActionOf(field.stage().script().clipOf(field.actors().partner().entity()), own.partner)};
   return coop::PlayerState{.player = state_.self,
                            .sequence = static_cast<std::uint32_t>(tick),
                            .epoch = placement.epoch,
@@ -165,7 +165,7 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                            .yaw = pose.yaw,
                            .motion = pose.motion,
                            .action =
-                               coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player),
+                               coopActionOf(field.stage().script().clipOf(field.actors().host().entity()), own.player),
                            .teleports = pose.teleports,
                            .partner = partner,
                            .fighting = state_.fighting};
@@ -187,9 +187,9 @@ std::optional<coop::PartnerForm> CoopGuestWorld::partnerForm(std::string_view sp
 
 std::optional<coop::LeadNpcs> CoopGuestWorld::leadNpcs(const game::field::Field& field,
                                                        std::uint64_t tick) {
-  const std::string& mapId = field.mapId();
+  const std::string& mapId = field.terrain().mapId();
   if (tick % (rosterSharesMap(state_, mapId) ? CoopLeadTicks : CoopLeadAloneTicks) != 0 ||
-      field.mapChangePending() || !rosterLeads(state_, mapId)) {
+      field.transition().mapChangePending() || !rosterLeads(state_, mapId)) {
     return std::nullopt;
   }
   return makeCoopLeadNpcs(field, mapId, state_.self, ++state_.lead.tick);

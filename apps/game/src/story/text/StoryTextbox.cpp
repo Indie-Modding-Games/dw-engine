@@ -58,10 +58,10 @@ std::optional<glm::vec2> originOf(const DialogueView& view, const FieldFeature& 
   }
   const std::int64_t character = *view.originCharacter;
   if (character == game::story::PlayerSpeaker) {
-    return scene.parts().view.camera.worldToWindowFraction(scene.field().player().position);
+    return scene.parts().view.camera.worldToWindowFraction(scene.field().actors().host().state().position);
   }
   if (character == game::story::PartnerSpeaker) {
-    return scene.parts().view.camera.worldToWindowFraction(scene.field().partner().position);
+    return scene.parts().view.camera.worldToWindowFraction(scene.field().actors().partner().state().position);
   }
   if (const assets::MapNpc* npc = storyCharacterOf(scene, character)) {
     return scene.parts().view.camera.worldToWindowFraction(assets::toWorldPosition(npc->position));

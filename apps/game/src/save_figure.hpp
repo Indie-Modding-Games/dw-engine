@@ -13,6 +13,8 @@
 #include <string_view>
 #include <vector>
 
+#include "figures/FigureTexture.hpp"
+#include "figures/LaneGaits.hpp"
 #include "save_indicator.hpp"
 
 namespace dwe::app {
@@ -38,36 +40,22 @@ public:
 
   // The species FigureAsset names.
   static core::Result<std::string> species(const assets::VirtualFileSystem& files);
-  [[nodiscard]] bool loaded() const { return model_.has_value(); }
-  [[nodiscard]] render::TextureId texture() const { return texture_; }
+  [[nodiscard]] bool loaded() const { return figure_->model().has_value(); }
+  [[nodiscard]] render::TextureId texture() const { return figure_->texture(); }
   // Its models, for the graphics options (graphics_options.hpp: applyTextureFilter).
-  [[nodiscard]] render::ModelRenderer& models() { return *models_; }
+  [[nodiscard]] render::ModelRenderer& models() { return figure_->models(); }
   // Moves the run on and gives the frame's scene; only while the indicator is shown.
   render::TextureScene scene(double seconds);
 
 private:
-  SaveFigure(render::Renderer& renderer, std::unique_ptr<render::ModelRenderer> models,
-             render::TextureId texture);
+  explicit SaveFigure(std::unique_ptr<FigureTexture> figure);
 
-  render::Renderer* renderer_;
-  std::unique_ptr<render::ModelRenderer> models_;
-  render::TextureId texture_;
-  std::array<render::Drawer*, 2> drawers_;
-  // The model's data outlives the player that poses it.
+  // The model's data outlives the player that poses it and the figure's model.
   std::unique_ptr<assets::ModelData> data_;
   std::optional<animation::AnimationPlayer> pose_;
-  std::optional<render::ModelHandle> model_;
+  std::unique_ptr<FigureTexture> figure_;
   std::vector<glm::mat4> joints_;
-  LaneRunner runner_;
-  // The clips of the lane's two gaits, the one playing, and whether a turn is blending into it.
-  std::uint32_t walkClip_ = 0;
-  std::uint32_t runClip_ = 0;
-  std::uint32_t clip_ = 0;
-  bool switching_ = false;
-
-  [[nodiscard]] std::uint32_t clipOf(LaneRunner::Gait gait) const {
-    return gait == LaneRunner::Gait::Run ? runClip_ : walkClip_;
-  }
+  LaneGaits gaits_;
 };
 
 } // namespace dwe::app

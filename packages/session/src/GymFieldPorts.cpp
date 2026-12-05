@@ -80,18 +80,18 @@ void GymFieldPorts::setTraining(bool training) {
   // (apps/docs/architecture/coop-training.md); alone, the field's hold stops it as before.
   session().holdForCourse(training);
   if (training) {
-    ownHold_ = !field.heldByScript();
-    field.holdForScript(true);
+    ownHold_ = !field.stage().holds().heldByScript();
+    field.stage().holds().holdForScript(true);
     return;
   }
   for (const Actor actor : std::array{Actor::Tamer, Actor::Partner}) {
-    field.driveByScript(entityOf(actor), {});
-    field.releaseClipByScript(entityOf(actor));
+    field.stage().script().drive(entityOf(actor), {});
+    field.stage().script().releaseClip(entityOf(actor));
   }
   walks_ = {};
   clips_ = {};
   if (std::exchange(ownHold_, false)) {
-    field.holdForScript(false);
+    field.stage().holds().holdForScript(false);
   }
 }
 
@@ -104,18 +104,18 @@ void GymFieldPorts::animate(Actor actor, std::int32_t animation) {
     return;
   }
   clips_.at(indexOf(actor)) = static_cast<std::uint32_t>(animation);
-  field().animateByScript(entityOf(actor), static_cast<std::uint32_t>(animation));
+  field().stage().script().animate(entityOf(actor), static_cast<std::uint32_t>(animation));
 }
 
 void GymFieldPorts::holdInPlace(Actor actor, bool held) {
   if (const std::optional<scene::Entity> entity = anyEntityOf(actor)) {
-    field().holdClipInPlace(*entity, held);
+    field().stage().script().holdClipInPlace(*entity, held);
   }
 }
 
 void GymFieldPorts::face(Actor actor, std::int32_t angle) {
   if (actor != Actor::Teacher) {
-    field().turnByScript(entityOf(actor), assets::yawFromOriginal(angle));
+    field().stage().script().turn(entityOf(actor), assets::yawFromOriginal(angle));
   }
 }
 
@@ -130,17 +130,17 @@ void GymFieldPorts::lookAt(Actor actor, Actor target) {
   glm::vec3 toward = *to - *from;
   toward.y = 0.0F;
   if (toward.x != 0.0F || toward.z != 0.0F) {
-    field().turnByScript(*entity, assets::yawOfDirection(toward));
+    field().stage().script().turn(*entity, assets::yawOfDirection(toward));
   }
 }
 
 void GymFieldPorts::faceEachOther() {
   // map.c: entityLookAtLocation, both ways.
   game::field::Field& field = this->field();
-  const glm::vec3 toPartner = field.partner().position - field.player().position;
+  const glm::vec3 toPartner = field.actors().partner().state().position - field.actors().host().state().position;
   if (toPartner.x != 0.0F || toPartner.z != 0.0F) {
-    field.turnByScript(field.playerEntity(), assets::yawOfDirection(toPartner));
-    field.turnByScript(field.partnerEntity(), assets::yawOfDirection(-toPartner));
+    field.stage().script().turn(field.actors().host().entity(), assets::yawOfDirection(toPartner));
+    field.stage().script().turn(field.actors().partner().entity(), assets::yawOfDirection(-toPartner));
   }
 }
 
@@ -155,7 +155,7 @@ bool GymFieldPorts::walk(Actor actor, std::optional<Point> spot) {
     spot->x += offset_.x;
     spot->z += offset_.z;
   }
-  const glm::vec3 target = toPlayer ? field.player().position : gymWorldOf(*spot, position.y);
+  const glm::vec3 target = toPlayer ? field.actors().host().state().position : gymWorldOf(*spot, position.y);
   glm::vec3 toward = target - position;
   toward.y = 0.0F;
   const float distance = glm::length(toward);
@@ -165,7 +165,7 @@ bool GymFieldPorts::walk(Actor actor, std::optional<Point> spot) {
                          ? distance <= touch
                          : assets::collisionCellAt(position) == assets::collisionCellAt(target);
   if (there) {
-    field.driveByScript(entity, {});
+    field.stage().script().drive(entity, {});
     walks_.at(indexOf(actor)) = false;
     return true;
   }
@@ -174,8 +174,8 @@ bool GymFieldPorts::walk(Actor actor, std::optional<Point> spot) {
                    target.z);
   }
   const float yaw = assets::yawOfDirection(toward);
-  field.turnByScript(entity, yaw);
-  field.driveByScript(entity, assets::forwardOfYaw(yaw) * walkSpeed(actor));
+  field.stage().script().turn(entity, yaw);
+  field.stage().script().drive(entity, assets::forwardOfYaw(yaw) * walkSpeed(actor));
   return false;
 }
 
@@ -183,9 +183,9 @@ void GymFieldPorts::moveCamera(std::optional<Point> spot, std::int32_t speed) {
   // map.c: tickCameraMovement steps the camera to the target in `speed` frames.
   game::field::Field& field = this->field();
   const glm::vec3 focus =
-      spot ? gymWorldOf(*spot, field.player().position.y) : field.player().position;
+      spot ? gymWorldOf(*spot, field.actors().host().state().position.y) : field.actors().host().state().position;
   const double framesPerSecond = session().clock().rules().framesPerSecond;
-  field.panCameraByScript(focus, static_cast<float>(speed / framesPerSecond));
+  field.stage().camera().pan(focus, static_cast<float>(speed / framesPerSecond));
 }
 
 void GymFieldPorts::playSound(std::int32_t slot, std::int32_t sound) {
@@ -221,13 +221,13 @@ void GymFieldPorts::stopHeldSounds() {
 }
 
 std::optional<Point> GymFieldPorts::partnerPosition() {
-  const Point at = originalOf(field().partner().position);
+  const Point at = originalOf(field().actors().partner().state().position);
   return Point{.x = at.x - offset_.x, .z = at.z - offset_.z};
 }
 
 void GymFieldPorts::movePartner(Point delta) {
   game::field::Field& field = this->field();
-  field.placeByScript(field.partnerEntity(), field.partner().position + gymWorldOf(delta, 0.0F));
+  field.stage().script().place(field.actors().partner().entity(), field.actors().partner().state().position + gymWorldOf(delta, 0.0F));
 }
 
 bool GymFieldPorts::partnerOnScreen() {
@@ -235,7 +235,7 @@ bool GymFieldPorts::partnerOnScreen() {
   // farther from where the camera looks than the gym's view reaches.
   const game::field::Field& field = this->field();
   glm::vec3 apart =
-      field.partner().position - field.scriptCamera().value_or(field.player().position);
+      field.actors().partner().state().position - field.stage().camera().scripted().value_or(field.actors().host().state().position);
   apart.y = 0.0F;
   return glm::length(apart) <= OffScreenDistance;
 }
@@ -243,13 +243,13 @@ bool GymFieldPorts::partnerOnScreen() {
 void GymFieldPorts::placePartner(game::gym::Axis axis, std::int32_t value) {
   // In the original's axes: its z is the world's -z.
   game::field::Field& field = this->field();
-  glm::vec3 position = field.partner().position;
+  glm::vec3 position = field.actors().partner().state().position;
   if (axis == game::gym::Axis::X) {
     position.x = static_cast<float>(value + offset_.x);
   } else {
     position.z = -static_cast<float>(value + offset_.z);
   }
-  field.placeByScript(field.partnerEntity(), position);
+  field.stage().script().place(field.actors().partner().entity(), position);
 }
 
 std::string GymFieldPorts::partnerSpecies() {
@@ -307,16 +307,16 @@ Award GymFieldPorts::award(const CourseRules& course, std::int32_t slotTenths) {
 
 scene::Entity GymFieldPorts::entityOf(Actor actor) const {
   const game::field::Field& field = this->field();
-  return actor == Actor::Tamer ? field.playerEntity() : field.partnerEntity();
+  return actor == Actor::Tamer ? field.actors().host().entity() : field.actors().partner().entity();
 }
 
 glm::vec3 GymFieldPorts::positionOf(Actor actor) const {
   const game::field::Field& field = this->field();
-  return actor == Actor::Tamer ? field.player().position : field.partner().position;
+  return actor == Actor::Tamer ? field.actors().host().state().position : field.actors().partner().state().position;
 }
 
 std::optional<std::int32_t> GymFieldPorts::teacherId() const {
-  const assets::MapNpc* record = field().npcs().record(0);
+  const assets::MapNpc* record = field().npcs().roster().record(0);
   return record != nullptr ? std::optional{record->scriptId} : std::nullopt;
 }
 
@@ -325,7 +325,7 @@ std::optional<scene::Entity> GymFieldPorts::anyEntityOf(Actor actor) const {
     return entityOf(actor);
   }
   const auto id = teacherId();
-  return id ? field().npcs().entityOf(*id) : std::nullopt;
+  return id ? field().npcs().roster().entityOf(*id) : std::nullopt;
 }
 
 std::optional<glm::vec3> GymFieldPorts::anyPositionOf(Actor actor) const {
@@ -333,20 +333,20 @@ std::optional<glm::vec3> GymFieldPorts::anyPositionOf(Actor actor) const {
     return positionOf(actor);
   }
   const auto id = teacherId();
-  return id ? field().npcs().positionOf(*id) : std::nullopt;
+  return id ? field().npcs().roster().positionOf(*id) : std::nullopt;
 }
 
 void GymFieldPorts::animateTeacher(std::int32_t animation) {
   game::field::Field& field = this->field();
   const auto id = teacherId();
   const auto entity = anyEntityOf(Actor::Teacher);
-  if (!id || !entity || !field.npcs().setScriptedAnimation(*id, animation)) {
+  if (!id || !entity || !field.npcs().scripts().setScriptedAnimation(*id, animation)) {
     return;
   }
   if (animation == 0) {
-    field.releaseClipByScript(*entity);
+    field.stage().script().releaseClip(*entity);
   } else {
-    field.animateByScript(*entity, static_cast<std::uint32_t>(animation));
+    field.stage().script().animate(*entity, static_cast<std::uint32_t>(animation));
   }
 }
 

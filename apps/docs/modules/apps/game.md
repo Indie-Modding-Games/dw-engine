@@ -39,15 +39,15 @@ script (`EvolutionAdapter::evolveByScript`, the same path the scripts use); it i
 `packages/testing/autotest/route-evolve.yaml` uses it to check that the model changes (`wait: {partner_model: ...}`).
 
 The collision radius is the species' own (the one from the species table): `showPartnerSpecies` passes it to the field
-(`Field::setPartnerRadius`). Gap: the partner's walking and running speeds are still those of `field/rules`
+(`ActorSpacing::setPartnerRadius`). Gap: the partner's walking and running speeds are still those of `field/rules`
 (measured on the starting partner), not those of the root of the new species' animations.
 
 ## Giving an item on the field
 
 Using an item from the bag on the field does not apply it right away: it plays the original's scene (`game_menu.c:
 startFeedingItem`, `partner.c: partnerTickFeedItem`, in `care/feeding/FeedScene.cpp`). The menu closes and the player stands still
-while time runs (`Field::holdForCare`). The partner walks to the distance at which it takes items: it comes closer if
-it is far and moves away if it is close (`Field::walkPartnerToRange`, `checkEatDistance`). That distance is per species in
+while time runs (`FieldHolds::holdForCare`). The partner walks to the distance at which it takes items: it comes closer if
+it is far and moves away if it is close (`CareWalks::walkToRange`, `checkEatDistance`). That distance is per species in
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). The player holds out the item and the sound plays. After
 frame 7, the partner eats it and the item is applied at the end, or it refuses it and the item stays in the bag. A
 Portable Potty is not eaten: the partner plays the toilet clip (`toilet_walk.partner_clip`, 10) and the item leaves the
@@ -75,7 +75,7 @@ last frame until answered. On answering, the item goes into the bag (or stays, w
 second notice, without changing animation) and the player walks again on the next tick (state 4: `tamerSetState(0)`,
 whose animation starts on the next frame). Without the key, the player just stands.
 
-The notice only holds the player (player states 7 and 14; `Field::holdForItem`): the rest of the field goes on. The game
+The notice only holds the player (player states 7 and 14; `FieldHolds::holdForItem`): the rest of the field goes on. The game
 clock runs and the clock and the bars stay on screen (`tickGameClock`); the NPCs keep walking, but do not talk or
 touch the player (their scripts wait for state 0); the partner's care (needs, poops, sleep) and the map
 cells (the toilet) wait, as in the original (`tickConditions` and `checkMapInteraction` look at
@@ -126,9 +126,9 @@ Differences from the original:
 "Sleep" in the field menu plays the original's scene (`partner.c: partnerTickSleep`, in `sleep/sleep/`: `SleepScreen`
 routes the commands, `SleepRun` runs the phases, fades and save, `SleepField` the field's part; and `sleep_steps.cpp`); saving and the fades are in [save and load](../../architecture/save-and-load.md#36-sleep).
 
-Same: the clock stops and the player stands still (`Field::holdForCare`, player state 6). If the partner is not
+Same: the clock stops and the player stands still (`FieldHolds::holdForCare`, player state 6). If the partner is not
 already next to the player (closer than 2.5 radii, `getPartnerTamerCloseness` 2), it walks straight toward the player
-(`Field::walkPartnerToRange`) and the two look at each other. Then `playSound(0, 15)` plays, the player does animation 8
+(`CareWalks::walkToRange`) and the two look at each other. Then `playSound(0, 15)` plays, the player does animation 8
 (pats it) and the partner does 0; when the player's ends (31 frames, 89 vblanks measured) the partner
 yawns with 11 (51 frames, 150 vblanks) and lies down with 9; the fade to black starts 5 frames before the
 end of 9 (57 vblanks after it starts). Animation 9 moves the partner toward the player through its root motion
@@ -145,7 +145,7 @@ Same: no HUD during the scene. The original stops game time on the first frame o
 time is stopped (50 pixels per frame, from -135 to -220). Measured in twna01 at night (07_field_night): the menu had already
 brought out the clock (-220); on choosing "Sleep" the menu starts time for one frame (-170) and the scene
 stops it right away; the clock comes back in with the fade at 35. In dwe the field holds the player with time stopped
-(`Field::holdForCare(true, CareClock::Stops)`), so `gameTimeRan` is false and the HUD (clock, "Tab Menu" and bars)
+(`FieldHolds::holdForCare(true, CareClock::Stops)`), so `gameTimeRan` is false and the HUD (clock, "Tab Menu" and bars)
 goes away from when "Sleep" is chosen until the player regains control; the original's stray frame is not
 copied.
 
@@ -169,7 +169,7 @@ goes where it is, as before.
 
 Same: the points of `TOILET_DATA` are in the original's axes, with z the opposite of the world
 (`MapToilet::firstPoint`/`secondPoint`, `core::fromOriginalAxes`), and the partner runs to them without colliding with the
-map (`Field::walkPartnerTo`: in state 6 the clip carries it without `partnerTickCollision`), so it enters the booth.
+map (`CareWalks::walkTo`: in state 6 the clip carries it without `partnerTickCollision`), so it enters the booth.
 Before, z was not flipped: in twna02 the partner ran toward (−2122, −1930) instead of (−2122, 1930), got stuck at about
 3800 units and the camera went to an empty place on the map, so the toilet animation was not seen. Measured in the
 original (2026-10-31, `01_field_outside_jijimon_house`, twna01, the same toilet 8, condition 8 and the player on
@@ -215,7 +215,7 @@ pack (schema `field_extra_toilets.schema.json`). Each entry gives everything nee
   free again and the booth stops being drawn.
 - **The toilet routine.** `FieldToilet` sees the cell; if it belongs to a booth (`Field::extraToiletAt`), the partner
   runs to the point right in front of the front (`ExtraToiletFront`, 200) and goes in to the center, instead of going to the map's
-  points. That run does not collide with the map (`Field::walkPartnerTo`), so it enters even though the booth is solid.
+  points. That run does not collide with the map (`CareWalks::walkTo`), so it enters even though the booth is solid.
 
 The list has one booth: trai00 (the green gym), on the grass next to the fence, to the left of the sign, at
 (−800, −3400) and open toward the camera and the path (3584). Checked live: it is seen from the map's camera, the
@@ -343,8 +343,8 @@ original's whatever the setting. Only the host's value counts: its game runs eve
 "Praise" and "Scold" in the field menu (Tab) play the original's scene (`partner.c: partnerTickPraiseScold`,
 `tamer.c: tamerTickPraiseScold`, in `partner/field/PraiseScoldCall.cpp`). The menu closes, the player stands still while
 time runs and the partner comes over until it is at the player's side; the two look at each other. As with sleeping, the field holds the
-player (`Field::holdForCare`) and, if the partner is not already at its side, walks it in a straight line to within
-2.5 radii (`walkPartnerToRange`; `partner.c: partnerTickPraiseScold` states 0 and 1, `getPartnerTamerCloseness` equal
+player (`FieldHolds::holdForCare`) and, if the partner is not already at its side, walks it in a straight line to within
+2.5 radii (`walkToRange`; `partner.c: partnerTickPraiseScold` states 0 and 1, `getPartnerTamerCloseness` equal
 to 2). Before, the partner only followed the player, and following stops between 2.5 and 3.5 radii: a partner standing
 still at that distance never arrived and the scene did not end. When praising, `playSound(0,
 14)` plays, the player does animation 38 (39 if the partner is a Champion or higher, except `species_ba`, `species_au` and
@@ -423,7 +423,7 @@ with no offset, the model's root) and the bubble ended up inside the body. The s
 confusion of enemies in battle and the partner's butterfly.
 
 A poop on the field has its own scene (`partner.c: tickWildPoop`, state 7), with `poop_piles.wild`: the player stops and
-looks at the partner, which runs toward them up to its running distance (`Field::runPartnerUp`), squats (`squat_clip`),
+looks at the partner, which runs toward them up to its running distance (`CareWalks::runUp`), squats (`squat_clip`),
 leaves the pile in front of them and does `after_clip`; then the player is free. The scene starts when the partner
 has a poop waiting (`Partner::wildPoopDue`); the pile and its effects (care error, mood, weight) arrive when it is
 left (`GameSession::leaveWildPile`, `handleWildPoop`), and the possible drop in tamer level at the end
@@ -501,7 +501,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   the first frame. dwe started the scene wherever the partner was. Now `EvolutionScene` has the phase
   `Approaching`: on its first tick (when another care scene has already released the field) it holds the field with time
   stopped (`holdForCare(true, CareClock::Stops)`), turns the player and sends the partner walking without colliding
-  (`Field::walkPartnerUp`, the march of `runPartnerUp` with the walk clip and without collision); on arrival they look at each other and
+  (`CareWalks::walkUp`, the march of `runUp` with the walk clip and without collision); on arrival they look at each other and
   `Glowing` starts, so the bubble appears at the same 56 frames from the arrival (`partnerBubblePlaced`: the hold
   does not take its place away, unlike in the care scenes). When it ends it releases the field. In dwe, same state and same
   positions: it arrives at z −872 in about 100 ticks, with the player neither moving nor opening the menu with Tab. Difference: with a
@@ -959,7 +959,7 @@ pointer moving over the grid carries the cursor with it. The same goes for the s
 choice, the naming box) is never a walk command: `PlaySession::walksByPointer` only lets the click take the
 player when the field moves it, it is free, it is not changing maps and no script or text box runs, and when
 control is taken from it (a dialogue, a menu, the gym, battle, a scene, a map change) the destination it
-carried is dropped (`Field::dropMoveTarget`): before, a click to turn a page of `species_j` left a destination that the player
+carried is dropped (`HostPlayer::dropMoveTarget`): before, a click to turn a page of `species_j` left a destination that the player
 followed when closing the dialogue, and the same when finishing a training. Conversely, a click on the ground far from the player
 (more than two cells away, `MouseSteering::pressesInPlace`) only takes it there and does not count as confirm on the field:
 otherwise, on leaving a confirm cell (the save machine next to the old man's door) each click made
@@ -1082,8 +1082,8 @@ already finished, in the care scenes) can arrive a tick earlier or later dependi
 ## Smooth motion
 
 An optional improvement, on by default: the `smooth_motion` setting (row "Smooth motion" of the pause menu's
-options, saved in the user's settings) reaches `Field::setSmoothMotion` from `PlaySession`. On, the
-characters and the camera are drawn gliding between the original's 1/20 s frames (`Field::drawnPose`, see
+options, saved in the user's settings) reaches `FieldTiming::smoothMotion` from `PlaySession`. On, the
+characters and the camera are drawn gliding between the original's 1/20 s frames (`FieldTiming::drawnPose`, see
 `apps/docs/modules/game/field.md`, "Interpolation"); off, each is drawn where its tick leaves it, in frame
 jumps like the original. The logic is the same in both cases.
 
@@ -1295,7 +1295,7 @@ anywhere or drag it when held, so a stray click never sets the player walking. W
 on the ground takes it there and holding drags it, and the keyboard and gamepad directions do not move it. The menus and
 the dialogues accept keys and clicks with both (a click is still confirm, and near the player it talks or uses what
 is in front). It is in the pause menu's options (row `walk-control`). Changing it drops the destination the
-player had (`WalkControlChanger`, `Field::dropMoveTarget`), so it does not keep walking toward an earlier click. An
+player had (`WalkControlChanger`, `HostPlayer::dropMoveTarget`), so it does not keep walking toward an earlier click. An
 autotest does not read `settings.yaml`: it uses `mouse` in the mouse routes and `keys` in the others, or whatever the route's
 `walk_control` says. Tests: `apps/game/tests/walk_control_tests.cpp` (both modes and the change, which drops the
 destination); route `route-walk-control.yaml`.
@@ -1917,7 +1917,7 @@ original skin it puts the class `wide` on `#scrim`, computes every tick with the
 (`title_picture.layout`), places those elements and moves the boxes each document passes to it; off,
 the boxes go back to the place in their stylesheet. The skin draws `#picture` with the sheets `title-wide` and
 `boot-wide` (the same images with the sides mirrored, [ui](../../architecture/ui.md#skins)) and the side
-gradients. The movies read the setting at the start of each one (`MovieScreen::setFillWindow`).
+gradients. The movies read the setting at the start of each one (`MoviePicture::setFillWindow`).
 
 Tests: `title_picture_tests.cpp` ("the title's picture covers the window, its logo whole and the menu off it", "a
 window wider than 16:9 sees the picture's mirrored sides…", "a 4:3 window draws the title as the original…", "the

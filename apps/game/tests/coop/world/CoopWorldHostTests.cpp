@@ -40,24 +40,24 @@ TEST_CASE("the host drives the guest's body from its valid states, smoothed and 
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->x == 1000);
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{525});
   session.field.tick(1.0F / 60.0F);
-  const float drawn = session.field.player(coop::GuestPlayerId)->position.x;
+  const float drawn = session.field.actors().guests().player(coop::GuestPlayerId)->position.x;
   CHECK(drawn == doctest::Approx(925.0F).epsilon(0.01));
-  CHECK(session.field.player(coop::GuestPlayerId)->motion == dwe::scene::Motion::Run);
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->motion == dwe::scene::Motion::Run);
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->x == 1000);
   // Starved of states (a loss), it runs on a short way past the newest one and holds there.
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{5000});
   session.field.tick(1.0F / 60.0F);
-  const float held = session.field.player(coop::GuestPlayerId)->position.x;
+  const float held = session.field.actors().guests().player(coop::GuestPlayerId)->position.x;
   CHECK(held >= 1000.0F);
   CHECK(held <= 1100.0F);
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{9000});
   session.field.tick(1.0F / 60.0F);
-  CHECK(session.field.player(coop::GuestPlayerId)->position.x == doctest::Approx(held));
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x == doctest::Approx(held));
   // States again: the newest arrives where the guest is.
   session.hear(33, 1, 1050, 0, Millis{9050});
   (void)session.host.tick(session.field, session.serial, std::nullopt, Millis{20000});
   session.field.tick(1.0F / 60.0F);
-  CHECK(session.field.player(coop::GuestPlayerId)->position.x >= 1050.0F);
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x >= 1050.0F);
 }
 
 TEST_CASE("a guest in a scene of its own or on another map is not drawn by the others") {
@@ -106,7 +106,7 @@ TEST_CASE("a guest that keeps sending impossible states is put back on both side
   CHECK(corrections.front().x == 550);
   CHECK(corrections.front().epoch == 2);
   session.field.tick(1.0F / 60.0F);
-  CHECK(session.field.player(coop::GuestPlayerId)->position.x == doctest::Approx(550.0F));
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position.x == doctest::Approx(550.0F));
   // States from before the correction are dropped from now on.
   session.hear(15, 1, 560, 0, Millis{250});
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->x == 550);
@@ -121,13 +121,13 @@ TEST_CASE("a map change of the host takes every guest along, with the host's arr
   CHECK(corrections.front().mapId == "next");
   CHECK(corrections.front().exit == 2);
   CHECK(corrections.front().epoch == 2);
-  const auto body = session.field.player(coop::GuestPlayerId);
+  const auto body = session.field.actors().guests().player(coop::GuestPlayerId);
   CHECK(corrections.front().x == static_cast<std::int32_t>(std::lround(body->position.x)));
   // The guest still on the old map: its states are refused, never applied to the new one (#356).
   session.hear(6, 1, 600, 0, Millis{150});
   session.hear(9, 2, 600, 0, Millis{160}, "room");
   (void)session.host.tick(session.field, session.serial + 1, 2, Millis{200});
-  CHECK(session.field.player(coop::GuestPlayerId)->position == body->position);
+  CHECK(session.field.actors().guests().player(coop::GuestPlayerId)->position == body->position);
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->mapId == "next");
   CHECK(session.host.authority().playersOn("room").empty());
 }
@@ -135,7 +135,7 @@ TEST_CASE("a map change of the host takes every guest along, with the host's arr
 TEST_CASE("a guest that leaves goes from the session; the next one joins clean") {
   HostSession session;
   session.host.leave(coop::GuestPlayerId);
-  CHECK(session.field.removePlayer(coop::GuestPlayerId));
+  CHECK(session.field.actors().guests().remove(coop::GuestPlayerId));
   CHECK(session.host.authority().find(coop::GuestPlayerId) == nullptr);
   CHECK(session.host.authority().size() == 1);
   // Its states are nobody's now.
@@ -144,7 +144,7 @@ TEST_CASE("a guest that leaves goes from the session; the next one joins clean")
   CHECK(session.host.tick(session.field, session.serial, std::nullopt, Millis{60}).empty());
   // It comes back: the same id, a new record, placed again.
   REQUIRE(session.host.join("Guest", "gabumon", Millis{100}) == coop::GuestPlayerId);
-  REQUIRE(session.field.addPlayer(coop::GuestPlayerId, at(500.0F, 0.0F)));
+  REQUIRE(session.field.actors().guests().add(coop::GuestPlayerId, at(500.0F, 0.0F)));
   const auto out = session.host.tick(session.field, session.serial, std::nullopt, Millis{120});
   CHECK(messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId).size() == 1);
   CHECK(messagesOf<coop::Roster>(out, coop::GuestPlayerId).size() == 1);
@@ -158,7 +158,7 @@ TEST_CASE("three guests are each placed, driven and listed by their own id") {
   CoopHostWorld host{"Host", ""};
   for (coop::PlayerId id = 1; id < coop::MaxPlayers; ++id) {
     REQUIRE(host.join("Guest", "", Millis{0}) == id);
-    REQUIRE(field.addPlayer(id, at(600.0F * static_cast<float>(id), 0.0F)));
+    REQUIRE(field.actors().guests().add(id, at(600.0F * static_cast<float>(id), 0.0F)));
   }
   CHECK_FALSE(host.join("Fifth", "", Millis{0}));
   const auto out = host.tick(field, 1, std::nullopt, Millis{0});
@@ -179,7 +179,7 @@ TEST_CASE("three guests are each placed, driven and listed by their own id") {
   (void)host.tick(field, 1, std::nullopt, Millis{5000});
   field.tick(1.0F / 60.0F);
   for (coop::PlayerId id = 1; id < coop::MaxPlayers; ++id) {
-    CHECK(field.player(id)->position.x == doctest::Approx((600.0F * id) + 40.0F));
-    CHECK(field.player(id)->position.z == doctest::Approx(100.0F));
+    CHECK(field.actors().guests().player(id)->position.x == doctest::Approx((600.0F * id) + 40.0F));
+    CHECK(field.actors().guests().player(id)->position.z == doctest::Approx(100.0F));
   }
 }

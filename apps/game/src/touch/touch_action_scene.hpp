@@ -11,7 +11,7 @@ struct TouchActionScene {
   bool training = false;
   bool battle = false;
   bool fishing = false;
-  game::field::Field::Interaction interaction = game::field::Field::Interaction::None;
+  game::field::TalkReach::Interaction interaction = game::field::TalkReach::Interaction::None;
 };
 
 } // namespace dwe::app::touch

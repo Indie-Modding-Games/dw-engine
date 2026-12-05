@@ -181,7 +181,7 @@ void FishingScreen::hideWater(FieldFeature& scene) {
 }
 
 game::fishing::FishingInput FishingScreen::inputOf(const FieldFeature& scene) const {
-  const game::field::CharacterState& player = scene.field().player();
+  const game::field::CharacterState& player = scene.field().actors().host().state();
   const glm::vec3 facing = assets::forwardOfYaw(player.yaw);
   const glm::vec3 hand = scene.parts()
                              .actors.actorPoses.playerNodePoint(HandNode, GripOffset)
@@ -224,14 +224,14 @@ void FishingScreen::frame(FieldFeature& scene) {
 }
 
 void FishingScreen::follow(FieldFeature& scene, const game::fishing::FishingOutput& out) {
-  float yaw = scene.field().player().yaw;
+  float yaw = scene.field().actors().host().state().yaw;
   if (out.playerTurn != 0) {
     yaw += assets::yawFromOriginal(out.playerTurn);
   }
   if (out.playerRotation) {
     yaw = assets::yawFromOriginal(*out.playerRotation);
   }
-  if (yaw != scene.field().player().yaw) {
+  if (yaw != scene.field().actors().host().state().yaw) {
     scene.parts().actors.actorPoses.setPlayerYaw(yaw);
   }
   glm::vec3 catchTarget = deps_.fishing->fishing()->bobber();

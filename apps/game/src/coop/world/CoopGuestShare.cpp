@@ -30,7 +30,7 @@ void claim(CoopGuestWorldState& s, const CoopWorldView& view, CoopWorldShare& sh
                         .mapId = view.mapId};
   if (asked.chest) {
     const auto chests = view.items != nullptr
-                            ? view.items->chests()
+                            ? view.items->chests().slots()
                             : std::span<const std::optional<game::field::Chest>>{};
     if (asked.index >= chests.size() || !chests[asked.index] || view.mapId.empty()) {
       asked.state = FieldItemClaim::State::Refused;
@@ -136,7 +136,7 @@ void shareLeadGround(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare
   for (const coop::GroundTaken& taken : std::exchange(s.inbox.groundTaken, {})) {
     const auto slot = static_cast<std::size_t>(taken.slot);
     if (taken.mapId == view.mapId && lead.ground.idAt(slot) == taken.id) {
-      view.items->remove(slot);
+      view.items->ground().remove(slot);
     }
   }
   if (auto ground = lead.ground.update(view)) {
@@ -152,7 +152,7 @@ void takeGoneNpcs(CoopGuestWorldState& s, CoopWorldView& view) {
     }
     for (const std::int16_t slot : gone.slots) {
       s.lead.goneKnown.insert(slot);
-      static_cast<void>(view.npcs->takeOffUntilReload(static_cast<std::size_t>(slot)));
+      static_cast<void>(view.npcs->absences().takeOffUntilReload(static_cast<std::size_t>(slot)));
     }
   }
 }
@@ -172,7 +172,7 @@ void shareGoneNpcs(CoopGuestWorldState& s, CoopWorldView& view, CoopWorldShare& 
   // This game's battles on a map the host is not on: the others there take those NPCs off too.
   const bool tell = !rosterHostOn(s, view.mapId);
   coop::NpcsGone news{.mapId = view.mapId, .slots = {}};
-  for (const std::size_t slot : view.npcs->goneUntilReload()) {
+  for (const std::size_t slot : view.npcs->absences().goneUntilReload()) {
     if (!std::in_range<std::int16_t>(slot) ||
         !lead.fought.contains(static_cast<std::int16_t>(slot)) ||
         !lead.goneKnown.insert(static_cast<std::int16_t>(slot)).second || !tell) {

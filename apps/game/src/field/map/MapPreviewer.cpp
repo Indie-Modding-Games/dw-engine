@@ -16,14 +16,14 @@
 namespace dwe::app {
 
 core::Result<bool> MapPreviewer::previewMap(const std::string& mapId, assets::MapPatchText patch) {
-  const std::string shown = core_.field->mapId();
+  const std::string shown = core_.field->terrain().mapId();
   if (shown.empty()) {
     return core::fail("no map is shown");
   }
   if (mapId != shown) {
     return core::fail(std::format("the game shows {}, not {}", shown, mapId));
   }
-  if (core_.field->mapChangePending()) {
+  if (core_.field->transition().mapChangePending()) {
     return core::fail("a map change is under way");
   }
   auto sections = assets::mapPatchSections(patch.text);
@@ -49,12 +49,12 @@ core::Result<bool> MapPreviewer::clearPreview() {
   if (!core_.shown.preview) {
     return false;
   }
-  const std::string mapId = core_.field->mapId();
+  const std::string mapId = core_.field->terrain().mapId();
   if (mapId != core_.shown.preview->map) {
     core_.shown.preview.reset();
     return true;
   }
-  if (core_.field->mapChangePending()) {
+  if (core_.field->transition().mapChangePending()) {
     return core::fail("a map change is under way");
   }
   if (auto shownNow = showPreview(mapId, std::nullopt, core_.shown.preview->onlyCollision);

@@ -340,7 +340,7 @@ bool FieldItemsAdapter::rareItemEligible(assets::ItemHandle item) const {
   if (inventory_->inventory().countOf(item) > 0) {
     return false;
   }
-  return std::ranges::none_of(items_.ground(),
+  return std::ranges::none_of(items_.ground().slots(),
                               [&](const auto& lying) { return lying && lying->item == item; });
 }
 
@@ -372,7 +372,7 @@ void FieldItemsAdapter::loadMap(std::string_view mapId, std::uint32_t load, floa
   }
   for (const RareItemDrop& drop :
        rollRareItems(map->second.spots, rareRules_->chancePercent, std::move(eligible), random)) {
-    if (items_.spawn(drop.item, drop.cell, height)) {
+    if (items_.ground().spawn(drop.item, drop.cell, height)) {
       rareCells_.push_back(drop.cell);
       core::logDebug("[port:field_items] rare item {} at ({}, {})",
                      inventory_->items().at(drop.item).id, drop.cell.column, drop.cell.row);
@@ -432,7 +432,7 @@ bool FieldItemsAdapter::spawnItem(std::string_view mapId, std::int32_t originalI
     return true;
   }
   const std::optional<assets::ItemHandle> item = itemOf(originalItem);
-  return item && items_.spawn(*placed(mapId, std::format("{},{}", cell.column, cell.row), *item),
+  return item && items_.ground().spawn(*placed(mapId, std::format("{},{}", cell.column, cell.row), *item),
                               cell, height);
 }
 
@@ -447,7 +447,7 @@ bool FieldItemsAdapter::dropItem(std::string_view mapId, std::string_view item, 
   }
   core::logDebug("[port:field_items] spawnDroppedItems (item.c:2403): {} at ({}, {})", item,
                  position.x, position.z);
-  return items_.drop(*handle, position, collision, player);
+  return items_.ground().drop(*handle, position, collision, player);
 }
 
 bool FieldItemsAdapter::spawnChest(std::string_view mapId, std::int32_t originalItem,
@@ -461,7 +461,7 @@ bool FieldItemsAdapter::spawnChest(std::string_view mapId, std::int32_t original
   const std::optional<assets::ItemHandle> item =
       placed(mapId, std::format("chest{}", trigger), *original);
   const bool taken = story_->state().trigger(trigger).value_or(false);
-  return items_.spawnChest({.item = *item,
+  return items_.chests().spawn({.item = *item,
                             .position = position,
                             .rotation = rotation,
                             .trigger = trigger,
@@ -469,7 +469,7 @@ bool FieldItemsAdapter::spawnChest(std::string_view mapId, std::int32_t original
 }
 
 TakeOutcome FieldItemsAdapter::pickUp(std::size_t slot) {
-  const auto ground = items_.ground();
+  const auto ground = items_.ground().slots();
   if (slot >= ground.size()) {
     return TakeOutcome::Empty;
   }
@@ -486,14 +486,14 @@ TakeOutcome FieldItemsAdapter::pickUp(std::size_t slot) {
     return TakeOutcome::BagFull;
   }
   bag.add(item, 1);
-  items_.remove(slot);
+  items_.ground().remove(slot);
   core::logDebug("[port:field_items] pickupItem (item.c:2639): '{}' into the bag",
                  inventory_->items().at(item).id);
   return TakeOutcome::Taken;
 }
 
 TakeOutcome FieldItemsAdapter::takeChest(std::size_t chest) {
-  const auto chests = items_.chests();
+  const auto chests = items_.chests().slots();
   const auto* placed = chest < chests.size() ? &chests[chest] : nullptr;
   if (placed == nullptr || !placed->has_value() || (*placed)->taken) {
     core::logDebug("[port:field_items] tamerTickTakeChest (tamer.c:1520): chest {} empty", chest);
@@ -512,7 +512,7 @@ TakeOutcome FieldItemsAdapter::takeChest(std::size_t chest) {
     core::logWarning("{}", core::formatMessage(field_items_messages::TriggerFailed, trigger,
                                                set.error().message));
   }
-  items_.markTaken(chest);
+  items_.chests().markTaken(chest);
   bag.add(item, 1);
   core::logDebug("[port:field_items] tamerTickTakeChest (tamer.c:1565): '{}' into the bag, "
                  "trigger {} set",

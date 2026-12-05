@@ -270,7 +270,7 @@ of all the waiting sections go over **256**; the disc does not go beyond a few.
   [locators](#locators-of-the-loop-and-the-map-change)).
 - While the section "freezes" (`scriptPauseGame`, the first command that calls it), the game clock stops, the player
   and the partner do not respond and the camera is released. It is the same contract that `Field` already has for map
-  changes (`Field::gameTimeRan`).
+  changes (`FieldTiming::gameTimeRan`).
 
 ### Locators of the loop and the map change
 
