@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -225,20 +226,26 @@ std::optional<game::battle::MoveRef> scanCatalog(TechniqueChoiceView& choice, Ch
   return selected;
 }
 
+// The catalog entry of the species' move an equipped slot points at; none for an empty slot or one
+// past the species' list.
+std::optional<game::battle::MoveRef> equippedRef(std::optional<session::MoveSlot> slot,
+                                                 const assets::DigimonRow& species,
+                                                 const game::battle::MoveCatalog& catalog) {
+  if (!slot || *slot < 0 || std::cmp_greater_equal(*slot, species.moves.size())) {
+    return std::nullopt;
+  }
+  const auto& move = species.moves.at(static_cast<std::size_t>(*slot));
+  return move ? catalog.find(*move) : std::nullopt;
+}
+
 // Whether one of the partner's equipped techniques sits in the cell.
 bool equippedIn(ChoiceCell cell, const assets::DigimonRow& species,
                 const session::PartnerMoves& moves, const game::battle::MoveCatalog& catalog) {
-  bool equipped = false;
-  for (std::size_t place = 0; place < game::battle::FinisherSlot; ++place) {
-    const auto slot = moves.equipped[place];
-    if (!slot || *slot < 0 || std::cmp_greater_equal(*slot, species.moves.size()) ||
-        !species.moves[static_cast<std::size_t>(*slot)]) {
-      continue;
-    }
-    const auto ref = catalog.find(*species.moves[static_cast<std::size_t>(*slot)]);
-    equipped = equipped || (ref && cell.holds(catalog.at(*ref).index));
-  }
-  return equipped;
+  return std::ranges::any_of(std::span{moves.equipped}.first(game::battle::FinisherSlot),
+                             [&](std::optional<session::MoveSlot> slot) {
+                               const auto ref = equippedRef(slot, species, catalog);
+                               return ref && cell.holds(catalog.at(*ref).index);
+                             });
 }
 
 } // namespace
