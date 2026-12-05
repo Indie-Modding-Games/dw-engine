@@ -252,7 +252,7 @@ TEST_CASE("the mimic table: items, the virus form and rebirth start the line aga
 
   ruleset::Random random{Seed};
   Raising reborn;
-  reborn.take(valueOf(evolution.rebirth(inputsOf("species_e", 90), random)));
+  reborn.take(valueOf(rebirth(evolution, inputsOf("species_e", 90), random)));
   const std::set<Species> babies{formOf("bota"), formOf("puni"), formOf("poyo"), formOf("yura")};
   CHECK(babies.contains(reborn.inputs.species));
   reborn.inputs.evolutionTimer = 0;

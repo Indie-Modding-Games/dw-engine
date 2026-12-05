@@ -1561,7 +1561,7 @@ consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, l
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
 (`dev_menu.<lista>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). La de evolucionar es la de todas las especies con modelo
-(`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), en el orden de la tabla: las formas de compañero,
+(`EvolutionAdapter::cheatTargets`, `StatReferences::cheatTargets`), en el orden de la tabla: las formas de compañero,
 las especiales (virus, de objeto o evento, las Mega que añada un conjunto de reglas) y también los enemigos, los jefes y
 los personajes, aunque ninguna evolución del juego los alcance. Con los datos del original son 178 (todas salvo las dos
 sin modelo). Muchas comparten nombre: la forma de compañero muestra el nombre solo, y cada otra copia dice qué es, "(NPC)" la copia de un personaje del mapa, cuyo modelo camina, o "(escena)" la copia de una escena de la historia, cuyo contrato no tiene `anim_02` (`devMenuSpecies`); las copias de un mismo tipo van numeradas, como las dos copias de mapa de MetalGreymon ("NPC 1", "NPC 2"). Una especie sin modelo queda fuera aunque tenga fila de evolución propia, y `evolve` la rechaza:
@@ -1573,7 +1573,7 @@ evoluciones de la partida no cambian. Lo que le falta a una especie sin fila se 
 (`assets::standInRow`): la primera especie con fila del mismo nombre (la copia de enemigo de una forma de compañero),
 luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. Así salen:
 
-- Las estadísticas de referencia de la evolución (`EvolutionTables::cheatReference`): las del sustituto, cargando la
+- Las estadísticas de referencia de la evolución (`StatReferences::cheatReference`): las del sustituto, cargando la
   especie pedida.
 - Los ataques: los de su fila de la tabla de especies. Las copias de enemigo no tienen ninguno en la tabla (pelean con
   los de su mapa): esas aprenden, equipan y pelean con la lista del sustituto (`assets::listsMoves`,

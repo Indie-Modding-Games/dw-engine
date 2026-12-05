@@ -239,7 +239,7 @@ species with a model that the original does not let you raise come up by evolvin
 and is the original. Design, tree and table: [extra-evolutions.md](extra-evolutions.md).
 
 The selection goes by levels (`originalFirst` in `strategies.cpp`): first only the original's targets; those of
-`all_species` (`EvolutionTables::yields`) only when none of the original's pass. Those of the `koro` line come up through
+`all_species` (`EvolutionExtra::yields`) only when none of the original's pass. Those of the `koro` line come up through
 wake-up specials after the original's. A reserve form that does not learn a technique on evolving fights with the first
 one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 
@@ -260,7 +260,7 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Rookie fallback at 96 h | `evolution.c`: `getRookieEvolutionTarget` | `fallback` | `a rookie with no candidate…`, slow `the known paths` | Same |
 | Specials on waking up | `evolution.c`: `handleSpecialEvolutions` (mode 2) | `Evolution::wakeUp`, `specials.wake_up` | `waking up: …`, `a special needs its roll…`, `one roll for every rule…` | Same |
 | Specials on praising or scolding; scold warning | `evolution.c`: `handleSpecialEvolutions` (mode 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Same |
-| The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `Evolution::timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Fixed: a failed special no longer cancels the normal evolution |
+| The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Fixed: a failed special no longer cancels the normal evolution |
 | Virus bar and the copy on entering | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` and `virus_form` (owner: `care`), `Evolution::fillVirusBar` with `EvolutionInputs::virusForm` (the partner's warning), `EvolutionResult::virusBackup` (the partner saves it, with the form) | `the partner's full virus bar…` | Same |
 | Return from the virus form and rebuilt stats | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Same: they are restored with `setStats` and the session leaves them at each stat's cap, like `EVL_clampBaseStats`; without the cap of 999 per gain (decided by the design lead, 2026-10-20) |
 | Evolution by script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Same |
@@ -270,7 +270,7 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Stat caps | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
 | Weight, care, battles, counter, life, tamer level | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Same |
 | Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleAdapter::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
-| Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `Evolution::rebirth`, `rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |
+| Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `rebirth(Evolution)`, `EvolutionEffects::rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |
 | Item refusal | `partner_impl.c`: `partnerWillRefuseItem` | — | — | Out of scope (item system) |
 
 The slow tests (`the user's disc, extracted: …`) load the evolution with the extracted tables (`DWE_CONTENT`), run all the

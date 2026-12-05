@@ -1548,7 +1548,7 @@ giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
 (`dev_menu.<list>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). The evolve one is that of all species with a model
-(`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), in the table's order: the partner forms,
+(`EvolutionAdapter::cheatTargets`, `StatReferences::cheatTargets`), in the table's order: the partner forms,
 the special ones (virus, by item or event, the Megas a ruleset adds) and also the enemies, the bosses and
 the characters, even if no evolution in the game reaches them. With the original's data there are 178 (all but the two
 with no model). Many share a name: the partner form shows the name alone, and each other copy says what it is, "(NPC)" for a map character's copy, whose own model walks, or "(scene)" for a story scene's copy, whose contract has no `anim_02` (`devMenuSpecies`); copies of one kind are numbered, as MetalGreymon's two map copies ("NPC 1", "NPC 2"). A species with no model is left out even with an evolution row of its own, and `evolve` refuses
@@ -1560,7 +1560,7 @@ game's evolutions do not change. What a species with no row lacks is taken from 
 (`assets::standInRow`): the first species with a row of the same name (the enemy copy of a partner form),
 then of the same level and type, then of the same level and if not that of a Rookie. This is how these come out:
 
-- The evolution's reference stats (`EvolutionTables::cheatReference`): those of the stand-in, loading the
+- The evolution's reference stats (`StatReferences::cheatReference`): those of the stand-in, loading the
   requested species.
 - The attacks: those of its row in the species table. Enemy copies have none in the table (they fight with
   those of their map): these learn, equip and fight with the stand-in's list (`assets::listsMoves`,

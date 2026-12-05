@@ -4,11 +4,17 @@ dwe_add_module(evolution
         src/EvolutionRules.cpp
         src/rules/EvolutionSceneYaml.cpp
         src/EvolutionTables.cpp
+        src/EvolutionSpecies.cpp
+        src/EvolutionRoutes.cpp
+        src/EvolutionReferences.cpp
+        src/EvolutionExtra.cpp
+        src/tables/TableResolver.cpp
         src/EvolutionStrategies.cpp
         src/EvolutionState.cpp
         src/evolution_effects.cpp
         src/Evolution.cpp
         src/rules/RuleIdChecks.cpp
+        src/rules/SpecialTargets.cpp
         src/EvolutionSimulation.cpp
     DEPS core assets ruleset)
 

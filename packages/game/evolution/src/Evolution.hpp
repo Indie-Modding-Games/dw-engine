@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 #include <EvolutionInputs.hpp>
+#include <EvolutionNaturalTargets.hpp>
 #include <EvolutionReport.hpp>
 #include <EvolutionResult.hpp>
 #include <EvolutionRules.hpp>
@@ -49,8 +50,8 @@ public:
   // The form a natural evolution from a species into a chart target gives instead (a randomized
   // run): the target's requirements still decide, the given form's stats are what it gets. Megas,
   // specials, items and scripts keep their forms. An empty map plays the chart as it is.
-  using NaturalMap = std::function<Species(Species from, Species target)>;
-  void mapNaturalTargets(NaturalMap map) { naturalMap_ = std::move(map); }
+  using NaturalMap = NaturalTargets::Map;
+  void mapNaturalTargets(NaturalMap map) { natural_.setMap(std::move(map)); }
   [[nodiscard]] const EvolutionTables& tables() const { return tables_; }
 
   // The periodic check (partner_impl.c: tickConditions), for the session to call while the partner
@@ -109,15 +110,9 @@ public:
   evolveByScript(const EvolutionInputs& inputs, const EvolutionState& state, Species target) const;
 
   // The developer's evolve: as a script's, into any species with a model (an enemy's or a
-  // character's too), loading the reference stats of EvolutionTables::cheatReference.
+  // character's too), loading the reference stats of StatReferences::cheatReference.
   [[nodiscard]] std::optional<EvolutionResult>
   evolveByCheat(const EvolutionInputs& inputs, const EvolutionState& state, Species target) const;
-
-  // A new baby after death (dooa.c, evolution.c: reincarnatePartner): the egg is picked at random.
-  // Only the form, the equipped moves and the raised mark come from here; the partner applies its
-  // own rebirth rules (apps/docs/reference/care.md), and the other fields repeat the inputs.
-  [[nodiscard]] std::optional<EvolutionResult> rebirth(const EvolutionInputs& inputs,
-                                                       ruleset::Random& random) const;
 
   // From how many hours of the counter a species checks its evolution: its level's, or the Mega
   // step's for an Ultimate that can still take it; nothing for a form that never evolves on its
@@ -129,35 +124,15 @@ private:
             std::unique_ptr<EvolutionSelection> selection,
             std::unique_ptr<RequirementScoring> scoring);
 
-  [[nodiscard]] std::optional<Species> naturalTarget(const EvolutionInputs& inputs,
-                                                     const EvolutionState& state,
-                                                     ruleset::Random& random) const;
-  [[nodiscard]] std::optional<Species> specialTarget(const std::vector<SpecialRule>& specials,
-                                                     const EvolutionInputs& inputs,
-                                                     const std::optional<PraiseScold>& event,
-                                                     ruleset::Random& random) const;
-  // At the special counter hour, the praise and scold rules replace or keep the normal target,
-  // once for each of the `frames` checks at that hour until one gives a form.
-  [[nodiscard]] std::optional<Species> timerSpecialTarget(const EvolutionInputs& inputs,
-                                                          std::optional<Species> normal,
-                                                          std::int64_t frames,
-                                                          ruleset::Random& random) const;
-  [[nodiscard]] std::optional<std::int32_t> checkHours(Level level) const;
-  [[nodiscard]] Species require(std::string_view id) const;
-  [[nodiscard]] Species mapped(Species from, Species target) const;
-
-  // A form that learns no technique and has none equipped learns and equips the first known move
-  // of its list.
-  void fightWithFirstMove(EvolutionResult& result) const;
-  // Applies EVL_applyEvolution's rules for a target.
-  [[nodiscard]] std::optional<EvolutionResult> evolve(const EvolutionInputs& inputs, Species target,
-                                                      EvolutionReason reason) const;
-
   EvolutionRules rules_;
   EvolutionTables tables_;
-  std::unique_ptr<EvolutionSelection> selection_;
-  std::unique_ptr<RequirementScoring> scoring_;
-  NaturalMap naturalMap_;
+  NaturalTargets natural_;
 };
+
+// A new baby after death (dooa.c, evolution.c: reincarnatePartner): the egg is picked at random.
+// Only the form, the equipped moves and the raised mark come from here; the partner applies its
+// own rebirth rules (apps/docs/reference/care.md), and the other fields repeat the inputs.
+[[nodiscard]] std::optional<EvolutionResult>
+rebirth(const Evolution& evolution, const EvolutionInputs& inputs, ruleset::Random& random);
 
 } // namespace dwe::game::evolution

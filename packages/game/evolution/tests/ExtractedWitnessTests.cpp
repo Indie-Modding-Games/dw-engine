@@ -58,7 +58,7 @@ EvolutionInputs nearRequirement(const Evolution& evolution, Species from, Specie
   constexpr std::int32_t AnyBattles = 201;
   constexpr std::int32_t MaxMoves = 57;
   constexpr std::int32_t Hours = 1000;
-  const Requirement& need = *evolution.tables().requirement(target);
+  const Requirement& need = *evolution.tables().routes().requirement(target);
   const std::int32_t divisor = evolution.rules().requirements.hpMpDivisor;
   const bool rookie = evolution.tables().levelOf(target) == Level::Rookie;
   const std::array<std::int32_t BaseStats::*, 6> stats{&BaseStats::hp,      &BaseStats::mp,
@@ -111,7 +111,7 @@ EvolutionInputs nearRequirement(const Evolution& evolution, Species from, Specie
 
 // Inputs with which the periodic check of `from` picks `target`, if a search finds them.
 std::optional<EvolutionInputs> witness(const Evolution& evolution, Species from, Species target) {
-  if (evolution.tables().requirement(target) == nullptr) {
+  if (evolution.tables().routes().requirement(target) == nullptr) {
     return std::nullopt;
   }
   ruleset::Random random{WitnessSeed};
@@ -167,8 +167,8 @@ TEST_CASE("the user's disc, extracted: every species as a partner keeps the orig
   // The option off is the original: no fallback target and the original's specials only.
   for (const std::string& id : fallbackSpecies(*vfs)) {
     CAPTURE(id);
-    CHECK_FALSE(original.tables().yields(idOf(original, id)));
-    CHECK(all.tables().yields(idOf(all, id)));
+    CHECK_FALSE(original.tables().extra().yields(idOf(original, id)));
+    CHECK(all.tables().extra().yields(idOf(all, id)));
   }
   CHECK(all.rules().specials.wakeUp.size() > original.rules().specials.wakeUp.size());
   // Each path of the original keeps its targets first, in order.
@@ -195,7 +195,7 @@ TEST_CASE("the user's disc, extracted: every species as a partner keeps the orig
       }
       const auto allPick = all.outlook(inputs, {}).next;
       CAPTURE(original.tables().idOf(species));
-      if (pick == fallbackForm && allPick && all.tables().yields(*allPick)) {
+      if (pick == fallbackForm && allPick && all.tables().extra().yields(*allPick)) {
         continue;
       }
       CHECK(allPick == pick);
@@ -212,7 +212,9 @@ TEST_CASE("the user's disc, extracted: every species as a partner is reached fro
   }
   const Evolution evolution = loadRulesetEvolution(*vfs, AllSpeciesRuleset);
   const std::vector<std::string> fallback = fallbackSpecies(*vfs);
-  const auto isFallback = [&](Species species) { return evolution.tables().yields(species); };
+  const auto isFallback = [&](Species species) {
+    return evolution.tables().extra().yields(species);
+  };
   // From the eggs: the in-training forms, then every path step the check can take, original or
   // new, and the new wake-up specials.
   std::set<Species> reached;

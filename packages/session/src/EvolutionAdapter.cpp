@@ -189,7 +189,7 @@ core::Result<void> EvolutionAdapter::readRules(const ruleset::Ruleset& rules) {
   const EvolutionTables& tables = evolution.tables();
   for (const game::evolution::Species from : tables.allSpecies()) {
     for (const game::evolution::Species target : tables.pathTargets(from)) {
-      if (!tables.isMega(target) && tables.statReference(target) != nullptr) {
+      if (!tables.extra().isMega(target) && tables.statReference(target) != nullptr) {
         stagePools_[tables.levelOf(target)].emplace_back(tables.idOf(target));
       }
     }
@@ -479,7 +479,7 @@ std::vector<std::string> EvolutionAdapter::cheatTargets() const {
     return ids;
   }
   const EvolutionTables& tables = evolution_->tables();
-  for (const game::evolution::Species target : tables.cheatTargets()) {
+  for (const game::evolution::Species target : tables.references().cheatTargets()) {
     ids.emplace_back(tables.idOf(target));
   }
   return ids;
@@ -491,7 +491,7 @@ std::string EvolutionAdapter::drawnSpecies(std::string_view species) const {
   }
   const EvolutionTables& tables = evolution_->tables();
   const auto found = tables.find(species);
-  return found ? std::string{tables.idOf(tables.drawnAs(*found))} : std::string{species};
+  return found ? std::string{tables.idOf(tables.routes().drawnAs(*found))} : std::string{species};
 }
 
 game::evolution::Level EvolutionAdapter::levelOf(std::string_view species) const {
