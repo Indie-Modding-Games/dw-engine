@@ -5,7 +5,7 @@
 #include <InventoryCardShop.hpp>
 #include <InventoryMeritShop.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -139,13 +139,10 @@ private:
 // The merit exchange the story opens (script_interp.c: CALL_ROUTINE 1 -> shop/script_menu.c:
 // openMeritShop): the player gives cards for merit points (the player record's merit) and takes the
 // items that have a merit price. The game's screen shows the visit and closes it.
-class MeritShop final : public SessionSystem {
+class MeritShop final : public SectionSystem<MeritShopRules> {
 public:
   explicit MeritShop(MeritShopDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no exchange: routine 1 then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   core::Result<void> startNewGame(GameSession& session) override;
   void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
   void afterLoad(GameSession& session) override;
@@ -155,7 +152,7 @@ public:
   void close();
   [[nodiscard]] bool visiting() const { return visiting_; }
   [[nodiscard]] bool available() const;
-  [[nodiscard]] bool hasRules() const { return rules_.has_value(); }
+  [[nodiscard]] bool hasRules() const { return sectionRules().has_value(); }
   [[nodiscard]] const MeritShopRules& rules() const;
   [[nodiscard]] const MeritShopDesc& desc() const { return desc_; }
   // The session whose player record holds the merit: the last one that ticked, loaded or started.
@@ -172,7 +169,6 @@ public:
 
 private:
   MeritShopDesc desc_;
-  std::optional<MeritShopRules> rules_;
   bool visiting_ = false;
   GameSession* session_ = nullptr;
   MeritExchange exchange_{this};

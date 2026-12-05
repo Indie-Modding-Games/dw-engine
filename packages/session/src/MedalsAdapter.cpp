@@ -6,6 +6,7 @@
 #include <InventoryAdapter.hpp>
 #include <MedalsAdapter.hpp>
 #include <PartnerState.hpp>
+#include <SectionRules.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
@@ -136,13 +137,7 @@ core::Result<MedalsRules> readMedalsRules(const ruleset::Section& section) {
 MedalsAdapter::MedalsAdapter(MedalsAdapterDesc desc) : desc_{desc} {}
 
 ruleset::SectionChecks MedalsAdapter::sectionChecks() const {
-  return {{std::string{MedalsSection}, [](const ruleset::Section& section) -> core::Result<void> {
-             auto rules = readMedalsRules(section);
-             if (!rules) {
-               return std::unexpected{rules.error()};
-             }
-             return {};
-           }}};
+  return {{std::string{MedalsSection}, checkWith(readMedalsRules)}};
 }
 
 core::Result<void> MedalsAdapter::readRules(const ruleset::Ruleset& rules) {

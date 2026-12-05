@@ -184,10 +184,10 @@ inline void focusSettled(Screen& screen, std::string_view row, int frames) {
 }
 
 // A box of the page, which must be there.
-inline Ui::Rect rectOf(const Ui& ui, std::string_view id) {
+inline UiInspection::Rect rectOf(const UiInspection& ui, std::string_view id) {
   const auto rect = ui.elementRect(Menu, id);
   REQUIRE_MESSAGE(rect.has_value(), id);
-  return rect.value_or(Ui::Rect{});
+  return rect.value_or(UiInspection::Rect{});
 }
 
 inline void pad(Screen& screen, platform::GamepadButton button) {

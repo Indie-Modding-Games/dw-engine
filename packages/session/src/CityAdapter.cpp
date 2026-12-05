@@ -1,6 +1,7 @@
 #include <CityAdapter.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <SectionRules.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
@@ -86,13 +87,7 @@ core::Result<CityRules> readCityRules(const ruleset::Section& section) {
 CityAdapter::CityAdapter(StoryAdapter& story) : story_{&story} {}
 
 ruleset::SectionChecks CityAdapter::sectionChecks() const {
-  return {{std::string{CitySection}, [](const ruleset::Section& section) -> core::Result<void> {
-             auto rules = readCityRules(section);
-             if (!rules) {
-               return std::unexpected{rules.error()};
-             }
-             return {};
-           }}};
+  return {{std::string{CitySection}, checkWith(readCityRules)}};
 }
 
 core::Result<void> CityAdapter::readRules(const ruleset::Ruleset& rules) {

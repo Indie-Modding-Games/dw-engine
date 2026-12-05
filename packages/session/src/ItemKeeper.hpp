@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <ItemTable.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -115,13 +115,10 @@ private:
 // The item keeper the story opens (script_interp.c: CALL_ROUTINE 11 -> shop/script_menu.c:
 // tickItemKeeper): it holds what the player leaves with it, moves items between it and the bag
 // (store) and keeps the visit open until the game's screen closes it. What it holds is saved.
-class ItemKeeper final : public SessionSystem {
+class ItemKeeper final : public SectionSystem<ItemKeeperRules> {
 public:
   explicit ItemKeeper(ItemKeeperDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no keeper: a visit then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   // A save without the section starts with nothing kept.
   core::Result<void> addSaveSections(game::save::SaveSections& sections) override;
   core::Result<void> startNewGame(GameSession& session) override;
@@ -129,7 +126,7 @@ public:
   void open(ItemKeeperVisit visit);
   void close();
   [[nodiscard]] const std::optional<ItemKeeperVisit>& visit() const { return visit_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] bool available() const { return sectionRules().has_value(); }
   [[nodiscard]] const ItemKeeperRules& rules() const;
   [[nodiscard]] const assets::ItemTable& items() const;
   // What the keeper holds and the moves of a visit.
@@ -147,10 +144,9 @@ public:
 
 private:
   ItemKeeperDesc desc_;
-  std::optional<ItemKeeperRules> rules_;
   std::optional<ItemKeeperVisit> visit_;
   MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
-  KeeperStore store_{&desc_, &rules_};
+  KeeperStore store_{&desc_, &sectionRules()};
 };
 
 } // namespace dwe::session

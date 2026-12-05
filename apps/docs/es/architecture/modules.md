@@ -120,6 +120,11 @@ todos lados donde haga falta. `packages/tooling/ci/clone_check.py` busca clones 
 contar comentarios ni espacios) en el código C++, Lua, Rust y TypeScript. Un clon que toca una línea de código que el
 cambio agrega es un error; los clones que ya estaban muestran su cantidad como aviso (`--top N` lista los más grandes).
 
+En C++, una declaración de miembro que termina en `override;`, sin cuerpo ni inicializador (`= default`, `= delete` y
+`= 0` sí cuentan), se deja fuera como un comentario: las clases que implementan la misma interfaz repiten la misma
+lista de overrides, y esa lista no es código compartido. El código alrededor sigue contando, y el código a ambos lados
+de una lista así se compara como un solo tramo.
+
 ## El lint {#the-lint}
 
 `packages/tooling/dev.sh lint` corre `packages/tooling/ci/module_lint.py` sobre el código C++ que revisa y, en el

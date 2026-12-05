@@ -128,12 +128,13 @@ inline bool namesDiscText(const std::string& text) {
   return std::regex_search(text, key);
 }
 
-inline std::vector<Ui::TextOverflow> overflowsOf(const Ui& ui, std::string_view document) {
-  std::vector<Ui::TextOverflow> found = ui.overflowingTexts();
-  std::erase_if(found, [document](const Ui::TextOverflow& overflow) {
+inline std::vector<UiInspection::TextOverflow> overflowsOf(const UiInspection& ui,
+                                                           std::string_view document) {
+  std::vector<UiInspection::TextOverflow> found = ui.overflowingTexts();
+  std::erase_if(found, [document](const UiInspection::TextOverflow& overflow) {
     return overflow.document != document || namesDiscText(overflow.text);
   });
-  for (const Ui::TextOverflow& overflow : found) {
+  for (const UiInspection::TextOverflow& overflow : found) {
     MESSAGE(overflow.document << ": " << overflow.element << " '" << overflow.text << "' "
                               << overflow.box << " by " << overflow.overflow << " dp");
   }

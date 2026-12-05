@@ -5,7 +5,7 @@
 #include <InventoryShop.hpp>
 #include <ItemTable.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -66,7 +66,6 @@ struct ShopCounterRules {
 };
 
 core::Result<ShopCounterRules> readShopCounterRules(const ruleset::Section& section);
-core::Result<void> checkShopSection(const ruleset::Section& section);
 
 // Who keeps the shop the story opens: the NPC whose script variable 254 names it, by species.
 struct ShopVisit {
@@ -192,13 +191,10 @@ private:
 // The shop the story opens (script_interp.c: CALL_ROUTINE 8 -> script_common.c: openShop): it
 // holds the open visit until the game's shop screen closes it, and trades through the bag with the
 // story's stock triggers (trade). The story waits while a visit is open.
-class ShopCounter final : public SessionSystem {
+class ShopCounter final : public SectionSystem<ShopCounterRules> {
 public:
   explicit ShopCounter(ShopCounterDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // Reads the shop section; a ruleset without one has no shops, and a visit then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   // The recycle shop's stock is saved; a save without it starts empty.
   core::Result<void> addSaveSections(game::save::SaveSections& sections) override;
   core::Result<void> startNewGame(GameSession& session) override;
@@ -206,7 +202,7 @@ public:
   void open(ShopVisit visit);
   void close();
   [[nodiscard]] const std::optional<ShopVisit>& visit() const { return visit_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] bool available() const { return sectionRules().has_value(); }
   [[nodiscard]] const ShopCounterRules& rules() const;
   // Whether the recycle shop opens instead (its trigger is set).
   [[nodiscard]] bool recycles() const;
@@ -236,7 +232,6 @@ private:
   friend class ShopKeeperTalk;
 
   ShopCounterDesc desc_;
-  std::optional<ShopCounterRules> rules_;
   std::optional<ShopVisit> visit_;
   StoryStock storyStock_{desc_.story};
   RecycleStock recycleStock_{this};

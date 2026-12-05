@@ -67,7 +67,6 @@ struct PartnerMoveRules {
 };
 
 core::Result<PartnerMoveRules> readPartnerMoveRules(const ruleset::Section& section);
-core::Result<void> checkPartnerMovesSection(const ruleset::Section& section);
 
 // The moves' save form: {learned: [ids], equipped: [position or null, x4]}.
 core::YamlNode toYaml(const PartnerMoves& moves);

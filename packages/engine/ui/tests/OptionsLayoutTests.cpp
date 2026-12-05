@@ -25,7 +25,7 @@ namespace dwe::ui::optionstest {
 namespace {
 
 // The values of a tab's toggles and lists share one column.
-void checkValueColumn(const Ui& ui, const Tab& tab) {
+void checkValueColumn(const UiInspection& ui, const Tab& tab) {
   std::optional<float> column;
   for (const std::string_view row : tab.rows) {
     const std::string id{row};

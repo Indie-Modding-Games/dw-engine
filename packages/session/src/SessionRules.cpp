@@ -1,3 +1,4 @@
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 #include <SessionRules.hpp>
 #include <SessionYamlFields.hpp>
@@ -110,20 +111,8 @@ core::Result<SessionRules> readSessionRules(const ruleset::Ruleset& ruleset) {
 
 ruleset::SectionChecks sessionSectionChecks() {
   return {
-      {std::string{NewGameSection},
-       [](const ruleset::Section& section) -> core::Result<void> {
-         if (auto read = readNewGameRules(section); !read) {
-           return std::unexpected{read.error()};
-         }
-         return {};
-       }},
-      {std::string{TamerSection},
-       [](const ruleset::Section& section) -> core::Result<void> {
-         if (auto read = readTamerRules(section); !read) {
-           return std::unexpected{read.error()};
-         }
-         return {};
-       }},
+      {std::string{NewGameSection}, checkWith(readNewGameRules)},
+      {std::string{TamerSection}, checkWith(readTamerRules)},
   };
 }
 

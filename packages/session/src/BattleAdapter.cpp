@@ -7,6 +7,7 @@
 #include <PartnerEffects.hpp>
 #include <PartnerEvents.hpp>
 #include <SaveAutosave.hpp>
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 #include <VersusProtocol.hpp>
 
@@ -244,7 +245,7 @@ BattleAdapter::BattleAdapter(BattleAdapterDesc desc)
 
 ruleset::SectionChecks BattleAdapter::sectionChecks() const {
   return {{std::string{game::battle::SectionName}, game::battle::checkBattleSection},
-          {std::string{PartnerMovesSection}, checkPartnerMovesSection}};
+          {std::string{PartnerMovesSection}, checkWith(readPartnerMoveRules)}};
 }
 
 core::Result<void> BattleAdapter::readRules(const ruleset::Ruleset& rules) {

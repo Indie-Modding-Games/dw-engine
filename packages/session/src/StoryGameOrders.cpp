@@ -4,6 +4,7 @@
 #include <GameSession.hpp>
 #include <OriginalIndex.hpp>
 #include <ScriptVm.hpp>
+#include <SectionRules.hpp>
 #include <SessionStoryLua.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
@@ -184,13 +185,7 @@ StoryGameOrders::StoryGameOrders(StoryGameOrdersDesc desc)
 StoryGameOrders::~StoryGameOrders() = default;
 
 ruleset::SectionChecks StoryGameOrders::sectionChecks() const {
-  return {
-      {std::string{StoryValuesSection}, [](const ruleset::Section& section) -> core::Result<void> {
-         if (auto read = readStoryValueRules(section); !read) {
-           return std::unexpected{read.error()};
-         }
-         return {};
-       }}};
+  return {{std::string{StoryValuesSection}, checkWith(readStoryValueRules)}};
 }
 
 core::Result<void> StoryGameOrders::readRules(const ruleset::Ruleset& rules) {

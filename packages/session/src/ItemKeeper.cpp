@@ -30,13 +30,6 @@ constexpr std::string_view KeptKey = "kept";
 constexpr std::string_view ItemKey = "item";
 constexpr std::string_view CountKey = "count";
 
-core::Result<void> checkItemKeeperSection(const ruleset::Section& section) {
-  if (auto read = readItemKeeperRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 } // namespace
 
 core::Result<ItemKeeperRules> readItemKeeperRules(const ruleset::Section& section) {
@@ -230,25 +223,9 @@ bool KeeperStore::keep(assets::ItemHandle item, std::int32_t count) {
   return true;
 }
 
-ItemKeeper::ItemKeeper(ItemKeeperDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks ItemKeeper::sectionChecks() const {
-  return {{std::string{ItemKeeperSection}, checkItemKeeperSection}};
-}
-
-core::Result<void> ItemKeeper::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(ItemKeeperSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readItemKeeperRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
+ItemKeeper::ItemKeeper(ItemKeeperDesc desc)
+    : SectionSystem{{.section = ItemKeeperSection, .read = readItemKeeperRules}},
+      desc_(std::move(desc)) {}
 
 core::Result<void> ItemKeeper::addSaveSections(game::save::SaveSections& sections) {
   return sections.add(std::string{KeeperSaveName}, store_, game::save::MigrationChain{});
@@ -261,7 +238,7 @@ core::Result<void> ItemKeeper::startNewGame(GameSession& /*session*/) {
 }
 
 void ItemKeeper::open(ItemKeeperVisit visit) {
-  if (!rules_ || desc_.inventory == nullptr) {
+  if (!sectionRules() || desc_.inventory == nullptr) {
     core::logDebug("[port:keeper] tickItemKeeper (shop/script_menu.c:892): the ruleset has no "
                    "item_keeper section; the visit closes at once");
     return;
@@ -275,8 +252,8 @@ void ItemKeeper::close() {
 }
 
 const ItemKeeperRules& ItemKeeper::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 const assets::ItemTable& ItemKeeper::items() const {
@@ -285,7 +262,7 @@ const assets::ItemTable& ItemKeeper::items() const {
 }
 
 std::string ItemKeeper::lineKey(std::int32_t line) const {
-  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
+  return sectionRules() ? lines_.keyOf(sectionRules()->linesSection, line) : std::string{};
 }
 
 } // namespace dwe::session

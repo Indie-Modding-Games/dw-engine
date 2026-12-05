@@ -2,6 +2,7 @@
 #include <CoreMessage.hpp>
 #include <FishingAdapter.hpp>
 #include <GameSession.hpp>
+#include <SectionRules.hpp>
 
 #include <algorithm>
 #include <string>
@@ -96,13 +97,7 @@ FishingAdapter::FishingAdapter(InventoryAdapter& inventory, StoryAdapter& story,
 
 ruleset::SectionChecks FishingAdapter::sectionChecks() const {
   return {{std::string{game::fishing::FishingSectionName},
-           [](const ruleset::Section& section) -> core::Result<void> {
-             auto rules = game::fishing::parseFishingRules(section);
-             if (!rules) {
-               return std::unexpected{rules.error()};
-             }
-             return {};
-           }}};
+           checkWith(game::fishing::parseFishingRules)}};
 }
 
 core::Result<void> FishingAdapter::readRules(const ruleset::Ruleset& rules) {

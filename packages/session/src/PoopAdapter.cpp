@@ -5,6 +5,7 @@
 #include <GameSession.hpp>
 #include <PoopAdapter.hpp>
 #include <SaveSections.hpp>
+#include <SectionRules.hpp>
 #include <SessionYamlFields.hpp>
 #include <YamlReader.hpp>
 
@@ -86,14 +87,7 @@ core::Result<PoopPileRules> readPoopPileRules(const ruleset::Section& section) {
 }
 
 ruleset::SectionChecks PoopAdapter::sectionChecks() const {
-  return {
-      {std::string{PoopPilesSection}, [](const ruleset::Section& section) -> core::Result<void> {
-         auto rules = readPoopPileRules(section);
-         if (!rules) {
-           return std::unexpected{rules.error()};
-         }
-         return {};
-       }}};
+  return {{std::string{PoopPilesSection}, checkWith(readPoopPileRules)}};
 }
 
 core::Result<void> PoopAdapter::readRules(const ruleset::Ruleset& rules) {

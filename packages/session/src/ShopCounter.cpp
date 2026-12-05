@@ -96,13 +96,6 @@ core::Result<ShopCounterRules> readShopCounterRules(const ruleset::Section& sect
   return reader.finish(std::move(rules), section.file);
 }
 
-core::Result<void> checkShopSection(const ruleset::Section& section) {
-  if (auto read = readShopCounterRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 bool StoryStock::isSet(std::int32_t trigger) const {
   if (story_ == nullptr) {
     return false;
@@ -156,7 +149,7 @@ std::int32_t RecycleStock::count(assets::ItemHandle item) const {
 }
 
 void RecycleStock::recycleLost(const std::vector<game::inventory::Stack>& lost) {
-  const std::optional<ShopCounterRules>& rules = counter_->rules_;
+  const std::optional<ShopCounterRules>& rules = counter_->sectionRules();
   if (!rules) {
     return;
   }
@@ -177,25 +170,9 @@ void RecycleStock::sold(assets::ItemHandle item, std::int32_t amount) {
   recycled_[counter_->trade_.items().at(item).id] -= amount;
 }
 
-ShopCounter::ShopCounter(ShopCounterDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks ShopCounter::sectionChecks() const {
-  return {{std::string{ShopSection}, checkShopSection}};
-}
-
-core::Result<void> ShopCounter::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(ShopSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readShopCounterRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
+ShopCounter::ShopCounter(ShopCounterDesc desc)
+    : SectionSystem{{.section = ShopSection, .read = readShopCounterRules}},
+      desc_(std::move(desc)) {}
 
 core::Result<void> ShopCounter::addSaveSections(game::save::SaveSections& sections) {
   return sections.add(std::string{ShopSaveName}, recycleStock_, game::save::MigrationChain{});
@@ -207,7 +184,7 @@ core::Result<void> ShopCounter::startNewGame(GameSession& /*session*/) {
 }
 
 void ShopCounter::open(ShopVisit visit) {
-  if (!rules_ || desc_.inventory == nullptr) {
+  if (!sectionRules() || desc_.inventory == nullptr) {
     core::logDebug("[port:shop] openShop (script_common.c:1618): the ruleset has no shop section; "
                    "the visit closes at once");
     return;
@@ -232,12 +209,12 @@ void ShopCounter::close() {
 }
 
 const ShopCounterRules& ShopCounter::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 bool ShopCounter::recycles() const {
-  return rules_ && storyStock_.isSet(rules_->recycleTrigger);
+  return sectionRules() && storyStock_.isSet(sectionRules()->recycleTrigger);
 }
 
 const game::inventory::StockTriggers& ShopTrade::triggers() const {
@@ -337,7 +314,7 @@ std::string ShopKeeperTalk::lineKey(std::int32_t line) const {
 }
 
 std::string ShopKeeperTalk::keeperLineKey(const ShopVisit& visit, std::int32_t line) {
-  if (!counter_->rules_ || line < 0) {
+  if (!counter_->sectionRules() || line < 0) {
     return {};
   }
   if (auto loaded = load(); !loaded) {
@@ -349,7 +326,7 @@ std::string ShopKeeperTalk::keeperLineKey(const ShopVisit& visit, std::int32_t l
 }
 
 std::int32_t ShopKeeperTalk::linesSection(const ShopVisit& visit) const {
-  const std::optional<ShopCounterRules>& rules = counter_->rules_;
+  const std::optional<ShopCounterRules>& rules = counter_->sectionRules();
   if (!rules) {
     return 0;
   }

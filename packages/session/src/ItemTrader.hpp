@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <ItemTable.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -170,13 +170,10 @@ private:
 // openMojyamonShop): the script names one of the trade tables in variable 249; the player offers
 // an item of the bag for the trader's. It keeps the visit open until the game's screen closes it;
 // the story waits meanwhile.
-class ItemTrader final : public SessionSystem {
+class ItemTrader final : public SectionSystem<ItemTraderRules> {
 public:
   explicit ItemTrader(ItemTraderDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no trader: the routine then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   core::Result<void> startNewGame(GameSession& session) override;
 
   // openMojyamonShop state 0: the table variable 249 names, then 249 says no item. False (closed)
@@ -184,7 +181,7 @@ public:
   bool open(ItemTraderVisit visit);
   void close();
   [[nodiscard]] const std::optional<ItemTraderVisit>& visit() const { return visit_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] bool available() const { return sectionRules().has_value(); }
   [[nodiscard]] const ItemTraderRules& rules() const;
   [[nodiscard]] const ItemTraderDesc& desc() const { return desc_; }
   [[nodiscard]] const assets::ItemTable& items() const;
@@ -203,7 +200,6 @@ public:
 
 private:
   ItemTraderDesc desc_;
-  std::optional<ItemTraderRules> rules_;
   std::optional<ItemTraderVisit> visit_;
   std::size_t table_ = 0;
   MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
