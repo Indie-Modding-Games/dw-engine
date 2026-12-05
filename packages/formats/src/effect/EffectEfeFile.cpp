@@ -1,3 +1,4 @@
+#include <CoreBytes.hpp>
 #include <EffectEfeFile.hpp>
 
 #include <bytes/byte_cursor.hpp>
@@ -45,14 +46,6 @@ constexpr std::uint32_t TsbPageMask = 0xFFE0FFFF;
 
 std::uint16_t clutPage(std::uint16_t x, std::uint16_t y) {
   return static_cast<std::uint16_t>((y << 6U) | (x >> 4U));
-}
-
-std::uint32_t loadWord(std::span<const std::byte> bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
 }
 
 void storeWord(std::span<std::byte> bytes, std::size_t offset, std::uint32_t value) {
@@ -182,12 +175,16 @@ core::Result<void> placeEfeModel(std::span<std::byte> tmd, const EfeVramCell& ce
       if (words <= uvWords || !reader.contains(primitive, words * 4)) {
         return core::fail(std::format("object {}'s primitive {} is past the TMD", object, i));
       }
-      storeWord(tmd, primitive + 4, loadWord(tmd, primitive + 4) + (clutDelta << 16U) + pageOffset);
+      storeWord(tmd, primitive + 4,
+                core::littleEndianAt<std::uint32_t>(tmd, primitive + 4) + (clutDelta << 16U) +
+                    pageOffset);
       storeWord(tmd, primitive + 8,
-                pageOffset + ((loadWord(tmd, primitive + 8) & TsbPageMask) +
-                              (std::uint32_t{cell.pixelPage} << 16U)));
+                pageOffset +
+                    ((core::littleEndianAt<std::uint32_t>(tmd, primitive + 8) & TsbPageMask) +
+                     (std::uint32_t{cell.pixelPage} << 16U)));
       for (std::size_t word = 3; word <= uvWords; ++word) {
-        storeWord(tmd, primitive + (word * 4), loadWord(tmd, primitive + (word * 4)) + pageOffset);
+        storeWord(tmd, primitive + (word * 4),
+                  core::littleEndianAt<std::uint32_t>(tmd, primitive + (word * 4)) + pageOffset);
       }
       primitive += words * 4;
     }

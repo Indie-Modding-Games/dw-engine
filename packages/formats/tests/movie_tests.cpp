@@ -1,3 +1,4 @@
+#include <CoreBytes.hpp>
 #include <CoreYaml.hpp>
 #include <MemoryImage.hpp>
 #include <VideoMediaFiles.hpp>
@@ -32,14 +33,6 @@ std::string textOf(std::span<const std::byte> bytes) {
     text += static_cast<char>(value);
   }
   return text;
-}
-
-std::uint32_t u32At(const Bytes& bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8 * i);
-  }
-  return value;
 }
 
 std::uint16_t u16At(const Bytes& bytes, std::size_t offset) {
@@ -154,16 +147,16 @@ TEST_CASE("a WAVE file holds 16-bit PCM after a 44-byte header") {
   REQUIRE_MESSAGE(wav.has_value(), errorOf(wav));
   REQUIRE(wav->size() == 44 + 8);
   CHECK(textOf(std::span{*wav}.first(4)) == "RIFF");
-  CHECK(u32At(*wav, 4) == 44 - 8 + 8);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(*wav, 4) == 44 - 8 + 8);
   CHECK(textOf(std::span{*wav}.subspan(8, 8)) == "WAVEfmt ");
   CHECK(u16At(*wav, 20) == 1);
   CHECK(u16At(*wav, 22) == 2);
-  CHECK(u32At(*wav, 24) == 37800);
-  CHECK(u32At(*wav, 28) == 37800 * 4);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(*wav, 24) == 37800);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(*wav, 28) == 37800 * 4);
   CHECK(u16At(*wav, 32) == 4);
   CHECK(u16At(*wav, 34) == 16);
   CHECK(textOf(std::span{*wav}.subspan(36, 4)) == "data");
-  CHECK(u32At(*wav, 40) == 8);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(*wav, 40) == 8);
   CHECK(u16At(*wav, 44) == 1);
   CHECK(u16At(*wav, 46) == 0xFFFF);
   CHECK(u16At(*wav, 48) == 0x1234);

@@ -1,5 +1,6 @@
 #include <AssetsMediaHeaders.hpp>
 #include <Av1Reader.hpp>
+#include <CoreBytes.hpp>
 
 #include <aom/aom_decoder.h>
 #include <aom/aomdx.h>
@@ -20,14 +21,6 @@ namespace {
 constexpr std::uint32_t MaxDimension = 4096;
 // A frame larger than this is not one dwx wrote: an uncompressed 4096 x 4096 picture is 24 MB.
 constexpr std::uint32_t MaxFrameBytes = 32U * 1024U * 1024U;
-
-std::uint32_t u32At(std::span<const std::byte> bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
-}
 
 // Fills into from the file; the count read, short only at the end.
 core::Result<std::size_t> readFully(assets::FileReader& file, std::span<std::byte> into) {
@@ -133,7 +126,7 @@ core::Result<bool> Av1Reader::decodeNext(YuvPicture* picture) {
     if (*count != header.size()) {
       return core::fail(std::format("the video '{}' ends inside a frame header", name_));
     }
-    const std::uint32_t size = u32At(header, 0);
+    const std::uint32_t size = core::littleEndianAt<std::uint32_t>(header, 0);
     if (size == 0 || size > MaxFrameBytes) {
       return core::fail(std::format("the video '{}' has a frame of {} bytes", name_, size));
     }

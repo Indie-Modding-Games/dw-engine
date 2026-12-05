@@ -8,6 +8,7 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 ## Public files
 
 - `CoreAssert.hpp`: `DWE_ASSERT`, which stops the program when an invariant breaks, in every build
+- `CoreBytes.hpp`: `littleEndianAt`, an unsigned integer read from bytes
 - `CoreCollisionTriggers.hpp`: the collision values of a map cell that make the player's cell do something
 - `CoreError.hpp`: `Error` and `Result<T>`, the way a recoverable failure travels
 - `CoreLog.hpp`: `logInfo` and its siblings, over the process's log (`platform/process_log`)
