@@ -159,7 +159,7 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
 
 Tests: `packages/game/evolution/tests/hidden_tests.cpp` (trigger and hour gate, cup gate, Mega step),
 `clip stand-ins fill only the clips a model lacks, with copies of ones it has` (`packages/engine/assets/tests/model_data_tests.cpp`),
-`the user's disc, extracted: the hidden content's paths and gates` and `the user's disc, extracted: the Mega step's
+the `the user's disc, extracted: the hidden content's ...` cases and `the user's disc, extracted: the Mega step's
 paths` (`extracted_tests.cpp`, with `DWE_CONTENT`: the
 targets after the original's and each path picked by the check),
 `the game pack's optional rulesets follow their schemas and read` (`packages/engine/ruleset/tests/species_extra_tests.cpp`)
