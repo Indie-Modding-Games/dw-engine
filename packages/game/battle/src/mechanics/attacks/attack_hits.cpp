@@ -140,20 +140,7 @@ AttackInFlight flightOf(const BattleContext& context, FighterId id, FighterId de
                         bool travels) {
   const Fighter& fighter = context.fighter(id);
   const ActiveAttack& attack = *fighter.attack;
-  AttackInFlight flight{.attacker = id,
-                        .defender = defender,
-                        .move = attack.move,
-                        .origin = fighter.position,
-                        .framesLeft = 0,
-                        .age = std::nullopt,
-                        .clip = std::nullopt,
-                        .hitPoint = std::nullopt,
-                        .touch = std::nullopt,
-                        .facingTarget = {},
-                        .aim = std::nullopt,
-                        .laterContacts = {},
-                        .contacted = false,
-                        .committed = std::nullopt};
+  AttackInFlight flight = releasedAttack(id, defender, attack.move, fighter.position);
   if (!travels) {
     return flight;
   }

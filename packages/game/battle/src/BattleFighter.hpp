@@ -166,6 +166,17 @@ struct AttackInFlight {
   std::optional<std::int32_t> committed;
 };
 
+// An attack just released from `origin`: no flight frames, landing nor contact yet.
+[[nodiscard]] inline AttackInFlight releasedAttack(FighterId attacker, FighterId defender,
+                                                   MoveRef move, const Point& origin) {
+  AttackInFlight flight;
+  flight.attacker = attacker;
+  flight.defender = defender;
+  flight.move = move;
+  flight.origin = origin;
+  return flight;
+}
+
 // battle_effect.c: BTL_addAuraProjectile, BTL_tickAuraProjectile: the shot a flattened fighter
 // fires. It leaves from in front of its chest, flies straight the way the fighter faced and lands
 // on the first other fighter whose body its box touches, or fades after its frames.

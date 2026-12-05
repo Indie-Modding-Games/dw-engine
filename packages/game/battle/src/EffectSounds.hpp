@@ -25,4 +25,14 @@ public:
   virtual void stop(std::int64_t voice) = 0;
 };
 
+// Sounds that play nothing: for an effect run only to know where it goes.
+class SilentEffectSounds final : public EffectSounds {
+public:
+  void play(std::size_t /*slot*/, std::int32_t /*sound*/) override {}
+  std::optional<std::int64_t> playHeld(std::size_t /*slot*/, std::int32_t /*sound*/) override {
+    return std::nullopt;
+  }
+  void stop(std::int64_t /*voice*/) override {}
+};
+
 } // namespace dwe::game::battle

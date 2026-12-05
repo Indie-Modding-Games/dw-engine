@@ -89,4 +89,13 @@ std::size_t weightedPick(ruleset::Random& random, std::span<const std::int32_t> 
   return weights.size();
 }
 
+MoveDecision weightedMove(ruleset::Random& random, const Fighter& self,
+                          std::span<const std::int32_t> weights) {
+  const std::size_t picked = weightedPick(random, weights);
+  if (picked < EquippedSlots && self.moves.at(picked).has_value()) {
+    return {.slot = picked};
+  }
+  return {.slot = std::nullopt};
+}
+
 } // namespace dwe::game::battle

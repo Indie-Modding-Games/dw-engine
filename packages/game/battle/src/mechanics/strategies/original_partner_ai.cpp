@@ -276,13 +276,7 @@ private:
         weighAreaMove(view, self, slot, usable, weights);
       }
     }
-
-    const std::size_t picked = weightedPick(*view.random, weights);
-    // A roll that finds no weight ends past the techniques, on the finisher's slot.
-    if (picked < EquippedSlots && self.moves.at(picked).has_value()) {
-      return {.slot = picked};
-    }
-    return {.slot = std::nullopt};
+    return weightedMove(*view.random, self, weights);
   }
 
   template <typename Empty>

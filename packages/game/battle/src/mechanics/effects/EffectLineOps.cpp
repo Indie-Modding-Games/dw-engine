@@ -88,14 +88,7 @@ std::int32_t int16(std::int32_t value) {
   return static_cast<std::int16_t>(value);
 }
 
-// A CVECTOR from a colour of three int32.
-EffectVector byteColor(const EffectVector& color) {
-  return {.x = color.x & ByteMask, .y = color.y & ByteMask, .z = color.z & ByteMask};
-}
-
-EffectVector sum(const EffectVector& a, const EffectVector& b) {
-  return {.x = a.x + b.x, .y = a.y + b.y, .z = a.z + b.z};
-}
+using fx::sum;
 
 // battle_effect.c: BTL_renderEFELine: x0, y0, x1, y1 (from the projection's centre, as drawLine2P
 // takes them), colour, entry, flags.
@@ -112,7 +105,7 @@ void line(const EffectOp& op, const EffectArgs& args) {
   if ((args[6] & LineGlowFlag) == 0) {
     op.draw(EffectScreenLine{.from = at(args[0], args[1], {}),
                              .to = at(args[2], args[3], {}),
-                             .color = byteColor(color),
+                             .color = fx::colorBytes(color),
                              .order = order});
     return;
   }
@@ -140,8 +133,8 @@ void parallelLines(const EffectOp& op, EffectVector a, EffectVector b, std::int3
     const auto [from, fromDepth] = op.engine.camera.project(a);
     const auto [to, toDepth] = op.engine.camera.project(b);
     if (near(fromDepth) && near(toDepth)) {
-      op.draw(
-          EffectScreenLine{.from = from, .to = to, .color = byteColor(color), .order = GridOrder});
+      op.draw(EffectScreenLine{
+          .from = from, .to = to, .color = fx::colorBytes(color), .order = GridOrder});
     }
     a = fx::toShort(sum(a, step));
     b = fx::toShort(sum(b, step));
@@ -184,7 +177,7 @@ void wireframeBox(const EffectOp& op, const EffectArgs& args) {
   const EffectMatrix turn = fx::rotZYX(fx::toShort(op.instanceRotation()));
   const EffectVector centre = fx::toShort(op.slot.vectorAt(args[0]));
   const EffectVector extent = fx::toShort(op.slot.vectorAt(args[1]));
-  const EffectVector color = byteColor(op.slot.vectorAt(args[2]));
+  const EffectVector color = fx::colorBytes(op.slot.vectorAt(args[2]));
   std::array<EffectScreenPoint, BoxSigns.size()> corners{};
   for (std::size_t i = 0; i < BoxSigns.size(); ++i) {
     const EffectVector& sign = BoxSigns.at(i);

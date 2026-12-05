@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -89,47 +90,53 @@ core::Result<void> BattleCommands::command(Command command, FighterId side) {
   return core().system->command(context, command, side);
 }
 
-core::Result<void> BattleCommands::order(std::size_t slot, std::optional<FighterId> target,
-                                         FighterId side) {
-  if (core().system->id() != BattleSystemId::Folder) {
+namespace {
+
+core::Result<void> folderCommandable(const BattleCore& core, FighterId side) {
+  if (core.system->id() != BattleSystemId::Folder) {
     return core::fail(std::string{messages::NotFolder});
   }
-  if (core::Result<void> open = commandable(core(), side); !open) {
-    return open;
+  return commandable(core, side);
+}
+
+core::Result<BattleContext> folderContext(BattleCore& core, FighterId side) {
+  if (core::Result<void> open = folderCommandable(core, side); !open) {
+    return std::unexpected{open.error()};
   }
-  BattleContext context = contextOf(core(), pendingEvents(core()));
-  return folderOrder(context, slot, target, side);
+  return contextOf(core, pendingEvents(core));
+}
+
+} // namespace
+
+core::Result<void> BattleCommands::order(std::size_t slot, std::optional<FighterId> target,
+                                         FighterId side) {
+  core::Result<BattleContext> context = folderContext(core(), side);
+  if (!context) {
+    return std::unexpected{context.error()};
+  }
+  return folderOrder(*context, slot, target, side);
 }
 
 core::Result<void> BattleCommands::cancelOrders(FighterId side) {
-  if (core().system->id() != BattleSystemId::Folder) {
-    return core::fail(std::string{messages::NotFolder});
+  core::Result<BattleContext> context = folderContext(core(), side);
+  if (!context) {
+    return std::unexpected{context.error()};
   }
-  if (core::Result<void> open = commandable(core(), side); !open) {
-    return open;
-  }
-  BattleContext context = contextOf(core(), pendingEvents(core()));
-  folderCancelOrders(context, side);
+  folderCancelOrders(*context, side);
   return {};
 }
 
 core::Result<void> BattleCommands::setStance(Stance stance, FighterId side) {
-  if (core().system->id() != BattleSystemId::Folder) {
-    return core::fail(std::string{messages::NotFolder});
+  core::Result<BattleContext> context = folderContext(core(), side);
+  if (!context) {
+    return std::unexpected{context.error()};
   }
-  if (core::Result<void> open = commandable(core(), side); !open) {
-    return open;
-  }
-  BattleContext context = contextOf(core(), pendingEvents(core()));
-  folderSetStance(context, stance, side);
+  folderSetStance(*context, stance, side);
   return {};
 }
 
 core::Result<void> BattleCommands::setTarget(FighterId target, FighterId side) {
-  if (core().system->id() != BattleSystemId::Folder) {
-    return core::fail(std::string{messages::NotFolder});
-  }
-  if (core::Result<void> open = commandable(core(), side); !open) {
+  if (core::Result<void> open = folderCommandable(core(), side); !open) {
     return open;
   }
   if (target >= core().state.fighters.size() || !core().state.foes(side, target) ||

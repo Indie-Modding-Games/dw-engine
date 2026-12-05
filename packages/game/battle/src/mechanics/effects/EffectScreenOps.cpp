@@ -90,13 +90,7 @@ constexpr std::int32_t ColorUnit = 0x80;
 constexpr std::int32_t OverlaySemiTransparentShift = 2;
 constexpr std::int32_t OverlayRateMask = 3;
 
-// The corners of an axis-aligned quad (setXYWH).
-std::array<EffectScreenPoint, 4> rectangle(std::int32_t x, std::int32_t y, std::int32_t width,
-                                           std::int32_t height) {
-  return {EffectScreenPoint{.x = x, .y = y}, EffectScreenPoint{.x = x + width, .y = y},
-          EffectScreenPoint{.x = x, .y = y + height},
-          EffectScreenPoint{.x = x + width, .y = y + height}};
-}
+using fx::rectangle;
 
 // The extra tiles a side needs to reach a screen edge `half` pixels from the centre, past the
 // original's edge at `originalHalf`.

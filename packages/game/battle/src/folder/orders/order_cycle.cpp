@@ -105,6 +105,13 @@ void tickProcessing(const OrderTurn& turn) {
   }
 }
 
+void startPreparing(const OrderTurn& turn, const BattleMove& move) {
+  enterPhase(turn.context, turn.id, OrderPhase::Preparing,
+             folder::executionFrames(turn.rules,
+                                     folder::timingOf(turn.rules, move).preparationFrames,
+                                     folderStats(turn.context, turn.id).speed));
+}
+
 void tickPositioning(const OrderTurn& turn) {
   if (!stillValid(turn.context, turn.id)) {
     moveByStance(turn.context, turn.id);
@@ -114,19 +121,13 @@ void tickPositioning(const OrderTurn& turn) {
   const bool pointBlank = turn.own.effectiveStance() == Stance::Aggressive &&
                           turn.own.phaseFrames < turn.rules.timing.chaseFrames;
   if (positionFor(turn.context, turn.id, *turn.own.active->target, move, pointBlank)) {
-    enterPhase(turn.context, turn.id, OrderPhase::Preparing,
-               folder::executionFrames(turn.rules,
-                                       folder::timingOf(turn.rules, move).preparationFrames,
-                                       folderStats(turn.context, turn.id).speed));
+    startPreparing(turn, move);
   } else if (++turn.own.phaseFrames > turn.rules.timing.giveUpFrames && !move.finisher) {
     endOrder(turn.context, turn.id, OrderEnd::Invalid, OrderProblem::Unreachable);
   } else if (turn.own.phaseFrames > turn.rules.timing.giveUpFrames && shootsFromAfar(move)) {
     // A finisher is never given up: a ranged one shoots from where it stands, as the original's
     // partner does once its patience runs out (BTL_tickRangedAttack); a melee one keeps closing in.
-    enterPhase(turn.context, turn.id, OrderPhase::Preparing,
-               folder::executionFrames(turn.rules,
-                                       folder::timingOf(turn.rules, move).preparationFrames,
-                                       folderStats(turn.context, turn.id).speed));
+    startPreparing(turn, move);
   }
 }
 

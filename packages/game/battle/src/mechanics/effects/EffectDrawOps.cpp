@@ -18,7 +18,6 @@ namespace fx = effect_math;
 
 using assets::EffectWidth;
 
-constexpr std::int32_t ByteMask = 0xFF;
 constexpr std::int32_t Int32Bytes = 4;
 // BTL_renderCenteredSprite: no turn, semi-transparent with rate 1 (add), the first palette row.
 constexpr std::int32_t CenteredAttribute = 5;
@@ -39,9 +38,7 @@ EffectBlend blendOf(std::int32_t attribute) {
   return static_cast<EffectBlend>(attribute & RateMask);
 }
 
-EffectVector colorBytes(const EffectVector& color) {
-  return {.x = color.x & ByteMask, .y = color.y & ByteMask, .z = color.z & ByteMask};
-}
+using fx::colorBytes;
 
 // An object of the slot's model, or none past it.
 std::optional<std::size_t> modelObject(const EffectSlot& slot, std::int32_t value) {

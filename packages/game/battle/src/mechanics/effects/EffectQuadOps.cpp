@@ -100,14 +100,8 @@ bool drawnAt(std::int32_t order) {
   return order > NearestEntry && order < Entries;
 }
 
-// The colour bytes of an EfeColor.
-EffectVector colorBytes(const EffectVector& color) {
-  return {.x = color.x & ByteMask, .y = color.y & ByteMask, .z = color.z & ByteMask};
-}
-
-EffectVector sum(const EffectVector& a, const EffectVector& b) {
-  return {.x = a.x + b.x, .y = a.y + b.y, .z = a.z + b.z};
-}
+using fx::colorBytes;
+using fx::sum;
 
 // A projected pixel placed from the projection's centre.
 EffectScreenPoint fromCentre(const EffectOp& op, EffectScreenPoint pixel) {
@@ -131,13 +125,7 @@ void quad2d(const EffectOp& op, const EffectArgs& args) {
                             .y = int16(op.slot.read(args[i] + Int32Bytes, EffectWidth::Int32))};
     }
   } else {
-    const std::int32_t x = int16(args[0]);
-    const std::int32_t y = int16(args[1]);
-    const std::int32_t width = int16(args[2]);
-    const std::int32_t height = int16(args[3]);
-    quad.corners = {EffectScreenPoint{.x = x, .y = y}, EffectScreenPoint{.x = x + width, .y = y},
-                    EffectScreenPoint{.x = x, .y = y + height},
-                    EffectScreenPoint{.x = x + width, .y = y + height}};
+    quad.corners = fx::rectangle(int16(args[0]), int16(args[1]), int16(args[2]), int16(args[3]));
   }
   for (EffectScreenPoint& corner : quad.corners) {
     corner = fromCentre(op, corner);
