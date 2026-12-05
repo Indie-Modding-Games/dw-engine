@@ -1,8 +1,10 @@
 #include "LoopCarer.hpp"
 
 #include <BattleCombatant.hpp>
+#include <InventoryAdapter.hpp>
 #include <ItemTable.hpp>
 #include <Partner.hpp>
+#include <SessionActivities.hpp>
 
 #include <doctest/doctest.h>
 
