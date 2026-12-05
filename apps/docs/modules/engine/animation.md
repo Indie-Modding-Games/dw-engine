@@ -130,7 +130,7 @@ a little until it no longer does. The logic's matrices (`AnimationPlayer::jointM
 
 Cost: one more pass over the nodes and, per frame, the legs' support points (between 86 and 296, without
 repeats) of each model; with the debug build, the animation advance takes one and a half times longer.
-Isolated tests in `tests/chibi_tests.cpp`: box models made in the test (a tall thin humanoid and a
+Isolated tests in `tests/Chibi*Tests.cpp`: box models made in the test (a tall thin humanoid and a
 long-legged quadruped fall within the range without lifting the feet off the ground; one already chibi stays the same bit for bit
 during a step), the detector's edges, the profile written and read back and, with the extracted content, the disc's
 profile and that no original changes.
