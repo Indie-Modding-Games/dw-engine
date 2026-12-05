@@ -293,8 +293,8 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
   if (const auto evolution = std::exchange(commands.evolution, std::nullopt)) {
     changed = true;
     const std::string& form = *evolution;
-    if (auto evolved =
-            parts_.core.game.systems.raising.evolution->actions().evolveByCheat(session, form);
+    if (auto evolved = parts_.core.game.systems.raising.evolution->parts().actions.evolveByCheat(
+            session, form);
         !evolved) {
       core::logWarning("{}", core::formatMessage(messages::EvolveFailed, evolved.error().message));
     } else if (!*evolved) {

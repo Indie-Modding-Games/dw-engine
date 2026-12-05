@@ -201,7 +201,7 @@ void openBag(BattleScreenState& s) {
                    screens::settingsOf(screens::bagViewOf(
                        s.desc.inventory->inventory(), s.desc.inventory->items(), names(s),
                        game::inventory::UseContext::Battle,
-                       s.desc.inventory->catalog().favoriteFood(*s.desc.session))),
+                       s.desc.inventory->parts().catalog.favoriteFood(*s.desc.session))),
                    screens::BagRevisionSetting);
   publish(s);
   // addInventoryUI opens the field's bag (createInventoryView), growing from the player as there.

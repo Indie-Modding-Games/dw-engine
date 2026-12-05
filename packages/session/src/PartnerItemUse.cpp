@@ -120,7 +120,7 @@ private:
     if (use_->evolution_ == nullptr) {
       return false;
     }
-    const auto target = use_->evolution_->catalog().itemTargetLevel(effect.item);
+    const auto target = use_->evolution_->parts().catalog.itemTargetLevel(effect.item);
     if (!target) {
       return false;
     }
@@ -169,7 +169,7 @@ private:
       partner.toilet().usePortableToilet();
     }
     if (effect.evolution && use_->evolution_ != nullptr) {
-      use_->evolution_->actions().useItem(*session_, effect.item);
+      use_->evolution_->parts().actions.useItem(*session_, effect.item);
     }
   }
 

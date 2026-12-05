@@ -113,7 +113,7 @@ void wireStory(PlayParts& parts) {
   }
   session.field().attachField(parts.core.scene->field());
   // map.c: isInDaytimeTransition: the field's time-of-day fade holds the evolution checks.
-  parts.core.game.systems.raising.evolution->sources().setDaytimeFade([&parts] {
+  parts.core.game.systems.raising.evolution->parts().sources.setDaytimeFade([&parts] {
     return parts.core.scene != nullptr &&
            parts.core.scene->parts().look.timeOfDayLight.daytimeFadeRunning();
   });
@@ -348,7 +348,7 @@ PlaySession::~PlaySession() {
   parts.core.device.waitIdle();
   parts.core.debugUi.tuning().detach();
   parts.core.game.session->field().detachField();
-  parts.core.game.systems.raising.evolution->sources().setDaytimeFade({});
+  parts.core.game.systems.raising.evolution->parts().sources.setDaytimeFade({});
   parts.story.storyLink.reset();
   parts.core.game.systems.world.story->npcs().attachNpcs(nullptr);
   for (const std::string_view document : {std::string_view{"hud"},

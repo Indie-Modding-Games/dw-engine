@@ -22,8 +22,8 @@ TEST_CASE("the evolution adapter marks the first partner as raised on a new game
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  CHECK(adapter->record().state().raised.contains(TableFixture::index("agum")));
-  CHECK(adapter->record().state().raised.size() == 1);
+  CHECK(adapter->parts().record.state().raised.contains(TableFixture::index("agum")));
+  CHECK(adapter->parts().record.state().raised.size() == 1);
 }
 
 TEST_CASE(
@@ -42,8 +42,8 @@ TEST_CASE(
   CHECK(session->partner().state().species == "koro");
   // The level changed, so the counter starts again.
   CHECK(session->partner().state().evolution.hours == 0);
-  CHECK(adapter->record().state().raised.contains(TableFixture::index("koro")));
-  const auto evolutions = adapter->record().takeEvolutions();
+  CHECK(adapter->parts().record.state().raised.contains(TableFixture::index("koro")));
+  const auto evolutions = adapter->parts().record.takeEvolutions();
   REQUIRE(evolutions.size() == 1);
   CHECK(evolutions.front().reason == EvolutionReason::Normal);
   CHECK(autosavedFor(*session, AutosaveReason::Evolution));
@@ -70,7 +70,7 @@ TEST_CASE("a due natural evolution is not held by the hour after loading or waki
   });
   playTenth(*session);
   CHECK(session->partner().state().species == "koro");
-  CHECK(adapter->record().takeEvolutions().size() == 1);
+  CHECK(adapter->parts().record.takeEvolutions().size() == 1);
 }
 
 TEST_CASE("no natural evolution while the field's palette fades between times of day") {
@@ -81,10 +81,10 @@ TEST_CASE("no natural evolution while the field's palette fades between times of
   auto session = sessionWithEvolution(packs, fixture, adapter);
   dueBaby(*session);
   bool fading = true;
-  adapter->sources().setDaytimeFade([&fading] { return fading; });
+  adapter->parts().sources.setDaytimeFade([&fading] { return fading; });
   playTenth(*session);
   CHECK(session->partner().state().species == "bota");
-  CHECK(adapter->record().takeEvolutions().empty());
+  CHECK(adapter->parts().record.takeEvolutions().empty());
   // Once the fade ends, the next frame's check takes the evolution.
   fading = false;
   session->tick(0.1);
@@ -104,7 +104,7 @@ TEST_CASE("no evolution before the check hour: the partner's counter keeps count
   session->tick(1.0);
   CHECK(session->partner().state().species == "bota");
   CHECK(session->partner().state().evolution.hours == 1);
-  CHECK(adapter->record().takeEvolutions().empty());
+  CHECK(adapter->parts().record.takeEvolutions().empty());
 }
 
 TEST_CASE("the full virus bar turns the partner into the virus form and keeps its form and stats") {
@@ -140,7 +140,7 @@ TEST_CASE(
   const PartnerState& after = session->partner().state();
   CHECK(after.species == "scum");
   CHECK(after.virusBackup.species == "bota");
-  const auto evolutions = adapter->record().takeEvolutions();
+  const auto evolutions = adapter->parts().record.takeEvolutions();
   REQUIRE(evolutions.size() == 1);
   CHECK(evolutions.front().reason == EvolutionReason::Virus);
 }

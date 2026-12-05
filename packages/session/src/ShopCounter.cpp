@@ -252,7 +252,7 @@ std::int32_t ShopTrade::maxPurchase(GameSession& session, assets::ItemHandle ite
   const auto level = static_cast<std::int32_t>(session.partner().species().level);
   const game::inventory::Buyer buyer{
       .partnerIsBaby = std::ranges::contains(
-          counter_->desc_.inventory->catalog().useRules().shopDiscountLevels, level)};
+          counter_->desc_.inventory->parts().catalog.useRules().shopDiscountLevels, level)};
   const std::int32_t most = game::inventory::maxPurchase(bag(), items(), item, buyer);
   // createItemMenuAmountBox: the recycle shop sells no more than it holds.
   return counter_->recycling() ? std::min(most, counter_->recycleStock_.count(item)) : most;

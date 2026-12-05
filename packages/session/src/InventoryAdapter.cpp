@@ -14,9 +14,12 @@
 
 namespace dwe::session {
 
+InventoryParts::InventoryParts(InventoryAdapter& owner, InventoryAdapterDesc desc)
+    : catalog(desc.files, std::move(desc.items), std::move(desc.effects)), setAside(owner),
+      bag(&catalog, &setAside), partnerUse(&bag, &catalog, desc.evolution) {}
+
 InventoryAdapter::InventoryAdapter(InventoryAdapterDesc desc)
-    : catalog_(desc.files, std::move(desc.items), std::move(desc.effects)), setAside_(*this),
-      bag_(&catalog_, &setAside_), partnerUse_(&bag_, &catalog_, desc.evolution) {}
+    : SystemParts(std::in_place, *this, std::move(desc)) {}
 
 ruleset::SectionChecks InventoryAdapter::sectionChecks() const {
   return {{std::string{game::inventory::SectionName}, game::inventory::inventorySectionCheck()},
@@ -24,7 +27,7 @@ ruleset::SectionChecks InventoryAdapter::sectionChecks() const {
 }
 
 core::Result<void> InventoryAdapter::readRules(const ruleset::Ruleset& rules) {
-  if (auto loaded = catalog_.load(); !loaded) {
+  if (auto loaded = parts().catalog.load(); !loaded) {
     return loaded;
   }
   auto section = rules.requireSection(game::inventory::SectionName);
@@ -39,10 +42,10 @@ core::Result<void> InventoryAdapter::readRules(const ruleset::Ruleset& rules) {
   if (!itemUse) {
     return std::unexpected{itemUse.error()};
   }
-  if (auto applied = bag_.applyRules(**section, *itemUse); !applied) {
+  if (auto applied = parts().bag.applyRules(**section, *itemUse); !applied) {
     return applied;
   }
-  catalog_.setUseRules(std::move(*itemUse));
+  parts().catalog.setUseRules(std::move(*itemUse));
   return {};
 }
 
@@ -54,40 +57,42 @@ core::Result<void> InventoryAdapter::addSaveSections(game::save::SaveSections& s
   migrations.add([this](core::YamlNode state) {
     return game::inventory::itemNumbersToIds(std::move(state), items());
   });
-  if (auto added = sections.add(std::string{InventorySaveName}, bag_, std::move(migrations));
+  if (auto added = sections.add(std::string{InventorySaveName}, parts().bag, std::move(migrations));
       !added) {
     return added;
   }
-  return sections.add(std::string{ItemsSetAsideName}, setAside_);
+  return sections.add(std::string{ItemsSetAsideName}, parts().setAside);
 }
 
 core::Result<void> InventoryAdapter::startNewGame(GameSession& /*session*/) {
-  if (auto started = bag_.startNewGame(); !started) {
+  if (auto started = parts().bag.startNewGame(); !started) {
     return started;
   }
-  setAside_.reset({});
+  parts().setAside.reset({});
   return {};
 }
 
 core::Result<game::inventory::UseResult>
 InventoryAdapter::useInBattle(assets::ItemHandle item, game::inventory::ItemEffectTarget& target) {
-  if (!bag_.ready()) {
+  if (!parts().bag.ready()) {
     return core::fail(std::string{messages::InventoryNotRead});
   }
-  return game::inventory::useItem(bag_.inventory(), item, game::inventory::UseContext::Battle,
-                                  items(), bag_.effects(), target);
+  return game::inventory::useItem(parts().bag.inventory(), item,
+                                  game::inventory::UseContext::Battle, items(),
+                                  parts().bag.effects(), target);
 }
 
 core::Result<game::inventory::Purchase>
 InventoryAdapter::buy(GameSession& session, assets::ItemHandle item, std::int32_t amount,
                       const game::inventory::StockTriggers& triggers) {
-  if (!bag_.hasInventory()) {
+  if (!parts().bag.hasInventory()) {
     return core::fail(std::string{messages::InventoryNotRead});
   }
   const auto level = static_cast<std::int32_t>(session.partner().species().level);
   const game::inventory::Buyer buyer{
-      .partnerIsBaby = std::ranges::contains(catalog_.useRules().shopDiscountLevels, level)};
-  auto bought = game::inventory::buy(bag_.inventory(), items(), item, amount, buyer, triggers);
+      .partnerIsBaby = std::ranges::contains(parts().catalog.useRules().shopDiscountLevels, level)};
+  auto bought =
+      game::inventory::buy(parts().bag.inventory(), items(), item, amount, buyer, triggers);
   if (!bought) {
     return bought;
   }
@@ -99,8 +104,8 @@ InventoryAdapter::buy(GameSession& session, assets::ItemHandle item, std::int32_
 }
 
 std::vector<game::inventory::Stack> InventoryAdapter::loseOnDefeat(GameSession& session) {
-  auto lost = bag_.hasInventory()
-                  ? game::inventory::loseOnDefeat(bag_.inventory(), session.random())
+  auto lost = parts().bag.hasInventory()
+                  ? game::inventory::loseOnDefeat(parts().bag.inventory(), session.random())
                   : std::vector<game::inventory::Stack>{};
   if (lossListener_ && !lost.empty()) {
     lossListener_(lost);

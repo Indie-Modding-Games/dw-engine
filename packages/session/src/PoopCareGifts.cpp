@@ -38,10 +38,10 @@ void addMissingCards(const CardsAdapter* cards, GiftPool& pool) {
 
 void addEvolutionItems(const PoopCareDesc& desc, GiftPool& pool) {
   if (desc.inventory == nullptr || desc.evolution == nullptr ||
-      desc.evolution->catalog().evolution() == nullptr || desc.story == nullptr) {
+      desc.evolution->parts().catalog.evolution() == nullptr || desc.story == nullptr) {
     return;
   }
-  const auto& tables = desc.evolution->catalog().evolution()->tables();
+  const auto& tables = desc.evolution->parts().catalog.evolution()->tables();
   for (const assets::ItemEntry& item : desc.inventory->items().entries()) {
     const auto target = tables.itemTarget(item.id);
     if (target && !desc.story->record().raised(*target)) {

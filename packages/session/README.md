@@ -133,6 +133,7 @@ played and saved.
 - `StoryScenes.hpp`: the story's battles, partner scenes and routines.
 - `StoryScripts.hpp`: the game's script VM and what runs in it.
 - `StorySectionRules.hpp`: the `story` section of the ruleset.
+- `SystemParts.hpp`: the base of a system made of parts (evolution, inventory) that hands them out through `parts()`.
 - `TournamentAdapter.hpp`: a tournament the story starts: its tables, the run, the registration and its texts.
 - `TournamentAdapterDesc.hpp`: what a tournament adapter is made from.
 - `TournamentArenas.hpp`: the arenas the cups are fought on and the bracket the cup shows before each match.

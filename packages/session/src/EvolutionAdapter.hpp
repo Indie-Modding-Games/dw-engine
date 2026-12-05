@@ -6,7 +6,7 @@
 #include <EvolutionRecord.hpp>
 #include <EvolutionSources.hpp>
 #include <EvolutionTables.hpp>
-#include <SessionSystem.hpp>
+#include <SystemParts.hpp>
 
 #include <optional>
 #include <utility>
@@ -29,10 +29,23 @@ struct EvolutionAdapterDesc {
   StoryAdapter* story = nullptr;
 };
 
+// The parts of the evolution system, wired to each other.
+struct EvolutionParts {
+  explicit EvolutionParts(EvolutionAdapterDesc desc);
+  EvolutionParts(const EvolutionParts&) = delete;
+  EvolutionParts& operator=(const EvolutionParts&) = delete;
+
+  EvolutionCatalog catalog;
+  EvolutionRecord record;
+  EvolutionHold hold;
+  EvolutionSources sources;
+  EvolutionActions actions;
+};
+
 // Glues the evolution system to the partner (apps/docs/reference/evolution.md): fills its inputs
 // from the partner, checks it on the clock's hours and on the partner's events, applies what it
 // decides and saves its state.
-class EvolutionAdapter final : public SessionSystem {
+class EvolutionAdapter final : public SystemParts<EvolutionParts> {
 public:
   explicit EvolutionAdapter(EvolutionAdapterDesc desc);
 
@@ -45,29 +58,6 @@ public:
   void afterPraiseOrScold(GameSession& session, const PraiseOrScold& event) override;
   void afterWakeUp(GameSession& session) override;
   void afterLoad(GameSession& session) override;
-
-  template <class Self> [[nodiscard]] auto& catalog(this Self& self) {
-    return std::forward_like<Self&>(self.catalog_);
-  }
-  template <class Self> [[nodiscard]] auto& record(this Self& self) {
-    return std::forward_like<Self&>(self.record_);
-  }
-  template <class Self> [[nodiscard]] auto& hold(this Self& self) {
-    return std::forward_like<Self&>(self.hold_);
-  }
-  template <class Self> [[nodiscard]] auto& sources(this Self& self) {
-    return std::forward_like<Self&>(self.sources_);
-  }
-  template <class Self> [[nodiscard]] auto& actions(this Self& self) {
-    return std::forward_like<Self&>(self.actions_);
-  }
-
-private:
-  EvolutionCatalog catalog_;
-  EvolutionRecord record_;
-  EvolutionHold hold_;
-  EvolutionSources sources_;
-  EvolutionActions actions_;
 };
 
 } // namespace dwe::session

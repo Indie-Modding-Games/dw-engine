@@ -7,7 +7,7 @@
 #include <ItemCatalog.hpp>
 #include <ItemsSetAside.hpp>
 #include <PartnerItemUse.hpp>
-#include <SessionSystem.hpp>
+#include <SystemParts.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -23,6 +23,7 @@ class VirtualFileSystem;
 namespace dwe::session {
 
 class EvolutionAdapter;
+class InventoryAdapter;
 
 // The save section of the bag and the money.
 inline constexpr std::string_view InventorySaveName = "inventory";
@@ -37,9 +38,22 @@ struct InventoryAdapterDesc {
   EvolutionAdapter* evolution = nullptr;
 };
 
+// The parts of the inventory, wired to each other; the items set aside belong to the adapter's
+// save.
+struct InventoryParts {
+  InventoryParts(InventoryAdapter& owner, InventoryAdapterDesc desc);
+  InventoryParts(const InventoryParts&) = delete;
+  InventoryParts& operator=(const InventoryParts&) = delete;
+
+  ItemCatalog catalog;
+  ItemsSetAside setAside;
+  InventoryBag bag;
+  PartnerItemUse partnerUse;
+};
+
 // Glues the inventory to the partner and the session (apps/docs/reference/inventory.md): owns the
 // bag, gives the items' effects to the partner, saves the bag and asks for the key item autosave.
-class InventoryAdapter final : public SessionSystem {
+class InventoryAdapter final : public SystemParts<InventoryParts> {
 public:
   explicit InventoryAdapter(InventoryAdapterDesc desc);
 
@@ -48,19 +62,6 @@ public:
   core::Result<void> addSaveSections(game::save::SaveSections& sections) override;
   // The bag of the inventory section, with the ruleset's new-game items (bag.new_game_items).
   core::Result<void> startNewGame(GameSession& session) override;
-
-  template <class Self>
-  [[nodiscard]] auto& catalog(this Self& self) {
-    return std::forward_like<Self&>(self.catalog_);
-  }
-  template <class Self>
-  [[nodiscard]] auto& bag(this Self& self) {
-    return std::forward_like<Self&>(self.bag_);
-  }
-  template <class Self>
-  [[nodiscard]] auto& partnerUse(this Self& self) {
-    return std::forward_like<Self&>(self.partnerUse_);
-  }
 
   // Uses one of an item in battle on `target` (inventory.c: selectOptionMenu with GAME_STATE 1):
   // only the items whose item_color allows battle; the partner never refuses it and it is consumed
@@ -81,19 +82,17 @@ public:
   }
 
   // The bag, for the menus and the other adapters; only after the rules were read.
-  [[nodiscard]] game::inventory::Inventory& inventory() { return bag_.inventory(); }
-  [[nodiscard]] const game::inventory::Inventory& inventory() const { return bag_.inventory(); }
-  [[nodiscard]] const assets::ItemTable& items() const { return catalog_.items(); }
+  [[nodiscard]] game::inventory::Inventory& inventory() { return parts().bag.inventory(); }
+  [[nodiscard]] const game::inventory::Inventory& inventory() const {
+    return parts().bag.inventory();
+  }
+  [[nodiscard]] const assets::ItemTable& items() const { return parts().catalog.items(); }
   // The loaded save's stacks whose items no mounted pack has: kept in the save until they are back.
   [[nodiscard]] const std::vector<game::inventory::DroppedStack>& itemsSetAside() const {
-    return setAside_.stacks();
+    return parts().setAside.stacks();
   }
 
 private:
-  ItemCatalog catalog_;
-  ItemsSetAside setAside_;
-  InventoryBag bag_;
-  PartnerItemUse partnerUse_;
   std::function<void(const std::vector<game::inventory::Stack>&)> lossListener_;
 };
 

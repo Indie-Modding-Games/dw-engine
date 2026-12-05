@@ -34,7 +34,7 @@ TEST_CASE("back from the virus form, the rebuilt stats are set and clamped to ea
     }
     state.virusBackup = {.species = "agum", .stats = state.stats.base};
   });
-  REQUIRE(adapter->actions().returnFromVirus(*session));
+  REQUIRE(adapter->parts().actions.returnFromVirus(*session));
   const PartnerState& after = session->partner().state();
   CHECK(after.species == "agum");
   const auto& limits = session->rules().partnerRules().care.limits;
@@ -54,7 +54,7 @@ TEST_CASE("without a kept form, there is no way back from the virus form") {
     state.species = "scum";
     state.virusBackup = {};
   });
-  CHECK_FALSE(adapter->actions().returnFromVirus(*session));
+  CHECK_FALSE(adapter->parts().actions.returnFromVirus(*session));
   CHECK(session->partner().state().species == "scum");
 }
 
@@ -65,10 +65,10 @@ TEST_CASE(
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
   const PartnerState before = session->partner().state();
-  REQUIRE(adapter->actions().useItem(*session, "giga_hand"));
+  REQUIRE(adapter->parts().actions.useItem(*session, "giga_hand"));
   const PartnerState& after = session->partner().state();
   CHECK(after.species == "ggdr");
-  const auto evolutions = adapter->record().takeEvolutions();
+  const auto evolutions = adapter->parts().record.takeEvolutions();
   REQUIRE(evolutions.size() == 1);
   CHECK(evolutions.front().reason == EvolutionReason::Item);
   const std::int32_t gain = std::min(evolutions.front().statChange.offense,
@@ -82,8 +82,8 @@ TEST_CASE("an event script's evolution needs a form of the tables") {
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  CHECK_FALSE(adapter->actions().evolveByScript(*session, "nobody").has_value());
-  const auto evolved = adapter->actions().evolveByScript(*session, "species_b");
+  CHECK_FALSE(adapter->parts().actions.evolveByScript(*session, "nobody").has_value());
+  const auto evolved = adapter->parts().actions.evolveByScript(*session, "species_b");
   REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
   CHECK(*evolved);
   CHECK(session->partner().state().species == "species_b");
@@ -97,13 +97,13 @@ TEST_CASE(
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  const std::vector<std::string> targets = adapter->catalog().cheatTargets();
+  const std::vector<std::string> targets = adapter->parts().catalog.cheatTargets();
   CHECK(targets.size() == dwe::game::evolution::testing::FixtureForms.size());
   CHECK(std::ranges::contains(targets, "scum"));
   CHECK(std::ranges::contains(targets, "mtet"));
   CHECK(std::ranges::contains(targets, "species_g"));
   for (const std::string& target : targets) {
-    const auto evolved = adapter->actions().evolveByCheat(*session, target);
+    const auto evolved = adapter->parts().actions.evolveByCheat(*session, target);
     REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
     CHECK_MESSAGE(*evolved, target);
     CHECK(session->partner().state().species == target);
@@ -122,11 +122,11 @@ TEST_CASE("the developer's evolve refuses a form with no model and keeps the par
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
   const std::string before = session->partner().state().species;
-  CHECK_FALSE(std::ranges::contains(adapter->catalog().cheatTargets(), "mtet"));
-  CHECK(adapter->catalog().drawnSpecies("mtet") == "ggdr");
-  CHECK(adapter->catalog().drawnSpecies("agum") == "agum");
-  CHECK(adapter->catalog().drawnSpecies("nobody") == "nobody");
-  const auto evolved = adapter->actions().evolveByCheat(*session, "mtet");
+  CHECK_FALSE(std::ranges::contains(adapter->parts().catalog.cheatTargets(), "mtet"));
+  CHECK(adapter->parts().catalog.drawnSpecies("mtet") == "ggdr");
+  CHECK(adapter->parts().catalog.drawnSpecies("agum") == "agum");
+  CHECK(adapter->parts().catalog.drawnSpecies("nobody") == "nobody");
+  const auto evolved = adapter->parts().actions.evolveByCheat(*session, "mtet");
   REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
   CHECK_FALSE(*evolved);
   CHECK(session->partner().state().species == before);
@@ -167,16 +167,16 @@ TEST_CASE("every way to evolve reports one evolution, which the field shows with
     CHECK(session->partner().state().species == "koro");
   }
   SUBCASE("item") {
-    REQUIRE(adapter->actions().useItem(*session, "giga_hand"));
+    REQUIRE(adapter->parts().actions.useItem(*session, "giga_hand"));
   }
   SUBCASE("event script or console") {
-    REQUIRE(adapter->actions().evolveByScript(*session, "species_b").value_or(false));
+    REQUIRE(adapter->parts().actions.evolveByScript(*session, "species_b").value_or(false));
   }
   SUBCASE("virus and back") {
     adapter->routePartnerEvent(*session, {.kind = EventKind::VirusBarFull, .value = 0});
     CHECK(session->partner().state().species == "scum");
     CHECK(evolvedEvents(*session) == 1);
-    REQUIRE(adapter->actions().returnFromVirus(*session));
+    REQUIRE(adapter->parts().actions.returnFromVirus(*session));
     CHECK(session->partner().state().species == "agum");
   }
   CHECK(evolvedEvents(*session) == 1);

@@ -26,7 +26,7 @@ TEST_CASE("the evolution state goes in the save and comes back") {
   const TableFixture fixture;
   EvolutionAdapter* saving = nullptr;
   auto saved = sessionWithEvolution(packs, fixture, saving);
-  REQUIRE(saving->actions().useItem(*saved, "giga_hand"));
+  REQUIRE(saving->parts().actions.useItem(*saved, "giga_hand"));
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("evolution"));
@@ -35,7 +35,7 @@ TEST_CASE("the evolution state goes in the save and comes back") {
   auto loaded = sessionWithEvolution(packs, fixture, loading);
   const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loading->record().state().raised == saving->record().state().raised);
+  CHECK(loading->parts().record.state().raised == saving->parts().record.state().raised);
   CHECK(loaded->partner().state().species == "ggdr");
 }
 
@@ -56,7 +56,7 @@ TEST_CASE(
   const auto target = TableFixture::index("species_b");
   CHECK_FALSE(made.story->record().raised(target));
 
-  const auto evolved = made.evolution->actions().evolveByScript(*made.session, "species_b");
+  const auto evolved = made.evolution->parts().actions.evolveByScript(*made.session, "species_b");
   REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
   CHECK(*evolved);
   CHECK(made.story->record().raised(target));
@@ -75,8 +75,9 @@ TEST_CASE(
   // A form a script raised in the story is one the rules see as raised.
   const auto scripted = TableFixture::index("kune");
   REQUIRE(made.story->state().setTrigger(FirstRaisedTrigger + scripted, true).has_value());
-  REQUIRE(made.evolution->actions().evolveByScript(*made.session, "species_d").value_or(false));
-  CHECK(made.evolution->record().state().raised.contains(scripted));
+  REQUIRE(
+      made.evolution->parts().actions.evolveByScript(*made.session, "species_d").value_or(false));
+  CHECK(made.evolution->parts().record.state().raised.contains(scripted));
 }
 
 TEST_CASE("a species past the raised triggers is kept apart, and a new game clears it") {
@@ -98,7 +99,8 @@ TEST_CASE("a save without the story section raises the forms its evolution secti
   const TestPacks packs;
   const TableFixture fixture;
   const auto saved = sessionWithStory(packs, fixture);
-  REQUIRE(saved.evolution->actions().evolveByScript(*saved.session, "species_b").value_or(false));
+  REQUIRE(
+      saved.evolution->parts().actions.evolveByScript(*saved.session, "species_b").value_or(false));
   auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   file->sections.erase(std::string{dwe::session::StorySaveName});
@@ -124,7 +126,7 @@ TEST_CASE("the chart's outlook names the form the next check evolves the partner
     state.weight = 0;
     state.stats.base[Stat::Offense] = HighStat;
   });
-  const auto outlook = adapter->actions().outlook(*session);
+  const auto outlook = adapter->parts().actions.outlook(*session);
   REQUIRE(outlook.has_value());
   CHECK_FALSE(outlook->due());
   REQUIRE(outlook->targets.size() == 2);

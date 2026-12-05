@@ -250,7 +250,7 @@ void PlayPresenter::showItemEffects() {
   // item.c: handleChips: the auto pilot chip calls its map-head section if no script runs; the
   // story drops the request otherwise, and the chip is gone either way.
   if (const auto section =
-          parts_.core.game.systems.raising.inventory->partnerUse().takeScriptSection();
+          parts_.core.game.systems.raising.inventory->parts().partnerUse.takeScriptSection();
       section) {
     const auto outcome = parts_.core.game.systems.world.story->request(
         {.script = game::story::MapHeadScript, .section = static_cast<std::uint16_t>(*section)},
@@ -261,7 +261,7 @@ void PlayPresenter::showItemEffects() {
   }
   // particle.c: addHealingParticleEffect, from the item the partner just took in the field.
   const auto healing =
-      parts_.core.game.systems.raising.inventory->partnerUse().takeHealingParticles();
+      parts_.core.game.systems.raising.inventory->parts().partnerUse.takeHealingParticles();
   if (!healing) {
     return;
   }

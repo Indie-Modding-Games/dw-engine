@@ -158,7 +158,7 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
   made.evolution = std::make_unique<EvolutionAdapter>(EvolutionAdapterDesc{
       .files = &files, .tables = std::move(tables.evolution), .story = made.story.get()});
   made.story->record().setSavedRaised(
-      [evolution = made.evolution.get()] { return evolution->record().state().raised; });
+      [evolution = made.evolution.get()] { return evolution->parts().record.state().raised; });
   // The cards name their Digimon by number; the table goes to the battle next.
   made.cards = std::make_unique<CardsAdapter>(*made.story, std::move(tables.cards),
                                               tables.digimon ? &*tables.digimon : nullptr);
@@ -173,7 +173,7 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
                                                         .moves = std::move(tables.moves),
                                                         .inventory = made.inventory.get()});
   // The evolution requirements read the partner's learned moves from the battle adapter.
-  made.evolution->sources().setMoveSource(*made.battle);
+  made.evolution->parts().sources.setMoveSource(*made.battle);
   made.calendar = std::make_unique<CalendarAdapter>(*made.story);
   made.fieldItems = std::make_unique<FieldItemsAdapter>(*made.inventory, *made.story);
   made.storyOrders =
@@ -206,10 +206,10 @@ void makeServices(WiredAdapters& made, const assets::VirtualFileSystem& files) {
   made.calendar->setNewDayListener(
       [shop = made.cardShop.get()](std::int32_t days) { shop->startNewDays(days); });
   made.meritShop = std::make_unique<MeritShop>(MeritShopDesc{.files = &files,
-                                                            .lineCache = made.lines,
-                                                            .cards = made.cards.get(),
-                                                            .inventory = inventory,
-                                                            .story = story});
+                                                             .lineCache = made.lines,
+                                                             .cards = made.cards.get(),
+                                                             .inventory = inventory,
+                                                             .story = story});
   made.discardMenu = std::make_unique<DiscardMenu>(DiscardMenuDesc{
       .files = &files, .lineCache = made.lines, .inventory = inventory, .story = story});
   made.jukebox = std::make_unique<Jukebox>(
@@ -269,7 +269,7 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
                                                                     .cards = raising.cards}));
   game.world.scenes->setup().attachTournament(raising.tournament);
   // A species' cup gate reads the cups won.
-  raising.evolution->sources().setCupSource(*raising.tournament);
+  raising.evolution->parts().sources.setCupSource(*raising.tournament);
   raising.curling =
       add(game, std::make_unique<CurlingAdapter>(CurlingAdapterDesc{.story = &story}));
   raising.poop = add(game, std::make_unique<PoopAdapter>());

@@ -14,7 +14,7 @@ void FieldItemPlacement::bind(const GameSession& session) {
   randomizer_ = &session.rules().randomizer();
   randomItems_.clear();
   if (randomizer_->settings().items) {
-    randomItems_ = inventory_->bag().randomItems(*randomizer_);
+    randomItems_ = inventory_->parts().bag.randomItems(*randomizer_);
   }
 }
 

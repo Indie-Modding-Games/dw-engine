@@ -19,8 +19,8 @@ namespace {
 
 // The evolution into koro the check held, applied.
 void commitHeldKoro(EvolutionGame& game) {
-  CHECK(game.adapter->hold().heldTarget() == std::optional<std::string>{"koro"});
-  game.adapter->actions().commitHeld(*game.session);
+  CHECK(game.adapter->parts().hold.heldTarget() == std::optional<std::string>{"koro"});
+  game.adapter->parts().actions.commitHeld(*game.session);
   CHECK(game.session->partner().state().species == "koro");
 }
 
@@ -28,47 +28,47 @@ void commitHeldKoro(EvolutionGame& game) {
 
 TEST_CASE("hold to cancel: the periodic check's evolution waits for its scene to apply it") {
   EvolutionGame game;
-  game.adapter->hold().setHoldNaturalEvolutions(true);
+  game.adapter->parts().hold.setHoldNaturalEvolutions(true);
   dueBaby(*game.session);
   playTenth(*game.session);
   CHECK(game.session->partner().state().species == "bota");
-  CHECK(game.adapter->hold().heldTarget() == std::optional<std::string>{"koro"});
-  CHECK(game.adapter->record().takeEvolutions().empty());
+  CHECK(game.adapter->parts().hold.heldTarget() == std::optional<std::string>{"koro"});
+  CHECK(game.adapter->parts().record.takeEvolutions().empty());
   game.session->tick(0.1);
   commitHeldKoro(game);
-  CHECK_FALSE(game.adapter->hold().heldTarget());
-  CHECK(game.adapter->record().takeEvolutions().size() == 1);
+  CHECK_FALSE(game.adapter->parts().hold.heldTarget());
+  CHECK(game.adapter->parts().record.takeEvolutions().size() == 1);
 }
 
 TEST_CASE("hold to cancel: a stopped evolution keeps the partner and comes back after a sleep") {
   EvolutionGame game;
-  game.adapter->hold().setHoldNaturalEvolutions(true);
+  game.adapter->parts().hold.setHoldNaturalEvolutions(true);
   dueBaby(*game.session);
   playTenth(*game.session);
-  REQUIRE(game.adapter->hold().heldTarget());
-  game.adapter->hold().cancelHeld();
-  CHECK_FALSE(game.adapter->hold().heldTarget());
-  CHECK(game.adapter->hold().checkPaused());
+  REQUIRE(game.adapter->parts().hold.heldTarget());
+  game.adapter->parts().hold.cancelHeld();
+  CHECK_FALSE(game.adapter->parts().hold.heldTarget());
+  CHECK(game.adapter->parts().hold.checkPaused());
   CHECK(game.session->partner().state().species == "bota");
   CHECK(game.session->partner().state().evolution.hours == BabyHours);
   for (int frame = 0; frame < 5; ++frame) {
     game.session->tick(0.1);
   }
-  CHECK_FALSE(game.adapter->hold().heldTarget());
+  CHECK_FALSE(game.adapter->parts().hold.heldTarget());
   CHECK(game.session->partner().state().species == "bota");
   game.adapter->routePartnerEvent(*game.session, {.kind = EventKind::Slept});
-  CHECK_FALSE(game.adapter->hold().checkPaused());
+  CHECK_FALSE(game.adapter->parts().hold.checkPaused());
   game.session->tick(0.1);
   commitHeldKoro(game);
 }
 
 TEST_CASE("hold to cancel: a story script's evolution applies at once and cannot be stopped") {
   EvolutionGame game;
-  game.adapter->hold().setHoldNaturalEvolutions(true);
-  const auto evolved = game.adapter->actions().evolveByScript(*game.session, "species_b");
+  game.adapter->parts().hold.setHoldNaturalEvolutions(true);
+  const auto evolved = game.adapter->parts().actions.evolveByScript(*game.session, "species_b");
   REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
   CHECK(game.session->partner().state().species == "species_b");
-  CHECK_FALSE(game.adapter->hold().heldTarget());
+  CHECK_FALSE(game.adapter->parts().hold.heldTarget());
 }
 
 TEST_CASE("hold to cancel off: the periodic check's evolution applies at once, as the original") {
@@ -76,7 +76,7 @@ TEST_CASE("hold to cancel off: the periodic check's evolution applies at once, a
   dueBaby(*game.session);
   playTenth(*game.session);
   CHECK(game.session->partner().state().species == "koro");
-  CHECK_FALSE(game.adapter->hold().heldTarget());
-  game.adapter->hold().cancelHeld();
-  CHECK_FALSE(game.adapter->hold().checkPaused());
+  CHECK_FALSE(game.adapter->parts().hold.heldTarget());
+  game.adapter->parts().hold.cancelHeld();
+  CHECK_FALSE(game.adapter->parts().hold.checkPaused());
 }

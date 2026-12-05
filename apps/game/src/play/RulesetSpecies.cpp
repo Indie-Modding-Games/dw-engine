@@ -90,7 +90,8 @@ void RulesetSpecies::attachTo(FieldFeature& scene,
     return row != nullptr ? static_cast<float>(row->radius) : 0.0F;
   });
   scene.parts().actors.speciesModels.attachDrawnSpecies([evolution](std::string_view species) {
-    return evolution != nullptr ? evolution->catalog().drawnSpecies(species) : std::string{species};
+    return evolution != nullptr ? evolution->parts().catalog.drawnSpecies(species)
+                                : std::string{species};
   });
   attachShapes(scene);
   if (table_) {

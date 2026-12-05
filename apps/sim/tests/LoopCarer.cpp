@@ -41,7 +41,7 @@ game::inventory::UseOutcome CheckedCare::give(std::string_view id) {
   if (game_->inventory->inventory().countOf(item) == 0) {
     static_cast<void>(game_->inventory->inventory().add(item, ItemStack));
   }
-  const auto used = game_->inventory->partnerUse().use(*session_, item);
+  const auto used = game_->inventory->parts().partnerUse.use(*session_, item);
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   return used->outcome;
 }

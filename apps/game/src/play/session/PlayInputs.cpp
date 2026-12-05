@@ -143,7 +143,7 @@ void PlayInputs::toggleDevMenu() {
   // forms and a ruleset's Mega step too) and the enemies' and characters', which borrow the rows
   // they lack (StatReferences::cheatReference, the species table's borrowed care).
   const std::vector<std::string> forms =
-      parts_.core.game.systems.raising.evolution->catalog().cheatTargets();
+      parts_.core.game.systems.raising.evolution->parts().catalog.cheatTargets();
   const auto nameKey = [&](std::string_view form) { return names.species(form); };
   if (parts_.core.species.table() != nullptr) {
     lists.species =

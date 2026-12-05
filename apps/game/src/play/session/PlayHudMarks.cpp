@@ -113,9 +113,10 @@ bool partnerLifeShort(const PlayParts& parts) {
     return false;
   }
   std::optional<std::int32_t> check;
-  if (const auto* evolution = parts.core.game.systems.raising.evolution != nullptr
-                                  ? parts.core.game.systems.raising.evolution->catalog().evolution()
-                                  : nullptr;
+  if (const auto* evolution =
+          parts.core.game.systems.raising.evolution != nullptr
+              ? parts.core.game.systems.raising.evolution->parts().catalog.evolution()
+              : nullptr;
       evolution != nullptr) {
     if (const auto form = evolution->tables().find(session.partner().state().species)) {
       check = evolution->checkHoursFor(*form);

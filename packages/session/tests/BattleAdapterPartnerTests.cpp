@@ -47,7 +47,7 @@ sessionWithEvolutionAndBattle(const TestPacks& packs,
   auto evolution = dwe::session::testing::evolutionAdapter(packs, fixture);
   std::vector<std::unique_ptr<SessionSystem>> systems =
       battleSystems(packs, adapters, evolution.get());
-  evolution->sources().setMoveSource(*adapters.battle);
+  evolution->parts().sources.setMoveSource(*adapters.battle);
   systems.insert(systems.begin(), std::move(evolution));
   return newGameWith(packs, std::move(systems));
 }

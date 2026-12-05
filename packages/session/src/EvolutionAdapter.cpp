@@ -37,11 +37,34 @@ bool virusBarFullPending(const GameSession& session) {
                              });
 }
 
+// The evolution and what it reads of the partner while no script runs.
+struct OutsideScript {
+  const game::evolution::Evolution* evolution = nullptr;
+  game::evolution::EvolutionInputs inputs;
+};
+
+// Nothing when the rules have no evolution or the partner's form is not in the tables.
+std::optional<OutsideScript> outsideScript(const EvolutionParts& parts,
+                                           const GameSession& session) {
+  const game::evolution::Evolution* evolution = parts.catalog.evolution();
+  if (evolution == nullptr) {
+    return std::nullopt;
+  }
+  auto inputs = parts.sources.inputsOf(session, NoScriptRunning);
+  if (!inputs) {
+    return std::nullopt;
+  }
+  return OutsideScript{.evolution = evolution, .inputs = std::move(*inputs)};
+}
+
 } // namespace
 
+EvolutionParts::EvolutionParts(EvolutionAdapterDesc desc)
+    : catalog(desc.files, std::move(desc.tables)), record(catalog, desc.story), hold(catalog),
+      sources(catalog, desc.story), actions(catalog, record, hold, sources) {}
+
 EvolutionAdapter::EvolutionAdapter(EvolutionAdapterDesc desc)
-    : catalog_(desc.files, std::move(desc.tables)), record_(catalog_, desc.story), hold_(catalog_),
-      sources_(catalog_, desc.story), actions_(catalog_, record_, hold_, sources_) {}
+    : SystemParts(std::in_place, std::move(desc)) {}
 
 ruleset::SectionChecks EvolutionAdapter::sectionChecks() const {
   return {{std::string{game::evolution::EvolutionSection}, game::evolution::checkEvolutionSection},
@@ -51,50 +74,50 @@ ruleset::SectionChecks EvolutionAdapter::sectionChecks() const {
 }
 
 core::Result<void> EvolutionAdapter::readRules(const ruleset::Ruleset& rules) {
-  return catalog_.read(rules);
+  return parts().catalog.read(rules);
 }
 
 core::Result<void> EvolutionAdapter::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{EvolutionSaveName}, record_, game::save::MigrationChain{});
+  return sections.add(std::string{EvolutionSaveName}, parts().record, game::save::MigrationChain{});
 }
 
 core::Result<void> EvolutionAdapter::startNewGame(GameSession& session) {
   // main.c: main marks the first partner as raised (setDigimonRaised); the item mark starts false.
-  record_.reset();
-  hold_.clear();
-  const game::evolution::Evolution* evolution = catalog_.evolution();
+  parts().record.reset();
+  parts().hold.clear();
+  const game::evolution::Evolution* evolution = parts().catalog.evolution();
   if (evolution == nullptr) {
     return core::fail(std::string{messages::EvolutionNotRead});
   }
   if (const auto species = evolution->tables().find(session.partner().state().species)) {
-    record_.raise(*species);
+    parts().record.raise(*species);
   }
-  catalog_.bindRandomizer(session.rules().randomizer());
+  parts().catalog.bindRandomizer(session.rules().randomizer());
   return {};
 }
 
 void EvolutionAdapter::afterLoad(GameSession& session) {
-  hold_.clear();
-  catalog_.bindRandomizer(session.rules().randomizer());
+  parts().hold.clear();
+  parts().catalog.bindRandomizer(session.rules().randomizer());
 }
 
 void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& advance) {
-  const game::evolution::Evolution* evolution = catalog_.evolution();
+  const game::evolution::Evolution* evolution = parts().catalog.evolution();
   if (advance.frames <= 0 || evolution == nullptr || !session.partner().alive() ||
-      hold_.blocksCheck()) {
+      parts().hold.blocksCheck()) {
     return;
   }
   // partner_impl.c: tickConditions returns before the evolution checks while the map's palette
   // fades between times of day (map.c: isInDaytimeTransition, 25 frames from the top of the hour
   // the fade starts at): an evolution due then waits for the fade to end.
-  if (sources_.daytimeFading()) {
+  if (parts().sources.daytimeFading()) {
     core::logDebug("[port:field] isInDaytimeTransition (map.c): evolution check held by the "
                    "time-of-day fade");
     return;
   }
   const game::partner::PartnerState& partner = session.partner().state();
   // IS_SCRIPT_PAUSED: the check runs every frame, so a story script may be running.
-  const auto inputs = sources_.inputsOf(session, sources_.scriptRunning());
+  const auto inputs = parts().sources.inputsOf(session, parts().sources.scriptRunning());
   if (!inputs) {
     return;
   }
@@ -105,12 +128,12 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
     return;
   }
   // partner_impl.c: tickConditions checks once a frame of the game clock.
-  const game::evolution::EvolutionState& state = record_.synced();
+  const game::evolution::EvolutionState& state = parts().record.synced();
   const game::evolution::NaturalCheck check = evolution->checkNatural(
       *inputs, state, checkSpanOf(session.clock(), advance), session.random());
   if (check.evolution) {
-    if (!hold_.keep(*check.evolution)) {
-      actions_.apply(session, *check.evolution);
+    if (!parts().hold.keep(*check.evolution)) {
+      parts().actions.apply(session, *check.evolution);
     }
     return;
   }
@@ -124,26 +147,26 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
 
 void EvolutionAdapter::routePartnerEvent(GameSession& session,
                                          const game::partner::PartnerEvent& event) {
-  const game::evolution::Evolution* evolution = catalog_.evolution();
+  const game::evolution::Evolution* evolution = parts().catalog.evolution();
   if (evolution == nullptr) {
     return;
   }
   switch (event.kind) {
   case EventKind::VirusBarFull:
-    if (const auto inputs = sources_.inputsOf(session, NoScriptRunning)) {
-      if (auto result = evolution->fillVirusBar(*inputs, record_.synced())) {
-        actions_.apply(session, *result);
+    if (const auto inputs = parts().sources.inputsOf(session, NoScriptRunning)) {
+      if (auto result = evolution->fillVirusBar(*inputs, parts().record.synced())) {
+        parts().actions.apply(session, *result);
       }
     }
     break;
   case EventKind::Slept:
-    hold_.resume();
+    parts().hold.resume();
     break;
   case EventKind::Reborn:
-    hold_.clear();
+    parts().hold.clear();
     // evolution.c: reincarnatePartner marks the new baby as raised.
     if (const auto species = evolution->tables().find(session.partner().state().species)) {
-      record_.raise(*species);
+      parts().record.raise(*species);
     }
     break;
   default:
@@ -152,40 +175,34 @@ void EvolutionAdapter::routePartnerEvent(GameSession& session,
 }
 
 void EvolutionAdapter::afterWakeUp(GameSession& session) {
-  hold_.resume();
-  const game::evolution::Evolution* evolution = catalog_.evolution();
-  if (evolution == nullptr) {
-    return;
-  }
+  parts().hold.resume();
   // partner.c: partnerTickSleep, handleSpecialEvolutions(2) once the player has control again.
-  const auto inputs = sources_.inputsOf(session, NoScriptRunning);
-  if (!inputs) {
-    core::logDebug("[port:save] partnerTickSleep (partner.c:359): wake-up evolution not checked");
+  const std::optional<OutsideScript> check = outsideScript(parts(), session);
+  if (!check) {
+    if (parts().catalog.evolution() != nullptr) {
+      core::logDebug("[port:save] partnerTickSleep (partner.c:359): wake-up evolution not checked");
+    }
     return;
   }
-  auto result = evolution->wakeUp(*inputs, record_.synced(), session.random());
+  auto result = check->evolution->wakeUp(check->inputs, parts().record.synced(), session.random());
   core::logDebug("[port:save] partnerTickSleep (partner.c:359): wake-up evolution {}",
                  result ? "taken" : "none");
   if (result) {
-    actions_.apply(session, *result);
+    parts().actions.apply(session, *result);
   }
 }
 
 void EvolutionAdapter::afterPraiseOrScold(GameSession& session, const PraiseOrScold& event) {
-  const game::evolution::Evolution* evolution = catalog_.evolution();
-  if (evolution == nullptr) {
-    return;
-  }
-  const auto inputs = sources_.inputsOf(session, NoScriptRunning);
-  if (!inputs) {
+  const std::optional<OutsideScript> check = outsideScript(parts(), session);
+  if (!check) {
     return;
   }
   const game::evolution::PraiseScold praised{.scolded = event.scolded,
                                              .disciplineBefore = event.disciplineBefore,
                                              .happinessBefore = event.happinessBefore};
-  if (auto result =
-          evolution->praiseOrScold(*inputs, record_.synced(), praised, session.random())) {
-    actions_.apply(session, *result);
+  if (auto result = check->evolution->praiseOrScold(check->inputs, parts().record.synced(), praised,
+                                                    session.random())) {
+    parts().actions.apply(session, *result);
   }
 }
 
