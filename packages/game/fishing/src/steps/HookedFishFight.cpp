@@ -120,7 +120,7 @@ void HookedFishFight::steerFromShore() {
   }
 }
 
-void HookedFishFight::approachBobber(Fish& fish) {
+void HookedFishFight::approachBobber(Fish& fish) const {
   const glm::vec3 offset = scene_.tackle.bobber.position - fish.position;
   const float distance = glm::length(glm::vec2{offset.x, offset.z});
   if (distance >= MinNibbleDistance) {

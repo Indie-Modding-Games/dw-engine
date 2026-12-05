@@ -29,7 +29,7 @@ public:
 private:
   void grabbed();
   void steerFromShore();
-  void approachBobber(Fish& fish);
+  void approachBobber(Fish& fish) const;
   void tickNibbling(Fish& fish);
   void tickStruggling(Fish& fish);
   void tickRunning(Fish& fish);
