@@ -4,6 +4,7 @@ dwe_add_module(battle
     SOURCES
         src/core/aftermath.cpp
         src/core/Battle.cpp
+        src/core/BattleControls.cpp
         src/core/BattleInputs.cpp
         src/core/BattleStart.cpp
         src/core/battle_systems.cpp

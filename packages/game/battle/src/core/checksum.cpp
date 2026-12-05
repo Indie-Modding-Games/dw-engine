@@ -5,6 +5,8 @@
 #include <optional>
 #include <type_traits>
 
+#include "core/BattleCore.hpp"
+
 namespace dwe::game::battle {
 
 namespace {
@@ -145,23 +147,23 @@ void addFolder(Hasher& hash, const BattleState& state) {
 
 } // namespace
 
-std::uint64_t Battle::checksum() const {
+std::uint64_t BattleSurroundings::checksum() const {
   Hasher hash;
-  hash.add(state_.frame);
-  hash.add(random_.state());
-  hash.add(result_.has_value());
-  for (const Fighter& fighter : state_.fighters) {
+  hash.add(core().state.frame);
+  hash.add(core().random.state());
+  hash.add(core().result.has_value());
+  for (const Fighter& fighter : core().state.fighters) {
     addFighter(hash, fighter);
   }
-  addCommands(hash, state_.commands);
-  if (state_.rival) {
-    addCommands(hash, state_.rival->commands);
+  addCommands(hash, core().state.commands);
+  if (core().state.rival) {
+    addCommands(hash, core().state.rival->commands);
   }
-  hash.add(state_.finisher.fighter);
-  hash.add(state_.finisher.auraFrames);
-  hash.add(state_.finisher.charge);
-  hash.add(state_.inFlight.size());
-  for (const AttackInFlight& attack : state_.inFlight) {
+  hash.add(core().state.finisher.fighter);
+  hash.add(core().state.finisher.auraFrames);
+  hash.add(core().state.finisher.charge);
+  hash.add(core().state.inFlight.size());
+  for (const AttackInFlight& attack : core().state.inFlight) {
     hash.add(attack.attacker);
     hash.add(attack.defender);
     hash.add(attack.move);
@@ -169,15 +171,15 @@ std::uint64_t Battle::checksum() const {
     hash.add(attack.contacted);
     hash.add(attack.laterContacts.size());
   }
-  hash.add(state_.sharedCooldown);
-  hash.add(state_.rivalSharedCooldown);
-  hash.add(state_.hitsOff);
-  if (state_.matchClock) {
-    hash.add(state_.matchClock->seconds);
-    hash.add(state_.matchClock->frames);
+  hash.add(core().state.sharedCooldown);
+  hash.add(core().state.rivalSharedCooldown);
+  hash.add(core().state.hitsOff);
+  if (core().state.matchClock) {
+    hash.add(core().state.matchClock->seconds);
+    hash.add(core().state.matchClock->frames);
   }
-  if (state_.folder) {
-    addFolder(hash, state_);
+  if (core().state.folder) {
+    addFolder(hash, core().state);
   }
   return hash.value();
 }

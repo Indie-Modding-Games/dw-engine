@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleCore.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
 #include "folder/BattleFormulas.hpp"
@@ -372,44 +373,45 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
     return std::unexpected{checked.error()};
   }
   Battle battle{rules, moves, std::move(strategies), seed};
-  battle.system_ = makeBattleSystem(setup.system);
-  BattleState& state = battle.state_;
+  battle.core_->system = makeBattleSystem(setup.system);
+  BattleState& state = battle.core_->state;
   if (auto added = addFighters(state, setup, rules, moves); !added) {
     return std::unexpected{added.error()};
   }
   if (auto added = addAllies(state, setup, rules, moves); !added) {
     return std::unexpected{added.error()};
   }
-  battle.hitParticles_.setNodeCounts(startHpBars(state, rules));
+  battle.core_->hitParticles.setNodeCounts(startHpBars(state, rules));
   startCommands(state, setup, rules);
   startClock(state, setup);
   faceOpponents(state);
   // btl.c: loadBattleData: everyone stands as the battle loads.
   startShownClips(state);
-  battle.setup_ = std::move(setup);
-  battle.scaleEnemies();
-  BattleContext context = battle.contextOf(battle.pending());
-  battle.system_->start(context);
-  if (battle.system() == BattleSystemId::Folder && !battle.state_.tamerless) {
-    folderStartStance(context, battle.setup_.startStance, PartnerId);
-    for (std::size_t index = 0; index < battle.state_.allies.size(); ++index) {
-      folderStartStance(context, battle.setup_.allies[index].startStance,
-                        battle.state_.allies[index].id);
+  battle.core_->setup = std::move(setup);
+  scaleEnemies(*battle.core_);
+  BattleContext context = contextOf(*battle.core_, pendingEvents(*battle.core_));
+  battle.core_->system->start(context);
+  if (battle.system() == BattleSystemId::Folder && !battle.core_->state.tamerless) {
+    folderStartStance(context, battle.core_->setup.startStance, PartnerId);
+    for (std::size_t index = 0; index < battle.core_->state.allies.size(); ++index) {
+      folderStartStance(context, battle.core_->setup.allies[index].startStance,
+                        battle.core_->state.allies[index].id);
     }
   }
   return battle;
 }
 
-void Battle::scaleEnemies() {
+void scaleEnemies(BattleCore& core) {
   std::size_t partners = 0;
-  for (FighterId id = 0; id < state_.fighters.size(); ++id) {
-    if (state_.isPlayerSide(id) && state_.fighters[id].departure != Departure::Fled) {
+  for (FighterId id = 0; id < core.state.fighters.size(); ++id) {
+    if (core.state.isPlayerSide(id) && core.state.fighters[id].departure != Departure::Fled) {
       ++partners;
     }
   }
-  const ScalingFactors next = coopScalingFactors(*rules_, setup_.coopScaling.level, partners,
-                                                 setup_.coopScaling.helpers, setup_.scripted);
-  if (next == scaling_) {
+  const ScalingFactors next =
+      coopScalingFactors(*core.rules, core.setup.coopScaling.level, partners,
+                         core.setup.coopScaling.helpers, core.setup.scripted);
+  if (next == core.scaling) {
     return;
   }
   const auto percentOf = [](std::int32_t value, std::int32_t percent) {
@@ -423,10 +425,10 @@ void Battle::scaleEnemies() {
     return std::max<std::int32_t>(
         1, static_cast<std::int32_t>(static_cast<std::int64_t>(value) * newMax / oldMax));
   };
-  for (FighterId id = 1; id <= state_.enemyCount(); ++id) {
-    Fighter& enemy = state_.fighters[id];
+  for (FighterId id = 1; id <= core.state.enemyCount(); ++id) {
+    Fighter& enemy = core.state.fighters[id];
     const CombatStats base =
-        difficultyStats(rules_->enemyDifficulty, enemy.startStats, setup_.scripted);
+        difficultyStats(core.rules->enemyDifficulty, enemy.startStats, core.setup.scripted);
     const std::int32_t maxHp = std::max(1, percentOf(base.maxHp, next.hp));
     const std::int32_t maxMp = percentOf(base.maxMp, next.mp);
     enemy.hp = std::min(keepShare(enemy.hp, enemy.stats.maxHp, maxHp), maxHp);
@@ -436,15 +438,15 @@ void Battle::scaleEnemies() {
     // Off grows by the change of factor (a buff it took stays), never past the stat cap nor below
     // its own.
     const std::int32_t offense = static_cast<std::int32_t>(
-        static_cast<std::int64_t>(enemy.stats.offense) * next.offense / scaling_.offense);
-    enemy.stats.offense =
-        std::max(base.offense, std::min(offense, std::max(rules_->limits.statCap, base.offense)));
+        static_cast<std::int64_t>(enemy.stats.offense) * next.offense / core.scaling.offense);
+    enemy.stats.offense = std::max(
+        base.offense, std::min(offense, std::max(core.rules->limits.statCap, base.offense)));
     const std::int32_t goal =
-        std::max(1, (rules_->finisher.goalBase - base.speed) * Hundred / next.finisherFill);
+        std::max(1, (core.rules->finisher.goalBase - base.speed) * Hundred / next.finisherFill);
     enemy.finisherGoal = goal;
     enemy.finisherProgress = std::min(enemy.finisherProgress, goal);
   }
-  scaling_ = next;
+  core.scaling = next;
 }
 
 } // namespace dwe::game::battle

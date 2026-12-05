@@ -1,5 +1,6 @@
 #include <Battle.hpp>
 #include <BattleFlights.hpp>
+#include <BattleGround.hpp>
 #include <BattleMotion.hpp>
 
 #include <doctest/doctest.h>

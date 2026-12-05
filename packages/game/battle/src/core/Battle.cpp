@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleCore.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
 #include "folder/BattleFormulas.hpp"
@@ -135,119 +136,134 @@ void tickFrameCounters(BattleState& state) {
 
 Battle::Battle(const BattleRules& rules, const MoveCatalog& moves, BattleStrategies strategies,
                std::uint64_t seed)
-    : rules_{&rules}, moves_{&moves}, strategies_{std::move(strategies)}, random_{seed},
-      clock_{1.0 / FramesPerSecond, MaxFrameSeconds} {}
+    : core_{
+          std::make_unique<BattleCore>(&rules, &moves, std::move(strategies), ruleset::Random{seed},
+                                       core::FixedStep{1.0 / FramesPerSecond, MaxFrameSeconds})} {}
 
 Battle::Battle(Battle&&) noexcept = default;
 Battle& Battle::operator=(Battle&&) noexcept = default;
 Battle::~Battle() = default;
 
-BattleSystemId Battle::system() const {
-  return system_->id();
+bool Battle::finished() const {
+  return core_->result.has_value();
 }
 
-BattleContext Battle::contextOf(BattleEvents& events) {
-  return {.rules = rules_,
-          .moves = moves_,
-          .state = &state_,
-          .strategies = &strategies_,
-          .random = &random_,
+const std::optional<BattleResult>& Battle::result() const {
+  return core_->result;
+}
+
+const BattleState& Battle::state() const {
+  return core_->state;
+}
+
+BattleSystemId BattleSurroundings::system() const {
+  return core().system->id();
+}
+
+BattleContext contextOf(BattleCore& core, BattleEvents& events) {
+  return {.rules = core.rules,
+          .moves = core.moves,
+          .state = &core.state,
+          .strategies = &core.strategies,
+          .random = &core.random,
           .events = &events,
-          .condition = &setup_.condition,
-          .ground = ground_,
-          .flights = flights_,
-          .particles = &hitParticles_,
-          .originalRolls = originalRolls_,
-          .visuals = &statusVisuals_,
-          .system = system_.get()};
+          .condition = &core.setup.condition,
+          .ground = core.ground,
+          .flights = core.flights,
+          .particles = &core.hitParticles,
+          .originalRolls = core.originalRolls,
+          .visuals = &core.statusVisuals,
+          .system = core.system.get()};
 }
 
-BattleEvents& Battle::pending() {
-  if (delivered_) {
-    events_.clear();
-    delivered_ = false;
+BattleEvents& pendingEvents(BattleCore& core) {
+  if (core.delivered) {
+    core.events.clear();
+    core.delivered = false;
   }
-  return events_;
+  return core.events;
 }
 
 const BattleEvents& Battle::step() {
-  pending();
-  delivered_ = true;
-  if (result_) {
-    events_.clear();
-    return events_;
+  BattleCore& core = *core_;
+  pendingEvents(core);
+  core.delivered = true;
+  if (core.result) {
+    core.events.clear();
+    return core.events;
   }
-  BattleContext context = contextOf(events_);
-  if (state_.matchClock && endMatch()) {
-    return events_;
+  BattleContext context = contextOf(core, core.events);
+  if (core.state.matchClock && endMatch(core)) {
+    return core.events;
   }
-  if (!state_.allies.empty() && endCoop()) {
-    return events_;
+  if (!core.state.allies.empty() && endCoop(core)) {
+    return core.events;
   }
-  if (const std::optional<Outcome> outcome = wildBattleEnd(state_, *rules_)) {
-    finish(*outcome);
-    return events_;
+  if (const std::optional<Outcome> outcome = wildBattleEnd(core.state, *core.rules)) {
+    finishBattle(core, *outcome);
+    return core.events;
   }
-  if (!state_.matchClock && endStalemate(context)) {
-    return events_;
+  if (!core.state.matchClock && endStalemate(core, context)) {
+    return core.events;
   }
-  system_->tickDecisions(context);
+  core.system->tickDecisions(context);
   tickFighterStates(context);
   tickThrownItem(context);
   // A cheer (co-op) adds half of a press, at least 1.
-  const std::int32_t pressed = chargePressed_ ? rules_->finisher.chargePerPress
-                               : cheered_     ? std::max(rules_->finisher.chargePerPress / 2, 1)
+  const std::int32_t pressed = core.chargePressed ? core.rules->finisher.chargePerPress
+                               : core.cheered ? std::max(core.rules->finisher.chargePerPress / 2, 1)
                                               : 0;
-  tickFinisherCharge(state_.finisher, rules_->finisher, pressed, events_);
-  chargePressed_ = false;
-  cheered_ = false;
+  tickFinisherCharge(core.state.finisher, core.rules->finisher, pressed, core.events);
+  core.chargePressed = false;
+  core.cheered = false;
   drainPendingDamage(context);
   tickHpBars(context);
   updateShownClips(context);
   tickRootMotion(context);
   faceEffectTargets(context);
   // BTL_battleTickFrame: tickObjects, after the fighters: the sparks' draws of the frame.
-  hitParticles_.tick(particleRolls(), state_.fighters);
+  core.hitParticles.tick(particleRolls(), core.state.fighters);
   // The status visuals' world objects, with the bubbles' rolls.
-  statusVisuals_.tick(originalRolls_ ? random_ : statusVisuals_.ownRolls(), state_.fighters);
-  system_->endFrame(context);
-  tickFrameCounters(state_);
-  return events_;
+  core.statusVisuals.tick(core.originalRolls ? core.random : core.statusVisuals.ownRolls(),
+                          core.state.fighters);
+  core.system->endFrame(context);
+  tickFrameCounters(core.state);
+  return core.events;
 }
 
 // std_main.c: STD_checkEndCondition. A side is down once its faint has played (anim 0x2B, done).
-bool Battle::endMatch() {
-  const Fighter& partner = state_.partner();
-  if (partner.pendingDamage != 0 || state_.fighters.at(1).pendingDamage != 0) {
+bool endMatch(BattleCore& core) {
+  const Fighter& partner = core.state.partner();
+  if (partner.pendingDamage != 0 || core.state.fighters.at(1).pendingDamage != 0) {
     return false;
   }
   const bool partnerDown = partner.fainted && partner.pose == Pose::Fainted;
   if (partnerDown) {
-    if (state_.livingEnemies() > 0) {
-      finish(Outcome::Defeat);
+    if (core.state.livingEnemies() > 0) {
+      finishBattle(core, Outcome::Defeat);
       return true;
     }
-    if (!enemiesDown(state_)) {
+    if (!enemiesDown(core.state)) {
       return false;
     }
-    finish(Outcome::Defeat, true);
+    finishBattle(core, Outcome::Defeat, true);
     return true;
   }
-  if (enemiesDown(state_)) {
+  if (enemiesDown(core.state)) {
     if (!partner.defeated()) {
-      finish(Outcome::Victory);
+      finishBattle(core, Outcome::Victory);
       return true;
     }
     return false;
   }
-  MatchClock& clock = *state_.matchClock;
-  if (clock.seconds != 0 || partner.defeated() || state_.livingEnemies() == 0) {
+  MatchClock& clock = *core.state.matchClock;
+  if (clock.seconds != 0 || partner.defeated() || core.state.livingEnemies() == 0) {
     return false;
   }
   // STD_DAMAGE: the HP each side lost since the match started; a duel compares the share of HP
   // each side has left.
-  const Fighter& enemy = state_.fighters.at(1);
-  const bool duel = setup_.versus && setup_.versus->duel;
+  const Fighter& enemy = core.state.fighters.at(1);
+  const bool duel = core.setup.versus && core.setup.versus->duel;
   const std::int64_t partnerDamage =
       duel ? static_cast<std::int64_t>(enemy.hp) * std::max(partner.stats.maxHp, 1)
            : clock.partnerStartHp - partner.hp;
@@ -255,13 +271,13 @@ bool Battle::endMatch() {
       duel ? static_cast<std::int64_t>(partner.hp) * std::max(enemy.stats.maxHp, 1)
            : clock.enemyStartHp - enemy.hp;
   if (partnerDamage == enemyDamage) {
-    finish(Outcome::Defeat, true);
+    finishBattle(core, Outcome::Defeat, true);
   } else {
     const bool won = partnerDamage < enemyDamage;
-    finish(won ? Outcome::Victory : Outcome::Defeat);
+    finishBattle(core, won ? Outcome::Victory : Outcome::Defeat);
     // STD_tickBattleResultScreen: the winner waits in its stance, the loser falls.
     const FighterId loser = won ? FighterId{1} : PartnerId;
-    faintAtTimeUp(state_.fighters.at(loser), loser);
+    faintAtTimeUp(core.state.fighters.at(loser), loser);
   }
   return true;
 }
@@ -269,47 +285,47 @@ bool Battle::endMatch() {
 // An engine fix (apps/docs/modules/game/battle.md): a battle without flee where no standing fighter
 // can pay for a move would never end; after ending.stalemate_seconds of that, the side with the
 // larger share of its HP left wins, the partners on a tie.
-bool Battle::endStalemate(const BattleContext& context) {
-  if (std::ranges::contains(state_.commands.menu, Command::Flee)) {
-    state_.stalemateFrames = 0;
+bool endStalemate(BattleCore& core, const BattleContext& context) {
+  if (std::ranges::contains(core.state.commands.menu, Command::Flee)) {
+    core.state.stalemateFrames = 0;
     return false;
   }
   std::vector<FighterId> partners;
-  for (const FighterId id : state_.partnersIn()) {
-    if (!state_.fighters[id].fainted && !state_.fighters[id].defeated()) {
+  for (const FighterId id : core.state.partnersIn()) {
+    if (!core.state.fighters[id].fainted && !core.state.fighters[id].defeated()) {
       partners.push_back(id);
     }
   }
   std::vector<FighterId> enemies;
-  for (FighterId id = 1; id <= state_.enemyCount(); ++id) {
-    if (!state_.fighters[id].fainted && !state_.fighters[id].defeated()) {
+  for (FighterId id = 1; id <= core.state.enemyCount(); ++id) {
+    if (!core.state.fighters[id].fainted && !core.state.fighters[id].defeated()) {
       enemies.push_back(id);
     }
   }
   const auto acts = [&context](FighterId id) { return canAct(context, id); };
   if (partners.empty() || enemies.empty() || std::ranges::any_of(partners, acts) ||
-      std::ranges::any_of(enemies, acts) || state_.thrownItem || state_.finisher.fighter) {
-    state_.stalemateFrames = 0;
+      std::ranges::any_of(enemies, acts) || core.state.thrownItem || core.state.finisher.fighter) {
+    core.state.stalemateFrames = 0;
     return false;
   }
-  if (++state_.stalemateFrames < rules_->ending.stalemateSeconds * FramesPerSecond) {
+  if (++core.state.stalemateFrames < core.rules->ending.stalemateSeconds * FramesPerSecond) {
     return false;
   }
-  const bool won = hpPercentOf(state_, partners) >= hpPercentOf(state_, enemies);
-  finish(won ? Outcome::Victory : Outcome::Defeat);
+  const bool won = hpPercentOf(core.state, partners) >= hpPercentOf(core.state, enemies);
+  finishBattle(core, won ? Outcome::Victory : Outcome::Defeat);
   return true;
 }
 
-bool Battle::endCoop() {
-  const EndingRules& ending = rules_->ending;
-  for (const FighterId id : state_.partnersIn()) {
-    Fighter& fighter = state_.fighters[id];
-    std::optional<std::int32_t>& flee = state_.fleeFramesOf(id);
-    AllyState* ally = state_.allyOf(id);
-    std::int32_t& countdown = ally != nullptr ? ally->deathFrames : state_.deathFrames;
+bool endCoop(BattleCore& core) {
+  const EndingRules& ending = core.rules->ending;
+  for (const FighterId id : core.state.partnersIn()) {
+    Fighter& fighter = core.state.fighters[id];
+    std::optional<std::int32_t>& flee = core.state.fleeFramesOf(id);
+    AllyState* ally = core.state.allyOf(id);
+    std::int32_t& countdown = ally != nullptr ? ally->deathFrames : core.state.deathFrames;
     if (flee && *flee >= ending.fleeFrames && !fighter.defeated()) {
       fighter.departure = Departure::Fled;
-    } else if (fighter.fainted && fighter.pose == Pose::Fainted && !itemFlyingTo(state_, id) &&
+    } else if (fighter.fainted && fighter.pose == Pose::Fainted && !itemFlyingTo(core.state, id) &&
                ++countdown >= ending.reviveFrames) {
       fighter.departure = Departure::KnockedOut;
     } else {
@@ -317,36 +333,36 @@ bool Battle::endCoop() {
     }
     fighter.planned = true;
     fighter.target.reset();
-    events_.push_back({.kind = EventKind::PartnerLeft,
-                       .fighter = id,
-                       .other = std::nullopt,
-                       .move = std::nullopt,
-                       .amount = 0,
-                       .status = StatusEffect::None,
-                       .command = Command::None});
+    core.events.push_back({.kind = EventKind::PartnerLeft,
+                           .fighter = id,
+                           .other = std::nullopt,
+                           .move = std::nullopt,
+                           .amount = 0,
+                           .status = StatusEffect::None,
+                           .command = Command::None});
   }
   // A partner that ran off no longer counts for the enemies' scaling.
-  scaleEnemies();
-  const std::vector<FighterId> in = state_.partnersIn();
+  scaleEnemies(core);
+  const std::vector<FighterId> in = core.state.partnersIn();
   if (in.empty()) {
-    const bool anyFled = std::ranges::any_of(state_.fighters, [](const Fighter& fighter) {
+    const bool anyFled = std::ranges::any_of(core.state.fighters, [](const Fighter& fighter) {
       return fighter.departure == Departure::Fled;
     });
-    finish(anyFled ? Outcome::Fled : Outcome::Defeat);
+    finishBattle(core, anyFled ? Outcome::Fled : Outcome::Defeat);
     return true;
   }
-  const bool standing = std::ranges::any_of(in, [this](FighterId id) {
-    const Fighter& fighter = state_.fighters[id];
+  const bool standing = std::ranges::any_of(in, [&core](FighterId id) {
+    const Fighter& fighter = core.state.fighters[id];
     return !fighter.fainted && !fighter.defeated();
   });
-  if (standing && enemiesDown(state_)) {
+  if (standing && enemiesDown(core.state)) {
     // A partner still down when the team wins counts as knocked out (it did not get up).
     for (const FighterId id : in) {
-      if (state_.fighters[id].fainted) {
-        state_.fighters[id].departure = Departure::KnockedOut;
+      if (core.state.fighters[id].fainted) {
+        core.state.fighters[id].departure = Departure::KnockedOut;
       }
     }
-    finish(Outcome::Victory);
+    finishBattle(core, Outcome::Victory);
     return true;
   }
   return false;
@@ -359,7 +375,7 @@ BattleEvents Battle::advance(double seconds) {
 BattleEvents Battle::advance(double seconds,
                              const std::function<void(const BattleEvents&)>& onFrame) {
   BattleEvents all;
-  const int ticks = clock_.advance(seconds);
+  const int ticks = core_->clock.advance(seconds);
   for (int tick = 0; tick < ticks && !finished(); ++tick) {
     const BattleEvents& frame = step();
     onFrame(frame);
@@ -368,39 +384,40 @@ BattleEvents Battle::advance(double seconds,
   return all;
 }
 
-void Battle::finish(Outcome outcome, bool draw) {
+void finishBattle(BattleCore& core, Outcome outcome, bool draw) {
   // BTL_deinitializeCombat: BTL_removeStatusEffects for every fighter.
-  statusVisuals_.clear();
+  core.statusVisuals.clear();
   // battle_main.c: BTL_handleVictorySequence ticks the battle frames (41 at least) before the end
   // box, so the partner's HP bar drains what damage is still on its way (measured: 300 pending at
   // the win, 727 HP to 427). The win checked that the partner outlives it.
   if (outcome == Outcome::Victory) {
-    Fighter& partner = state_.partner();
+    Fighter& partner = core.state.partner();
     partner.hp = std::max(partner.hp - partner.pendingDamage, 0);
     partner.pendingDamage = 0;
-    for (const AllyState& ally : state_.allies) {
-      Fighter& fighter = state_.fighters[ally.id];
+    for (const AllyState& ally : core.state.allies) {
+      Fighter& fighter = core.state.fighters[ally.id];
       fighter.hp = std::max(fighter.hp - fighter.pendingDamage, 0);
       fighter.pendingDamage = 0;
     }
   }
-  result_ = settleBattle(outcome, setup_, state_, *rules_, *moves_, random_);
-  for (const AllyState& ally : state_.allies) {
-    allyResults_.push_back(
-        {.owner = ally.owner,
-         .result = settleAlly(outcome, setup_, state_, ally, *rules_, *moves_, random_)});
+  core.result =
+      settleBattle(outcome, core.setup, core.state, *core.rules, *core.moves, core.random);
+  for (const AllyState& ally : core.state.allies) {
+    core.allyResults.push_back({.owner = ally.owner,
+                                .result = settleAlly(outcome, core.setup, core.state, ally,
+                                                     *core.rules, *core.moves, core.random)});
   }
-  if (state_.matchClock) {
-    result_->timeUp = state_.matchClock->seconds == 0;
-    result_->draw = draw;
+  if (core.state.matchClock) {
+    core.result->timeUp = core.state.matchClock->seconds == 0;
+    core.result->draw = draw;
   }
-  events_.push_back({.kind = EventKind::BattleEnded,
-                     .fighter = PartnerId,
-                     .other = std::nullopt,
-                     .move = std::nullopt,
-                     .amount = 0,
-                     .status = StatusEffect::None,
-                     .command = Command::None});
+  core.events.push_back({.kind = EventKind::BattleEnded,
+                         .fighter = PartnerId,
+                         .other = std::nullopt,
+                         .move = std::nullopt,
+                         .amount = 0,
+                         .status = StatusEffect::None,
+                         .command = Command::None});
 }
 
 } // namespace dwe::game::battle

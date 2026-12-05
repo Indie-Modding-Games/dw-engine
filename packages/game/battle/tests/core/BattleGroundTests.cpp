@@ -1,4 +1,5 @@
 #include <BattleBoostedMoves.hpp>
+#include <BattleGround.hpp>
 #include <BattleJoining.hpp>
 #include <BattleSimulation.hpp>
 #include <BattleTextKeys.hpp>

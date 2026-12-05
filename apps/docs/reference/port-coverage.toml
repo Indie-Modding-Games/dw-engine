@@ -205,7 +205,7 @@ BTL_addEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle/screen/Ba
 BTL_initializeEnemyHPBarSprites = { status = "portado", dwe = "packages/screens/src/ScreensEnemyHpBars.cpp:55", what = "Sets up the fill of the opponents' HP bars: 50 pixels, tinted green." }
 BTL_removeEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:175", what = "Removes the opponents' HP bars when the battle ends." }
 BTL_clearBlockedAttacks = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/FighterAttacks.cpp:298", what = "Empties each fighter's list of attacks already received." }
-BTL_getAttackTech = { status = "portado", dwe = "packages/game/battle/src/BattleState.hpp:152", what = "Gives the move of an attack from its animation." }
+BTL_getAttackTech = { status = "portado", dwe = "packages/game/battle/src/BattleFighter.hpp:139", what = "Gives the move of an attack from its animation." }
 BTL_getFighterSlot = { status = "no-aplica", note = "internal index", what = "Gives the battle slot of an entity." }
 BTL_addBlockedAttack = { status = "portado", dwe = "packages/game/battle/src/classic/attack_resolution.cpp:94", what = "Records that an attack already hit a fighter so it does not hit twice." }
 BTL_startHitAnimation = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/shown_clips.cpp:111", what = "Starts the hit animation, from the front or from behind." }
@@ -221,7 +221,7 @@ BTL_addConfusionStatusVisual = { status = "portado", dwe = "packages/game/battle
 BTL_addStunStatusVisual = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusMarks.cpp:107", what = "Puts the stun stars over the fighter." }
 BTL_getRandomUsableMove = { status = "portado", dwe = "packages/game/battle/src/mechanics/decisions/usability.hpp:32", what = "Picks a usable move at random." }
 BTL_getNpcEntityIndex = { status = "no-aplica", note = "internal index", what = "Gives the entity of an opponent." }
-BTL_countLivingEnemies = { status = "portado", dwe = "packages/game/battle/src/BattleState.hpp:382", what = "Counts the living opponents." }
+BTL_countLivingEnemies = { status = "portado", dwe = "packages/game/battle/src/BattleState.hpp:151", what = "Counts the living opponents." }
 BTL_initializeCommandMenu = { status = "portado", dwe = "packages/screens/src/ScreensCommandMenu.cpp:21", what = "Opens the player's command menu in battle: the strip slides down from the top." }
 BTL_tickCommandMenu = { status = "portado", dwe = "packages/screens/src/ScreensCommandMenu.cpp:36", what = "Moves the cursor and picks a command from the battle menu; slides the strip and blinks the highlighted command." }
 BTL_isCommandMenuClosed = { status = "portado", dwe = "packages/screens/src/ScreensCommandMenu.cpp:61", what = "Tells whether the command menu has closed: the strip went up and 3 more frames passed." }
@@ -345,7 +345,7 @@ BTL_setTMDObjectColor = { status = "portado", dwe = "apps/game/src/field/battle/
 BTL_tickFinisherAura = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:146", what = "Animates the charged finisher's aura around the partner." }
 BTL_addFinisherAura = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:112", what = "Puts the charged finisher's aura." }
 BTL_tickAuraProjectile = { status = "portado", dwe = "packages/game/battle/src/mechanics/attacks/flattened_shots.cpp:99", note = "the flattened fighter's shot: 35 per frame, 58 frames, box 45/200; drawn in apps/game/src/field/battle/BattleVisualPrims.cpp", what = "Moves an aura projectile." }
-BTL_initializeAuraProjectiles = { status = "portado", dwe = "packages/game/battle/src/BattleState.hpp:171", note = "the 8 slots start free with the battle state", what = "Sets up the aura projectiles." }
+BTL_initializeAuraProjectiles = { status = "portado", dwe = "packages/game/battle/src/BattleFighter.hpp:184", note = "the 8 slots start free with the battle state", what = "Sets up the aura projectiles." }
 BTL_addAuraProjectile = { status = "portado", dwe = "packages/game/battle/src/mechanics/attacks/flattened_shots.cpp:75", note = "each species' drawing comes from the disc (data/battle: flattened_shots)", what = "Launches an aura projectile." }
 BTL_initializeItemParticleVelocities = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:23", note = "with the effects' own rolls, not the battle's (Assumption)", what = "Gives velocities to the particles of an item used in battle." }
 BTL_tickItemParticles = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/StatusAuras.cpp:32", what = "Moves the particles of an item used in battle." }

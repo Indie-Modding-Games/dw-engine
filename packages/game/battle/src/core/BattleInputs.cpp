@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/BattleCore.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
 #include "folder/BattleFormulas.hpp"
@@ -25,193 +26,196 @@
 
 namespace dwe::game::battle {
 
-core::Result<void> Battle::command(Command command) {
+core::Result<void> BattleCommands::command(Command command) {
   return this->command(command, PartnerId);
 }
 
-core::Result<void> Battle::commandable(FighterId side) const {
-  if (result_) {
+core::Result<void> commandable(const BattleCore& core, FighterId side) {
+  if (core.result) {
     return core::fail(std::string{messages::BattleOver});
   }
-  if (!state_.commanded(side)) {
+  if (!core.state.commanded(side)) {
     return core::fail(std::string{messages::NotCommanded});
   }
-  if (state_.tamerless) {
+  if (core.state.tamerless) {
     return core::fail(std::string{messages::NoCommands});
   }
-  const AllyState* ally = state_.allyOf(side);
+  const AllyState* ally = core.state.allyOf(side);
   if (ally != nullptr && ally->released) {
     return core::fail(std::string{messages::NotCommanded});
   }
   // In co-op a player's bag holds only their own partner (apps/docs/architecture/multiplayer.md
   // §6).
-  if (ally != nullptr ? ally->bagOpen : state_.bagOpen) {
+  if (ally != nullptr ? ally->bagOpen : core.state.bagOpen) {
     return core::fail(std::string{messages::BagOpen});
   }
   // battle_tick.c: handleCommands: once the partner is called back it only runs (currentCommand 1
   // returns before the buttons are read), the finisher's button included.
-  if (state_.fleeFramesOf(side) || state_.fighters.at(side).gone()) {
+  if (core.state.fleeFramesOf(side) || core.state.fighters.at(side).gone()) {
     return core::fail(std::string{messages::Fleeing});
   }
   return {};
 }
 
-core::Result<void> Battle::command(Command command, FighterId side) {
-  if (core::Result<void> open = commandable(side); !open) {
+core::Result<void> BattleCommands::command(Command command, FighterId side) {
+  if (core::Result<void> open = commandable(core(), side); !open) {
     return open;
   }
-  CommandState& commands = state_.commandsOf(side);
+  CommandState& commands = core().state.commandsOf(side);
   if (std::ranges::find(commands.menu, command) == commands.menu.end()) {
     return core::fail(std::string{messages::CommandNotInMenu});
   }
-  if (state_.remainingOthers(side).empty()) {
+  if (core().state.remainingOthers(side).empty()) {
     return {};
   }
-  if (command == Command::Flee && setup_.versus && setup_.versus->duel) {
-    concede(side);
+  if (command == Command::Flee && core().setup.versus && core().setup.versus->duel) {
+    concedeMatch(core(), side);
     return {};
   }
   if (command == Command::Flee) {
     commands.buffered = command;
     commands.current = command;
-    state_.fleeFramesOf(side) = 0;
-    pending().push_back({.kind = EventKind::FleeStarted,
-                         .fighter = side,
-                         .other = std::nullopt,
-                         .move = std::nullopt,
-                         .amount = 0,
-                         .status = StatusEffect::None,
-                         .command = Command::None});
+    core().state.fleeFramesOf(side) = 0;
+    pendingEvents(core()).push_back({.kind = EventKind::FleeStarted,
+                                     .fighter = side,
+                                     .other = std::nullopt,
+                                     .move = std::nullopt,
+                                     .amount = 0,
+                                     .status = StatusEffect::None,
+                                     .command = Command::None});
     return {};
   }
-  BattleContext context = contextOf(pending());
-  return system_->command(context, command, side);
+  BattleContext context = contextOf(core(), pendingEvents(core()));
+  return core().system->command(context, command, side);
 }
 
-core::Result<void> Battle::order(std::size_t slot, std::optional<FighterId> target,
-                                 FighterId side) {
-  if (system() != BattleSystemId::Folder) {
+core::Result<void> BattleCommands::order(std::size_t slot, std::optional<FighterId> target,
+                                         FighterId side) {
+  if (core().system->id() != BattleSystemId::Folder) {
     return core::fail(std::string{messages::NotFolder});
   }
-  if (core::Result<void> open = commandable(side); !open) {
+  if (core::Result<void> open = commandable(core(), side); !open) {
     return open;
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   return folderOrder(context, slot, target, side);
 }
 
-core::Result<void> Battle::cancelOrders(FighterId side) {
-  if (system() != BattleSystemId::Folder) {
+core::Result<void> BattleCommands::cancelOrders(FighterId side) {
+  if (core().system->id() != BattleSystemId::Folder) {
     return core::fail(std::string{messages::NotFolder});
   }
-  if (core::Result<void> open = commandable(side); !open) {
+  if (core::Result<void> open = commandable(core(), side); !open) {
     return open;
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   folderCancelOrders(context, side);
   return {};
 }
 
-core::Result<void> Battle::setStance(Stance stance, FighterId side) {
-  if (system() != BattleSystemId::Folder) {
+core::Result<void> BattleCommands::setStance(Stance stance, FighterId side) {
+  if (core().system->id() != BattleSystemId::Folder) {
     return core::fail(std::string{messages::NotFolder});
   }
-  if (core::Result<void> open = commandable(side); !open) {
+  if (core::Result<void> open = commandable(core(), side); !open) {
     return open;
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   folderSetStance(context, stance, side);
   return {};
 }
 
-core::Result<void> Battle::setTarget(FighterId target, FighterId side) {
-  if (system() != BattleSystemId::Folder) {
+core::Result<void> BattleCommands::setTarget(FighterId target, FighterId side) {
+  if (core().system->id() != BattleSystemId::Folder) {
     return core::fail(std::string{messages::NotFolder});
   }
-  if (core::Result<void> open = commandable(side); !open) {
+  if (core::Result<void> open = commandable(core(), side); !open) {
     return open;
   }
-  if (target >= state_.fighters.size() || !state_.foes(side, target) ||
-      state_.fighters[target].gone() || state_.fighters[target].defeated()) {
+  if (target >= core().state.fighters.size() || !core().state.foes(side, target) ||
+      core().state.fighters[target].gone() || core().state.fighters[target].defeated()) {
     return core::fail(messages::formatMessage(messages::NotATarget, target));
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   battle::setTarget(context, side, target);
   return {};
 }
 
-OrderProblem Battle::orderProblem(std::size_t slot, FighterId side) const {
-  const AllyState* ally = state_.allyOf(side);
-  const OrderProblem problem = folderSlotProblem(
-      state_, *moves_, *rules_, ally != nullptr ? ally->condition : setup_.condition, side, slot);
-  return problem == OrderProblem::None && state_.fighters.at(side).status.stunned
+OrderProblem BattleCommands::orderProblem(std::size_t slot, FighterId side) const {
+  const AllyState* ally = core().state.allyOf(side);
+  const OrderProblem problem =
+      folderSlotProblem(core().state, *core().moves, *core().rules,
+                        ally != nullptr ? ally->condition : core().setup.condition, side, slot);
+  return problem == OrderProblem::None && core().state.fighters.at(side).status.stunned
              ? OrderProblem::Stunned
              : problem;
 }
 
-const FolderFighter* Battle::folderOf(FighterId fighter) const {
-  if (!state_.folder || fighter >= state_.folder->fighters.size()) {
+const FolderFighter* BattleCommands::folderOf(FighterId fighter) const {
+  if (!core().state.folder || fighter >= core().state.folder->fighters.size()) {
     return nullptr;
   }
-  return &state_.folder->fighters[fighter];
+  return &core().state.folder->fighters[fighter];
 }
 
-std::int32_t Battle::defenseBarCapacity(FighterId fighter) const {
+std::int32_t BattleCommands::defenseBarCapacity(FighterId fighter) const {
   const FolderFighter* own = folderOf(fighter);
-  if (own == nullptr || !rules_->folder) {
+  if (own == nullptr || !core().rules->folder) {
     return 0;
   }
-  const std::int32_t defense = state_.fighters.at(fighter).stats.defense;
-  return folder::barCapacity(
-      *rules_->folder, own->broken() ? folder::brokenStat(*rules_->folder, defense) : defense);
+  const std::int32_t defense = core().state.fighters.at(fighter).stats.defense;
+  return folder::barCapacity(*core().rules->folder,
+                             own->broken() ? folder::brokenStat(*core().rules->folder, defense)
+                                           : defense);
 }
 
-std::optional<folder::Technique> Battle::folderTechnique(std::size_t slot, FighterId side) const {
-  if (system() != BattleSystemId::Folder || !rules_->folder || slot >= EquippedSlots ||
-      side >= state_.fighters.size()) {
+std::optional<folder::Technique> BattleCommands::folderTechnique(std::size_t slot,
+                                                                 FighterId side) const {
+  if (core().system->id() != BattleSystemId::Folder || !core().rules->folder ||
+      slot >= EquippedSlots || side >= core().state.fighters.size()) {
     return std::nullopt;
   }
-  const std::optional<MoveRef>& ref = state_.fighters[side].moves.at(slot);
+  const std::optional<MoveRef>& ref = core().state.fighters[side].moves.at(slot);
   if (!ref) {
     return std::nullopt;
   }
-  return folder::techniqueOf(*rules_->folder, *moves_, *ref);
+  return folder::techniqueOf(*core().rules->folder, *core().moves, *ref);
 }
 
-void Battle::defeatEnemies() {
-  BattleContext context = contextOf(pending());
-  for (FighterId enemy = 1; enemy <= state_.enemyCount(); ++enemy) {
+void BattleInterventions::defeatEnemies() {
+  BattleContext context = contextOf(core(), pendingEvents(core()));
+  for (FighterId enemy = 1; enemy <= core().state.enemyCount(); ++enemy) {
     strikeDown(context, enemy);
   }
 }
 
-void Battle::defeatPartner() {
-  if (state_.fighters.empty()) {
+void BattleInterventions::defeatPartner() {
+  if (core().state.fighters.empty()) {
     return;
   }
-  Fighter& partner = state_.fighters.front();
+  Fighter& partner = core().state.fighters.front();
   partner.pendingDamage = std::max(partner.pendingDamage, partner.hp);
 }
 
-void Battle::defeatPartner(FighterId partner) {
-  if (partner >= state_.fighters.size() || !state_.isPlayerSide(partner) ||
-      state_.fighters[partner].gone()) {
+void BattleInterventions::defeatPartner(FighterId partner) {
+  if (partner >= core().state.fighters.size() || !core().state.isPlayerSide(partner) ||
+      core().state.fighters[partner].gone()) {
     return;
   }
-  Fighter& fighter = state_.fighters[partner];
+  Fighter& fighter = core().state.fighters[partner];
   fighter.pendingDamage = std::max(fighter.pendingDamage, fighter.hp);
 }
 
-void Battle::runOutClock(std::optional<bool> partnerWins) {
-  if (!state_.matchClock || state_.fighters.size() < 2) {
+void BattleInterventions::runOutClock(std::optional<bool> partnerWins) {
+  if (!core().state.matchClock || core().state.fighters.size() < 2) {
     return;
   }
   // Wide enough that a hit still landing before the judgement does not turn it round.
   constexpr std::int32_t Margin = 200;
-  Fighter& partner = state_.fighters.at(0);
-  Fighter& enemy = state_.fighters.at(1);
-  const std::int32_t partnerLost = state_.matchClock->partnerStartHp - partner.hp;
-  const std::int32_t enemyLost = state_.matchClock->enemyStartHp - enemy.hp;
+  Fighter& partner = core().state.fighters.at(0);
+  Fighter& enemy = core().state.fighters.at(1);
+  const std::int32_t partnerLost = core().state.matchClock->partnerStartHp - partner.hp;
+  const std::int32_t enemyLost = core().state.matchClock->enemyStartHp - enemy.hp;
   const auto lose = [](Fighter& fighter, std::int32_t hp) {
     fighter.hp = std::max(1, fighter.hp - std::max(0, hp));
   };
@@ -222,48 +226,52 @@ void Battle::runOutClock(std::optional<bool> partnerWins) {
   } else {
     lose(partner, enemyLost - partnerLost + Margin);
   }
-  state_.matchClock->seconds = 0;
+  core().state.matchClock->seconds = 0;
 }
 
-void Battle::concede(FighterId side) {
-  if (result_ || !state_.rival || (side != PartnerId && side != RivalId)) {
+void concedeMatch(BattleCore& core, FighterId side) {
+  if (core.result || !core.state.rival || (side != PartnerId && side != RivalId)) {
     return;
   }
-  finish(side == PartnerId ? Outcome::Defeat : Outcome::Victory);
+  finishBattle(core, side == PartnerId ? Outcome::Defeat : Outcome::Victory);
 }
 
-void Battle::pressFinisherCharge() {
-  chargePressed_ = true;
+void BattleInterventions::concede(FighterId side) {
+  concedeMatch(core(), side);
 }
 
-void Battle::cheerFinisher() {
-  cheered_ = true;
+void BattleCommands::pressFinisherCharge() {
+  core().chargePressed = true;
 }
 
-bool Battle::bagAvailableFor(FighterId thrower) const {
-  const AllyState* ally = state_.allyOf(thrower);
+void BattleCommands::cheerFinisher() {
+  core().cheered = true;
+}
+
+bool BattleBag::bagAvailableFor(FighterId thrower) const {
+  const AllyState* ally = core().state.allyOf(thrower);
   if (ally == nullptr) {
     return bagAvailable();
   }
-  return !result_ && !state_.tamerless && !ally->fleeFrames && !ally->thrownItem &&
-         !state_.fighters.at(thrower).gone();
+  return !core().result && !core().state.tamerless && !ally->fleeFrames && !ally->thrownItem &&
+         !core().state.fighters.at(thrower).gone();
 }
 
-core::Result<void> Battle::throwItem(ThrownItem item, FighterId thrower, FighterId target) {
+core::Result<void> BattleBag::throwItem(ThrownItem item, FighterId thrower, FighterId target) {
   if (!bagAvailableFor(thrower)) {
     return core::fail(std::string{messages::BagUnavailable});
   }
-  if (target >= state_.fighters.size() || !state_.isPlayerSide(target) ||
-      state_.fighters[target].gone()) {
+  if (target >= core().state.fighters.size() || !core().state.isPlayerSide(target) ||
+      core().state.fighters[target].gone()) {
     return core::fail(std::string{messages::BagUnavailable});
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   battle::throwItem(context, item, thrower, target);
   return {};
 }
 
-void Battle::releaseAlly(FighterId ally) {
-  if (AllyState* state = state_.allyOf(ally)) {
+void BattleInterventions::releaseAlly(FighterId ally) {
+  if (AllyState* state = core().state.allyOf(ally)) {
     state->released = true;
     state->commands.buffered = Command::YourCall;
     if (state->commands.current != Command::Flee) {
@@ -272,58 +280,58 @@ void Battle::releaseAlly(FighterId ally) {
   }
 }
 
-std::int32_t Battle::deathFramesOf(FighterId id) const {
-  const AllyState* ally = state_.allyOf(id);
-  return ally != nullptr ? ally->deathFrames : state_.deathFrames;
+std::int32_t BattleInterventions::deathFramesOf(FighterId id) const {
+  const AllyState* ally = core().state.allyOf(id);
+  return ally != nullptr ? ally->deathFrames : core().state.deathFrames;
 }
 
-void Battle::setClips(FighterId fighter, FighterClips clips) {
-  state_.fighters.at(fighter).clips = std::make_shared<const FighterClips>(std::move(clips));
+void BattleSurroundings::setClips(FighterId fighter, FighterClips clips) {
+  core().state.fighters.at(fighter).clips = std::make_shared<const FighterClips>(std::move(clips));
 }
 
-std::optional<std::int32_t> Battle::partnerMoveCost(std::size_t slot) const {
+std::optional<std::int32_t> BattleCommands::partnerMoveCost(std::size_t slot) const {
   return partnerMoveCost(slot, PartnerId);
 }
 
-std::optional<std::int32_t> Battle::partnerMoveCost(std::size_t slot, FighterId id) const {
-  const Fighter& fighter = state_.fighters.at(id);
+std::optional<std::int32_t> BattleCommands::partnerMoveCost(std::size_t slot, FighterId id) const {
+  const Fighter& fighter = core().state.fighters.at(id);
   const std::optional<MoveRef>& ref = fighter.moves.at(slot);
   if (!ref) {
     return std::nullopt;
   }
-  const AllyState* ally = state_.allyOf(id);
-  const PartnerCondition& condition = ally != nullptr ? ally->condition : setup_.condition;
-  if (system() == BattleSystemId::Folder) {
-    return folderMpCost(*rules_, *moves_, *ref, condition);
+  const AllyState* ally = core().state.allyOf(id);
+  const PartnerCondition& condition = ally != nullptr ? ally->condition : core().setup.condition;
+  if (core().system->id() == BattleSystemId::Folder) {
+    return folderMpCost(*core().rules, *core().moves, *ref, condition);
   }
   const bool unwell = condition.sick || condition.injured;
-  return partnerMpCost(*rules_, moves_->at(*ref).mpCost, fighter.stats.brain, unwell);
+  return partnerMpCost(*core().rules, core().moves->at(*ref).mpCost, fighter.stats.brain, unwell);
 }
 
-bool Battle::bagAvailable() const {
-  return !result_ && !state_.tamerless && !state_.fleeFrames && !state_.thrownItem &&
-         !state_.matchClock;
+bool BattleBag::bagAvailable() const {
+  return !core().result && !core().state.tamerless && !core().state.fleeFrames &&
+         !core().state.thrownItem && !core().state.matchClock;
 }
 
-core::Result<void> Battle::openBag() {
+core::Result<void> BattleBag::openBag() {
   if (!bagAvailable()) {
     return core::fail(std::string{messages::BagUnavailable});
   }
-  state_.bagOpen = true;
+  core().state.bagOpen = true;
   return {};
 }
 
-void Battle::closeBag() {
-  state_.bagOpen = false;
+void BattleBag::closeBag() {
+  core().state.bagOpen = false;
 }
 
-bool Battle::bagOpen(FighterId thrower) const {
-  const AllyState* ally = state_.allyOf(thrower);
-  return ally != nullptr ? ally->bagOpen : state_.bagOpen;
+bool BattleBag::bagOpen(FighterId thrower) const {
+  const AllyState* ally = core().state.allyOf(thrower);
+  return ally != nullptr ? ally->bagOpen : core().state.bagOpen;
 }
 
-core::Result<void> Battle::openBag(FighterId thrower) {
-  AllyState* ally = state_.allyOf(thrower);
+core::Result<void> BattleBag::openBag(FighterId thrower) {
+  AllyState* ally = core().state.allyOf(thrower);
   if (ally == nullptr) {
     return openBag();
   }
@@ -334,64 +342,65 @@ core::Result<void> Battle::openBag(FighterId thrower) {
   return {};
 }
 
-void Battle::closeBag(FighterId thrower) {
-  if (AllyState* ally = state_.allyOf(thrower)) {
+void BattleBag::closeBag(FighterId thrower) {
+  if (AllyState* ally = core().state.allyOf(thrower)) {
     ally->bagOpen = false;
   } else {
     closeBag();
   }
 }
 
-core::Result<void> Battle::throwItem(ThrownItem item) {
+core::Result<void> BattleBag::throwItem(ThrownItem item) {
   if (!bagAvailable()) {
     return core::fail(std::string{messages::BagUnavailable});
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   battle::throwItem(context, item);
   return {};
 }
 
-std::optional<std::int32_t> Battle::thrownItemFlightFrame() const {
+std::optional<std::int32_t> BattleBag::thrownItemFlightFrame() const {
   return thrownItemFlightFrame(PartnerId);
 }
 
-const std::optional<ThrownItemState>& Battle::thrownItemOf(FighterId thrower) const {
-  const AllyState* ally = state_.allyOf(thrower);
-  return ally != nullptr ? ally->thrownItem : state_.thrownItem;
+const std::optional<ThrownItemState>& BattleBag::thrownItemOf(FighterId thrower) const {
+  const AllyState* ally = core().state.allyOf(thrower);
+  return ally != nullptr ? ally->thrownItem : core().state.thrownItem;
 }
 
-std::optional<std::int32_t> Battle::thrownItemFlightFrame(FighterId thrower) const {
+std::optional<std::int32_t> BattleBag::thrownItemFlightFrame(FighterId thrower) const {
   const std::optional<ThrownItemState>& item = thrownItemOf(thrower);
   if (!item) {
     return std::nullopt;
   }
-  return flightFrameOf(*item, rules_->itemThrow);
+  return flightFrameOf(*item, core().rules->itemThrow);
 }
 
-bool Battle::hpBarShown(FighterId fighter) const {
-  return state_.isPlayerSide(fighter) ||
-         state_.fighters.at(fighter).hpBarFrames < rules_->hud.enemyHpBarFrames;
+bool BattleInterventions::hpBarShown(FighterId fighter) const {
+  return core().state.isPlayerSide(fighter) ||
+         core().state.fighters.at(fighter).hpBarFrames < core().rules->hud.enemyHpBarFrames;
 }
 
-void Battle::restorePartner(std::int32_t hp, std::int32_t mp) {
-  battle::restorePartner(state_.partner(), hp, mp);
+void BattleInterventions::restorePartner(std::int32_t hp, std::int32_t mp) {
+  battle::restorePartner(core().state.partner(), hp, mp);
 }
 
-void Battle::curePartnerStatus() {
-  BattleContext context = contextOf(pending());
+void BattleInterventions::curePartnerStatus() {
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   cureStatus(context, PartnerId);
 }
 
-void Battle::protectPartner() {
-  state_.partner().status.protectedFromStatus = true;
+void BattleInterventions::protectPartner() {
+  core().state.partner().status.protectedFromStatus = true;
 }
 
-core::Result<void> Battle::revivePartner(std::int32_t hp) {
-  const Fighter& partner = state_.partner();
-  if (result_ || !partner.fainted || state_.deathFrames >= rules_->ending.reviveFrames) {
+core::Result<void> BattleInterventions::revivePartner(std::int32_t hp) {
+  const Fighter& partner = core().state.partner();
+  if (core().result || !partner.fainted ||
+      core().state.deathFrames >= core().rules->ending.reviveFrames) {
     return core::fail(std::string{messages::NotRevivable});
   }
-  BattleContext context = contextOf(pending());
+  BattleContext context = contextOf(core(), pendingEvents(core()));
   battle::revivePartner(context, hp);
   return {};
 }

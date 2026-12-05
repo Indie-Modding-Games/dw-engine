@@ -1,6 +1,8 @@
 #pragma once
 
 #include <Battle.hpp>
+#include <BattleFlights.hpp>
+#include <BattleGround.hpp>
 
 #include <cstddef>
 #include <optional>
