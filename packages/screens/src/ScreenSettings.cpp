@@ -9,6 +9,10 @@ std::string listEntryName(std::string_view list, std::size_t index, std::string_
   return std::format("{}.{}.{}", list, index, field);
 }
 
+std::string listCountName(std::string_view list) {
+  return std::format("{}.count", list);
+}
+
 void publish(ui::Ui& ui, const ScreenSettings& settings, std::string_view revision) {
   bool changed = false;
   for (const ScreenSetting& setting : settings) {

@@ -9,6 +9,9 @@ dwe_add_module(screens
         src/CommandShout.cpp
         src/BattleIntro.cpp
         src/BattleView.cpp
+        src/BattleViewSettings.cpp
+        src/BattleViewWords.cpp
+        src/BattleEndView.cpp
         src/DamageNumbers.cpp
         src/ScreensDeathCountdown.cpp
         src/ScreensEnemyHpBars.cpp

@@ -22,6 +22,8 @@ using ScreenSettings = std::vector<ScreenSetting>;
 // The name of an entry of a list a screen shows: "<list>.<index>.<field>".
 [[nodiscard]] std::string listEntryName(std::string_view list, std::size_t index,
                                         std::string_view field);
+// The name of the setting that holds how many entries a list has: "<list>.count".
+[[nodiscard]] std::string listCountName(std::string_view list);
 
 // Publishes a screen's values to the UI. When any of them changed it then counts up the screen's
 // revision setting, the one its document refreshes on, so the document redraws once per change
