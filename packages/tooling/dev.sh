@@ -444,13 +444,17 @@ format_staged() {
 
 # The checks of apps/docs/architecture/modules.md that read the whole repository, on the host (they
 # ask git): the feature map, the duplicate code, whose new clones since the commit given fail, and
-# the limits (packages/tooling/ci/arch_limits.py), errors in the code added or moved since the
-# commit; without a commit, every limit's count over the whole tree.
+# the limits (packages/tooling/ci/arch_limits.py): errors in the files changed since the commit;
+# without a commit, every limit over the whole tree, each one an error.
 architecture_checks() {
   local since="$1" status=0
   python3 -B "$root/packages/tooling/ci/feature_map.py" || status=1
   python3 -B "$root/packages/tooling/ci/clone_check.py" ${since:+--since "$since"} || status=1
-  python3 -B "$root/packages/tooling/ci/arch_limits.py" ${since:+--since "$since"} || status=1
+  if [[ -n "$since" ]]; then
+    python3 -B "$root/packages/tooling/ci/arch_limits.py" --since "$since" || status=1
+  else
+    python3 -B "$root/packages/tooling/ci/arch_limits.py" --strict || status=1
+  fi
   return "$status"
 }
 

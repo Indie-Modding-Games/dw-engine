@@ -208,12 +208,11 @@ jobs:
             || { sudo apt-get update -q && sudo apt-get install -y -q python3-fonttools; }
           python3 packages/tooling/art/make_fonts.py check
 
-      # The limits of apps/docs/architecture/modules.md#limits over the whole tree: warnings with their counts until
-      # the code meets them, errors for the rules that hold everywhere and in the strict folders. The lint above
-      # fails on the code added or moved by the pull request.
+      # The limits of apps/docs/architecture/modules.md#limits over the whole tree: the code meets them, so every
+      # limit over its error line fails, wherever it is.
       - name: Architecture limits
         if: ${{ !cancelled() }}
-        run: python3 -B packages/tooling/ci/arch_limits.py
+        run: python3 -B packages/tooling/ci/arch_limits.py --strict
 
       # The build runs even when the format or the lint failed, so one run says everything.
       - name: Configure

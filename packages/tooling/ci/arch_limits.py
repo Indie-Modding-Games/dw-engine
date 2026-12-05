@@ -3,12 +3,12 @@
 functions and classes, the includes of headers, the folder and name rules and the tests that check nothing.
 
     arch_limits.py [--root DIR] [--strict]        the whole tree: each metric, its limits and its worst places
-    arch_limits.py [--root DIR] --since COMMIT    the files added or moved since the commit
-    arch_limits.py [--root DIR] --staged          the staged files added or moved
+    arch_limits.py [--root DIR] --since COMMIT    the files added, moved or edited since the commit
+    arch_limits.py [--root DIR] --staged          the staged files added, moved or edited
 
-Over a warning limit is a warning. Over an error limit is an error in new or moved code (changed_files.py), in
-packages/features/, packages/engine/modules/ and packages/engine/routing/, and anywhere with --strict; elsewhere it is
-a warning, counted until the code meets it. The packs' Lua is held to the file and function lengths everywhere. Some rules hold everywhere: only apps/, packages/ and vendors/ at the root,
+Over a warning limit is a warning. Over an error limit is an error in the files a change touches, in
+packages/features/, packages/engine/modules/ and packages/engine/routing/, and anywhere with --strict, which the CI
+runs; elsewhere it is a warning. The C++ files not in PascalCase fail only when new or moved (changed_files.py). The packs' Lua is held to the file and function lengths everywhere. Some rules hold everywhere: only apps/, packages/ and vendors/ at the root,
 no dependency cycles, no flat public header name twice, no take*() into another feature, no test that checks nothing.
 """
 
@@ -256,27 +256,29 @@ def whole_tree(root: Path, strict: bool) -> int:
 
 
 def changed(root: Path, since: str | None) -> int:
-    """The new or moved files and the strict folders: each place over a limit, as an error or a warning."""
+    """The touched files and the strict folders: each place over a limit, as an error or a warning."""
     fresh = changed_files.new_or_moved(root, since)
+    touched = changed_files.edited(root, since) | fresh
     folders = [package.folder for package in layout_rules.package_map.find_packages(root).values()]
     new_packages = changed_files.new_packages(root, since, folders)
     files = [file for file in code_files(root)
-             if file in fresh or file.startswith(STRICT_ROOTS) or is_strict_lua(file)]
+             if file in touched or file.startswith(STRICT_ROOTS) or is_strict_lua(file)]
     texts = read_code(root, files)
     places = [place for file, text in texts.items() for place in file_places(file, text)]
     places += [place for place in layout_places(root, texts, new_packages | set(filter(is_strict, folders)))]
     places += [Place("naming", 1, file, file) for file in texts
-               if file.endswith(CPP_SUFFIXES) and not module_lint.is_pascal_case(file)]
+               if (file in fresh or is_strict(file)) and file.endswith(CPP_SUFFIXES)
+               and not module_lint.is_pascal_case(file)]
 
     def strict(file: str) -> bool:
-        return file in fresh or is_strict(file) or file.rsplit("/", 1)[0] in new_packages
+        return file in touched or is_strict(file) or file.rsplit("/", 1)[0] in new_packages
 
     shown = [place for place in places
              if level_of(place, strict) and (LIMITS[place.check].everywhere or strict_for(place, strict))]
     for place in shown:
         limit = LIMITS[place.check]
         print(f"{level_of(place, strict)}: {place.where}: {limit.label} {place.value} ({limits_text(limit)})")
-    print(f"arch_limits: {len(fresh)} new or moved files checked. See {DOC}")
+    print(f"arch_limits: {len(touched)} changed files checked, {len(fresh)} new or moved. See {DOC}")
     return 1 if any(level_of(place, strict) == "error" for place in shown) else 0
 
 

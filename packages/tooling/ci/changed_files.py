@@ -36,6 +36,13 @@ def new_or_moved(root: Path, since: str | None = None) -> set[str]:
     return {path for path in added if Path(path).name not in left and (root / path).is_file()}
 
 
+def edited(root: Path, since: str | None = None) -> set[str]:
+    """The files that stay in place and change since the commit, or among the staged ones when since is None."""
+    against = ["--cached"] if since is None else [since]
+    paths = git_lines(root, "diff", "--no-renames", "--name-only", "--diff-filter=M", *against)
+    return {path for path in paths if (root / path).is_file()}
+
+
 def new_packages(root: Path, since: str | None, folders: list[str]) -> set[str]:
     """The package folders whose build file is new: a new package, or one that moved."""
     added, _ = added_and_deleted(root, since)

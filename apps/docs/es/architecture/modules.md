@@ -129,9 +129,9 @@ de una lista así se compara como un solo tramo.
 
 `packages/tooling/dev.sh lint` corre `packages/tooling/ci/module_lint.py` sobre el código C++ que revisa y, en el
 host, los [límites](#limits) (`packages/tooling/ci/arch_limits.py`), el mapa de features y el chequeo de duplicados.
-Con `--since <commit>` los límites y los clones miran lo que el cambio agrega o mueve; con `--staged`, que corre el hook
-de pre-commit, los límites miran los archivos del índice. El CI corre `lint --since` en cada pull request y muestra los
-límites de todo el árbol. `packages/tooling/ci/module_lint_baseline.txt` lista las violaciones que ya estaban antes de
+Con `--since <commit>` los clones miran lo que el cambio agrega y los límites los archivos que agrega, mueve o edita;
+con `--staged`, que corre el hook de pre-commit, los límites miran los archivos del índice. El CI corre `lint --since`
+en cada pull request y los límites de todo el árbol con `--strict`. `packages/tooling/ci/module_lint_baseline.txt` lista las violaciones que ya estaban antes de
 una regla. Solo se achica: cuando una violación listada desaparece, el lint falla hasta que se borra su línea. Los
 tests de los chequeos (`packages/tooling/ci/tests/`) incluyen un caso que debe fallar por cada regla.
 
@@ -142,10 +142,11 @@ prohibida falla antes de compilar nada.
 
 `packages/tooling/ci/arch_limits.py` mide el código C++, Lua, Rust, TypeScript y Python de `apps/` y `packages/` (las
 medidas de funciones, anidación y clases, en C++ y Python); el código generado y los datos quedan fuera. Pasar un
-límite de aviso es un aviso. Pasar un límite de error es un error en el [código nuevo o movido](#new-or-moved-code) y
-en cualquier lugar de `packages/features`, `packages/engine/modules` y `packages/engine/routing`; en el resto es un
-aviso, contado en cada pull request hasta que el código lo cumpla (`--strict` hace de cada límite un error, para el
-barrido final).
+límite de aviso es un aviso. Pasar un límite de error es un error en cualquier lugar: todo el árbol cumple los
+límites y el CI corre `arch_limits.py --strict`, que falla en cualquier lugar que pase un límite de error. El lint exige
+los mismos límites a los archivos que un cambio agrega, mueve o edita; sin `--strict` un archivo sin tocar fuera de
+`packages/features`, `packages/engine/modules` y `packages/engine/routing` solo avisa, así una corrida local sobre
+código viejo no hace ruido.
 
 | Métrica | Aviso arriba de | Error arriba de |
 |---|---|---|

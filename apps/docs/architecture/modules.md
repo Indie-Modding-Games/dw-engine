@@ -124,9 +124,9 @@ as one run.
 
 `packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints and, on the host,
 the [limits](#limits) (`packages/tooling/ci/arch_limits.py`), the feature map and the duplicate check. With
-`--since <commit>` the limits and the clones look at what the change adds or moves; with `--staged`, which the
-pre-commit hook runs, the limits look at the staged files. The CI runs `lint --since` on each pull request and prints
-the limits of the whole tree. `packages/tooling/ci/module_lint_baseline.txt` lists the violations that were there before
+`--since <commit>` the clones look at what the change adds and the limits at the files it adds, moves or edits; with
+`--staged`, which the pre-commit hook runs, the limits look at the staged files. The CI runs `lint --since` on each pull
+request and the limits of the whole tree with `--strict`. `packages/tooling/ci/module_lint_baseline.txt` lists the violations that were there before
 a rule. It only shrinks: when a listed violation is gone, the lint fails until its line is removed. The checks' own
 tests (`packages/tooling/ci/tests/`) include a case that must fail for each rule.
 
@@ -137,9 +137,10 @@ fails before anything compiles.
 
 `packages/tooling/ci/arch_limits.py` measures the C++, Lua, Rust, TypeScript and Python sources of `apps/` and
 `packages/` (function, nesting and class measures for C++ and Python); generated code and data stay out. Over a
-warning limit is a warning. Over an error limit is an error in [new or moved code](#new-or-moved-code) and anywhere in
-`packages/features`, `packages/engine/modules` and `packages/engine/routing`; in the rest it is a warning, counted on
-every pull request until the code meets it (`--strict` makes every limit an error, for the final sweep).
+warning limit is a warning. Over an error limit is an error anywhere: the whole tree meets the limits, and the CI
+runs `arch_limits.py --strict`, which fails on any place over an error limit. The lint holds the files a change adds,
+moves or edits to the same limits; without `--strict` an untouched file outside `packages/features`,
+`packages/engine/modules` and `packages/engine/routing` only warns, so a local run on old code stays quiet.
 
 | Metric | Warning above | Error above |
 |---|---|---|

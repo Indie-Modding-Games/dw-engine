@@ -214,6 +214,13 @@ class ChangedTests(unittest.TestCase):
         self.assertIn("error: packages/game/box/src/Crate.cpp:14 grow: deepest nesting in a function 4", output)
         self.assertIn("warning: packages/game/box/src/Crate.cpp:14 grow: cognitive complexity of a function 20", output)
 
+    def test_an_old_file_that_the_change_edits_is_held_to_the_limits(self):
+        self.write("packages/game/box/src/box.cpp", SOURCE + "\nint added() { return 2; }\n")
+        status, output = self.run_changed("HEAD")
+        self.assertEqual(status, 1)
+        self.assertIn("error: packages/game/box/src/box.cpp:3: mutable globals and statics outside platform", output)
+        self.assertNotIn("PascalCase", output)
+
     def test_a_folder_that_only_moves_keeps_its_old_code(self):
         self.git("mv", "packages/game/box", "packages/game/crate")
         self.assertEqual(self.run_changed("HEAD")[0], 0)
