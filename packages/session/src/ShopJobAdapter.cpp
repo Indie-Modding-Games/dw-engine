@@ -34,52 +34,40 @@ ShopJobTurn turnOf(const shop_job::OfferResult& result) {
 
 } // namespace
 
-class ShopJobAdapter::Serializer final : public game::save::SectionSerializer {
-public:
-  explicit Serializer(ShopJobAdapter& job) : job_(&job) {}
+core::Result<YamlNode> ShopJobRecord::write() const {
+  YamlNode root = YamlNode::mapping();
+  root.set(std::string{JobsKey}, YamlNode::scalar(std::format("{}", jobs_)));
+  root.set(std::string{RunningKey}, YamlNode::scalar(running_ ? "true" : "false"));
+  return root;
+}
 
-  [[nodiscard]] core::Result<YamlNode> write() const override {
-    YamlNode root = YamlNode::mapping();
-    root.set(std::string{JobsKey}, YamlNode::scalar(std::format("{}", job_->jobs_)));
-    root.set(std::string{RunningKey}, YamlNode::scalar(job_->running_ ? "true" : "false"));
-    return root;
+core::Result<void> ShopJobRecord::read(const YamlNode& state) {
+  YamlReader reader;
+  std::uint64_t jobs = 0;
+  bool running = false;
+  const std::string_view saveName = ShopJobAdapter::SaveName;
+  if (reader.expectKeys(state, saveName, {JobsKey, RunningKey})) {
+    jobs = reader.integer<std::uint64_t>(reader.field(state, JobsKey));
+    running = reader.boolean(reader.field(state, RunningKey));
   }
-
-  core::Result<void> read(const YamlNode& state) override {
-    YamlReader reader;
-    std::uint64_t jobs = 0;
-    bool running = false;
-    if (reader.expectKeys(state, SaveName, {JobsKey, RunningKey})) {
-      jobs = reader.integer<std::uint64_t>(reader.field(state, JobsKey));
-      running = reader.boolean(reader.field(state, RunningKey));
-    }
-    if (auto done = reader.finish(true, std::string{SaveName}); !done) {
-      return std::unexpected{done.error()};
-    }
-    job_->jobs_ = jobs;
-    job_->running_ = running;
-    return {};
+  if (auto done = reader.finish(true, std::string{saveName}); !done) {
+    return std::unexpected{done.error()};
   }
+  jobs_ = jobs;
+  running_ = running;
+  return {};
+}
 
-  // A save from before the improved job: no job has been played.
-  core::Result<void> readMissing() override {
-    job_->jobs_ = 0;
-    job_->running_ = false;
-    return {};
-  }
+core::Result<void> ShopJobRecord::readMissing() {
+  clear();
+  return {};
+}
 
-private:
-  ShopJobAdapter* job_;
-};
-
-ShopJobAdapter::ShopJobAdapter(ShopJobAdapterDesc desc)
-    : desc_{desc}, serializer_(std::make_unique<Serializer>(*this)) {}
-
-ShopJobAdapter::~ShopJobAdapter() = default;
+ShopJobAdapter::ShopJobAdapter(ShopJobAdapterDesc desc) : desc_{desc} {}
 
 core::Result<void> ShopJobAdapter::readRules(const ruleset::Ruleset& rules) {
   rules_.reset();
-  haggle_.reset();
+  counter_.endHaggle();
   const ruleset::Section* section = rules.section(shop_job::ShopJobSectionName);
   if (section == nullptr) {
     return {};
@@ -93,43 +81,39 @@ core::Result<void> ShopJobAdapter::readRules(const ruleset::Ruleset& rules) {
 }
 
 core::Result<void> ShopJobAdapter::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{SaveName}, *serializer_, game::save::MigrationChain{});
+  return sections.add(std::string{SaveName}, record_, game::save::MigrationChain{});
 }
 
 core::Result<void> ShopJobAdapter::startNewGame(GameSession& /*session*/) {
-  jobs_ = 0;
-  running_ = false;
+  record_.clear();
   lineup_.reset();
-  haggle_.reset();
-  turn_.reset();
+  counter_.clear();
   return {};
 }
 
 void ShopJobAdapter::afterLoad(GameSession& session) {
   lineup_.reset();
-  haggle_.reset();
-  turn_.reset();
+  counter_.clear();
   // The running job's line comes back from its number: the same customers as before the save.
-  if (running_ && jobs_ > 0 && rules_) {
+  if (record_.running() && record_.jobs() > 0 && rules_) {
     makeLine(session.rules().seed());
   }
 }
 
 void ShopJobAdapter::makeLine(std::uint64_t gameSeed) {
-  ruleset::Random random{shop_job::lineupSeed(gameSeed, jobs_)};
+  ruleset::Random random{shop_job::lineupSeed(gameSeed, record_.jobs())};
   lineup_ = shop_job::makeLineup(*rules_, random);
-  lineBegun_ = false;
-  core::logInfo("{}", core::formatMessage(messages::ShopJobLine, jobs_, lineup_->perfectScore));
+  counter_.newLine();
+  core::logInfo("{}",
+                core::formatMessage(messages::ShopJobLine, record_.jobs(), lineup_->perfectScore));
 }
 
 void ShopJobAdapter::startJob(std::uint64_t gameSeed) {
-  haggle_.reset();
-  turn_.reset();
+  counter_.clear();
   if (!rules_) {
     return;
   }
-  ++jobs_;
-  running_ = true;
+  record_.startJob();
   makeLine(gameSeed);
 }
 
@@ -140,20 +124,20 @@ const shop_job::Customer* ShopJobAdapter::customerAt(std::size_t index) const {
   return &lineup_->customers[index];
 }
 
-bool ShopJobAdapter::beginCustomer(std::size_t index) {
-  const shop_job::Customer* customer = customerAt(index);
+bool ShopJobCounter::beginCustomer(std::size_t index) {
+  const shop_job::Customer* customer = job_->customerAt(index);
   turn_.reset();
-  if (customer == nullptr || !rules_) {
+  if (customer == nullptr || job_->rules() == nullptr) {
     haggle_.reset();
     return false;
   }
   customerIndex_ = index;
   lineBegun_ = true;
-  haggle_.emplace(*rules_, *customer);
+  haggle_.emplace(*job_->rules(), *customer);
   return true;
 }
 
-bool ShopJobAdapter::play(ShopJobAction action, shop_job::Level level) {
+bool ShopJobCounter::play(ShopJobAction action, shop_job::Level level) {
   if (!haggle_ || haggle_->over() || turn_) {
     return false;
   }
@@ -165,7 +149,7 @@ bool ShopJobAdapter::play(ShopJobAction action, shop_job::Level level) {
     const shop_job::OfferResult result = haggle_->offer(level);
     turn_ = Turn{.result = turnOf(result),
                  .level = level,
-                 .face = rules_->rulesOf(result.reaction).face,
+                 .face = job_->rules()->rulesOf(result.reaction).face,
                  .profit = result.profit};
     return true;
   }
@@ -183,28 +167,29 @@ bool ShopJobAdapter::play(ShopJobAction action, shop_job::Level level) {
   return false;
 }
 
-core::Result<void> ShopJobAdapter::finishTurn() {
-  if (!rules_ || desc_.story == nullptr) {
+core::Result<void> ShopJobCounter::finishTurn() {
+  const shop_job::ShopJobRules* rules = job_->rules();
+  if (rules == nullptr || story_ == nullptr) {
     return core::fail(std::string{messages::NoShopJob});
   }
   // A screen closed without a turn (the app shut it) sends the customer away.
   const Turn turn = turn_.value_or(Turn{});
   turn_.reset();
-  game::story::StoryState& state = desc_.story->state();
+  game::story::StoryState& state = story_->state();
   for (const auto& [variable, value] :
-       {std::pair{rules_->resultVariable, static_cast<std::int32_t>(turn.result)},
-        std::pair{rules_->levelVariable, turn.level + FirstStoryLevel},
-        std::pair{rules_->faceVariable, turn.face}}) {
+       {std::pair{rules->resultVariable, static_cast<std::int32_t>(turn.result)},
+        std::pair{rules->levelVariable, turn.level + FirstStoryLevel},
+        std::pair{rules->faceVariable, turn.face}}) {
     if (auto written = state.setVariable(variable, value); !written) {
       return std::unexpected{written.error()};
     }
   }
   if (turn.profit != 0) {
-    desc_.story->setShopTally(desc_.story->shopTally() + turn.profit);
+    story_->setShopTally(story_->shopTally() + turn.profit);
   }
   core::logDebug("{}", core::formatMessage(messages::ShopJobTurnLog, customerIndex_,
                                            static_cast<int>(turn.result), turn.level, turn.profit,
-                                           desc_.story->shopTally()));
+                                           story_->shopTally()));
   if (turn.result != ShopJobTurn::Refused && turn.result != ShopJobTurn::Talked) {
     haggle_.reset();
   }
@@ -212,9 +197,9 @@ core::Result<void> ShopJobAdapter::finishTurn() {
 }
 
 core::Result<ShopJobAdapter::Bonus> ShopJobAdapter::payBonus() {
-  running_ = false;
+  record_.stop();
   lineup_.reset();
-  haggle_.reset();
+  counter_.endHaggle();
   if (!rules_ || desc_.story == nullptr || desc_.inventory == nullptr) {
     return core::fail(std::string{messages::NoShopJob});
   }

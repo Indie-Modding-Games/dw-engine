@@ -19,7 +19,7 @@ constexpr std::string_view RowList = "card_shop.row";
 
 std::string cardName(const session::CardShop& shop, const assets::DigimonTable* species,
                      std::int32_t card) {
-  const assets::CardEntry* entry = shop.cards().table().find(card);
+  const assets::CardEntry* entry = shop.counter().cards().table().find(card);
   if (entry == nullptr) {
     return {};
   }
@@ -27,7 +27,7 @@ std::string cardName(const session::CardShop& shop, const assets::DigimonTable* 
 }
 
 std::int32_t rarityOf(const session::CardShop& shop, std::int32_t card) {
-  const assets::CardEntry* entry = shop.cards().table().find(card);
+  const assets::CardEntry* entry = shop.counter().cards().table().find(card);
   return entry == nullptr ? -1 : entry->rarity;
 }
 
@@ -46,12 +46,12 @@ screens::ScreenSettings menuSettings(const session::CardShop& shop,
       {.name = "card_shop.mode", .value = std::string{packs ? "packs" : (buying ? "buy" : "sell")}},
       {.name = "card_shop.speaker",
        .value = screens::NameKeys{species, nullptr, nullptr}.species(menu.keeperSpecies)},
-      {.name = "card_shop.line_key", .value = packs ? std::string{} : shop.lineKey(line)},
+      {.name = "card_shop.line_key", .value = packs ? std::string{} : shop.talk().lineKey(line)},
       {.name = "card_shop.total", .value = static_cast<double>(total)},
       {.name = "card_shop.top", .value = static_cast<double>(menu.list.top)},
       {.name = "card_shop.cursor", .value = static_cast<double>(menu.list.cursor)},
       {.name = "card_shop.choice", .value = static_cast<double>(menu.choice)},
-      {.name = "card_shop.confirm_key", .value = shop.confirmKey()},
+      {.name = "card_shop.confirm_key", .value = shop.talk().confirmKey()},
   };
 }
 
@@ -103,10 +103,10 @@ void addPacks(screens::ScreenSettings& out, const session::CardShop& shop,
 void addAmountBox(screens::ScreenSettings& out, const session::CardShop& shop,
                   const assets::DigimonTable* species, const CardShopMenu& menu) {
   const std::int32_t card = *menu.picked;
-  const std::int32_t price = shop.sellPrice(card).value_or(0);
+  const std::int32_t price = shop.counter().sellPrice(card).value_or(0);
   // updateItemMenuAmountBoxString: the total shown stops at the most money.
-  const std::int64_t total =
-      std::min<std::int64_t>(static_cast<std::int64_t>(price) * menu.amount, shop.maxMoney());
+  const std::int64_t total = std::min<std::int64_t>(static_cast<std::int64_t>(price) * menu.amount,
+                                                    shop.counter().maxMoney());
   out.push_back({.name = "card_shop.amount.name", .value = cardName(shop, species, card)});
   out.push_back(
       {.name = "card_shop.amount.rarity", .value = static_cast<double>(rarityOf(shop, card))});
@@ -137,7 +137,7 @@ std::vector<CardShopRow> cardShopRows(const session::CardShop& shop, const CardS
     return shown;
   }
   if (menu.kind == CardShopKind::Buy) {
-    for (const game::inventory::CardOffer& offer : shop.offers()) {
+    for (const game::inventory::CardOffer& offer : shop.counter().offers()) {
       if (offer.card == SoldCard) {
         shown.push_back({});
         continue;
@@ -150,13 +150,13 @@ std::vector<CardShopRow> cardShopRows(const session::CardShop& shop, const CardS
     }
     return shown;
   }
-  for (const auto& row : shop.saleRows()) {
+  for (const auto& row : shop.counter().saleRows()) {
     if (!row) {
       shown.push_back({});
       continue;
     }
     shown.push_back({.card = row->card,
-                     .price = shop.sellPrice(row->card).value_or(0),
+                     .price = shop.counter().sellPrice(row->card).value_or(0),
                      .copies = row->copies,
                      .choosable = true,
                      .unheld = false});

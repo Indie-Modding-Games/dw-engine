@@ -80,10 +80,10 @@ void BirdTransportService::actInList(MenuAction action) {
     talk_.phase = BirdTransportPhase::Farewell;
   } else if (action == MenuAction::Up || action == MenuAction::Down) {
     talk_.cursor.move(action == MenuAction::Up,
-                      static_cast<std::int32_t>(deps_.transport.rows().size()));
+                      static_cast<std::int32_t>(deps_.transport.trip().rows().size()));
   } else if (action != MenuAction::Confirm) {
     return;
-  } else if (deps_.transport.pick(static_cast<std::size_t>(talk_.cursor.row))) {
+  } else if (deps_.transport.trip().pick(static_cast<std::size_t>(talk_.cursor.row))) {
     // tickBirdraTransportMenu: a place the money pays for goes on to the question.
     talk_.phase = BirdTransportPhase::Confirm;
   } else {
@@ -98,11 +98,11 @@ void BirdTransportService::actInChoice(MenuAction action) {
     talk_.choice = (talk_.choice + (action == MenuAction::Up ? ChoiceCount - 1 : 1)) % ChoiceCount;
   } else if (action == MenuAction::Confirm && talk_.choice == Yes) {
     // State 5: the boxes close, the money goes and the script moves to the trip's section.
-    close(deps_.transport.travel());
+    close(deps_.transport.trip().travel());
   } else if (action == MenuAction::Confirm) {
     // State 6 (SCRIPT_NEXT_STATE_2 5 plus the choice): the farewell.
     talk_.phase = BirdTransportPhase::Farewell;
-  } else if (action == MenuAction::Cancel && deps_.transport.choiceCancellable()) {
+  } else if (action == MenuAction::Cancel && deps_.transport.trip().choiceCancellable()) {
     // tickSelectionDialogue: cancel answers the last choice, no, unless trigger 0x31 is set.
     talk_.phase = BirdTransportPhase::Farewell;
   } else if (action == MenuAction::Cancel) {
@@ -126,7 +126,7 @@ void BirdTransportService::refuse() {
 }
 
 void BirdTransportService::close(std::optional<std::int32_t> travelSection) {
-  deps_.transport.close();
+  deps_.transport.trip().close();
   wait_.close(travelSection);
   talk_.phase = BirdTransportPhase::Closed;
 }

@@ -73,7 +73,7 @@ struct Shop {
   }
 
   [[nodiscard]] CardShop& shop() const { return *cardShop; }
-  [[nodiscard]] std::int32_t money() const { return shop().money(); }
+  [[nodiscard]] std::int32_t money() const { return shop().counter().money(); }
   void setMoney(std::int32_t money) const {
     auto& bag = inventory->inventory();
     bag.spendMoney(bag.money());
@@ -85,7 +85,7 @@ struct Shop {
 
 TEST_CASE("a new game rolls the card shop's stock, and so does each new day") {
   const Shop shop;
-  const std::vector<std::int32_t> first = shop.shop().stock();
+  const std::vector<std::int32_t> first = shop.shop().counter().stock();
   REQUIRE(first.size() == 6);
   // dailyPStatTrigger: cards 1 to 64, never card 4.
   for (const std::int32_t card : first) {
@@ -96,30 +96,30 @@ TEST_CASE("a new game rolls the card shop's stock, and so does each new day") {
   const std::uint64_t before = shop.session->random().state();
   shop.shop().startNewDays(2);
   CHECK(shop.session->random().state() != before);
-  CHECK(shop.shop().stock().size() == 6);
+  CHECK(shop.shop().counter().stock().size() == 6);
 }
 
 TEST_CASE("the card shop sells one card of the stock for its price") {
   const Shop shop;
   REQUIRE(shop.shop().open(CardShopKind::Buy));
-  shop.shop().setStock({1, 2, SoldCard});
+  shop.shop().counter().setStock({1, 2, SoldCard});
   shop.setMoney(520);
-  const auto offers = shop.shop().offers();
+  const auto offers = shop.shop().counter().offers();
   REQUIRE(offers.size() == 3);
   CHECK(offers[0].buyable);
   CHECK(offers[0].price == 500);
   CHECK(offers[0].unheld);
   CHECK(offers[2].card == SoldCard);
-  CHECK_FALSE(shop.shop().buy(2));
-  CHECK(shop.shop().buy(0));
+  CHECK_FALSE(shop.shop().counter().buy(2));
+  CHECK(shop.shop().counter().buy(0));
   // tickSingleCardShop: the price is paid, a copy is added and the slot is sold.
   CHECK(shop.money() == 20);
   CHECK(shop.cards->copies(1) == 1);
-  CHECK(shop.shop().stock()[0] == SoldCard);
-  CHECK_FALSE(shop.shop().buy(0));
+  CHECK(shop.shop().counter().stock()[0] == SoldCard);
+  CHECK_FALSE(shop.shop().counter().buy(0));
   // Card 2 costs 50: not with 20 bits.
-  CHECK_FALSE(shop.shop().offers()[1].buyable);
-  CHECK_FALSE(shop.shop().buy(1));
+  CHECK_FALSE(shop.shop().counter().offers()[1].buyable);
+  CHECK_FALSE(shop.shop().counter().buy(1));
   CHECK(shop.money() == 20);
 }
 
@@ -129,28 +129,28 @@ TEST_CASE("the card shop buys copies back for half their price") {
   shop.setMoney(0);
   REQUIRE(shop.cards->giveCopy(1).has_value());
   REQUIRE(shop.cards->giveCopy(1).has_value());
-  CHECK(shop.shop().sellPrice(1) == 250);
-  const auto rows = shop.shop().saleRows();
+  CHECK(shop.shop().counter().sellPrice(1) == 250);
+  const auto rows = shop.shop().counter().saleRows();
   REQUIRE_FALSE(rows.empty());
   REQUIRE(rows[0].has_value());
   CHECK(rows[0]->copies == 2);
-  CHECK_FALSE(shop.shop().sell(1, 3));
-  CHECK(shop.shop().sell(1, 2));
+  CHECK_FALSE(shop.shop().counter().sell(1, 3));
+  CHECK(shop.shop().counter().sell(1, 2));
   CHECK(shop.money() == 500);
   CHECK(shop.cards->copies(1) == 0);
   // The money stops at the most.
   REQUIRE(shop.cards->giveCopy(1).has_value());
-  shop.setMoney(shop.shop().maxMoney() - 10);
-  CHECK(shop.shop().sell(1, 1));
-  CHECK(shop.money() == shop.shop().maxMoney());
+  shop.setMoney(shop.shop().counter().maxMoney() - 10);
+  CHECK(shop.shop().counter().sell(1, 1));
+  CHECK(shop.money() == shop.shop().counter().maxMoney());
 }
 
 TEST_CASE("the card shop names its lines from MAPHEAD's section") {
   const Shop shop;
   REQUIRE(shop.shop().open(CardShopKind::Pack));
-  CHECK(shop.shop().packDraws() == 3);
+  CHECK(shop.shop().packs().packDraws() == 3);
   // The stand-in packs have no MAPHEAD listing: the lines have no key, and nothing breaks.
-  CHECK(shop.shop().lineKey(shop.shop().rules().lines.today).empty());
+  CHECK(shop.shop().talk().lineKey(shop.shop().rules().lines.today).empty());
   shop.shop().close();
   CHECK_FALSE(shop.shop().visit().has_value());
 }
@@ -164,8 +164,8 @@ TEST_CASE("the card shop's rules carry the fail sound and the trade sound of the
   CHECK(rules.tradeMap == "gias06b");
   CHECK(rules.tradeSound.sound == 23);
   // Without a sound port nothing plays, and nothing fails.
-  shop.shop().playFailSound();
-  shop.shop().playTradeSound("gias06b");
+  shop.shop().talk().playFailSound();
+  shop.shop().talk().playTradeSound("gias06b");
 }
 
 TEST_CASE("a pack's card puts its species in variable 249 once the cards have the species table") {
@@ -180,7 +180,7 @@ TEST_CASE("a pack's card puts its species in variable 249 once the cards have th
   shop.cards->setDigimon(&species);
   bool drawn = false;
   for (int tries = 0; tries < 1000 && !drawn; ++tries) {
-    drawn = shop.shop().drawPackCard().has_value();
+    drawn = shop.shop().packs().drawPackCard().has_value();
   }
   REQUIRE(drawn);
   const auto digimon = shop.story.state().variable(249);
@@ -229,16 +229,16 @@ TEST_CASE("bulk packs: N packs at once give the cards, money and generator of N 
     std::vector<dwe::session::PackCard> singles;
     for (std::int32_t pack = 0; pack < packs; ++pack) {
       single.inventory->inventory().spendMoney(500);
-      for (std::int32_t draw = 0; draw < single.shop().packDraws(); ++draw) {
-        if (auto card = single.shop().drawPackCard()) {
+      for (std::int32_t draw = 0; draw < single.shop().packs().packDraws(); ++draw) {
+        if (auto card = single.shop().packs().drawPackCard()) {
           singles.push_back(*card);
         }
       }
     }
     // The bulk order: the script charges the first pack, openPacks the rest.
     bulk.inventory->inventory().spendMoney(500);
-    REQUIRE(bulk.shop().packLimit() >= packs);
-    const auto opened = bulk.shop().openPacks(packs);
+    REQUIRE(bulk.shop().packs().packLimit() >= packs);
+    const auto opened = bulk.shop().packs().openPacks(packs);
     const PackRun a = runOf(single, singles);
     const PackRun b = runOf(bulk, opened);
     CHECK(b.copies == a.copies);
@@ -252,23 +252,23 @@ TEST_CASE("bulk packs: N packs at once give the cards, money and generator of N 
 TEST_CASE("bulk packs: the money limits the packs, and asking for none or too many is clamped") {
   const Shop shop;
   REQUIRE(shop.shop().rules().packPrice == 500);
-  shop.shop().setBulkPacks(true);
-  CHECK(shop.shop().bulkPacks());
+  shop.shop().packs().setBulkPacks(true);
+  CHECK(shop.shop().packs().bulkPacks());
   // After the script's 500: 1 499 bits cover two more packs.
   shop.setMoney(1499);
-  CHECK(shop.shop().packLimit() == 3);
+  CHECK(shop.shop().packs().packLimit() == 3);
   // The made-up table lacks some rarities, so a draw may give no card; the price is what counts.
-  static_cast<void>(shop.shop().openPacks(10));
+  static_cast<void>(shop.shop().packs().openPacks(10));
   CHECK(shop.money() == 499);
   // No money left: only the paid pack.
   shop.setMoney(0);
-  CHECK(shop.shop().packLimit() == 1);
+  CHECK(shop.shop().packs().packLimit() == 1);
   const std::uint64_t before = shop.session->random().state();
-  static_cast<void>(shop.shop().openPacks(0));
+  static_cast<void>(shop.shop().packs().openPacks(0));
   CHECK(shop.money() == 0);
   CHECK(shop.session->random().state() != before);
-  shop.shop().setBulkPacks(false);
-  CHECK_FALSE(shop.shop().bulkPacks());
+  shop.shop().packs().setBulkPacks(false);
+  CHECK_FALSE(shop.shop().packs().bulkPacks());
 }
 
 TEST_CASE("bulk packs: the summary groups the cards and marks the ones held none of before") {

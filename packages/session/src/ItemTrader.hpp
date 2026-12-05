@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <ItemTable.hpp>
-#include <SessionMapHeadLines.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstddef>
@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::assets {
@@ -135,34 +136,13 @@ struct ItemTraderDesc {
   StoryAdapter* story = nullptr;
 };
 
-// The item trader the story opens (script_interp.c: CALL_ROUTINE 2 -> shop/script_menu.c:
-// openMojyamonShop): the script names one of the trade tables in variable 249; the player offers
-// an item of the bag for the trader's. It keeps the visit open until the game's screen closes it;
-// the story waits meanwhile.
-class ItemTrader final : public SessionSystem {
+class ItemTrader;
+
+// The item the player offers on a visit, and the trades it makes.
+class ItemTraderDeal {
 public:
-  explicit ItemTrader(ItemTraderDesc desc);
-  ~ItemTrader() override;
-  ItemTrader(const ItemTrader&) = delete;
-  ItemTrader& operator=(const ItemTrader&) = delete;
-  ItemTrader(ItemTrader&&) = delete;
-  ItemTrader& operator=(ItemTrader&&) = delete;
+  explicit ItemTraderDeal(const ItemTrader* trader) : trader_(trader) {}
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no trader: the routine then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
-  core::Result<void> startNewGame(GameSession& session) override;
-
-  // openMojyamonShop state 0: the table variable 249 names, then 249 says no item. False (closed)
-  // without rules, bag or story, or for a table the rules do not have.
-  bool open(ItemTraderVisit visit);
-  void close();
-  [[nodiscard]] const std::optional<ItemTraderVisit>& visit() const { return visit_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
-  [[nodiscard]] const ItemTraderRules& rules() const;
-  [[nodiscard]] const assets::ItemTable& items() const;
-
-  [[nodiscard]] std::vector<TradeRow> rows() const;
   // tickMojyaTradeMenu's confirm: an item the bag holds goes to variable 249 and the trader asks;
   // false for one it does not hold (the refusal sound).
   bool offer(std::size_t row);
@@ -176,6 +156,43 @@ public:
   std::int32_t tradeMany(std::int32_t count);
   // Whether cancel answers no to the yes-or-no (the lock trigger is clear).
   [[nodiscard]] bool choiceCancellable() const;
+  void withdraw() { offeredRow_.reset(); }
+
+private:
+  const ItemTrader* trader_ = nullptr;
+  std::optional<std::size_t> offeredRow_;
+};
+
+// The item trader the story opens (script_interp.c: CALL_ROUTINE 2 -> shop/script_menu.c:
+// openMojyamonShop): the script names one of the trade tables in variable 249; the player offers
+// an item of the bag for the trader's. It keeps the visit open until the game's screen closes it;
+// the story waits meanwhile.
+class ItemTrader final : public SessionSystem {
+public:
+  explicit ItemTrader(ItemTraderDesc desc);
+
+  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
+  // A ruleset without the section has no trader: the routine then closes at once.
+  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
+  core::Result<void> startNewGame(GameSession& session) override;
+
+  // openMojyamonShop state 0: the table variable 249 names, then 249 says no item. False (closed)
+  // without rules, bag or story, or for a table the rules do not have.
+  bool open(ItemTraderVisit visit);
+  void close();
+  [[nodiscard]] const std::optional<ItemTraderVisit>& visit() const { return visit_; }
+  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] const ItemTraderRules& rules() const;
+  [[nodiscard]] const ItemTraderDesc& desc() const { return desc_; }
+  [[nodiscard]] const assets::ItemTable& items() const;
+  // The trade table the visit shows, and its rows.
+  [[nodiscard]] std::size_t table() const { return table_; }
+  [[nodiscard]] std::vector<TradeRow> rows() const;
+  // The offer and the trades of the visit.
+  template <class Self>
+  [[nodiscard]] auto& deal(this Self& self) {
+    return std::forward_like<Self&>(self.deal_);
+  }
 
   // The text key of a line of the trader (resolveMapHeadEntry); empty when MAPHEAD's listing does
   // not have it.
@@ -186,8 +203,8 @@ private:
   std::optional<ItemTraderRules> rules_;
   std::optional<ItemTraderVisit> visit_;
   std::size_t table_ = 0;
-  std::optional<std::size_t> offeredRow_;
-  std::optional<MapHeadLineTables> lineTables_;
+  MapHeadLineKeys lines_{desc_.files};
+  ItemTraderDeal deal_{this};
 };
 
 } // namespace dwe::session

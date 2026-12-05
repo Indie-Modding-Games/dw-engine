@@ -36,6 +36,7 @@ dwe_add_module(session
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
         src/ShopJobAdapter.cpp
+        src/MapHeadLineKeys.cpp
         src/PoopAdapter.cpp
         src/PoopCareAdapter.cpp
         src/CardsAdapter.cpp

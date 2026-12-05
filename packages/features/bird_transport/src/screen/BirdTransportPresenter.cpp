@@ -56,7 +56,7 @@ screens::ScreenSettings BirdTransportPresenter::settings() const {
 void BirdTransportPresenter::addRows(screens::ScreenSettings& out) const {
   const session::BirdTransport& transport = deps_.service.transport();
   const assets::MapTable* maps = deps_.service.talk().opening.maps;
-  const std::vector<session::BirdRow>& rows = transport.rows();
+  const std::vector<session::BirdRow>& rows = transport.trip().rows();
   out.push_back({.name = "bird.total", .value = static_cast<double>(rows.size())});
   for (std::size_t i = 0; i < rows.size(); ++i) {
     const session::BirdDestination& place = transport.rules().destinations[rows[i].destination];

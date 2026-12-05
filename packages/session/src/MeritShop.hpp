@@ -4,13 +4,14 @@
 #include <FieldItemsAdapter.hpp>
 #include <InventoryCardShop.hpp>
 #include <InventoryMeritShop.hpp>
-#include <SessionMapHeadLines.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::assets {
@@ -72,29 +73,16 @@ struct MeritShopDesc {
   StoryAdapter* story = nullptr;
 };
 
-// The merit exchange the story opens (script_interp.c: CALL_ROUTINE 1 -> shop/script_menu.c:
-// openMeritShop): the player gives cards for merit points (the player record's merit) and takes the
-// items that have a merit price. The game's screen shows the visit and closes it.
-class MeritShop final : public SessionSystem {
+class MeritShop;
+
+// The merit (the player record's) and the two sides of the exchange: cards given for merit and
+// items taken for it.
+class MeritExchange {
 public:
-  explicit MeritShop(MeritShopDesc desc);
-
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no exchange: routine 1 then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
-  core::Result<void> startNewGame(GameSession& session) override;
-  void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
-  void afterLoad(GameSession& session) override;
-
-  // Opens a visit; false (nothing opens) without the rules, the cards, the bag or a game.
-  bool open();
-  void close();
-  [[nodiscard]] bool visiting() const { return visiting_; }
-  [[nodiscard]] bool available() const;
-  [[nodiscard]] const MeritShopRules& rules() const;
+  explicit MeritExchange(MeritShop* shop) : shop_(shop) {}
 
   [[nodiscard]] std::int32_t merit() const;
-  // The cards and the items, for the lists' names; only while available().
+  // The cards and the items, for the lists' names; only while the shop is available().
   [[nodiscard]] const game::inventory::CardCollection& cards() const;
   [[nodiscard]] const assets::ItemTable& items() const;
 
@@ -114,6 +102,19 @@ public:
   // changing nothing, for an item that cannot be taken now.
   bool takeItem(assets::ItemHandle item);
 
+private:
+  void setMerit(std::int32_t merit);
+
+  MeritShop* shop_ = nullptr;
+};
+
+// What the exchange says and plays, and whether cancel answers its choices.
+class MeritShopTalk {
+public:
+  MeritShopTalk(const MeritShop* shop, const assets::VirtualFileSystem* files)
+      : shop_(shop), lines_(files) {}
+
+  void load() { lines_.load("merit"); }
   // tickSelectionDialogue: whether cancel answers a choice (the last one).
   [[nodiscard]] bool choiceCancellable() const;
 
@@ -127,16 +128,51 @@ public:
   [[nodiscard]] std::string pointsKey() const;
 
 private:
-  [[nodiscard]] std::string keyOf(std::int32_t section, std::int32_t line) const;
-  void playSound(const SoundCue& cue);
-  void setMerit(std::int32_t merit);
+  const MeritShop* shop_ = nullptr;
+  MapHeadLineKeys lines_;
+};
 
+// The merit exchange the story opens (script_interp.c: CALL_ROUTINE 1 -> shop/script_menu.c:
+// openMeritShop): the player gives cards for merit points (the player record's merit) and takes the
+// items that have a merit price. The game's screen shows the visit and closes it.
+class MeritShop final : public SessionSystem {
+public:
+  explicit MeritShop(MeritShopDesc desc);
+
+  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
+  // A ruleset without the section has no exchange: routine 1 then closes at once.
+  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
+  core::Result<void> startNewGame(GameSession& session) override;
+  void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
+  void afterLoad(GameSession& session) override;
+
+  // Opens a visit; false (nothing opens) without the rules, the cards, the bag or a game.
+  bool open();
+  void close();
+  [[nodiscard]] bool visiting() const { return visiting_; }
+  [[nodiscard]] bool available() const;
+  [[nodiscard]] bool hasRules() const { return rules_.has_value(); }
+  [[nodiscard]] const MeritShopRules& rules() const;
+  [[nodiscard]] const MeritShopDesc& desc() const { return desc_; }
+  // The session whose player record holds the merit: the last one that ticked, loaded or started.
+  [[nodiscard]] GameSession* session() const { return session_; }
+
+  template <class Self>
+  [[nodiscard]] auto& exchange(this Self& self) {
+    return std::forward_like<Self&>(self.exchange_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& talk(this Self& self) {
+    return std::forward_like<Self&>(self.talk_);
+  }
+
+private:
   MeritShopDesc desc_;
   std::optional<MeritShopRules> rules_;
   bool visiting_ = false;
-  // The session whose player record holds the merit: the last one that ticked, loaded or started.
   GameSession* session_ = nullptr;
-  std::optional<MapHeadLineTables> lineTables_;
+  MeritExchange exchange_{this};
+  MeritShopTalk talk_{this, desc_.files};
 };
 
 } // namespace dwe::session

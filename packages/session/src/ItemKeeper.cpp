@@ -68,122 +68,103 @@ core::Result<ItemKeeperRules> readItemKeeperRules(const ruleset::Section& sectio
   return reader.finish(std::move(rules), section.file);
 }
 
-class ItemKeeper::Serializer final : public game::save::SectionSerializer {
-public:
-  explicit Serializer(ItemKeeper& keeper) : keeper_(&keeper) {}
+namespace {
 
-  [[nodiscard]] core::Result<YamlNode> write() const override {
-    YamlNode kept = YamlNode::sequence();
-    for (const auto& [item, count] : keeper_->kept_) {
-      YamlNode entry = YamlNode::mapping();
-      entry.set(std::string{ItemKey}, YamlNode::scalar(item));
-      entry.set(std::string{CountKey}, YamlNode::scalar(std::to_string(count)));
-      kept.append(std::move(entry));
-    }
-    YamlNode root = YamlNode::mapping();
-    root.set(std::string{KeptKey}, std::move(kept));
-    return root;
+// From the keeper to the bag: the bag's stack of the item stops at its most. 0 when it cannot.
+std::int32_t takeCount(const ItemKeeperRules& rules, KeeperAmount amount, const KeeperRow& row,
+                       std::int32_t kept, const game::inventory::Inventory& bag) {
+  const std::int32_t maxStack = bag.rules().bag.maxStack;
+  const std::int32_t inBag = bag.countOf(row.item);
+  switch (amount) {
+  case KeeperAmount::One:
+    return inBag >= maxStack ? 0 : 1;
+  case KeeperAmount::Ten:
+    return kept < rules.step || inBag > maxStack - rules.step ? 0 : rules.step;
+  case KeeperAmount::Stack:
+    return std::min(kept, maxStack - inBag);
   }
-
-  core::Result<void> read(const YamlNode& state) override {
-    YamlReader reader;
-    std::map<std::string, std::int32_t, std::less<>> kept;
-    if (reader.expectKeys(state, KeeperSaveName, {KeptKey})) {
-      for (const YamlNode& entry : reader.sequence(reader.field(state, KeptKey), KeptKey)) {
-        if (reader.expectKeys(entry, KeptKey, {ItemKey, CountKey})) {
-          const std::string item = reader.text(reader.field(entry, ItemKey));
-          if (const std::int32_t count = nonNegative(reader, entry, CountKey); count > 0) {
-            kept[item] = count;
-          }
-        }
-      }
-    }
-    auto read = reader.finish(std::move(kept), std::string{KeeperSaveName});
-    if (!read) {
-      return std::unexpected{read.error()};
-    }
-    keeper_->kept_ = std::move(*read);
-    return {};
-  }
-
-  core::Result<void> readMissing() override {
-    keeper_->kept_.clear();
-    return {};
-  }
-
-private:
-  ItemKeeper* keeper_;
-};
-
-ItemKeeper::ItemKeeper(ItemKeeperDesc desc)
-    : desc_(desc), serializer_(std::make_unique<Serializer>(*this)) {}
-
-ItemKeeper::~ItemKeeper() = default;
-
-ruleset::SectionChecks ItemKeeper::sectionChecks() const {
-  return {{std::string{ItemKeeperSection}, checkItemKeeperSection}};
+  return 0;
 }
 
-core::Result<void> ItemKeeper::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(ItemKeeperSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
+// From the bag to the keeper: the keeper holds at most maxCount of an item. 0 when it cannot.
+std::int32_t leaveCount(const ItemKeeperRules& rules, KeeperAmount amount, const KeeperRow& row,
+                        std::int32_t kept, const game::inventory::Inventory& bag) {
+  switch (amount) {
+  case KeeperAmount::One:
+    return bag.countOf(row.item) == 0 ? 0 : 1;
+  case KeeperAmount::Ten:
+    return row.count < rules.step || kept > rules.maxCount - rules.step ? 0 : rules.step;
+  case KeeperAmount::Stack:
+    return std::min(row.count, rules.maxCount - kept);
   }
-  auto read = readItemKeeperRules(*section);
+  return 0;
+}
+
+std::string_view amountName(KeeperAmount amount) {
+  switch (amount) {
+  case KeeperAmount::One:
+    return "one";
+  case KeeperAmount::Ten:
+    return "ten";
+  case KeeperAmount::Stack:
+    return "the stack";
+  }
+  return "the stack";
+}
+
+} // namespace
+
+core::Result<YamlNode> KeeperStore::write() const {
+  YamlNode kept = YamlNode::sequence();
+  for (const auto& [item, count] : kept_) {
+    YamlNode entry = YamlNode::mapping();
+    entry.set(std::string{ItemKey}, YamlNode::scalar(item));
+    entry.set(std::string{CountKey}, YamlNode::scalar(std::to_string(count)));
+    kept.append(std::move(entry));
+  }
+  YamlNode root = YamlNode::mapping();
+  root.set(std::string{KeptKey}, std::move(kept));
+  return root;
+}
+
+core::Result<void> KeeperStore::read(const YamlNode& state) {
+  YamlReader reader;
+  std::map<std::string, std::int32_t, std::less<>> kept;
+  if (reader.expectKeys(state, KeeperSaveName, {KeptKey})) {
+    for (const YamlNode& entry : reader.sequence(reader.field(state, KeptKey), KeptKey)) {
+      if (!reader.expectKeys(entry, KeptKey, {ItemKey, CountKey})) {
+        continue;
+      }
+      const std::string item = reader.text(reader.field(entry, ItemKey));
+      if (const std::int32_t count = nonNegative(reader, entry, CountKey); count > 0) {
+        kept[item] = count;
+      }
+    }
+  }
+  auto read = reader.finish(std::move(kept), std::string{KeeperSaveName});
   if (!read) {
     return std::unexpected{read.error()};
   }
-  rules_ = std::move(*read);
+  kept_ = std::move(*read);
   return {};
 }
 
-core::Result<void> ItemKeeper::addSaveSections(game::save::SaveSections& sections) {
-  return sections.add(std::string{KeeperSaveName}, *serializer_, game::save::MigrationChain{});
-}
-
-core::Result<void> ItemKeeper::startNewGame(GameSession& /*session*/) {
+core::Result<void> KeeperStore::readMissing() {
   kept_.clear();
-  visit_.reset();
   return {};
 }
 
-void ItemKeeper::open(ItemKeeperVisit visit) {
-  if (!rules_ || desc_.inventory == nullptr) {
-    core::logDebug("[port:keeper] tickItemKeeper (shop/script_menu.c:892): the ruleset has no "
-                   "item_keeper section; the visit closes at once");
-    return;
-  }
-  if (!lineTables_ && desc_.files != nullptr) {
-    if (auto tables = readMapHeadLineTables(*desc_.files); tables) {
-      lineTables_ = std::move(*tables);
-    } else {
-      core::logWarning("[port:keeper] resolveMapHeadEntry: {}", tables.error().message);
-    }
-  }
-  visit_ = std::move(visit);
+const assets::ItemTable& KeeperStore::items() const {
+  DWE_ASSERT(desc_->inventory != nullptr);
+  return desc_->inventory->items();
 }
 
-void ItemKeeper::close() {
-  visit_.reset();
-}
-
-const ItemKeeperRules& ItemKeeper::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
-}
-
-const assets::ItemTable& ItemKeeper::items() const {
-  DWE_ASSERT(desc_.inventory != nullptr);
-  return desc_.inventory->items();
-}
-
-std::int32_t ItemKeeper::keptCount(assets::ItemHandle item) const {
+std::int32_t KeeperStore::keptCount(assets::ItemHandle item) const {
   const auto found = kept_.find(items().at(item).id);
   return found == kept_.end() ? 0 : found->second;
 }
 
-void ItemKeeper::setKept(assets::ItemHandle item, std::int32_t count) {
+void KeeperStore::setKept(assets::ItemHandle item, std::int32_t count) {
   const std::string& id = items().at(item).id;
   if (count <= 0) {
     kept_.erase(id);
@@ -192,8 +173,8 @@ void ItemKeeper::setKept(assets::ItemHandle item, std::int32_t count) {
   }
 }
 
-std::vector<KeeperRow> ItemKeeper::keptRows() const {
-  const game::inventory::Inventory& bag = desc_.inventory->inventory();
+std::vector<KeeperRow> KeeperStore::keptRows() const {
+  const game::inventory::Inventory& bag = desc_->inventory->inventory();
   const std::int32_t maxStack = bag.rules().bag.maxStack;
   const auto slots = bag.slots();
   const bool freeSlot = std::ranges::any_of(slots, [](const auto& slot) { return !slot; });
@@ -215,120 +196,114 @@ std::vector<KeeperRow> ItemKeeper::keptRows() const {
   return rows;
 }
 
-std::vector<std::optional<KeeperRow>> ItemKeeper::bagRows() const {
+std::vector<std::optional<KeeperRow>> KeeperStore::bagRows() const {
   std::vector<std::optional<KeeperRow>> rows;
-  for (const auto& slot : desc_.inventory->inventory().slots()) {
+  for (const auto& slot : desc_->inventory->inventory().slots()) {
     if (!slot) {
       rows.emplace_back();
       continue;
     }
     rows.push_back(KeeperRow{.item = slot->item,
                              .count = slot->count,
-                             .movable = keptCount(slot->item) != rules().maxCount});
+                             .movable = keptCount(slot->item) != (*rules_)->maxCount});
   }
   return rows;
 }
 
-bool ItemKeeper::move(KeeperSide from, const KeeperRow& row, KeeperAmount amount) {
-  if (!rules_ || !row.movable) {
+bool KeeperStore::move(KeeperSide from, const KeeperRow& row, KeeperAmount amount) {
+  if (!*rules_ || !row.movable) {
     return false;
   }
-  const bool moved = from == KeeperSide::Kept ? take(row, amount) : leave(row, amount);
-  if (moved) {
-    core::logDebug("[port:keeper] keeperMove (shop/script_menu.c:2061): {} of {} from the {}, kept "
-                   "now {}",
-                   amount == KeeperAmount::One   ? "one"
-                   : amount == KeeperAmount::Ten ? "ten"
-                                                 : "the stack",
-                   items().at(row.item).id, from == KeeperSide::Kept ? "keeper" : "bag",
-                   keptCount(row.item));
+  game::inventory::Inventory& bag = desc_->inventory->inventory();
+  const std::int32_t kept = keptCount(row.item);
+  const bool fromKeeper = from == KeeperSide::Kept;
+  const std::int32_t count = fromKeeper ? takeCount(**rules_, amount, row, kept, bag)
+                                        : leaveCount(**rules_, amount, row, kept, bag);
+  if (count <= 0 || (fromKeeper && count > kept)) {
+    return false;
   }
-  return moved;
+  if (fromKeeper) {
+    setKept(row.item, kept - count);
+    bag.add(row.item, count);
+  } else {
+    bag.remove(row.item, count);
+    setKept(row.item, kept + count);
+  }
+  core::logDebug("[port:keeper] keeperMove (shop/script_menu.c:2061): {} of {} from the {}, kept "
+                 "now {}",
+                 amountName(amount), items().at(row.item).id, fromKeeper ? "keeper" : "bag",
+                 keptCount(row.item));
+  return true;
 }
 
-bool ItemKeeper::keep(assets::ItemHandle item, std::int32_t count) {
-  if (!rules_ || count <= 0) {
+bool KeeperStore::keep(assets::ItemHandle item, std::int32_t count) {
+  if (!*rules_ || count <= 0) {
     return false;
   }
   const std::int32_t kept = keptCount(item);
-  if (kept > rules_->maxCount - count) {
+  if (kept > (*rules_)->maxCount - count) {
     return false;
   }
   setKept(item, kept + count);
   return true;
 }
 
-// From the keeper to the bag: the bag's stack of the item stops at its most.
-bool ItemKeeper::take(const KeeperRow& row, KeeperAmount amount) {
-  game::inventory::Inventory& bag = desc_.inventory->inventory();
-  const std::int32_t maxStack = bag.rules().bag.maxStack;
-  const std::int32_t inBag = bag.countOf(row.item);
-  const std::int32_t kept = keptCount(row.item);
-  std::int32_t count = 0;
-  switch (amount) {
-  case KeeperAmount::One:
-    if (inBag >= maxStack) {
-      return false;
-    }
-    count = 1;
-    break;
-  case KeeperAmount::Ten:
-    if (kept < rules_->step || inBag > maxStack - rules_->step) {
-      return false;
-    }
-    count = rules_->step;
-    break;
-  case KeeperAmount::Stack:
-    count = std::min(kept, maxStack - inBag);
-    break;
-  }
-  if (count <= 0 || count > kept) {
-    return false;
-  }
-  setKept(row.item, kept - count);
-  bag.add(row.item, count);
-  return true;
+ItemKeeper::ItemKeeper(ItemKeeperDesc desc) : desc_(desc) {}
+
+ruleset::SectionChecks ItemKeeper::sectionChecks() const {
+  return {{std::string{ItemKeeperSection}, checkItemKeeperSection}};
 }
 
-// From the bag to the keeper: the keeper holds at most maxCount of an item.
-bool ItemKeeper::leave(const KeeperRow& row, KeeperAmount amount) {
-  game::inventory::Inventory& bag = desc_.inventory->inventory();
-  const std::int32_t kept = keptCount(row.item);
-  std::int32_t count = 0;
-  switch (amount) {
-  case KeeperAmount::One:
-    if (bag.countOf(row.item) == 0) {
-      return false;
-    }
-    count = 1;
-    break;
-  case KeeperAmount::Ten:
-    if (row.count < rules_->step || kept > rules_->maxCount - rules_->step) {
-      return false;
-    }
-    count = rules_->step;
-    break;
-  case KeeperAmount::Stack:
-    count = std::min(row.count, rules_->maxCount - kept);
-    break;
+core::Result<void> ItemKeeper::readRules(const ruleset::Ruleset& rules) {
+  const ruleset::Section* section = rules.section(ItemKeeperSection);
+  if (section == nullptr) {
+    rules_.reset();
+    return {};
   }
-  if (count <= 0) {
-    return false;
+  auto read = readItemKeeperRules(*section);
+  if (!read) {
+    return std::unexpected{read.error()};
   }
-  bag.remove(row.item, count);
-  setKept(row.item, kept + count);
-  return true;
+  rules_ = std::move(*read);
+  return {};
+}
+
+core::Result<void> ItemKeeper::addSaveSections(game::save::SaveSections& sections) {
+  return sections.add(std::string{KeeperSaveName}, store_, game::save::MigrationChain{});
+}
+
+core::Result<void> ItemKeeper::startNewGame(GameSession& /*session*/) {
+  store_.clear();
+  visit_.reset();
+  return {};
+}
+
+void ItemKeeper::open(ItemKeeperVisit visit) {
+  if (!rules_ || desc_.inventory == nullptr) {
+    core::logDebug("[port:keeper] tickItemKeeper (shop/script_menu.c:892): the ruleset has no "
+                   "item_keeper section; the visit closes at once");
+    return;
+  }
+  lines_.load("keeper");
+  visit_ = std::move(visit);
+}
+
+void ItemKeeper::close() {
+  visit_.reset();
+}
+
+const ItemKeeperRules& ItemKeeper::rules() const {
+  DWE_ASSERT(rules_.has_value());
+  return *rules_;
+}
+
+const assets::ItemTable& ItemKeeper::items() const {
+  DWE_ASSERT(desc_.inventory != nullptr);
+  return desc_.inventory->items();
 }
 
 std::string ItemKeeper::lineKey(std::int32_t line) const {
-  if (!lineTables_ || !rules_ || line < 0) {
-    return {};
-  }
-  const auto table = lineTables_->find(rules_->linesSection);
-  if (table == lineTables_->end() || static_cast<std::size_t>(line) >= table->second.size()) {
-    return {};
-  }
-  return table->second[static_cast<std::size_t>(line)];
+  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
 }
 
 } // namespace dwe::session

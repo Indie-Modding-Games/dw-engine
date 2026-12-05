@@ -116,23 +116,23 @@ TEST_CASE("birdraFillTargetList lists the places whose trigger is set, red past 
   }
   bird.setMoney(1800);
   REQUIRE(bird.transport->open());
-  const auto& rows = bird.transport->rows();
+  const auto& rows = bird.transport->trip().rows();
   REQUIRE(rows.size() == 6);
   for (std::size_t row = 0; row < rows.size(); ++row) {
     CHECK(rows[row].destination == row);
     CHECK(rows[row].affordable == (row < 3));
   }
   // A place he cannot pay for only sounds.
-  CHECK_FALSE(bird.transport->pick(3));
-  CHECK_FALSE(bird.transport->picked());
+  CHECK_FALSE(bird.transport->trip().pick(3));
+  CHECK_FALSE(bird.transport->trip().picked());
 
   // Without the canyon's and the savanna's triggers the list starts at the dino region.
-  bird.transport->close();
+  bird.transport->trip().close();
   REQUIRE(bird.story->state().setTrigger(CanyonTrigger, false));
   REQUIRE(bird.story->state().setTrigger(SavannaTrigger, false));
   REQUIRE(bird.transport->open());
-  REQUIRE(bird.transport->rows().size() == 4);
-  CHECK(bird.transport->rows().front().destination == 2);
+  REQUIRE(bird.transport->trip().rows().size() == 4);
+  CHECK(bird.transport->trip().rows().front().destination == 2);
 }
 
 TEST_CASE("the yes writes the place to variables 247 and 248 and takes its price") {
@@ -142,8 +142,8 @@ TEST_CASE("the yes writes the place to variables 247 and 248 and takes its price
   REQUIRE(bird.story->state().setTrigger(DinoTrigger, true));
   bird.setMoney(1800);
   REQUIRE(bird.transport->open());
-  REQUIRE(bird.transport->pick(0));
-  CHECK(bird.transport->travel() == 0x4e3);
+  REQUIRE(bird.transport->trip().pick(0));
+  CHECK(bird.transport->trip().travel() == 0x4e3);
   CHECK(bird.inventory->inventory().money() == 300);
   CHECK(bird.story->state().variable(247).value_or(0) == 0x4f);
   CHECK(bird.story->state().variable(248).value_or(0) == 9);
@@ -158,24 +158,24 @@ TEST_CASE("a place the story lock keeps closed is red and cannot be picked, so n
   REQUIRE(bird.story->state().setTrigger(DinoTrigger, true));
   bird.setMoney(1800);
   REQUIRE(bird.transport->open([](std::int32_t map) { return map == 0x26; }));
-  const auto& rows = bird.transport->rows();
+  const auto& rows = bird.transport->trip().rows();
   REQUIRE(rows.size() == 2);
   CHECK(rows[0].pickable());
   CHECK(rows[1].affordable);
   CHECK_FALSE(rows[1].open);
   CHECK_FALSE(rows[1].pickable());
-  CHECK_FALSE(bird.transport->pick(1));
-  CHECK_FALSE(bird.transport->picked());
+  CHECK_FALSE(bird.transport->trip().pick(1));
+  CHECK_FALSE(bird.transport->trip().picked());
   CHECK(bird.inventory->inventory().money() == 1800);
-  CHECK(bird.transport->pick(0));
+  CHECK(bird.transport->trip().pick(0));
 }
 
 TEST_CASE("cancel answers no to the yes-or-no unless trigger 0x31 is set") {
   const Transport bird;
   REQUIRE(bird.transport->open());
-  CHECK(bird.transport->choiceCancellable());
+  CHECK(bird.transport->trip().choiceCancellable());
   REQUIRE(bird.story->state().setTrigger(0x31, true));
-  CHECK_FALSE(bird.transport->choiceCancellable());
+  CHECK_FALSE(bird.transport->trip().choiceCancellable());
 }
 
 TEST_CASE("routine 10 waits for the transport and goes on at the section the yes leads to") {

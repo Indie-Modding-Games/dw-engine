@@ -20,7 +20,7 @@ void ShopFlow::start() {
   visit_.restart();
   desc_.ui->show(ShopMenuDocument, true);
   // openShop state 0: a keeper with nothing in stock says so and the visit ends.
-  const auto stock = desc_.shop->stock();
+  const auto stock = desc_.shop->trade().stock();
   const session::ShopLines& lines = desc_.shop->rules().lines;
   core::logDebug("[port:shop] openShop (script_common.c:1618): state 0, {} items in stock",
                  stock.size());
@@ -126,7 +126,7 @@ void ShopFlow::confirm() {
   const session::ShopLines& lines = desc_.shop->rules().lines;
   std::int32_t line = lines.thanks;
   if (visit_.mode == ShopMode::Buy) {
-    auto bought = desc_.shop->buy(session, *visit_.picked, visit_.amount);
+    auto bought = desc_.shop->trade().buy(session, *visit_.picked, visit_.amount);
     if (!bought) {
       core::logWarning("[port:shop] tickItemMenuAmountBox: {}", bought.error().message);
       visit_.setPhase(ShopPhase::List);
@@ -137,7 +137,7 @@ void ShopFlow::confirm() {
     if (bought->saved > 0) {
       line = lines.discount;
     }
-  } else if (auto sold = desc_.shop->sell(session, *visit_.picked, visit_.amount); !sold) {
+  } else if (auto sold = desc_.shop->trade().sell(session, *visit_.picked, visit_.amount); !sold) {
     core::logWarning("[port:shop] tickItemMenuAmountBox: {}", sold.error().message);
     visit_.setPhase(ShopPhase::List);
     return;
@@ -145,7 +145,7 @@ void ShopFlow::confirm() {
   visit_.traded = true;
   visit_.picked.reset();
   // openRecycleShop state 7: once the recycle shop has nothing left it says so and the visit ends.
-  const bool soldOut = desc_.shop->recycling() && desc_.shop->stock().empty();
+  const bool soldOut = desc_.shop->recycling() && desc_.shop->trade().stock().empty();
   visit_.talk(line, soldOut ? ShopAfter::SoldOut : ShopAfter::Choice);
 }
 

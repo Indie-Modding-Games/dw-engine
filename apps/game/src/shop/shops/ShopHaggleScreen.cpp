@@ -126,7 +126,7 @@ bool ShopHaggleScreen::take(const session::StoryScreenRequest& request,
   if (request.screen != session::StoryScreen::ShopHaggle) {
     return false;
   }
-  const shop_job::Haggle* haggle = desc_.job != nullptr ? desc_.job->haggle() : nullptr;
+  const shop_job::Haggle* haggle = desc_.job != nullptr ? desc_.job->counter().haggle() : nullptr;
   if (haggle == nullptr || desc_.ui == nullptr || !request.waits) {
     // No customer at the counter: the story goes on as if it were sent away.
     over_ = request.waits;
@@ -139,8 +139,8 @@ bool ShopHaggleScreen::take(const session::StoryScreenRequest& request,
   desc_.ui->show(ShopHaggleDocument, true);
   open_ = true;
   // The rules once per job, as its first customer reaches the counter.
-  if (desc_.rules != nullptr && desc_.job->customerIndex() == 0 && haggle->offers().empty() &&
-      !haggle->talked()) {
+  if (desc_.rules != nullptr && desc_.job->counter().customerIndex() == 0 &&
+      haggle->offers().empty() && !haggle->talked()) {
     desc_.rules->show();
   }
   return true;
@@ -149,16 +149,17 @@ bool ShopHaggleScreen::take(const session::StoryScreenRequest& request,
 void ShopHaggleScreen::offer(const ui::UiValue& value) {
   const double* level = std::get_if<double>(&value);
   if (level != nullptr && *level >= 0.0 && *level < static_cast<double>(shop_job::NoSale)) {
-    endTurn(desc_.job->play(session::ShopJobAction::Offer, static_cast<shop_job::Level>(*level)));
+    endTurn(desc_.job->counter().play(session::ShopJobAction::Offer,
+                                      static_cast<shop_job::Level>(*level)));
   }
 }
 
 void ShopHaggleScreen::talk() {
-  endTurn(desc_.job->play(session::ShopJobAction::Talk));
+  endTurn(desc_.job->counter().play(session::ShopJobAction::Talk));
 }
 
 void ShopHaggleScreen::dismiss() {
-  endTurn(desc_.job->play(session::ShopJobAction::Dismiss));
+  endTurn(desc_.job->counter().play(session::ShopJobAction::Dismiss));
 }
 
 void ShopHaggleScreen::endTurn(bool played) {
@@ -180,7 +181,7 @@ void ShopHaggleScreen::update(session::StoryScenes& scenes) {
   }
   over_ = false;
   if (desc_.job != nullptr) {
-    if (auto told = desc_.job->finishTurn(); !told) {
+    if (auto told = desc_.job->counter().finishTurn(); !told) {
       core::logWarning("{}", told.error().message);
     }
   }
@@ -220,12 +221,12 @@ ShopHaggleView ShopHaggleScreen::view() const {
     return view;
   }
   view.rules = desc_.job->rules();
-  view.haggle = desc_.job->haggle();
+  view.haggle = desc_.job->counter().haggle();
   if (const shop_job::Lineup* line = desc_.job->lineup()) {
     view.perfectScore = line->perfectScore;
     view.customers = line->customers.size();
   }
-  view.customer = desc_.job->customerIndex() + 1;
+  view.customer = desc_.job->counter().customerIndex() + 1;
   if (view.rules == nullptr || view.haggle == nullptr) {
     return view;
   }

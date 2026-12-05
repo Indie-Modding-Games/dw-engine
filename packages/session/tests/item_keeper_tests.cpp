@@ -44,18 +44,18 @@ struct Keeping {
     return bag().countOf(items::handleOf(id));
   }
   [[nodiscard]] std::int32_t kept(std::string_view id) const {
-    return keeper->keptCount(items::handleOf(id));
+    return keeper->store().keptCount(items::handleOf(id));
   }
   // The bag's row of the item (its first slot).
   [[nodiscard]] KeeperRow bagRow(std::string_view id) const {
-    const std::vector<std::optional<KeeperRow>> rows = keeper->bagRows();
+    const std::vector<std::optional<KeeperRow>> rows = keeper->store().bagRows();
     const auto found = std::ranges::find_if(
         rows, [&](const auto& row) { return row && row->item == items::handleOf(id); });
     REQUIRE_MESSAGE(found != rows.end(), "the bag has no " << id);
     return **found;
   }
   [[nodiscard]] KeeperRow keptRow(std::string_view id) const {
-    const std::vector<KeeperRow> rows = keeper->keptRows();
+    const std::vector<KeeperRow> rows = keeper->store().keptRows();
     const auto found = std::ranges::find_if(
         rows, [&](const KeeperRow& row) { return row.item == items::handleOf(id); });
     REQUIRE_MESSAGE(found != rows.end(), "the keeper has no " << id);
@@ -65,7 +65,7 @@ struct Keeping {
   void leave(std::string_view id, std::int32_t count) const {
     bag().add(items::handleOf(id), count);
     for (std::int32_t i = 0; i < count; ++i) {
-      REQUIRE(keeper->move(KeeperSide::Bag, bagRow(id), KeeperAmount::One));
+      REQUIRE(keeper->store().move(KeeperSide::Bag, bagRow(id), KeeperAmount::One));
     }
   }
 };
@@ -108,19 +108,22 @@ TEST_CASE("keeperMoveOne moves one item each way; the keeper's list follows the 
   auto session = sessionWithKeeper(packs, keeping);
   keeping.bag().add(items::handleOf(items::Steak), 2);
   keeping.bag().add(items::handleOf(items::Tonic), 3);
-  REQUIRE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Steak), KeeperAmount::One));
-  REQUIRE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Tonic), KeeperAmount::One));
+  REQUIRE(keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Steak),
+                                       KeeperAmount::One));
+  REQUIRE(keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Tonic),
+                                       KeeperAmount::One));
   CHECK(keeping.inBag(items::Tonic) == 2);
   CHECK(keeping.kept(items::Tonic) == 1);
-  const std::vector<KeeperRow> rows = keeping.keeper->keptRows();
+  const std::vector<KeeperRow> rows = keeping.keeper->store().keptRows();
   REQUIRE(rows.size() == 2);
   const auto& table = keeping.keeper->items();
   CHECK(table.at(rows[0].item).index < table.at(rows[1].item).index);
 
-  REQUIRE(keeping.keeper->move(KeeperSide::Kept, keeping.keptRow(items::Tonic), KeeperAmount::One));
+  REQUIRE(keeping.keeper->store().move(KeeperSide::Kept, keeping.keptRow(items::Tonic),
+                                       KeeperAmount::One));
   CHECK(keeping.inBag(items::Tonic) == 3);
   CHECK(keeping.kept(items::Tonic) == 0);
-  CHECK(keeping.keeper->keptRows().size() == 1);
+  CHECK(keeping.keeper->store().keptRows().size() == 1);
 }
 
 TEST_CASE("keeperMoveTen needs ten to move and room for ten on the other side (under 90)") {
@@ -128,9 +131,11 @@ TEST_CASE("keeperMoveTen needs ten to move and room for ten on the other side (u
   Keeping keeping;
   auto session = sessionWithKeeper(packs, keeping);
   keeping.bag().add(items::handleOf(items::Bun), 9);
-  CHECK_FALSE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::Ten));
+  CHECK_FALSE(
+      keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::Ten));
   keeping.bag().add(items::handleOf(items::Bun), 1);
-  REQUIRE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::Ten));
+  REQUIRE(
+      keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::Ten));
   CHECK(keeping.kept(items::Bun) == 10);
   CHECK(keeping.inBag(items::Bun) == 0);
 
@@ -138,15 +143,17 @@ TEST_CASE("keeperMoveTen needs ten to move and room for ten on the other side (u
   keeping.leave(items::Bun, 80);
   CHECK(keeping.kept(items::Bun) == 90);
   keeping.bag().add(items::handleOf(items::Bun), 10);
-  CHECK_FALSE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::Ten));
+  CHECK_FALSE(
+      keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::Ten));
 
   // From the keeper, the bag's stack must be 89 or less.
   keeping.bag().add(items::handleOf(items::Bun), 80);
   CHECK(keeping.inBag(items::Bun) == 90);
-  CHECK_FALSE(
-      keeping.keeper->move(KeeperSide::Kept, keeping.keptRow(items::Bun), KeeperAmount::Ten));
+  CHECK_FALSE(keeping.keeper->store().move(KeeperSide::Kept, keeping.keptRow(items::Bun),
+                                           KeeperAmount::Ten));
   keeping.bag().remove(items::handleOf(items::Bun), 1);
-  REQUIRE(keeping.keeper->move(KeeperSide::Kept, keeping.keptRow(items::Bun), KeeperAmount::Ten));
+  REQUIRE(keeping.keeper->store().move(KeeperSide::Kept, keeping.keptRow(items::Bun),
+                                       KeeperAmount::Ten));
   CHECK(keeping.inBag(items::Bun) == 99);
   CHECK(keeping.kept(items::Bun) == 80);
 }
@@ -157,12 +164,13 @@ TEST_CASE("keeperMoveStack moves the whole stack, up to what the other side stil
   auto session = sessionWithKeeper(packs, keeping);
   keeping.leave(items::Tonic, 95);
   keeping.bag().add(items::handleOf(items::Tonic), 30);
-  REQUIRE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Tonic), KeeperAmount::Stack));
+  REQUIRE(keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Tonic),
+                                       KeeperAmount::Stack));
   CHECK(keeping.kept(items::Tonic) == 99);
   CHECK(keeping.inBag(items::Tonic) == 26);
 
-  REQUIRE(
-      keeping.keeper->move(KeeperSide::Kept, keeping.keptRow(items::Tonic), KeeperAmount::Stack));
+  REQUIRE(keeping.keeper->store().move(KeeperSide::Kept, keeping.keptRow(items::Tonic),
+                                       KeeperAmount::Stack));
   CHECK(keeping.inBag(items::Tonic) == 99);
   CHECK(keeping.kept(items::Tonic) == 26);
 }
@@ -175,7 +183,8 @@ TEST_CASE("itemKeeperFillItemList: a row that has nowhere to go cannot move") {
   keeping.bag().add(items::handleOf(items::Bun), 1);
   CHECK_FALSE(keeping.bagRow(items::Bun).movable);
   CHECK(keeping.keptRow(items::Bun).movable);
-  CHECK_FALSE(keeping.keeper->move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::One));
+  CHECK_FALSE(
+      keeping.keeper->store().move(KeeperSide::Bag, keeping.bagRow(items::Bun), KeeperAmount::One));
 
   // A bag with every slot taken by other items and no bun stack: the keeper's bun stays.
   keeping.bag().remove(items::handleOf(items::Bun), 1);
@@ -185,8 +194,8 @@ TEST_CASE("itemKeeperFillItemList: a row that has nowhere to go cannot move") {
     keeping.bag().add(items::handleOf(id), 1);
   }
   CHECK_FALSE(keeping.keptRow(items::Bun).movable);
-  CHECK_FALSE(
-      keeping.keeper->move(KeeperSide::Kept, keeping.keptRow(items::Bun), KeeperAmount::One));
+  CHECK_FALSE(keeping.keeper->store().move(KeeperSide::Kept, keeping.keptRow(items::Bun),
+                                           KeeperAmount::One));
 }
 
 TEST_CASE(
@@ -208,5 +217,5 @@ TEST_CASE(
 
   file->sections.erase("item_keeper");
   REQUIRE(loaded->saves().loadFile(*file).has_value());
-  CHECK(loading.keeper->keptRows().empty());
+  CHECK(loading.keeper->store().keptRows().empty());
 }

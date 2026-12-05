@@ -173,7 +173,7 @@ TEST_CASE("routines 256 to 259 tell the story the mode, the next customer and a 
   REQUIRE(job.story->state().setVariable(Customers, 1));
   REQUIRE(scenes->routines.call(258));
   CHECK(variable(job, Result) == static_cast<std::int64_t>(first.item));
-  REQUIRE(job.job->haggle() != nullptr);
+  REQUIRE(job.job->counter().haggle() != nullptr);
 
   // The counter waits for the app's screen.
   REQUIRE(scenes->routines.call(259));
@@ -181,16 +181,16 @@ TEST_CASE("routines 256 to 259 tell the story the mode, the next customer and a 
   CHECK(scenes->requests.screenRequests.front().screen == dwe::session::StoryScreen::ShopHaggle);
   CHECK(scenes->requests.screenRequests.front().waits);
   const shop_job::Level offer = first.budget == shop_job::NoSale ? 8 : first.budget;
-  REQUIRE(job.job->play(ShopJobAction::Offer, offer));
-  CHECK_FALSE(job.job->play(ShopJobAction::Talk));
+  REQUIRE(job.job->counter().play(ShopJobAction::Offer, offer));
+  CHECK_FALSE(job.job->counter().play(ShopJobAction::Talk));
   job.story->setShopTally(100);
-  REQUIRE(job.job->finishTurn());
+  REQUIRE(job.job->counter().finishTurn());
   if (first.budget == shop_job::NoSale) {
     CHECK(variable(job, Result) != static_cast<std::int64_t>(ShopJobTurn::Sold));
   } else {
     CHECK(variable(job, Result) == static_cast<std::int64_t>(ShopJobTurn::Sold));
     CHECK(job.story->shopTally() == 100 + job.job->rules()->profit(first.item, offer));
-    CHECK(job.job->haggle() == nullptr);
+    CHECK(job.job->counter().haggle() == nullptr);
   }
   CHECK(variable(job, Level) == offer + 1);
   CHECK(variable(job, Face) >= 0);
@@ -204,10 +204,10 @@ TEST_CASE("a dismissed customer leaves at once and the original mode ignores the
   REQUIRE(scenes->routines.call(257));
   REQUIRE(job.story->state().setVariable(Customers, 1));
   REQUIRE(scenes->routines.call(258));
-  REQUIRE(job.job->play(ShopJobAction::Dismiss));
-  REQUIRE(job.job->finishTurn());
+  REQUIRE(job.job->counter().play(ShopJobAction::Dismiss));
+  REQUIRE(job.job->counter().finishTurn());
   CHECK(variable(job, Result) == static_cast<std::int64_t>(ShopJobTurn::Dismissed));
-  CHECK(job.job->haggle() == nullptr);
+  CHECK(job.job->counter().haggle() == nullptr);
 
   job.job->setImproved(false);
   REQUIRE(scenes->routines.call(259));
@@ -248,11 +248,11 @@ TEST_CASE("with a full bag the bonus item goes to the item keeper") {
   REQUIRE(scenes->routines.call(260));
   CHECK(variable(job, Result) == 2);
   CHECK(bag.countOf(*item) == 0);
-  CHECK(job.keeper->keptCount(*item) == 1);
+  CHECK(job.keeper->store().keptCount(*item) == 1);
 
   // A keeper already holding its most of the item: the bonus has nowhere to go.
   REQUIRE(job.keeper->keep(*item, job.keeper->rules().maxCount - 1));
   REQUIRE(scenes->routines.call(260));
   CHECK(variable(job, Result) == 3);
-  CHECK(job.keeper->keptCount(*item) == job.keeper->rules().maxCount);
+  CHECK(job.keeper->store().keptCount(*item) == job.keeper->rules().maxCount);
 }

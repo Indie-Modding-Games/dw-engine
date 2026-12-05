@@ -1,13 +1,14 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <SessionMapHeadLines.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::assets {
@@ -96,6 +97,31 @@ struct JukeboxDesc {
   StoryAdapter* story = nullptr;
 };
 
+// The songs of the music menu (data/music's bgm_tracks, read on the first visit) and the list's
+// rows a visit shows.
+class JukeboxList {
+public:
+  explicit JukeboxList(const assets::VirtualFileSystem* files) : files_(files) {}
+
+  // jukeboxFillTitleList: every song below the rules' none, but the locked ones unless `all`.
+  void fill(const JukeboxRules& rules, bool all);
+  void clear() { rows_.clear(); }
+  // The list's rows: the songs' numbers in the music menu (BGM_TRACK_NAMES), in their order.
+  [[nodiscard]] const std::vector<std::int32_t>& rows() const { return rows_; }
+  // The song a number of the music menu plays, if the packs say.
+  [[nodiscard]] std::optional<MusicSong> songOf(std::int32_t track) const;
+  // The first row that plays `song`.
+  [[nodiscard]] std::optional<std::int32_t> rowOf(const std::optional<MusicSong>& song) const;
+
+private:
+  void readSongs();
+
+  const assets::VirtualFileSystem* files_ = nullptr;
+  // data/music's bgm_tracks: the song each entry of the music menu plays, by entry.
+  std::optional<std::vector<std::optional<MusicSong>>> songs_;
+  std::vector<std::int32_t> rows_;
+};
+
 // The jukebox the story opens (script_interp.c: CALL_ROUTINE 9 -> shop/script_menu.c: openJukebox,
 // jukeboxFillTitleList, createJukeboxMenu, tickJukeboxMenu): the music menu's songs, the one that
 // plays marked; a pick plays its song over the map's, and leaving plays the map's song again. The
@@ -103,11 +129,6 @@ struct JukeboxDesc {
 class Jukebox final : public SessionSystem {
 public:
   explicit Jukebox(JukeboxDesc desc);
-  ~Jukebox() override;
-  Jukebox(const Jukebox&) = delete;
-  Jukebox& operator=(const Jukebox&) = delete;
-  Jukebox(Jukebox&&) = delete;
-  Jukebox& operator=(Jukebox&&) = delete;
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   // A ruleset without the section has no jukebox: the routine then closes at once.
@@ -121,9 +142,12 @@ public:
   [[nodiscard]] bool isOpen() const { return music_ != nullptr; }
   [[nodiscard]] bool available() const { return rules_.has_value(); }
   [[nodiscard]] const JukeboxRules& rules() const;
+  // The songs and the rows of the list.
+  template <class Self>
+  [[nodiscard]] auto& list(this Self& self) {
+    return std::forward_like<Self&>(self.list_);
+  }
 
-  // The list's rows: the songs' numbers in the music menu (BGM_TRACK_NAMES), in their order.
-  [[nodiscard]] const std::vector<std::int32_t>& rows() const { return rows_; }
   // The chosen variable: the song that plays, if any.
   [[nodiscard]] std::optional<std::int32_t> chosenTrack() const;
   // createJukeboxMenu: the list opens with the chosen song's row shown and under the cursor.
@@ -142,20 +166,13 @@ public:
   [[nodiscard]] std::string lineKey(std::int32_t line) const;
 
 private:
-  [[nodiscard]] std::optional<MusicSong> songOf(std::int32_t track) const;
-  bool setChosen(std::int64_t value);
-  void readSongs();
-
   JukeboxDesc desc_;
   std::optional<JukeboxRules> rules_;
   JukeboxMusic* music_ = nullptr;
-  std::vector<std::int32_t> rows_;
   // MAIN_D_80134F8F: the song it played last, which the chosen variable is compared with.
   std::optional<std::int32_t> played_;
-  // data/music's bgm_tracks: the song each entry of the music menu plays, by entry; read on the
-  // first visit.
-  std::optional<std::vector<std::optional<MusicSong>>> songs_;
-  std::optional<MapHeadLineTables> lineTables_;
+  JukeboxList list_{desc_.files};
+  MapHeadLineKeys lines_{desc_.files};
 };
 
 } // namespace dwe::session

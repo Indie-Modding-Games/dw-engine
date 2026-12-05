@@ -41,8 +41,8 @@ bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const Fiel
   std::string key;
   std::int64_t money = 0;
   if (desc_.shop != nullptr && desc_.shop->available()) {
-    key = desc_.shop->keeperLineKey(keeper, desc_.shop->rules().lines.bits);
-    money = desc_.shop->money();
+    key = desc_.shop->talk().keeperLineKey(keeper, desc_.shop->rules().lines.bits);
+    money = desc_.shop->trade().money();
   }
   core::logDebug("[port:script] createShopBitsBox (script_common.c:1757) and tickShopBitsBox: "
                  "keeper '{}', line '{}', money {}",

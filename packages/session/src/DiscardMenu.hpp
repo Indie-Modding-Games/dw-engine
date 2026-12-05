@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <ItemTable.hpp>
-#include <SessionMapHeadLines.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
@@ -61,11 +61,6 @@ struct DiscardMenuDesc {
 class DiscardMenu final : public SessionSystem {
 public:
   explicit DiscardMenu(DiscardMenuDesc desc);
-  ~DiscardMenu() override;
-  DiscardMenu(const DiscardMenu&) = delete;
-  DiscardMenu& operator=(const DiscardMenu&) = delete;
-  DiscardMenu(DiscardMenu&&) = delete;
-  DiscardMenu& operator=(DiscardMenu&&) = delete;
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   // A ruleset without the section has no menu: the routine then closes at once.
@@ -102,7 +97,7 @@ private:
   DiscardMenuDesc desc_;
   std::optional<DiscardMenuRules> rules_;
   bool open_ = false;
-  std::optional<MapHeadLineTables> lineTables_;
+  MapHeadLineKeys lines_{desc_.files};
 };
 
 } // namespace dwe::session

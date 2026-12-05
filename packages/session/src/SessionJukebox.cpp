@@ -81,6 +81,16 @@ void fillFromFont(std::int64_t font, const std::vector<assets::MusicTrack>& trac
   }
 }
 
+bool setChosen(StoryAdapter& story, const JukeboxRules& rules, std::int64_t value) {
+  if (auto set = story.state().setVariable(static_cast<std::int32_t>(rules.chosenVariable),
+                                           static_cast<std::uint8_t>(value));
+      !set) {
+    core::logWarning("[port:jukebox] writePStat(0xf9): {}", set.error().message);
+    return false;
+  }
+  return true;
+}
+
 } // namespace
 
 core::Result<JukeboxRules> readJukeboxRules(const ruleset::Section& section) {
@@ -154,49 +164,15 @@ void JukeboxListView::toBottom(std::int32_t count, std::int32_t visible) {
   cursor = past <= 0 ? std::max(count - 1, 0) : visible - 1;
 }
 
-Jukebox::Jukebox(JukeboxDesc desc) : desc_(desc) {}
-
-Jukebox::~Jukebox() = default;
-
-ruleset::SectionChecks Jukebox::sectionChecks() const {
-  return {{std::string{JukeboxSection}, checkJukeboxSection}};
-}
-
-core::Result<void> Jukebox::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(JukeboxSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readJukeboxRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
-}
-
-core::Result<void> Jukebox::startNewGame(GameSession& /*session*/) {
-  music_ = nullptr;
-  rows_.clear();
-  played_.reset();
-  return {};
-}
-
-const JukeboxRules& Jukebox::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
-}
-
 // data/music's bgm_tracks, with the font and song of each entry; a pack extracted before they were
 // written finds them in the fonts' font_meta (used_by.jukebox).
-void Jukebox::readSongs() {
+void JukeboxList::readSongs() {
   std::vector<std::optional<MusicSong>> songs;
-  if (desc_.files == nullptr) {
+  if (files_ == nullptr) {
     songs_ = std::move(songs);
     return;
   }
-  const std::optional<std::string> yaml = readText(*desc_.files, std::string{MusicTableId});
+  const std::optional<std::string> yaml = readText(*files_, std::string{MusicTableId});
   if (!yaml) {
     core::logWarning("[port:jukebox] jukeboxFillTitleList: the packs have no {}", MusicTableId);
     songs_ = std::move(songs);
@@ -218,7 +194,7 @@ void Jukebox::readSongs() {
     }
   }
   for (std::int64_t font = FirstFont; font <= LastFont && !missing.empty(); ++font) {
-    const auto meta = readText(*desc_.files, std::format("music/{:03}/font_meta", font));
+    const auto meta = readText(*files_, std::format("music/{:03}/font_meta", font));
     if (!meta) {
       continue;
     }
@@ -233,11 +209,65 @@ void Jukebox::readSongs() {
   songs_ = std::move(songs);
 }
 
-std::optional<MusicSong> Jukebox::songOf(std::int32_t track) const {
+void JukeboxList::fill(const JukeboxRules& rules, bool all) {
+  if (!songs_) {
+    readSongs();
+  }
+  rows_.clear();
+  const auto count = static_cast<std::int32_t>(songs_->size());
+  for (std::int32_t track = 0; track < count && track < rules.noTrack; ++track) {
+    if (all || !std::ranges::contains(rules.lockedTracks, track)) {
+      rows_.push_back(track);
+    }
+  }
+}
+
+std::optional<MusicSong> JukeboxList::songOf(std::int32_t track) const {
   if (!songs_ || track < 0 || static_cast<std::size_t>(track) >= songs_->size()) {
     return std::nullopt;
   }
   return (*songs_)[static_cast<std::size_t>(track)];
+}
+
+std::optional<std::int32_t> JukeboxList::rowOf(const std::optional<MusicSong>& song) const {
+  for (std::size_t row = 0; row < rows_.size() && song; ++row) {
+    if (songOf(rows_[row]) == song) {
+      return static_cast<std::int32_t>(row);
+    }
+  }
+  return std::nullopt;
+}
+
+Jukebox::Jukebox(JukeboxDesc desc) : desc_(desc) {}
+
+ruleset::SectionChecks Jukebox::sectionChecks() const {
+  return {{std::string{JukeboxSection}, checkJukeboxSection}};
+}
+
+core::Result<void> Jukebox::readRules(const ruleset::Ruleset& rules) {
+  const ruleset::Section* section = rules.section(JukeboxSection);
+  if (section == nullptr) {
+    rules_.reset();
+    return {};
+  }
+  auto read = readJukeboxRules(*section);
+  if (!read) {
+    return std::unexpected{read.error()};
+  }
+  rules_ = std::move(*read);
+  return {};
+}
+
+core::Result<void> Jukebox::startNewGame(GameSession& /*session*/) {
+  music_ = nullptr;
+  list_.clear();
+  played_.reset();
+  return {};
+}
+
+const JukeboxRules& Jukebox::rules() const {
+  DWE_ASSERT(rules_.has_value());
+  return *rules_;
 }
 
 bool Jukebox::open(JukeboxMusic& music) {
@@ -246,50 +276,27 @@ bool Jukebox::open(JukeboxMusic& music) {
                    "the routine closes at once");
     return false;
   }
-  if (!songs_) {
-    readSongs();
-  }
-  if (!lineTables_ && desc_.files != nullptr) {
-    if (auto tables = readMapHeadLineTables(*desc_.files); tables) {
-      lineTables_ = std::move(*tables);
-    } else {
-      core::logWarning("[port:jukebox] resolveMapHeadEntry: {}", tables.error().message);
-    }
-  }
-  // jukeboxFillTitleList: every entry, but the locked ones until the unlock trigger is set.
   const auto unlocked =
       desc_.story->state().trigger(static_cast<std::int32_t>(rules_->unlockTrigger));
   const bool all = unlocked && *unlocked;
-  rows_.clear();
-  const auto count = static_cast<std::int32_t>(songs_->size());
-  for (std::int32_t track = 0; track < count && track < rules_->noTrack; ++track) {
-    if (all || !std::ranges::contains(rules_->lockedTracks, track)) {
-      rows_.push_back(track);
-    }
-  }
-  if (rows_.empty()) {
+  list_.fill(*rules_, all);
+  lines_.load("jukebox");
+  if (list_.rows().empty()) {
     core::logDebug("[port:jukebox] jukeboxFillTitleList (script_menu.c:1636): no songs");
     return false;
   }
   music_ = &music;
   // The row whose song is the map's goes to the chosen variable; none stops the music. The variable
   // gets the row's index, the song's number while the list leaves none out before it.
-  const std::optional<MusicSong> active = music.activeSong();
-  std::optional<std::int32_t> playing;
-  for (std::size_t row = 0; row < rows_.size() && active; ++row) {
-    if (songOf(rows_[row]) == active) {
-      playing = static_cast<std::int32_t>(row);
-      break;
-    }
-  }
+  const std::optional<std::int32_t> playing = list_.rowOf(music.activeSong());
   played_ = playing;
-  setChosen(playing.value_or(static_cast<std::int32_t>(rules_->noTrack)));
+  setChosen(*desc_.story, *rules_, playing.value_or(static_cast<std::int32_t>(rules_->noTrack)));
   if (!playing) {
     music.stopSong();
   }
   core::logDebug("[port:jukebox] jukeboxFillTitleList (script_menu.c:1636): {} songs{}, "
                  "playing {}",
-                 rows_.size(), all ? " (all unlocked)" : "",
+                 list_.rows().size(), all ? " (all unlocked)" : "",
                  playing ? std::to_string(*playing) : std::string{"none"});
   return true;
 }
@@ -310,9 +317,10 @@ JukeboxListView Jukebox::startView(std::int32_t visible) const {
   // createJukeboxMenu: the row of the chosen song, the first one when none; at the window's bottom
   // when it is past the first window.
   const std::optional<std::int32_t> chosen = chosenTrack();
-  const auto found = chosen ? std::ranges::find(rows_, *chosen) : rows_.end();
+  const std::vector<std::int32_t>& rows = list_.rows();
+  const auto found = chosen ? std::ranges::find(rows, *chosen) : rows.end();
   const std::int32_t row =
-      found == rows_.end() ? 0 : static_cast<std::int32_t>(found - rows_.begin());
+      found == rows.end() ? 0 : static_cast<std::int32_t>(found - rows.begin());
   if (row - visible < 0) {
     return {.top = 0, .cursor = row};
   }
@@ -320,12 +328,13 @@ JukeboxListView Jukebox::startView(std::int32_t visible) const {
 }
 
 bool Jukebox::choose(std::int32_t row) {
-  if (!isOpen() || row < 0 || static_cast<std::size_t>(row) >= rows_.size()) {
+  const std::vector<std::int32_t>& rows = list_.rows();
+  if (!isOpen() || row < 0 || static_cast<std::size_t>(row) >= rows.size()) {
     return false;
   }
-  const std::int32_t track = rows_[static_cast<std::size_t>(row)];
+  const std::int32_t track = rows[static_cast<std::size_t>(row)];
   core::logDebug("[port:jukebox] tickJukeboxMenu (script_menu.c:2396): confirm, song {}", track);
-  return setChosen(track);
+  return setChosen(*desc_.story, *rules_, track);
 }
 
 bool Jukebox::playChosen() {
@@ -339,7 +348,7 @@ bool Jukebox::playChosen() {
   played_ = chosen;
   // tickJukeboxMenu: stopBGM, then playMusic of MAIN_D_801303B8[song].
   music_->stopSong();
-  const std::optional<MusicSong> song = chosen ? songOf(*chosen) : std::nullopt;
+  const std::optional<MusicSong> song = chosen ? list_.songOf(*chosen) : std::nullopt;
   if (!song) {
     return false;
   }
@@ -359,26 +368,8 @@ void Jukebox::close() {
   music_ = nullptr;
 }
 
-bool Jukebox::setChosen(std::int64_t value) {
-  if (auto set = desc_.story->state().setVariable(static_cast<std::int32_t>(rules_->chosenVariable),
-                                                  static_cast<std::uint8_t>(value));
-      !set) {
-    core::logWarning("[port:jukebox] writePStat(0xf9): {}", set.error().message);
-    return false;
-  }
-  return true;
-}
-
 std::string Jukebox::lineKey(std::int32_t line) const {
-  if (!lineTables_ || !rules_) {
-    return {};
-  }
-  const auto table = lineTables_->find(rules_->linesSection);
-  const auto at = static_cast<std::size_t>(line);
-  if (table == lineTables_->end() || line < 0 || at >= table->second.size()) {
-    return {};
-  }
-  return table->second[at];
+  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
 }
 
 } // namespace dwe::session

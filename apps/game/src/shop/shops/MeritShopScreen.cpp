@@ -88,10 +88,10 @@ void MeritShopScreen::actInChoice(std::string_view action) {
     answer(visit_.choice);
   } else if (action == "cancel") {
     // Cancel answers the last choice, unless trigger 0x31 is set.
-    if (desc_.shop->choiceCancellable()) {
+    if (desc_.shop->talk().choiceCancellable()) {
       answer(count - 1);
     } else {
-      desc_.shop->playFailSound();
+      desc_.shop->talk().playFailSound();
     }
   }
 }
@@ -111,14 +111,14 @@ void MeritShopScreen::answer(std::int32_t picked) {
   case Phase::CardChoice:
     // State 8 on yes: the card goes for its worth; state 9 on cancel. Both close the list and go
     // back to the three choices.
-    if (picked == Yes && visit_.card && desc_.shop->giveCard(*visit_.card)) {
-      desc_.shop->playTradeSound(visit_.mapId);
+    if (picked == Yes && visit_.card && desc_.shop->exchange().giveCard(*visit_.card)) {
+      desc_.shop->talk().playTradeSound(visit_.mapId);
     }
     break;
   case Phase::ItemChoice:
     // State 0xc on yes: the item for its price; state 0xd on cancel.
-    if (picked == Yes && visit_.item && desc_.shop->takeItem(*visit_.item)) {
-      desc_.shop->playTradeSound(visit_.mapId);
+    if (picked == Yes && visit_.item && desc_.shop->exchange().takeItem(*visit_.item)) {
+      desc_.shop->talk().playTradeSound(visit_.mapId);
     }
     break;
   default:
@@ -150,13 +150,14 @@ void MeritShopScreen::actInList(std::string_view action) {
 }
 
 void MeritShopScreen::pickCard() {
-  const auto rows = desc_.shop->cardRows();
+  const auto rows = desc_.shop->exchange().cardRows();
   const auto at = static_cast<std::size_t>(visit_.list.index());
-  const std::optional<std::int32_t> worth =
-      at < rows.size() && rows[at] ? desc_.shop->cardWorth(rows[at]->card) : std::nullopt;
+  const std::optional<std::int32_t> worth = at < rows.size() && rows[at]
+                                                ? desc_.shop->exchange().cardWorth(rows[at]->card)
+                                                : std::nullopt;
   // createMeritCardTradeDialogue: an empty row fails with its sound.
   if (!worth) {
-    desc_.shop->playFailSound();
+    desc_.shop->talk().playFailSound();
     return;
   }
   visit_.card = rows[at]->card;
@@ -165,11 +166,11 @@ void MeritShopScreen::pickCard() {
 }
 
 void MeritShopScreen::pickItem() {
-  const auto offers = desc_.shop->itemOffers();
+  const auto offers = desc_.shop->exchange().itemOffers();
   const auto at = static_cast<std::size_t>(visit_.list.index());
   // readSelectedItemMerit: an item the player cannot take fails with its sound.
   if (at >= offers.size() || !offers[at].buyable) {
-    desc_.shop->playFailSound();
+    desc_.shop->talk().playFailSound();
     return;
   }
   visit_.item = offers[at].item;

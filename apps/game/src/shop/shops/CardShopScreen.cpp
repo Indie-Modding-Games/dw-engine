@@ -48,14 +48,14 @@ void CardShopScreen::open(const StoryShopKeeper& keeper) {
   desc_.ui->show(CardShopDocument, true);
   if (packs) {
     // The bulk purchase: the script has paid one pack; the count starts there.
-    menu_.packs.reset(desc_.shop->packLimit());
+    menu_.packs.reset(desc_.shop->packs().packLimit());
     menu_.phase = CardShopPhase::Packs;
     core::logDebug("[port:cards] bulk purchase: up to {} packs", menu_.packs.most);
     return;
   }
   // openBuyCardMenu state 0: without a card left in the stock the keeper says so and the menu does
   // not open (hasAnyCardToBuy).
-  if (buying && !game::inventory::hasCardOnSale(desc_.shop->offers())) {
+  if (buying && !game::inventory::hasCardOnSale(desc_.shop->counter().offers())) {
     menu_.phase = CardShopPhase::Talk;
   } else {
     menu_.phase = CardShopPhase::List;
@@ -73,7 +73,7 @@ void CardShopScreen::press(const input::InputState& input) {
   menu_.tenHeld = input.isDown("alt");
   // tickItemMenuAmountBox: square takes the most.
   if (menu_.phase == CardShopPhase::Amount && input.wasPressed("extra") && menu_.picked) {
-    menu_.amount = desc_.shop->cards().copies(*menu_.picked);
+    menu_.amount = desc_.shop->counter().cards().copies(*menu_.picked);
   }
   if (menu_.phase == CardShopPhase::Packs && input.wasPressed("extra")) {
     menu_.packs.act("extra");
@@ -118,7 +118,7 @@ void CardShopScreen::actInPacks(std::string_view action) {
   // Cancel keeps the one pack the script has paid. Each pack is a single purchase: its price, then
   // its draws, in the same order (CardShop::openPacks).
   const std::int32_t count = action == "confirm" ? menu_.packs.value : 1;
-  const std::vector<session::PackCard> drawn = desc_.shop->openPacks(count);
+  const std::vector<session::PackCard> drawn = desc_.shop->packs().openPacks(count);
   menu_.packsOpened = count;
   menu_.cardsDrawn = static_cast<std::int32_t>(drawn.size());
   menu_.summary = session::summarizePacks(drawn);
@@ -151,7 +151,7 @@ void CardShopScreen::pick() {
   // createSingleCardShopMenu and createItemMenuAmountBox: an empty row, or a card the player cannot
   // buy, fails with its sound.
   if (!row || !row->card || !row->choosable) {
-    desc_.shop->playFailSound();
+    desc_.shop->talk().playFailSound();
     return;
   }
   menu_.picked = row->card;
@@ -172,8 +172,8 @@ void CardShopScreen::actInConfirm(std::string_view action) {
   }
   if (action == "confirm" && menu_.choice == Yes) {
     // tickSingleCardShop: the card is bought, the slot sold, and the whole menu closes.
-    if (desc_.shop->buy(static_cast<std::size_t>(menu_.list.index()))) {
-      desc_.shop->playTradeSound(menu_.mapId);
+    if (desc_.shop->counter().buy(static_cast<std::size_t>(menu_.list.index()))) {
+      desc_.shop->talk().playTradeSound(menu_.mapId);
       close();
       return;
     }
@@ -192,7 +192,7 @@ void CardShopScreen::actInAmount(std::string_view action) {
     menu_.phase = CardShopPhase::List;
     return;
   }
-  const std::int32_t most = desc_.shop->cards().copies(*menu_.picked);
+  const std::int32_t most = desc_.shop->counter().cards().copies(*menu_.picked);
   if (action == "up" && menu_.amount != most) {
     // tickItemMenuAmountBox: ten more stays put past the most.
     const std::int32_t step = menu_.tenHeld ? AmountStep : 1;
@@ -210,8 +210,8 @@ void CardShopScreen::actInAmount(std::string_view action) {
     menu_.phase = CardShopPhase::List;
   } else if (action == "confirm") {
     // The copies go, their price is paid, and the whole menu closes (state 4).
-    if (desc_.shop->sell(*menu_.picked, menu_.amount)) {
-      desc_.shop->playTradeSound(menu_.mapId);
+    if (desc_.shop->counter().sell(*menu_.picked, menu_.amount)) {
+      desc_.shop->talk().playTradeSound(menu_.mapId);
       close();
       return;
     }

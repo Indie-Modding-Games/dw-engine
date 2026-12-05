@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <SessionMapHeadLines.hpp>
+#include <MapHeadLineKeys.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstddef>
@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::assets {
@@ -105,35 +106,18 @@ struct BirdTransportDesc {
   StoryAdapter* story = nullptr;
 };
 
-// The bird transport the story opens (script_interp.c: CALL_ROUTINE 10 -> shop/script_menu.c:
-// tickBirdraTransport): the carrier lists the places whose trigger is set with their price; the
-// player picks one he can pay for and says yes, the money goes and the script goes on at the
-// MAPHEAD section that flies him there. The rows are taken when the visit opens, as the original
-// fills the list once.
-class BirdTransport final : public SessionSystem {
+// One visit to the carrier: the rows taken when it opened, the one the player picked and the trip
+// the yes pays for.
+class BirdTrip {
 public:
-  explicit BirdTransport(BirdTransportDesc desc);
-  ~BirdTransport() override;
-  BirdTransport(const BirdTransport&) = delete;
-  BirdTransport& operator=(const BirdTransport&) = delete;
-  BirdTransport(BirdTransport&&) = delete;
-  BirdTransport& operator=(BirdTransport&&) = delete;
+  BirdTrip(const BirdTransportDesc* desc, const std::optional<BirdTransportRules>* rules)
+      : desc_(desc), rules_(rules) {}
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no transport: the routine then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
-  core::Result<void> startNewGame(GameSession& session) override;
-
-  // tickBirdraTransport state 0: the list. False (closed) without rules, money or story.
-  // `placeOpen` (the story lock) marks the places the player may not be taken to.
-  bool open(const BirdPlaceOpen& placeOpen = {});
+  // tickBirdraTransport state 0: the list, nothing picked yet.
+  void start(std::vector<BirdRow> rows);
   void close();
   [[nodiscard]] bool isOpen() const { return open_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
-  [[nodiscard]] const BirdTransportRules& rules() const;
-
   [[nodiscard]] const std::vector<BirdRow>& rows() const { return rows_; }
-  [[nodiscard]] std::int32_t money() const;
   // tickBirdraTransportMenu's confirm: a row the money pays for is picked and the carrier asks;
   // false for one it does not, or one the story lock keeps closed (the refusal sound).
   bool pick(std::size_t row);
@@ -144,6 +128,40 @@ public:
   // Whether cancel answers no to the yes-or-no (the lock trigger is clear).
   [[nodiscard]] bool choiceCancellable() const;
 
+private:
+  const BirdTransportDesc* desc_ = nullptr;
+  const std::optional<BirdTransportRules>* rules_ = nullptr;
+  bool open_ = false;
+  std::vector<BirdRow> rows_;
+  std::optional<std::size_t> picked_;
+};
+
+// The bird transport the story opens (script_interp.c: CALL_ROUTINE 10 -> shop/script_menu.c:
+// tickBirdraTransport): the carrier lists the places whose trigger is set with their price; the
+// player picks one he can pay for and says yes, the money goes and the script goes on at the
+// MAPHEAD section that flies him there. The rows are taken when the visit opens, as the original
+// fills the list once.
+class BirdTransport final : public SessionSystem {
+public:
+  explicit BirdTransport(BirdTransportDesc desc);
+
+  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
+  // A ruleset without the section has no transport: the routine then closes at once.
+  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
+  core::Result<void> startNewGame(GameSession& session) override;
+
+  // tickBirdraTransport state 0: the list. False (closed) without rules, money or story.
+  // `placeOpen` (the story lock) marks the places the player may not be taken to.
+  bool open(const BirdPlaceOpen& placeOpen = {});
+  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] const BirdTransportRules& rules() const;
+  [[nodiscard]] std::int32_t money() const;
+  // The visit open now (close, rows, pick, travel).
+  template <class Self>
+  [[nodiscard]] auto& trip(this Self& self) {
+    return std::forward_like<Self&>(self.trip_);
+  }
+
   // The text key of a line of the carrier (resolveMapHeadEntry); empty when MAPHEAD's listing
   // does not have it.
   [[nodiscard]] std::string lineKey(std::int32_t line) const;
@@ -151,14 +169,10 @@ public:
   [[nodiscard]] std::string bitsKey() const;
 
 private:
-  [[nodiscard]] std::string sectionLine(std::int32_t section, std::int32_t line) const;
-
   BirdTransportDesc desc_;
   std::optional<BirdTransportRules> rules_;
-  bool open_ = false;
-  std::vector<BirdRow> rows_;
-  std::optional<std::size_t> picked_;
-  std::optional<MapHeadLineTables> lineTables_;
+  MapHeadLineKeys lines_{desc_.files};
+  BirdTrip trip_{&desc_, &rules_};
 };
 
 } // namespace dwe::session
