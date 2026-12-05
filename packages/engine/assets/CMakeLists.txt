@@ -39,6 +39,9 @@ dwe_add_module(assets
         src/AssetsSound.cpp
         src/SoundBank.cpp
         src/EffectScript.cpp
+        src/effect/EffectYaml.cpp
+        src/effect/EffectInstructionReader.cpp
+        src/effect/EffectDataWriter.cpp
         src/AssetsMusic.cpp
         src/AssetsTexture.cpp
         src/YamlReader.cpp
