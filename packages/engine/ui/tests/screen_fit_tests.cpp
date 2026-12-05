@@ -9,11 +9,13 @@
 #include <string>
 #include <string_view>
 
+#include "ScreenChecks.hpp"
 #include "game_pack_fixture.hpp"
 
 namespace dwe::ui {
 namespace {
 
+using fixture::checkInside;
 using fixture::Screen;
 
 struct Window {
@@ -52,19 +54,8 @@ void publishSpeech(Ui& ui) {
   ui.setSetting("story_textbox.revision", 1.0);
 }
 
-void checkInside(const Ui::Rect& inner, const Ui::Rect& outer) {
-  constexpr float Tolerance = 0.5F;
-  CHECK(inner.left >= outer.left - Tolerance);
-  CHECK(inner.top >= outer.top - Tolerance);
-  CHECK(inner.right <= outer.right + Tolerance);
-  CHECK(inner.bottom <= outer.bottom + Tolerance);
-}
-
 Ui::Rect windowRect(const Window& window) {
-  return {.left = 0.0F,
-          .top = 0.0F,
-          .right = static_cast<float>(window.width),
-          .bottom = static_cast<float>(window.height)};
+  return fixture::windowOf(window.width, window.height);
 }
 
 } // namespace
@@ -164,13 +155,8 @@ TEST_CASE("the partner's status page stays inside the window at every UI scale")
       }
       const auto tab = screen.ui->elementDrawnRect("partner_menu", "tab-tech");
       REQUIRE(tab.has_value());
-      screen.ui->handleEvent(platform::MouseMoved{.x = (tab->left + tab->right) / 2.0F,
-                                                  .y = (tab->top + tab->bottom) / 2.0F});
-      screen.ui->handleEvent(
-          platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true});
-      screen.ui->handleEvent(
-          platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = false});
-      screen.frames(2);
+      fixture::clickAt(
+          screen, {.x = (tab->left + tab->right) / 2.0F, .y = (tab->top + tab->bottom) / 2.0F});
       CHECK(screen.ui->elementShown("partner_menu", "page-tech"));
     }
   }
