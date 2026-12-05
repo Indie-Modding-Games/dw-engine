@@ -415,7 +415,7 @@ y los sonidos 1, 2 y 3 de la ranura 8. Al acabar devuelve el escenario y la hist
 (`StoryScenes::partnerSceneFinished`). Prueba con la ruta `_work/routes-e2/boss-arrival/route-mgen99.yaml` (partida
 nueva en mgen99 con todas las etapas): carga, llegada y combate contra el jefe.
 Mueve el temblor de la rutina 34 (`screen_shake.hpp`: `ScreenShake`) a 20 fotogramas por segundo, lo pasa a la cámara
-(`MapRenderer::setShake`) y dibuja su cuadrado rojo sustractivo sobre la escena con `StoryOverlay::setStoryScreenPrims`
+(`MapView::setShake`) y dibuja su cuadrado rojo sustractivo sobre la escena con `StoryOverlay::setStoryScreenPrims`
 (delante del mapa y de los personajes, detrás de la interfaz), y lleva un
 sprite del mapa al nodo de un personaje (`spawnSpriteAtEntity`, con `ActorPoses::entityNodePoint` y
 `MapLayers::spriteSize`). La burbuja de humor de la rutina 28 (`mood_bubble.hpp`: `MoodBubble`) crece y sube a 20
@@ -1808,7 +1808,7 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 [Alta definición en el motor](../../architecture/high-definition.md#alta-definición-en-el-motor).
 
 - **Dónde**: `hd_scenery_setting.hpp` (`startHdScenery`, `HdSceneryChanger`) lee y guarda el ajuste; `PlaySession` lo
-  pasa a la escena al empezar y `Game` al cambiarlo (`FieldGraphics::setHdScenery` → `render::MapRenderer::setHdScenery`).
+  pasa a la escena al empezar y `Game` al cambiarlo (`FieldGraphics::setHdScenery` → `render::MapHdScenery::setEnabled`).
   La consola y las rutas lo cambian con `hd_scenery("on")` / `hd_scenery("off")`. Cada frame, `Game` pone el pase del
   fondo de la escena (`FieldDrawers::hdSceneryScene`, nada con el escenario oculto) en `FrameDesc::textureScenes`.
 - **Colisiones**: la opción solo cambia cómo se muestrea el mapa en la GPU; el campo (`packages/game/field`) no la ve.
@@ -1832,7 +1832,7 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Escenarios en alta definición | No existe: el fondo y las capas se ven a su resolución, ampliados píxel a píxel | `map.slang` (`sampleSmooth`, modos `SamplingSmooth` y `SamplingCutout`) filtra los colores con la paleta de la hora; `MapRenderer::resolveBackgroundColors` pasa el fondo a colores cuando cambia la paleta; `render::MapCutouts` encuentra las capas que son recortes del fondo para que tomen su color del fondo filtrado, sin costuras | `hd_scenery_tests.cpp` («HD scenery is on unless the player turned it off…», «HD scenery changes no collision, trigger, map change or camera of a walk»); `map_cutouts_tests.cpp` de `packages/engine/render`; capturas antes y después a 1280 × 720 y 1920 × 1080 en `twna01`, `trop01`, `leom01` y `frzl01`, de día y de noche | Mejora (opción) |
+| Escenarios en alta definición | No existe: el fondo y las capas se ven a su resolución, ampliados píxel a píxel | `map.slang` (`sampleSmooth`, modos `SamplingSmooth` y `SamplingCutout`) filtra los colores con la paleta de la hora; `MapResolvedColors::resolve` pasa el fondo a colores cuando cambia la paleta; `render::MapCutouts` encuentra las capas que son recortes del fondo para que tomen su color del fondo filtrado, sin costuras | `hd_scenery_tests.cpp` («HD scenery is on unless the player turned it off…», «HD scenery changes no collision, trigger, map change or camera of a walk»); `map_cutouts_tests.cpp` de `packages/engine/render`; capturas antes y después a 1280 × 720 y 1920 × 1080 en `twna01`, `trop01`, `leom01` y `frzl01`, de día y de noche | Mejora (opción) |
 | Escenarios ampliados (`scenery_quality`) | No existe | `render::upscaleScenery` dobla el fondo en cada variante de paleta (interpolación dirigida por bordes propia, tramado fundido, enfoque adaptativo suave) en un hilo, con caché en disco (`render::UpscaleCache`); `map.slang` (`SamplingUpscaledPrefilter`) lo remuestrea a la ventana con Catmull-Rom sujeto, mezcla las variantes con los pesos del fundido y toma la clase de cada píxel del texel original más cercano | `scenery_upscale_tests.cpp` de `packages/engine/render` (bordes, diagonales sin escalones, degradados, fundidos, clases, tramado, caché); `graphics_options_tests.cpp` («the sharpness options start on their best…»); capturas del mismo frame original / HD de antes / nuevo en siete mapas | Mejora (opción) |
 | Suavizado de bordes (`antialiasing`) | No existe | `Renderer::setMultisampling`: el pase de escena con 4 muestras (`GraphicsPipeline` con variante multimuestreada), resuelto en la ventana o en la textura del paso de luz | `pipeline_test.cpp` de `packages/engine/rhi`; capturas | Mejora (opción) |
 | Texturas de modelos (`texture_filter`) | Texels cuadrados | `ModelRenderer::setTextureFilter`: filtrado con mipmaps y anisotropía (`FlagSmooth` en `skinned_model.slang`), sobre las texturas dobladas por `upscaleRgba` (alfa interpolado, sin borde oscuro) | `scenery_upscale_tests.cpp` («a model texture's cut-out edge takes no dark fringe…»); `pipeline_test.cpp` (niveles de mip); capturas | Mejora (opción) |

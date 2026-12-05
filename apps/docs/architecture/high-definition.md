@@ -105,7 +105,7 @@ an index pre-scaling adds nothing the filter does not already do and would cost 
 **The filter (`sampleSmooth`).** For each pixel of the window:
 
 1. It reads 12 texels around the point (the 4 × 4 without the corners) in colors: the background arrives as an RGBA texture with
-   the palette that is shown now (`MapRenderer::resolveBackgroundColors`, which rebuilds it on the CPU only when the palette
+   the palette that is shown now (`MapResolvedColors::resolve`, which rebuilds it on the CPU only when the palette
    changes: when changing variant and at each of the five steps of the blend), so each texel is one read.
    Sprites that follow the time of day (`clut` −1) are resolved the same way; the other sprites are already colors.
 2. With the luma gradients of the four central texels (central differences) it forms a structure tensor,
@@ -153,7 +153,7 @@ walk") walks through a room against a wall, over a trigger and to a jump with th
 tick gives the same: positions, turn, partner, triggers, map change, where the camera puts the player and what
 a click there picks.
 
-**The background pass.** With the option on, `MapRenderer::hdSceneryScene` gives a prior pass
+**The background pass.** With the option on, `MapHdScenery::scene` gives a prior pass
 (`FrameDesc::textureScenes`) that stores the filtered background in a texture the size of the window, unshaded and with
 each pixel's class in the alpha. The background (`SamplingScreen`) and the cutouts (`SamplingCutoutScreen`) read it with a
 single read per pixel, so a cutout no longer repeats the filter. The texture is not entirely filtered every frame: it stores the

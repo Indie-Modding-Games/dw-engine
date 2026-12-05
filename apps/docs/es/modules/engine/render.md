@@ -13,9 +13,9 @@ El render del juego, encima de `rhi`. Ver [render.md](../../architecture/render.
   siguiente; una copia mayor que lo que queda sin la reserva va sola, la primera de su frame.
   `textureWritePending` dice si una textura aún tiene una copia esperando. `setMultisampling` dibuja el pase de
   escena con 4 muestras por píxel (el ajuste `antialiasing`; [nitidez](../../architecture/render.md#nitidez-suavizado-de-bordes-y-texturas-de-modelos)).
-- `FrameDesc::textureScenes`: escenas que se dibujan en una textura propia (`createSceneTexture`) antes de los pases
+- `FrameDesc::textureScenes`: escenas que se dibujan en una textura propia (`sceneTextures().create`) antes de los pases
   de la ventana; con `TextureScene::keep` se dibuja encima de lo que la textura tenía en vez de borrarla. Con
-  `createScreenSceneTexture` la textura sigue al tamaño de la ventana (`screenTargetExtent`, mismo identificador). Con
+  `sceneTextures().createScreen` la textura sigue al tamaño de la ventana (`screenTargetExtent`, mismo identificador). Con
   el suavizado de bordes encendido, las que no usan `keep` se dibujan con 4 muestras por píxel.
 - `Drawer`, `PrepareContext` y `DrawContext`: la interfaz por la que el mapa, los modelos y la UI preparan sus datos
   antes de los pases y graban sus draws en un pase.
@@ -92,7 +92,7 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   [packages/game/weather](../game/weather.md#estaciones)) colorea el fondo, las capas y los cuadros en el shader: los verdes
   giran hacia otro tono, luego saturación, ganancia por canal y `lift`; las bandas nunca. Neutro por defecto: los
   colores salen tal cual.
-- `MapRenderer::setHdScenery` (por defecto encendido): el fondo y las capas se filtran en `map.slang` siguiendo los
+- `MapHdScenery::setEnabled` (por defecto encendido): el fondo y las capas se filtran en `map.slang` siguiendo los
   bordes a la resolución de la ventana (`SamplingSmooth`); el fondo y los sprites que siguen la hora se leen como
   texturas RGBA con la paleta que se ve (`resolveBackgroundColors`, rehechas solo cuando cambia la paleta).
   `hdSceneryScene()` da el pase del fondo para `FrameDesc::textureScenes`: guarda el fondo filtrado en una textura

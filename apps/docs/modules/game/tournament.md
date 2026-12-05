@@ -26,7 +26,7 @@ auto rival = dwe::game::tournament::makeRival(*rules, cupNumber, species, random
 - **Matches**: `apps/game/src/tournament/medals/StoryTournament.cpp` plays the three matches as `Tournament` battles with a clock
   (`BattleSetup::timeLimit`): no running away, no bag, no prizes or care at the end. They are played in the arena
   (`arena` section of the ruleset): `FieldFeature` draws its model with its own camera (`FieldStage::view`,
-  `render::MapRenderer::setStageCamera`) and the battle overrides its grid (`FieldStage::ground`).
+  `render::MapView::setStageCamera`) and the battle overrides its grid (`FieldStage::ground`).
 - **Bracket**: `game::tournament::BracketAnimation` is the original's bracket frame by frame (20 per second): the
   presentation with the grade card, the board before each match and the champion's climb. It is drawn by
   `apps/game/src/tournament_bracket_screen.cpp` in the `ui/tournament_bracket` document with the images extracted from

@@ -206,7 +206,7 @@ zona o a un mapa sin clima, al cambiar la opción y con `--weather`.
 - `seasonQuads` (`weather_particles.cpp`) genera los pétalos (óvalos rosados) y las hojas (puntiagudas, con nervio;
   naranja, rojo, amarillo y marrón) que caen despacio con el viento, giran y se voltean. Pocos (18 pétalos o 14
   hojas por el ancho del original), un 40 % bajo lluvia o nieve fuerte, más tenues de noche.
-- El color de la estación lo aplica `render::MapRenderer::setGrade` (`MapGrade`, shader `map.slang`) al fondo, las
+- El color de la estación lo aplica `render::MapColors::setGrade` (`MapGrade`, shader `map.slang`) al fondo, las
   capas de profundidad y los objetos del suelo, nunca a los modelos ni a las bandas; el `lift` es más suave de noche.
   Un color neutro dibuja los colores tal cual.
 - `WeatherDrawer` (`weather_drawer.cpp`, shader `weather.slang`) dibuja en la pasada de escena, sin profundidad,
