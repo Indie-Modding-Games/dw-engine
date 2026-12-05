@@ -6,7 +6,7 @@ What all the modules use: `Result` and errors without exceptions ([ADR 0007](../
 The log writes every line to stderr and then to its sinks (`addLogSink`). It is the process's, like its stderr: its
 sink list, the only mutable state of the log, lives in `packages/engine/platform/process_log` (`<ProcessLog.hpp>`,
 `core` layer, below `core`), and `<CoreLog.hpp>` writes to it. The system's own sinks are there from the first line
-(`systemLogSinks`): on Android, where an app's stderr goes nowhere, `process_log/src/android/LogcatSink.cpp` writes to
+(`systemLogSinks`): on Android, where an app's stderr goes nowhere, `process_log/src/sinks/android/LogcatSink.cpp` writes to
 logcat under the tag `dwe` (`adb logcat -s dwe`).
 
 ## Original trigonometry

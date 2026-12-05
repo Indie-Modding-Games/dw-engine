@@ -5,7 +5,7 @@
 #include <print>
 #include <vector>
 
-#include "SystemLogSinks.hpp"
+#include "sinks/SystemLogSinks.hpp"
 
 namespace dwe::platform {
 namespace {

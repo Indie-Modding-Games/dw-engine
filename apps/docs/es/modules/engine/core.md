@@ -7,7 +7,7 @@ El log escribe cada línea en stderr y luego en sus destinos (`addLogSink`). Es 
 destinos, el único estado mutable del log, vive en `packages/engine/platform/process_log` (`<ProcessLog.hpp>`, capa
 `core`, debajo de `core`), y `<CoreLog.hpp>` escribe en ella. Los destinos del propio sistema están desde la primera
 línea (`systemLogSinks`): en Android, donde el stderr de una app no llega a ningún sitio,
-`process_log/src/android/LogcatSink.cpp` escribe en logcat con la etiqueta `dwe` (`adb logcat -s dwe`).
+`process_log/src/sinks/android/LogcatSink.cpp` escribe en logcat con la etiqueta `dwe` (`adb logcat -s dwe`).
 
 ## Trigonometría del original
 

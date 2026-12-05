@@ -61,7 +61,7 @@ struct Player {
         given.push_back(slot->item);
       }
     }
-    for (const dwe::assets::ItemHandle item : given) {
+    for (const dwe::assets::ItemHandle& item : given) {
       bag().remove(item, bag().countOf(item));
     }
     trades.attach(inventory);

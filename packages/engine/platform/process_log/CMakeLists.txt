@@ -6,8 +6,8 @@ dwe_add_module(process_log
         src/ProcessLog.cpp)
 
 if(ANDROID)
-    target_sources(dwe_process_log PRIVATE src/android/LogcatSink.cpp)
+    target_sources(dwe_process_log PRIVATE src/sinks/android/LogcatSink.cpp)
     target_link_libraries(dwe_process_log PRIVATE log)
 else()
-    target_sources(dwe_process_log PRIVATE src/desktop/SystemLogSinks.cpp)
+    target_sources(dwe_process_log PRIVATE src/sinks/desktop/SystemLogSinks.cpp)
 endif()
