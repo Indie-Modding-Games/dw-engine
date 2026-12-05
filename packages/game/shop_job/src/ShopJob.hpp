@@ -163,6 +163,30 @@ struct OfferResult {
   bool leaves = false;
 };
 
+// What the player knows of a customer's budget: the weights of the budgets it may still have, as
+// its mood moved them.
+class BudgetKnowledge {
+public:
+  BudgetKnowledge(const BudgetWeights& weights, std::int32_t moodShift)
+      : weights_{shiftWeights(weights, moodShift)}, moodShift_{moodShift} {}
+
+  // How many levels the mood moved the budget up, talks included.
+  [[nodiscard]] std::int32_t moodShift() const { return moodShift_; }
+
+  // The chance in percent (0 to 100) that a customer with these budgets buys at the level.
+  [[nodiscard]] std::int32_t chance(Level level) const;
+  // The reaction an offer at the level most likely gets.
+  [[nodiscard]] Reaction predicted(const ShopJobRules& rules, Level level) const;
+  // Rules out every budget that would have answered an offer at the level otherwise.
+  void ruleOut(const ShopJobRules& rules, Level level, Reaction reaction);
+  // The mood moves every budget `levels` up (shiftWeights).
+  void shift(std::int32_t levels);
+
+private:
+  BudgetWeights weights_;
+  std::int32_t moodShift_ = 0;
+};
+
 // The haggle with one customer: what the player knows of its budget (species, mood, talk and the
 // reactions so far) and its patience.
 class Haggle {
@@ -172,7 +196,7 @@ public:
 
   [[nodiscard]] const Customer& customer() const { return customer_; }
   [[nodiscard]] std::int32_t patience() const { return patience_; }
-  [[nodiscard]] std::int32_t mood() const { return moodShift_; }
+  [[nodiscard]] std::int32_t mood() const { return known_.moodShift(); }
   [[nodiscard]] bool talked() const { return talked_; }
   [[nodiscard]] bool over() const { return over_; }
   [[nodiscard]] const std::vector<Offer>& offers() const { return offers_; }
@@ -191,13 +215,10 @@ public:
   void dismiss();
 
 private:
-  [[nodiscard]] std::int64_t total() const;
-
   const ShopJobRules* rules_;
   Customer customer_;
-  BudgetWeights known_{};
+  BudgetKnowledge known_;
   std::int32_t patience_ = 0;
-  std::int32_t moodShift_ = 0;
   bool talked_ = false;
   bool over_ = false;
   std::vector<Offer> offers_;
