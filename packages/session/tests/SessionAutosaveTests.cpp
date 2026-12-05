@@ -25,15 +25,8 @@ using dwe::game::save::SlotId;
 using dwe::game::save::SlotKind;
 using dwe::session::Autosave;
 using dwe::session::GameSession;
-using dwe::session::testing::errorOf;
-using dwe::session::testing::newGame;
-using dwe::session::testing::SixtyGameHoursPerSecond;
-using dwe::session::testing::TestPacks;
-using dwe::session::testing::Tick;
-using dwe::session::testing::session_rig::has;
-using dwe::session::testing::session_rig::play;
-using dwe::session::testing::session_rig::savedFor;
-using dwe::session::testing::session_rig::SecondsPerGameDay;
+using namespace dwe::session::testing;
+using namespace dwe::session::testing::session_rig;
 
 namespace {
 

@@ -2,6 +2,7 @@
 #include <BattleRegistry.hpp>
 #include <DigimonTable.hpp>
 #include <PartnerMoves.hpp>
+#include <SaveFile.hpp>
 #include <SessionGameClear.hpp>
 
 #include <doctest/doctest.h>
@@ -24,6 +25,19 @@ using dwe::session::testing::battle_rig::Adapters;
 using dwe::session::testing::battle_rig::madeUpDigimon;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 using dwe::session::testing::battle_rig::victory;
+
+namespace {
+
+// The partner's moves in a new game that loaded `file`.
+PartnerMoves movesLoadedFrom(const TestPacks& packs, const dwe::game::save::SaveFile& file) {
+  Adapters loading;
+  const auto loaded = sessionWithBattle(packs, loading);
+  const auto read = loaded->saves().loadFile(file);
+  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  return loading.battle->moveBook().moves();
+}
+
+} // namespace
 
 TEST_CASE("the ending's save finishes the game and gives the registry's last record") {
   // main_menu.c: gameClearSave (MAIN_STATE 2) and awardMachinedramonData: record 39 takes the
@@ -66,12 +80,7 @@ TEST_CASE("the partner's moves go in the save and come back") {
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains("moves"));
-
-  Adapters loading;
-  auto loaded = sessionWithBattle(packs, loading);
-  const auto read = loaded->saves().loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loading.battle->moveBook().moves() == saving.battle->moveBook().moves());
+  CHECK(movesLoadedFrom(packs, *file) == saving.battle->moveBook().moves());
 }
 
 TEST_CASE("learn_all: the partner learns every move its species can learn, once, and saves them") {
@@ -104,11 +113,7 @@ TEST_CASE("learn_all: the partner learns every move its species can learn, once,
   REQUIRE(saving.battle->moveBook().equip(*saved, 2, 3).has_value());
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
-  Adapters loading;
-  auto loaded = sessionWithBattle(packs, loading);
-  const auto read = loaded->saves().loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loading.battle->moveBook().moves() == saving.battle->moveBook().moves());
+  CHECK(movesLoadedFrom(packs, *file) == saving.battle->moveBook().moves());
 }
 
 TEST_CASE("the moves' save form is checked: four places, positions in the list") {

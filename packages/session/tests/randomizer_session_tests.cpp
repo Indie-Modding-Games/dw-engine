@@ -31,20 +31,11 @@ constexpr std::uint64_t RunSeed = 0xABCDE12345U;
 constexpr double OneGameDay = 24.0;
 
 std::unique_ptr<GameSession> randomizedGame(const TestPacks& packs, const RunSettings& run) {
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .randomizer = run,
-                                      .species = madeUpTable(),
-                                      .seed = GameSeed,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = {}});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  return std::move(*session);
+  dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(packs.files());
+  desc.randomizer = run;
+  desc.species = madeUpTable();
+  desc.seed = GameSeed;
+  return dwe::session::testing::startedSession(std::move(desc));
 }
 
 } // namespace

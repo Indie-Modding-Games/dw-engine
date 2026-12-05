@@ -30,13 +30,25 @@ using dwe::session::BattleRequest;
 using dwe::session::testing::autosavedFor;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
-using dwe::session::testing::battle_rig::Bits;
-using dwe::session::testing::battle_rig::changePartner;
-using dwe::session::testing::battle_rig::duelWithFoe;
-using dwe::session::testing::battle_rig::FullHp;
-using dwe::session::testing::battle_rig::sessionWithBattle;
-using dwe::session::testing::battle_rig::victory;
+using namespace dwe::session::testing::battle_rig;
+
+namespace {
+
+// What `result` leaves once the battle adapter gives it to the session.
+dwe::session::BattleAftermath finished(Adapters& adapters, dwe::session::GameSession& session,
+                                       const BattleResult& result) {
+  auto aftermath = adapters.battle->finish(session, result);
+  REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
+  return std::move(*aftermath);
+}
+
+// The partner's HP, and its maximum, at FullHp.
+void fillHp(PartnerState& state) {
+  state.stats.base[Stat::Hp] = FullHp;
+  state.stats.currentHp = FullHp;
+}
+
+} // namespace
 
 TEST_CASE(
     "a won battle gives the partner its HP, raises, care, minutes, moves and bits, leaves the drops on the ground, and autosaves") {
@@ -51,24 +63,23 @@ TEST_CASE(
       adapters.inventory->inventory().countOf(items::handleOf(items::Tonic));
   BattleResult result = victory();
   result.recruitJoined = "foe";
-  const auto aftermath = adapters.battle->finish(*session, result);
-  REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
+  const auto aftermath = finished(adapters, *session, result);
   const PartnerState& after = session->partner().state();
   CHECK(after.stats.currentHp == 40);
   CHECK(after.stats.currentMp == 30);
   CHECK(after.stats.base[Stat::Hp] == before.stats.base[Stat::Hp] + 10);
   CHECK(after.stats.base[Stat::Offense] == before.stats.base[Stat::Offense] + 3);
-  CHECK(aftermath->statGains[Stat::Brain] == 2);
+  CHECK(aftermath.statGains[Stat::Brain] == 2);
   CHECK(after.mood.happiness == before.mood.happiness + 2);
   CHECK(after.mood.tiredness == before.mood.tiredness + 5);
   CHECK(after.evolution.battles == before.evolution.battles + 1);
   CHECK(session->clock().time().minute == (minute + 20) % 60);
-  CHECK(aftermath->learnedMoves == std::vector<std::string>{"dynamite_kick"});
+  CHECK(aftermath.learnedMoves == std::vector<std::string>{"dynamite_kick"});
   CHECK(dwe::session::knows(adapters.battle->moveBook().moves(), "dynamite_kick"));
   CHECK(adapters.inventory->inventory().money() == money + Bits);
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Tonic)) == tonics);
-  CHECK(aftermath->drops == result.drops);
-  CHECK(aftermath->recruitJoined == "foe");
+  CHECK(aftermath.drops == result.drops);
+  CHECK(aftermath.recruitJoined == "foe");
   CHECK(autosavedFor(*session, AutosaveReason::BattleEnd));
 }
 
@@ -88,13 +99,12 @@ TEST_CASE("a lost battle costs a life and items from the bag, and its hour costs
   result.elapsedMinutes = 20;
   result.hourCrossed = true;
   result.lifetimeHoursLost = 1;
-  const auto aftermath = adapters.battle->finish(*session, result);
-  REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
+  const auto aftermath = finished(adapters, *session, result);
   const PartnerState& after = session->partner().state();
   CHECK(after.life.lives == before.life.lives - 1);
   CHECK(after.life.remainingLifetime == before.life.remainingLifetime - 1);
   CHECK(after.evolution.battles == before.evolution.battles);
-  for (const auto& lost : aftermath->itemsLost) {
+  for (const auto& lost : aftermath.itemsLost) {
     CHECK(adapters.inventory->inventory().countOf(lost.item) == 0);
   }
 }
@@ -127,8 +137,7 @@ TEST_CASE(
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
   changePartner(*session, [](PartnerState& state) {
-    state.stats.base[Stat::Hp] = FullHp;
-    state.stats.currentHp = FullHp;
+    fillHp(state);
     state.stats.base[Stat::Offense] = 500;
     state.mood.discipline = 100;
   });
@@ -140,8 +149,7 @@ TEST_CASE(
   const BattleResult result = battle->result().value_or(BattleResult{});
   CHECK(result.outcome == Outcome::Victory);
   CHECK(result.recruitJoined == "foe");
-  const auto aftermath = adapters.battle->finish(*session, result);
-  REQUIRE_MESSAGE(aftermath.has_value(), errorOf(aftermath));
+  const auto aftermath = finished(adapters, *session, result);
   CHECK(session->partner().state().stats.currentHp == result.partnerHp);
   CHECK(session->partner().state().evolution.battles == 1);
 }
@@ -171,10 +179,7 @@ TEST_CASE(
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  changePartner(*session, [](PartnerState& state) {
-    state.stats.base[Stat::Hp] = FullHp;
-    state.stats.currentHp = FullHp;
-  });
+  changePartner(*session, [](PartnerState& state) { fillHp(state); });
   dwe::game::inventory::Inventory& bag = adapters.inventory->inventory();
   bag.add(items::handleOf(items::Tonic), 2);
   bag.add(items::handleOf(items::Bandage), 1);

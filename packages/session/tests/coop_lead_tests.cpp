@@ -12,6 +12,7 @@
 #include <random>
 #include <vector>
 
+#include "WorldClockRig.hpp"
 #include "session_fixture.hpp"
 
 // apps/docs/architecture/coop-training.md, "Robust sessions" (#460): a partner's lead over the
@@ -23,22 +24,11 @@ using dwe::session::GameSession;
 using dwe::session::testing::newGame;
 using dwe::session::testing::TestPacks;
 using dwe::session::testing::Tick;
+using namespace dwe::session::testing::world_clock;
 
 namespace {
 
-constexpr std::int64_t FramesPerMinute = 20;
-constexpr std::int64_t FramesPerHour = FramesPerMinute * 60;
 constexpr std::int64_t FramesPerDay = FramesPerHour * 24;
-
-dwe::game::partner::TrainingRequest hpCourse() {
-  return {.place = "trn", .course = "hp"};
-}
-
-void run(GameSession& session, double seconds) {
-  for (double passed = 0.0; passed < seconds; passed += Tick) {
-    session.tick(Tick);
-  }
-}
 
 // One course: held for `seconds` of the world, its award, let go.
 void course(GameSession& session, double seconds) {

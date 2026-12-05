@@ -123,6 +123,11 @@ Tile leavePile(Care& care, std::int32_t x) {
   return *placed;
 }
 
+// A new day begins: the carer counts the day that ended.
+void endDay(Care& care) {
+  care.care->routePartnerEvent(*care.session, {.kind = EventKind::NewDay, .value = 1});
+}
+
 bool told(const std::vector<CareNotice>& notices, CareNotice::Kind kind, std::string_view id = {}) {
   return std::ranges::any_of(notices, [&](const CareNotice& notice) {
     return notice.kind == kind && (id.empty() || notice.id == id);
@@ -208,12 +213,12 @@ TEST_CASE("the day's end costs the piles left on the ground") {
           ScoopResult::Scooped);
   leavePile(care, 4);
   leavePile(care, 8);
-  care.care->routePartnerEvent(*care.session, {.kind = EventKind::NewDay, .value = 1});
+  endDay(care);
   CHECK(care.care->record().score == 5);
   CHECK(care.care->record().cleanStreak == 0);
   care.poop->store().remove(Map, {.x = 4, .y = 9});
   care.poop->store().remove(Map, {.x = 8, .y = 9});
-  care.care->routePartnerEvent(*care.session, {.kind = EventKind::NewDay, .value = 1});
+  endDay(care);
   CHECK(care.care->record().score == 5);
   CHECK(care.care->record().achievements.contains("spotless_day"));
 }
@@ -277,7 +282,7 @@ TEST_CASE("off, the game is the original's: the same care gives the same game") 
       }
     }
     if (care.care != nullptr) {
-      care.care->routePartnerEvent(*care.session, {.kind = EventKind::NewDay, .value = 1});
+      endDay(care);
       CHECK(care.care->rewards().takeNotices().empty());
       CHECK(care.care->record().score == 0);
     }

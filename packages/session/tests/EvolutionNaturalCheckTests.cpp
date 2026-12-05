@@ -51,17 +51,10 @@ TEST_CASE(
 
 TEST_CASE("the natural check runs on every frame of the game clock, not only when an hour begins") {
   // partner_impl.c: tickConditions.
-  const TestPacks packs;
-  const TableFixture fixture;
-  EvolutionAdapter* adapter = nullptr;
-  auto session = sessionWithEvolution(packs, fixture, adapter);
-  changePartner(*session, [](PartnerState& state) {
-    state.species = "bota";
-    state.evolution.hours = BabyHours;
-  });
-  session->clock().setSpeed(1.0);
-  session->tick(0.1);
-  CHECK(session->partner().state().species == "koro");
+  EvolutionGame game;
+  dueBaby(*game.session);
+  playTenth(*game.session);
+  CHECK(game.session->partner().state().species == "koro");
 }
 
 TEST_CASE("a due natural evolution is not held by the hour after loading or waking") {
@@ -75,8 +68,7 @@ TEST_CASE("a due natural evolution is not held by the hour after loading or waki
     state.evolution.hours = BabyHours;
     state.life.protectedHour = hour;
   });
-  session->clock().setSpeed(1.0);
-  session->tick(0.1);
+  playTenth(*session);
   CHECK(session->partner().state().species == "koro");
   CHECK(adapter->record().takeEvolutions().size() == 1);
 }
@@ -87,14 +79,10 @@ TEST_CASE("no natural evolution while the field's palette fades between times of
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
   auto session = sessionWithEvolution(packs, fixture, adapter);
-  changePartner(*session, [](PartnerState& state) {
-    state.species = "bota";
-    state.evolution.hours = BabyHours;
-  });
+  dueBaby(*session);
   bool fading = true;
   adapter->sources().setDaytimeFade([&fading] { return fading; });
-  session->clock().setSpeed(1.0);
-  session->tick(0.1);
+  playTenth(*session);
   CHECK(session->partner().state().species == "bota");
   CHECK(adapter->record().takeEvolutions().empty());
   // Once the fade ends, the next frame's check takes the evolution.

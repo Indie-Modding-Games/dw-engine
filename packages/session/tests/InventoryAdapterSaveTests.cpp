@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <ostream>
 #include <string>
 #include <utility>
@@ -19,9 +20,20 @@
 namespace items = dwe::game::inventory::testing;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::inventory_rig::Adapters;
-using dwe::session::testing::inventory_rig::Bits;
-using dwe::session::testing::inventory_rig::sessionWithItems;
+using namespace dwe::session::testing::inventory_rig;
+
+namespace {
+
+// A new game that loaded `file`, its adapters in `adapters`.
+std::unique_ptr<dwe::session::GameSession> loadedFrom(const TestPacks& packs, Adapters& adapters,
+                                                      const dwe::game::save::SaveFile& file) {
+  auto loaded = sessionWithItems(packs, adapters);
+  const auto read = loaded->saves().loadFile(file);
+  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  return loaded;
+}
+
+} // namespace
 
 TEST_CASE("the bag goes in the save and comes back") {
   const TestPacks packs;
@@ -34,9 +46,7 @@ TEST_CASE("the bag goes in the save and comes back") {
   REQUIRE(file->sections.contains("inventory"));
 
   Adapters loading;
-  auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->saves().loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  const auto loaded = loadedFrom(packs, loading, *file);
   CHECK(loading.inventory->inventory().state() == saving.inventory->inventory().state());
 }
 
@@ -60,9 +70,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   file->sections.at("inventory").state = std::move(*state);
 
   Adapters loading;
-  auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->saves().loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  const auto loaded = loadedFrom(packs, loading, *file);
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.countOf(items::handleOf(items::Bun)) == 7);
   CHECK(bag.countOf(items::handleOf(items::Steak)) == 0);
@@ -84,9 +92,7 @@ TEST_CASE("a save that names an item no pack mounted has, from a removed mod, lo
   REQUIRE_MESSAGE(back.has_value(), errorOf(back));
   resaved->sections.at("items_set_aside").state = std::move(*back);
   Adapters reinstalled;
-  auto again = sessionWithItems(packs, reinstalled);
-  const auto reread = again->saves().loadFile(*resaved);
-  REQUIRE_MESSAGE(reread.has_value(), errorOf(reread));
+  const auto again = loadedFrom(packs, reinstalled, *resaved);
   CHECK(reinstalled.inventory->inventory().countOf(items::handleOf(items::Steak)) == 1);
   CHECK(reinstalled.inventory->itemsSetAside().empty());
 }
@@ -126,9 +132,7 @@ TEST_CASE("a save whose bag is at version 1, items by number, loads with the ite
   file->sections.at("inventory") = {.version = 1, .state = *old};
 
   Adapters loading;
-  auto loaded = sessionWithItems(packs, loading);
-  const auto read = loaded->saves().loadFile(*file);
-  REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+  const auto loaded = loadedFrom(packs, loading, *file);
   const auto& bag = loading.inventory->inventory();
   CHECK(bag.slotCount() == 20);
   CHECK(bag.money() == 1234);

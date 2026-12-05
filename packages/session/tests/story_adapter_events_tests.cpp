@@ -48,25 +48,72 @@ return { script = 1, sections = {
 } }
 )lua";
 
+// The packs of the NPC event tests: the made-up tables and the event map's scripts.
+struct EventPacks : TestPacks {
+  EventPacks()
+      : TestPacks{{"data/digimon.yaml", digimonTable},
+                  {"data/new_game_story.yaml", newGameStory},
+                  {"story/000.lua", EventMapHead},
+                  {"story/001.lua", EventScript}} {}
+};
+
+// Plays on, up to 120 ticks, while the story runs a script.
+void settle(dwe::session::GameSession& session, const StoryAdapter& story) {
+  for (int tick = 0; tick < 120 && story.scriptRunning(); ++tick) {
+    session.tick(dwe::session::testing::Tick);
+  }
+}
+
+// The player touching the NPC of `script`.
+std::vector<dwe::game::field::NpcContact> touchOf(std::int32_t script) {
+  return {{.scriptId = script, .entity = {}, .cause = dwe::game::field::NpcContactCause::Touch}};
+}
+
+// A new game with the story and its scenes, as the game builds them.
+struct DeathPlay {
+  std::unique_ptr<dwe::session::GameSession> session;
+  StoryAdapter* story = nullptr;
+  dwe::session::StoryScenes* scenes = nullptr;
+
+  // The partner scenes the session starts within `frames` frames.
+  std::vector<dwe::game::story::PartnerScene> run(int frames) {
+    std::vector<dwe::game::story::PartnerScene> started;
+    for (int frame = 0; frame < frames; ++frame) {
+      session->tick(1.0 / 60.0);
+      if (auto request = scenes->requests().takePartnerScene()) {
+        started.push_back(request->scene);
+        scenes->partnerSceneFinished();
+      }
+    }
+    return started;
+  }
+};
+
+DeathPlay storyWithScenes(const TestPacks& packs) {
+  auto adapter =
+      std::make_unique<StoryAdapter>(dwe::session::StoryAdapterDesc{.files = &packs.files()});
+  StoryAdapter* story = adapter.get();
+  auto ownedScenes =
+      std::make_unique<dwe::session::StoryScenes>(dwe::session::StoryScenesDesc{.story = story});
+  dwe::session::StoryScenes* scenes = ownedScenes.get();
+  std::vector<std::unique_ptr<SessionSystem>> systems;
+  systems.push_back(std::move(adapter));
+  systems.push_back(std::move(ownedScenes));
+  auto session = newGameWith(packs, std::move(systems));
+  REQUIRE(story->runner() != nullptr);
+  return {.session = std::move(session), .story = story, .scenes = scenes};
+}
+
 } // namespace
 
 TEST_CASE("co-op: an NPC in another player's event is left be, and this game's event names its "
           "NPC while it runs (#417)") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable},
-                        {"data/new_game_story.yaml", newGameStory},
-                        {"story/000.lua", EventMapHead},
-                        {"story/001.lua", EventScript}};
+  const EventPacks packs;
   const auto [session, story] = storySession(packs);
-  const auto settle = [&] {
-    for (int tick = 0; tick < 120 && story->scriptRunning(); ++tick) {
-      session->tick(dwe::session::testing::Tick);
-    }
-  };
   story->field().mapEntered(19);
-  settle();
+  settle(*session, *story);
   REQUIRE_FALSE(story->scriptRunning());
-  const std::vector<dwe::game::field::NpcContact> touch{
-      {.scriptId = 7, .entity = {}, .cause = dwe::game::field::NpcContactCause::Touch}};
+  const std::vector<dwe::game::field::NpcContact> touch = touchOf(7);
   const std::vector<std::int32_t> otherEvent{7};
   story->npcs().runNpcContacts(touch, otherEvent);
   CHECK_FALSE(story->scriptRunning());
@@ -75,25 +122,18 @@ TEST_CASE("co-op: an NPC in another player's event is left be, and this game's e
   story->npcs().runNpcContacts(touch);
   REQUIRE(story->scriptRunning());
   CHECK(story->npcs().eventNpc() == std::optional<std::int32_t>{7});
-  settle();
+  settle(*session, *story);
   CHECK_FALSE(story->scriptRunning());
   CHECK_FALSE(story->npcs().eventNpc().has_value());
 }
 
 TEST_CASE("an NPC's running event can be ended at once, as its own end would (#444)") {
-  const TestPacks packs{{"data/digimon.yaml", digimonTable},
-                        {"data/new_game_story.yaml", newGameStory},
-                        {"story/000.lua", EventMapHead},
-                        {"story/001.lua", EventScript}};
+  const EventPacks packs;
   const auto [session, story] = storySession(packs);
   story->field().mapEntered(19);
-  for (int tick = 0; tick < 120 && story->scriptRunning(); ++tick) {
-    session->tick(dwe::session::testing::Tick);
-  }
+  settle(*session, *story);
   REQUIRE_FALSE(story->scriptRunning());
-  const std::vector<dwe::game::field::NpcContact> touch{
-      {.scriptId = 7, .entity = {}, .cause = dwe::game::field::NpcContactCause::Touch}};
-  story->npcs().runNpcContacts(touch);
+  story->npcs().runNpcContacts(touchOf(7));
   session->tick(dwe::session::testing::Tick);
   session->tick(dwe::session::testing::Tick);
   REQUIRE(story->scriptRunning());
@@ -114,17 +154,8 @@ TEST_CASE("a dead partner's death section a map entry dropped before it ran is a
   constexpr std::int32_t MapHead = 37;
   const TestPacks packs{{"data/digimon.yaml", digimonTable},
                         {"data/new_game_story.yaml", newGameStory}};
-  auto adapter =
-      std::make_unique<StoryAdapter>(dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  StoryAdapter* story = adapter.get();
-  auto ownedScenes =
-      std::make_unique<dwe::session::StoryScenes>(dwe::session::StoryScenesDesc{.story = story});
-  dwe::session::StoryScenes* scenes = ownedScenes.get();
-  std::vector<std::unique_ptr<SessionSystem>> systems;
-  systems.push_back(std::move(adapter));
-  systems.push_back(std::move(ownedScenes));
-  const auto session = newGameWith(packs, std::move(systems));
-  REQUIRE(story->runner() != nullptr);
+  const DeathPlay play = storyWithScenes(packs);
+  const auto& [session, story, scenes] = play;
   dwe::game::partner::PartnerState dead = session->partner().state();
   dead.life.lives = 0;
   dead.life.phase = dwe::game::partner::LifePhase::DiedOtherwise;
@@ -161,40 +192,20 @@ return { script = 0, sections = {
 } }
 )lua";
 
-struct DeathPlay {
-  std::unique_ptr<dwe::session::GameSession> session;
-  StoryAdapter* story = nullptr;
-  dwe::session::StoryScenes* scenes = nullptr;
-
-  // The partner scenes the session starts within `frames` frames.
-  std::vector<dwe::game::story::PartnerScene> run(int frames) {
-    std::vector<dwe::game::story::PartnerScene> started;
-    for (int frame = 0; frame < frames; ++frame) {
-      session->tick(1.0 / 60.0);
-      if (auto request = scenes->requests().takePartnerScene()) {
-        started.push_back(request->scene);
-        scenes->partnerSceneFinished();
-      }
-    }
-    return started;
-  }
-};
-
+// The story's death scenes once they play.
 DeathPlay deathPlay(const TestPacks& packs) {
-  auto adapter =
-      std::make_unique<StoryAdapter>(dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  StoryAdapter* story = adapter.get();
-  auto ownedScenes =
-      std::make_unique<dwe::session::StoryScenes>(dwe::session::StoryScenesDesc{.story = story});
-  dwe::session::StoryScenes* scenes = ownedScenes.get();
-  std::vector<std::unique_ptr<SessionSystem>> systems;
-  systems.push_back(std::move(adapter));
-  systems.push_back(std::move(ownedScenes));
-  auto session = newGameWith(packs, std::move(systems));
-  REQUIRE(story->runner() != nullptr);
-  REQUIRE(scenes->playsDeath());
-  return {.session = std::move(session), .story = story, .scenes = scenes};
+  DeathPlay play = storyWithScenes(packs);
+  REQUIRE(play.scenes->playsDeath());
+  return play;
 }
+
+// The packs of the death tests: the made-up tables and the stand-in death section.
+struct DeathPacks : TestPacks {
+  DeathPacks()
+      : TestPacks{{"data/digimon.yaml", digimonTable},
+                  {"data/new_game_story.yaml", newGameStory},
+                  {"story/000.lua", DeathMapHead}} {}
+};
 
 constexpr int SceneFrames = 30;
 
@@ -213,9 +224,7 @@ TEST_CASE("a lost life whose scene started costs one life when the host changes 
   using dwe::game::story::PartnerScene;
   constexpr std::int32_t ClearedVariable = 255;
   constexpr std::int32_t MapHead = 37;
-  const TestPacks packs{{"data/digimon.yaml", digimonTable},
-                        {"data/new_game_story.yaml", newGameStory},
-                        {"story/000.lua", DeathMapHead}};
+  const DeathPacks packs;
   DeathPlay play = deathPlay(packs);
   dwe::game::partner::Partner& partner = play.session->partner();
   const std::int32_t lives = partner.state().life.lives;
@@ -236,9 +245,7 @@ TEST_CASE("a partner saved dead with lives left lives on after its lost life and
   // back). The death section played the lost life (murd.c: MURD_tick with lives left), the partner
   // stayed dead and no defeat took a life from it again.
   using dwe::game::story::PartnerScene;
-  const TestPacks packs{{"data/digimon.yaml", digimonTable},
-                        {"data/new_game_story.yaml", newGameStory},
-                        {"story/000.lua", DeathMapHead}};
+  const DeathPacks packs;
   DeathPlay play = deathPlay(packs);
   dwe::game::partner::Partner& partner = play.session->partner();
   dwe::game::partner::PartnerState dead = partner.state();

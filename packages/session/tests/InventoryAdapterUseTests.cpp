@@ -35,11 +35,27 @@ using dwe::session::SessionSystem;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::evolutionAdapter;
 using dwe::session::testing::newGameWith;
+using dwe::session::testing::systemsOf;
 using dwe::session::testing::TestPacks;
 using dwe::session::testing::inventory_rig::Adapters;
 using dwe::session::testing::inventory_rig::Bits;
 using dwe::session::testing::inventory_rig::FullDiscipline;
 using dwe::session::testing::inventory_rig::sessionWithItems;
+
+namespace {
+
+// A new game whose partner is down to 1 HP, with a tonic in the bag.
+std::unique_ptr<dwe::session::GameSession> woundedWithTonic(const TestPacks& packs,
+                                                            Adapters& adapters) {
+  auto session = sessionWithItems(packs, adapters);
+  PartnerState state = session->partner().state();
+  state.stats.currentHp = 1;
+  REQUIRE(session->partner().restore(state).has_value());
+  adapters.inventory->inventory().add(items::handleOf(items::Tonic), 1);
+  return session;
+}
+
+} // namespace
 
 TEST_CASE(
     "each made-up item is in the original ruleset's refusal class of the original's item it stands in for") {
@@ -91,11 +107,7 @@ TEST_CASE(
 TEST_CASE("a healing item heals the partner within its maximum and is used up") {
   const TestPacks packs;
   Adapters adapters;
-  auto session = sessionWithItems(packs, adapters);
-  PartnerState state = session->partner().state();
-  state.stats.currentHp = 1;
-  REQUIRE(session->partner().restore(state).has_value());
-  adapters.inventory->inventory().add(items::handleOf(items::Tonic), 1);
+  auto session = woundedWithTonic(packs, adapters);
   const auto used = adapters.inventory->partnerUse().use(*session, items::handleOf(items::Tonic));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   CHECK(used->outcome == UseOutcome::Used);
@@ -107,11 +119,7 @@ TEST_CASE("a healing item heals the partner within its maximum and is used up") 
 TEST_CASE("the feeding scene offers an item first and gives it once the partner ate it") {
   const TestPacks packs;
   Adapters adapters;
-  auto session = sessionWithItems(packs, adapters);
-  PartnerState state = session->partner().state();
-  state.stats.currentHp = 1;
-  REQUIRE(session->partner().restore(state).has_value());
-  adapters.inventory->inventory().add(items::handleOf(items::Tonic), 1);
+  auto session = woundedWithTonic(packs, adapters);
   const auto offered =
       adapters.inventory->partnerUse().offer(*session, items::handleOf(items::Tonic));
   REQUIRE_MESSAGE(offered.has_value(), errorOf(offered));
@@ -226,10 +234,7 @@ TEST_CASE(
                            .effects = std::move(effects),
                            .evolution = evolution.get()});
   InventoryAdapter& adapter = *inventory;
-  std::vector<std::unique_ptr<SessionSystem>> systems;
-  systems.push_back(std::move(evolution));
-  systems.push_back(std::move(inventory));
-  auto session = newGameWith(packs, std::move(systems));
+  auto session = newGameWith(packs, systemsOf(std::move(evolution), std::move(inventory)));
   const auto feedHungry = [&] {
     PartnerState state = session->partner().state();
     state.mood.discipline = FullDiscipline;

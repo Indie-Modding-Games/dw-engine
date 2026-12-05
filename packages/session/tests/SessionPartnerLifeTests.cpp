@@ -22,25 +22,37 @@ using dwe::game::partner::PartnerState;
 using dwe::game::save::AutosaveReason;
 using dwe::game::save::MemorySaveStorage;
 using dwe::session::GameSession;
-using dwe::session::testing::errorOf;
-using dwe::session::testing::newGame;
-using dwe::session::testing::SixtyGameHoursPerSecond;
-using dwe::session::testing::TestPacks;
-using dwe::session::testing::Tick;
-using dwe::session::testing::session_rig::has;
-using dwe::session::testing::session_rig::play;
-using dwe::session::testing::session_rig::savedFor;
-using dwe::session::testing::session_rig::throughText;
+using namespace dwe::session::testing;
+using namespace dwe::session::testing::session_rig;
 
 namespace {
 
-// Leaves the partner almost no life left, starving and unrelieved, so that it dies soon.
+// Leaves the partner almost no life left, starving and unrelieved, and runs the clock at sixty game
+// hours a second, so that it dies soon.
 void makePartnerDie(GameSession& session) {
   PartnerState dying = session.partner().state();
   dying.life.remainingLifetime = 1;
   dying.hunger.foodLevel = 1'000'000;
   dying.toilet.poopLevel = 1'000'000;
   REQUIRE(session.partner().restore(dying).has_value());
+  session.clock().setSpeed(SixtyGameHoursPerSecond);
+}
+
+// makePartnerDie, with the story playing the death and the rebirth.
+void makePartnerDieInStory(GameSession& session) {
+  session.care().setRebirthByStory(true);
+  makePartnerDie(session);
+}
+
+// The partner's events of up to 120 ticks, until one of `kind`.
+std::vector<PartnerEvent> eventsUntil(GameSession& session, EventKind kind) {
+  std::vector<PartnerEvent> events;
+  for (std::int32_t step = 0; step < 120 && !has(events, kind); ++step) {
+    session.tick(Tick);
+    const std::vector<PartnerEvent> tickEvents = session.care().takePartnerEvents();
+    events.insert(events.end(), tickEvents.begin(), tickEvents.end());
+  }
+  return events;
 }
 
 } // namespace
@@ -49,13 +61,7 @@ TEST_CASE("a partner that dies is reborn as a baby") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
   makePartnerDie(*session);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
-  std::vector<PartnerEvent> events;
-  for (std::int32_t step = 0; step < 120 && !has(events, EventKind::Reborn); ++step) {
-    session->tick(Tick);
-    const std::vector<PartnerEvent> tickEvents = session->care().takePartnerEvents();
-    events.insert(events.end(), tickEvents.begin(), tickEvents.end());
-  }
+  const std::vector<PartnerEvent> events = eventsUntil(*session, EventKind::Reborn);
   CHECK(has(events, EventKind::Died));
   CHECK(has(events, EventKind::Reborn));
   CHECK(session->partner().alive());
@@ -68,9 +74,7 @@ TEST_CASE("the partner's events wait for the game to take them, whatever the tic
   // any of them (a sickness, a death) reaches its notice or its scene.
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  session->care().setRebirthByStory(true);
-  makePartnerDie(*session);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
+  makePartnerDieInStory(*session);
   for (std::int32_t step = 0; step < 120 && session->partner().alive(); ++step) {
     session->tick(Tick);
   }
@@ -85,15 +89,8 @@ TEST_CASE("the partner's events wait for the game to take them, whatever the tic
 TEST_CASE("a partner whose death the story plays waits for the story's rebirth and its egg") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  session->care().setRebirthByStory(true);
-  makePartnerDie(*session);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
-  std::vector<PartnerEvent> events;
-  for (std::int32_t step = 0; step < 120 && !has(events, EventKind::Died); ++step) {
-    session->tick(Tick);
-    const std::vector<PartnerEvent> tickEvents = session->care().takePartnerEvents();
-    events.insert(events.end(), tickEvents.begin(), tickEvents.end());
-  }
+  makePartnerDieInStory(*session);
+  const std::vector<PartnerEvent> events = eventsUntil(*session, EventKind::Died);
   REQUIRE(has(events, EventKind::Died));
   session->tick(Tick);
   CHECK_FALSE(session->partner().alive());
@@ -108,9 +105,7 @@ TEST_CASE("the player counts the first partner raised and one more for each part
   const auto session = newGame(packs, nullptr);
   // main_menu.c: initializeDefaultSavegame sets raisedCount to 1.
   CHECK(session->progress().tamer().raised == 1);
-  session->care().setRebirthByStory(true);
-  makePartnerDie(*session);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
+  makePartnerDieInStory(*session);
   for (std::int32_t step = 0; step < 120 && session->partner().alive(); ++step) {
     session->tick(Tick);
     (void)session->care().takePartnerEvents();
@@ -134,7 +129,6 @@ TEST_CASE("a partner reborn after dying autosaves") {
   MemorySaveStorage storage;
   const auto session = newGame(packs, &storage);
   makePartnerDie(*session);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
   constexpr double DeathAndCoalesceSeconds = 30.0;
   CHECK(savedFor(play(*session, DeathAndCoalesceSeconds), AutosaveReason::PartnerReborn));
 }

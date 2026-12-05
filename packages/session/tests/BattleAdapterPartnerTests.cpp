@@ -52,6 +52,17 @@ sessionWithEvolutionAndBattle(const TestPacks& packs,
   return newGameWith(packs, std::move(systems));
 }
 
+// A new game's moves: only `technique` learned, equipped by its position in the species' list,
+// and the list's last finisher.
+void checkNewGameMoves(const PartnerMoves& moves, const std::string& technique,
+                       dwe::session::MoveSlot position) {
+  CHECK(moves.learned == std::vector<std::string>{technique});
+  CHECK(moves.equipped.at(0) == position);
+  CHECK_FALSE(moves.equipped.at(1).has_value());
+  CHECK_FALSE(moves.equipped.at(2).has_value());
+  CHECK(moves.equipped.at(dwe::game::battle::FinisherSlot) == FinisherPosition);
+}
+
 } // namespace
 
 TEST_CASE(
@@ -59,12 +70,7 @@ TEST_CASE(
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const PartnerMoves& moves = adapters.battle->moveBook().moves();
-  CHECK(moves.learned == std::vector<std::string>{"punch"});
-  CHECK(moves.equipped.at(0) == 0);
-  CHECK_FALSE(moves.equipped.at(1).has_value());
-  CHECK_FALSE(moves.equipped.at(2).has_value());
-  CHECK(moves.equipped.at(dwe::game::battle::FinisherSlot) == FinisherPosition);
+  checkNewGameMoves(adapters.battle->moveBook().moves(), "punch", 0);
 }
 
 TEST_CASE("a partner of a species that lists no move fights with its namesake's moves") {
@@ -76,7 +82,8 @@ TEST_CASE("a partner of a species that lists no move fights with its namesake's 
   CHECK(copy->id == "agum_copy");
   CHECK(copy->moves == adapters.battle->tables().species().rowOf("agum")->moves);
   // The table itself keeps the enemy's row as it is.
-  CHECK_FALSE(dwe::assets::listsMoves(*adapters.battle->tables().species().table()->find("agum_copy")));
+  CHECK_FALSE(
+      dwe::assets::listsMoves(*adapters.battle->tables().species().table()->find("agum_copy")));
 }
 
 TEST_CASE("a new game's partner of a species with its own position learns and equips that one") {
@@ -89,12 +96,7 @@ TEST_CASE("a new game's partner of a species with its own position learns and eq
   // The session reads changed rules on its next tick.
   session->tick(0.0);
   REQUIRE(session->startNewGame());
-  const PartnerMoves& moves = adapters.battle->moveBook().moves();
-  CHECK(moves.learned == std::vector<std::string>{"dynamite_kick"});
-  CHECK(moves.equipped.at(0) == 2);
-  CHECK_FALSE(moves.equipped.at(1).has_value());
-  CHECK_FALSE(moves.equipped.at(2).has_value());
-  CHECK(moves.equipped.at(dwe::game::battle::FinisherSlot) == FinisherPosition);
+  checkNewGameMoves(adapters.battle->moveBook().moves(), "dynamite_kick", 2);
   // Another species keeps new_game_slot.
   REQUIRE(session->rules().store().setValue("partner_moves", "new_game_species_slots", "{foe: 2}"));
   session->tick(0.0);

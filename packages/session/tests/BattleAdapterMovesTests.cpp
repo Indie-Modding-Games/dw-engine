@@ -18,9 +18,9 @@
 using dwe::assets::DigimonRow;
 using dwe::game::partner::EventKind;
 using dwe::session::PartnerMoves;
+using dwe::session::testing::madeUpRow;
 using dwe::session::testing::TestPacks;
 using dwe::session::testing::battle_rig::Adapters;
-using dwe::session::testing::battle_rig::madeUpRow;
 using dwe::session::testing::battle_rig::sessionWithBattle;
 using dwe::session::testing::battle_rig::ShotPosition;
 using dwe::session::testing::battle_rig::victory;
@@ -60,7 +60,8 @@ TEST_CASE("utils2.c unlearnMove: the partner forgets only that move and its plac
   CHECK(std::ranges::contains(known, 1));
   CHECK(std::ranges::contains(known, 22));
   CHECK(std::ranges::contains(known, 46));
-  const std::vector<std::string> forgotten = adapters.battle->moveBook().unlearnMoveNumber(*session, 1);
+  const std::vector<std::string> forgotten =
+      adapters.battle->moveBook().unlearnMoveNumber(*session, 1);
   // The original's 16-bit mask also cleared aqua_magic (22), in the word's upper half.
   CHECK(forgotten == std::vector<std::string>{"shot"});
   CHECK(dwe::session::knows(adapters.battle->moveBook().moves(), "aqua_magic"));

@@ -8,12 +8,12 @@
 
 #include <doctest/doctest.h>
 
-#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
 
+#include "AdapterRig.hpp"
 #include "adapter_fixture.hpp"
 
 // Sessions with the evolution adapter on the fixture's tables (packages/game/evolution/tests), for
@@ -49,6 +49,14 @@ inline std::unique_ptr<GameSession> sessionWithEvolution(const TestPacks& packs,
   return dwe::session::testing::newGameWith(packs, std::move(systems), storage);
 }
 
+// A session with the evolution adapter on the fixture's tables, on the test packs.
+struct EvolutionGame {
+  TestPacks packs;
+  TableFixture fixture;
+  EvolutionAdapter* adapter = nullptr;
+  std::unique_ptr<GameSession> session = sessionWithEvolution(packs, fixture, adapter);
+};
+
 // A session with the story and the evolution adapter on it, as the game builds them: the story owns
 // the raised forms and a save without the story section takes them from the evolution section.
 struct StoryEvolution {
@@ -61,7 +69,8 @@ inline StoryEvolution sessionWithStory(const TestPacks& packs, const TableFixtur
   auto story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &packs.files()});
   auto evolution = std::make_unique<EvolutionAdapter>(EvolutionAdapterDesc{
       .files = &packs.files(), .tables = fixture.build(), .story = story.get()});
-  story->record().setSavedRaised([adapter = evolution.get()] { return adapter->record().state().raised; });
+  story->record().setSavedRaised(
+      [adapter = evolution.get()] { return adapter->record().state().raised; });
   StoryEvolution made{.session = nullptr, .evolution = evolution.get(), .story = story.get()};
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(evolution));
@@ -78,18 +87,20 @@ void changePartner(GameSession& session, Change change) {
   REQUIRE(session.partner().restore(state).has_value());
 }
 
-// Plays on past the save rules' coalescing seconds and says whether an autosave for `reason` was
-// written.
-inline bool autosavedFor(GameSession& session, AutosaveReason reason) {
-  constexpr int CoalescingTicks = 3;
+using dwe::session::testing::autosavedFor;
+
+// The partner turned into the baby at its check hour.
+inline void dueBaby(GameSession& session) {
+  changePartner(session, [](PartnerState& state) {
+    state.species = "bota";
+    state.evolution.hours = BabyHours;
+  });
+}
+
+// A tenth of a second of play at a game minute per real second.
+inline void playTenth(GameSession& session) {
   session.clock().setSpeed(1.0);
-  for (int tick = 0; tick < CoalescingTicks; ++tick) {
-    session.tick(1.0);
-    if (const auto autosave = session.autosave().takeAutosaved()) {
-      return std::ranges::find(autosave->reasons, reason) != autosave->reasons.end();
-    }
-  }
-  return false;
+  session.tick(0.1);
 }
 
 } // namespace evolution_rig

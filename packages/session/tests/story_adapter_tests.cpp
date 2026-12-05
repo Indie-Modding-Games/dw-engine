@@ -21,6 +21,7 @@
 using dwe::session::FirstRaisedTrigger;
 using dwe::session::SessionSystem;
 using dwe::session::StoryAdapter;
+using dwe::session::testing::digimonYamlRow;
 using dwe::session::testing::TestPacks;
 using namespace dwe::session::testing::story;
 using dwe::session::StorySaveName;
@@ -58,7 +59,7 @@ TEST_CASE("without data/new_game_story a new game's story has only the first par
 TEST_CASE("a new game raises a first partner numbered past the raised triggers") {
   // A randomized starter can be any partner species, as one the original never raises (101).
   constexpr std::int32_t PastTriggers = 101;
-  const std::string table = "digimon:\n" + digimonRow("agum", PastTriggers);
+  const std::string table = "digimon:\n" + digimonYamlRow("agum", PastTriggers, 3);
   const TestPacks packs{{"data/digimon.yaml", table}};
   const auto [session, story] = storySession(packs);
   CHECK(story->record().raised(PastTriggers));

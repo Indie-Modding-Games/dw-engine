@@ -5,6 +5,7 @@
 #include <doctest/doctest.h>
 
 #include <cstdint>
+#include <memory>
 
 #include "SessionRig.hpp"
 #include "session_fixture.hpp"
@@ -16,6 +17,26 @@ using dwe::session::testing::SixtyGameHoursPerSecond;
 using dwe::session::testing::TestPacks;
 using dwe::session::testing::Tick;
 using dwe::session::testing::session_rig::SecondsPerGameDay;
+
+namespace {
+
+// A new game whose partner was cared for half a game day.
+std::unique_ptr<dwe::session::GameSession> caredForHalfADay(const TestPacks& packs) {
+  auto session = newGame(packs, nullptr);
+  session->clock().setSpeed(SixtyGameHoursPerSecond);
+  careFor(*session, SecondsPerGameDay / 2.0);
+  return session;
+}
+
+// The partner cared for half a game day and the partner view of it.
+struct CaredPartner {
+  TestPacks packs;
+  std::unique_ptr<dwe::session::GameSession> session = caredForHalfADay(packs);
+  dwe::session::PartnerView view = session->care().partnerView();
+  const PartnerState& state = session->partner().state();
+};
+
+} // namespace
 
 TEST_CASE("the same seed plays the same partner; a new game starts it again") {
   const TestPacks packs;
@@ -47,13 +68,8 @@ TEST_CASE("a tuned value reaches the running session") {
   CHECK(session->rules().sessionRules().tamer.levelMax == 5);
 }
 
-TEST_CASE("the partner view shows the partner's state within the care limits") {
-  const TestPacks packs;
-  const auto session = newGame(packs, nullptr);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
-  careFor(*session, SecondsPerGameDay / 2.0);
-  const dwe::session::PartnerView view = session->care().partnerView();
-  const PartnerState& state = session->partner().state();
+TEST_CASE_FIXTURE(CaredPartner,
+                  "the partner view shows the partner's state within the care limits") {
   CHECK(view.species == state.species);
   CHECK(view.alive);
   CHECK(view.meters.happiness.value == state.mood.happiness);
@@ -64,14 +80,9 @@ TEST_CASE("the partner view shows the partner's state within the care limits") {
   CHECK(view.meters.virusBar.max == session->rules().partnerRules().care.toilet.virusBarLimit);
 }
 
-TEST_CASE(
+TEST_CASE_FIXTURE(
+    CaredPartner,
     "the partner view carries the lifetime, the counters and the sleep schedule it lives by") {
-  const TestPacks packs;
-  const auto session = newGame(packs, nullptr);
-  session->clock().setSpeed(SixtyGameHoursPerSecond);
-  careFor(*session, SecondsPerGameDay / 2.0);
-  const dwe::session::PartnerView view = session->care().partnerView();
-  const PartnerState& state = session->partner().state();
   // Half a day of care moves the counters, so the view cannot be passing the defaults.
   CHECK(state.evolution.hours > 0);
   CHECK(view.lifetimeHoursLeft == state.life.remainingLifetime);

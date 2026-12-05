@@ -3,6 +3,7 @@
 #include <SessionStoryLua.hpp>
 #include <SessionStoryProps.hpp>
 #include <StoryAdapter.hpp>
+#include <StoryScenes.hpp>
 #include <StoryState.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -14,18 +15,46 @@
 #include <iterator>
 #include <memory>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
 #include "adapter_fixture.hpp"
 #include "packages/session/src/story_routines/routines.hpp"
 #include "packages/session/src/story_scenes_context.hpp"
+#include "story_adapter_fixture.hpp"
 #include "story_lua_fixture.hpp"
 #include "story_props_fixture.hpp"
 
 using dwe::session::MoodBubbleShown;
 using dwe::session::WhiteFadeStarted;
 using dwe::session::testing::takeAll;
+
+namespace {
+
+// The game pack's rules/original/story_scenes.yaml, read.
+dwe::session::StoryScenesRules gamePackSceneRules() {
+  std::ifstream in{std::filesystem::path{DWE_GAME_PACK} / "rules/original/story_scenes.yaml"};
+  REQUIRE(in);
+  const std::string text{std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
+  auto node = dwe::core::parseYaml(text);
+  REQUIRE(node);
+  auto rules = dwe::session::readStoryScenesRules(
+      {.name = "story_scenes", .owner = "original", .file = "story_scenes.yaml", .node = *node});
+  REQUIRE_MESSAGE(rules.has_value(), rules.error().message);
+  return std::move(*rules);
+}
+
+// A new game's story on the test packs and the scenes' context on it, for the routines.
+struct StoryRoutineRig {
+  dwe::session::testing::TestPacks packs;
+  dwe::session::testing::story::StorySession session =
+      dwe::session::testing::story::storySession(packs);
+  dwe::session::StoryAdapter& state = *session.story;
+  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = &state}};
+};
+
+} // namespace
 
 TEST_CASE("the Beetle Cup entry writes the cup, the partner and the entry day of routine 33") {
   // script_interp.c:1796: 0x95 on any day but 0x16, which writes 0x16.
@@ -148,14 +177,8 @@ TEST_CASE("routine 53 waits for the ending scene's sync and then ends the game")
 
 TEST_CASE("routine 54 asks for the ending's save and waits for it to close") {
   // script_interp.c:1833: gameClearSave, then scriptTickMainMenu until CURRENT_MENU is -1.
-  const dwe::session::testing::TestPacks packs;
-  auto story = std::make_unique<dwe::session::StoryAdapter>(
-      dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  dwe::session::StoryAdapter& state = *story;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(story));
-  const auto session = dwe::session::testing::newGameWith(packs, std::move(systems));
-  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = &state}};
+  StoryRoutineRig rig;
+  dwe::session::StoryScenesContext& scenes = rig.scenes;
   REQUIRE(dwe::session::registerClearSaveRoutine(scenes));
   const auto started = scenes.routines.call(54);
   REQUIRE(started);
@@ -167,34 +190,20 @@ TEST_CASE("routine 54 asks for the ending's save and waits for it to close") {
 TEST_CASE("the game pack's ending gives record 39 as the ending's species with three techniques") {
   // main_menu.c: awardMachinedramonData: species 0x73 and the animations 0x2E, 0x30 and 0x32,
   // its moves[0], [2] and [4] (utils2.c: entityGetTechFromAnim).
-  std::ifstream in{std::filesystem::path{DWE_GAME_PACK} / "rules/original/story_scenes.yaml"};
-  REQUIRE(in);
-  const std::string text{std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
-  auto node = dwe::core::parseYaml(text);
-  REQUIRE(node);
-  const auto rules = dwe::session::readStoryScenesRules(
-      {.name = "story_scenes", .owner = "original", .file = "story_scenes.yaml", .node = *node});
-  REQUIRE_MESSAGE(rules.has_value(), rules.error().message);
-  REQUIRE(rules->ending.has_value());
-  CHECK(rules->ending->slot == 39);
-  CHECK(rules->ending->species == "muge");
-  CHECK(rules->ending->techniques ==
+  const auto rules = gamePackSceneRules();
+  REQUIRE(rules.ending.has_value());
+  CHECK(rules.ending->slot == 39);
+  CHECK(rules.ending->species == "muge");
+  CHECK(rules.ending->techniques ==
         std::vector<std::string>{"megaton_punch", "thunder_justice", "all_range_beam"});
 }
 
 TEST_CASE("the game pack's shop job joins from a tally of 3072 and pays better from 1792") {
   // Script 49, section 0x52: after 20 customers (variable 123) it pays by variable 243, the high
   // byte routine 56 writes: up to 6 the lowest pay, up to 11 the better one, from 12 the join.
-  std::ifstream in{std::filesystem::path{DWE_GAME_PACK} / "rules/original/story_scenes.yaml"};
-  REQUIRE(in);
-  const std::string text{std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
-  auto node = dwe::core::parseYaml(text);
-  REQUIRE(node);
-  const auto rules = dwe::session::readStoryScenesRules(
-      {.name = "story_scenes", .owner = "original", .file = "story_scenes.yaml", .node = *node});
-  REQUIRE_MESSAGE(rules.has_value(), rules.error().message);
-  REQUIRE(rules->shopJob.has_value());
-  const dwe::session::ShopJobRules& job = *rules->shopJob;
+  const auto rules = gamePackSceneRules();
+  REQUIRE(rules.shopJob.has_value());
+  const dwe::session::ShopJobRules& job = *rules.shopJob;
   CHECK(job.map == "gcan11");
   CHECK(job.customersVariable == 123);
   CHECK(job.customers == 20);
@@ -203,14 +212,9 @@ TEST_CASE("the game pack's shop job joins from a tally of 3072 and pays better f
 }
 
 TEST_CASE("routines 45 and 46 fade to white and back over the frames variable 254 holds") {
-  const dwe::session::testing::TestPacks packs;
-  auto story = std::make_unique<dwe::session::StoryAdapter>(
-      dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  dwe::session::StoryAdapter& state = *story;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(story));
-  const auto session = dwe::session::testing::newGameWith(packs, std::move(systems));
-  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = &state}};
+  StoryRoutineRig rig;
+  dwe::session::StoryAdapter& state = rig.state;
+  dwe::session::StoryScenesContext& scenes = rig.scenes;
   scenes.rules.operandVariable = 254;
   REQUIRE(dwe::session::registerWhiteFadeRoutines(scenes));
   // ogre03's script 48: set_pstat(254, 40), call_routine(45) ... call_routine(46).
@@ -232,14 +236,9 @@ TEST_CASE("routines 45 and 46 fade to white and back over the frames variable 25
 
 TEST_CASE(
     "routine 28 puts the mood of variable 248 over the character of 247, and 5 takes it away") {
-  const dwe::session::testing::TestPacks packs;
-  auto story = std::make_unique<dwe::session::StoryAdapter>(
-      dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  dwe::session::StoryAdapter& state = *story;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(story));
-  const auto session = dwe::session::testing::newGameWith(packs, std::move(systems));
-  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = &state}};
+  StoryRoutineRig rig;
+  dwe::session::StoryAdapter& state = rig.state;
+  dwe::session::StoryScenesContext& scenes = rig.scenes;
   REQUIRE(dwe::session::registerMoodBubbleRoutine(scenes));
   // Script 199 (the canyon shop): set_pstat(247, 6), set_pstat(248, 3), call_routine(28); 248 = 5
   // before the next question takes it away.
@@ -275,14 +274,9 @@ TEST_CASE("routines 30, 31 and 56 keep the shop's tally the story's pages show a
   // script_interp.c:1787-1797: 0x1e clears SHOP_VARIABLE, 0x1f adds pstat 243 * 256 + pstat 244,
   // 0x38 writes it back into them; the canyon shop's job (script 199) adds 40 and then 3 * 256
   // + 32.
-  const dwe::session::testing::TestPacks packs;
-  auto story = std::make_unique<dwe::session::StoryAdapter>(
-      dwe::session::StoryAdapterDesc{.files = &packs.files()});
-  dwe::session::StoryAdapter& state = *story;
-  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
-  systems.push_back(std::move(story));
-  const auto session = dwe::session::testing::newGameWith(packs, std::move(systems));
-  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{.story = &state}};
+  StoryRoutineRig rig;
+  dwe::session::StoryAdapter& state = rig.state;
+  dwe::session::StoryScenesContext& scenes = rig.scenes;
   scenes.rules.tallyHighVariable = 243;
   scenes.rules.tallyLowVariable = 244;
   REQUIRE(dwe::session::registerShopTallyRoutines(scenes));

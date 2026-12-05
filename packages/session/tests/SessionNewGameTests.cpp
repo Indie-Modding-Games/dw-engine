@@ -15,6 +15,7 @@
 #include <ostream>
 #include <vector>
 
+#include "ExtractedPacks.hpp"
 #include "session_fixture.hpp"
 
 using dwe::game::partner::PartnerState;
@@ -69,16 +70,9 @@ others: {offense: 1, defense: 2, speed: 3, brains: 4, max_hp: 50, max_mp: 60, hp
   CHECK(partner.stats.currentMp == 130);
 
   const TestPacks broken{{{"data/new_game_stats.yaml", "script: 193\n"}}};
-  CHECK_FALSE(GameSession::create({.files = &broken.files(),
-                                   .rulesetId = "original",
-                                   .rules = std::nullopt,
-                                   .species = dwe::session::testing::madeUpTable(),
-                                   .seed = 7,
-                                   .storage = nullptr,
-                                   .gameVersion = "test",
-                                   .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                   .systems = {}})
-                  .has_value());
+  dwe::session::SessionDesc brokenDesc = dwe::session::testing::testSessionDesc(broken.files());
+  brokenDesc.species = dwe::session::testing::madeUpTable();
+  CHECK_FALSE(GameSession::create(std::move(brokenDesc)).has_value());
 }
 
 // Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
@@ -89,42 +83,18 @@ TEST_CASE(
     MESSAGE("DWE_CONTENT is not set: skipping the new game's stats on extracted content");
     return;
   }
-  const std::filesystem::path& folder = *mountedFolder;
   const dwe::assets::DiskFileSystem disk;
-  std::vector<dwe::assets::PackLocation> locations{
-      dwe::assets::PackLocation{.fileSystem = &disk,
-                                .root = folder / "base",
-                                .fillsGaps = false,
-                                .origin = dwe::assets::PackOrigin::Engine},
-      dwe::assets::PackLocation{.fileSystem = &disk,
-                                .root = DWE_GAME_PACK,
-                                .fillsGaps = false,
-                                .origin = dwe::assets::PackOrigin::Engine}};
-  // The disc species' tables, as the game makes them from their folders.
-  const auto species = dwe::assets::addCatalogPack(locations);
-  REQUIRE_MESSAGE(species.has_value(), errorOf(species));
-  auto files = dwe::assets::VirtualFileSystem::mount(locations);
-  REQUIRE_MESSAGE(files.has_value(), errorOf(files));
-  const auto table = dwe::assets::loadNewGameStats(*files);
+  const auto files = dwe::session::testing::mountExtracted(disk, *mountedFolder);
+  const auto table = dwe::assets::loadNewGameStats(files);
   REQUIRE_MESSAGE(table.has_value(), errorOf(table));
   if (!table->has_value()) {
     MESSAGE(
         "the extracted base pack has no data/new_game_stats (extracted before dwx wrote it): skipping");
     return;
   }
-  auto session = GameSession::create({.files = &*files,
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .species = nullptr,
-                                      .seed = 7,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = {}});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  const auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  const PartnerState& partner = (*session)->partner().state();
+  const auto session =
+      dwe::session::testing::startedSession(dwe::session::testing::testSessionDesc(files));
+  const PartnerState& partner = session->partner().state();
   // The script asks about the partner a new game starts with (main.c: main, initializePartner(3)).
   REQUIRE((*table)->partners.size() == 1);
   CHECK((*table)->partners.front().digimon == partner.species);

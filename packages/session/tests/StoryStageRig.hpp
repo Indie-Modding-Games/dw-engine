@@ -104,20 +104,11 @@ private:
   void startGame(const dwe::assets::VirtualFileSystem& files,
                  std::shared_ptr<const dwe::game::partner::SpeciesTable> species,
                  std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems) {
-    auto session = dwe::session::GameSession::create(
-        {.files = &files,
-         .rulesetId = "original",
-         .rules = std::nullopt,
-         .species = std::move(species),
-         .seed = 7,
-         .storage = &storage_,
-         .gameVersion = "test",
-         .wallClock = [] { return dwe::session::testing::SaveDate; },
-         .systems = std::move(systems)});
-    REQUIRE_MESSAGE(session.has_value(), dwe::session::testing::errorOf(session));
-    session_ = std::move(*session);
-    auto started = session_->startNewGame();
-    REQUIRE_MESSAGE(started.has_value(), dwe::session::testing::errorOf(started));
+    dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(files);
+    desc.species = std::move(species);
+    desc.storage = &storage_;
+    desc.systems = std::move(systems);
+    session_ = dwe::session::testing::startedSession(std::move(desc));
     REQUIRE(story_->runner() != nullptr);
   }
 

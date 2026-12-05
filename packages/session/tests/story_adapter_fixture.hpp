@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "DigimonRows.hpp"
 #include "adapter_fixture.hpp"
 #include "session_fixture.hpp"
 
@@ -23,26 +24,9 @@ constexpr std::int32_t FirstPartnerNumber = 3;
 constexpr std::int32_t OtherPartnerNumber = 17;
 constexpr std::int32_t NewGameTrigger = 9;
 
-inline std::string digimonRow(std::string_view id, std::int32_t index) {
-  return std::format(R"(- id: "{}"
-  index: {}
-  name: "{}"
-  file_name: null
-  bone_count: 1
-  radius: 100
-  height: 200
-  type: 1
-  level: 3
-  special: [0, null, null]
-  drop_item: null
-  drop_chance: 0
-  moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-)",
-                     id, index, id);
-}
-
-inline const std::string digimonTable =
-    "digimon:\n" + digimonRow("agum", FirstPartnerNumber) + digimonRow("other", OtherPartnerNumber);
+inline const std::string digimonTable = "digimon:\n" +
+                                        digimonYamlRow("agum", FirstPartnerNumber, 3) +
+                                        digimonYamlRow("other", OtherPartnerNumber, 3);
 
 // The new game sets trigger 9; its opening, which field/warps' start (twna01 exit 1) skips, sets
 // 54, 55 and 75; game code may raise either starting partner.

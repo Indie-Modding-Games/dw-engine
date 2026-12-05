@@ -262,6 +262,21 @@ std::set<std::uint16_t> sectionsOf(const ScriptListing& listing) {
   return sections;
 }
 
+// The extracted story played with the stubs: its listings, its packs and a count of the runs past
+// the guard of the return stack.
+struct DiscStory {
+  explicit DiscStory(const std::filesystem::path& content)
+      : listings{readListings(content / "base")}, mounted{mountContent(content)},
+        play{*mounted->files}, stubs{play},
+        tooDeep{dwe::session::testing::countLogLinesWith("past the guard of")} {}
+
+  std::map<std::uint16_t, ScriptListing> listings;
+  std::unique_ptr<Mounted> mounted;
+  StoryPlay play;
+  Stubs stubs;
+  std::shared_ptr<const std::size_t> tooDeep;
+};
+
 // What the runs of every section add up to.
 struct Tally {
   std::size_t runs = 0;
@@ -312,14 +327,10 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
     return;
   }
-  const auto listings = readListings(*content / "base");
-  const auto mounted = mountContent(*content);
-  StoryPlay play{*mounted->files};
-  Stubs stubs{play};
-  const auto tooDeep = dwe::session::testing::countLogLinesWith("past the guard of");
+  DiscStory disc{*content};
 
   Tally tally;
-  for (const auto& [id, listing] : listings) {
+  for (const auto& [id, listing] : disc.listings) {
     for (const std::uint16_t section : sectionsOf(listing)) {
       for (std::uint32_t seed = 1; seed <= Seeds; ++seed) {
         const SectionRef ref{.script = id, .section = section};
@@ -327,10 +338,12 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
         CAPTURE(section);
         CAPTURE(seed);
         const World world = story_lua::randomWorld(seed);
-        Reference reference{listings, world, seed, story_lua::EventLimit, mounted->species};
+        Reference reference{disc.listings, world, seed, story_lua::EventLimit,
+                            disc.mounted->species};
         const ReferenceRun expected = reference.run(ref);
-        const Played played = playIn(play, stubs, ref, world, seed, story_lua::EventLimit);
-        tally.add(played, expected, stubs, ref);
+        const Played played =
+            playIn(disc.play, disc.stubs, ref, world, seed, story_lua::EventLimit);
+        tally.add(played, expected, disc.stubs, ref);
       }
     }
   }
@@ -346,7 +359,7 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
   CHECK(tally.publishedOnly > 0);
   CHECK(tally.deepestStack <= OriginalStackFrames);
   CHECK(tally.deepestLink <= OriginalStackFrames);
-  CHECK(*tooDeep == 0);
+  CHECK(*disc.tooDeep == 0);
 }
 
 TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as tail jumps") {
@@ -355,11 +368,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
     return;
   }
-  const auto listings = readListings(*content / "base");
-  const auto mounted = mountContent(*content);
-  StoryPlay play{*mounted->files};
-  Stubs stubs{play};
-  const auto tooDeep = dwe::session::testing::countLogLinesWith("past the guard of");
+  DiscStory disc{*content};
   std::size_t mostRounds = 0;
   std::size_t mostJumps = 0;
   std::size_t peakSections = 0;
@@ -367,9 +376,9 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
     CAPTURE(seed);
     World world = story_lua::randomWorld(seed);
     world.vars.at(LoopCounter) = 0;
-    Reference reference{listings, world, seed, LoopEventLimit, mounted->species};
+    Reference reference{disc.listings, world, seed, LoopEventLimit, disc.mounted->species};
     const ReferenceRun expected = reference.run(LoopStart);
-    const Played played = playIn(play, stubs, LoopStart, world, seed, LoopEventLimit);
+    const Played played = playIn(disc.play, disc.stubs, LoopStart, world, seed, LoopEventLimit);
     CHECK(played.status != "cut");
     CHECK_MESSAGE(sameEffects(played, expected.outcome, LoopEventLimit), "lua ", played.status, " ",
                   played.failure, ", reference ", expected.outcome.status);
@@ -387,7 +396,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
           ", most sections open at once ", peakSections);
   CHECK(mostRounds == LoopRounds);
   CHECK(mostJumps >= 2 * LoopRounds);
-  CHECK(*tooDeep == 0);
+  CHECK(*disc.tooDeep == 0);
 }
 
 // The op names are checked against the emitter's in story_lua_tests.cpp; the values and the reads

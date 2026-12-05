@@ -23,9 +23,7 @@ using dwe::session::GameSession;
 using dwe::session::testing::autosavedFor;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::inventory_rig::Adapters;
-using dwe::session::testing::inventory_rig::Bits;
-using dwe::session::testing::inventory_rig::sessionWithItems;
+using namespace dwe::session::testing::inventory_rig;
 
 namespace {
 

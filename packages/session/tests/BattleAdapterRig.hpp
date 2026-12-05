@@ -1,7 +1,6 @@
 #pragma once
 
 #include <BattleAdapter.hpp>
-#include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
@@ -20,6 +19,7 @@
 #include <vector>
 
 #include "AdapterRig.hpp"
+#include "DigimonRows.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
@@ -31,24 +31,6 @@ inline constexpr std::int32_t FinisherPosition = 6;
 inline constexpr std::int32_t ShotPosition = 1;
 inline constexpr std::int32_t Bits = 120;
 inline constexpr std::int32_t FullHp = 900;
-
-inline assets::DigimonRow madeUpRow(std::string id, std::int32_t index,
-                                    std::vector<std::string> moves) {
-  assets::DigimonRow row;
-  row.id = std::move(id);
-  row.index = index;
-  row.name = row.id;
-  row.radius = 100;
-  row.type = 2;
-  row.level = 3;
-  row.special = {1, std::nullopt, std::nullopt};
-  for (std::size_t slot = 0; slot < moves.size(); ++slot) {
-    if (!moves[slot].empty()) {
-      row.moves.at(slot) = moves[slot];
-    }
-  }
-  return row;
-}
 
 // The fixture forms' new game partner with made-up moves, and a foe.
 inline assets::DigimonTable madeUpDigimon() {

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <optional>
 #include <ostream>
+#include <utility>
 #include <vector>
 
 #include "SessionRig.hpp"
@@ -14,10 +15,13 @@
 
 using dwe::game::save::SaveFile;
 using dwe::session::GameSession;
+using dwe::session::SessionDesc;
 using dwe::session::summaryFromSections;
-using dwe::session::testing::errorOf;
+using dwe::session::testing::madeUpTable;
 using dwe::session::testing::newGame;
+using dwe::session::testing::startedSession;
 using dwe::session::testing::TestPacks;
+using dwe::session::testing::testSessionDesc;
 using dwe::session::testing::session_rig::throughText;
 
 TEST_CASE("a finished game saves where it continues and loads finished until a story save") {
@@ -127,19 +131,11 @@ TEST_CASE(
     "a game saves the mode it plays; a save from before the modes or the variants plays Folder "
     "Mode") {
   const TestPacks packs;
-  auto created = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .modeId = "arena",
-                                      .species = dwe::session::testing::madeUpTable(),
-                                      .seed = 7,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = {}});
-  REQUIRE_MESSAGE(created.has_value(), errorOf(created));
-  GameSession& session = **created;
-  REQUIRE(session.startNewGame());
+  SessionDesc desc = testSessionDesc(packs.files());
+  desc.modeId = "arena";
+  desc.species = madeUpTable();
+  const auto created = startedSession(std::move(desc));
+  GameSession& session = *created;
   CHECK(session.rules().mode() == "arena");
   CHECK(session.saves().saveFile().value().header.summary.mode == "arena");
 
@@ -162,20 +158,12 @@ TEST_CASE(
 
 TEST_CASE("a game saves its battle system with the mode; a save without one plays Classic") {
   const TestPacks packs;
-  auto created = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .modeId = "folder",
-                                      .battle = "folder",
-                                      .species = dwe::session::testing::madeUpTable(),
-                                      .seed = 7,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = {}});
-  REQUIRE_MESSAGE(created.has_value(), errorOf(created));
-  GameSession& session = **created;
-  REQUIRE(session.startNewGame());
+  SessionDesc desc = testSessionDesc(packs.files());
+  desc.modeId = "folder";
+  desc.battle = "folder";
+  desc.species = madeUpTable();
+  const auto created = startedSession(std::move(desc));
+  GameSession& session = *created;
   CHECK(session.rules().battleSystem() == "folder");
 
   SaveFile file = throughText(session.saves().saveFile().value());

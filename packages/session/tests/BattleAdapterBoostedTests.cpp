@@ -11,6 +11,7 @@
 #include <string_view>
 
 #include "BattleAdapterRig.hpp"
+#include "BoostedMovesRig.hpp"
 
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
@@ -94,13 +95,9 @@ TEST_CASE("the game pack's boosted techniques: power +25% and MP cost -25%") {
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const dwe::ruleset::Section* section =
-      session->rules().store().current().section(dwe::game::battle::BoostedMovesSection);
-  REQUIRE(section != nullptr);
-  const auto rules = dwe::game::battle::readBoostedMoveRules(*section);
-  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
-  CHECK(rules->powerPercent == 125);
-  CHECK(rules->mpCostPercent == 75);
-  CHECK(rules->species.size() >= 100);
-  CHECK(rules->species.at("agum") == "spit_fire");
+  const auto rules = dwe::session::testing::boostedMoveRules(*session);
+  CHECK(rules.powerPercent == 125);
+  CHECK(rules.mpCostPercent == 75);
+  CHECK(rules.species.size() >= 100);
+  CHECK(rules.species.at("agum") == "spit_fire");
 }

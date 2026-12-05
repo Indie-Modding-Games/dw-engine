@@ -23,12 +23,19 @@ using dwe::game::partner::Stat;
 using dwe::session::BattleRequest;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::TestPacks;
-using dwe::session::testing::battle_rig::Adapters;
-using dwe::session::testing::battle_rig::Bits;
-using dwe::session::testing::battle_rig::duelWithFoe;
-using dwe::session::testing::battle_rig::FinisherPosition;
-using dwe::session::testing::battle_rig::sessionWithBattle;
-using dwe::session::testing::battle_rig::victory;
+using namespace dwe::session::testing::battle_rig;
+
+namespace {
+
+// The battle the adapter starts on `request`.
+dwe::game::battle::Battle started(Adapters& adapters, dwe::session::GameSession& session,
+                                  BattleRequest request) {
+  auto battle = adapters.battle->start(session, std::move(request));
+  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
+  return std::move(*battle);
+}
+
+} // namespace
 
 TEST_CASE(
     "std_main.c STD_deinitializeCombat: a won match plays song 3, a lost one 4, a draw none") {
@@ -63,10 +70,9 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
 
   BattleRequest request = duelWithFoe();
   request.visitor = visitor;
-  auto battle = adapters.battle->start(*session, std::move(request));
-  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
-  CHECK(battle->state().partner().combatant.hp == 1500);
-  CHECK(battle->state().partner().combatant.stats.offense == 333);
+  auto battle = started(adapters, *session, std::move(request));
+  CHECK(battle.state().partner().combatant.hp == 1500);
+  CHECK(battle.state().partner().combatant.stats.offense == 333);
 
   // Its result: the bits are this world's, the partner here gets nothing of it.
   const PartnerState before = session->partner().state();
@@ -96,9 +102,8 @@ TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this ses
                             .partner = {.x = 300, .z = -600},
                             .tamer = {.x = 300, .z = -800},
                             .owner = 0});
-  auto battle = adapters.battle->start(*session, std::move(request));
-  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
-  const dwe::game::battle::BattleState& state = battle->state();
+  auto battle = started(adapters, *session, std::move(request));
+  const dwe::game::battle::BattleState& state = battle.state();
   REQUIRE(state.allies.size() == 1);
   const dwe::game::battle::Fighter& ally = state.fighters.at(state.allies.front().id);
   CHECK(ally.combatant.species == "agum");
@@ -106,7 +111,7 @@ TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this ses
   CHECK(ally.position.x == 300);
   CHECK(state.partner().combatant.hp == 900);
   // Throws from the ally's player land on it.
-  CHECK(battle->bagAvailableFor(state.allies.front().id));
+  CHECK(battle.bagAvailableFor(state.allies.front().id));
 }
 
 TEST_CASE("a friendly duel: the other player's partner is the commanded rival, nothing at stake") {
@@ -125,19 +130,18 @@ TEST_CASE("a friendly duel: the other player's partner is the commanded rival, n
   request.timeLimit = 90;
   request.duel =
       dwe::session::BattleDuel{.rival = rival, .position = {.x = 0, .z = 500}, .owner = 2};
-  auto battle = adapters.battle->start(*session, std::move(request));
-  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
-  const dwe::game::battle::BattleState& state = battle->state();
+  auto battle = started(adapters, *session, std::move(request));
+  const dwe::game::battle::BattleState& state = battle.state();
   REQUIRE(state.fighters.size() == 2);
   CHECK(state.versus());
   CHECK(state.fighters.at(RivalId).combatant.hp == 700);
   CHECK(state.fighters.at(RivalId).position.z == 500);
   CHECK(state.rival->discipline == 33);
-  CHECK(std::ranges::contains(battle->menuOf(RivalId), Command::Flee));
+  CHECK(std::ranges::contains(battle.menuOf(RivalId), Command::Flee));
 
   const PartnerState before = session->partner().state();
-  REQUIRE(battle->command(Command::Flee, RivalId));
-  REQUIRE(battle->finished());
-  CHECK(battle->result()->outcome == Outcome::Victory);
+  REQUIRE(battle.command(Command::Flee, RivalId));
+  REQUIRE(battle.finished());
+  CHECK(battle.result()->outcome == Outcome::Victory);
   CHECK(session->partner().state() == before);
 }

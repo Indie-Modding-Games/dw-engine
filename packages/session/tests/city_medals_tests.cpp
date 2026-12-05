@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "DigimonRows.hpp"
 #include "adapter_fixture.hpp"
 #include "session_fixture.hpp"
 
@@ -26,33 +27,17 @@ using dwe::session::MedalsAdapter;
 using dwe::session::SessionSystem;
 using dwe::session::StoryAdapter;
 using dwe::session::TamerLevelChange;
+using dwe::session::testing::digimonYamlRow;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::newGameWith;
 using dwe::session::testing::TestPacks;
 
 namespace {
 
-std::string digimonRow(std::string_view id, std::int32_t index, std::int32_t level) {
-  return std::format(R"(  - id: {}
-    index: {}
-    name: {}
-    file_name: X
-    bone_count: 1
-    radius: 100
-    height: 200
-    type: 1
-    level: {}
-    special: [0, null, null]
-    drop_item: null
-    drop_chance: 0
-    moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-)",
-                     id, index, id, level);
-}
-
 // The first partner (3, a rookie), a champion (5) and Numemon's number (11), a champion too.
-const std::string digimonTable =
-    "digimon:\n" + digimonRow("agum", 3, 3) + digimonRow("champ", 5, 4) + digimonRow("nume", 11, 4);
+const std::string digimonTable = "digimon:\n" + digimonYamlRow("agum", 3, 3, "X") +
+                                 digimonYamlRow("champ", 5, 4, "X") +
+                                 digimonYamlRow("nume", 11, 4, "X");
 
 struct ProgressSession {
   std::unique_ptr<dwe::session::GameSession> session;

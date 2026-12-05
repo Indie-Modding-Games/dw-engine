@@ -52,6 +52,7 @@ played and saved.
 - `MeritShop.hpp`: the merit exchange the story opens.
 - `ModScripts.hpp`: the mods' scripts on the game's script VM (the story's).
 - `MusicPlayer.hpp`: the original's music on the game's audio, its fonts loaded as songs first play.
+- `PackYaml.hpp`: reads and parses one YAML asset of the mounted packs.
 - `PartnerItemUse.hpp`: giving the partner an item of the bag in the field.
 - `PartnerMoves.hpp`: the partner's moves, as the original keeps them: the learned ones by move id.
 - `PartnerView.hpp`: what the partner UI and the tuning panel show of the partner.
@@ -104,6 +105,7 @@ played and saved.
 - `SessionVersusMatch.hpp`: the glue between an online versus series and the battles it plays.
 - `SessionVersusSeries.hpp`: one machine's side of an online versus series.
 - `SessionWorldClock.hpp`: who keeps this game's clock and how it advances each tick.
+- `SessionYamlFields.hpp`: the field readers the session's sections share: bounded numbers, shop sounds and item counts.
 - `ShopCounter.hpp`: the shop the story opens.
 - `ShopJobAdapter.hpp`: the canyon shop's job, improved.
 - `SoundEffects.hpp`: the loaded effect banks and the sounds played from them.
@@ -116,6 +118,7 @@ played and saved.
 - `StoryFieldLink.hpp`: where the story meets the field.
 - `StoryGameOrders.hpp`: the story orders that change the game besides the story's own state.
 - `StoryLock.hpp`: the story lock: which part of the game is open, stage by stage.
+- `StoryLuaCalls.hpp`: the helpers of the story's Lua orders: integer operands and the answer to the script.
 - `StoryModules.hpp`: the story's Lua modules (story/NNN), their patches and a section a tool sent.
 - `StoryNewGame.hpp`: how a new game's story starts.
 - `StoryNpcContacts.hpp`: the field's NPCs as the story sees them.

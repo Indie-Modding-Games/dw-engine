@@ -30,6 +30,7 @@
 
 #include "content_mount.hpp"
 #include "options.hpp"
+#include "session_fixture.hpp"
 
 namespace dwe::app {
 namespace {
@@ -165,20 +166,16 @@ std::string describe(const std::vector<Fate>& fates) {
 std::unique_ptr<session::GameSession> newGame(const assets::VirtualFileSystem& files,
                                               std::optional<ruleset::Ruleset> rules) {
   session::GameSystems systems = session::createGameSystems(files);
-  auto session = session::GameSession::create({.files = &files,
-                                               .rulesetId = std::string{ruleset::OriginalRuleset},
-                                               .rules = std::move(rules),
-                                               .species = nullptr,
-                                               .seed = 3,
-                                               .storage = nullptr,
-                                               .gameVersion = "chaos",
-                                               .wallClock = {},
-                                               .sound = nullptr,
-                                               .systems = std::move(systems.systems)});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  return std::move(*session);
+  return session::testing::startedSession({.files = &files,
+                                           .rulesetId = std::string{ruleset::OriginalRuleset},
+                                           .rules = std::move(rules),
+                                           .species = nullptr,
+                                           .seed = 3,
+                                           .storage = nullptr,
+                                           .gameVersion = "chaos",
+                                           .wallClock = {},
+                                           .sound = nullptr,
+                                           .systems = std::move(systems.systems)});
 }
 
 std::unique_ptr<content::GameContent> mounted(const ChaosWorld& world,
