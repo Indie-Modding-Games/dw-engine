@@ -207,20 +207,8 @@ TEST_CASE("with the original's rolls a hit draws its spark after the damage roll
     bench.random = dwe::ruleset::Random::original(0x3E8E8486U);
     bench.fighter(1).combatant.level = blocking ? 4 : 1;
     bench.fighter(1).blocking = blocking;
-    bench.fighter(1).incoming.push_back({.attacker = PartnerId,
-                                         .defender = 1,
-                                         .move = Bench::move("punch"),
-                                         .origin = bench.fighter(PartnerId).position,
-                                         .framesLeft = 0,
-                                         .age = std::nullopt,
-                                         .clip = std::nullopt,
-                                         .hitPoint = std::nullopt,
-                                         .touch = std::nullopt,
-                                         .facingTarget = {},
-                                         .aim = std::nullopt,
-                                         .laterContacts = {},
-                                         .contacted = false,
-                                         .committed = std::nullopt});
+    bench.fighter(1).incoming.push_back(
+        releasedAttack(PartnerId, 1, Bench::move("punch"), bench.fighter(PartnerId).position));
     BattleContext context = sparks ? bench.originalContext() : bench.context();
     tickAttackHits(context);
     return std::pair{bench.random, bench.fighter(1).pendingDamage};

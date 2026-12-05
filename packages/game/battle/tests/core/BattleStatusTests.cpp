@@ -31,6 +31,28 @@
 
 using namespace battle_test;
 
+namespace {
+
+// A duel whose enemy was just hit by a squash.
+Bench squashedEnemy() {
+  Bench bench{duel(evenStats(1000, 100), evenStats(500, 100))};
+  BattleContext context = bench.context();
+  applyMoveStatus(context, 1, Bench::move("squash"));
+  return bench;
+}
+
+// The partner's finisher, its gauge full, commanded until its aura starts.
+void startFinisher(Battle& battle) {
+  REQUIRE(battle.command(Command::Finisher));
+  bool started = false;
+  for (int frame = 0; frame < 400 && !started; ++frame) {
+    started = hasEvent(battle.step(), EventKind::FinisherStarted);
+  }
+  REQUIRE(started);
+}
+
+} // namespace
+
 TEST_CASE("poison takes 1 to 3 percent of the maximum HP every 100 frames") {
   Bench bench{duel(evenStats(1000, 100), evenStats(500, 100))};
   BattleContext context = bench.context();
@@ -94,9 +116,8 @@ TEST_CASE("stun and confusion last their rolled frames, and a protected fighter 
 }
 
 TEST_CASE("flattening squashes, flattens for 224 to 304 frames and squashes back") {
-  Bench bench{duel(evenStats(1000, 100), evenStats(500, 100))};
+  Bench bench = squashedEnemy();
   BattleContext context = bench.context();
-  applyMoveStatus(context, 1, Bench::move("squash"));
   Fighter& enemy = bench.fighter(1);
   CHECK(enemy.status.flatFrames == -1);
   enemy.status.flatFrames = 65;
@@ -130,9 +151,8 @@ TEST_CASE("the flattening's squash scales the body and swaps it for the paper sp
   CHECK(flattenScale(3)->across == doctest::Approx(0.25F));
   CHECK(flattenScale(0)->up == doctest::Approx(1.0F));
 
-  Bench bench{duel(evenStats(1000, 100), evenStats(500, 100))};
+  Bench bench = squashedEnemy();
   BattleContext context = bench.context();
-  applyMoveStatus(context, 1, Bench::move("squash"));
   Fighter& enemy = bench.fighter(1);
   enemy.status.flatFrames = 65;
   bool sawSprite = false;
@@ -220,20 +240,9 @@ TEST_CASE("a support move shows each stat it raises, by the raise before the cap
 }
 
 TEST_CASE("the finisher gauge fills, the command starts the aura and presses charge it") {
-  BattleSetup setup =
-      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "big_finish"});
-  Battle battle = startBattle(setup, 11);
-  while (battle.state().partner().finisherProgress < battle.state().partner().finisherGoal &&
-         battle.state().frame < 5000) {
-    battle.step();
-  }
+  Battle battle = finisherDuel();
   REQUIRE(battle.state().partner().finisherProgress == battle.state().partner().finisherGoal);
-  REQUIRE(battle.command(Command::Finisher));
-  bool started = false;
-  for (int frame = 0; frame < 400 && !started; ++frame) {
-    started = hasEvent(battle.step(), EventKind::FinisherStarted);
-  }
-  REQUIRE(started);
+  startFinisher(battle);
   CHECK(battle.state().frozenByFinisher());
   for (int press = 0; press < 10; ++press) {
     battle.pressFinisherCharge();
@@ -243,19 +252,8 @@ TEST_CASE("the finisher gauge fills, the command starts the aura and presses cha
 }
 
 TEST_CASE("the finisher's charge gauge goes with its aura, before the move starts") {
-  BattleSetup setup =
-      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "big_finish"});
-  Battle battle = startBattle(setup, 11);
-  while (battle.state().partner().finisherProgress < battle.state().partner().finisherGoal &&
-         battle.state().frame < 5000) {
-    battle.step();
-  }
-  REQUIRE(battle.command(Command::Finisher));
-  bool started = false;
-  for (int frame = 0; frame < 400 && !started; ++frame) {
-    started = hasEvent(battle.step(), EventKind::FinisherStarted);
-  }
-  REQUIRE(started);
+  Battle battle = finisherDuel();
+  startFinisher(battle);
   // command_menu.c: BTL_initializeFinisherChargeup: 0x50 frames of presses, the frame the aura
   // starts among them; the original removes the gauge (measured: vblank 27785 to 28023) just
   // before BTL_setupMoveExecution (28028).

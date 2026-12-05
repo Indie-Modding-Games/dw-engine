@@ -31,6 +31,21 @@
 
 using namespace battle_test;
 
+namespace {
+
+BoostedMoveRules boostRules() {
+  return {.powerPercent = 125, .mpCostPercent = 75, .species = {}};
+}
+
+// A duel over `moves` whose partner's punch is `variant`.
+dwe::core::Result<Battle> withPunchAs(const MoveCatalog& moves, MoveRef variant) {
+  BattleSetup setup = duel(evenStats(500, 100), evenStats(500, 100));
+  setup.partner.moveVariants.emplace("punch", variant);
+  return Battle::start(std::move(setup), originalRules(), moves, originalStrategies(), 1);
+}
+
+} // namespace
+
 TEST_CASE("a battle needs one to three enemies and valid slots") {
   BattleSetup none = duel(evenStats(100, 100), evenStats(100, 100));
   none.enemies.clear();
@@ -72,21 +87,11 @@ TEST_CASE("a partner's move variant replaces the table's move for it alone") {
   CHECK(moves.at(punch).power == 30);
   CHECK(refOf(moves, "punch") == punch);
 
-  BattleSetup setup = duel(evenStats(500, 100), evenStats(500, 100));
-  setup.partner.moveVariants.emplace("punch", variant);
-  auto battle = Battle::start(std::move(setup), originalRules(), moves, originalStrategies(), 1);
+  auto battle = withPunchAs(moves, variant);
   REQUIRE_MESSAGE(battle, errorOf(battle));
   CHECK(battle->state().partner().moves.at(0) == variant);
   CHECK(battle->state().fighters.at(1).moves.at(0) == punch);
 }
-
-namespace {
-
-BoostedMoveRules boostRules() {
-  return {.powerPercent = 125, .mpCostPercent = 75, .species = {}};
-}
-
-} // namespace
 
 TEST_CASE("a boosted technique: power rounded down, MP cost rounded up and never free") {
   const BoostedMoveRules rules = boostRules();
@@ -134,9 +139,7 @@ TEST_CASE("a boosted technique hits harder and costs less for the partner alone"
     CHECK(std::abs((more * 30 / 37) - base) <= 1);
   }
 
-  BattleSetup setup = duel(evenStats(500, 100), evenStats(500, 100));
-  setup.partner.moveVariants.emplace("punch", boosted);
-  auto battle = Battle::start(std::move(setup), originalRules(), moves, originalStrategies(), 1);
+  auto battle = withPunchAs(moves, boosted);
   REQUIRE_MESSAGE(battle, errorOf(battle));
   CHECK(battle->state().partner().moves.at(0) == boosted);
   CHECK(battle->state().fighters.at(1).moves.at(0) == punch);

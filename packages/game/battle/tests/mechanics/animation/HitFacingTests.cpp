@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../TopDownGround.hpp"
 #include "MotionKit.hpp"
 
 using namespace motion_test;
@@ -43,6 +44,14 @@ std::optional<bool> turnsToward(Battle& battle, PointOf point) {
     }
   }
   return std::nullopt;
+}
+
+// The partner's first move steps it 25 units sideways a frame for 40 frames.
+void slidePartnerSideways(Battle& battle) {
+  FighterClips clips = madeUpClips();
+  clips.at(FirstMove) = {.steps = std::vector<RootStep>(40, {.side = 25, .forward = 0}),
+                         .repeatFrom = std::nullopt};
+  battle.setClips(PartnerId, clips);
 }
 
 } // namespace
@@ -78,10 +87,7 @@ TEST_CASE("an effect that faces its target turns its attacker to it on those fra
   const auto facingEnemy = [](std::int32_t facingFrames) {
     FacingFlights flights{40, facingFrames};
     Battle battle = clippedBattle(farShots(), 3);
-    FighterClips clips = madeUpClips();
-    clips.at(FirstMove) = {.steps = std::vector<RootStep>(40, {.side = 25, .forward = 0}),
-                           .repeatFrom = std::nullopt};
-    battle.setClips(PartnerId, clips);
+    slidePartnerSideways(battle);
     battle.setFlights(&flights);
     std::vector<bool> facing;
     while (!battle.finished() && battle.state().frame < 600) {
@@ -119,10 +125,7 @@ TEST_CASE("a melee approach its target blocks keeps the facing it had") {
   // only its move, the frame after, looks at the partner (2092). Here the partner slides sideways.
   FacingFlights flights{40, 0};
   Battle battle = clippedBattle(clippedDuel({"shot"}, {"punch"}), 3);
-  FighterClips clips = madeUpClips();
-  clips.at(FirstMove) = {.steps = std::vector<RootStep>(40, {.side = 25, .forward = 0}),
-                         .repeatFrom = std::nullopt};
-  battle.setClips(PartnerId, clips);
+  slidePartnerSideways(battle);
   battle.setFlights(&flights);
   struct Frame {
     std::int32_t clip = 0;
@@ -176,33 +179,15 @@ TEST_CASE("a line or radius check hits the body toward its source, at the origin
   CHECK(turned->z == 1020);
 }
 
-namespace {
-
-// A ground with no walls, seen from straight above: 8 units a pixel, the lift up the screen.
-class AreaGround final : public BattleGround {
-public:
-  static constexpr std::int32_t UnitsPerPixel = 8;
-  [[nodiscard]] std::optional<ScreenPoint> screenPointOf(Point ground,
-                                                         std::int32_t height) const override {
-    return ScreenPoint{.x = ground.x / UnitsPerPixel, .y = (ground.z - height) / UnitsPerPixel};
-  }
-  [[nodiscard]] bool blocksStep(Point /*from*/, Point /*to*/,
-                                std::int32_t /*radius*/) const override {
-    return false;
-  }
-};
-
-} // namespace
-
 // map.c: collisionGrace turns a blocked fighter at most 0x50 a frame toward the first free way and
 // marks the ways it found blocked (animFlag bits 3 to 6); anim.c: applyRootMomentum drops the move
 // along them, so the walk slides along the edge instead of leaning out of the combat area. Without
 // that, these battles took a fighter's body up to 247 units (31 pixels) past the area.
 TEST_CASE("a fighter turning away from the combat area's edge does not walk out along it") {
-  const AreaGround ground;
+  const TopDownGround ground;
   const TimingRules& timing = originalRules().timing;
-  const std::int32_t halfWidth = timing.combatAreaWidth / 2 * AreaGround::UnitsPerPixel;
-  const std::int32_t halfHeight = timing.combatAreaHeight / 2 * AreaGround::UnitsPerPixel;
+  const std::int32_t halfWidth = timing.combatAreaWidth / 2 * TopDownGround::UnitsPerPixel;
+  const std::int32_t halfHeight = timing.combatAreaHeight / 2 * TopDownGround::UnitsPerPixel;
   std::int32_t worst = 0;
   for (std::uint64_t seed = 1; seed <= 6; ++seed) {
     Battle battle = clippedBattle(clippedDuel(), seed, {.hitFrames = 12, .hitStep = -40});

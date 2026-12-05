@@ -162,8 +162,7 @@ TEST_CASE("the blow that ends the fight stops the shot the enemy still had on it
   constexpr std::int64_t Limit = 600;
   std::int32_t checked = 0;
   for (const std::uint64_t seed : {1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U}) {
-    BattleSetup setup = duel(evenStats(400, 120), evenStats(400, 120), {"punch"}, {"shot"});
-    setup.enemies.front().position = {.x = 0, .z = 650};
+    BattleSetup setup = shootingDuel({"punch"});
     setup.partner.hp = 1;
     // Unhindered, the shot lands and the partner falls with it.
     Battle control = startBattle(setup, seed);
@@ -213,13 +212,7 @@ TEST_CASE("fleeing ends the battle after the flee frames") {
 
 TEST_CASE("a partner called back takes no other command, the finisher included, and wins no bits") {
   // battle_tick.c: handleCommands returns before reading the buttons while currentCommand is 1.
-  BattleSetup setup =
-      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "big_finish"});
-  Battle battle = startBattle(setup, 11);
-  while (battle.state().partner().finisherProgress < battle.state().partner().finisherGoal &&
-         battle.state().frame < 5000) {
-    battle.step();
-  }
+  Battle battle = finisherDuel();
   REQUIRE(battle.state().partner().finisherProgress == battle.state().partner().finisherGoal);
   REQUIRE(battle.command(Command::Flee));
   battle.step();

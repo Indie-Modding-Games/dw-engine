@@ -78,8 +78,7 @@ TEST_CASE("a fighter with clips walks by its walk clip and a hit pushes it back 
   RootSteps steps;
   for (const std::uint64_t seed : {1U, 2U, 3U}) {
     Battle battle = clippedBattle(clippedDuel(), seed);
-    std::vector<Point> before{battle.state().fighters[0].position,
-                              battle.state().fighters[1].position};
+    std::vector<Point> before = duelPositions(battle);
     while (!battle.finished() && battle.state().frame < 3000) {
       battle.step();
       for (FighterId id = 0; id < before.size(); ++id) {

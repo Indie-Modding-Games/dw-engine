@@ -110,20 +110,11 @@ std::int32_t countOf(const BattleEvents& events, EventKind kind) {
 // A punch whose effect checks its line on attack frames 10 to 13 (Dynamite Kick's apply_line_hit),
 // about to touch the enemy for the first time.
 AttackInFlight kickOnEnemy(const Bench& bench) {
-  return {.attacker = PartnerId,
-          .defender = 1,
-          .move = Bench::move("punch"),
-          .origin = bench.state.fighters.at(PartnerId).position,
-          .framesLeft = 0,
-          .age = 10,
-          .clip = std::nullopt,
-          .hitPoint = std::nullopt,
-          .touch = std::nullopt,
-          .facingTarget = {},
-          .aim = std::nullopt,
-          .laterContacts = {11, 12, 13},
-          .contacted = false,
-          .committed = std::nullopt};
+  AttackInFlight kick = releasedAttack(PartnerId, 1, Bench::move("punch"),
+                                       bench.state.fighters.at(PartnerId).position);
+  kick.age = 10;
+  kick.laterContacts = {11, 12, 13};
+  return kick;
 }
 
 } // namespace
@@ -191,9 +182,7 @@ TEST_CASE("pending damage drains in the original's steps") {
 TEST_CASE("a fighter hit or blocking loses its own shots still on their way") {
   std::int32_t checked = 0;
   for (const std::uint64_t seed : {1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U}) {
-    BattleSetup setup = duel(evenStats(400, 120), evenStats(400, 120), {"shot"}, {"shot"});
-    setup.enemies.front().position = {.x = 0, .z = 650};
-    Battle battle = startBattle(std::move(setup), seed);
+    Battle battle = startBattle(shootingDuel({"shot"}), seed);
     while (!battle.finished() && battle.state().frame < 3000) {
       const BattleEvents& frame = battle.step();
       for (const BattleEvent& event : frame) {

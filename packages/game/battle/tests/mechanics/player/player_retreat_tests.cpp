@@ -4,26 +4,13 @@
 #include <optional>
 #include <vector>
 
+#include "../../TopDownGround.hpp"
 #include "../../fixture.hpp"
 
 using namespace battle_test;
 using dwe::assets::CollisionCell;
 
 namespace {
-
-// An open ground seen from above: a screen pixel is eight world units, x right and z down.
-class TopDownGround final : public BattleGround {
-public:
-  static constexpr std::int32_t UnitsPerPixel = 8;
-  [[nodiscard]] std::optional<ScreenPoint> screenPointOf(Point ground,
-                                                         std::int32_t height) const override {
-    return ScreenPoint{.x = ground.x / UnitsPerPixel, .y = (ground.z - height) / UnitsPerPixel};
-  }
-  [[nodiscard]] bool blocksStep(Point /*from*/, Point /*to*/,
-                                std::int32_t /*radius*/) const override {
-    return true;
-  }
-};
 
 constexpr Facing FacingAway{.x = 0, .z = -FacingScale};
 
@@ -86,7 +73,7 @@ TEST_CASE("the player follows its way back cell by cell before heading for the e
 
 TEST_CASE("the player stops where its next step would leave the combat area, walls or not") {
   const TimingRules& timing = originalRules().timing;
-  const TopDownGround ground;
+  const TopDownGround ground{TopDownGround::Walls::Everywhere};
   // The entry is far east; the smaller area is 300 pixels wide, 150 each side, 1200 units here.
   const CollisionCell entry{.column = 90, .row = 50};
   PlayerRetreat retreat({}, entry, {.x = 0, .z = 50}, FacingAway, timing);

@@ -78,6 +78,17 @@ std::optional<AttackTimes> firstAttackTimes(Battle& battle) {
   return times;
 }
 
+// The attack left as it started, its effect touched the defender on attack frame `landing` and the
+// hit landed the frame after.
+void checkLandsAfterTouch(const std::optional<AttackTimes>& times, std::int32_t landing) {
+  REQUIRE(times.has_value());
+  CHECK(times->released == std::optional{times->started});
+  REQUIRE(times->touched.has_value());
+  CHECK(*times->touched - times->started == landing);
+  REQUIRE(times->landed.has_value());
+  CHECK(*times->landed - *times->touched == 1);
+}
+
 } // namespace
 
 TEST_CASE("an effect's attack leaves as it starts and lands the frame after the effect touches") {
@@ -85,16 +96,10 @@ TEST_CASE("an effect's attack leaves as it starts and lands the frame after the 
     FixedFlights flights{landing};
     Battle battle = clippedBattle(farShots(), 3);
     battle.setFlights(&flights);
-    const std::optional<AttackTimes> times = firstAttackTimes(battle);
-    REQUIRE(times.has_value());
-    // BTL_startQueuedMove starts the effect with the attack, whatever the ruleset's hit frame.
-    CHECK(times->released == std::optional{times->started});
-    // The effect's hit check touches on attack frame `landing` (addAttackObject) and
+    // BTL_startQueuedMove starts the effect with the attack, whatever the ruleset's hit frame. The
+    // effect's hit check touches on attack frame `landing` (addAttackObject) and
     // BTL_tickAttackHits takes the hit on the next frame.
-    REQUIRE(times->touched.has_value());
-    CHECK(*times->touched - times->started == landing);
-    REQUIRE(times->landed.has_value());
-    CHECK(*times->landed - *times->touched == 1);
+    checkLandsAfterTouch(firstAttackTimes(battle), landing);
   }
 }
 
@@ -117,13 +122,7 @@ TEST_CASE("a melee move lands from its effect: it leaves as it starts and lands 
     FixedFlights flights{landing};
     Battle battle = clippedBattle(clippedDuel(), 3);
     battle.setFlights(&flights);
-    const std::optional<AttackTimes> times = firstAttackTimes(battle);
-    REQUIRE(times.has_value());
-    CHECK(times->released == std::optional{times->started});
-    REQUIRE(times->touched.has_value());
-    CHECK(*times->touched - times->started == landing);
-    REQUIRE(times->landed.has_value());
-    CHECK(*times->landed - *times->touched == 1);
+    checkLandsAfterTouch(firstAttackTimes(battle), landing);
     REQUIRE_FALSE(flights.asked.empty());
     CHECK(flights.asked.front().move == "punch");
   }
