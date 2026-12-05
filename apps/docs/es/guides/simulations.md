@@ -83,8 +83,9 @@ muertes, peso 15 y HP 2340 (100 + 28 sesiones de 80). La vida no varía porque s
 
 ## Añadir un escenario
 
-Un escenario es **un fichero** en `apps/sim/scenarios/`: CMake los recoge todos, y `dwe-sim` puede usar todos los
-módulos de `packages/game/`, así que no hay que tocar nada más.
+Un escenario es **un fichero** en `apps/sim/scenarios/` con una función que devuelve su `ScenarioInfo`: se declara en
+`SimScenario.hpp` y se añade a la lista de `scenarios/BuiltInScenarios.cpp`. CMake recoge todos los ficheros, y
+`dwe-sim` puede usar todos los módulos de `packages/game/`.
 
 ```cpp
 // apps/sim/scenarios/evolution_scenario.cpp
@@ -111,13 +112,16 @@ public:
     [[nodiscard]] std::vector<ReportTable> tables() const override { return {}; }
 };
 
-const ScenarioRegistration registration{{
-    .name = "raisings",
-    .description = "Raises a partner from its egg and counts what it becomes.",
-    .create = [] { return std::make_unique<RaisingScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo raisingsScenario() {
+  return {
+      .name = "raisings",
+      .description = "Raises a partner from its egg and counts what it becomes.",
+      .create = [] { return std::make_unique<RaisingScenario>(); },
+  };
+}
+
 } // namespace dwe::sim
 ```
 

@@ -16,8 +16,7 @@ dwe_add_module(sim
         src/Simulation.cpp
     DEPS core assets ruleset content session ${game_modules})
 
-# Each file of scenarios/ registers one scenario: adding a scenario is adding its file. An object library, so the
-# linker keeps every registration although nothing calls into its file.
+# Each file of scenarios/ defines one scenario; BuiltInScenarios.cpp lists them all.
 file(GLOB scenario_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/*.cpp)
 add_library(dwe_sim_scenarios OBJECT ${scenario_sources})
 target_link_libraries(dwe_sim_scenarios PUBLIC dwe::sim)

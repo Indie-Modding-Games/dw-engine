@@ -1,4 +1,3 @@
-#include <CoreLog.hpp>
 #include <SimMessages.hpp>
 #include <SimScenario.hpp>
 
@@ -18,17 +17,6 @@ core::Result<void> ScenarioRegistry::add(ScenarioInfo info) {
 const ScenarioInfo* ScenarioRegistry::find(std::string_view name) const {
   const auto found = scenarios_.find(name);
   return found == scenarios_.end() ? nullptr : &found->second;
-}
-
-ScenarioRegistry& builtInScenarios() {
-  static ScenarioRegistry registry;
-  return registry;
-}
-
-ScenarioRegistration::ScenarioRegistration(ScenarioInfo info) {
-  if (auto added = builtInScenarios().add(std::move(info)); !added) {
-    core::logError("{}", added.error().message);
-  }
 }
 
 } // namespace dwe::sim

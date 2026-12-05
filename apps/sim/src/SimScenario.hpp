@@ -93,16 +93,14 @@ private:
   std::map<std::string, ScenarioInfo, std::less<>> scenarios_;
 };
 
-// The scenarios that come with dwe-sim: each file of apps/sim/scenarios adds its own with a
-// ScenarioRegistration.
-ScenarioRegistry& builtInScenarios();
+// The scenarios that come with dwe-sim, one per file of apps/sim/scenarios (BuiltInScenarios.cpp
+// lists them).
+ScenarioRegistry builtInScenarios();
 
-// Adds a scenario to builtInScenarios() when the program starts. A scenario file declares one at
-// namespace scope: `const ScenarioRegistration registration{{.name = "clock", .description = "...",
-// .create = ...}};`.
-class ScenarioRegistration {
-public:
-  explicit ScenarioRegistration(ScenarioInfo info);
-};
+ScenarioInfo battleScenario();
+ScenarioInfo careScenario();
+ScenarioInfo clockScenario();
+ScenarioInfo raisingsScenario();
+ScenarioInfo rulesetDiffScenario();
 
 } // namespace dwe::sim

@@ -208,14 +208,16 @@ private:
   std::vector<evolution::Species> endings_;
 };
 
-const ScenarioRegistration registration{{
+} // namespace
+
+ScenarioInfo raisingsScenario() {
+  return {
     .name = "raisings",
     .description =
         "Raises a partner from --param from=<form> for --days days with random care and counts the form "
         "each raising ends in.",
     .create = [] { return std::make_unique<RaisingsScenario>(); },
-}};
-
-} // namespace
+  };
+}
 
 } // namespace dwe::sim
