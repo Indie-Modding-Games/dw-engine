@@ -9,6 +9,7 @@
 #include <string_view>
 #include <utility>
 
+#include "section_reading.hpp"
 #include "state/PartnerStateKeys.hpp"
 
 namespace dwe::game::partner {
@@ -17,6 +18,9 @@ namespace {
 
 using core::YamlNode;
 using messages::formatMessage;
+using reading::DisciplineKey;
+using reading::HappinessKey;
+using reading::TirednessKey;
 using namespace state_keys;
 
 YamlNode number(std::int64_t value) {
