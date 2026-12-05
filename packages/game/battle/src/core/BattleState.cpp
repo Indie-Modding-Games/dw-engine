@@ -4,7 +4,7 @@
 
 namespace dwe::game::battle {
 
-std::vector<FighterId> BattleState::remainingOthers(FighterId self) const {
+std::vector<FighterId> BattleRoster::remainingOthers(FighterId self) const {
   std::vector<FighterId> others;
   for (FighterId id = 0; id < fighters.size(); ++id) {
     if (foes(self, id) && !fighters[id].defeated()) {
@@ -16,7 +16,7 @@ std::vector<FighterId> BattleState::remainingOthers(FighterId self) const {
 
 // None left is the end of a match too (std_main.c: STD_areAllEnemyDigimonDead: HP less the damage
 // on its way, 0 or under, for every rival).
-std::int32_t BattleState::livingEnemies() const {
+std::int32_t BattleRoster::livingEnemies() const {
   std::int32_t count = 0;
   for (FighterId id = 1; id <= enemies && id < fighters.size(); ++id) {
     if (!fighters[id].defeated()) {

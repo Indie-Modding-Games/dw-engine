@@ -131,29 +131,26 @@ struct Drop {
   friend bool operator==(const Drop&, const Drop&) = default;
 };
 
-struct BattleResult {
-  Outcome outcome = Outcome::Defeat;
-  std::int64_t frames = 0;
-  // The partner's HP and MP at the end, a defeat's too: the death map's script gives those back
-  // (dg 212, section 0x48).
-  std::int32_t partnerHp = 0;
-  std::int32_t partnerMp = 0;
+// What a victory gives the partner and the player.
+struct BattleSpoils {
   // On a victory: what each stat goes up by (battle_ui.c: battleStatsGainsAndDrops), the bits and
   // items won and the moves learned.
   StatValues statGains{};
   std::int32_t bits = 0;
   std::vector<Drop> drops;
   std::vector<std::string> learnedMoves;
-  // battle_ui.c: handleBattleInjury: the partner got injured.
-  bool injured = false;
   // battle_hud.c: BTL_appendCommandLearnedText: the menu entries the brain's raise opened, when it
   // reached a menu it was below (only the highest menu reached counts).
   std::vector<MenuEntry> commandsLearned;
   // battle_hud.c: BTL_appendMPBonusText: the MP discount, in percent, the brain's raise reached
   // when it was below it (0 for none).
   std::int32_t mpDiscountLearned = 0;
-  // The partner's species, which the end box names in the injury line.
-  std::string partnerSpecies;
+};
+
+// What the battle does to the partner's care and the clock.
+struct BattleCareEffects {
+  // battle_ui.c: handleBattleInjury: the partner got injured.
+  bool injured = false;
   // tamer.c: startBattle and partner_impl.c: handlePostBattleTiredness: what the outcome does to
   // the care values.
   CareChange care;
@@ -166,6 +163,17 @@ struct BattleResult {
   std::int32_t elapsedMinutes = 0;
   bool hourCrossed = false;
   std::int32_t lifetimeHoursLost = 0;
+};
+
+struct BattleResult : BattleSpoils, BattleCareEffects {
+  Outcome outcome = Outcome::Defeat;
+  std::int64_t frames = 0;
+  // The partner's HP and MP at the end, a defeat's too: the death map's script gives those back
+  // (dg 212, section 0x48).
+  std::int32_t partnerHp = 0;
+  std::int32_t partnerMp = 0;
+  // The partner's species, which the end box names in the injury line.
+  std::string partnerSpecies;
   // What the partner did, for the session and the simulator.
   BattleCounters counters;
   // In a co-op battle: how this partner ended it when the team's outcome is not its own
