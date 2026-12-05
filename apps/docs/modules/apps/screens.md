@@ -174,7 +174,7 @@ update are the data contract of any look: they are in [ui.md](../../architecture
 | `partner.tiredness.{label,value,min,max}` | key, numbers | Extra the original does not show: tiredness (0–100, `PartnerState::tiredness`) as a simple bar. The page draws it with the `status_extras` option ([sheet extras](#sheet-extras)) |
 | `partner.care_mistakes` | number | Extra the original does not show: the care mistakes with this partner (`careMistakes`), with the same option |
 | `partner.favorite_food` | key | Extra the original does not show: the name of the species' favorite food (`screens::setFavoriteFood`); empty if the favorite is not a food (newborns have item 0) and the sheet says "None". The row shows with the `favorite_food` Improvement (see "Favorite food" in `game.md`) |
-| `partner.battles` | number | Extra: this partner's battles (`battles`, `PartnerView::battles`), which count toward evolution |
+| `partner.battles` | number | Extra: this partner's battles (`battles`, `PartnerView::record.battles`), which count toward evolution |
 | `partner.lifetime_hours` | number | Extra: the hours of life it has left (`remainingLifetime`, `PartnerView::lifetimeHoursLeft`); it drops one every game hour and with the hours slept |
 | `partner.evolution.{hours,check_hours}` | numbers | Extra: the evolution counter (`evoTimer`, hours since the last level change) and from how many hours on evolution checks its level (`Evolution::checkHoursFor`: `check_hours` from the ruleset, or the Mega step); -1 if its form does not evolve by itself |
 | `partner.awake.{wake_hour,wake_minute,sleepy_hour,sleepy_minute}` | numbers | Extra: at what time it wakes up and at what time it gets sleepy today (`SleepState`, `wakeUpHour` and `sleepyHour`); the schedule shifts if it sleeps late or early |
@@ -384,10 +384,10 @@ the player leaves, up to 99 of each item, and writes it into the save; the game'
 |---|---|---|---|---|
 | Question, yes or no and farewell | `tickItemKeeper` (script_menu.c:892): lines 0, 1 and 2 of section 1237 of MAPHEAD | `ItemKeeperScreen`: `ask`, `choice`, `farewell` with the same lines | Route `bank` (room02) | Same |
 | "Keeping" and "In hand" windows | `createItemKeepWindow`: boxes from x 8 to 155 and from 160 to 307, y 15 to 150; blue bar on the active one, MENU and COUNT labels from SYSTEM_W, five rows every 19.25 px, scroll bar from x 144 to 151 | `item_keeper/structure.rcss` and the original skin with those measures; the titles are texts from the pack (the original carries them in the executable) | Route `bank` | Same |
-| Lists | `itemKeeperFillItemList`: the kept ones by item number; the bag, one row per slot; a row does not move without a free slot or stack in the bag, or with 99 kept | `ItemKeeper::keptRows` and `bagRows` | `itemKeeperFillItemList: a row that has nowhere to go cannot move` | Same |
-| Move one (Enter or Space) | `keeperMoveOne` | `ItemKeeper::move(…, One)` | `keeperMoveOne moves one item each way…` | Same |
-| Move ten (E, the gamepad's north button) | `keeperMoveTen`: 10 are needed and the other side must have fewer than 90 | `ItemKeeper::move(…, Ten)` | `keeperMoveTen needs ten to move…` | Same |
-| Move the stack (Q, the gamepad's west button) | `keeperMoveStack`: what fits up to 99 | `ItemKeeper::move(…, Stack)` | `keeperMoveStack moves the whole stack…` | Same |
+| Lists | `itemKeeperFillItemList`: the kept ones by item number; the bag, one row per slot; a row does not move without a free slot or stack in the bag, or with 99 kept | `KeeperStore::keptRows` and `bagRows` | `itemKeeperFillItemList: a row that has nowhere to go cannot move` | Same |
+| Move one (Enter or Space) | `keeperMoveOne` | `KeeperStore::move(…, One)` | `keeperMoveOne moves one item each way…` | Same |
+| Move ten (E, the gamepad's north button) | `keeperMoveTen`: 10 are needed and the other side must have fewer than 90 | `KeeperStore::move(…, Ten)` | `keeperMoveTen needs ten to move…` | Same |
+| Move the stack (Q, the gamepad's west button) | `keeperMoveStack`: what fits up to 99 | `KeeperStore::move(…, Stack)` | `keeperMoveStack moves the whole stack…` | Same |
 | Item description (P or Pause, Start on the gamepad) | Start opens `tickItemMenuDescriptionBox`; any button closes it | Phase `description`; any button closes it | Route `bank` | Same |
 | Jump to the start or the end (Shift with up or down, R1 on the gamepad) | R1 held with up or down | The `walk` action held | — | Same |
 | Help under the windows | `updateKeeperTextbox`: line 3 of MAPHEAD with the ✕, ○ and □ glyphs | Three lines from the pack with the key of the device in use (`ui.prompt`) in the original's colors | Route `bank` | Documented improvement |
@@ -536,14 +536,14 @@ buy or sell trigger, the money and the copies into RAM; captures `original_*.png
 |---|---|---|---|---|
 | Buy window | `ITEM_MENU_POS`: x 105 to 295, y 22 to 151; MENU and PRICE from SYSTEM_W, six rows every 18 px with the rarity card (12 × 12 from SYSTEM_W), the name and the price that ends at x 165 | `card_shop/structure.rcss` with those measures and the original skin; same list, prices and colors as the original | `dwe_buy_list.png` against `original_buy_list.png` | Same |
 | Buy colors | `calculateCardMenuStrings`: yellow (7) the one the player does not have, white the one it has, red (3) the one it cannot afford | `ink` `new`/`stuck` (#f8f800, #e73129) | same | Same |
-| Sell window | x 89 to 311; COUNT at (182, 5); 64 rows, one per card from 1 to 64, empty the ones it does not have; pays half | `#frame.mode-sell`; `CardShop::saleRows` | `dwe_sell_list.png`; `the card shop buys copies back for half their price` | Same |
+| Sell window | x 89 to 311; COUNT at (182, 5); 64 rows, one per card from 1 to 64, empty the ones it does not have; pays half | `#frame.mode-sell`; `CardCounter::saleRows` | `dwe_sell_list.png`; `the card shop buys copies back for half their price` | Same |
 | Name cut by the price | `calculateCardMenuStrings`: the price (4 digits) is written over the end of the name ("H-Kabuterimo2500") | The name is cut at x 129 of the window | same | Same |
 | "Is it OK?" for buying | `createSingleCardShopMenu`: 112 × 42 box at (104, 99); left yes, right no; yes buys and closes everything, no or cancel goes back to the list (sound 4) | `#confirm` with those measures; phase `confirm` | `dwe_buy_confirm.png`; 3000 → 2900, copies 0 → 1 | Same |
 | Sale quantity box | `createItemMenuAmountBox` (`AMOUNT_BOX_LAYOUT` US): 130 × 83 at (95, 78), name at (26, 7), price at y 27, quantity in a 26 × 14 gap at (85, 42), total at y 65; rules at y 23 and 60; it opens with sound 3 | `#amount` with those measures | `dwe_sell_amount.png` against `original_sell_amount.png`; 2 at 2500 → +5000, copies 3 → 1 | Same |
 | Quantity: one, ten and all (arrows; E, the gamepad's north button; Q, the west button) | `tickItemMenuAmountBox`: ±1; alt held ±10 if it does not overshoot; square sets the maximum (sound 3) | `CardShopScreen::press` | — (the control channel sends neither E nor Q) | Same |
 | Jump to the start or the end (Shift with up or down, R1 on the gamepad) | `tickCardMenu`: R1 held | The `walk` action held | — | Same |
 | Cancel in the list (Ctrl) | `tickCardMenu`: closes (sound 4) and the script goes on | Phase `closed` and the story goes on | Test game | Same |
-| Failure and deal | `playSound(0, 0xB)` on an empty row or one that cannot be afforded; `playShopSoundOnlyInSavannah`: (0, 0x17) only in gias06b | `CardShop::playFailSound`, `playTradeSound` | `the card shop's rules carry the fail sound ...` | Same |
+| Failure and deal | `playSound(0, 0xB)` on an empty row or one that cannot be afforded; `playShopSoundOnlyInSavannah`: (0, 0x17) only in gias06b | `CardShopTalk::playFailSound`, `playTradeSound` | `the card shop's rules carry the fail sound ...` | Same |
 | The script's box under the shop | `showMapHeadTextbox`: the shopkeeper talks in the bottom box while the list is open | The script's box is hidden and the shop paints its own in the same place | `dwe_buy_list.png` | Same |
 | Animation when opening and closing the boxes | The boxes grow when opening | They appear at once | — | Gap |
 
@@ -573,7 +573,7 @@ how many times the dialog is walked through changes.
   the bag rejects or when the item runs out. The box's maximum (`tradeLimit`) tries those same trades on
   the bag and leaves it as it was: it counts what the player has and the room left, including the room a stack
   that runs out frees.
-- Packs: the script charges the first one as usual; `CardShop::openPacks(N)` charges each extra pack (`pack_price: 500`
+- Packs: the script charges the first one as usual; `CardPacks::openPacks(N)` charges each extra pack (`pack_price: 500`
   in `card_shop.yaml`, the script's price) and draws its 3 cards in the same order with the same generator, so with
   the same seed the same cards come out as with N single purchases in a row. The maximum is 1 + money / 500. Routine
   22 runs once at the end; since it only looks at the collection, which only grows, the result is the same.
@@ -636,7 +636,7 @@ the y match `(y - 8) × 240 / 224` (224 lines stretched to 240), and with that t
 | What the card is worth | `createMeritCardTradeDialogue`: sound (0, 3), line 7 plus the rarity with `{shopvar}`; then "Give it / Cancel" (line 2) | Phases `card_worth` and `card_choice` | `eng/merit-05-card-worth.png`, `merit-06-card-choice.png` | Same |
 | Item list | Type 7: x 105 to 295, 170 cursor; POINT (sprite 2) at (128, 5); the items with merit and their price (4 digits), in red (3) those that cannot be taken; "What do you want?" (line 6) | `#frame.list-items`; the name is cut as with the cards | `eng/merit-08-item-list.png`; measured: box from x 105 to 294, the price ends at x 264 (before 260), bar from x 283 to 290 | Same |
 | Taking an item | `readSelectedItemMerit`: sound (0, 3) and "OK / Cancel" (line 3); yes subtracts and gives the item | Phase `item_choice` | `eng/merit-09-item-choice.png`; 250 → 230 | Same |
-| Empty row or one that cannot be taken | `playSound(0, 0xB)` | `MeritShop::playFailSound` | — | Same |
+| Empty row or one that cannot be taken | `playSound(0, 0xB)` | `MeritShopTalk::playFailSound` | — | Same |
 | Cancel (Ctrl) | In a list it goes back to the options (state 0xa); in the options it answers "See ya" except with trigger 49 | Phase `choice`; `choiceCancellable` | Route `merit-shop` | Same |
 | Leaving | State 6: closes the points box and the script goes on, with no farewell | Phase `closed` | `eng/merit-11-after.png` | Same |
 | Animation when opening and closing the boxes | The boxes grow when opening | They appear at once | — | Gap |

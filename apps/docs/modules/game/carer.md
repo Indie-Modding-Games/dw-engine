@@ -43,7 +43,7 @@ random numbers.
 - `PoopCareAdapter` (packages/session): save section `poop_care` (an older save reads it as missing and starts at 0),
   the kit on the first pile left on the ground (into the item keeper when the bag has no room), the prizes into the bag,
   the cards into the album, +5 happiness per level, the day's end penalty, the co-op flag (a pile of another player's
-  partner counts for Good Neighbour), and `sellsInShop` for the shops' extra stock (`ShopCounter::setExtraStock`,
+  partner counts for Good Neighbour), and `sellsInShop` for the shops' extra stock (`StoryStock::setExtra`,
   `StockTriggers::stocksExtra`).
 - `FieldCare` (apps/game): the scoop and throw prompts, the crouch on the ruleset's pickup clip, the bins drawn with
   `setProps` and made solid on each map entry, the residents met in File City (the city's NPCs are story copies of the

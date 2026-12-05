@@ -304,7 +304,7 @@ The cases the issue lists:
 | Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
 | Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
 | The partner's lead | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
-| The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
+| The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -431,7 +431,7 @@ Messages (protocol 17, reliable, their own block `0xC8`-`0xCB`):
 - Every machine (a course id) has four spots: its own (0) and three side spots 260 units beside it (`gymSpotOffset`).
 - The host grants the lowest free spot of that machine and never gives one spot to two partners. With none free it
   refuses with **no spot** (`online.coop.training_full`).
-- The trainer's game runs its course on that spot (`GymFieldPorts::setSpot`): the partner walks to the spot and the
+- The trainer's game runs its course on that spot (`GymFieldActors::setSpot`): the partner walks to the spot and the
   course sees it as on the machine's own. Every view draws each partner where its own game has it (#452), so every view
   draws the side spot. When the course ends the partner walks back to its own player; nobody collides with it (#438).
 

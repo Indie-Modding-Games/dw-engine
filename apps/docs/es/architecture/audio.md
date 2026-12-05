@@ -295,7 +295,7 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
 |---|---|
 | `scriptInstruction5Ato5F` (`script_interp.c:1569`, 0x5D y 0x5E) | `packages/session/src/SessionStoryMusicApi.cpp`: `story.set_bgm(fuente)`, `story.stop_bgm(operando)` |
 | `playBGM` (`script_interp.c:2587`), `resetBGM` (`:2377`), `handleMusicOverride` (`:1584`, modos 0 y 1) | `SessionMusic` (`packages/session`), detrás del puerto `MusicPort` de `packages/game/story` |
-| `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `SessionMusic::playMusic`, `stopBgm` y `load` |
+| `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `MusicPlayer::play`, `stop` y `load` |
 | `seqPlay` (`sound.c:488`) y el secuenciador de la librería de sonido | `audio::Audio::playMusic` → `MusicPlayer` (hilo de audio) con TinySoundFont |
 | El SMF y `font_meta.yaml` | `assets::readSong`, `assets::readMusicFont` (`packages/engine/assets/src/AssetsMusic.cpp`) |
 
@@ -325,11 +325,11 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
 
 | Función del original | Dónde vive ahora |
 |---|---|
-| `handleMusicOverride` (`script_interp.c:1584`, modos 2–10) | `SessionMusic::overridden` con `field_overrides` de `data/music.yaml` |
+| `handleMusicOverride` (`script_interp.c:1584`, modos 2–10) | `MusicChoice::fieldSong` con `field_overrides` de `data/music.yaml` |
 | `updateBGM` (`script_interp.c:2607`), llamada al final de `tickGameClock` (`clock.c:171`) | `SessionMusic::updateBgm`, en cada tick de `GameSession` mientras corre el tiempo del juego |
-| `START_BATTLE` (`script_interp.c:1913`) y `loadBattleData` (`btl.c:346`) | `SessionMusic::startBattle`, desde `BattleScreen::start` (`apps/game`) |
-| `stopBGM` de `BTL_handleVictorySequence` y `BTL_deinitializeCombat` (`battle_main.c:887`, `:814`) | `SessionMusic::endBattle`, al acabar el combate |
-| `playBGM(ACTIVE_BGM_FONT)` tras ganar (`tamer.c:862`) | `SessionMusic::leaveBattle`, al cerrar el cuadro del final |
+| `START_BATTLE` (`script_interp.c:1913`) y `loadBattleData` (`btl.c:346`) | `BattleMusic::start`, desde `BattleScreen::start` (`apps/game`) |
+| `stopBGM` de `BTL_handleVictorySequence` y `BTL_deinitializeCombat` (`battle_main.c:887`, `:814`) | `BattleMusic::end`, al acabar el combate |
+| `playBGM(ACTIVE_BGM_FONT)` tras ganar (`tamer.c:862`) | `BattleMusic::leave`, al cerrar el cuadro del final |
 
 - **De dónde salen los números (Q7):** `dwx` los lee del código del ejecutable del usuario
   (`packages/formats/src/exe/MusicCode.cpp`). Los pares de los modos salen de ejecutar el `switch` de `handleMusicOverride`
@@ -384,7 +384,7 @@ ticks por segundo. Lo que es regla del juego queda igual en el ruleset `original
 | No se pausa ni se reanuda nunca una secuencia | (no hay `SsSeqPause`) | Igual: la música del campo no se reanuda tras un combate |
 | Bucles: los marcadores NRPN de la secuencia (en el MIDI, `loopStart`/`loopEnd`); las pistas de torneo de la fuente 0x1D (salvo la 1) y de las 0x1E–0x20 (salvo la 2) suenan una vez; el resto, sin fin | `sound.c: seqPlay`; la librería de sonido para los marcadores | Igual: `plays` de `font_meta.yaml` y los marcadores |
 | Volumen de la secuencia fijo en 0x50/0x7F (≈ 63 %); el maestro, al máximo | `sound.c: seqPlay`, `initializeMusic` | Igual, como ganancia del bus de música **antes** del volumen del jugador: con los deslizadores al máximo suena como el original |
-| La gramola toca (fuente, pista) al confirmar, sin cambiar la música activa, y al salir vuelve la del mapa desde el principio | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Igual: `session::Jukebox` con `SessionMusic::playSong` y `replayActive`; la fuente y la pista de cada canción, en `bgm_tracks` de `data/music.yaml` |
+| La gramola toca (fuente, pista) al confirmar, sin cambiar la música activa, y al salir vuelve la del mapa desde el principio | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Igual: `session::Jukebox` con `SessionJukeboxMusic::playSong` y `replayActive`; la fuente y la pista de cada canción, en `bgm_tracks` de `data/music.yaml` |
 | La portada (la pantalla de «Pulsa Start» y el menú principal) no tiene música: la partida acaba con `cleanupGame` y `finalizeMusic`, que paran su canción antes de la película del final y de volver a la portada | `main.c: main`, `runLandingScreen`, `runMainMenu` | Igual: la canción del juego para cuando el juego se desmonta (`SessionMusic` la para al destruirse), así que «Volver a la portada», el final y una carga fallida dejan la portada en silencio; cargar una partida desde la portada pone la canción de su mapa desde el principio. Test: `the game's song stops when the game ends, so the title screen is silent` |
 
 ### 7.2 Efectos

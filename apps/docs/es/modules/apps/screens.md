@@ -175,7 +175,7 @@ actualizan son el contrato de datos de cualquier aspecto: están en [ui.md](../.
 | `partner.tiredness.{label,value,min,max}` | clave, números | Extra que el original no enseña: el cansancio (0–100, `PartnerState::tiredness`) como barra simple. La página lo dibuja con la opción `status_extras` ([extras de la ficha](#extras-de-la-ficha)) |
 | `partner.care_mistakes` | número | Extra que el original no enseña: los errores de cuidado con este compañero (`careMistakes`), con la misma opción |
 | `partner.favorite_food` | clave | Extra que el original no enseña: el nombre de la comida favorita de la especie (`screens::setFavoriteFood`); vacío si la favorita no es una comida (las recién nacidas tienen el objeto 0) y la ficha dice «Ninguna». La fila se ve con la Mejora `favorite_food` (ver «Comida favorita» en `game.md`) |
-| `partner.battles` | número | Extra: los combates de este compañero (`battles`, `PartnerView::battles`), que cuentan para la evolución |
+| `partner.battles` | número | Extra: los combates de este compañero (`battles`, `PartnerView::record.battles`), que cuentan para la evolución |
 | `partner.lifetime_hours` | número | Extra: las horas de vida que le quedan (`remainingLifetime`, `PartnerView::lifetimeHoursLeft`); baja una cada hora de juego y con las horas dormidas |
 | `partner.evolution.{hours,check_hours}` | números | Extra: el contador de evolución (`evoTimer`, horas desde el último cambio de nivel) y desde cuántas horas mira la evolución su nivel (`Evolution::checkHoursFor`: `check_hours` del ruleset, o el paso Mega); -1 si su forma no evoluciona sola |
 | `partner.awake.{wake_hour,wake_minute,sleepy_hour,sleepy_minute}` | números | Extra: a qué hora se despierta y a qué hora le entra sueño hoy (`SleepState`, `wakeUpHour` y `sleepyHour`); el horario se mueve si duerme tarde o pronto |
@@ -386,10 +386,10 @@ que el jugador deja, hasta 99 de cada objeto, y lo escribe en la partida; la pan
 |---|---|---|---|---|
 | Pregunta, sí o no y despedida | `tickItemKeeper` (script_menu.c:892): líneas 0, 1 y 2 de la sección 1237 de MAPHEAD | `ItemKeeperScreen`: `ask`, `choice`, `farewell` con las mismas líneas | Ruta `bank` (room02) | Igual |
 | Ventanas «Keeping» e «In hand» | `createItemKeepWindow`: cajas de x 8 a 155 y de 160 a 307, y 15 a 150; barra azul en la activa, rótulos MENU y COUNT de SYSTEM_W, cinco filas cada 19,25 px, barra de desplazamiento de x 144 a 151 | `item_keeper/structure.rcss` y la piel original con esas medidas; los títulos son textos del paquete (el original los lleva en el ejecutable) | Ruta `bank` | Igual |
-| Listas | `itemKeeperFillItemList`: lo guardado por número de objeto; la bolsa, una fila por hueco; una fila no se mueve sin hueco o pila libre en la bolsa, o con 99 guardados | `ItemKeeper::keptRows` y `bagRows` | `itemKeeperFillItemList: a row that has nowhere to go cannot move` | Igual |
-| Pasar uno (Enter o Espacio) | `keeperMoveOne` | `ItemKeeper::move(…, One)` | `keeperMoveOne moves one item each way…` | Igual |
-| Pasar diez (E, el botón norte del mando) | `keeperMoveTen`: hacen falta 10 y que el otro lado tenga menos de 90 | `ItemKeeper::move(…, Ten)` | `keeperMoveTen needs ten to move…` | Igual |
-| Pasar la pila (Q, el botón oeste del mando) | `keeperMoveStack`: lo que quepa hasta 99 | `ItemKeeper::move(…, Stack)` | `keeperMoveStack moves the whole stack…` | Igual |
+| Listas | `itemKeeperFillItemList`: lo guardado por número de objeto; la bolsa, una fila por hueco; una fila no se mueve sin hueco o pila libre en la bolsa, o con 99 guardados | `KeeperStore::keptRows` y `bagRows` | `itemKeeperFillItemList: a row that has nowhere to go cannot move` | Igual |
+| Pasar uno (Enter o Espacio) | `keeperMoveOne` | `KeeperStore::move(…, One)` | `keeperMoveOne moves one item each way…` | Igual |
+| Pasar diez (E, el botón norte del mando) | `keeperMoveTen`: hacen falta 10 y que el otro lado tenga menos de 90 | `KeeperStore::move(…, Ten)` | `keeperMoveTen needs ten to move…` | Igual |
+| Pasar la pila (Q, el botón oeste del mando) | `keeperMoveStack`: lo que quepa hasta 99 | `KeeperStore::move(…, Stack)` | `keeperMoveStack moves the whole stack…` | Igual |
 | Descripción del objeto (P o Pausa, Start en el mando) | Start abre `tickItemMenuDescriptionBox`; cualquier botón la cierra | Fase `description`; cualquier botón la cierra | Ruta `bank` | Igual |
 | Saltar al principio o al final (Mayús con arriba o abajo, R1 en el mando) | R1 mantenido con arriba o abajo | La acción `walk` mantenida | — | Igual |
 | Ayuda bajo las ventanas | `updateKeeperTextbox`: línea 3 de MAPHEAD con los glifos ✕, ○ y □ | Tres líneas del paquete con la tecla del dispositivo en uso (`ui.prompt`) en los colores del original | Ruta `bank` | Mejora documentada |
@@ -539,14 +539,14 @@ la 3).
 |---|---|---|---|---|
 | Ventana de compra | `ITEM_MENU_POS`: x 105 a 295, y 22 a 151; MENU y PRICE de SYSTEM_W, seis filas cada 18 px con la carta de la rareza (12 × 12 de SYSTEM_W), el nombre y el precio que acaba en x 165 | `card_shop/structure.rcss` con esas medidas y la piel original; misma lista, precios y colores que el original | `dwe_buy_list.png` frente a `original_buy_list.png` | Igual |
 | Colores de la compra | `calculateCardMenuStrings`: amarillo (7) la que el jugador no tiene, blanco la que tiene, rojo (3) la que no puede pagar | `ink` `new`/`stuck` (#f8f800, #e73129) | idem | Igual |
-| Ventana de venta | x 89 a 311; COUNT en (182, 5); 64 filas, una por carta de la 1 a la 64, vacías las que no tiene; paga la mitad | `#frame.mode-sell`; `CardShop::saleRows` | `dwe_sell_list.png`; `the card shop buys copies back for half their price` | Igual |
+| Ventana de venta | x 89 a 311; COUNT en (182, 5); 64 filas, una por carta de la 1 a la 64, vacías las que no tiene; paga la mitad | `#frame.mode-sell`; `CardCounter::saleRows` | `dwe_sell_list.png`; `the card shop buys copies back for half their price` | Igual |
 | Nombre cortado por el precio | `calculateCardMenuStrings`: el precio (4 cifras) se escribe sobre el final del nombre («H-Kabuterimo2500») | El nombre se corta en x 129 de la ventana | idem | Igual |
 | «Is it OK?» de la compra | `createSingleCardShopMenu`: caja de 112 × 42 en (104, 99); izquierda sí, derecha no; sí compra y cierra todo, no o cancelar vuelve a la lista (sonido 4) | `#confirm` con esas medidas; fase `confirm` | `dwe_buy_confirm.png`; 3000 → 2900, copias 0 → 1 | Igual |
 | Caja de cantidad de la venta | `createItemMenuAmountBox` (`AMOUNT_BOX_LAYOUT` US): 130 × 83 en (95, 78), nombre en (26, 7), precio en y 27, cantidad en un hueco de 26 × 14 en (85, 42), total en y 65; reglas en y 23 y 60; se abre con el sonido 3 | `#amount` con esas medidas | `dwe_sell_amount.png` frente a `original_sell_amount.png`; 2 a 2500 → +5000, copias 3 → 1 | Igual |
 | Cantidad: uno, diez y todas (flechas; E, el botón norte del mando; Q, el botón oeste) | `tickItemMenuAmountBox`: ±1; alt mantenido ±10 si no se pasa; cuadrado pone el máximo (sonido 3) | `CardShopScreen::press` | — (el canal de control no manda E ni Q) | Igual |
 | Saltar al principio o al final (Mayús con arriba o abajo, R1 en el mando) | `tickCardMenu`: R1 mantenido | La acción `walk` mantenida | — | Igual |
 | Cancelar en la lista (Ctrl) | `tickCardMenu`: cierra (sonido 4) y el guion sigue | Fase `closed` y la historia sigue | Partida de prueba | Igual |
-| Fallo y trato | `playSound(0, 0xB)` en una fila vacía o que no se puede pagar; `playShopSoundOnlyInSavannah`: (0, 0x17) solo en gias06b | `CardShop::playFailSound`, `playTradeSound` | `the card shop's rules carry the fail sound ...` | Igual |
+| Fallo y trato | `playSound(0, 0xB)` en una fila vacía o que no se puede pagar; `playShopSoundOnlyInSavannah`: (0, 0x17) solo en gias06b | `CardShopTalk::playFailSound`, `playTradeSound` | `the card shop's rules carry the fail sound ...` | Igual |
 | El cuadro del guion bajo la tienda | `showMapHeadTextbox`: el tendero habla en la caja de abajo mientras la lista está abierta | La caja del guion se esconde y la tienda pinta la suya en el mismo sitio | `dwe_buy_list.png` | Igual |
 | Animación al abrir y cerrar las cajas | Las cajas crecen al abrirse | Aparecen de golpe | — | Hueco |
 
@@ -576,7 +576,7 @@ cambia cuántas veces se recorre el diálogo.
   que la bolsa rechaza o cuando se acaba el objeto. El máximo del cuadro (`tradeLimit`) prueba esos mismos cambios en
   la bolsa y la deja como estaba: cuenta lo que tiene el jugador y el sitio que queda, también el que libera una pila
   que se acaba.
-- Sobres: el guion cobra el primero como siempre; `CardShop::openPacks(N)` cobra cada sobre de más (`pack_price: 500`
+- Sobres: el guion cobra el primero como siempre; `CardPacks::openPacks(N)` cobra cada sobre de más (`pack_price: 500`
   en `card_shop.yaml`, el precio del script) y saca sus 3 cartas en el mismo orden con el mismo generador, así que con
   la misma semilla salen las mismas cartas que con N compras sueltas seguidas. El máximo es 1 + dinero / 500. La
   rutina 22 corre una vez al final; como solo mira la colección, que solo crece, el resultado es el mismo.
@@ -639,7 +639,7 @@ las y cuadran con `(y - 8) × 240 / 224` (224 líneas estiradas a 240), y con es
 | Lo que vale la carta | `createMeritCardTradeDialogue`: sonido (0, 3), la línea 7 más la rareza con `{shopvar}`; luego «Give it / Cancel» (línea 2) | Fases `card_worth` y `card_choice` | `eng/merit-05-card-worth.png`, `merit-06-card-choice.png` | Igual |
 | Lista de objetos | Tipo 7: x 105 a 295, cursor de 170; POINT (sprite 2) en (128, 5); los objetos con mérito y su precio (4 cifras), en rojo (3) los que no se pueden tomar; «What do you want?» (línea 6) | `#frame.list-items`; el nombre se corta como en las cartas | `eng/merit-08-item-list.png`; medido: caja de x 105 a 294, el precio acaba en x 264 (antes 260), barra de x 283 a 290 | Igual |
 | Tomar un objeto | `readSelectedItemMerit`: sonido (0, 3) y «OK / Cancel» (línea 3); sí resta y da el objeto | Fase `item_choice` | `eng/merit-09-item-choice.png`; 250 → 230 | Igual |
-| Fila vacía o que no se puede tomar | `playSound(0, 0xB)` | `MeritShop::playFailSound` | — | Igual |
+| Fila vacía o que no se puede tomar | `playSound(0, 0xB)` | `MeritShopTalk::playFailSound` | — | Igual |
 | Cancelar (Ctrl) | En una lista vuelve a las opciones (estado 0xa); en las opciones contesta «See ya» salvo con el disparador 49 | Fase `choice`; `choiceCancellable` | Ruta `merit-shop` | Igual |
 | Salir | Estado 6: cierra la caja de puntos y el guion sigue, sin despedida | Fase `closed` | `eng/merit-11-after.png` | Igual |
 | Animación al abrir y cerrar las cajas | Las cajas crecen al abrirse | Aparecen de golpe | — | Hueco |

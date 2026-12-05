@@ -316,7 +316,7 @@ Los casos que lista el issue:
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
 | Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
 | La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
-| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
+| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -446,7 +446,7 @@ Mensajes (protocolo 17, fiables, en su propio bloque `0xC8`-`0xCB`):
 - Cada máquina (un id de curso) tiene cuatro sitios: el suyo (0) y tres laterales a 260 unidades (`gymSpotOffset`).
 - El anfitrión da el sitio libre más bajo de esa máquina y nunca da un sitio a dos compañeros. Sin ninguno libre
   rechaza con **sin sitio** (`online.coop.training_full`).
-- La partida del que entrena corre su curso en ese sitio (`GymFieldPorts::setSpot`): el compañero camina hasta el sitio
+- La partida del que entrena corre su curso en ese sitio (`GymFieldActors::setSpot`): el compañero camina hasta el sitio
   y el curso lo ve como si estuviera en el de la máquina. Cada vista dibuja a cada compañero donde lo tiene su partida
   (#452), así que todas dibujan el sitio lateral. Al acabar el curso el compañero vuelve a su jugador; nadie choca con
   él (#438).
