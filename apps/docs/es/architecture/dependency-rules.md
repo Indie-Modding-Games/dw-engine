@@ -16,7 +16,8 @@ modificable a largo plazo: si se rompen, cambiar una pieza obliga a tocar muchas
    ([página del módulo](../modules/apps/session.md)): la partida, que el juego y `dwe-sim` usan igual.
 5. **Lua solo ve lo que `script` expone.** La API de Lua es un contrato versionado con semver: los cambios
    incompatibles suben la versión mayor.
-6. **Solo se incluyen headers públicos**: `<dwe/<módulo>/...>`. Nunca `src/` de otro módulo.
+6. **Solo se incluyen headers exportados**: los de la raíz del `src/` de un paquete, por nombre (`<BattleJoining.hpp>`,
+   ver [módulos](modules.md#exports)). Nunca las carpetas de subsistema ni los `tests/` de otro paquete.
 
 ## Reglas de carpeta
 

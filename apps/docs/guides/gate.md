@@ -209,7 +209,7 @@ If there is none, it is run whole.
 **What is reviewed.** First the files that differ between that commit and the working tree are listed. With that
 list it is run whole if any of these has changed:
 
-- a header in a public `include/` folder;
+- a public header: one at the root of a package's `src/`, or in an `include/` folder;
 - a `.clang-tidy`;
 - the build or the toolchain: `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, the root `CMakeLists.txt`,
   `CMakePresets.json`, `vcpkg.json` or `packages/tooling/dev.sh` (which is what runs clang-tidy);

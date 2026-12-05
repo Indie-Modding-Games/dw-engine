@@ -51,7 +51,7 @@ dw-engine/
 │  │  └─ save/              saved games: slots, autosave and migrations
 │  ├─ session/              the game session: joins the packages/game/ systems, without a window
 │  ├─ screens/              view models of the screens
-│  ├─ content/              how the game and dwe-sim mount the packages: the C++ library (include/, src/, tests/)
+│  ├─ content/              how the game and dwe-sim mount the packages: the C++ library (src/, tests/)
 │  │  │                     and the data it mounts, kept apart from the library
 │  │  ├─ schemas/           JSON Schema for each document type
 │  │  ├─ packs/             the team's text packages: game (data, rulesets, UI and Lua) and es-translation

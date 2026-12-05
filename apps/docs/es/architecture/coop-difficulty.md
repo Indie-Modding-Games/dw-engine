@@ -327,8 +327,9 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.2 Datos
 
-Una nueva sección de ruleset `packages/content/packs/game/rules/original/coop.yaml` con el esquema
-`packages/content/schemas/ruleset_coop.schema.json`:
+La propuesta era una nueva sección de ruleset `coop.yaml` con esta forma. Lo que llegó es la sección `coop_scaling` de
+`packages/content/packs/game/rules/original/battle.yaml` (esquema `packages/content/schemas/ruleset_battle.schema.json`),
+con las tablas `normal` y `fixed`, `helper_hp_percent` y `hard_hp_bonus_percent`:
 
 ```yaml
 scaling:
@@ -476,7 +477,7 @@ jugador **adicional**, así que `factor = 1 + 0,2·(P − 1)`.
 | Alcance de contacto con hostiles | 100 | 120 | 140 | 160 |
 
 Ataque, Defensa, Velocidad e Inteligencia se quedan como en la colocación. El +20 % se aplica al **resultado del daño**,
-no al atributo Ataque: `OriginalDamage::damage` (`packages/game/battle/src/original_damage.cpp`) multiplica por el
+no al atributo Ataque: `OriginalDamage::damage` (`packages/game/battle/src/mechanics/strategies/original_damage.cpp`) multiplica por el
 factor a los atacantes enemigos después de la afinidad, el tope de diferencia de ±500 y la varianza, y antes del límite
 1–9999. Escalar el Ataque no daría +20 % de daño: con Atq 340, Def 300, potencia 100 y afinidad 1, el golpe original es
 3,6; Atq ×1,2 da 4,05 (+12,6 %) y Atq ×1,4 da 4,51 (+25,2 %); en el tope de Atq (999) no da nada. Los remates también se
@@ -492,7 +493,7 @@ alcance de contacto solo decide quién inicia el combate. Torneos, arena y versu
 (`packages/game/field/src/FieldNpcs.cpp`) informa de **el primer** NPC autohablante que choca. Ampliar la caja hace que el
 anfitrión, o un invitado cerca de un enemigo en el mapa del anfitrión, inicie antes el combate y pueda alcanzar un NPC
 que antes quedaba fuera de rango; no aumenta el número de enemigos del combate. Ese número sale de
-`rollJoiningEnemies` (`packages/game/battle/src/joining.cpp`), que lee `joining.chances` (3×3, más `untypedChance`) y se
+`rollJoiningEnemies` (`packages/game/battle/src/core/BattleJoining.cpp`), que lee `joining.chances` (3×3, más `untypedChance`) y se
 para en `limits.max_enemies` (3).
 
 Para que los combates de varios enemigos sean comunes hay que sumar la bonificación de §12.2 dentro de

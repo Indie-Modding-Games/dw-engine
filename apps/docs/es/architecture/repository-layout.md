@@ -51,7 +51,7 @@ dw-engine/
 │  │  └─ save/              partidas guardadas: ranuras, autoguardado y migraciones
 │  ├─ session/              la partida: junta los sistemas de packages/game/, sin ventana
 │  ├─ screens/              modelos de vista de las pantallas
-│  ├─ content/              cómo montan los paquetes el juego y dwe-sim: la librería C++ (include/, src/, tests/)
+│  ├─ content/              cómo montan los paquetes el juego y dwe-sim: la librería C++ (src/, tests/)
 │  │  │                     y los datos que monta, separados de la librería
 │  │  ├─ schemas/           JSON Schema de cada tipo de documento
 │  │  ├─ packs/             paquetes en texto del equipo: game (datos, rulesets, UI y Lua) y es-translation

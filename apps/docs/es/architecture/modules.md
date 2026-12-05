@@ -23,8 +23,8 @@ abajo, nunca una de arriba. De abajo hacia arriba:
 
 Qué hacer cuando una regla te frena:
 
-- Un módulo de juego que necesita la ventana, la GPU o un dispositivo declara un puerto (una interfaz en su
-  `include/`) y la capa de arriba lo llena.
+- Un módulo de juego que necesita la ventana, la GPU o un dispositivo declara un puerto (una interfaz que
+  exporta) y la capa de arriba lo llena.
 - `session` y `presentation` corren sin ventana (`dwe-sim`, los tests): reciben puertos que llena la app, o arman
   modelos de vista que la app dibuja.
 - El dominio puro no conoce el marco de módulos: lo registra la feature en `packages/features/<feature>`.
@@ -47,7 +47,7 @@ son suyas: ningún otro paquete las incluye. Sus dobles de test van en `src/test
 paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
 
 ```
-error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
+error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/src/motion/Bodies.hpp
   A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
   subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
   of battle. See apps/docs/architecture/modules.md#exports
@@ -200,8 +200,8 @@ la prueban. Un pull request que agrega o cambia una feature actualiza su entrada
   module: coop
   reach: "Play online → Join; cut the guest's network and join again"
   proof:
-    unit: [packages/game/coop/tests/rejoin_tests.cpp]
-    e2e: [packages/testing/autotest/coop-rejoin.yaml]
+    unit: [apps/game/tests/CoopRejoinTests.cpp]
+    e2e: []
   evidence: "the guest back in their seat"
 ```
 

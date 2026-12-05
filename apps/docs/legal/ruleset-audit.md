@@ -732,7 +732,7 @@ because the `original` ruleset brings that value or that entity in the list (als
 being there); it is (a) if the value is set by the test itself, if it comes from an invented table of the fixture, or
 if it only looks at sizes or at something existing. The fixtures that repeat a (b) list count as asserts. In addition,
 the formula tests that run with `originalRules()` were reviewed in case their expected result depends on a cell of a
-matrix (`TYPE_FACTORS`, `FLEE_CHANCES`): `battle_tests.cpp:250-260` (damage) and `battle_tests.cpp:448-457` (joining
+matrix (`TYPE_FACTORS`, `FLEE_CHANCES`): `BattleHitTests.cpp` (damage) and `BattleRewardTests.cpp` (joining
 the battle) do; those that only count results of whole battles with unequal stats (`runBattles`) do not.
 
 **Criterion for addresses and sizes** (D9, "Decided by the coordinator (2026-10-21)"): the addresses of tables and
@@ -800,7 +800,7 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/game/evolution/tests/effects_tests.cpp:141` | the four rebirth species | **b** | Repeats (b) values. |
 | `packages/game/battle/tests/rules/rules_tests.cpp:17` | a cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |
 | `packages/game/battle/tests/rules/rules_tests.cpp:99-100` | that one technique has a boost and another a pair | a | Existence and size only. |
-| `packages/game/battle/tests/core/battle_tests.cpp:419` | a pair of techniques that are learned together | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | a pair of techniques that are learned together | **b** | Repeats (b) values. |
 | `packages/game/inventory/tests/rules_tests.cpp:55` | size of `sortOrders` | a | Size only. |
 | `packages/game/inventory/tests/effects_tests.cpp:32-33, 42, 44, 48, 54, 84` | double floppy, cures, revive, disk and script section | **b** | Repeats (b) values (D6 and per-item effects). |
 | `packages/game/partner/tests/sleep_tests.cpp:20-21, 31` | `SleepyHour` and `WakeHour` (a schedule of `SLEEP_PATTERN`) and its awake hours; they are checked at :29-30, :59, :85, :88 and :91, and the rest of the file plays until `SleepyHour` | **b** | Repeats (b) values (D3). |
@@ -821,10 +821,10 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/game/inventory/tests/bag_tests.cpp:114-129` | two orders of `ITEM_SORT_ORDER`, in comments and in the expected order | **b** | Repeats (b) values (D3). |
 | `packages/session/tests/InventoryAdapterUseTests.cpp:181-190` | an item of `refusal.never_taken` | **b** | Repeats (b) values (D5). |
 | `packages/session/tests/InventoryAdapterUseTests.cpp:192-210` | the acceptance level of a fixed-evolution item (`refusal.fixed_level_evolutions`) | **b** | Repeats (b) values. |
-| `packages/game/battle/tests/core/battle_tests.cpp:245-251, 355-360` | a technique of `moves.buffs` and its boost percentage | **b** | Repeats (b) values. |
-| `packages/game/battle/tests/core/battle_tests.cpp:439-442` | the map of `rewards.no_drop_maps` | **b** | Repeats (b) values. |
-| `packages/game/battle/tests/core/battle_tests.cpp:256-266` | the expected damage range, which comes from a diagonal cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |
-| `packages/game/battle/tests/core/battle_tests.cpp:454-463` | how many enemies join, which comes from two cells of `FLEE_CHANCES` | **b** | Repeats (b) values (D3). |
+| `packages/game/battle/tests/core/BattleStatusTests.cpp` | a technique of `moves.buffs` and its boost percentage | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | the map of `rewards.no_drop_maps` | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleHitTests.cpp` | the expected damage range, which comes from a diagonal cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | how many enemies join, which comes from two cells of `FLEE_CHANCES` | **b** | Repeats (b) values (D3). |
 | `packages/game/field/tests/rules_tests.cpp:150-152` | the script warp: how many there are, its trigger and its exit | **b** | Repeats (b) values (D10). |
 
 ---
@@ -1050,7 +1050,7 @@ How it is built:
    | `battle.rewards.no_drop_maps` | winning a battle in each map of the list and in one that is not on it |
    | `apps/sim` (care scenario meat) | the `care` scenario |
    | `field/rules.yaml` and `rules.hpp` (radius and speeds) | the partner follows the player along a fixed route |
-   | `field/script_warps` (replaces `scripted_warps`) | the `room08` door with trigger 203 set and cleared (`packages/game/field/tests/field_tests.cpp`) |
+   | `field/script_warps` (replaces `scripted_warps`) | the `room08` door with trigger 203 set and cleared (`packages/game/field/tests/ScriptWarpStoryTests.cpp`) |
 
    **Coverage:** the `--trace` mode notes each (b) entry that is read. The test fails if a migrated entry is not read
    at least once during the scenarios, so a new table without a scenario does not pass.

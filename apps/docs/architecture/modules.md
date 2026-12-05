@@ -23,7 +23,7 @@ ones below it, never one above. From the bottom up:
 
 What to do instead when a rule stops you:
 
-- A game module that needs the window, the GPU or a device declares a port (an interface in its `include/`) and the
+- A game module that needs the window, the GPU or a device declares a port (an interface it exports) and the
   layer above fills it.
 - `session` and `presentation` run without a window (`dwe-sim`, the tests): they take ports the app fills, or build
   view models the app draws.
@@ -47,7 +47,7 @@ Its test doubles go in `src/testing/`, and only tests include them. Another pack
 lists the package in its `DEPS`:
 
 ```
-error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
+error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/src/motion/Bodies.hpp
   A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
   subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
   of battle. See apps/docs/architecture/modules.md#exports
@@ -194,8 +194,8 @@ prove it. A pull request that adds or changes a feature updates its entry and sh
   module: coop
   reach: "Play online → Join; cut the guest's network and join again"
   proof:
-    unit: [packages/game/coop/tests/rejoin_tests.cpp]
-    e2e: [packages/testing/autotest/coop-rejoin.yaml]
+    unit: [apps/game/tests/CoopRejoinTests.cpp]
+    e2e: []
   evidence: "the guest back in their seat"
 ```
 

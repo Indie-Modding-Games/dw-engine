@@ -45,11 +45,11 @@ Structure of the module:
 
 | File | Responsibility |
 |---|---|
-| `include/Audio.hpp` | `Audio`: the game thread's facade (request and stop voices, volumes, `update`) |
-| `include/AudioClip.hpp` | `Clip`: 16-bit PCM, frequency, channels and loop; `checkClip` |
-| `include/AudioVoice.hpp` | `VoiceId` (slot + generation) and `PlayRequest` (clip, bus, gain, pan, pitch) |
-| `include/AudioMixing.hpp` | `Bus`, `VolumeControl`, the mix format and the guards (`MaxVoices`, `CommandQueueCapacity`) |
-| `include/AudioOutput.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
+| `src/Audio.hpp` | `Audio`: the game thread's facade (request and stop voices, volumes, `update`) |
+| `src/AudioClip.hpp` | `Clip`: 16-bit PCM, frequency, channels and loop; `checkClip` |
+| `src/AudioVoice.hpp` | `VoiceId` (slot + generation) and `PlayRequest` (clip, bus, gain, pan, pitch) |
+| `src/AudioMixing.hpp` | `Bus`, `VolumeControl`, the mix format and the guards (`MaxVoices`, `CommandQueueCapacity`) |
+| `src/AudioOutput.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
 | `src/mixer.{hpp,cpp}` | The audio thread's side: applies the commands, volume ramps, mixing and clipping |
 | `src/voice_player.{hpp,cpp}` | A voice: position, resampling, loop, pan and stop fade |
 | `src/voices/` | `VoiceBook` (the game thread's slots and the clips it keeps alive) and `ClipCursor` (a voice's position in its clip) |
@@ -58,11 +58,11 @@ Structure of the module:
 | `src/sdl_output.cpp`, `src/null_output.cpp` | The two outputs |
 | `src/messages.hpp` | The module's log and error messages |
 
-Effects: `include/EffectBank.hpp` (`EffectBank`: an effects bank with its samples; each effect, one
+Effects: `src/EffectBank.hpp` (`EffectBank`: an effects bank with its samples; each effect, one
 voice per tone) and `src/envelope.{hpp,cpp}` (the chip's ADSR envelope). In `assets`, `decodeWav` (`sound.hpp`) and
 `readSoundBank` (`sound_bank.hpp`).
 
-Music: `include/SoundFont.hpp` (`SoundFont`: an SF2 loaded into the synthesizer, which the game thread
+Music: `src/SoundFont.hpp` (`SoundFont`: an SF2 loaded into the synthesizer, which the game thread
 keeps alive), `src/music_player.{hpp,cpp}` (the sequencer and the synthesizer on the audio thread) and `src/tsf.cpp`
 (the only unit that compiles TinySoundFont, which comes in as a port of its own in `vendors/vcpkg-ports/tinysoundfont`).
 
@@ -235,7 +235,7 @@ question Q3.
   game's code. A looping voice that the sustain lowers to 0 ends on its own. There is no release phase: stopping a
   voice is still the 5 ms fade, like the original's quick drop (§7.2).
 - `PlayRequest` gains an optional field `envelope` (the two registers); without it the voice sounds without an envelope.
-- **`EffectBank`** (`include/EffectBank.hpp`): a `SoundBank` plus its samples (`EffectSample`: the
+- **`EffectBank`** (`src/EffectBank.hpp`): a `SoundBank` plus its samples (`EffectSample`: the
   clip and the frequency it was encoded at, loaded on the game thread). `play(Audio&, sound) →
   Result<vector<VoiceId>>` launches one voice per tone with gain = (tone vol./127)·(program vol./127)·(bank
   vol./127), pan = ((tone pan − 64) + (program pan − 64))/64 clamped to ±1, the tone's envelope and
@@ -438,7 +438,7 @@ does not end.
   enough for someone to prefer it without.
 - **Tests:** `reverb_tests.cpp` (silence, first echo at 884 ticks of the preset on both sides, the tail that
   dies out to silence, clearing, only the voices with a send leave a tail, on at start),
-  `effect_bank_tests.cpp` and `sound_bank_tests.cpp` (the `mode` bit), `volume_setting_tests.cpp` (the options
+  `effect_bank_tests.cpp` and `sound_bank_tests.cpp` (the `mode` bit), `VolumeSettingTests.cpp` (the options
   row applies and saves).
 - **Measured against the original:** there is no way to record DuckStation's audio from the MCP, and the chip's registers
   (1F801DC0h…) cannot be read with it (only main RAM); the original's configuration comes from

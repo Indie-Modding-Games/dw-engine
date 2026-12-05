@@ -43,7 +43,7 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
   Since the story holds the field while it waits for the gym, `GymScreen` moves the actors
   like a script: they walk to the station's square at their clip's speed, turn, animate and the
   camera moves to the station in the course's frames. The clouds and
-  sparks are drawn by `FieldEffects` (`apps/game/src/field_effects.cpp`).
+  sparks are drawn by `FieldEffects` (`packages/field_scene/src/FieldEffects.cpp`).
 - **Brains** (`brain_learning.hpp`): `brainMilestones` says which new orders the gain opens and whether it is time to
   try a move (`TRN_tryLearnMove`); `trainingMove` chooses the move by the species' specials and
   their weights.

@@ -210,7 +210,7 @@ Si no hay ninguna, se pasa entero.
 **Qué se revisa.** Primero se listan los ficheros que difieren entre ese commit y el árbol de trabajo. Con esa lista
 se pasa entero si ha cambiado alguno de estos:
 
-- una cabecera de una carpeta `include/` pública;
+- una cabecera pública: una de la raíz del `src/` de un paquete, o de una carpeta `include/`;
 - un `.clang-tidy`;
 - el build o el toolchain: `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, el `CMakeLists.txt` raíz, `CMakePresets.json`,
   `vcpkg.json` o `packages/tooling/dev.sh` (que es quien corre clang-tidy);

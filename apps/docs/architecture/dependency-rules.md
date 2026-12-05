@@ -17,7 +17,8 @@ the long term: if they are broken, changing one piece forces you to touch many o
    ([module page](../modules/apps/session.md)): the game session, which the game and `dwe-sim` use the same way.
 5. **Lua only sees what `script` exposes.** The Lua API is a contract versioned with semver: incompatible changes
    bump the major version.
-6. **Only public headers are included**: `<dwe/<module>/...>`. Never another module's `src/`.
+6. **Only exported headers are included**: the ones at the root of a package's `src/`, by name (`<BattleJoining.hpp>`,
+   see [modules](modules.md#exports)). Never another package's subsystem folders or `tests/`.
 
 ## Folder rules
 

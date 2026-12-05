@@ -2,7 +2,7 @@
 
 La pantalla táctil como dispositivo de entrada, sin SDL y sin dibujar: los controles táctiles (un mando virtual), el
 desplazamiento con el dedo y su inercia, el gesto Select + Start del reporte de fallos y el reparto de la pantalla de un
-plegable en el formato DS. Es un paquete de la capa `systems` (`packages/engine/input_touch`, `<dwe/input/touch/...>`,
+plegable en el formato DS. Es un paquete de la capa `systems` (`packages/engine/input_touch`, headers como `<TouchPad.hpp>`,
 espacio de nombres `dwe::input::touch`) sobre `core`, `platform` e `input`. El juego convierte los eventos de dedo de
 SDL en `FingerEvent` (`apps/game/src/touch/finger_events.cpp`), dibuja los controles
 (`apps/game/src/touch/touch_controls_drawer.cpp`) y les da la vibración corta del teléfono

@@ -313,8 +313,9 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.2 Data
 
-A new ruleset section `packages/content/packs/game/rules/original/coop.yaml` with schema
-`packages/content/schemas/ruleset_coop.schema.json`:
+The proposal was a new ruleset section `coop.yaml` with this shape. What landed is the `coop_scaling` section of
+`packages/content/packs/game/rules/original/battle.yaml` (schema `packages/content/schemas/ruleset_battle.schema.json`),
+with `normal` and `fixed` tables, `helper_hp_percent` and `hard_hp_bonus_percent`:
 
 ```yaml
 scaling:
@@ -454,7 +455,7 @@ Percent of the original value. `P = 1` is solo: 100 everywhere, with no code pat
 | Hostile contact reach | 100 | 120 | 140 | 160 |
 
 Offense, Defense, Speed and Brains stay as in the placement. The +20 % is applied to the **damage result**, not to the
-Offense stat: `OriginalDamage::damage` (`packages/game/battle/src/original_damage.cpp`) multiplies by the factor for
+Offense stat: `OriginalDamage::damage` (`packages/game/battle/src/mechanics/strategies/original_damage.cpp`) multiplies by the factor for
 enemy attackers after affinity, the ±500 difference cap and variance, and before the 1–9999 clamp. Scaling Offense
 instead would not give +20 % damage: with Off 340, Def 300, move power 100 and affinity 1, the original hit is 3.6,
 Off ×1.2 gives 4.05 (+12.6 %) and Off ×1.4 gives 4.51 (+25.2 %); at the Off cap (999) it gives nothing. Finishers are
@@ -470,7 +471,7 @@ contact reach only decides who starts the fight. Tournaments, the arena and vers
 (`packages/game/field/src/FieldNpcs.cpp`) reports **the first** colliding autotalk NPC. Widening that box means the host, or
 a guest standing near an enemy on the host's map, starts the battle sooner and can reach an NPC that was previously out
 of range; it does not increase the number of enemies in the battle. Group size comes from `rollJoiningEnemies`
-(`packages/game/battle/src/joining.cpp`), which reads `joining.chances` (3×3, plus `untypedChance`) and stops at
+(`packages/game/battle/src/core/BattleJoining.cpp`), which reads `joining.chances` (3×3, plus `untypedChance`) and stops at
 `limits.max_enemies` (3).
 
 To actually make multi-enemy battles common, add the join roll bonus of §12.2 inside `rollJoiningEnemies`, after the

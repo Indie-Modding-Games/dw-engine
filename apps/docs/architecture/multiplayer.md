@@ -529,7 +529,7 @@ Tests: `packages/game/coop/tests/authority_tests.cpp`, `packages/game/coop/tests
 `apps/game/tests/coop_npc_mirror_tests.cpp`,
 `packages/game/coop/tests/pose_track_tests.cpp`,
 `apps/game/tests/coop_snapshot_interpolation_tests.cpp`, `apps/game/tests/player_registry_tests.cpp` and the
-co-op cases of `packages/game/field/tests/field_tests.cpp`.
+co-op cases of `packages/game/field/tests/OtherPlayersTests.cpp`.
 
 ### 5.8 Shared world interactions
 
@@ -785,7 +785,8 @@ difficulty (`difficulty`), so the room screen shows it to the guests before they
 the ones it took home when its link dropped (§5.6). Rooms of two keep closing their seat at
 start (versus has no game to join).
 
-Tests: `packages/game/coop/tests/protocol_tests.cpp` (fields round trip, admission through real `CoopLink`s),
+Tests: `packages/protocol/tests/codec/CoopCheckTests.cpp` (fields round trip), `packages/game/coop/tests/LinkTests.cpp`
+(admission through real `CoopLink`s),
 `apps/game/tests/coop/connection/` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
 window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of `apps/versus-signal/test`.
 

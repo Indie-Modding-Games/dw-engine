@@ -45,11 +45,11 @@ Estructura del módulo:
 
 | Fichero | Responsabilidad |
 |---|---|
-| `include/Audio.hpp` | `Audio`: la fachada del hilo del juego (pedir y parar voces, volúmenes, `update`) |
-| `include/AudioClip.hpp` | `Clip`: PCM de 16 bits, frecuencia, canales y bucle; `checkClip` |
-| `include/AudioVoice.hpp` | `VoiceId` (hueco + generación) y `PlayRequest` (clip, bus, ganancia, panorama, tono) |
-| `include/AudioMixing.hpp` | `Bus`, `VolumeControl`, el formato de la mezcla y las guardias (`MaxVoices`, `CommandQueueCapacity`) |
-| `include/AudioOutput.hpp` | `MixSource`, la interfaz `Output`, `NullOutput` y `openDeviceOutput` (SDL) |
+| `src/Audio.hpp` | `Audio`: la fachada del hilo del juego (pedir y parar voces, volúmenes, `update`) |
+| `src/AudioClip.hpp` | `Clip`: PCM de 16 bits, frecuencia, canales y bucle; `checkClip` |
+| `src/AudioVoice.hpp` | `VoiceId` (hueco + generación) y `PlayRequest` (clip, bus, ganancia, panorama, tono) |
+| `src/AudioMixing.hpp` | `Bus`, `VolumeControl`, el formato de la mezcla y las guardias (`MaxVoices`, `CommandQueueCapacity`) |
+| `src/AudioOutput.hpp` | `MixSource`, la interfaz `Output`, `NullOutput` y `openDeviceOutput` (SDL) |
 | `src/mixer.{hpp,cpp}` | El lado del hilo de audio: aplica las órdenes, rampas de volumen, mezcla y recorte |
 | `src/voice_player.{hpp,cpp}` | Una voz: posición, remuestreo, bucle, panorama y fundido de parada |
 | `src/voices/` | `VoiceBook` (los huecos del hilo del juego y los clips que mantiene vivos) y `ClipCursor` (la posición de una voz en su clip) |
@@ -58,11 +58,11 @@ Estructura del módulo:
 | `src/sdl_output.cpp`, `src/null_output.cpp` | Las dos salidas |
 | `src/messages.hpp` | Los mensajes de log y de error del módulo |
 
-Efectos: `include/EffectBank.hpp` (`EffectBank`: un banco de efectos con sus muestras; cada efecto, una
+Efectos: `src/EffectBank.hpp` (`EffectBank`: un banco de efectos con sus muestras; cada efecto, una
 voz por tono) y `src/envelope.{hpp,cpp}` (la envolvente ADSR del chip). En `assets`, `decodeWav` (`sound.hpp`) y
 `readSoundBank` (`sound_bank.hpp`).
 
-Música: `include/SoundFont.hpp` (`SoundFont`: un SF2 cargado en el sintetizador, que el hilo del juego
+Música: `src/SoundFont.hpp` (`SoundFont`: un SF2 cargado en el sintetizador, que el hilo del juego
 mantiene vivo), `src/music_player.{hpp,cpp}` (el secuenciador y el sintetizador en el hilo de audio) y `src/tsf.cpp`
 (la única unidad que compila TinySoundFont, que entra como port propio en `vendors/vcpkg-ports/tinysoundfont`).
 
@@ -235,7 +235,7 @@ la pregunta Q3.
   código del juego. Una voz con bucle que el sostén baja hasta 0 acaba sola. No hay fase de liberación: parar una
   voz sigue siendo el fundido de 5 ms, como la bajada rápida del original (§7.2).
 - `PlayRequest` gana un campo opcional `envelope` (los dos registros); sin él la voz suena sin envolvente.
-- **`EffectBank`** (`include/EffectBank.hpp`): un `SoundBank` más sus muestras (`EffectSample`: el
+- **`EffectBank`** (`src/EffectBank.hpp`): un `SoundBank` más sus muestras (`EffectSample`: el
   clip y la frecuencia a la que se codificó, cargados en el hilo del juego). `play(Audio&, sonido) →
   Result<vector<VoiceId>>` lanza una voz por tono con ganancia = (vol. tono/127)·(vol. programa/127)·(vol.
   banco/127), panorama = ((pan tono − 64) + (pan programa − 64))/64 recortado a ±1, la envolvente del tono y
@@ -438,7 +438,7 @@ no termina.
   lo bastante como para que alguien la prefiera sin ella.
 - **Tests:** `reverb_tests.cpp` (silencio, primer eco a los 884 ticks del preset en los dos lados, la cola que se
   apaga hasta el silencio, borrar, solo las voces con envío dejan cola, encendida al empezar),
-  `effect_bank_tests.cpp` y `sound_bank_tests.cpp` (el bit de `mode`), `volume_setting_tests.cpp` (la fila de
+  `effect_bank_tests.cpp` y `sound_bank_tests.cpp` (el bit de `mode`), `VolumeSettingTests.cpp` (la fila de
   opciones aplica y guarda).
 - **Medida contra el original:** no hay forma de grabar el audio de DuckStation desde el MCP, y los registros del chip
   (1F801DC0h…) no se pueden leer con él (solo la RAM principal); la configuración del original sale de

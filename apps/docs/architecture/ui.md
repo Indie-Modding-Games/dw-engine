@@ -633,7 +633,7 @@ changes and what does not:
 
 - A player who already chose a skin keeps it: the `ui_skin` stored in `settings.yaml` takes precedence over that of the
   packs. Only someone who has not chosen any (no stored `ui_skin`) starts with the original. This is tested by
-  `apps/game/tests/ui_skin_setting_tests.cpp` (both cases) and `packages/engine/ui/tests/SkinCatalogTests.cpp`.
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (both cases) and `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - The original needs the images that `dwx extract` extracts since version 2 of the extractor (the
   `ui_original` pack and the base images it enlarges). With content extracted earlier, or without it (the tests without a
   disc), the original is not offered and the game starts with the modern one, the fallback, with a warning in the log.

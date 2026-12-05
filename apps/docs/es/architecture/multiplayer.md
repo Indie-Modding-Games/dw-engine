@@ -632,7 +632,7 @@ Pruebas: `packages/game/coop/tests/authority_tests.cpp`, `packages/game/coop/tes
 `apps/game/tests/coop_npc_mirror_tests.cpp`,
 `packages/game/coop/tests/pose_track_tests.cpp`,
 `apps/game/tests/coop_snapshot_interpolation_tests.cpp`, `apps/game/tests/player_registry_tests.cpp` y los casos
-cooperativos de `packages/game/field/tests/field_tests.cpp`.
+cooperativos de `packages/game/field/tests/OtherPlayersTests.cpp`.
 
 ### 5.8 Interacciones del mundo compartido
 
@@ -909,7 +909,8 @@ cooperativa (`difficulty`), así que la pantalla de la sala se la enseña a los 
 compañero y su bolsa son los que se llevó a casa cuando se le cayó la conexión (§5.6). Las salas de dos siguen cerrando
 su plaza al empezar (el versus no tiene partida a la que unirse).
 
-Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de los campos, admisión por `CoopLink` reales),
+Pruebas: `packages/protocol/tests/codec/CoopCheckTests.cpp` (ida y vuelta de los campos),
+`packages/game/coop/tests/LinkTests.cpp` (admisión por `CoopLink` reales),
 `apps/game/tests/coop/connection/` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
 la ventana de gracia), `packages/engine/net/tests/signal_tests.cpp` y las pruebas de partidas en curso de
 `apps/versus-signal/test`.
@@ -1224,7 +1225,7 @@ Archivos candidatos, sujetos al inventario del paso 1 (no significa que todos de
 | Bucle de entrada/sesión | `apps/game/src/loop/CommandDispatch.cpp`, `play/session/PlaySession.hpp/.cpp` | Adaptador de comandos y tick host que recoge entradas antes de avanzar; mantener UI personal local. |
 | Historia/sesión | `packages/session/src/story_adapter*.cpp`, `game_session.cpp` y cabeceras públicas correspondientes | Pasar el jugador iniciador por los puertos de historia y decidir arbitraje; tocar solo tras inventariar consumidores, ya que `session` junta muchos módulos. |
 | Cooperativo | `packages/game/CMakeLists.txt`, nuevo `packages/game/coop/{CMakeLists.txt,include,src,tests}` y `apps/game/CMakeLists.txt` | Añadir módulo de protocolo independiente (solo `core`/`net`) y composición en la app; no hacer que el paquete de juego coop enlace `field` o `versus`. |
-| Regresión | `packages/game/field/tests/field_tests.cpp`, `route_tests.cpp`, `packages/session/tests/`, `apps/game/tests/` | Extender pruebas cercanas a cada dueño; sumar luego loopback y dos procesos de juego. |
+| Regresión | `packages/game/field/tests/`, `route_tests.cpp`, `packages/session/tests/`, `apps/game/tests/` | Extender pruebas cercanas a cada dueño; sumar luego loopback y dos procesos de juego. |
 
 ### 7.3 Plan de pruebas y puertas de salida
 

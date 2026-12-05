@@ -88,8 +88,8 @@ Un escenario es **un fichero** en `apps/sim/scenarios/` con una función que dev
 `dwe-sim` puede usar todos los módulos de `packages/game/`.
 
 ```cpp
-// apps/sim/scenarios/evolution_scenario.cpp
-#include <dwe/game/evolution/...>
+// apps/sim/scenarios/raisings_scenario.cpp
+#include <Evolution.hpp>
 #include <RulesetRandom.hpp>
 #include <SimScenario.hpp>
 

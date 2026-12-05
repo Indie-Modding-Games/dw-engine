@@ -641,7 +641,7 @@ cambia y lo que no:
 
 - Un jugador que ya eligió un aspecto lo conserva: el `ui_skin` guardado en `settings.yaml` manda sobre el de los
   paquetes. Solo quien no ha elegido ninguno (sin `ui_skin` guardado) empieza con el original. Lo prueban
-  `apps/game/tests/ui_skin_setting_tests.cpp` (los dos casos) y `packages/engine/ui/tests/SkinCatalogTests.cpp`.
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (los dos casos) y `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - El original necesita las imágenes que extrae `dwx extract` desde la versión 2 del extractor (el paquete
   `ui_original` y las imágenes de la base que agranda). Con un contenido extraído antes, o sin él (los tests sin
   disco), el original no se ofrece y el juego empieza con el moderno, el de reserva, con un aviso en el log.

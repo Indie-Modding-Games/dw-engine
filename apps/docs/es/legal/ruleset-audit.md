@@ -731,8 +731,8 @@ mano: es (b) si el test pasa solo porque el ruleset `original` trae ese valor o 
 depende de que una entidad **no** esté); es (a) si el valor lo pone el propio test, si sale de una tabla inventada del
 fixture, o si solo mira tamaños o que algo existe. Los fixtures que repiten una lista (b) cuentan como asserts.
 Además se revisaron los tests de fórmulas que corren con `originalRules()` por si su resultado esperado depende de
-una celda de una matriz (`TYPE_FACTORS`, `FLEE_CHANCES`): dependen `battle_tests.cpp:250-260` (daño) y
-`battle_tests.cpp:448-457` (unirse al combate); los que solo cuentan resultados de combates enteros con stats
+una celda de una matriz (`TYPE_FACTORS`, `FLEE_CHANCES`): dependen `BattleHitTests.cpp` (daño) y
+`BattleRewardTests.cpp` (unirse al combate); los que solo cuentan resultados de combates enteros con stats
 desiguales (`runBattles`) no.
 
 **Criterio para las direcciones y los tamaños** (D9, «Decidido por el coordinador (2026-10-21)»): las direcciones de tablas y funciones, los tamaños de
@@ -800,7 +800,7 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/game/evolution/tests/effects_tests.cpp:141` | las cuatro especies del renacer | **b** | Repite valores (b). |
 | `packages/game/battle/tests/rules/rules_tests.cpp:17` | una celda de `TYPE_FACTORS` | **b** | Repite valores (b) (D3). |
 | `packages/game/battle/tests/rules/rules_tests.cpp:99-100` | que una técnica tiene subida y otra una pareja | a | Solo existencia y tamaño. |
-| `packages/game/battle/tests/core/battle_tests.cpp:419` | una pareja de técnicas que se aprenden juntas | **b** | Repite valores (b). |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | una pareja de técnicas que se aprenden juntas | **b** | Repite valores (b). |
 | `packages/game/inventory/tests/rules_tests.cpp:55` | tamaño de `sortOrders` | a | Solo tamaño. |
 | `packages/game/inventory/tests/effects_tests.cpp:32-33, 42, 44, 48, 54, 84` | disquete doble, curas, revivir, disco y sección de guion | **b** | Repite valores (b) (D6 y efectos por objeto). |
 | `packages/game/partner/tests/sleep_tests.cpp:20-21, 31` | `SleepyHour` y `WakeHour` (un horario de `SLEEP_PATTERN`) y sus horas despierto; se comprueban en :29-30, :59, :85, :88 y :91, y el resto del fichero juega hasta `SleepyHour` | **b** | Repite valores (b) (D3). |
@@ -821,10 +821,10 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/game/inventory/tests/bag_tests.cpp:114-129` | dos órdenes de `ITEM_SORT_ORDER`, en comentarios y en el orden esperado | **b** | Repite valores (b) (D3). |
 | `packages/session/tests/InventoryAdapterUseTests.cpp:181-190` | un objeto de `refusal.never_taken` | **b** | Repite valores (b) (D5). |
 | `packages/session/tests/InventoryAdapterUseTests.cpp:192-210` | el nivel de aceptación de un objeto de evolución fija (`refusal.fixed_level_evolutions`) | **b** | Repite valores (b). |
-| `packages/game/battle/tests/core/battle_tests.cpp:245-251, 355-360` | una técnica de `moves.buffs` y su porcentaje de subida | **b** | Repite valores (b). |
-| `packages/game/battle/tests/core/battle_tests.cpp:439-442` | el mapa de `rewards.no_drop_maps` | **b** | Repite valores (b). |
-| `packages/game/battle/tests/core/battle_tests.cpp:256-266` | el rango de daño esperado, que sale de una celda de la diagonal de `TYPE_FACTORS` | **b** | Repite valores (b) (D3). |
-| `packages/game/battle/tests/core/battle_tests.cpp:454-463` | cuántos enemigos se unen, que sale de dos celdas de `FLEE_CHANCES` | **b** | Repite valores (b) (D3). |
+| `packages/game/battle/tests/core/BattleStatusTests.cpp` | una técnica de `moves.buffs` y su porcentaje de subida | **b** | Repite valores (b). |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | el mapa de `rewards.no_drop_maps` | **b** | Repite valores (b). |
+| `packages/game/battle/tests/core/BattleHitTests.cpp` | el rango de daño esperado, que sale de una celda de la diagonal de `TYPE_FACTORS` | **b** | Repite valores (b) (D3). |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | cuántos enemigos se unen, que sale de dos celdas de `FLEE_CHANCES` | **b** | Repite valores (b) (D3). |
 | `packages/game/field/tests/rules_tests.cpp:150-152` | el warp de guion: cuántos hay, su trigger y su salida | **b** | Repite valores (b) (D10). |
 
 ---
@@ -1051,7 +1051,7 @@ Cómo se construye:
    | `battle.rewards.no_drop_maps` | ganar un combate en cada mapa de la lista y en uno que no está |
    | `apps/sim` (carne del escenario de cuidado) | el escenario `care` |
    | `field/rules.yaml` y `rules.hpp` (radio y velocidades) | el partner sigue al jugador por un recorrido fijo |
-   | `field/script_warps` (sustituye a `scripted_warps`) | la puerta de `room08` con el disparador 203 puesto y quitado (`packages/game/field/tests/field_tests.cpp`) |
+   | `field/script_warps` (sustituye a `scripted_warps`) | la puerta de `room08` con el disparador 203 puesto y quitado (`packages/game/field/tests/ScriptWarpStoryTests.cpp`) |
 
    **Cobertura:** el modo `--trace` anota cada entrada (b) que se lee. La prueba falla si una entrada migrada no se lee
    al menos una vez durante los escenarios, así que una tabla nueva sin escenario no pasa.

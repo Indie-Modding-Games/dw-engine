@@ -267,7 +267,7 @@ conocer el módulo ni sus reglas. `FieldWeather::weatherArea()` dice la zona (`n
 - `dwe_weather_tests` (`schema_tests.cpp`): el `field/weather.yaml` del paquete cumple su esquema y carga.
 - `dwe_session_tests` (`weather_seed_tests.cpp`): los números aleatorios del juego y del partner son los mismos con y
   sin clima; ida y vuelta del guardado; guardado viejo sin sección; sección mala.
-- `dwe_game_tests` (`weather_particles_tests.cpp`): nada en despejado de noche, gotas y salpicaduras, determinismo,
+- `dwe_field_scene_tests` (`WeatherParticlesTests.cpp`): nada en despejado de noche, gotas y salpicaduras, determinismo,
   copos, fundido a la mitad, nubes; pétalos y hojas (cuántos, se mueven, menos con lluvia, más tenues de noche);
   niebla (una bruma más espesa arriba que se mueve), viento (hojas o polvo, se mueven, inclina la lluvia de la
   tormenta), relámpagos (deterministas, dentro de su tramo, el trueno después, el quad aditivo del destello).

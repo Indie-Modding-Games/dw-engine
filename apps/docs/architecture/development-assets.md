@@ -62,15 +62,15 @@ This way a developer can play with `--content content --dev-assets` (the team's 
 
 | Where | What |
 |---|---|
-| `packages/engine/assets/dev_asset_sources.hpp` | `DevAssetSources` (the roots by type) and `validateDevAssetSources` |
-| `packages/engine/assets/dev_pack_selection.hpp` | `findDevPacks` (the packages in the extracted folders) and `selectDevPacks` (which ones come in, by id, and which are left out) |
-| `packages/engine/assets/virtual_file_system.hpp` | `PackLocation::fillsGaps`: a package that stacks below all the others; `readPackManifest` |
-| `packages/content/dev_assets.hpp` | The option, the file name, the notice key, `devAssetsConfigFolders`, `parseDevAssetsConfig`, `loadDevAssets` (finds, reads, checks and logs) and `openDevAssets` (all that plus the disc, for the game and `dwe-sim`) |
-| `packages/content/dev_disc.hpp` | The disc image through `dwx`: where `dwx` is looked for (`dwxCandidates`, `findDwx`), `extractedDiscContent` (runs `dwx extract --cache`) and `withDiscContent` |
-| `packages/content/user_data.hpp` | The organization and the application name of the user's data folder, shared by the game and `dwe-sim` |
-| `apps/dwx/disc_cache.hpp` | The cache: `ExtractorVersion`, the key, the entry that is written separately and renamed, the old entries and `dwx extract --cache` ([module page](../modules/apps/dwx.md)) |
-| `packages/engine/platform/process.hpp` | `runProcess` (runs a program without a shell and collects its output), `executableFolder` and `executableFileName` |
-| `packages/content/game_content.hpp` | `GameContent::mount(..., devAssets)` mounts and labels the development packages |
+| `packages/engine/assets/src/DevAssetSources.hpp` | `DevAssetSources` (the roots by type) and `validateDevAssetSources` |
+| `packages/engine/assets/src/DevPackSelection.hpp` | `findDevPacks` (the packages in the extracted folders) and `selectDevPacks` (which ones come in, by id, and which are left out) |
+| `packages/engine/assets/src/VirtualFileSystem.hpp` | `PackLocation::fillsGaps`: a package that stacks below all the others; `readPackManifest` |
+| `packages/content/src/ContentDevAssets.hpp` | The option, the file name, the notice key, `devAssetsConfigFolders`, `parseDevAssetsConfig`, `loadDevAssets` (finds, reads, checks and logs) and `openDevAssets` (all that plus the disc, for the game and `dwe-sim`) |
+| `packages/content/src/ContentDevDisc.hpp` | The disc image through `dwx`: where `dwx` is looked for (`dwxCandidates`, `findDwx`), `extractedDiscContent` (runs `dwx extract --cache`) and `withDiscContent` |
+| `packages/content/src/ContentUserData.hpp` | The organization and the application name of the user's data folder, shared by the game and `dwe-sim` |
+| `apps/dwx/src/disc_cache.hpp` | The cache: `ExtractorVersion`, the key, the entry that is written separately and renamed, the old entries and `dwx extract --cache` ([module page](../modules/apps/dwx.md)) |
+| `packages/engine/platform/src/PlatformProcess.hpp` | `runProcess` (runs a program without a shell and collects its output), `executableFolder` and `executableFileName` |
+| `packages/content/src/GameContent.hpp` | `GameContent::mount(..., devAssets)` mounts and labels the development packages |
 | `apps/game` | `content_mount` (mounts with `openDevAssets`) and `dev_assets_banner` (the notice, and the `dev_assets_banner` setting that `packages/testing/autotest/route-dev-assets.yaml` checks) |
 | `packages/testing/support` | The only owner of `DWE_DISC`, `DWE_CONTENT` and `DWE_DECOMP` in the tests, and the `TempFolder` temporary folder ([module page](../modules/tests/support.md)) |
 

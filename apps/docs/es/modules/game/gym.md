@@ -44,7 +44,7 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
   Como la historia retiene el campo mientras espera al gimnasio, `GymScreen` mueve a los actores
   igual que un guion: caminan a la casilla del puesto a la velocidad de su clip, giran, animan y la
   cámara se desplaza al puesto en los cuadros del curso. Las nubes y las
-  chispas las dibuja `FieldEffects` (`apps/game/src/field_effects.cpp`).
+  chispas las dibuja `FieldEffects` (`packages/field_scene/src/FieldEffects.cpp`).
 - **Inteligencia** (`brain_learning.hpp`): `brainMilestones` dice qué órdenes nuevas abre la ganancia y si toca
   intentar un movimiento (`TRN_tryLearnMove`); `trainingMove` elige el movimiento por los especiales de la especie y
   sus pesos.

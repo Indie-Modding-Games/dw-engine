@@ -90,8 +90,8 @@ A scenario is **one file** in `apps/sim/scenarios/` with a function that returns
 can use all the modules in `packages/game/`.
 
 ```cpp
-// apps/sim/scenarios/evolution_scenario.cpp
-#include <dwe/game/evolution/...>
+// apps/sim/scenarios/raisings_scenario.cpp
+#include <Evolution.hpp>
 #include <RulesetRandom.hpp>
 #include <SimScenario.hpp>
 

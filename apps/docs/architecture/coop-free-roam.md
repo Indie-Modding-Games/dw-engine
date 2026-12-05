@@ -170,7 +170,7 @@ the host is (battles, NPC mirroring and claims read it that way). Players on ano
 comes in `MapPlayers` (F2) and their zone in the roster.
 
 The F3 to F5 kinds have their own range (`0xD0`–`0xD4`) so they never meet the kinds other branches add below it; the
-uniqueness test (`protocol_tests.cpp`) checks every kind byte.
+uniqueness test (`CoopCheckTests.cpp`) checks every kind byte.
 
 **Bandwidth.** A snapshot is at most 1200 bytes at 20 Hz, about 24 KB/s per guest, as today. `MapPlayers` is sent only
 to a guest that shares a host-less map with another player: two to three players, about 150 bytes, 3 KB/s. A lead's
@@ -244,7 +244,7 @@ another player when the host leaves; local split screen.
 Not in F1 (F2 onward, see §11): guests seeing each other on a host-less map, live map edits there, the map's lead, shared
 battles away from the host, rejoin onto one's map, the world map markers.
 
-Tests: `packages/game/coop/tests/authority_tests.cpp` (free roam cases), `packages/game/coop/tests/protocol_tests.cpp`
+Tests: `packages/game/coop/tests/authority_tests.cpp` (free roam cases), `packages/protocol/tests/codec/`
 (lobby and roster round trip), `apps/game/tests/coop_roam_tests.cpp`, `apps/game/tests/coop/world/` (no
 relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_rules_tests.cpp`
 (`coop_group_maps`).
@@ -276,7 +276,7 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
 - **Not in F2 (F3):** the NPCs and the ground items of a host-less map stay each guest's own until the map's lead
   runs them; battles there stay solo.
 
-Tests: `packages/game/coop/tests/protocol_tests.cpp` (`MapPlayers`, `MapEdits`, fighting flags, directions),
+Tests: `packages/protocol/tests/codec/` (`MapPlayers`, `MapEdits`, fighting flags, directions),
 `packages/game/coop/tests/authority_tests.cpp` (fighting in the roster), `packages/game/coop/tests/world_state_tests.cpp`
 (free roam ledger, `MapEditLog`), `apps/game/tests/coop/world/` (relay with two guests on one host-less map,
 leaving, together unchanged), `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (edits only on that map, on arrival, on the
@@ -317,7 +317,7 @@ Not in F3 (F4): battles shared between guests on a host-less map (each still fig
 by the host, the NPC positions handed over when the host arrives (they jump to the host's once).
 
 Tests: `packages/game/coop/tests/map_lead_tests.cpp` (election, hand-over on leave and drop, host's map, engagements),
-`packages/game/coop/tests/BattleRefereeTests.cpp` (free roam judge), `packages/game/coop/tests/protocol_tests.cpp` (the
+`packages/game/coop/tests/BattleRefereeTests.cpp` (free roam judge), `packages/protocol/tests/codec/` (the
 three kinds, `RosterEntry.lead`, directions), `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (relay of the lead's
 NPCs, NPCs gone even from a guest in battle, the lead's ground claimed by the other guest and by both at once,
 hand-over, arrivals, empty map; a guest tells only its fought enemies and takes off the ones told),
@@ -356,7 +356,7 @@ partner beside its own or helping; both games end it together. Stopping the lead
 the other guest, which drops the battle after a second and takes the next one. The host warping onto the map finds
 the wild enemy where the lead had it.
 
-Tests: `packages/game/coop/tests/protocol_tests.cpp` (`LeadBattle` round trips, wrong inner kinds, directions, the
+Tests: `packages/protocol/tests/codec/` (`LeadBattle` round trips, wrong inner kinds, directions, the
 kind's uniqueness), `packages/game/coop/tests/BattleRefereeTests.cpp` (the lead's partner shown as the lead's),
 `apps/game/tests/coop_lead_battles_tests.cpp` (a lead's battle through the host to the other guest and its command
 back, the relay only in free roam, a lost lead, refusal of an ask, guests that left),
@@ -399,11 +399,11 @@ NPCs where they stood. A guest whose link dropped for 20 seconds rejoined on its
 that joined after the grace landed next to the host. Random walks and map changes on all four games ran on with no
 crash, no refused lead and both games of a shared map agreeing on its NPCs.
 
-Tests: `packages/game/coop/tests/protocol_tests.cpp` (`TravelAsk` round trip and the kind's uniqueness),
+Tests: `packages/protocol/tests/codec/` (`TravelAsk` round trip and the kind's uniqueness),
 `apps/game/tests/coop/world/` (a guest back in its seat, the stale states on its way, a held seat, a group
 map and the host's map; «Go to» by the rules: self, group map, fighting, a pending move, to the host, together),
 `apps/game/tests/coop_roam_tests.cpp` (`coopTravelOpen`), `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (a hitch of the
 lead's game or of the host's own keeps the lead), `apps/game/tests/coop_lead_battles_tests.cpp` (word behind a hitch
 counts before the quiet), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (a `TravelAsk` reaches the host's world),
-`packages/game/field/tests/field_tests.cpp` and `apps/game/tests/coop/world/` (landing beside the player, on
+`packages/game/field/tests/OtherPlayersTests.cpp` and `apps/game/tests/coop/world/` (landing beside the player, on
 its side of a wall, and only after a «Go to»).

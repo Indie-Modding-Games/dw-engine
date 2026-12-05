@@ -178,7 +178,7 @@ Protocolo **17** (desde 16) lleva F1 y F2, **18** lleva F3; F4 y F5 lo suben:
 | 20 | `TravelAsk` (`0xD4`, fiable, invitado → anfitrión): «Ir con» otro jugador; el anfitrión responde con una `PlayerCorrection` al sitio de ese jugador, o no responde | F5 |
 
 Los tipos de F3 a F5 tienen su propio rango (`0xD0`–`0xD4`) para no chocar nunca con los que otras ramas añaden por debajo;
-la prueba de unicidad (`protocol_tests.cpp`) revisa cada byte de tipo.
+la prueba de unicidad (`CoopCheckTests.cpp`) revisa cada byte de tipo.
 
 **Las instantáneas conservan su significado:** la `Snapshot` del anfitrión es solo su mapa, y su `mapId` le dice al
 invitado dónde está el anfitrión (los combates, el reflejo de NPC y las reclamaciones la leen así). Los jugadores de
@@ -263,7 +263,7 @@ Fuera de F1 (de F2 en adelante, ver §11): que los invitados se vean en un mapa 
 del mapa, los combates compartidos lejos del anfitrión, volver en el propio mapa, los marcadores del mapa del mundo.
 
 Pruebas: `packages/game/coop/tests/authority_tests.cpp` (casos de exploración libre),
-`packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta del lobby y de la lista), `apps/game/tests/coop_roam_tests.cpp`,
+`packages/protocol/tests/codec/` (ida y vuelta del lobby y de la lista), `apps/game/tests/coop_roam_tests.cpp`,
 `apps/game/tests/coop/world/` (sin recolocar al cambiar el mapa del anfitrión en exploración libre, un
 reinicio sigue recolocando), `packages/session/tests/story_adapter_rules_tests.cpp` (`coop_group_maps`).
 
@@ -297,7 +297,7 @@ reinicio sigue recolocando), `packages/session/tests/story_adapter_rules_tests.c
 - **Fuera de F2 (F3):** los NPC y los objetos del suelo de un mapa sin anfitrión siguen siendo de cada invitado hasta
   que el guía del mapa los lleve; los combates allí siguen siendo en solitario.
 
-Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (`MapPlayers`, `MapEdits`, marcas de combate, direcciones),
+Pruebas: `packages/protocol/tests/codec/` (`MapPlayers`, `MapEdits`, marcas de combate, direcciones),
 `packages/game/coop/tests/authority_tests.cpp` (quién combate en la lista), `packages/game/coop/tests/world_state_tests.cpp`
 (registro en exploración libre, `MapEditLog`), `apps/game/tests/coop/world/` (reenvío con dos invitados en un
 mapa sin anfitrión, salida, «Juntos» sin cambios), `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (ediciones solo en ese
@@ -342,7 +342,7 @@ una vez a las suyas).
 
 Pruebas: `packages/game/coop/tests/map_lead_tests.cpp` (elección, relevo al salir y al caerse, mapa del anfitrión,
 combates en curso), `packages/game/coop/tests/BattleRefereeTests.cpp` (juicio en exploración libre),
-`packages/game/coop/tests/protocol_tests.cpp` (los tres tipos, `RosterEntry.lead`, direcciones),
+`packages/protocol/tests/codec/` (los tres tipos, `RosterEntry.lead`, direcciones),
 `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (reenvío de los NPC del guía, NPC quitados aun desde un invitado
 en combate, el suelo del guía reclamado por el otro invitado y por ambos a la vez, relevo, llegadas, mapa vacío; un
 invitado avisa solo de los enemigos que combatió y quita los que le avisan), `apps/game/tests/coop/world/` (el guía
@@ -381,7 +381,7 @@ con el compañero del otro invitado al lado del suyo o ayudando; las dos partida
 del guía a mitad de combate pasa el mapa al otro invitado, que deja el combate tras un segundo y toma el siguiente. El
 anfitrión que viaja al mapa encuentra al enemigo salvaje donde lo tenía el guía.
 
-Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de `LeadBattle`, tipos internos erróneos,
+Pruebas: `packages/protocol/tests/codec/` (ida y vuelta de `LeadBattle`, tipos internos erróneos,
 direcciones, unicidad del tipo), `packages/game/coop/tests/BattleRefereeTests.cpp` (el compañero del guía visto como del
 guía), `apps/game/tests/coop_lead_battles_tests.cpp` (el combate de un guía por el anfitrión hasta el otro invitado y
 su orden de vuelta, el relevo solo en juego libre, un guía perdido, el rechazo de una petición, invitados que se
@@ -428,12 +428,12 @@ propio mapa, en el sitio donde lo dejó; un invitado que entró pasada la espera
 azar y cambios de mapa en las cuatro partidas siguieron sin cuelgues, sin guías rechazados y con las dos partidas de un
 mapa compartido de acuerdo en sus NPC.
 
-Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de `TravelAsk` y unicidad del tipo),
+Pruebas: `packages/protocol/tests/codec/` (ida y vuelta de `TravelAsk` y unicidad del tipo),
 `apps/game/tests/coop/world/` (un invitado de vuelta en su puesto, los estados viejos de camino, un puesto
 retenido, un mapa de grupo y el mapa del anfitrión; «Ir con» según las reglas: a sí mismo, mapa de grupo, en combate,
 un traslado pendiente, al anfitrión, juntos), `apps/game/tests/coop_roam_tests.cpp` (`coopTravelOpen`),
 `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (un tirón de la partida del guía o de la del anfitrión no le quita el
 puesto), `apps/game/tests/coop_lead_battles_tests.cpp` (lo que llega tras un tirón cuenta antes que el silencio),
 `apps/game/tests/coop_gameplay_bridge_tests.cpp` (un `TravelAsk` llega al mundo del anfitrión),
-`packages/game/field/tests/field_tests.cpp` y `apps/game/tests/coop/world/` (llegar al lado del jugador, de su
+`packages/game/field/tests/OtherPlayersTests.cpp` y `apps/game/tests/coop/world/` (llegar al lado del jugador, de su
 lado de una pared, y solo tras un «Ir con»).

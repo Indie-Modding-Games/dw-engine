@@ -265,7 +265,7 @@ without knowing the module or its rules. `FieldWeather::weatherArea()` gives the
 - `dwe_weather_tests` (`schema_tests.cpp`): the pack's `field/weather.yaml` meets its schema and loads.
 - `dwe_session_tests` (`weather_seed_tests.cpp`): the game's and the partner's random numbers are the same with and
   without weather; save round trip; old save without the section; bad section.
-- `dwe_game_tests` (`weather_particles_tests.cpp`): nothing in clear weather at night, drops and splashes, determinism,
+- `dwe_field_scene_tests` (`WeatherParticlesTests.cpp`): nothing in clear weather at night, drops and splashes, determinism,
   flakes, half fade, clouds; petals and leaves (how many, they move, fewer with rain, fainter at night); fog (a thicker
   haze at the top that moves), wind (leaves or dust, they move, slants the storm's rain), lightning (deterministic,
   within its stretch, thunder afterward, the flash's additive quad).

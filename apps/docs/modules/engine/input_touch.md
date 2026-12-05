@@ -2,7 +2,7 @@
 
 The touch screen as an input device, without SDL and without drawing: the touch controls (a virtual gamepad), finger
 scrolling with a fling, the bug report's Select + Start gesture and the DS format's layout of a foldable. It is a
-`systems` package (`packages/engine/input_touch`, `<dwe/input/touch/...>`, namespace `dwe::input::touch`) on top of
+`systems` package (`packages/engine/input_touch`, headers such as `<TouchPad.hpp>`, namespace `dwe::input::touch`) on top of
 `core`, `platform` and `input`. The game turns SDL's finger events into `FingerEvent`s
 (`apps/game/src/touch/finger_events.cpp`), draws the controls (`apps/game/src/touch/touch_controls_drawer.cpp`) and
 gives them the phone's haptic tick (`apps/game/src/platform/android/Haptics.cpp`). The rules the layout keeps are in

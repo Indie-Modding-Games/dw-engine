@@ -174,7 +174,7 @@ instructions in a tick. The bytes that follow the last executed instruction are 
 | Position | Model units (100 = one collision tile) |
 | Local matrix | `[R·S \| position]`; the world one is the parent's times the local |
 
-The code-animated texture of some types (`anim.c: animateEntityTexture`) is not in the stream: the flames of `species_b`, `species_c`, `species_d`, `species_e`, `species_f`, `species_g`, `species_h` and the twin enemy species (mera, emer, blmr, bird, sabd, ebir, dkrz, flar, puti) are four strips of 32 rows at the left of their texture, and the game copies one of the bottom three over the top one on even frames (6: the 2nd; otherwise, 4: the 1st; otherwise, the 0th). The extracted texture already carries all four; the engine does the copy in `apps/game/src/flame_texture.cpp` (width 120, 160, 64 or 176 texels depending on the species).
+The code-animated texture of some types (`anim.c: animateEntityTexture`) is not in the stream: the flames of `species_b`, `species_c`, `species_d`, `species_e`, `species_f`, `species_g`, `species_h` and the twin enemy species (mera, emer, blmr, bird, sabd, ebir, dkrz, flar, puti) are four strips of 32 rows at the left of their texture, and the game copies one of the bottom three over the top one on even frames (6: the 2nd; otherwise, 4: the 1st; otherwise, the 0th). The extracted texture already carries all four; the engine does the copy in `packages/field_scene/src/actors/FlameTexture.cpp` (width 120, 160, 64 or 176 texels depending on the species).
 
 ## glTF
 
