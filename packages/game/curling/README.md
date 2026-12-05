@@ -1,17 +1,31 @@
 # curling
 
-The stone game on the ice rink.
+The stones minigame of the frozen lake as a deterministic simulation with no screen: two throwers send five stones
+each down the rink at a target, past three obstacles; the stones slide, bounce and knock each other and the rings
+they rest in score. The app draws what `Match` tells it. Read [modules/game/curling](../../../apps/docs/modules/game/curling.md).
 
-- Folder: `packages/game/curling`; CMake targets: `dwe::curling` (`game` layer).
-- Depends on: `assets`, `core`, `ruleset`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/game/curling](https://indie-modding-games.github.io/dw-engine/modules/game/curling).
+## Public files
 
-Build and test only this package:
+- `Curling.hpp`: `Match`, one frame of the match at a time, and what it shows
+- `CurlingAimLine.hpp`: the dotted aim line ahead of the stone in a hand
+- `CurlingCast.hpp`: the throwers and the partner, where the stone in a hand rides and their facing
+- `CurlingEventLog.hpp`: what a frame tells the app (sounds, prompts, camera, animations)
+- `CurlingMatchParts.hpp`: the match's parts the phase steps play together
+- `CurlingPromptBox.hpp`: the play / rules prompt and the hint pages
+- `CurlingRink.hpp`: the ice and its stones, their physics and the rings they rest in
+- `CurlingScoreTally.hpp`: the score tally after a throw
+- `CurlingTurn.hpp`: the turn's registers (phase, thrower, stone, aim, power)
+- `CurlingTypes.hpp`: the rules, stones, teams, phases and events
 
-```sh
-packages/tooling/dev.sh build --filter curling
-packages/tooling/dev.sh test --filter curling       # its tests (ctest label curling)
-packages/tooling/dev.sh test --filter ...curling    # and those of everything that depends on it
+## Diagram
+
+```mermaid
+graph LR
+  App -->|tick buttons| Match
+  Match --> MatchParts
+  MatchParts --> Rink & ScoreTally & PromptBox & AimLine & Cast & TurnState
+  MatchParts -->|opponent's shot| OpponentPlanner[opponent/]
+  MatchParts --> EventLog -->|events| App
 ```
+
+Build and test only this package: `packages/tooling/dev.sh test --filter curling`.
