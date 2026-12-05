@@ -45,14 +45,14 @@ character), so there is no other model of theirs to borrow:
 
 Neither can be a partner:
 
-- No evolution makes the partner a species without a model (`Evolution::evolve` refuses the target, whatever the reason:
+- No evolution makes the partner a species without a model (`evolveInto` refuses the target, whatever the reason:
   natural, item, special, event script or Mega step) and no chart leads to one (`EvolutionTables::pathTargets` leaves it
   out), not even a ruleset's or a pack's. The developer menu does not list them and `evolve` refuses them
-  (`EvolutionTables::cheatTargets`). Vanilla play does not change: no chart of the original leads to WereGarurumon, and
+  (`StatReferences::cheatTargets`). Vanilla play does not change: no chart of the original leads to WereGarurumon, and
   the Moon mirror finds no form one stage up (WereGarurumon has no stage).
 - A partner already saved as one (a save made before this guard) keeps its species and stats, but the field no longer
   keeps the previous model: it and the status portrait draw the form its chart comes from whose name ends its own, else the first of those with
-  a model (`EvolutionTables::drawnAs`, `EvolutionAdapter::drawnSpecies`), with that form's size and clips, and the log
+  a model (`EvolutionRoutes::drawnAs`, `EvolutionAdapter::drawnSpecies`), with that form's size and clips, and the log
   says so (`game: weag has no model of its own; the partner is drawn as garu`). WereGarurumon is drawn as Garurumon. Its
   techniques stay the placeholder list. `taka` has no chart and keeps the game pack's partner model.
 

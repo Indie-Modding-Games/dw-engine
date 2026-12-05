@@ -1,6 +1,7 @@
 #include "UiDemoMenu.hpp"
 
 #include <CoreLog.hpp>
+#include <InventoryBagMenu.hpp>
 
 #include <algorithm>
 #include <array>
@@ -26,7 +27,8 @@ core::Result<void> moveInBag(game::inventory::Inventory& inventory, const ui::Ui
   if (!(words >> from >> to) || from < 0 || to < 0) {
     return core::fail("Invalid preview bag command");
   }
-  return inventory.move(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
+  return game::inventory::moveSlot(inventory, static_cast<std::size_t>(from),
+                                   static_cast<std::size_t>(to));
 }
 
 // The bag slot or sort order a command names: a whole number below `count`.
@@ -43,7 +45,7 @@ core::Result<void> sortInBag(DemoBag& bag, const ui::UiValue& value) {
   if (!order) {
     return core::fail("Invalid preview bag command");
   }
-  return bag.inventory.sort(*order, bag.items);
+  return game::inventory::sortBag(bag.inventory, *order, bag.items);
 }
 
 core::Result<void> dropFromBag(DemoBag& bag, const ui::UiValue& value) {
@@ -51,7 +53,8 @@ core::Result<void> dropFromBag(DemoBag& bag, const ui::UiValue& value) {
   if (!slot) {
     return core::fail("Invalid preview bag command");
   }
-  return bag.inventory.discard(*slot, bag.items, game::inventory::UseContext::Field);
+  return game::inventory::discardSlot(bag.inventory, *slot, bag.items,
+                                      game::inventory::UseContext::Field);
 }
 
 } // namespace

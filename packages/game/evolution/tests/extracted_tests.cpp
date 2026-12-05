@@ -38,7 +38,7 @@ constexpr std::string_view NoItemEffects =
 // Inputs of `from` that meet every requirement of `target`.
 EvolutionInputs inputsMeeting(const Evolution& evolution, Species from, Species target) {
   constexpr std::int32_t HighStat = 999;
-  const Requirement* requirement = evolution.tables().requirement(target);
+  const Requirement* requirement = evolution.tables().routes().requirement(target);
   REQUIRE(requirement != nullptr);
   const std::int32_t divisor = evolution.rules().requirements.hpMpDivisor;
   EvolutionInputs inputs{.species = from};
@@ -80,7 +80,7 @@ void checkEvolvedTarget(const EvolutionTables& tables, Species species,
   if (!result) {
     return;
   }
-  CHECK(tables.species(valueOf(result).target) != nullptr);
+  CHECK(tables.catalogue().species(valueOf(result).target) != nullptr);
   CHECK((!valueOf(result).restoredStats || species == virusForm));
 }
 
@@ -123,7 +123,7 @@ TEST_CASE("the user's disc, extracted: every form runs every evolution check wit
       for (const auto& [item, target] : evolution.rules().items.fixed) {
         checkTarget(evolution.useItem(inputs, state, item));
       }
-      checkTarget(evolution.rebirth(inputs, random));
+      checkTarget(rebirth(evolution, inputs, random));
     }
   }
 }
@@ -139,16 +139,16 @@ TEST_CASE("the user's disc, extracted: only WereGarurumon and the empty slot hav
   const EvolutionTables& tables = evolution.tables();
   std::vector<std::string_view> undrawable;
   for (const Species species : tables.allSpecies()) {
-    if (!tables.drawable(species)) {
+    if (!tables.catalogue().drawable(species)) {
       undrawable.push_back(tables.idOf(species));
     }
     for (const Species target : tables.pathTargets(species)) {
-      CHECK_MESSAGE(tables.drawable(target), tables.idOf(target));
+      CHECK_MESSAGE(tables.catalogue().drawable(target), tables.idOf(target));
     }
   }
   CHECK(undrawable == std::vector<std::string_view>{"weag", "taka"});
-  CHECK(tables.idOf(tables.drawnAs(idOf(evolution, "weag"))) == "garu");
-  CHECK(tables.drawnAs(idOf(evolution, "taka")) == idOf(evolution, "taka"));
+  CHECK(tables.idOf(tables.routes().drawnAs(idOf(evolution, "weag"))) == "garu");
+  CHECK(tables.routes().drawnAs(idOf(evolution, "taka")) == idOf(evolution, "taka"));
 }
 
 TEST_CASE("the user's disc, extracted: the known paths of the original") {

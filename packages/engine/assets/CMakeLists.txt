@@ -19,6 +19,10 @@ dwe_add_module(assets
         src/ListedFileSystem.cpp
         src/VirtualFileSystem.cpp
         src/AssetsPak.cpp
+        src/pak/PakCodec.cpp
+        src/pak/PakLayout.cpp
+        src/pak/PakEntryReader.cpp
+        src/pak/PakWriter.cpp
         src/MountedPacks.cpp
         src/species/CatalogCache.cpp
         src/species/AssetsSpeciesFiles.cpp
@@ -28,17 +32,30 @@ dwe_add_module(assets
         src/AssetsImage.cpp
         src/AssetsModel.cpp
         src/ModelData.cpp
+        src/model/GltfFields.cpp
+        src/model/ModelReader.cpp
+        src/model/ModelMaterials.cpp
+        src/model/ModelPrimitives.cpp
+        src/model/ModelClips.cpp
         src/AssetsMediaHeaders.cpp
         src/AssetsContentCheck.cpp
         src/TextTable.cpp
+        src/text/TextKeys.cpp
+        src/text/TranslationCheck.cpp
+        src/text/SourcesLock.cpp
         src/ogg.cpp
         src/AssetsSound.cpp
         src/SoundBank.cpp
         src/EffectScript.cpp
+        src/effect/EffectYaml.cpp
+        src/effect/EffectInstructionReader.cpp
+        src/effect/EffectDataWriter.cpp
         src/AssetsMusic.cpp
         src/AssetsTexture.cpp
         src/YamlReader.cpp
         src/MapDocument.cpp
+        src/MapDocumentReader.cpp
+        src/MapCollisionYaml.cpp
         src/AssetsMapPatch.cpp
         src/MapTable.cpp
         src/AssetsMapWarps.cpp
@@ -54,6 +71,8 @@ dwe_add_module(assets
         src/ShopTable.cpp
         src/IndexedImage.cpp
         src/MapImages.cpp
+        src/MapTexturePage.cpp
+        src/MapSpriteSheet.cpp
         src/AssetsPngOnlyImages.cpp
         src/AssetsImageReplacement.cpp
         src/AssetsImagePalettes.cpp

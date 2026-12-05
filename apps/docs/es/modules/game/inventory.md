@@ -10,7 +10,7 @@ No dibuja menús ni conoce al partner: depende de `core`, `assets` y `ruleset`. 
 ## Uso
 
 ```cpp
-auto inventory = dwe::game::inventory::Inventory::fromRuleset(ruleset);   // partida nueva: 10 huecos, 0 de dinero
+auto inventory = dwe::game::inventory::inventoryFromRuleset(ruleset);   // partida nueva: 10 huecos, 0 de dinero
 auto items = dwe::assets::loadItemTable(vfs);
 auto table = dwe::assets::loadItemEffectTable(vfs);
 dwe::game::inventory::ItemEffects effects{*table, inventory->rules().effects, inventory->rules().quirks};
@@ -32,8 +32,10 @@ auto used = useItem(*inventory, item, UseContext::Field, *items, effects, partne
 - **Partida nueva**: `bag.new_game_slots`, `bag.new_game_money` y `bag.new_game_items` (`StartingItem`: id del
   objeto y cantidad, de 1 a `max_stack`). El inventario no los pone: la sesión crea la bolsa y añade la lista. En el
   original la lista está vacía: el guion `dg 193` quita todo lo que deja `initializeDefaultSavegame`.
-- **Bolsa** (`Inventory`): `add`, `hasRoomFor`, `countOf`, `remove`, `move`, `discard`, `sort`, `setSlotCount`,
-  `loseOnDefeat` (devuelve las pilas elegidas, las que cuenta la tienda de reciclaje) y `addMoney`, `spendMoney`.
+- **Bolsa** (`Inventory`): `add`, `hasRoomFor`, `countOf`, `remove`, `setSlotCount`, `addMoney` y `spendMoney`. Sobre
+  ella trabajan `moveSlot`, `discardSlot` y `sortBag` del menú de la bolsa (`InventoryBagMenu.hpp`), `canSwap` y
+  `swapItems` de los intercambios cooperativos (`InventoryTrade.hpp`) y `loseOnDefeat` (`InventoryDefeatLoss.hpp`;
+  devuelve las pilas elegidas, las que cuenta la tienda de reciclaje).
 - **Efectos** (`ItemEffect`): una descripción plana de lo que hace un objeto (curar, revivir, curar estados, proteger,
   medicina, subir atributos en combate o para siempre, cambios de cuidado, nivel de domador, sección de guion, baño,
   evolución). `ItemEffects::resolve` la construye con la tabla y el ruleset.
@@ -89,14 +91,14 @@ Estado: **Igual** (mismo comportamiento), **Desviación aprobada** (cambio decid
 | Tamaños 10, 20 y 30 por guion | `script_interp.c: set_inventory_size`; `item.c: setInventorySize` | `Inventory::setSlotCount`; `bag.slot_counts` | `bag_tests`: "the story grows…" | Igual |
 | Partida nueva: 10 huecos y 0 de dinero | guion `dg 193`; `main_menu.c: initializeDefaultSavegame` | constructor de `Inventory`; `bag.new_game_*` | `bag_tests`: "a new game's bag…" | Igual |
 | Partida nueva: sin objetos | guion `dg 193` (`script_interp.c: remove_item` de los 29 huecos de `main_menu.c: initializeDefaultSavegame`, sin `give_item`) | `bag.new_game_items: []`; los pone la sesión (`InventoryAdapter::startNewGame`) | `rules_tests`: "the original starts with an empty bag…"; `packages/session` `inventory_adapter_tests` | Igual (cuando la máquina de guiones de la fase 4 corra `dg 193`, la lista queda como respaldo; decidido el 2026-10-20) |
-| Mover intercambia huecos | `inventory.c: selectOptionMenu`, `moveItem` (cambia objeto, cantidad y nombre de los dos huecos) | `Inventory::move` | `bag_tests`: "moving swaps…" | Igual |
-| Tirar: campo, `droppable` 1, pila entera | `inventory.c: selectOptionMenu` | `Inventory::discard`; `use.discard_droppable` | `bag_tests`: "moving swaps…" | Igual |
-| Tirar quita la cantidad del hueco de todas las pilas del objeto | `inventory.c: selectDropItem` (Sí: `tickInventoryUI`, caso 7, `removeItem(tipo, cantidad del hueco)`). Medido el 2026-11-04 (`15_item_option_box`): Small Recovery 2 en el hueco 2 y 5 en el 5; tirar el hueco 2 lo vacía y deja el 5 con 3 | `Inventory::discard` llama a `remove` con la pila del hueco; antes vaciaba solo ese hueco (con el apilado del original no hay dos pilas de un objeto, así que solo cambia con una partida editada) | `bag_tests`: "discarding a slot takes…" | Igual |
+| Mover intercambia huecos | `inventory.c: selectOptionMenu`, `moveItem` (cambia objeto, cantidad y nombre de los dos huecos) | `moveSlot` | `bag_tests`: "moving swaps…" | Igual |
+| Tirar: campo, `droppable` 1, pila entera | `inventory.c: selectOptionMenu` | `discardSlot`; `use.discard_droppable` | `bag_tests`: "moving swaps…" | Igual |
+| Tirar quita la cantidad del hueco de todas las pilas del objeto | `inventory.c: selectDropItem` (Sí: `tickInventoryUI`, caso 7, `removeItem(tipo, cantidad del hueco)`). Medido el 2026-11-04 (`15_item_option_box`): Small Recovery 2 en el hueco 2 y 5 en el 5; tirar el hueco 2 lo vacía y deja el 5 con 3 | `discardSlot` llama a `remove` con la pila del hueco; antes vaciaba solo ese hueco (con el apilado del original no hay dos pilas de un objeto, así que solo cambia con una partida editada) | `bag_tests`: "discarding a slot takes…" | Igual |
 | Gastar uno al usar | `game_menu.c: removeOneSelectedItem` (partner.c, estado 6, al comerlo); `main.c: startThrowingItem` en combate | `use.cpp: giveItem` (`remove(item, 1)`) | `use_tests` | Igual |
 | Objeto clave: `droppable` 0, ni se vende ni se tira (sin marca propia) | `script_common.c: shopFillSellItemList`; `inventory.c: selectOptionMenu` | `isKeyItem`; `use.key_item_droppable`; `UseResult::keyItem`, `Purchase::keyItem` | `use_tests`: "using an item says…"; `shop_tests`: "buying a key item…" | Igual (8 objetos; decidido el 2026-10-20; el aviso es para el autoguardado, que no existe en el original) |
-| Ordenar por categorías y número | `inventory.c: sortItems`, `ITEM_SORT_ORDER`; `utils.c: sortItemsById` | `Inventory::sort`; `sort.orders` | `bag_tests`: "sorting groups…" | Igual |
+| Ordenar por categorías y número | `inventory.c: sortItems`, `ITEM_SORT_ORDER`; `utils.c: sortItemsById` | `sortBag`; `sort.orders` | `bag_tests`: "sorting groups…" | Igual |
 | Dinero: tope 999 999, suelo 0 | `battle_ui.c`; `script_interp.c` | `addMoney`, `spendMoney`; `money.max` | `bag_tests`: "money stops…" | Igual |
-| Derrota: 30 % de los huecos ocupados, redondeado hacia abajo y contado una vez; cada tirada elige un hueco ocupado y se lleva todas las pilas de su objeto; si la bolsa se vacía, no se pierde nada más | `script_common.c: handleItemLoss`; `item.c: removeItem` | `Inventory::loseOnDefeat`; `defeat.lost_percent` | `bag_tests`: "a defeat loses…", "a defeat's pick takes every stack…", "a defeat that empties the bag…", "a defeat loses what the original's rule loses…" | Igual en efecto (decidido el 2026-10-20): tirada con `ruleset::Random`, los números de la partida (`InventoryAdapter::loseOnDefeat`), no la del original. Con un `bag.max_stack` de mod mayor que 99 se quitan todas las pilas del objeto enteras, mientras que el `removeItem(…, 99)` del original dejaría lo que pase de 99 |
+| Derrota: 30 % de los huecos ocupados, redondeado hacia abajo y contado una vez; cada tirada elige un hueco ocupado y se lleva todas las pilas de su objeto; si la bolsa se vacía, no se pierde nada más | `script_common.c: handleItemLoss`; `item.c: removeItem` | `loseOnDefeat` (`InventoryDefeatLoss.hpp`); `defeat.lost_percent` | `bag_tests`: "a defeat loses…", "a defeat's pick takes every stack…", "a defeat that empties the bag…", "a defeat loses what the original's rule loses…" | Igual en efecto (decidido el 2026-10-20): tirada con `ruleset::Random`, los números de la partida (`InventoryAdapter::loseOnDefeat`), no la del original. Con un `bag.max_stack` de mod mayor que 99 se quitan todas las pilas del objeto enteras, mientras que el `removeItem(…, 99)` del original dejaría lo que pase de 99 |
 | Tienda de reciclaje con lo perdido | `script_common.c: handleItemLoss`, menú 2 | `loseOnDefeat` devuelve solo las pilas elegidas, como las cuenta el original; la sesión las pasa a la tienda (`InventoryAdapter::setLossListener` → `ShopCounter::recycleLost`) | — | Fuera de este módulo (`packages/session`) |
 | Uso según `item_color` | `inventory.c: selectOptionMenu` | `use.cpp: usableIn`; `use.*_colors` | `use_tests`: "colour 0…" | Igual |
 | Campo: rechazo sin gastar; gastar y aplicar | `partner.c` (estados 4 a 6); `partner_impl.c: partnerWillRefuseItem` | `useItem`, `ItemEffectTarget::accepts` | `use_tests`: "in the field…" | Igual (el rechazo lo decide el partner) |

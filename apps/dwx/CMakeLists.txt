@@ -64,6 +64,17 @@ dwe_add_module(dwx
         src/upscale.cpp
         src/upscale_recipe.cpp
         src/validate.cpp
+        src/validation/AssetReference.cpp
+        src/validation/ContractChecker.cpp
+        src/validation/DocumentChecker.cpp
+        src/validation/EntryReferenceChecker.cpp
+        src/validation/LuaChecker.cpp
+        src/validation/ManifestChecks.cpp
+        src/validation/ReferenceChecker.cpp
+        src/validation/SchemaCatalog.cpp
+        src/validation/Validator.cpp
+        src/validation/WalkTarget.cpp
+        src/validation/WarpChecker.cpp
         src/verify.cpp
         src/video_cooker.cpp
         src/video_extractors.cpp

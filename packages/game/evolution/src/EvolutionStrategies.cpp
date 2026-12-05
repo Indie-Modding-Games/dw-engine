@@ -181,7 +181,7 @@ std::optional<Species> babyTarget(const EvolutionQuery& query) {
 enum class Tier : std::uint8_t { Original, Fallback };
 
 bool inTier(const EvolutionQuery& query, Species target, Tier tier) {
-  return query.tables->yields(target) == (tier == Tier::Fallback);
+  return query.tables->extra().yields(target) == (tier == Tier::Fallback);
 }
 
 // getInTrainingEvolutionTarget: the passing target with the most points; on a tie the first.
@@ -208,7 +208,7 @@ struct StatAverage {
   std::int32_t count = 0;
 
   void add(const EvolutionQuery& query, Species target) {
-    const Requirement* requirement = query.tables->requirement(target);
+    const Requirement* requirement = query.tables->routes().requirement(target);
     if (requirement == nullptr) {
       return;
     }
@@ -309,7 +309,7 @@ std::optional<Species> rookieTarget(const EvolutionQuery& query, const Requireme
 
 std::optional<RequirementReport> OriginalScoring::report(const EvolutionQuery& query,
                                                          Species target) const {
-  const Requirement* requirement = query.tables->requirement(target);
+  const Requirement* requirement = query.tables->routes().requirement(target);
   if (requirement == nullptr) {
     return std::nullopt;
   }
@@ -323,7 +323,7 @@ std::optional<RequirementReport> OriginalScoring::report(const EvolutionQuery& q
   report.points =
       static_cast<std::int32_t>(report.careMet) + static_cast<std::int32_t>(report.weightMet) +
       static_cast<std::int32_t>(report.statsMet) + static_cast<std::int32_t>(report.bonusMet);
-  if (const ruleset::SpeciesGate* gate = query.tables->gate(target)) {
+  if (const ruleset::SpeciesGate* gate = query.tables->extra().gate(target)) {
     report.gateMet = gateOpen(*gate, *query.inputs);
     if (!*report.gateMet) {
       report.points = 0;
@@ -352,7 +352,8 @@ std::optional<Species> OriginalSelection::select(const EvolutionQuery& query,
   case Level::Ultimate:
     // The Mega step (an option): an Ultimate that is not a Mega picks among its Mega targets as a
     // champion picks among its own.
-    if (query.tables->megaStep() != nullptr && !query.tables->isMega(query.inputs->species)) {
+    if (query.tables->extra().megaStep() != nullptr &&
+        !query.tables->extra().isMega(query.inputs->species)) {
       return originalFirst(query, scoring, bestAverage);
     }
     return std::nullopt;
@@ -370,7 +371,8 @@ std::optional<Species> RandomEligibleSelection::select(const EvolutionQuery& que
   case Level::Champion:
     return originalFirst(query, scoring, drawQualifying);
   case Level::Ultimate:
-    if (query.tables->megaStep() != nullptr && !query.tables->isMega(query.inputs->species)) {
+    if (query.tables->extra().megaStep() != nullptr &&
+        !query.tables->extra().isMega(query.inputs->species)) {
       return originalFirst(query, scoring, drawQualifying);
     }
     return std::nullopt;

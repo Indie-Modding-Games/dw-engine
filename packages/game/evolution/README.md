@@ -5,12 +5,17 @@ The partner's evolution: when it changes form, into which, and what it takes alo
 ## Public files
 
 - `Evolution.hpp`: when and into what the partner evolves
+- `EvolutionRoutes.hpp`: what evolves into what: requirements, paths and evolution items
+- `EvolutionExtra.hpp`: the gates, fallback targets and Mega step of a ruleset's species patches
 - `EvolutionInputs.hpp`: what the evolution check reads of the partner
 - `EvolutionMessages.hpp`: the error messages of the evolution module
+- `EvolutionNaturalTargets.hpp`: the natural evolution's choice of target and the run's natural map
+- `EvolutionReferences.hpp`: the reference stats of the targets and of the developer's evolve
 - `EvolutionReport.hpp`: how each candidate's requirements compare
 - `EvolutionResult.hpp`: why and into what the partner evolved
 - `EvolutionRules.hpp`: the evolution section of a ruleset
 - `EvolutionSimulation.hpp`: the inputs of one raising at its evolution check
+- `EvolutionSpecies.hpp`: the species catalogue: ids, levels, moves and models
 - `EvolutionState.hpp`: the evolution state and its save section
 - `EvolutionStrategies.hpp`: the strategies the rules pick by name
 - `EvolutionTables.hpp`: the tables of the ruleset manifest that evolution reads
@@ -22,6 +27,10 @@ graph LR
   Session -->|EvolutionInputs| Evolution
   Evolution --> EvolutionRules -->|evolution.yaml| Ruleset
   Evolution --> EvolutionTables
+  EvolutionTables --> EvolutionSpecies
+  EvolutionTables --> EvolutionRoutes
+  EvolutionTables --> EvolutionReferences
+  EvolutionTables --> EvolutionExtra
   Evolution --> EvolutionStrategies
   Evolution --> EvolutionResult
   Evolution --> EvolutionReport

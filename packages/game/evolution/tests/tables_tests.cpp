@@ -24,7 +24,7 @@ namespace {
 // Whether any form's requirement has this weight.
 bool anyRequirementWeighs(const EvolutionTables& tables, std::int32_t weight) {
   return std::ranges::any_of(FixtureForms, [&](const auto& form) {
-    const auto* requirement = tables.requirement(TableFixture::index(form.id));
+    const auto* requirement = tables.routes().requirement(TableFixture::index(form.id));
     return requirement != nullptr && requirement->weight == weight;
   });
 }
@@ -37,8 +37,8 @@ TEST_CASE(
   fixture.requirement("nume").index = std::nullopt;
   fixture.requirement("nume").weight = 11;
   const EvolutionTables tables = fixture.build();
-  REQUIRE(tables.requirement(TableFixture::index("nume")) != nullptr);
-  CHECK(tables.requirement(TableFixture::index("nume"))->weight == 11);
+  REQUIRE(tables.routes().requirement(TableFixture::index("nume")) != nullptr);
+  CHECK(tables.routes().requirement(TableFixture::index("nume"))->weight == 11);
 }
 
 TEST_CASE("the Digimon a row names wins over its place, which another row may have") {
@@ -50,8 +50,8 @@ TEST_CASE("the Digimon a row names wins over its place, which another row may ha
   fixture.requirement("species_d").target = std::nullopt;
   fixture.requirement("species_d").index = std::nullopt;
   const EvolutionTables tables = fixture.build();
-  CHECK(tables.requirement(TableFixture::index("species_b"))->weight == 22);
-  const auto* speciesD = tables.requirement(TableFixture::index("species_d"));
+  CHECK(tables.routes().requirement(TableFixture::index("species_b"))->weight == 22);
+  const auto* speciesD = tables.routes().requirement(TableFixture::index("species_d"));
   CHECK((speciesD == nullptr || speciesD->weight != 22));
 }
 
@@ -64,7 +64,7 @@ TEST_CASE(
   fixture.requirement("bird").index = std::nullopt;
   fixture.requirement("bird").weight = 44;
   const EvolutionTables tables = fixture.build();
-  CHECK(tables.requirement(TableFixture::index("aird"))->weight == 33);
+  CHECK(tables.routes().requirement(TableFixture::index("aird"))->weight == 33);
   CHECK_FALSE(anyRequirementWeighs(tables, 44));
 }
 
@@ -76,9 +76,9 @@ TEST_CASE("the developer's evolve skips a form with a row of its own but no mode
   const EvolutionTables tables = fixture.build();
   const auto cut = TableFixture::index("mtet");
   REQUIRE(tables.statReference(cut) != nullptr);
-  CHECK(tables.cheatReference(cut) == nullptr);
-  CHECK_FALSE(std::ranges::contains(tables.cheatTargets(), cut));
-  CHECK(tables.cheatTargets().size() == FixtureForms.size() - 1);
+  CHECK(tables.references().cheatReference(cut) == nullptr);
+  CHECK_FALSE(std::ranges::contains(tables.references().cheatTargets(), cut));
+  CHECK(tables.references().cheatTargets().size() == FixtureForms.size() - 1);
 }
 
 TEST_CASE("a form with no model is no chart's target and is drawn as the form it comes from") {
@@ -94,16 +94,16 @@ TEST_CASE("a form with no model is no chart's target and is drawn as the form it
   cutRow.from = {std::string{"veda"}, std::string{"ggdr"}};
   const EvolutionTables tables = fixture.build();
   const auto cut = TableFixture::index("mtet");
-  CHECK_FALSE(tables.drawable(cut));
+  CHECK_FALSE(tables.catalogue().drawable(cut));
   CHECK(std::ranges::equal(tables.pathTargets(TableFixture::index("veda")),
                            std::vector{TableFixture::index("ggdr")}));
-  CHECK(tables.drawnAs(cut) == TableFixture::index("ggdr"));
-  CHECK(tables.drawnAs(TableFixture::index("agum")) == TableFixture::index("agum"));
+  CHECK(tables.routes().drawnAs(cut) == TableFixture::index("ggdr"));
+  CHECK(tables.routes().drawnAs(TableFixture::index("agum")) == TableFixture::index("agum"));
 
   cutRow.from = {std::string{"veda"}};
-  CHECK(fixture.build().drawnAs(cut) == TableFixture::index("veda"));
+  CHECK(fixture.build().routes().drawnAs(cut) == TableFixture::index("veda"));
   cutRow.from = {};
-  CHECK(fixture.build().drawnAs(cut) == cut);
+  CHECK(fixture.build().routes().drawnAs(cut) == cut);
 }
 
 TEST_CASE("the developer's evolve reaches every form with a model, borrowing the stats it lacks") {
@@ -133,24 +133,25 @@ TEST_CASE("the developer's evolve reaches every form with a model, borrowing the
   const EvolutionTables tables = fixture.build();
 
   const auto enemyIndex = *tables.find("fixture_enemy");
-  const StatReference* enemyStats = tables.cheatReference(enemyIndex);
+  const StatReference* enemyStats = tables.references().cheatReference(enemyIndex);
   REQUIRE(enemyStats != nullptr);
   CHECK(enemyStats->stats.hp == 1234);
   CHECK(enemyStats->loads == enemyIndex);
   // No evolution of the game reaches it: only the developer's evolve.
   CHECK(tables.statReference(enemyIndex) == nullptr);
   // It lists no move, as the enemies' copies: it learns from its namesake's list.
-  CHECK(tables.species(enemyIndex)->moves == tables.species(TableFixture::index("agum"))->moves);
-  CHECK(std::ranges::any_of(tables.species(enemyIndex)->moves,
+  CHECK(tables.catalogue().species(enemyIndex)->moves ==
+        tables.catalogue().species(TableFixture::index("agum"))->moves);
+  CHECK(std::ranges::any_of(tables.catalogue().species(enemyIndex)->moves,
                             [](const auto& move) { return move.has_value(); }));
   const auto characterIndex = *tables.find("fixture_character");
-  REQUIRE(tables.cheatReference(characterIndex) != nullptr);
-  CHECK(tables.cheatReference(characterIndex)->loads == characterIndex);
+  REQUIRE(tables.references().cheatReference(characterIndex) != nullptr);
+  CHECK(tables.references().cheatReference(characterIndex)->loads == characterIndex);
   // A form with its own row keeps it.
-  CHECK(tables.cheatReference(TableFixture::index("mono")) ==
+  CHECK(tables.references().cheatReference(TableFixture::index("mono")) ==
         tables.statReference(TableFixture::index("mono")));
 
-  const std::vector<dwe::game::evolution::Species> targets = tables.cheatTargets();
+  const std::vector<dwe::game::evolution::Species> targets = tables.references().cheatTargets();
   REQUIRE(std::ranges::is_sorted(targets));
   CHECK(targets.size() == FixtureForms.size() + 2);
   CHECK(std::ranges::contains(targets, enemyIndex));

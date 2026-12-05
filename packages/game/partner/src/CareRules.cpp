@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include "care/SleepRulesYaml.hpp"
+#include "care/ToiletRulesYaml.hpp"
 #include "section_reading.hpp"
 
 namespace dwe::game::partner {
@@ -22,8 +24,6 @@ constexpr std::string_view LimitsKey = "limits";
 constexpr std::string_view StartKey = "start";
 constexpr std::string_view HungerKey = "hunger";
 constexpr std::string_view RefusalKey = "refusal";
-constexpr std::string_view SleepKey = "sleep";
-constexpr std::string_view ToiletKey = "toilet";
 constexpr std::string_view SicknessKey = "sickness";
 constexpr std::string_view MoodKey = "mood";
 constexpr std::string_view TirednessGroupKey = "tiredness";
@@ -63,72 +63,6 @@ constexpr std::string_view DisciplineBaseKey = "discipline_base";
 constexpr std::string_view DisciplineBonusMinKey = "discipline_bonus_min";
 constexpr std::string_view DisciplineBonusRangeKey = "discipline_bonus_range";
 constexpr std::string_view FavoriteRefusalKey = "favorite_refusal_percent";
-
-// sleep
-constexpr std::string_view TirednessPerMinuteKey = "tiredness_percent_per_minute";
-constexpr std::string_view TirednessThresholdKey = "tiredness_threshold";
-constexpr std::string_view AwakeCutMinutesKey = "awake_cut_minutes";
-constexpr std::string_view BabyAwakeKey = "baby_awake_hours";
-constexpr std::string_view InTrainingAwakeKey = "in_training_awake_hours";
-constexpr std::string_view YoungVariationKey = "young_awake_variation_hours";
-constexpr std::string_view PatternsKey = "patterns";
-constexpr std::string_view BabyPenaltyKey = "baby_sleepy_penalty";
-constexpr std::string_view InTrainingPenaltyKey = "in_training_sleepy_penalty";
-constexpr std::string_view AdultPenaltyKey = "adult_sleepy_penalty";
-constexpr std::string_view MissedSleepTamerKey = "missed_sleep_tamer_level_percent";
-constexpr std::string_view RegenerationKey = "regeneration";
-constexpr std::string_view SickPenaltyKey = "sick_penalty";
-constexpr std::string_view InjuredPenaltyKey = "injured_penalty";
-constexpr std::string_view HungryWeightLossKey = "hungry_weight_loss";
-constexpr std::string_view FadeKey = "fade";
-constexpr std::string_view FadeOutKey = "out_frames";
-constexpr std::string_view FadeInKey = "in_frames";
-constexpr std::string_view ControlFrameKey = "control_frame";
-constexpr std::string_view SceneKey = "scene";
-constexpr std::string_view PlayerClipKey = "player_clip";
-constexpr std::string_view PartnerIdleClipKey = "partner_idle_clip";
-constexpr std::string_view PartnerYawnClipKey = "partner_yawn_clip";
-constexpr std::string_view PartnerLieDownClipKey = "partner_lie_down_clip";
-constexpr std::string_view FadeLeadFramesKey = "fade_lead_frames";
-constexpr std::string_view SleepyHourKey = "sleepy_hour";
-constexpr std::string_view SleepyMinuteKey = "sleepy_minute";
-constexpr std::string_view WakeHourKey = "wake_hour";
-constexpr std::string_view WakeMinuteKey = "wake_minute";
-constexpr std::string_view AwakeHoursKey = "awake_hours";
-constexpr std::string_view AsleepHoursKey = "asleep_hours";
-constexpr std::string_view EveryFramesKey = "every_frames";
-constexpr std::string_view HpMpPercentKey = "hp_mp_percent";
-constexpr std::string_view HpMpRangeKey = "hp_mp_percent_range";
-constexpr std::string_view TirednessPercentKey = "tiredness_percent";
-constexpr std::string_view TirednessRangeKey = "tiredness_percent_range";
-constexpr std::string_view WeightDivisorKey = "weight_divisor";
-constexpr std::string_view PillowKey = "pillow_percent";
-constexpr std::string_view LikedAreaPercentKey = "liked_area_percent";
-constexpr std::string_view DislikedAreaPercentKey = "disliked_area_percent";
-
-// toilet
-constexpr std::string_view PoopStepKey = "poop_step_minutes";
-constexpr std::string_view UrgeOffsetKey = "urge_discipline_offset";
-constexpr std::string_view UrgeFramesKey = "urge_frames_per_hundred";
-constexpr std::string_view ToiletHappinessKey = "toilet_happiness";
-constexpr std::string_view ToiletDisciplineKey = "toilet_discipline";
-constexpr std::string_view WildHappinessKey = "wild_happiness";
-constexpr std::string_view WildDisciplineKey = "wild_discipline";
-constexpr std::string_view WildTamerKey = "wild_tamer_level_percent";
-constexpr std::string_view WeightLossRollKey = "weight_loss_roll";
-constexpr std::string_view WeightLossDivisorKey = "weight_loss_divisor";
-constexpr std::string_view VirusBarLimitKey = "virus_bar_limit";
-constexpr std::string_view VirusFormKey = "virus_form";
-constexpr std::string_view PoopEatersKey = "poop_eaters";
-constexpr std::string_view EatingKey = "eating";
-constexpr std::string_view EatingLargestKey = "eating_largest";
-constexpr std::string_view PilesPerMapKey = "piles_per_map";
-constexpr std::string_view PilesTotalKey = "piles_total";
-constexpr std::string_view BelowSizeKey = "below_size";
-constexpr std::string_view HpDivisorKey = "hp_divisor";
-constexpr std::string_view MpDivisorKey = "mp_divisor";
-constexpr std::string_view WeightKey = "weight";
-constexpr std::string_view CurePercentKey = "cure_percent";
 
 // sickness
 constexpr std::string_view MissedSleepHoursKey = "missed_sleep_hours";
@@ -256,191 +190,6 @@ RefusalRules readRefusal(YamlReader& reader, const YamlNode& root) {
           .favoriteRefusalPercent = nonNegative(reader, *node, FavoriteRefusalKey)};
 }
 
-SleepPattern readPattern(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, messages::SleepPatternText,
-                         {SleepyHourKey, SleepyMinuteKey, WakeHourKey, WakeMinuteKey, AwakeHoursKey,
-                          AsleepHoursKey})) {
-    return {};
-  }
-  return {.sleepyHour = nonNegative(reader, node, SleepyHourKey),
-          .sleepyMinute = nonNegative(reader, node, SleepyMinuteKey),
-          .wakeHour = nonNegative(reader, node, WakeHourKey),
-          .wakeMinute = nonNegative(reader, node, WakeMinuteKey),
-          .awakeHours = positive(reader, node, AwakeHoursKey),
-          .asleepHours = positive(reader, node, AsleepHoursKey)};
-}
-
-SleepyPenalty readPenalty(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode* node = nullptr;
-  if (!group(reader, parent, key, {EveryFramesKey, HappinessKey, DisciplineKey}, node)) {
-    return {};
-  }
-  return {.everyFrames = positive(reader, *node, EveryFramesKey),
-          .happiness = integer(reader, *node, HappinessKey),
-          .discipline = integer(reader, *node, DisciplineKey)};
-}
-
-SleepRegeneration readRegeneration(YamlReader& reader, const YamlNode& parent) {
-  const YamlNode* node = nullptr;
-  if (!group(reader, parent, RegenerationKey,
-             {HpMpPercentKey, HpMpRangeKey, TirednessPercentKey, TirednessRangeKey,
-              WeightDivisorKey, PillowKey, LikedAreaPercentKey, DislikedAreaPercentKey},
-             node)) {
-    return {};
-  }
-  return {.hpMpPercent = nonNegative(reader, *node, HpMpPercentKey),
-          .hpMpPercentRange = nonNegative(reader, *node, HpMpRangeKey),
-          .tirednessPercent = nonNegative(reader, *node, TirednessPercentKey),
-          .tirednessPercentRange = nonNegative(reader, *node, TirednessRangeKey),
-          .weightDivisor = positive(reader, *node, WeightDivisorKey),
-          .pillowPercent = nonNegative(reader, *node, PillowKey),
-          .likedAreaPercent = nonNegative(reader, *node, LikedAreaPercentKey),
-          .dislikedAreaPercent = nonNegative(reader, *node, DislikedAreaPercentKey)};
-}
-
-SleepFade readFade(YamlReader& reader, const YamlNode& parent) {
-  const YamlNode* node = nullptr;
-  if (!group(reader, parent, FadeKey, {FadeOutKey, FadeInKey, ControlFrameKey}, node)) {
-    return {};
-  }
-  const SleepFade fade{.outFrames = positive(reader, *node, FadeOutKey),
-                       .inFrames = positive(reader, *node, FadeInKey),
-                       .controlFrame = positive(reader, *node, ControlFrameKey)};
-  if (reader.ok() && fade.controlFrame > fade.inFrames) {
-    reader.fail(*node, formatMessage(messages::MinAboveMax, ControlFrameKey, FadeInKey));
-  }
-  return fade;
-}
-
-SleepScene readScene(YamlReader& reader, const YamlNode& parent) {
-  const YamlNode* node = nullptr;
-  if (!group(reader, parent, SceneKey,
-             {PlayerClipKey, PartnerIdleClipKey, PartnerYawnClipKey, PartnerLieDownClipKey,
-              FadeLeadFramesKey},
-             node)) {
-    return {};
-  }
-  return {.playerClip = nonNegative(reader, *node, PlayerClipKey),
-          .partnerIdleClip = nonNegative(reader, *node, PartnerIdleClipKey),
-          .partnerYawnClip = nonNegative(reader, *node, PartnerYawnClipKey),
-          .partnerLieDownClip = nonNegative(reader, *node, PartnerLieDownClipKey),
-          .fadeLeadFrames = nonNegative(reader, *node, FadeLeadFramesKey)};
-}
-
-SleepRules readSleep(YamlReader& reader, const YamlNode& root) {
-  const YamlNode* node = nullptr;
-  if (!group(reader, root, SleepKey,
-             {TirednessPerMinuteKey, TirednessThresholdKey, AwakeCutMinutesKey, BabyAwakeKey,
-              InTrainingAwakeKey, YoungVariationKey, PatternsKey, BabyPenaltyKey,
-              InTrainingPenaltyKey, AdultPenaltyKey, MissedSleepTamerKey, RegenerationKey,
-              SickPenaltyKey, InjuredPenaltyKey, HungryWeightLossKey, FadeKey, SceneKey},
-             node)) {
-    return {};
-  }
-  SleepRules rules;
-  rules.tirednessPercentPerMinute = nonNegative(reader, *node, TirednessPerMinuteKey);
-  rules.tirednessThreshold = positive(reader, *node, TirednessThresholdKey);
-  rules.awakeCutMinutes = positive(reader, *node, AwakeCutMinutesKey);
-  rules.babyAwakeHours = nonNegative(reader, *node, BabyAwakeKey);
-  rules.inTrainingAwakeHours = nonNegative(reader, *node, InTrainingAwakeKey);
-  rules.youngAwakeVariationHours = nonNegative(reader, *node, YoungVariationKey);
-  const YamlNode& patterns = reader.field(*node, PatternsKey);
-  if (reader.ok()) {
-    for (const YamlNode& pattern : reader.sequence(patterns, PatternsKey)) {
-      rules.patterns.push_back(readPattern(reader, pattern));
-    }
-    if (reader.ok() && rules.patterns.empty()) {
-      reader.fail(patterns, formatMessage(messages::NoneListed, PatternsKey));
-    }
-  }
-  rules.babySleepyPenalty = readPenalty(reader, *node, BabyPenaltyKey);
-  rules.inTrainingSleepyPenalty = readPenalty(reader, *node, InTrainingPenaltyKey);
-  rules.adultSleepyPenalty = readPenalty(reader, *node, AdultPenaltyKey);
-  rules.missedSleepTamerLevelPercent = nonNegative(reader, *node, MissedSleepTamerKey);
-  rules.regeneration = readRegeneration(reader, *node);
-  rules.sickPenalty = moodChange(reader, *node, SickPenaltyKey);
-  rules.injuredPenalty = moodChange(reader, *node, InjuredPenaltyKey);
-  rules.hungryWeightLoss = nonNegative(reader, *node, HungryWeightLossKey);
-  rules.fade = readFade(reader, *node);
-  rules.scene = readScene(reader, *node);
-  return rules;
-}
-
-PoopMeal readMeal(YamlReader& reader, const YamlNode& node, bool largest) {
-  if (largest) {
-    if (!reader.expectKeys(node, messages::PoopMealText,
-                           {HpDivisorKey, MpDivisorKey, WeightKey, CurePercentKey})) {
-      return {};
-    }
-  } else if (!reader.expectKeys(
-                 node, messages::PoopMealText,
-                 {BelowSizeKey, HpDivisorKey, MpDivisorKey, WeightKey, CurePercentKey})) {
-    return {};
-  }
-  return {.belowSize = largest ? 0 : positive(reader, node, BelowSizeKey),
-          .hpDivisor = positive(reader, node, HpDivisorKey),
-          .mpDivisor = positive(reader, node, MpDivisorKey),
-          .weight = integer(reader, node, WeightKey),
-          .curePercent = nonNegative(reader, node, CurePercentKey)};
-}
-
-std::vector<std::string> readNames(YamlReader& reader, const YamlNode& parent,
-                                   std::string_view key) {
-  std::vector<std::string> names;
-  const YamlNode& node = reader.field(parent, key);
-  if (!reader.ok()) {
-    return names;
-  }
-  for (const YamlNode& item : reader.sequence(node, key)) {
-    names.push_back(reader.text(item));
-  }
-  return names;
-}
-
-ToiletRules readToilet(YamlReader& reader, const YamlNode& root) {
-  const YamlNode* node = nullptr;
-  if (!group(reader, root, ToiletKey,
-             {PoopStepKey, UrgeOffsetKey, UrgeFramesKey, ToiletHappinessKey, ToiletDisciplineKey,
-              WildHappinessKey, WildDisciplineKey, WildTamerKey, WeightLossRollKey,
-              WeightLossDivisorKey, VirusBarLimitKey, VirusFormKey, PoopEatersKey, EatingKey,
-              EatingLargestKey, PilesPerMapKey, PilesTotalKey},
-             node)) {
-    return {};
-  }
-  ToiletRules rules;
-  rules.poopStepMinutes = positive(reader, *node, PoopStepKey);
-  rules.urgeDisciplineOffset = integer(reader, *node, UrgeOffsetKey);
-  rules.urgeFramesPerHundred = nonNegative(reader, *node, UrgeFramesKey);
-  rules.toilet = {.happiness = integer(reader, *node, ToiletHappinessKey),
-                  .discipline = integer(reader, *node, ToiletDisciplineKey)};
-  rules.wild = {.happiness = integer(reader, *node, WildHappinessKey),
-                .discipline = integer(reader, *node, WildDisciplineKey)};
-  rules.wildTamerLevelPercent = nonNegative(reader, *node, WildTamerKey);
-  rules.weightLossRoll = nonNegative(reader, *node, WeightLossRollKey);
-  rules.weightLossDivisor = positive(reader, *node, WeightLossDivisorKey);
-  rules.virusBarLimit = positive(reader, *node, VirusBarLimitKey);
-  const YamlNode& form = reader.field(*node, VirusFormKey);
-  rules.virusForm = reader.ok() ? reader.text(form) : std::string{};
-  rules.poopEaters = readNames(reader, *node, PoopEatersKey);
-  const YamlNode& eating = reader.field(*node, EatingKey);
-  if (reader.ok()) {
-    for (const YamlNode& meal : reader.sequence(eating, EatingKey)) {
-      rules.eating.push_back(readMeal(reader, meal, false));
-      if (reader.ok() && rules.eating.size() > 1 &&
-          rules.eating.back().belowSize <= rules.eating[rules.eating.size() - 2].belowSize) {
-        reader.fail(meal, messages::EatingNotRising);
-      }
-    }
-  }
-  const YamlNode& largest = reader.field(*node, EatingLargestKey);
-  if (reader.ok()) {
-    rules.eatingLargest = readMeal(reader, largest, true);
-  }
-  rules.pilesPerMap = positive(reader, *node, PilesPerMapKey);
-  rules.pilesTotal = positive(reader, *node, PilesTotalKey);
-  return rules;
-}
-
 SicknessRules readSickness(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
   if (!group(reader, root, SicknessKey,
@@ -551,8 +300,8 @@ core::Result<CareRules> readCareRules(const ruleset::Section& section) {
                   .start = readStart(reader, root),
                   .hunger = readHunger(reader, root),
                   .refusal = readRefusal(reader, root),
-                  .sleep = readSleep(reader, root),
-                  .toilet = readToilet(reader, root),
+                  .sleep = readSleepRules(reader, root),
+                  .toilet = readToiletRules(reader, root),
                   .sickness = readSickness(reader, root),
                   .mood = readMood(reader, root),
                   .tiredness = readTiredness(reader, root),

@@ -295,7 +295,7 @@ inline ruleset::Ruleset originalRuleset() {
 }
 
 inline Inventory originalInventory() {
-  auto inventory = Inventory::fromRuleset(originalRuleset());
+  auto inventory = inventoryFromRuleset(originalRuleset());
   REQUIRE_MESSAGE(inventory.has_value(), errorOf(inventory));
   return std::move(*inventory);
 }

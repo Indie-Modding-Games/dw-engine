@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionChart.hpp>
+#include <InventoryBagMenu.hpp>
 #include <ItemTable.hpp>
 #include <MoveTable.hpp>
 #include <RaiseTable.hpp>
@@ -233,7 +234,7 @@ core::Result<DemoBag> makeDemoBag(const assets::VirtualFileSystem& files, int sl
   if (!items || !rules) {
     return std::unexpected{!items ? items.error() : rules.error()};
   }
-  auto bag = game::inventory::Inventory::fromRuleset(*rules);
+  auto bag = game::inventory::inventoryFromRuleset(*rules);
   if (!bag) {
     return std::unexpected{bag.error()};
   }
@@ -242,8 +243,8 @@ core::Result<DemoBag> makeDemoBag(const assets::VirtualFileSystem& files, int sl
   }
   const int filled = fillBag(*bag, *items, slots);
   if (filled >= 2) {
-    if (auto moved =
-            bag->move(static_cast<std::size_t>(filled - 1), static_cast<std::size_t>(slots - 1));
+    if (auto moved = game::inventory::moveSlot(*bag, static_cast<std::size_t>(filled - 1),
+                                               static_cast<std::size_t>(slots - 1));
         !moved) {
       return std::unexpected{moved.error()};
     }

@@ -4,6 +4,7 @@
 
 #include <CoreLog.hpp>
 #include <InventoryAdapter.hpp>
+#include <InventoryTrade.hpp>
 #include <ItemTable.hpp>
 
 #include <algorithm>
@@ -67,7 +68,7 @@ coop::TradeCheck InventoryTradeBag::check(std::span<const coop::TradeItem> give,
   if (!got) {
     return coop::TradeCheck::NoRoom;
   }
-  return checkOf(inventory_->inventory().canSwap(*given, *got));
+  return checkOf(game::inventory::canSwap(inventory_->inventory(), *given, *got));
 }
 
 coop::TradeCheck InventoryTradeBag::apply(std::span<const coop::TradeItem> give,
@@ -80,7 +81,7 @@ coop::TradeCheck InventoryTradeBag::apply(std::span<const coop::TradeItem> give,
   Applied applied{.before = inventory.state(),
                   .given = *stacksOf(inventory_->items(), give),
                   .got = *stacksOf(inventory_->items(), get)};
-  const auto check = checkOf(inventory.swap(applied.given, applied.got));
+  const auto check = checkOf(game::inventory::swapItems(inventory, applied.given, applied.got));
   if (check == coop::TradeCheck::Ok) {
     applied_ = std::move(applied);
   }
@@ -93,7 +94,8 @@ void InventoryTradeBag::undo() {
   }
   Applied applied = *std::exchange(applied_, std::nullopt);
   game::inventory::Inventory& inventory = inventory_->inventory();
-  if (inventory.swap(applied.got, applied.given) == game::inventory::SwapCheck::Ok) {
+  if (game::inventory::swapItems(inventory, applied.got, applied.given) ==
+      game::inventory::SwapCheck::Ok) {
     return;
   }
   // The bag no longer holds what it got (used, thrown away) or has no room for what it gave: the

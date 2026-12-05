@@ -4,6 +4,9 @@ dwe_add_module(inventory
         src/InventoryRules.cpp
         src/InventoryStacking.cpp
         src/Inventory.cpp
+        src/InventoryBagMenu.cpp
+        src/InventoryDefeatLoss.cpp
+        src/InventoryTrade.cpp
         src/ItemEffects.cpp
         src/InventoryUse.cpp
         src/InventoryShop.cpp

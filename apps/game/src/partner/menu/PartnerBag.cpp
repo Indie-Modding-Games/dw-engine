@@ -7,6 +7,7 @@
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
 #include <Inventory.hpp>
+#include <InventoryBagMenu.hpp>
 #include <NameKeys.hpp>
 #include <PartnerStatusView.hpp>
 
@@ -167,7 +168,7 @@ void PartnerBag::move(const std::string& text) const {
   }
   const std::optional<assets::ItemHandle> item =
       itemAt(desc_->inventory->inventory().slots(), from);
-  if (auto moved = desc_->inventory->inventory().move(*from, *to); !moved) {
+  if (auto moved = game::inventory::moveSlot(desc_->inventory->inventory(), *from, *to); !moved) {
     core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
                                                contract::commandName(contract::CommandId::BagMove),
                                                moved.error().message));
@@ -186,8 +187,9 @@ void PartnerBag::drop(double value) const {
     return;
   }
   const assets::ItemHandle item = *inSlot;
-  if (auto dropped = desc_->inventory->inventory().discard(*slot, desc_->inventory->items(),
-                                                           game::inventory::UseContext::Field);
+  if (auto dropped = game::inventory::discardSlot(desc_->inventory->inventory(), *slot,
+                                                  desc_->inventory->items(),
+                                                  game::inventory::UseContext::Field);
       !dropped) {
     core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
                                                contract::commandName(contract::CommandId::BagDrop),
@@ -204,7 +206,9 @@ void PartnerBag::sort(double value) const {
     result(FailedKey, std::nullopt);
     return;
   }
-  if (auto sorted = desc_->inventory->inventory().sort(*mode, desc_->inventory->items()); !sorted) {
+  if (auto sorted =
+          game::inventory::sortBag(desc_->inventory->inventory(), *mode, desc_->inventory->items());
+      !sorted) {
     core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
                                                contract::commandName(contract::CommandId::BagSort),
                                                sorted.error().message));

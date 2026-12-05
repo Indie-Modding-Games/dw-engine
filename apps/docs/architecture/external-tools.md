@@ -27,7 +27,7 @@ with the same readers the game uses, so a pack that passes validation is a pack 
 - Each `.glb` model with `parseModel` (`packages/engine/assets/src/ModelData.cpp`): nodes, a single skin, joints and
   the weights of each vertex (which add up to 1 and name joints of the skin), embedded PNG images and the `extras` of
   each clip (`readClipExtras`: `ticksPerSecond`, `tickCount`, `loops`, `rootMotionNode`...).
-- Each `map/<id>/data.yaml` with `parseMapDocument` (`packages/engine/assets/src/MapDocument.cpp`).
+- Each `map/<id>/data.yaml` with `parseMapDocument` (`packages/engine/assets/src/MapDocumentReader.cpp`).
 - `data/maps.yaml` with `parseMapTable` (`packages/engine/assets/src/MapTable.cpp`).
 - `data/digimon.yaml`, `data/raise.yaml`, `data/moves.yaml` and `data/evolution.yaml` with their readers
   (`parseDigimonTable`, `parseRaiseTable`, `parseMoveTable` and `parseEvolutionTable`, in `packages/engine/assets/src/`).
@@ -54,7 +54,7 @@ failure comes out as a problem with the file, the asset ID and the reason
 | Digimon IDs | `apps/dwx/src/asset_names.cpp` (`digimonSlug`) | Studio | `SPCA` → `digimon/spca/...` |
 | Map IDs | `apps/dwx/src/asset_names.cpp`, from `MAP_ENTRIES` | Editor | The map folder is the first `MAP_ENTRIES` record that names the file |
 | `.glb` model | `packages/formats/src/model/ModelGltf.cpp` (`writeModelGlb`), [models](../formats/models.md) | Studio | `bone_NN` nodes, a rigid skin, axes `(x, -y, -z)`, scale 4096 = 1 |
-| Animations | `packages/formats/src/model/ModelAnimation.cpp`, [models](../formats/models.md#animations) | Studio | `anim_NN` with NN the id, one frame per tick at 20 per second, root motion on bone 0 and `extras` (`id`, `frameCount`, `hasScale`, `ticksPerSecond`, `tickCount`, `endsInLoop`, `rootMotionNode`, `loops`, `textureMoves`, `sounds`). The engine reads them in `packages/engine/assets/src/ModelData.cpp` (`parseModel`, which calls `readClipExtras`) |
+| Animations | `packages/formats/src/model/ModelAnimation.cpp`, [models](../formats/models.md#animations) | Studio | `anim_NN` with NN the id, one frame per tick at 20 per second, root motion on bone 0 and `extras` (`id`, `frameCount`, `hasScale`, `ticksPerSecond`, `tickCount`, `endsInLoop`, `rootMotionNode`, `loops`, `textureMoves`, `sounds`). The engine reads them in `packages/engine/assets/src/model/ModelClips.cpp` (`readClipExtras`, which `parseModel` reaches) |
 | Model contract | `packages/content/schemas/model_contract.schema.json`, `digimon/<slug>/contract.yaml` | Studio | What `dwx validate` requires of a model that replaces the original |
 | Map table `data/maps.yaml` | `packages/content/schemas/maps.schema.json`, `packages/engine/assets/src/MapTable.cpp` | Editor | The editor only reads it, and only uses `maps[].index` and `maps[].id`; it does not write it. The engine's reader is strict about keys: an extra or missing key makes the table fail |
 | Tables `data/digimon.yaml`, `data/skeletons.yaml` and `data/items.yaml` | `packages/content/schemas/digimon.schema.json`, `skeletons.schema.json`, `items.schema.json` | Editor | The editor reads them |

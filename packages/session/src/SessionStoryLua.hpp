@@ -160,7 +160,7 @@ public:
 
   // Once per VM, after publishApi: the textbox orders (story_dialogue.cpp), which point to the
   // dialogue; it must outlive every script call of the VM.
-  core::Result<void> publishDialogue(game::story::Dialogue& dialogue);
+  core::Result<void> publishDialogue(game::story::Dialogue& owner);
 
   // Once per VM, after publishApi: call_routine, start_battle and call_partner_routine. A section
   // that waits on one of them waits on its task (story_task.hpp), which the host ticks once a

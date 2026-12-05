@@ -162,7 +162,7 @@ TEST_CASE("rebirth turns the partner into one of the babies, with the basic atta
   std::set<Species> babies;
   constexpr std::int32_t Rebirths = 100;
   for (std::int32_t i = 0; i < Rebirths; ++i) {
-    const auto result = evolution.rebirth(inputs, random);
+    const auto result = rebirth(evolution, inputs, random);
     REQUIRE(result);
     CHECK(valueOf(result).reason == EvolutionReason::Rebirth);
     CHECK(valueOf(result).statChange == BaseStats{});
