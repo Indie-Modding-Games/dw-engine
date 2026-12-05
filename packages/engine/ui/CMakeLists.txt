@@ -11,7 +11,6 @@ dwe_add_module(ui
         src/addons/UiAddons.cpp
         src/BitmapFont.cpp
         src/code_trust.cpp
-        src/composed_glyphs.cpp
         src/document/CommandQueue.cpp
         src/document/DocumentLoader.cpp
         src/document/Documents.cpp
@@ -29,6 +28,11 @@ dwe_add_module(ui
         src/fonts/FontEngine.cpp
         src/fonts/OriginalLookFaces.cpp
         src/fonts/UiFonts.cpp
+        src/glyphs/ComposedGlyphs.cpp
+        src/glyphs/GlyphCell.cpp
+        src/glyphs/GlyphComposer.cpp
+        src/glyphs/GlyphShapes.cpp
+        src/glyphs/ModernGlyphs.cpp
         src/UiGlyphArt.cpp
         src/ImageReference.cpp
         src/input/MenuNavigation.cpp

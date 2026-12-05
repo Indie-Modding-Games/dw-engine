@@ -10,13 +10,13 @@ La UI del juego (menús y HUD) vive en `packages/engine/ui`, en la capa de servi
 | `Ui` | La fachada que usa la app: carga documentos, los muestra, recibe eventos y acciones, devuelve comandos y dibuja |
 | Interfaces de RmlUi (`src/rml_interfaces.*`) | Reloj y log (`SystemInterface`), ficheros por asset id (`FileInterface`), rutas relativas al documento y las imágenes generadas (`generated:<nombre>`) |
 | `UiRenderer` | Un `render::Drawer` del pase de UI: dibuja lo que RmlUi grabó en `update()` con un pipeline propio (`shaders/rml.slang`, alfa premultiplicado) |
-| Puente de render (`src/render_bridge.*`) | La `RenderInterface` de RmlUi: crea las texturas en el `Renderer` y graba cada llamada de dibujo para el `UiRenderer`; sin renderer (tests) solo da tamaños de textura |
+| Puente de render (`src/rendering/`) | La `RenderInterface` de RmlUi (`RenderBridge`): su `TextureStore` crea las texturas en el `Renderer` (con `ImageSmoother` suavizando imágenes en hilos) y su `DrawRecorder` graba cada llamada de dibujo para el `UiRenderer`; sin renderer (tests) solo da tamaños de textura |
 | Scripts (`src/scripting.*`) | El `ScriptVm` propio de la UI, la API de Lua y los instanciadores de RmlUi: cada `<body>` es un `ScriptedDocument` con su entorno de Lua, y cada atributo `on*` un manejador en Lua |
 | `Navigation` | Convierte las acciones de un tick en pasos de navegación, con repetición al mantener una dirección |
 | `promptControl`, `promptLabel` | El control que dispara una acción en el último dispositivo usado (`key:enter`, `gamepad:south`) y su nombre para el jugador, en el idioma del juego (`localization/<idioma>/prompt.yaml`) |
 | Textos | Los textos salen del `localization::Catalog` que da la app (`UiDesc::texts`; sin él, la UI carga el inglés): `text-key` en el RML, `t()` en Lua, y `refreshTexts()` al cambiar de idioma ([localización](localization.md)) |
 | Sonidos de menú (`UiCue`, `takeCues`) | Confirmar y cancelar suenan siempre y mover cuando el cursor se mueve, en el documento modal de arriba. Un `<body own-sounds="true">` no suena: su juego toca sus propios sonidos (la caja de los huevos, `DOO2_tickEggInput`). `ui.cue` en Lua suena igual |
-| `FontEngine` (`src/font_engine.*`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima: dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
+| `FontEngine` (`src/fonts/`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima (`OriginalLookFaces`, `BitmapFaces`) y las cadenas de respaldo (`FallbackChains`, `FaceCoverages`): dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
 | Aspectos (`SkinCatalog`, `src/skin_styler.*`) | Los aspectos que ofrecen los paquetes (`ui/skins/<id>/skin.yaml`) y las hojas de estilo que cada uno pone sobre cada documento; ver [Aspectos](#aspectos) |
 | Imágenes (`image_reference.*`) | Lo que nombra una imagen de RCSS o RML: un asset sin extensión y, si se piden, una paleta (`?palette=N`) y un tono (`tone=grey`, unidos con `&`) |
 | `buildMinimap` | Dibuja el minimapa desde una rejilla de celdas (`MinimapGrid`) y da el `MinimapLayout` que sitúa posiciones del mundo en la imagen |
@@ -1038,7 +1038,7 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   columnas vacías tras su tinta (`MaxBlankAfterInk`, como la `i`): la tabla del original da una más a la `j`, la `I` y
   `+ - =`, que se leía como un espacio dentro de la palabra. Las cifras conservan su ancho para que los números cuadren.
 - **Las letras con tilde y los signos que el original no tiene** se componen al cargar la fuente
-  (`src/composed_glyphs.cpp`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
+  (`src/glyphs/`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
   (aguda, grave, circunfleja, diéresis, virgulilla, cedilla) de un píxel de grosor centrada sobre su tinta con una fila
   libre en medio (la i pierde el punto); una mayúscula, que llega arriba de la celda, se aprieta fundiendo las filas
   vecinas que menos cambian (los trazos largos primero) para que la marca quepa en la línea; `¡` y `¿` son `!` y `?`

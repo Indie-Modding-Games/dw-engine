@@ -10,13 +10,13 @@ The game's UI (menus and HUD) lives in `packages/engine/ui`, in the services lay
 | `Ui` | The facade the app uses: loads documents, shows them, receives events and actions, returns commands and draws |
 | RmlUi interfaces (`src/rml_interfaces.*`) | Clock and log (`SystemInterface`), files by asset id (`FileInterface`), paths relative to the document and generated images (`generated:<name>`) |
 | `UiRenderer` | A `render::Drawer` of the UI pass: draws what RmlUi recorded in `update()` with its own pipeline (`shaders/rml.slang`, premultiplied alpha) |
-| Render bridge (`src/render_bridge.*`) | RmlUi's `RenderInterface`: creates the textures in the `Renderer` and records each draw call for the `UiRenderer`; without a renderer (tests) it only gives texture sizes |
+| Render bridge (`src/rendering/`) | RmlUi's `RenderInterface` (`RenderBridge`): its `TextureStore` creates the textures in the `Renderer` (with `ImageSmoother` smoothing images on threads) and its `DrawRecorder` records each draw call for the `UiRenderer`; without a renderer (tests) it only gives texture sizes |
 | Scripts (`src/scripting.*`) | The UI's own `ScriptVm`, the Lua API and the RmlUi instancers: each `<body>` is a `ScriptedDocument` with its Lua environment, and each `on*` attribute a handler in Lua |
 | `Navigation` | Converts a tick's actions into navigation steps, with repetition when a direction is held |
 | `promptControl`, `promptLabel` | The control that triggers an action on the last device used (`key:enter`, `gamepad:south`) and its name for the player, in the game's language (`localization/<language>/prompt.yaml`) |
 | Texts | Texts come from the `localization::Catalog` the app provides (`UiDesc::texts`; without it, the UI loads English): `text-key` in RML, `t()` in Lua, and `refreshTexts()` when the language changes ([localization](localization.md)) |
 | Menu sounds (`UiCue`, `takeCues`) | Confirm and cancel always sound, and move sounds when the cursor moves, in the modal document on top. A `<body own-sounds="true">` makes no sound: its game plays its own sounds (the egg box, `DOO2_tickEggInput`). `ui.cue` in Lua sounds the same |
-| `FontEngine` (`src/font_engine.*`), `BitmapFont` | RmlUi's font engine with the `original-look` family on top: it draws with the original's bitmap font or with the modern one, according to the `text_font` setting (see [Original look](#original-look)); the other families go to RmlUi's engine (FreeType) |
+| `FontEngine` (`src/fonts/`), `BitmapFont` | RmlUi's font engine with the `original-look` family on top (`OriginalLookFaces`, `BitmapFaces`) and the fallback chains (`FallbackChains`, `FaceCoverages`): it draws with the original's bitmap font or with the modern one, according to the `text_font` setting (see [Original look](#original-look)); the other families go to RmlUi's engine (FreeType) |
 | Skins (`SkinCatalog`, `src/skin_styler.*`) | The skins that packs offer (`ui/skins/<id>/skin.yaml`) and the stylesheets that each one puts on each document; see [Skins](#skins) |
 | Images (`image_reference.*`) | What an RCSS or RML image names: an asset without an extension and, if requested, a palette (`?palette=N`) and a tone (`tone=grey`, joined with `&`) |
 | `buildMinimap` | Draws the minimap from a grid of cells (`MinimapGrid`) and gives the `MinimapLayout` that places world positions on the image |
@@ -1027,7 +1027,7 @@ color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that
   (`MaxBlankAfterInk`, as the `i` does): the original's table gives the `j`, the `I` and the `+ - =` one more, which
   read as a space inside a word. Digits keep their width so numbers line up.
 - **Accented letters and the signs the original lacks** are composed when loading the font
-  (`src/composed_glyphs.cpp`) with its own glyphs, in new cells below those of the atlas: the base letter with a mark
+  (`src/glyphs/`) with its own glyphs, in new cells below those of the atlas: the base letter with a mark
   (acute, grave, circumflex, diaeresis, tilde, cedilla) one pixel thick centered over its ink with one free row
   in between (the i loses its dot); a capital letter, which reaches the top of the cell, is squeezed by merging the
   neighboring rows that change least (the long strokes first) so that the mark fits in the line; `¡` and `¿` are `!` and `?`
