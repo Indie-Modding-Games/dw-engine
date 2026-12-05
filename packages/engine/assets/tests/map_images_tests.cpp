@@ -96,6 +96,13 @@ constexpr std::string_view PageMeta =
 constexpr std::string_view ShortFourBitMeta =
     "image_rect:\n  x: 704\n  y: 216\nclut_rect:\n  x: 0\n  y: 486\npalettes: []\n";
 
+// Map "m"'s day background and one 8-bit entry `width` texels wide at PageMeta's place.
+void addEightBitEntry(dwe::assets::MemoryFileSystem& memory, unsigned width) {
+  memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
+  memory.addFile("base/map/m/texture8/000.png", palettePng(width, 256, 1, 4));
+  memory.addFile("base/map/m/texture8/000_meta.yaml", PageMeta);
+}
+
 std::uint8_t indexAt(const MapTexturePage& page, std::uint32_t x, std::uint32_t y) {
   return page.image.indices.at((static_cast<std::size_t>(y) * page.image.width) + x);
 }
@@ -283,11 +290,12 @@ TEST_CASE("map images load when the backgrounds have the document's size and fai
     memory.addFile("base/map/m/background_night.png", palettePng(256, 128, 4, 8));
     CHECK_FALSE(loadFixture(memory).has_value());
   }
+}
+
+TEST_CASE("a texture entry lands in the pages its VRAM place covers") {
   SUBCASE("an entry three pages wide is cut into its pages") {
     dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/texture8/000.png", palettePng(768, 256, 1, 4));
-    memory.addFile("base/map/m/texture8/000_meta.yaml", PageMeta);
+    addEightBitEntry(memory, 768);
     const auto images = loadFixture(memory);
     REQUIRE_MESSAGE(images.has_value(), errorOf(images));
     REQUIRE(images->pages.size() == 3);
@@ -316,6 +324,18 @@ TEST_CASE("map images load when the backgrounds have the document's size and fai
     CHECK(indexAt(page, 255, 247) == 5);
     CHECK(indexAt(page, 255, 248) == 0);
   }
+  SUBCASE("an entry narrower than a page is the left part of the page its X is in") {
+    dwe::assets::MemoryFileSystem memory;
+    addEightBitEntry(memory, 128);
+    const auto images = loadFixture(memory);
+    REQUIRE_MESSAGE(images.has_value(), errorOf(images));
+    REQUIRE(images->pages.size() == 1);
+    CHECK(indexAt(images->pages[0], 127, 0) == 1);
+    CHECK(indexAt(images->pages[0], 128, 0) == 0);
+  }
+}
+
+TEST_CASE("texture entries overwrite each other and must fit the map's VRAM") {
   SUBCASE("a later entry overwrites what it covers of an earlier one, whatever its depth") {
     // The 8-bit page at 640 spans x 640-767: the 4-bit entry at 704 is its right half's rows
     // 216-247, two 4-bit 5s to a byte.
@@ -336,17 +356,6 @@ TEST_CASE("map images load when the backgrounds have the document's size and fai
     CHECK(indexAt(eightBit, 255, 247) == 0x55);
     CHECK(indexAt(eightBit, 128, 248) == 1);
     CHECK(indexAt(images->pages[1], 0, 216) == 5);
-  }
-  SUBCASE("an entry narrower than a page is the left part of the page its X is in") {
-    dwe::assets::MemoryFileSystem memory;
-    memory.addFile("base/map/m/background_day.png", palettePng(256, 128, 3, 8));
-    memory.addFile("base/map/m/texture8/000.png", palettePng(128, 256, 1, 4));
-    memory.addFile("base/map/m/texture8/000_meta.yaml", PageMeta);
-    const auto images = loadFixture(memory);
-    REQUIRE_MESSAGE(images.has_value(), errorOf(images));
-    REQUIRE(images->pages.size() == 1);
-    CHECK(indexAt(images->pages[0], 127, 0) == 1);
-    CHECK(indexAt(images->pages[0], 128, 0) == 0);
   }
   SUBCASE("an entry that does not fit the map's VRAM") {
     dwe::assets::MemoryFileSystem memory;
