@@ -724,10 +724,10 @@ layout:                             # opcional: opciones de maquetación que lee
 - **El cursor del ratón lo pone el aspecto.** Con `cursor: <imagen>` (una PNG con alfa recto, no premultiplicado) y
   `cursor_hotspot: [x, y]` (el punto que hace clic, en píxeles desde el rincón superior izquierdo), el motor instala
   esa imagen como **cursor del sistema** mientras el aspecto esté puesto (`SkinCatalog::cursorOf` recorre la cadena
-  `extends:` y gana el más cercano; `apps/game` lo aplica vía `platform::Platform::setColorCursor`). No es una hoja
+  `extends:` y gana el más cercano; `apps/game` lo aplica vía `platform::ColorCursor::set` (`Platform::cursor()`)). No es una hoja
   de RmlUi: es el cursor del propio Windows/macOS/Linux, así que queda siempre arriba, también sobre los menús
   modales y el HUD, sin pelear con el apilado. Si un aspecto no declara `cursor`, la flecha del sistema se queda;
-  cambiar de aspecto la restaura con `clearColorCursor`. Para redibujar la flecha desde el arte propio del aspecto,
+  cambiar de aspecto la restaura con `ColorCursor::clear`. Para redibujar la flecha desde el arte propio del aspecto,
   usa `packages/tooling/make_cursor.py <skin>/cursor.png`.
 
 - **Imágenes suavizadas (`upscale: smooth`).** Una hoja que lo dice se dibuja, con el filtro de texturas

@@ -12,10 +12,10 @@ std::function<void(std::optional<ui::UiCursor>)> skinCursor(platform::Platform& 
                                                             std::string logPrefix) {
   return [&platform, prefix = std::move(logPrefix)](std::optional<ui::UiCursor> cursor) {
     if (!cursor) {
-      platform.clearColorCursor();
+      platform.cursor().clear();
       return;
     }
-    if (auto set = platform.setColorCursor(
+    if (auto set = platform.cursor().set(
             std::span<const std::byte>{cursor->image.pixels}, static_cast<int>(cursor->image.width),
             static_cast<int>(cursor->image.height), static_cast<int>(cursor->hotX),
             static_cast<int>(cursor->hotY));

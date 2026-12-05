@@ -340,7 +340,7 @@ core::Result<void> runLoop(DemoParts& parts) {
     parts.ui.setMinimapMarkers(parts.walkers.player(), parts.walkers.partner());
     parts.ui.update();
     // Re-assert the skin's cursor after the UI update, as in the game loop.
-    parts.platform.reapplyColorCursor();
+    parts.platform.cursor().reapply();
     cost.add(parts.platform.nowSeconds() - uiStart, parts.uiRenderer.drawCount());
     logPage(parts.ui, logged);
     drawFrame(parts);

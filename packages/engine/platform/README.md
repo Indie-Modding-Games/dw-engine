@@ -1,15 +1,30 @@
 # platform
 
 The window, the events and the controllers: it turns the system's events into its own types, so the rest of the engine
-does not see the platform library.
+does not see the platform library. Depends on `core` (`base` layer, target `dwe::platform`). Documentation:
+[modules/engine/platform](https://indie-modding-games.github.io/dw-engine/modules/engine/platform).
 
-- Folder: `packages/engine/platform`; CMake targets: `dwe::platform` (`base` layer).
-- Depends on: `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/platform](https://indie-modding-games.github.io/dw-engine/modules/engine/platform).
+## Public files
 
-Build and test only this package:
+- `Platform.hpp`: `Platform`: events, gamepads, rumble, time and virtual gamepads
+- `PlatformAppFolders.hpp`: the Android app's own folders
+- `PlatformCursor.hpp`: `ColorCursor`, the skin's pointer instead of the system's arrow
+- `PlatformEvents.hpp`: the engine's own event types
+- `PlatformFileCopy.hpp`: `copyToFile`, also from an Android content address
+- `PlatformLocale.hpp`: `systemLanguage`, the language of the system's locale
+- `PlatformProcess.hpp`: runs a program and captures its output
+- `PlatformWindow.hpp`: `Window`, the window the renderer draws into
+
+## Diagram
+
+```mermaid
+graph LR
+  SDL --> Platform -->|Event| InputState
+  Platform --> ColorCursor
+  Window -->|surface| Renderer
+```
+
+## Build
 
 ```sh
 packages/tooling/dev.sh build --filter platform

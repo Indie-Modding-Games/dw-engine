@@ -179,6 +179,96 @@ float normalizedAxis(Sint16 value) {
   return std::max(static_cast<float>(value) / static_cast<float>(SDL_JOYSTICK_AXIS_MAX), -1.0F);
 }
 
+// The engine's event for an SDL event that needs no state of the platform; none for the others.
+std::optional<Event> inputEventOf(const SDL_Event& event) {
+  switch (event.type) {
+  case SDL_EVENT_KEY_DOWN:
+  case SDL_EVENT_KEY_UP:
+    return KeyChanged{.key = static_cast<KeyCode>(event.key.scancode),
+                      .down = event.key.down,
+                      .repeat = event.key.repeat};
+  case SDL_EVENT_TEXT_INPUT:
+    return TextTyped{.text = event.text.text};
+  case SDL_EVENT_MOUSE_MOTION: {
+    // SDL reports the pointer in window coordinates, which are not pixels on high-density
+    // displays.
+    const float density = pixelDensity(event.motion.windowID);
+    return MouseMoved{.x = event.motion.x * density, .y = event.motion.y * density};
+  }
+  case SDL_EVENT_MOUSE_WHEEL: {
+    const float sign = event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1.0F : 1.0F;
+    return MouseWheelMoved{.x = event.wheel.x * sign, .y = event.wheel.y * sign};
+  }
+  case SDL_EVENT_MOUSE_BUTTON_DOWN:
+  case SDL_EVENT_MOUSE_BUTTON_UP:
+    return mouseButtonOf(event.button.button).transform([&](MouseButton button) -> Event {
+      return MouseButtonChanged{.button = button, .down = event.button.down};
+    });
+  default:
+    return std::nullopt;
+  }
+}
+
+std::optional<Event> gamepadEventOf(const SDL_Event& event) {
+  switch (event.type) {
+  case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+  case SDL_EVENT_GAMEPAD_BUTTON_UP:
+    return buttonOf(event.gbutton.button).transform([&](GamepadButton button) -> Event {
+      return GamepadButtonChanged{
+          .id = event.gbutton.which, .button = button, .down = event.gbutton.down};
+    });
+  case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+    return axisOf(event.gaxis.axis).transform([&](GamepadAxis axis) -> Event {
+      return GamepadAxisMoved{
+          .id = event.gaxis.which, .axis = axis, .value = normalizedAxis(event.gaxis.value)};
+    });
+  default:
+    return std::nullopt;
+  }
+}
+
+std::optional<Event> eventOf(const SDL_Event& event) {
+  switch (event.type) {
+  case SDL_EVENT_QUIT:
+    return QuitRequested{};
+  case SDL_EVENT_WINDOW_FOCUS_LOST:
+    return FocusLost{};
+  case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+    return WindowResized{.width = event.window.data1, .height = event.window.data2};
+  default:
+    break;
+  }
+  if (std::optional<Event> input = inputEventOf(event)) {
+    return input;
+  }
+  return gamepadEventOf(event);
+}
+
+using OpenGamepads = std::unordered_map<GamepadId, SDL_Gamepad*>;
+
+void connectGamepad(OpenGamepads& gamepads, SDL_JoystickID which, std::vector<Event>& events) {
+  if (gamepads.contains(which)) {
+    return;
+  }
+  SDL_Gamepad* gamepad = SDL_OpenGamepad(which);
+  if (gamepad == nullptr) {
+    core::logWarning("could not open gamepad {}: {}", which, SDL_GetError());
+    return;
+  }
+  const char* name = SDL_GetGamepadName(gamepad);
+  gamepads[which] = gamepad;
+  events.emplace_back(GamepadConnected{
+      .id = which, .family = familyOf(gamepad), .name = name != nullptr ? name : "Gamepad"});
+}
+
+void disconnectGamepad(OpenGamepads& gamepads, SDL_JoystickID which, std::vector<Event>& events) {
+  if (auto found = gamepads.find(which); found != gamepads.end()) {
+    SDL_CloseGamepad(found->second);
+    gamepads.erase(found);
+    events.emplace_back(GamepadDisconnected{which});
+  }
+}
+
 } // namespace
 
 core::Result<Platform> Platform::create() {
@@ -198,12 +288,13 @@ core::Result<Platform> Platform::create() {
 
 Platform::Platform(Platform&& other) noexcept
     : active_{std::exchange(other.active_, false)}, gamepads_{std::move(other.gamepads_)},
-      virtualGamepads_{std::move(other.virtualGamepads_)} {}
+      virtualGamepads_{std::move(other.virtualGamepads_)}, cursor_{std::move(other.cursor_)} {}
 
 Platform& Platform::operator=(Platform&& other) noexcept {
   std::swap(active_, other.active_);
   std::swap(gamepads_, other.gamepads_);
   std::swap(virtualGamepads_, other.virtualGamepads_);
+  std::swap(cursor_, other.cursor_);
   return *this;
 }
 
@@ -218,10 +309,7 @@ Platform::~Platform() {
     SDL_CloseJoystick(joystick);
     SDL_DetachVirtualJoystick(id);
   }
-  if (customCursor_ != nullptr) {
-    SDL_DestroyCursor(customCursor_);
-    customCursor_ = nullptr;
-  }
+  cursor_.destroy();
   SDL_Quit();
 }
 
@@ -236,81 +324,12 @@ void Platform::pollEvents(std::vector<Event>& events, const RawEventObserver& ob
     if (observer) {
       observer(event);
     }
-    switch (event.type) {
-    case SDL_EVENT_QUIT:
-      events.emplace_back(QuitRequested{});
-      break;
-    case SDL_EVENT_WINDOW_FOCUS_LOST:
-      events.emplace_back(FocusLost{});
-      break;
-    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-      events.emplace_back(WindowResized{.width = event.window.data1, .height = event.window.data2});
-      break;
-    case SDL_EVENT_KEY_DOWN:
-    case SDL_EVENT_KEY_UP:
-      events.emplace_back(KeyChanged{.key = static_cast<KeyCode>(event.key.scancode),
-                                     .down = event.key.down,
-                                     .repeat = event.key.repeat});
-      break;
-    case SDL_EVENT_TEXT_INPUT:
-      events.emplace_back(TextTyped{.text = event.text.text});
-      break;
-    case SDL_EVENT_MOUSE_MOTION: {
-      // SDL reports the pointer in window coordinates, which are not pixels on high-density
-      // displays.
-      const float density = pixelDensity(event.motion.windowID);
-      events.emplace_back(MouseMoved{.x = event.motion.x * density, .y = event.motion.y * density});
-      break;
-    }
-    case SDL_EVENT_MOUSE_WHEEL: {
-      const float sign = event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1.0F : 1.0F;
-      events.emplace_back(MouseWheelMoved{.x = event.wheel.x * sign, .y = event.wheel.y * sign});
-      break;
-    }
-    case SDL_EVENT_MOUSE_BUTTON_DOWN:
-    case SDL_EVENT_MOUSE_BUTTON_UP:
-      if (auto button = mouseButtonOf(event.button.button)) {
-        events.emplace_back(MouseButtonChanged{.button = *button, .down = event.button.down});
-      }
-      break;
-    case SDL_EVENT_GAMEPAD_ADDED: {
-      if (gamepads_.contains(event.gdevice.which)) {
-        break;
-      }
-      SDL_Gamepad* gamepad = SDL_OpenGamepad(event.gdevice.which);
-      if (gamepad == nullptr) {
-        core::logWarning("could not open gamepad {}: {}", event.gdevice.which, SDL_GetError());
-        break;
-      }
-      const char* name = SDL_GetGamepadName(gamepad);
-      gamepads_[event.gdevice.which] = gamepad;
-      events.emplace_back(GamepadConnected{.id = event.gdevice.which,
-                                           .family = familyOf(gamepad),
-                                           .name = name != nullptr ? name : "Gamepad"});
-      break;
-    }
-    case SDL_EVENT_GAMEPAD_REMOVED:
-      if (auto found = gamepads_.find(event.gdevice.which); found != gamepads_.end()) {
-        SDL_CloseGamepad(found->second);
-        gamepads_.erase(found);
-        events.emplace_back(GamepadDisconnected{event.gdevice.which});
-      }
-      break;
-    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-    case SDL_EVENT_GAMEPAD_BUTTON_UP:
-      if (auto button = buttonOf(event.gbutton.button)) {
-        events.emplace_back(GamepadButtonChanged{
-            .id = event.gbutton.which, .button = *button, .down = event.gbutton.down});
-      }
-      break;
-    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
-      if (auto axis = axisOf(event.gaxis.axis)) {
-        events.emplace_back(GamepadAxisMoved{
-            .id = event.gaxis.which, .axis = *axis, .value = normalizedAxis(event.gaxis.value)});
-      }
-      break;
-    default:
-      break;
+    if (event.type == SDL_EVENT_GAMEPAD_ADDED) {
+      connectGamepad(gamepads_, event.gdevice.which, events);
+    } else if (event.type == SDL_EVENT_GAMEPAD_REMOVED) {
+      disconnectGamepad(gamepads_, event.gdevice.which, events);
+    } else if (std::optional<Event> translated = eventOf(event)) {
+      events.push_back(std::move(*translated));
     }
   }
 }
@@ -329,51 +348,9 @@ void Platform::rumble(GamepadId gamepad, float low, float high,
                     static_cast<Uint32>(duration.count()));
 }
 
-core::Result<void> Platform::setColorCursor(std::span<const std::byte> rgba, int width, int height,
-                                            int hotX, int hotY) {
+ColorCursor& Platform::cursor() {
   DWE_ASSERT(active_);
-  if (width <= 0 || height <= 0 ||
-      rgba.size() < static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4) {
-    return core::fail("setColorCursor: bad cursor size or pixel count");
-  }
-  // SDL writes into the pixels a surface points at, so hand it a copy it never sees change.
-  std::vector<std::byte> copy(rgba.begin(), rgba.end());
-  SDL_Surface* surface =
-      SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, copy.data(), width * 4);
-  if (surface == nullptr) {
-    return core::fail(std::format("setColorCursor: SDL_CreateSurfaceFrom: {}", SDL_GetError()));
-  }
-  SDL_Cursor* cursor = SDL_CreateColorCursor(surface, hotX, hotY);
-  SDL_DestroySurface(surface); // the pixels live in `copy`; the surface did not own them.
-  if (cursor == nullptr) {
-    return core::fail(std::format("setColorCursor: SDL_CreateColorCursor: {}", SDL_GetError()));
-  }
-  if (customCursor_ != nullptr) {
-    SDL_DestroyCursor(customCursor_);
-  }
-  customCursor_ = cursor;
-  SDL_SetCursor(customCursor_);
-  SDL_ShowCursor();
-  return {};
-}
-
-void Platform::clearColorCursor() {
-  if (!active_) {
-    return;
-  }
-  if (customCursor_ != nullptr) {
-    SDL_DestroyCursor(customCursor_);
-    customCursor_ = nullptr;
-  }
-  SDL_SetCursor(SDL_GetDefaultCursor()); // the system arrow again.
-  SDL_ShowCursor();
-}
-
-void Platform::reapplyColorCursor() {
-  if (!active_ || customCursor_ == nullptr) {
-    return;
-  }
-  SDL_SetCursor(customCursor_);
+  return cursor_;
 }
 
 core::Result<GamepadId> Platform::attachVirtualGamepad(GamepadFamily family) {
