@@ -27,7 +27,10 @@ dwe_add_module(net
         src/ReliableChannel.cpp
         src/reliable/ReliableReceiver.cpp
         src/reliable/ReliableSender.cpp
+        src/RoomPhase.cpp
         src/RoomSession.cpp
+        src/room/RoomNotices.cpp
+        src/room/RoomPhases.cpp
         src/RtcPeerLink.cpp
         src/NetSignal.cpp
         src/NetTrustedRoots.cpp

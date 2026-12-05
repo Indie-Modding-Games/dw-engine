@@ -1,108 +1,63 @@
-#include <CoreLog.hpp>
 #include <RoomSession.hpp>
 
 #include <utility>
 
 namespace dwe::net {
 
-std::string_view roomPhaseName(RoomPhase phase) {
-  switch (phase) {
-  case RoomPhase::Connecting:
-    return "connecting";
-  case RoomPhase::Open:
-    return "open";
-  case RoomPhase::Connected:
-    return "connected";
-  case RoomPhase::Ready:
-    return "ready";
-  case RoomPhase::Playing:
-    return "playing";
-  case RoomPhase::Closed:
-    return "closed";
-  }
-  return "closed";
-}
+RoomSession::RoomSession(RoomSessionDesc desc)
+    : identity_{.hosting = desc.hosting,
+                .listed = desc.listed,
+                .code = std::move(desc.code),
+                .token = {}},
+      notices_{std::move(desc.server), std::move(desc.open)} {}
 
-namespace {
-
-// Which phases follow which: the room only moves forwards, but for taking «ready» back.
-bool allowed(RoomPhase from, RoomPhase to) {
-  if (to == RoomPhase::Closed) {
-    return from != RoomPhase::Closed;
+void RoomSession::enter(RoomPhase next) {
+  const std::optional<RoomPhase> from = phases_.enter(next, identity_.code);
+  if (!from) {
+    return;
   }
-  switch (from) {
-  case RoomPhase::Connecting:
-    return to == RoomPhase::Open || to == RoomPhase::Connected;
-  case RoomPhase::Open:
-    return to == RoomPhase::Connected;
-  case RoomPhase::Connected:
-    return to == RoomPhase::Ready || to == RoomPhase::Playing;
-  case RoomPhase::Ready:
-    return to == RoomPhase::Connected || to == RoomPhase::Playing;
-  case RoomPhase::Playing:
-  case RoomPhase::Closed:
-    return false;
-  }
-  return false;
-}
-
-} // namespace
-
-RoomSession::RoomSession(RoomSessionDesc desc) : desc_{std::move(desc)}, code_{desc_.code} {}
-
-bool RoomSession::enter(RoomPhase next) {
-  if (next == phase_) {
-    return true;
-  }
-  if (!allowed(phase_, next)) {
-    core::logDebug("rooms: {} cannot go to {}", roomPhaseName(phase_), roomPhaseName(next));
-    return false;
-  }
-  core::logInfo("rooms: room {} {} -> {}", code_.empty() ? std::string{"-"} : code_,
-                roomPhaseName(phase_), roomPhaseName(next));
-  const RoomPhase from = std::exchange(phase_, next);
-  toldAt_.reset();
+  notices_.phaseChanged();
   if (next == RoomPhase::Connected) {
-    connectedOnce_ = true;
-    if (from == RoomPhase::Ready && !connectedRefused_) {
+    if (*from == RoomPhase::Ready && !notices_.connectedRefused()) {
       notify("connected");
     }
   } else if (next == RoomPhase::Ready) {
     notify("ready");
   } else if (next == RoomPhase::Playing) {
     notify("playing");
-  } else if (next == RoomPhase::Closed && connectedOnce_) {
+  } else if (next == RoomPhase::Closed && phases_.connectedOnce()) {
     // An open room leaves the list with its room; one whose peers met stays until told.
     notify("closed");
   }
-  return true;
 }
 
 void RoomSession::notify(std::string state) {
-  if (!desc_.hosting || !listed() || desc_.server.empty() || !desc_.open) {
+  if (!identity_.hosting || !listed() || !notices_.available()) {
     return;
   }
-  notices_.push_back(std::move(state));
+  notices_.queue(std::move(state));
   poll();
 }
 
 void RoomSession::observe(const PeerLink& link) {
-  if (phase_ == RoomPhase::Closed) {
+  const RoomPhase phase = phases_.phase();
+  if (phase == RoomPhase::Closed) {
     return;
   }
-  if (code_.empty() && !link.roomCode().empty()) {
-    code_ = link.roomCode();
-    token_ = link.roomToken();
-    if (desc_.hosting) {
+  if (identity_.code.empty() && !link.roomCode().empty()) {
+    identity_.code = link.roomCode();
+    identity_.token = link.roomToken();
+    if (identity_.hosting) {
       enter(RoomPhase::Open);
     }
   }
   if (link.state() == PeerState::Failed) {
-    failure_ = link.failure();
+    phases_.endedBy(link.failure());
     enter(RoomPhase::Closed);
     return;
   }
-  if (link.peerFound() && (phase_ == RoomPhase::Connecting || phase_ == RoomPhase::Open)) {
+  const RoomPhase now = phases_.phase();
+  if (link.peerFound() && (now == RoomPhase::Connecting || now == RoomPhase::Open)) {
     enter(RoomPhase::Connected);
   }
 }
@@ -116,57 +71,25 @@ void RoomSession::markPlaying() {
 }
 
 void RoomSession::close(std::string reason) {
-  if (phase_ == RoomPhase::Closed) {
+  if (phases_.phase() == RoomPhase::Closed) {
     return;
   }
-  reason_ = std::move(reason);
+  phases_.endedBecause(std::move(reason));
   enter(RoomPhase::Closed);
 }
 
 void RoomSession::poll(Millis now) {
-  const bool repeats = phase_ == RoomPhase::Ready || phase_ == RoomPhase::Playing ||
-                       (phase_ == RoomPhase::Connected && !connectedRefused_);
-  if (!repeats) {
-    toldAt_.reset();
-  } else if (!toldAt_) {
-    toldAt_ = now;
-  } else if (now - *toldAt_ >= RoomRefreshEvery && notice_ == nullptr && notices_.empty()) {
-    toldAt_ = now;
-    notify(std::string{roomPhaseName(phase_)});
+  const RoomPhase phase = phases_.phase();
+  const bool repeats = phase == RoomPhase::Ready || phase == RoomPhase::Playing ||
+                       (phase == RoomPhase::Connected && !notices_.connectedRefused());
+  if (notices_.refreshDue(repeats, now)) {
+    notify(std::string{roomPhaseName(phase)});
   }
   poll();
 }
 
 void RoomSession::poll() {
-  if (notice_ == nullptr) {
-    if (notices_.empty()) {
-      return;
-    }
-    noticeState_ = std::move(notices_.front());
-    notices_.pop_front();
-    notice_ = std::make_unique<SignalRequest>(
-        desc_.open(stateUrl(desc_.server, code_, token_, noticeState_)));
-  }
-  notice_->poll();
-  if (!notice_->done()) {
-    return;
-  }
-  std::string error = notice_->failed() ? std::string{"unreachable"} : notice_->errorReason();
-  // A room that already left the list (it expired, or its room removed it) is closed anyway.
-  if (noticeState_ == "closed" && error == "no-room") {
-    error.clear();
-  }
-  if (noticeState_ == "connected" && error == "bad-state") {
-    connectedRefused_ = true;
-  }
-  if (error.empty()) {
-    sent_.push_back(noticeState_);
-  } else {
-    core::logWarning("rooms: the {} notice of room {} failed: {}", noticeState_, code_, error);
-    noticeError_ = std::move(error);
-  }
-  notice_.reset();
-  poll();
+  notices_.poll(identity_);
 }
 
 } // namespace dwe::net

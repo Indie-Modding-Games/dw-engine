@@ -2,31 +2,17 @@
 
 #include <NetSignal.hpp>
 #include <PeerLink.hpp>
+#include <RoomPhase.hpp>
 
 #include <cstdint>
 #include <deque>
-#include <memory>
-#include <optional>
 #include <string>
 #include <string_view>
 
+#include "room/RoomNotices.hpp"
+#include "room/RoomPhases.hpp"
+
 namespace dwe::net {
-
-// A public room's state is re-sent this often (apps/versus-signal/src/directory.ts,
-// ROOM_REFRESH_MS and STATE_MAX_AGE_MS), so a crashed host's entry leaves the list soon.
-inline constexpr Millis RoomRefreshEvery{60 * 1000};
-
-// A room's phase (apps/docs/plan/online-rooms.md, "Room states"), the same the signaling server's
-// directory keeps (apps/versus-signal/src/room.ts, RoomPhase):
-// - Connecting: the room is being made or joined (no code yet, or the guest is on its way).
-// - Open: the host has its code and waits for a guest.
-// - Connected: both are in the room and open their route.
-// - Ready: both picked what they play.
-// - Playing: the game (the series, the campaign) is under way.
-// - Closed: it ended, someone left, it failed or it expired. Nothing leaves Closed.
-enum class RoomPhase : std::uint8_t { Connecting, Open, Connected, Ready, Playing, Closed };
-
-[[nodiscard]] std::string_view roomPhaseName(RoomPhase phase);
 
 struct RoomSessionDesc {
   bool hosting = false;
@@ -66,42 +52,26 @@ public:
   // poll(), and once the guests are in, re-sends the room's state every RoomRefreshEvery.
   void poll(Millis now);
 
-  [[nodiscard]] RoomPhase phase() const { return phase_; }
-  [[nodiscard]] bool hosting() const { return desc_.hosting; }
-  [[nodiscard]] const std::string& code() const { return code_; }
+  [[nodiscard]] RoomPhase phase() const { return phases_.phase(); }
+  [[nodiscard]] bool hosting() const { return identity_.hosting; }
+  [[nodiscard]] const std::string& code() const { return identity_.code; }
   // A public room: its host has a token for the directory.
-  [[nodiscard]] bool listed() const { return desc_.listed && !token_.empty(); }
+  [[nodiscard]] bool listed() const { return identity_.listed && !identity_.token.empty(); }
   // Why it closed (the link's failure, if that was it), and the reason given to close().
-  [[nodiscard]] PeerFailure failure() const { return failure_; }
-  [[nodiscard]] const std::string& closeReason() const { return reason_; }
-  [[nodiscard]] bool noticesPending() const { return notice_ != nullptr || !notices_.empty(); }
-  // The last notice the server refused or never answered, by its error ("bad-token",
-  // "no-room", "unreachable"...); empty while they all went through.
-  [[nodiscard]] const std::string& noticeError() const { return noticeError_; }
-  // The notices the server took, in order ("connected", "ready", "playing", "closed").
-  [[nodiscard]] const std::deque<std::string>& sentNotices() const { return sent_; }
+  [[nodiscard]] PeerFailure failure() const { return phases_.failure(); }
+  [[nodiscard]] const std::string& closeReason() const { return phases_.reason(); }
+  [[nodiscard]] bool noticesPending() const { return notices_.pending(); }
+  // The directory notices of a public room's host: the last error, and those the server took.
+  [[nodiscard]] const RoomNotices& notices() const { return notices_; }
 
 private:
-  // Moves to `next` if the room's phases allow it; false (and nothing changes) otherwise.
-  bool enter(RoomPhase next);
+  // Moves to `next` if the room's phases allow it, and tells the directory what that calls for.
+  void enter(RoomPhase next);
   void notify(std::string state);
 
-  RoomSessionDesc desc_;
-  RoomPhase phase_ = RoomPhase::Connecting;
-  std::string code_;
-  std::string token_;
-  PeerFailure failure_ = PeerFailure::None;
-  std::string reason_;
-  // Ever reached Connected: the directory's entry outlives the room then, so «closed» is told.
-  bool connectedOnce_ = false;
-  std::deque<std::string> notices_;
-  std::unique_ptr<SignalRequest> notice_;
-  std::string noticeState_;
-  std::string noticeError_;
-  std::deque<std::string> sent_;
-  std::optional<Millis> toldAt_;
-  // A server that predates the «connected» notice refused it: the lobby is not repeated to it.
-  bool connectedRefused_ = false;
+  RoomIdentity identity_;
+  RoomPhases phases_;
+  RoomNotices notices_;
 };
 
 } // namespace dwe::net
