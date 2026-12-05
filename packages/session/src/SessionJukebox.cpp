@@ -67,6 +67,20 @@ std::optional<std::string> readText(const assets::VirtualFileSystem& files, std:
   return std::string{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
 }
 
+// The songs still missing that one font's tracks name (used_by.jukebox), by song id.
+void fillFromFont(std::int64_t font, const std::vector<assets::MusicTrack>& tracks,
+                  std::map<std::string, std::size_t, std::less<>>& missing,
+                  std::vector<std::optional<MusicSong>>& songs) {
+  for (const assets::MusicTrack& track : tracks) {
+    for (const std::string& id : track.jukebox) {
+      if (const auto found = missing.find(id); found != missing.end()) {
+        songs[found->second] = MusicSong{.font = font, .track = track.track};
+        missing.erase(found);
+      }
+    }
+  }
+}
+
 } // namespace
 
 core::Result<JukeboxRules> readJukeboxRules(const ruleset::Section& section) {
@@ -212,14 +226,7 @@ void Jukebox::readSongs() {
     if (!read) {
       continue;
     }
-    for (const assets::MusicTrack& track : read->tracks) {
-      for (const std::string& id : track.jukebox) {
-        if (const auto found = missing.find(id); found != missing.end()) {
-          songs[found->second] = MusicSong{.font = font, .track = track.track};
-          missing.erase(found);
-        }
-      }
-    }
+    fillFromFont(font, read->tracks, missing, songs);
   }
   core::logDebug("[port:jukebox] MAIN_D_801303B8: {} songs, {} without a font", songs.size(),
                  missing.size());

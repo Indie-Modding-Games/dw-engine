@@ -428,19 +428,20 @@ core::Result<game::tournament::Schedule> TournamentAdapter::openSchedule(GameSes
   cupTexts_.clear();
   const auto cupOf = [&](std::int32_t cup) -> const game::tournament::CupData* {
     auto [found, added] = cups.try_emplace(cup);
-    if (added) {
-      auto data = game::tournament::cupDataOf(listing->second, cup);
-      if (data) {
-        if (data->textAt) {
-          cupTexts_[cup] = std::format("story_{:03}.text.{:04x}", listing->first, *data->textAt);
-        }
-        found->second = std::move(*data);
-      } else {
-        core::logWarning("[port:tournament] getCupDataJumpTable (tournament.c:146): {}",
-                         data.error().message);
-      }
+    if (!added) {
+      return found->second ? &*found->second : nullptr;
     }
-    return found->second ? &*found->second : nullptr;
+    auto data = game::tournament::cupDataOf(listing->second, cup);
+    if (!data) {
+      core::logWarning("[port:tournament] getCupDataJumpTable (tournament.c:146): {}",
+                       data.error().message);
+      return nullptr;
+    }
+    if (data->textAt) {
+      cupTexts_[cup] = std::format("story_{:03}.text.{:04x}", listing->first, *data->textAt);
+    }
+    found->second = std::move(*data);
+    return &*found->second;
   };
   const std::vector<std::int32_t> local =
       game::tournament::sectionList(listing->second, schedule.localListSection);

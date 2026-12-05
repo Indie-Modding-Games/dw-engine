@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <charconv>
 #include <format>
+#include <map>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -35,6 +37,36 @@ constexpr std::string_view BankMetaName = "/bank_meta";
 // The folder of a bank of slot 8: sound/esall/<sound id>.
 std::string bankFolderOf(std::int32_t soundId) {
   return std::format("sound/esall/{:03}", soundId);
+}
+
+// A scalar field of a mapping, or null.
+const core::YamlNode* scalarField(const core::YamlNode& node, std::string_view key) {
+  const core::YamlNode* field = node.isMapping() ? node.find(key) : nullptr;
+  return field != nullptr && field->isScalar() ? field : nullptr;
+}
+
+// A whole decimal number, or nothing.
+std::optional<std::int32_t> wholeNumber(const std::string& digits) {
+  std::int32_t value = 0;
+  const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), value);
+  return error == std::errc{} && end == digits.data() + digits.size() ? std::optional{value}
+                                                                      : std::nullopt;
+}
+
+// Who a bank names in `used_by.types`: species by id and, for a species' own sounds, by type
+// number (byType null for the voices).
+void addBankUsers(const core::YamlNode& types, const std::string& folder,
+                  std::map<std::string, std::string, std::less<>>& byName,
+                  std::map<std::int32_t, std::string>* byType) {
+  for (const core::YamlNode& type : types.items()) {
+    if (const core::YamlNode* species = scalarField(type, "id"); species != nullptr) {
+      byName.emplace(species->text(), folder);
+    }
+    const core::YamlNode* number = byType != nullptr ? scalarField(type, "type") : nullptr;
+    if (const auto value = number != nullptr ? wholeNumber(number->text()) : std::nullopt) {
+      byType->emplace(*value, folder);
+    }
+  }
 }
 
 } // namespace
@@ -178,25 +210,8 @@ void SessionSound::readSpeciesBanks() {
     if (users == nullptr || !users->isMapping()) {
       continue;
     }
-    auto& folders = voices ? vlallOf_ : vballOf_;
-    if (const core::YamlNode* types = users->find("types");
-        types != nullptr && types->isSequence()) {
-      for (const core::YamlNode& type : types->items()) {
-        if (const core::YamlNode* species = type.isMapping() ? type.find("id") : nullptr;
-            species != nullptr && species->isScalar()) {
-          folders.emplace(species->text(), folder);
-        }
-        if (const core::YamlNode* number = type.isMapping() ? type.find("type") : nullptr;
-            !voices && number != nullptr && number->isScalar()) {
-          const std::string& digits = number->text();
-          std::int32_t value = 0;
-          if (const auto [end, error] =
-                  std::from_chars(digits.data(), digits.data() + digits.size(), value);
-              error == std::errc{} && end == digits.data() + digits.size()) {
-            vballOfType_.emplace(value, folder);
-          }
-        }
-      }
+    if (const core::YamlNode* types = users->find("types"); types != nullptr && types->isSequence()) {
+      addBankUsers(*types, folder, voices ? vlallOf_ : vballOf_, voices ? nullptr : &vballOfType_);
     }
     if (voices && users->find("fallback") != nullptr) {
       vlallFallback_ = folder;

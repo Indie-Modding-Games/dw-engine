@@ -75,10 +75,9 @@ void BattleEffects::frame(const game::battle::BattleEvents& events,
     case EventKind::AttackLanded:
       // battle_effect.c: BTL_applyBoxAttackHit and the other hit checks: the attack's effect
       // touched the fighter and learns it on this frame (its check returns 1).
-      if (event.other) {
-        if (const auto found = running_.find(*event.other); found != running_.end()) {
-          runner_.noteHit(found->second.slot);
-        }
+      if (const auto found = event.other ? running_.find(*event.other) : running_.end();
+          found != running_.end()) {
+        runner_.noteHit(found->second.slot);
       }
       break;
     case EventKind::AttackHit:

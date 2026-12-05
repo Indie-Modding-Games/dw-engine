@@ -207,6 +207,13 @@ std::vector<std::string> readGroupMaps(assets::YamlReader& reader, const core::Y
   return patterns;
 }
 
+// Sets a trigger, warning when the state refuses it.
+void setTriggerOrWarn(game::story::StoryState& state, std::int32_t trigger, bool on) {
+  if (auto written = state.setTrigger(trigger, on); !written) {
+    core::logWarning("{}", written.error().message);
+  }
+}
+
 } // namespace
 
 core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section) {
@@ -838,9 +845,7 @@ game::story::StoryState StoryAdapter::newGameState(std::string_view firstPartner
     for (std::int32_t trigger = 0; trigger < game::story::BaseTriggerCount; ++trigger) {
       const std::optional<bool> set = start(trigger);
       if (set) {
-        if (auto written = state.setTrigger(trigger, *set); !written) {
-          core::logWarning("{}", written.error().message);
-        }
+        setTriggerOrWarn(state, trigger, *set);
       } else if (!isRaisedTrigger(trigger)) {
         // The raised triggers are game code's (main.c: main), set below; any other is the
         // document's doubt.
@@ -849,9 +854,7 @@ game::story::StoryState StoryAdapter::newGameState(std::string_view firstPartner
     }
   }
   if (raised) {
-    if (auto written = state.setTrigger(*raised, true); !written) {
-      core::logWarning("{}", written.error().message);
-    }
+    setTriggerOrWarn(state, *raised, true);
   }
   return state;
 }

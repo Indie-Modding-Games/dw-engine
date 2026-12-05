@@ -1,6 +1,6 @@
 #include <GameSession.hpp>
-#include <SessionActivities.hpp>
 #include <SaveStorage.hpp>
+#include <SessionActivities.hpp>
 #include <SessionSharedClock.hpp>
 
 #include <doctest/doctest.h>
@@ -54,6 +54,40 @@ std::int32_t hours(const GameSession& session) {
 
 std::int32_t age(const GameSession& session) {
   return session.partner().state().life.age;
+}
+
+// A player's turn: a guest hears the host's clock, then, while its lead allows, it trains one or
+// two courses or none, as the dice say. How many courses it trained.
+int playSomeCourses(GameSession& game, const GameSession* host, std::mt19937& random,
+                    std::uniform_int_distribution<int>& pick) {
+  if (host != nullptr) {
+    game.world().hearWorldClock(host->world().worldTime());
+  }
+  if (game.world().lead().leadMinutes() + 60 > 180) {
+    return 0;
+  }
+  const int choice = pick(random);
+  const int wanted = choice == 0 ? 1 : (choice == 1 ? 2 : 0);
+  int trained = 0;
+  for (int batch = 0; batch < wanted && game.world().lead().leadMinutes() + 60 <= 180; ++batch) {
+    game.world().lead().holdForCourse(true);
+    REQUIRE(game.activities().train(hpCourse()).has_value());
+    game.world().lead().holdForCourse(false);
+    ++trained;
+  }
+  return trained;
+}
+
+// A minute of real time: the host ticks and every guest hears its clock and ticks.
+void runWorldMinute(std::vector<std::unique_ptr<GameSession>>& games) {
+  GameSession& host = *games.front();
+  for (double passed = 0.0; passed < 60.0; passed += Tick) {
+    host.tick(Tick);
+    for (std::size_t index = 1; index < games.size(); ++index) {
+      games.at(index)->world().hearWorldClock(host.world().worldTime());
+      games.at(index)->tick(Tick);
+    }
+  }
 }
 
 } // namespace
@@ -168,7 +202,8 @@ TEST_CASE("coop lead: every player busy, the host's world jumps by the smallest 
   guest->world().lead().holdForCourse(false);
   const std::int32_t hostHours = hours(*host);
   const std::int32_t guestHours = hours(*guest);
-  const std::int32_t jump = std::min(host->world().lead().leadMinutes(), guest->world().lead().leadMinutes());
+  const std::int32_t jump =
+      std::min(host->world().lead().leadMinutes(), guest->world().lead().leadMinutes());
   REQUIRE(jump > 50);
   const std::int64_t before = host->clock().elapsedFrames();
   host->world().jumpWorld(jump);
@@ -208,39 +243,10 @@ TEST_CASE("coop lead: two and four players, several world days of whole, skipped
     // Two world days in steps of about a minute of real time.
     while (host.clock().elapsedFrames() - start < 2 * FramesPerDay) {
       for (std::size_t index = 0; index < players; ++index) {
-        GameSession& game = *games.at(index);
-        if (index > 0) {
-          game.world().hearWorldClock(host.world().worldTime());
-        }
-        if (game.world().lead().leadMinutes() + 60 > 180) {
-          continue;
-        }
-        switch (pick(random)) {
-        case 0:
-          game.world().lead().holdForCourse(true);
-          REQUIRE(game.activities().train(hpCourse()).has_value());
-          game.world().lead().holdForCourse(false);
-          ++sessions.at(index);
-          break;
-        case 1:
-          for (int batch = 0; batch < 2 && game.world().lead().leadMinutes() + 60 <= 180; ++batch) {
-            game.world().lead().holdForCourse(true);
-            REQUIRE(game.activities().train(hpCourse()).has_value());
-            game.world().lead().holdForCourse(false);
-            ++sessions.at(index);
-          }
-          break;
-        default:
-          break;
-        }
+        GameSession* leader = index > 0 ? &host : nullptr;
+        sessions.at(index) += playSomeCourses(*games.at(index), leader, random, pick);
       }
-      for (double passed = 0.0; passed < 60.0; passed += Tick) {
-        host.tick(Tick);
-        for (std::size_t index = 1; index < players; ++index) {
-          games.at(index)->world().hearWorldClock(host.world().worldTime());
-          games.at(index)->tick(Tick);
-        }
-      }
+      runWorldMinute(games);
     }
     const std::int64_t world = host.clock().elapsedFrames();
     const std::int64_t worldDays = (world / FramesPerDay) - (start / FramesPerDay);

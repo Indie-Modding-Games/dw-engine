@@ -424,13 +424,12 @@ void PoopCareAdapter::meetResident(GameSession& session, std::int32_t species) {
 
 game::carer::GiftPool PoopCareAdapter::giftPool() const {
   game::carer::GiftPool pool;
-  if (desc_.cards != nullptr) {
-    if (const game::inventory::CardCollection* cards = desc_.cards->collection()) {
-      for (const assets::CardEntry& card : cards->table().cards) {
-        if (card.index >= cards->rules().firstListed && card.index <= cards->rules().lastListed &&
-            !card.digimon.empty() && cards->copies(card.index) == 0) {
-          pool.missingCards.push_back(card.index);
-        }
+  if (const game::inventory::CardCollection* cards =
+          desc_.cards != nullptr ? desc_.cards->collection() : nullptr) {
+    for (const assets::CardEntry& card : cards->table().cards) {
+      if (card.index >= cards->rules().firstListed && card.index <= cards->rules().lastListed &&
+          !card.digimon.empty() && cards->copies(card.index) == 0) {
+        pool.missingCards.push_back(card.index);
       }
     }
   }
