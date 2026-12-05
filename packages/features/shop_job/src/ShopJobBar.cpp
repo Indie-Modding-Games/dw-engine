@@ -1,6 +1,5 @@
-#include "shop_job_bar.hpp"
-
 #include <ShopJob.hpp>
+#include <ShopJobBar.hpp>
 
 #include <algorithm>
 #include <array>

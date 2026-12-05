@@ -212,7 +212,8 @@ TEST_CASE("the field clock tells the game time in digits as HH:MM while the opti
 
 namespace {
 
-// The original job's bar (no bonus), its tier as the game names it (apps/game: shop_job_bar.cpp).
+// The original job's bar (no bonus), its tier as the game names it (packages/features/shop_job:
+// ShopJobBar.cpp).
 void publishShopJob(Ui& ui, bool shown, double tally, double customer) {
   ui.setSetting("shop_job.tier", std::string{tally >= 3072.0   ? "joins"
                                              : tally >= 1792.0 ? "better"

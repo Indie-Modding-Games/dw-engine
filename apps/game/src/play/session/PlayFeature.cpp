@@ -13,6 +13,7 @@
 #include <Ruleset.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -75,7 +76,6 @@
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/scenes/StorySceneGlue.hpp"

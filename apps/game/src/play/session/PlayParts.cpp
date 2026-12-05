@@ -2,6 +2,8 @@
 
 #include <FieldFeature.hpp>
 #include <InventoryAdapter.hpp>
+#include <ShopJobBar.hpp>
+#include <ShopJobRulesPanel.hpp>
 
 #include <functional>
 #include <memory>
@@ -48,8 +50,6 @@
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "shop_job_bar.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/scenes/StorySceneGlue.hpp"

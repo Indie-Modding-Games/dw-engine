@@ -7,6 +7,7 @@
 #include <SessionFieldFacts.hpp>
 #include <SessionMapHeadLines.hpp>
 #include <SessionMusic.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
@@ -49,7 +50,6 @@
 #include "recruit_bar.hpp"
 #include "save_indicator.hpp"
 #include "session_start.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/text/StoryTextbox.hpp"
 #include "story_map_edits.hpp"

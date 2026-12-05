@@ -155,7 +155,6 @@ dwe_add_app_core(game_core
         src/first_run/texts.cpp
         src/first_run/typed_path.cpp
         src/platform/android/AndroidBridge.cpp
-        src/custom_images/custom_images.cpp
         src/launcher_choices/launcher_choices.cpp
         src/player_run.cpp
         src/touch/ImGuiTouchScroll.cpp
@@ -285,7 +284,6 @@ dwe_add_app_core(game_core
         src/partner_set_command.cpp
         src/story_set_command.cpp
         src/story_state_json.cpp
-        src/shop_job_bar.cpp
         src/play/BattleStart.cpp
         src/partner/PartnerMenuController.cpp
         src/play/RulesetSpecies.cpp
@@ -388,7 +386,6 @@ dwe_add_app_core(game_core
         src/story_map_edits.cpp
         src/care/feeding/EggBoxScreen.cpp
         src/shop/shops/ShopHaggleScreen.cpp
-        src/shop_job/job/ShopJobRulesPanel.cpp
         src/story_gym.cpp
         src/story_naming.cpp
         src/story_item_keeper.cpp
@@ -463,7 +460,7 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature species field_feature field_scene)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature species field_feature field_scene shop_job_feature core_feature)
 
 dwe_add_app(game
     LAYER apps

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <ShopJobBar.hpp>
+#include <ShopJobRulesPanel.hpp>
+
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -13,8 +16,6 @@
 #include "minimap_setting.hpp"
 #include "partner/PartnerMenuController.hpp"
 #include "partner/menu/PartnerMenu.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "shop_job_bar.hpp"
 
 namespace dwe::app {
 

@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CustomImagesConstants.hpp>
+
 #include <cstddef>
 #include <filesystem>
 #include <optional>
-
-#include "custom_images_constants.hpp"
 
 namespace dwe::app {
 

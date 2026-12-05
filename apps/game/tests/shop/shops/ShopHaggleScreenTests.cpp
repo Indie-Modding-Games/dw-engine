@@ -1,3 +1,5 @@
+#include <ShopJobRulesPanel.hpp>
+
 #include <doctest/doctest.h>
 
 #include <array>
@@ -6,7 +8,6 @@
 
 #include "pause_menu_ui.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 
 namespace {
 

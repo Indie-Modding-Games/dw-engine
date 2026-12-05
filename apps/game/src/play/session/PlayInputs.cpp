@@ -13,6 +13,8 @@
 #include <SessionFieldFacts.hpp>
 #include <SessionMapHeadLines.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobBar.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -62,8 +64,6 @@
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "shop_job_bar.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/scenes/StorySceneGlue.hpp"
 #include "story/text/StoryTextbox.hpp"
@@ -188,7 +188,7 @@ void PlayInputs::pressWorldMap(const input::InputState& input, bool canOpen) {
 }
 
 void PlayInputs::pressItemKeeper(const input::InputState& input) {
-  // The shop job's rules (shop_job/job/ShopJobRulesPanel.hpp): help while the job's bar shows, over
+  // The shop job's rules (packages/features/shop_job): help while the job's bar shows, over
   // the field or the counter, never over another menu.
   const bool jobRuns =
       parts_.hud.publishedShopJob.has_value() && parts_.hud.publishedShopJob->shown;

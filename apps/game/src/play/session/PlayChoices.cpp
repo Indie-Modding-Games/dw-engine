@@ -9,6 +9,7 @@
 #include <GameSession.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -50,7 +51,6 @@
 #include "save_indicator.hpp"
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/text/StoryTextbox.hpp"
 #include "story_map_edits.hpp"

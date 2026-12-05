@@ -1,9 +1,9 @@
+#include <ShopJobBar.hpp>
+
 #include <doctest/doctest.h>
 
 #include <string>
 #include <utility>
-
-#include "shop_job_bar.hpp"
 
 using dwe::app::ShopJobBar;
 using dwe::app::ShopJobBarView;

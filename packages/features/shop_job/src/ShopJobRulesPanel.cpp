@@ -1,8 +1,7 @@
-#include "ShopJobRulesPanel.hpp"
-
 #include <BagView.hpp>
 #include <NameKeys.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryScenes.hpp>
 
 #include <optional>

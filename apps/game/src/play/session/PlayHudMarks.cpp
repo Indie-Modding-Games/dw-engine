@@ -15,6 +15,8 @@
 #include <ScreenSettings.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
+#include <ShopJobBar.hpp>
+#include <ShopJobRulesPanel.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
 #include <StoryScenes.hpp>
@@ -62,8 +64,6 @@
 #include "save_indicator.hpp"
 #include "session_start.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
-#include "shop_job_bar.hpp"
 #include "story/scenes/StoryFieldLink.hpp"
 #include "story/text/StoryTextbox.hpp"
 #include "story_map_edits.hpp"
@@ -125,7 +125,7 @@ bool partnerLifeShort(const PlayParts& parts) {
                               screens::evolutionHoursLeft(view.record.evolutionHours, check));
 }
 
-// The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they
+// The shop job's bar (ShopJobBar.hpp): the customer count and the tally, published when they
 // change.
 std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   if (!parts.hud.minimapEnemies || parts.core.scene == nullptr) {

@@ -1,3 +1,4 @@
+#include <CustomImages.hpp>
 #include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
@@ -5,8 +6,6 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
-
-#include "custom_images/custom_images.hpp"
 
 namespace dwe::app {
 namespace {
