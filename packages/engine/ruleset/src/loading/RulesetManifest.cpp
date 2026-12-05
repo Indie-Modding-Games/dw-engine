@@ -1,5 +1,6 @@
 #include "RulesetManifest.hpp"
 
+#include <AssetId.hpp>
 #include <FileSystem.hpp>
 #include <PackManifest.hpp>
 #include <RulesetMessages.hpp>
@@ -39,9 +40,7 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 
 // A ruleset id, a section name or a table role: one segment of an asset id.
 bool isName(std::string_view text) {
-  return !text.empty() && std::ranges::all_of(text, [](char c) {
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
-  });
+  return !text.contains(FolderSeparator) && AssetId::parse(text).has_value();
 }
 
 void readInfo(YamlReader& reader, const YamlNode& root, std::string_view id, RulesetInfo& info) {
