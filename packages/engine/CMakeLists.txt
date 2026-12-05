@@ -1,3 +1,4 @@
+add_subdirectory(platform/process_log)
 add_subdirectory(core)
 add_subdirectory(platform)
 add_subdirectory(net)

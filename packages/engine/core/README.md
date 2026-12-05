@@ -1,8 +1,8 @@
 # core
 
 What every module uses: `Result` and errors without exceptions, the log, the message templates, math, hashing, YAML
-and the JSON schema checks, and the basic types. It depends on no other package; its only third-party libraries are
-GLM and libyaml.
+and the JSON schema checks, and the basic types. It depends only on `process_log`, the process's log; its only
+third-party libraries are GLM and libyaml.
 Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-engine/modules/engine/core).
 
 ## Public files
@@ -10,7 +10,7 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 - `CoreAssert.hpp`: `DWE_ASSERT`, which stops the program when an invariant breaks, in every build
 - `CoreCollisionTriggers.hpp`: the collision values of a map cell that make the player's cell do something
 - `CoreError.hpp`: `Error` and `Result<T>`, the way a recoverable failure travels
-- `CoreLog.hpp`: the log, its levels and sinks, and `logInfo` and its siblings
+- `CoreLog.hpp`: `logInfo` and its siblings, over the process's log (`platform/process_log`)
 - `CoreMath.hpp`: vectors, matrices and quaternions, with GLM configured once
 - `CoreMessage.hpp`: `formatMessage`, which fills a named message template
 - `CoreMessages.hpp`: the message templates of this package

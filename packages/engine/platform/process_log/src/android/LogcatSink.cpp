@@ -6,9 +6,9 @@
 #include <string_view>
 #include <vector>
 
-#include "../system_log_sinks.hpp"
+#include "../SystemLogSinks.hpp"
 
-namespace dwe::core {
+namespace dwe::platform {
 namespace {
 
 // Read with `adb logcat -s dwe`: an Android app's stderr goes nowhere.
@@ -27,4 +27,4 @@ std::vector<LogSink> systemLogSinks() {
   return {writeLogcat};
 }
 
-} // namespace dwe::core
+} // namespace dwe::platform

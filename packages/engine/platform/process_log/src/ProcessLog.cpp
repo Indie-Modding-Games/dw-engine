@@ -1,35 +1,35 @@
-#include <CoreLog.hpp>
+#include <ProcessLog.hpp>
 
 #include <cstdio>
 #include <mutex>
 #include <print>
 #include <vector>
 
-#include "system_log_sinks.hpp"
+#include "SystemLogSinks.hpp"
 
-namespace dwe::core {
+namespace dwe::platform {
 namespace {
 
-struct Log {
+struct ProcessLog {
   std::mutex mutex;
   std::vector<LogSink> sinks = systemLogSinks();
 };
 
-Log& theLog() {
-  static Log log;
+ProcessLog& theLog() {
+  static ProcessLog log;
   return log;
 }
 
 } // namespace
 
-void addLogSink(LogSink sink) {
-  Log& log = theLog();
+void addProcessLogSink(LogSink sink) {
+  ProcessLog& log = theLog();
   std::scoped_lock lock{log.mutex};
   log.sinks.push_back(std::move(sink));
 }
 
-void writeLog(LogLevel level, std::string_view message) {
-  Log& log = theLog();
+void writeProcessLog(LogLevel level, std::string_view message) {
+  ProcessLog& log = theLog();
   std::scoped_lock lock{log.mutex};
   std::println(stderr, "[{}] {}", logLevelName(level), message);
   // Windows buffers a redirected stderr fully: a hung game would lose its last lines.
@@ -53,4 +53,4 @@ std::string_view logLevelName(LogLevel level) {
   return "unknown";
 }
 
-} // namespace dwe::core
+} // namespace dwe::platform

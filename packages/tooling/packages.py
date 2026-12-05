@@ -164,11 +164,9 @@ def find_packages(root: Path) -> dict[str, Package]:
 
 
 def owner_of(path: str, by_folder: dict[str, str]) -> str | None:
-    """The package whose folder holds path, or None."""
-    for folder, name in by_folder.items():
-        if path == folder or path.startswith(folder + "/"):
-            return name
-    return None
+    """The package whose folder holds path, or None; a package nested in another's folder owns its own files."""
+    holders = [folder for folder in by_folder if path == folder or path.startswith(folder + "/")]
+    return by_folder[max(holders, key=len)] if holders else None
 
 
 def dependents(packages: dict[str, Package], names: set[str]) -> set[str]:

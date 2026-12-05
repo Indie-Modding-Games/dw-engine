@@ -3,8 +3,10 @@
 What all the modules use: `Result` and errors without exceptions ([ADR 0007](../../adr/0007-no-exceptions.md)), log (and `LogRing`/`keepLogTail`, the last lines in memory for bug reports), `formatMessage` for the message templates of each `messages.hpp`, `DWE_ASSERT`, `FixedStep`, the logic's fixed-tick clock, SHA-1, YAML (`parseYaml`/`emitYaml`, [ADR 0016](../../adr/0016-yaml-with-libyaml.md)) and `JsonSchema`, which checks YAML documents against a JSON Schema
 ([supported subset](../../architecture/json-schema.md)), and the math (GLM, through `<CoreMath.hpp>`, with the axes of [world space](../../architecture/world-space.md)). It depends on GLM, publicly, and on libyaml, which does not leave `src/`.
 
-The log writes every line to stderr and then to its sinks (`addLogSink`). The system's own sinks are there from the
-first line (`systemLogSinks`): on Android, where an app's stderr goes nowhere, `src/android/logcat_sink.cpp` writes to
+The log writes every line to stderr and then to its sinks (`addLogSink`). It is the process's, like its stderr: its
+sink list, the only mutable state of the log, lives in `packages/engine/platform/process_log` (`<ProcessLog.hpp>`,
+`core` layer, below `core`), and `<CoreLog.hpp>` writes to it. The system's own sinks are there from the first line
+(`systemLogSinks`): on Android, where an app's stderr goes nowhere, `process_log/src/android/LogcatSink.cpp` writes to
 logcat under the tag `dwe` (`adb logcat -s dwe`).
 
 ## Original trigonometry
