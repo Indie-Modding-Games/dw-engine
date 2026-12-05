@@ -161,14 +161,14 @@ TEST_CASE("a movie over the field holds its music and the map's song starts agai
   rig.enterMap(28);
   const MusicLog log;
   rig.music.holdForMovie();
-  CHECK(rig.music.heldForMovie());
+  CHECK(rig.music.player().held());
   CHECK(*log.stops == 1);
   // What the field asks for meanwhile does not play over the movie.
   rig.enterMap(1);
   rig.music.updateBgm();
   CHECK(*log.starts == 0);
   rig.music.releaseAfterMovie();
-  CHECK_FALSE(rig.music.heldForMovie());
+  CHECK_FALSE(rig.music.player().held());
   CHECK(*log.starts == 1);
   REQUIRE(rig.music.activeSong().has_value());
   CHECK(rig.music.activeSong()->font == 1);
@@ -183,12 +183,12 @@ TEST_CASE(
   rig.enterMap(28);
   const MusicLog log;
   // No data/music.yaml here: a battle would have no song, the match has its own.
-  rig.music.startBattle({.firstEnemy = "rival",
-                         .firstEnemyType = std::nullopt,
-                         .scripted = true,
-                         .song = session::MusicSong{.font = 1, .track = 1}});
+  rig.music.battle().start({.firstEnemy = "rival",
+                            .firstEnemyType = std::nullopt,
+                            .scripted = true,
+                            .song = session::MusicSong{.font = 1, .track = 1}});
   CHECK(*log.starts == 1);
-  rig.music.startBattle(
+  rig.music.battle().start(
       {.firstEnemy = "rival", .firstEnemyType = std::nullopt, .scripted = true, .song = {}});
   CHECK(*log.starts == 1);
 }

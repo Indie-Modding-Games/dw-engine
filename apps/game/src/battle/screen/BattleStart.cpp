@@ -282,7 +282,7 @@ core::Result<void> start(BattleScreenState& s, session::BattleRequest request,
   showFighters(s, 0.0);
   if (session::SessionMusic* sessionMusic = s.desc.session->audio().music();
       sessionMusic != nullptr) {
-    sessionMusic->startBattle(music);
+    sessionMusic->battle().start(music);
   }
   core::logInfo("{}", core::formatMessage(messages::BattleStarted, enemies, map));
   openIntro(s, std::move(introEnemies));

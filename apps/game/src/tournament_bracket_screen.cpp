@@ -190,7 +190,7 @@ void TournamentBracketScreen::playMusic(std::int32_t track) {
     return;
   }
   // stopBGM(), playMusic(0x1d, track).
-  music->playSong({.font = rules_->musicFont, .track = track});
+  music->jukebox().playSong({.font = rules_->musicFont, .track = track});
   musicPlayed_ = true;
 }
 
@@ -198,7 +198,7 @@ void TournamentBracketScreen::stopMusic() const {
   session::SessionMusic* music =
       desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   if (music != nullptr) {
-    music->stopSong();
+    music->jukebox().stopSong();
   }
 }
 

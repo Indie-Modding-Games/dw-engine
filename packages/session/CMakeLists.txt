@@ -69,8 +69,13 @@ dwe_add_module(session
         src/PartnerView.cpp
         src/SessionSaveSections.cpp
         src/SessionRules.cpp
+        src/MusicPlayer.cpp
         src/SessionMusic.cpp
         src/SessionSound.cpp
+        src/SoundEffects.cpp
+        src/SpeciesSoundBanks.cpp
+        src/SpeciesSoundSlots.cpp
+        src/StageSoundBank.cpp
         src/SessionSharedClock.cpp
         src/BattleEffects.cpp
         src/SessionEffectFixes.cpp

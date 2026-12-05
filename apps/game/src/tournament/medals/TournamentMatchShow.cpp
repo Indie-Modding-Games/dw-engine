@@ -33,7 +33,7 @@ void playIntroSong(const TournamentParts& parts, std::int32_t turn) {
   const std::int32_t track = turn == 0 ? arena->music->partnerIntro : arena->music->rivalIntro;
   core::logDebug("[port:audio] STD_runIntro (std_main.c:1918, 1948): playMusic(STD_MUSIC {}, {})",
                  *arena->musicFont, track);
-  session->audio().music()->playSong({.font = *arena->musicFont, .track = track});
+  session->audio().music()->jukebox().playSong({.font = *arena->musicFont, .track = track});
 }
 
 void introFrame(TournamentParts& parts, FieldFeature& scene, bool confirm,

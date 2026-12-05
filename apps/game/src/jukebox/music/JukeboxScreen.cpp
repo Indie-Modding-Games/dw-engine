@@ -50,7 +50,7 @@ bool JukeboxScreen::take(const session::StoryScreenRequest& request, const Field
       desc_.session != nullptr ? desc_.session->audio().music() : nullptr;
   core::logDebug("[port:jukebox] call_routine 9 (script_interp.c:454): owner script id {}, '{}'",
                  request.first, owner_);
-  if (desc_.jukebox == nullptr || music == nullptr || !desc_.jukebox->open(*music)) {
+  if (desc_.jukebox == nullptr || music == nullptr || !desc_.jukebox->open(music->jukebox())) {
     return true;
   }
   // openJukebox state 0: the greeting first; the list comes after it (state 3).
@@ -91,7 +91,7 @@ void JukeboxScreen::act(std::string_view action) {
 
 void JukeboxScreen::actInList(std::string_view action) {
   session::Jukebox& jukebox = *desc_.jukebox;
-  const auto count = static_cast<std::int32_t>(jukebox.rows().size());
+  const auto count = static_cast<std::int32_t>(jukebox.list().rows().size());
   if (action == "up") {
     jumpHeld_ ? list_.toTop() : static_cast<void>(list_.up());
   } else if (action == "down") {
@@ -139,7 +139,7 @@ screens::ScreenSettings JukeboxScreen::settings() const {
     line = lines.farewell;
   }
   const std::optional<std::int32_t> chosen = jukebox.chosenTrack();
-  const auto& rows = jukebox.rows();
+  const auto& rows = jukebox.list().rows();
   screens::ScreenSettings out{
       {.name = "jukebox.phase", .value = std::string{phaseName(std::to_underlying(phase_))}},
       {.name = "jukebox.speaker", .value = owner_.empty() ? std::string{} : names.species(owner_)},

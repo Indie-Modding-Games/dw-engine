@@ -119,7 +119,7 @@ void tickMatchEnd(BattleScreenState& s, double seconds) {
       core::logDebug("[port:audio] STD_deinitializeCombat (std_main.c:4561): playMusic(STD_MUSIC "
                      "{}, {})",
                      song->font, song->track);
-      music->playSong(*song);
+      music->jukebox().playSong(*song);
     }
   }
   if (s.victory.partnerPosing && s.desc.scene != nullptr &&
@@ -335,11 +335,11 @@ void finish(BattleScreenState& s) {
   restoreField(s, finished);
   session::SessionMusic* music = s.desc.session->audio().music();
   if (music != nullptr) {
-    music->endBattle();
+    music->battle().end();
   }
   if (!finished) {
     if (music != nullptr) {
-      music->leaveBattle(false);
+      music->battle().leave(false);
     }
     // No end box and no exit follow: the field takes the player back now.
     if (s.desc.scene != nullptr) {

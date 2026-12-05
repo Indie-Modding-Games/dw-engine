@@ -2,16 +2,14 @@
 
 #include <AssetsMusic.hpp>
 #include <Audio.hpp>
+#include <MusicPlayer.hpp>
 #include <SessionJukebox.hpp>
-#include <SoundFont.hpp>
 #include <StoryPorts.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <functional>
-#include <memory>
 #include <optional>
-#include <set>
 #include <string>
 #include <utility>
 
@@ -36,23 +34,74 @@ struct BattleMusicFacts {
   std::optional<MusicSong> song;
 };
 
+// Which song the story's font picks under the music mode and the hour, and a battle's song
+// (script_interp.c: handleMusicOverride, btl.c: loadBattleData), from data/music.yaml read on first
+// use; a table that does not read warns once.
+class MusicChoice {
+public:
+  MusicChoice(const assets::VirtualFileSystem& files, MusicFacts facts)
+      : files_(&files), facts_(std::move(facts)) {}
+
+  // handleMusicOverride: the font and song the story's font plays now.
+  [[nodiscard]] std::pair<std::int64_t, std::int64_t> fieldSong(std::int64_t font);
+  [[nodiscard]] std::int64_t battleTrack(const assets::BattleMusic& battle,
+                                         const BattleMusicFacts& facts) const;
+  const assets::MusicTable* table();
+
+private:
+  const assets::VirtualFileSystem* files_;
+  MusicFacts facts_;
+  std::optional<assets::MusicTable> table_;
+  bool tableRead_ = false;
+};
+
+class SessionMusic;
+
+// The battle's songs (script_interp.c: START_BATTLE, btl.c: loadBattleData, tamer.c: startBattle).
+class BattleMusic {
+public:
+  explicit BattleMusic(SessionMusic* music) : music_(music) {}
+
+  // START_BATTLE and loadBattleData: stops the field's music and plays the battle's song.
+  void start(const BattleMusicFacts& facts);
+  // battle_main.c: BTL_handleVictorySequence and BTL_deinitializeCombat: the battle's song stops.
+  void end();
+  // tamer.c: startBattle, back on the field: a victory plays the field's song again from the start;
+  // after a defeat or an escape the music stays stopped.
+  void leave(bool won);
+  // tamer.c: GAME_STATE: the clock does not update the music during a battle.
+  [[nodiscard]] bool battling() const { return battling_; }
+
+private:
+  SessionMusic* music_;
+  bool battling_ = false;
+};
+
+// The jukebox's music (shop/script_menu.c: jukeboxFillTitleList, tickJukeboxMenu, openJukebox).
+class SessionJukeboxMusic final : public JukeboxMusic {
+public:
+  explicit SessionJukeboxMusic(SessionMusic* music) : music_(music) {}
+
+  [[nodiscard]] std::optional<MusicSong> activeSong() const override;
+  void playSong(MusicSong song) override;
+  void stopSong() override;
+  void replayActive() override;
+
+private:
+  SessionMusic* music_;
+};
+
 // The original's background music on the game's audio (apps/docs/architecture/audio.md, "Music
 // (stretch 3)"): the story's set_bgm and stop_bgm pick a font, the music mode and the hour its
-// song, and music/<font>/ holds the SoundFont, the songs and font_meta.yaml. data/music.yaml gives
-// the fixed songs of the music modes and the battle's songs. A font is loaded when its song first
-// plays and kept until another one plays. A font or a data/music.yaml that does not load warns
-// once.
-class SessionMusic final : public game::story::MusicPort, public JukeboxMusic {
+// song (choice), and music/<font>/ holds the SoundFont, the songs and font_meta.yaml (player).
+// data/music.yaml gives the fixed songs of the music modes and the battle's songs (battle).
+class SessionMusic final : public game::story::MusicPort {
 public:
   // The audio and the file system must outlive the session.
   SessionMusic(audio::Audio& audio, const assets::VirtualFileSystem& files, MusicFacts facts);
   // main.c: main, cleanupGame then finalizeMusic: the game's song ends with the game, so the title
   // screen it goes back to (or the ending's movie) is silent, as the original's.
   ~SessionMusic() override;
-  SessionMusic(const SessionMusic&) = delete;
-  SessionMusic& operator=(const SessionMusic&) = delete;
-  SessionMusic(SessionMusic&&) = delete;
-  SessionMusic& operator=(SessionMusic&&) = delete;
 
   void playBgm(std::int64_t font) override;
   void resetBgm() override;
@@ -73,14 +122,6 @@ public:
   // script_interp.c: updateBGM, each tick of the game clock: the song again when the mode or the
   // hour picks another one. Nothing during a battle.
   void updateBgm();
-  // script_interp.c: START_BATTLE and btl.c: loadBattleData: stops the field's music and plays the
-  // battle's song.
-  void startBattle(const BattleMusicFacts& facts);
-  // battle_main.c: BTL_handleVictorySequence and BTL_deinitializeCombat: the battle's song stops.
-  void endBattle();
-  // tamer.c: startBattle, back on the field: a victory plays the field's song again from the start;
-  // after a defeat or an escape the music stays stopped.
-  void leaveBattle(bool won);
 
   // main.c: main, around playMovie: finalizeMusic stops the music before a movie and
   // initializeMusic lets it play again after it. While held, nothing the game asks plays, so a
@@ -89,51 +130,38 @@ public:
   // the original.
   void holdForMovie();
   void releaseAfterMovie();
-  [[nodiscard]] bool heldForMovie() const { return held_; }
 
-  // The jukebox's (shop/script_menu.c: jukeboxFillTitleList, tickJukeboxMenu, openJukebox).
-  [[nodiscard]] std::optional<MusicSong> activeSong() const override;
-  void playSong(MusicSong song) override;
-  void stopSong() override;
-  void replayActive() override;
+  // script_interp.c: ACTIVE_BGM_FONT and ACTIVE_BGM_TRACK, the song the story asked for.
+  [[nodiscard]] std::optional<MusicSong> activeSong() const { return active_; }
+  // script_interp.c: playBGM(ACTIVE_BGM_FONT): the map's song again from the start, or none.
+  void replayActive();
+
+  template <class Self>
+  [[nodiscard]] auto& choice(this Self& self) {
+    return std::forward_like<Self&>(self.choice_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& player(this Self& self) {
+    return std::forward_like<Self&>(self.player_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& battle(this Self& self) {
+    return std::forward_like<Self&>(self.battle_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& jukebox(this Self& self) {
+    return std::forward_like<Self&>(self.jukebox_);
+  }
 
 private:
-  struct LoadedFont {
-    std::int64_t font = 0;
-    std::shared_ptr<audio::SoundFont> synth;
-    assets::MusicFont meta;
-  };
-
-  [[nodiscard]] std::pair<std::int64_t, std::int64_t> overridden(std::int64_t font);
-  [[nodiscard]] std::int64_t battleTrack(const assets::BattleMusic& battle,
-                                         const BattleMusicFacts& facts) const;
-  const assets::MusicTable* table();
-  void stopBgm();
-  void playMusic(std::int64_t font, std::int64_t track);
-  // Whether a font's song is the one playing (seqOpen plays the first song for one past the last).
-  [[nodiscard]] bool playing(std::int64_t font, std::int64_t track) const;
-  const LoadedFont* load(std::int64_t font);
-
-  audio::Audio* audio_;
-  const assets::VirtualFileSystem* files_;
-  MusicFacts facts_;
-  // script_interp.c: ACTIVE_BGM_FONT and ACTIVE_BGM_TRACK, what the story asked for.
-  std::optional<std::int64_t> activeFont_;
-  std::int64_t activeTrack_ = 0;
-  // sound.c: CURRENT_SEQ_TRACK, the song playing; none after a stop.
-  std::optional<std::int64_t> currentTrack_;
-  std::optional<LoadedFont> loaded_;
-  std::set<std::int64_t> failedFonts_;
-  // data/music.yaml, read on first use.
-  std::optional<assets::MusicTable> table_;
-  bool tableRead_ = false;
-  // tamer.c: GAME_STATE: the clock does not update the music during a battle.
-  bool battling_ = false;
+  MusicChoice choice_;
+  MusicPlayer player_;
+  BattleMusic battle_{this};
+  SessionJukeboxMusic jukebox_{this};
+  std::optional<MusicSong> active_;
   // The option continuous_music, and whether a map head runs with the song before it still on.
   bool continuous_ = false;
   bool carrying_ = false;
-  // Whether a movie holds the music (holdForMovie).
-  bool held_ = false;
 };
 
 } // namespace dwe::session

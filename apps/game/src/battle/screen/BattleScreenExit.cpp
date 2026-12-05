@@ -436,7 +436,7 @@ void endExit(BattleScreenState& s) {
   }
   s.fight.figures.clear();
   if (session::SessionMusic* music = s.desc.session->audio().music(); music != nullptr) {
-    music->leaveBattle(std::exchange(s.fight.won, false));
+    music->battle().leave(std::exchange(s.fight.won, false));
   }
 }
 
