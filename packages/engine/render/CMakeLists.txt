@@ -10,14 +10,51 @@ dwe_add_module(render
         src/QuadBatch.cpp
         src/ScreenFade.cpp
         src/Renderer.cpp
+        src/SceneTextures.cpp
+        src/renderer/FrameRecorder.cpp
+        src/renderer/FrameTargets.cpp
+        src/renderer/MultisampledImages.cpp
+        src/renderer/StretchPass.cpp
+        src/renderer/TextureStore.cpp
+        src/renderer/TextureUploads.cpp
         src/MapCamera.cpp
+        src/MapViewpoint.cpp
+        src/MapLayerInstances.cpp
         src/RenderMapLayers.cpp
         src/RenderMapScene.cpp
         src/MapCutouts.cpp
         src/RenderSceneryUpscale.cpp
+        src/upscale/UpscaleDoubling.cpp
+        src/upscale/UpscaleFilters.cpp
+        src/upscale/UpscaleWork.cpp
         src/UpscaleCache.cpp
         src/TextureUpscaleJob.cpp
         src/MapRenderer.cpp
+        src/MapBillboards.cpp
+        src/MapColors.cpp
+        src/MapHdScenery.cpp
+        src/MapPaletteFade.cpp
+        src/MapView.cpp
+        src/map/MapBackgroundDrawer.cpp
+        src/map/MapBillboardQuads.cpp
+        src/map/MapContent.cpp
+        src/map/MapGroundDrawer.cpp
+        src/map/MapHdDrawer.cpp
+        src/map/MapHdPass.cpp
+        src/map/MapHdTarget.cpp
+        src/map/MapHdUpscale.cpp
+        src/map/MapLayerDrawer.cpp
+        src/map/MapPipelines.cpp
+        src/map/MapQuads.cpp
+        src/map/MapResolvedColors.cpp
+        src/map/MapTexels.cpp
+        src/map/MapUpscaledTextures.cpp
+        src/map/MapUpscaler.cpp
+        src/model/ModelDrawers.cpp
+        src/model/ModelFrame.cpp
+        src/model/ModelGpu.cpp
+        src/model/ModelPipelines.cpp
+        src/model/ModelTextures.cpp
         src/RenderSceneLight.cpp
         src/SceneGrade.cpp
         src/RenderGroundShadows.cpp
