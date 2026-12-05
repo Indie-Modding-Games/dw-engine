@@ -2,6 +2,8 @@
 
 #include <CoreMath.hpp>
 
+#include <glm/vec2.hpp>
+
 #include <cmath>
 #include <cstdint>
 #include <numbers>
@@ -10,6 +12,21 @@
 namespace dwe::game::fishing {
 
 // The original's fixed point: 0x1000 is one.
+// FISH_bobberCommand: back to the hand, into the water, a nibble, a bite (small and big fish), and
+// the hook lost.
+inline constexpr std::int32_t ToHandCommand = 4;
+inline constexpr std::int32_t SinkCommand = 7;
+inline constexpr std::int32_t NibbleCommand = 2;
+inline constexpr std::int32_t BiteCommand = 0xb;
+inline constexpr std::int32_t BigNibbleCommand = 0xc;
+inline constexpr std::int32_t LostCommand = 0xe;
+// FISH_tickRod: how far the bobber may stray from the centre of the view before it pans.
+inline constexpr glm::ivec2 BobberDeadZone{0x28, 0x1E};
+
+// FISH_tickFish and FISH_tickHookedFish: how fast a fish fades in and out, and how fast it leaves.
+inline constexpr std::int32_t FadeStep = 8;
+inline constexpr float LeaveSpeed = 40.0F;
+
 inline constexpr std::int32_t FixedOne = 0x1000;
 inline constexpr std::int32_t FixedShift = 12;
 
