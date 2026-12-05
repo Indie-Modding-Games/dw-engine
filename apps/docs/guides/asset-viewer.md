@@ -2,7 +2,7 @@
 
 The debug overlay has a viewer that shows what is in the packs without writing code: which IDs exist, which pack
 provides each one, what it overrides and, if it is a PNG or KTX2 texture, how it looks. The code is in
-`packages/engine/debug/src/asset_viewer.cpp`.
+`packages/engine/debug/src/assets/AssetViewer.cpp`.
 
 ## Opening it
 

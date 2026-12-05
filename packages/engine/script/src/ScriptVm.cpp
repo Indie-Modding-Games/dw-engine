@@ -239,6 +239,16 @@ bool hasChangedAsset(const detail::ModState& mod) {
                              [](const auto& watched) { return changedAsset(watched).has_value(); });
 }
 
+// Takes a mod's texts as they are now as the ones that ran, so the same failed edit is not tried
+// again on every call.
+void keepCurrentTexts(detail::ModState& mod) {
+  for (detail::WatchedAsset& watched : mod.assets) {
+    if (auto script = changedAsset(watched); script) {
+      watched.textHash = detail::hashText(script->text);
+    }
+  }
+}
+
 void reloadMods(detail::VmState& vm) {
   for (std::size_t index = 0; index < vm.mods.size(); ++index) {
     if (!hasChangedAsset(vm.mods[index])) {
@@ -248,12 +258,7 @@ void reloadMods(detail::VmState& vm) {
     if (auto reloaded = rerunMod(vm, index); reloaded) {
       core::logInfo("{}", core::formatMessage(messages::ModReloaded, pack));
     } else {
-      // Its texts as they are now, so the same edit is not tried again on every call.
-      for (detail::WatchedAsset& watched : vm.mods[index].assets) {
-        if (auto script = changedAsset(watched); script) {
-          watched.textHash = detail::hashText(script->text);
-        }
-      }
+      keepCurrentTexts(vm.mods[index]);
       core::logError("{}",
                      core::formatMessage(messages::ModReloadFailed, pack,
                                          detail::clippedScriptText(reloaded.error().message)));
@@ -328,7 +333,7 @@ core::Result<void> ScriptVm::runString(std::string_view source, std::string_view
 }
 
 BudgetStop ScriptVm::lastBudgetStop() const {
-  return vm_->budget.lastStop;
+  return vm_->budget.stop.cause;
 }
 
 core::Result<void> ScriptVm::runAsset(const assets::VirtualFileSystem& files,
@@ -339,50 +344,6 @@ core::Result<void> ScriptVm::runAsset(const assets::VirtualFileSystem& files,
   }
   detail::rememberAsset(vm_->assets, files, id, script->text);
   return runWithGlobals(*vm_, script->text, detail::assetChunkName(script->pack, id));
-}
-
-core::Result<ModEnvironment> ScriptVm::modEnvironment(const assets::PackManifest& pack) {
-  if (auto compatible = assets::checkPackApi(pack, LuaApiVersion); !compatible) {
-    return std::unexpected{compatible.error()};
-  }
-  if (auto valid = assets::checkPackId(pack.id); !valid) {
-    return std::unexpected{valid.error()};
-  }
-  const auto known = std::ranges::find(vm_->mods, pack.id, &detail::ModState::pack);
-  if (known != vm_->mods.end()) {
-    return ModEnvironment{*vm_, static_cast<std::size_t>(known - vm_->mods.begin())};
-  }
-  auto tables = detail::makeModTables(*vm_, pack.id);
-  if (!tables) {
-    return core::fail(
-        core::formatMessage(messages::CannotMakeEnvironment, pack.id, tables.error().message));
-  }
-  vm_->mods.push_back(detail::ModState{.pack = pack.id,
-                                       .memoryOwner = vm_->memory.addOwner(pack.id),
-                                       .tables = *tables,
-                                       .assets = {},
-                                       .hookFrame = {},
-                                       .hookBudgetReported = {}});
-  return ModEnvironment{*vm_, vm_->mods.size() - 1};
-}
-
-core::Result<void> ScriptVm::runModScript(const assets::VirtualFileSystem& files,
-                                          const assets::AssetId& id) {
-  const assets::AssetSource* source = files.resolve(id);
-  if (source == nullptr) {
-    return core::fail(core::formatMessage(messages::NoScriptAsset, id.str()));
-  }
-  const auto pack =
-      std::ranges::find(files.packs(), source->packId,
-                        [](const assets::MountedPack& mounted) { return mounted.manifest.id; });
-  if (pack == files.packs().end()) {
-    return core::fail(core::formatMessage(messages::NoScriptAsset, id.str()));
-  }
-  auto environment = modEnvironment(pack->manifest);
-  if (!environment) {
-    return std::unexpected{environment.error()};
-  }
-  return environment->runAsset(files, id);
 }
 
 ApiRegistry ScriptVm::api() {

@@ -165,18 +165,9 @@ float readPositive(assets::YamlReader& reader, const core::YamlNode& node, std::
   return value;
 }
 
-Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
-  Sign sign;
-  if (!reader.expectKeys(node, "a sign", {"id", "region", "text"},
-                         {"target", "corners", "box",      "clear",          "font",
-                          "size",   "lines",   "group",    "letter_spacing", "line_spacing",
-                          "align",  "valign",  "rotation", "skew",           "vertical",
-                          "fit",    "color",   "outline",  "glow",           "colors"})) {
-    return sign;
-  }
-  sign.id = reader.text(reader.field(node, "id"));
-  sign.region = readRect(reader, reader.field(node, "region"));
-  sign.text = reader.text(reader.field(node, "text"));
+// Where the sign goes: what it paints on, the corners or the box of a sign seen at an angle, and
+// how it clears the original.
+void readPlacement(assets::YamlReader& reader, const core::YamlNode& node, Sign& sign) {
   if (const core::YamlNode* target = node.find("target")) {
     sign.target = readTarget(reader, *target);
   }
@@ -193,6 +184,10 @@ Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
   if (const core::YamlNode* clear = node.find("clear")) {
     sign.clear = readClear(reader, *clear);
   }
+}
+
+// The letters: their font and size, the lines they may take and their spacing.
+void readLetters(assets::YamlReader& reader, const core::YamlNode& node, Sign& sign) {
   if (const core::YamlNode* font = node.find("font")) {
     sign.font = reader.text(*font);
   }
@@ -214,6 +209,10 @@ Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
   if (const core::YamlNode* spacing = node.find("line_spacing")) {
     sign.lineSpacing = readPositive(reader, *spacing, "line_spacing");
   }
+}
+
+// How the text sits in its box: its alignment, rotation and lean, and whether it stacks or shrinks.
+void readLayout(assets::YamlReader& reader, const core::YamlNode& node, Sign& sign) {
   if (const core::YamlNode* align = node.find("align")) {
     sign.align = readNamed(reader, *align, "align",
                            {{.name = "left", .value = HorizontalAlign::Left},
@@ -243,38 +242,73 @@ Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
   if (const core::YamlNode* fit = node.find("fit")) {
     sign.fit = reader.boolean(*fit);
   }
+}
+
+std::optional<SignOutline> readOutline(assets::YamlReader& reader, const core::YamlNode& node) {
+  if (!reader.expectKeys(node, "outline", {"color"}, {"width"})) {
+    return std::nullopt;
+  }
+  SignOutline read;
+  read.color = readColor(reader, reader.field(node, "color"));
+  if (const core::YamlNode* width = node.find("width")) {
+    read.width = readPositive(reader, *width, "outline.width");
+  }
+  return read;
+}
+
+std::optional<SignGlow> readGlow(assets::YamlReader& reader, const core::YamlNode& node) {
+  if (!reader.expectKeys(node, "glow", {"color"}, {"radius", "strength"})) {
+    return std::nullopt;
+  }
+  SignGlow read;
+  read.color = readColor(reader, reader.field(node, "color"));
+  if (const core::YamlNode* radius = node.find("radius")) {
+    read.radius = readPositive(reader, *radius, "glow.radius");
+  }
+  if (const core::YamlNode* strength = node.find("strength")) {
+    read.strength = std::clamp(reader.number(*strength), 0.0F, 1.0F);
+  }
+  return read;
+}
+
+void readStyle(assets::YamlReader& reader, const core::YamlNode& node, SignStyle& style) {
   if (const core::YamlNode* color = node.find("color")) {
-    sign.color = readColor(reader, *color);
+    style.color = readColor(reader, *color);
   }
   if (const core::YamlNode* outline = node.find("outline")) {
-    if (reader.expectKeys(*outline, "outline", {"color"}, {"width"})) {
-      SignOutline read;
-      read.color = readColor(reader, reader.field(*outline, "color"));
-      if (const core::YamlNode* width = outline->find("width")) {
-        read.width = readPositive(reader, *width, "outline.width");
-      }
-      sign.outline = read;
+    if (auto read = readOutline(reader, *outline)) {
+      style.outline = *read;
     }
   }
   if (const core::YamlNode* glow = node.find("glow")) {
-    if (reader.expectKeys(*glow, "glow", {"color"}, {"radius", "strength"})) {
-      SignGlow read;
-      read.color = readColor(reader, reader.field(*glow, "color"));
-      if (const core::YamlNode* radius = glow->find("radius")) {
-        read.radius = readPositive(reader, *radius, "glow.radius");
-      }
-      if (const core::YamlNode* strength = glow->find("strength")) {
-        read.strength = std::clamp(reader.number(*strength), 0.0F, 1.0F);
-      }
-      sign.glow = read;
+    if (auto read = readGlow(reader, *glow)) {
+      style.glow = *read;
     }
   }
   if (const core::YamlNode* colors = node.find("colors")) {
-    sign.colors = readNamed(reader, *colors, "colors",
-                            {{.name = "all", .value = SignColors::All},
-                             {.name = "region", .value = SignColors::Region}},
-                            SignColors::All);
+    style.colors = readNamed(reader, *colors, "colors",
+                             {{.name = "all", .value = SignColors::All},
+                              {.name = "region", .value = SignColors::Region}},
+                             SignColors::All);
   }
+}
+
+Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
+  Sign sign;
+  if (!reader.expectKeys(node, "a sign", {"id", "region", "text"},
+                         {"target", "corners", "box",      "clear",          "font",
+                          "size",   "lines",   "group",    "letter_spacing", "line_spacing",
+                          "align",  "valign",  "rotation", "skew",           "vertical",
+                          "fit",    "color",   "outline",  "glow",           "colors"})) {
+    return sign;
+  }
+  sign.id = reader.text(reader.field(node, "id"));
+  sign.region = readRect(reader, reader.field(node, "region"));
+  sign.text = reader.text(reader.field(node, "text"));
+  readPlacement(reader, node, sign);
+  readLetters(reader, node, sign);
+  readLayout(reader, node, sign);
+  readStyle(reader, node, sign.style);
   return sign;
 }
 

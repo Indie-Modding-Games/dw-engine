@@ -59,7 +59,7 @@ void pushAtPath(lua_State* state, int module, std::span<const ApiValue> path) {
       lua_pushnil(state);
       return;
     }
-    detail::pushApiValue(state, key);
+    pushApiValue(state, key);
     lua_rawget(state, -2);
     lua_remove(state, -2);
   }
@@ -142,7 +142,7 @@ struct ValuePush {
 };
 
 int pushValue(lua_State* state) {
-  detail::pushApiValue(state, *static_cast<const ValuePush*>(lua_touserdata(state, 1))->value);
+  pushApiValue(state, *static_cast<const ValuePush*>(lua_touserdata(state, 1))->value);
   return 1;
 }
 
@@ -389,7 +389,7 @@ CoroutineStep ScriptCoroutine::resume(const ApiValue& value) {
     return step;
   }
   CoroutineFailed failed{.message = std::string{detail::errorMessage(thread_)},
-                         .stop = budget.stopped ? budget.lastStop : BudgetStop::None};
+                         .stop = budget.stop.stopped ? budget.stop.cause : BudgetStop::None};
   close(from);
   return failed;
 }

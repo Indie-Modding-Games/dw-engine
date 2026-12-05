@@ -101,8 +101,7 @@ inline constexpr std::array<ArtStandIn, 14> OriginalArt{{
 // The team pack from the source tree and a stand-in base pack, in memory, built once.
 inline const assets::MemoryFileSystem& packsInMemory() {
   static const std::unique_ptr<assets::MemoryFileSystem> packs = [] {
-    auto memory =
-        std::make_unique<assets::MemoryFileSystem>(sourceFolder(DWE_GAME_PACK, "packs/game"));
+    auto memory = std::make_unique<assets::MemoryFileSystem>(teamPack());
     memory->addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Stand-ins for the drawings dwx extracts, which the original skin needs to be offered.
     for (const ArtStandIn& art : OriginalArt) {

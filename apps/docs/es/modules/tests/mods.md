@@ -47,7 +47,7 @@ packages/testing/mods/example_mod` dice si el paquete sigue valiendo.
 Un aspecto de la UI sintético en un mod de la capa `mods` que depende del paquete `game`: `skin.yaml` extiende el
 aspecto `modern` y su `theme.rcss` cambia los colores en todas las pantallas, con el nombre del aspecto en los dos
 idiomas (`localization/<idioma>/test_contrast.yaml`). Prueba que un mod añade un aspecto sin tocar el motor. Lo usan
-`packages/engine/ui/tests/skin_switch_tests.cpp`, los tests de los ajustes de aspecto de `apps/game` y la ruta
+`packages/engine/ui/tests/Skin*Tests.cpp`, los tests de los ajustes de aspecto de `apps/game` y la ruta
 `packages/testing/autotest/route-skins.yaml`.
 
 ## `game_mode/practice_mode`

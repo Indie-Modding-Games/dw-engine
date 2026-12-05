@@ -69,7 +69,7 @@ que muestran los avisos.
 Los botones del mando se identifican por posición (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). El glifo que ve el jugador (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) lo decide la fila de la familia en la tabla de familias de mando ([abajo](#paquetes-de-entrada)),
-que lee `packages/engine/ui/src/UiPrompts.cpp`.
+que leen los avisos (`packages/engine/ui/src/prompts/PromptGlyphs.cpp`).
 
 ## Paquetes de entrada
 

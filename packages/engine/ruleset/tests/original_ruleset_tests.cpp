@@ -38,6 +38,21 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 constexpr std::array<std::string_view, 8> OriginalTables{
     "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
 
+// The schema the packs give a table: that of the last rule whose patterns match its id.
+std::string schemaOf(const assets::VirtualFileSystem& vfs, const assets::AssetId& id) {
+  std::string schema;
+  for (const assets::MountedPack& pack : vfs.packs()) {
+    for (const assets::SchemaRule& rule : pack.manifest.schemas) {
+      if (std::ranges::any_of(rule.ids, [&](const std::string& pattern) {
+            return assets::matchesIdPattern(pattern, id);
+          })) {
+        schema = rule.schema;
+      }
+    }
+  }
+  return schema;
+}
+
 } // namespace
 
 TEST_CASE("the game pack's original ruleset loads, with the clock of the original") {
@@ -139,16 +154,7 @@ TEST_CASE(
   constexpr std::array<std::string_view, 2> Annotations{"assetReference", "entryReference"};
   for (const auto& [role, id] : ruleset->tables()) {
     CAPTURE(role);
-    std::string schemaName;
-    for (const assets::MountedPack& pack : vfs->packs()) {
-      for (const assets::SchemaRule& rule : pack.manifest.schemas) {
-        for (const std::string& pattern : rule.ids) {
-          if (assets::matchesIdPattern(pattern, id)) {
-            schemaName = rule.schema;
-          }
-        }
-      }
-    }
+    const std::string schemaName = schemaOf(*vfs, id);
     REQUIRE_MESSAGE(!schemaName.empty(),
                     std::format("no schema rule of the packs matches {}", id.str()));
     const auto schemaBytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /

@@ -340,7 +340,7 @@ PlaySession::~PlaySession() {
       std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting}, true);
   // The frames in flight may still draw the field's textures.
   parts.core.context.device->waitIdle();
-  parts.core.context.debugUi->detachTuning();
+  parts.core.context.debugUi->tuning().detach();
   parts.core.game.session->detachField();
   parts.core.game.systems.evolution->setDaytimeFade({});
   parts.story.storyLink.reset();

@@ -81,26 +81,26 @@ Cover coverAt(const Upright& upright, const Matrix& toBox, PixelPoint box, std::
 }
 
 void blend(Canvas& canvas, const Sign& sign, std::int32_t x, std::int32_t y, const Cover& cover) {
-  const Color fill = colorOf(sign.color);
+  const Color fill = colorOf(sign.style.color);
   if (canvas.isClear(x, y)) {
     // Nothing to blend with: the pixel is a letter (or its outline) or stays see-through.
     if (cover.letters >= 0.5F) {
       canvas.setOpaque(x, y, fill);
-    } else if (sign.outline && cover.outline >= 0.5F) {
-      canvas.setOpaque(x, y, colorOf(sign.outline->color));
+    } else if (sign.style.outline && cover.outline >= 0.5F) {
+      canvas.setOpaque(x, y, colorOf(sign.style.outline->color));
     }
     return;
   }
   Color color = canvas.at(x, y);
-  if (sign.glow) {
-    color = mix(color, colorOf(sign.glow->color), std::clamp(cover.glow, 0.0F, 1.0F));
+  if (sign.style.glow) {
+    color = mix(color, colorOf(sign.style.glow->color), std::clamp(cover.glow, 0.0F, 1.0F));
   }
-  if (sign.outline) {
-    color = mix(color, colorOf(sign.outline->color),
+  if (sign.style.outline) {
+    color = mix(color, colorOf(sign.style.outline->color),
                 std::clamp(cover.outline, 0.0F, 1.0F) *
-                    (static_cast<float>(sign.outline->color.alpha) / 255.0F));
+                    (static_cast<float>(sign.style.outline->color.alpha) / 255.0F));
   }
-  const float fillAlpha = static_cast<float>(sign.color.alpha) / 255.0F;
+  const float fillAlpha = static_cast<float>(sign.style.color.alpha) / 255.0F;
   color = mix(color, fill, std::clamp(cover.letters, 0.0F, 1.0F) * fillAlpha);
   canvas.set(x, y, color);
 }
@@ -149,8 +149,8 @@ PixelRect paintLaidOut(assets::IndexedImage& image, std::span<const assets::Pale
   }
   const bool sameSize =
       original != nullptr && original->width == image.width && original->height == image.height;
-  Quantizer quantizer{palette,
-                      allowedIndices(sameSize ? *original : image, palette, touched, sign.colors)};
+  Quantizer quantizer{
+      palette, allowedIndices(sameSize ? *original : image, palette, touched, sign.style.colors)};
   if (!quantizer.usable()) {
     return {};
   }

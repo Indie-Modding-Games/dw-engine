@@ -7,6 +7,8 @@
 #include <climits>
 #include <cmath>
 #include <format>
+#include <optional>
+#include <span>
 #include <utility>
 
 namespace dwe::signs {
@@ -24,6 +26,120 @@ struct PlacedGlyph {
   std::int32_t height = 0;
   std::vector<float> values;
 };
+
+// A letter's glyph in the face that has it; index 0 when none has it.
+struct GlyphRef {
+  FT_Face face = nullptr;
+  FT_UInt index = 0;
+};
+
+// Where the next glyph goes on the baseline, and the glyph before it for kerning.
+struct Pen {
+  float x = 0.0F;
+  FT_UInt previous = 0;
+  FT_Face previousFace = nullptr;
+
+  // Moves the pen by the kerning between the last glyph and this one, when both come from the
+  // same face.
+  void kern(const GlyphRef& glyph) {
+    if (glyph.face != previousFace) {
+      previous = 0;
+      previousFace = glyph.face;
+    }
+    FT_Vector delta{};
+    if (FT_HAS_KERNING(glyph.face) && previous != 0 &&
+        FT_Get_Kerning(glyph.face, previous, glyph.index, FT_KERNING_UNFITTED, &delta) == 0) {
+      x += static_cast<float>(delta.x) / FixedOne;
+    }
+    previous = glyph.index;
+  }
+};
+
+bool setFaceSize(FT_Face face, float pixelSize) {
+  const auto size = static_cast<FT_F26Dot6>(std::lround(pixelSize * FixedOne));
+  return FT_Set_Char_Size(face, 0, std::max<FT_F26Dot6>(size, 1), 72, 72) == 0;
+}
+
+// The letter's glyph in the main face, or else in the first fallback that has it, sized to match.
+GlyphRef findGlyph(FT_Face main, std::span<const FT_Face> fallbacks, char32_t codePoint,
+                   float pixelSize) {
+  if (const FT_UInt index = FT_Get_Char_Index(main, codePoint); index != 0) {
+    return {.face = main, .index = index};
+  }
+  for (const FT_Face fallback : fallbacks) {
+    if (const FT_UInt found = FT_Get_Char_Index(fallback, codePoint);
+        found != 0 && setFaceSize(fallback, pixelSize)) {
+      return {.face = fallback, .index = found};
+    }
+  }
+  return {};
+}
+
+// The rendered glyph of a slot as coverage at the pen, if it has a grey bitmap.
+std::optional<PlacedGlyph> placeGlyph(const FT_GlyphSlotRec& slot, float pen) {
+  const FT_Bitmap& bitmap = slot.bitmap;
+  if (bitmap.pixel_mode != FT_PIXEL_MODE_GRAY || bitmap.width == 0 || bitmap.rows == 0) {
+    return std::nullopt;
+  }
+  PlacedGlyph placed{
+      .left = static_cast<std::int32_t>(std::lround(pen)) + slot.bitmap_left,
+      .top = -slot.bitmap_top,
+      .width = static_cast<std::int32_t>(bitmap.width),
+      .height = static_cast<std::int32_t>(bitmap.rows),
+      .values = {},
+  };
+  placed.values.resize(static_cast<std::size_t>(placed.width) *
+                       static_cast<std::size_t>(placed.height));
+  const float levels = static_cast<float>(std::max(bitmap.num_grays - 1, 1));
+  for (std::int32_t row = 0; row < placed.height; ++row) {
+    const unsigned char* source = bitmap.buffer + (static_cast<std::ptrdiff_t>(row) * bitmap.pitch);
+    for (std::int32_t column = 0; column < placed.width; ++column) {
+      placed.values[(static_cast<std::size_t>(row) * static_cast<std::size_t>(placed.width)) +
+                    static_cast<std::size_t>(column)] = static_cast<float>(source[column]) / levels;
+    }
+  }
+  return placed;
+}
+
+// Adds a glyph's coverage to the line's ink, whose top left is at (left, top) on the line.
+void addInk(Coverage& ink, const PlacedGlyph& glyph, std::int32_t left, std::int32_t top) {
+  for (std::int32_t row = 0; row < glyph.height; ++row) {
+    for (std::int32_t column = 0; column < glyph.width; ++column) {
+      const auto x = static_cast<std::size_t>(glyph.left - left + column);
+      const auto y = static_cast<std::size_t>(glyph.top - top + row);
+      float& value = ink.values[(y * static_cast<std::size_t>(ink.width)) + x];
+      value = std::min(
+          1.0F,
+          value +
+              glyph.values[(static_cast<std::size_t>(row) * static_cast<std::size_t>(glyph.width)) +
+                           static_cast<std::size_t>(column)]);
+    }
+  }
+}
+
+// Puts the glyphs together in the line's ink, as tight as their bitmaps, and places the pen's
+// start in it.
+void inkLine(std::span<const PlacedGlyph> glyphs, TextLine& line) {
+  std::int32_t left = INT_MAX;
+  std::int32_t top = INT_MAX;
+  std::int32_t right = INT_MIN;
+  std::int32_t bottom = INT_MIN;
+  for (const PlacedGlyph& glyph : glyphs) {
+    left = std::min(left, glyph.left);
+    top = std::min(top, glyph.top);
+    right = std::max(right, glyph.left + glyph.width);
+    bottom = std::max(bottom, glyph.top + glyph.height);
+  }
+  line.ink.width = right - left;
+  line.ink.height = bottom - top;
+  line.ink.values.assign(
+      static_cast<std::size_t>(line.ink.width) * static_cast<std::size_t>(line.ink.height), 0.0F);
+  for (const PlacedGlyph& glyph : glyphs) {
+    addInk(line.ink, glyph, left, top);
+  }
+  line.originX = static_cast<float>(-left);
+  line.baseline = static_cast<float>(-top);
+}
 
 } // namespace
 
@@ -46,10 +162,7 @@ struct SignFont::Face {
     }
   }
 
-  [[nodiscard]] bool setSize(float pixelSize) const {
-    const auto size = static_cast<FT_F26Dot6>(std::lround(pixelSize * FixedOne));
-    return FT_Set_Char_Size(face, 0, std::max<FT_F26Dot6>(size, 1), 72, 72) == 0;
-  }
+  [[nodiscard]] bool setSize(float pixelSize) const { return setFaceSize(face, pixelSize); }
 };
 
 SignFont::SignFont(std::unique_ptr<Face> face) : face_(std::move(face)) {}
@@ -95,101 +208,31 @@ TextLine SignFont::drawLine(std::string_view text, float pixelSize, float letter
   if (!face_->setSize(pixelSize)) {
     return line;
   }
+  std::vector<FT_Face> fallbacks;
+  for (const std::unique_ptr<Face>& fallback : fallbacks_) {
+    fallbacks.push_back(fallback->face);
+  }
   std::vector<PlacedGlyph> glyphs;
-  float pen = 0.0F;
-  FT_UInt previous = 0;
-  FT_Face previousFace = nullptr;
+  Pen pen;
   for (const char32_t codePoint : decodeUtf8(text)) {
-    FT_Face face = face_->face;
-    FT_UInt glyphIndex = FT_Get_Char_Index(face, codePoint);
-    for (const std::unique_ptr<Face>& fallback : fallbacks_) {
-      if (glyphIndex != 0) {
-        break;
-      }
-      if (const FT_UInt found = FT_Get_Char_Index(fallback->face, codePoint);
-          found != 0 && fallback->setSize(pixelSize)) {
-        face = fallback->face;
-        glyphIndex = found;
-      }
-    }
-    if (glyphIndex == 0) {
+    const GlyphRef glyph = findGlyph(face_->face, fallbacks, codePoint, pixelSize);
+    if (glyph.index == 0) {
       ++line.missing;
       continue;
     }
-    if (face != previousFace) {
-      previous = 0;
-      previousFace = face;
-    }
-    if (FT_HAS_KERNING(face) && previous != 0) {
-      FT_Vector delta{};
-      if (FT_Get_Kerning(face, previous, glyphIndex, FT_KERNING_UNFITTED, &delta) == 0) {
-        pen += static_cast<float>(delta.x) / FixedOne;
-      }
-    }
-    previous = glyphIndex;
-    if (FT_Load_Glyph(face, glyphIndex, FT_LOAD_RENDER | FT_LOAD_NO_HINTING) != 0) {
+    pen.kern(glyph);
+    if (FT_Load_Glyph(glyph.face, glyph.index, FT_LOAD_RENDER | FT_LOAD_NO_HINTING) != 0) {
       continue;
     }
-    const FT_GlyphSlot slot = face->glyph;
-    const FT_Bitmap& bitmap = slot->bitmap;
-    if (bitmap.pixel_mode == FT_PIXEL_MODE_GRAY && bitmap.width > 0 && bitmap.rows > 0) {
-      PlacedGlyph placed{
-          .left = static_cast<std::int32_t>(std::lround(pen)) + slot->bitmap_left,
-          .top = -slot->bitmap_top,
-          .width = static_cast<std::int32_t>(bitmap.width),
-          .height = static_cast<std::int32_t>(bitmap.rows),
-          .values = {},
-      };
-      placed.values.resize(static_cast<std::size_t>(placed.width) *
-                           static_cast<std::size_t>(placed.height));
-      const float levels = static_cast<float>(std::max(bitmap.num_grays - 1, 1));
-      for (std::int32_t row = 0; row < placed.height; ++row) {
-        const unsigned char* source =
-            bitmap.buffer + (static_cast<std::ptrdiff_t>(row) * bitmap.pitch);
-        for (std::int32_t column = 0; column < placed.width; ++column) {
-          placed.values[(static_cast<std::size_t>(row) * static_cast<std::size_t>(placed.width)) +
-                        static_cast<std::size_t>(column)] =
-              static_cast<float>(source[column]) / levels;
-        }
-      }
-      glyphs.push_back(std::move(placed));
+    if (auto placed = placeGlyph(*glyph.face->glyph, pen.x)) {
+      glyphs.push_back(std::move(*placed));
     }
-    pen += (static_cast<float>(slot->advance.x) / FixedOne) + letterSpacing;
+    pen.x += (static_cast<float>(glyph.face->glyph->advance.x) / FixedOne) + letterSpacing;
   }
-  line.advance = std::max(pen - letterSpacing, 0.0F);
-  if (glyphs.empty()) {
-    return line;
+  line.advance = std::max(pen.x - letterSpacing, 0.0F);
+  if (!glyphs.empty()) {
+    inkLine(glyphs, line);
   }
-  std::int32_t left = INT_MAX;
-  std::int32_t top = INT_MAX;
-  std::int32_t right = INT_MIN;
-  std::int32_t bottom = INT_MIN;
-  for (const PlacedGlyph& glyph : glyphs) {
-    left = std::min(left, glyph.left);
-    top = std::min(top, glyph.top);
-    right = std::max(right, glyph.left + glyph.width);
-    bottom = std::max(bottom, glyph.top + glyph.height);
-  }
-  line.ink.width = right - left;
-  line.ink.height = bottom - top;
-  line.ink.values.assign(
-      static_cast<std::size_t>(line.ink.width) * static_cast<std::size_t>(line.ink.height), 0.0F);
-  for (const PlacedGlyph& glyph : glyphs) {
-    for (std::int32_t row = 0; row < glyph.height; ++row) {
-      for (std::int32_t column = 0; column < glyph.width; ++column) {
-        const std::int32_t inkX = glyph.left - left + column;
-        const std::int32_t inkY = glyph.top - top + row;
-        const auto x = static_cast<std::size_t>(inkX);
-        const auto y = static_cast<std::size_t>(inkY);
-        float& value = line.ink.values[(y * static_cast<std::size_t>(line.ink.width)) + x];
-        value = std::min(1.0F, value + glyph.values[(static_cast<std::size_t>(row) *
-                                                     static_cast<std::size_t>(glyph.width)) +
-                                                    static_cast<std::size_t>(column)]);
-      }
-    }
-  }
-  line.originX = static_cast<float>(-left);
-  line.baseline = static_cast<float>(-top);
   return line;
 }
 

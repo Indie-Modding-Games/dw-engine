@@ -33,7 +33,7 @@ to the engine: a versioned and isolated Lua API. No other module gives Lua to mo
   that charge by bytes call with a continuation (`lua_callk`), so a coroutine can `coroutine.yield`
   inside `xpcall`.
 - The C functions that work in proportion to the length of their texts pay by bytes (64 bytes cost one
-  instruction): the patterns of `string.find`, `match`, `gmatch` and `gsub` (`pattern_matcher.cpp`, the same
+  instruction): the patterns of `string.find`, `match`, `gmatch` and `gsub` (`patterns/PatternMatcher.cpp`, the same
   behavior as Lua's, without `goto`), `string.rep` (before building the result), `upper`, `lower`,
   `reverse`, `sub`, `byte`, `char`, `format`, `pack`, `packsize`, `string.unpack`, `utf8.len`, `codepoint`, `char` and
   `offset`, each step of the `utf8.codes` iterator (by the bytes it covers), `table.concat`, `unpack`, `insert`,
@@ -121,7 +121,7 @@ its scripts ask for ([VFS](../../architecture/vfs.md)): `api: "1.x"`, any 1.y, o
 later one. `assets::checkPackApi` rejects another major version or a minor newer than the engine's. `packages/content` checks it on mounting and leaves out, with the reason, the mod that does not meet it.
 
 A pack of the `mods` or `user` layers must declare `api` (since 1.4.0, #115): `checkPackApi` and
-`modEnvironment` reject it without one, and `packages/content` leaves out, with the reason, the mod with Lua files that
+`ModEnvironment::forPack` reject it without one, and `packages/content` leaves out, with the reason, the mod with Lua files that
 does not declare it. A mod without `api` that brings no Lua files (data only, like the packs that the launcher and the mapper wrote before this change) is still mounted, with a warning in the log; a mod with Lua and no `api` is left out. The engine's packs (`base`, `remaster`) may omit it. The documentation for mod authors is
 in [modding](../../modding/index.md).
 
@@ -130,7 +130,7 @@ something a mod already uses is removed or changed.
 
 ## Mod environments
 
-Each pack has its own environment (`ScriptVm::modEnvironment`, `ModEnvironment`):
+Each pack has its own environment (`ModEnvironment::forPack`):
 
 - copies of the standard tables (`string`, `table`, `math`...): what a mod changes in them is not seen by another;
 - `print` writes to the log as `mod <pack>: ...`;
@@ -139,7 +139,7 @@ Each pack has its own environment (`ScriptVm::modEnvironment`, `ModEnvironment`)
 - the API spaces (`hooks` and those the engine publishes) are read-only views: writing to them, `rawset`
   and `setmetatable` fail, and `getmetatable` returns "locked by the engine".
 
-`runModScript(files, id)` runs the Lua asset `id` from the VFS in the environment of the pack that provides it, with the chunk
+`ModEnvironment::runPackScript(vm, files, id)` runs the Lua asset `id` from the VFS in the environment of the pack that provides it, with the chunk
 name `@<pack>:<id>` in errors. Only `.lua` files are accepted. `runAsset`, which runs with the engine's
 globals, only accepts assets from the engine packs of the `base` and `remaster` layers (`isEngineCode`): a mod that
 replaced that asset would have the engine's privileges, like the console commands.

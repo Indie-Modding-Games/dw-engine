@@ -21,9 +21,9 @@ struct DocumentLayout {
   WholeWords wholeWords;
 };
 
-// Everything a Ui is made of (Ui::Impl). There may be one at a time, because RmlUi's interfaces and
-// factory are global. Documents hold Lua references, and Lua holds pointers into RmlUi: on the way
-// out the documents go first, then Lua, then RmlUi.
+// Everything a Ui is made of, which its facets share. There may be one at a time, because RmlUi's
+// interfaces and factory are global. Documents hold Lua references, and Lua holds pointers into
+// RmlUi: on the way out the documents go first, then Lua, then RmlUi.
 struct UiCore {
   UiCore(const UiDesc& uiDesc, std::unique_ptr<script::ScriptVm> scripts);
   ~UiCore();
@@ -45,10 +45,6 @@ struct UiCore {
   MinimapDecorator minimap;
   MarkerLayer markers;
   DocumentLayout layout;
-};
-
-struct Ui::Impl final : UiCore {
-  using UiCore::UiCore;
 };
 
 // Starts RmlUi with the UI's interfaces, decorators, fonts, Lua API and texts, and the context the

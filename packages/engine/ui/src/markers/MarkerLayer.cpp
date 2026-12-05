@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "scripting.hpp"
+#include "scripting/ScriptedDocument.hpp"
 
 namespace dwe::ui {
 namespace {

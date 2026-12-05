@@ -1,5 +1,7 @@
 #include "mod_tables.hpp"
 
+#include <ScriptLuaStack.hpp>
+
 #include <string>
 
 #include "api_functions.hpp"
@@ -14,15 +16,7 @@ void copyGlobals(lua_State* state, int source, int environment) {
   lua_pushnil(state);
   while (lua_next(state, source) != 0) {
     if (lua_type(state, -1) == LUA_TTABLE) {
-      const int library = lua_gettop(state);
-      lua_newtable(state);
-      lua_pushnil(state);
-      while (lua_next(state, library) != 0) {
-        lua_pushvalue(state, -2);
-        lua_insert(state, -2);
-        lua_rawset(state, library + 1);
-      }
-      lua_remove(state, library);
+      copyTopTable(state);
     }
     lua_pushvalue(state, -2);
     lua_insert(state, -2);

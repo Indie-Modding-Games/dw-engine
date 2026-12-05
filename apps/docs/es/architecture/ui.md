@@ -10,13 +10,13 @@ La UI del juego (menús y HUD) vive en `packages/engine/ui`, en la capa de servi
 | `Ui` | La fachada que usa la app: carga documentos, los muestra, recibe eventos y acciones, devuelve comandos y dibuja |
 | Interfaces de RmlUi (`src/rml_interfaces.*`) | Reloj y log (`SystemInterface`), ficheros por asset id (`FileInterface`), rutas relativas al documento y las imágenes generadas (`generated:<nombre>`) |
 | `UiRenderer` | Un `render::Drawer` del pase de UI: dibuja lo que RmlUi grabó en `update()` con un pipeline propio (`shaders/rml.slang`, alfa premultiplicado) |
-| Puente de render (`src/render_bridge.*`) | La `RenderInterface` de RmlUi: crea las texturas en el `Renderer` y graba cada llamada de dibujo para el `UiRenderer`; sin renderer (tests) solo da tamaños de textura |
+| Puente de render (`src/rendering/`) | La `RenderInterface` de RmlUi (`RenderBridge`): su `TextureStore` crea las texturas en el `Renderer` (con `ImageSmoother` suavizando imágenes en hilos) y su `DrawRecorder` graba cada llamada de dibujo para el `UiRenderer`; sin renderer (tests) solo da tamaños de textura |
 | Scripts (`src/scripting.*`) | El `ScriptVm` propio de la UI, la API de Lua y los instanciadores de RmlUi: cada `<body>` es un `ScriptedDocument` con su entorno de Lua, y cada atributo `on*` un manejador en Lua |
 | `Navigation` | Convierte las acciones de un tick en pasos de navegación, con repetición al mantener una dirección |
 | `promptControl`, `promptLabel` | El control que dispara una acción en el último dispositivo usado (`key:enter`, `gamepad:south`) y su nombre para el jugador, en el idioma del juego (`localization/<idioma>/prompt.yaml`) |
 | Textos | Los textos salen del `localization::Catalog` que da la app (`UiDesc::texts`; sin él, la UI carga el inglés): `text-key` en el RML, `t()` en Lua, y `refreshTexts()` al cambiar de idioma ([localización](localization.md)) |
 | Sonidos de menú (`UiCue`, `takeCues`) | Confirmar y cancelar suenan siempre y mover cuando el cursor se mueve, en el documento modal de arriba. Un `<body own-sounds="true">` no suena: su juego toca sus propios sonidos (la caja de los huevos, `DOO2_tickEggInput`). `ui.cue` en Lua suena igual |
-| `FontEngine` (`src/font_engine.*`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima: dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
+| `FontEngine` (`src/fonts/`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima (`OriginalLookFaces`, `BitmapFaces`) y las cadenas de respaldo (`FallbackChains`, `FaceCoverages`): dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
 | Aspectos (`SkinCatalog`, `src/skin_styler.*`) | Los aspectos que ofrecen los paquetes (`ui/skins/<id>/skin.yaml`) y las hojas de estilo que cada uno pone sobre cada documento; ver [Aspectos](#aspectos) |
 | Imágenes (`image_reference.*`) | Lo que nombra una imagen de RCSS o RML: un asset sin extensión y, si se piden, una paleta (`?palette=N`) y un tono (`tone=grey`, unidos con `&`) |
 | `buildMinimap` | Dibuja el minimapa desde una rejilla de celdas (`MinimapGrid`) y da el `MinimapLayout` que sitúa posiciones del mundo en la imagen |
@@ -225,7 +225,7 @@ panel con `screen_fit.apply_around`, que pone la transformación en `#scrim`; en
 cajas son diálogos centrados. El puntero sigue a lo dibujado (RmlUi proyecta el clic con la transformación). La página
 de opciones no se encoge: con menos de 700 dp de alto (aspecto original) o de 660 dp (moderno) la lista de opciones
 pasa a desplazarse en menos filas (reglas `@media (max-height: …)` de cada piel), así que la descripción y las acciones
-de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de estado) e `in_game_options_tests.cpp`
+de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de estado) y `OptionsLayoutTests.cpp`
 (opciones sobre el título y en partida a 1680 × 1050 al 115 % y a 1920 × 1080 y 1280 × 720 al 130 %). La
 comprobación de textos (`overflowingTexts`) no cuenta las cajas de las filas que la lista ha desplazado fuera de su
 caja: no se dibujan.
@@ -340,7 +340,7 @@ enemigos, en su capa `minimap-items`, con rombos en vez de puntos.
 
 Una capa solo cuenta dentro del disco (`#minimap-frame`): la página de opciones da a sus filas el id de su opción, y
 las filas «Objetos en el minimapa» (`minimap-items`) y «Enemigos en el minimapa» (`minimap-enemies`) se llaman igual que
-las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `in_game_options_tests.cpp`.
+las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `OptionsToggleRowsTests.cpp`.
 
 ## Estado del campo
 
@@ -641,7 +641,7 @@ cambia y lo que no:
 
 - Un jugador que ya eligió un aspecto lo conserva: el `ui_skin` guardado en `settings.yaml` manda sobre el de los
   paquetes. Solo quien no ha elegido ninguno (sin `ui_skin` guardado) empieza con el original. Lo prueban
-  `apps/game/tests/ui_skin_setting_tests.cpp` (los dos casos) y `packages/engine/ui/tests/skin_switch_tests.cpp`.
+  `apps/game/tests/ui_skin_setting_tests.cpp` (los dos casos) y `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - El original necesita las imágenes que extrae `dwx extract` desde la versión 2 del extractor (el paquete
   `ui_original` y las imágenes de la base que agranda). Con un contenido extraído antes, o sin él (los tests sin
   disco), el original no se ofrece y el juego empieza con el moderno, el de reserva, con un aviso en el log.
@@ -663,7 +663,7 @@ igual con todos los aspectos.
 
 **Un aspecto no cambia cómo se navega.** Es una convención, también para los aspectos de los mods: ni sus RCSS ni
 sus RML de reemplazo escriben propiedades `nav-*` (`nav-up`, `nav-down`, `nav-left`, `nav-right`). La navegación
-de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`skin_switch_tests.cpp`)
+de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`ShippedSkinFilesTests.cpp`)
 recorre los aspectos del paquete `game` y de `packages/testing/mods` y falla si alguno escribe `nav-`. Los ids de los elementos, las clases que usan los scripts, los scripts
 y los ajustes y comandos que leen y envían son el contrato con el juego y no cambian con el aspecto.
 
@@ -1038,7 +1038,7 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   columnas vacías tras su tinta (`MaxBlankAfterInk`, como la `i`): la tabla del original da una más a la `j`, la `I` y
   `+ - =`, que se leía como un espacio dentro de la palabra. Las cifras conservan su ancho para que los números cuadren.
 - **Las letras con tilde y los signos que el original no tiene** se componen al cargar la fuente
-  (`src/composed_glyphs.cpp`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
+  (`src/glyphs/`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
   (aguda, grave, circunfleja, diéresis, virgulilla, cedilla) de un píxel de grosor centrada sobre su tinta con una fila
   libre en medio (la i pierde el punto); una mayúscula, que llega arriba de la celda, se aprieta fundiendo las filas
   vecinas que menos cambian (los trazos largos primero) para que la marca quepa en la línea; `¡` y `¿` son `!` y `?`
@@ -1306,7 +1306,7 @@ el inventario aislado del preview; Use continúa sin simularse.
 menú con teclado, con mando y con ratón, comprueba los avisos, el minimapa y sus marcadores, el texto con aspecto original con una fuente de mapa de bits de
 prueba (el cambio de fuente en el momento y los caracteres que faltan), la escala (también en
 alta densidad), los entornos de Lua, el presupuesto compartido, los límites, la falta de memoria y la recarga en
-caliente. `skin_tests`, `skin_switch_tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
+caliente. `skin_tests`, `Skin*Tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
 catálogo con el paquete de prueba `packages/testing/mods/ui_skin/test_contrast`, el cambio en vivo en todos los documentos
 (estilo nuevo, foco y estado intactos), el cambio de RML de una pantalla y la vuelta atrás si no carga, las hojas
 de sprites a lo largo de `extends`, la recarga en caliente de una hoja del aspecto, la entrada de los menús, las

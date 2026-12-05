@@ -10,13 +10,13 @@ The game's UI (menus and HUD) lives in `packages/engine/ui`, in the services lay
 | `Ui` | The facade the app uses: loads documents, shows them, receives events and actions, returns commands and draws |
 | RmlUi interfaces (`src/rml_interfaces.*`) | Clock and log (`SystemInterface`), files by asset id (`FileInterface`), paths relative to the document and generated images (`generated:<name>`) |
 | `UiRenderer` | A `render::Drawer` of the UI pass: draws what RmlUi recorded in `update()` with its own pipeline (`shaders/rml.slang`, premultiplied alpha) |
-| Render bridge (`src/render_bridge.*`) | RmlUi's `RenderInterface`: creates the textures in the `Renderer` and records each draw call for the `UiRenderer`; without a renderer (tests) it only gives texture sizes |
+| Render bridge (`src/rendering/`) | RmlUi's `RenderInterface` (`RenderBridge`): its `TextureStore` creates the textures in the `Renderer` (with `ImageSmoother` smoothing images on threads) and its `DrawRecorder` records each draw call for the `UiRenderer`; without a renderer (tests) it only gives texture sizes |
 | Scripts (`src/scripting.*`) | The UI's own `ScriptVm`, the Lua API and the RmlUi instancers: each `<body>` is a `ScriptedDocument` with its Lua environment, and each `on*` attribute a handler in Lua |
 | `Navigation` | Converts a tick's actions into navigation steps, with repetition when a direction is held |
 | `promptControl`, `promptLabel` | The control that triggers an action on the last device used (`key:enter`, `gamepad:south`) and its name for the player, in the game's language (`localization/<language>/prompt.yaml`) |
 | Texts | Texts come from the `localization::Catalog` the app provides (`UiDesc::texts`; without it, the UI loads English): `text-key` in RML, `t()` in Lua, and `refreshTexts()` when the language changes ([localization](localization.md)) |
 | Menu sounds (`UiCue`, `takeCues`) | Confirm and cancel always sound, and move sounds when the cursor moves, in the modal document on top. A `<body own-sounds="true">` makes no sound: its game plays its own sounds (the egg box, `DOO2_tickEggInput`). `ui.cue` in Lua sounds the same |
-| `FontEngine` (`src/font_engine.*`), `BitmapFont` | RmlUi's font engine with the `original-look` family on top: it draws with the original's bitmap font or with the modern one, according to the `text_font` setting (see [Original look](#original-look)); the other families go to RmlUi's engine (FreeType) |
+| `FontEngine` (`src/fonts/`), `BitmapFont` | RmlUi's font engine with the `original-look` family on top (`OriginalLookFaces`, `BitmapFaces`) and the fallback chains (`FallbackChains`, `FaceCoverages`): it draws with the original's bitmap font or with the modern one, according to the `text_font` setting (see [Original look](#original-look)); the other families go to RmlUi's engine (FreeType) |
 | Skins (`SkinCatalog`, `src/skin_styler.*`) | The skins that packs offer (`ui/skins/<id>/skin.yaml`) and the stylesheets that each one puts on each document; see [Skins](#skins) |
 | Images (`image_reference.*`) | What an RCSS or RML image names: an asset without an extension and, if requested, a palette (`?palette=N`) and a tone (`tone=grey`, joined with `&`) |
 | `buildMinimap` | Draws the minimap from a grid of cells (`MinimapGrid`) and gives the `MinimapLayout` that places world positions on the image |
@@ -221,7 +221,7 @@ panel with `screen_fit.apply_around`, which puts the transformation on `#scrim`;
 boxes are centered dialogs. The pointer follows what is drawn (RmlUi projects the click with the transformation). The options
 page does not shrink: with less than 700 dp of height (original skin) or 660 dp (modern) the options list
 scrolls in fewer rows (`@media (max-height: …)` rules of each skin), so the description and the actions
-below stay in the window. Tests: `screen_fit_tests.cpp` (status page) and `in_game_options_tests.cpp`
+below stay in the window. Tests: `screen_fit_tests.cpp` (status page) and `OptionsLayoutTests.cpp`
 (options over the title and in game at 1680 × 1050 at 115% and at 1920 × 1080 and 1280 × 720 at 130%). The
 text check (`overflowingTexts`) does not count the boxes of rows that the list has scrolled out of its
 box: they are not drawn.
@@ -333,7 +333,7 @@ enemies, in their `minimap-items` layer, with diamonds instead of dots.
 
 A layer only counts inside the disc (`#minimap-frame`): the options page gives its rows the id of their option, and
 the "Items on minimap" (`minimap-items`) and "Enemies on minimap" (`minimap-enemies`) rows are named the same as
-the layers. Before, the UI took them for layers and hid their text in game. Test: `in_game_options_tests.cpp`.
+the layers. Before, the UI took them for layers and hid their text in game. Test: `OptionsToggleRowsTests.cpp`.
 
 ## Field status
 
@@ -633,7 +633,7 @@ changes and what does not:
 
 - A player who already chose a skin keeps it: the `ui_skin` stored in `settings.yaml` takes precedence over that of the
   packs. Only someone who has not chosen any (no stored `ui_skin`) starts with the original. This is tested by
-  `apps/game/tests/ui_skin_setting_tests.cpp` (both cases) and `packages/engine/ui/tests/skin_switch_tests.cpp`.
+  `apps/game/tests/ui_skin_setting_tests.cpp` (both cases) and `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - The original needs the images that `dwx extract` extracts since version 2 of the extractor (the
   `ui_original` pack and the base images it enlarges). With content extracted earlier, or without it (the tests without a
   disc), the original is not offered and the game starts with the modern one, the fallback, with a warning in the log.
@@ -655,7 +655,7 @@ the same with all skins.
 
 **A skin does not change how you navigate.** It is a convention, also for mods' skins: neither their RCSS nor
 their replacement RML write `nav-*` properties (`nav-up`, `nav-down`, `nav-left`, `nav-right`). A screen's
-navigation is in its `structure.rcss`, which is the same with all skins. A test (`skin_switch_tests.cpp`)
+navigation is in its `structure.rcss`, which is the same with all skins. A test (`ShippedSkinFilesTests.cpp`)
 walks through the skins of the `game` pack and of `packages/testing/mods` and fails if any writes `nav-`. The elements' ids, the classes the scripts use, the scripts
 and the settings and commands they read and send are the contract with the game and do not change with the skin.
 
@@ -1027,7 +1027,7 @@ color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that
   (`MaxBlankAfterInk`, as the `i` does): the original's table gives the `j`, the `I` and the `+ - =` one more, which
   read as a space inside a word. Digits keep their width so numbers line up.
 - **Accented letters and the signs the original lacks** are composed when loading the font
-  (`src/composed_glyphs.cpp`) with its own glyphs, in new cells below those of the atlas: the base letter with a mark
+  (`src/glyphs/`) with its own glyphs, in new cells below those of the atlas: the base letter with a mark
   (acute, grave, circumflex, diaeresis, tilde, cedilla) one pixel thick centered over its ink with one free row
   in between (the i loses its dot); a capital letter, which reaches the top of the cell, is squeezed by merging the
   neighboring rows that change least (the long strokes first) so that the mark fits in the line; `¡` and `¿` are `!` and `?`
@@ -1291,7 +1291,7 @@ the preview's isolated inventory; Use is still not simulated.
 `dwe_ui_tests` runs without a GPU: it loads the `game` pack's real documents from the source tree, walks the
 menu with keyboard, gamepad and mouse, checks the prompts, the minimap and its markers, original-look text with a test bitmap font (the on-the-spot font change and the missing characters), scale (also at
 high density), the Lua environments, the shared budget, the limits, running out of memory and hot
-reload. `skin_tests`, `skin_switch_tests` and `image_reference_tests` check reading `skin.yaml`, the
+reload. `skin_tests`, `Skin*Tests` and `image_reference_tests` check reading `skin.yaml`, the
 catalog with the test pack `packages/testing/mods/ui_skin/test_contrast`, the live change on all documents
 (new style, focus and state intact), changing a screen's RML and going back if it does not load, sprite
 sheets along `extends`, hot reload of a skin sheet, the menus' entry, palettes

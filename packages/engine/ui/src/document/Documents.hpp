@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "document/Document.hpp"
-#include "scripting.hpp"
+#include "scripting/ScriptedDocument.hpp"
 
 namespace dwe::ui {
 

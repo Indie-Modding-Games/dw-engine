@@ -3,10 +3,17 @@ find_package(imgui CONFIG REQUIRED)
 dwe_add_module(debug
     LAYER services
     SOURCES
+        src/assets/AssetIdList.cpp
+        src/assets/AssetPreview.cpp
+        src/assets/AssetViewer.cpp
+        src/assets/MountedAssets.cpp
         src/DebugUi.cpp
-        src/asset_viewer.cpp
-        src/tuning_model.cpp
-        src/tuning_panel.cpp
+        src/tuning/TuningClockTab.cpp
+        src/tuning/TuningDock.cpp
+        src/tuning/TuningEditBuffers.cpp
+        src/tuning/TuningModel.cpp
+        src/tuning/TuningOutcome.cpp
+        src/tuning/TuningPanel.cpp
     DEPS core platform rhi input input_gamepad script assets ruleset
     PRIVATE_LIBS imgui::imgui)
 

@@ -92,7 +92,7 @@ menu, `pool: current` in the partner's. The full list of screens and options is 
   the co-op name tags of players standing together stack: the nearest player's keeps its place and each other one is
   lifted over the tags it would cover, 4dp apart.
   `dwe_ui_tests` loads every screen in every skin and language and fails on a text out of its box
-  (`label_fit_tests.cpp`), and checks the busy screens with their longest texts: the shop's rows, the minimap, the
+  (`*LabelFitTests.cpp`), and checks the busy screens with their longest texts: the shop's rows, the minimap, the
   naming box, the co-op name tags, the online room's notice and values, the options' foot, the key prompts
   in the middle of the search's framed bar.
 - **`image-color` tints the decorators too.** RmlUi multiplies an element's image decorators (and its ninepatch) by

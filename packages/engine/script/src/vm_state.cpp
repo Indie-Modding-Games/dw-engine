@@ -26,9 +26,7 @@ VmState::VmState(const ScriptLimits& limits)
              .waited = false,
              .chargesAllocations = false,
              .linesPrinted = 0,
-             .stopped = false,
-             .leftAtStop = 0,
-             .lastStop = BudgetStop::None},
+             .stop = {}},
       lua{sol::default_at_panic, allocateLuaMemory, &memory},
       hookBudget{.instructions = static_cast<std::int64_t>(limits.instructionsPerHook),
                  .time = limits.hookDeadline},
@@ -103,7 +101,7 @@ CallScope::~CallScope() {
                    (inCoroutine ? current.checkInterval(current.state) : 0);
     current.deadline = outer_->deadline;
     // Only this call was stopped: the outer one goes on.
-    current.stopped = false;
+    current.stop.stopped = false;
     current.arm(current.running);
     if (inCoroutine) {
       current.arm(current.state);

@@ -76,8 +76,7 @@ struct PackFiles {
 struct Content : PackFiles {
   bool hasDevPack = false;
 
-  explicit Content(std::string_view modLayer = "mods")
-      : PackFiles{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
+  explicit Content(std::string_view modLayer = "mods") : PackFiles{fixture::teamPack()} {
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Above the team pack, so the tests' files override its own.
     memory.addFile("packs/tests/pack.yaml",

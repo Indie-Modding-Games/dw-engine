@@ -131,27 +131,37 @@ std::int64_t sortComparisons(lua_Integer count) {
   return static_cast<std::int64_t>(count) * bits;
 }
 
+// The length of the longest string in the sequence of the table argument; 0 when it has none.
+std::size_t longestString(lua_State* state, lua_Integer count) {
+  std::size_t longest = 0;
+  for (lua_Integer index = 1; index <= count; ++index) {
+    std::size_t length = 0;
+    if (lua_rawgeti(state, TableArgument, index) == LUA_TSTRING) {
+      lua_tolstring(state, -1, &length);
+    }
+    longest = length > longest ? length : longest;
+    lua_pop(state, 1);
+  }
+  return longest;
+}
+
+// Charges a sort without a comparator for the comparisons Lua's sort makes in C.
+void chargeComparisons(lua_State* state) {
+  luaL_checktype(state, TableArgument, LUA_TTABLE);
+  const lua_Integer count = luaL_len(state, TableArgument);
+  if (count > 1) {
+    chargeBudget(state, count);
+    chargeBudget(state, sortComparisons(count) * (1 + stepsForBytes(longestString(state, count))));
+  }
+}
+
 // table.sort. Without a comparator, Lua's own sort compares in C, where the hook cannot run: it is
 // charged up front for its comparisons, each as costly as comparing the longest text in the table.
 // With one, each comparison runs Lua code, which the hook counts. Lua's own table.sort is
 // upvalue 1.
 int sort(lua_State* state) {
   if (lua_isnoneornil(state, ComparatorArgument)) {
-    luaL_checktype(state, TableArgument, LUA_TTABLE);
-    const lua_Integer count = luaL_len(state, TableArgument);
-    if (count > 1) {
-      chargeBudget(state, count);
-      std::size_t longest = 0;
-      for (lua_Integer index = 1; index <= count; ++index) {
-        std::size_t length = 0;
-        if (lua_rawgeti(state, TableArgument, index) == LUA_TSTRING) {
-          lua_tolstring(state, -1, &length);
-        }
-        longest = length > longest ? length : longest;
-        lua_pop(state, 1);
-      }
-      chargeBudget(state, sortComparisons(count) * (1 + stepsForBytes(longest)));
-    }
+    chargeComparisons(state);
   }
   lua_pushvalue(state, lua_upvalueindex(1));
   lua_insert(state, 1);

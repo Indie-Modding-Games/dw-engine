@@ -13,6 +13,8 @@
 #include <utility>
 #include <vector>
 
+#include "glyphs/ModernGlyphs.hpp"
+
 namespace dwe::ui {
 namespace {
 
@@ -165,7 +167,6 @@ constexpr Rgba CapLight{139, 139, 139, 255};
 constexpr Rgba CapEdge{90, 90, 90, 255};
 constexpr Rgba Ink{98, 180, 246, 255};
 constexpr Rgba InkShadow{74, 98, 139, 255};
-constexpr Rgba White{255, 255, 255, 255};
 
 constexpr int ClassicHeight = 12;
 constexpr int ButtonWidth = 16;
@@ -239,30 +240,28 @@ void roundRect(Canvas& canvas, int left, int top, int right, int bottom, Rgba fi
   }
 }
 
+// One pass of a bitmap at (left, top): its shadow, a pixel below, of every ink but the dark one,
+// or its ink.
+void stampPass(Canvas& canvas, const Bitmap& bitmap, int left, int top, bool shadow) {
+  for (int row = 0; row < static_cast<int>(bitmap.rows.size()); ++row) {
+    const std::string_view line = bitmap.rows.at(static_cast<std::size_t>(row));
+    for (int column = 0; column < static_cast<int>(line.size()); ++column) {
+      const char cell = line[static_cast<std::size_t>(column)];
+      if (cell == '.' || (shadow && cell == 'o')) {
+        continue;
+      }
+      const Rgba color = shadow || cell == 'o' ? InkShadow : Ink;
+      canvas.set(left + column, top + row + (shadow ? 1 : 0), color);
+    }
+  }
+}
+
 // The symbol's bitmaps at (left, top), in the ink with its shadow a pixel below.
 void stamp(Canvas& canvas, std::string_view symbol, int left, int top) {
   int x = left;
   for (const Bitmap* bitmap : symbolBitmaps(symbol)) {
-    for (int pass = 0; pass < 2; ++pass) {
-      const int shadow = pass == 0 ? 1 : 0;
-      for (int row = 0; row < static_cast<int>(bitmap->rows.size()); ++row) {
-        const std::string_view line = bitmap->rows.at(static_cast<std::size_t>(row));
-        for (int column = 0; column < static_cast<int>(line.size()); ++column) {
-          const char cell = line[static_cast<std::size_t>(column)];
-          if (cell == '.') {
-            continue;
-          }
-          Rgba color = cell == 'o' ? InkShadow : Ink;
-          if (pass == 0) {
-            if (cell == 'o') {
-              continue;
-            }
-            color = InkShadow;
-          }
-          canvas.set(x + column, top + row + shadow, color);
-        }
-      }
-    }
+    stampPass(canvas, *bitmap, x, top, true);
+    stampPass(canvas, *bitmap, x, top, false);
     x += bitmapWidth(*bitmap) + 1;
   }
 }
@@ -300,137 +299,6 @@ assets::Image classicCap(std::string_view symbol, int frame) {
   return canvas.image();
 }
 
-// --- The modern drawings: smooth white symbols, 4 x 4 samples a pixel.
-
-constexpr int ModernSize = 64;
-constexpr int Samples = 4;
-
-struct Point {
-  double x;
-  double y;
-};
-
-double segmentDistance(Point p, Point a, Point b) {
-  const double vx = b.x - a.x;
-  const double vy = b.y - a.y;
-  const double t =
-      std::clamp((((p.x - a.x) * vx) + ((p.y - a.y) * vy)) / ((vx * vx) + (vy * vy)), 0.0, 1.0);
-  return std::hypot(p.x - (a.x + (t * vx)), p.y - (a.y + (t * vy)));
-}
-
-template <typename Inside>
-assets::Image modern(Inside inside) {
-  assets::Image image{.width = ModernSize, .height = ModernSize, .pixels = {}};
-  image.pixels.reserve(static_cast<std::size_t>(ModernSize) * ModernSize * 4);
-  for (int y = 0; y < ModernSize; ++y) {
-    for (int x = 0; x < ModernSize; ++x) {
-      int covered = 0;
-      for (int sy = 0; sy < Samples; ++sy) {
-        for (int sx = 0; sx < Samples; ++sx) {
-          // The centre of the image is (0, 0) and its sides at +-32.
-          const Point p{.x = x + ((sx + 0.5) / Samples) - (ModernSize / 2.0),
-                        .y = y + ((sy + 0.5) / Samples) - (ModernSize / 2.0)};
-          covered += inside(p) ? 1 : 0;
-        }
-      }
-      const auto alpha = static_cast<std::uint8_t>((covered * 255) / (Samples * Samples));
-      for (const std::uint8_t channel : {White.r, White.g, White.b, alpha}) {
-        image.pixels.push_back(static_cast<std::byte>(channel));
-      }
-    }
-  }
-  return image;
-}
-
-constexpr double Stroke = 3.5; // half the width of a symbol's line
-constexpr double Reach = 17.0; // how far a symbol reaches from the centre
-
-core::Result<assets::Image> modernSymbol(std::string_view symbol) {
-  if (symbol == "@cross") {
-    return modern([](Point p) {
-      const double r = Reach - 2.0;
-      return segmentDistance(p, {-r, -r}, {r, r}) <= Stroke ||
-             segmentDistance(p, {-r, r}, {r, -r}) <= Stroke;
-    });
-  }
-  if (symbol == "@circle") {
-    return modern([](Point p) { return std::abs(std::hypot(p.x, p.y) - Reach) <= Stroke; });
-  }
-  if (symbol == "@square") {
-    return modern([](Point p) {
-      const double r = Reach - 2.0;
-      const double d = std::max(std::abs(p.x), std::abs(p.y));
-      return std::abs(d - r) <= Stroke;
-    });
-  }
-  if (symbol == "@triangle") {
-    return modern([](Point p) {
-      const Point top{0.0, -Reach};
-      const Point left{-Reach, Reach * 0.75};
-      const Point right{Reach, Reach * 0.75};
-      return segmentDistance(p, top, left) <= Stroke || segmentDistance(p, left, right) <= Stroke ||
-             segmentDistance(p, right, top) <= Stroke;
-    });
-  }
-  if (symbol == input::gamepad::symbols::Accept) {
-    return modern([](Point p) {
-      const Point a{.x = -Reach * 0.6, .y = 0.0};
-      const Point b{.x = -Reach * 0.15, .y = Reach * 0.5};
-      const Point c{.x = Reach * 0.7, .y = -Reach * 0.55};
-      return segmentDistance(p, a, b) <= Stroke || segmentDistance(p, b, c) <= Stroke;
-    });
-  }
-  if (symbol == input::gamepad::symbols::Back) {
-    return modern([](Point p) {
-      const double r = Reach - 2.0;
-      return segmentDistance(p, {r * 0.4, -r * 0.7}, {-r * 0.5, 0.0}) <= Stroke ||
-             segmentDistance(p, {-r * 0.5, 0.0}, {r * 0.4, r * 0.7}) <= Stroke;
-    });
-  }
-  // An arrow, as on the arrow keys: a shaft and a head (a value's arrows, the change hint).
-  constexpr std::array Arrows{std::pair<std::string_view, Point>{"@left", {-1.0, 0.0}},
-                              std::pair<std::string_view, Point>{"@right", {1.0, 0.0}},
-                              std::pair<std::string_view, Point>{"@up", {0.0, -1.0}},
-                              std::pair<std::string_view, Point>{"@down", {0.0, 1.0}}};
-  const auto arrow = std::ranges::find(Arrows, symbol, &std::pair<std::string_view, Point>::first);
-  if (arrow != Arrows.end()) {
-    const Point to = arrow->second;
-    return modern([to](Point p) {
-      const double r = Reach - 2.0;
-      const double head = r * 0.7;
-      const Point tip{.x = to.x * r, .y = to.y * r};
-      const Point tail{.x = -to.x * r, .y = -to.y * r};
-      // The head's two strokes go back from the tip, one to each side of the shaft.
-      const Point back{.x = tip.x - (to.x * head), .y = tip.y - (to.y * head)};
-      const Point side{.x = -to.y * head, .y = to.x * head};
-      return segmentDistance(p, tail, tip) <= Stroke ||
-             segmentDistance(p, tip, {.x = back.x + side.x, .y = back.y + side.y}) <= Stroke ||
-             segmentDistance(p, tip, {.x = back.x - side.x, .y = back.y - side.y}) <= Stroke;
-    });
-  }
-  struct Position {
-    std::string_view name;
-    Point at;
-  };
-  constexpr std::array Positions{Position{"@south", {0.0, Reach}}, Position{"@east", {Reach, 0.0}},
-                                 Position{"@west", {-Reach, 0.0}},
-                                 Position{"@north", {0.0, -Reach}}};
-  const auto meant = std::ranges::find(Positions, symbol, &Position::name);
-  if (meant != Positions.end()) {
-    return modern([&](Point p) {
-      for (const Position& position : Positions) {
-        const double d = std::hypot(p.x - position.at.x, p.y - position.at.y);
-        // The button meant is a full dot, the other three are rings.
-        if (position.name == meant->name ? d <= 9.0 : std::abs(d - 7.0) <= 1.5) {
-          return true;
-        }
-      }
-      return false;
-    });
-  }
-  return core::fail(std::format("no modern glyph '{}'", symbol));
-}
-
 } // namespace
 
 bool classicDraws(std::string_view symbol) {
@@ -451,7 +319,7 @@ core::Result<assets::Image> drawGlyph(std::string_view path) {
   constexpr std::string_view ModernPrefix = "modern/";
   constexpr std::string_view ClassicPrefix = "classic/";
   if (path.starts_with(ModernPrefix)) {
-    return modernSymbol(path.substr(ModernPrefix.size()));
+    return modernGlyph(path.substr(ModernPrefix.size()));
   }
   if (!path.starts_with(ClassicPrefix)) {
     return core::fail(std::format("no glyph '{}'", path));

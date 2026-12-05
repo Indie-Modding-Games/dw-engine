@@ -101,8 +101,8 @@ Measured measure(const Sign& sign, const SignFont& font, std::span<const std::st
   const auto scale = static_cast<float>(Supersample);
   const Block block =
       layOut(font, lines, size * scale, sign.letterSpacing * scale, sign.lineSpacing);
-  const float effects = (sign.outline ? 2.0F * sign.outline->width : 0.0F) +
-                        (sign.glow ? 2.0F * sign.glow->radius : 0.0F);
+  const float effects = (sign.style.outline ? 2.0F * sign.style.outline->width : 0.0F) +
+                        (sign.style.glow ? 2.0F * sign.style.glow->radius : 0.0F);
   Measured measured{.ink = {.x = (block.width / scale) + effects,
                             .y = ((block.bottom - block.top) / scale) + effects}};
   for (const TextLine& line : block.lines) {

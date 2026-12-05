@@ -1266,7 +1266,7 @@ más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la li
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
-(`packages/engine/ui/tests/in_game_options_tests.cpp`), `continue starts
+(`packages/engine/ui/tests/OptionsNavigationTests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) y los de la sesión ([session](session.md)).
 
 ## Hora en dígitos
@@ -1645,7 +1645,7 @@ hace daño primero (`hud.need.<i>.urgency`, de `game::partner::needDeadlinesOf`;
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Burbuja con dos o más necesidades | `partner_impl.c: handleConditionBubble`: una cada vez, por prioridad (sueño, cansancio, hambre, baño, herida, enfermedad); a los 50 frames cambia a la más alta de las demás, así que se turnan las dos más urgentes y una tercera no sale | Hasta cinco en una fila de un globo ensanchado con las piezas del original (50, 68, 86 o 104 píxeles), ordenadas por el tiempo que falta para que cada una haga un daño duradero (baño, hambre, sueño, herida, enfermedad; el cansancio, sin plazo, detrás; empates por la prioridad del original), la más urgente a la izquierda, y metido en la ventana cerca de un borde; con una sola, la del original; apagada, la del original entera | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: «the need bubble shows several needs side by side ...»; `hud_fit_tests`; `user_settings_tests`; `in_game_options_tests`; capturas con 1, 3 y 5 necesidades al 100 % y al 130 % | Mejora (opción) |
+| Burbuja con dos o más necesidades | `partner_impl.c: handleConditionBubble`: una cada vez, por prioridad (sueño, cansancio, hambre, baño, herida, enfermedad); a los 50 frames cambia a la más alta de las demás, así que se turnan las dos más urgentes y una tercera no sale | Hasta cinco en una fila de un globo ensanchado con las piezas del original (50, 68, 86 o 104 píxeles), ordenadas por el tiempo que falta para que cada una haga un daño duradero (baño, hambre, sueño, herida, enfermedad; el cansancio, sin plazo, detrás; empates por la prioridad del original), la más urgente a la izquierda, y metido en la ventana cerca de un borde; con una sola, la del original; apagada, la del original entera | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: «the need bubble shows several needs side by side ...»; `hud_fit_tests`; `user_settings_tests`; `OptionsTabsTests`; capturas con 1, 3 y 5 necesidades al 100 % y al 130 % | Mejora (opción) |
 | Frames de la burbuja: crece en 10, cada necesidad anima por el contador de la burbuja (las tres «Z» del sueño, la gota que cae del cansancio, los cuadros de la comida, el baño, la herida y la enfermedad), estalla en el 51 y no se ve hasta el 60 | `bubble.c: tickConditionBubble`, `renderConditionBubble` (`CONDITION_ICON_SLEEPY`, `CONDITION_TIRED_FRAME_U`/`_MY`, `CONDITION_HUNGRY_FRAMES`); `partner_impl.c: handleConditionBubble` (`CONDITION_BUBBLE_TIMER`). Medido en DuckStation: 180 vblanks por burbuja, 150 al cambiar de necesidad; «Z» en los frames 12, 17, 23 y 28 | `ui/hud/presenter.lua` cuenta los frames y `view.lua` publica `frame-<n>`; el aspecto original lo dibuja (`style.rcss`, `skin.yaml`). Antes solo salía el primer cuadro de cada necesidad y la «Z» baja | `ui_tests`: «the need bubble plays the original's frames ...» | Igual (sin el vaivén de 12 unidades) |
 
 ## Medidores de necesidades
@@ -1669,7 +1669,7 @@ Cada barra se llena a medida que se acerca su necesidad, así que una barra llen
 
 | Qué | Original | dwe | Test | Estado |
 |---|---|---|---|---|
-| Medidores de necesidades en el campo | No existe: una necesidad solo se ve como la burbuja sobre el compañero cuando ya toca (`partner_impl.c: handleConditionBubble`) | Barras de hambre, baño y cansancio con iconos pixel propios (comida, baño, gotas), doradas mientras la necesidad crece y rojas cuando ya toca; en el aspecto pixel, a la izquierda de las barras de felicidad y disciplina, entrando y saliendo con ellas. Los otros aspectos no las dibujan | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp`; `hud_fit_tests.cpp`; `title_options_tests.cpp`; `in_game_options_tests.cpp` | Mejora (opción) |
+| Medidores de necesidades en el campo | No existe: una necesidad solo se ve como la burbuja sobre el compañero cuando ya toca (`partner_impl.c: handleConditionBubble`) | Barras de hambre, baño y cansancio con iconos pixel propios (comida, baño, gotas), doradas mientras la necesidad crece y rojas cuando ya toca; en el aspecto pixel, a la izquierda de las barras de felicidad y disciplina, entrando y saliendo con ellas. Los otros aspectos no las dibujan | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp`; `hud_fit_tests.cpp`; `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Mejora (opción) |
 
 ## Minimapa redondo
 
@@ -1687,7 +1687,7 @@ del menú, y se esconde bajo cualquier ventana (más arriba, «Minimapa bajo las
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Minimapa redondo en el HUD | No existe | Disco del mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo; el jugador en el centro con su orientación, el compañero donde está (en el borde si queda fuera); con los dos aspectos y la misma disposición: el moderno con aro brillante y pastillas; el original con el nombre y la hora en sus ventanas (borde cian con esquinas, fondo negro y su letra), el aro de cuatro franjas de sus bordes y la N y el jugador en su amarillo; un nombre largo se parte en líneas centradas. Se ve con `on` y fuera de combates, escenas y minijuegos | `minimap_setting_tests.cpp` («the minimap shows only while the field runs…», «the options page's minimap row hides the HUD's minimap at once and saves the choice», modos y guardado); `in_game_options_tests.cpp` («the options page shows and hides the minimap with either look»); `HudMinimapTests.cpp` («the HUD shows the minimap unless it is off…», «…round the player, north-up»); `minimap_tests.cpp` y `minimap_disc_tests.cpp` (cálculo del disco y del aro); ruta `route-minimap-clear.yaml` | Mejora (opción) |
+| Minimapa redondo en el HUD | No existe | Disco del mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo; el jugador en el centro con su orientación, el compañero donde está (en el borde si queda fuera); con los dos aspectos y la misma disposición: el moderno con aro brillante y pastillas; el original con el nombre y la hora en sus ventanas (borde cian con esquinas, fondo negro y su letra), el aro de cuatro franjas de sus bordes y la N y el jugador en su amarillo; un nombre largo se parte en líneas centradas. Se ve con `on` y fuera de combates, escenas y minijuegos | `minimap_setting_tests.cpp` («the minimap shows only while the field runs…», «the options page's minimap row hides the HUD's minimap at once and saves the choice», modos y guardado); `OptionsToggleRowsTests.cpp` («the options page shows and hides the minimap with either look»); `HudMinimapTests.cpp` («the HUD shows the minimap unless it is off…», «…round the player, north-up»); `minimap_tests.cpp` y `minimap_disc_tests.cpp` (cálculo del disco y del aro); ruta `route-minimap-clear.yaml` | Mejora (opción) |
 
 ## Enemigos en el minimapa
 
@@ -1715,7 +1715,7 @@ no. Un enemigo fuera de la vista del disco no se pinta (no se clava en el borde 
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Enemigos en el minimapa | No existe | Un punto rojo anaranjado con borde oscuro por cada personaje del mapa que puede pelear, donde está, bajo la flecha del jugador; con los dos aspectos. Medido en dwe: en el segundo mapa de la niebla salen los tres salvajes y se mueven con ellos, uno sale de la vista; en el túnel (dos que persiguen pero solo hablan) y en el pueblo, ninguno. Apagado, ninguno | `minimap_enemies_tests.cpp` (secciones que pelean, amigos fuera, posiciones vivas, apagado, lector del listado); `HudMinimapTests.cpp` («the minimap marks the enemies in view round the player, under the player's arrow»); `minimap_tests.cpp` (el punto); `in_game_options_tests.cpp` («the options page turns the enemies on the minimap on and off…»); `user_settings_tests`; ruta `route-minimap-enemies.yaml` | Mejora (opción) |
+| Enemigos en el minimapa | No existe | Un punto rojo anaranjado con borde oscuro por cada personaje del mapa que puede pelear, donde está, bajo la flecha del jugador; con los dos aspectos. Medido en dwe: en el segundo mapa de la niebla salen los tres salvajes y se mueven con ellos, uno sale de la vista; en el túnel (dos que persiguen pero solo hablan) y en el pueblo, ninguno. Apagado, ninguno | `minimap_enemies_tests.cpp` (secciones que pelean, amigos fuera, posiciones vivas, apagado, lector del listado); `HudMinimapTests.cpp` («the minimap marks the enemies in view round the player, under the player's arrow»); `minimap_tests.cpp` (el punto); `OptionsToggleRowsTests.cpp` («the options page turns the enemies on the minimap on and off…»); `user_settings_tests`; ruta `route-minimap-enemies.yaml` | Mejora (opción) |
 
 ## Aviso de peligro
 
@@ -1739,7 +1739,7 @@ historia no llevan marca. `PlaySession::publishDangerMarks` pone cada marca un p
 
 | Qué | Original | dwe | Test | Estado |
 |---|---|---|---|---|
-| Marca de peligro sobre salvajes fuertes | No existe | Un pequeño diablo morado, dibujo pixel propio, que flota suavemente sobre cada monstruo salvaje en pantalla que aplastaría al compañero; desaparece en batallas, menús y escenas | `danger_alert_tests.cpp` (exactamente 2,5 veces, compañero sin PV ni stats, PV de batalla, solo salvajes en pantalla, peleas de la historia fuera); `hud_fit_tests.cpp`; `title_options_tests.cpp`; `in_game_options_tests.cpp` | Mejora (opción) |
+| Marca de peligro sobre salvajes fuertes | No existe | Un pequeño diablo morado, dibujo pixel propio, que flota suavemente sobre cada monstruo salvaje en pantalla que aplastaría al compañero; desaparece en batallas, menús y escenas | `danger_alert_tests.cpp` (exactamente 2,5 veces, compañero sin PV ni stats, PV de batalla, solo salvajes en pantalla, peleas de la historia fuera); `hud_fit_tests.cpp`; `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Mejora (opción) |
 
 ## Objetos en el minimapa
 
@@ -1761,7 +1761,7 @@ fuera de la vista del disco no se pinta. Cómo se dibuja: [ui.md](../../architec
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Objetos en el minimapa | No existe | Un rombo verde claro con borde oscuro por cada objeto tirado en el suelo, donde está, bajo los puntos de los enemigos y la flecha del jugador; con los dos aspectos. Se va al recogerlo. Apagado, ninguno | `minimap_items_tests.cpp` (los dibujados, huecos vacíos fuera, apagado); `HudMinimapTests.cpp` («the minimap marks the items on the ground in view, under the enemies' dots»); `minimap_tests.cpp` (el rombo); `in_game_options_tests.cpp` («the options page turns the items on the minimap on and off…»); `user_settings_tests` | Mejora (opción) |
+| Objetos en el minimapa | No existe | Un rombo verde claro con borde oscuro por cada objeto tirado en el suelo, donde está, bajo los puntos de los enemigos y la flecha del jugador; con los dos aspectos. Se va al recogerlo. Apagado, ninguno | `minimap_items_tests.cpp` (los dibujados, huecos vacíos fuera, apagado); `HudMinimapTests.cpp` («the minimap marks the items on the ground in view, under the enemies' dots»); `minimap_tests.cpp` (el rombo); `OptionsToggleRowsTests.cpp` («the options page turns the items on the minimap on and off…»); `user_settings_tests` | Mejora (opción) |
 
 ## Mapa de la isla
 
@@ -1796,7 +1796,7 @@ cerrando un mapa abierto.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Mapa de la isla (M) | No existe | `WorldMapScreen` (`world_map_screen.hpp`) publica `world_map.*` y sube `world_map.revision`; el documento `world_map` lo dibuja. La lógica pura (zonas, conocidas, marcador, salidas, tecla) está en `world_map.hpp` | `world_map_tests.cpp` de `apps/game` («a map lies in the area…», «the player knows the areas…», «the marker stands on the centre…», «the exits are the walk warps…», «M opens the island map…», «the game pack's island layout…»); `world_map_tests.cpp` de `packages/engine/ui` (el pintor); `map_visits_tests.cpp` (partida nueva y antigua); `in_game_options_tests`; capturas en las dos pieles y dos lugares con `text_fit` | Mejora (opción) |
+| Mapa de la isla (M) | No existe | `WorldMapScreen` (`world_map_screen.hpp`) publica `world_map.*` y sube `world_map.revision`; el documento `world_map` lo dibuja. La lógica pura (zonas, conocidas, marcador, salidas, tecla) está en `world_map.hpp` | `world_map_tests.cpp` de `apps/game` («a map lies in the area…», «the player knows the areas…», «the marker stands on the centre…», «the exits are the walk warps…», «M opens the island map…», «the game pack's island layout…»); `world_map_tests.cpp` de `packages/engine/ui` (el pintor); `map_visits_tests.cpp` (partida nueva y antigua); `OptionsTabsTests`; capturas en las dos pieles y dos lugares con `text_fit` | Mejora (opción) |
 
 ## Escenarios en alta definición
 
@@ -1882,7 +1882,7 @@ ven los dibujos del original. La consola y las rutas lo cambian para la partida 
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `in_game_options_tests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
+| Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `OptionsTabsTests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
 | Hacia dónde miran los bebés de la apertura | Sus dibujos (`topn01`, objetos 0 a 17) están girados hacia el jugador que despierta en medio, tumbado en (266, −2330) al empezar la escena (medido con el original: savestate `00_intro_arrival`; el de la izquierda se ve de lado mirando a la derecha, el de la derecha mirando a la izquierda, los de abajo de espaldas). El guion (193, sección 0x36) no gira a ninguno de ellos: no son entidades; solo gira a la entidad 10 con `entity_look_at_entity` | Los seis llevan `look_at: [266, -2330]` en `field/sprite_characters.yaml` y sus modelos giran hacia ese punto, como sus dibujos. Antes miraban todos a la cámara | `sprite_characters_tests.cpp` («a character with a point to look at faces it, not the camera», la tabla del pack); capturas antes/después y del original | Igual (con la opción) |
 | La postura del tendero del puesto | Un dibujo prerenderizado (objeto del mapa, instancia en el píxel 279, 86 de `twnb02` a `twnb09`, cuadros de 48×48, 12 ticks cada uno, igual de día y de noche): tumbado boca abajo sobre la alfombra, la cabeza hacia la cámara y a la derecha, junto a la caja registradora | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` en las ocho entradas de `field/sprite_characters.yaml`; el modelo se queda quieto en ese tick. Antes flotaba de pie con su reposo delante de la alfombra | `sprite_characters_tests.cpp` («a sprite character holds the pose its drawing shows…», la tabla del pack); capturas del original, antes y después | Igual (con la opción) |
 | El sonido de la celebración de la apertura | Tras la primera frase del anciano las dos entidades que saltan (10 y 12, clip 11) suenan `playSound(3, 49)` desde su animación (`tickAnimation`, instrucción 0x4000), una vez por salto; los seis bebés dibujados no suenan (son objetos del mapa) y el guion no pide ningún sonido (medido con el original: savestate `00_intro_arrival`, parada en `playSound`) | Las mismas dos llamadas, desde los sonidos del clip (`FieldCamera::playClipSounds`, log `[port:anim] … playSound(3, 49)`); los modelos de los bebés no suenan, como sus dibujos | Ruta de la apertura con el log de depuración | Igual |
@@ -2049,12 +2049,12 @@ automática o el canal de control no leen ni escriben esos ajustes. Tests: `disp
 La página cabe en todas las ventanas: el diseño es de 720dp de alto y al menos 960dp de ancho, así que una ventana
 4:3 deja 960dp. El recuadro moderno mide 900dp; el original, 980dp con las teclas de pestaña por fuera, se estrecha a
 880dp con las teclas sobre sus esquinas cuando la página tiene menos de 1060dp de ancho (`@media` en
-`skins/original/pause_menu/style.rcss`). `in_game_options_tests.cpp` lo comprueba de 640 × 480 a 2560 × 1080 en los
+`skins/original/pause_menu/style.rcss`). `OptionsLayoutTests.cpp` lo comprueba de 640 × 480 a 2560 × 1080 en los
 dos aspectos y los dos idiomas.
 
 | Cambio | Original | dwe | Prueba | Tipo |
 |---|---|---|---|---|
-| Opciones desde el título | No existe: el menú del título solo tiene sus cuatro entradas | «Opciones» abre la página de opciones por pestañas; «Salir del juego» en su barra | `in_game_options_tests.cpp` («over the title…», «…fits the window…»); `title_options_tests.cpp`; `MenuInputTests.cpp` (menú del título con teclado y con ratón); rutas `route-language.yaml` y `route-skins.yaml` | Mejora |
+| Opciones desde el título | No existe: el menú del título solo tiene sus cuatro entradas | «Opciones» abre la página de opciones por pestañas; «Salir del juego» en su barra | `OptionsNavigationTests.cpp` y `OptionsLayoutTests.cpp` («over the title…», «…fits the window…»); `title_options_tests.cpp`; `MenuInputTests.cpp` (menú del título con teclado y con ratón); rutas `route-language.yaml` y `route-skins.yaml` | Mejora |
 
 ### Datos
 
@@ -2075,7 +2075,7 @@ propia. Las rutas y las pruebas eligen pestaña con `show_tab(document, "<pesta�
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Opciones por pestañas | No existe: el original no tiene opciones | Pestañas Juego, Gráficos, Sonido e Interfaz; Q/E y L1/R1; ←/→ en los dos sentidos; descripción con etiqueta; «Restablecer valores» con pregunta | `in_game_options_tests.cpp` (pestañas, valores en los dos sentidos, clics, descripción, restablecer en los dos aspectos, que todo quepa en es y en); `navigation_tests.cpp` («Q and E, and the pad's shoulders…»); `glyph_art_tests.cpp` (flechas modernas); ruta `route-options-tabs.yaml` en los dos aspectos | Mejora |
+| Opciones por pestañas | No existe: el original no tiene opciones | Pestañas Juego, Gráficos, Sonido e Interfaz; Q/E y L1/R1; ←/→ en los dos sentidos; descripción con etiqueta; «Restablecer valores» con pregunta | `Options*Tests.cpp` (pestañas, valores en los dos sentidos, clics, descripción, restablecer en los dos aspectos, que todo quepa en es y en); `navigation_tests.cpp` («Q and E, and the pad's shoulders…»); `glyph_art_tests.cpp` (flechas modernas); ruta `route-options-tabs.yaml` en los dos aspectos | Mejora |
 
 ## Volumen
 
@@ -2101,7 +2101,7 @@ los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se q
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Volumen de música | No existe: la música suena siempre al máximo (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Fila «Volumen de música», 0–10 (10 por defecto = el original); bus `Music`, que también lleva el sonido de las películas (`MovieScreen`) | `volume_setting_tests.cpp` («the options page's volume rows change the audio at once and save the steps», «the saved volumes reach the audio at start…»); `in_game_options_tests.cpp` («the options page steps the music's and the effects' volumes from 0 to 10», pieles original y moderna); `user_settings_tests.cpp` | Mejora (opción) |
+| Volumen de música | No existe: la música suena siempre al máximo (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Fila «Volumen de música», 0–10 (10 por defecto = el original); bus `Music`, que también lleva el sonido de las películas (`MovieScreen`) | `volume_setting_tests.cpp` («the options page's volume rows change the audio at once and save the steps», «the saved volumes reach the audio at start…»); `OptionsToggleRowsTests.cpp` («the options page steps the music's and the effects' volumes from 0 to 10», pieles original y moderna); `user_settings_tests.cpp` | Mejora (opción) |
 | Volumen de efectos | No existe: igual que la música | Fila «Volumen de efectos», 0–10; bus `Effects`: los efectos del juego y los sonidos de los menús | Los mismos | Mejora (opción) |
 | Estéreo/mono | No hay opción: el juego no cambia nunca el modo de la biblioteca de sonido | Siempre estéreo; no se añade fila de mono | — | Hueco (sin valor claro) |
 | Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» («Reverb») para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `volume_setting_tests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `user_settings_tests.cpp` | Igual (opción para quitarla) |
@@ -2135,7 +2135,7 @@ y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`;
 | Sombra redonda de los personajes | `renderDropShadow`: cuadrado de 2 × radio de la especie en el suelo, SPOT256 (uv 0x40, 0x80, 63 × 63), resta con color 0x30, detrás de todo (OT 0xFFD); no en celdas con `getTileTrigger` -1 | Igual, con la opción en `round` o `sun`; se dibuja justo después del fondo y antes de los modelos (`MapRenderer::groundDrawer`) | `scene_light_tests.cpp` («the round shadow is the original's…»); `graphics_options_tests.cpp` | Portado |
 | Sombra del sol | No existe | Mancha alargada desde los pies en la dirección contraria al sol, con la hora del reloj | `scene_light_tests.cpp` («the sun's shadow turns through the day…», «the sun's shadow stretches from the feet…») | Mejora (opción) |
 | Luz por hora y luces del mapa | El original solo funde las paletas y sus tres luces de modelo con la hora (`map.c: updateTimeOfDay`) | Tinte suave sobre la escena y luces puntuales en píxeles del fondo, sin tocar la paleta ni el muestreo del mapa | `scene_light_tests.cpp` (tabla de luces, tintes, intensidades); `graphics_options_tests.cpp` («the game pack's light table…») | Mejora (opción) |
-| Colores vivos | No existe | Vibrance, contraste suave y brillo en la escena del campo, nunca en la UI | `in_game_options_tests.cpp` («…cycles the shadows and switches the light and the colours») | Mejora (opción) |
+| Colores vivos | No existe | Vibrance, contraste suave y brillo en la escena del campo, nunca en la UI | `OptionsToggleRowsTests.cpp` («…cycles the shadows and switches the light and the colours») | Mejora (opción) |
 
 ## Clima
 
@@ -2300,7 +2300,7 @@ el nivel 5 se llama «Ultra» también en el árbol (antes «Definitivo»).
 
 La lista de opciones ya no cabe entera a 1280x720 en ninguna piel: se desplaza (`#page-options`, `overflow-y: auto`),
 la navegación lleva la fila enfocada a la vista y la rueda del ratón la mueve. La comprobación de textos no cuenta las
-filas que la lista deja fuera de su caja (`text_fit.cpp`); se comprueban al llegar a ellas.
+filas que la lista deja fuera de su caja (`text_fit/TextOverflows.cpp`); se comprueban al llegar a ellas.
 
 `route-canonical-stages.yaml` (en/es, piel original y moderna) enciende la opción con el contenido oculto, captura el
 árbol de una página con la caja Mega, abre el detalle de `species_v` («Supremo») y el de `species_w`, la apaga y
@@ -2643,7 +2643,7 @@ herramientas de desarrollo (o `--online-sample`), la tecla del menú cambia a la
 `SampleRoomBackend`): siete salas de ejemplo de hasta cuatro jugadores y una sala propia a la que entran dos invitados
 de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca inicia una partida. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`packages/engine/ui/tests/online_screens_tests.cpp`.
+`packages/engine/ui/tests/Online*ScreensTests.cpp`.
 
 ### En la partida cooperativa
 

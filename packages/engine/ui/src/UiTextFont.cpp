@@ -26,6 +26,37 @@ bool isFontAtlasId(std::string_view text) {
   return id && assets::matchesIdPattern(assets::FontAtlasPattern, *id);
 }
 
+FallbackFace readFallbackFace(assets::YamlReader& reader, const core::YamlNode& item) {
+  reader.expectKeys(item, "a face", {"family"}, {"language", "scale"});
+  FallbackFace face;
+  face.family = reader.text(reader.field(item, "family"));
+  if (const core::YamlNode* language = item.find("language"); language != nullptr) {
+    face.language = reader.text(*language);
+  }
+  if (const core::YamlNode* scale = item.find("scale"); scale != nullptr) {
+    face.scale = reader.number(*scale);
+    if (reader.ok() && !(face.scale > 0.0F)) {
+      reader.fail(*scale, messages::FallbackScaleNotPositive);
+    }
+  }
+  return face;
+}
+
+FallbackChain readFallbackChain(assets::YamlReader& reader, const core::YamlNode& node) {
+  reader.expectKeys(node, "a chain", {"families", "faces"});
+  FallbackChain chain;
+  for (const core::YamlNode& family : reader.sequence(reader.field(node, "families"), "families")) {
+    chain.families.push_back(reader.text(family));
+  }
+  for (const core::YamlNode& item : reader.sequence(reader.field(node, "faces"), "faces")) {
+    chain.faces.push_back(readFallbackFace(reader, item));
+  }
+  if (reader.ok() && chain.faces.empty()) {
+    reader.fail(node, messages::FallbackChainWithoutFaces);
+  }
+  return chain;
+}
+
 } // namespace
 
 std::string_view textFontName(TextFont font) {
@@ -98,31 +129,7 @@ core::Result<std::vector<FallbackChain>> parseFontFallbacks(std::string_view yam
   std::vector<FallbackChain> chains;
   reader.expectKeys(*tree, "fallbacks", {"chains"});
   for (const core::YamlNode& node : reader.sequence(reader.field(*tree, "chains"), "chains")) {
-    reader.expectKeys(node, "a chain", {"families", "faces"});
-    FallbackChain chain;
-    for (const core::YamlNode& family :
-         reader.sequence(reader.field(node, "families"), "families")) {
-      chain.families.push_back(reader.text(family));
-    }
-    for (const core::YamlNode& item : reader.sequence(reader.field(node, "faces"), "faces")) {
-      reader.expectKeys(item, "a face", {"family"}, {"language", "scale"});
-      FallbackFace face;
-      face.family = reader.text(reader.field(item, "family"));
-      if (const core::YamlNode* language = item.find("language"); language != nullptr) {
-        face.language = reader.text(*language);
-      }
-      if (const core::YamlNode* scale = item.find("scale"); scale != nullptr) {
-        face.scale = reader.number(*scale);
-        if (reader.ok() && !(face.scale > 0.0F)) {
-          reader.fail(*scale, messages::FallbackScaleNotPositive);
-        }
-      }
-      chain.faces.push_back(std::move(face));
-    }
-    if (reader.ok() && chain.faces.empty()) {
-      reader.fail(node, messages::FallbackChainWithoutFaces);
-    }
-    chains.push_back(std::move(chain));
+    chains.push_back(readFallbackChain(reader, node));
   }
   return reader.finish(std::move(chains), messages::FontFallbacksContext);
 }

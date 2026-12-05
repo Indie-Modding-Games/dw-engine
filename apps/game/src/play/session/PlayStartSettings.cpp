@@ -186,9 +186,9 @@ void startWorld(PlayParts& parts) {
                                    parts.core.scene->field().rules().transition.frameSeconds);
   // The tuning panel tunes the game's ruleset, sets the speed of its clock, pauses it and jumps it.
   // It is attached last and detached first, so it never points at a game half built or half gone.
-  parts.core.context.debugUi->attachTuning(
+  parts.core.context.debugUi->tuning().attach(
       {.files = parts.core.context.files, .store = &session.rules(), .clock = &session.clock()});
-  parts.core.context.debugUi->addTuningTab(partnerTab(session));
+  parts.core.context.debugUi->tuning().addTab(partnerTab(session));
 }
 
 } // namespace dwe::app::playing

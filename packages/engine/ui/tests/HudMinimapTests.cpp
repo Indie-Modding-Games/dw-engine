@@ -34,23 +34,13 @@
 #include <variant>
 #include <vector>
 
+#include "ScreenChecks.hpp"
 #include "UiTestFixture.hpp"
 
 namespace dwe::ui::uitest {
 namespace {
 
-// A map of walkable cells, 100 units each.
-MinimapGrid walkableGrid(int columns, int rows) {
-  MinimapGrid grid{.columns = columns,
-                   .rows = rows,
-                   .cells = {},
-                   .cellSize = 100.0F,
-                   .originX = 0.0F,
-                   .originZ = 0.0F};
-  grid.cells.assign(static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows),
-                    MinimapCell::Walkable);
-  return grid;
-}
+using fixture::walkableGrid;
 
 // The HUD in a skin with a 4 by 2 walkable map shown on the minimap.
 std::unique_ptr<Ui> minimapHud(Content& content, std::string_view skin, std::string_view mapName) {

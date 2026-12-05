@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameCalendar.hpp>
 #include <Ruleset.hpp>
 
 #include <cstdint>
@@ -11,50 +12,20 @@ namespace dwe::ruleset {
 // The section of the game clock.
 inline constexpr std::string_view ClockSection = "clock";
 
-// The calendar is fixed; how long a minute lasts and how many days a year has are rules.
-inline constexpr std::int64_t MinutesPerHour = 60;
-inline constexpr std::int64_t HoursPerDay = 24;
-
-// A moment of the game's calendar.
-struct GameTime {
-  std::int32_t year = 0;
-  std::int32_t day = 0; // of the year, from 0
-  std::int32_t hour = 0;
-  std::int32_t minute = 0;
-
-  friend bool operator==(const GameTime&, const GameTime&) = default;
-};
-
-// The `clock` section. The original counts time in frames of its game loop: the care rules run
-// every so many frames, so the clock keeps that unit and the systems can count in it.
-struct ClockRules {
-  // Frames of the original's game loop per real second at normal speed.
-  double framesPerSecond = 20.0;
-  // Frames per game minute.
-  std::int64_t framesPerMinute = 20;
-  // Days per game year.
-  std::int32_t daysPerYear = 30;
-  // The year goes back to 0 when it reaches this.
-  std::int32_t yearLimit = 100;
-  // When a new game starts.
-  GameTime start{.year = 0, .day = 0, .hour = 8, .minute = 0};
-};
-
 // Reads the clock section; errors name the file, line and column.
 core::Result<ClockRules> readClockRules(const Section& section);
 
 // Reads the clock section of a ruleset, which must have one.
 core::Result<ClockRules> readClockRules(const Ruleset& ruleset);
 
-// What crossing a stretch of game time went through: how many frames, and how many minute, hour,
-// day and year boundaries. A system that does something every hour loops `hours` times, so a
-// fast-forward of days does the same as playing them.
-struct ClockAdvance {
-  std::int64_t frames = 0;
-  std::int64_t minutes = 0;
-  std::int64_t hours = 0;
-  std::int64_t days = 0;
-  std::int64_t years = 0;
+// How fast real time moves the clock: the speed multiplier, and the fraction of a frame that real
+// time has run past the last whole frame.
+struct ClockPace {
+  double speed = 1.0;
+  double pendingFrames = 0.0;
+
+  // The whole frames that real seconds make at this speed; the fraction left carries over.
+  std::int64_t takeFrames(double realSeconds, double framesPerSecond);
 };
 
 // The game clock: the game time of the original, driven by real time, with a speed multiplier that
@@ -64,7 +35,7 @@ class GameClock {
 public:
   explicit GameClock(const ClockRules& rules);
 
-  [[nodiscard]] const ClockRules& rules() const { return rules_; }
+  [[nodiscard]] const ClockRules& rules() const { return calendar_.rules(); }
 
   // New rules after a ruleset change; the time of day stays.
   void setRules(const ClockRules& rules);
@@ -80,7 +51,7 @@ public:
 
   // The fraction of a frame that real time has run past the last whole frame; advance carries it
   // over.
-  [[nodiscard]] double pendingFrames() const { return pendingFrames_; }
+  [[nodiscard]] double pendingFrames() const { return pace_.pendingFrames; }
 
   // Puts the clock back at a saved moment (elapsedFrames and pendingFrames), as loading a game
   // does. Negative values are taken as 0.
@@ -89,7 +60,7 @@ public:
   // The fast-forward multiplier: 1 is the original's speed (a game minute per real second), 0 stops
   // the clock, 60 runs a game hour per real second. Negative values are taken as 0.
   void setSpeed(double multiplier);
-  [[nodiscard]] double speed() const { return speed_; }
+  [[nodiscard]] double speed() const { return pace_.speed; }
 
   // Whether game time runs; the original stops it outside the field, in menus and while fishing
   // (clock.c: stopGameTime, startGameTime). Who stops it is the caller's business.
@@ -108,21 +79,11 @@ public:
   ClockAdvance jumpTo(std::int32_t hour, std::int32_t minute);
 
 private:
-  [[nodiscard]] std::int64_t framesPerHour() const {
-    return rules_.framesPerMinute * MinutesPerHour;
-  }
-  [[nodiscard]] std::int64_t framesPerDay() const { return framesPerHour() * HoursPerDay; }
-  [[nodiscard]] std::int64_t framesPerYear() const { return framesPerDay() * rules_.daysPerYear; }
-
-  // The frames from year 0, day 0 at midnight to that moment.
-  [[nodiscard]] std::int64_t framesAt(const GameTime& time) const;
-
   ClockAdvance moveTo(std::int64_t elapsed);
 
-  ClockRules rules_;
+  GameCalendar calendar_;
   std::int64_t elapsed_ = 0;
-  double pendingFrames_ = 0.0;
-  double speed_ = 1.0;
+  ClockPace pace_;
   bool running_ = true;
 };
 

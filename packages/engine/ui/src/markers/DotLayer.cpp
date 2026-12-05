@@ -7,7 +7,7 @@
 #include <format>
 #include <utility>
 
-#include "scripting.hpp"
+#include "scripting/ScriptedDocument.hpp"
 
 namespace dwe::ui {
 namespace {

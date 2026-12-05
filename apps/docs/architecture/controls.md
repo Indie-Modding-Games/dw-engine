@@ -69,7 +69,7 @@ one the prompts show.
 Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). The glyph the player sees (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) is decided by the family's row in the gamepad family table ([below](#input-packages)),
-which `packages/engine/ui/src/UiPrompts.cpp` reads.
+which the prompts read (`packages/engine/ui/src/prompts/PromptGlyphs.cpp`).
 
 ## Input packages
 

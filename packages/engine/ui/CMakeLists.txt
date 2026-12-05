@@ -11,7 +11,6 @@ dwe_add_module(ui
         src/addons/UiAddons.cpp
         src/BitmapFont.cpp
         src/code_trust.cpp
-        src/composed_glyphs.cpp
         src/document/CommandQueue.cpp
         src/document/DocumentLoader.cpp
         src/document/Documents.cpp
@@ -23,10 +22,21 @@ dwe_add_module(ui
         src/document/SkinSwitch.cpp
         src/document/TextKeys.cpp
         src/document/UiSettings.cpp
-        src/font_engine.cpp
+        src/fonts/BitmapFaces.cpp
+        src/fonts/FallbackChains.cpp
+        src/fonts/FontCoverage.cpp
+        src/fonts/FontEngine.cpp
+        src/fonts/OriginalLookFaces.cpp
         src/fonts/UiFonts.cpp
+        src/glyphs/ComposedGlyphs.cpp
+        src/glyphs/GlyphCell.cpp
+        src/glyphs/GlyphComposer.cpp
+        src/glyphs/GlyphShapes.cpp
+        src/glyphs/ModernGlyphs.cpp
         src/UiGlyphArt.cpp
         src/ImageReference.cpp
+        src/images/ImageFile.cpp
+        src/images/ImageReplacement.cpp
         src/input/MenuNavigation.cpp
         src/input/PointerInput.cpp
         src/markers/DotLayer.cpp
@@ -34,25 +44,60 @@ dwe_add_module(ui
         src/markers/MarkerState.cpp
         src/markers/MinimapDecorator.cpp
         src/UiMinimap.cpp
+        src/minimap/MinimapMarkerImages.cpp
         src/minimap_disc.cpp
         src/UiNavigation.cpp
         src/original_box.cpp
         src/UiPrompts.cpp
-        src/render_bridge.cpp
+        src/prompts/PromptGlyphs.cpp
+        src/prompts/PromptMarkup.cpp
+        src/rendering/DrawRecorder.cpp
+        src/rendering/ImageSmoother.cpp
+        src/rendering/RenderBridge.cpp
+        src/rendering/TextureStore.cpp
         src/rml_interfaces.cpp
-        src/scripting.cpp
+        src/scripting/AddonSandbox.cpp
+        src/scripting/DocumentApi.cpp
+        src/scripting/ElementApi.cpp
+        src/scripting/EventApi.cpp
+        src/scripting/HooksApi.cpp
+        src/scripting/LuaCallFrame.cpp
+        src/scripting/LuaChecks.cpp
+        src/scripting/LuaPush.cpp
+        src/scripting/MessageApi.cpp
+        src/scripting/ScriptInstancers.cpp
+        src/scripting/ScriptRunner.cpp
+        src/scripting/ScriptedDocument.cpp
+        src/scripting/Scripting.cpp
+        src/scripting/SettingsApi.cpp
+        src/scripting/TextApi.cpp
+        src/scripting/UiApiScripts.cpp
+        src/scripting/UiLuaApi.cpp
         src/UiSkin.cpp
         src/SkinCatalog.cpp
         src/skin_styler.cpp
         src/UiSpriteSheetRcss.cpp
-        src/text_fit.cpp
+        src/text_fit/DrawnRects.cpp
+        src/text_fit/ElementGeometry.cpp
+        src/text_fit/TextOverflows.cpp
         src/UiTextFont.cpp
         src/UiAddon.cpp
         src/split_layout/split_layout.cpp
         src/touch_scroll/rml_touch_scroll.cpp
         src/Ui.cpp
+        src/UiAddonHost.cpp
+        src/UiFrame.cpp
+        src/UiHudFeed.cpp
+        src/UiLook.cpp
+        src/UiScreens.cpp
+        src/UiValue.cpp
         src/UiCore.cpp
         src/UiContractEntry.cpp
+        src/contract/ContractJson.cpp
+        src/contract/ContractLuaStubs.cpp
+        src/contract/ContractMarkdown.cpp
+        src/contract/ContractText.cpp
+        src/contract/NativeUiContract.cpp
         src/UiRenderer.cpp
         src/whole_words.cpp
         src/UiWorldMap.cpp

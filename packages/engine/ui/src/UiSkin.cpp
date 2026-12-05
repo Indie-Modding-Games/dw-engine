@@ -268,6 +268,58 @@ void readScreens(assets::YamlReader& reader, const core::YamlNode& node, Skin& s
   }
 }
 
+void readSpriteSheets(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
+  for (const core::YamlNode& sheet : reader.sequence(node, messages::SpriteSheetsWhat)) {
+    if (auto read = readSpriteSheet(reader, sheet)) {
+      skin.spriteSheets.push_back(std::move(*read));
+    }
+  }
+}
+
+void readCursorHotspot(assets::YamlReader& reader, const core::YamlNode& node, Skin& skin) {
+  const auto values = reader.sequence(node, messages::HotspotWhat, SizeValues);
+  if (values.size() == SizeValues) {
+    skin.cursorHotspotX = reader.integer<std::uint32_t>(values[0]);
+    skin.cursorHotspotY = reader.integer<std::uint32_t>(values[1]);
+  }
+}
+
+// Relative ids: `theme`, `screens.<pantalla>.styles` and `screens.<pantalla>.document` may be
+// written without the skin's own folder prefix. They resolve to `ui/skins/<id>/…`. Ids that
+// already start with `ui/skins/` are left as they are (the pre-relative form still parses).
+// Sprite-sheet images and the `cursor` image name base assets too: cursor is the one exception,
+// since a skin's own cursor lives next to it.
+void resolveRelativeIds(Skin& skin) {
+  if (skin.id.empty()) {
+    return;
+  }
+  const std::string prefix = std::string{SkinsFolder} + skin.id + "/";
+  const auto absolutize = [&](assets::AssetId& id) {
+    const std::string_view text = id.str();
+    if (text.starts_with(SkinsFolder)) {
+      return;
+    }
+    if (auto joined = assets::AssetId::parse(prefix + std::string{text})) {
+      id = std::move(*joined);
+    }
+  };
+  for (assets::AssetId& id : skin.theme) {
+    absolutize(id);
+  }
+  for (auto& [screenName, screen] : skin.screens) {
+    static_cast<void>(screenName);
+    for (assets::AssetId& id : screen.styles) {
+      absolutize(id);
+    }
+    if (screen.document) {
+      absolutize(*screen.document);
+    }
+  }
+  if (skin.cursor) {
+    absolutize(*skin.cursor);
+  }
+}
+
 } // namespace
 
 core::Result<Skin> parseSkin(std::string_view yaml) {
@@ -295,11 +347,7 @@ core::Result<Skin> parseSkin(std::string_view yaml) {
     readScreens(reader, *screens, skin);
   }
   if (const core::YamlNode* sheets = tree->find("sprite_sheets")) {
-    for (const core::YamlNode& sheet : reader.sequence(*sheets, messages::SpriteSheetsWhat)) {
-      if (auto read = readSpriteSheet(reader, sheet)) {
-        skin.spriteSheets.push_back(std::move(*read));
-      }
-    }
+    readSpriteSheets(reader, *sheets, skin);
   }
   if (const core::YamlNode* classes = tree->find("document_classes")) {
     readDocumentClasses(reader, *classes, skin);
@@ -311,44 +359,9 @@ core::Result<Skin> parseSkin(std::string_view yaml) {
     skin.cursor = assetId(reader, *cursor);
   }
   if (const core::YamlNode* hotspot = tree->find("cursor_hotspot")) {
-    const auto values = reader.sequence(*hotspot, messages::HotspotWhat, SizeValues);
-    if (values.size() == SizeValues) {
-      skin.cursorHotspotX = reader.integer<std::uint32_t>(values[0]);
-      skin.cursorHotspotY = reader.integer<std::uint32_t>(values[1]);
-    }
+    readCursorHotspot(reader, *hotspot, skin);
   }
-  // Relative ids: `theme`, `screens.<pantalla>.styles` and `screens.<pantalla>.document` may be
-  // written without the skin's own folder prefix. They resolve to `ui/skins/<id>/…`. Ids that
-  // already start with `ui/skins/` are left as they are (the pre-relative form still parses).
-  // Sprite-sheet images and the `cursor` image name base assets too: cursor is the one exception,
-  // since a skin's own cursor lives next to it.
-  if (!skin.id.empty()) {
-    const std::string prefix = std::string{SkinsFolder} + skin.id + "/";
-    const auto absolutize = [&](assets::AssetId& id) {
-      const std::string_view text = id.str();
-      if (text.starts_with(SkinsFolder)) {
-        return;
-      }
-      if (auto joined = assets::AssetId::parse(prefix + std::string{text})) {
-        id = std::move(*joined);
-      }
-    };
-    for (assets::AssetId& id : skin.theme) {
-      absolutize(id);
-    }
-    for (auto& [screen_name, screen] : skin.screens) {
-      static_cast<void>(screen_name);
-      for (assets::AssetId& id : screen.styles) {
-        absolutize(id);
-      }
-      if (screen.document) {
-        absolutize(*screen.document);
-      }
-    }
-    if (skin.cursor) {
-      absolutize(*skin.cursor);
-    }
-  }
+  resolveRelativeIds(skin);
   return reader.finish(std::move(skin), messages::SkinContext);
 }
 

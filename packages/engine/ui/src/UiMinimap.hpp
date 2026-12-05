@@ -13,6 +13,14 @@ struct MapDocument;
 
 namespace dwe::ui {
 
+// A marker on the minimap, in world space: a position on the ground and the direction it faces.
+struct MinimapMarker {
+  float x = 0.0F;
+  float z = 0.0F;
+  float facingX = 0.0F;
+  float facingZ = -1.0F;
+};
+
 // What a cell of the minimap shows.
 enum class MinimapCell : std::uint8_t {
   Blocked,  // walls and everything outside the walkable area: left transparent

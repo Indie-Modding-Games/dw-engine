@@ -47,7 +47,7 @@ packages/testing/mods/example_mod` says whether the pack is still valid.
 A synthetic UI skin in a mod of the `mods` layer that depends on the `game` pack: `skin.yaml` extends the
 `modern` skin and its `theme.rcss` changes the colors on every screen, with the skin's name in both
 languages (`localization/<language>/test_contrast.yaml`). It proves that a mod adds a skin without touching the engine. It is used by
-`packages/engine/ui/tests/skin_switch_tests.cpp`, the tests of the skin settings in `apps/game` and the route
+`packages/engine/ui/tests/Skin*Tests.cpp`, the tests of the skin settings in `apps/game` and the route
 `packages/testing/autotest/route-skins.yaml`.
 
 ## `game_mode/practice_mode`

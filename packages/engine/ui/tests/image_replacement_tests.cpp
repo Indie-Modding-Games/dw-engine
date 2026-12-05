@@ -16,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-#include "render_bridge.hpp"
+#include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
 namespace dwe::ui {

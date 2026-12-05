@@ -26,10 +26,8 @@ using script::testing::UnreachableInstructions;
 namespace {
 
 // Publishes test.log(text), which keeps what handlers log in order.
-std::vector<std::string>& publishLog(script::ScriptVm& vm) {
-  static std::vector<std::string> logged;
-  logged.clear();
-  REQUIRE(vm.api().publish("test", "log", [](const ApiCall& call) -> core::Result<ApiValue> {
+void publishLog(script::ScriptVm& vm, std::vector<std::string>& logged) {
+  REQUIRE(vm.api().publish("test", "log", [&logged](const ApiCall& call) -> core::Result<ApiValue> {
     auto text = call.text(0);
     if (!text) {
       return std::unexpected{text.error()};
@@ -37,7 +35,6 @@ std::vector<std::string>& publishLog(script::ScriptVm& vm) {
     logged.emplace_back(*text);
     return ApiValue{};
   }));
-  return logged;
 }
 
 } // namespace
@@ -56,8 +53,9 @@ TEST_CASE("events have a namespace and a name") {
 
 TEST_CASE(
     "handlers run in the order of the packs, then in the order each registered them, with the arguments") {
+  std::vector<std::string> logged;
   auto vm = makeVm();
-  auto& logged = publishLog(*vm);
+  publishLog(*vm, logged);
   REQUIRE(vm->hooks().declare("field.map_entered"));
   auto first = environmentOf(*vm, "first");
   auto second = environmentOf(*vm, "second");
@@ -76,8 +74,9 @@ TEST_CASE(
 }
 
 TEST_CASE("a hook with a table gives each handler a fresh table with the fields and the version") {
+  std::vector<std::string> logged;
   auto vm = makeVm();
-  auto& logged = publishLog(*vm);
+  publishLog(*vm, logged);
   REQUIRE(vm->hooks().declare("battle.ended"));
   auto first = environmentOf(*vm, "first");
   auto second = environmentOf(*vm, "second");
@@ -108,8 +107,9 @@ TEST_CASE("a pack's hook handlers share a budget per fired event and one per fra
                                         .hookInstructionsPerFrame = 250'000,
                                         .hookTimePerFrame = TestDeadline};
   const LogCapture log;
+  std::vector<std::string> logged;
   auto vm = makeVm(Limits);
-  auto& logged = publishLog(*vm);
+  publishLog(*vm, logged);
   REQUIRE(vm->hooks().declare("test.tick"));
   auto hot = environmentOf(*vm, "hot_mod");
   auto calm = environmentOf(*vm, "calm_mod");
@@ -128,7 +128,7 @@ TEST_CASE("a pack's hook handlers share a budget per fired event and one per fra
   CHECK(spent->handlersRun == 1);
   CHECK(spent->handlersSkipped == 2);
   CHECK(logged == std::vector<std::string>(4, "calm"));
-  CHECK(LogCapture::count("mod hot_mod: its hook handlers spent their budget") == 1);
+  CHECK(log.count("mod hot_mod: its hook handlers spent their budget") == 1);
   vm->hooks().beginFrame();
   const auto next = vm->hooks().fire("test.tick");
   REQUIRE(next.has_value());
@@ -184,11 +184,11 @@ TEST_CASE(
   for (int fire = 0; fire < Fires; ++fire) {
     REQUIRE(vm->hooks().fire("test.tick"));
   }
-  const std::size_t kept = LogCapture::count("mod flood_mod: xxx");
+  const std::size_t kept = log.count("mod flood_mod: xxx");
   CHECK(kept > 0);
   CHECK(kept <= MaxLinesKept);
   CHECK(log.contains("mod flood_mod: writes more than"));
-  CHECK(LogCapture::count("mod broken_mod: a handler of test.tick failed: always") == 1);
+  CHECK(log.count("mod broken_mod: a handler of test.tick failed: always") == 1);
   CHECK(log.contains("mod broken_mod: the last error repeated 8 times"));
   CHECK(log.contains("mod broken_mod: a handler of test.tick failed: other"));
 }
@@ -196,8 +196,9 @@ TEST_CASE(
 TEST_CASE("a pack pays nothing for the events it does not handle") {
   // Paying even a check interval per fire, 3000 fires would spend the pack's frame budget.
   constexpr int Fires = 3000;
+  std::vector<std::string> logged;
   auto vm = makeVm();
-  auto& logged = publishLog(*vm);
+  publishLog(*vm, logged);
   REQUIRE(vm->hooks().declare("test.unhandled"));
   REQUIRE(vm->hooks().declare("test.handled"));
   auto mod = environmentOf(*vm, "my_mod");
@@ -230,8 +231,9 @@ TEST_CASE("the repeats of an error still counted when the VM closes reach the lo
 
 TEST_CASE("an error in a handler is logged with its pack and the other handlers still run") {
   const LogCapture log;
+  std::vector<std::string> logged;
   auto vm = makeVm(SmallLimits);
-  auto& logged = publishLog(*vm);
+  publishLog(*vm, logged);
   REQUIRE(vm->hooks().declare("story.day_passed"));
   auto broken = environmentOf(*vm, "broken_mod");
   auto endless = environmentOf(*vm, "endless_mod");
@@ -280,15 +282,17 @@ TEST_CASE("a hook fired from inside a script's call shares that call's budget") 
 
 TEST_CASE("reloading a pack replaces its handlers, and a broken edit keeps the previous ones") {
   const LogCapture log;
+  std::vector<std::string> logged;
   auto vm = makeVm();
-  auto& logged = publishLog(*vm);
+  publishLog(*vm, logged);
   REQUIRE(vm->hooks().declare("story.day_passed"));
   script::testing::MemoryPacks packs;
   packs.addPack("my_mod");
   packs.addFile("my_mod", "scripts/main.lua",
                 "hooks.on('story.day_passed', function() test.log('v1') end)");
   const auto& files = packs.mount();
-  REQUIRE(vm->runModScript(files, script::testing::assetId("scripts/main")));
+  REQUIRE(
+      script::ModEnvironment::runPackScript(*vm, files, script::testing::assetId("scripts/main")));
   REQUIRE(vm->hooks().fire("story.day_passed"));
   CHECK(logged == std::vector<std::string>{"v1"});
 

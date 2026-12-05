@@ -93,7 +93,7 @@ máquina de guardar también sobre su pregunta). Y algunas solo las usa por ahor
   van sobre la caja del nombre, lejos de Jijimon), y las etiquetas de nombre del cooperativo de jugadores que están
   juntos se apilan: la del jugador más cercano se queda en su sitio y cada otra sube sobre las que taparía, a 4dp.
   `dwe_ui_tests` carga cada pantalla en cada aspecto e idioma y falla
-  con un texto fuera de su caja (`label_fit_tests.cpp`), y comprueba las pantallas más cargadas con sus textos más
+  con un texto fuera de su caja (`*LabelFitTests.cpp`), y comprueba las pantallas más cargadas con sus textos más
   largos: las filas de la tienda, el minimapa, la caja del nombre, las etiquetas de nombre del cooperativo, el aviso y
   los valores de la sala online, el pie de las opciones, las teclas en el
   centro de la barra enmarcada de la búsqueda.

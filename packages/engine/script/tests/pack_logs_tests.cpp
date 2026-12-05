@@ -34,7 +34,7 @@ TEST_CASE("the repeats of an error reach the log a while after the errors stop")
   for (int error = 0; error < Errors; ++error) {
     logs.error("my_mod", Error);
   }
-  CHECK(LogCapture::count(Error) == 1);
+  CHECK(log.count(Error) == 1);
   clock.now += script::detail::RepeatReportInterval / 2;
   logs.tick();
   CHECK_FALSE(log.contains("repeated"));
@@ -42,7 +42,7 @@ TEST_CASE("the repeats of an error reach the log a while after the errors stop")
   logs.tick();
   CHECK(log.contains("mod my_mod: the last error repeated 4 times"));
   logs.flush();
-  CHECK(LogCapture::count("repeated") == 1);
+  CHECK(log.count("repeated") == 1);
 }
 
 TEST_CASE("the last repeat count is written when the VM closes, however full the pack's bucket") {

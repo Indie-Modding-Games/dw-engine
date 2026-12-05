@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <DebugTuning.hpp>
+#include <DebugTuningDock.hpp>
 #include <InputState.hpp>
 #include <OverlayShapes.hpp>
 #include <PlatformWindow.hpp>
@@ -61,18 +61,11 @@ public:
   // otherwise the packs right under it.
   void mountContent(const std::filesystem::path& folder);
 
-  // Gives the tuning panel (R3.4) the game's packs, ruleset store and clock. The panel opens from
-  // the Frame window or with the console command /tuning.
-  void attachTuning(const TuningTarget& target);
+  // The tuning panel (R3.4): the game attaches its packs, ruleset store and clock, and its
+  // systems add their tabs.
+  [[nodiscard]] TuningDock& tuning();
 
-  // Adds a system's tab to the tuning panel, after attachTuning.
-  void addTuningTab(TuningTab tab);
-
-  // Removes the tuning panel before what it tunes goes; the panel stays open for the next
-  // attachTuning.
-  void detachTuning();
-
-  // Shows the overlay with the tuning panel open, now or once attachTuning gives it one.
+  // Shows the overlay with the tuning panel open, now or once the game attaches one.
   void openTuning();
 
   // The shapes drawn over the game from the next frame on, until replaced; empty ones draw

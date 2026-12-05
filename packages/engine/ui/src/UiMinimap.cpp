@@ -3,26 +3,18 @@
 #include <UiMinimap.hpp>
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
+#include <optional>
 #include <span>
+#include <utility>
+
+#include "minimap/MinimapPixels.hpp"
 
 namespace dwe::ui {
 namespace {
-
-void putPixel(assets::Image& image, std::uint32_t x, std::uint32_t y, std::uint32_t rgba) {
-  constexpr std::uint32_t BytesPerPixel = 4;
-  const std::size_t offset = ((static_cast<std::size_t>(y) * image.width) + x) * BytesPerPixel;
-  constexpr std::uint32_t ByteMask = 0xFF;
-  constexpr std::array<int, 4> Shifts{24, 16, 8, 0};
-  for (std::size_t channel = 0; channel < BytesPerPixel; ++channel) {
-    image.pixels[offset + channel] =
-        static_cast<std::byte>((rgba >> Shifts.at(channel)) & ByteMask);
-  }
-}
 
 // Collision triggers 110 to 119 take the player through warps 0 to 9 (tamer.c:
 // checkMapInteraction). The minimap shows the original's exits, whatever field/triggers says.
@@ -50,6 +42,71 @@ MinimapCell minimapCellOf(const assets::MapDocument& map, assets::CollisionCell 
   const assets::MapWarp* warp = map.warp(exit);
   return warp != nullptr && warp->targetMapId.has_value() ? MinimapCell::Exit
                                                           : MinimapCell::Walkable;
+}
+
+// The cell of the grid at (column, row); blocked outside the grid.
+MinimapCell cellAt(const MinimapGrid& grid, int column, int row) {
+  if (column < 0 || row < 0 || column >= grid.columns || row >= grid.rows) {
+    return MinimapCell::Blocked;
+  }
+  return grid.cells[(static_cast<std::size_t>(row) * static_cast<std::size_t>(grid.columns)) +
+                    static_cast<std::size_t>(column)];
+}
+
+// The smallest block of cells that holds every cell that is not blocked.
+struct CellBounds {
+  int minColumn = 0;
+  int minRow = 0;
+  int maxColumn = -1;
+  int maxRow = -1;
+};
+
+std::optional<CellBounds> openCells(const MinimapGrid& grid) {
+  CellBounds bounds{.minColumn = grid.columns, .minRow = grid.rows};
+  for (int row = 0; row < grid.rows; ++row) {
+    for (int column = 0; column < grid.columns; ++column) {
+      if (cellAt(grid, column, row) != MinimapCell::Blocked) {
+        bounds.minColumn = std::min(bounds.minColumn, column);
+        bounds.maxColumn = std::max(bounds.maxColumn, column);
+        bounds.minRow = std::min(bounds.minRow, row);
+        bounds.maxRow = std::max(bounds.maxRow, row);
+      }
+    }
+  }
+  return bounds.maxColumn < 0 ? std::nullopt : std::optional{bounds};
+}
+
+// A cell of the image, from the top-left one.
+struct ImageCell {
+  int column = 0;
+  int row = 0;
+};
+
+// Draws a cell of the minimap's image: a walkable cell or an exit fills its square, and the edge
+// is drawn inside a walkable cell, on each side that touches a blocked one.
+void drawCell(assets::Image& image, const MinimapGrid& grid, const MinimapStyle& style,
+              const MinimapLayout& layout, ImageCell at) {
+  const int gridColumn = layout.firstColumn + at.column;
+  const int gridRow = layout.firstRow + at.row;
+  const MinimapCell cell = cellAt(grid, gridColumn, gridRow);
+  if (cell == MinimapCell::Blocked) {
+    return;
+  }
+  const std::uint32_t fill = cell == MinimapCell::Exit ? style.exit : style.walkable;
+  const bool wallLeft = cellAt(grid, gridColumn - 1, gridRow) == MinimapCell::Blocked;
+  const bool wallRight = cellAt(grid, gridColumn + 1, gridRow) == MinimapCell::Blocked;
+  const bool wallUp = cellAt(grid, gridColumn, gridRow - 1) == MinimapCell::Blocked;
+  const bool wallDown = cellAt(grid, gridColumn, gridRow + 1) == MinimapCell::Blocked;
+  const int pixels = layout.pixelsPerCell;
+  for (int y = 0; y < pixels; ++y) {
+    for (int x = 0; x < pixels; ++x) {
+      const bool onEdge = (wallLeft && x == 0) || (wallRight && x == pixels - 1) ||
+                          (wallUp && y == 0) || (wallDown && y == pixels - 1);
+      putPixel(image, static_cast<std::uint32_t>((at.column * pixels) + x),
+               static_cast<std::uint32_t>((at.row * pixels) + y),
+               onEdge && cell != MinimapCell::Exit ? style.edge : fill);
+    }
+  }
 }
 
 } // namespace
@@ -81,38 +138,16 @@ std::optional<MinimapImage> buildMinimap(const MinimapGrid& grid, const MinimapS
           static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows)) {
     return std::nullopt;
   }
-  auto cellAt = [&](int column, int row) {
-    if (column < 0 || row < 0 || column >= grid.columns || row >= grid.rows) {
-      return MinimapCell::Blocked;
-    }
-    return grid.cells[(static_cast<std::size_t>(row) * static_cast<std::size_t>(grid.columns)) +
-                      static_cast<std::size_t>(column)];
-  };
-
-  int minColumn = grid.columns;
-  int minRow = grid.rows;
-  int maxColumn = -1;
-  int maxRow = -1;
-  for (int row = 0; row < grid.rows; ++row) {
-    for (int column = 0; column < grid.columns; ++column) {
-      if (cellAt(column, row) != MinimapCell::Blocked) {
-        minColumn = std::min(minColumn, column);
-        maxColumn = std::max(maxColumn, column);
-        minRow = std::min(minRow, row);
-        maxRow = std::max(maxRow, row);
-      }
-    }
-  }
-  if (maxColumn < 0) {
+  const std::optional<CellBounds> open = openCells(grid);
+  if (!open) {
     return std::nullopt;
   }
-
   const int pixels = std::max(style.pixelsPerCell, 1);
   MinimapLayout layout{
-      .firstColumn = minColumn - style.margin,
-      .firstRow = minRow - style.margin,
-      .columns = maxColumn - minColumn + 1 + (2 * style.margin),
-      .rows = maxRow - minRow + 1 + (2 * style.margin),
+      .firstColumn = open->minColumn - style.margin,
+      .firstRow = open->minRow - style.margin,
+      .columns = open->maxColumn - open->minColumn + 1 + (2 * style.margin),
+      .rows = open->maxRow - open->minRow + 1 + (2 * style.margin),
       .pixelsPerCell = pixels,
       .cellSize = grid.cellSize,
       .originX = grid.originX,
@@ -124,180 +159,12 @@ std::optional<MinimapImage> buildMinimap(const MinimapGrid& grid, const MinimapS
       .pixels = {},
   };
   image.pixels.resize(static_cast<std::size_t>(image.width) * image.height * 4);
-
   for (int row = 0; row < layout.rows; ++row) {
     for (int column = 0; column < layout.columns; ++column) {
-      const int gridColumn = layout.firstColumn + column;
-      const int gridRow = layout.firstRow + row;
-      const MinimapCell cell = cellAt(gridColumn, gridRow);
-      if (cell == MinimapCell::Blocked) {
-        continue;
-      }
-      const std::uint32_t fill = cell == MinimapCell::Exit ? style.exit : style.walkable;
-      // The edge is drawn inside the walkable cell, on each side that touches a blocked one.
-      const bool wallLeft = cellAt(gridColumn - 1, gridRow) == MinimapCell::Blocked;
-      const bool wallRight = cellAt(gridColumn + 1, gridRow) == MinimapCell::Blocked;
-      const bool wallUp = cellAt(gridColumn, gridRow - 1) == MinimapCell::Blocked;
-      const bool wallDown = cellAt(gridColumn, gridRow + 1) == MinimapCell::Blocked;
-      for (int y = 0; y < pixels; ++y) {
-        for (int x = 0; x < pixels; ++x) {
-          const bool onEdge = (wallLeft && x == 0) || (wallRight && x == pixels - 1) ||
-                              (wallUp && y == 0) || (wallDown && y == pixels - 1);
-          putPixel(image, static_cast<std::uint32_t>((column * pixels) + x),
-                   static_cast<std::uint32_t>((row * pixels) + y),
-                   onEdge && cell != MinimapCell::Exit ? style.edge : fill);
-        }
-      }
+      drawCell(image, grid, style, layout, {.column = column, .row = row});
     }
   }
   return MinimapImage{.image = std::move(image), .layout = layout};
-}
-
-assets::Image buildMinimapMarker(std::uint32_t size) {
-  struct Point {
-    float x;
-    float y;
-  };
-  // The arrow, with y down, in a unit square.
-  constexpr std::array<Point, 4> Arrow{
-      Point{.x = 0.50F, .y = 0.04F},
-      Point{.x = 0.90F, .y = 0.94F},
-      Point{.x = 0.50F, .y = 0.72F},
-      Point{.x = 0.10F, .y = 0.94F},
-  };
-  constexpr float Outline = 0.09F;
-  constexpr int Samples = 4;
-  constexpr std::uint32_t Fill = 0xFFFFFF;
-  constexpr std::uint32_t Edge = 0x101418;
-
-  auto inside = [&](Point p) {
-    bool odd = false;
-    for (std::size_t i = 0, j = Arrow.size() - 1; i < Arrow.size(); j = i++) {
-      const Point a = Arrow.at(i);
-      const Point b = Arrow.at(j);
-      if ((a.y > p.y) != (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y) / (b.y - a.y)) + a.x) {
-        odd = !odd;
-      }
-    }
-    return odd;
-  };
-  auto distanceToEdge = [&](Point p) {
-    float best = 1.0F;
-    for (std::size_t i = 0, j = Arrow.size() - 1; i < Arrow.size(); j = i++) {
-      const Point a = Arrow.at(i);
-      const Point b = Arrow.at(j);
-      const float dx = b.x - a.x;
-      const float dy = b.y - a.y;
-      const float t = std::clamp(
-          (((p.x - a.x) * dx) + ((p.y - a.y) * dy)) / ((dx * dx) + (dy * dy)), 0.0F, 1.0F);
-      best = std::min(best, std::hypot(p.x - (a.x + (t * dx)), p.y - (a.y + (t * dy))));
-    }
-    return best;
-  };
-
-  assets::Image image{.width = size, .height = size, .pixels = {}};
-  image.pixels.resize(static_cast<std::size_t>(size) * size * 4);
-  for (std::uint32_t y = 0; y < size; ++y) {
-    for (std::uint32_t x = 0; x < size; ++x) {
-      int covered = 0;
-      int filled = 0;
-      for (int sy = 0; sy < Samples; ++sy) {
-        for (int sx = 0; sx < Samples; ++sx) {
-          const Point p{
-              .x = (static_cast<float>(x) + ((static_cast<float>(sx) + 0.5F) / Samples)) /
-                   static_cast<float>(size),
-              .y = (static_cast<float>(y) + ((static_cast<float>(sy) + 0.5F) / Samples)) /
-                   static_cast<float>(size),
-          };
-          if (inside(p)) {
-            ++covered;
-            if (distanceToEdge(p) > Outline) {
-              ++filled;
-            }
-          }
-        }
-      }
-      if (covered == 0) {
-        continue;
-      }
-      // The colour is the mix of fill and edge samples; alpha is the coverage.
-      auto mix = [&](int shift) {
-        const auto fill = static_cast<float>((Fill >> shift) & 0xFFU);
-        const auto edge = static_cast<float>((Edge >> shift) & 0xFFU);
-        const float share = static_cast<float>(filled) / static_cast<float>(covered);
-        return static_cast<std::uint32_t>(std::lround((fill * share) + (edge * (1.0F - share))));
-      };
-      const auto alpha = static_cast<std::uint32_t>((covered * 255) / (Samples * Samples));
-      putPixel(image, x, y, (mix(16) << 24U) | (mix(8) << 16U) | (mix(0) << 8U) | alpha);
-    }
-  }
-  return image;
-}
-
-namespace {
-
-// A shape filling the square, with a dark ring round its white inside: the pixels whose `reach`
-// (0 at the centre, measured from it in parts of the side) is at most `radius` are covered, and the
-// outer `outline` of them is the ring.
-template <typename Reach>
-assets::Image buildMinimapShape(std::uint32_t size, float radius, float outline, Reach reach) {
-  constexpr int Samples = 4;
-  constexpr std::uint32_t Edge = 0x101418;
-  assets::Image image{.width = size, .height = size, .pixels = {}};
-  image.pixels.resize(static_cast<std::size_t>(size) * size * 4);
-  for (std::uint32_t y = 0; y < size; ++y) {
-    for (std::uint32_t x = 0; x < size; ++x) {
-      int covered = 0;
-      int filled = 0;
-      for (int sy = 0; sy < Samples; ++sy) {
-        for (int sx = 0; sx < Samples; ++sx) {
-          const float px = ((static_cast<float>(x) + ((static_cast<float>(sx) + 0.5F) / Samples)) /
-                            static_cast<float>(size)) -
-                           0.5F;
-          const float py = ((static_cast<float>(y) + ((static_cast<float>(sy) + 0.5F) / Samples)) /
-                            static_cast<float>(size)) -
-                           0.5F;
-          const float distance = reach(px, py);
-          if (distance <= radius) {
-            ++covered;
-            if (distance <= radius - outline) {
-              ++filled;
-            }
-          }
-        }
-      }
-      if (covered == 0) {
-        continue;
-      }
-      // The colour is the mix of white and edge samples; alpha is the coverage.
-      const float share = static_cast<float>(filled) / static_cast<float>(covered);
-      auto mix = [&](int shift) {
-        const auto edge = static_cast<float>((Edge >> shift) & 0xFFU);
-        return static_cast<std::uint32_t>(std::lround((255.0F * share) + (edge * (1.0F - share))));
-      };
-      const auto alpha = static_cast<std::uint32_t>((covered * 255) / (Samples * Samples));
-      putPixel(image, x, y, (mix(16) << 24U) | (mix(8) << 16U) | (mix(0) << 8U) | alpha);
-    }
-  }
-  return image;
-}
-
-} // namespace
-
-assets::Image buildMinimapDot(std::uint32_t size) {
-  // A disc filling the square.
-  constexpr float Radius = 0.46F;
-  constexpr float Outline = 0.16F;
-  return buildMinimapShape(size, Radius, Outline,
-                           [](float px, float py) { return std::hypot(px, py); });
-}
-
-assets::Image buildMinimapDiamond(std::uint32_t size) {
-  // A square on its corner filling the square: its corners touch the middle of each side.
-  constexpr float Radius = 0.48F;
-  constexpr float Outline = 0.2F;
-  return buildMinimapShape(size, Radius, Outline,
-                           [](float px, float py) { return std::abs(px) + std::abs(py); });
 }
 
 MinimapPoint locateOnMinimap(const MinimapLayout& layout, float worldX, float worldZ) {

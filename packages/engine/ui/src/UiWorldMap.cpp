@@ -141,6 +141,29 @@ std::size_t nearestArea(const WorldMapPicture& picture, float x, float y, std::u
   return best;
 }
 
+// A dab of road ink centred on (cx, cy): the pixels on land within `width` of it.
+void dabRoad(assets::Image& image, const std::vector<std::int32_t>& regions, float cx, float cy,
+             float width, Rgb colour) {
+  const auto half = static_cast<std::int32_t>(std::ceil(width));
+  for (std::int32_t dy = -half; dy <= half; ++dy) {
+    for (std::int32_t dx = -half; dx <= half; ++dx) {
+      const auto px = static_cast<std::int32_t>(cx) + dx;
+      const auto py = static_cast<std::int32_t>(cy) + dy;
+      if (px < 0 || py < 0 || std::cmp_greater_equal(px, image.width) ||
+          std::cmp_greater_equal(py, image.height) ||
+          std::hypot(static_cast<float>(px) + 0.5F - cx, static_cast<float>(py) + 0.5F - cy) >
+              width) {
+        continue;
+      }
+      const std::size_t index =
+          (static_cast<std::size_t>(py) * image.width) + static_cast<std::size_t>(px);
+      if (regions[index] >= 0) {
+        put(image, index, mix(get(image, index), colour, 0.7F));
+      }
+    }
+  }
+}
+
 void drawRoad(assets::Image& image, const std::vector<std::int32_t>& regions, float x0, float y0,
               float x1, float y1, float width, Rgb colour) {
   const float length = std::hypot(x1 - x0, y1 - y0);
@@ -151,33 +174,172 @@ void drawRoad(assets::Image& image, const std::vector<std::int32_t>& regions, fl
   constexpr float Dash = 10.0F;
   constexpr float Period = 17.0F;
   const auto steps = static_cast<std::int32_t>(length * 2.0F);
-  const auto half = static_cast<std::int32_t>(std::ceil(width));
   for (std::int32_t step = 0; step <= steps; ++step) {
     const float along = static_cast<float>(step) * 0.5F;
-    if (std::fmod(along, Period) >= Dash) {
-      continue;
+    if (std::fmod(along, Period) < Dash) {
+      const float t = along / length;
+      dabRoad(image, regions, x0 + ((x1 - x0) * t), y0 + ((y1 - y0) * t), width, colour);
     }
-    const float t = along / length;
-    const float cx = x0 + ((x1 - x0) * t);
-    const float cy = y0 + ((y1 - y0) * t);
-    for (std::int32_t dy = -half; dy <= half; ++dy) {
-      for (std::int32_t dx = -half; dx <= half; ++dx) {
-        const auto px = static_cast<std::int32_t>(cx) + dx;
-        const auto py = static_cast<std::int32_t>(cy) + dy;
-        if (px < 0 || py < 0 || std::cmp_greater_equal(px, image.width) ||
-            std::cmp_greater_equal(py, image.height) ||
-            std::hypot(static_cast<float>(px) + 0.5F - cx, static_cast<float>(py) + 0.5F - cy) >
-                width) {
-          continue;
-        }
-        const std::size_t index =
-            (static_cast<std::size_t>(py) * image.width) + static_cast<std::size_t>(px);
-        if (regions[index] < 0) {
-          continue;
-        }
-        put(image, index, mix(get(image, index), colour, 0.7F));
+  }
+}
+
+// The land under every pixel of the image and the area it belongs to, -1 for the sea.
+struct Survey {
+  std::uint32_t width = 0;
+  std::uint32_t height = 0;
+  std::vector<float> land;
+  std::vector<std::int32_t> regions;
+
+  // The area at a pixel, -1 off the image.
+  [[nodiscard]] std::int32_t regionAt(std::int64_t px, std::int64_t py) const {
+    if (px < 0 || py < 0 || px >= width || py >= height) {
+      return -1;
+    }
+    return regions[(static_cast<std::size_t>(py) * width) + static_cast<std::size_t>(px)];
+  }
+};
+
+// A pixel of the image: where it is, its index and its centre in world units.
+struct Pixel {
+  std::uint32_t px = 0;
+  std::uint32_t py = 0;
+  std::size_t index = 0;
+  float x = 0.0F;
+  float y = 0.0F;
+};
+
+Pixel pixelAt(std::uint32_t px, std::uint32_t py, std::uint32_t width, float unitsPerPixel) {
+  return {.px = px,
+          .py = py,
+          .index = (static_cast<std::size_t>(py) * width) + px,
+          .x = (static_cast<float>(px) + 0.5F) * unitsPerPixel,
+          .y = (static_cast<float>(py) + 0.5F) * unitsPerPixel};
+}
+
+// Calls visit with every pixel of the image, row by row.
+template <typename Visit>
+void forEachPixel(const assets::Image& image, float unitsPerPixel, Visit visit) {
+  for (std::uint32_t py = 0; py < image.height; ++py) {
+    for (std::uint32_t px = 0; px < image.width; ++px) {
+      visit(pixelAt(px, py, image.width, unitsPerPixel));
+    }
+  }
+}
+
+Survey survey(const WorldMapPicture& picture, const assets::Image& image, float unitsPerPixel,
+              std::uint32_t seed) {
+  const std::size_t count = static_cast<std::size_t>(image.width) * image.height;
+  Survey found{.width = image.width,
+               .height = image.height,
+               .land = std::vector<float>(count),
+               .regions = std::vector<std::int32_t>(count, -1)};
+  forEachPixel(image, unitsPerPixel, [&](const Pixel& pixel) {
+    found.land[pixel.index] = landAt(picture, pixel.x, pixel.y, seed);
+    if (found.land[pixel.index] > 0.0F) {
+      found.regions[pixel.index] =
+          static_cast<std::int32_t>(nearestArea(picture, pixel.x, pixel.y, seed));
+    }
+  });
+  return found;
+}
+
+// The colours of the sea, the coast, the borders and every area (faded when it is not known).
+struct Palette {
+  Rgb deep;
+  Rgb shallow;
+  Rgb coast;
+  Rgb border;
+  std::vector<Rgb> areas;
+};
+
+Palette paletteOf(const WorldMapPicture& picture, const WorldMapStyle& style) {
+  Palette palette{.deep = rgbOf(style.deepSea),
+                  .shallow = rgbOf(style.shallowSea),
+                  .coast = rgbOf(style.coast),
+                  .border = rgbOf(style.border),
+                  .areas = {}};
+  const Rgb unknown = rgbOf(style.unknown);
+  palette.areas.reserve(picture.areas.size());
+  for (const WorldMapArea& area : picture.areas) {
+    const Rgb colour = rgbOf(area.colour);
+    palette.areas.push_back(area.known ? colour : mix(colour, unknown, style.unknownFade));
+  }
+  return palette;
+}
+
+// Whether land meets sea within `reach` pixels of a pixel: the coast's ink.
+bool nearCoast(const Survey& found, const Pixel& pixel, std::int32_t reach) {
+  const bool sea = found.regions[pixel.index] < 0;
+  for (std::int32_t dy = -reach; dy <= reach; ++dy) {
+    for (std::int32_t dx = -reach; dx <= reach; ++dx) {
+      if ((found.regionAt(std::int64_t{pixel.px} + dx, std::int64_t{pixel.py} + dy) < 0) != sea) {
+        return true;
       }
     }
+  }
+  return false;
+}
+
+// The shallows fade into the deep sea away from the coast, with faint ripples.
+Rgb seaColour(const Survey& found, const Pixel& pixel, const Palette& palette, std::uint32_t seed) {
+  const float depth = smoothstep(0.0F, 0.45F, -found.land[pixel.index]);
+  const Rgb colour = mix(palette.shallow, palette.deep, depth);
+  const float ripple = std::sin((pixel.y / 6.0F) +
+                                (9.0F * fractalNoise(pixel.x / 40.0F, pixel.y / 40.0F, seed + 5U)));
+  return ripple > 0.96F && depth > 0.35F ? mix(colour, palette.shallow, 0.2F) : colour;
+}
+
+// An area's colour with its grain and relief, and a dotted border where it meets another area.
+Rgb landColour(const Survey& found, const Pixel& pixel, const Palette& palette,
+               std::uint32_t seed) {
+  const std::int32_t region = found.regions[pixel.index];
+  const float grain = fractalNoise(pixel.x / GrainScale, pixel.y / GrainScale, seed + 31U);
+  const float relief = fractalNoise(pixel.x / 30.0F, pixel.y / 30.0F, seed + 41U);
+  const Rgb colour = scale(palette.areas[static_cast<std::size_t>(region)],
+                           0.94F + (0.10F * grain) + (0.12F * relief));
+  const bool edge = found.regionAt(std::int64_t{pixel.px} + 1, pixel.py) != region ||
+                    found.regionAt(pixel.px, std::int64_t{pixel.py} + 1) != region;
+  const bool dot = ((pixel.px + pixel.py) / 3U) % 2U == 0U;
+  return edge && dot ? palette.border : colour;
+}
+
+// A parchment vignette towards the edges.
+Rgb vignette(Rgb colour, const Pixel& pixel, const assets::Image& image) {
+  const float u = (static_cast<float>(pixel.px) / static_cast<float>(image.width)) - 0.5F;
+  const float v = (static_cast<float>(pixel.py) / static_cast<float>(image.height)) - 0.5F;
+  const float edgeness = std::max(std::abs(u), std::abs(v)) * 2.0F;
+  return scale(colour, 1.0F - (0.22F * smoothstep(0.7F, 1.0F, edgeness)));
+}
+
+void paintPixels(assets::Image& image, const Survey& found, const Palette& palette,
+                 const WorldMapStyle& style, float unitsPerPixel) {
+  // The coast's ink is about two pixels wide whatever the image's size.
+  const auto coastReach =
+      static_cast<std::int32_t>(std::max(1.0F, static_cast<float>(style.pixelsWide) / 700.0F));
+  forEachPixel(image, unitsPerPixel, [&](const Pixel& pixel) {
+    Rgb colour = found.regions[pixel.index] < 0 ? seaColour(found, pixel, palette, style.seed)
+                                                : landColour(found, pixel, palette, style.seed);
+    if (nearCoast(found, pixel, coastReach)) {
+      colour = palette.coast;
+    }
+    put(image, pixel.index, vignette(colour, pixel, image));
+  });
+}
+
+void drawRoads(assets::Image& image, const WorldMapPicture& picture, const WorldMapStyle& style,
+               const Survey& found, float unitsPerPixel) {
+  const Rgb road = rgbOf(style.road);
+  const Rgb unknown = rgbOf(style.unknown);
+  const float roadWidth = std::max(1.0F, static_cast<float>(style.pixelsWide) / 650.0F);
+  for (const WorldMapRoad& link : picture.roads) {
+    if (link.from >= picture.areas.size() || link.to >= picture.areas.size()) {
+      continue;
+    }
+    const WorldMapArea& from = picture.areas[link.from];
+    const WorldMapArea& to = picture.areas[link.to];
+    const Rgb colour = from.known && to.known ? road : mix(road, unknown, 0.5F);
+    drawRoad(image, found.regions, from.x / unitsPerPixel, from.y / unitsPerPixel,
+             to.x / unitsPerPixel, to.y / unitsPerPixel, roadWidth, colour);
   }
 }
 
@@ -201,105 +363,11 @@ assets::Image paintWorldMap(const WorldMapPicture& picture, const WorldMapStyle&
   image.width = style.pixelsWide;
   image.height = std::max<std::uint32_t>(
       1, static_cast<std::uint32_t>(std::lround(picture.height / unitsPerPixel)));
-  const std::size_t count = static_cast<std::size_t>(image.width) * image.height;
-  image.pixels.resize(count * 4);
-
+  image.pixels.resize(static_cast<std::size_t>(image.width) * image.height * 4);
   // First the land and the area of every pixel, then the colours, which look at the neighbours.
-  std::vector<float> land(count);
-  std::vector<std::int32_t> regions(count, -1);
-  for (std::uint32_t py = 0; py < image.height; ++py) {
-    for (std::uint32_t px = 0; px < image.width; ++px) {
-      const float x = (static_cast<float>(px) + 0.5F) * unitsPerPixel;
-      const float y = (static_cast<float>(py) + 0.5F) * unitsPerPixel;
-      const std::size_t index = (static_cast<std::size_t>(py) * image.width) + px;
-      land[index] = landAt(picture, x, y, style.seed);
-      if (land[index] > 0.0F) {
-        regions[index] = static_cast<std::int32_t>(nearestArea(picture, x, y, style.seed));
-      }
-    }
-  }
-
-  const Rgb deep = rgbOf(style.deepSea);
-  const Rgb shallow = rgbOf(style.shallowSea);
-  const Rgb coast = rgbOf(style.coast);
-  const Rgb border = rgbOf(style.border);
-  const Rgb unknown = rgbOf(style.unknown);
-  std::vector<Rgb> colours;
-  colours.reserve(picture.areas.size());
-  for (const WorldMapArea& area : picture.areas) {
-    const Rgb colour = rgbOf(area.colour);
-    colours.push_back(area.known ? colour : mix(colour, unknown, style.unknownFade));
-  }
-  // The coast's ink is about two pixels wide whatever the image's size.
-  const auto coastReach =
-      static_cast<std::int32_t>(std::max(1.0F, static_cast<float>(style.pixelsWide) / 700.0F));
-  const auto regionAt = [&](std::int64_t px, std::int64_t py) {
-    if (px < 0 || py < 0 || px >= image.width || py >= image.height) {
-      return -1;
-    }
-    return regions[(static_cast<std::size_t>(py) * image.width) + static_cast<std::size_t>(px)];
-  };
-  for (std::uint32_t py = 0; py < image.height; ++py) {
-    for (std::uint32_t px = 0; px < image.width; ++px) {
-      const std::size_t index = (static_cast<std::size_t>(py) * image.width) + px;
-      const float x = (static_cast<float>(px) + 0.5F) * unitsPerPixel;
-      const float y = (static_cast<float>(py) + 0.5F) * unitsPerPixel;
-      const std::int32_t region = regions[index];
-      bool nearOther = false;
-      for (std::int32_t dy = -coastReach; dy <= coastReach && !nearOther; ++dy) {
-        for (std::int32_t dx = -coastReach; dx <= coastReach && !nearOther; ++dx) {
-          nearOther = (regionAt(std::int64_t{px} + dx, std::int64_t{py} + dy) < 0) != (region < 0);
-        }
-      }
-      Rgb colour;
-      if (region < 0) {
-        // The shallows fade into the deep sea away from the coast, with faint ripples.
-        const float depth = smoothstep(0.0F, 0.45F, -land[index]);
-        colour = mix(shallow, deep, depth);
-        const float ripple =
-            std::sin((y / 6.0F) + (9.0F * fractalNoise(x / 40.0F, y / 40.0F, style.seed + 5U)));
-        if (ripple > 0.96F && depth > 0.35F) {
-          colour = mix(colour, shallow, 0.2F);
-        }
-        if (nearOther) {
-          colour = coast;
-        }
-      } else {
-        const float grain = fractalNoise(x / GrainScale, y / GrainScale, style.seed + 31U);
-        const float relief = fractalNoise(x / 30.0F, y / 30.0F, style.seed + 41U);
-        colour = scale(colours[static_cast<std::size_t>(region)],
-                       0.94F + (0.10F * grain) + (0.12F * relief));
-        const bool edge = regionAt(std::int64_t{px} + 1, py) != region ||
-                          regionAt(px, std::int64_t{py} + 1) != region;
-        const bool dot = ((px + py) / 3U) % 2U == 0U;
-        if (edge && dot && !nearOther) {
-          colour = border;
-        }
-        if (nearOther) {
-          colour = coast;
-        }
-      }
-      // A parchment vignette towards the edges.
-      const float u = (static_cast<float>(px) / static_cast<float>(image.width)) - 0.5F;
-      const float v = (static_cast<float>(py) / static_cast<float>(image.height)) - 0.5F;
-      const float edgeness = std::max(std::abs(u), std::abs(v)) * 2.0F;
-      colour = scale(colour, 1.0F - (0.22F * smoothstep(0.7F, 1.0F, edgeness)));
-      put(image, index, colour);
-    }
-  }
-
-  const Rgb road = rgbOf(style.road);
-  const float roadWidth = std::max(1.0F, static_cast<float>(style.pixelsWide) / 650.0F);
-  for (const WorldMapRoad& link : picture.roads) {
-    if (link.from >= picture.areas.size() || link.to >= picture.areas.size()) {
-      continue;
-    }
-    const WorldMapArea& from = picture.areas[link.from];
-    const WorldMapArea& to = picture.areas[link.to];
-    const Rgb colour = from.known && to.known ? road : mix(road, unknown, 0.5F);
-    drawRoad(image, regions, from.x / unitsPerPixel, from.y / unitsPerPixel, to.x / unitsPerPixel,
-             to.y / unitsPerPixel, roadWidth, colour);
-  }
+  const Survey found = survey(picture, image, unitsPerPixel, style.seed);
+  paintPixels(image, found, paletteOf(picture, style), style, unitsPerPixel);
+  drawRoads(image, picture, style, found, unitsPerPixel);
   return image;
 }
 

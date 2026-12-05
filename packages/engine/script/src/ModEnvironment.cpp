@@ -1,6 +1,9 @@
 #include <CoreMessage.hpp>
 #include <ModEnvironment.hpp>
+#include <ScriptApiVersion.hpp>
+#include <ScriptVm.hpp>
 
+#include <algorithm>
 #include <format>
 
 #include "messages.hpp"
@@ -9,6 +12,51 @@
 #include "vm_state.hpp"
 
 namespace dwe::script {
+
+core::Result<ModEnvironment> ModEnvironment::forPack(ScriptVm& vm,
+                                                     const assets::PackManifest& pack) {
+  detail::VmState& state = *vm.vm_;
+  if (auto compatible = assets::checkPackApi(pack, LuaApiVersion); !compatible) {
+    return std::unexpected{compatible.error()};
+  }
+  if (auto valid = assets::checkPackId(pack.id); !valid) {
+    return std::unexpected{valid.error()};
+  }
+  const auto known = std::ranges::find(state.mods, pack.id, &detail::ModState::pack);
+  if (known != state.mods.end()) {
+    return ModEnvironment{state, static_cast<std::size_t>(known - state.mods.begin())};
+  }
+  auto tables = detail::makeModTables(state, pack.id);
+  if (!tables) {
+    return core::fail(
+        core::formatMessage(messages::CannotMakeEnvironment, pack.id, tables.error().message));
+  }
+  state.mods.push_back(detail::ModState{.pack = pack.id,
+                                        .memoryOwner = state.memory.addOwner(pack.id),
+                                        .tables = *tables,
+                                        .assets = {},
+                                        .hookFrame = {},
+                                        .hookBudgetReported = {}});
+  return ModEnvironment{state, state.mods.size() - 1};
+}
+
+core::Result<void> ModEnvironment::runPackScript(ScriptVm& vm,
+                                                 const assets::VirtualFileSystem& files,
+                                                 const assets::AssetId& id) {
+  auto source = detail::resolveScript(files, id);
+  if (!source) {
+    return std::unexpected{source.error()};
+  }
+  const assets::MountedPack* pack = detail::mountedPackOf(files, **source);
+  if (pack == nullptr) {
+    return core::fail(core::formatMessage(messages::NoScriptAsset, id.str()));
+  }
+  auto environment = forPack(vm, pack->manifest);
+  if (!environment) {
+    return std::unexpected{environment.error()};
+  }
+  return environment->runAsset(files, id);
+}
 
 std::string_view ModEnvironment::pack() const {
   return vm_->mods[index_].pack;
