@@ -117,7 +117,7 @@ std::vector<Pair> assignPairs(const ShopJobRules& rules, ruleset::Random& random
   std::vector<Pair> pairs;
   for (std::size_t species = 0; species < speciesCount; ++species) {
     for (std::size_t item = 0; item < itemCount; ++item) {
-      for (std::int32_t copy = 0; copy < given[at(species, item)]; ++copy) {
+      for (std::int32_t copy = 0; copy < given[(species * itemCount) + item]; ++copy) {
         pairs.push_back({species, item});
       }
     }

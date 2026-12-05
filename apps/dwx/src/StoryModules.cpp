@@ -6,6 +6,7 @@
 #include <FileSystem.hpp>
 #include <ScriptLuaReader.hpp>
 
+#include <algorithm>
 #include <charconv>
 #include <cstdint>
 #include <format>
@@ -50,6 +51,15 @@ std::optional<std::uint32_t> moduleNumber(const assets::AssetId& id) {
     return std::nullopt;
   }
   return number;
+}
+
+// Lists failures under a heading message, one a line.
+core::Error failuresError(std::string_view heading, const std::vector<std::string>& failures) {
+  std::string text;
+  for (const std::string& failure : failures) {
+    text += "\n  " + failure;
+  }
+  return core::Error{core::formatMessage(heading, text)};
 }
 
 // The story patches of the packs, read, bottom of the pack stack first and by id within a pack: the
@@ -118,15 +128,6 @@ readPatchedModule(std::string_view id, std::optional<std::string_view> code, std
   notes.push_back(
       core::formatMessage(messages::ScriptWarpsPatched, id, patchNames(patches, script)));
   return module;
-}
-
-// Lists failures under a heading message, one a line.
-core::Error failuresError(std::string_view heading, const std::vector<std::string>& failures) {
-  std::string text;
-  for (const std::string& failure : failures) {
-    text += "\n  " + failure;
-  }
-  return core::Error{core::formatMessage(heading, text)};
 }
 
 // The line map of a story module, or why it has none.
