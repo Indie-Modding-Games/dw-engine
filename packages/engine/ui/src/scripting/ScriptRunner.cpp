@@ -1,5 +1,7 @@
 #include "scripting/ScriptRunner.hpp"
 
+#include <ScriptLuaStack.hpp>
+
 #include <algorithm>
 
 namespace dwe::ui {
@@ -17,19 +19,6 @@ int tableMetatable(lua_State* state) {
   return 1;
 }
 
-// Replaces the table on top of the stack with a shallow copy of it.
-void copyTopTable(lua_State* state) {
-  const int library = lua_gettop(state);
-  lua_newtable(state);
-  lua_pushnil(state);
-  while (lua_next(state, library) != 0) {
-    lua_pushvalue(state, -2);
-    lua_insert(state, -2);
-    lua_rawset(state, library + 1);
-  }
-  lua_remove(state, library);
-}
-
 // Builds a document's environment: every global, with the tables (the libraries, `ui`) copied, and
 // `_G` naming the environment itself.
 int buildEnvironment(lua_State* state) {
@@ -44,7 +33,7 @@ int buildEnvironment(lua_State* state) {
       continue;
     }
     if (lua_type(state, -1) == LUA_TTABLE) {
-      copyTopTable(state);
+      script::copyTopTable(state);
     }
     lua_pushvalue(state, -2);
     lua_insert(state, -2);

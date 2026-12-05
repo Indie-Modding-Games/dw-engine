@@ -1,6 +1,7 @@
 #include "scripting/LuaPush.hpp"
 
-#include <type_traits>
+#include <ScriptLuaStack.hpp>
+
 #include <variant>
 
 namespace dwe::ui::scripting {
@@ -26,20 +27,8 @@ void pushOne(lua_State* state, const LuaElement& element) {
 }
 
 void pushOne(lua_State* state, const UiValue& value) {
-  std::visit(
-      [state](const auto& held) {
-        using Held = std::decay_t<decltype(held)>;
-        if constexpr (std::is_same_v<Held, std::monostate>) {
-          lua_pushnil(state);
-        } else if constexpr (std::is_same_v<Held, bool>) {
-          lua_pushboolean(state, held ? 1 : 0);
-        } else if constexpr (std::is_same_v<Held, double>) {
-          lua_pushnumber(state, held);
-        } else {
-          pushOne(state, held);
-        }
-      },
-      value);
+  script::pushApiValue(state,
+                       std::visit([](const auto& held) { return script::ApiValue{held}; }, value));
 }
 
 void pushOne(lua_State* state, const std::vector<std::string>& texts) {

@@ -122,10 +122,7 @@ Rect insideOf(Rml::Element& element) {
   if (drawsBorder(element.GetComputedValues())) {
     return paddingRect(element);
   }
-  const Rml::Vector2f offset = element.GetAbsoluteOffset(Rml::BoxArea::Border);
-  const Rml::Vector2f size = element.GetBox().GetSize(Rml::BoxArea::Border);
-  return {
-      .left = offset.x, .top = offset.y, .right = offset.x + size.x, .bottom = offset.y + size.y};
+  return borderRect(element);
 }
 
 // An element and its parent up to the nearest one with an id: enough to find it in the RML.

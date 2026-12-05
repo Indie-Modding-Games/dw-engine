@@ -82,29 +82,33 @@ constexpr std::array<Point, 4> Arrow{
     Point{.x = 0.10F, .y = 0.94F},
 };
 
+// Calls visit with each edge of the arrow: a corner and the one before it.
+template <typename Visit>
+void forEachArrowEdge(Visit visit) {
+  for (std::size_t i = 0, j = Arrow.size() - 1; i < Arrow.size(); j = i++) {
+    visit(Arrow.at(i), Arrow.at(j));
+  }
+}
+
 bool insideArrow(Point p) {
   bool odd = false;
-  for (std::size_t i = 0, j = Arrow.size() - 1; i < Arrow.size(); j = i++) {
-    const Point a = Arrow.at(i);
-    const Point b = Arrow.at(j);
+  forEachArrowEdge([&](Point a, Point b) {
     if ((a.y > p.y) != (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y) / (b.y - a.y)) + a.x) {
       odd = !odd;
     }
-  }
+  });
   return odd;
 }
 
 float distanceToArrowEdge(Point p) {
   float best = 1.0F;
-  for (std::size_t i = 0, j = Arrow.size() - 1; i < Arrow.size(); j = i++) {
-    const Point a = Arrow.at(i);
-    const Point b = Arrow.at(j);
+  forEachArrowEdge([&](Point a, Point b) {
     const float dx = b.x - a.x;
     const float dy = b.y - a.y;
     const float t =
         std::clamp((((p.x - a.x) * dx) + ((p.y - a.y) * dy)) / ((dx * dx) + (dy * dy)), 0.0F, 1.0F);
     best = std::min(best, std::hypot(p.x - (a.x + (t * dx)), p.y - (a.y + (t * dy))));
-  }
+  });
   return best;
 }
 
