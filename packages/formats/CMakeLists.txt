@@ -43,6 +43,10 @@ dwe_add_module(formats
         src/exe/ExeTables.cpp
         src/exe/ExecutableTablesRead.cpp
         src/exe/TablesYaml.cpp
+        src/exe/SpeciesTablesYaml.cpp
+        src/exe/ItemTablesYaml.cpp
+        src/exe/EvolutionTablesYaml.cpp
+        src/exe/WorldTablesYaml.cpp
         src/image/ImagePng.cpp
         src/image/ImageTim.cpp
         src/image/ImageTimPacks.cpp
