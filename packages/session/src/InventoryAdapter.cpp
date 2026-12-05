@@ -5,6 +5,7 @@
 #include <InventoryYaml.hpp>
 #include <Partner.hpp>
 #include <SaveSections.hpp>
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 
 #include <algorithm>
@@ -19,7 +20,7 @@ InventoryAdapter::InventoryAdapter(InventoryAdapterDesc desc)
 
 ruleset::SectionChecks InventoryAdapter::sectionChecks() const {
   return {{std::string{game::inventory::SectionName}, game::inventory::inventorySectionCheck()},
-          {std::string{ItemUseSection}, checkItemUseSection}};
+          {std::string{ItemUseSection}, checkWith(readItemUseRules)}};
 }
 
 core::Result<void> InventoryAdapter::readRules(const ruleset::Ruleset& rules) {

@@ -85,6 +85,8 @@ played and saved.
 - `SessionParts.hpp`: what a game session is made of: what its parts share.
 - `SessionProgress.hpp`: the player's progress in the playthrough.
 - `SessionRecords.hpp`: the tamer's record the story reads and changes.
+- `SectionRules.hpp`: the rules a system reads from one optional ruleset section, and the system base that checks and
+  reads them.
 - `SessionRuleBook.hpp`: what the playthrough plays by: the ruleset store, its rules and the game mode.
 - `SessionRules.hpp`: the session's own ruleset sections, `new_game` and `tamer`.
 - `SessionSaveSections.hpp`: the session's save sections, each one part of the playthrough.

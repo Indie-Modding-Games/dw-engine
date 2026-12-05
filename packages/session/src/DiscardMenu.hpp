@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <ItemTable.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -61,13 +61,10 @@ struct DiscardMenuDesc {
 // script_common.c: openDiscardItem): to throw one away when the bag is full, or to hand one over.
 // It lists every bag slot, lets the player pick a droppable item and writes the pick to the story;
 // the story then removes it (routine 13) or reads it. The story waits while it is open.
-class DiscardMenu final : public SessionSystem {
+class DiscardMenu final : public SectionSystem<DiscardMenuRules> {
 public:
   explicit DiscardMenu(DiscardMenuDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no menu: the routine then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   core::Result<void> startNewGame(GameSession& session) override;
 
   // openDiscardItem state 0: opens the menu when the bag holds an item to pick; otherwise the
@@ -75,7 +72,7 @@ public:
   // Whether it opened.
   bool open();
   [[nodiscard]] bool isOpen() const { return open_; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] bool available() const { return sectionRules().has_value(); }
   [[nodiscard]] const DiscardMenuRules& rules() const;
   [[nodiscard]] const assets::ItemTable& items() const;
 
@@ -98,7 +95,6 @@ private:
   bool finish(std::int64_t item);
 
   DiscardMenuDesc desc_;
-  std::optional<DiscardMenuRules> rules_;
   bool open_ = false;
   MapHeadLineKeys lines_{desc_.files, desc_.lineCache};
 };

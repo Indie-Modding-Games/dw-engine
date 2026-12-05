@@ -48,13 +48,6 @@ std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_vie
   return value;
 }
 
-core::Result<void> checkJukeboxSection(const ruleset::Section& section) {
-  if (auto read = readJukeboxRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 std::optional<std::string> readText(const assets::VirtualFileSystem& files, std::string id) {
   auto parsed = assets::AssetId::parse(id);
   if (!parsed) {
@@ -238,24 +231,8 @@ std::optional<std::int32_t> JukeboxList::rowOf(const std::optional<MusicSong>& s
   return std::nullopt;
 }
 
-Jukebox::Jukebox(JukeboxDesc desc) : desc_(std::move(desc)) {}
-
-ruleset::SectionChecks Jukebox::sectionChecks() const {
-  return {{std::string{JukeboxSection}, checkJukeboxSection}};
-}
-
-core::Result<void> Jukebox::readRules(const ruleset::Ruleset& rules) {
-  const ruleset::Section* section = rules.section(JukeboxSection);
-  if (section == nullptr) {
-    rules_.reset();
-    return {};
-  }
-  auto read = readJukeboxRules(*section);
-  if (!read) {
-    return std::unexpected{read.error()};
-  }
-  rules_ = std::move(*read);
-  return {};
+Jukebox::Jukebox(JukeboxDesc desc)
+    : SectionSystem{{.section = JukeboxSection, .read = readJukeboxRules}}, desc_(std::move(desc)) {
 }
 
 core::Result<void> Jukebox::startNewGame(GameSession& /*session*/) {
@@ -266,20 +243,20 @@ core::Result<void> Jukebox::startNewGame(GameSession& /*session*/) {
 }
 
 const JukeboxRules& Jukebox::rules() const {
-  DWE_ASSERT(rules_.has_value());
-  return *rules_;
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
 }
 
 bool Jukebox::open(JukeboxMusic& music) {
-  if (!rules_ || desc_.story == nullptr) {
+  if (!sectionRules() || desc_.story == nullptr) {
     core::logDebug("[port:jukebox] openJukebox (script_menu.c:947): no jukebox section or story; "
                    "the routine closes at once");
     return false;
   }
   const auto unlocked =
-      desc_.story->state().trigger(static_cast<std::int32_t>(rules_->unlockTrigger));
+      desc_.story->state().trigger(static_cast<std::int32_t>(sectionRules()->unlockTrigger));
   const bool all = unlocked && *unlocked;
-  list_.fill(*rules_, all);
+  list_.fill(*sectionRules(), all);
   lines_.load("jukebox");
   if (list_.rows().empty()) {
     core::logDebug("[port:jukebox] jukeboxFillTitleList (script_menu.c:1636): no songs");
@@ -290,7 +267,8 @@ bool Jukebox::open(JukeboxMusic& music) {
   // gets the row's index, the song's number while the list leaves none out before it.
   const std::optional<std::int32_t> playing = list_.rowOf(music.activeSong());
   played_ = playing;
-  setChosen(*desc_.story, *rules_, playing.value_or(static_cast<std::int32_t>(rules_->noTrack)));
+  setChosen(*desc_.story, *sectionRules(),
+            playing.value_or(static_cast<std::int32_t>(sectionRules()->noTrack)));
   if (!playing) {
     music.stopSong();
   }
@@ -302,12 +280,12 @@ bool Jukebox::open(JukeboxMusic& music) {
 }
 
 std::optional<std::int32_t> Jukebox::chosenTrack() const {
-  if (!rules_ || desc_.story == nullptr) {
+  if (!sectionRules() || desc_.story == nullptr) {
     return std::nullopt;
   }
   const auto value =
-      desc_.story->state().variable(static_cast<std::int32_t>(rules_->chosenVariable));
-  if (!value || *value == rules_->noTrack) {
+      desc_.story->state().variable(static_cast<std::int32_t>(sectionRules()->chosenVariable));
+  if (!value || *value == sectionRules()->noTrack) {
     return std::nullopt;
   }
   return static_cast<std::int32_t>(*value);
@@ -334,7 +312,7 @@ bool Jukebox::choose(std::int32_t row) {
   }
   const std::int32_t track = rows[static_cast<std::size_t>(row)];
   core::logDebug("[port:jukebox] tickJukeboxMenu (script_menu.c:2396): confirm, song {}", track);
-  return setChosen(*desc_.story, *rules_, track);
+  return setChosen(*desc_.story, *sectionRules(), track);
 }
 
 bool Jukebox::playChosen() {
@@ -369,7 +347,7 @@ void Jukebox::close() {
 }
 
 std::string Jukebox::lineKey(std::int32_t line) const {
-  return rules_ ? lines_.keyOf(rules_->linesSection, line) : std::string{};
+  return sectionRules() ? lines_.keyOf(sectionRules()->linesSection, line) : std::string{};
 }
 
 } // namespace dwe::session

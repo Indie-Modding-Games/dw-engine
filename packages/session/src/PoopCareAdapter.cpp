@@ -2,6 +2,7 @@
 #include <GameSession.hpp>
 #include <PoopCareAdapter.hpp>
 #include <SaveSections.hpp>
+#include <SectionRules.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -21,14 +22,7 @@ PoopCareAdapter::PoopCareAdapter(PoopCareDesc desc)
       cleanup_{setup_, save_, gifts_, rewards_} {}
 
 ruleset::SectionChecks PoopCareAdapter::sectionChecks() const {
-  return {{std::string{game::carer::CarerSectionName},
-           [](const ruleset::Section& section) -> core::Result<void> {
-             auto rules = game::carer::parseCarerRules(section);
-             if (!rules) {
-               return std::unexpected{rules.error()};
-             }
-             return {};
-           }}};
+  return {{std::string{game::carer::CarerSectionName}, checkWith(game::carer::parseCarerRules)}};
 }
 
 core::Result<void> PoopCareAdapter::readRules(const ruleset::Ruleset& rules) {

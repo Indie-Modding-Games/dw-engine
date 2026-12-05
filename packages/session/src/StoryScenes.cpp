@@ -4,6 +4,7 @@
 #include <EvolutionTables.hpp>
 #include <GameSession.hpp>
 #include <NpcOrders.hpp>
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 #include <SessionStoryLua.hpp>
 #include <StoryAdapter.hpp>
@@ -173,13 +174,7 @@ StorySceneRequests& StoryScenes::requests() {
 }
 
 ruleset::SectionChecks StoryScenes::sectionChecks() const {
-  return {
-      {std::string{StoryScenesSection}, [](const ruleset::Section& section) -> core::Result<void> {
-         if (auto read = readStoryScenesRules(section); !read) {
-           return std::unexpected{read.error()};
-         }
-         return {};
-       }}};
+  return {{std::string{StoryScenesSection}, checkWith(readStoryScenesRules)}};
 }
 
 core::Result<void> StoryScenes::readRules(const ruleset::Ruleset& rules) {

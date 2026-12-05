@@ -62,13 +62,6 @@ MoveSlot PartnerMoveRules::newGameSlotOf(std::string_view species) const {
   return found != newGameSpeciesSlots.end() ? found->second : newGameSlot;
 }
 
-core::Result<void> checkPartnerMovesSection(const ruleset::Section& section) {
-  if (auto read = readPartnerMoveRules(section); !read) {
-    return std::unexpected{read.error()};
-  }
-  return {};
-}
-
 YamlNode toYaml(const PartnerMoves& moves) {
   YamlNode learned = YamlNode::sequence();
   for (const std::string& move : moves.learned) {

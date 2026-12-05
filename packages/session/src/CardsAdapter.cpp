@@ -2,6 +2,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <SaveSections.hpp>
+#include <SectionRules.hpp>
 #include <StoryAdapter.hpp>
 
 #include <string>
@@ -44,14 +45,8 @@ void CardsAdapter::setDigimon(const assets::DigimonTable* digimon) {
 }
 
 ruleset::SectionChecks CardsAdapter::sectionChecks() const {
-  return {{std::string{game::inventory::CardsSectionName},
-           [](const ruleset::Section& section) -> core::Result<void> {
-             auto rules = game::inventory::parseCardRules(section);
-             if (!rules) {
-               return std::unexpected{rules.error()};
-             }
-             return {};
-           }}};
+  return {
+      {std::string{game::inventory::CardsSectionName}, checkWith(game::inventory::parseCardRules)}};
 }
 
 core::Result<void> CardsAdapter::readRules(const ruleset::Ruleset& rules) {

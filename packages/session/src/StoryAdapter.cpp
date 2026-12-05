@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <GameSession.hpp>
+#include <SectionRules.hpp>
 #include <SessionMessages.hpp>
 #include <SessionStoryMusicApi.hpp>
 #include <StoryAdapter.hpp>
@@ -14,23 +15,9 @@ namespace dwe::session {
 
 using messages::formatMessage;
 
-namespace {
-
-core::Result<void> checkedRead(const ruleset::Section& section, auto read) {
-  if (auto rules = read(section); !rules) {
-    return std::unexpected{rules.error()};
-  }
-  return {};
-}
-
-} // namespace
-
 ruleset::SectionChecks StoryAdapter::sectionChecks() const {
-  ruleset::SectionChecks checks{
-      {std::string{StorySection},
-       [](const ruleset::Section& section) { return checkedRead(section, readStoryRules); }},
-      {std::string{DialogueSection},
-       [](const ruleset::Section& section) { return checkedRead(section, readDialogueRules); }}};
+  ruleset::SectionChecks checks{{std::string{StorySection}, checkWith(readStoryRules)},
+                                {std::string{DialogueSection}, checkWith(readDialogueRules)}};
   checks.merge(storyLockSectionChecks());
   return checks;
 }

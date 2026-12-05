@@ -55,7 +55,4 @@ core::Result<ItemUseRules> readItemUseRules(const ruleset::Section& section);
 // ids are items.
 core::Result<void> checkItemUseItems(const ItemUseRules& rules, const assets::ItemTable& items);
 
-// The section's check for the ruleset store.
-core::Result<void> checkItemUseSection(const ruleset::Section& section);
-
 } // namespace dwe::session

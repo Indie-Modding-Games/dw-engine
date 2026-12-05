@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <MapHeadLineKeys.hpp>
-#include <SessionSystem.hpp>
+#include <SectionRules.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -129,13 +129,10 @@ private:
 // jukeboxFillTitleList, createJukeboxMenu, tickJukeboxMenu): the music menu's songs, the one that
 // plays marked; a pick plays its song over the map's, and leaving plays the map's song again. The
 // story waits while it is open.
-class Jukebox final : public SessionSystem {
+class Jukebox final : public SectionSystem<JukeboxRules> {
 public:
   explicit Jukebox(JukeboxDesc desc);
 
-  [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
-  // A ruleset without the section has no jukebox: the routine then closes at once.
-  core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   core::Result<void> startNewGame(GameSession& session) override;
 
   // openJukebox state 0 and jukeboxFillTitleList: lists the songs, marks the one the map plays in
@@ -143,7 +140,7 @@ public:
   // without the section, the story or a song to list.
   bool open(JukeboxMusic& music);
   [[nodiscard]] bool isOpen() const { return music_ != nullptr; }
-  [[nodiscard]] bool available() const { return rules_.has_value(); }
+  [[nodiscard]] bool available() const { return sectionRules().has_value(); }
   [[nodiscard]] const JukeboxRules& rules() const;
   // The songs and the rows of the list.
   template <class Self>
@@ -170,7 +167,6 @@ public:
 
 private:
   JukeboxDesc desc_;
-  std::optional<JukeboxRules> rules_;
   JukeboxMusic* music_ = nullptr;
   // MAIN_D_80134F8F: the song it played last, which the chosen variable is compared with.
   std::optional<std::int32_t> played_;
