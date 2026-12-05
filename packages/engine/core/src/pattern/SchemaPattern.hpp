@@ -2,17 +2,13 @@
 
 #include <CoreError.hpp>
 
-#include <bitset>
-#include <cstddef>
-#include <cstdint>
-#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace dwe::core {
+#include "pattern/PatternProgram.hpp"
 
-struct PatternNode;
+namespace dwe::core {
 
 // The pattern keyword of a JSON Schema: the subset of ECMAScript patterns that JsonSchema
 // documents. It runs as a Pike virtual machine, where every possible match advances in step over
@@ -28,22 +24,8 @@ public:
   [[nodiscard]] bool search(std::string_view text) const;
 
 private:
-  enum class Op : std::uint8_t { Byte, Split, Jump, Start, End, Match };
-
-  struct Instruction {
-    Op op = Op::Match;
-    std::bitset<256> set; // the bytes a Byte instruction takes
-    std::size_t x = 0;
-    std::size_t y = 0;
-  };
-
-  std::size_t push(Op op);
-  bool emit(const PatternNode& node);
-  bool emitAlternation(std::span<const PatternNode> choices);
-  bool emitRepeat(const PatternNode& child, std::size_t min, std::size_t max);
-
   std::string source_;
-  std::vector<Instruction> program_;
+  std::vector<PatternInstruction> program_;
 };
 
 } // namespace dwe::core

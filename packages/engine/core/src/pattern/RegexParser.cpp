@@ -1,11 +1,10 @@
-#include "schema_pattern.hpp"
+#include "pattern/RegexParser.hpp"
 
-#include <algorithm>
 #include <charconv>
 #include <format>
 #include <initializer_list>
-#include <limits>
 #include <optional>
+#include <string>
 #include <system_error>
 #include <utility>
 
@@ -13,31 +12,8 @@ namespace dwe::core {
 
 namespace {
 
-constexpr std::size_t Unbounded = std::numeric_limits<std::size_t>::max();
-// Bounds that keep a hostile pattern from taking much memory or time: the program grows with every
-// repetition.
-constexpr std::size_t MaxPatternLength = 1024;
 constexpr std::size_t MaxRepeat = 1000;
-constexpr std::size_t MaxProgramSize = 20000;
 constexpr std::size_t MaxGroupDepth = 32;
-// A Byte instruction takes a set of bytes: ASCII ones from the pattern's characters and classes,
-// and the bytes of UTF-8 sequences from '.'.
-constexpr std::size_t ByteValues = 256;
-
-} // namespace
-
-// The tree a pattern is read into before it is compiled.
-struct PatternNode {
-  enum class Kind : std::uint8_t { Set, Start, End, Sequence, Alternation, Repeat };
-
-  Kind kind = Kind::Sequence;
-  std::bitset<ByteValues> set;
-  std::vector<PatternNode> children;
-  std::size_t min = 0;
-  std::size_t max = 0;
-};
-
-namespace {
 
 PatternNode nodeOf(PatternNode::Kind kind) {
   PatternNode node;
@@ -62,7 +38,6 @@ bool isPunctuation(char c) {
          (c < 'A' || c > 'Z');
 }
 
-// Reads the subset of ECMAScript patterns that JsonSchema documents into a tree.
 class RegexParser {
 public:
   explicit RegexParser(std::string_view source) : source_(source) {}
@@ -371,161 +346,8 @@ private:
 
 } // namespace
 
-Result<SchemaPattern> SchemaPattern::compile(std::string_view source) {
-  if (source.size() > MaxPatternLength) {
-    return fail(std::format("a pattern may have up to {} characters", MaxPatternLength));
-  }
-  auto tree = RegexParser{source}.parse();
-  if (!tree) {
-    return std::unexpected{tree.error()};
-  }
-  SchemaPattern pattern;
-  pattern.source_ = source;
-  if (!pattern.emit(*tree)) {
-    return fail(std::format("pattern '{}' is too large", source));
-  }
-  pattern.push(Op::Match);
-  return pattern;
-}
-
-bool SchemaPattern::search(std::string_view text) const {
-  constexpr std::size_t Unmarked = std::numeric_limits<std::size_t>::max();
-  std::vector<std::size_t> marks(program_.size(), Unmarked);
-  std::vector<std::size_t> current;
-  std::vector<std::size_t> next;
-  std::vector<std::size_t> pending;
-  // Adds the threads that start at pc, following jumps; true when one of them matches.
-  const auto add = [&](std::vector<std::size_t>& threads, std::size_t pc, std::size_t position) {
-    pending.assign(1, pc);
-    while (!pending.empty()) {
-      const std::size_t at = pending.back();
-      pending.pop_back();
-      if (marks[at] == position) {
-        continue;
-      }
-      marks[at] = position;
-      const Instruction& instruction = program_[at];
-      switch (instruction.op) {
-      case Op::Byte:
-        threads.push_back(at);
-        break;
-      case Op::Match:
-        return true;
-      case Op::Jump:
-        pending.push_back(instruction.x);
-        break;
-      case Op::Split:
-        pending.push_back(instruction.y);
-        pending.push_back(instruction.x);
-        break;
-      case Op::Start:
-        if (position == 0) {
-          pending.push_back(at + 1);
-        }
-        break;
-      case Op::End:
-        if (position == text.size()) {
-          pending.push_back(at + 1);
-        }
-        break;
-      }
-    }
-    return false;
-  };
-  for (std::size_t position = 0;; ++position) {
-    if (add(current, 0, position)) {
-      return true;
-    }
-    if (position == text.size()) {
-      return false;
-    }
-    const auto byte = static_cast<unsigned char>(text[position]);
-    next.clear();
-    for (const std::size_t pc : current) {
-      if (program_[pc].set.test(byte) && add(next, pc + 1, position + 1)) {
-        return true;
-      }
-    }
-    std::swap(current, next);
-  }
-}
-
-std::size_t SchemaPattern::push(Op op) {
-  program_.emplace_back().op = op;
-  return program_.size() - 1;
-}
-
-// Appends the code of a node; false when the program grows past its limit.
-bool SchemaPattern::emit(const PatternNode& node) {
-  if (program_.size() > MaxProgramSize) {
-    return false;
-  }
-  switch (node.kind) {
-  case PatternNode::Kind::Set:
-    program_[push(Op::Byte)].set = node.set;
-    return true;
-  case PatternNode::Kind::Start:
-    push(Op::Start);
-    return true;
-  case PatternNode::Kind::End:
-    push(Op::End);
-    return true;
-  case PatternNode::Kind::Sequence:
-    return std::ranges::all_of(node.children,
-                               [this](const PatternNode& child) { return emit(child); });
-  case PatternNode::Kind::Alternation:
-    return emitAlternation(node.children);
-  case PatternNode::Kind::Repeat:
-    return emitRepeat(node.children.front(), node.min, node.max);
-  }
-  return false;
-}
-
-bool SchemaPattern::emitAlternation(std::span<const PatternNode> choices) {
-  std::vector<std::size_t> jumps;
-  for (std::size_t i = 0; i + 1 < choices.size(); ++i) {
-    const std::size_t split = push(Op::Split);
-    program_[split].x = split + 1;
-    if (!emit(choices[i])) {
-      return false;
-    }
-    jumps.push_back(push(Op::Jump));
-    program_[split].y = program_.size();
-  }
-  if (!emit(choices.back())) {
-    return false;
-  }
-  for (const std::size_t jump : jumps) {
-    program_[jump].x = program_.size();
-  }
-  return true;
-}
-
-bool SchemaPattern::emitRepeat(const PatternNode& child, std::size_t min, std::size_t max) {
-  for (std::size_t i = 0; i < min; ++i) {
-    if (!emit(child)) {
-      return false;
-    }
-  }
-  if (max == Unbounded) {
-    const std::size_t loop = push(Op::Split);
-    program_[loop].x = loop + 1;
-    if (!emit(child)) {
-      return false;
-    }
-    program_[push(Op::Jump)].x = loop;
-    program_[loop].y = program_.size();
-    return true;
-  }
-  for (std::size_t i = min; i < max; ++i) {
-    const std::size_t split = push(Op::Split);
-    program_[split].x = split + 1;
-    if (!emit(child)) {
-      return false;
-    }
-    program_[split].y = program_.size();
-  }
-  return true;
+Result<PatternNode> parseRegex(std::string_view source) {
+  return RegexParser{source}.parse();
 }
 
 } // namespace dwe::core
