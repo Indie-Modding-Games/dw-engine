@@ -65,8 +65,8 @@ protected:
                    "{} move(s), {} box(es) left",
                    move, forgotten.size(), left_);
     setVariable(scenes, rules.moveVariable, move);
-    dialogue.setOwner(game::story::NoSpeaker);
-    static_cast<void>(dialogue.showText(line_));
+    dialogue.orders().setOwner(game::story::NoSpeaker);
+    static_cast<void>(dialogue.orders().showText(line_));
     waiting_ = true;
     return game::story::TaskRunning{};
   }

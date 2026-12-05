@@ -108,7 +108,7 @@ StoryPress choose(ui::UiValue option) {
 
 TEST_CASE("story.advance gives a waiting page its confirm, and nothing before it waits") {
   Talk talk;
-  static_cast<void>(talk.dialogue.showText("story.first"));
+  static_cast<void>(talk.dialogue.orders().showText("story.first"));
   // The frame the page turns reads nothing: the box does not wait yet.
   CHECK(talk.dialogue.input() == DialogueInput::None);
   CHECK_FALSE(talk.frame(advance()).has_value());
@@ -125,7 +125,7 @@ TEST_CASE("story.advance gives a waiting page its confirm, and nothing before it
 
 TEST_CASE("story.choose picks the option the story gets back, and only an option it has") {
   Talk talk;
-  REQUIRE(talk.dialogue.showSelection("story.options", 3).has_value());
+  REQUIRE(talk.dialogue.orders().showSelection("story.options", 3).has_value());
   CHECK_FALSE(talk.frame(choose(1.0)).has_value());
   REQUIRE(talk.dialogue.input() == DialogueInput::Selection);
   CHECK(talk.dialogue.optionCount() == 3);
@@ -139,7 +139,7 @@ TEST_CASE("story.choose picks the option the story gets back, and only an option
 
 TEST_CASE("story.advance in a selection takes the option under the cursor") {
   Talk talk;
-  REQUIRE(talk.dialogue.showSelection("story.options", 2).has_value());
+  REQUIRE(talk.dialogue.orders().showSelection("story.options", 2).has_value());
   static_cast<void>(talk.frame(std::nullopt));
   const auto picked = talk.frame(advance());
   REQUIRE(picked.has_value());

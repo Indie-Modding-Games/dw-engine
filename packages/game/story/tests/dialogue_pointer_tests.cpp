@@ -79,7 +79,7 @@ struct Selection {
 
   Selection() {
     dialogue.bindSound(&sounds);
-    REQUIRE(dialogue.showSelection("story.options", 3).has_value());
+    REQUIRE(dialogue.orders().showSelection("story.options", 3).has_value());
     frame({}); // the page turns; that frame reads nothing
     frame({}); // the fresh box's guard lets go
     sounds.played.clear();
