@@ -29,6 +29,15 @@ struct StoryCapacity {
   friend bool operator==(const StoryCapacity&, const StoryCapacity&) = default;
 };
 
+// The game rules of the story's state, from the ruleset.
+struct StoryRules {
+  // A base variable (BaseVariableCount) holds 0 to this; a write past either end stops there. The
+  // original's is 255.
+  std::int64_t variableMax = 0;
+  // The same for the ruleset's extra variables (StoryCapacity), which mods use as plain integers.
+  std::int64_t extraVariableMax = 0;
+};
+
 class StoryState {
 public:
   // The base set only.

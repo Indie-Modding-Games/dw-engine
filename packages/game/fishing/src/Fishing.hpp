@@ -277,6 +277,7 @@ private:
   void tickWater();
   void tickPopulation();
   void tickFish(Fish& fish);
+  void watchForBait(Fish& fish, const FishKind& info);
   void tickSeaSerpent(Fish& fish);
   void spawnFish(std::int32_t kind);
   void spawnSeaSerpent();
@@ -284,6 +285,11 @@ private:
   [[nodiscard]] std::optional<std::size_t> findFishToBite();
   void hookFish(std::size_t index);
   void tickHooked();
+  void approachBobber(Fish& fish);
+  void tickNibbling(Fish& fish);
+  void tickStruggling(Fish& fish);
+  void tickRunning(Fish& fish);
+  void tickLanding(Fish& fish);
   void hookedEscapes();
   void hookedGrabbed();
   void steerHookedFromShore();
@@ -294,6 +300,14 @@ private:
 
   // The rod (rod.cpp).
   void tickRod();
+  void tickChoosingBait();
+  void tickAiming(std::int32_t turn);
+  void tickWindingUp();
+  void tickFlying();
+  void tickHookedRod();
+  void tickLostLine();
+  void tickSnagged();
+  void tickSeaSerpentAshore();
   void toState(RodState state);
   void giveUp();
   void cast();

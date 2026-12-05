@@ -144,7 +144,7 @@ public:
                    "onto the player in {} frames, moves={}",
                    CameraReturnFrames, motion != nullptr);
     if (motion != nullptr) {
-      motion->cameraToCharacter(PlayerScriptId, CameraReturnFrames);
+      motion->scene().cameraToCharacter(PlayerScriptId, CameraReturnFrames);
     }
   }
   [[nodiscard]] bool cameraReturned() const override {
@@ -487,7 +487,7 @@ void StoryScenes::askForDeath(const GameSession& session) {
     return;
   }
   const StoryDeathRules& death = *scenes.rules.death;
-  const game::story::SectionRef section{.script = game::story::StoryRunner::MapHeadScript,
+  const game::story::SectionRef section{.script = game::story::MapHeadScript,
                                         .section = death.section};
   if (scenes.desc.story->request(section, game::story::StartTiming::NextFrame) !=
       game::story::RequestOutcome::Accepted) {

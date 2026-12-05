@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <iterator>
 #include <optional>
+#include <span>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -381,29 +382,40 @@ void Partner::scheduleNextSleep() {
   sleep.wakeMinute = pattern.wakeMinute;
 }
 
+namespace {
+
+// Whether the meal at index is the last of the day: the list's end or the -1 that ends it.
+bool endsMealList(std::span<const std::int32_t> hours, std::size_t index) {
+  return index + 1 == hours.size() || hours[index + 1] == constants::NoMealHour;
+}
+
+// The first meal of the day after hour, or tomorrow's first.
+std::int32_t firstMealAfter(std::span<const std::int32_t> hours, std::int32_t hour) {
+  for (std::size_t next = 0; next < hours.size(); ++next) {
+    if (hour < hours[next]) {
+      return hours[next];
+    }
+    if (endsMealList(hours, next)) {
+      break;
+    }
+  }
+  return hours[0];
+}
+
+} // namespace
+
 std::int32_t Partner::nextAdultMealHour(std::int32_t hour) const {
   // partner_impl.c: setFoodTimer, the later versions' search: after the meal it last set, then the
   // first meal of the day still to come, then the first of tomorrow. -1 ends the list.
   const auto& hours = species_->hungerHours;
   const std::int32_t current = state_.hunger.nextHungerHour;
-  const auto last = hours.size() - 1;
+  const std::int32_t after = std::max(hour, current);
   for (std::size_t index = 0; index < hours.size(); ++index) {
-    if (hour <= current) {
-      if (current < hours[index]) {
-        return hours[index];
-      }
-    } else if (hour < hours[index]) {
+    if (after < hours[index]) {
       return hours[index];
     }
-    if (index == last || hours[index + 1] == constants::NoMealHour) {
-      for (std::size_t next = 0; next < hours.size(); ++next) {
-        if (hour < hours[next]) {
-          return hours[next];
-        }
-        if (next == last || hours[next + 1] == constants::NoMealHour) {
-          return hours[0];
-        }
-      }
+    if (endsMealList(hours, index)) {
+      return firstMealAfter(hours, hour);
     }
   }
   return hours[0];

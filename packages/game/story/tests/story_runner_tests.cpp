@@ -9,6 +9,7 @@
 #include <deque>
 #include <format>
 #include <map>
+#include <memory>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -88,6 +89,10 @@ StoryRunner makeRunner(ScriptedHost& host) {
   auto runner = StoryRunner::create(host, TicksPerFrame);
   REQUIRE(runner);
   return std::move(*runner);
+}
+
+std::vector<SectionRef> running(const StoryRunner& runner) {
+  return runner.sections().running();
 }
 
 void runFrames(StoryRunner& runner, std::uint32_t frames) {
@@ -186,7 +191,7 @@ TEST_CASE(
   for (std::uint32_t frame = 0; frame < 2 * Rounds; ++frame) {
     runFrames(runner, 1);
     REQUIRE(runner.busy());
-    REQUIRE(runner.runningSections().size() == 1);
+    REQUIRE(running(runner).size() == 1);
     REQUIRE(host.open() == 1);
   }
   CHECK(std::ranges::count(host.log(), std::string{"start 105:0x6"}) > Rounds);
@@ -200,7 +205,7 @@ TEST_CASE(
   StoryRunner runner = makeRunner(host);
 
   REQUIRE(runner.request(Talk, StartTiming::Now) == RequestOutcome::Accepted);
-  CHECK(runner.runningSections() == std::vector<SectionRef>{Talk, Shared});
+  CHECK(running(runner) == std::vector<SectionRef>{Talk, Shared});
   CHECK(host.log() == std::vector<std::string>{"start 105:0x6", "resume 105:0x6 nil",
                                                "start 199:0x51", "resume 199:0x51 nil"});
   host.clearLog();
@@ -227,13 +232,13 @@ TEST_CASE(
     "a jump deeper in subroutine calls than the engine's guard ends the script, and one at the guard does not") {
   ScriptedHost host;
   constexpr std::uint32_t Outer = 200;
-  constexpr auto Inner = static_cast<std::uint32_t>(StoryRunner::MaxLinkDepth) - Outer;
+  constexpr auto Inner = static_cast<std::uint32_t>(MaxLinkDepth) - Outer;
   host.define(Talk, {FileJump{.target = Shared, .linkDepth = Outer}});
   host.define(Shared, {FileJump{.target = Step, .linkDepth = Inner}});
   host.define(Step, {frames(1)});
   StoryRunner runner = makeRunner(host);
   REQUIRE(runner.request(Talk, StartTiming::Now) == RequestOutcome::Accepted);
-  CHECK(runner.runningSections() == std::vector<SectionRef>{Talk, Shared, Step});
+  CHECK(running(runner) == std::vector<SectionRef>{Talk, Shared, Step});
 
   ScriptedHost deeper;
   deeper.define(Talk, {FileJump{.target = Shared, .linkDepth = Outer}});
@@ -278,13 +283,12 @@ TEST_CASE("a section that never waits is stopped after the most resumes a frame 
   REQUIRE(runner.request(Shared, StartTiming::Now) == RequestOutcome::Accepted);
   CHECK_FALSE(runner.busy());
   CHECK(host.open() == 0);
-  CHECK(std::ranges::count(host.log(), std::string{"resume 199:0x51 nil"}) ==
-        StoryRunner::MaxResumesPerFrame);
+  CHECK(std::ranges::count(host.log(), std::string{"resume 199:0x51 nil"}) == MaxResumesPerFrame);
 }
 
 TEST_CASE("a map change the field refuses ends on the same map without the arrival section") {
   constexpr std::int32_t Map = 35;
-  constexpr SectionRef MapHead{.script = StoryRunner::MapHeadScript, .section = Map};
+  constexpr SectionRef MapHead{.script = MapHeadScript, .section = Map};
   constexpr SectionRef Arrival{.script = 105, .section = 0x3c};
   for (const bool refused : {false, true}) {
     CAPTURE(refused);
@@ -312,7 +316,7 @@ TEST_CASE("a warp_to the field took runs its arrival section after the new map's
   // The snowfield bands' warp into the house (script 203: warp_to screen 137, exit 1, section 51)
   // taken by the field: the house's scene is the arrival section, and it runs as the original's.
   constexpr std::int32_t Map = 137;
-  constexpr SectionRef MapHead{.script = StoryRunner::MapHeadScript, .section = Map};
+  constexpr SectionRef MapHead{.script = MapHeadScript, .section = Map};
   constexpr SectionRef Arrival{.script = 132, .section = 0x33};
   for (const bool arrives : {false, true}) {
     CAPTURE(arrives);
@@ -341,8 +345,8 @@ TEST_CASE("the map's entry section knows the arrival section that runs after it"
   // The Secret Beach Cave (screen 142, script 136): a ride on Whamon arrives with section 0x3C,
   // which runs after the map's entry section (0xFE); a walk in arrives with none.
   constexpr std::int32_t Map = 142;
-  constexpr SectionRef MapHead{.script = StoryRunner::MapHeadScript, .section = Map};
-  constexpr SectionRef Entry{.script = 136, .section = StoryRunner::MapEntrySection};
+  constexpr SectionRef MapHead{.script = MapHeadScript, .section = Map};
+  constexpr SectionRef Entry{.script = 136, .section = MapEntrySection};
   constexpr SectionRef Arrival{.script = 136, .section = 0x3c};
   for (const bool arrives : {false, true}) {
     CAPTURE(arrives);
@@ -359,7 +363,7 @@ TEST_CASE("the map's entry section knows the arrival section that runs after it"
     // The map head's set_script.
     REQUIRE(runner.setScript(Entry.script, Map));
     runFrames(runner, 1);
-    REQUIRE(runner.runningSections() == std::vector{Entry});
+    REQUIRE(running(runner) == std::vector{Entry});
     CHECK(runner.arrivalAhead() == (arrives ? std::optional<std::uint16_t>{Arrival.section}
                                             : std::optional<std::uint16_t>{}));
     runFrames(runner, 3);
@@ -371,7 +375,7 @@ TEST_CASE("the map's entry section knows the arrival section that runs after it"
 
 TEST_CASE("a warp_to the field took keeps a script's own map change and its arrival") {
   constexpr std::int32_t Map = 35;
-  constexpr SectionRef MapHead{.script = StoryRunner::MapHeadScript, .section = Map};
+  constexpr SectionRef MapHead{.script = MapHeadScript, .section = Map};
   constexpr SectionRef Arrival{.script = 105, .section = 0x3c};
   constexpr SectionRef Other{.script = 105, .section = 0x3d};
   ScriptedHost host;
@@ -407,14 +411,11 @@ TEST_CASE("script_interp.c callScriptSection: a talk on a section the script lac
 }
 
 TEST_CASE("tamer.c checkMapInteraction: a step cell on a section the script lacks ends at once") {
-  static std::vector<dwe::core::LogLevel> levels;
-  static const bool added = [] {
-    dwe::core::addLogSink(
-        [](dwe::core::LogLevel level, std::string_view /*message*/) { levels.push_back(level); });
-    return true;
-  }();
-  static_cast<void>(added);
-  levels.clear();
+  const auto logged = std::make_shared<std::vector<dwe::core::LogLevel>>();
+  dwe::core::addLogSink([logged](dwe::core::LogLevel level, std::string_view /*message*/) {
+    logged->push_back(level);
+  });
+  const std::vector<dwe::core::LogLevel>& levels = *logged;
   ScriptedHost host;
   StoryRunner runner = makeRunner(host);
   REQUIRE(runner.request(Step, StartTiming::Now, SectionSource::Cell) == RequestOutcome::Accepted);
@@ -423,10 +424,10 @@ TEST_CASE("tamer.c checkMapInteraction: a step cell on a section the script lack
   // The original reads the bytes at address 0 and ends the script: nothing went wrong.
   CHECK_FALSE(std::ranges::contains(levels, dwe::core::LogLevel::Error));
   // The cell asks again every frame: that ends at once too, without another line.
-  const std::size_t logged = levels.size();
+  const std::size_t linesBefore = levels.size();
   REQUIRE(runner.request(Step, StartTiming::Now, SectionSource::Cell) == RequestOutcome::Accepted);
   CHECK_FALSE(runner.busy());
-  CHECK(levels.size() == logged);
+  CHECK(levels.size() == linesBefore);
   // Another source on a missing section is a content error.
   REQUIRE(runner.request(Step, StartTiming::Now, SectionSource::Plain) == RequestOutcome::Accepted);
   CHECK(std::ranges::contains(levels, dwe::core::LogLevel::Error));

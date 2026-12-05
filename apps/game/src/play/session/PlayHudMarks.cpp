@@ -127,8 +127,8 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   }
   const game::story::StoryRunner* runner =
       parts.core.game.systems.story != nullptr ? parts.core.game.systems.story->runner() : nullptr;
-  const std::set<std::int32_t>& fighting =
-      parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
+  const std::set<std::int32_t>& fighting = parts.hud.minimapEnemies->sectionsOf(
+      runner != nullptr ? runner->map().script() : std::nullopt);
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
   return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->queries().map().npcs,
                         fighting, [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
@@ -143,7 +143,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
                                                  ? parts.core.game.systems.story->runner()
                                                  : nullptr;
     const std::set<std::int32_t>& wild = parts.hud.minimapEnemies->wildSectionsOf(
-        runner != nullptr ? runner->mapScript() : std::nullopt);
+        runner != nullptr ? runner->map().script() : std::nullopt);
     const FieldFeature& fieldScene = *parts.core.scene;
     marks = dangerMarksOf(
         true, fieldScene.queries().map().npcs, wild,

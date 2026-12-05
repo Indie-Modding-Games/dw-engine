@@ -25,4 +25,23 @@ public:
   virtual void talkFrozen(std::int64_t talker) = 0;
 };
 
+// A system that keeps time with the script, as script_interp.c: tickScript ticks the textboxes
+// before it runs the script's next order and closes them when the script stops.
+class ScriptFrameListener {
+public:
+  ScriptFrameListener() = default;
+  ScriptFrameListener(const ScriptFrameListener&) = delete;
+  ScriptFrameListener& operator=(const ScriptFrameListener&) = delete;
+  ScriptFrameListener(ScriptFrameListener&&) = delete;
+  ScriptFrameListener& operator=(ScriptFrameListener&&) = delete;
+  virtual ~ScriptFrameListener() = default;
+
+  // A script starts (script_interp.c: callScriptSection).
+  virtual void scriptStarted() = 0;
+  // A frame of the original begins while a script runs, before its section goes on.
+  virtual void frameBegan() = 0;
+  // The script ended or left for a map change (script_interp.c: tickScript, closeAllTextboxes).
+  virtual void scriptStopped() = 0;
+};
+
 } // namespace dwe::game::story

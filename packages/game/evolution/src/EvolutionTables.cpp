@@ -7,8 +7,14 @@
 
 #include <algorithm>
 #include <charconv>
+#include <functional>
+#include <map>
 #include <optional>
+#include <set>
+#include <span>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace dwe::game::evolution {
 
@@ -162,16 +168,63 @@ std::optional<Species> modelStandIn(const assets::DigimonTable& digimon, Species
   return named != sources.end() ? *named : sources.front();
 }
 
-} // namespace
+// A row belongs to the Digimon it names, so a pack's new Digimon finds its rows whatever index it
+// got; a row whose Digimon is a raw number outside the table keeps its place by index, as the
+// original's.
+std::map<Species, Requirement> requirementsOf(const assets::EvolutionTable& evolution,
+                                              TableResolver& resolver) {
+  std::map<Species, Requirement> requirements;
+  for (const assets::EvolutionRequirementEntry& row : evolution.requirements) {
+    if (const auto target =
+            ownerOf(resolver.species(row.target, EvolutionTableRole), row.index, 0)) {
+      requirements.insert_or_assign(*target, requirementFrom(row, resolver));
+    }
+  }
+  return requirements;
+}
 
-core::Result<EvolutionTables> EvolutionTables::build(const assets::DigimonTable& digimon,
-                                                     const assets::RaiseTable& raise,
-                                                     const assets::MoveTable& moves,
-                                                     const assets::EvolutionTable& evolution,
-                                                     const assets::ItemEffectTable& itemEffects) {
-  TableResolver resolver{digimon, moves};
-  EvolutionTables tables;
-  tables.moves_ = moves;
+std::map<Species, StatReference> statReferencesOf(const assets::EvolutionTable& evolution,
+                                                  TableResolver& resolver) {
+  std::map<Species, StatReference> references;
+  for (const assets::EvolutionStatsGainEntry& row : evolution.statsGains) {
+    const auto target = ownerOf(resolver.species(row.target, EvolutionTableRole), row.index, 0);
+    if (const auto loads = resolver.species(row.targetDigimon, EvolutionTableRole);
+        target && loads) {
+      references.insert_or_assign(*target, StatReference{.stats = {.hp = row.hp,
+                                                                   .mp = row.mp,
+                                                                   .offense = row.offense,
+                                                                   .defense = row.defense,
+                                                                   .speed = row.speed,
+                                                                   .brains = row.brains},
+                                                         .loads = *loads});
+    }
+  }
+  return references;
+}
+
+// The species of a path's references that have a model.
+std::vector<Species> modelledOf(std::span<const assets::TableReference> references,
+                                TableResolver& resolver, const std::set<Species>& modelled) {
+  std::vector<Species> species;
+  for (const assets::TableReference& reference : references) {
+    if (const auto found = resolver.species(reference, EvolutionTableRole);
+        found && modelled.contains(*found)) {
+      species.push_back(*found);
+    }
+  }
+  return species;
+}
+
+// The species of the table by index and by id, and the ones with a model.
+struct SpeciesMaps {
+  std::map<Species, SpeciesData> byIndex;
+  std::map<std::string, Species, std::less<>> byId;
+  std::set<Species> modelled;
+};
+
+SpeciesMaps speciesOf(const assets::DigimonTable& digimon, const assets::RaiseTable& raise,
+                      TableResolver& resolver) {
+  SpeciesMaps maps;
   for (const assets::DigimonRow& entry : digimon.digimon) {
     SpeciesData data{.id = entry.id,
                      .level = levelFrom(entry.level),
@@ -184,63 +237,50 @@ core::Result<EvolutionTables> EvolutionTables::build(const assets::DigimonTable&
     if (const assets::RaiseRow* raised = raise.find(entry.id); raised != nullptr) {
       data.defaultWeight = raised->defaultWeight;
     }
-    tables.speciesById_.insert_or_assign(entry.id, entry.index);
-    tables.species_.insert_or_assign(entry.index, std::move(data));
+    maps.byId.insert_or_assign(entry.id, entry.index);
+    maps.byIndex.insert_or_assign(entry.index, std::move(data));
     if (entry.boneCount > 0) {
-      tables.modelled_.insert(entry.index);
+      maps.modelled.insert(entry.index);
     }
   }
-  // A row belongs to the Digimon it names, so a pack's new Digimon finds its rows whatever index it
-  // got; a row whose Digimon is a raw number outside the table keeps its place by index, as the
-  // original's.
-  for (const assets::EvolutionRequirementEntry& row : evolution.requirements) {
-    if (const auto target =
-            ownerOf(resolver.species(row.target, EvolutionTableRole), row.index, 0)) {
-      tables.requirements_.insert_or_assign(*target, requirementFrom(row, resolver));
-    }
-  }
-  for (const assets::EvolutionStatsGainEntry& row : evolution.statsGains) {
-    const auto target = ownerOf(resolver.species(row.target, EvolutionTableRole), row.index, 0);
-    if (const auto loads = resolver.species(row.targetDigimon, EvolutionTableRole);
-        target && loads) {
-      tables.statReferences_.insert_or_assign(*target,
-                                              StatReference{.stats = {.hp = row.hp,
-                                                                      .mp = row.mp,
-                                                                      .offense = row.offense,
-                                                                      .defense = row.defense,
-                                                                      .speed = row.speed,
-                                                                      .brains = row.brains},
-                                                            .loads = *loads});
-    }
-  }
-  // evolution.c: EVOLUTION_PATHS[currentDigimon - 1]: entry i is the chart of type i + 1.
-  // A target without a model is left out: evolving into it would leave nothing to draw.
+  return maps;
+}
+
+// The evolution paths by owner, and the form a species without a model is drawn as.
+struct PathMaps {
+  std::map<Species, std::vector<Species>> paths;
+  std::map<Species, Species> drawnAs;
+};
+
+// evolution.c: EVOLUTION_PATHS[currentDigimon - 1]: entry i is the chart of type i + 1.
+// A target without a model is left out: evolving into it would leave nothing to draw.
+PathMaps pathsOf(const assets::DigimonTable& digimon, const assets::EvolutionTable& evolution,
+                 TableResolver& resolver, const std::set<Species>& modelled) {
+  PathMaps maps;
   for (const assets::EvolutionPathEntry& row : evolution.paths) {
-    std::vector<Species> targets;
-    for (const assets::TableReference& target : row.to) {
-      if (const auto species = resolver.species(target, EvolutionTableRole);
-          species && tables.modelled_.contains(*species)) {
-        targets.push_back(*species);
-      }
+    std::vector<Species> targets = modelledOf(row.to, resolver, modelled);
+    const auto owner = ownerOf(resolver.species(row.digimon, EvolutionTableRole), row.index, 1);
+    if (!owner) {
+      continue;
     }
-    if (const auto owner =
-            ownerOf(resolver.species(row.digimon, EvolutionTableRole), row.index, 1)) {
-      tables.paths_.insert_or_assign(*owner, std::move(targets));
-      if (!tables.modelled_.contains(*owner)) {
-        std::vector<Species> sources;
-        for (const assets::TableReference& source : row.from) {
-          if (const auto species = resolver.species(source, EvolutionTableRole);
-              species && tables.modelled_.contains(*species)) {
-            sources.push_back(*species);
-          }
-        }
-        if (const auto standIn = modelStandIn(digimon, *owner, sources)) {
-          tables.drawnAs_.insert_or_assign(*owner, *standIn);
-        }
-      }
+    maps.paths.insert_or_assign(*owner, std::move(targets));
+    if (modelled.contains(*owner)) {
+      continue;
+    }
+    if (const auto standIn =
+            modelStandIn(digimon, *owner, modelledOf(row.from, resolver, modelled))) {
+      maps.drawnAs.insert_or_assign(*owner, *standIn);
     }
   }
-  // item.c: handleEvoItems: EVOLUTION_ITEM_TARGET, as dwx extracts it into the item effects.
+  return maps;
+}
+
+// item.c: handleEvoItems: EVOLUTION_ITEM_TARGET, as dwx extracts it into the item effects, then the
+// evolution table's own item targets.
+std::map<std::string, Species, std::less<>>
+itemTargetsOf(const assets::DigimonTable& digimon, const assets::EvolutionTable& evolution,
+              const assets::ItemEffectTable& itemEffects, TableResolver& resolver) {
+  std::map<std::string, Species, std::less<>> targets;
   for (const assets::ItemEffectEntry& row : itemEffects.effects) {
     if (row.handler != assets::ItemHandler::Evolution) {
       continue;
@@ -255,15 +295,38 @@ core::Result<EvolutionTables> EvolutionTables::build(const assets::DigimonTable&
       continue;
     }
     if (const auto target = resolver.species(row.evolvesTo, ItemEffectsTableRole); target) {
-      tables.itemTargets_.insert_or_assign(row.item, *target);
+      targets.insert_or_assign(row.item, *target);
     }
   }
   for (const assets::EvolutionItemTargetEntry& row : evolution.itemTargets) {
     const auto target = resolver.species(row.target, EvolutionTableRole);
     if (row.item && target) {
-      tables.itemTargets_.insert_or_assign(*row.item, *target);
+      targets.insert_or_assign(*row.item, *target);
     }
   }
+  return targets;
+}
+
+} // namespace
+
+core::Result<EvolutionTables> EvolutionTables::build(const assets::DigimonTable& digimon,
+                                                     const assets::RaiseTable& raise,
+                                                     const assets::MoveTable& moves,
+                                                     const assets::EvolutionTable& evolution,
+                                                     const assets::ItemEffectTable& itemEffects) {
+  TableResolver resolver{digimon, moves};
+  EvolutionTables tables;
+  tables.moves_ = moves;
+  SpeciesMaps species = speciesOf(digimon, raise, resolver);
+  tables.species_ = std::move(species.byIndex);
+  tables.speciesById_ = std::move(species.byId);
+  tables.modelled_ = std::move(species.modelled);
+  tables.requirements_ = requirementsOf(evolution, resolver);
+  tables.statReferences_ = statReferencesOf(evolution, resolver);
+  PathMaps paths = pathsOf(digimon, evolution, resolver, tables.modelled_);
+  tables.paths_ = std::move(paths.paths);
+  tables.drawnAs_ = std::move(paths.drawnAs);
+  tables.itemTargets_ = itemTargetsOf(digimon, evolution, itemEffects, resolver);
   if (resolver.error()) {
     return std::unexpected{*resolver.error()};
   }

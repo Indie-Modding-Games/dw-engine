@@ -116,8 +116,8 @@ void StoryAdapter::setPartnerSync(bool raised) {
   if (!motion_.has_value()) {
     return;
   }
-  motion_->connectPartnerSync();
-  motion_->setPartnerSync(raised);
+  motion_->waits().connectPartnerSync();
+  motion_->waits().setPartnerSync(raised);
 }
 
 core::Result<void> StoryAdapter::publishMotion() {

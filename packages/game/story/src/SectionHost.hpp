@@ -48,6 +48,11 @@ struct FileJump {
 // returnFromScriptFile).
 inline constexpr std::int64_t NoArrivalSection = 0xFF;
 
+// The script of the map-head sections, and the section of a map's script that runs when the map is
+// set up (script_interp.c: getScript, returnFromScriptFile).
+inline constexpr std::uint16_t MapHeadScript = 0;
+inline constexpr std::uint16_t MapEntrySection = 0xFE;
+
 // The section changes the map (warp_to, teleport): it ends at once, the screen fades out and the
 // map's script chain runs on the new map; then `arrival`, a section of the new map's script, runs
 // (script_interp.c: scriptInstruction46to58, map.c: scriptTickChangeMap).

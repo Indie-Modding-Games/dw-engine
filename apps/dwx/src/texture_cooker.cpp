@@ -11,7 +11,7 @@
 #include <cstdlib>
 #include <format>
 #include <memory>
-#include <mutex>
+#include <span>
 #include <string_view>
 
 namespace dwe::dwx {
@@ -111,6 +111,14 @@ assets::Image toImage(const LinearImage& linear, bool srgb) {
 }
 
 // Halves an image with a separable box filter: first along x, then along y.
+// Adds the weighted channels of one texel of from to one of to.
+void addTexel(std::span<float> to, std::size_t toIndex, std::span<const float> from,
+              std::size_t fromIndex, float weight) {
+  for (std::size_t channel = 0; channel < Channels; ++channel) {
+    to[toIndex + channel] += from[fromIndex + channel] * weight;
+  }
+}
+
 LinearImage halve(const LinearImage& source) {
   const std::uint32_t width = std::max(source.width / 2, 1U);
   const std::uint32_t height = std::max(source.height / 2, 1U);
@@ -120,10 +128,8 @@ LinearImage halve(const LinearImage& source) {
   for (std::size_t y = 0; y < source.height; ++y) {
     for (std::size_t x = 0; x < width; ++x) {
       for (const Tap& tap : columns[x]) {
-        for (std::size_t channel = 0; channel < Channels; ++channel) {
-          narrow[(((y * width) + x) * Channels) + channel] +=
-              source.texels[(((y * source.width) + tap.source) * Channels) + channel] * tap.weight;
-        }
+        addTexel(narrow, ((y * width) + x) * Channels, source.texels,
+                 ((y * source.width) + tap.source) * Channels, tap.weight);
       }
     }
   }
@@ -133,10 +139,8 @@ LinearImage halve(const LinearImage& source) {
   for (std::size_t y = 0; y < height; ++y) {
     for (const Tap& tap : rows[y]) {
       for (std::size_t x = 0; x < width; ++x) {
-        for (std::size_t channel = 0; channel < Channels; ++channel) {
-          halved.texels[(((y * width) + x) * Channels) + channel] +=
-              narrow[(((std::size_t{tap.source} * width) + x) * Channels) + channel] * tap.weight;
-        }
+        addTexel(halved.texels, ((y * width) + x) * Channels, narrow,
+                 ((std::size_t{tap.source} * width) + x) * Channels, tap.weight);
       }
     }
   }
@@ -245,13 +249,14 @@ core::Result<std::vector<std::byte>> encodeUastc(std::span<const assets::Image> 
 }
 
 // libktx sets up the Basis Universal encoder on its first use without a lock, so that first use
-// runs alone, on a 1x1 texture.
+// runs alone, on a 1x1 texture: the initialization of a local static runs once, and other threads
+// wait for it.
 void initializeEncoder() {
-  static std::once_flag once;
-  std::call_once(once, [] {
+  static const bool warmedUp = [] {
     const assets::Image texel{.width = 1, .height = 1, .pixels = std::vector<std::byte>(Channels)};
-    [[maybe_unused]] const auto warmUp = encodeUastc(std::span{&texel, 1}, true);
-  });
+    return encodeUastc(std::span{&texel, 1}, true).has_value();
+  }();
+  static_cast<void>(warmedUp);
 }
 
 // An image's palette is chosen while the game runs when the same pixels are drawn with more than

@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <format>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace dwe::assets {
 
@@ -209,6 +211,24 @@ const MusicTrack* MusicFont::track(std::uint32_t number) const {
   return found == tracks.end() ? nullptr : &*found;
 }
 
+namespace {
+
+// The jukebox entries of a track's used_by, if it has any.
+std::vector<std::string> readJukeboxUse(YamlReader& reader, const YamlNode& track) {
+  std::vector<std::string> ids;
+  const YamlNode* usedBy = track.find("used_by");
+  const YamlNode* jukebox = usedBy != nullptr ? usedBy->find("jukebox") : nullptr;
+  if (jukebox == nullptr) {
+    return ids;
+  }
+  for (const YamlNode& id : reader.sequence(*jukebox, "used_by.jukebox")) {
+    ids.push_back(reader.text(id));
+  }
+  return ids;
+}
+
+} // namespace
+
 core::Result<MusicFont> readMusicFont(std::string_view yaml) {
   auto tree = core::parseYaml(yaml);
   if (!tree) {
@@ -226,13 +246,7 @@ core::Result<MusicFont> readMusicFont(std::string_view yaml) {
       reader.fail(node, "plays is forever or once");
     }
     track.loops = plays != "once";
-    if (const YamlNode* usedBy = node.find("used_by"); usedBy != nullptr) {
-      if (const YamlNode* jukebox = usedBy->find("jukebox"); jukebox != nullptr) {
-        for (const YamlNode& id : reader.sequence(*jukebox, "used_by.jukebox")) {
-          track.jukebox.push_back(reader.text(id));
-        }
-      }
-    }
+    track.jukebox = readJukeboxUse(reader, node);
     if (reader.ok() && font.track(track.track) != nullptr) {
       reader.fail(node, std::format("track {} is there twice", track.track));
     }

@@ -6,6 +6,8 @@
 #include <LocalizationCatalog.hpp>
 #include <MapTable.hpp>
 
+#include <array>
+#include <filesystem>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -69,24 +71,9 @@ std::optional<MapNames> mapNamesOf(const assets::VirtualFileSystem& files, const
 
 core::Result<MountedContent> mountContent(const assets::FileSystem& disk,
                                           const std::filesystem::path& content) {
-  std::vector<assets::FoundPack> found;
-  for (const std::filesystem::path& folder : {content, dwe::content::teamPacksFolder()}) {
-    auto packs = assets::findPacks(disk, folder);
-    if (!packs) {
-      return std::unexpected{packs.error()};
-    }
-    found.insert(found.end(), packs->packs.begin(), packs->packs.end());
-  }
   // The content folder and the team's packs are the engine's own.
-  auto opened = assets::openPacks(disk, found, assets::PackOrigin::Engine);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  auto files = assets::VirtualFileSystem::mount(opened->locations);
-  if (!files) {
-    return std::unexpected{files.error()};
-  }
-  return MountedContent{.opened = std::move(*opened), .files = std::move(*files)};
+  const std::array<std::filesystem::path, 2> folders{content, dwe::content::teamPacksFolder()};
+  return assets::mountPackFolders(disk, folders, assets::PackOrigin::Engine);
 }
 
 LoadedMap loadDemoMap(const assets::VirtualFileSystem* files, const std::string& id) {

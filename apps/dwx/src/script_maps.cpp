@@ -9,6 +9,7 @@
 #include <optional>
 #include <set>
 #include <string_view>
+#include <vector>
 
 namespace dwe::dwx {
 
@@ -73,49 +74,66 @@ core::Result<std::vector<ScriptCode>> readScripts(const Disc& disc) {
   return scripts;
 }
 
-RoutineMaps findRoutineMaps(std::span<const ScriptCode> scripts, std::uint8_t routine) {
+namespace {
+
+// Who loads which script, who jumps into it and who calls the routine.
+struct ScriptLinks {
   std::map<std::uint16_t, std::set<std::uint16_t>> mapsOf;
   std::map<std::uint16_t, std::set<std::uint16_t>> jumpsInto;
   std::set<std::uint16_t> callers;
-  for (const ScriptCode& script : scripts) {
-    for (const auto& instruction : script.code.instructions) {
-      const std::string_view op = formats::script::opcodeName(instruction.opcode);
-      if (op == "set_script") {
-        const auto target = argument(instruction, "script");
-        const auto map = argument(instruction, "map");
-        if (target && map) {
-          mapsOf[static_cast<std::uint16_t>(*target)].insert(static_cast<std::uint16_t>(*map));
-        }
-      } else if (op == "jump_to_file" || op == "jump_to_file_and_link") {
-        if (const auto target = argument(instruction, "script"); target) {
-          jumpsInto[static_cast<std::uint16_t>(*target)].insert(script.id);
-        }
-      } else if (op == "call_routine" && argument(instruction, "routine") == routine) {
-        callers.insert(script.id);
+};
+
+void addLink(ScriptLinks& links, std::uint16_t script,
+             const formats::script::Instruction& instruction, std::uint8_t routine) {
+  const std::string_view op = formats::script::opcodeName(instruction.opcode);
+  if (op == "set_script") {
+    const auto target = argument(instruction, "script");
+    const auto map = argument(instruction, "map");
+    if (target && map) {
+      links.mapsOf[static_cast<std::uint16_t>(*target)].insert(static_cast<std::uint16_t>(*map));
+    }
+  } else if (op == "jump_to_file" || op == "jump_to_file_and_link") {
+    if (const auto target = argument(instruction, "script"); target) {
+      links.jumpsInto[static_cast<std::uint16_t>(*target)].insert(script);
+    }
+  } else if (op == "call_routine" && argument(instruction, "routine") == routine) {
+    links.callers.insert(script);
+  }
+}
+
+// The scripts whose code runs the caller's: itself and every script that jumps into it,
+// transitively.
+std::set<std::uint16_t> runnersOf(std::uint16_t caller, ScriptLinks& links) {
+  std::set<std::uint16_t> runners{caller};
+  std::vector<std::uint16_t> pending{caller};
+  while (!pending.empty()) {
+    const std::uint16_t script = pending.back();
+    pending.pop_back();
+    for (const std::uint16_t from : links.jumpsInto[script]) {
+      if (runners.insert(from).second) {
+        pending.push_back(from);
       }
     }
   }
+  return runners;
+}
 
+} // namespace
+
+RoutineMaps findRoutineMaps(std::span<const ScriptCode> scripts, std::uint8_t routine) {
+  ScriptLinks links;
+  for (const ScriptCode& script : scripts) {
+    for (const auto& instruction : script.code.instructions) {
+      addLink(links, script.id, instruction, routine);
+    }
+  }
   RoutineMaps result;
   std::set<std::uint16_t> maps;
-  for (const std::uint16_t caller : callers) {
-    // The scripts whose code runs the caller's: itself and every script that jumps into it,
-    // transitively.
-    std::set<std::uint16_t> runners{caller};
-    std::vector<std::uint16_t> pending{caller};
-    while (!pending.empty()) {
-      const std::uint16_t script = pending.back();
-      pending.pop_back();
-      for (const std::uint16_t from : jumpsInto[script]) {
-        if (runners.insert(from).second) {
-          pending.push_back(from);
-        }
-      }
-    }
+  for (const std::uint16_t caller : links.callers) {
     bool loaded = false;
-    for (const std::uint16_t runner : runners) {
-      loaded = loaded || !mapsOf[runner].empty();
-      maps.insert(mapsOf[runner].begin(), mapsOf[runner].end());
+    for (const std::uint16_t runner : runnersOf(caller, links)) {
+      loaded = loaded || !links.mapsOf[runner].empty();
+      maps.insert(links.mapsOf[runner].begin(), links.mapsOf[runner].end());
     }
     if (!loaded) {
       result.scriptsWithoutMap.push_back(caller);

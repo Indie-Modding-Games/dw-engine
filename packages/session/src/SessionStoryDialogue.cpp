@@ -131,7 +131,7 @@ StoryDialogue::~StoryDialogue() = default;
 
 void StoryDialogue::attach(game::story::StoryRunner& runner) {
   runner_ = &runner;
-  runner.addFrameListener(dialogue_);
+  runner.listeners().add(dialogue_);
 }
 
 void StoryDialogue::freeze(std::int64_t speaker) {
@@ -151,7 +151,8 @@ bool StoryDialogue::onMap(std::int64_t speaker) const {
   return speaker != game::story::NoSpeaker;
 }
 
-core::Result<void> StoryLuaHost::publishDialogue(Dialogue& dialogue) {
+core::Result<void> StoryLuaHost::publishDialogue(Dialogue& owner) {
+  auto& dialogue = owner.orders();
   script::ApiRegistry registry = vm_->api();
   std::vector<core::Result<void>> published;
   // The emitter writes the player and the partner by name (lua_emitter.hpp); another order family

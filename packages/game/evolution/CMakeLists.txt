@@ -2,11 +2,13 @@ dwe_add_module(evolution
     LAYER game
     SOURCES
         src/EvolutionRules.cpp
+        src/rules/EvolutionSceneYaml.cpp
         src/EvolutionTables.cpp
         src/EvolutionStrategies.cpp
         src/EvolutionState.cpp
         src/evolution_effects.cpp
         src/Evolution.cpp
+        src/rules/RuleIdChecks.cpp
         src/EvolutionSimulation.cpp
     DEPS core assets ruleset)
 

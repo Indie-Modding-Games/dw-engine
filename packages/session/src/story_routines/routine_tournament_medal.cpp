@@ -28,8 +28,8 @@ protected:
     if (!shown_) {
       shown_ = true;
       // showMapHeadTextbox(result, 0xff, 0, 0x4db): no speaker.
-      dialogue.setOwner(game::story::NoSpeaker);
-      static_cast<void>(dialogue.showText(line_));
+      dialogue.orders().setOwner(game::story::NoSpeaker);
+      static_cast<void>(dialogue.orders().showText(line_));
       return game::story::TaskRunning{};
     }
     return dialogue.poll() ? game::story::TaskStep{game::story::TaskDone{}}

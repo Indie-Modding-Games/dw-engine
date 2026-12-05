@@ -164,7 +164,7 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
 
 Tests: `packages/game/evolution/tests/hidden_tests.cpp` (puerta de disparadores y hora, puerta de copa, paso Mega),
 `clip stand-ins fill only the clips a model lacks, with copies of ones it has` (`packages/engine/assets/tests/model_data_tests.cpp`),
-`the user's disc, extracted: the hidden content's paths and gates` y `the user's disc, extracted: the Mega step's
+los casos `the user's disc, extracted: the hidden content's ...` y `the user's disc, extracted: the Mega step's
 paths` (`extracted_tests.cpp`, con `DWE_CONTENT`: los
 destinos tras los del original y cada camino elegido por la revisión),
 `the game pack's optional rulesets follow their schemas and read` (`packages/engine/ruleset/tests/species_extra_tests.cpp`)

@@ -43,6 +43,26 @@ core::Result<std::uint32_t> readClipId(const YamlNode& node) {
   return failAt(node, "a clip id must be a whole number from 0 to 4294967295");
 }
 
+// Adds the animations of an 'animations' mapping, names to clip ids.
+core::Result<void> readAnimations(const YamlNode& node,
+                                  std::map<std::string, std::uint32_t, std::less<>>& animations) {
+  if (!node.isMapping() || node.entries().empty()) {
+    return failAt(node, "'animations' must map animation names to clip ids");
+  }
+  for (const core::YamlEntry& animation : node.entries()) {
+    if (!isAnimationName(animation.key)) {
+      return failAt(animation.value,
+                    std::format("'{}' is not an animation name (a-z, 0-9 and _)", animation.key));
+    }
+    auto clip = readClipId(animation.value);
+    if (!clip) {
+      return std::unexpected{clip.error()};
+    }
+    animations.emplace(animation.key, *clip);
+  }
+  return {};
+}
+
 } // namespace
 
 std::optional<std::uint32_t> CharacterModel::clipOf(std::string_view animation) const {
@@ -74,20 +94,8 @@ core::Result<CharacterModel> parseCharacterModel(std::string_view yaml) {
       }
       model = std::move(*id);
     } else if (entry.key == "animations") {
-      if (!entry.value.isMapping() || entry.value.entries().empty()) {
-        return failAt(entry.value, "'animations' must map animation names to clip ids");
-      }
-      for (const core::YamlEntry& animation : entry.value.entries()) {
-        if (!isAnimationName(animation.key)) {
-          return failAt(
-              animation.value,
-              std::format("'{}' is not an animation name (a-z, 0-9 and _)", animation.key));
-        }
-        auto clip = readClipId(animation.value);
-        if (!clip) {
-          return std::unexpected{clip.error()};
-        }
-        animations.emplace(animation.key, *clip);
+      if (auto read = readAnimations(entry.value, animations); !read) {
+        return std::unexpected{read.error()};
       }
       hasAnimations = true;
     } else {

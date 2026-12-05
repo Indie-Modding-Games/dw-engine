@@ -240,8 +240,8 @@ StoryStateView PlayControls::storyStateView() const {
     view.busy = story->scriptRunning();
     view.stage = std::string{story->lock().stage()};
     if (const game::story::StoryRunner* runner = story->runner()) {
-      view.mapScript = runner->mapScript();
-      view.sections = runner->runningSectionLines();
+      view.mapScript = runner->map().script();
+      view.sections = runner->sections().lines();
     }
   }
   if (const render::MapCamera* camera = parts_.core.scene->parts().view.camera.camera()) {

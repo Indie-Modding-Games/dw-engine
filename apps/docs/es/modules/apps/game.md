@@ -1699,7 +1699,7 @@ usuario (clave `minimap_enemies`). Apagado, el minimapa queda como antes: solo e
 Qué es un enemigo: el original no marca a ningún personaje del mapa como salvaje. Un personaje pelea porque su
 sección del guion del mapa (la que tiene su id de guion y corre al tocarlo o hablarle) llega a la orden de empezar un
 combate, que pelea con quien se habló. `fightingSections` (`apps/game/src/minimap_enemies.hpp`) recorre el listado
-del guion activo (`script/dg/<n>`, el que da `StoryRunner::mapScript()`) desde el principio de cada sección siguiendo
+del guion activo (`script/dg/<n>`, el que da `StoryRunner::map().script()`) desde el principio de cada sección siguiendo
 saltos, condiciones, elecciones, `switch` y llamadas, y la sección pelea si llega a `start_battle`. El modo de
 seguimiento no sirve: muchos salvajes solo se giran hacia el jugador y algunos que persiguen solo hablan (en todos los
 mapas: modo 2, 102 que pelean y 73 que no; modo 12, 352 y 89). `MinimapEnemyFinder` lee el listado una vez por guion.
@@ -2348,7 +2348,7 @@ de la ciudad después de unirse (Piximon 2 de 10, MetalMamemon 1 de 8 en sus sit
 (`rules/original/story.yaml`, esquema `ruleset_story`), cada una `{script, section, variable, highest, hits_at_most}`,
 así que un mod añade las suyas. `StoryOrders::storeRandom` pregunta a un `StoryRollPort` en cada tirada; el del
 adaptador solo responde si se eligió un paso distinto de `original`, la sección en curso
-(`StoryRunner::runningSections`, la última) está en la lista y coinciden la variable y el máximo. Entonces
+(`StoryRunner::sections().running()`, la última) está en la lista y coinciden la variable y el máximo. Entonces
 `game::story::tunedRollValue` convierte la misma tirada única en el valor: un acierto (0 a `hits_at_most`) para las
 `percent * 32768 / 100` tiradas más bajas y un fallo (por encima, hasta 99) para el resto, repartidos por igual. Solo
 cambia la probabilidad: las condiciones propias de la sección (el trigger de unido, la hora) siguen decidiendo, y la

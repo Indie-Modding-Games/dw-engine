@@ -2,10 +2,38 @@
 
 The inventory: the player's bag, their money, item use and trading.
 
+## Public files
+
+- `Inventory.hpp`: the bag and the money: adding, taking, swapping and sorting items
+- `InventoryCards.hpp`: the player's card collection and the card packs
+- `InventoryCardShop.hpp`: the card shop's stock and trades
+- `InventoryMeritShop.hpp`: the merit exchange
+- `InventoryRules.hpp`: the inventory section of a ruleset
+- `InventoryShop.hpp`: the shops' trade
+- `InventoryStacking.hpp`: how items stack in a bag slot
+- `InventoryUse.hpp`: what came of using an item
+- `InventoryYaml.hpp`: the inventory's state as YAML for its save section
+- `ItemEffect.hpp`: what using an item does, as a plain description
+- `ItemEffects.hpp`: resolves an item's effect from data/item_effects
+
+## Diagram
+
+```mermaid
+graph LR
+  Session -->|use, buy, sell| Inventory
+  Inventory --> InventoryStacking
+  Inventory -->|inventory rules| InventoryRules
+  InventoryUse --> ItemEffects --> ItemEffect
+  InventoryShop --> Inventory
+  InventoryCardShop --> InventoryCards
+  InventoryMeritShop --> Inventory
+  InventoryYaml -->|save section| Inventory
+```
+
+## Package
+
 - Folder: `packages/game/inventory`; CMake targets: `dwe::inventory` (`game` layer).
 - Depends on: `assets`, `core`, `ruleset`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
 - Documentation: [modules/game/inventory](https://indie-modding-games.github.io/dw-engine/modules/game/inventory).
 
 Build and test only this package:

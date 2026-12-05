@@ -1,13 +1,14 @@
 #include "model_viewer.hpp"
 
-#include <AssetsPak.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
 #include <FileSystem.hpp>
+#include <MountedPacks.hpp>
 #include <RenderCamera.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <format>
@@ -34,22 +35,6 @@ constexpr float CameraRise = 0.15F;
 // The tallest model fills this share of the view's height, and the row this share of its width.
 constexpr float FillHeight = 0.8F;
 constexpr float FillWidth = 0.95F;
-
-// The packs of the content folder and the team's game pack, the engine's own, mounted.
-core::Result<assets::VirtualFileSystem> mountViewerPacks(const std::filesystem::path& content,
-                                                         const std::filesystem::path& gamePack) {
-  const assets::DiskFileSystem disk;
-  auto packs = assets::findPacks(disk, content);
-  if (!packs) {
-    return std::unexpected{packs.error()};
-  }
-  packs->packs.push_back({.path = gamePack, .kind = assets::FoundPack::Kind::Folder});
-  const auto opened = assets::openPacks(disk, packs->packs, assets::PackOrigin::Engine);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  return assets::VirtualFileSystem::mount(opened->locations);
-}
 
 struct ViewerModel {
   assets::CharacterModel character;
@@ -110,17 +95,20 @@ ModelViewer::create(render::Renderer& renderer, const std::filesystem::path& con
   std::unique_ptr<ModelViewer> viewer{new ModelViewer{std::move(*models)}};
   viewer->style_ = style;
   // The models are read once, so the file systems and the VFS live only while loading.
-  auto vfs = mountViewerPacks(content, gamePack);
-  if (!vfs) {
-    return std::unexpected{vfs.error()};
+  const assets::DiskFileSystem disk;
+  const std::array<std::filesystem::path, 2> folders{content, gamePack};
+  const auto mounted = assets::mountPackFolders(disk, folders);
+  if (!mounted) {
+    return std::unexpected{mounted.error()};
   }
-  const ChibiStyleData chibiStyle = loadChibiStyleData(*vfs);
+  const assets::VirtualFileSystem& vfs = mounted->files;
+  const ChibiStyleData chibiStyle = loadChibiStyleData(vfs);
   for (std::size_t row = 0; row < characters.size(); ++row) {
     const auto id = assets::AssetId::parse(characters[row]);
     if (!id) {
       return std::unexpected{id.error()};
     }
-    auto loaded = loadViewerModel(*vfs, *id);
+    auto loaded = loadViewerModel(vfs, *id);
     if (!loaded) {
       return std::unexpected{loaded.error()};
     }

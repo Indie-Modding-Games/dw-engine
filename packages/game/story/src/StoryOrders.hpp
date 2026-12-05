@@ -6,20 +6,13 @@
 
 #include <cstdint>
 
+#include "orders/StoryVariables.hpp"
+
 // The story orders that change only the story's state (script_interp.c: scriptInstruction10to27 and
 // scriptInstruction28to3F; apps/docs/reference/scripts.md). Operands are plain integers: the
 // original's operand widths are machinery, not rules. What the player can see is kept as a rule of
 // StoryRules: the range of a variable's value.
 namespace dwe::game::story {
-
-// The game rules of the story's state, from the ruleset.
-struct StoryRules {
-  // A base variable (BaseVariableCount) holds 0 to this; a write past either end stops there. The
-  // original's is 255.
-  std::int64_t variableMax = 0;
-  // The same for the ruleset's extra variables (StoryCapacity), which mods use as plain integers.
-  std::int64_t extraVariableMax = 0;
-};
 
 class StoryOrders {
 public:
@@ -52,17 +45,8 @@ public:
   [[nodiscard]] core::Result<MapChangeWait> teleport(std::int64_t variable) const;
 
 private:
-  [[nodiscard]] core::Result<void> checkTrigger(std::int64_t trigger) const;
-  [[nodiscard]] core::Result<void> checkVariable(std::int64_t variable) const;
-  [[nodiscard]] core::Result<std::int64_t> readVariable(std::int64_t variable) const;
-  core::Result<void> writeVariable(std::int64_t variable, std::int64_t value);
-  // The highest value of a variable: the base set's range or the extra variables'.
-  [[nodiscard]] std::int64_t highestOf(std::int64_t variable) const;
-  [[nodiscard]] std::int64_t inVariableRange(std::int64_t variable, std::int64_t value) const;
-
-  StoryStatePort* state_;
+  StoryVariables variables_;
   StoryRandomPort* random_;
-  StoryRules rules_;
   const StoryRollPort* rolls_;
 };
 

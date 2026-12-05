@@ -173,9 +173,9 @@ confirmar; en una elección, un clic fuera de las opciones no hace nada (Intro o
 
 No son reglas del original sino redes contra scripts desbocados, muy por encima de lo que pide el disco:
 
-- **Profundidad de llamadas en un salto:** 256 (`StoryRunner::MaxLinkDepth`), sumando las secciones que esperan bajo
+- **Profundidad de llamadas en un salto:** 256 (`MaxLinkDepth`), sumando las secciones que esperan bajo
   un salto. La pila del original tiene 8 marcos (`pushScriptStack`), pero es un límite de su memoria, no del juego.
-- **Reanudaciones por fotograma:** 1024 (`StoryRunner::MaxResumesPerFrame`). El original no tiene límite; esto solo
+- **Reanudaciones por fotograma:** 1024 (`MaxResumesPerFrame`). El original no tiene límite; esto solo
   impide que una sección que nunca espera cuelgue el juego.
 - **Un combate que no puede empezar:** `start_battle` (`tamer.c: startBattle`) siempre empieza en el original; cuando
   el port no puede montar el combate (un error de contenido), `BattleOutcome::NotStarted` anota el error y la historia lo

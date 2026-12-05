@@ -258,7 +258,7 @@ std::string GymFieldPorts::partnerSpecies() {
 
 void GymFieldPorts::closeTextbox() {
   if (desc_.story != nullptr) {
-    static_cast<void>(desc_.story->dialogue().closeBox(0));
+    static_cast<void>(desc_.story->dialogue().orders().closeBox(0));
   }
 }
 

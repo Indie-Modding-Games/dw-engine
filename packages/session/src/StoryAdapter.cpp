@@ -325,7 +325,7 @@ public:
     if (!percent || !adapter_->runner_) {
       return std::nullopt;
     }
-    const std::vector<game::story::SectionRef> running = adapter_->runner_->runningSections();
+    const std::vector<game::story::SectionRef> running = adapter_->runner_->sections().running();
     if (running.empty()) {
       return std::nullopt;
     }

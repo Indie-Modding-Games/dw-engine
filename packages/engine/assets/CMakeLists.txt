@@ -19,6 +19,7 @@ dwe_add_module(assets
         src/ListedFileSystem.cpp
         src/VirtualFileSystem.cpp
         src/AssetsPak.cpp
+        src/MountedPacks.cpp
         src/species/CatalogCache.cpp
         src/species/AssetsSpeciesFiles.cpp
         src/species/AssetsSpeciesTablesPack.cpp

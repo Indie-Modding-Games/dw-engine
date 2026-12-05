@@ -43,8 +43,8 @@ protected:
     }
     core::logDebug("[port:cards] rollCardPack (shop/script_menu.c:683): draw {} card {} line {}",
                    drawn_, card->card, card->line);
-    dialogue.setOwner(game::story::PlayerSpeaker);
-    static_cast<void>(dialogue.showText(shop_->lineKey(card->line)));
+    dialogue.orders().setOwner(game::story::PlayerSpeaker);
+    static_cast<void>(dialogue.orders().showText(shop_->lineKey(card->line)));
     waiting_ = true;
     return game::story::TaskRunning{};
   }

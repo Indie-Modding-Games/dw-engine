@@ -6,12 +6,10 @@
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <mutex>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -54,19 +52,14 @@ std::size_t levelBytes(TexelEncoding encoding, std::uint32_t width, std::uint32_
 }
 
 // libktx builds the transcoder's tables on the first transcode, without a lock, so that one runs
-// alone.
+// alone: the initialization of a local static runs once, and other threads wait for it.
 KTX_error_code transcode(ktxTexture2* texture, ktx_transcode_fmt_e format) {
-  static std::atomic<bool> initialized{false};
-  static std::mutex first;
-  if (initialized.load(std::memory_order_acquire)) {
+  bool ranFirst = false;
+  static const KTX_error_code first = [&] {
+    ranFirst = true;
     return ktxTexture2_TranscodeBasis(texture, format, 0);
-  }
-  const std::scoped_lock lock{first};
-  const KTX_error_code result = ktxTexture2_TranscodeBasis(texture, format, 0);
-  if (result == KTX_SUCCESS) {
-    initialized.store(true, std::memory_order_release);
-  }
-  return result;
+  }();
+  return ranFirst ? first : ktxTexture2_TranscodeBasis(texture, format, 0);
 }
 
 // A little-endian number of 1 to 8 bytes.

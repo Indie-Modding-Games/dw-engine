@@ -124,6 +124,31 @@ auto stackKey(const MountedPack& pack) {
   return std::tuple{!pack.fillsGaps, pack.manifest.layer, pack.manifest.priority};
 }
 
+// The order of a group of tied packs that puts each pack after the packs of the group it depends
+// on.
+std::vector<std::size_t> dependencyOrder(std::span<const MountedPack> group) {
+  std::vector<bool> placed(group.size(), false);
+  const auto isPlaced = [&](const PackDependency& dependency) {
+    const std::size_t index = indexOf(group, dependency.id);
+    return index == group.size() || placed[index];
+  };
+  const auto ready = [&](std::size_t index) {
+    return !placed[index] && std::ranges::all_of(group[index].manifest.dependencies, isPlaced);
+  };
+  std::vector<std::size_t> order;
+  // Without cycles, every round places one pack.
+  while (order.size() < group.size()) {
+    for (std::size_t index = 0; index < group.size(); ++index) {
+      if (ready(index)) {
+        placed[index] = true;
+        order.push_back(index);
+        break;
+      }
+    }
+  }
+  return order;
+}
+
 // Orders packs sorted by id from the bottom of the stack up: the packs that fill gaps first, then
 // by layer, then priority; packs that tie go after the packs of the tie they depend on, and
 // otherwise by id.
@@ -136,23 +161,7 @@ std::vector<MountedPack> stack(std::vector<MountedPack> packs) {
       return stackKey(pack) != stackKey(*groupStart);
     });
     const std::span<MountedPack> group{groupStart, groupEnd};
-    std::vector<bool> placed(group.size(), false);
-    const auto isPlaced = [&](const PackDependency& dependency) {
-      const std::size_t index = indexOf(group, dependency.id);
-      return index == group.size() || placed[index];
-    };
-    std::vector<std::size_t> order;
-    // Without cycles, every round places one pack.
-    while (order.size() < group.size()) {
-      for (std::size_t index = 0; index < group.size(); ++index) {
-        if (!placed[index] && std::ranges::all_of(group[index].manifest.dependencies, isPlaced)) {
-          placed[index] = true;
-          order.push_back(index);
-          break;
-        }
-      }
-    }
-    for (const std::size_t index : order) {
+    for (const std::size_t index : dependencyOrder(group)) {
       stacked.push_back(std::move(group[index]));
     }
     groupStart = groupEnd;
