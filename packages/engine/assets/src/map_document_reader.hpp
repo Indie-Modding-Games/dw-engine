@@ -12,6 +12,9 @@ class YamlReader;
 // change the tree first (map_patch.hpp).
 core::Result<MapDocument> readMapDocument(const core::YamlNode& root);
 
+// Reads an {x, y, z} mapping of whole numbers.
+glm::ivec3 readMapVector(YamlReader& reader, const core::YamlNode& node);
+
 // Reads a collision grid in the form of the data's `collision`.
 MapCollision readMapCollision(YamlReader& reader, const core::YamlNode& node);
 

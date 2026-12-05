@@ -7,6 +7,8 @@
 #include <format>
 #include <utility>
 
+#include "map_document_reader.hpp"
+
 namespace dwe::assets {
 
 namespace {
@@ -14,15 +16,6 @@ namespace {
 using core::YamlNode;
 
 constexpr std::size_t DoorsPerSet = 6;
-
-glm::ivec3 readVector(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, "a vector", {"x", "y", "z"})) {
-    return {};
-  }
-  return {reader.integer<std::int32_t>(reader.field(node, "x")),
-          reader.integer<std::int32_t>(reader.field(node, "y")),
-          reader.integer<std::int32_t>(reader.field(node, "z"))};
-}
 
 MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a map",
@@ -59,7 +52,7 @@ MapDoorSet readDoorSet(YamlReader& reader, const YamlNode& node) {
     if (reader.expectKeys(doors[i], "a door", {"model_id", "position", "rotation"})) {
       set.doors.at(i) = {
           .modelId = reader.optionalInteger<std::int32_t>(reader.field(doors[i], "model_id")),
-          .position = readVector(reader, reader.field(doors[i], "position")),
+          .position = readMapVector(reader, reader.field(doors[i], "position")),
           .rotation = reader.integer<std::int32_t>(reader.field(doors[i], "rotation"))};
     }
   }

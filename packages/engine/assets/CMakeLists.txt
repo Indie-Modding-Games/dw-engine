@@ -49,6 +49,8 @@ dwe_add_module(assets
         src/AssetsTexture.cpp
         src/YamlReader.cpp
         src/MapDocument.cpp
+        src/MapDocumentReader.cpp
+        src/MapCollisionYaml.cpp
         src/AssetsMapPatch.cpp
         src/MapTable.cpp
         src/AssetsMapWarps.cpp
