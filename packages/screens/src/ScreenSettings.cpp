@@ -13,7 +13,7 @@ std::string listCountName(std::string_view list) {
   return std::format("{}.count", list);
 }
 
-void publish(ui::Ui& ui, const ScreenSettings& settings, std::string_view revision) {
+void publish(ui::UiFrame& ui, const ScreenSettings& settings, std::string_view revision) {
   bool changed = false;
   for (const ScreenSetting& setting : settings) {
     if (ui.setting(setting.name) != setting.value) {

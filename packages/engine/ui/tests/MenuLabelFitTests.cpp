@@ -28,7 +28,7 @@ namespace dwe::ui::labelfit {
 
 namespace {
 
-void publishShop(Ui& ui, std::string_view language, std::string_view phase, int rows = 8) {
+void publishShop(UiFrame& ui, std::string_view language, std::string_view phase, int rows = 8) {
   const std::vector<Text> names = longestTexts(language, "item_names.", 8);
   ui.setSetting("shop.money", 99999.0);
   ui.setSetting("shop.bits_shown", true);
@@ -51,7 +51,7 @@ void publishShop(Ui& ui, std::string_view language, std::string_view phase, int 
 }
 
 // Each of the shop's eight rows sets its price apart from its name, in one column inside the row.
-void checkPriceColumn(const Ui& ui) {
+void checkPriceColumn(const UiInspection& ui) {
   std::optional<float> priceRight;
   for (int slot = 1; slot <= 8; ++slot) {
     CAPTURE(slot);
@@ -72,7 +72,7 @@ void checkPriceColumn(const Ui& ui) {
 }
 
 // The field menu's words of each row stay apart from their neighbours' on the same line.
-void checkFieldMenuWordsApart(const Ui& ui) {
+void checkFieldMenuWordsApart(const UiInspection& ui) {
   constexpr float MinGap = 3.0F;
   constexpr std::array<std::array<std::string_view, 3>, 2> Rows{
       {{"open-items", "open-partner", "open-player"}, {"praise", "scold", "sleep"}}};
