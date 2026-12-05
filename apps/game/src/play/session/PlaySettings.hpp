@@ -3,15 +3,20 @@
 #include <BattleFolderState.hpp>
 #include <CoopProtocol.hpp>
 #include <CoopScaling.hpp>
+#include <ModeCatalog.hpp>
 
 #include <optional>
 #include <string>
 #include <string_view>
 
+namespace dwe::session {
+class GameSession;
+} // namespace dwe::session
+
 namespace dwe::app {
 
 // Smooth motion: a UI setting and the pause menu's command with the same name (true or false), on
-// by default (game::field::Field::setSmoothMotion).
+// by default (game::field::FieldTiming::smoothMotion).
 inline constexpr std::string_view SmoothMotionSetting = "smooth_motion";
 // The time in digits: a UI setting and the pause menu's command with the same name (true or false),
 // on by default. The field HUD (ui/hud) shows the game time as HH:MM under its dial clock with it.
@@ -109,5 +114,10 @@ inline constexpr std::string_view WeatherSetting = "weather";
 inline constexpr std::string_view SeasonsSetting = "seasons";
 // The calendar's season for the menus (spring, summer, autumn, winter; empty with the option off).
 inline constexpr std::string_view SeasonNameSetting = "season";
+
+// The game's mode in the app's catalog; null without a catalog or when it has none of that name
+// (logged).
+[[nodiscard]] const game::modes::GameMode* modeOf(const game::modes::ModeCatalog* modes,
+                                                  const session::GameSession& session);
 
 } // namespace dwe::app

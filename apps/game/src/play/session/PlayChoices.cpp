@@ -110,7 +110,7 @@ UserSettings playSettings(const PlayParts& parts) {
 }
 
 bool battleSystemSwitchable(const PlayParts& parts) {
-  const game::modes::GameMode* mode = modeOf(parts.core.context, *parts.core.game.session);
+  const game::modes::GameMode* mode = modeOf(parts.core.context.modes, *parts.core.game.session);
   return !parts.coop.coopGuest && mode != nullptr && mode->battles.size() > 1;
 }
 
