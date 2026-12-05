@@ -13,6 +13,7 @@
 #include <format>
 #include <fstream>
 #include <iterator>
+#include <limits>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -23,16 +24,18 @@ namespace dwe::signs::testing {
 using assets::IndexedImage;
 using assets::PaletteColor;
 
-inline std::vector<std::byte> fontFile(std::string_view name) {
-  const std::filesystem::path path =
-      std::filesystem::path{DWE_GAME_PACK} / "ui" / "fonts" /
-      std::format("{}.{}", name, name.starts_with("cjk/") ? "otf" : "ttf");
+inline std::vector<std::byte> fileBytes(const std::filesystem::path& path) {
   std::ifstream stream{path, std::ios::binary};
   REQUIRE_MESSAGE(stream.good(), path.string());
-  std::vector<char> bytes{std::istreambuf_iterator<char>{stream}, {}};
+  const std::vector<char> bytes{std::istreambuf_iterator<char>{stream}, {}};
   std::vector<std::byte> file(bytes.size());
   std::ranges::transform(bytes, file.begin(), [](char c) { return static_cast<std::byte>(c); });
   return file;
+}
+
+inline std::vector<std::byte> fontFile(std::string_view name) {
+  return fileBytes(std::filesystem::path{DWE_GAME_PACK} / "ui" / "fonts" /
+                   std::format("{}.{}", name, name.starts_with("cjk/") ? "otf" : "ttf"));
 }
 
 inline const SignFont& boldFont() {
@@ -77,27 +80,25 @@ inline std::size_t countOf(const IndexedImage& image, std::uint8_t index) {
 
 // The bounding box of the pixels with an index.
 inline PixelRect inkOf(const IndexedImage& image, std::uint8_t index) {
-  PixelRect box{};
-  bool first = true;
-  for (std::int32_t y = 0; std::cmp_less(y, image.height); ++y) {
-    for (std::int32_t x = 0; std::cmp_less(x, image.width); ++x) {
-      if (pixel(image, x, y) != index) {
-        continue;
-      }
-      if (first) {
-        box = {.x = x, .y = y, .width = 1, .height = 1};
-        first = false;
-        continue;
-      }
-      const std::int32_t right = std::max(box.x + box.width, x + 1);
-      const std::int32_t bottom = std::max(box.y + box.height, y + 1);
-      box.x = std::min(box.x, x);
-      box.y = std::min(box.y, y);
-      box.width = right - box.x;
-      box.height = bottom - box.y;
+  std::int32_t left = std::numeric_limits<std::int32_t>::max();
+  std::int32_t top = std::numeric_limits<std::int32_t>::max();
+  std::int32_t right = -1;
+  std::int32_t bottom = -1;
+  for (std::size_t at = 0; at < image.indices.size(); ++at) {
+    if (image.indices[at] != index) {
+      continue;
     }
+    const auto x = static_cast<std::int32_t>(at % image.width);
+    const auto y = static_cast<std::int32_t>(at / image.width);
+    left = std::min(left, x);
+    top = std::min(top, y);
+    right = std::max(right, x + 1);
+    bottom = std::max(bottom, y + 1);
   }
-  return box;
+  if (right < 0) {
+    return PixelRect{};
+  }
+  return {.x = left, .y = top, .width = right - left, .height = bottom - top};
 }
 
 inline PixelRect paintedOf(const IndexedImage& image, std::uint8_t background) {

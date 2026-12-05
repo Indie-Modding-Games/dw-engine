@@ -19,22 +19,16 @@
 #include <string>
 #include <vector>
 
+#include "SignPainterFixture.hpp"
+
 using namespace dwe::signs;
+using dwe::signs::testing::fileBytes;
 
 namespace {
 
 const std::filesystem::path& packsFolder() {
   static const std::filesystem::path folder = std::filesystem::path{DWE_GAME_PACK}.parent_path();
   return folder;
-}
-
-std::vector<std::byte> fileBytes(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  REQUIRE_MESSAGE(stream.good(), path.string());
-  const std::vector<char> bytes{std::istreambuf_iterator<char>{stream}, {}};
-  std::vector<std::byte> file(bytes.size());
-  std::ranges::transform(bytes, file.begin(), [](char c) { return static_cast<std::byte>(c); });
-  return file;
 }
 
 std::vector<std::filesystem::path> shippedPacks() {
