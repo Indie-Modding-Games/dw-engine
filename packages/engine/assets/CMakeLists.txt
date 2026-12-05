@@ -35,6 +35,9 @@ dwe_add_module(assets
         src/AssetsMediaHeaders.cpp
         src/AssetsContentCheck.cpp
         src/TextTable.cpp
+        src/text/TextKeys.cpp
+        src/text/TranslationCheck.cpp
+        src/text/SourcesLock.cpp
         src/ogg.cpp
         src/AssetsSound.cpp
         src/SoundBank.cpp
