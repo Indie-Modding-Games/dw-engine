@@ -1,6 +1,7 @@
 #pragma once
 
 #include <GymRules.hpp>
+#include <SlotReels.hpp>
 
 #include <array>
 #include <cstdint>
@@ -15,7 +16,7 @@ class GymPorts;
 // nudges the stops towards (or away from) a match.
 class SlotMachine {
 public:
-  static constexpr std::size_t Reels = 3;
+  static constexpr std::size_t Reels = SlotReels::Count;
 
   // TRN_createSlotMachineBox (TRN2_createSlotMachineBox: the same, with equal reels and assist
   // rolls): `symbol` is the course's own symbol, which pays more. The rules must outlive the
@@ -33,9 +34,13 @@ public:
   // over then).
   [[nodiscard]] std::optional<std::int32_t> result() const { return result_; }
   // The symbol a reel shows `row` cells below its line (negative: above).
-  [[nodiscard]] std::int32_t symbolAt(std::size_t reel, std::int32_t row) const;
+  [[nodiscard]] std::int32_t symbolAt(std::size_t reel, std::int32_t row) const {
+    return reels_.symbolAhead(reel, -row);
+  }
   // TRN_renderSlotMachine: how far down, in pixels, a reel is drawn from its resting place.
-  [[nodiscard]] std::int32_t drawnScroll(std::size_t reel) const;
+  [[nodiscard]] std::int32_t drawnScroll(std::size_t reel) const {
+    return reels_.drawnScroll(reel);
+  }
   // Whether the box stands (it grew in and the player has not seen the line through yet).
   [[nodiscard]] bool standing() const { return growing_ == 0 && state_ < 7; }
   // Whether the box shrinks away: the line was seen.
@@ -44,23 +49,10 @@ public:
   [[nodiscard]] std::optional<std::int32_t> payout() const { return payout_; }
 
 private:
-  enum class Assist : std::uint8_t { None, Match, Jackpot };
-
   void spinFrame(GymPorts& ports, bool confirm);
-  void pay(GymPorts& ports);
-  // TRN_chooseReelStop (and TRN2_chooseReelStop): where the reel the player just stopped settles.
-  void chooseReelStop(std::size_t reel);
-  // Aims the reel at `target` when it is one or two cells away; otherwise gives up on the reel.
-  void scanFor(std::size_t reel, std::int32_t target);
-  // Aims the reel at the symbol it stops on now.
-  void aimAtLine(std::size_t reel);
-  [[nodiscard]] std::int32_t symbolAhead(std::size_t reel, std::int32_t cells) const;
-  [[nodiscard]] std::int32_t step(std::size_t reel) const;
-  [[nodiscard]] std::int32_t lineSymbol(std::size_t reel) const;
 
   const SlotRules* rules_;
-  std::int32_t symbol_;
-  Assist assist_;
+  SlotReels reels_;
   // 0 waits for the start, 1 to 4 spin with one more reel told to stop each press, 5 shows the
   // line, 6 closes the box, 7 waits for it to shrink away.
   std::int32_t state_ = 0;
@@ -68,14 +60,6 @@ private:
   std::int32_t growing_ = 4;
   std::int32_t shrinking_ = 0;
   bool autoStart_ = false;
-  std::array<std::int32_t, Reels> position_{};
-  std::array<std::int32_t, Reels> scroll_{};
-  // In pixels per frame.
-  std::array<std::int32_t, Reels> speed_{};
-  std::array<std::int32_t, Reels> stopSteps_{};
-  std::array<bool, Reels> settling_{};
-  // The symbol the assist aims a reel at; none when it gave up on that reel.
-  std::array<std::optional<std::int32_t>, Reels> target_{};
   std::int32_t resultTimer_ = 0;
   std::optional<std::int32_t> payout_;
   std::optional<std::int32_t> result_;

@@ -345,7 +345,7 @@ Los casos que lista el issue:
 - `packages/session/tests/gym_course_tests.cpp`: un curso entero en un campo real retenido por la historia, a solas (el
   reloj se queda quieto y luego salta 1200 frames, saltado o no) y en cooperativo como anfitrión e invitado (el mundo
   corre de 1200 a 1300 frames en una sesión entera; una saltada libera a su jugador en segundos).
-- `packages/game/gym/tests/course_flow_tests.cpp`: una sesión cortada suelta a sus actores en cuanto se cuenta su premio.
+- `packages/game/gym/tests/SessionFlowTests.cpp`: una sesión cortada suelta a sus actores en cuanto se cuenta su premio.
 - `packages/game/partner/tests/training_tests.cpp`: una sesión con reloj compartido no mueve el reloj y paga las mismas
   ganancias y costes que a solas; una a las 23:30 no suma edad.
 - `packages/session/tests/shared_clock_tests.cpp`: seguir (diferencia, salto, esperar, volver), el aviso, a solas

@@ -1,25 +1,26 @@
-#include <GymCourseFlow.hpp>
 
 #include <optional>
 
-namespace dwe::game::gym {
+#include "course/CourseSteps.hpp"
+
+namespace dwe::game::gym::steps {
 
 // trn_mp.c: TRN_tickMpTraining, and trn2_mp.c: TRN2_tickMpTraining (no lit part, no loop).
-void CourseRun::mpFrame(GymPorts& ports, const MpCourse& mp, const GymInput& input) {
-  switch (state_) {
+void mpFrame(CourseSteps& run, GymPorts& ports, const MpCourse& mp, const GymInput& input) {
+  switch (run.state) {
   case 0:
     ports.storeObjects(mp.objects);
-    begin(ports);
-    setState(1);
+    begin(run, ports);
+    setState(run, 1);
     break;
   case 1:
     if (ports.walk(Actor::Partner, mp.waypoint)) {
-      setState(2);
+      setState(run, 2);
     }
     break;
   case 2:
-    if (ports.walk(Actor::Partner, course_->spot)) {
-      startSpin();
+    if (arrived(run, ports)) {
+      startSpin(run);
       ports.showObjects(mp.hidden, false);
       ports.showObjects(mp.shown, true);
       // The lit part sits over the partner's head, wherever its model puts it.
@@ -29,46 +30,43 @@ void CourseRun::mpFrame(GymPorts& ports, const MpCourse& mp, const GymInput& inp
       ports.face(Actor::Partner, mp.facing);
       ports.animate(Actor::Partner, mp.workAnimation);
       if (mp.loopSound) {
-        loop_ = ports.loopSound(gym_->soundSlot, *mp.loopSound);
+        run.loop = ports.loopSound(run.gym->soundSlot, *mp.loopSound);
       }
-      setState(3);
+      setState(run, 3);
     }
     break;
   case 3:
-    ++counter_;
+    ++run.regs.counter;
     // trn2_mp.c: animFrame <= frameCount always holds, so the pose starts over every frame.
     if (mp.restartWork) {
       ports.animate(Actor::Partner, mp.workAnimation);
     }
-    if (!sessionOver(input)) {
+    if (!sessionOver(run, input)) {
       break;
     }
-    award(ports);
+    award(run, ports);
     ports.showObjects(mp.hidden, true);
     ports.showObjects(mp.shown, false);
     ports.restoreObjects(mp.objects);
-    ports.moveCamera(std::nullopt, course_->cameraSpeed);
+    returnCamera(run, ports);
     ports.animate(Actor::Partner, mp.leaveAnimation);
-    ports.playSound(gym_->soundSlot, course_->endSound);
-    stopLoop(ports);
-    setState(4);
+    playEndSound(run, ports);
+    stopLoop(run, ports);
+    setState(run, 4);
     break;
   case 4:
     if (ports.walk(Actor::Partner, mp.waypoint)) {
-      ports.animate(Actor::Partner, course_->doneAnimation);
-      setState(5);
+      ports.animate(Actor::Partner, run.course->doneAnimation);
+      setState(run, 5);
     }
     break;
   case 5:
-    if (counted()) {
-      rest_ = 0;
-      setState(6);
-    }
+    restOnceCounted(run, 6);
     break;
   case 6:
     // The partner stays by the machine and follows the tamer again from there.
-    if (rested()) {
-      finish(ports);
+    if (rested(run)) {
+      finish(run, ports);
     }
     break;
   default:
@@ -76,4 +74,4 @@ void CourseRun::mpFrame(GymPorts& ports, const MpCourse& mp, const GymInput& inp
   }
 }
 
-} // namespace dwe::game::gym
+} // namespace dwe::game::gym::steps

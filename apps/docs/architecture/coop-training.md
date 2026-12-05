@@ -333,7 +333,7 @@ The cases the issue lists:
 - `packages/session/tests/gym_course_tests.cpp`: a whole course on a real field held by the story, alone (the clock
   stands, then jumps 1200 frames, skipped or not) and in co-op as host and guest (a whole session runs the world 1200 to
   1300 frames, a skipped one frees its player in seconds).
-- `packages/game/gym/tests/course_flow_tests.cpp`: a session cut short lets its actors go once its award is counted.
+- `packages/game/gym/tests/SessionFlowTests.cpp`: a session cut short lets its actors go once its award is counted.
 - `packages/game/partner/tests/training_tests.cpp`: a shared-clock session leaves the clock and pays the same gains and
   costs as one alone; one at 23:30 adds no age.
 - `packages/session/tests/shared_clock_tests.cpp`: follow (gap, skip, wait, go back), the teller, alone vs co-op,

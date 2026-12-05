@@ -1,16 +1,23 @@
 dwe_add_module(gym
     LAYER game
     SOURCES
-        src/GymBrainLearning.cpp
-        src/course_brain.cpp
-        src/course_defense.cpp
-        src/GymCourseFlow.cpp
-        src/course_guard.cpp
-        src/course_mp.cpp
-        src/course_offense.cpp
-        src/course_speed.cpp
-        src/SlotMachine.cpp
         src/GrowingBox.cpp
+        src/GymBrainLearning.cpp
+        src/GymCourseFlow.cpp
         src/GymRules.cpp
+        src/rules/CourseDetailReaders.cpp
+        src/rules/GymYamlReaders.cpp
+        src/SessionRecorder.cpp
+        src/SlotMachine.cpp
+        src/SlotReels.cpp
         src/StatCountup.cpp
+        src/TrainingHud.cpp
+        src/course/BrainFrame.cpp
+        src/course/CourseSteps.cpp
+        src/course/DefenseFrame.cpp
+        src/course/GuardFrames.cpp
+        src/course/HpFrame.cpp
+        src/course/MpFrame.cpp
+        src/course/OffenseFrame.cpp
+        src/course/SpeedFrame.cpp
     DEPS core assets ruleset)

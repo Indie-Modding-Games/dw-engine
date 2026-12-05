@@ -660,18 +660,18 @@ tickPartnerToilet = { status = "portado", dwe = "apps/game/src/care/field/FieldT
 TRN_tickSlotSession = { status = "portado", dwe = "packages/game/gym/src/SlotMachine.cpp", what = "A round of the gym slot machine." }
 TRN_getTrainingSpotScreenPos = { status = "portado", dwe = "apps/game/src/gym/training/GymScreen.cpp", note = "the roulette grows from the course's machine (gym.yaml: machine)", what = "Gives where to draw the gym box." }
 TRN_func_800888A0 = { status = "no-aplica", what = "Unnamed function of the gym reward calculation.", note = "only with roulette result -2, which nothing produces: unreachable" }
-TRN_startSlotSession = { status = "portado", dwe = "packages/game/gym/src/GymCourseFlow.cpp", what = "Starts the slot machine." }
+TRN_startSlotSession = { status = "portado", dwe = "packages/game/gym/src/TrainingHud.cpp", what = "Starts the slot machine." }
 TRN_getSlotMachineResult = { status = "portado", dwe = "packages/game/gym/src/SlotMachine.hpp", what = "Gives the slot machine result." }
-TRN2_tickDefenseTrainingMap108 = { status = "portado", dwe = "packages/game/gym/src/course_guard.cpp", what = "Defense course of the second gym (map 0x6c): a guard hit every few frames." }
-TRN2_tickSpeedTraining = { status = "portado", dwe = "packages/game/gym/src/course_guard.cpp", what = "Speed course of map 0x6c: the treadmill." }
-TRN2_applyBaseStats = { status = "portado", dwe = "packages/game/gym/src/GymCourseFlow.cpp", what = "Applies the gains to the base stats." }
+TRN2_tickDefenseTrainingMap108 = { status = "portado", dwe = "packages/game/gym/src/course/GuardFrames.cpp", what = "Defense course of the second gym (map 0x6c): a guard hit every few frames." }
+TRN2_tickSpeedTraining = { status = "portado", dwe = "packages/game/gym/src/course/GuardFrames.cpp", what = "Speed course of map 0x6c: the treadmill." }
+TRN2_applyBaseStats = { status = "portado", dwe = "packages/game/gym/src/course/CourseSteps.cpp", what = "Applies the gains to the base stats." }
 TRN2_createPostTrainingStatsBox = { status = "portado", dwe = "packages/game/gym/src/StatCountup.hpp", what = "Stats box after training." }
 TRN2_tickPostTrainingStatsBox = { status = "portado", dwe = "packages/game/gym/src/StatCountup.hpp", what = "Counts up the gained stats in the box." }
 TRN2_func_8008AA84 = { status = "no-aplica", what = "Unnamed function of the second gym's reward calculation.", note = "same as TRN_func_800888A0: only with roulette result -2, which nothing produces: unreachable" }
 TRN2_statGainsAreZero = { status = "portado", dwe = "packages/game/gym/src/StatCountup.hpp", what = "Says whether the training gained nothing." }
 TRN2_awardMpTrainingGains = { status = "portado", dwe = "packages/game/partner/src/PartnerStrategies.cpp", what = "Awards the gains of the MP course." }
 TRN2_awardOffenseTrainingGains = { status = "portado", dwe = "packages/game/partner/src/PartnerStrategies.cpp", what = "Awards the gains of the offense course." }
-TRN2_chooseReelStop = { status = "portado", dwe = "packages/game/gym/src/SlotMachine.hpp", what = "Picks where a reel stops." }
+TRN2_chooseReelStop = { status = "portado", dwe = "packages/game/gym/src/SlotReels.hpp", what = "Picks where a reel stops." }
 TRN2_getSlotSessionResult = { status = "portado", dwe = "packages/game/gym/src/SlotMachine.hpp", what = "Gives the result of the round." }
 TRN2_createSlotMachineBox = { status = "portado", dwe = "packages/game/gym/src/SlotMachine.hpp", what = "Opens the slot machine." }
 TRN2_startSlotSpin = { status = "portado", dwe = "packages/game/gym/src/SlotMachine.hpp", what = "Spins the reels." }
