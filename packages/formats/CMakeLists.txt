@@ -44,6 +44,11 @@ dwe_add_module(formats
         src/map/MapYaml.cpp
         src/map/TfsFile.cpp
         src/model/ModelAnimation.cpp
+        src/model/GltfAnimation.cpp
+        src/model/GltfDocument.cpp
+        src/model/GltfGlbWriter.cpp
+        src/model/GltfMath.cpp
+        src/model/GltfMesh.cpp
         src/model/ModelGltf.cpp
         src/model/ModelMmd.cpp
         src/model/ModelSkeleton.cpp
