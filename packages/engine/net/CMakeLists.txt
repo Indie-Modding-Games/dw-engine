@@ -20,8 +20,13 @@ dwe_add_module(net
     SOURCES
         src/ChannelPeerLink.cpp
         src/NetLockstep.cpp
+        src/lockstep/LockstepChecksums.cpp
+        src/lockstep/LockstepInputs.cpp
         src/NetLoopback.cpp
+        src/loopback/LoopbackWire.cpp
         src/ReliableChannel.cpp
+        src/reliable/ReliableReceiver.cpp
+        src/reliable/ReliableSender.cpp
         src/RoomSession.cpp
         src/RtcPeerLink.cpp
         src/NetSignal.cpp

@@ -4,10 +4,11 @@
 #include <NetDatagram.hpp>
 
 #include <cstdint>
-#include <deque>
-#include <map>
 #include <optional>
 #include <span>
+
+#include "reliable/ReliableReceiver.hpp"
+#include "reliable/ReliableSender.hpp"
 
 namespace dwe::net {
 
@@ -35,38 +36,27 @@ public:
   // Reads what arrived, acknowledges it, and sends what is new or due again.
   void poll(Millis now);
   // The next message in order, if it arrived.
-  std::optional<Bytes> receive();
+  std::optional<Bytes> receive() { return receiver_.receive(); }
 
   // Whether anything valid came from the peer yet, and when it last did.
   [[nodiscard]] bool heardAny() const { return lastHeard_.has_value(); }
   [[nodiscard]] std::optional<Millis> lastHeard() const { return lastHeard_; }
   // Messages sent and not acknowledged yet.
-  [[nodiscard]] std::size_t unacknowledged() const { return outgoing_.size(); }
+  [[nodiscard]] std::size_t unacknowledged() const { return sender_.unacknowledged(); }
   // Datagrams that went again.
-  [[nodiscard]] std::size_t resent() const { return resent_; }
+  [[nodiscard]] std::size_t resent() const { return sender_.resent(); }
 
 private:
-  struct Outgoing {
-    Bytes message;
-    std::optional<Millis> sentAt;
-  };
   void sendDatagram(std::optional<std::uint32_t> sequence, std::span<const std::uint8_t> payload,
                     Millis now);
   void take(std::span<const std::uint8_t> datagram, Millis now);
-  void acknowledged(std::uint32_t upTo, std::uint32_t mask);
 
   DatagramLink* link_;
   ChannelOptions options_;
-  // Sequence numbers start at 1; 0 acknowledges nothing.
-  std::uint32_t nextSequence_ = 1;
-  std::map<std::uint32_t, Outgoing> outgoing_;
-  std::uint32_t nextExpected_ = 1;
-  std::map<std::uint32_t, Bytes> early_;
-  std::deque<Bytes> inbox_;
-  bool ackOwed_ = false;
+  ReliableSender sender_;
+  ReliableReceiver receiver_;
   std::optional<Millis> lastHeard_;
   Millis lastSent_{0};
-  std::size_t resent_ = 0;
 };
 
 } // namespace dwe::net
