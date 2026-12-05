@@ -126,7 +126,8 @@ core::Result<void> PlayCoopBattles::applyCoopSpoils(const game::battle::BattleRe
   if (parts_.core.game.systems.raising.battle == nullptr) {
     return core::fail("no battles in this game");
   }
-  auto finished = parts_.core.game.systems.raising.battle->finish(*parts_.core.game.session, result);
+  auto finished =
+      parts_.core.game.systems.raising.battle->finish(*parts_.core.game.session, result);
   if (!finished) {
     return std::unexpected{finished.error()};
   }

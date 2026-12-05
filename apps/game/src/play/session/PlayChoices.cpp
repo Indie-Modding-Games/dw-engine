@@ -138,10 +138,10 @@ void applyPlayOptions(PlayParts& parts) {
     parts.core.game.systems.services.shopJob->setImproved(shopJobImproved);
   }
   if (parts.core.game.systems.world.scenes != nullptr) {
-    parts.core.game.systems.world.scenes->setImprovement(session::StoryImprovement::AngemonZone,
-                                                   settings.tweaks.angemonEventZone.value_or(true));
-    parts.core.game.systems.world.scenes->setImprovement(session::StoryImprovement::WhamonInWater,
-                                                   settings.tweaks.whamonInWater.value_or(true));
+    parts.core.game.systems.world.scenes->setImprovement(
+        session::StoryImprovement::AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
+    parts.core.game.systems.world.scenes->setImprovement(
+        session::StoryImprovement::WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
   }
   parts.scenes.battleScreen.options().setQuickStart(
       settings.tweaks.quickBattleStart.value_or(false));
@@ -165,8 +165,10 @@ void applyPlayOptions(PlayParts& parts) {
   parts.core.scene->parts().maps.props.showExtraToilets();
   if (parts.core.game.systems.raising.poopCare != nullptr) {
     const bool wasOn = parts.core.game.systems.raising.poopCare->active();
-    parts.core.game.systems.raising.poopCare->setEnabled(settings.tweaks.poopCleanup.value_or(true));
-    if (parts.field.fieldCare != nullptr && !wasOn && parts.core.game.systems.raising.poopCare->active()) {
+    parts.core.game.systems.raising.poopCare->setEnabled(
+        settings.tweaks.poopCleanup.value_or(true));
+    if (parts.field.fieldCare != nullptr && !wasOn &&
+        parts.core.game.systems.raising.poopCare->active()) {
       parts.field.fieldCare->enterMap(*parts.core.scene);
     }
   }

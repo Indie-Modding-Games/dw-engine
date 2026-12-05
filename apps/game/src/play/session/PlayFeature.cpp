@@ -118,35 +118,37 @@ void wireStory(PlayParts& parts) {
            parts.core.scene->parts().look.timeOfDayLight.daytimeFadeRunning();
   });
   parts.core.game.systems.world.story->attachNpcs(&parts.core.scene->field().npcs());
-  parts.story.storyLink = std::make_unique<StoryFieldLink>(
-      *parts.core.game.systems.world.story, *parts.core.scene, &parts.core.composition.modules().events);
+  parts.story.storyLink =
+      std::make_unique<StoryFieldLink>(*parts.core.game.systems.world.story, *parts.core.scene,
+                                       &parts.core.composition.modules().events);
   parts.story.storyLink->setCoopMapGate(parts.coop.coopMapGate);
   if (parts.core.game.systems.world.scenes != nullptr) {
     parts.story.storyLink->followScreens(&parts.core.game.systems.world.scenes->screens());
   }
-  parts.scenes.storyScenes.attach(StoryScreens{.shop = parts.core.game.systems.services.shop,
-                                               .itemKeeper = parts.core.game.systems.services.itemKeeper,
-                                               .gym = &parts.menus.gymScreen,
-                                               .tournament = parts.core.game.systems.raising.tournament,
-                                               .session = &session,
-                                               .bracket = &parts.venues.bracketScreen,
-                                               .match = &parts.venues.matchScreen,
-                                               .battle = parts.core.game.systems.raising.battle,
-                                               .species = parts.core.species.table(),
-                                               .eggBox = &parts.story.eggBoxScreen,
-                                               .shopHaggle = &parts.menus.shopHaggleScreen,
-                                               .discard = &parts.menus.discardScreen,
-                                               .jukebox = &parts.menus.jukeboxScreen,
-                                               .schedule = &parts.venues.scheduleScreen,
-                                               .trade = &parts.venues.tradeScreen,
-                                               .cardShop = &parts.venues.cardShopScreen,
-                                               .meritShop = &parts.venues.meritShopScreen,
-                                               .moneyBox = &parts.venues.moneyBoxScreen,
-                                               .saveMachine = &parts.story.saveMachine,
-                                               .partners = {.death = &parts.story.deathScene,
-                                                            .curling = &parts.field.curlingScreen,
-                                                            .boss = &parts.scenes.bossArrival,
-                                                            .ending = &parts.story.endingScene}});
+  parts.scenes.storyScenes.attach(
+      StoryScreens{.shop = parts.core.game.systems.services.shop,
+                   .itemKeeper = parts.core.game.systems.services.itemKeeper,
+                   .gym = &parts.menus.gymScreen,
+                   .tournament = parts.core.game.systems.raising.tournament,
+                   .session = &session,
+                   .bracket = &parts.venues.bracketScreen,
+                   .match = &parts.venues.matchScreen,
+                   .battle = parts.core.game.systems.raising.battle,
+                   .species = parts.core.species.table(),
+                   .eggBox = &parts.story.eggBoxScreen,
+                   .shopHaggle = &parts.menus.shopHaggleScreen,
+                   .discard = &parts.menus.discardScreen,
+                   .jukebox = &parts.menus.jukeboxScreen,
+                   .schedule = &parts.venues.scheduleScreen,
+                   .trade = &parts.venues.tradeScreen,
+                   .cardShop = &parts.venues.cardShopScreen,
+                   .meritShop = &parts.venues.meritShopScreen,
+                   .moneyBox = &parts.venues.moneyBoxScreen,
+                   .saveMachine = &parts.story.saveMachine,
+                   .partners = {.death = &parts.story.deathScene,
+                                .curling = &parts.field.curlingScreen,
+                                .boss = &parts.scenes.bossArrival,
+                                .ending = &parts.story.endingScene}});
   parts.menus.itemKeeperScreen.setSpecies(parts.core.species.table());
   parts.menus.discardScreen.setSpecies(parts.core.species.table());
   parts.menus.shopScreen.setSpecies(parts.core.species.table());
@@ -157,13 +159,14 @@ void wireStory(PlayParts& parts) {
   parts.core.composition.modules().events.subscribe<StoryBattleHanded>(parts.coop);
   parts.menus.shopJobRules.setClosed([&parts] { parts.menus.shopHaggleScreen.refocus(); });
   parts.venues.tradeScreen.setSpecies(parts.core.species.table());
-  parts.core.composition.session().start({.session = *parts.core.game.session,
-                                          .birdTransport = parts.core.game.systems.services.birdTransport,
-                                          .sound = parts.core.game.session->audio().sound(),
-                                          .storyLock = parts.core.game.systems.world.story != nullptr
-                                                           ? &parts.core.game.systems.world.story->lock()
-                                                           : nullptr,
-                                          .species = parts.core.species.table()});
+  parts.core.composition.session().start(
+      {.session = *parts.core.game.session,
+       .birdTransport = parts.core.game.systems.services.birdTransport,
+       .sound = parts.core.game.session->audio().sound(),
+       .storyLock = parts.core.game.systems.world.story != nullptr
+                        ? &parts.core.game.systems.world.story->lock()
+                        : nullptr,
+       .species = parts.core.species.table()});
   parts.scenes.storyScenes.attachBirdTransport(&parts.core.composition.session().birdTransport());
 }
 
@@ -205,10 +208,11 @@ void wireScreens(PlayParts& parts) {
   if (parts.core.game.systems.raising.cards != nullptr) {
     parts.core.game.systems.raising.cards->setDigimon(parts.core.species.table());
   }
-  if (parts.core.game.systems.raising.poopCare != nullptr && parts.core.game.systems.raising.poop != nullptr) {
-    parts.field.fieldCare = std::make_unique<FieldCare>(session, *parts.core.game.systems.raising.poopCare,
-                                                        *parts.core.game.systems.raising.poop, *context.ui,
-                                                        session.audio().sound());
+  if (parts.core.game.systems.raising.poopCare != nullptr &&
+      parts.core.game.systems.raising.poop != nullptr) {
+    parts.field.fieldCare = std::make_unique<FieldCare>(
+        session, *parts.core.game.systems.raising.poopCare, *parts.core.game.systems.raising.poop,
+        *context.ui, session.audio().sound());
     parts.field.fieldCare->loadBins(*context.files);
     parts.field.fieldCare->setNames(parts.core.species.table(),
                                     &parts.core.game.systems.raising.inventory->items());
@@ -272,8 +276,8 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .startOriginalExit = newGameStart ? newGameStart->exit : 0,
        .clock = &session.clock(),
        .time = options.time,
-       .facts =
-           session::fieldGuardFacts(*game->session, game->systems.raising.inventory, *game->systems.world.story),
+       .facts = session::fieldGuardFacts(*game->session, game->systems.raising.inventory,
+                                         *game->systems.world.story),
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
        .upscaleCache = context.upscaleCache});

@@ -34,8 +34,9 @@ bool throwable(const assets::ItemEntry& entry) {
 } // namespace
 
 const game::battle::MoveCatalog* PlayCoopItems::coopMoves() const {
-  return parts_.core.game.systems.raising.battle != nullptr ? &parts_.core.game.systems.raising.battle->catalog()
-                                                    : nullptr;
+  return parts_.core.game.systems.raising.battle != nullptr
+             ? &parts_.core.game.systems.raising.battle->catalog()
+             : nullptr;
 }
 
 std::vector<std::pair<std::string, std::int32_t>> PlayCoopItems::coopThrowableItems() const {

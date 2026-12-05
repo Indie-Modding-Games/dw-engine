@@ -193,7 +193,8 @@ void PlayConsole::writeStory(const std::string& what) {
       write = std::unexpected{given.error()};
     }
   } else if (write) {
-    if (auto written = applyStoryWrite(parts_.core.game.systems.world.story->state(), *write); !written) {
+    if (auto written = applyStoryWrite(parts_.core.game.systems.world.story->state(), *write);
+        !written) {
       write = std::unexpected{written.error()};
     }
   }
@@ -259,8 +260,8 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
                                     const assets::DigimonTable* species) {
   session::GameSession& session = *parts_.core.game.session;
   if (parts_.core.game.systems.world.scenes != nullptr) {
-    parts_.scenes.storyScenes.update(*parts_.core.game.systems.world.scenes, parts_.scenes.battleScreen,
-                                     species, *parts_.core.scene);
+    parts_.scenes.storyScenes.update(*parts_.core.game.systems.world.scenes,
+                                     parts_.scenes.battleScreen, species, *parts_.core.scene);
     parts_.scenes.storyProps.update(*parts_.core.game.systems.world.scenes);
     if (parts_.core.game.systems.world.scenes->takeGameEnded()) {
       parts_.core.composition.modules().events.publish(GameEnded{});
@@ -292,7 +293,8 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
   if (const auto evolution = std::exchange(commands.evolution, std::nullopt)) {
     changed = true;
     const std::string& form = *evolution;
-    if (auto evolved = parts_.core.game.systems.raising.evolution->evolveByCheat(session, form); !evolved) {
+    if (auto evolved = parts_.core.game.systems.raising.evolution->evolveByCheat(session, form);
+        !evolved) {
       core::logWarning("{}", core::formatMessage(messages::EvolveFailed, evolved.error().message));
     } else if (!*evolved) {
       core::logWarning("{}", core::formatMessage(messages::EvolveRefused, form));

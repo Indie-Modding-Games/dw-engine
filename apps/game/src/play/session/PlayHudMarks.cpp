@@ -125,8 +125,9 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   if (!parts.hud.minimapEnemies || parts.core.scene == nullptr) {
     return {};
   }
-  const game::story::StoryRunner* runner =
-      parts.core.game.systems.world.story != nullptr ? parts.core.game.systems.world.story->runner() : nullptr;
+  const game::story::StoryRunner* runner = parts.core.game.systems.world.story != nullptr
+                                               ? parts.core.game.systems.world.story->runner()
+                                               : nullptr;
   const std::set<std::int32_t>& fighting =
       parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
@@ -251,9 +252,10 @@ void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSess
     return;
   }
   // translateConditionFXToEntity: the point of the species' original type (getOriginalType).
-  const game::battle::EffectRules* originals = parts.core.game.systems.raising.battle != nullptr
-                                                   ? parts.core.game.systems.raising.battle->effectRules()
-                                                   : nullptr;
+  const game::battle::EffectRules* originals =
+      parts.core.game.systems.raising.battle != nullptr
+          ? parts.core.game.systems.raising.battle->effectRules()
+          : nullptr;
   const assets::DigimonRow* row = parts.core.species.table() != nullptr
                                       ? conditionPointRow(*parts.core.species.table(), originals,
                                                           session.care().partnerView().species)

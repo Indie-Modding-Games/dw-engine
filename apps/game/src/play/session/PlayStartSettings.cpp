@@ -129,7 +129,8 @@ void startWorld(PlayParts& parts) {
   // The weather, on unless turned off: the playthrough's seed from the save, a kind --weather
   // forces, and its sound.
   if (parts.core.game.systems.world.weather != nullptr) {
-    parts.core.scene->parts().look.weather.setWeatherSeed(parts.core.game.systems.world.weather->seed());
+    parts.core.scene->parts().look.weather.setWeatherSeed(
+        parts.core.game.systems.world.weather->seed());
   }
   parts.core.scene->parts().look.weather.forceWeather(context.options->weather);
   const bool weather = context.userSettings->graphics.weather.value_or(
@@ -152,7 +153,8 @@ void startWorld(PlayParts& parts) {
   if (context.files != nullptr) {
     StoryFightMarks storyFights;
     if (parts.core.game.systems.world.scenes != nullptr) {
-      const game::story::StoryBattleRules& battle = parts.core.game.systems.world.scenes->rules().battle;
+      const game::story::StoryBattleRules& battle =
+          parts.core.game.systems.world.scenes->rules().battle;
       storyFights = {.fixedFightTrigger = battle.fixedFightTrigger,
                      .predefinedVariable = battle.predefinedVariable};
     }

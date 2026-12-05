@@ -87,10 +87,11 @@ PlayScenes::PlayScenes(PlayCore& core)
                     .ui = core.context.ui,
                     .events = &core.context.composition->modules().events}),
       storyScenes(&core.context.composition->modules().events),
-      feedScene(*core.game.session, *core.game.systems.raising.inventory, *core.game.systems.raising.fieldItems,
-                *core.scene),
+      feedScene(*core.game.session, *core.game.systems.raising.inventory,
+                *core.game.systems.raising.fieldItems, *core.scene),
       fieldToilet(*core.game.session, *core.game.systems.raising.fieldItems, *core.scene),
-      fieldPoop(*core.game.session, *core.game.systems.raising.poop, *core.scene), storyProps(*core.scene),
+      fieldPoop(*core.game.session, *core.game.systems.raising.poop, *core.scene),
+      storyProps(*core.scene),
       bossArrival(*core.scene, &core.context.composition->modules().events) {}
 
 PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged)
@@ -109,8 +110,9 @@ PlayHud::PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guard
                          .changed = std::move(guardFactsChanged)}),
       chartRequirements(*core.context.ui, core.game.systems.raising.evolution),
       fieldHud(*core.context.ui, *core.game.session),
-      shopJobBar(core.game.systems.world.scenes != nullptr ? core.game.systems.world.scenes->rules().shopJob
-                                                     : std::nullopt) {}
+      shopJobBar(core.game.systems.world.scenes != nullptr
+                     ? core.game.systems.world.scenes->rules().shopJob
+                     : std::nullopt) {}
 
 PlayStory::PlayStory(PlayCore& core)
     : sleepScreen(*core.game.session, *core.context.ui, core.scene->field().rules().transition),
@@ -214,8 +216,9 @@ PlayField::PlayField(PlayCore& core)
       awardScreen(core.game.systems.world.medals, *core.game.session, *core.context.ui,
                   core.game.session->audio().sound()),
       praiseScold(*core.game.session, *core.context.ui),
-      fishingScreen(*core.game.systems.raising.fishing, *core.game.systems.raising.inventory, *core.game.session,
-                    *core.context.ui, core.game.session->audio().sound(), core.game.systems.world.story),
+      fishingScreen(*core.game.systems.raising.fishing, *core.game.systems.raising.inventory,
+                    *core.game.session, *core.context.ui, core.game.session->audio().sound(),
+                    core.game.systems.world.story),
       curlingScreen(*core.game.systems.raising.curling, *core.game.session, *core.context.ui,
                     core.game.session->audio().sound(),
                     &core.context.composition->modules().events) {}

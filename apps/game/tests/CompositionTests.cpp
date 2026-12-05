@@ -151,7 +151,8 @@ struct SessionScreens {
 
   SessionScreens(ui::Ui& ui, session::GameSession& session, session::GameSystems& systems)
       : award(nullptr, session, ui, nullptr),
-        fishing(*systems.raising.fishing, *systems.raising.inventory, session, ui, nullptr, nullptr) {}
+        fishing(*systems.raising.fishing, *systems.raising.inventory, session, ui, nullptr,
+                nullptr) {}
 
   core::Result<void> addRoutes(routing::CommandRouter& router) {
     return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, trade,

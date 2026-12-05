@@ -118,7 +118,8 @@ void loadMissing(std::optional<Table>& table, const assets::VirtualFileSystem& f
 }
 
 // Moves a system to the end of the tick order and keeps its typed pointer.
-template <typename System> System* add(GameSystems& game, std::unique_ptr<System> system) {
+template <typename System>
+System* add(GameSystems& game, std::unique_ptr<System> system) {
   System* typed = system.get();
   game.systems.push_back(std::move(system));
   return typed;
@@ -146,13 +147,15 @@ struct WiredAdapters {
 };
 
 // The story, the evolution, the cards, the bag and the battle.
-void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files, SystemTables& tables) {
+void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files,
+                 SystemTables& tables) {
   // The story owns the raised forms the evolution rules read; a save from before the story section
   // takes them from the evolution section, which is read first.
   made.story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &files});
   made.evolution = std::make_unique<EvolutionAdapter>(EvolutionAdapterDesc{
       .files = &files, .tables = std::move(tables.evolution), .story = made.story.get()});
-  made.story->setSavedRaised([evolution = made.evolution.get()] { return evolution->state().raised; });
+  made.story->setSavedRaised(
+      [evolution = made.evolution.get()] { return evolution->state().raised; });
   // The cards name their Digimon by number; the table goes to the battle next.
   made.cards = std::make_unique<CardsAdapter>(*made.story, std::move(tables.cards),
                                               tables.digimon ? &*tables.digimon : nullptr);
@@ -170,14 +173,14 @@ void makeRaising(WiredAdapters& made, const assets::VirtualFileSystem& files, Sy
   made.evolution->setMoveSource(*made.battle);
   made.calendar = std::make_unique<CalendarAdapter>(*made.story);
   made.fieldItems = std::make_unique<FieldItemsAdapter>(*made.inventory, *made.story);
-  made.storyOrders = std::make_unique<StoryGameOrders>(
-      StoryGameOrdersDesc{.files = &files,
-                          .story = made.story.get(),
-                          .inventory = made.inventory.get(),
-                          .battle = made.battle.get(),
-                          .calendar = made.calendar.get(),
-                          .fieldItems = made.fieldItems.get(),
-                          .cards = made.cards.get()});
+  made.storyOrders =
+      std::make_unique<StoryGameOrders>(StoryGameOrdersDesc{.files = &files,
+                                                            .story = made.story.get(),
+                                                            .inventory = made.inventory.get(),
+                                                            .battle = made.battle.get(),
+                                                            .calendar = made.calendar.get(),
+                                                            .fieldItems = made.fieldItems.get(),
+                                                            .cards = made.cards.get()});
 }
 
 // The services the story opens, and its scenes.
@@ -187,9 +190,10 @@ void makeServices(WiredAdapters& made, const assets::VirtualFileSystem& files) {
   made.shop = std::make_unique<ShopCounter>(
       ShopCounterDesc{.files = &files, .inventory = inventory, .story = story});
   // handleItemLoss: what a lost battle takes goes to the recycle shop.
-  inventory->setLossListener([shop = made.shop.get()](const std::vector<game::inventory::Stack>& lost) {
-    shop->recycleLost(lost);
-  });
+  inventory->setLossListener(
+      [shop = made.shop.get()](const std::vector<game::inventory::Stack>& lost) {
+        shop->recycleLost(lost);
+      });
   made.itemKeeper =
       std::make_unique<ItemKeeper>(ItemKeeperDesc{.files = &files, .inventory = inventory});
   // dailyPStatTrigger: each new day also rolls the card shop's stock; the shop trades after the
@@ -246,14 +250,15 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
                std::optional<assets::FishingTable> fishing) {
   RaisingSystems& raising = game.raising;
   StoryAdapter& story = *game.world.story;
-  raising.fishing = add(
-      game, std::make_unique<FishingAdapter>(*raising.inventory, story, std::move(fishing)));
-  raising.tournament = add(game, std::make_unique<TournamentAdapter>(
-                                     TournamentAdapterDesc{.files = &files,
-                                                           .story = &story,
-                                                           .battle = raising.battle,
-                                                           .inventory = raising.inventory,
-                                                           .cards = raising.cards}));
+  raising.fishing =
+      add(game, std::make_unique<FishingAdapter>(*raising.inventory, story, std::move(fishing)));
+  raising.tournament =
+      add(game,
+          std::make_unique<TournamentAdapter>(TournamentAdapterDesc{.files = &files,
+                                                                    .story = &story,
+                                                                    .battle = raising.battle,
+                                                                    .inventory = raising.inventory,
+                                                                    .cards = raising.cards}));
   game.world.scenes->attachTournament(raising.tournament);
   // A species' cup gate reads the cups won.
   raising.evolution->setCupSource(*raising.tournament);
@@ -262,11 +267,11 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   raising.poop = add(game, std::make_unique<PoopAdapter>());
   // After the story, whose digimon table and new game they read.
   game.world.city = add(game, std::make_unique<CityAdapter>(story));
-  game.world.medals = add(game, std::make_unique<MedalsAdapter>(
-                                    MedalsAdapterDesc{.story = &story,
-                                                      .battle = raising.battle,
-                                                      .inventory = raising.inventory,
-                                                      .cards = raising.cards}));
+  game.world.medals =
+      add(game, std::make_unique<MedalsAdapter>(MedalsAdapterDesc{.story = &story,
+                                                                  .battle = raising.battle,
+                                                                  .inventory = raising.inventory,
+                                                                  .cards = raising.cards}));
   raising.tournament->attachMedals(game.world.medals);
 }
 
@@ -276,10 +281,11 @@ void listExtras(GameSystems& game) {
   raising.registry = add(game, std::make_unique<BattleRegistry>());
   game.world.mapVisits = add(game, std::make_unique<MapVisits>());
   game.world.weather = add(game, std::make_unique<WeatherSeed>());
-  game.services.shopJob = add(game, std::make_unique<ShopJobAdapter>(ShopJobAdapterDesc{
-                                        .story = game.world.story,
-                                        .inventory = raising.inventory,
-                                        .keeper = game.services.itemKeeper}));
+  game.services.shopJob =
+      add(game,
+          std::make_unique<ShopJobAdapter>(ShopJobAdapterDesc{.story = game.world.story,
+                                                              .inventory = raising.inventory,
+                                                              .keeper = game.services.itemKeeper}));
   game.world.scenes->attachShopJob(game.services.shopJob);
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,
                                                                  .keeper = game.services.itemKeeper,

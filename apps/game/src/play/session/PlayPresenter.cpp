@@ -176,7 +176,8 @@ std::vector<std::int32_t> PlayPresenter::recruitedResidents() const {
   if (parts_.core.game.systems.world.city == nullptr) {
     return residents;
   }
-  for (const game::story::CityResident& resident : parts_.core.game.systems.world.city->residents()) {
+  for (const game::story::CityResident& resident :
+       parts_.core.game.systems.world.city->residents()) {
     if (resident.recruited) {
       residents.push_back(resident.species);
     }
@@ -246,11 +247,12 @@ void PlayPresenter::showItemEffects() {
   const session::GameSession& session = *parts_.core.game.session;
   // item.c: handleChips: the auto pilot chip calls its map-head section if no script runs; the
   // story drops the request otherwise, and the chip is gone either way.
-  if (const auto section = parts_.core.game.systems.raising.inventory->takeScriptSection(); section) {
-    const auto outcome =
-        parts_.core.game.systems.world.story->request({.script = game::story::StoryRunner::MapHeadScript,
-                                                 .section = static_cast<std::uint16_t>(*section)},
-                                                game::story::StartTiming::NextFrame);
+  if (const auto section = parts_.core.game.systems.raising.inventory->takeScriptSection();
+      section) {
+    const auto outcome = parts_.core.game.systems.world.story->request(
+        {.script = game::story::StoryRunner::MapHeadScript,
+         .section = static_cast<std::uint16_t>(*section)},
+        game::story::StartTiming::NextFrame);
     core::logDebug("[port:items] handleChips (item.c:2260): section {} of the map-head script {}",
                    *section,
                    outcome == game::story::RequestOutcome::Accepted ? "asked for" : "dropped");

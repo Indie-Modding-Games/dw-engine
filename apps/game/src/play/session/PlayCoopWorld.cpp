@@ -135,8 +135,9 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
 CoopWorldView PlayCoopWorld::takeCoopWorld() {
   const game::field::Field& field = parts_.core.scene->field();
   CoopWorldView view{
-      .story = parts_.core.game.systems.world.story != nullptr ? &parts_.core.game.systems.world.story->state()
-                                                         : nullptr,
+      .story = parts_.core.game.systems.world.story != nullptr
+                   ? &parts_.core.game.systems.world.story->state()
+                   : nullptr,
       .items = parts_.core.game.systems.raising.fieldItems != nullptr
                    ? &parts_.core.game.systems.raising.fieldItems->items()
                    : nullptr,
@@ -150,8 +151,9 @@ CoopWorldView PlayCoopWorld::takeCoopWorld() {
       .mapEdits = std::exchange(parts_.coop.coopMapEdits, {}),
       .shared = {},
       .claim = parts_.coop.coopGuest ? &parts_.field.fieldItemsScreen.claim() : nullptr,
-      .piles = parts_.core.game.systems.raising.poop != nullptr ? parts_.core.game.systems.raising.poop->piles()
-                                                        : nullptr,
+      .piles = parts_.core.game.systems.raising.poop != nullptr
+                   ? parts_.core.game.systems.raising.poop->piles()
+                   : nullptr,
       .random = &parts_.core.game.session->random(),
       .pileShare = parts_.coop.coopGuest ? &parts_.scenes.fieldPoop.pileShare() : nullptr};
   if (const session::StoryAdapter* story = parts_.core.game.systems.world.story; story != nullptr) {
@@ -189,8 +191,9 @@ void PlayCoopPresence::endEventOfGoneNpc() {
 }
 
 std::optional<std::int32_t> PlayCoopPresence::eventNpc() const {
-  return parts_.core.game.systems.world.story != nullptr ? parts_.core.game.systems.world.story->eventNpc()
-                                                   : std::nullopt;
+  return parts_.core.game.systems.world.story != nullptr
+             ? parts_.core.game.systems.world.story->eventNpc()
+             : std::nullopt;
 }
 
 } // namespace dwe::app

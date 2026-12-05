@@ -155,7 +155,8 @@ void PlayInputs::toggleDevMenu() {
       lists.species.push_back({.id = form, .nameKey = nameKey(form)});
     }
   }
-  if (const session::MapVisits* visits = parts_.core.game.systems.world.mapVisits; visits != nullptr) {
+  if (const session::MapVisits* visits = parts_.core.game.systems.world.mapVisits;
+      visits != nullptr) {
     for (const std::string& map : visits->maps()) {
       lists.maps.push_back({.id = map, .nameKey = parts_.core.scene->queries().nameKeyOf(map)});
     }

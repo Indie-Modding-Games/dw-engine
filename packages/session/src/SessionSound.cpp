@@ -210,7 +210,8 @@ void SessionSound::readSpeciesBanks() {
     if (users == nullptr || !users->isMapping()) {
       continue;
     }
-    if (const core::YamlNode* types = users->find("types"); types != nullptr && types->isSequence()) {
+    if (const core::YamlNode* types = users->find("types");
+        types != nullptr && types->isSequence()) {
       addBankUsers(*types, folder, voices ? vlallOf_ : vballOf_, voices ? nullptr : &vballOfType_);
     }
     if (voices && users->find("fallback") != nullptr) {
