@@ -38,6 +38,7 @@ dwe_add_module(ui
         src/markers/MarkerState.cpp
         src/markers/MinimapDecorator.cpp
         src/UiMinimap.cpp
+        src/minimap/MinimapMarkerImages.cpp
         src/minimap_disc.cpp
         src/UiNavigation.cpp
         src/original_box.cpp
