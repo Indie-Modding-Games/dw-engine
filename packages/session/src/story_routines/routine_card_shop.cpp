@@ -66,28 +66,28 @@ core::Result<void> registerCardShopRoutine(StoryScenesContext& scenes) {
       Routine,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
         if (scenes.trigger(scenes.rules.sellingTrigger)) {
-          return scenes.openScreen({.screen = StoryScreen::CardSell,
-                                    .routine = routine,
-                                    .first = scenes.operand(),
-                                    .second = 0,
-                                    .waits = true});
+          return scenes.requests.openScreen({.screen = StoryScreen::CardSell,
+                                             .routine = routine,
+                                             .first = scenes.operand(),
+                                             .second = 0,
+                                             .waits = true});
         }
         if (scenes.trigger(scenes.rules.buyingCardsTrigger)) {
-          return scenes.openScreen({.screen = StoryScreen::CardBuy,
-                                    .routine = routine,
-                                    .first = scenes.operand(),
-                                    .second = 0,
-                                    .waits = true});
+          return scenes.requests.openScreen({.screen = StoryScreen::CardBuy,
+                                             .routine = routine,
+                                             .first = scenes.operand(),
+                                             .second = 0,
+                                             .waits = true});
         }
         CardShop* shop = scenes.desc.cardShop;
         // The bulk purchase (an engine improvement, the bulk_trades option): with money for more
         // than the pack the script has paid, the app asks how many packs and shows their cards.
         if (shop != nullptr && shop->available() && shop->bulkPacks() && shop->packLimit() > 1) {
-          return scenes.openScreen({.screen = StoryScreen::CardPacks,
-                                    .routine = routine,
-                                    .first = scenes.operand(),
-                                    .second = 0,
-                                    .waits = true});
+          return scenes.requests.openScreen({.screen = StoryScreen::CardPacks,
+                                             .routine = routine,
+                                             .first = scenes.operand(),
+                                             .second = 0,
+                                             .waits = true});
         }
         if (shop == nullptr || scenes.desc.story == nullptr || !shop->open(CardShopKind::Pack)) {
           core::logDebug("[port:cards] rollCardPack (shop/script_menu.c:679): no card shop; the "

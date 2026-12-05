@@ -83,9 +83,18 @@ dwe_add_module(session
         src/ShopCounter.cpp
         src/SessionSlotNames.cpp
         src/StoryAdapter.cpp
-        src/story_adapter_flow.cpp
-        src/story_adapter_npc.cpp
+        src/StoryAdapterPorts.cpp
+        src/StoryCoopShares.cpp
+        src/StoryFieldLink.cpp
+        src/StoryNewGame.cpp
+        src/StoryNpcContacts.cpp
+        src/StoryPlayerRecord.cpp
+        src/StorySaveSection.cpp
+        src/StoryScripts.cpp
+        src/StorySectionRules.cpp
         src/SessionStoryLua.cpp
+        src/StoryModules.cpp
+        src/StoryPatches.cpp
         src/SessionStoryDialogue.cpp
         src/story_lua_flow.cpp
         src/story_lua_npc.cpp
@@ -104,6 +113,7 @@ dwe_add_module(session
         src/SessionStoryProps.cpp
         src/story_scene_api.cpp
         src/StoryScenes.cpp
+        src/StoryScenePorts.cpp
         src/story_scenes_rules.cpp
         src/story_routines/opening_routines.cpp
         src/story_routines/routine_angemon_pedestal.cpp

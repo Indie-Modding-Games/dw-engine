@@ -10,6 +10,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -87,6 +88,108 @@ core::Result<ApiValue> nothingOr(const core::Result<void>& done) {
   return ApiValue{};
 }
 
+using Published = std::vector<core::Result<void>>;
+
+void publishSpeakers(script::ApiRegistry& registry, Published& published) {
+  // The emitter writes the player and the partner by name (lua_emitter.hpp); another order family
+  // may have published them already.
+  for (const auto& [name, value] : {std::pair{api::Player, game::story::PlayerSpeaker},
+                                    std::pair{api::Partner, game::story::PartnerSpeaker}}) {
+    if (!registry.isPublished(StoryNamespace, name)) {
+      published.push_back(registry.publishValue(StoryNamespace, name, ApiValue{value}));
+    }
+  }
+}
+
+void publishTextWaits(script::ApiRegistry& registry, Published& published,
+                      std::optional<game::story::Wait>& wait, Dialogue& dialogue) {
+  published.push_back(
+      registry.publishWaiting(StoryNamespace, api::ShowTextbox,
+                              [&wait, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                const auto text = call.text(0);
+                                if (!text) {
+                                  return std::unexpected{text.error()};
+                                }
+                                wait = dialogue.showText(std::string{*text});
+                                return ApiValue{};
+                              }));
+  published.push_back(
+      registry.publishWaiting(StoryNamespace, api::SetSelection,
+                              [&wait, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                const auto text = call.text(0);
+                                if (!text) {
+                                  return std::unexpected{text.error()};
+                                }
+                                const auto count = call.integer(1);
+                                if (!count) {
+                                  return std::unexpected{count.error()};
+                                }
+                                auto selection = dialogue.showSelection(std::string{*text}, *count);
+                                if (!selection) {
+                                  return std::unexpected{selection.error()};
+                                }
+                                wait = *selection;
+                                return ApiValue{};
+                              }));
+}
+
+void publishBoxOrders(script::ApiRegistry& registry, Published& published, Dialogue& dialogue) {
+  published.push_back(registry.publish(StoryNamespace, api::SetDialogOwner,
+                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                         const auto owner = call.integer(0);
+                                         if (!owner) {
+                                           return std::unexpected{owner.error()};
+                                         }
+                                         dialogue.setOwner(*owner);
+                                         return ApiValue{};
+                                       }));
+  published.push_back(registry.publish(StoryNamespace, api::SetTextboxMode,
+                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                         const auto operands = integers<2>(call);
+                                         if (!operands) {
+                                           return std::unexpected{operands.error()};
+                                         }
+                                         return nothingOr(
+                                             dialogue.setMode((*operands)[0], (*operands)[1]));
+                                       }));
+  published.push_back(registry.publish(StoryNamespace, api::SetTextboxSize,
+                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                         const auto operands = integers<3>(call);
+                                         if (!operands) {
+                                           return std::unexpected{operands.error()};
+                                         }
+                                         return nothingOr(dialogue.setSizedBox(
+                                             (*operands)[0], (*operands)[1], (*operands)[2]));
+                                       }));
+  published.push_back(registry.publish(
+      StoryNamespace, api::SetTextboxOrigin,
+      [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+        const auto operands = integers<3>(call);
+        if (!operands) {
+          return std::unexpected{operands.error()};
+        }
+        dialogue.setOrigin({.x = (*operands)[0], .y = (*operands)[1], .z = (*operands)[2]});
+        return ApiValue{};
+      }));
+}
+
+void publishBoxClose(script::ApiRegistry& registry, Published& published,
+                     std::optional<game::story::Wait>& wait, Dialogue& dialogue) {
+  published.push_back(
+      registry.publishWaiting(StoryNamespace, api::FadeoutHud,
+                              [&wait, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                const auto box = call.integer(0);
+                                if (!box) {
+                                  return std::unexpected{box.error()};
+                                }
+                                wait = dialogue.closeBox(*box);
+                                return ApiValue{};
+                              }));
+  published.push_back(
+      registry.publish(StoryNamespace, api::CancelClosesChoice,
+                       [](const ApiCall&) -> core::Result<ApiValue> { return ApiValue{true}; }));
+}
+
 } // namespace
 
 core::Result<DialogueRules> readDialogueRules(const ruleset::Section& section) {
@@ -153,93 +256,11 @@ bool StoryDialogue::onMap(std::int64_t speaker) const {
 
 core::Result<void> StoryLuaHost::publishDialogue(Dialogue& dialogue) {
   script::ApiRegistry registry = vm_->api();
-  std::vector<core::Result<void>> published;
-  // The emitter writes the player and the partner by name (lua_emitter.hpp); another order family
-  // may have published them already.
-  for (const auto& [name, value] : {std::pair{api::Player, game::story::PlayerSpeaker},
-                                    std::pair{api::Partner, game::story::PartnerSpeaker}}) {
-    if (!registry.isPublished(StoryNamespace, name)) {
-      published.push_back(registry.publishValue(StoryNamespace, name, ApiValue{value}));
-    }
-  }
-  published.push_back(
-      registry.publishWaiting(StoryNamespace, api::ShowTextbox,
-                              [this, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-                                const auto text = call.text(0);
-                                if (!text) {
-                                  return std::unexpected{text.error()};
-                                }
-                                pendingWait_ = dialogue.showText(std::string{*text});
-                                return ApiValue{};
-                              }));
-  published.push_back(
-      registry.publishWaiting(StoryNamespace, api::SetSelection,
-                              [this, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-                                const auto text = call.text(0);
-                                if (!text) {
-                                  return std::unexpected{text.error()};
-                                }
-                                const auto count = call.integer(1);
-                                if (!count) {
-                                  return std::unexpected{count.error()};
-                                }
-                                auto wait = dialogue.showSelection(std::string{*text}, *count);
-                                if (!wait) {
-                                  return std::unexpected{wait.error()};
-                                }
-                                pendingWait_ = *wait;
-                                return ApiValue{};
-                              }));
-  published.push_back(registry.publish(StoryNamespace, api::SetDialogOwner,
-                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-                                         const auto owner = call.integer(0);
-                                         if (!owner) {
-                                           return std::unexpected{owner.error()};
-                                         }
-                                         dialogue.setOwner(*owner);
-                                         return ApiValue{};
-                                       }));
-  published.push_back(registry.publish(StoryNamespace, api::SetTextboxMode,
-                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-                                         const auto operands = integers<2>(call);
-                                         if (!operands) {
-                                           return std::unexpected{operands.error()};
-                                         }
-                                         return nothingOr(
-                                             dialogue.setMode((*operands)[0], (*operands)[1]));
-                                       }));
-  published.push_back(registry.publish(StoryNamespace, api::SetTextboxSize,
-                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-                                         const auto operands = integers<3>(call);
-                                         if (!operands) {
-                                           return std::unexpected{operands.error()};
-                                         }
-                                         return nothingOr(dialogue.setSizedBox(
-                                             (*operands)[0], (*operands)[1], (*operands)[2]));
-                                       }));
-  published.push_back(registry.publish(
-      StoryNamespace, api::SetTextboxOrigin,
-      [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-        const auto operands = integers<3>(call);
-        if (!operands) {
-          return std::unexpected{operands.error()};
-        }
-        dialogue.setOrigin({.x = (*operands)[0], .y = (*operands)[1], .z = (*operands)[2]});
-        return ApiValue{};
-      }));
-  published.push_back(
-      registry.publishWaiting(StoryNamespace, api::FadeoutHud,
-                              [this, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
-                                const auto box = call.integer(0);
-                                if (!box) {
-                                  return std::unexpected{box.error()};
-                                }
-                                pendingWait_ = dialogue.closeBox(*box);
-                                return ApiValue{};
-                              }));
-  published.push_back(
-      registry.publish(StoryNamespace, api::CancelClosesChoice,
-                       [](const ApiCall&) -> core::Result<ApiValue> { return ApiValue{true}; }));
+  Published published;
+  publishSpeakers(registry, published);
+  publishTextWaits(registry, published, yield_.wait, dialogue);
+  publishBoxOrders(registry, published, dialogue);
+  publishBoxClose(registry, published, yield_.wait, dialogue);
   const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
   if (failed != published.end()) {
     return core::fail(messages::formatMessage(msg::PublishFailed, failed->error().message));

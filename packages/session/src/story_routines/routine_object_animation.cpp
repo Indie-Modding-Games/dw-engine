@@ -19,11 +19,11 @@ core::Result<void> registerObjectAnimationRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       Routine,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
-        scenes.openScreen({.screen = StoryScreen::ObjectAnimation,
-                           .routine = routine,
-                           .first = scenes.variable(ObjectVariable),
-                           .second = scenes.variable(AnimationVariable),
-                           .waits = false});
+        scenes.requests.openScreen({.screen = StoryScreen::ObjectAnimation,
+                                    .routine = routine,
+                                    .first = scenes.variable(ObjectVariable),
+                                    .second = scenes.variable(AnimationVariable),
+                                    .waits = false});
         return game::story::RoutineYields{};
       });
 }

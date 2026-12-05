@@ -1,18 +1,15 @@
 #pragma once
 
-#include <ApiRegistry.hpp>
 #include <CoreError.hpp>
 #include <NpcOrders.hpp>
 #include <PartnerRoutines.hpp>
-#include <ScriptCoroutine.hpp>
 #include <ScriptMotion.hpp>
 #include <SectionHost.hpp>
 #include <StoryBattle.hpp>
+#include <StoryModules.hpp>
 #include <StoryOrders.hpp>
-#include <StoryPorts.hpp>
 #include <StoryRoutines.hpp>
 #include <StoryRunner.hpp>
-#include <StoryTask.hpp>
 
 #include <array>
 #include <cstddef>
@@ -27,8 +24,6 @@
 #include <vector>
 
 namespace dwe::assets {
-class AssetId;
-struct MountedPack;
 class VirtualFileSystem;
 } // namespace dwe::assets
 
@@ -137,11 +132,6 @@ class StoryLuaHost final : public game::story::SectionHost {
 public:
   // The VM and the file system must outlive the host.
   StoryLuaHost(script::ScriptVm& vm, const assets::VirtualFileSystem& files);
-  StoryLuaHost(const StoryLuaHost&) = delete;
-  StoryLuaHost& operator=(const StoryLuaHost&) = delete;
-  StoryLuaHost(StoryLuaHost&&) = delete;
-  StoryLuaHost& operator=(StoryLuaHost&&) = delete;
-  ~StoryLuaHost() override = default;
 
   // Once per VM. The published functions point to the host, the state, the orders and the sound,
   // which must outlive every script call of the VM.
@@ -170,42 +160,22 @@ public:
   // which point to `props`; it must outlive every script call of the VM.
   core::Result<void> publishPropApi(StoryPropOrders& props);
 
-  // Whether the packs' story modules come from this engine's dwx: the first one (script 0, which
-  // the base pack always has) must carry its header, so outdated content stops the game when it
-  // starts. Packs without story modules pass, and the log says no section can run.
-  [[nodiscard]] core::Result<void> checkModules() const;
-
   // Once per VM: the scripted moves' orders (story_motion_api.hpp); the freezing ones freeze
   // through the runner. Both must outlive every script call of the VM.
   core::Result<void> publishMotionApi(game::story::StoryRunner& runner,
                                       game::story::ScriptMotion& motion);
 
-  // The patch that runs a section, as `pack:asset id`, or nothing when the module's own runs.
-  [[nodiscard]] std::optional<std::string> patchOf(game::story::SectionRef section);
+  // The modules, patches and sent section the sections run.
+  template <class Self>
+  [[nodiscard]] auto& modules(this Self& self) {
+    return std::forward_like<Self&>(self.modules_);
+  }
 
   // A map editor's reload (the control channel's reload_map, apps/docs/guides/remote-control.md):
   // drops the loaded story modules and patches, so the next section reads them again from the packs
   // (after VirtualFileSystem::rescan, new files too). The story's state is not touched. Fails while
   // a section runs, as its coroutine runs in the loaded modules.
   core::Result<void> reloadScripts();
-
-  // A tool's one-shot section (the control channel's story_run with code,
-  // apps/docs/guides/remote-control.md): `source` is a story patch for the section's script (the
-  // shape of StoryPatchFolder's files) that has the section. The next start of that section runs
-  // the source's function instead of the packs' (with theirs as `original`), once; it stays loaded
-  // until that section closes. It loads in the environment of `pack`, or of the pack that gives
-  // the script's module (the first pack when none does). Fails when the source does not load, is
-  // for another script or lacks the section, and while a staged section runs.
-  core::Result<void> stageSection(game::story::SectionRef section, std::string_view source,
-                                  std::optional<std::string_view> pack = std::nullopt);
-  // Drops a staged section that has not started.
-  void unstageSection() {
-    if (staged_ && !staged_->handle) {
-      staged_.reset();
-    }
-  }
-  // Whether a staged section waits for its start.
-  [[nodiscard]] bool hasStagedSection() const { return staged_.has_value() && !staged_->handle; }
 
   core::Result<game::story::SectionHandle> start(game::story::SectionRef section) override;
   [[nodiscard]] std::vector<std::int32_t> lines(game::story::SectionHandle handle) const override;
@@ -214,18 +184,10 @@ public:
   void close(game::story::SectionHandle handle) override;
 
 private:
-  // A loaded story patch.
-  struct Patch {
-    script::ScriptModule module;
-    std::uint16_t script = 0;
-  };
-  using SectionKey = std::pair<std::uint16_t, std::uint16_t>;
-
-  // A section a tool sent (stageSection), and the handle it runs as once started.
-  struct StagedSection {
-    game::story::SectionRef ref;
-    script::ScriptModule module;
-    std::optional<game::story::SectionHandle> handle;
+  // What the order a section waits on left: a wait for the runner, or a task the host ticks.
+  struct Yield {
+    std::optional<game::story::Wait> wait;
+    std::shared_ptr<game::story::StoryTask> task;
   };
 
   // A section that waits on a task, and the subroutine calls it waits in.
@@ -234,28 +196,16 @@ private:
     std::uint32_t linkDepth = 0;
   };
 
-  core::Result<const script::ScriptModule*> module(std::uint16_t script);
   // Ticks the section's task: its step, or nothing once it is done and the section resumes.
   std::optional<game::story::SectionStep> driveTask(game::story::SectionHandle handle,
                                                     game::story::ResumeValue& value);
-  [[nodiscard]] core::Result<void> checkHeader(const assets::AssetId& id) const;
-  // Loads the packs' story patches once; a patch that does not load is left out and logged.
-  void loadPatches();
-  void addPatch(const assets::AssetId& id, const assets::MountedPack& pack);
 
   script::ScriptVm* vm_;
-  const assets::VirtualFileSystem* files_;
-  std::map<std::uint16_t, script::ScriptModule> modules_;
+  StoryModules modules_;
   std::map<game::story::SectionHandle, script::ScriptCoroutine> sections_;
   game::story::SectionHandle nextHandle_ = 1;
-  std::optional<game::story::Wait> pendingWait_;
-  std::shared_ptr<game::story::StoryTask> pendingTask_;
+  Yield yield_;
   std::map<game::story::SectionHandle, WaitingTask> tasks_;
-  bool patchesLoaded_ = false;
-  std::optional<StagedSection> staged_;
-  std::vector<Patch> patches_;
-  // The winning patch of each patched section, an index in patches_.
-  std::map<SectionKey, std::size_t> patchedSections_;
 };
 
 } // namespace dwe::session

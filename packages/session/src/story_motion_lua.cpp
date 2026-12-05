@@ -42,10 +42,9 @@ core::Result<Operands> readOperands(const ApiCall& call, std::size_t count) {
   return operands;
 }
 
-std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
+// The characters' turns, walks, moves and animations.
+std::vector<MotionOrder> moveOrders(ScriptMotion& motion) {
   namespace api = story_motion_api;
-  // The operands as the emitter writes them; the walks' and entity_move_to's last operand is
-  // never read by the original.
   return {
       {.name = api::LookAt,
        .operands = 2,
@@ -71,6 +70,21 @@ std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
        .operands = 4,
        .freezes = true,
        .run = [&motion](const Operands& o) { motion.moveToAxis(o[0], o[1], o[2], o[3]); }},
+      {.name = api::MoveToEntity,
+       .operands = 3,
+       .freezes = true,
+       .run = [&motion](const Operands& o) { motion.moveToCharacter(o[0], o[1], o[2]); }},
+      {.name = api::PlayAnimation,
+       .operands = 2,
+       .freezes = false,
+       .run = [&motion](const Operands& o) { motion.playAnimation(o[0], o[1]); }},
+  };
+}
+
+// The camera's pans and the walks and moves it follows.
+std::vector<MotionOrder> cameraOrders(ScriptMotion& motion) {
+  namespace api = story_motion_api;
+  return {
       {.name = api::CameraTo,
        .operands = 3,
        .freezes = true,
@@ -79,10 +93,6 @@ std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
        .operands = 2,
        .freezes = true,
        .run = [&motion](const Operands& o) { motion.cameraToCharacter(o[0], o[1]); }},
-      {.name = api::PlayAnimation,
-       .operands = 2,
-       .freezes = false,
-       .run = [&motion](const Operands& o) { motion.playAnimation(o[0], o[1]); }},
       {.name = api::WalkToWithCamera,
        .operands = 4,
        .freezes = true,
@@ -91,10 +101,6 @@ std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
        .operands = 3,
        .freezes = true,
        .run = [&motion](const Operands& o) { motion.walkToCharacterWithCamera(o[0], o[1], o[2]); }},
-      {.name = api::MoveToEntity,
-       .operands = 3,
-       .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveToCharacter(o[0], o[1], o[2]); }},
       {.name = api::MoveToWithCamera,
        .operands = 4,
        .freezes = true,
@@ -108,6 +114,13 @@ std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
        .freezes = true,
        .run =
            [&motion](const Operands& o) { motion.moveToAxisWithCamera(o[0], o[1], o[2], o[3]); }},
+  };
+}
+
+// The map's objects and sprites, and a character's origin.
+std::vector<MotionOrder> objectOrders(ScriptMotion& motion) {
+  namespace api = story_motion_api;
+  return {
       {.name = api::ResetEntityOrigin,
        .operands = 1,
        .freezes = true,
@@ -124,6 +137,15 @@ std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
        .freezes = true,
        .run = [&motion](const Operands& o) { motion.moveMapSprite(o[0], o[1], o[3], o[4], o[5]); }},
   };
+}
+
+// The operands as the emitter writes them; the walks' and entity_move_to's last operand is never
+// read by the original.
+std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
+  std::vector<MotionOrder> orders = moveOrders(motion);
+  std::ranges::move(cameraOrders(motion), std::back_inserter(orders));
+  std::ranges::move(objectOrders(motion), std::back_inserter(orders));
+  return orders;
 }
 
 } // namespace
@@ -157,16 +179,16 @@ core::Result<void> StoryLuaHost::publishMotionApi(game::story::StoryRunner& runn
           return ApiValue{};
         }));
   }
-  published.push_back(registry.publishWaiting(
-      StoryNamespace, api::WaitForEntity,
-      [this, &motion](const ApiCall& call) -> core::Result<ApiValue> {
-        const auto what = call.integer(0);
-        if (!what) {
-          return std::unexpected{what.error()};
-        }
-        pendingWait_ = game::story::UntilWait{.done = motion.waitFor(*what)};
-        return ApiValue{};
-      }));
+  published.push_back(
+      registry.publishWaiting(StoryNamespace, api::WaitForEntity,
+                              [this, &motion](const ApiCall& call) -> core::Result<ApiValue> {
+                                const auto what = call.integer(0);
+                                if (!what) {
+                                  return std::unexpected{what.error()};
+                                }
+                                yield_.wait = game::story::UntilWait{.done = motion.waitFor(*what)};
+                                return ApiValue{};
+                              }));
   const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
   return failed == published.end() ? core::Result<void>{} : *failed;
 }

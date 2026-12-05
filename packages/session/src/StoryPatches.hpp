@@ -1,0 +1,59 @@
+#pragma once
+
+#include <ScriptCoroutine.hpp>
+#include <SectionHost.hpp>
+
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace dwe::assets {
+class AssetId;
+struct MountedPack;
+class VirtualFileSystem;
+} // namespace dwe::assets
+
+namespace dwe::script {
+class ScriptVm;
+} // namespace dwe::script
+
+namespace dwe::session {
+
+// The packs' patches of the story's sections (story/patches/), loaded the first time a section
+// asks: bottom of the stack first, so a later patch of a section wins.
+class StoryPatches {
+public:
+  StoryPatches(script::ScriptVm& vm, const assets::VirtualFileSystem& files)
+      : vm_{&vm}, files_{&files} {}
+
+  // The patch that runs a section in place of its module's, if any.
+  [[nodiscard]] const script::ScriptModule* find(game::story::SectionRef section);
+  // The name of that patch's module.
+  [[nodiscard]] std::optional<std::string> nameOf(game::story::SectionRef section);
+  [[nodiscard]] std::size_t size() const { return patches_.size(); }
+  // Drops the patches: they load again from the packs on the next section.
+  void clear();
+
+private:
+  struct Patch {
+    script::ScriptModule module;
+    std::uint16_t script = 0;
+  };
+  using SectionKey = std::pair<std::uint16_t, std::uint16_t>;
+
+  void load();
+  void add(const assets::AssetId& id, const assets::MountedPack& pack);
+
+  script::ScriptVm* vm_;
+  const assets::VirtualFileSystem* files_;
+  bool loaded_ = false;
+  std::vector<Patch> patches_;
+  std::map<SectionKey, std::size_t> sections_;
+};
+
+} // namespace dwe::session

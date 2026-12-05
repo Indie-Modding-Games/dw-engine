@@ -44,15 +44,15 @@ std::optional<RoutineSpeciesBank> loadRoutineSpeciesBank(game::story::RoutineNum
 }
 
 void dropRoutineSoundsOnNewMap(StoryScenesContext& scenes, GameSession& session) {
-  if (!scenes.routineSoundsMap) {
+  if (!scenes.marks.routineSoundsMap) {
     return;
   }
   const std::optional<FieldPlace> place = session.field().currentPlace();
-  if (place && place->map == *scenes.routineSoundsMap) {
+  if (place && place->map == *scenes.marks.routineSoundsMap) {
     return;
   }
   // map.c: loadMap puts the new map's bank in slot 8 again.
-  scenes.routineSoundsMap.reset();
+  scenes.marks.routineSoundsMap.reset();
   session.audio().useSceneSounds(std::nullopt);
 }
 
@@ -70,7 +70,7 @@ core::Result<void> registerBossAndEndingLoadRoutines(StoryScenesContext& scenes)
                    routine, bank.value_or(-1));
     if (scenes.session != nullptr) {
       const std::optional<FieldPlace> place = scenes.session->field().currentPlace();
-      scenes.routineSoundsMap = place ? place->map : std::string{};
+      scenes.marks.routineSoundsMap = place ? place->map : std::string{};
       scenes.session->audio().useSceneSounds(bank);
       if (const std::optional<RoutineSpeciesBank> species = loadRoutineSpeciesBank(routine)) {
         scenes.session->audio().useSpeciesSounds(species->slot, species->type);

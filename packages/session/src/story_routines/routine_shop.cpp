@@ -16,11 +16,12 @@ core::Result<void> registerShopRoutine(StoryScenesContext& scenes) {
       Routine,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
         const bool selling = scenes.trigger(scenes.rules.sellingTrigger);
-        return scenes.openScreen({.screen = selling ? StoryScreen::RecycleShop : StoryScreen::Shop,
-                                  .routine = routine,
-                                  .first = scenes.operand(),
-                                  .second = 0,
-                                  .waits = true});
+        return scenes.requests.openScreen(
+            {.screen = selling ? StoryScreen::RecycleShop : StoryScreen::Shop,
+             .routine = routine,
+             .first = scenes.operand(),
+             .second = 0,
+             .waits = true});
       });
 }
 

@@ -30,8 +30,8 @@ core::Result<void> registerStoryImprovementRoutine(StoryScenesContext& scenes) {
       StoryImprovementRoutine,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         const std::int64_t number = scenes.operand();
-        const bool on = known(number) &&
-                        !scenes.improvementsOff.contains(static_cast<StoryImprovement>(number));
+        const bool on = known(number) && !scenes.setup.improvementsOff.contains(
+                                             static_cast<StoryImprovement>(number));
         core::logDebug("[mod:story] routine {}: story improvement {} is {}",
                        StoryImprovementRoutine, number, on ? "on" : "off");
         if (auto written = scenes.state().setVariable(scenes.rules.operandVariable, on ? On : Off);

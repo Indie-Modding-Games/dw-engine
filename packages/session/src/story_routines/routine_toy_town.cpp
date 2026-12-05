@@ -27,13 +27,13 @@ constexpr std::int64_t SongHeardTrigger = 350;
 core::Result<void> registerToyTownRoutines(StoryScenesContext& scenes) {
   auto gearbox =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-    scenes.propRequests.emplace_back(ToyTownGearboxShown{});
-    scenes.propRequests.emplace_back(ToyTownBoxSelected{.box = 0});
+    scenes.requests.propRequests.emplace_back(ToyTownGearboxShown{});
+    scenes.requests.propRequests.emplace_back(ToyTownBoxSelected{.box = 0});
     return game::story::RoutineGoesOn{};
   };
   auto boxes =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-    scenes.propRequests.emplace_back(ToyTownBoxesShown{});
+    scenes.requests.propRequests.emplace_back(ToyTownBoxesShown{});
     return game::story::RoutineGoesOn{};
   };
   auto select =
@@ -45,7 +45,7 @@ core::Result<void> registerToyTownRoutines(StoryScenesContext& scenes) {
       core::logDebug("[port:story] somethingToyTown (map_object.c:1156): map 0x92's images are "
                      "already loaded");
     }
-    scenes.propRequests.emplace_back(ToyTownBoxSelected{.box = box});
+    scenes.requests.propRequests.emplace_back(ToyTownBoxSelected{.box = box});
     return game::story::RoutineGoesOn{};
   };
   for (auto [number, handler] :

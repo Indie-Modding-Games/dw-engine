@@ -14,26 +14,26 @@ namespace {
 // scene says it is done; the app's closing the screen is that.
 class ScreenTask final : public game::story::NextFrameTask {
 public:
-  explicit ScreenTask(StoryScenesContext& scenes) : scenes_{&scenes} {}
+  explicit ScreenTask(StorySceneRequests& requests) : requests_{&requests} {}
 
 protected:
   game::story::TaskStep step() override {
-    if (scenes_->screenOpen) {
+    if (requests_->screenOpen) {
       return game::story::TaskRunning{};
     }
-    if (const auto jump = std::exchange(scenes_->screenJump, std::nullopt)) {
+    if (const auto jump = std::exchange(requests_->screenJump, std::nullopt)) {
       return game::story::TaskJump{.target = *jump};
     }
     return game::story::TaskDone{};
   }
 
 private:
-  StoryScenesContext* scenes_;
+  StorySceneRequests* requests_;
 };
 
 } // namespace
 
-game::story::RoutineStart StoryScenesContext::openScreen(StoryScreenRequest request) {
+game::story::RoutineStart StorySceneRequests::openScreen(StoryScreenRequest request) {
   core::logDebug("[port:story] call_routine {}: screen {} ({}, {}), waits={}", request.routine,
                  static_cast<int>(request.screen), request.first, request.second, request.waits);
   screenRequests.push_back(request);
@@ -52,11 +52,11 @@ core::Result<void> registerScreenRoutine(StoryScenesContext& scenes,
       number,
       [&scenes, screen,
        waits](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
-        return scenes.openScreen({.screen = screen,
-                                  .routine = routine,
-                                  .first = scenes.operand(),
-                                  .second = 0,
-                                  .waits = waits});
+        return scenes.requests.openScreen({.screen = screen,
+                                           .routine = routine,
+                                           .first = scenes.operand(),
+                                           .second = 0,
+                                           .waits = waits});
       });
 }
 

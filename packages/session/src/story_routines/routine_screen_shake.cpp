@@ -17,7 +17,7 @@ core::Result<void> registerScreenShakeRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       Routine,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-        scenes.propRequests.emplace_back(ScreenShakeStarted{});
+        scenes.requests.propRequests.emplace_back(ScreenShakeStarted{});
         return game::story::RoutineGoesOn{};
       });
 }

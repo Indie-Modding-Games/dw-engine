@@ -16,11 +16,11 @@ core::Result<void> registerAnimationLoopRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       Routine,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
-        scenes.openScreen({.screen = StoryScreen::EndAnimationLoop,
-                           .routine = routine,
-                           .first = scenes.operand(),
-                           .second = 0,
-                           .waits = false});
+        scenes.requests.openScreen({.screen = StoryScreen::EndAnimationLoop,
+                                    .routine = routine,
+                                    .first = scenes.operand(),
+                                    .second = 0,
+                                    .waits = false});
         return game::story::RoutineYields{};
       });
 }

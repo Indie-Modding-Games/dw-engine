@@ -438,7 +438,7 @@ game::carer::GiftPool PoopCareAdapter::giftPool() const {
     const auto& tables = desc_.evolution->evolution()->tables();
     for (const assets::ItemEntry& item : desc_.inventory->items().entries()) {
       const auto target = tables.itemTarget(item.id);
-      if (target && !desc_.story->raised(*target)) {
+      if (target && !desc_.story->record().raised(*target)) {
         pool.evolutionItems.push_back(item.id);
       }
     }

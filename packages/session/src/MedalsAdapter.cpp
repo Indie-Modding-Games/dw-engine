@@ -189,7 +189,7 @@ void MedalsAdapter::check(GameSession& session) {
                 .brain = base[Stat::Brain]},
       .money = desc_.inventory != nullptr ? desc_.inventory->inventory().money() : 0,
       .year = session.clock().time().year,
-      .raised = [this](std::int32_t species) { return desc_.story->raised(species); },
+      .raised = [this](std::int32_t species) { return desc_.story->record().raised(species); },
       .fishCaught = partner.evolution.fishCaught,
       .cardCopies =
           [this](std::int32_t card) {

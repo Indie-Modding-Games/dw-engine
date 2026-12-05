@@ -33,12 +33,12 @@ using Handler = core::Result<game::story::RoutineStart> (*)(StoryScenesContext&)
 
 // The improved job's adapter while the improved mode is on; nullptr plays the original's.
 ShopJobAdapter* improvedJob(StoryScenesContext& scenes) {
-  ShopJobAdapter* job = scenes.shopJob;
+  ShopJobAdapter* job = scenes.setup.shopJob;
   return job != nullptr && job->improved() ? job : nullptr;
 }
 
 core::Result<game::story::RoutineStart> answer(StoryScenesContext& scenes, std::int64_t value) {
-  const ShopJobAdapter* job = scenes.shopJob;
+  const ShopJobAdapter* job = scenes.setup.shopJob;
   if (job == nullptr || job->rules() == nullptr) {
     return game::story::RoutineGoesOn{};
   }
@@ -94,11 +94,11 @@ core::Result<game::story::RoutineStart> counter(StoryScenesContext& scenes) {
   if (job == nullptr || job->haggle() == nullptr) {
     return answer(scenes, static_cast<std::int64_t>(ShopJobTurn::Dismissed));
   }
-  return scenes.openScreen({.screen = StoryScreen::ShopHaggle,
-                            .routine = CounterRoutine,
-                            .first = static_cast<std::int64_t>(job->customerIndex()),
-                            .second = 0,
-                            .waits = true});
+  return scenes.requests.openScreen({.screen = StoryScreen::ShopHaggle,
+                                     .routine = CounterRoutine,
+                                     .first = static_cast<std::int64_t>(job->customerIndex()),
+                                     .second = 0,
+                                     .waits = true});
 }
 
 // 260: the job's end: the bonus item over the original's pay.

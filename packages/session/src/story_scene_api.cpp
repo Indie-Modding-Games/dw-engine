@@ -43,11 +43,11 @@ core::Result<void> StoryLuaHost::publishSceneApi(StorySceneOrders orders) {
           return std::unexpected{start.error()};
         }
         if (std::holds_alternative<game::story::RoutineYields>(*start)) {
-          pendingWait_ = game::story::FrameWait{.frames = 1, .result = {}};
+          yield_.wait = game::story::FrameWait{.frames = 1, .result = {}};
         } else if (const auto* waits = std::get_if<game::story::RoutineWaits>(&*start)) {
-          pendingTask_ = waits->task;
+          yield_.task = waits->task;
         } else {
-          pendingTask_ = std::make_shared<game::story::DoneTask>();
+          yield_.task = std::make_shared<game::story::DoneTask>();
         }
         return ApiValue{};
       }));
@@ -58,7 +58,7 @@ core::Result<void> StoryLuaHost::publishSceneApi(StorySceneOrders orders) {
         if (!task) {
           return std::unexpected{task.error()};
         }
-        pendingTask_ = std::move(*task);
+        yield_.task = std::move(*task);
         return ApiValue{};
       }));
   published.push_back(
@@ -77,7 +77,7 @@ core::Result<void> StoryLuaHost::publishSceneApi(StorySceneOrders orders) {
                            if (auto called = partner->call(*routine); !called) {
                              return std::unexpected{called.error()};
                            }
-                           pendingTask_ = std::make_shared<game::story::DoneTask>();
+                           yield_.task = std::make_shared<game::story::DoneTask>();
                            return ApiValue{};
                          }));
   const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
@@ -108,7 +108,7 @@ core::Result<void> StoryLuaHost::publishPropApi(StoryPropOrders& props) {
                              return std::unexpected{forward.error()};
                            }
                            props.moveBoulder(*down, *forward);
-                           pendingWait_ = game::story::FrameWait{.frames = 1, .result = {}};
+                           yield_.wait = game::story::FrameWait{.frames = 1, .result = {}};
                            return ApiValue{};
                          }));
   published.push_back(api.publish(StoryNamespace, story_api::DespawnBoulder,

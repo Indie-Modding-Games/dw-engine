@@ -108,7 +108,7 @@ core::Result<void> CityAdapter::readRules(const ruleset::Ruleset& rules) {
     return std::unexpected{read.error()};
   }
   rules_ = std::move(*read);
-  if (const assets::DigimonTable* table = story_->digimonTable()) {
+  if (const assets::DigimonTable* table = story_->newGame().digimonTable()) {
     for (const assets::DigimonRow& row : table->digimon) {
       levels_.emplace(row.index, row.level);
     }

@@ -8,7 +8,7 @@
 namespace dwe::session {
 
 // The story's scripted moves reach the field through the stage the app attaches
-// (StoryAdapter::attachStage). Without one, no character is on the map, so every move order logs
+// (StoryFieldLink::attachStage). Without one, no character is on the map, so every move order logs
 // and does nothing.
 class StoryActorsLink final : public game::story::ScriptActorsPort {
 public:

@@ -130,7 +130,7 @@ core::Result<void> StoryLuaHost::publishFlowApi(StoryOrders& orders,
         if (!change) {
           return std::unexpected{change.error()};
         }
-        pendingWait_ = *change;
+        yield_.wait = *change;
         return ApiValue{};
       }));
   published.push_back(
@@ -144,7 +144,7 @@ core::Result<void> StoryLuaHost::publishFlowApi(StoryOrders& orders,
                            if (!change) {
                              return std::unexpected{change.error()};
                            }
-                           pendingWait_ = *change;
+                           yield_.wait = *change;
                            return ApiValue{};
                          }));
   const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
