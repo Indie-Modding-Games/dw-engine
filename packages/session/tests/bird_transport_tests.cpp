@@ -189,26 +189,26 @@ TEST_CASE("routine 10 waits for the transport and goes on at the section the yes
   REQUIRE(started);
   const auto* waits = std::get_if<dwe::game::story::RoutineWaits>(&*started);
   REQUIRE(waits != nullptr);
-  REQUIRE(scenes.screenRequests.size() == 1);
-  CHECK(scenes.screenRequests.front().screen == dwe::session::StoryScreen::BirdTransport);
-  CHECK(scenes.screenRequests.front().first == 5);
+  REQUIRE(scenes.requests.screenRequests.size() == 1);
+  CHECK(scenes.requests.screenRequests.front().screen == dwe::session::StoryScreen::BirdTransport);
+  CHECK(scenes.requests.screenRequests.front().first == 5);
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(waits->task->tick()));
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(waits->task->tick()));
   // The yes: the screen closes and the script moves to MAPHEAD 0x4e3.
-  scenes.screenOpen = false;
-  scenes.screenJump = dwe::game::story::SectionRef{.script = 0, .section = 0x4e3};
+  scenes.requests.screenOpen = false;
+  scenes.requests.screenJump = dwe::game::story::SectionRef{.script = 0, .section = 0x4e3};
   const auto step = waits->task->tick();
   const auto* jump = std::get_if<dwe::game::story::TaskJump>(&step);
   REQUIRE(jump != nullptr);
   CHECK(jump->target.script == 0);
   CHECK(jump->target.section == 0x4e3);
-  CHECK_FALSE(scenes.screenJump);
+  CHECK_FALSE(scenes.requests.screenJump);
 
   // Without a trip the script goes on after the call.
   const auto again = scenes.routines.call(10);
   REQUIRE(again);
   const auto& task = std::get<dwe::game::story::RoutineWaits>(*again).task;
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(task->tick()));
-  scenes.screenOpen = false;
+  scenes.requests.screenOpen = false;
   CHECK(std::holds_alternative<dwe::game::story::TaskDone>(task->tick()));
 }

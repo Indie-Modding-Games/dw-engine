@@ -192,11 +192,11 @@ return { script = 1, sections = { [1] = function() story.set_trigger(30) end } }
                           .priority = 1,
                           .files = {{.path = "story/patches/a.lua", .text = Low}}}};
   StoryPlay player{packs.files()};
-  CHECK(player.host().patchOf({.script = 1, .section = 1}) ==
+  CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
         std::optional<std::string>{"high_mod:story/patches/b"});
-  CHECK(player.host().patchOf({.script = 1, .section = 2}) ==
+  CHECK(player.host().modules().patchOf({.script = 1, .section = 2}) ==
         std::optional<std::string>{"low_mod:story/patches/a"});
-  CHECK_FALSE(player.host().patchOf({.script = 2, .section = 1}).has_value());
+  CHECK_FALSE(player.host().modules().patchOf({.script = 2, .section = 1}).has_value());
   CHECK(*shadowed == 1);
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"trigger 30 = 1"});
@@ -273,7 +273,7 @@ end } }
         std::vector<std::string>{"trigger 7 = 1"});
   CHECK(player.play(SectionRef{.script = 1, .section = 1}, 1).events ==
         std::vector<std::string>{"trigger 8 = 1"});
-  CHECK(player.host().patchOf({.script = 1, .section = 1}) ==
+  CHECK(player.host().modules().patchOf({.script = 1, .section = 1}) ==
         std::optional<std::string>{"my_mod:story/patches/new"});
   // The story's state is the host's caller's: the triggers set before the reload stay set.
   CHECK(player.state().trigger(2).value_or(false));
@@ -315,9 +315,9 @@ TEST_CASE("a patch the map editor wrote runs its own copy of the module's shared
           return dwe::script::ApiValue{};
         }));
   }
-  CHECK(player.host().patchOf({.script = 900, .section = 0x51}) ==
+  CHECK(player.host().modules().patchOf({.script = 900, .section = 0x51}) ==
         std::optional<std::string>{"mapper:story/patches/mapper_900"});
-  CHECK_FALSE(player.host().patchOf({.script = 900, .section = 0x52}).has_value());
+  CHECK_FALSE(player.host().modules().patchOf({.script = 900, .section = 0x52}).has_value());
 
   const Played open = player.play(SectionRef{.script = 900, .section = 0x51}, 1);
   CHECK(open.status == "ended");
@@ -371,20 +371,20 @@ TEST_CASE("a section a tool sends runs once in place of the packs' and says wher
   end,
 } }
 )lua";
-  REQUIRE(player.host().stageSection({.script = 1, .section = 1}, Sent));
-  CHECK(player.host().hasStagedSection());
+  REQUIRE(player.host().modules().stageSection({.script = 1, .section = 1}, Sent));
+  CHECK(player.host().modules().hasStagedSection());
   // Sent code runs where its line is: the delay waits on line 4 of the source.
   auto handle = player.host().start(SectionRef{.script = 1, .section = 1});
   REQUIRE(handle.has_value());
-  CHECK_FALSE(player.host().hasStagedSection());
+  CHECK_FALSE(player.host().modules().hasStagedSection());
   static_cast<void>(player.host().resume(*handle, {}));
   CHECK(player.host().lines(*handle) == std::vector<std::int32_t>{4});
-  CHECK_FALSE(player.host().stageSection({.script = 1, .section = 1}, Sent));
+  CHECK_FALSE(player.host().modules().stageSection({.script = 1, .section = 1}, Sent));
   player.host().close(*handle);
   // Once: the next start runs the module's section again.
   CHECK(play(packs, 1).events == std::vector<std::string>{"trigger 1 = 1", "delay(2)"});
 
-  REQUIRE(player.host().stageSection({.script = 1, .section = 1}, Sent));
+  REQUIRE(player.host().modules().stageSection({.script = 1, .section = 1}, Sent));
   const Played sent = player.play(SectionRef{.script = 1, .section = 1}, 1);
   CHECK(sent.events == std::vector<std::string>{"trigger 30 = 1", "delay(3)"});
 }
@@ -392,13 +392,13 @@ TEST_CASE("a section a tool sends runs once in place of the packs' and says wher
 TEST_CASE("a sent section that does not load, is for another script or lacks it is refused") {
   const PatchPacks packs{};
   StoryPlay player{packs.files()};
-  CHECK_FALSE(player.host().stageSection({.script = 1, .section = 1}, "return {"));
-  CHECK_FALSE(player.host().stageSection(
+  CHECK_FALSE(player.host().modules().stageSection({.script = 1, .section = 1}, "return {"));
+  CHECK_FALSE(player.host().modules().stageSection(
       {.script = 1, .section = 1}, "return { script = 2, sections = { [1] = function() end } }"));
-  CHECK_FALSE(player.host().stageSection(
+  CHECK_FALSE(player.host().modules().stageSection(
       {.script = 1, .section = 1}, "return { script = 1, sections = { [2] = function() end } }"));
-  CHECK_FALSE(player.host().stageSection(
+  CHECK_FALSE(player.host().modules().stageSection(
       {.script = 1, .section = 1}, "return { script = 1, sections = { [1] = function() end } }",
       "no_such_pack"));
-  CHECK_FALSE(player.host().hasStagedSection());
+  CHECK_FALSE(player.host().modules().hasStagedSection());
 }

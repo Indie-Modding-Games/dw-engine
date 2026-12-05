@@ -113,7 +113,7 @@ std::unique_ptr<dwe::session::StoryScenesContext> scenesFor(Job& job) {
   auto scenes = std::make_unique<dwe::session::StoryScenesContext>(
       dwe::session::StoryScenesDesc{.story = job.story});
   scenes->session = job.session.get();
-  scenes->shopJob = job.job;
+  scenes->setup.shopJob = job.job;
   scenes->rules.shopJob = dwe::session::ShopJobRules{.map = "gcan11",
                                                      .customersVariable = Customers,
                                                      .customers = 20,
@@ -177,9 +177,9 @@ TEST_CASE("routines 256 to 259 tell the story the mode, the next customer and a 
 
   // The counter waits for the app's screen.
   REQUIRE(scenes->routines.call(259));
-  REQUIRE(scenes->screenRequests.size() == 1);
-  CHECK(scenes->screenRequests.front().screen == dwe::session::StoryScreen::ShopHaggle);
-  CHECK(scenes->screenRequests.front().waits);
+  REQUIRE(scenes->requests.screenRequests.size() == 1);
+  CHECK(scenes->requests.screenRequests.front().screen == dwe::session::StoryScreen::ShopHaggle);
+  CHECK(scenes->requests.screenRequests.front().waits);
   const shop_job::Level offer = first.budget == shop_job::NoSale ? 8 : first.budget;
   REQUIRE(job.job->play(ShopJobAction::Offer, offer));
   CHECK_FALSE(job.job->play(ShopJobAction::Talk));
@@ -211,7 +211,7 @@ TEST_CASE("a dismissed customer leaves at once and the original mode ignores the
 
   job.job->setImproved(false);
   REQUIRE(scenes->routines.call(259));
-  CHECK(scenes->screenRequests.empty());
+  CHECK(scenes->requests.screenRequests.empty());
   CHECK(variable(job, Result) == static_cast<std::int64_t>(ShopJobTurn::Dismissed));
 }
 

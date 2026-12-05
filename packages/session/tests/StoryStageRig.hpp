@@ -48,7 +48,7 @@ public:
     systems.push_back(std::move(adapter));
     systems.push_back(std::move(scenes));
     startGame(files, std::move(species), std::move(systems));
-    story_->setMapChangeTarget(app_.mapChangeTarget());
+    story_->field().setMapChangeTarget(app_.mapChangeTarget());
     // The game's first frame: the scenes see the new game's residents before any event.
     runFor(1);
     app_.clearLog();

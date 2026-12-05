@@ -160,8 +160,8 @@ TEST_CASE("the field's medal check gives a medal once and leaves its notice due"
   medals->check(*session);
   CHECK(medals->awardPending());
   CHECK(story->state().trigger(FirstMedalTrigger + 9).value());
-  // The player page reads it (StoryAdapter::hasMedal).
-  CHECK(story->medalCount() == 1);
+  // The player page reads it (StoryPlayerRecord::hasMedal).
+  CHECK(story->record().medalCount() == 1);
   medals->clearAward();
   medals->check(*session);
   CHECK_FALSE(medals->awardPending());

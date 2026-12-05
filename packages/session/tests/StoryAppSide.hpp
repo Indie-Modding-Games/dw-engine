@@ -45,7 +45,7 @@ public:
   // Presses confirm on every other frame: a text box goes on and a choice takes its first option.
   void confirmTexts(bool confirm) { confirmTexts_ = confirm; }
 
-  // Where the story's map changes go (StoryAdapter::setMapChangeTarget).
+  // Where the story's map changes go (StoryFieldLink::setMapChangeTarget).
   [[nodiscard]] dwe::session::StoryMapChangeTarget mapChangeTarget() {
     return [this](std::int32_t map, std::int32_t exit, bool /*showName*/) {
       log_.mapChanges.push_back({.map = map, .exit = exit});
@@ -64,7 +64,7 @@ public:
       story.dialogue().press({.confirm = true}, false);
     }
     if (const auto entered = std::exchange(entering_, std::nullopt)) {
-      story.mapEntered(*entered);
+      story.field().mapEntered(*entered);
     }
     answerScenes(scenes);
     if (auto autosave = session.autosave().takeAutosaved()) {
@@ -78,21 +78,21 @@ public:
 
 private:
   void answerScenes(dwe::session::StoryScenes& scenes) {
-    if (auto battle = scenes.takeBattleRequest()) {
+    if (auto battle = scenes.requests().takeBattleRequest()) {
       log_.battles.push_back(*battle);
-      scenes.battleFinished(battleOutcome_);
+      scenes.requests().battleFinished(battleOutcome_);
     }
-    if (auto screen = scenes.takeScreenRequest()) {
+    if (auto screen = scenes.requests().takeScreenRequest()) {
       log_.screens.push_back(screen->screen);
       if (screen->waits) {
         scenes.screenClosed();
       }
     }
-    if (auto scene = scenes.takePartnerScene()) {
+    if (auto scene = scenes.requests().takePartnerScene()) {
       log_.partnerScenes.push_back(scene->scene);
       scenes.partnerSceneFinished();
     }
-    log_.gameEnded = log_.gameEnded || scenes.takeGameEnded();
+    log_.gameEnded = log_.gameEnded || scenes.requests().takeGameEnded();
   }
 
   BattleOutcome battleOutcome_ = BattleOutcome::Victory;
