@@ -150,7 +150,7 @@ way to replace **a single section** without copying the whole script ([Q2](#q2-u
     says so (`story patches: script 49 section 0x0051 runs B; A loses`). The `original` is always the module's section,
     not that of the patch that lost: patches are not chained.
   - **Errors:** a patch that does not load, has no valid `script` or has a section outside 0–65535 is left out with an
-    error in the log; the game continues with the module's section. `StoryLuaHost::patchOf` says which patch runs a
+    error in the log; the game continues with the module's section. `StoryModules::patchOf` says which patch runs a
     section (for the remote control and the `[mod:story]` debug log).
   - A patch does not carry the `dwx` header (`-- dwx lua N`): a person writes it, not the emitter.
 
@@ -325,7 +325,7 @@ Checked in the decomp (read-only) for this design:
   trigger (`battle_trigger`) sets up a battle with a map NPC; the `StoryBattlePort` port
   generalizes it and returns the result. The consequences (defeat → `0x4DE`, fleeing → warp) belong to the runner.
   Without a predefined opponent, the opponent is the NPC whose section the last touch or chat opened (`TALKED_TO_ENTITY`,
-  `StoryAdapter::talkedTo`). After a battle that can be fled (trigger 1 unset) the opponent leaves the map
+  `StoryNpcContacts::talkedTo`). After a battle that can be fled (trigger 1 unset) the opponent leaves the map
   until it is reloaded (`battle_main.c`: the NPCs on screen are left with `isOnMap` 0); after a fixed one it
   stays, like mayo00's `species_a`.
 

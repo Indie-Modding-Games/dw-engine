@@ -265,7 +265,7 @@ del mapa, los combates compartidos lejos del anfitrión, volver en el propio map
 Pruebas: `packages/game/coop/tests/authority_tests.cpp` (casos de exploración libre),
 `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta del lobby y de la lista), `apps/game/tests/coop_roam_tests.cpp`,
 `apps/game/tests/coop/world/` (sin recolocar al cambiar el mapa del anfitrión en exploración libre, un
-reinicio sigue recolocando), `packages/session/tests/story_adapter_tests.cpp` (`coop_group_maps`).
+reinicio sigue recolocando), `packages/session/tests/story_adapter_rules_tests.cpp` (`coop_group_maps`).
 
 ## 11. F2 en detalle
 

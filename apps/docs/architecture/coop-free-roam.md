@@ -246,7 +246,7 @@ battles away from the host, rejoin onto one's map, the world map markers.
 
 Tests: `packages/game/coop/tests/authority_tests.cpp` (free roam cases), `packages/game/coop/tests/protocol_tests.cpp`
 (lobby and roster round trip), `apps/game/tests/coop_roam_tests.cpp`, `apps/game/tests/coop/world/` (no
-relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_tests.cpp`
+relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_rules_tests.cpp`
 (`coop_group_maps`).
 
 ## 11. F2 in detail

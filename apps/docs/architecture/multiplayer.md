@@ -554,7 +554,7 @@ applies a shared interaction to the world; the others' games ask, and are told t
 | The bag, bits, the partner and its care, menus, dialogs on screen, the camera | session systems | local | never sent (battles: §6.1) |
 | Poop piles the partners leave on the field | the host's `poop_piles`, every map's | shared: every game shows the host's piles of the map it stands on, a pile any partner leaves shows in every game on that map, and a pile is eaten or scooped up once (the host grants each scoop, so two players never take one pile; score, bag and achievements stay each player's own); what leaving or eating one does to the partner and its stats stays its player's own | `PoopPiles` from the host; a guest's pile left or eaten is a `PileAsk`, an eat answered by `PileAnswer` |
 
-The local facts come from the story rules (`StoryAdapter::playerOwnTrigger` and `playerOwnVariable`): a ruleset that
+The local facts come from the story rules (`StoryCoopShares::playerOwnTrigger` and `playerOwnVariable`): a ruleset that
 moves the freeze or the talk facing to another number moves them too.
 
 **How it works.** After every tick each game compares its story with what it last agreed with the session
@@ -668,7 +668,7 @@ guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a 
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
 from the Lua, a mod's patch included), the MAPHEAD case of
 `packages/formats/tests/script_guarded_walk_tests.cpp`, the co-op case of
-`packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/story_adapter_tests.cpp`; the piles:
+`packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/story_adapter_events_tests.cpp`; the piles:
 `apps/game/tests/coop_poop_piles_tests.cpp` (a host and two guests over real links: piles left on either side, one
 pile eaten by two partners at once, a late joiner and a new map) and the shared piles case of
 `packages/game/partner/tests/toilet_tests.cpp`.

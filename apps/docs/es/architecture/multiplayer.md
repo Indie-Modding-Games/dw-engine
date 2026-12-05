@@ -658,7 +658,7 @@ el resultado.
 | La bolsa, los bits, el compañero y sus cuidados, los menús, los diálogos en pantalla, la cámara | sistemas de la sesión | local | nunca se envían (batallas: §6.1) |
 | Las cacas que los compañeros dejan en el campo | el `poop_piles` del anfitrión, el de cada mapa | compartida: cada partida muestra las cacas del anfitrión del mapa en el que está, la que deja cualquier compañero se ve en todas las partidas de ese mapa, y una caca se come o se recoge una sola vez (el anfitrión concede cada recogida, así dos jugadores nunca se llevan la misma; la puntuación, la bolsita y los logros son de cada jugador); lo que dejar o comerse una hace al compañero y a sus estadísticas sigue siendo de su jugador | `PoopPiles` del anfitrión; la caca que deja o se come el compañero de un invitado es un `PileAsk`, y comerse una se responde con `PileAnswer` |
 
-Los hechos locales salen de las reglas de la historia (`StoryAdapter::playerOwnTrigger` y `playerOwnVariable`): un
+Los hechos locales salen de las reglas de la historia (`StoryCoopShares::playerOwnTrigger` y `playerOwnVariable`): un
 ruleset que mueve la congelación o el encarar a otro número los mueve también.
 
 **Cómo funciona.** Tras cada tick cada partida compara su historia con lo último que acordó con la sesión
@@ -783,7 +783,7 @@ sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
 del Lua, con el parche de un mod), el caso MAPHEAD de
 `packages/formats/tests/script_guarded_walk_tests.cpp`, el caso cooperativo de
-`packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/story_adapter_tests.cpp`; las cacas:
+`packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/story_adapter_events_tests.cpp`; las cacas:
 `apps/game/tests/coop_poop_piles_tests.cpp` (un anfitrión y dos invitados con enlaces reales: cacas dejadas en cada
 lado, una caca que se comen dos compañeros a la vez, uno que entra tarde y un mapa nuevo) y el caso de cacas compartidas
 de `packages/game/partner/tests/toilet_tests.cpp`.
