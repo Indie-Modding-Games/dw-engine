@@ -25,6 +25,25 @@ int channel(const FrameView& frame, std::uint32_t x, std::uint32_t y, std::size_
       frame.pixels[((std::size_t{y} * frame.width + x) * BytesPerPixel) + index]);
 }
 
+// The mean colour of the pixels [left, right) x [top, bottom), each channel 0 to 1.
+std::array<double, Channels> cellMean(const FrameView& frame, std::uint32_t left,
+                                      std::uint32_t right, std::uint32_t top,
+                                      std::uint32_t bottom) {
+  std::array<double, Channels> sum{};
+  for (std::uint32_t y = top; y < bottom; ++y) {
+    for (std::uint32_t x = left; x < right; ++x) {
+      for (std::size_t index = 0; index < Channels; ++index) {
+        sum[index] += channel(frame, x, y, index);
+      }
+    }
+  }
+  const auto count = static_cast<double>(std::size_t{right - left} * (bottom - top));
+  for (double& value : sum) {
+    value /= count * ChannelMax;
+  }
+  return sum;
+}
+
 std::vector<std::array<double, Channels>> gridOf(const FrameView& frame) {
   std::vector<std::array<double, Channels>> cells;
   cells.reserve(std::size_t{FrameGridColumns} * FrameGridRows);
@@ -34,19 +53,7 @@ std::vector<std::array<double, Channels>> gridOf(const FrameView& frame) {
     for (std::uint32_t column = 0; column < FrameGridColumns; ++column) {
       const std::uint32_t left = column * frame.width / FrameGridColumns;
       const std::uint32_t right = (column + 1) * frame.width / FrameGridColumns;
-      std::array<double, Channels> sum{};
-      for (std::uint32_t y = top; y < bottom; ++y) {
-        for (std::uint32_t x = left; x < right; ++x) {
-          for (std::size_t index = 0; index < Channels; ++index) {
-            sum[index] += channel(frame, x, y, index);
-          }
-        }
-      }
-      const auto count = static_cast<double>(std::size_t{right - left} * (bottom - top));
-      for (double& value : sum) {
-        value /= count * ChannelMax;
-      }
-      cells.push_back(sum);
+      cells.push_back(cellMean(frame, left, right, top, bottom));
     }
   }
   return cells;

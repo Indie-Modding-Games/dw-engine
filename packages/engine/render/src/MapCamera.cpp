@@ -7,19 +7,6 @@ namespace dwe::render {
 
 namespace {
 
-constexpr glm::vec3 WorldUp{0.0F, 1.0F, 0.0F};
-
-// GsSetRefView2 has no roll: the camera's "down" is the original's +Y. A camera looking straight up
-// or down has no such direction; the original's maps never do, and then -Z is used so the matrix
-// stays valid.
-glm::mat4 lookAtWithoutRoll(glm::vec3 eye, glm::vec3 target) {
-  const glm::vec3 forward = target - eye;
-  const float horizontal = std::hypot(forward.x, forward.z);
-  const glm::vec3 up =
-      horizontal > 1e-4F * glm::length(forward) ? WorldUp : glm::vec3{0.0F, 0.0F, -1.0F};
-  return glm::lookAt(eye, target, up);
-}
-
 // The top-left background pixel of a window of `visible` pixels centred on `focus` along one axis:
 // clamped to the background like the original's cameraX (map.c: updateDrawingOffsets and
 // cameraIsAtEdge keep it in [0, width - 320], so the player leaves the centre only near the edges),
@@ -33,17 +20,28 @@ float scrollAxis(float focus, float visible, float background, float scale) {
   return std::clamp(snapped, 0.0F, background - visible);
 }
 
-} // namespace
-
-MapCamera::MapCamera(const MapCameraDesc& desc)
-    : desc_(desc), view_(lookAtWithoutRoll(desc.eye, desc.target)),
-      inverseView_(glm::inverse(view_)),
-      focus_(desc.backgroundSize *
-             0.5F) { // map.c: setupMap starts centred: cameraX = width / 2 - 160
-  setViewport(OriginalScreenSize);
+// Background pixel x = H * x / d + centre.x, with d = -z the view depth; the visible window maps
+// to NDC -1..1. Vulkan's NDC y points down like the background's rows, and the original's view Y
+// is the negated view y.
+glm::mat4 offAxisProjection(const MapCameraDesc& desc, glm::vec2 visible, glm::vec2 scroll) {
+  const glm::vec2 centre = desc.backgroundSize * 0.5F;
+  const float focal = desc.focalLength;
+  glm::mat4 projection{0.0F};
+  projection[0][0] = 2.0F * focal / visible.x;
+  projection[2][0] = 1.0F - (2.0F * (centre.x - scroll.x) / visible.x);
+  projection[1][1] = -2.0F * focal / visible.y;
+  projection[2][1] = 1.0F - (2.0F * (centre.y - scroll.y) / visible.y);
+  projection[2][2] = -MapFarClip / (MapFarClip - MapNearClip);
+  projection[3][2] = -MapFarClip * MapNearClip / (MapFarClip - MapNearClip);
+  projection[2][3] = -1.0F;
+  return projection;
 }
 
-MapCamera::MapCamera(const MapCameraDesc& desc, glm::vec2 viewport) : MapCamera(desc) {
+} // namespace
+
+// map.c: setupMap starts centred: cameraX = width / 2 - 160.
+MapCamera::MapCamera(const MapCameraDesc& desc, glm::vec2 viewport)
+    : MapViewpoint(desc), focus_(desc.backgroundSize * 0.5F) {
   setViewport(viewport);
 }
 
@@ -68,52 +66,18 @@ void MapCamera::followBackgroundPixel(glm::vec2 pixel) {
   focus_ = pixel;
   const glm::vec2 visible = visibleSize();
   scroll_ = {
-      scrollAxis(pixel.x, visible.x, desc_.backgroundSize.x, scale_),
-      scrollAxis(pixel.y, visible.y, desc_.backgroundSize.y, scale_),
+      scrollAxis(pixel.x, visible.x, desc().backgroundSize.x, scale_),
+      scrollAxis(pixel.y, visible.y, desc().backgroundSize.y, scale_),
   };
   // A drawing offset moves what is drawn the other way from the window's scroll.
   scroll_ -= shake_;
-  updateProjection();
+  projection_ = offAxisProjection(desc(), visible, scroll_);
 }
 
 PixelRect MapCamera::backgroundRect() const {
   const glm::vec2 topLeft = glm::max(backgroundToWindow({0.0F, 0.0F}), glm::vec2{0.0F});
-  const glm::vec2 bottomRight = glm::min(backgroundToWindow(desc_.backgroundSize), viewport_);
+  const glm::vec2 bottomRight = glm::min(backgroundToWindow(desc().backgroundSize), viewport_);
   return {.origin = topLeft, .size = glm::max(bottomRight - topLeft, glm::vec2{0.0F})};
-}
-
-void MapCamera::updateProjection() {
-  // Background pixel x = H * x / d + centre.x, with d = -z the view depth; the visible window maps
-  // to NDC -1..1. Vulkan's NDC y points down like the background's rows, and the original's view Y
-  // is the negated view y.
-  const glm::vec2 visible = visibleSize();
-  const glm::vec2 centre = desc_.backgroundSize * 0.5F;
-  const float focal = desc_.focalLength;
-  projection_ = glm::mat4{0.0F};
-  projection_[0][0] = 2.0F * focal / visible.x;
-  projection_[2][0] = 1.0F - (2.0F * (centre.x - scroll_.x) / visible.x);
-  projection_[1][1] = -2.0F * focal / visible.y;
-  projection_[2][1] = 1.0F - (2.0F * (centre.y - scroll_.y) / visible.y);
-  projection_[2][2] = -MapFarClip / (MapFarClip - MapNearClip);
-  projection_[3][2] = -MapFarClip * MapNearClip / (MapFarClip - MapNearClip);
-  projection_[2][3] = -1.0F;
-}
-
-float MapCamera::viewDepth(glm::vec3 world) const {
-  return -(view_ * glm::vec4{world, 1.0F}).z;
-}
-
-std::optional<BackgroundPoint> MapCamera::projectToBackground(glm::vec3 world) const {
-  const glm::vec4 view = view_ * glm::vec4{world, 1.0F};
-  const float depth = -view.z;
-  if (depth <= 0.0F) {
-    return std::nullopt;
-  }
-  const glm::vec2 originalView{view.x, -view.y};
-  return BackgroundPoint{
-      .pixel = (desc_.focalLength * originalView / depth) + (desc_.backgroundSize * 0.5F),
-      .viewDepth = depth,
-  };
 }
 
 glm::vec2 MapCamera::backgroundToWindow(glm::vec2 pixel) const {
@@ -133,18 +97,7 @@ std::optional<glm::vec2> MapCamera::worldToWindow(glm::vec3 world) const {
 }
 
 std::optional<glm::vec3> MapCamera::pickGround(glm::vec2 window, float groundHeight) const {
-  const glm::vec2 offset =
-      (windowToBackground(window) - (desc_.backgroundSize * 0.5F)) / desc_.focalLength;
-  const glm::vec3 viewDirection{offset.x, -offset.y, -1.0F};
-  const glm::vec3 direction = glm::mat3{inverseView_} * viewDirection;
-  if (std::abs(direction.y) < 1e-6F) {
-    return std::nullopt;
-  }
-  const float distance = (groundHeight - desc_.eye.y) / direction.y;
-  if (distance <= 0.0F) {
-    return std::nullopt;
-  }
-  return desc_.eye + (direction * distance);
+  return groundAt(windowToBackground(window), groundHeight);
 }
 
 float MapCamera::depthBufferValue(float viewDepth) {

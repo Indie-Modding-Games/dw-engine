@@ -16,9 +16,10 @@ std::int32_t mapSpriteOrderValue(const assets::MapSprite& sprite, const MapCamer
 
 MapDepthLayers::MapDepthLayers(const assets::MapObjects& objects, const MapCamera& camera)
     : sprites_(objects.sprites) {
-  instances_.reserve(objects.instances.size());
+  std::vector<MapLayerInstance>& placed = instances();
+  placed.reserve(objects.instances.size());
   for (const assets::MapObjectInstance& source : objects.instances) {
-    Instance instance{
+    MapLayerInstance instance{
         .frames = source.frames,
         .position = {static_cast<float>(source.x), static_cast<float>(source.y)},
         .orderValue = assets::MapOrder::Farthest,
@@ -39,29 +40,29 @@ MapDepthLayers::MapDepthLayers(const assets::MapObjects& objects, const MapCamer
     if (instance.screenSpace) {
       instance.orderValue = assets::MapOrder::ScreenSpace;
     }
-    instances_.push_back(std::move(instance));
+    placed.push_back(std::move(instance));
   }
   sortDrawOrder();
-  quads_.reserve(instances_.size());
+  quads_.reserve(instances().size());
 }
 
 void MapDepthLayers::sortDrawOrder() {
   // Far to near. In one ordering-table entry the original draws the instance added last first
   // (AddPrim prepends).
-  drawOrder_.resize(instances_.size());
+  drawOrder_.resize(instances().size());
   // NOLINTNEXTLINE(modernize-use-ranges): NDK r29's libc++ has no std::ranges::iota.
   std::iota(drawOrder_.begin(), drawOrder_.end(), std::size_t{0});
   std::ranges::sort(drawOrder_, [this](std::size_t lhs, std::size_t rhs) {
-    if (instances_[lhs].orderValue != instances_[rhs].orderValue) {
-      return instances_[lhs].orderValue > instances_[rhs].orderValue;
+    if (instances()[lhs].orderValue != instances()[rhs].orderValue) {
+      return instances()[lhs].orderValue > instances()[rhs].orderValue;
     }
     return lhs > rhs;
   });
 }
 
 void MapDepthLayers::setOrderValue(std::size_t instance, std::int32_t value) {
-  if (instance < instances_.size() && instances_[instance].orderValue != value) {
-    instances_[instance].orderValue = value;
+  if (instance < instances().size() && instances()[instance].orderValue != value) {
+    instances()[instance].orderValue = value;
     sortDrawOrder();
   }
 }
@@ -76,7 +77,7 @@ void MapDepthLayers::update(double seconds) {
 }
 
 void MapDepthLayers::tick() {
-  for (Instance& instance : instances_) {
+  for (MapLayerInstance& instance : instances()) {
     if (instance.frames.empty()) {
       continue;
     }
@@ -93,7 +94,7 @@ void MapDepthLayers::tick() {
 const std::vector<DepthLayerQuad>& MapDepthLayers::quads() {
   quads_.clear();
   for (const std::size_t index : drawOrder_) {
-    const Instance& instance = instances_[index];
+    const MapLayerInstance& instance = instances()[index];
     if (instance.hidden || instance.stoodIn || instance.screenSpace || instance.frames.empty()) {
       continue;
     }
@@ -115,38 +116,15 @@ const std::vector<DepthLayerQuad>& MapDepthLayers::quads() {
 }
 
 std::int32_t MapDepthLayers::orderValue(std::size_t instance) const {
-  return instance < instances_.size() ? instances_[instance].orderValue
-                                      : assets::MapOrder::Farthest;
-}
-
-void MapDepthLayers::setHidden(std::size_t instance, bool hidden) {
-  if (instance < instances_.size()) {
-    instances_[instance].hidden = hidden;
-  }
-}
-
-bool MapDepthLayers::hidden(std::size_t instance) const {
-  return instance >= instances_.size() || instances_[instance].hidden;
-}
-
-void MapDepthLayers::setStoodIn(std::size_t instance, bool stoodIn) {
-  if (instance < instances_.size()) {
-    instances_[instance].stoodIn = stoodIn;
-  }
-}
-
-std::optional<glm::vec2> MapDepthLayers::position(std::size_t instance) const {
-  if (instance < instances_.size()) {
-    return instances_[instance].position;
-  }
-  return std::nullopt;
+  return instance < instances().size() ? instances()[instance].orderValue
+                                       : assets::MapOrder::Farthest;
 }
 
 std::optional<glm::vec2> MapDepthLayers::spriteSize(std::size_t instance) const {
-  if (instance >= instances_.size()) {
+  if (instance >= instances().size()) {
     return std::nullopt;
   }
-  for (const assets::MapSpriteFrame& frame : instances_[instance].frames) {
+  for (const assets::MapSpriteFrame& frame : instances()[instance].frames) {
     if (frame.sprite != assets::MapSpriteFrame::BlankSprite && frame.sprite >= 0 &&
         static_cast<std::size_t>(frame.sprite) < sprites_.size()) {
       const assets::MapSprite& sprite = sprites_[static_cast<std::size_t>(frame.sprite)];
@@ -156,26 +134,10 @@ std::optional<glm::vec2> MapDepthLayers::spriteSize(std::size_t instance) const 
   return std::nullopt;
 }
 
-void MapDepthLayers::setPosition(std::size_t instance, glm::vec2 position) {
-  if (instance < instances_.size()) {
-    instances_[instance].position = position;
-  }
-}
-
-void MapDepthLayers::setOffset(std::size_t instance, glm::vec2 offset) {
-  if (instance < instances_.size()) {
-    instances_[instance].offset = offset;
-  }
-}
-
-glm::vec2 MapDepthLayers::offset(std::size_t instance) const {
-  return instance < instances_.size() ? instances_[instance].offset : glm::vec2{0.0F};
-}
-
 void MapDepthLayers::restartAnimation(std::size_t instance) {
-  if (instance < instances_.size()) {
-    instances_[instance].frame = 0;
-    instances_[instance].timer = 0;
+  if (instance < instances().size()) {
+    instances()[instance].frame = 0;
+    instances()[instance].timer = 0;
     pendingSeconds_ = 0.0;
   }
 }

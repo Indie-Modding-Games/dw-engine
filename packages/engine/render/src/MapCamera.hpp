@@ -2,14 +2,11 @@
 
 #include <CoreMath.hpp>
 #include <MapDocument.hpp>
+#include <MapViewpoint.hpp>
 
 #include <optional>
 
 namespace dwe::render {
-
-// The screen the original frames a map for, in pixels (main.c: GsInitGraph(320, 240)): a viewport
-// with this aspect ratio shows exactly what it showed.
-inline constexpr glm::vec2 OriginalScreenSize{320.0F, 240.0F};
 
 // The original's near clip, in world units (main.c: view_init sets GsSetNearClip(100)).
 inline constexpr float MapNearClip = 100.0F;
@@ -22,27 +19,10 @@ inline constexpr float MapFarClip = 65536.0F;
 // average screen Z >> 4.
 inline constexpr float OrderingTableStep = 16.0F;
 
-// The fixed camera of a field map, in world space (apps/docs/architecture/world-space.md).
-struct MapCameraDesc {
-  glm::vec3 eye{0.0F};
-  glm::vec3 target{0.0F, 0.0F, -1.0F};
-  // The original's projection distance H: background pixels per unit of x / z in view space.
-  float focalLength = 1.0F;
-  // The size of the whole prerendered background, in pixels.
-  glm::vec2 backgroundSize = OriginalScreenSize;
-};
-
 // A rectangle in pixels, from its top-left corner.
 struct PixelRect {
   glm::vec2 origin{0.0F};
   glm::vec2 size{0.0F};
-};
-
-// A point projected by a map camera: where it falls on the background and how far it is from the
-// camera.
-struct BackgroundPoint {
-  glm::vec2 pixel{0.0F};
-  float viewDepth = 0.0F;
 };
 
 // The camera of a field map for a viewport of any size (ADR 0020). The view is fixed; the
@@ -50,12 +30,11 @@ struct BackgroundPoint {
 // world point lands on the same background pixel at any viewport size. The viewport shows a window
 // of the background that follows a focus point and stops at the background's edges. Window
 // coordinates are pixels from the viewport's top-left corner, y down.
-class MapCamera {
+class MapCamera : public MapViewpoint {
 public:
-  explicit MapCamera(const MapCameraDesc& desc);
-  // A camera for a viewport already known: a new map keeps the window's size, which the renderer
-  // only learns again when it next prepares the map (not while the scenery is hidden).
-  MapCamera(const MapCameraDesc& desc, glm::vec2 viewport);
+  // A camera for a viewport of `viewport` pixels: a new map keeps the window's size, which the
+  // renderer only learns again when it next prepares the map (not while the scenery is hidden).
+  explicit MapCamera(const MapCameraDesc& desc, glm::vec2 viewport = OriginalScreenSize);
 
   // Sets the viewport size in pixels and keeps the current focus. Sizes below one pixel count as
   // one.
@@ -73,7 +52,6 @@ public:
   // back. It takes effect at the next follow.
   void setShake(glm::vec2 offset) { shake_ = offset; }
 
-  [[nodiscard]] const MapCameraDesc& desc() const { return desc_; }
   [[nodiscard]] glm::vec2 viewportSize() const { return viewport_; }
 
   // Viewport pixels per background pixel: min(width / 320, height / 240).
@@ -90,21 +68,11 @@ public:
   // scene to it.
   [[nodiscard]] PixelRect backgroundRect() const;
 
-  // World to view (right-handed, looking down -Z).
-  [[nodiscard]] const glm::mat4& view() const { return view_; }
-
   // View to Vulkan clip space for the current viewport and scroll, depth 0 at MapNearClip and 1 at
   // MapFarClip.
   [[nodiscard]] const glm::mat4& projection() const { return projection_; }
 
-  [[nodiscard]] glm::mat4 viewProjection() const { return projection_ * view_; }
-
-  // Distance from the camera along its axis (the original's SZ) of a world point.
-  [[nodiscard]] float viewDepth(glm::vec3 world) const;
-
-  // The background pixel a world point projects to, as the original computes it; nothing for points
-  // behind the camera.
-  [[nodiscard]] std::optional<BackgroundPoint> projectToBackground(glm::vec3 world) const;
+  [[nodiscard]] glm::mat4 viewProjection() const { return projection_ * view(); }
 
   // Background pixels to window pixels and back, with the current scroll.
   [[nodiscard]] glm::vec2 backgroundToWindow(glm::vec2 pixel) const;
@@ -127,11 +95,6 @@ public:
   [[nodiscard]] glm::vec4 backgroundToClip(glm::vec2 pixel, float viewDepth) const;
 
 private:
-  void updateProjection();
-
-  MapCameraDesc desc_;
-  glm::mat4 view_{1.0F};
-  glm::mat4 inverseView_{1.0F};
   glm::mat4 projection_{1.0F};
   glm::vec2 viewport_ = OriginalScreenSize;
   float scale_ = 1.0F;
