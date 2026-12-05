@@ -1,22 +1,17 @@
 #pragma once
 
 #include <Inventory.hpp>
-#include <InventoryRules.hpp>
+#include <InventoryBag.hpp>
 #include <InventoryShop.hpp>
 #include <InventoryUse.hpp>
-#include <InventoryYaml.hpp>
-#include <ItemEffectTable.hpp>
-#include <ItemEffects.hpp>
-#include <ItemTable.hpp>
-#include <ItemUseRules.hpp>
-#include <Randomizer.hpp>
+#include <ItemCatalog.hpp>
+#include <ItemsSetAside.hpp>
+#include <PartnerItemUse.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
 #include <functional>
-#include <memory>
 #include <optional>
-#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -28,7 +23,6 @@ class VirtualFileSystem;
 namespace dwe::session {
 
 class EvolutionAdapter;
-class ItemsSetAside;
 
 // The save section of the bag and the money.
 inline constexpr std::string_view InventorySaveName = "inventory";
@@ -48,11 +42,6 @@ struct InventoryAdapterDesc {
 class InventoryAdapter final : public SessionSystem {
 public:
   explicit InventoryAdapter(InventoryAdapterDesc desc);
-  ~InventoryAdapter() override;
-  InventoryAdapter(const InventoryAdapter&) = delete;
-  InventoryAdapter& operator=(const InventoryAdapter&) = delete;
-  InventoryAdapter(InventoryAdapter&&) = delete;
-  InventoryAdapter& operator=(InventoryAdapter&&) = delete;
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
@@ -60,13 +49,19 @@ public:
   // The bag of the inventory section, with the ruleset's new-game items (bag.new_game_items).
   core::Result<void> startNewGame(GameSession& session) override;
 
-  // Uses one of an item on the partner in the field: it may refuse it; an item used that is a key
-  // item asks for the KeyItem autosave.
-  core::Result<game::inventory::UseResult> use(GameSession& session, assets::ItemHandle item);
-  // The two halves of `use` for the field's feeding scene: offer checks the item and lets the
-  // partner refuse it (Accepted or why not), give consumes and applies it once the partner ate it.
-  core::Result<game::inventory::UseResult> offer(GameSession& session, assets::ItemHandle item);
-  core::Result<game::inventory::UseResult> give(GameSession& session, assets::ItemHandle item);
+  template <class Self>
+  [[nodiscard]] auto& catalog(this Self& self) {
+    return std::forward_like<Self&>(self.catalog_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& bag(this Self& self) {
+    return std::forward_like<Self&>(self.bag_);
+  }
+  template <class Self>
+  [[nodiscard]] auto& partnerUse(this Self& self) {
+    return std::forward_like<Self&>(self.partnerUse_);
+  }
+
   // Uses one of an item in battle on `target` (inventory.c: selectOptionMenu with GAME_STATE 1):
   // only the items whose item_color allows battle; the partner never refuses it and it is consumed
   // when thrown (main.c: startThrowingItem).
@@ -86,48 +81,20 @@ public:
   }
 
   // The bag, for the menus and the other adapters; only after the rules were read.
-  [[nodiscard]] game::inventory::Inventory& inventory();
-  [[nodiscard]] const game::inventory::Inventory& inventory() const;
-  [[nodiscard]] const assets::ItemTable& items() const;
-  [[nodiscard]] const ItemUseRules& itemUseRules() const { return itemUse_; }
+  [[nodiscard]] game::inventory::Inventory& inventory() { return bag_.inventory(); }
+  [[nodiscard]] const game::inventory::Inventory& inventory() const { return bag_.inventory(); }
+  [[nodiscard]] const assets::ItemTable& items() const { return catalog_.items(); }
   // The loaded save's stacks whose items no mounted pack has: kept in the save until they are back.
-  [[nodiscard]] const std::vector<game::inventory::DroppedStack>& itemsSetAside() const;
-  // The items a randomized run may place or drop, sorted: the original's, without key items and
-  // the ones the run keeps or excludes.
-  [[nodiscard]] std::vector<std::string>
-  randomItems(const game::randomizer::Randomizer& randomizer) const;
-  // The partner's favourite food as the screens show it (the favorite_food option): its species'
-  // (RAISE_DATA.favoriteFood) when that item is a meal (item_use.meals). None for a species whose
-  // entry names another item: the original gives the fresh forms item 0, which is no food.
-  [[nodiscard]] std::optional<std::string> favoriteFood(const GameSession& session) const;
-  // The healing particles the last item used in the field asks for (particle.c:
-  // addHealingParticleEffect), once: the field's scene draws them.
-  [[nodiscard]] std::optional<game::inventory::HealingParticles> takeHealingParticles() {
-    return std::exchange(pendingHealing_, std::nullopt);
-  }
-  // The MAPHEAD section the last item used in the field asks the story for (item.c: handleChips,
-  // the auto pilot chip), once: the game asks the story, which drops it while a script runs.
-  [[nodiscard]] std::optional<std::int32_t> takeScriptSection() {
-    return std::exchange(pendingSection_, std::nullopt);
+  [[nodiscard]] const std::vector<game::inventory::DroppedStack>& itemsSetAside() const {
+    return setAside_.stacks();
   }
 
 private:
-  class Serializer;
-  class PartnerTarget;
-
-  [[nodiscard]] core::Result<game::inventory::Inventory> freshInventory() const;
-  core::Result<void> loadTables();
-
-  InventoryAdapterDesc desc_;
-  std::optional<ruleset::Section> section_;
-  std::optional<game::inventory::Inventory> inventory_;
-  std::optional<game::inventory::ItemEffects> effects_;
-  ItemUseRules itemUse_;
-  std::unique_ptr<Serializer> serializer_;
-  std::unique_ptr<ItemsSetAside> setAside_;
+  ItemCatalog catalog_;
+  ItemsSetAside setAside_;
+  InventoryBag bag_;
+  PartnerItemUse partnerUse_;
   std::function<void(const std::vector<game::inventory::Stack>&)> lossListener_;
-  std::optional<game::inventory::HealingParticles> pendingHealing_;
-  std::optional<std::int32_t> pendingSection_;
 };
 
 } // namespace dwe::session

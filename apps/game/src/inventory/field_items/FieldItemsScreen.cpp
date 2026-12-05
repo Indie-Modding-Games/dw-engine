@@ -304,7 +304,7 @@ void FieldItemsScreen::answer() {
         lying && claimTake(lying->item)) {
       return;
     }
-    const session::TakeOutcome outcome = parts_.deps.items->pickUp(parts_.notice.slot);
+    const session::TakeOutcome outcome = parts_.deps.items->pickups().pickUp(parts_.notice.slot);
     if (outcome == session::TakeOutcome::BagFull) {
       // tamerTickPickupItem state 3: the second words, and the counter waits again.
       if (const auto ground = parts_.deps.items->items().groundAt(parts_.notice.slot)) {
@@ -331,7 +331,7 @@ void FieldItemsScreen::answer() {
     // tamerTickTakeChest state 2: the item is the player's (setTrigger) and the notice waits for
     // the confirm that closes it (state 4); with the bag full the drawer goes back in (state 3)
     // under the second words.
-    const session::TakeOutcome outcome = parts_.deps.items->takeChest(parts_.notice.slot);
+    const session::TakeOutcome outcome = parts_.deps.items->pickups().takeChest(parts_.notice.slot);
     if (outcome == session::TakeOutcome::Taken) {
       parts_.notice.step = FieldItemStep::Taken;
     } else if (const auto chest = parts_.deps.items->items().chestAt(parts_.notice.slot);
@@ -385,7 +385,7 @@ void FieldItemsScreen::settleClaim() {
     if (chest) {
       // The host set the chest's trigger; the drawer stays out and the notice waits for the
       // confirm that closes it, as for a chest taken in single player.
-      (void)parts_.deps.items->receive(*parts_.coop.claimed);
+      (void)parts_.deps.items->pickups().receive(*parts_.coop.claimed);
       if (const auto placed = items.chestAt(parts_.notice.slot); placed && !placed->taken) {
         items.markTaken(parts_.notice.slot);
       }
@@ -395,9 +395,10 @@ void FieldItemsScreen::settleClaim() {
       return;
     }
     const auto lying = items.groundAt(parts_.notice.slot);
-    const session::TakeOutcome outcome = lying && lying->item == *parts_.coop.claimed
-                                             ? parts_.deps.items->pickUp(parts_.notice.slot)
-                                             : parts_.deps.items->receive(*parts_.coop.claimed);
+    const session::TakeOutcome outcome =
+        lying && lying->item == *parts_.coop.claimed
+            ? parts_.deps.items->pickups().pickUp(parts_.notice.slot)
+            : parts_.deps.items->pickups().receive(*parts_.coop.claimed);
     if (outcome == session::TakeOutcome::Taken) {
       playPickupSound(parts_.deps);
     }

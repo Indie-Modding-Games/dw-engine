@@ -294,9 +294,10 @@ void listExtras(GameSystems& game) {
                                                                  .story = game.world.story,
                                                                  .poop = raising.poop});
   if (game.services.shop != nullptr) {
-    game.services.shop->storyStock().setExtra([care = poopCare.get()](const assets::ItemEntry& item) {
-      return care->sellsInShop(item.id);
-    });
+    game.services.shop->storyStock().setExtra(
+        [care = poopCare.get()](const assets::ItemEntry& item) {
+          return care->gifts().sellsInShop(item.id);
+        });
   }
   raising.poopCare = add(game, std::move(poopCare));
 }

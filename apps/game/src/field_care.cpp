@@ -56,7 +56,7 @@ void FieldCare::loadBins(const assets::VirtualFileSystem& files) {
   } else {
     bins_ = std::move(*bins);
   }
-  care_->setCityBins(game::carer::cityBins(bins_));
+  care_->cleanup().setCityBins(game::carer::cityBins(bins_));
 }
 
 void FieldCare::enterMap(FieldFeature& scene) {
@@ -97,10 +97,10 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
   takeNotices();
   const game::field::Field& field = scene.field();
   const glm::vec3 player = field.player().position;
-  if (care_->hasKit() &&
+  if (care_->gifts().hasKit() &&
       (share_ == nullptr || share_->scoop.state != FieldPileShare::Eat::State::Sent)) {
     float nearest = PileReach;
-    for (const game::partner::PoopPile& pile : poop_->onMap(field.mapId())) {
+    for (const game::partner::PoopPile& pile : poop_->store().onMap(field.mapId())) {
       const float distance = flatDistance(
           player, assets::collisionCellCenter({.column = pile.tile.x, .row = pile.tile.y}));
       if (distance <= nearest) {
@@ -133,7 +133,7 @@ bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool wal
 
 void FieldCare::scoop(FieldFeature& scene, game::partner::Tile tile) {
   const std::string map = scene.field().mapId();
-  if (care_->record().bag >= care_->capacity()) {
+  if (care_->record().bag >= care_->cleanup().capacity()) {
     toasts_.push_back({.key = "poop_care.notice.bag_full"});
     publishToast();
     return;
@@ -147,7 +147,7 @@ void FieldCare::scoop(FieldFeature& scene, game::partner::Tile tile) {
     startPose(scene);
     return;
   }
-  if (care_->scoop(*session_, map, tile) == session::ScoopResult::Scooped) {
+  if (care_->cleanup().scoop(*session_, map, tile) == session::ScoopResult::Scooped) {
     startPose(scene);
     playSound();
   }
@@ -160,10 +160,11 @@ void FieldCare::settleScoop(FieldFeature& scene) {
   }
   FieldPileShare::Eat& asked = share_->scoop;
   if (asked.state == FieldPileShare::Eat::State::Granted) {
-    if (care_->scoop(*session_, asked.mapId, asked.tile, false) == session::ScoopResult::Scooped) {
+    if (care_->cleanup().scoop(*session_, asked.mapId, asked.tile, false) ==
+        session::ScoopResult::Scooped) {
       playSound();
     }
-    (void)poop_->remove(asked.mapId, asked.tile);
+    (void)poop_->store().remove(asked.mapId, asked.tile);
     asked = {};
     takeNotices();
   } else if (asked.state == FieldPileShare::Eat::State::Refused) {
@@ -175,7 +176,7 @@ void FieldCare::settleScoop(FieldFeature& scene) {
 }
 
 void FieldCare::throwAway(FieldFeature& scene, const game::carer::TrashBin& bin) {
-  if (care_->throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
+  if (care_->cleanup().throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
     scene.field().turnPlayerTo(binCentre(bin));
     playSound();
   }
@@ -216,7 +217,7 @@ void FieldCare::meetResidents(FieldFeature& scene) {
       continue;
     }
     if (const auto resident = residentOf(record->typeId)) {
-      care_->meetResident(*session_, *resident);
+      care_->cleanup().meetResident(*session_, *resident);
     }
   }
 }
@@ -244,7 +245,7 @@ std::optional<std::int32_t> FieldCare::residentOf(std::int32_t npcType) const {
 }
 
 void FieldCare::takeNotices() {
-  for (const session::CareNotice& notice : care_->takeNotices()) {
+  for (const session::CareNotice& notice : care_->rewards().takeNotices()) {
     ++revision_;
     switch (notice.kind) {
     case session::CareNotice::Kind::Points:
@@ -299,7 +300,7 @@ void FieldCare::queueGiven(const session::CareNotice& notice, const std::string&
                 .name = name};
     if (given.card) {
       toast.key = name.empty() ? "poop_care.notice.prize_card" : "poop_care.notice.gift_card";
-      toast.thing = speciesKey(care_->cardDigimon(*given.card));
+      toast.thing = speciesKey(care_->gifts().cardDigimon(*given.card));
     } else if (given.item) {
       toast.thing = names.item(given.item->item);
       toast.number = given.item->count;
@@ -370,12 +371,12 @@ void FieldCare::publish() {
   }
   const std::size_t level = game::carer::levelOf(*rules, record.score);
   const bool top = level + 1 >= rules->levels.size();
-  ui_->setSetting("poop_care.kit", care_->hasKit());
+  ui_->setSetting("poop_care.kit", care_->gifts().hasKit());
   ui_->setSetting("poop_care.prompt", prompt_);
   ui_->setSetting("poop_care.prompt_x", static_cast<double>(promptAt_.x));
   ui_->setSetting("poop_care.prompt_y", static_cast<double>(promptAt_.y));
   ui_->setSetting("poop_care.bag", static_cast<double>(record.bag));
-  ui_->setSetting("poop_care.capacity", static_cast<double>(care_->capacity()));
+  ui_->setSetting("poop_care.capacity", static_cast<double>(care_->cleanup().capacity()));
   ui_->setSetting("poop_care.score", static_cast<double>(record.score));
   ui_->setSetting("poop_care.level", levelKey(rules->levels[level].id));
   ui_->setSetting("poop_care.level_index", static_cast<double>(level));

@@ -207,7 +207,7 @@ game::fishing::FishingInput FishingScreen::inputOf(const FieldFeature& scene) co
           .player = player.position,
           .playerFacing = facing,
           .hour = deps_.session->clock().time().hour,
-          .hasBait = water.choosingBait() || !deps_.fishing->baits().empty()};
+          .hasBait = water.choosingBait() || !deps_.fishing->tackle().baits().empty()};
 }
 
 void FishingScreen::frame(FieldFeature& scene) {

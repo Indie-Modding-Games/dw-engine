@@ -128,7 +128,7 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
       {.npcs = &parts_.core.scene->field().npcs(),
        .spawn = [story](const game::field::NpcSpawnRule& spawn) {
          return story->npcs().spawnNpc(spawn.species, static_cast<std::int64_t>(spawn.slot),
-                                spawn.autotalk);
+                                       spawn.autotalk);
        }});
 }
 
@@ -152,7 +152,7 @@ CoopWorldView PlayCoopWorld::takeCoopWorld() {
       .shared = {},
       .claim = parts_.coop.coopGuest ? &parts_.field.fieldItemsScreen.claim() : nullptr,
       .piles = parts_.core.game.systems.raising.poop != nullptr
-                   ? parts_.core.game.systems.raising.poop->piles()
+                   ? parts_.core.game.systems.raising.poop->store().piles()
                    : nullptr,
       .random = &parts_.core.game.session->random(),
       .pileShare = parts_.coop.coopGuest ? &parts_.scenes.fieldPoop.pileShare() : nullptr};

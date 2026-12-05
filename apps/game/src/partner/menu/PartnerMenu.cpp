@@ -74,7 +74,7 @@ core::Result<void> PartnerMenu::useItem(std::string_view id) {
   if (!item) {
     return core::fail(core::formatMessage(messages::UnknownItem, id));
   }
-  auto used = desc_.inventory->use(*desc_.session, *item);
+  auto used = desc_.inventory->partnerUse().use(*desc_.session, *item);
   if (!used) {
     return std::unexpected{used.error()};
   }

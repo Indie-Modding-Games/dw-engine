@@ -180,7 +180,7 @@ void randomizeDrops(const GameSession& session, const InventoryAdapter* inventor
   if (!randomizer.settings().drops || inventory == nullptr) {
     return;
   }
-  const std::vector<std::string> pool = inventory->randomItems(randomizer);
+  const std::vector<std::string> pool = inventory->bag().randomItems(randomizer);
   for (game::battle::Combatant& enemy : enemies) {
     if (!enemy.dropItem) {
       continue;

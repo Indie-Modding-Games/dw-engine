@@ -23,7 +23,12 @@ dwe_add_module(session
         src/EvolutionSources.cpp
         src/SessionFieldFacts.cpp
         src/FieldItemsAdapter.cpp
+        src/FieldItemPickups.cpp
+        src/FieldItemPlacement.cpp
+        src/FieldItemsRules.cpp
+        src/RareItems.cpp
         src/FishingAdapter.cpp
+        src/FishingTackle.cpp
         src/GameHooks.cpp
         src/TournamentAdapter.cpp
         src/TournamentArenas.cpp
@@ -39,7 +44,13 @@ dwe_add_module(session
         src/MapHeadLineKeys.cpp
         src/PoopAdapter.cpp
         src/PoopCareAdapter.cpp
+        src/PoopCareCleanup.cpp
+        src/PoopCareGifts.cpp
+        src/PoopCareRewards.cpp
+        src/PoopCareSave.cpp
+        src/PoopPileStore.cpp
         src/CardsAdapter.cpp
+        src/PlayerCards.cpp
         src/SessionGameClear.cpp
         src/GameSession.cpp
         src/SessionActivities.cpp
@@ -60,6 +71,9 @@ dwe_add_module(session
         src/GymFieldActors.cpp
         src/GymFieldPorts.cpp
         src/InventoryAdapter.cpp
+        src/InventoryBag.cpp
+        src/ItemCatalog.cpp
+        src/PartnerItemUse.cpp
         src/ItemsSetAside.cpp
         src/ItemUseRules.cpp
         src/SessionMapHeadLines.cpp

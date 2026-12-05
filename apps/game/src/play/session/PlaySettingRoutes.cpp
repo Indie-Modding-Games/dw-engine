@@ -113,7 +113,7 @@ void PlaySettingRoutes::bulkTrades(const ui::UiValue& value) {
 
 void PlaySettingRoutes::rareItems(const ui::UiValue& value) {
   if (const bool* rare = std::get_if<bool>(&value)) {
-    parts_.core.game.systems.raising.fieldItems->setRareItems(*rare);
+    parts_.core.game.systems.raising.fieldItems->rare().setEnabled(*rare);
     shownFlag<contract::OptionId::RareItems, &RuleSettings::rareItems>(value);
   }
 }

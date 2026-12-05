@@ -70,8 +70,9 @@ screens::ScreenSettings partnerStatusOf(const PartnerMenuDesc& desc) {
       screens::setProfileSpecies(view, *species, desc.session->partner().species().sleepPattern);
     }
   }
-  screens::setFavoriteFood(view, desc.inventory->favoriteFood(*desc.session), names);
-  if (const auto* evolution = desc.evolution != nullptr ? desc.evolution->catalog().evolution() : nullptr;
+  screens::setFavoriteFood(view, desc.inventory->catalog().favoriteFood(*desc.session), names);
+  if (const auto* evolution =
+          desc.evolution != nullptr ? desc.evolution->catalog().evolution() : nullptr;
       evolution != nullptr) {
     if (const auto form = evolution->tables().find(desc.session->partner().state().species)) {
       view.life.evolutionCheckHours = evolution->checkHoursFor(*form);
@@ -100,7 +101,7 @@ void PartnerBag::publish() const {
   screens::publish(*desc_->ui,
                    screens::settingsOf(screens::bagViewOf(
                        desc_->inventory->inventory(), desc_->inventory->items(), names, context_,
-                       desc_->inventory->favoriteFood(*desc_->session))),
+                       desc_->inventory->catalog().favoriteFood(*desc_->session))),
                    screens::BagRevisionSetting);
 }
 
@@ -123,7 +124,7 @@ void PartnerBag::use(double value) const {
     feed(item);
     return;
   }
-  auto used = desc_->inventory->use(*desc_->session, item);
+  auto used = desc_->inventory->partnerUse().use(*desc_->session, item);
   if (!used) {
     core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
                                                contract::commandName(contract::CommandId::BagUse),

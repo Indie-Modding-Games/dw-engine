@@ -309,7 +309,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   parts.field.fieldItemsScreen.setCoop(start.coop(), start.coopGuest());
   parts.scenes.fieldPoop.setCoopGuest(start.coopGuest());
   if (parts.field.fieldCare != nullptr) {
-    parts.core.game.systems.raising.poopCare->setCoop(start.coop());
+    parts.core.game.systems.raising.poopCare->cleanup().setCoop(start.coop());
     parts.field.fieldCare->setCoopGuest(start.coopGuest() ? &parts.scenes.fieldPoop.pileShare()
                                                           : nullptr);
   }

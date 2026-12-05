@@ -50,7 +50,7 @@ void addRows(screens::ScreenSettings& out, const ShopScreenDesc& desc, const Sho
   // The partner's favourite food, which the list marks with the favorite_food option.
   std::optional<std::string> favorite;
   if (desc.inventory != nullptr && desc.session != nullptr && desc.session->playing()) {
-    favorite = desc.inventory->favoriteFood(*desc.session);
+    favorite = desc.inventory->catalog().favoriteFood(*desc.session);
   }
   out.push_back({.name = "shop.rows", .value = static_cast<double>(shown.size())});
   for (std::size_t i = 0; i < shown.size(); ++i) {

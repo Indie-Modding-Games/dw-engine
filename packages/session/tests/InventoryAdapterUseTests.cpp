@@ -74,7 +74,7 @@ TEST_CASE(
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
-  const dwe::session::ItemRefusalRules& rules = adapters.inventory->itemUseRules().refusal;
+  const dwe::session::ItemRefusalRules& rules = adapters.inventory->catalog().useRules().refusal;
   for (const Expected& expected : Classes) {
     CAPTURE(expected.id);
     const dwe::assets::ItemEntry& item = items::fixtureItems().at(items::handleOf(expected.id));
@@ -96,7 +96,7 @@ TEST_CASE("a healing item heals the partner within its maximum and is used up") 
   state.stats.currentHp = 1;
   REQUIRE(session->partner().restore(state).has_value());
   adapters.inventory->inventory().add(items::handleOf(items::Tonic), 1);
-  const auto used = adapters.inventory->use(*session, items::handleOf(items::Tonic));
+  const auto used = adapters.inventory->partnerUse().use(*session, items::handleOf(items::Tonic));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   CHECK(used->outcome == UseOutcome::Used);
   const auto& stats = session->partner().state().stats;
@@ -112,12 +112,13 @@ TEST_CASE("the feeding scene offers an item first and gives it once the partner 
   state.stats.currentHp = 1;
   REQUIRE(session->partner().restore(state).has_value());
   adapters.inventory->inventory().add(items::handleOf(items::Tonic), 1);
-  const auto offered = adapters.inventory->offer(*session, items::handleOf(items::Tonic));
+  const auto offered =
+      adapters.inventory->partnerUse().offer(*session, items::handleOf(items::Tonic));
   REQUIRE_MESSAGE(offered.has_value(), errorOf(offered));
   CHECK(offered->outcome == UseOutcome::Accepted);
   CHECK(session->partner().state().stats.currentHp == 1);
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Tonic)) == 1);
-  const auto given = adapters.inventory->give(*session, items::handleOf(items::Tonic));
+  const auto given = adapters.inventory->partnerUse().give(*session, items::handleOf(items::Tonic));
   REQUIRE_MESSAGE(given.has_value(), errorOf(given));
   CHECK(given->outcome == UseOutcome::Used);
   CHECK(session->partner().state().stats.currentHp > 1);
@@ -130,7 +131,7 @@ TEST_CASE("food feeds the partner: energy, weight and the training boost of its 
   auto session = sessionWithItems(packs, adapters);
   const PartnerState before = session->partner().state();
   adapters.inventory->inventory().add(items::handleOf(items::Steak), 1);
-  const auto used = adapters.inventory->use(*session, items::handleOf(items::Steak));
+  const auto used = adapters.inventory->partnerUse().use(*session, items::handleOf(items::Steak));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   REQUIRE(used->outcome == UseOutcome::Used);
   const PartnerState& after = session->partner().state();
@@ -147,7 +148,8 @@ TEST_CASE("a chip raises the stats through the partner's gains and may lower the
   auto session = sessionWithItems(packs, adapters);
   const PartnerState before = session->partner().state();
   adapters.inventory->inventory().add(items::handleOf(items::BrainChip), 1);
-  const auto used = adapters.inventory->use(*session, items::handleOf(items::BrainChip));
+  const auto used =
+      adapters.inventory->partnerUse().use(*session, items::handleOf(items::BrainChip));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   REQUIRE(used->outcome == UseOutcome::Used);
   CHECK(session->partner().state().stats.base[Stat::Brain] == before.stats.base[Stat::Brain] + 50);
@@ -157,14 +159,15 @@ TEST_CASE("item.c handleChips: the auto pilot chip asks once for its map-head se
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
-  CHECK_FALSE(adapters.inventory->takeScriptSection().has_value());
+  CHECK_FALSE(adapters.inventory->partnerUse().takeScriptSection().has_value());
   adapters.inventory->inventory().add(items::handleOf(items::ScriptChip), 1);
-  const auto used = adapters.inventory->use(*session, items::handleOf(items::ScriptChip));
+  const auto used =
+      adapters.inventory->partnerUse().use(*session, items::handleOf(items::ScriptChip));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   REQUIRE(used->outcome == UseOutcome::Used);
   // case 0x16: section 0x4dd.
-  CHECK(adapters.inventory->takeScriptSection() == 0x4DD);
-  CHECK_FALSE(adapters.inventory->takeScriptSection().has_value());
+  CHECK(adapters.inventory->partnerUse().takeScriptSection() == 0x4DD);
+  CHECK_FALSE(adapters.inventory->partnerUse().takeScriptSection().has_value());
 }
 
 TEST_CASE("the partner never takes some items, and nothing is used up") {
@@ -172,7 +175,7 @@ TEST_CASE("the partner never takes some items, and nothing is used up") {
   Adapters adapters;
   auto session = sessionWithItems(packs, adapters);
   adapters.inventory->inventory().add(items::handleOf(items::Charm), 1);
-  const auto used = adapters.inventory->use(*session, items::handleOf(items::Charm));
+  const auto used = adapters.inventory->partnerUse().use(*session, items::handleOf(items::Charm));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   CHECK(used->outcome == UseOutcome::Refused);
   CHECK(adapters.inventory->inventory().countOf(items::handleOf(items::Charm)) == 1);
@@ -184,14 +187,16 @@ TEST_CASE("a fixed evolution item is refused away from its level and evolves the
   auto session = sessionWithItems(packs, adapters);
   // The partner starts as a rookie (level 3); giga_hand asks for a champion (level 4).
   adapters.inventory->inventory().add(items::handleOf(items::BigCrest), 1);
-  const auto refused = adapters.inventory->use(*session, items::handleOf(items::BigCrest));
+  const auto refused =
+      adapters.inventory->partnerUse().use(*session, items::handleOf(items::BigCrest));
   REQUIRE_MESSAGE(refused.has_value(), errorOf(refused));
   CHECK(refused->outcome == UseOutcome::Refused);
 
   PartnerState state = session->partner().state();
   state.species = "species_b";
   REQUIRE(session->partner().restore(state).has_value());
-  const auto used = adapters.inventory->use(*session, items::handleOf(items::BigCrest));
+  const auto used =
+      adapters.inventory->partnerUse().use(*session, items::handleOf(items::BigCrest));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
   CHECK(used->outcome == UseOutcome::Used);
 }
@@ -233,7 +238,7 @@ TEST_CASE(
     REQUIRE(session->partner().restore(state).has_value());
     const dwe::assets::ItemHandle bun = adapter.items().handleOf(HoneyBun).value();
     adapter.inventory().add(bun, 1);
-    const auto used = adapter.use(*session, bun);
+    const auto used = adapter.partnerUse().use(*session, bun);
     REQUIRE_MESSAGE(used.has_value(), errorOf(used));
     REQUIRE(used->outcome == UseOutcome::Used);
     return !session->partner().state().conditions.has(Condition::Hungry);

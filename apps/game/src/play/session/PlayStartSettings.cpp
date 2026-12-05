@@ -171,7 +171,7 @@ void startWorld(PlayParts& parts) {
                                     context.userSettings->hud.canonicalStages.value_or(false));
   // The rare items, off unless turned on.
   const bool rareItems = playing::playSettings(parts).rules.rareItems.value_or(false);
-  parts.core.game.systems.raising.fieldItems->setRareItems(rareItems);
+  parts.core.game.systems.raising.fieldItems->rare().setEnabled(rareItems);
   parts.core.context.ui->setSetting(RareItemsSetting, rareItems);
   // The save indicator's document goes up before the HUD's, which takes the focus.
   parts.notices.saveIndicator.emplace(*parts.core.context.ui,

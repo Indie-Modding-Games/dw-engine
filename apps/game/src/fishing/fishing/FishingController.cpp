@@ -25,7 +25,7 @@ bool FishingController::active() const {
 }
 
 void FishingController::openBaitMenu() {
-  baits_ = fishing_->baits();
+  baits_ = fishing_->tackle().baits();
   const screens::NameKeys names{nullptr, &inventory_->items(), nullptr};
   ui_->setSetting(BaitsSetting, static_cast<double>(baits_.size()));
   for (std::size_t index = 0; index < baits_.size(); ++index) {
@@ -38,7 +38,7 @@ void FishingController::openBaitMenu() {
 
 void FishingController::fish() {
   game::fishing::Fishing* water = fishing_->fishing();
-  const std::optional<game::fishing::Rod> rod = fishing_->bestRod();
+  const std::optional<game::fishing::Rod> rod = fishing_->tackle().bestRod();
   if (water == nullptr || active() || !rod ||
       fishing_->availability() != session::FishingAvailability::Ready) {
     return;
@@ -53,7 +53,7 @@ void FishingController::chooseBait(const ui::UiValue& value) {
   std::optional<std::int32_t> bait;
   if (const double* index = std::get_if<double>(&value);
       index != nullptr && *index >= 0.0 && static_cast<std::size_t>(*index) < baits_.size()) {
-    bait = fishing_->itemNumber(baits_[static_cast<std::size_t>(*index)].item);
+    bait = fishing_->tackle().itemNumber(baits_[static_cast<std::size_t>(*index)].item);
   }
   if (game::fishing::Fishing* water = fishing_->fishing()) {
     water->chooseBait(bait);

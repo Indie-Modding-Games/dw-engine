@@ -4,11 +4,11 @@
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
 #include <InventoryCards.hpp>
+#include <PlayerCards.hpp>
 #include <RulesetRandom.hpp>
 #include <SessionSystem.hpp>
 
 #include <cstdint>
-#include <memory>
 #include <optional>
 #include <vector>
 
@@ -32,11 +32,6 @@ public:
   // The story must outlive the adapter; `digimon` gives the number of each card's Digimon.
   CardsAdapter(StoryAdapter& story, std::optional<assets::CardTable> table,
                const assets::DigimonTable* digimon);
-  ~CardsAdapter() override;
-  CardsAdapter(const CardsAdapter&) = delete;
-  CardsAdapter& operator=(const CardsAdapter&) = delete;
-  CardsAdapter(CardsAdapter&&) = delete;
-  CardsAdapter& operator=(CardsAdapter&&) = delete;
 
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
@@ -62,22 +57,17 @@ public:
   [[nodiscard]] std::int32_t copies(std::int32_t card) const;
   [[nodiscard]] std::vector<game::inventory::HeldCard> heldCards() const;
   // The collection, or nullptr without cards (the card shop trades on it).
-  [[nodiscard]] game::inventory::CardCollection* collection() {
-    return collection_ ? &*collection_ : nullptr;
-  }
-  [[nodiscard]] const game::inventory::CardCollection* collection() const {
-    return collection_ ? &*collection_ : nullptr;
+  template <class Self>
+  [[nodiscard]] auto* collection(this Self& self) {
+    return self.cards_.collection();
   }
 
 private:
-  class Serializer;
-
   StoryAdapter* story_;
   std::optional<assets::CardTable> table_;
   // The Digimon number of each card, by card number.
   std::vector<std::optional<std::int32_t>> digimonNumbers_;
-  std::optional<game::inventory::CardCollection> collection_;
-  std::unique_ptr<Serializer> serializer_;
+  PlayerCards cards_;
 };
 
 } // namespace dwe::session

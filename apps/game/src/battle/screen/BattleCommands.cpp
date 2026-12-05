@@ -198,10 +198,10 @@ void openBag(BattleScreenState& s) {
   }
   // inventory.c: selectOptionMenu: in battle only the items of a battle colour can be thrown.
   screens::publish(*s.desc.ui,
-                   screens::settingsOf(
-                       screens::bagViewOf(s.desc.inventory->inventory(), s.desc.inventory->items(),
-                                          names(s), game::inventory::UseContext::Battle,
-                                          s.desc.inventory->favoriteFood(*s.desc.session))),
+                   screens::settingsOf(screens::bagViewOf(
+                       s.desc.inventory->inventory(), s.desc.inventory->items(), names(s),
+                       game::inventory::UseContext::Battle,
+                       s.desc.inventory->catalog().favoriteFood(*s.desc.session))),
                    screens::BagRevisionSetting);
   publish(s);
   // addInventoryUI opens the field's bag (createInventoryView), growing from the player as there.
