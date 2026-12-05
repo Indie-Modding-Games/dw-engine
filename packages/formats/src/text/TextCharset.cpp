@@ -108,21 +108,25 @@ std::optional<std::size_t> cellOf(SjisCode code) {
   return ((lead - FirstLead) * CellsPerLead) + trail - FirstTrail - (trail > SkippedTrail ? 1 : 0);
 }
 
-// Every mapped character with its code, sorted by character.
-const std::vector<std::pair<char32_t, SjisCode>>& reverseTable() {
-  static const auto table = [] {
-    std::vector<std::pair<char32_t, SjisCode>> pairs;
-    for (unsigned lead = FirstLead; lead <= LastLead; ++lead) {
-      for (unsigned trail = FirstTrail; trail <= LastTrail; ++trail) {
-        const auto code = static_cast<SjisCode>(lead << 8U | trail);
-        if (const auto character = sjisToUnicode(code)) {
-          pairs.emplace_back(*character, code);
-        }
+using ReverseTable = std::vector<std::pair<char32_t, SjisCode>>;
+
+ReverseTable buildReverseTable() {
+  ReverseTable pairs;
+  for (unsigned lead = FirstLead; lead <= LastLead; ++lead) {
+    for (unsigned trail = FirstTrail; trail <= LastTrail; ++trail) {
+      const auto code = static_cast<SjisCode>(lead << 8U | trail);
+      if (const auto character = sjisToUnicode(code)) {
+        pairs.emplace_back(*character, code);
       }
     }
-    std::ranges::sort(pairs);
-    return pairs;
-  }();
+  }
+  std::ranges::sort(pairs);
+  return pairs;
+}
+
+// Every mapped character with its code, sorted by character.
+const ReverseTable& reverseTable() {
+  static const ReverseTable table = buildReverseTable();
   return table;
 }
 

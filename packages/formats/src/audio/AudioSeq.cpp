@@ -120,9 +120,7 @@ std::vector<SeqEvent> foldLoopMarkers(const std::vector<SeqEvent>& events) {
   return folded;
 }
 
-} // namespace
-
-core::Result<Seq> readSeq(std::span<const std::byte> bytes) {
+core::Result<SeqHeader> readHeader(std::span<const std::byte> bytes) {
   const ByteReader reader{bytes};
   if (reader.chars(0, SeqMagic.size()) != SeqMagic) {
     return core::fail("not a SEQ: it does not start with pQES");
@@ -133,90 +131,154 @@ core::Result<Seq> readSeq(std::span<const std::byte> bytes) {
   const auto byteAt = [&reader](std::size_t offset) {
     return std::uint32_t{reader.u8(offset).value_or(0)};
   };
-  Seq seq;
-  seq.header.version = (byteAt(4) << 24U) | (byteAt(5) << 16U) | (byteAt(6) << 8U) | byteAt(7);
-  seq.header.resolution = static_cast<std::uint16_t>((byteAt(8) << 8U) | byteAt(9));
-  seq.header.tempo = (byteAt(10) << 16U) | (byteAt(11) << 8U) | byteAt(12);
-  seq.header.rhythmNumerator = static_cast<std::uint8_t>(byteAt(13));
-  seq.header.rhythmDenominator = static_cast<std::uint8_t>(byteAt(14));
-  if (seq.header.resolution == 0 || seq.header.resolution >= 0x8000) {
+  SeqHeader header;
+  header.version = (byteAt(4) << 24U) | (byteAt(5) << 16U) | (byteAt(6) << 8U) | byteAt(7);
+  header.resolution = static_cast<std::uint16_t>((byteAt(8) << 8U) | byteAt(9));
+  header.tempo = (byteAt(10) << 16U) | (byteAt(11) << 8U) | byteAt(12);
+  header.rhythmNumerator = static_cast<std::uint8_t>(byteAt(13));
+  header.rhythmDenominator = static_cast<std::uint8_t>(byteAt(14));
+  if (header.resolution == 0 || header.resolution >= 0x8000) {
     return core::fail(std::format("SEQ resolution {} is not a number of ticks per quarter note",
-                                  seq.header.resolution));
+                                  header.resolution));
+  }
+  return header;
+}
+
+// Reads the events one by one, with the running status and the tick they reach.
+class EventReader {
+public:
+  explicit EventReader(std::span<const std::byte> bytes) : cursor_(bytes) {}
+
+  // Reads the next event; false after the end event.
+  core::Result<bool> next() {
+    offset_ = cursor_.offset();
+    if (auto timed = advanceTick(); !timed) {
+      return std::unexpected(timed.error());
+    }
+    if (auto read = readStatus(); !read) {
+      return std::unexpected(read.error());
+    }
+    if (status_ == MetaStatus) {
+      status_ = 0;
+      return readMeta();
+    }
+    if (auto read = readChannelEvent(); !read) {
+      return std::unexpected(read.error());
+    }
+    return true;
   }
 
-  SeqCursor cursor{bytes};
-  std::vector<SeqEvent> events;
-  std::uint64_t tick = 0;
-  std::uint8_t status = 0;
-  while (true) {
-    const std::size_t eventOffset = cursor.offset();
-    const auto delta = cursor.delta();
+  [[nodiscard]] const std::vector<SeqEvent>& events() const { return events_; }
+  [[nodiscard]] std::size_t size() const { return cursor_.offset(); }
+
+private:
+  core::Result<void> advanceTick() {
+    const auto delta = cursor_.delta();
     if (!delta) {
       return core::fail(std::format(
-          "SEQ event at 0x{:x}: the delta time is cut or longer than 4 bytes", eventOffset));
+          "SEQ event at 0x{:x}: the delta time is cut or longer than 4 bytes", offset_));
     }
-    tick += *delta;
-    if (tick > std::numeric_limits<std::uint32_t>::max()) {
+    tick_ += *delta;
+    if (tick_ > std::numeric_limits<std::uint32_t>::max()) {
       return core::fail(
-          std::format("SEQ event at 0x{:x} is past the last tick a SEQ can hold", eventOffset));
+          std::format("SEQ event at 0x{:x} is past the last tick a SEQ can hold", offset_));
     }
-    const auto first = cursor.peek();
+    return {};
+  }
+
+  core::Result<void> readStatus() {
+    const auto first = cursor_.peek();
     if (!first) {
       return core::fail("SEQ ends without its end event");
     }
     if ((*first & 0x80U) != 0) {
-      status = *first;
-      cursor.next();
-    } else if (status == 0) {
-      return core::fail(
-          std::format("SEQ event at 0x{:x} has no status and none runs", eventOffset));
+      status_ = *first;
+      cursor_.next();
+    } else if (status_ == 0) {
+      return core::fail(std::format("SEQ event at 0x{:x} has no status and none runs", offset_));
     }
-    SeqEvent event{.tick = static_cast<std::uint32_t>(tick),
-                   .type = SeqEventType::End,
-                   .channel = 0,
-                   .data1 = 0,
-                   .data2 = 0,
-                   .tempo = 0};
-    if (status == MetaStatus) {
-      status = 0;
-      const auto meta = cursor.next();
-      if (meta == TempoMeta) {
-        const auto b0 = cursor.next();
-        const auto b1 = cursor.next();
-        const auto b2 = cursor.next();
-        if (!b0 || !b1 || !b2) {
-          return core::fail("SEQ ends inside a tempo event");
-        }
-        event.type = SeqEventType::Tempo;
-        event.tempo = (std::uint32_t{*b0} << 16U) | (std::uint32_t{*b1} << 8U) | *b2;
-        events.push_back(event);
-        continue;
+    return {};
+  }
+
+  [[nodiscard]] SeqEvent newEvent(SeqEventType type) const {
+    return SeqEvent{.tick = static_cast<std::uint32_t>(tick_),
+                    .type = type,
+                    .channel = 0,
+                    .data1 = 0,
+                    .data2 = 0,
+                    .tempo = 0};
+  }
+
+  core::Result<bool> readMeta() {
+    const auto meta = cursor_.next();
+    if (meta == TempoMeta) {
+      const auto b0 = cursor_.next();
+      const auto b1 = cursor_.next();
+      const auto b2 = cursor_.next();
+      if (!b0 || !b1 || !b2) {
+        return core::fail("SEQ ends inside a tempo event");
       }
-      if (meta == EndMeta && cursor.next() == 0) {
-        events.push_back(event);
-        break;
-      }
-      return core::fail(std::format(
-          "SEQ event at 0x{:x} is a meta event the sound library does not play", eventOffset));
+      SeqEvent event = newEvent(SeqEventType::Tempo);
+      event.tempo = (std::uint32_t{*b0} << 16U) | (std::uint32_t{*b1} << 8U) | *b2;
+      events_.push_back(event);
+      return true;
     }
-    if (status >= SystemStatus) {
-      return core::fail(std::format(
-          "SEQ event at 0x{:x} has status 0x{:02X}, which a SEQ cannot hold", eventOffset, status));
+    if (meta == EndMeta && cursor_.next() == 0) {
+      events_.push_back(newEvent(SeqEventType::End));
+      return false;
     }
-    event.type = channelEventType(status);
-    event.channel = status & 0x0FU;
-    const auto data1 = cursor.data();
-    const auto data2 = hasTwoDataBytes(event.type) ? cursor.data() : std::optional<std::uint8_t>{0};
+    return core::fail(std::format(
+        "SEQ event at 0x{:x} is a meta event the sound library does not play", offset_));
+  }
+
+  core::Result<void> readChannelEvent() {
+    if (status_ >= SystemStatus) {
+      return core::fail(std::format(
+          "SEQ event at 0x{:x} has status 0x{:02X}, which a SEQ cannot hold", offset_, status_));
+    }
+    SeqEvent event = newEvent(channelEventType(status_));
+    event.channel = status_ & 0x0FU;
+    const auto data1 = cursor_.data();
+    const auto data2 =
+        hasTwoDataBytes(event.type) ? cursor_.data() : std::optional<std::uint8_t>{0};
     if (!data1 || !data2) {
       return core::fail(
-          std::format("SEQ event at 0x{:x} is cut or has a data byte above 0x7F", eventOffset));
+          std::format("SEQ event at 0x{:x} is cut or has a data byte above 0x7F", offset_));
     }
     event.data1 = *data1;
     event.data2 = *data2;
-    events.push_back(event);
+    events_.push_back(event);
+    return {};
   }
-  seq.events = foldLoopMarkers(events);
-  seq.size = cursor.offset();
+
+  SeqCursor cursor_;
+  std::vector<SeqEvent> events_;
+  std::uint64_t tick_ = 0;
+  std::uint8_t status_ = 0;
+  std::size_t offset_ = 0;
+};
+
+} // namespace
+
+core::Result<Seq> readSeq(std::span<const std::byte> bytes) {
+  auto header = readHeader(bytes);
+  if (!header) {
+    return std::unexpected(header.error());
+  }
+  EventReader reader{bytes};
+  while (true) {
+    const auto more = reader.next();
+    if (!more) {
+      return std::unexpected(more.error());
+    }
+    if (!*more) {
+      break;
+    }
+  }
+  Seq seq;
+  seq.header = *header;
+  seq.events = foldLoopMarkers(reader.events());
+  seq.size = reader.size();
   return seq;
 }
 

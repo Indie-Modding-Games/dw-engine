@@ -9,6 +9,7 @@
 #include <string>
 
 #include "text/TextCharset.hpp"
+#include "text/TextTagSyntax.hpp"
 
 namespace dwe::formats::text {
 
@@ -100,16 +101,6 @@ std::uint8_t byteAt(std::span<const std::byte> bytes, std::size_t index) {
   return std::to_integer<std::uint8_t>(bytes[index]);
 }
 
-void appendCharacter(std::string& text, char32_t character) {
-  if (character == '{') {
-    text += "{{";
-  } else if (character == '}') {
-    text += "}}";
-  } else {
-    appendUtf8(text, character);
-  }
-}
-
 std::optional<std::uint32_t> parseHex(std::string_view digits, std::size_t count) {
   std::uint32_t value = 0;
   if (digits.size() != count) {
@@ -131,49 +122,6 @@ std::optional<std::uint8_t> parseByte(std::string_view digits) {
     return std::nullopt;
   }
   return static_cast<std::uint8_t>(value);
-}
-
-// A piece of encoded text: a character, or the name and argument of a tag.
-struct Token {
-  std::optional<char32_t> character;
-  std::string_view name;
-  std::string_view argument;
-};
-
-// Splits text into characters and tags.
-core::Result<std::vector<Token>> tokenize(std::string_view text) {
-  std::vector<Token> tokens;
-  while (!text.empty()) {
-    if (text.starts_with("{{") || text.starts_with("}}")) {
-      tokens.push_back(
-          Token{.character = static_cast<char32_t>(text[0]), .name = {}, .argument = {}});
-      text.remove_prefix(2);
-      continue;
-    }
-    if (text[0] == '}') {
-      return core::fail("a '}' that closes no tag; write a literal one as \"}}\"");
-    }
-    if (text[0] == '{') {
-      const std::size_t close = text.find('}');
-      if (close == std::string_view::npos) {
-        return core::fail("a tag without its '}'");
-      }
-      const std::string_view tag = text.substr(1, close - 1);
-      const std::size_t colon = tag.find(':');
-      tokens.push_back(
-          Token{.character = std::nullopt,
-                .name = tag.substr(0, colon),
-                .argument = colon == std::string_view::npos ? "" : tag.substr(colon + 1)});
-      text.remove_prefix(close + 1);
-      continue;
-    }
-    const auto character = takeUtf8(text);
-    if (!character) {
-      return core::fail("the text is not valid UTF-8");
-    }
-    tokens.push_back(Token{.character = character, .name = {}, .argument = {}});
-  }
-  return tokens;
 }
 
 core::Result<std::uint8_t> parseRawArgument(std::string_view argument, std::string_view tag) {
@@ -219,6 +167,16 @@ core::Result<std::uint8_t> parseControlParameter(const ControlTag& tag, std::str
 void appendCell(std::vector<std::byte>& bytes, std::uint32_t first, std::uint32_t second) {
   bytes.push_back(static_cast<std::byte>(first));
   bytes.push_back(static_cast<std::byte>(second));
+}
+
+core::Result<void> appendCode(std::optional<SjisCode> code, char32_t character,
+                              std::vector<std::byte>& bytes) {
+  if (!code) {
+    return core::fail(
+        std::format("U+{:04X} has no Shift-JIS code", static_cast<std::uint32_t>(character)));
+  }
+  appendCell(bytes, *code >> 8U, *code & 0xFFU);
+  return {};
 }
 
 } // namespace
@@ -276,12 +234,9 @@ core::Result<std::vector<std::byte>> encodeByteString(std::string_view text) {
         bytes.push_back(static_cast<std::byte>(character));
         continue;
       }
-      const auto code = unicodeToSjis(character);
-      if (!code) {
-        return core::fail(
-            std::format("U+{:04X} has no Shift-JIS code", static_cast<std::uint32_t>(character)));
+      if (auto appended = appendCode(unicodeToSjis(character), character, bytes); !appended) {
+        return std::unexpected(appended.error());
       }
-      appendCell(bytes, *code >> 8U, *code & 0xFFU);
       continue;
     }
     if (token.name == ColorTag) {
@@ -325,6 +280,150 @@ core::Result<std::vector<std::byte>> encodeByteString(std::string_view text) {
   return bytes;
 }
 
+namespace {
+
+core::Result<std::string> raw03Text(std::span<const std::byte> bytes, std::size_t at) {
+  if (at + 4 > bytes.size()) {
+    return core::fail("a 0x03 cell runs past the end of the bytes");
+  }
+  return std::format("{{raw03:{:02X}{:02X}{:02X}}}", byteAt(bytes, at + 1), byteAt(bytes, at + 2),
+                     byteAt(bytes, at + 3));
+}
+
+// A new line followed by a cell that starts with 0x00 ends the text.
+bool endsAt(std::span<const std::byte> bytes, std::size_t at) {
+  return byteAt(bytes, at) == NewLine && at + 2 < bytes.size() && byteAt(bytes, at + 2) == 0;
+}
+
+core::Result<ScriptText> finishText(std::span<const std::byte> bytes, std::size_t at,
+                                    std::string text) {
+  if (at + 4 > bytes.size()) {
+    return core::fail("the final cells run past the end of the bytes");
+  }
+  const std::uint8_t second = byteAt(bytes, at + 1);
+  const std::uint8_t last = byteAt(bytes, at + 3);
+  if (second != 0 || last != 0) {
+    text += std::format("{{end:{:02X}{:02X}}}", second, last);
+  }
+  return ScriptText{.text = std::move(text), .size = at + 4};
+}
+
+std::string controlCellText(std::uint8_t first, std::uint8_t second) {
+  const auto tag = std::ranges::find(ControlTags, first, &ControlTag::code);
+  if (tag == ControlTags.end()) {
+    return std::format("{{cell:{:02X}{:02X}}}", first, second);
+  }
+  if (tag->parameter == Value) {
+    return std::format("{{{}:{}}}", tag->name, second);
+  }
+  if (tag->parameter == Pstat) {
+    return std::format("{{{}:pstat={}}}", tag->name, second);
+  }
+  if (tag->parameter == Raw) {
+    return std::format("{{{}:{:02X}}}", tag->name, second);
+  }
+  if (second != 0) {
+    return std::format("{{{}:raw={:02X}}}", tag->name, second);
+  }
+  return std::format("{{{}}}", tag->name);
+}
+
+// The text of a two-byte cell that does not end the text.
+std::string cellText(std::uint8_t first, std::uint8_t second) {
+  if (first == NewLine) {
+    return second == 0 ? std::string{"\n"} : std::format("{{newline:raw={:02X}}}", second);
+  }
+  if (first < FirstGlyphByte) {
+    return controlCellText(first, second);
+  }
+  const auto code = static_cast<SjisCode>(first << 8U | second);
+  std::string text;
+  if (const auto ascii = asciiOf(code)) {
+    appendCharacter(text, static_cast<char32_t>(*ascii));
+  } else if (const auto character = sjisToUnicode(code)) {
+    appendCharacter(text, *character);
+  } else {
+    text = std::format("{{cell:{:04X}}}", code);
+  }
+  return text;
+}
+
+// The cells {end:XXYY} sets: the new line's parameter and the last byte.
+struct EndCells {
+  std::uint32_t parameter = 0;
+  std::uint32_t last = 0;
+};
+
+core::Result<void> encodeCharacter(char32_t character, std::vector<std::byte>& bytes) {
+  if (character == '\n') {
+    appendCell(bytes, NewLine, 0);
+    return {};
+  }
+  return appendCode(character < 0x80 ? fullWidthOf(static_cast<char>(character))
+                                     : unicodeToSjis(character),
+                    character, bytes);
+}
+
+core::Result<void> encodeControlTag(const Token& token, std::vector<std::byte>& bytes) {
+  const auto tag = std::ranges::find(ControlTags, token.name, &ControlTag::name);
+  if (tag == ControlTags.end()) {
+    return core::fail(std::format("{{{}}} is not a tag of script text", token.name));
+  }
+  const auto parameter = parseControlParameter(*tag, token.argument);
+  if (!parameter) {
+    return std::unexpected{parameter.error()};
+  }
+  appendCell(bytes, tag->code, *parameter);
+  return {};
+}
+
+core::Result<void> encodeCellTag(const Token& token, std::vector<std::byte>& bytes) {
+  if (token.name == "newline") {
+    const auto value = parseRawArgument(token.argument, token.name);
+    if (!value) {
+      return std::unexpected{value.error()};
+    }
+    appendCell(bytes, NewLine, *value);
+    return {};
+  }
+  if (token.name == "raw03") {
+    const auto value = parseHex(token.argument, 6);
+    if (!value) {
+      return core::fail("{raw03:XXXXXX} needs six hex digits");
+    }
+    appendCell(bytes, Raw03, *value >> 16U);
+    appendCell(bytes, *value >> 8U & 0xFFU, *value & 0xFFU);
+    return {};
+  }
+  if (token.name == "cell") {
+    const auto value = parseHex(token.argument, 4);
+    if (!value || (*value >> 8U) == Raw03 || (*value >> 8U) == NewLine) {
+      return core::fail(std::format("{{cell:{}}} is not a two-byte cell", token.argument));
+    }
+    appendCell(bytes, *value >> 8U, *value & 0xFFU);
+    return {};
+  }
+  return encodeControlTag(token, bytes);
+}
+
+core::Result<void> encodeToken(const Token& token, bool last, std::vector<std::byte>& bytes,
+                               EndCells& end) {
+  if (token.character) {
+    return encodeCharacter(*token.character, bytes);
+  }
+  if (token.name != "end") {
+    return encodeCellTag(token, bytes);
+  }
+  const auto value = parseHex(token.argument, 4);
+  if (!value || !last) {
+    return core::fail("{end:XXYY} must be the last tag, with four hex digits");
+  }
+  end = {.parameter = *value >> 8U, .last = *value & 0xFFU};
+  return {};
+}
+
+} // namespace
+
 core::Result<ScriptText> decodeScriptText(std::span<const std::byte> bytes) {
   std::string text;
   std::size_t at = 0;
@@ -332,58 +431,19 @@ core::Result<ScriptText> decodeScriptText(std::span<const std::byte> bytes) {
     if (at + 2 > bytes.size()) {
       return core::fail("the text runs past the end of its bytes");
     }
-    const std::uint8_t first = byteAt(bytes, at);
-    const std::uint8_t second = byteAt(bytes, at + 1);
-    if (first == Raw03) {
-      if (at + 4 > bytes.size()) {
-        return core::fail("a 0x03 cell runs past the end of the bytes");
+    if (byteAt(bytes, at) == Raw03) {
+      const auto raw = raw03Text(bytes, at);
+      if (!raw) {
+        return std::unexpected{raw.error()};
       }
-      text += std::format("{{raw03:{:02X}{:02X}{:02X}}}", second, byteAt(bytes, at + 2),
-                          byteAt(bytes, at + 3));
+      text += *raw;
       at += 4;
       continue;
     }
-    if (first == NewLine) {
-      if (at + 2 < bytes.size() && byteAt(bytes, at + 2) == 0) {
-        if (at + 4 > bytes.size()) {
-          return core::fail("the final cells run past the end of the bytes");
-        }
-        const std::uint8_t last = byteAt(bytes, at + 3);
-        if (second != 0 || last != 0) {
-          text += std::format("{{end:{:02X}{:02X}}}", second, last);
-        }
-        return ScriptText{.text = std::move(text), .size = at + 4};
-      }
-      text += second == 0 ? std::string{"\n"} : std::format("{{newline:raw={:02X}}}", second);
-      at += 2;
-      continue;
+    if (endsAt(bytes, at)) {
+      return finishText(bytes, at, std::move(text));
     }
-    if (first < FirstGlyphByte) {
-      const auto tag = std::ranges::find(ControlTags, first, &ControlTag::code);
-      if (tag == ControlTags.end()) {
-        text += std::format("{{cell:{:02X}{:02X}}}", first, second);
-      } else if (tag->parameter == Value) {
-        text += std::format("{{{}:{}}}", tag->name, second);
-      } else if (tag->parameter == Pstat) {
-        text += std::format("{{{}:pstat={}}}", tag->name, second);
-      } else if (tag->parameter == Raw) {
-        text += std::format("{{{}:{:02X}}}", tag->name, second);
-      } else if (second != 0) {
-        text += std::format("{{{}:raw={:02X}}}", tag->name, second);
-      } else {
-        text += std::format("{{{}}}", tag->name);
-      }
-      at += 2;
-      continue;
-    }
-    const auto code = static_cast<SjisCode>(first << 8U | second);
-    if (const auto ascii = asciiOf(code)) {
-      appendCharacter(text, static_cast<char32_t>(*ascii));
-    } else if (const auto character = sjisToUnicode(code)) {
-      appendCharacter(text, *character);
-    } else {
-      text += std::format("{{cell:{:04X}}}", code);
-    }
+    text += cellText(byteAt(bytes, at), byteAt(bytes, at + 1));
     at += 2;
   }
 }
@@ -394,65 +454,12 @@ core::Result<std::vector<std::byte>> encodeScriptText(std::string_view text) {
     return std::unexpected{tokens.error()};
   }
   std::vector<std::byte> bytes;
-  std::uint32_t endParameter = 0;
-  std::uint32_t endLast = 0;
+  EndCells end;
   bool afterNewLine = false;
   for (std::size_t i = 0; i < tokens->size(); ++i) {
-    const Token& token = (*tokens)[i];
     const std::size_t cellStart = bytes.size();
-    if (token.character) {
-      const char32_t character = *token.character;
-      std::optional<SjisCode> code;
-      if (character == '\n') {
-        appendCell(bytes, NewLine, 0);
-      } else if (character < 0x80) {
-        code = fullWidthOf(static_cast<char>(character));
-      } else {
-        code = unicodeToSjis(character);
-      }
-      if (character != '\n') {
-        if (!code) {
-          return core::fail(
-              std::format("U+{:04X} has no Shift-JIS code", static_cast<std::uint32_t>(character)));
-        }
-        appendCell(bytes, *code >> 8U, *code & 0xFFU);
-      }
-    } else if (token.name == "end") {
-      const auto value = parseHex(token.argument, 4);
-      if (!value || i + 1 != tokens->size()) {
-        return core::fail("{end:XXYY} must be the last tag, with four hex digits");
-      }
-      endParameter = *value >> 8U;
-      endLast = *value & 0xFFU;
-    } else if (token.name == "newline") {
-      const auto value = parseRawArgument(token.argument, token.name);
-      if (!value) {
-        return std::unexpected{value.error()};
-      }
-      appendCell(bytes, NewLine, *value);
-    } else if (token.name == "raw03") {
-      const auto value = parseHex(token.argument, 6);
-      if (!value) {
-        return core::fail("{raw03:XXXXXX} needs six hex digits");
-      }
-      appendCell(bytes, Raw03, *value >> 16U);
-      appendCell(bytes, *value >> 8U & 0xFFU, *value & 0xFFU);
-    } else if (token.name == "cell") {
-      const auto value = parseHex(token.argument, 4);
-      if (!value || (*value >> 8U) == Raw03 || (*value >> 8U) == NewLine) {
-        return core::fail(std::format("{{cell:{}}} is not a two-byte cell", token.argument));
-      }
-      appendCell(bytes, *value >> 8U, *value & 0xFFU);
-    } else {
-      const auto tag = std::ranges::find(ControlTags, token.name, &ControlTag::name);
-      if (tag == ControlTags.end()) {
-        return core::fail(std::format("{{{}}} is not a tag of script text", token.name));
-      }
-      const auto parameter = parseControlParameter(*tag, token.argument);
-      if (!parameter) {
-        return std::unexpected{parameter.error()};
-      }
-      appendCell(bytes, tag->code, *parameter);
+    if (auto encoded = encodeToken((*tokens)[i], i + 1 == tokens->size(), bytes, end); !encoded) {
+      return std::unexpected{encoded.error()};
     }
     // A 0x00 byte right after a new line would end the text there.
     if (afterNewLine && bytes.size() > cellStart && bytes[cellStart] == std::byte{0}) {
@@ -462,8 +469,8 @@ core::Result<std::vector<std::byte>> encodeScriptText(std::string_view text) {
       afterNewLine = bytes[cellStart] == std::byte{NewLine};
     }
   }
-  appendCell(bytes, NewLine, endParameter);
-  appendCell(bytes, 0, endLast);
+  appendCell(bytes, NewLine, end.parameter);
+  appendCell(bytes, 0, end.last);
   return bytes;
 }
 

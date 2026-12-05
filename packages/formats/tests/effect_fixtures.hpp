@@ -30,50 +30,16 @@ inline Var instance(std::int16_t offset) {
   return {.offset = offset, .base = false};
 }
 
-// Assembles a script into halfwords. Offsets are from the slot's base, so the writer starts where
-// the script will.
-class ScriptWriter {
+// The halfwords of a script and the encodings its instructions share. Offsets are from the slot's
+// base, so the buffer starts where the script will.
+class ScriptWords {
 public:
-  explicit ScriptWriter(std::uint32_t start) : start_(start) {}
+  explicit ScriptWords(std::uint32_t start) : start_(start) {}
 
   [[nodiscard]] std::uint32_t here() const {
     return start_ + static_cast<std::uint32_t>(words_.size() * 2);
   }
   [[nodiscard]] const std::vector<std::uint16_t>& words() const { return words_; }
-
-  void loadImmediate(std::int32_t value) { immediate(0x00, value); }
-  void pushImmediate(std::int32_t value) { immediate(0x0A, value); }
-  void loadVariable(Var var, unsigned width) { variable(0x01, width, var); }
-  void pushVariable(Var var, unsigned width) { variable(0x0B, width, var); }
-  void pushAddress(Var var, unsigned width = 4) { variable(0x0C, width, var); }
-  void popToVariable(Var var) { variable(0x10, FillVariant, var); }
-  void loadRandom() { op(0x02, FillVariant); }
-  void loadIndexed(std::int16_t table, unsigned width, Var index, unsigned indexWidth) {
-    op(0x03, indexWidth << 4U | width, {static_cast<std::uint16_t>(table), EfeBaseFlag});
-    put(index);
-  }
-  void applyOperator(unsigned row, unsigned operation, Var var) {
-    variable(0x04, operation << 4U | row, var);
-  }
-  void branchIf(unsigned comparison, unsigned width, Var var, std::uint32_t target) {
-    variable(0x07, comparison << 4U | width, var);
-    words_.push_back(static_cast<std::uint16_t>(target));
-    words_.push_back(EfeBaseFlag);
-  }
-  void jump(std::uint32_t target) {
-    op(0x09, FillVariant, {static_cast<std::uint16_t>(target), EfeBaseFlag});
-  }
-  void call(std::uint32_t target) {
-    op(0x0D, FillVariant, {static_cast<std::uint16_t>(target), EfeBaseFlag});
-  }
-  void sub(unsigned code) { op(0x0E, code); }
-  void ret() { op(0x0F, FillVariant); }
-  void stop() { op(0x05, FillVariant); }
-  void spawn(unsigned ordinal, std::int16_t count, std::int16_t table, std::int16_t stride) {
-    op(0x11, ordinal,
-       {static_cast<std::uint16_t>(count), static_cast<std::uint16_t>(table), EfeBaseFlag,
-        static_cast<std::uint16_t>(stride), 0});
-  }
   // Leaves a target to fill in later: returns the index of its halfword.
   [[nodiscard]] std::size_t lastWord() const { return words_.size() - 1; }
   void patch(std::size_t word, std::uint32_t value) {
@@ -81,7 +47,7 @@ public:
   }
   void raw(std::uint16_t word) { words_.push_back(word); }
 
-private:
+protected:
   void op(unsigned code, unsigned variant, std::initializer_list<std::uint16_t> operands = {}) {
     words_.push_back(static_cast<std::uint16_t>(variant << 8U | code));
     words_.insert(words_.end(), operands);
@@ -100,8 +66,49 @@ private:
     put(var);
   }
 
+private:
   std::uint32_t start_;
   std::vector<std::uint16_t> words_;
+};
+
+// Assembles a script instruction by instruction.
+class ScriptWriter : public ScriptWords {
+public:
+  using ScriptWords::ScriptWords;
+
+  void loadImmediate(std::int32_t value) { immediate(0x00, value); }
+  void pushImmediate(std::int32_t value) { immediate(0x0A, value); }
+  void loadVariable(Var var, unsigned width) { variable(0x01, width, var); }
+  void pushVariable(Var var, unsigned width) { variable(0x0B, width, var); }
+  void pushAddress(Var var, unsigned width = 4) { variable(0x0C, width, var); }
+  void popToVariable(Var var) { variable(0x10, FillVariant, var); }
+  void loadRandom() { op(0x02, FillVariant); }
+  void loadIndexed(std::int16_t table, unsigned width, Var index, unsigned indexWidth) {
+    op(0x03, indexWidth << 4U | width, {static_cast<std::uint16_t>(table), EfeBaseFlag});
+    put(index);
+  }
+  void applyOperator(unsigned row, unsigned operation, Var var) {
+    variable(0x04, operation << 4U | row, var);
+  }
+  void branchIf(unsigned comparison, unsigned width, Var var, std::uint32_t target) {
+    variable(0x07, comparison << 4U | width, var);
+    raw(static_cast<std::uint16_t>(target));
+    raw(EfeBaseFlag);
+  }
+  void jump(std::uint32_t target) {
+    op(0x09, FillVariant, {static_cast<std::uint16_t>(target), EfeBaseFlag});
+  }
+  void call(std::uint32_t target) {
+    op(0x0D, FillVariant, {static_cast<std::uint16_t>(target), EfeBaseFlag});
+  }
+  void sub(unsigned code) { op(0x0E, code); }
+  void ret() { op(0x0F, FillVariant); }
+  void stop() { op(0x05, FillVariant); }
+  void spawn(unsigned ordinal, std::int16_t count, std::int16_t table, std::int16_t stride) {
+    op(0x11, ordinal,
+       {static_cast<std::uint16_t>(count), static_cast<std::uint16_t>(table), EfeBaseFlag,
+        static_cast<std::uint16_t>(stride), 0});
+  }
 };
 
 // What goes in a slot, in the order the original lays it out.
@@ -262,11 +269,15 @@ inline std::vector<std::byte> sampleData() {
   return data.bytes();
 }
 
-// A start script that runs every opcode and gives every kind of sub-op argument what it expects,
-// then the labels it jumps to.
-inline std::vector<std::uint16_t> sampleStartScript(std::uint32_t start) {
+// Targets the start script fills in once the code they point at is written.
+struct PendingTargets {
+  std::size_t tick = 0;
+  std::size_t render = 0;
+  std::size_t call = 0;
+};
+
+inline PendingTargets writeSampleFlow(ScriptWriter& w) {
   using namespace layout;
-  ScriptWriter w{start};
   w.spawn(0, 1, Instances, 8);
   w.pushAddress(base(0));
   const std::size_t tick = w.lastWord() - 1;
@@ -288,7 +299,11 @@ inline std::vector<std::uint16_t> sampleStartScript(std::uint32_t start) {
   w.popToVariable(instance(4));
   w.call(0);
   const std::size_t call = w.lastWord() - 1;
+  return {.tick = tick, .render = render, .call = call};
+}
 
+inline void writeSampleSubOps(ScriptWriter& w) {
+  using namespace layout;
   w.pushImmediate(0);
   w.pushAddress(base(Scale));
   w.sub(3);
@@ -349,13 +364,21 @@ inline std::vector<std::uint16_t> sampleStartScript(std::uint32_t start) {
   w.pushImmediate(1);
   w.pushImmediate(2);
   w.sub(11);
+}
+
+// A start script that runs every opcode and gives every kind of sub-op argument what it expects,
+// then the labels it jumps to.
+inline std::vector<std::uint16_t> sampleStartScript(std::uint32_t start) {
+  ScriptWriter w{start};
+  const PendingTargets targets = writeSampleFlow(w);
+  writeSampleSubOps(w);
   w.stop();
 
-  w.patch(call, w.here());
+  w.patch(targets.call, w.here());
   w.ret();
-  w.patch(tick, w.here());
+  w.patch(targets.tick, w.here());
   w.ret();
-  w.patch(render, w.here());
+  w.patch(targets.render, w.here());
   w.ret();
   return w.words();
 }

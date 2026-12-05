@@ -1,17 +1,25 @@
 #include <ByteReader.hpp>
 #include <ModelAnimation.hpp>
 
-#include <cmath>
-#include <cstdlib>
+#include <algorithm>
+#include <array>
 #include <format>
 #include <limits>
-#include <numbers>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
+
+#include "AnimationMomentum.hpp"
 
 namespace dwe::formats::model {
 
 namespace {
+
+using animation::BoneMotion;
+using animation::ChannelCount;
+using animation::FirstRotationChannel;
+using animation::Fixed12;
 
 constexpr std::uint16_t HasScaleBit = 0x8000;
 constexpr std::uint16_t FrameMask = 0x0FFF;
@@ -21,13 +29,6 @@ constexpr std::uint16_t KeyframeEntryBit = 0x8000;
 constexpr std::uint16_t EntryBoneMask = 0x3F;
 constexpr std::uint16_t FirstChannelBit = 0x4000;
 constexpr std::uint16_t LoopCountMask = 0xFF;
-constexpr std::int32_t Fixed12 = 4096;
-constexpr std::size_t ChannelCount = 9; // scale x/y/z, rotation x/y/z, location x/y/z
-constexpr std::size_t FirstRotationChannel = 3;
-constexpr std::size_t FirstLocationChannel = 6;
-// Root motion is ignored on X for these two animation ids (anim.c: applyRootMomentum).
-constexpr std::uint8_t NoRootXAnimationA = 0x23;
-constexpr std::uint8_t NoRootXAnimationB = 0x24;
 // Guards one tick against a stream that keeps jumping back without advancing time.
 constexpr std::uint32_t MaxInstructionsPerTick = 0x10000;
 
@@ -39,56 +40,74 @@ enum class Opcode : std::uint8_t {
   Sound = 4
 };
 
-// One channel of `MomentumData`: a velocity per tick plus a remainder spread over `reload` ticks by
-// a counter.
-struct Channel {
-  std::int16_t reload = 0;    // scale1
-  std::int16_t remainder = 0; // subDelta, |value % divisor|
-  std::int16_t delta = 0;     // value / divisor
-  std::int16_t counter = 0;   // subScale
-  std::int8_t sign = 0;       // subValue
+// Reads the 16-bit words of an animation's stream.
+class StreamCursor {
+public:
+  StreamCursor(std::span<const std::byte> stream, std::uint8_t id) : stream_(stream), id_(id) {}
 
-  [[nodiscard]] bool isMoving() const { return delta != 0 || remainder != 0; }
-
-  // animApplyMomentum: the step for this tick, with the remainder's extra unit when the counter
-  // runs out.
-  std::int32_t step() {
-    std::int32_t value = delta;
-    if (remainder != 0) {
-      counter = static_cast<std::int16_t>(counter - remainder);
-      if (counter <= 0) {
-        counter = static_cast<std::int16_t>(counter + reload);
-        value += sign;
-      }
+  [[nodiscard]] core::Result<std::uint16_t> word(std::size_t at) const {
+    const auto value = stream_.u16(at);
+    if (!value) {
+      return core::fail(
+          std::format("animation {} reads past the end of its stream at {:#x}", id_, at));
     }
+    return *value;
+  }
+  [[nodiscard]] core::Result<std::uint16_t> peek() const { return word(at_); }
+  core::Result<std::uint16_t> next() {
+    auto value = word(at_);
+    at_ += 2;
     return value;
   }
+  [[nodiscard]] std::size_t at() const { return at_; }
+  void skip() { at_ += 2; }
+  void seek(std::size_t at) { at_ = at; }
 
-  // animReadMomentumInstruction. The C division and remainder truncate towards zero, like C++'s.
-  void set(std::int16_t value, std::int16_t divisor) {
-    delta = static_cast<std::int16_t>(value / divisor);
-    remainder = static_cast<std::int16_t>(value % divisor);
-    if (remainder != 0) {
-      sign = remainder > 0 ? std::int8_t{1} : std::int8_t{-1};
-      remainder = static_cast<std::int16_t>(std::abs(remainder));
-      counter = divisor;
-      reload = divisor;
+private:
+  ByteReader stream_;
+  std::uint8_t id_ = 0;
+  std::size_t at_ = 0;
+};
+
+// The loops of the stream: the one running and those already seen, for Animation::loops.
+struct LoopTracker {
+  std::uint8_t count = 0;
+  std::uint8_t startCount = 0;
+  std::optional<std::size_t> start;
+  std::vector<std::size_t> ends;
+  std::array<std::optional<std::uint32_t>, std::numeric_limits<std::uint16_t>::max() + 1>
+      firstTickOfFrame{};
+
+  void begin(std::uint8_t loopCount, std::size_t at) {
+    count = loopCount;
+    start = at;
+    startCount = loopCount;
+  }
+
+  void noteFrame(std::int16_t frame, std::uint32_t tick) {
+    auto& first = firstTickOfFrame[static_cast<std::uint16_t>(frame)];
+    if (!first) {
+      first = tick;
     }
   }
 
-  // resetMomentumData clears the velocities only; the counters keep their values.
-  void reset() {
-    delta = 0;
-    remainder = 0;
+  // The loop that ends at endAt, the first time it is seen.
+  std::optional<AnimationLoop> noteEnd(std::size_t endAt, std::int16_t target, std::uint32_t tick) {
+    if (std::ranges::contains(ends, endAt)) {
+      return std::nullopt;
+    }
+    ends.push_back(endAt);
+    // The tick after the one that ran the target frame's instructions is the one the jump repeats.
+    const auto& first = firstTickOfFrame[static_cast<std::uint16_t>(target)];
+    const std::uint32_t firstTick = first && *first < tick ? *first + 1 : tick;
+    return AnimationLoop{.firstTick = firstTick, .lastTick = tick, .count = startCount};
   }
 };
-
-using Momentum = std::array<Channel, ChannelCount>;
 
 class Simulator {
 public:
   Simulator(std::span<const std::byte> stream, std::uint8_t id, std::size_t boneCount)
-      : stream_(stream), momentum_(boneCount), current_(boneCount) {
+      : cursor_(stream, id), motion_(boneCount, id) {
     animation_.id = id;
     animation_.boneCount = boneCount;
   }
@@ -102,19 +121,17 @@ public:
         return core::fail(std::format("animation {} does not end within {} ticks", animation_.id,
                                       MaxAnimationTicks));
       }
-      applyMomentum();
-      animation_.poses.insert(animation_.poses.end(), current_.begin(), current_.end());
-      animation_.rootMotion.push_back(rootMotion_);
-      noteFrame();
+      motion_.applyMomentum();
+      animation_.poses.insert(animation_.poses.end(), motion_.poses().begin(),
+                              motion_.poses().end());
+      animation_.rootMotion.push_back(motion_.rootMotion());
+      loops_.noteFrame(frame_, tick_);
 
       auto running = runInstructions();
       if (!running) {
         return std::unexpected(running.error());
       }
-      if (!*running) {
-        break;
-      }
-      if (frame_ == static_cast<std::int16_t>(animation_.frameCount)) {
+      if (!*running || frame_ == static_cast<std::int16_t>(animation_.frameCount)) {
         break;
       }
       frame_ = static_cast<std::int16_t>(frame_ + 1);
@@ -124,188 +141,115 @@ public:
   }
 
 private:
-  [[nodiscard]] core::Result<std::uint16_t> word(std::size_t at) const {
-    const auto value = stream_.u16(at);
-    if (!value) {
-      return core::fail(
-          std::format("animation {} reads past the end of its stream at {:#x}", animation_.id, at));
-    }
-    return *value;
-  }
-
-  core::Result<std::uint16_t> next() {
-    auto value = word(at_);
-    at_ += 2;
-    return value;
-  }
-
   // startAnimation: the header, then the initial pose of every bone but the root.
   core::Result<void> start() {
-    const auto header = next();
+    const auto header = cursor_.next();
     if (!header) {
       return std::unexpected(header.error());
     }
     animation_.hasScale = (*header & HasScaleBit) != 0;
     animation_.frameCount = *header & static_cast<std::uint16_t>(~HasScaleBit);
-    current_[0] = {.scale = {Fixed12, Fixed12, Fixed12}, .rotation = {}, .location = {}};
-    for (std::size_t bone = 1; bone < current_.size(); ++bone) {
-      std::array<std::int16_t, ChannelCount> values{Fixed12, Fixed12, Fixed12};
-      for (std::size_t channel = animation_.hasScale ? 0 : FirstRotationChannel;
-           channel < ChannelCount; ++channel) {
-        const auto value = next();
-        if (!value) {
-          return std::unexpected(value.error());
-        }
-        values[channel] = static_cast<std::int16_t>(*value);
+    motion_.pose(0) = {.scale = {Fixed12, Fixed12, Fixed12}, .rotation = {}, .location = {}};
+    for (std::size_t bone = 1; bone < motion_.boneCount(); ++bone) {
+      if (auto read = readInitialPose(bone); !read) {
+        return read;
       }
-      current_[bone] = {.scale = {values[0], values[1], values[2]},
-                        .rotation = {values[3], values[4], values[5]},
-                        .location = {values[6], values[7], values[8]}};
     }
     return {};
   }
 
-  // tickMomentum: every moving channel takes its step. The root's location channels are root motion
-  // instead.
-  void applyMomentum() {
-    for (std::size_t bone = 0; bone < current_.size(); ++bone) {
-      BonePose& pose = current_[bone];
-      for (std::size_t channel = 0; channel < ChannelCount; ++channel) {
-        Channel& state = momentum_[bone][channel];
-        if (!state.isMoving()) {
-          continue;
-        }
-        if (bone == 0 && channel >= FirstLocationChannel) {
-          break;
-        }
-        const std::int32_t step = state.step();
-        if (channel < FirstRotationChannel) {
-          pose.scale[channel] += step;
-        } else if (channel < FirstLocationChannel) {
-          // The rotation is an int16 in the original and wraps.
-          std::int16_t& angle = pose.rotation[channel - FirstRotationChannel];
-          angle = static_cast<std::int16_t>(angle + step);
-        } else {
-          pose.location[channel - FirstLocationChannel] += step;
-        }
+  core::Result<void> readInitialPose(std::size_t bone) {
+    std::array<std::int16_t, ChannelCount> values{Fixed12, Fixed12, Fixed12};
+    for (std::size_t channel = animation_.hasScale ? 0 : FirstRotationChannel;
+         channel < ChannelCount; ++channel) {
+      const auto value = cursor_.next();
+      if (!value) {
+        return std::unexpected(value.error());
       }
+      values[channel] = static_cast<std::int16_t>(*value);
     }
-    applyRootMotion();
+    motion_.pose(bone) = {.scale = {values[0], values[1], values[2]},
+                          .rotation = {values[3], values[4], values[5]},
+                          .location = {values[6], values[7], values[8]}};
+    return {};
   }
 
-  // applyRootMomentum: the root's location steps, turned by the root's rotation and scale, move the
-  // entity. The original does this in 4.12 fixed point on the GTE; here it is in doubles, so the
-  // result can differ in the last fraction of a unit.
-  void applyRootMotion() {
-    std::array<double, 3> step{};
-    for (std::size_t axis = 0; axis < 3; ++axis) {
-      if (axis == 0 && (animation_.id == NoRootXAnimationA || animation_.id == NoRootXAnimationB)) {
-        continue;
-      }
-      Channel& state = momentum_[0][FirstLocationChannel + axis];
-      step[axis] = state.step();
+  // The original tests a single bit here, so any opcode with bit 12 set would be taken as a loop
+  // start. The streams of the original never have one at this point.
+  core::Result<void> enterLoopStart() {
+    const auto current = cursor_.peek();
+    if (!current) {
+      return std::unexpected(current.error());
     }
-    const BonePose& root = current_[0];
-    for (std::size_t axis = 0; axis < 3; ++axis) {
-      step[axis] *= static_cast<double>(root.scale[axis]) / Fixed12;
+    if ((*current & LoopStartBit) == 0) {
+      return {};
     }
-    const auto angle = [&](std::size_t axis) {
-      return static_cast<double>(root.rotation[axis]) * 2.0 * std::numbers::pi / Fixed12;
-    };
-    // Rx·Ry·Rz applied to the vector: Z first, then Y, then X.
-    const double cz = std::cos(angle(2));
-    const double sz = std::sin(angle(2));
-    const double cy = std::cos(angle(1));
-    const double sy = std::sin(angle(1));
-    const double cx = std::cos(angle(0));
-    const double sx = std::sin(angle(0));
-    const double x1 = (cz * step[0]) - (sz * step[1]);
-    const double y1 = (sz * step[0]) + (cz * step[1]);
-    const double z1 = step[2];
-    const double x2 = (cy * x1) + (sy * z1);
-    const double z2 = (-sy * x1) + (cy * z1);
-    rootMotion_[0] += x2;
-    rootMotion_[1] += (cx * y1) - (sx * z2);
-    rootMotion_[2] += (sx * y1) + (cx * z2);
+    cursor_.skip();
+    loops_.begin(static_cast<std::uint8_t>(*current & LoopCountMask), cursor_.at());
+    return readLoopEndFrame();
   }
 
-  void noteFrame() {
-    auto& first = firstTickOfFrame_[static_cast<std::uint16_t>(frame_)];
-    if (!first) {
-      first = tick_;
+  core::Result<void> readLoopEndFrame() {
+    const auto following = cursor_.peek();
+    if (!following) {
+      return std::unexpected(following.error());
     }
+    loopEndFrame_ = static_cast<std::int16_t>(*following & FrameMask);
+    return {};
   }
 
   // The body of tickAnimation after the momentum. Returns false when a loop repeats forever.
   core::Result<bool> runInstructions() {
-    auto current = word(at_);
-    if (!current) {
-      return std::unexpected(current.error());
+    if (auto entered = enterLoopStart(); !entered) {
+      return std::unexpected(entered.error());
     }
-    // The original tests a single bit here, so any opcode with bit 12 set would be taken as a loop
-    // start. The streams of the original never have one at this point.
-    if ((*current & LoopStartBit) != 0) {
-      loopCount_ = static_cast<std::uint8_t>(*current & LoopCountMask);
-      at_ += 2;
-      loopStart_ = at_;
-      loopStartCount_ = loopCount_;
-      current = word(at_);
-      if (!current) {
-        return std::unexpected(current.error());
-      }
-      loopEndFrame_ = static_cast<std::int16_t>(*current & FrameMask);
-    }
-
     std::uint32_t executed = 0;
     while (frame_ == loopEndFrame_) {
       if (++executed > MaxInstructionsPerTick) {
         return core::fail(std::format("animation {} runs more than {} instructions in one tick",
                                       animation_.id, MaxInstructionsPerTick));
       }
-      const auto instruction = next();
-      if (!instruction) {
-        return std::unexpected(instruction.error());
+      auto running = execute();
+      if (!running || !*running) {
+        return running;
       }
-      const auto opcode = static_cast<std::uint8_t>(*instruction >> OpcodeShift);
-      core::Result<void> done;
-      switch (static_cast<Opcode>(opcode)) {
-      case Opcode::Keyframe:
-        done = readKeyframe();
-        break;
-      case Opcode::LoopStart:
-        loopCount_ = static_cast<std::uint8_t>(*instruction & LoopCountMask);
-        loopStart_ = at_;
-        loopStartCount_ = loopCount_;
-        break;
-      case Opcode::LoopEnd: {
-        auto jumped = endLoop();
-        if (!jumped) {
-          return std::unexpected(jumped.error());
-        }
-        if (!*jumped) {
-          return false;
-        }
-        break;
+      if (auto read = readLoopEndFrame(); !read) {
+        return std::unexpected(read.error());
       }
-      case Opcode::TextureMove:
-        done = readTextureMove();
-        break;
-      case Opcode::Sound:
-        done = readSound();
-        break;
-      default:
-        // The original's switch has no case for it and would execute the same word forever.
-        return core::fail(std::format("animation {} has unknown opcode {} at {:#x}", animation_.id,
-                                      opcode, at_ - 2));
-      }
-      if (!done) {
-        return std::unexpected(done.error());
-      }
-      const auto following = word(at_);
-      if (!following) {
-        return std::unexpected(following.error());
-      }
-      loopEndFrame_ = static_cast<std::int16_t>(*following & FrameMask);
+    }
+    return true;
+  }
+
+  // Runs one instruction. Returns false when a loop repeats forever.
+  core::Result<bool> execute() {
+    const auto instruction = cursor_.next();
+    if (!instruction) {
+      return std::unexpected(instruction.error());
+    }
+    const auto opcode = static_cast<std::uint8_t>(*instruction >> OpcodeShift);
+    core::Result<void> done;
+    switch (static_cast<Opcode>(opcode)) {
+    case Opcode::Keyframe:
+      done = readKeyframe();
+      break;
+    case Opcode::LoopStart:
+      loops_.begin(static_cast<std::uint8_t>(*instruction & LoopCountMask), cursor_.at());
+      break;
+    case Opcode::LoopEnd:
+      return endLoop();
+    case Opcode::TextureMove:
+      done = readTextureMove();
+      break;
+    case Opcode::Sound:
+      done = readSound();
+      break;
+    default:
+      // The original's switch has no case for it and would execute the same word forever.
+      return core::fail(std::format("animation {} has unknown opcode {} at {:#x}", animation_.id,
+                                    opcode, cursor_.at() - 2));
+    }
+    if (!done) {
+      return std::unexpected(done.error());
     }
     return true;
   }
@@ -314,92 +258,87 @@ private:
   // and one value per channel flagged in bits 14 (channel 0) to 6 (channel 8).
   core::Result<void> readKeyframe() {
     while (true) {
-      const auto entry = word(at_);
+      const auto entry = cursor_.peek();
       if (!entry) {
         return std::unexpected(entry.error());
       }
       if ((*entry & KeyframeEntryBit) == 0) {
         return {};
       }
-      at_ += 2;
-      const std::size_t bone = *entry & EntryBoneMask;
-      if (bone >= momentum_.size()) {
-        return core::fail(
-            std::format("animation {} moves bone {} of {}", animation_.id, bone, momentum_.size()));
-      }
-      const auto divisor = next();
-      if (!divisor) {
-        return std::unexpected(divisor.error());
-      }
-      std::uint16_t flag = FirstChannelBit;
-      for (std::size_t channel = 0; channel < ChannelCount; ++channel, flag >>= 1U) {
-        if ((*entry & flag) == 0) {
-          continue;
-        }
-        const auto value = next();
-        if (!value) {
-          return std::unexpected(value.error());
-        }
-        if (*divisor == 0) {
-          return core::fail(
-              std::format("animation {} divides by zero at {:#x}", animation_.id, at_));
-        }
-        momentum_[bone][channel].set(static_cast<std::int16_t>(*value),
-                                     static_cast<std::int16_t>(*divisor));
+      cursor_.skip();
+      if (auto read = readKeyframeEntry(*entry); !read) {
+        return read;
       }
     }
+  }
+
+  core::Result<void> readKeyframeEntry(std::uint16_t entry) {
+    const std::size_t bone = entry & EntryBoneMask;
+    if (bone >= motion_.boneCount()) {
+      return core::fail(std::format("animation {} moves bone {} of {}", animation_.id, bone,
+                                    motion_.boneCount()));
+    }
+    const auto divisor = cursor_.next();
+    if (!divisor) {
+      return std::unexpected(divisor.error());
+    }
+    std::uint16_t flag = FirstChannelBit;
+    for (std::size_t channel = 0; channel < ChannelCount; ++channel, flag >>= 1U) {
+      if ((entry & flag) == 0) {
+        continue;
+      }
+      const auto value = cursor_.next();
+      if (!value) {
+        return std::unexpected(value.error());
+      }
+      if (*divisor == 0) {
+        return core::fail(
+            std::format("animation {} divides by zero at {:#x}", animation_.id, cursor_.at()));
+      }
+      motion_.channel(bone, channel)
+          .set(static_cast<std::int16_t>(*value), static_cast<std::int16_t>(*divisor));
+    }
+    return {};
   }
 
   // Loop end: count down, then fall through or jump back to the word after the loop start. Returns
   // false when the loop repeats forever.
   core::Result<bool> endLoop() {
-    if (!loopStart_) {
+    if (!loops_.start) {
       return core::fail(std::format("animation {} ends a loop at {:#x} that never started",
-                                    animation_.id, at_ - 2));
+                                    animation_.id, cursor_.at() - 2));
     }
-    const std::size_t loopStart = *loopStart_;
-    if (loopCount_ != LoopForever) {
-      --loopCount_;
+    const std::size_t loopStart = *loops_.start;
+    if (loops_.count != LoopForever) {
+      --loops_.count;
     }
-    if (loopCount_ == 0) {
-      at_ += 2;
+    if (loops_.count == 0) {
+      cursor_.skip();
       return true;
     }
-    const auto target = next();
+    const auto target = cursor_.next();
     if (!target) {
       return std::unexpected(target.error());
     }
-    noteLoop(static_cast<std::int16_t>(*target));
-    if (loopCount_ == LoopForever) {
+    const auto frame = static_cast<std::int16_t>(*target);
+    if (auto loop = loops_.noteEnd(cursor_.at() - 4, frame, tick_)) {
+      animation_.loops.push_back(*loop);
+    }
+    if (loops_.count == LoopForever) {
       // A count that started at 0 wraps to 0xFF here, and from then on the original loops forever
       // too.
       animation_.endsInLoop = true;
       return false;
     }
-    frame_ = static_cast<std::int16_t>(*target);
-    at_ = loopStart;
+    frame_ = frame;
+    cursor_.seek(loopStart);
     return true;
-  }
-
-  void noteLoop(std::int16_t target) {
-    const std::size_t endAt = at_ - 4;
-    for (const std::size_t seen : loopEnds_) {
-      if (seen == endAt) {
-        return;
-      }
-    }
-    loopEnds_.push_back(endAt);
-    // The tick after the one that ran the target frame's instructions is the one the jump repeats.
-    const auto& first = firstTickOfFrame_[static_cast<std::uint16_t>(target)];
-    const std::uint32_t firstTick = first && *first < tick_ ? *first + 1 : tick_;
-    animation_.loops.push_back(
-        {.firstTick = firstTick, .lastTick = tick_, .count = loopStartCount_});
   }
 
   core::Result<void> readTextureMove() {
     std::array<std::uint16_t, 3> values{};
     for (auto& value : values) {
-      const auto read = next();
+      const auto read = cursor_.next();
       if (!read) {
         return std::unexpected(read.error());
       }
@@ -418,7 +357,7 @@ private:
   }
 
   core::Result<void> readSound() {
-    const auto value = next();
+    const auto value = cursor_.next();
     if (!value) {
       return std::unexpected(value.error());
     }
@@ -428,21 +367,13 @@ private:
     return {};
   }
 
-  ByteReader stream_;
-  std::vector<Momentum> momentum_;
-  std::vector<BonePose> current_;
-  std::array<double, 3> rootMotion_{};
+  StreamCursor cursor_;
+  BoneMotion motion_;
+  LoopTracker loops_;
   Animation animation_;
-  std::size_t at_ = 0;
   std::uint32_t tick_ = 0;
   std::int16_t frame_ = 1;
   std::int16_t loopEndFrame_ = 1;
-  std::uint8_t loopCount_ = 0;
-  std::uint8_t loopStartCount_ = 0;
-  std::optional<std::size_t> loopStart_;
-  std::vector<std::size_t> loopEnds_;
-  std::array<std::optional<std::uint32_t>, std::numeric_limits<std::uint16_t>::max() + 1>
-      firstTickOfFrame_{};
 };
 
 } // namespace

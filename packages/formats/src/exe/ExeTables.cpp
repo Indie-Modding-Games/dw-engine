@@ -7,99 +7,19 @@
 #include <string_view>
 #include <utility>
 
+#include "exe/ExeTableReads.hpp"
+
 namespace dwe::formats::exe {
 
 namespace {
 
-using bytes::ByteCursor;
-
-constexpr std::size_t InlineNameSize = 20;
-constexpr std::size_t MaxTableStringLength = 256;
-
-// Reads count records of stride bytes at the table's address; parse reads one record from a cursor
-// over it.
-template <typename T, typename Parse>
-core::Result<std::vector<T>> readRecords(const MemoryImage& image, const TableLocation& table,
-                                         std::string_view name, std::size_t stride, Parse parse) {
-  if (!table.located()) {
-    return core::fail(std::format("{} is not located for this version", name));
-  }
-  auto bytes = image.bytesAt(table.address, std::size_t{table.count} * stride);
-  if (!bytes) {
-    return core::fail(std::format("{}: {}", name, bytes.error().message));
-  }
-  std::vector<T> records;
-  records.reserve(table.count);
-  for (std::size_t i = 0; i < table.count; ++i) {
-    ByteCursor cursor{bytes->subspan(i * stride, stride)};
-    records.push_back(parse(cursor));
-  }
-  return records;
-}
-
-// Reads a char[size] field: the bytes up to the first NUL.
-std::string readFixedString(ByteCursor& cursor, std::size_t size) {
-  const auto field = cursor.take(size);
-  const auto end = std::ranges::find(field, std::byte{0});
-  std::string text;
-  std::ranges::transform(field.begin(), end, std::back_inserter(text),
-                         [](std::byte b) { return static_cast<char>(b); });
-  return text;
-}
-
-template <typename T, std::size_t N, typename Read>
-std::array<T, N> readArray(Read read) {
-  std::array<T, N> values{};
-  std::ranges::generate(values, read);
-  return values;
-}
-
-template <typename T>
-core::Result<std::vector<T>> readScalars(const MemoryImage& image, const TableLocation& table,
-                                         std::string_view name) {
-  return readRecords<T>(image, table, name, sizeof(T), [](ByteCursor& c) {
-    if constexpr (sizeof(T) == 1) {
-      return static_cast<T>(c.u8());
-    } else if constexpr (sizeof(T) == 2) {
-      return static_cast<T>(c.u16());
-    } else {
-      return static_cast<T>(c.u32());
-    }
-  });
-}
-
-core::Result<std::vector<std::string>>
-readNamedStringTable(const MemoryImage& image, const TableLocation& table, std::string_view name) {
-  auto pointers = readScalars<std::uint32_t>(image, table, name);
-  if (!pointers) {
-    return std::unexpected{pointers.error()};
-  }
-  std::vector<std::string> strings;
-  strings.reserve(pointers->size());
-  for (std::size_t i = 0; i < pointers->size(); ++i) {
-    if ((*pointers)[i] == 0) {
-      strings.emplace_back(); // the US MOVE_NAMES ends with a null pointer for the last move
-      continue;
-    }
-    auto text = image.stringAt((*pointers)[i], MaxTableStringLength);
-    if (!text) {
-      return core::fail(std::format("{}[{}]: {}", name, i, text.error().message));
-    }
-    strings.push_back(std::move(*text));
-  }
-  return strings;
-}
-
-// Assigns a table read by a reader to a field, or keeps the error.
-template <typename T>
-bool store(core::Result<T> read, T& field, core::Error& error) {
-  if (!read) {
-    error = std::move(read.error());
-    return false;
-  }
-  field = std::move(*read);
-  return true;
-}
+using table_reads::ByteCursor;
+using table_reads::InlineNameSize;
+using table_reads::readArray;
+using table_reads::readFixedString;
+using table_reads::readNamedStringTable;
+using table_reads::readRecords;
+using table_reads::readScalars;
 
 } // namespace
 
@@ -397,91 +317,6 @@ core::Result<std::vector<JukeboxTrack>> readJukeboxTracks(const MemoryImage& ima
   return readRecords<JukeboxTrack>(
       image, layout.jukeboxTracks, "MAIN_D_801303B8", 2,
       [](ByteCursor& c) { return JukeboxTrack{.font = c.u8(), .track = c.u8()}; });
-}
-
-core::Result<ExecutableTables> readExecutableTables(const MemoryImage& image,
-                                                    const ExecutableLayout& layout) {
-  ExecutableTables tables;
-  core::Error error;
-  // Older/custom layouts may not locate UI metadata yet; the existing gameplay tables still load.
-  if (layout.evolutionChartDetail.located()) {
-    auto detail = readChartDetail(image, layout);
-    if (!detail)
-      return std::unexpected{detail.error()};
-    tables.evolutionChartDetail = std::move(*detail);
-  }
-  if (layout.evolutionChart.located() &&
-      !store(readEvolutionChart(image, layout), tables.evolutionChart, error))
-    return std::unexpected{error};
-  const auto strings = [&](const TableLocation& table, std::string_view name) {
-    return readNamedStringTable(image, table, name);
-  };
-  const bool read =
-      store(readDigimonData(image, layout), tables.digimonData, error) &&
-      store(strings(layout.digimonFileNames, "PTR_DIGIMON_FILE_NAMES"), tables.digimonFileNames,
-            error) &&
-      store(readDigimonSkeletons(image, layout, tables.digimonData), tables.digimonSkeletons,
-            error) &&
-      store(readMoveData(image, layout), tables.moveData, error) &&
-      store(strings(layout.moveNames, "MOVE_NAMES"), tables.moveNames, error) &&
-      store(readRecords<std::array<std::uint8_t, 3>>(
-                image, layout.moveLearnChances, "MOVE_LEARN_CHANCES", 3,
-                [](ByteCursor& c) { return readArray<std::uint8_t, 3>([&] { return c.u8(); }); }),
-            tables.moveLearnChances, error) &&
-      store(readItemPara(image, layout), tables.itemPara, error) &&
-      store(strings(layout.itemDescriptions, "ITEM_DESCS"), tables.itemDescriptions, error) &&
-      store(readScalars<std::uint8_t>(image, layout.itemCluts, "ITEM_CLUT_DATA"), tables.itemCluts,
-            error) &&
-      store(readEvolutionRequirements(image, layout), tables.evolutionRequirements, error) &&
-      store(readEvolutionStatsGains(image, layout), tables.evolutionStatsGains, error) &&
-      store(readEvolutionPaths(image, layout), tables.evolutionPaths, error) &&
-      store(readRaiseData(image, layout), tables.raiseData, error) &&
-      store(readCardData(image, layout), tables.cardData, error) &&
-      store(readScalars<std::int32_t>(image, layout.cardPrices, "CARD_PRICES"), tables.cardPrices,
-            error) &&
-      store(readScalars<std::uint8_t>(image, layout.cardIconPalettes, "CARD_SPRITE_CLUT"),
-            tables.cardIconPalettes, error) &&
-      store(strings(layout.tournamentNames, "TOURNAMENT_NAMES"), tables.tournamentNames, error) &&
-      store(strings(layout.tournamentGrades, "TOURNAMENT_GRADES"), tables.tournamentGrades,
-            error) &&
-      store(readRecords<std::array<std::uint8_t, 6>>(
-                image, layout.tournamentSchedule, "TOURNAMENT_SCHEDULE", 6,
-                [](ByteCursor& c) { return readArray<std::uint8_t, 6>([&] { return c.u8(); }); }),
-            tables.tournamentSchedule, error) &&
-      store(readScalars<std::uint16_t>(image, layout.tournamentMedalIds, "TOURNAMENT_MEDAL_IDS"),
-            tables.tournamentMedalIds, error) &&
-      store(strings(layout.medalNames, "MEDAL_NAMES"), tables.medalNames, error) &&
-      store(strings(layout.medalDescriptions, "MEDAL_DESCRIPTIONS"), tables.medalDescriptions,
-            error) &&
-      store(strings(layout.bgmTrackNames, "BGM_TRACK_NAMES"), tables.bgmTrackNames, error) &&
-      store(readScalars<std::uint8_t>(image, layout.enemyMusicMapping, "ENEMY_MUSIC_MAPPING"),
-            tables.enemyMusicMapping, error) &&
-      store(readMusicCode(image, layout), tables.musicCode, error) &&
-      store(readScalars<std::int16_t>(image, layout.shopMaps, "SHOP_MAPS"), tables.shopMaps,
-            error) &&
-      store(readScalars<std::uint8_t>(image, layout.shopkeepDigimonTypes, "SHOPKEEP_DIGIMON_TYPES"),
-            tables.shopkeepDigimonTypes, error) &&
-      store(readMapEntries(image, layout), tables.mapEntries, error) &&
-      store(strings(layout.mapNames, "MAP_NAME_PTR"), tables.mapNames, error) &&
-      store(readDoorMapData(image, layout), tables.doorMapData, error) &&
-      store(readToiletData(image, layout), tables.toiletData, error) &&
-      store(readMapLightUpdateData(image, layout), tables.mapLightUpdateData, error) &&
-      store(readScalars<std::uint8_t>(image, layout.digimonVlallSoundIds, "DIGIMON_VLALL_SOUND_ID"),
-            tables.digimonVlallSoundIds, error) &&
-      store(readScalars<std::uint8_t>(image, layout.digimonVballSoundIds, "DIGIMON_VBALL_SOUND_ID"),
-            tables.digimonVballSoundIds, error) &&
-      store(readMapSoundPara(image, layout), tables.mapSoundPara, error) &&
-      store(readJukeboxTracks(image, layout), tables.jukeboxTracks, error) &&
-      store(readItemEffects(image, layout), tables.itemEffects, error) &&
-      store(readTransportTargets(image, layout), tables.transportTargets, error) &&
-      store(readRecords<std::array<std::int16_t, 4>>(
-                image, layout.conditionFxOffsets, "CONDITION_FX_OFFSETS", 8,
-                [](ByteCursor& c) { return readArray<std::int16_t, 4>([&] { return c.i16(); }); }),
-            tables.conditionFxOffsets, error);
-  if (!read) {
-    return std::unexpected{std::move(error)};
-  }
-  return tables;
 }
 
 } // namespace dwe::formats::exe

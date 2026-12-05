@@ -235,7 +235,8 @@ The shape of the module:
 `dwx convert-script <listing> -o <folder>` converts a loose listing (the YAML a mod edits) with the same
 code, and `dwx validate` compiles all the packages' Lua. The tests run each section in Lua, with a fake `story`
 API, against a reference interpreter of the listing, and compare the calls and how it ends
-(`packages/formats/tests/lua_emitter_tests.cpp`, and over the disc `lua_emitter_disc_tests.cpp`). The same tests check
+(`packages/formats/tests/lua_emitter_tests.cpp` and `LuaEmitterParityTests.cpp`, and over the disc
+`lua_emitter_disc_tests.cpp`). The same tests check
 that no generated name has a forbidden word (`ForbiddenNameWords`).
 
 The test with random listings has two sizes. The per-commit one (`FastParity`: 120 listings, 4 worlds, about

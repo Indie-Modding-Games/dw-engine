@@ -9,8 +9,9 @@ documents' `commands` and `option_ids` tables (`packages/content/packs/game/ui/a
 ## Public files
 
 - `UiContract.hpp`: `gameUiContract()`, the engine's Lua API followed by the game's entries.
-- `CommandId.hpp` (generated): `CommandId`, `CommandNames`, `commandName()` and `commandIdOf()`.
-- `OptionId.hpp` (generated): `OptionId`, `OptionNames`, `optionName()` and `optionIdOf()`.
+
+Generated at build time next to it: CommandId.hpp (`CommandId`, `CommandNames`, `commandName()`, `commandIdOf()`)
+and OptionId.hpp (`OptionId`, `OptionNames`, `optionName()`, `optionIdOf()`).
 
 ## Diagram
 

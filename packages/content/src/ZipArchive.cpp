@@ -7,8 +7,10 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <expected>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <set>
 #include <system_error>
 #include <utility>
@@ -109,153 +111,215 @@ std::size_t safeDepth(std::string_view name) {
   }
 }
 
+// A step of open(): the message of its failure, which open() puts in the archive's name.
+template <typename T>
+using Step = std::expected<T, std::string>;
+
+// Where the central directory is, from the end record.
+struct Directory {
+  std::uint32_t offset = 0;
+  std::uint32_t size = 0;
+  std::uint16_t count = 0;
+};
+
+// One record of the central directory: the entry and what open() checks of it.
+struct CentralRecord {
+  ZipEntry entry;
+  std::uint16_t flags = 0;
+  std::uint8_t host = 0;
+  std::uint32_t attributes = 0;
+};
+
+Step<std::uint64_t> archiveSize(const std::filesystem::path& archive, const ZipLimits& limits) {
+  std::error_code error;
+  // A link could lead anywhere: the archive must be a file of the folder itself.
+  if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(archive, error))) {
+    return std::unexpected{std::string{messages::ZipNotFile}};
+  }
+  const std::uint64_t fileSize = std::filesystem::file_size(archive, error);
+  if (error) {
+    return std::unexpected{std::string{messages::ZipCannotOpen}};
+  }
+  if (fileSize > limits.maxArchiveBytes) {
+    return std::unexpected{core::formatMessage(messages::ZipTooBig, limits.maxArchiveBytes)};
+  }
+  if (fileSize < EndSize) {
+    return std::unexpected{std::string{messages::ZipNotZip}};
+  }
+  return fileSize;
+}
+
+// The end record is last, followed by a comment of at most 64 KiB. Gives where it starts.
+std::optional<std::size_t> findEndRecord(std::span<const std::byte> tail) {
+  std::size_t end = tail.size() - EndSize + 1;
+  while (end-- > 0) {
+    if (read32(tail, end) == EndSignature &&
+        end + EndSize + read16(tail, end + 20) <= tail.size()) {
+      return end;
+    }
+  }
+  return std::nullopt;
+}
+
+Step<Directory> readDirectoryPlace(std::ifstream& stream, std::uint64_t fileSize,
+                                   const ZipLimits& limits) {
+  const std::uint64_t tailSize = std::min<std::uint64_t>(fileSize, EndSize + MaxCommentSize);
+  const std::uint64_t tailStart = fileSize - tailSize;
+  auto tail = readAt(stream, tailStart, static_cast<std::size_t>(tailSize));
+  const auto end = tail ? findEndRecord(*tail) : std::nullopt;
+  if (!end) {
+    return std::unexpected{std::string{messages::ZipNotZip}};
+  }
+  const std::span<const std::byte> record = std::span{*tail}.subspan(*end, EndSize);
+  const Directory directory{
+      .offset = read32(record, 16), .size = read32(record, 12), .count = read16(record, 10)};
+  if (read16(record, 4) != 0 || read16(record, 6) != 0 || read16(record, 8) != directory.count) {
+    return std::unexpected{std::string{messages::ZipSpanned}};
+  }
+  if (directory.count > limits.maxEntries) {
+    return std::unexpected{core::formatMessage(messages::ZipTooManyEntries, limits.maxEntries)};
+  }
+  if (static_cast<std::uint64_t>(directory.offset) + directory.size > tailStart + *end) {
+    return std::unexpected{std::string{messages::ZipBrokenDirectory}};
+  }
+  return directory;
+}
+
+// Reads the record at `at` and moves `at` past it.
+Step<CentralRecord> readCentralRecord(std::span<const std::byte> bytes, std::size_t& at) {
+  if (at + CentralSize > bytes.size() || read32(bytes, at) != CentralSignature) {
+    return std::unexpected{std::string{messages::ZipBrokenDirectory}};
+  }
+  CentralRecord record{.entry = {},
+                       .flags = read16(bytes, at + 8),
+                       .host = static_cast<std::uint8_t>(read16(bytes, at + 4) >> 8U),
+                       .attributes = read32(bytes, at + 38)};
+  ZipEntry& entry = record.entry;
+  entry.method = read16(bytes, at + 10);
+  entry.crc32 = read32(bytes, at + 16);
+  entry.storedSize = read32(bytes, at + 20);
+  entry.size = read32(bytes, at + 24);
+  entry.headerOffset = read32(bytes, at + 42);
+  const std::size_t nameSize = read16(bytes, at + 28);
+  const std::size_t extraSize = read16(bytes, at + 30);
+  const std::size_t commentSize = read16(bytes, at + 32);
+  if (at + CentralSize + nameSize + extraSize + commentSize > bytes.size()) {
+    return std::unexpected{std::string{messages::ZipBrokenDirectory}};
+  }
+  const std::span<const std::byte> nameBytes = bytes.subspan(at + CentralSize, nameSize);
+  entry.name.resize(nameSize);
+  std::memcpy(entry.name.data(), nameBytes.data(), nameSize);
+  at += CentralSize + nameSize + extraSize + commentSize;
+  return record;
+}
+
+// Whether the entry is a folder; fails on unsafe paths, encryption and special files.
+Step<bool> checkKind(const CentralRecord& record, const ZipLimits& limits) {
+  const ZipEntry& entry = record.entry;
+  const std::size_t depth = safeDepth(entry.name);
+  if (depth == 0) {
+    return std::unexpected{core::formatMessage(messages::ZipUnsafePath, entry.name)};
+  }
+  if (depth > limits.maxDepth) {
+    return std::unexpected{core::formatMessage(messages::ZipTooDeep, entry.name, limits.maxDepth)};
+  }
+  if ((record.flags & (FlagEncrypted | FlagStrongEncryption)) != 0 || entry.method == MethodAes) {
+    return std::unexpected{core::formatMessage(messages::ZipEncrypted, entry.name)};
+  }
+  const bool unixMode = record.host == HostUnix || record.host == HostMac;
+  const std::uint32_t type = (unixMode ? (record.attributes >> 16U) : 0) & ModeType;
+  if ((type != 0 && type != ModeFile && type != ModeFolder) ||
+      (record.attributes & AttributeReparsePoint) != 0) {
+    return std::unexpected{core::formatMessage(messages::ZipSpecialEntry, entry.name)};
+  }
+  return entry.name.ends_with('/') || type == ModeFolder ||
+         (record.attributes & AttributeFolder) != 0;
+}
+
+// The sizes of a file entry: its method, the archive's expanded total, the ratio and where it lies.
+std::optional<std::string> checkFileSizes(const ZipEntry& entry, const ZipLimits& limits,
+                                          std::uint64_t& expanded, std::uint32_t directoryOffset) {
+  if (entry.method != MethodStored && entry.method != MethodDeflate) {
+    return core::formatMessage(messages::ZipMethod, entry.name, entry.method);
+  }
+  expanded += entry.size;
+  if (expanded > limits.maxExpandedBytes) {
+    return core::formatMessage(messages::ZipExpandsTooMuch, limits.maxExpandedBytes);
+  }
+  if (entry.size > limits.ratioFloor &&
+      entry.size > static_cast<std::uint64_t>(entry.storedSize) * limits.maxRatio) {
+    return core::formatMessage(messages::ZipBomb, entry.name,
+                               entry.size / std::max<std::uint32_t>(entry.storedSize, 1));
+  }
+  if ((entry.method == MethodStored && entry.storedSize != entry.size) ||
+      static_cast<std::uint64_t>(entry.headerOffset) + LocalSize + entry.storedSize >
+          directoryOffset) {
+    return core::formatMessage(messages::ZipBrokenEntry, entry.name, messages::ZipBadHeader);
+  }
+  return std::nullopt;
+}
+
+// The entries of the directory with every check open() makes; folders are checked and left out.
+Step<std::vector<ZipEntry>> readEntries(std::span<const std::byte> bytes,
+                                        const Directory& directory, const ZipLimits& limits) {
+  std::vector<ZipEntry> entries;
+  std::set<std::string, std::less<>> names;
+  std::uint64_t expanded = 0;
+  std::size_t at = 0;
+  for (std::uint16_t index = 0; index < directory.count; ++index) {
+    auto record = readCentralRecord(bytes, at);
+    auto folder = record ? checkKind(*record, limits) : Step<bool>{std::unexpect, record.error()};
+    if (!folder) {
+      return std::unexpected{folder.error()};
+    }
+    ZipEntry& entry = record->entry;
+    std::string key = (*folder && !entry.name.ends_with('/')) ? entry.name + '/' : entry.name;
+    if (!names.insert(std::move(key)).second) {
+      return std::unexpected{core::formatMessage(messages::ZipTwice, entry.name)};
+    }
+    if (*folder && entry.size != 0) {
+      return std::unexpected{std::string{messages::ZipBrokenDirectory}};
+    }
+    if (*folder) {
+      continue;
+    }
+    if (auto problem = checkFileSizes(entry, limits, expanded, directory.offset)) {
+      return std::unexpected{std::move(*problem)};
+    }
+    entries.push_back(std::move(entry));
+  }
+  return entries;
+}
+
 } // namespace
 
 core::Result<ZipArchive> ZipArchive::open(const std::filesystem::path& archive,
                                           const ZipLimits& limits) {
   const auto fail = [&](std::string_view message) { return core::fail(inFile(archive, message)); };
-  std::error_code error;
-  // A link could lead anywhere: the archive must be a file of the folder itself.
-  if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(archive, error))) {
-    return fail(messages::ZipNotFile);
-  }
-  const std::uint64_t fileSize = std::filesystem::file_size(archive, error);
-  if (error) {
-    return fail(messages::ZipCannotOpen);
-  }
-  if (fileSize > limits.maxArchiveBytes) {
-    return fail(core::formatMessage(messages::ZipTooBig, limits.maxArchiveBytes));
-  }
-  if (fileSize < EndSize) {
-    return fail(messages::ZipNotZip);
+  const auto fileSize = archiveSize(archive, limits);
+  if (!fileSize) {
+    return fail(fileSize.error());
   }
   std::ifstream stream{archive, std::ios::binary};
   if (!stream) {
     return fail(messages::ZipCannotOpen);
   }
-  // The end record is last, followed by a comment of at most 64 KiB.
-  const std::uint64_t tailSize = std::min<std::uint64_t>(fileSize, EndSize + MaxCommentSize);
-  const std::uint64_t tailStart = fileSize - tailSize;
-  auto tail = readAt(stream, tailStart, static_cast<std::size_t>(tailSize));
-  if (!tail) {
-    return fail(messages::ZipNotZip);
-  }
-  std::size_t end = tail->size() - EndSize + 1;
-  bool found = false;
-  while (end-- > 0) {
-    if (read32(*tail, end) == EndSignature &&
-        end + EndSize + read16(*tail, end + 20) <= tail->size()) {
-      found = true;
-      break;
-    }
-  }
-  if (!found) {
-    return fail(messages::ZipNotZip);
-  }
-  const std::span<const std::byte> record = std::span{*tail}.subspan(end, EndSize);
-  const std::uint16_t disk = read16(record, 4);
-  const std::uint16_t directoryDisk = read16(record, 6);
-  const std::uint16_t onDisk = read16(record, 8);
-  const std::uint16_t count = read16(record, 10);
-  const std::uint32_t directorySize = read32(record, 12);
-  const std::uint32_t directoryOffset = read32(record, 16);
-  if (disk != 0 || directoryDisk != 0 || onDisk != count) {
-    return fail(messages::ZipSpanned);
-  }
-  if (count > limits.maxEntries) {
-    return fail(core::formatMessage(messages::ZipTooManyEntries, limits.maxEntries));
-  }
-  if (static_cast<std::uint64_t>(directoryOffset) + directorySize > tailStart + end) {
-    return fail(messages::ZipBrokenDirectory);
-  }
-  auto directory = readAt(stream, directoryOffset, directorySize);
+  const auto directory = readDirectoryPlace(stream, *fileSize, limits);
   if (!directory) {
+    return fail(directory.error());
+  }
+  auto bytes = readAt(stream, directory->offset, directory->size);
+  if (!bytes) {
     return fail(messages::ZipBrokenDirectory);
   }
-
+  auto entries = readEntries(*bytes, *directory, limits);
+  if (!entries) {
+    return fail(entries.error());
+  }
   ZipArchive zip;
   zip.path_ = archive;
-  zip.directoryOffset_ = directoryOffset;
-  std::set<std::string, std::less<>> names;
-  std::uint64_t expanded = 0;
-  std::size_t at = 0;
-  const std::span<const std::byte> bytes{*directory};
-  for (std::uint16_t index = 0; index < count; ++index) {
-    if (at + CentralSize > bytes.size() || read32(bytes, at) != CentralSignature) {
-      return fail(messages::ZipBrokenDirectory);
-    }
-    const std::uint16_t madeBy = read16(bytes, at + 4);
-    const std::uint16_t flags = read16(bytes, at + 8);
-    ZipEntry entry;
-    entry.method = read16(bytes, at + 10);
-    entry.crc32 = read32(bytes, at + 16);
-    entry.storedSize = read32(bytes, at + 20);
-    entry.size = read32(bytes, at + 24);
-    const std::size_t nameSize = read16(bytes, at + 28);
-    const std::size_t extraSize = read16(bytes, at + 30);
-    const std::size_t commentSize = read16(bytes, at + 32);
-    const std::uint32_t attributes = read32(bytes, at + 38);
-    entry.headerOffset = read32(bytes, at + 42);
-    if (at + CentralSize + nameSize + extraSize + commentSize > bytes.size()) {
-      return fail(messages::ZipBrokenDirectory);
-    }
-    const std::span<const std::byte> nameBytes = bytes.subspan(at + CentralSize, nameSize);
-    entry.name.resize(nameSize);
-    std::memcpy(entry.name.data(), nameBytes.data(), nameSize);
-    at += CentralSize + nameSize + extraSize + commentSize;
-
-    const std::size_t depth = safeDepth(entry.name);
-    if (depth == 0) {
-      return fail(core::formatMessage(messages::ZipUnsafePath, entry.name));
-    }
-    if (depth > limits.maxDepth) {
-      return fail(core::formatMessage(messages::ZipTooDeep, entry.name, limits.maxDepth));
-    }
-    if ((flags & (FlagEncrypted | FlagStrongEncryption)) != 0 || entry.method == MethodAes) {
-      return fail(core::formatMessage(messages::ZipEncrypted, entry.name));
-    }
-    const auto host = static_cast<std::uint8_t>(madeBy >> 8U);
-    const std::uint32_t mode = (host == HostUnix || host == HostMac) ? (attributes >> 16U) : 0;
-    const std::uint32_t type = mode & ModeType;
-    if ((type != 0 && type != ModeFile && type != ModeFolder) ||
-        (attributes & AttributeReparsePoint) != 0) {
-      return fail(core::formatMessage(messages::ZipSpecialEntry, entry.name));
-    }
-    std::string key = entry.name;
-    const bool folder =
-        entry.name.ends_with('/') || type == ModeFolder || (attributes & AttributeFolder) != 0;
-    if (folder && !key.ends_with('/')) {
-      key += '/';
-    }
-    if (!names.insert(std::move(key)).second) {
-      return fail(core::formatMessage(messages::ZipTwice, entry.name));
-    }
-    if (folder) {
-      if (entry.size != 0) {
-        return fail(messages::ZipBrokenDirectory);
-      }
-      continue;
-    }
-    if (entry.method != MethodStored && entry.method != MethodDeflate) {
-      return fail(core::formatMessage(messages::ZipMethod, entry.name, entry.method));
-    }
-    expanded += entry.size;
-    if (expanded > limits.maxExpandedBytes) {
-      return fail(core::formatMessage(messages::ZipExpandsTooMuch, limits.maxExpandedBytes));
-    }
-    if (entry.size > limits.ratioFloor &&
-        entry.size > static_cast<std::uint64_t>(entry.storedSize) * limits.maxRatio) {
-      return fail(core::formatMessage(messages::ZipBomb, entry.name,
-                                      entry.size / std::max<std::uint32_t>(entry.storedSize, 1)));
-    }
-    if ((entry.method == MethodStored && entry.storedSize != entry.size) ||
-        static_cast<std::uint64_t>(entry.headerOffset) + LocalSize + entry.storedSize >
-            directoryOffset) {
-      return fail(
-          core::formatMessage(messages::ZipBrokenEntry, entry.name, messages::ZipBadHeader));
-    }
-    zip.entries_.push_back(std::move(entry));
-  }
+  zip.directoryOffset_ = directory->offset;
+  zip.entries_ = std::move(*entries);
   return zip;
 }
 

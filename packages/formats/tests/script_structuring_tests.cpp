@@ -14,6 +14,7 @@
 #include <variant>
 #include <vector>
 
+#include "StructuringFixture.hpp"
 #include "script/ScriptControlFlow.hpp"
 #include "script/StructureStatistics.hpp"
 #include "structure_parity.hpp"
@@ -21,176 +22,29 @@
 using dwe::core::YamlNode;
 using dwe::formats::script::buildScriptFlow;
 using dwe::formats::script::ChoiceStatement;
-using dwe::formats::script::FallbackReason;
 using dwe::formats::script::FlowRole;
 using dwe::formats::script::IfStatement;
-using dwe::formats::script::labelName;
 using dwe::formats::script::LoopStatement;
 using dwe::formats::script::measureStructure;
 using dwe::formats::script::readScriptListing;
 using dwe::formats::script::RoutineKind;
 using dwe::formats::script::ScriptListing;
 using dwe::formats::script::ScriptReference;
-using dwe::formats::script::Statement;
 using dwe::formats::script::StatementList;
 using dwe::formats::script::StructuredScript;
 using dwe::formats::script::structureScript;
-using dwe::formats::script::StructuringOptions;
 using dwe::formats::script::TailCallStatement;
 using dwe::formats::script::TerminatorKind;
 
 namespace {
 
-template <typename T>
-std::string errorOf(const dwe::core::Result<T>& result) {
-  return result ? std::string{} : result.error().message;
-}
-
-YamlNode text(std::string value) {
-  return YamlNode::scalar(std::move(value));
-}
-
-YamlNode hexNumber(std::uint32_t value) {
-  return text(std::format("0x{:04x}", value));
-}
-
-// Builds a listing the way scriptToYaml writes it, with only the operands that steer the flow.
-class ListingBuilder {
-public:
-  ListingBuilder& section(std::uint16_t id, std::uint32_t at) {
-    YamlNode node = YamlNode::mapping();
-    node.set("id", hexNumber(id));
-    node.set("at", text(labelName(at)));
-    sections_.append(std::move(node));
-    return *this;
-  }
-
-  ListingBuilder& op(std::uint32_t at, std::string name) {
-    instructions_.append(instruction(at, std::move(name)));
-    return *this;
-  }
-
-  ListingBuilder& jump(std::uint32_t at, std::string name, std::uint32_t target) {
-    YamlNode node = instruction(at, std::move(name));
-    node.set("target", text(labelName(target)));
-    instructions_.append(std::move(node));
-    return *this;
-  }
-
-  // An IF that tests a variable, then jumps on each jump entry: {jumps when true, target}.
-  ListingBuilder& branch(std::uint32_t at,
-                         const std::vector<std::pair<bool, std::uint32_t>>& gotos) {
-    YamlNode conditions = YamlNode::sequence();
-    YamlNode test = YamlNode::mapping();
-    test.set("test", text("pstat"));
-    test.set("compare", text("eq"));
-    test.set("pstat", text("5"));
-    test.set("value", text("1"));
-    conditions.append(std::move(test));
-    for (const auto& [whenTrue, target] : gotos) {
-      YamlNode entry = YamlNode::mapping();
-      entry.set("test", text(whenTrue ? "goto_if_true" : "goto_if_false"));
-      entry.set("target", text(labelName(target)));
-      conditions.append(std::move(entry));
-    }
-    YamlNode node = instruction(at, "if");
-    node.set("conditions", std::move(conditions));
-    instructions_.append(std::move(node));
-    return *this;
-  }
-
-  ListingBuilder& choice(std::uint32_t at, std::string name,
-                         const std::vector<std::uint32_t>& targets) {
-    YamlNode labels = YamlNode::sequence();
-    for (const std::uint32_t target : targets) {
-      labels.append(text(labelName(target)));
-    }
-    const bool selection = name == "set_selection";
-    YamlNode node = instruction(at, std::move(name));
-    node.set(selection ? "options" : "cases", std::move(labels));
-    if (selection) {
-      node.set("text", text("A selection"));
-    }
-    instructions_.append(std::move(node));
-    return *this;
-  }
-
-  ListingBuilder& fileJump(std::uint32_t at, std::string name, std::uint16_t script,
-                           std::uint16_t section) {
-    YamlNode node = instruction(at, std::move(name));
-    node.set("script", text(std::to_string(script)));
-    node.set("section", text(std::to_string(section)));
-    instructions_.append(std::move(node));
-    return *this;
-  }
-
-  [[nodiscard]] YamlNode yaml() const {
-    YamlNode listing = YamlNode::mapping();
-    listing.set("sections", sections_);
-    listing.set("instructions", instructions_);
-    return listing;
-  }
-
-  [[nodiscard]] ScriptListing listing() const {
-    auto read = readScriptListing(yaml());
-    REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-    return std::move(*read);
-  }
-
-private:
-  // An instruction with every operand its op has set to 0, but the labels, which the caller sets.
-  static YamlNode instruction(std::uint32_t at, std::string name) {
-    YamlNode node = YamlNode::mapping();
-    node.set("at", hexNumber(at));
-    const auto opcode = dwe::formats::script::opcodeNamed(name);
-    node.set("op", text(std::move(name)));
-    for (const auto& field : opcode ? dwe::formats::script::opcodeOperands(*opcode)
-                                    : std::vector<dwe::formats::script::OperandField>{}) {
-      if (field.kind != dwe::formats::script::ArgumentKind::Label) {
-        node.set(std::string{field.name}, text("0"));
-      }
-    }
-    return node;
-  }
-
-  YamlNode sections_ = YamlNode::sequence();
-  YamlNode instructions_ = YamlNode::sequence();
-};
-
-StructuredScript structure(const ScriptListing& listing, const StructuringOptions& options = {}) {
-  auto script = structureScript(listing, options);
-  REQUIRE_MESSAGE(script.has_value(), errorOf(script));
-  return std::move(*script);
-}
-
-// Every routine runs the instructions its graph runs, and leaves a statement only by a structured
-// transfer (no jump).
-void checkParity(const ScriptListing& listing, const StructuredScript& script) {
-  const auto flow = buildScriptFlow(listing);
-  REQUIRE(flow.has_value());
-  CHECK(structure_parity::TransferCheck::goesNowhereElse(script));
-  for (const auto& routine : script.routines) {
-    CAPTURE(routine.instruction);
-    CAPTURE(structure_parity::Outline::of(routine.body));
-    CHECK(structure_parity::runsLikeTheGraph(listing, flow->graph, script, routine,
-                                             structure_parity::ParitySeeds));
-  }
-}
-
-// The block an instruction starts, which the test requires to exist.
-dwe::formats::script::BlockId blockAt(const dwe::formats::script::ControlFlowGraph& graph,
-                                      std::size_t instruction) {
-  const auto block = graph.blockAt(instruction);
-  REQUIRE(block.has_value());
-  return block.value_or(0);
-}
-
-template <typename T>
-const T& statementAt(const StatementList& list, std::size_t index) {
-  REQUIRE(index < list.size());
-  REQUIRE(std::holds_alternative<T>(list[index].node));
-  return std::get<T>(list[index].node);
-}
+using structuring_fixture::blockAt;
+using structuring_fixture::checkParity;
+using structuring_fixture::errorOf;
+using structuring_fixture::ListingBuilder;
+using structuring_fixture::sharedTailListing;
+using structuring_fixture::statementAt;
+using structuring_fixture::structure;
 
 } // namespace
 
@@ -352,17 +206,7 @@ TEST_CASE("a loop with two exits breaks to where they meet") {
 }
 
 TEST_CASE("code that two paths reach outside the join becomes one shared tail") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .branch(0x00, {{true, 0x10}})
-                                    .op(0x08, "play_sound")
-                                    .branch(0x0a, {{true, 0x18}})
-                                    .op(0x10, "set_trigger")
-                                    .op(0x12, "set_trigger")
-                                    .op(0x14, "set_trigger")
-                                    .op(0x16, "end_section")
-                                    .op(0x18, "end_script")
-                                    .listing();
+  const ScriptListing listing = sharedTailListing();
   const StructuredScript script = structure(listing);
   const auto statistics = measureStructure(script);
   CHECK(statistics.sharedTails == 1);
@@ -467,207 +311,4 @@ TEST_CASE("switch and selection arms follow their cases, the selection's last ar
   CHECK(statementAt<ChoiceStatement>(body, 0).arms.size() == 3);
   CHECK(statementAt<ChoiceStatement>(body, 1).arms.size() == 2);
   checkParity(listing, script);
-}
-
-TEST_CASE("a loop with two ways in becomes a state machine that runs the same") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .branch(0x00, {{true, 0x0a}})
-                                    .op(0x08, "play_sound")
-                                    .op(0x0a, "set_trigger")
-                                    .branch(0x0c, {{true, 0x08}})
-                                    .op(0x14, "end_section")
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CHECK(script.routines[0].fallback == FallbackReason::Irreducible);
-  CHECK(std::holds_alternative<dwe::formats::script::StateMachineStatement>(
-      script.routines[0].body.at(0).node));
-  checkParity(listing, script);
-}
-
-TEST_CASE("two loops in a row structure without a state machine") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .op(0x00, "play_sound")
-                                    .branch(0x02, {{true, 0x00}})
-                                    .op(0x0a, "delay")
-                                    .branch(0x0e, {{true, 0x0a}})
-                                    .op(0x16, "end_section")
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CAPTURE(structure_parity::Outline::of(script.routines[0].body));
-  CHECK_FALSE(script.routines[0].fallback.has_value());
-  const StatementList& body = script.routines[0].body;
-  statementAt<LoopStatement>(body, 0);
-  statementAt<LoopStatement>(body, 1);
-  checkParity(listing, script);
-}
-
-TEST_CASE("a loop with two latches is one loop") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .op(0x00, "play_sound")
-                                    .branch(0x02, {{true, 0x00}})
-                                    .op(0x0a, "delay")
-                                    .branch(0x0e, {{true, 0x00}})
-                                    .op(0x16, "end_section")
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CAPTURE(structure_parity::Outline::of(script.routines[0].body));
-  CHECK_FALSE(script.routines[0].fallback.has_value());
-  CHECK(measureStructure(script).loops == 1);
-  checkParity(listing, script);
-}
-
-TEST_CASE("an exit from the middle of a loop breaks to the code after it") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .op(0x00, "play_sound")
-                                    .branch(0x02, {{true, 0x14}})
-                                    .op(0x0a, "delay")
-                                    .jump(0x0e, "jump_to", 0x00)
-                                    .op(0x14, "set_trigger")
-                                    .op(0x18, "end_section")
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CAPTURE(structure_parity::Outline::of(script.routines[0].body));
-  CHECK_FALSE(script.routines[0].fallback.has_value());
-  const auto statistics = measureStructure(script);
-  CHECK(statistics.loops == 1);
-  CHECK(statistics.breaks == 1);
-  statementAt<LoopStatement>(script.routines[0].body, 0);
-  CHECK(statementAt<dwe::formats::script::RunStatement>(script.routines[0].body, 1).first == 4);
-  checkParity(listing, script);
-}
-
-TEST_CASE("a switch inside a switch arm nests, and both meet after the outer one") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .choice(0x00, "switch", {0x08, 0x18})
-                                    .choice(0x08, "switch", {0x10, 0x14})
-                                    .op(0x10, "play_sound")
-                                    .jump(0x12, "jump_to", 0x18)
-                                    .op(0x14, "delay")
-                                    .op(0x18, "set_trigger")
-                                    .op(0x1c, "end_section")
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CAPTURE(structure_parity::Outline::of(script.routines[0].body));
-  CHECK_FALSE(script.routines[0].fallback.has_value());
-  const auto& outer = statementAt<ChoiceStatement>(script.routines[0].body, 0);
-  REQUIRE(outer.arms.size() == 2);
-  CHECK(statementAt<ChoiceStatement>(outer.arms[0], 0).arms.size() == 2);
-  CHECK(outer.arms[1].empty());
-  CHECK(statementAt<dwe::formats::script::RunStatement>(script.routines[0].body, 1).first == 5);
-  checkParity(listing, script);
-}
-
-TEST_CASE("an inner loop that leaves to the head of the outer one breaks to it") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .op(0x00, "play_sound")
-                                    .op(0x02, "delay")
-                                    .branch(0x04, {{true, 0x00}})
-                                    .branch(0x0c, {{true, 0x02}})
-                                    .branch(0x14, {{true, 0x00}})
-                                    .op(0x1c, "end_section")
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CAPTURE(structure_parity::Outline::of(script.routines[0].body));
-  CHECK_FALSE(script.routines[0].fallback.has_value());
-  const auto& outer = statementAt<LoopStatement>(script.routines[0].body, 0);
-  CHECK(std::holds_alternative<LoopStatement>(outer.body.at(1).node));
-  checkParity(listing, script);
-}
-
-// The inner loop leaves to two places of the outer one that only meet again at the outer head: one
-// of them is its follow, and the other would have to start the outer loop over from inside the
-// inner one.
-TEST_CASE("an inner loop that leaves to two places of the outer one becomes a state machine") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .op(0x00, "play_sound")
-                                    .op(0x02, "delay")
-                                    .branch(0x04, {{true, 0x20}})
-                                    .branch(0x0c, {{true, 0x28}})
-                                    .jump(0x14, "jump_to", 0x02)
-                                    .op(0x1c, "end_section")
-                                    .op(0x20, "play_sound")
-                                    .jump(0x22, "jump_to", 0x00)
-                                    .op(0x28, "set_trigger")
-                                    .jump(0x2a, "jump_to", 0x00)
-                                    .listing();
-  const StructuredScript script = structure(listing);
-  CAPTURE(structure_parity::Outline::of(script.routines[0].body));
-  CHECK(script.routines[0].fallback == FallbackReason::NestedExit);
-  checkParity(listing, script);
-}
-
-TEST_CASE("too many copies of shared code make a state machine") {
-  const ScriptListing listing = ListingBuilder{}
-                                    .section(0xFE, 0x00)
-                                    .branch(0x00, {{true, 0x10}})
-                                    .op(0x08, "play_sound")
-                                    .branch(0x0a, {{true, 0x18}})
-                                    .op(0x10, "set_trigger")
-                                    .op(0x12, "set_trigger")
-                                    .op(0x14, "set_trigger")
-                                    .op(0x16, "end_section")
-                                    .op(0x18, "end_script")
-                                    .listing();
-  const StructuredScript script =
-      structure(listing, {.sharedTailMinimum = 7, .duplicationLimit = 1});
-  CHECK(script.routines[0].fallback == FallbackReason::Duplication);
-  checkParity(listing, script);
-}
-
-// Random listings: plain ops, jumps, IFs with one or two gotos, switches, selections and ends,
-// jumping anywhere. Whatever the shape, every routine structures and runs like its graph.
-TEST_CASE("every routine of a random listing structures and runs like its graph") {
-  std::uint32_t state = 12345;
-  const auto next = [&](std::uint32_t bound) {
-    state = (state * 1664525U) + 1013904223U;
-    return (state >> 8U) % bound;
-  };
-  for (int round = 0; round < 400; ++round) {
-    CAPTURE(round);
-    const std::uint32_t count = 4 + next(14);
-    const auto offsetOf = [](std::uint32_t index) { return index * 8; };
-    ListingBuilder builder;
-    builder.section(0xFE, 0);
-    if (count > 6) {
-      builder.section(0x51, offsetOf(next(count)));
-    }
-    for (std::uint32_t index = 0; index + 1 < count; ++index) {
-      switch (next(7)) {
-      case 0:
-        builder.jump(offsetOf(index), "jump_to", offsetOf(next(count)));
-        break;
-      case 1:
-        builder.branch(offsetOf(index), {{next(2) == 0, offsetOf(next(count))}});
-        break;
-      case 2:
-        builder.branch(offsetOf(index), {{next(2) == 0, offsetOf(next(count))},
-                                         {next(2) == 0, offsetOf(next(count))}});
-        break;
-      case 3:
-        builder.op(offsetOf(index), next(3) == 0 ? "end_section" : "delay");
-        break;
-      case 4:
-        builder.choice(offsetOf(index), next(2) == 0 ? "switch" : "set_selection",
-                       {offsetOf(next(count)), offsetOf(next(count))});
-        break;
-      default:
-        builder.op(offsetOf(index), "play_sound");
-        break;
-      }
-    }
-    builder.op(offsetOf(count - 1), "end_script");
-    const ScriptListing listing = builder.listing();
-    const StructuredScript script = structure(listing);
-    for (const auto& routine : script.routines) {
-      CHECK_FALSE(routine.body.empty());
-    }
-    checkParity(listing, script);
-  }
 }

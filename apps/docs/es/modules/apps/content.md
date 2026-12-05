@@ -5,7 +5,7 @@ Cómo montan los paquetes las aplicaciones (`dwe::content::GameContent`): la car
 sola VFS ([vfs](../../architecture/vfs.md)). Lo usan el juego y `dwe-sim`, así que una simulación ve los mismos
 paquetes que una partida.
 
-`disc_install.hpp` es el contenido del propio jugador: en el primer arranque `DiscInstall` lee su imagen del disco con
+`DiscInstall.hpp` es el contenido del propio jugador: en el primer arranque `DiscInstall` lee su imagen del disco con
 `dwx identify` y `dwx extract --progress` en `content.partial/` de la carpeta de datos del usuario y mueve los
 paquetes a `content/` al terminar, con un `install.yaml` (`InstallRecord`: versión del extractor e imagen) para leerla
 otra vez sin preguntar cuando cambia el extractor (`installIsOutdated`). Sin `--content`, `defaultContentFolder` usa

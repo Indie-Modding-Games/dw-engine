@@ -1,7 +1,10 @@
 #include <VideoXaAdpcm.hpp>
 
 #include <algorithm>
+#include <array>
 #include <format>
+#include <span>
+#include <vector>
 
 namespace dwe::formats::video {
 
@@ -27,6 +30,55 @@ unsigned shiftOf(std::uint8_t parameter) {
 
 std::uint8_t byteAt(std::span<const std::byte> bytes, std::size_t offset) {
   return std::to_integer<std::uint8_t>(bytes[offset]);
+}
+
+using UnitSamples = std::array<std::int16_t, XaSamplesPerUnit>;
+using History = std::array<std::int32_t, 2>;
+
+// The sample of a sound unit before the shift and the filter.
+std::int32_t expandedSample(std::span<const std::byte> group, std::size_t unit, std::size_t sample,
+                            bool fourBit) {
+  if (fourBit) {
+    const std::uint8_t packed = byteAt(group, GroupHeaderSize + (sample * 4) + (unit / 2));
+    const unsigned nibble = unit % 2 == 0 ? packed & 0x0FU : packed >> 4U;
+    return (static_cast<std::int32_t>(nibble ^ 0x08U) - 8) * 4096;
+  }
+  return static_cast<std::int8_t>(byteAt(group, GroupHeaderSize + (sample * 4) + unit)) * 256;
+}
+
+// Decodes one sound unit of a group; returns whether its parameter differs from its copy.
+bool decodeUnit(std::span<const std::byte> group, std::size_t unit, bool fourBit, History& history,
+                UnitSamples& samples) {
+  // Parameters at bytes 4..11; bytes 0..3 copy 4..7 and bytes 12..15 copy 8..11.
+  const std::uint8_t parameter = byteAt(group, 4 + unit);
+  const bool mismatch = parameter != byteAt(group, unit < 4 ? unit : unit + 8);
+  const unsigned shift = shiftOf(parameter);
+  const auto& filter = Filters[(parameter >> 4U) & 0x03U];
+  for (std::size_t sample = 0; sample < XaSamplesPerUnit; ++sample) {
+    const std::int32_t expanded = expandedSample(group, unit, sample, fourBit);
+    const std::int32_t predicted = ((history[0] * filter[0]) + (history[1] * filter[1]) + 32) >> 6;
+    const std::int32_t value = std::clamp((expanded >> shift) + predicted, -32768, 32767);
+    history[1] = history[0];
+    history[0] = value;
+    samples[sample] = static_cast<std::int16_t>(value);
+  }
+  return mismatch;
+}
+
+// Appends a group's units: interleaved by pairs in stereo, one after the other in mono.
+void appendUnits(std::span<const UnitSamples> units, bool stereo, std::vector<std::int16_t>& out) {
+  if (!stereo) {
+    for (const UnitSamples& unit : units) {
+      out.insert(out.end(), unit.begin(), unit.end());
+    }
+    return;
+  }
+  for (std::size_t pair = 0; pair < units.size() / 2; ++pair) {
+    for (std::size_t sample = 0; sample < XaSamplesPerUnit; ++sample) {
+      out.push_back(units[pair * 2][sample]);
+      out.push_back(units[(pair * 2) + 1][sample]);
+    }
+  }
 }
 
 } // namespace
@@ -65,48 +117,16 @@ core::Result<std::size_t> XaDecoder::decodeSector(std::span<const std::byte> dat
   const bool stereo = coding.channels == 2;
   const std::size_t units = fourBit ? 8 : 4;
   std::size_t mismatches = 0;
-  std::array<std::array<std::int16_t, XaSamplesPerUnit>, MaxUnits> samples{};
+  std::array<UnitSamples, MaxUnits> samples{};
   for (std::size_t group = 0; group < XaSoundGroups; ++group) {
     const auto bytes = data.subspan(group * XaSoundGroupSize, XaSoundGroupSize);
     for (std::size_t unit = 0; unit < units; ++unit) {
-      // Parameters at bytes 4..11; bytes 0..3 copy 4..7 and bytes 12..15 copy 8..11.
-      const std::uint8_t parameter = byteAt(bytes, 4 + unit);
-      if (parameter != byteAt(bytes, unit < 4 ? unit : unit + 8)) {
+      auto& history = history_[stereo ? unit % 2 : 0];
+      if (decodeUnit(bytes, unit, fourBit, history, samples[unit])) {
         ++mismatches;
       }
-      const unsigned shift = shiftOf(parameter);
-      const auto& filter = Filters[(parameter >> 4U) & 0x03U];
-      auto& history = history_[stereo ? unit % 2 : 0];
-      for (std::size_t sample = 0; sample < XaSamplesPerUnit; ++sample) {
-        std::int32_t expanded = 0;
-        if (fourBit) {
-          const std::uint8_t packed = byteAt(bytes, GroupHeaderSize + (sample * 4) + (unit / 2));
-          const unsigned nibble = unit % 2 == 0 ? packed & 0x0FU : packed >> 4U;
-          expanded = (static_cast<std::int32_t>(nibble ^ 0x08U) - 8) * 4096;
-        } else {
-          expanded =
-              static_cast<std::int8_t>(byteAt(bytes, GroupHeaderSize + (sample * 4) + unit)) * 256;
-        }
-        const std::int32_t predicted =
-            ((history[0] * filter[0]) + (history[1] * filter[1]) + 32) >> 6;
-        const std::int32_t value = std::clamp((expanded >> shift) + predicted, -32768, 32767);
-        history[1] = history[0];
-        history[0] = value;
-        samples[unit][sample] = static_cast<std::int16_t>(value);
-      }
     }
-    if (stereo) {
-      for (std::size_t pair = 0; pair < units / 2; ++pair) {
-        for (std::size_t sample = 0; sample < XaSamplesPerUnit; ++sample) {
-          out.push_back(samples[pair * 2][sample]);
-          out.push_back(samples[(pair * 2) + 1][sample]);
-        }
-      }
-    } else {
-      for (std::size_t unit = 0; unit < units; ++unit) {
-        out.insert(out.end(), samples[unit].begin(), samples[unit].end());
-      }
-    }
+    appendUnits(std::span(samples).first(units), stereo, out);
   }
   return mismatches;
 }

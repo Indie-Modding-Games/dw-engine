@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 
 namespace dwe::formats::video {
@@ -113,65 +114,99 @@ void deblockPlane(const Plane& plane, int qp) {
   }
 }
 
-void deringPlane(const Plane& plane, int qp) {
-  const std::vector<std::int16_t> source = *plane.samples;
-  auto& out = *plane.samples;
-  const auto width = static_cast<int>(plane.width);
-  const auto height = static_cast<int>(plane.height);
-  const auto at = [&](int x, int y) {
-    return int{source[(static_cast<std::size_t>(std::clamp(y, 0, height - 1)) * plane.width) +
-                      static_cast<std::size_t>(std::clamp(x, 0, width - 1))]};
-  };
-  const int limit = qp / 2;
+// A copy of a plane's samples, read with coordinates clamped to the plane.
+struct ClampedPlane {
+  std::vector<std::int16_t> samples;
+  std::size_t stride = 0;
+  int width = 0;
+  int height = 0;
+
+  [[nodiscard]] int at(int x, int y) const {
+    return int{samples[(static_cast<std::size_t>(std::clamp(y, 0, height - 1)) * stride) +
+                       static_cast<std::size_t>(std::clamp(x, 0, width - 1))]};
+  }
+};
+
+constexpr int Side = static_cast<int>(BlockSide);
+// Which side of the mid level each sample of a block and its one-sample border is on.
+using SideMap = std::array<std::array<bool, BlockSide + 2>, BlockSide + 2>;
+
+// The lowest and highest levels of the block at (left, top).
+std::pair<int, int> blockRange(const ClampedPlane& view, int left, int top) {
+  int low = PreciseMax;
+  int high = 0;
+  for (int y = top; y < top + Side; ++y) {
+    for (int x = left; x < left + Side; ++x) {
+      low = std::min(low, view.at(x, y));
+      high = std::max(high, view.at(x, y));
+    }
+  }
+  return {low, high};
+}
+
+SideMap sidesOf(const ClampedPlane& view, int left, int top, int threshold) {
+  SideMap above{};
+  for (int y = -1; y <= Side; ++y) {
+    for (int x = -1; x <= Side; ++x) {
+      above[static_cast<std::size_t>(y + 1)][static_cast<std::size_t>(x + 1)] =
+          view.at(left + x, top + y) >= threshold;
+    }
+  }
+  return above;
+}
+
+// Whether the sample at (x, y) of the block and its eight neighbours are on the same side.
+bool uniformAround(const SideMap& above, int x, int y) {
+  const bool side = above[static_cast<std::size_t>(y + 1)][static_cast<std::size_t>(x + 1)];
+  for (int dy = 0; dy < 3; ++dy) {
+    for (int dx = 0; dx < 3; ++dx) {
+      if (above[static_cast<std::size_t>(y + dy)][static_cast<std::size_t>(x + dx)] != side) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// The 3x3 weighted mean of a sample, kept within limit of it.
+int smoothed(const ClampedPlane& view, int px, int py, int limit) {
+  const int sum = view.at(px - 1, py - 1) + (2 * view.at(px, py - 1)) + view.at(px + 1, py - 1) +
+                  (2 * view.at(px - 1, py)) + (4 * view.at(px, py)) + (2 * view.at(px + 1, py)) +
+                  view.at(px - 1, py + 1) + (2 * view.at(px, py + 1)) + view.at(px + 1, py + 1);
+  const int centre = view.at(px, py);
+  return std::clamp((sum + 8) >> 4, centre - limit, centre + limit);
+}
+
+void deringBlock(const ClampedPlane& view, std::vector<std::int16_t>& out, int left, int top,
+                 int limit) {
   // A block whose levels span less than this has no edge to ring around.
   constexpr int MinRange = 16 * PreciseOne;
-  constexpr int Side = static_cast<int>(BlockSide);
-  for (int top = 0; top < height; top += Side) {
-    for (int left = 0; left < width; left += Side) {
-      int low = PreciseMax;
-      int high = 0;
-      for (int y = top; y < top + Side; ++y) {
-        for (int x = left; x < left + Side; ++x) {
-          low = std::min(low, at(x, y));
-          high = std::max(high, at(x, y));
-        }
-      }
-      if (high - low < MinRange) {
+  const auto [low, high] = blockRange(view, left, top);
+  if (high - low < MinRange) {
+    return;
+  }
+  const SideMap above = sidesOf(view, left, top, (high + low + 1) / 2);
+  for (int y = 0; y < Side; ++y) {
+    for (int x = 0; x < Side; ++x) {
+      if (!uniformAround(above, x, y)) {
         continue;
       }
-      const int threshold = (high + low + 1) / 2;
-      // Which side of the mid level each sample of the block and its one-sample border is on.
-      std::array<std::array<bool, BlockSide + 2>, BlockSide + 2> above{};
-      for (int y = -1; y <= Side; ++y) {
-        for (int x = -1; x <= Side; ++x) {
-          above[static_cast<std::size_t>(y + 1)][static_cast<std::size_t>(x + 1)] =
-              at(left + x, top + y) >= threshold;
-        }
-      }
-      for (int y = 0; y < Side; ++y) {
-        for (int x = 0; x < Side; ++x) {
-          const bool side = above[static_cast<std::size_t>(y + 1)][static_cast<std::size_t>(x + 1)];
-          bool uniform = true;
-          for (int dy = 0; dy < 3 && uniform; ++dy) {
-            for (int dx = 0; dx < 3 && uniform; ++dx) {
-              uniform =
-                  above[static_cast<std::size_t>(y + dy)][static_cast<std::size_t>(x + dx)] == side;
-            }
-          }
-          if (!uniform) {
-            continue;
-          }
-          const int px = left + x;
-          const int py = top + y;
-          const int sum = at(px - 1, py - 1) + (2 * at(px, py - 1)) + at(px + 1, py - 1) +
-                          (2 * at(px - 1, py)) + (4 * at(px, py)) + (2 * at(px + 1, py)) +
-                          at(px - 1, py + 1) + (2 * at(px, py + 1)) + at(px + 1, py + 1);
-          const int centre = at(px, py);
-          const int smoothed = std::clamp((sum + 8) >> 4, centre - limit, centre + limit);
-          out[(static_cast<std::size_t>(py) * plane.width) + static_cast<std::size_t>(px)] =
-              static_cast<std::int16_t>(smoothed);
-        }
-      }
+      const int px = left + x;
+      const int py = top + y;
+      out[(static_cast<std::size_t>(py) * view.stride) + static_cast<std::size_t>(px)] =
+          static_cast<std::int16_t>(smoothed(view, px, py, limit));
+    }
+  }
+}
+
+void deringPlane(const Plane& plane, int qp) {
+  const ClampedPlane view{.samples = *plane.samples,
+                          .stride = plane.width,
+                          .width = static_cast<int>(plane.width),
+                          .height = static_cast<int>(plane.height)};
+  for (int top = 0; top < view.height; top += Side) {
+    for (int left = 0; left < view.width; left += Side) {
+      deringBlock(view, *plane.samples, left, top, qp / 2);
     }
   }
 }

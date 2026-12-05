@@ -255,8 +255,9 @@ dwx script-warps <carpeta de contenido> [--with <carpeta>]... [--rules <id>] [-o
 Con el paquete base del disco americano y el paquete del equipo, el Lua da `field/script_warps` **byte a byte**: los
 1870 registros de los 222 módulos (`MAPHEAD` y los 221 scripts). Sin los mapas de líneas sale lo mismo sin las
 líneas `offset`. Un test con `DWE_CONTENT` (`apps/dwx/tests/script_warps_command_tests.cpp`) lo comprueba; los demás
-usan Lua sintético (`packages/formats/tests/lua_reader_tests.cpp`: ida y vuelta con y sin mapa de líneas, un mapa de
-líneas viejo, módulos escritos a mano, los parches de historia y los errores).
+usan Lua sintético (`packages/formats/tests/lua_reader_tests.cpp`: ida y vuelta con y sin mapa de líneas y un mapa
+de líneas viejo; `LuaModuleReaderTests.cpp`: módulos escritos a mano y sus errores; `LuaPatchReaderTests.cpp`: los
+parches de historia y los suyos).
 
 ## En el motor (parte a)
 

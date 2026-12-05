@@ -255,8 +255,9 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
 With the American disc's base pack and the team's pack, the Lua gives `field/script_warps` **byte for byte**: the
 1870 records of the 222 modules (`MAPHEAD` and the 221 scripts). Without the line maps the same comes out without the
 `offset` lines. A test with `DWE_CONTENT` (`apps/dwx/tests/script_warps_command_tests.cpp`) checks it; the others
-use synthetic Lua (`packages/formats/tests/lua_reader_tests.cpp`: round trip with and without a line map, an old line
-map, hand-written modules, the story patches and the errors).
+use synthetic Lua (`packages/formats/tests/lua_reader_tests.cpp`: round trip with and without a line map and an old
+line map; `LuaModuleReaderTests.cpp`: hand-written modules and their errors; `LuaPatchReaderTests.cpp`: the story
+patches and theirs).
 
 ## In the engine (part a)
 

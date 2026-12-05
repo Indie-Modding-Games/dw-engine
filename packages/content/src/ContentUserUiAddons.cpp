@@ -6,6 +6,7 @@
 #include <CoreYaml.hpp>
 
 #include <algorithm>
+#include <expected>
 #include <format>
 #include <map>
 #include <optional>
@@ -92,6 +93,88 @@ std::optional<std::string> declaredId(std::span<const std::byte> manifest) {
   return id->text();
 }
 
+// The addons folder's archives, sorted, and its folders (each one an addon's id).
+struct AddonFolderListing {
+  std::vector<std::string> archives;
+  std::set<std::string, std::less<>> folders;
+};
+
+// The folder an archive's addon sits in and the id its manifest declares.
+struct ArchiveAddon {
+  std::string prefix;
+  std::string id;
+};
+
+AddonFolderListing listAddonsFolder(const std::filesystem::path& folder) {
+  AddonFolderListing listing;
+  std::error_code error;
+  for (std::filesystem::directory_iterator entries{folder, error}, end; !error && entries != end;
+       entries.increment(error)) {
+    const std::string name = entries->path().filename().generic_string();
+    std::error_code kind;
+    if (name.starts_with('.')) {
+      continue;
+    }
+    if (entries->is_directory(kind)) {
+      listing.folders.insert(name);
+    } else if (isZipName(name)) {
+      listing.archives.push_back(name);
+    }
+  }
+  std::ranges::sort(listing.archives);
+  return listing;
+}
+
+std::string inArchive(const std::filesystem::path& archive, std::string_view message) {
+  return core::formatMessage(messages::ZipInFile, assets::pathText(archive), message);
+}
+
+std::expected<ArchiveAddon, std::string> readAddon(const ZipArchive& zip,
+                                                   const std::filesystem::path& archive) {
+  std::optional<std::string> prefix = addonRoot(zip);
+  if (!prefix) {
+    return std::unexpected{inArchive(archive, messages::ZipNoManifest)};
+  }
+  auto manifest = zip.read(*zip.find(*prefix + std::string{AddonManifest}));
+  if (!manifest) {
+    return std::unexpected{std::move(manifest.error().message)};
+  }
+  std::optional<std::string> id = declaredId(*manifest);
+  if (!id) {
+    return std::unexpected{inArchive(archive, messages::ZipNoAddonId)};
+  }
+  return ArchiveAddon{.prefix = std::move(*prefix), .id = std::move(*id)};
+}
+
+// The entry of each file of the addon, by the path it mounts at. Every file must give its own
+// asset id, as the folders' must, or the whole pack of the player's addons would not mount.
+std::expected<std::map<std::string, std::size_t, std::less<>>, std::string>
+addonFiles(const ZipArchive& zip, const ArchiveAddon& addon) {
+  std::map<std::string, std::size_t, std::less<>> files;
+  std::set<assets::AssetId> ids;
+  for (std::size_t index = 0; index < zip.entries().size(); ++index) {
+    const ZipEntry& entry = zip.entries()[index];
+    const bool inAddon = !isIgnored(entry.name) && entry.name.starts_with(addon.prefix);
+    const std::string inner = inAddon ? entry.name.substr(addon.prefix.size()) : std::string{};
+    if (!inAddon || isIgnored(inner)) {
+      continue;
+    }
+    std::string file = std::format("{}/{}/{}", AddonsFolder, addon.id, inner);
+    auto asset = assets::assetIdOfFile(file);
+    if (!asset) {
+      return std::unexpected{
+          core::formatMessage(messages::ZipBadFileName, entry.name, asset.error().message)};
+    }
+    if (!ids.insert(*asset).second) {
+      return std::unexpected{
+          core::formatMessage(messages::ZipBadFileName, entry.name,
+                              std::format("another file gives {}", asset->str()))};
+    }
+    files.emplace(std::move(file), index);
+  }
+  return files;
+}
+
 } // namespace
 
 UserUiAddonsFileSystem::UserUiAddonsFileSystem(std::filesystem::path root, const ZipLimits& limits)
@@ -107,98 +190,44 @@ UserUiAddonsFileSystem::UserUiAddonsFileSystem(std::filesystem::path root, const
 }
 
 void UserUiAddonsFileSystem::openArchives(const ZipLimits& limits) {
-  std::error_code error;
-  std::vector<std::string> names;
-  std::set<std::string, std::less<>> folders;
-  for (std::filesystem::directory_iterator entries{root_ / AddonsFolder, error}, end;
-       !error && entries != end; entries.increment(error)) {
-    const std::string name = entries->path().filename().generic_string();
-    if (name.starts_with('.')) {
-      continue;
-    }
-    std::error_code kind;
-    if (entries->is_directory(kind)) {
-      folders.insert(name);
-    } else if (isZipName(name)) {
-      names.push_back(name);
-    }
-  }
-  std::ranges::sort(names);
+  const AddonFolderListing listing = listAddonsFolder(root_ / AddonsFolder);
   // Each id an archive gives, and that archive.
   std::map<std::string, std::string, std::less<>> used;
-  for (const std::string& name : names) {
+  for (const std::string& name : listing.archives) {
     const std::filesystem::path path = root_ / AddonsFolder / name;
-    const std::string archive = std::format("{}/{}", AddonsFolder, name);
-    LeftOutUiAddonArchive leftOut{.folder = archive, .reason = {}, .shadowed = false};
+    LeftOutUiAddonArchive leftOut{
+        .folder = std::format("{}/{}", AddonsFolder, name), .reason = {}, .shadowed = false};
     const auto leaveOut = [&](std::string reason) {
       leftOut.reason = std::move(reason);
       leftOut_.push_back(std::move(leftOut));
     };
     auto zip = ZipArchive::open(path, limits);
-    if (!zip) {
-      leaveOut(zip.error().message);
+    auto addon = zip ? readAddon(*zip, path)
+                     : std::expected<ArchiveAddon, std::string>{std::unexpect, zip.error().message};
+    if (!addon) {
+      leaveOut(std::move(addon.error()));
       continue;
     }
-    const auto inArchive = [&](std::string_view message) {
-      return core::formatMessage(messages::ZipInFile, assets::pathText(path), message);
-    };
-    const std::optional<std::string> prefix = addonRoot(*zip);
-    if (!prefix) {
-      leaveOut(inArchive(messages::ZipNoManifest));
+    leftOut.folder = std::format("{}/{}", AddonsFolder, addon->id);
+    const auto first = used.find(addon->id);
+    leftOut.shadowed = listing.folders.contains(addon->id) || first != used.end();
+    if (leftOut.shadowed) {
+      leaveOut(inArchive(
+          path, listing.folders.contains(addon->id)
+                    ? core::formatMessage(messages::ZipSameAsFolder, addon->id)
+                    : core::formatMessage(messages::ZipSameAsZip, first->second, addon->id)));
       continue;
     }
-    auto manifest = zip->read(*zip->find(*prefix + std::string{AddonManifest}));
-    if (!manifest) {
-      leaveOut(manifest.error().message);
+    auto files = addonFiles(*zip, *addon);
+    if (!files) {
+      leaveOut(inArchive(path, files.error()));
       continue;
     }
-    const std::optional<std::string> id = declaredId(*manifest);
-    if (!id) {
-      leaveOut(inArchive(messages::ZipNoAddonId));
-      continue;
+    used.emplace(addon->id, assets::pathText(path));
+    for (auto& [file, entry] : *files) {
+      archiveFiles_.emplace(file, ArchiveFile{.archive = archives_.size(), .entry = entry});
     }
-    leftOut.folder = std::format("{}/{}", AddonsFolder, *id);
-    if (folders.contains(*id)) {
-      leftOut.shadowed = true;
-      leaveOut(inArchive(core::formatMessage(messages::ZipSameAsFolder, *id)));
-      continue;
-    }
-    if (const auto first = used.find(*id); first != used.end()) {
-      leftOut.shadowed = true;
-      leaveOut(inArchive(core::formatMessage(messages::ZipSameAsZip, first->second, *id)));
-      continue;
-    }
-    // Every file must give its own asset id, as the folders' must, or the whole pack of the
-    // player's addons would not mount.
-    std::map<std::string, ArchiveFile, std::less<>> files;
-    std::set<assets::AssetId> ids;
-    std::string bad;
-    for (std::size_t index = 0; index < zip->entries().size() && bad.empty(); ++index) {
-      const ZipEntry& entry = zip->entries()[index];
-      if (isIgnored(entry.name) || !entry.name.starts_with(*prefix)) {
-        continue;
-      }
-      const std::string inner = entry.name.substr(prefix->size());
-      if (isIgnored(inner)) {
-        continue;
-      }
-      std::string file = std::format("{}/{}/{}", AddonsFolder, *id, inner);
-      auto asset = assets::assetIdOfFile(file);
-      if (!asset) {
-        bad = core::formatMessage(messages::ZipBadFileName, entry.name, asset.error().message);
-      } else if (!ids.insert(*asset).second) {
-        bad = core::formatMessage(messages::ZipBadFileName, entry.name,
-                                  std::format("another file gives {}", asset->str()));
-      }
-      files.emplace(std::move(file), ArchiveFile{.archive = archives_.size(), .entry = index});
-    }
-    if (!bad.empty()) {
-      leaveOut(inArchive(bad));
-      continue;
-    }
-    used.emplace(*id, assets::pathText(path));
     archives_.push_back(std::move(*zip));
-    archiveFiles_.merge(files);
   }
 }
 
