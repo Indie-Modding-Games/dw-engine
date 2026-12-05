@@ -281,8 +281,8 @@ constexpr std::string_view Rookie = "agum";
 // A save of a partner whose line went through the base rookie into the installed species.
 dwe::game::save::SaveFile savedWithInstalledPartner(const ExampleModPacks& packs) {
   const std::unique_ptr<GameSession> session = newGameWithNewPartner(packs.files(), {});
-  REQUIRE(session->partner().changeSpecies(Rookie, session->clock()).has_value());
-  REQUIRE(session->partner().changeSpecies(Installed, session->clock()).has_value());
+  REQUIRE(session->partner().lineage().changeSpecies(Rookie, session->clock()).has_value());
+  REQUIRE(session->partner().lineage().changeSpecies(Installed, session->clock()).has_value());
   auto file = session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   return std::move(*file);

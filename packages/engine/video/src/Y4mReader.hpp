@@ -7,8 +7,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -23,6 +25,17 @@ struct Y4mStream {
   // 8, or 10 for C420p10 (16-bit little-endian samples).
   unsigned bitDepth = 8;
 };
+
+// A frame rate parameter's value (F): numerator:denominator.
+struct Y4mFrameRate {
+  std::uint32_t numerator = 0;
+  std::uint32_t denominator = 1;
+};
+
+// A size parameter's value (W, H): a whole number from 1 to most, or nothing.
+std::optional<std::uint32_t> y4mSize(std::string_view value, std::uint32_t most);
+// A frame rate parameter's value (F): two whole numbers above 0 around a colon, or nothing.
+std::optional<Y4mFrameRate> y4mFrameRate(std::string_view value);
 
 // Reads a YUV4MPEG2 (.y4m) video frame by frame from a file read in pieces: only the frame being
 // read is in memory. Only 8- and 10-bit 4:2:0 progressive streams, as dwx extract writes the

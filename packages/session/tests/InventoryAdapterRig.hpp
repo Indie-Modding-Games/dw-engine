@@ -38,7 +38,7 @@ sessionWithItems(const TestPacks& packs, Adapters& adapters,
   auto session = newGameWith(packs, systemsOf(std::move(evolution), std::move(inventory)), storage);
   game::partner::PartnerState state = session->partner().state();
   state.mood.discipline = FullDiscipline;
-  REQUIRE(session->partner().restore(state).has_value());
+  REQUIRE(session->partner().lineage().restore(state).has_value());
   return session;
 }
 

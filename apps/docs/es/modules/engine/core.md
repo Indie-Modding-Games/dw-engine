@@ -3,9 +3,11 @@
 Lo que usan todos los módulos: `Result` y errores sin excepciones ([ADR 0007](../../adr/0007-no-exceptions.md)), log (y `LogRing`/`keepLogTail`, las últimas líneas en memoria para los reportes de bug), `formatMessage` para las plantillas de mensajes de cada `messages.hpp`, `DWE_ASSERT`, `FixedStep`, el reloj de ticks fijos de la lógica, SHA-1, YAML (`parseYaml`/`emitYaml`, [ADR 0016](../../adr/0016-yaml-with-libyaml.md)) y `JsonSchema`, que comprueba documentos YAML contra un JSON Schema
 ([subconjunto admitido](../../architecture/json-schema.md)), y las matemáticas (GLM, a través de `<CoreMath.hpp>`, con los ejes del [espacio del mundo](../../architecture/world-space.md)). Depende de GLM, público, y de libyaml, que no sale de `src/`.
 
-El log escribe cada línea en stderr y luego en sus destinos (`addLogSink`). Los destinos del propio sistema están desde
-la primera línea (`systemLogSinks`): en Android, donde el stderr de una app no llega a ningún sitio,
-`src/android/logcat_sink.cpp` escribe en logcat con la etiqueta `dwe` (`adb logcat -s dwe`).
+El log escribe cada línea en stderr y luego en sus destinos (`addLogSink`). Es del proceso, como su stderr: su lista de
+destinos, el único estado mutable del log, vive en `packages/engine/platform/process_log` (`<ProcessLog.hpp>`, capa
+`core`, debajo de `core`), y `<CoreLog.hpp>` escribe en ella. Los destinos del propio sistema están desde la primera
+línea (`systemLogSinks`): en Android, donde el stderr de una app no llega a ningún sitio,
+`process_log/src/sinks/android/LogcatSink.cpp` escribe en logcat con la etiqueta `dwe` (`adb logcat -s dwe`).
 
 ## Trigonometría del original
 

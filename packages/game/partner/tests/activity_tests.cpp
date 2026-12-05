@@ -38,7 +38,7 @@ TEST_CASE("care.md battles: a battle across midnight adds a day of age and an ev
   raising.quiet();
   raising.skipTo(23, 50);
   const std::int32_t hours = raising.state().evolution.hours;
-  raising.partner().applyBattle(wonBattle(true), raising.clock());
+  raising.partner().activities().applyBattle(wonBattle(true), raising.clock());
   CHECK(raising.clock().time().hour == 0);
   CHECK(raising.state().life.age == 1);
   CHECK(raising.state().evolution.hours == hours + 1);
@@ -52,7 +52,7 @@ TEST_CASE(
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
-  raising.partner().applyBattle(wonBattle(false), raising.clock());
+  raising.partner().activities().applyBattle(wonBattle(false), raising.clock());
   CHECK(raising.clock().time().minute == 20);
   CHECK(raising.state().hunger.foodLevel == 1'000'000 - 20);
   CHECK(raising.state().toilet.poopLevel == 1'000'000 - 2);
@@ -64,16 +64,17 @@ TEST_CASE(
   Raising raising(original.rules());
   raising.quiet();
   const std::int32_t lifetime = raising.state().life.remainingLifetime;
-  raising.partner().applyBattle({.result = BattleResult::Won,
-                                 .injured = true,
-                                 .mood = {.happiness = 7, .discipline = -3, .tiredness = 4},
-                                 .battles = 1,
-                                 .foodChange = -9,
-                                 .livesLost = 0,
-                                 .elapsedMinutes = 30,
-                                 .hourCrossed = false,
-                                 .lifetimeHoursLost = 0},
-                                raising.clock());
+  raising.partner().activities().applyBattle(
+      {.result = BattleResult::Won,
+       .injured = true,
+       .mood = {.happiness = 7, .discipline = -3, .tiredness = 4},
+       .battles = 1,
+       .foodChange = -9,
+       .livesLost = 0,
+       .elapsedMinutes = 30,
+       .hourCrossed = false,
+       .lifetimeHoursLost = 0},
+      raising.clock());
   CHECK(raising.state().mood.happiness == 57);
   CHECK(raising.state().mood.tiredness == 4);
   CHECK(raising.state().evolution.battles == 1);
@@ -93,16 +94,7 @@ TEST_CASE(
   raising.skipTo(9, 50);
   raising.edit([](PartnerState& state) { state.conditions.set(Condition::Injured); });
   const PartnerState before = raising.state();
-  raising.partner().applyBattle({.result = BattleResult::Lost,
-                                 .injured = false,
-                                 .mood = {.happiness = -30, .discipline = -20, .tiredness = 0},
-                                 .battles = 0,
-                                 .foodChange = 0,
-                                 .livesLost = 1,
-                                 .elapsedMinutes = 20,
-                                 .hourCrossed = true,
-                                 .lifetimeHoursLost = 1},
-                                raising.clock());
+  raising.partner().activities().applyBattle(testing::lostBattle(true, 1), raising.clock());
   CHECK(raising.clock().time().hour == 10);
   CHECK(raising.state().life.remainingLifetime == before.life.remainingLifetime - 1);
   CHECK(raising.state().health.injuredHours == before.health.injuredHours + 1);
@@ -114,7 +106,7 @@ TEST_CASE("care.md rest: skipping hours spends them on the needs without moving 
   Raising raising(original.rules());
   raising.quiet();
   raising.edit([](PartnerState& state) { state.hunger.energy = 15; });
-  raising.partner().skipHours(3, raising.clock());
+  raising.partner().activities().skipHours(3, raising.clock());
   CHECK(raising.clock().time().hour == 8);
   CHECK(raising.state().evolution.hours == 3);
   CHECK(raising.state().life.remainingLifetime == 357);
@@ -128,7 +120,7 @@ TEST_CASE("care.md rest: a skip across midnight ages the partner") {
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.skipTo(22, 0);
-  raising.partner().skipHours(4, raising.clock());
+  raising.partner().activities().skipHours(4, raising.clock());
   CHECK(raising.state().life.age == 1);
   CHECK(has(raising.partner().takeEvents(), EventKind::NewDay));
 }
@@ -144,7 +136,7 @@ TEST_CASE("care.md rest: a skipped hunger window counts its care mistake once, w
   });
   raising.playFrames(1);
   REQUIRE(raising.state().conditions.has(Condition::Hungry));
-  raising.partner().skipHours(2, raising.clock());
+  raising.partner().activities().skipHours(2, raising.clock());
   CHECK(raising.state().evolution.careMistakes == 0);
   raising.edit([](PartnerState& state) { state.hunger.energy = 0; });
   raising.playFrames(1);
@@ -156,7 +148,7 @@ TEST_CASE("care.md rest: a sick partner's skipped hours add sick hours, not sick
   Raising raising(original.rules());
   raising.edit([](PartnerState& state) { state.conditions.set(Condition::Sick); });
   const std::int32_t sick = raising.state().health.sickHours;
-  raising.partner().skipHours(3, raising.clock());
+  raising.partner().activities().skipHours(3, raising.clock());
   CHECK(raising.state().health.sicknessTries == 0);
   CHECK(raising.state().health.sickHours == sick + 3);
 }
@@ -171,17 +163,17 @@ TEST_CASE("care.md rest: skipped hours lose unhappy lifetime once per four-hour 
   fixed.edit(unhappy);
   // From 8:00, nine hours cross 12:00 and 16:00: two checks.
   std::int32_t before = fixed.state().life.remainingLifetime;
-  fixed.partner().skipHours(9, fixed.clock());
+  fixed.partner().activities().skipHours(9, fixed.clock());
   CHECK(fixed.state().life.remainingLifetime == before - 9 - 4);
   // From midnight, three hours cross none.
   fixed.skipTo(0, 0);
   before = fixed.state().life.remainingLifetime;
-  fixed.partner().skipHours(3, fixed.clock());
+  fixed.partner().activities().skipHours(3, fixed.clock());
   CHECK(fixed.state().life.remainingLifetime == before - 3);
   // From 3:00, one hour crosses 4:00.
   fixed.skipTo(3, 0);
   before = fixed.state().life.remainingLifetime;
-  fixed.partner().skipHours(1, fixed.clock());
+  fixed.partner().activities().skipHours(1, fixed.clock());
   CHECK(fixed.state().life.remainingLifetime == before - 1 - 2);
 }
 

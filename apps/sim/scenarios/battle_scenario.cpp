@@ -10,20 +10,19 @@
 #include <BattleSimulation.hpp>
 #include <BattleStrategies.hpp>
 #include <CoreError.hpp>
+#include <CoreNumberText.hpp>
 #include <DigimonTable.hpp>
 #include <MoveTable.hpp>
 #include <Ruleset.hpp>
 #include <SimScenario.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <vector>
 
 namespace dwe::sim {
@@ -68,13 +67,12 @@ constexpr double Hundred = 100.0;
 
 template <typename T>
 core::Result<T> parsed(std::string_view key, std::string_view text) {
-  T value{};
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
+  const std::optional<T> value = core::wholeNumber<T>(text);
+  if (!value) {
     return core::fail("battle scenario: --param " + std::string{key} + " is not a number: '" +
                       std::string{text} + "'");
   }
-  return value;
+  return *value;
 }
 
 // A number parameter, or the fallback when it is not given.

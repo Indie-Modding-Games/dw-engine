@@ -107,8 +107,9 @@ Dentro de la sesión el juego guarda un *handle* (`ItemHandle`, `MoveHandle`; `<
 de la entrada en la tabla compuesta. Son tipos distintos para cada tabla y solo la tabla los crea
 (`ItemTable::handleOf(id)`), nunca a partir de un número; un handle no sale nunca de la sesión. La composición es
 inmutable durante la sesión: montar otros paquetes es empezar una sesión nueva desde los ids. Cada tabla compuesta
-lleva su `CompositionGeneration` (sus copias comparten la misma) y cada handle la suya; `at(handle)` con un handle de
-otra composición es un error de programación (`DWE_ASSERT`), y `owns(handle)` lo pregunta sin fallar.
+lleva su `CompositionGeneration` (sus copias comparten la misma) y cada handle la suya; tablas y handles son dueños juntos
+del token de la generación, así ninguna composición posterior puede ocupar su lugar mientras uno de ellos viva.
+`at(handle)` con un handle de otra composición es un error de programación (`DWE_ASSERT`), y `owns(handle)` lo pregunta sin fallar.
 `findByOriginalIndex` busca por el número del original y solo lo usan la migración de partidas antiguas y la
 comprobación de los rangos de los rulesets.
 

@@ -34,7 +34,7 @@ void makePartnerDie(GameSession& session) {
   dying.life.remainingLifetime = 1;
   dying.hunger.foodLevel = 1'000'000;
   dying.toilet.poopLevel = 1'000'000;
-  REQUIRE(session.partner().restore(dying).has_value());
+  REQUIRE(session.partner().lineage().restore(dying).has_value());
   session.clock().setSpeed(SixtyGameHoursPerSecond);
 }
 

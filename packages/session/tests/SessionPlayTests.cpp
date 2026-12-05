@@ -47,7 +47,7 @@ TEST_CASE("the same seed plays the same partner; a new game starts it again") {
   careFor(*first, SecondsPerGameDay);
   careFor(*second, SecondsPerGameDay);
   CHECK(first->partner().state() == second->partner().state());
-  CHECK(first->partner().randomState() == second->partner().randomState());
+  CHECK(first->partner().random().state() == second->partner().random().state());
 
   REQUIRE(first->startNewGame().has_value());
   const auto fresh = newGame(packs, nullptr, 11);

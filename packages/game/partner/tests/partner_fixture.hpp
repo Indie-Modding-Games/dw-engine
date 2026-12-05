@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -168,7 +169,7 @@ public:
   explicit Raising(PartnerRules rules, std::string_view species = "agu", std::uint64_t seed = 1)
       : rules_(std::move(rules)), species_(testSpecies()), clock_(ruleset::ClockRules{}),
         partner_(rules_, species_, seed) {
-    auto started = partner_.start(species, testStats(), clock_);
+    auto started = partner_.lineage().start(species, testStats(), clock_);
     REQUIRE_MESSAGE(started.has_value(), errorOf(started));
   }
 
@@ -207,7 +208,7 @@ public:
   void edit(const std::function<void(PartnerState&)>& change) {
     PartnerState state = partner_.state();
     change(state);
-    auto restored = partner_.restore(std::move(state));
+    auto restored = partner_.lineage().restore(std::move(state));
     REQUIRE_MESSAGE(restored.has_value(), errorOf(restored));
   }
 
@@ -241,6 +242,26 @@ inline std::int32_t valueOf(const std::vector<PartnerEvent>& events, EventKind k
       std::ranges::find_if(events, [&](const PartnerEvent& event) { return event.kind == kind; });
   REQUIRE_MESSAGE(found != events.end(), "no event of kind ", static_cast<int>(kind));
   return found->value;
+}
+
+// A lost battle as the battle section settles it in the original (tamer.c: startBattle).
+inline BattleConsequences lostBattle(bool hourCrossed, std::int32_t lifetimeHoursLost) {
+  return {.result = BattleResult::Lost,
+          .injured = false,
+          .mood = {.happiness = -30, .discipline = -20, .tiredness = 0},
+          .battles = 0,
+          .foodChange = 0,
+          .livesLost = 1,
+          .elapsedMinutes = 20,
+          .hourCrossed = hourCrossed,
+          .lifetimeHoursLost = lifetimeHoursLost};
+}
+
+// Rebirth at this tamer level; gives the baby it came back as.
+inline const RebirthBaby& rebirthBaby(Raising& raising, std::int32_t tamerLevel) {
+  REQUIRE(raising.partner().lineage().rebirth(raising.clock(), tamerLevel).has_value());
+  const std::int32_t reborn = valueOf(raising.partner().takeEvents(), EventKind::Reborn);
+  return raising.rules().life.rebirth.babies.at(static_cast<std::size_t>(reborn));
 }
 
 } // namespace dwe::game::partner::testing

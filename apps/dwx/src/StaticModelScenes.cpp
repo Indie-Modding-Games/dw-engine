@@ -35,31 +35,17 @@ constexpr std::uint16_t MapClutStep = 16;
 // background's palette.
 constexpr std::uint16_t BackgroundPaletteY = 480;
 
-core::Result<std::vector<std::byte>> readFile(const Disc& disc, std::string_view path) {
-  const IsoFile* file = disc.findFile(path);
-  if (file == nullptr) {
-    return core::fail(std::format("{} is not on the disc", path));
-  }
-  return formats::disc::readIsoFile(disc.source(), *file);
-}
-
-// Reads a file the way the original opens it: by name, in whatever folder it is (file.c:
-// lookupFileTable). The folder of a map's path (map.c: buildMapPath) does not always match where
-// the file is.
+// Reads a file the way the original opens it: by name, in whatever folder it is. The folder of a
+// map's path (map.c: buildMapPath) does not always match where the file is.
 core::Result<std::vector<std::byte>> readFileByName(const Disc& disc, std::string_view name) {
-  const auto& files = disc.volume().files;
-  const auto named = [name](const IsoFile& file) {
-    return file.path == name ||
-           (file.path.ends_with(name) && file.path[file.path.size() - name.size() - 1] == '/');
-  };
-  const auto found = std::ranges::find_if(files, named);
-  if (found == files.end()) {
+  const auto named = disc.filesNamed(name);
+  if (named.empty()) {
     return core::fail(std::format("no file on the disc is named {}", name));
   }
-  if (std::ranges::count_if(files, named) > 1) {
+  if (named.size() > 1) {
     return core::fail(std::format("several files on the disc are named {}", name));
   }
-  return formats::disc::readIsoFile(disc.source(), *found);
+  return formats::disc::readIsoFile(disc.source(), *named.front());
 }
 
 // The images a field map uploads when it loads (map.c: loadMap, overworld.c: loadMapImage1,
@@ -195,7 +181,7 @@ constexpr std::array RuntimeTextures = {
 // Uploads every image of a TIM file (one TIM, several one after another, or a stacked file) where
 // it says.
 core::Result<VramScene> timFileScene(const Disc& disc, std::string_view path) {
-  const auto bytes = readFile(disc, path);
+  const auto bytes = disc.readFile(path);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }

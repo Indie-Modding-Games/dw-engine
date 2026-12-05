@@ -53,9 +53,9 @@ evolution->rebirth(inputs, random);                                     // al mo
   equipadas (posiciones en la lista de la forma), si la barra de virus vuelve a 0, la copia que hay que guardar al
   entrar en la forma virus y si queda la marca de objeto.
 - **Stats**: la evolución no topa nada. `statChange` es lo que cambia cada stat (negativo si una escala lo baja) y la
-  sesión lo suma con `Partner::addStatGains`, que deja cada ganancia en 999 como mucho y cada stat en su tope
+  sesión lo suma con `PartnerGrowth::addStatGains`, que deja cada ganancia en 999 como mucho y cada stat en su tope
   (`care.limits`). Al salir de la forma virus, en cambio, `restoredStats` trae los stats reconstruidos desde la
-  copia, sin topar; la sesión los pone con `Partner::setStats` y después los deja en el tope de cada stat
+  copia, sin topar; la sesión los pone con `PartnerGrowth::setStats` y después los deja en el tope de cada stat
   (`care.limits`: 9999 HP y MP, 999 el resto), como `EVL_clampBaseStats`, pero sin el tope de 999 por ganancia
   (decidido por el responsable de diseño, 2026-10-20); `statChange` queda a 0.
 - **Copia de la forma virus**: al entrar en la forma virus, `EvolutionResult::virusBackup` trae la forma y los stats
@@ -271,7 +271,7 @@ la primera de su lista (`fightWithFirstMove`, la misma que usa la evolución de 
 | Objetos de evolución fijos y de tabla | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Igual |
 | Marca de objeto contagiosa | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Corregido: el original deja la marca y suprime todas las ganancias posteriores; dwe solo suprime la evolución por objeto |
 | Ganancias de stats y escala | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Igual |
-| Topes de los stats | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), no la evolución | `packages/game/partner`: `stat_gain_tests.cpp` | Desviación aprobada: además, cada ganancia queda en 999 como mucho (`stat_gain_max`, 2026-10-20) |
+| Topes de los stats | `evl.c`: `EVL_clampBaseStats` | `PartnerGrowth::addStatGains` (`care.limits`), no la evolución | `packages/game/partner`: `stat_gain_tests.cpp` | Desviación aprobada: además, cada ganancia queda en 999 como mucho (`stat_gain_max`, 2026-10-20) |
 | Peso, cuidado, batallas, contador, vida, nivel del tamer | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Igual |
 | Técnica aprendida y ranuras | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; la sesión las da a `BattleMoveBook::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Igual |
 | Renacer | `evolution.c`: `reincarnatePartner`; `dooa.c` | `rebirth(Evolution)`, `EvolutionEffects::rebirth` | `rebirth turns the partner…` | Igual (la herencia de stats y las vidas son del partner) |

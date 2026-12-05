@@ -119,8 +119,8 @@ TEST_CASE("a species whose sleep pattern is not in the rules is refused") {
   table.add(broken);
   Partner partner(rules, table, 1);
   const ruleset::GameClock clock(ruleset::ClockRules{});
-  CHECK_FALSE(partner.start("broken", testing::testStats(), clock).has_value());
-  CHECK_FALSE(partner.start("nobody", testing::testStats(), clock).has_value());
+  CHECK_FALSE(partner.lineage().start("broken", testing::testStats(), clock).has_value());
+  CHECK_FALSE(partner.lineage().start("nobody", testing::testStats(), clock).has_value());
 }
 
 TEST_CASE(
@@ -164,7 +164,7 @@ TEST_CASE(
     ++rookies;
     Partner partner(*rules, *table, 1);
     ruleset::GameClock clock(ruleset::ClockRules{});
-    REQUIRE(partner.start(id, testing::testStats(), clock).has_value());
+    REQUIRE(partner.lineage().start(id, testing::testStats(), clock).has_value());
     const ruleset::ClockAdvance day = clock.advanceFrames(24LL * 60 * 20);
     partner.tick(clock, day, {});
     CHECK(partner.alive());

@@ -1,14 +1,13 @@
 #include <AssetId.hpp>
 #include <CoreMessage.hpp>
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 #include <PackManifest.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <format>
-#include <system_error>
 #include <utility>
 
 #include "messages.hpp"
@@ -48,12 +47,7 @@ std::optional<T> parseNumber(std::string_view text) {
   if (text.size() > 1 && text.front() == '0') {
     return std::nullopt;
   }
-  T value{};
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
+  return core::wholeNumber<T>(text);
 }
 
 core::Result<std::string> readText(const YamlNode& node, std::string_view key) {

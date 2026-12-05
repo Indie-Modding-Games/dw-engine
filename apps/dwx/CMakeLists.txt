@@ -78,9 +78,9 @@ dwe_add_module(dwx
         src/verify.cpp
         src/video_cooker.cpp
         src/video_extractors.cpp
-    DEPS core formats assets field
+    DEPS core formats assets field video
     PRIVATE_LIBS dwe_opusenc KTX::ktx AOM::aom ${LUA_LIBRARIES}
-    TEST_LIBS dwe_cgltf dwe::video)
+    TEST_LIBS dwe_cgltf)
 
 # The recipes dwx extract runs after the base pack (packages/content/enhance), built into the tool so it needs no files beside
 # it. Editing a recipe reconfigures.

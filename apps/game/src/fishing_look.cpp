@@ -108,7 +108,8 @@ std::optional<game::fishing::RodPose> fishingRodPose(const FieldFeature& scene,
   if (!hand) {
     return std::nullopt;
   }
-  return game::fishing::rodPose(*hand, water.bobber(), game::fishing::rodBend(water.tension()));
+  return game::fishing::rodPose(*hand, water.tackle().bobber.position,
+                                game::fishing::rodBend(water.tension()));
 }
 
 void addFishingFish(FieldFeature& scene, const game::fishing::Fishing& water,
@@ -116,7 +117,7 @@ void addFishingFish(FieldFeature& scene, const game::fishing::Fishing& water,
   if (water.disabled()) {
     return;
   }
-  for (const game::fishing::Fish& fish : water.fish()) {
+  for (const game::fishing::Fish& fish : water.pond().fish) {
     addFish(scene, frame, water, fish, false, prims);
   }
   if (const std::optional<game::fishing::Fish>& hooked = water.hooked()) {
@@ -127,18 +128,19 @@ void addFishingFish(FieldFeature& scene, const game::fishing::Fishing& water,
 void addFishingRod(FieldFeature& scene, const game::fishing::Fishing& water,
                    const ScenePrimFrame& frame, std::vector<ScenePrim>& prims) {
   // The rod and the bobber show from the moment the player holds the rod out.
-  if (water.disabled() || !water.fishing() || !water.bobberShown()) {
+  if (water.disabled() || !water.fishing() || !water.tackle().bobberShown) {
     return;
   }
   if (const std::optional<game::fishing::RodPose> pose = fishingRodPose(scene, water)) {
     addRod(scene, frame, *pose, water.rod(), prims);
   }
   if (const std::optional<std::size_t> sprite =
-          game::fishing::bobberSprite(water.bobberFrame(), water.rod())) {
+          game::fishing::bobberSprite(water.tackle().animation.frame(), water.rod())) {
     // Upright, across the world's x axis.
     const FishingSprite& look = game::fishing::fishingSprite(*sprite);
     addSprite(scene, frame, water.place().spriteImage, look,
-              game::fishing::spriteCorners(look, water.bobber(), glm::vec3{1.0F, 0.0F, 0.0F},
+              game::fishing::spriteCorners(look, water.tackle().bobber.position,
+                                           glm::vec3{1.0F, 0.0F, 0.0F},
                                            glm::vec3{0.0F, -1.0F, 0.0F}, water.place().spriteScale),
               glm::vec4{1.0F}, ScenePrimBlend::Alpha, prims);
   }

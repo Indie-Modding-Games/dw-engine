@@ -54,38 +54,39 @@ void applyStats(GameSession& session, const EvolutionResult& result) {
     game::partner::PartnerStats stats = partner.state().stats;
     stats.base = clampedToLimits(statBlockOf(*result.restoredStats),
                                  session.rules().partnerRules().care.limits);
-    partner.setStats(stats);
+    partner.growth().setStats(stats);
   } else {
-    partner.addStatGains(statBlockOf(result.statChange));
+    partner.growth().addStatGains(statBlockOf(result.statChange));
   }
   // evl.c: EVL_applyEvolution keeps the current HP and MP within the new maximums.
   game::partner::PartnerStats stats = partner.state().stats;
   stats.currentHp = std::min(stats.currentHp, stats.base[Stat::Hp]);
   stats.currentMp = std::min(stats.currentMp, stats.base[Stat::Mp]);
-  partner.setStats(stats);
+  partner.growth().setStats(stats);
 }
 
 // The rest of the evolution's effects on the partner and the tamer, after its moves.
 void applyCounters(GameSession& session, const EvolutionResult& result,
                    const EvolutionTables& tables) {
   game::partner::Partner& partner = session.partner();
-  partner.setWeight(result.weight);
+  partner.growth().setWeight(result.weight);
   game::partner::EvolutionCounters counters = partner.state().evolution;
   counters.careMistakes = result.careMistakes;
   counters.battles = result.battles;
   counters.hours = result.evolutionTimer;
-  partner.setEvolutionCounters(counters);
-  partner.addLifetime(result.lifetimeBonusHours);
+  partner.growth().setEvolutionCounters(counters);
+  partner.health().addLifetime(result.lifetimeBonusHours);
   if (result.tamerLevelChance > 0) {
     session.progress().addTamerLevel(result.tamerLevelChance,
                                      session.rules().sessionRules().tamer.evolutionLevelGain);
   }
   if (result.restartsVirusBar) {
-    partner.restartVirusBar();
+    partner.growth().restartVirusBar();
   }
   if (result.virusBackup) {
-    partner.setVirusBackup({.species = std::string{tables.idOf(result.virusBackup->species)},
-                            .stats = statBlockOf(result.virusBackup->stats)});
+    partner.growth().setVirusBackup(
+        {.species = std::string{tables.idOf(result.virusBackup->species)},
+         .stats = statBlockOf(result.virusBackup->stats)});
   }
 }
 
@@ -183,7 +184,7 @@ void EvolutionActions::apply(GameSession& session, const EvolutionResult& result
   const EvolutionTables& tables = evolution->tables();
   const std::string target{tables.idOf(result.target)};
   const std::string from = partner.state().species;
-  if (auto changed = partner.changeSpecies(target, session.clock()); !changed) {
+  if (auto changed = partner.lineage().changeSpecies(target, session.clock()); !changed) {
     core::logError("{}",
                    formatMessage(messages::EvolutionNotApplied, target, changed.error().message));
     return;

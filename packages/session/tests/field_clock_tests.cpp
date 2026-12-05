@@ -312,13 +312,13 @@ TEST_CASE("an autosave waits while the living partner has 0 HP and is written on
   const std::int32_t hp = stats.currentHp;
   REQUIRE(hp > 0);
   stats.currentHp = 0;
-  session->partner().setStats(stats);
+  session->partner().growth().setStats(stats);
   CHECK(session->autosave().savesWait());
   session->autosave().requestAutosave(AutosaveReason::BattleEnd);
   CHECK(loop.run(static_cast<std::int32_t>(std::lround(5 / Tick))).autosaves.empty());
 
   stats.currentHp = hp;
-  session->partner().setStats(stats);
+  session->partner().growth().setStats(stats);
   CHECK_FALSE(session->autosave().savesWait());
   const LoopRun revived = loop.run(1);
   REQUIRE(revived.autosaves.size() == 1);

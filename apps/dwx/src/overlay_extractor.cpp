@@ -56,14 +56,6 @@ bool allZero(std::span<const std::byte> bytes) {
   return std::ranges::all_of(bytes, [](std::byte value) { return value == std::byte{0}; });
 }
 
-core::Result<std::vector<std::byte>> readDiscFile(const Disc& disc, std::string_view path) {
-  const formats::disc::IsoFile* file = disc.findFile(path);
-  if (file == nullptr) {
-    return core::fail(std::format("{} is not on the disc", path));
-  }
-  return formats::disc::readIsoFile(disc.source(), *file);
-}
-
 // Adds the documents of converted tables to the extraction.
 core::Result<void> addDocuments(const TablesYaml& yaml, Extraction& extraction) {
   for (const auto& document : yaml.documents) {
@@ -87,7 +79,7 @@ core::Result<void> addDocuments(const TablesYaml& yaml, Extraction& extraction) 
 }
 
 core::Result<MemoryImage> mapExecutable(const Disc& disc, std::vector<std::byte>& storage) {
-  auto bytes = readDiscFile(disc, disc.info().executablePath);
+  auto bytes = disc.readFile(disc.info().executablePath);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
@@ -100,7 +92,7 @@ void checkEmbeddedFiles(const Disc& disc, std::span<const std::byte> file,
                         const OverlayLayout& layout, Extraction& extraction) {
   for (const auto& embedded : layout.embeddedFiles) {
     const FileRange part{.begin = embedded.offset, .end = embedded.offset + embedded.size};
-    const auto loose = readDiscFile(disc, embedded.discPath);
+    const auto loose = disc.readFile(embedded.discPath);
     if (!loose) {
       extraction.unknowns.push_back(std::format("{}: should be {}, which could not be read: {}",
                                                 range(part), embedded.discPath,
@@ -221,7 +213,7 @@ core::Result<formats::exe::TrainingTables> readTraining(const Disc& disc,
   if (!layout) {
     return core::fail(std::format("no layout for {}", TrainingPath));
   }
-  const auto bytes = readDiscFile(disc, TrainingPath);
+  const auto bytes = disc.readFile(TrainingPath);
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }

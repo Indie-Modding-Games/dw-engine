@@ -1,3 +1,4 @@
+#include <CoreBytes.hpp>
 #include <CoreYaml.hpp>
 #include <EfeAnalysis.hpp>
 #include <EffectEfeFile.hpp>
@@ -28,14 +29,6 @@ void putU32(std::vector<std::byte>& bytes, std::size_t offset, std::uint32_t val
   for (std::size_t i = 0; i < 4; ++i) {
     bytes[offset + i] = static_cast<std::byte>((value >> (8U * i)) & 0xFFU);
   }
-}
-
-std::uint32_t getU32(std::span<const std::byte> bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
 }
 
 std::vector<std::byte> wordsToBytes(std::initializer_list<std::uint16_t> words) {
@@ -89,7 +82,7 @@ TEST_CASE("a header whose parts are out of order, apart or past the slot is refu
   }
   SUBCASE("offsets out of order") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x04, getU32(slot, 0x00) - 2);
+    putU32(slot, 0x04, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x00) - 2);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a negative offset") {
@@ -99,12 +92,12 @@ TEST_CASE("a header whose parts are out of order, apart or past the slot is refu
   }
   SUBCASE("a gap between the TMD and the TIM") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x1C, getU32(slot, 0x1C) + 4);
+    putU32(slot, 0x1C, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x1C) + 4);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a UV animation room that is not whole records") {
     std::vector<std::byte> slot = good;
-    putU32(slot, 0x08, getU32(slot, 0x08) + 2);
+    putU32(slot, 0x08, dwe::core::littleEndianAt<std::uint32_t>(slot, 0x08) + 2);
     CHECK_FALSE(readEfeHeader(slot).has_value());
   }
   SUBCASE("a sub-effect room of the wrong size") {
@@ -313,9 +306,10 @@ TEST_CASE(
   REQUIRE_MESSAGE(placed.has_value(), errorOf(placed));
   // The first object's first primitive starts after its vertices and normals: 4 + 2 of 8 bytes.
   const std::size_t primitive = 12 + (2 * 28) + (6 * 8);
-  CHECK(getU32(tmd, primitive + 4) == ((0x7A40U + 0x182U) << 16U | 0x2000U));
-  CHECK(getU32(tmd, primitive + 8) == (0x001AU << 16U | 0x20FFU));
-  CHECK(getU32(tmd, primitive + 12) == (0x7F00U + 0x2000U));
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(tmd, primitive + 4) ==
+        ((0x7A40U + 0x182U) << 16U | 0x2000U));
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(tmd, primitive + 8) == (0x001AU << 16U | 0x20FFU));
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(tmd, primitive + 12) == (0x7F00U + 0x2000U));
   // The second object starts with an untextured quad, so nothing of it moves.
   const std::size_t second = 12 + (2 * 28) + (6 * 8) + ((7 + 8) * 4) + (4 * 8) + (1 * 8);
   CHECK(std::ranges::equal(std::span{tmd}.subspan(second), std::span{stored}.subspan(second)));

@@ -33,6 +33,18 @@ void needToilet(Raising& raising) {
   REQUIRE(raising.state().conditions.has(Condition::NeedsToilet));
 }
 
+// The pile on the ground and its care effects: a care mistake, the mood, the doubled interval.
+void checkPileOnGround(const Raising& raising, const std::vector<PartnerEvent>& events,
+                       const MoodState& before) {
+  CHECK(testing::valueOf(events, EventKind::PoopedOnGround) == 8);
+  CHECK(has(events, EventKind::CareMistake));
+  CHECK(raising.state().evolution.careMistakes == 1);
+  CHECK(raising.state().mood.happiness == before.happiness - 10);
+  CHECK(raising.state().mood.discipline == before.discipline - 5);
+  CHECK(raising.state().toilet.poopLevel == 36);
+  CHECK_FALSE(raising.state().conditions.has(Condition::NeedsToilet));
+}
+
 } // namespace
 
 TEST_CASE("care.md toilet: the partner needs the toilet after its species' steps of 10 minutes") {
@@ -53,17 +65,9 @@ TEST_CASE("care.md toilet: a partner that holds on too long goes on the ground: 
   const MoodState before = raising.state().mood;
   const std::int32_t urge = raising.state().toilet.urgeFrames;
   CHECK_FALSE(has(raising.playFrames(urge - 1), EventKind::PoopedOnGround));
-  const auto events = raising.playFrames(1);
-  const std::int32_t pile = testing::valueOf(events, EventKind::PoopedOnGround);
-  CHECK(pile == 8);
-  CHECK(has(events, EventKind::CareMistake));
-  CHECK(raising.state().evolution.careMistakes == 1);
-  CHECK(raising.state().mood.happiness == before.happiness - 10);
-  CHECK(raising.state().mood.discipline == before.discipline - 5);
+  checkPileOnGround(raising, raising.playFrames(1), before);
   CHECK(raising.state().mood.scoldBoost == ScoldBoost::Ready);
   CHECK(raising.state().toilet.virusBar == 1);
-  CHECK(raising.state().toilet.poopLevel == 36);
-  CHECK_FALSE(raising.state().conditions.has(Condition::NeedsToilet));
 }
 
 TEST_CASE("care.md toilet: with a field the pile and its care effects wait for the pile's scene") {
@@ -77,23 +81,16 @@ TEST_CASE("care.md toilet: with a field the pile and its care effects wait for t
   const auto due = raising.playFrames(urge, field);
   CHECK_FALSE(has(due, EventKind::PoopedOnGround));
   CHECK_FALSE(has(due, EventKind::CareMistake));
-  CHECK(raising.partner().wildPoopDue());
+  CHECK(raising.partner().toilet().wildPoopDue());
   CHECK(raising.state().conditions.has(Condition::NeedsToilet));
   CHECK(raising.state().mood.scoldBoost == ScoldBoost::Ready);
   CHECK(raising.state().evolution.careMistakes == 0);
   CHECK_FALSE(has(raising.playMinutes(10, field), EventKind::PoopedOnGround));
 
-  raising.partner().leaveWildPile();
-  const auto placed = raising.partner().takeEvents();
-  CHECK(testing::valueOf(placed, EventKind::PoopedOnGround) == 8);
-  CHECK(has(placed, EventKind::CareMistake));
-  CHECK_FALSE(raising.partner().wildPoopDue());
-  CHECK(raising.state().evolution.careMistakes == 1);
-  CHECK(raising.state().mood.happiness == before.happiness - 10);
-  CHECK(raising.state().mood.discipline == before.discipline - 5);
-  CHECK(raising.state().toilet.poopLevel == 36);
-  CHECK_FALSE(raising.state().conditions.has(Condition::NeedsToilet));
-  raising.partner().leaveWildPile();
+  raising.partner().toilet().leaveWildPile();
+  checkPileOnGround(raising, raising.partner().takeEvents(), before);
+  CHECK_FALSE(raising.partner().toilet().wildPoopDue());
+  raising.partner().toilet().leaveWildPile();
   CHECK(raising.partner().takeEvents().empty());
   CHECK(raising.state().evolution.careMistakes == 1);
 }
@@ -105,7 +102,7 @@ TEST_CASE(
   Raising raising(original.rules());
   putOffMeals(raising);
   needToilet(raising);
-  CHECK(raising.partner().goesToToilet());
+  CHECK(raising.partner().toilet().goesToToilet());
   // partner_impl.c: tickPoopingMechanic runs from partnerTickNormal (state 1) and returns while
   // tamerGetState() != 0: a care scene or a held player does not bring the pile closer, even with
   // the urge already run out (urge -1).
@@ -114,17 +111,17 @@ TEST_CASE(
   const CareContext heldPlayer{.tamerIdle = false, .fieldScenes = true};
   CHECK_FALSE(has(raising.playFrames(UrgeFrames, careScene), EventKind::PoopedOnGround));
   CHECK_FALSE(has(raising.playFrames(UrgeFrames, heldPlayer), EventKind::PoopedOnGround));
-  CHECK_FALSE(raising.partner().wildPoopDue());
+  CHECK_FALSE(raising.partner().toilet().wildPoopDue());
   CHECK(raising.state().toilet.urgeFrames == -1);
-  CHECK(raising.partner().goesToToilet());
+  CHECK(raising.partner().toilet().goesToToilet());
   // Back in the normal state the run-out urge goes at once: the pile waits for its scene, which
   // holds the player (tickWildPoop: tamerSetState(6)), so the toilet cell no longer sends it.
   raising.playFrames(1, CareContext{.fieldScenes = true});
-  CHECK(raising.partner().wildPoopDue());
+  CHECK(raising.partner().toilet().wildPoopDue());
   CHECK(raising.state().conditions.has(Condition::NeedsToilet));
-  CHECK_FALSE(raising.partner().goesToToilet());
-  raising.partner().leaveWildPile();
-  CHECK_FALSE(raising.partner().goesToToilet());
+  CHECK_FALSE(raising.partner().toilet().goesToToilet());
+  raising.partner().toilet().leaveWildPile();
+  CHECK_FALSE(raising.partner().toilet().goesToToilet());
 }
 
 TEST_CASE("care.md toilet: a pile waiting for its scene comes at once once the field is gone") {
@@ -133,11 +130,11 @@ TEST_CASE("care.md toilet: a pile waiting for its scene comes at once once the f
   putOffMeals(raising);
   needToilet(raising);
   raising.playFrames(raising.state().toilet.urgeFrames, CareContext{.fieldScenes = true});
-  REQUIRE(raising.partner().wildPoopDue());
+  REQUIRE(raising.partner().toilet().wildPoopDue());
   const auto events = raising.playFrames(1);
   CHECK(has(events, EventKind::PoopedOnGround));
   CHECK(has(events, EventKind::CareMistake));
-  CHECK_FALSE(raising.partner().wildPoopDue());
+  CHECK_FALSE(raising.partner().toilet().wildPoopDue());
 }
 
 TEST_CASE(
@@ -149,7 +146,7 @@ TEST_CASE(
   needToilet(raising);
   raising.edit([](PartnerState& state) { state.weight = 20; });
   const MoodState before = raising.state().mood;
-  raising.partner().useToilet();
+  raising.partner().toilet().useToilet();
   CHECK(has(raising.partner().takeEvents(), EventKind::UsedToilet));
   CHECK(raising.state().mood.happiness == before.happiness + 2);
   CHECK(raising.state().mood.discipline == before.discipline + 2);
@@ -165,7 +162,7 @@ TEST_CASE("care.md toilet: without the quirk the toilet waits one interval") {
   Raising raising(original.rules());
   putOffMeals(raising);
   needToilet(raising);
-  raising.partner().useToilet();
+  raising.partner().toilet().useToilet();
   CHECK(raising.state().toilet.poopLevel == 18);
 }
 
@@ -173,8 +170,8 @@ TEST_CASE("care.md toilet: a partner that does not need it does not use the toil
   OriginalRuleset original;
   Raising raising(original.rules());
   const MoodState before = raising.state().mood;
-  raising.partner().useToilet();
-  raising.partner().usePortableToilet();
+  raising.partner().toilet().useToilet();
+  raising.partner().toilet().usePortableToilet();
   CHECK(raising.partner().takeEvents().empty());
   CHECK(raising.state().mood == before);
 }
@@ -185,7 +182,7 @@ TEST_CASE("care.md toilet: the portable toilet waits one interval and leaves the
   putOffMeals(raising);
   needToilet(raising);
   const MoodState before = raising.state().mood;
-  raising.partner().usePortableToilet();
+  raising.partner().toilet().usePortableToilet();
   CHECK(raising.state().toilet.poopLevel == 18);
   CHECK(raising.state().mood.happiness == before.happiness);
   CHECK(raising.state().mood.discipline == before.discipline);
@@ -197,7 +194,7 @@ TEST_CASE("care.md toilet: each food brings the toilet a step closer") {
   FoodEffect snack;
   snack.item = "plain";
   snack.meal = false;
-  raising.partner().eat(snack, raising.clock());
+  raising.partner().hunger().eat(snack, raising.clock());
   CHECK(raising.state().toilet.poopLevel == 17);
 }
 
@@ -227,13 +224,13 @@ TEST_CASE("care.md toilet: the virus form's piles do not fill the bar") {
 TEST_CASE("care.md toilet: the poop eaters heal more the bigger the pile") {
   OriginalRuleset original;
   Raising raising(original.rules(), "nume");
-  CHECK(raising.partner().eatsPoop());
+  CHECK(raising.partner().toilet().eatsPoop());
   const auto eaten = [&](std::int32_t size) {
     raising.edit([](PartnerState& state) {
       state.stats.currentHp = 0;
       state.stats.currentMp = 0;
     });
-    raising.partner().eatPoop(size);
+    raising.partner().toilet().eatPoop(size);
     return raising.state().stats;
   };
   CHECK(eaten(8).currentHp == 1000 / 20);
@@ -241,7 +238,7 @@ TEST_CASE("care.md toilet: the poop eaters heal more the bigger the pile") {
   CHECK(eaten(12).currentHp == 1000 / 10);
   CHECK(eaten(14).currentHp == 1000 / 2);
   Raising other(original.rules());
-  CHECK_FALSE(other.partner().eatsPoop());
+  CHECK_FALSE(other.partner().toilet().eatsPoop());
 }
 
 TEST_CASE(

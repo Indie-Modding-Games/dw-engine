@@ -6,11 +6,9 @@
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <iterator>
 #include <limits>
 #include <set>
-#include <system_error>
 
 #include "core/ui/Messages.hpp"
 
@@ -49,19 +47,6 @@ std::optional<std::string> emittedText(std::string_view yaml) {
   return emitted(*node);
 }
 
-std::optional<std::int64_t> wholeNumber(const YamlNode& node) {
-  if (!node.isScalar()) {
-    return std::nullopt;
-  }
-  const std::string& text = node.text();
-  std::int64_t number = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), number);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return number;
-}
-
 core::Result<RuleChange> changeOf(const ruleset::Section& section, const YamlNode& node) {
   const YamlNode* target = node.isMapping() ? node.find(SectionKey) : nullptr;
   const YamlNode* path = node.isMapping() ? node.find(PathKey) : nullptr;
@@ -75,7 +60,7 @@ core::Result<RuleChange> changeOf(const ruleset::Section& section, const YamlNod
   if (value != nullptr) {
     change.value = emitted(*value);
   } else {
-    const auto number = wholeNumber(*percent);
+    const auto number = core::scalarNumber<std::int64_t>(*percent);
     if (!number || *number < 0 || *number > std::numeric_limits<std::int32_t>::max()) {
       return std::unexpected{section.error(*percent, messages::DifficultyPercent)};
     }
@@ -202,7 +187,7 @@ void RuleOptions::apply(ruleset::RulesetStore& store, const RuleChange& change) 
     yaml = *text;
   } else {
     const auto ownNode = core::parseYaml(own);
-    const auto number = ownNode ? wholeNumber(*ownNode) : std::nullopt;
+    const auto number = ownNode ? core::scalarNumber<std::int64_t>(*ownNode) : std::nullopt;
     if (!number) {
       core::logWarning(
           "{}", core::formatMessage(messages::RuleOptionNotNumber, change.section, change.path));

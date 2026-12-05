@@ -1,6 +1,7 @@
 #include <AssetId.hpp>
 #include <AssetsImage.hpp>
 #include <AssetsTexture.hpp>
+#include <CoreBytes.hpp>
 #include <CoreYaml.hpp>
 #include <ImagePng.hpp>
 
@@ -58,14 +59,6 @@ std::vector<std::uint8_t> valuesOf(const Image& image) {
     values.push_back(std::to_integer<std::uint8_t>(value));
   }
   return values;
-}
-
-std::uint32_t u32At(const std::vector<std::byte>& bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
 }
 
 YamlNode yamlOf(std::string_view text) {
@@ -134,8 +127,10 @@ TEST_CASE("a texture cooks to UASTC KTX2 that transcodes to BC7 and RGBA8") {
   for (std::size_t i = 0; i < identifier.size(); ++i) {
     CHECK(std::to_integer<std::uint8_t>((*cooked)[i]) == identifier[i]);
   }
-  CHECK(u32At(*cooked, 12) == 0); // VK_FORMAT_UNDEFINED: Basis Universal data
-  CHECK(u32At(*cooked, 44) == 2); // supercompression scheme: zstd
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(*cooked, 12) ==
+        0); // VK_FORMAT_UNDEFINED: Basis Universal data
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(*cooked, 44) ==
+        2); // supercompression scheme: zstd
   const std::string_view text{reinterpret_cast<const char*>(cooked->data()), cooked->size()};
   CHECK(text.contains(std::string_view{"KTXorientation\0rd\0", 18}));
   CHECK(text.contains("KTXwriter\0dwx cook / libktx "));

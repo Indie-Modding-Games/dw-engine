@@ -16,7 +16,7 @@ auto ruleset = dwe::ruleset::loadRuleset(vfs, "original", dwe::game::partner::pa
 auto rules = dwe::game::partner::loadPartnerRules(*ruleset);
 auto species = dwe::game::partner::loadSpeciesTable(vfs, *ruleset);   // tablas digimon y raise
 dwe::game::partner::Partner partner{*rules, *species, seed};
-partner.start("agu", stats, clock);
+partner.lineage().start("agu", stats, clock);
 
 // Cada tick: el reloj avanza y el partner pasa por cada fotograma cruzado.
 const auto advance = clock.advanceFrames(frames);
@@ -24,22 +24,28 @@ partner.tick(clock, advance, {.tamerIdle = idle, .scriptIdle = noScript, .area =
 for (const auto& event : partner.takeEvents()) { /* UI, guardado, guiones */ }
 
 // Órdenes del tamer.
-if (!partner.refuses({.item = id, .check = RefusalCheck::FavoriteOnly})) {
-    partner.eat(foodEffectOf(id), clock);
+if (!partner.hunger().refuses({.item = id, .check = RefusalCheck::FavoriteOnly})) {
+    partner.hunger().eat(foodEffectOf(id), clock);
 }
-partner.scold();
-partner.praise();
-if (partner.canSleep()) {
-    partner.sleep(clock, {.hasPillow = pillow, .area = area});   // mueve el reloj a la hora de despertar
+partner.mood().scold();
+partner.mood().praise();
+if (partner.rest().canSleep()) {
+    partner.rest().sleep(clock, {.hasPillow = pillow, .area = area});   // mueve el reloj a la hora de despertar
 }
-partner.useToilet();
-partner.cure({.injuryPercent = 100, .sicknessPercent = 20});    // venda
-partner.skipHours(hours, clock);                                 // descansar; la sesión mueve el reloj después
-partner.applyBattle(consecuencias, clock);  // la batalla ya lo calculó (BattleAdapter) con los números de `battle`
-auto gains = partner.train({.place = "trn", .course = "hp"}, clock);           // +1 hora
-partner.addStatGains(evolutionGains);                                           // cada ganancia, 999 como mucho
+partner.toilet().useToilet();
+partner.health().cure({.injuryPercent = 100, .sicknessPercent = 20});    // venda
+partner.activities().skipHours(hours, clock);                                 // descansar; la sesión mueve el reloj después
+partner.activities().applyBattle(consecuencias, clock);  // la batalla ya lo calculó (BattleAdapter) con los números de `battle`
+auto gains = partner.activities().train({.place = "trn", .course = "hp"}, clock);           // +1 hora
+partner.growth().addStatGains(evolutionGains);                                           // cada ganancia, 999 como mucho
 ```
 
+- **Partes.** `Partner` guarda el estado (`PartnerCore`: reglas, especie, números aleatorios, estado, eventos), corre
+  `tick` y da una parte por asunto, cada una una vista ligera sobre ese estado: `hunger()` (`PartnerHunger`), `toilet()`
+  (`PartnerToilet`), `rest()` (`PartnerRest`), `mood()` (`PartnerMood`), `health()` (`PartnerHealth`: enfermedad,
+  vidas, vida restante), `activities()` (`PartnerActivities`: combates, entrenamiento, horas saltadas), `growth()`
+  (`PartnerGrowth`: lo que escriben otros sistemas) y `lineage()` (`PartnerLineage`: partida nueva, carga, evolución,
+  renacer). `PartnerSchedule` y `PartnerDays` son pasos propios de las partes.
 - **Tiempo.** `tick` recorre los fotogramas que cruzó el reloj y aplica cada regla en el fotograma del día en que la
   aplica el original (`frameOfDay % N == 0`), así que avanzar un día de golpe es lo mismo que jugarlo (hay un test).
   Dormir, combatir y entrenar mueven el reloj con sus propias cuentas, como el original, y no recorren los
@@ -113,7 +119,7 @@ La lógica que se puede rediseñar va detrás de `StrategyRegistry` (ver
 bebé al azar (`rand() % 4` en `dooa.c`) y un mod puede querer que dependa de la especie muerta, de los errores o de
 una elección del jugador. La herencia de stats (un % por nivel del tamer, solo con muerte natural) son números en
 `life.yaml`; la elección del huevo es lógica y por eso va detrás de una interfaz que recibe el partner muerto.
-`Partner::rebirth` usa el huevo de la caja si quedan vidas; sin ellas solo si `life.rebirth.random_egg_without_lives`
+`PartnerLineage::rebirth` usa el huevo de la caja si quedan vidas; sin ellas solo si `life.rebirth.random_egg_without_lives`
 es `false` (en el original es `true`: el huevo sale al azar). La opción «Elegir el huevo al perder las vidas»
 lo apaga ([game.md](../apps/game.md#opciones-de-reglas)).
 
@@ -152,9 +158,9 @@ Igual: hace lo mismo que el decomp. Corregido: un bug del original que dwe arreg
 
 | Regla | Decomp | Nuestro | Test | Estado |
 |---|---|---|---|---|
-| Hora: evolución +1, vida −1; medianoche: edad +1 | `clock.c: tickGameClock` | `Partner::stepClock`, `startDay` | `life_tests`: spends an hour, the day turns | Igual |
+| Hora: evolución +1, vida −1; medianoche: edad +1 | `clock.c: tickGameClock` | `PartnerDays::stepClock`, `startDay` | `life_tests`: spends an hour, the day turns | Igual |
 | Año: nivel del tamer ±1 | `clock.c: tickGameClock` | `startDay`, `care.year` | `mood_tests`: a new year | Igual |
-| Orden de las reglas por fotograma | `partner_impl.c: tickConditions` | `Partner::stepCare` | `simulation_tests`: three days at once | Igual |
+| Orden de las reglas por fotograma | `partner_impl.c: tickConditions` | `Partner::tick` (`stepCare`) | `simulation_tests`: three days at once | Igual |
 | Las reglas de cuidado y el baño solo corren en el estado normal del compañero, no en una escena de cuidado (comer, baño, montón); el reloj sigue | `partner.c: partnerTickNormal` (`PARTNER_STATE` 1 llama a `tickConditions` y `tickPoopingMechanic`) | `CareContext::partnerNormal` (la sesión lo quita con `FieldHolds::heldForCare`) | `hunger_tests`: care scene; `toilet_tests`: the urge runs only in the normal state... | Igual: comprobado contra el decomp (2026-11-01): el margen de las ganas no corre en una escena de cuidado ni con el jugador retenido, aunque ya esté en −1 |
 | Horario de comida | `partner_impl.c: setFoodTimer` | `setFoodTimer`, `nextAdultMealHour` | `hunger_tests`: meal hours, baby every 2 | Igual |
 | Comida al despertar: busca desde la última que fijó, sin día, y puede saltarse comidas | `partner_impl.c: handleSleeping`, `setFoodTimer` (rama de la versión americana) | `wakeUp` → `setFoodTimer` | `waking searches the next meal from the wake hour` | Corregido: la rama americana se salta comidas; dwe busca desde la hora de despertar, como la versión japonesa |
@@ -171,7 +177,7 @@ Igual: hace lo mismo que el decomp. Corregido: un bug del original que dwe arreg
 | Hora protegida | `partner_impl.c: setImmortalHour`, `tickDeathCondition` | `inProtectedHour` | `life_tests`: death waits | Igual |
 | Baño: aviso, margen, en el suelo | `partner_impl.c: tickPoopingMechanic`, `handleWildPoop`; `partner.c: tickWildPoop` | `tickPoop`, `poopOnGround`; con `CareContext::fieldScenes`, `wildPoopDue`, `leaveWildPile` y `finishWildPoop` para la escena del campo | `toilet_tests` | Igual |
 | Baño y orinal portátil | `partner_impl.c: handleToilet`; `item.c: handlePortaPotty` | `useToilet`, `usePortableToilet` | `toilet_tests` | Igual |
-| La casilla del baño solo manda al compañero si tiene ganas y no espera una caca en el suelo: la escena de la caca para al jugador desde su primer fotograma (estado 6), así que el baño ya no arranca a la vez que ella y la corta | `tamer.c: checkMapInteraction` (condición 8, `TAMER_STATE` 0); `partner.c: tickWildPoop` (`tamerSetState(6)`) | `Partner::goesToToilet`; la app: `FieldToilet::checkCell`, y `FieldPoop::update` no corre el fotograma en que el baño arrancó | `toilet_tests`: the urge runs only in the normal state... | Igual. Antes, con la caca pendiente (ganas a −1) y el jugador en la casilla, arrancaban las dos escenas en el mismo fotograma: la cámara iba al baño mientras la caca salía junto al jugador, y al acabar esta el baño seguía sin la retención de cuidados |
+| La casilla del baño solo manda al compañero si tiene ganas y no espera una caca en el suelo: la escena de la caca para al jugador desde su primer fotograma (estado 6), así que el baño ya no arranca a la vez que ella y la corta | `tamer.c: checkMapInteraction` (condición 8, `TAMER_STATE` 0); `partner.c: tickWildPoop` (`tamerSetState(6)`) | `PartnerToilet::goesToToilet`; la app: `FieldToilet::checkCell`, y `FieldPoop::update` no corre el fotograma en que el baño arrancó | `toilet_tests`: the urge runs only in the normal state... | Igual. Antes, con la caca pendiente (ganas a −1) y el jugador en la casilla, arrancaban las dos escenas en el mismo fotograma: la cámara iba al baño mientras la caca salía junto al jugador, y al acabar esta el baño seguía sin la retención de cuidados |
 | Peso tras la caca | `partner_impl.c: handlePoopWeightLoss` | `loseWeightAfterPoop` | `toilet_tests`: the toilet gives | Igual |
 | Cacas en el mapa | `partner_impl.c: createPoopPile` | `PoopPiles` | `toilet_tests`: piles | Igual |
 | Comer caca | `partner_impl.c: handleEatingPoop` | `eatPoop` | `toilet_tests`, `health_tests` | Igual |

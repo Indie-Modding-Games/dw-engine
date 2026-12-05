@@ -1,12 +1,12 @@
 #pragma once
 
-#include <CoreLog.hpp>
+#include <ProcessLog.hpp>
 
 #include <vector>
 
-namespace dwe::core {
+namespace dwe::platform {
 
 // The sinks the system needs from the first message on (Android's logcat).
 std::vector<LogSink> systemLogSinks();
 
-} // namespace dwe::core
+} // namespace dwe::platform

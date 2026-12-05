@@ -32,7 +32,7 @@ TEST_CASE("care.md sleep: a rookie follows the sleep pattern of its species") {
   CHECK(raising.state().sleep.awakeCuts == 15 * 6);
   CHECK_FALSE(has(raising.playUntil(21, 59), EventKind::BecameSleepy));
   CHECK(has(raising.playMinutes(1), EventKind::BecameSleepy));
-  CHECK(raising.partner().canSleep());
+  CHECK(raising.partner().rest().canSleep());
 }
 
 TEST_CASE(
@@ -88,7 +88,7 @@ TEST_CASE(
   raising.quiet();
   raising.playUntil(SleepyHour, 0);
   const std::int32_t evolutionHours = raising.state().evolution.hours;
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   const auto events = raising.partner().takeEvents();
   const std::int32_t slept = testing::valueOf(events, EventKind::Slept);
   CHECK(slept == 9);
@@ -105,8 +105,8 @@ TEST_CASE(
 TEST_CASE("care.md sleep: a partner that is not sleepy does not go to bed") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  CHECK_FALSE(raising.partner().canSleep());
-  raising.partner().sleep(raising.clock(), {});
+  CHECK_FALSE(raising.partner().rest().canSleep());
+  raising.partner().rest().sleep(raising.clock(), {});
   CHECK(raising.clock().time().hour == 8);
   CHECK(raising.partner().takeEvents().empty());
 }
@@ -122,7 +122,7 @@ TEST_CASE("care.md sleep: a full night heals 70 to 79 % of HP and MP and 80 to 9
     state.mood.tiredness = 50;
     state.weight = 20;
   });
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   CHECK(raising.state().stats.currentHp >= 700);
   CHECK(raising.state().stats.currentHp <= 790);
   CHECK(raising.state().stats.currentMp == raising.state().stats.currentHp);
@@ -138,7 +138,8 @@ TEST_CASE("care.md sleep: a pillow heals 20 % more") {
     raising.quiet();
     raising.playUntil(SleepyHour, 0);
     raising.edit([](PartnerState& state) { state.stats.currentHp = 0; });
-    raising.partner().sleep(raising.clock(), {.hasPillow = pillow, .area = AreaResponse::Neutral});
+    raising.partner().rest().sleep(raising.clock(),
+                                   {.hasPillow = pillow, .area = AreaResponse::Neutral});
     return raising.state().stats.currentHp;
   };
   const std::int32_t plain = healed(false);
@@ -151,7 +152,7 @@ TEST_CASE("care.md sleep: a partner put to bed late sleeps the hours left to its
   Raising raising(original.rules());
   raising.quiet();
   raising.playUntil(2, 0);
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   const std::int32_t slept = testing::valueOf(raising.partner().takeEvents(), EventKind::Slept);
   CHECK(slept == 5);
 }
@@ -181,7 +182,7 @@ TEST_CASE("care.md sleep: waking up needing the toilet leaves a pile, but no car
     state.conditions.set(Condition::NeedsToilet);
     state.toilet.urgeFrames = 100;
   });
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   const auto events = raising.partner().takeEvents();
   CHECK(has(events, EventKind::PoopedOnGround));
   CHECK_FALSE(has(events, EventKind::CareMistake));
@@ -200,7 +201,7 @@ TEST_CASE("care.md sleep: a sick partner wakes up worse and counts the night as 
     state.mood.happiness = 50;
     state.mood.discipline = 50;
   });
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   CHECK(raising.state().mood.happiness == 30);
   CHECK(raising.state().mood.discipline == 40);
   CHECK(raising.state().health.sickHours == 10);
@@ -216,7 +217,7 @@ TEST_CASE("care.md sleep: a partner that sleeps hungry wakes up fed and lighter"
     state.conditions.set(Condition::Hungry);
     state.weight = 30;
   });
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   CHECK_FALSE(raising.state().conditions.has(Condition::Hungry));
   CHECK(raising.state().weight == 27);
 }
@@ -228,7 +229,7 @@ TEST_CASE("care.md sleep: a short sleep adds the hours actually slept to the evo
   raising.quiet();
   raising.playUntil(2, 0);
   const std::int32_t hours = raising.state().evolution.hours;
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   CHECK(raising.state().evolution.hours == hours + 5);
 }
 

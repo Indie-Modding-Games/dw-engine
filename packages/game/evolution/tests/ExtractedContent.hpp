@@ -1,10 +1,9 @@
 #pragma once
 
-#include <AssetsPak.hpp>
 #include <Evolution.hpp>
+#include <ExtractedContentPacks.hpp>
 #include <FileSystem.hpp>
 #include <Ruleset.hpp>
-#include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -25,19 +24,7 @@ using testing::valueOf;
 // The extracted content with the game pack, or nothing when DWE_CONTENT is not set
 // (packages/tooling/dev.sh mounts it).
 inline std::optional<assets::VirtualFileSystem> mountContent(const assets::DiskFileSystem& disk) {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    return std::nullopt;
-  }
-  const std::filesystem::path& content = *mountedContent;
-  auto found = assets::findPacks(disk, content);
-  REQUIRE_MESSAGE(found.has_value(), errorOf(found));
-  found->packs.push_back({.path = DWE_GAME_PACK, .kind = assets::FoundPack::Kind::Folder});
-  const auto opened = assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), errorOf(opened));
-  auto vfs = assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-  return std::move(*vfs);
+  return test_support::mountContentWithGamePack(disk, DWE_GAME_PACK);
 }
 
 inline Evolution loadRulesetEvolution(const assets::VirtualFileSystem& vfs, std::string_view id) {

@@ -1,10 +1,10 @@
 #include <AssetsSound.hpp>
+#include <CoreNumberText.hpp>
 
 #include <opus.h>
 
 #include <algorithm>
 #include <cctype>
-#include <charconv>
 #include <format>
 #include <memory>
 #include <string>
@@ -73,15 +73,6 @@ core::Result<Head> readHead(std::span<const std::byte> packet) {
   return head;
 }
 
-std::optional<std::uint64_t> numberOf(std::string_view text) {
-  std::uint64_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 // Reads the comments dwx cook writes; the others are skipped. Comment names are case-insensitive.
 core::Result<Comments> readTags(std::span<const std::byte> packet) {
   const auto fail = [] { return core::fail("its second packet is not a valid OpusTags"); };
@@ -119,7 +110,7 @@ core::Result<Comments> readTags(std::span<const std::byte> packet) {
     std::ranges::transform(name, name.begin(), [](char c) {
       return static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     });
-    const auto value = numberOf(comment.substr(equals + 1));
+    const auto value = core::wholeNumber<std::uint64_t>(comment.substr(equals + 1));
     if (name == "LOOPSTART" || name == "LOOPLENGTH" || name == "DWE_UNITY_NOTE") {
       if (!value) {
         return core::fail(std::format("its comment {} is not a number", name));

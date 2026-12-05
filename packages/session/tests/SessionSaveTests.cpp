@@ -67,7 +67,7 @@ TEST_CASE(
   const auto read = loaded->saves().loadFile(throughText(*saved));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state() == raised->partner().state());
-  CHECK(loaded->partner().randomState() == raised->partner().randomState());
+  CHECK(loaded->partner().random().state() == raised->partner().random().state());
   CHECK(loaded->clock().elapsedFrames() == raised->clock().elapsedFrames());
   CHECK(loaded->clock().pendingFrames() == doctest::Approx(raised->clock().pendingFrames()));
   CHECK(loaded->progress().tamer() == raised->progress().tamer());

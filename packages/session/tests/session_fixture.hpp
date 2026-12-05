@@ -134,7 +134,7 @@ inline void careFor(GameSession& session, double realSeconds, double tick = Care
         conditions.has(game::partner::Condition::Injured)) {
       session.care().cure({.injuryPercent = 100, .sicknessPercent = 100});
     }
-    if (session.partner().canSleep()) {
+    if (session.partner().rest().canSleep()) {
       CHECK(session.activities().sleep({}).has_value());
     }
   }

@@ -50,7 +50,7 @@ std::unique_ptr<GameSession> guestGame(const TestPacks& packs, MemorySaveStorage
 void hurtPartner(GameSession& session) {
   dwe::game::partner::PartnerState state = session.partner().state();
   state.stats.currentHp = 1;
-  REQUIRE(session.partner().restore(state).has_value());
+  REQUIRE(session.partner().lineage().restore(state).has_value());
 }
 
 } // namespace
@@ -199,7 +199,7 @@ TEST_CASE("coop clock: a guest's own skip goes back to the world's time and is n
   // Its own skip (a sleep, a solo battle's time) puts its clock two hours ahead; its partner paid
   // for them already.
   static_cast<void>(guest->clock().jumpTo(10, 0));
-  guest->partner().skipHours(2, guest->clock());
+  guest->partner().activities().skipHours(2, guest->clock());
   const std::int32_t hours = guest->partner().state().evolution.hours;
   guest->tick(Tick);
   CHECK(guest->clock().elapsedFrames() <= world + 1);
@@ -260,7 +260,7 @@ TEST_CASE("coop clock: partners of different ages each age on their own counters
   const auto guest = newGame(packs, &guestStorage);
   host->world().shareClock(ClockShare::Host);
   guest->world().shareClock(ClockShare::Guest);
-  host->partner().skipHours(3 * 24, host->clock());
+  host->partner().activities().skipHours(3 * 24, host->clock());
   host->clock().setSpeed(60.0);
   const dwe::game::partner::PartnerState hostBefore = host->partner().state();
   const dwe::game::partner::PartnerState guestBefore = guest->partner().state();
@@ -290,7 +290,7 @@ TEST_CASE("coop clock: a guest's sleep waits for the world's morning; it neither
   const auto& sleep = guest->partner().state().sleep;
   static_cast<void>(guest->clock().jumpTo(sleep.sleepyHour, sleep.sleepyMinute));
   run(*guest, 0.2);
-  REQUIRE(guest->partner().canSleep());
+  REQUIRE(guest->partner().rest().canSleep());
   guest->world().shareClock(ClockShare::Guest);
   const std::int64_t night = guest->clock().elapsedFrames();
   hearWorld(*guest, night);
@@ -335,7 +335,7 @@ Night hurtGuestAsleep(TestPacks& packs, MemorySaveStorage& storage) {
   static_cast<void>(guest.clock().jumpTo(sleep.sleepyHour, sleep.sleepyMinute));
   run(guest, 0.2);
   hurtPartner(guest);
-  REQUIRE(guest.partner().canSleep());
+  REQUIRE(guest.partner().rest().canSleep());
   guest.world().shareClock(ClockShare::Guest);
   night.start = guest.clock().elapsedFrames();
   hearWorld(guest, night.start);

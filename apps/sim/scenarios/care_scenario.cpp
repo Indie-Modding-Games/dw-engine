@@ -319,7 +319,7 @@ public:
     clock.setSpeed(speed_);
     const double turn = turnSeconds(clockRules_, speed_);
     partner::Partner raised{rules_, species_, seed};
-    if (auto started = raised.start(policy_.species, startStats(), clock); !started) {
+    if (auto started = raised.lineage().start(policy_.species, startStats(), clock); !started) {
       return std::unexpected{started.error()};
     }
     RaisingTally tally;
@@ -330,7 +330,7 @@ public:
       raised.tick(clock, clock.advance(turn), {});
       countEvents(tally, raised.takeEvents(), raised);
       if (!raised.alive()) {
-        if (auto reborn = raised.rebirth(clock, tally.tamerLevel); !reborn) {
+        if (auto reborn = raised.lineage().rebirth(clock, tally.tamerLevel); !reborn) {
           return std::unexpected{reborn.error()};
         }
       } else if (auto cared = careFor(raised, clock, lastTrainingDay); !cared) {
@@ -347,18 +347,18 @@ private:
                              std::int64_t& lastTrainingDay) const {
     const partner::Conditions& conditions = raised.state().conditions;
     if (policy_.feeds && conditions.has(partner::Condition::Hungry)) {
-      if (!raised.refuses(
+      if (!raised.hunger().refuses(
               {.item = std::string{MealItem}, .check = partner::RefusalCheck::FavoriteOnly})) {
-        raised.eat(meal(), clock);
+        raised.hunger().eat(meal(), clock);
       }
       return {};
     }
     if (policy_.usesToilet && conditions.has(partner::Condition::NeedsToilet)) {
-      raised.useToilet();
+      raised.toilet().useToilet();
       return {};
     }
-    if (policy_.putsToBed && raised.canSleep()) {
-      raised.sleep(clock, {});
+    if (policy_.putsToBed && raised.rest().canSleep()) {
+      raised.rest().sleep(clock, {});
       return {};
     }
     const std::int64_t day = clock.elapsedFrames() / framesPerDay(clockRules_);
@@ -368,8 +368,8 @@ private:
     }
     lastTrainingDay = day;
     for (std::int32_t session = 0; session < policy_.trainSessions && raised.alive(); ++session) {
-      if (auto trained =
-              raised.train({.place = policy_.trainPlace, .course = policy_.trainCourse}, clock);
+      if (auto trained = raised.activities().train(
+              {.place = policy_.trainPlace, .course = policy_.trainCourse}, clock);
           !trained) {
         return std::unexpected{trained.error()};
       }

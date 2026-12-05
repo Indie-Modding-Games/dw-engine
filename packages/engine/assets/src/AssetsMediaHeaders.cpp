@@ -1,14 +1,13 @@
 #include <AssetsMediaHeaders.hpp>
 #include <AssetsSound.hpp>
+#include <CoreNumberText.hpp>
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <format>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -198,12 +197,8 @@ core::Result<void> readSampler(std::span<const std::byte> body, Sound& sound) {
 }
 
 std::optional<std::uint32_t> parseDimension(std::string_view text) {
-  std::uint32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || value == 0) {
-    return std::nullopt;
-  }
-  return value;
+  const std::optional<std::uint32_t> value = core::wholeNumber<std::uint32_t>(text);
+  return value == 0U ? std::nullopt : value;
 }
 
 } // namespace

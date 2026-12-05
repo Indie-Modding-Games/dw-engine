@@ -70,7 +70,7 @@ TEST_CASE("need deadlines: a pile waiting for its scene is due now") {
   const CareContext field{.fieldScenes = true};
   raising.playMinutes(10, field);
   raising.playFrames(raising.state().toilet.urgeFrames, field);
-  REQUIRE(raising.partner().wildPoopDue());
+  REQUIRE(raising.partner().toilet().wildPoopDue());
   CHECK(deadlineOf(raising, Condition::NeedsToilet) == 0);
 }
 

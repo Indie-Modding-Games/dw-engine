@@ -89,7 +89,7 @@ Picking sessionWithMenu(const TestPacks& packs) {
       given.push_back(slot->item);
     }
   }
-  for (const dwe::assets::ItemHandle item : given) {
+  for (const dwe::assets::ItemHandle& item : given) {
     picking.bag().remove(item, picking.bag().countOf(item));
   }
   return picking;

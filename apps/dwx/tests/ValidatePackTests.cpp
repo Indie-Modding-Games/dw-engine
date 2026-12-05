@@ -208,17 +208,7 @@ dependencies:
 
 TEST_CASE("a pack that the game's readers refuse fails validate") {
   MemoryFileSystem files;
-  addSchemas(files);
-  addBasePack(files);
-  files.addFile("packs/mod/pack.yaml", R"(id: mod
-version: 1.0.0
-layer: mods
-api: "1.x"
-name: Mod
-dependencies:
-  - id: base
-    min_version: 1.0.0
-)");
+  addModOverBase(files);
   // Each file follows its schema, but the game cannot load it.
   files.addFile("packs/mod/model/door/door00.glb", clipModel(0));
   files.addFile("packs/mod/map/town/data.yaml",
@@ -229,11 +219,9 @@ dependencies:
   files.addFile("packs/mod/map/swamp/data.yaml", missingKey);
   files.addFile("packs/mod/data/maps.yaml",
                 std::string{dwe::assets::testing::FixtureTable} + "weather: []\n");
-  const std::array<std::filesystem::path, 1> with{"content/base"};
-  const auto report = validatePacks(files, "packs/mod", "content/schemas", with);
-  REQUIRE_MESSAGE(report.has_value(), errorOf(report));
-  const std::string text = textOf(*report);
-  CHECK(report->problems.size() == 4);
+  const ValidationReport report = validateOverBase(files, "packs/mod");
+  const std::string text = textOf(report);
+  CHECK(report.problems.size() == 4);
   CHECK(text.contains("packs/mod/data/maps.yaml: the engine cannot load data/maps: "));
   CHECK(text.contains("unknown key 'weather'"));
   CHECK(text.contains("packs/mod/map/swamp/data.yaml: the engine cannot load map/swamp/data: "));

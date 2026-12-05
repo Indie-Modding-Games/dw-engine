@@ -50,11 +50,13 @@ ScenePrim spriteQuad(const game::fishing::FishSprite& sprite, rhi::TextureId tex
 // tension's colour.
 void addLine(Prims& prims, FieldFeature& scene, const game::fishing::Fishing& water,
              const render::MapCamera& camera) {
-  if (!water.lineShown()) {
+  if (!water.tackle().lineShown) {
     return;
   }
-  const std::optional<render::BackgroundPoint> from = camera.projectToBackground(water.lineStart());
-  const std::optional<render::BackgroundPoint> to = camera.projectToBackground(water.bobber());
+  const std::optional<render::BackgroundPoint> from =
+      camera.projectToBackground(water.tackle().lineStart);
+  const std::optional<render::BackgroundPoint> to =
+      camera.projectToBackground(water.tackle().bobber.position);
   if (!from || !to) {
     return;
   }
@@ -115,7 +117,7 @@ void addRipples(Prims& prims, FieldFeature& scene, const game::fishing::Fishing&
   if (!rings) {
     return;
   }
-  for (const auto& slot : water.ripples().slots()) {
+  for (const auto& slot : water.pond().ripples.slots()) {
     const std::optional<game::fishing::FishSprite> sprite =
         slot ? game::fishing::rippleSprite(*slot) : std::nullopt;
     if (!sprite) {
@@ -147,7 +149,7 @@ void addMarkers(Prims& prims, FieldFeature& scene, const game::fishing::Fishing&
   if (!marks) {
     return;
   }
-  for (const auto& slot : water.markers().slots()) {
+  for (const auto& slot : water.pond().markers.slots()) {
     if (!slot || frame.depth(slot->position) <= 0.0F) {
       continue;
     }
@@ -205,7 +207,7 @@ void addMapSprites(Prims& prims, FieldFeature& scene, const session::FishingAdap
   }
   addFishingRod(scene, water, frame, prims);
   const std::optional<assets::ItemHandle> item = fishing.tackle().itemOfNumber(water.baitItem());
-  if (const std::optional<glm::vec3> bait = water.bait(); map != nullptr && bait && item) {
+  if (const std::optional<glm::vec3> bait = water.tackle().bait(); map != nullptr && bait && item) {
     addBait(prims, scene, items.at(*item), *bait, static_cast<float>(map->splash), frame);
   }
 }
@@ -237,7 +239,7 @@ void showFishingWater(FieldFeature& scene, const session::FishingAdapter& fishin
       .view = camera->view(), .projection = camera->projection(), .pixelScale = camera->scale()};
   const std::vector<std::vector<BodyFace>>* pieces =
       scene.parts().overlays.sceneImages.sceneModelFaces(SeaSerpentModel);
-  for (const game::fishing::Fish& fish : water.fish()) {
+  for (const game::fishing::Fish& fish : water.pond().fish) {
     addSerpent(prims, scene, fish, pieces, frame);
   }
   if (water.hooked()) {

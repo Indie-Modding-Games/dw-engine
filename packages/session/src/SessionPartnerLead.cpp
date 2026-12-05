@@ -85,7 +85,7 @@ void SessionPartnerLead::startSkippedDays(const ruleset::ClockAdvance& advance,
     core::logInfo("[coop] the world's midnight at frame {} starts the partner's day while it leads "
                   "the world",
                   midnight);
-    state.partner.startWorldDay(then);
+    state.partner.activities().startWorldDay(then);
   }
 }
 

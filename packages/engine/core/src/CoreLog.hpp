@@ -1,26 +1,27 @@
 #pragma once
 
-#include <cstdint>
+#include <ProcessLog.hpp>
+
 #include <format>
-#include <functional>
 #include <string_view>
 #include <utility>
 
 namespace dwe::core {
 
-enum class LogLevel : std::uint8_t { Debug, Info, Warning, Error };
-
-// Receives every message written to the log. The default sink writes to stderr.
-using LogSink = std::function<void(LogLevel level, std::string_view message)>;
+// The log is the process's (dwe::platform): one per process, written from every module.
+using platform::LogLevel;
+using platform::logLevelName;
+using platform::LogSink;
 
 // Adds a sink that receives every message from now on.
-void addLogSink(LogSink sink);
+inline void addLogSink(LogSink sink) {
+  platform::addProcessLogSink(std::move(sink));
+}
 
-// Writes a message to every sink.
-void writeLog(LogLevel level, std::string_view message);
-
-// Returns the name of a level, as it appears in the log.
-std::string_view logLevelName(LogLevel level);
+// Writes a message to stderr and every sink.
+inline void writeLog(LogLevel level, std::string_view message) {
+  platform::writeProcessLog(level, message);
+}
 
 template <typename... Args>
 void logDebug(std::format_string<Args...> format, Args&&... args) {

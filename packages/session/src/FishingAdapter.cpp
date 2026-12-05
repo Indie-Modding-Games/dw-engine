@@ -189,7 +189,7 @@ std::vector<FishingCatch> FishingAdapter::apply(GameSession& session,
         record = std::max(record, event.size);
       }
       if (session.playing()) {
-        session.partner().countFishCaught();
+        session.partner().growth().countFishCaught();
       }
       core::logDebug("[port:fishing] FISH_tickRod (fish.c:4297): fish {} of {} cm, kept {}",
                      event.value, event.size, caught->kept);

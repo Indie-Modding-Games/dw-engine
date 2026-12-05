@@ -1,7 +1,7 @@
 #include <AssetsOriginalSpeciesTables.hpp>
+#include <CoreYaml.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <format>
 #include <vector>
 
@@ -165,16 +165,9 @@ void addNames(const OriginalSpecies& species, std::map<std::string, YamlNode, st
 std::optional<std::int32_t> originalIndexOf(const core::YamlNode& species) {
   const YamlNode* original = species.find(OriginalKey);
   const YamlNode* index = original != nullptr ? original->find(IndexKey) : nullptr;
-  if (index == nullptr || !index->isScalar()) {
-    return std::nullopt;
-  }
-  std::int32_t value = 0;
-  const std::string& text = index->text();
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || value < 0) {
-    return std::nullopt;
-  }
-  return value;
+  const std::optional<std::int32_t> value =
+      index != nullptr ? core::scalarNumber<std::int32_t>(*index) : std::nullopt;
+  return value < 0 ? std::nullopt : value;
 }
 
 core::Result<OriginalTablesView> joinOriginalTables(std::span<const OriginalSpecies> species) {

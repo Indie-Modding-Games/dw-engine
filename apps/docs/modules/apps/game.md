@@ -425,7 +425,7 @@ confusion of enemies in battle and the partner's butterfly.
 A poop on the field has its own scene (`partner.c: tickWildPoop`, state 7), with `poop_piles.wild`: the player stops and
 looks at the partner, which runs toward them up to its running distance (`CareWalks::runUp`), squats (`squat_clip`),
 leaves the pile in front of them and does `after_clip`; then the player is free. The scene starts when the partner
-has a poop waiting (`Partner::wildPoopDue`); the pile and its effects (care error, mood, weight) arrive when it is
+has a poop waiting (`PartnerToilet::wildPoopDue`); the pile and its effects (care error, mood, weight) arrive when it is
 left (`SessionCare::leaveWildPile`, `handleWildPoop`), and the possible drop in tamer level at the end
 (`SessionCare::finishWildPoop`, substate 3), as in the original. Without `poop_piles.wild` everything arrives at once. The poop
 of a night's sleep comes out without a scene (`handleSleeping`). With `poop_piles.eat`, a partner that eats poops (`care.toilet.poop_eaters`) looks, with the
@@ -780,7 +780,7 @@ the egg and confirm picks one; you cannot leave without choosing. What is missin
   all its lives, section 0x49 opens no box: it says that because of the danger the egg did not inherit all the abilities (that
   line only appears in this case), lowers the player's level if it can, runs routine 47 (forget techniques) and is reborn; and
   `DOOA_getSequenceState` rolls the egg (`lives == 0`: `eggSlot = rand() % 4`). dwe does the same
-  (`Partner::rebirth`: the box's egg only counts with lives; without them `life.rebirth.baby_choice` decides, at random).
+  (`PartnerLineage::rebirth`: the box's egg only counts with lives; without them `life.rebirth.baby_choice` decides, at random).
   It is not a bug. Improvement (option, off by default): "Choose the egg after losing all lives"
   (`choose_egg_after_lives_lost`, [Rule options](#rule-options)) turns off
   `life.rebirth.random_egg_without_lives`; then routine 4 of section 0x49 first opens the egg box

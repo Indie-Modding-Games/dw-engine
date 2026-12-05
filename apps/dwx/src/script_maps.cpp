@@ -28,14 +28,6 @@ std::optional<std::int32_t> argument(const formats::script::Instruction& instruc
   return found->value;
 }
 
-core::Result<std::vector<std::byte>> readFile(const Disc& disc, std::string_view path) {
-  const formats::disc::IsoFile* file = disc.findFile(path);
-  if (file == nullptr) {
-    return core::fail(std::format("{} is not on the disc", path));
-  }
-  return formats::disc::readIsoFile(disc.source(), *file);
-}
-
 core::Result<ScriptCode> disassemble(std::uint16_t id, std::span<const std::byte> bytes) {
   auto code = formats::script::disassembleScript(bytes);
   if (!code) {
@@ -47,11 +39,11 @@ core::Result<ScriptCode> disassemble(std::uint16_t id, std::span<const std::byte
 } // namespace
 
 core::Result<std::vector<ScriptCode>> readScripts(const Disc& disc) {
-  const auto mapHead = readFile(disc, MapHeadPath);
+  const auto mapHead = disc.readFile(MapHeadPath);
   if (!mapHead) {
     return std::unexpected{mapHead.error()};
   }
-  const auto pack = readFile(disc, ScriptPackPath);
+  const auto pack = disc.readFile(ScriptPackPath);
   if (!pack) {
     return std::unexpected{pack.error()};
   }

@@ -44,7 +44,7 @@ ruleset::ClockAdvance SessionHostClock::liveStood(SessionParts& parts, SessionPa
   if (hours > 0) {
     ruleset::GameClock then = clock;
     then.restore(now - owed, 0.0);
-    state.partner.skipHours(static_cast<std::int32_t>(hours), then);
+    state.partner.activities().skipHours(static_cast<std::int32_t>(hours), then);
   }
   ruleset::GameClock replay = clock;
   replay.restore(now - frames, 0.0);

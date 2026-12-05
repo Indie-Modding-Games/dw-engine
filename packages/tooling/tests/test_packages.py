@@ -55,6 +55,12 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(packages.package_name("packages/features/battle"), "battle_feature")
         self.assertEqual(packages.package_name("packages/game/battle"), "battle")
 
+    def test_a_package_nested_in_another_owns_its_own_files(self):
+        by_folder = {"packages/engine/platform": "platform", "packages/engine/platform/process_log": "process_log"}
+        self.assertEqual(packages.owner_of("packages/engine/platform/process_log/src/a.cpp", by_folder), "process_log")
+        self.assertEqual(packages.owner_of("packages/engine/platform/src/a.cpp", by_folder), "platform")
+        self.assertIsNone(packages.owner_of("packages/engine/core/src/a.cpp", by_folder))
+
     def test_the_layer_is_the_one_its_first_declaration_names(self):
         self.assertEqual(self.packages["field"].layer, "game")
         self.assertEqual(self.packages["core"].layer, "core")

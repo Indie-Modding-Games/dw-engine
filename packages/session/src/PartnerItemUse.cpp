@@ -52,7 +52,8 @@ public:
   PartnerTarget(GameSession& session, PartnerItemUse& use) : session_(&session), use_(&use) {}
 
   bool accepts(const ItemEffect& effect, UseContext /*context*/) override {
-    return !session_->partner().refuses({.item = effect.item, .check = refusalCheck(effect)});
+    return !session_->partner().hunger().refuses(
+        {.item = effect.item, .check = refusalCheck(effect)});
   }
 
   void apply(const ItemEffect& effect, UseContext /*context*/) override {
@@ -63,7 +64,7 @@ public:
       return;
     }
     if (effect.handler == assets::ItemHandler::Food) {
-      partner.eat(foodOf(effect), session_->clock());
+      partner.hunger().eat(foodOf(effect), session_->clock());
       return;
     }
     heal(effect);
@@ -137,7 +138,7 @@ private:
     }
     stats.currentHp = std::min(stats.currentHp + hp, stats.base[Stat::Hp]);
     stats.currentMp = std::min(stats.currentMp + effect.healing.mp, stats.base[Stat::Mp]);
-    partner.setStats(stats);
+    partner.growth().setStats(stats);
   }
 
   // Whether the medicine cured the sickness.
@@ -145,7 +146,7 @@ private:
     if (!effect.medicine) {
       return false;
     }
-    return session_->partner().cure(
+    return session_->partner().health().cure(
         {.injuryPercent = curePercent(effect.medicine->injuryCure, effect.medicine->injuryRoll),
          .sicknessPercent =
              curePercent(effect.medicine->sicknessCure, effect.medicine->sicknessRoll)});
@@ -155,17 +156,17 @@ private:
   void applyGains(const ItemEffect& effect) const {
     game::partner::Partner& partner = session_->partner();
     if (effect.statGain) {
-      partner.addStatGains(statBlockOf(*effect.statGain));
+      partner.growth().addStatGains(statBlockOf(*effect.statGain));
     }
     if (effect.care) {
-      partner.addLifetime(effect.care->lifetimeHours);
+      partner.health().addLifetime(effect.care->lifetimeHours);
     }
     if (effect.tamerLevel) {
       session_->progress().addTamerLevel(effect.tamerLevel->chancePercent,
                                          effect.tamerLevel->amount);
     }
     if (effect.relievesToilet) {
-      partner.usePortableToilet();
+      partner.toilet().usePortableToilet();
     }
     if (effect.evolution && use_->evolution_ != nullptr) {
       use_->evolution_->actions().useItem(*session_, effect.item);

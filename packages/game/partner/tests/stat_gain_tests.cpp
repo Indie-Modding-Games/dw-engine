@@ -29,7 +29,7 @@ TrainingRequest boostedHpCourse() {
 }
 
 StatBlock trained(Raising& raising) {
-  auto result = raising.partner().train(boostedHpCourse(), raising.clock());
+  auto result = raising.partner().activities().train(boostedHpCourse(), raising.clock());
   REQUIRE_MESSAGE(result.has_value(), testing::errorOf(result));
   return result->gains;
 }
@@ -75,7 +75,7 @@ TEST_CASE("stat gains: an item's permanent gain stops at 999") {
   chip.meal = false;
   chip.permanentGain[Stat::Hp] = 1000;
   chip.permanentGain[Stat::Mp] = 500;
-  raising.partner().eat(chip, raising.clock());
+  raising.partner().hunger().eat(chip, raising.clock());
   CHECK(raising.state().stats.base[Stat::Hp] == 1999);
   CHECK(raising.state().stats.base[Stat::Mp] == 1500);
 }
@@ -87,7 +87,7 @@ TEST_CASE("stat gains: an evolution's gains stop at 999, and each stat at its li
   evolution[Stat::Hp] = 1500;
   evolution[Stat::Mp] = 300;
   evolution[Stat::Speed] = 950;
-  const StatBlock added = raising.partner().addStatGains(evolution);
+  const StatBlock added = raising.partner().growth().addStatGains(evolution);
   CHECK(added[Stat::Hp] == 999);
   CHECK(added[Stat::Mp] == 300);
   CHECK(added[Stat::Speed] == 950);
@@ -104,10 +104,7 @@ TEST_CASE("stat gains: the stats a reborn baby inherits stop at 999") {
   Raising raising(original.rules());
   raising.quiet();
   dieNaturally(raising);
-  REQUIRE(raising.partner().rebirth(raising.clock(), 10).has_value());
-  const std::int32_t reborn = testing::valueOf(raising.partner().takeEvents(), EventKind::Reborn);
-  const RebirthBaby& baby =
-      raising.rules().life.rebirth.babies.at(static_cast<std::size_t>(reborn));
+  const RebirthBaby& baby = testing::rebirthBaby(raising, 10);
   // HP 1000 × 5 is capped; offense 100 × 5 is not.
   CHECK(raising.state().stats.base[Stat::Hp] == baby.stats[Stat::Hp] + 999);
   CHECK(raising.state().stats.base[Stat::Offense] == baby.stats[Stat::Offense] + 500);

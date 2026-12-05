@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <FishingTable.hpp>
 #include <VirtualFileSystem.hpp>
@@ -9,8 +10,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-
-#include "document_text.hpp"
 
 namespace dwe::assets {
 

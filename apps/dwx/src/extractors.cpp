@@ -1,4 +1,10 @@
 #include <array>
+#include <cstddef>
+#include <expected>
+#include <format>
+#include <span>
+#include <string>
+#include <vector>
 
 #include "audio_extractors.hpp"
 #include "effect_extractors.hpp"
@@ -44,6 +50,46 @@ constexpr std::array Registry = {
 
 std::string outputPath(const OutputFile& output) {
   return output.id.str() + "." + output.extension;
+}
+
+core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
+                                    const core::Result<std::string>& text) {
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  if (!text) {
+    return std::unexpected{text.error()};
+  }
+  const auto bytes = std::as_bytes(std::span{*text});
+  return OutputFile{
+      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
+}
+
+core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
+                                    const core::YamlNode& node) {
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  return yamlOutput(id, core::emitYaml(node));
+}
+
+core::Result<std::vector<std::byte>> Disc::readFile(std::string_view path) const {
+  const formats::disc::IsoFile* file = findFile(path);
+  if (file == nullptr) {
+    return core::fail(std::format("{} is not on the disc", path));
+  }
+  return formats::disc::readIsoFile(source(), *file);
+}
+
+std::vector<const formats::disc::IsoFile*> Disc::filesNamed(std::string_view name) const {
+  std::vector<const formats::disc::IsoFile*> named;
+  for (const formats::disc::IsoFile& file : volume().files) {
+    if (file.path == name ||
+        (file.path.ends_with(name) && file.path[file.path.size() - name.size() - 1] == '/')) {
+      named.push_back(&file);
+    }
+  }
+  return named;
 }
 
 std::span<const Extractor> extractors() {

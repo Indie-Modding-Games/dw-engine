@@ -1,5 +1,4 @@
-#include <CoreLog.hpp>
-#include <Fishing.hpp>
+#include "steps/BobberMotion.hpp"
 
 #include <algorithm>
 #include <array>
@@ -7,6 +6,7 @@
 #include <utility>
 
 #include "fishing_math.hpp"
+#include "steps/FishPopulation.hpp"
 
 // The bobber, its line and the bait on it (fish.c).
 namespace dwe::game::fishing {
@@ -30,87 +30,92 @@ constexpr float BaitBelowBobber = 100.0F;
 
 } // namespace
 
-bool Fishing::moveBaitToHand(float maxStep) {
-  const glm::vec3 target = input_->baitHold;
-  const glm::vec3 offset = target - baitPosition_;
+FishPopulation BobberMotion::water() {
+  return {scene_, frame_};
+}
+
+bool BobberMotion::moveBaitToHand(float maxStep) {
+  const glm::vec3 target = frame_.input.baitHold;
+  const glm::vec3 offset = target - tackle_.baitPosition;
   const float distance = glm::length(offset);
   if (maxStep > 0.0F && maxStep < distance) {
-    baitPosition_ += offset / distance * maxStep;
+    tackle_.baitPosition += offset / distance * maxStep;
     return true;
   }
-  baitPosition_ = target;
+  tackle_.baitPosition = target;
   return false;
 }
 
-void Fishing::bobberCommand(std::int32_t command) {
-  emit(FishingEventKind::Bobber, command);
+void BobberMotion::command(std::int32_t command) {
+  frame_.emit(FishingEventKind::Bobber, command);
   switch (command) {
   case ToHandCommand:
-    bobber_.position = input_->bobberRest;
-    bobberAnimation_.command(BobberAnimation::Command::ToHand);
+    tackle_.bobber.position = frame_.input.bobberRest;
+    tackle_.animation.command(BobberAnimation::Command::ToHand);
     break;
   case SinkCommand:
-    spawnRipple(SinkRipple, bobber_.position, SinkScare, 0, FixedOne);
-    bobberAnimation_.command(BobberAnimation::Command::Sink);
+    water().spawnRipple(SinkRipple, tackle_.bobber.position, SinkScare, 0, FixedOne);
+    tackle_.animation.command(BobberAnimation::Command::Sink);
     break;
   case NibbleCommand:
-    sound(rules_.sounds.nibble);
-    spawnRipple(NibbleRipple, bobber_.position, 0.0F, 0, FixedOne);
-    bobberAnimation_.command(BobberAnimation::Command::Nibble);
+    frame_.sound(frame_.setup.rules.sounds.nibble);
+    water().spawnRipple(NibbleRipple, tackle_.bobber.position, 0.0F, 0, FixedOne);
+    tackle_.animation.command(BobberAnimation::Command::Nibble);
     break;
   case BiteCommand:
   case BigNibbleCommand:
     // The original sends both to the bite's dip (its big nibble's own state is never entered).
-    sound(rules_.sounds.bite);
-    spawnRipple(BiteRipple, bobber_.position, 0.0F, 0, FixedOne);
-    bobberAnimation_.command(BobberAnimation::Command::Bite);
+    frame_.sound(frame_.setup.rules.sounds.bite);
+    water().spawnRipple(BiteRipple, tackle_.bobber.position, 0.0F, 0, FixedOne);
+    tackle_.animation.command(BobberAnimation::Command::Bite);
     break;
   case LostCommand:
-    bobberAnimation_.command(BobberAnimation::Command::Lost);
+    tackle_.animation.command(BobberAnimation::Command::Lost);
     break;
   default:
     break;
   }
 }
 
-void Fishing::tickBobberAnimation() {
+void BobberMotion::tickAnimation() {
   bool bobs = false;
-  if (bobberAnimation_.floating()) {
+  if (tackle_.animation.floating()) {
     // The bobber drifts a unit now and then, and rings the water once in a while.
-    if (roll(1, 2) == 1) {
-      bobber_.position.x += static_cast<float>(roll(-1, 1));
-      bobber_.position.z += static_cast<float>(roll(-1, 1));
+    if (frame_.roll(1, 2) == 1) {
+      tackle_.bobber.position.x += static_cast<float>(frame_.roll(-1, 1));
+      tackle_.bobber.position.z += static_cast<float>(frame_.roll(-1, 1));
     }
-    bobs = roll(1, BobEvery) == 1;
+    bobs = frame_.roll(1, BobEvery) == 1;
     if (bobs) {
-      spawnRipple(BobRipple, bobber_.position, 0.0F, 0, FixedOne);
+      water().spawnRipple(BobRipple, tackle_.bobber.position, 0.0F, 0, FixedOne);
     }
   }
-  bobberAnimation_.tick(bobs);
+  tackle_.animation.tick(bobs);
 }
 
-void Fishing::tickBait(glm::vec3 previous) {
-  if (!baitShown_) {
+void BobberMotion::tickBait(glm::vec3 previous) {
+  if (!tackle_.baitShown) {
     return;
   }
-  const glm::vec3 alongLine = bobber_.position - lineStart_;
+  const glm::vec3 alongLine = tackle_.bobber.position - tackle_.lineStart;
   const float length = glm::length(alongLine);
-  baitPosition_ =
-      bobber_.position + (length > 0.0F ? alongLine / length * BaitBelowBobber : glm::vec3{0.0F});
+  tackle_.baitPosition = tackle_.bobber.position +
+                         (length > 0.0F ? alongLine / length * BaitBelowBobber : glm::vec3{0.0F});
   // The bait dips into the water while the bobber flies: a ripple that scares the fish.
-  if (previous.y <= 0.0F || baitPosition_.y > 0.0F || state_ != RodState::Flying) {
+  if (previous.y <= 0.0F || tackle_.baitPosition.y > 0.0F || scene_.rod.state != RodState::Flying) {
     return;
   }
-  if (onWater({baitPosition_.x, 0.0F, baitPosition_.z})) {
-    spawnRipple(0, baitPosition_, BaitScare, 0, place_.splash * BaitSplashScale);
+  if (frame_.onWater({tackle_.baitPosition.x, 0.0F, tackle_.baitPosition.z})) {
+    water().spawnRipple(0, tackle_.baitPosition, BaitScare, 0,
+                        frame_.setup.place.splash * BaitSplashScale);
   }
 }
 
-void Fishing::tickBobber() {
-  tickBobberAnimation();
-  Bobber& b = bobber_;
+void BobberMotion::tick() {
+  tickAnimation();
+  BobberBody& b = tackle_.bobber;
   if (b.mode == 1) {
-    b.position = input_->bobberRest;
+    b.position = frame_.input.bobberRest;
     return;
   }
   if (b.mode < 2) {
@@ -129,10 +134,10 @@ void Fishing::tickBobber() {
   }
   b.velocity.y -= b.gravity;
   const auto keepOnLine = [&] {
-    const glm::vec3 fromTip = b.position - lineStart_;
+    const glm::vec3 fromTip = b.position - tackle_.lineStart;
     const float length = glm::length(fromTip);
     if (b.lineLength > 0.0F && length > b.lineLength) {
-      b.position = lineStart_ + (fromTip / length * b.lineLength);
+      b.position = tackle_.lineStart + (fromTip / length * b.lineLength);
       return true;
     }
     return false;
@@ -142,13 +147,13 @@ void Fishing::tickBobber() {
   }
   b.position += b.velocity;
   keepOnLine();
-  if (!visibleScreen({b.position.x, 0.0F, b.position.z})) {
+  if (!frame_.visibleScreen({b.position.x, 0.0F, b.position.z})) {
     b.position.x = old.x;
     b.position.z = old.z;
     b.velocity.x = 0.0F;
     b.velocity.z = 0.0F;
   }
-  tickBait(baitPosition_);
+  tickBait(tackle_.baitPosition);
 }
 
 } // namespace dwe::game::fishing

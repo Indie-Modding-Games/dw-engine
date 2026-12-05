@@ -138,23 +138,6 @@ core::Result<Extraction> modelOutputs(std::string_view path, BuiltModel model) {
   return extraction;
 }
 
-// The contract of a Digimon model as an output of the pack.
-core::Result<OutputFile> contractOutput(const core::Result<assets::AssetId>& id,
-                                        std::string_view skeleton,
-                                        std::span<const formats::exe::SkeletonBone> bones,
-                                        const BuiltModel& model) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = digimonContract(skeleton, bones, model);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
-}
-
 } // namespace
 
 core::Result<std::string> digimonContract(std::string_view skeleton,
@@ -402,8 +385,8 @@ core::Result<Extraction> extractDigimonModel(const Disc& disc, const IsoFile& fi
   if (!model) {
     return std::unexpected{model.error()};
   }
-  auto contract = contractOutput(names::modelContract(*game, *type),
-                                 names::digimonSlug(*game, *type), bones, *model);
+  auto contract = yamlOutput(names::modelContract(*game, *type),
+                             digimonContract(names::digimonSlug(*game, *type), bones, *model));
   if (!contract) {
     return std::unexpected{contract.error()};
   }

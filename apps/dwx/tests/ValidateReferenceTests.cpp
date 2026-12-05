@@ -30,19 +30,7 @@ dependencies:
 schemas:
   map: ["map/*/*/data"]
 )");
-  files.addFile("packs/my_mod/data/maps.yaml", R"(maps:
-- id: "my_mod:meadow"
-  filename: "MEADOW"
-  images_8bpp: 0
-  images_4bpp: 0
-  flags: 64
-  sound_id: 0
-  fixed_time_of_day: true
-  has_npcs: false
-  doors: null
-  toilet: null
-  loading_name: 0
-)");
+  files.addFile("packs/my_mod/data/maps.yaml", MeadowMapsTable);
   files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml", dwe::assets::testing::fixtureMap());
   addMeadowBackground(files);
   files.addFile("packs/my_mod/sound/meadow/bank_meta.yaml",

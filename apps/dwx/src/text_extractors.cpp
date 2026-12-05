@@ -44,14 +44,6 @@ core::Result<OutputFile> encodedOutput(const core::Result<assets::AssetId>& id,
                     .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
 }
 
-core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id, const YamlNode& node) {
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  return encodedOutput(id, "yaml", std::as_bytes(std::span{*text}));
-}
-
 // The id segment of a source: "main", or the overlay's name without _REL.BIN ("btl").
 std::string sourceName(std::string_view file) {
   if (file.empty()) {

@@ -197,9 +197,9 @@ core::Result<void> GameSession::startNewGame(const NewGameChoice& choice) {
   }
   // The same seed starts the same playthrough, whatever came before in this session.
   const std::uint64_t seed = parts.desc.seed;
-  state.partner.restoreRandomState(ruleset::Random{seed}.state());
+  state.partner.random().restoreState(ruleset::Random{seed}.state());
   state.random.reseed(seed + SystemsSeedOffset);
-  if (auto started = state.partner.start(start.partner, stats, state.clock); !started) {
+  if (auto started = state.partner.lineage().start(start.partner, stats, state.clock); !started) {
     return started;
   }
   resetPlaythrough(parts, start, choice);

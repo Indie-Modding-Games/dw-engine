@@ -159,7 +159,7 @@ TEST_CASE("a dead partner's death section a map entry dropped before it ran is a
   dwe::game::partner::PartnerState dead = session->partner().state();
   dead.life.lives = 0;
   dead.life.phase = dwe::game::partner::LifePhase::DiedOtherwise;
-  REQUIRE(session->partner().restore(dead).has_value());
+  REQUIRE(session->partner().lineage().restore(dead).has_value());
   const auto asksForDeath = [&] {
     REQUIRE(story->state().setVariable(ClearedVariable, 7).has_value());
     scenes->tick(*session, {});
@@ -230,7 +230,7 @@ TEST_CASE("a lost life whose scene started costs one life when the host changes 
   const std::int32_t lives = partner.state().life.lives;
   REQUIRE(lives > 1);
 
-  partner.applyBattle(defeat(), play.session->clock());
+  partner.activities().applyBattle(defeat(), play.session->clock());
   CHECK(play.run(SceneFrames) == std::vector{PartnerScene::BattleLostLife});
   REQUIRE(play.story->state().setVariable(ClearedVariable, 7).has_value());
   play.story->runner()->enterMap(MapHead);
@@ -253,11 +253,11 @@ TEST_CASE("a partner saved dead with lives left lives on after its lost life and
   dead.life.lives = Lives;
   dead.life.phase = dwe::game::partner::LifePhase::DiedOtherwise;
   REQUIRE(dead.life.remainingLifetime > 0);
-  REQUIRE(partner.restore(dead).has_value());
+  REQUIRE(partner.lineage().restore(dead).has_value());
 
   CHECK(play.run(SceneFrames) == std::vector{PartnerScene::BattleLostLife});
   CHECK(partner.alive());
-  partner.applyBattle(defeat(), play.session->clock());
+  partner.activities().applyBattle(defeat(), play.session->clock());
   CHECK(partner.state().life.lives == Lives - 1);
   CHECK(play.run(SceneFrames) == std::vector{PartnerScene::BattleLostLife});
 }

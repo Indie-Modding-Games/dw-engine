@@ -1,11 +1,10 @@
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <ShopTable.hpp>
 #include <YamlReader.hpp>
 
 #include <format>
 #include <utility>
-
-#include "document_text.hpp"
 
 namespace dwe::assets {
 

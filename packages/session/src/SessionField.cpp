@@ -81,7 +81,7 @@ void SessionField::followMap() {
     return;
   }
   // partner.c: setupPartnerOnWarp starts the area effects again on every map.
-  state.partner.enterMap();
+  state.partner.mood().enterMap();
   parts_->hooks.mapLeft(previous, lastMap_);
   parts_->hooks.mapEntered(lastMap_, previous);
   parts_->autosave->requestAutosave(game::save::AutosaveReason::MapChange);

@@ -233,7 +233,7 @@ list. The original erases the card file without a copy (`main_menu.c: tickMainMe
 
 ### 3.6 Sleep
 
-`pause_menu` gains **"Sleep"**, active only if `Partner::canSleep()` (the original grays it out the same way) and the menu
+`pause_menu` gains **"Sleep"**, active only if `PartnerRest::canSleep()` (the original grays it out the same way) and the menu
 could be opened over the field: no combat or fade (`tamer.c: 517-528`). On choosing it, like `partner.c: partnerTickSleep`:
 
 1. The menu closes, the partner comes up to the player and both play their sleep animations (`sleep.scene`,

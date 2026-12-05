@@ -1,9 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <CoreNumberText.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -108,5 +110,11 @@ Result<YamlNode> parseYaml(std::string_view text, const YamlLimits& limits = {})
 // final newline. The same tree always gives the same text. Fails only on text that is not valid
 // UTF-8.
 Result<std::string> emitYaml(const YamlNode& node);
+
+// The number a scalar spells whole (wholeNumber), or nothing for another node or text.
+template <typename T>
+std::optional<T> scalarNumber(const YamlNode& node) {
+  return node.isScalar() ? wholeNumber<T>(node.text()) : std::nullopt;
+}
 
 } // namespace dwe::core

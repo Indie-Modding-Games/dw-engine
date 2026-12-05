@@ -1,20 +1,21 @@
 # core
 
 What every module uses: `Result` and errors without exceptions, the log, the message templates, math, hashing, YAML
-and the JSON schema checks, and the basic types. It depends on no other package; its only third-party libraries are
-GLM and libyaml.
+and the JSON schema checks, and the basic types. It depends only on `process_log`, the process's log; its only
+third-party libraries are GLM and libyaml.
 Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-engine/modules/engine/core).
 
 ## Public files
 
 - `CoreAssert.hpp`: `DWE_ASSERT`, which stops the program when an invariant breaks, in every build
+- `CoreBytes.hpp`: `littleEndianAt`, an unsigned integer read from bytes
 - `CoreCollisionTriggers.hpp`: the collision values of a map cell that make the player's cell do something
 - `CoreError.hpp`: `Error` and `Result<T>`, the way a recoverable failure travels
-- `CoreLog.hpp`: the log, its levels and sinks, and `logInfo` and its siblings
+- `CoreLog.hpp`: `logInfo` and its siblings, over the process's log (`platform/process_log`)
 - `CoreMath.hpp`: vectors, matrices and quaternions, with GLM configured once
 - `CoreMessage.hpp`: `formatMessage`, which fills a named message template
 - `CoreMessages.hpp`: the message templates of this package
-- `CoreNumberText.hpp`: `from_chars` for floating point that behaves the same on every platform
+- `CoreNumberText.hpp`: `fromChars` the same on every platform, and `wholeNumber`, the number a whole text spells
 - `CoreOriginalMath.hpp`: the original's integer trigonometry, for what must land on its numbers
 - `CoreSha1.hpp`: an incremental SHA-1 digest
 - `CoreStoryModules.hpp`: the version of the story modules, shared by the extractor and the game

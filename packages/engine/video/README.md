@@ -9,7 +9,7 @@ Depends on `assets`, `core` (`systems` layer, target `dwe::video`). Documentatio
 - `Av1Reader.hpp`: `Av1Reader`, a cooked movie's AV1 video frame by frame
 - `MoviePlayer.hpp`: `MoviePlayer`, the image of a movie that is due
 - `VideoPicture.hpp`: a decoded 4:2:0 picture
-- `Y4mReader.hpp`: a YUV4MPEG2 stream frame by frame
+- `Y4mReader.hpp`: a YUV4MPEG2 stream frame by frame, and its size and frame-rate parameters
 
 ## Diagram
 

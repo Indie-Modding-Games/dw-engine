@@ -2,14 +2,13 @@
 
 #include <AssetsMapPatch.hpp>
 #include <AssetsMapWarps.hpp>
+#include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
 #include <span>
-#include <system_error>
 #include <utility>
 
 #include "validation/BytesText.hpp"
@@ -26,13 +25,7 @@ constexpr std::string_view WarpExitKey = "exit";
 
 bool isExitNumber(const YamlNode& item, std::int32_t exit) {
   const YamlNode* number = item.isMapping() ? item.find(WarpExitKey) : nullptr;
-  if (number == nullptr || !number->isScalar()) {
-    return false;
-  }
-  const std::string& text = number->text();
-  std::int32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  return error == std::errc{} && end == text.data() + text.size() && value == exit;
+  return number != nullptr && core::scalarNumber<std::int32_t>(*number) == exit;
 }
 
 // The line (from 1) of an exit's item in the warps of a map's data or patch, as the parser read it,

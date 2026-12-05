@@ -16,7 +16,7 @@ auto ruleset = dwe::ruleset::loadRuleset(vfs, "original", dwe::game::partner::pa
 auto rules = dwe::game::partner::loadPartnerRules(*ruleset);
 auto species = dwe::game::partner::loadSpeciesTable(vfs, *ruleset);   // digimon and raise tables
 dwe::game::partner::Partner partner{*rules, *species, seed};
-partner.start("agu", stats, clock);
+partner.lineage().start("agu", stats, clock);
 
 // Each tick: the clock advances and the partner goes through each frame crossed.
 const auto advance = clock.advanceFrames(frames);
@@ -24,22 +24,28 @@ partner.tick(clock, advance, {.tamerIdle = idle, .scriptIdle = noScript, .area =
 for (const auto& event : partner.takeEvents()) { /* UI, saving, scripts */ }
 
 // The tamer's orders.
-if (!partner.refuses({.item = id, .check = RefusalCheck::FavoriteOnly})) {
-    partner.eat(foodEffectOf(id), clock);
+if (!partner.hunger().refuses({.item = id, .check = RefusalCheck::FavoriteOnly})) {
+    partner.hunger().eat(foodEffectOf(id), clock);
 }
-partner.scold();
-partner.praise();
-if (partner.canSleep()) {
-    partner.sleep(clock, {.hasPillow = pillow, .area = area});   // moves the clock to the wake-up time
+partner.mood().scold();
+partner.mood().praise();
+if (partner.rest().canSleep()) {
+    partner.rest().sleep(clock, {.hasPillow = pillow, .area = area});   // moves the clock to the wake-up time
 }
-partner.useToilet();
-partner.cure({.injuryPercent = 100, .sicknessPercent = 20});    // bandage
-partner.skipHours(hours, clock);                                 // rest; the session moves the clock afterwards
-partner.applyBattle(consequences, clock);  // the battle already computed it (BattleAdapter) with the numbers of `battle`
-auto gains = partner.train({.place = "trn", .course = "hp"}, clock);           // +1 hour
-partner.addStatGains(evolutionGains);                                           // each gain, 999 at most
+partner.toilet().useToilet();
+partner.health().cure({.injuryPercent = 100, .sicknessPercent = 20});    // bandage
+partner.activities().skipHours(hours, clock);                                 // rest; the session moves the clock afterwards
+partner.activities().applyBattle(consequences, clock);  // the battle already computed it (BattleAdapter) with the numbers of `battle`
+auto gains = partner.activities().train({.place = "trn", .course = "hp"}, clock);           // +1 hour
+partner.growth().addStatGains(evolutionGains);                                           // each gain, 999 at most
 ```
 
+- **Parts.** `Partner` keeps the state (`PartnerCore`: rules, species, random numbers, state, events), runs `tick`
+  and hands out a part per concern, each a light view over that state: `hunger()` (`PartnerHunger`), `toilet()`
+  (`PartnerToilet`), `rest()` (`PartnerRest`), `mood()` (`PartnerMood`), `health()` (`PartnerHealth`: sickness, lives,
+  lifetime), `activities()` (`PartnerActivities`: battles, training, skipped hours), `growth()` (`PartnerGrowth`: what
+  other systems write) and `lineage()` (`PartnerLineage`: new game, load, evolution, rebirth). `PartnerSchedule` and
+  `PartnerDays` are the parts' own steps.
 - **Time.** `tick` goes through the frames the clock crossed and applies each rule on the frame of the day on which the
   original applies it (`frameOfDay % N == 0`), so advancing a whole day at once is the same as playing it (there is a test).
   Sleeping, fighting and training move the clock with their own counts, like the original, and do not go through the
@@ -113,7 +119,7 @@ The logic that can be redesigned goes behind `StrategyRegistry` (see
 baby at random (`rand() % 4` in `dooa.c`) and a mod may want it to depend on the dead species, on the mistakes or on
 a player's choice. The stat inheritance (a % per tamer level, only with natural death) is numbers in
 `life.yaml`; the choice of the egg is logic and so it goes behind an interface that receives the dead partner.
-`Partner::rebirth` uses the egg from the box if lives remain; without them only if `life.rebirth.random_egg_without_lives`
+`PartnerLineage::rebirth` uses the egg from the box if lives remain; without them only if `life.rebirth.random_egg_without_lives`
 is `false` (in the original it is `true`: the egg comes out at random). The option "Choose the egg after losing all lives"
 turns it off ([game.md](../apps/game.md#rule-options)).
 
@@ -152,9 +158,9 @@ Same: does the same as the decomp. Fixed: an original bug dwe corrects. Approved
 
 | Rule | Decomp | Ours | Test | Status |
 |---|---|---|---|---|
-| Hour: evolution +1, lifetime −1; midnight: age +1 | `clock.c: tickGameClock` | `Partner::stepClock`, `startDay` | `life_tests`: spends an hour, the day turns | Same |
+| Hour: evolution +1, lifetime −1; midnight: age +1 | `clock.c: tickGameClock` | `PartnerDays::stepClock`, `startDay` | `life_tests`: spends an hour, the day turns | Same |
 | Year: tamer level ±1 | `clock.c: tickGameClock` | `startDay`, `care.year` | `mood_tests`: a new year | Same |
-| Order of the rules per frame | `partner_impl.c: tickConditions` | `Partner::stepCare` | `simulation_tests`: three days at once | Same |
+| Order of the rules per frame | `partner_impl.c: tickConditions` | `Partner::tick` (`stepCare`) | `simulation_tests`: three days at once | Same |
 | The care rules and the toilet only run in the companion's normal state, not in a care scene (eating, toilet, pile); the clock keeps going | `partner.c: partnerTickNormal` (`PARTNER_STATE` 1 calls `tickConditions` and `tickPoopingMechanic`) | `CareContext::partnerNormal` (the session removes it with `FieldHolds::heldForCare`) | `hunger_tests`: care scene; `toilet_tests`: the urge runs only in the normal state... | Same: checked against the decomp (2026-11-01): the urge margin does not run in a care scene or with the player held, even if it is already at −1 |
 | Meal schedule | `partner_impl.c: setFoodTimer` | `setFoodTimer`, `nextAdultMealHour` | `hunger_tests`: meal hours, baby every 2 | Same |
 | Meal on waking up: searches from the last one it set, without a day, and may skip meals | `partner_impl.c: handleSleeping`, `setFoodTimer` (American version branch) | `wakeUp` → `setFoodTimer` | `waking searches the next meal from the wake hour` | Fixed: the American branch skips meals; dwe searches from the wake hour, as the Japanese version |
@@ -171,7 +177,7 @@ Same: does the same as the decomp. Fixed: an original bug dwe corrects. Approved
 | Protected hour | `partner_impl.c: setImmortalHour`, `tickDeathCondition` | `inProtectedHour` | `life_tests`: death waits | Same |
 | Toilet: warning, margin, on the ground | `partner_impl.c: tickPoopingMechanic`, `handleWildPoop`; `partner.c: tickWildPoop` | `tickPoop`, `poopOnGround`; with `CareContext::fieldScenes`, `wildPoopDue`, `leaveWildPile` and `finishWildPoop` for the field scene | `toilet_tests` | Same |
 | Toilet and Portable Potty | `partner_impl.c: handleToilet`; `item.c: handlePortaPotty` | `useToilet`, `usePortableToilet` | `toilet_tests` | Same |
-| The toilet cell only sends the companion if it needs to go and is not waiting for poop on the ground: the poop scene stops the player from its first frame (state 6), so the toilet no longer starts at the same time as it and cuts it | `tamer.c: checkMapInteraction` (condition 8, `TAMER_STATE` 0); `partner.c: tickWildPoop` (`tamerSetState(6)`) | `Partner::goesToToilet`; the app: `FieldToilet::checkCell`, and `FieldPoop::update` does not run the frame in which the toilet started | `toilet_tests`: the urge runs only in the normal state... | Same. Before, with the poop pending (urge at −1) and the player on the cell, both scenes started on the same frame: the camera went to the toilet while the poop came out next to the player, and when it finished the toilet was still without the care hold |
+| The toilet cell only sends the companion if it needs to go and is not waiting for poop on the ground: the poop scene stops the player from its first frame (state 6), so the toilet no longer starts at the same time as it and cuts it | `tamer.c: checkMapInteraction` (condition 8, `TAMER_STATE` 0); `partner.c: tickWildPoop` (`tamerSetState(6)`) | `PartnerToilet::goesToToilet`; the app: `FieldToilet::checkCell`, and `FieldPoop::update` does not run the frame in which the toilet started | `toilet_tests`: the urge runs only in the normal state... | Same. Before, with the poop pending (urge at −1) and the player on the cell, both scenes started on the same frame: the camera went to the toilet while the poop came out next to the player, and when it finished the toilet was still without the care hold |
 | Weight after poop | `partner_impl.c: handlePoopWeightLoss` | `loseWeightAfterPoop` | `toilet_tests`: the toilet gives | Same |
 | Poop on the map | `partner_impl.c: createPoopPile` | `PoopPiles` | `toilet_tests`: piles | Same |
 | Eating poop | `partner_impl.c: handleEatingPoop` | `eatPoop` | `toilet_tests`, `health_tests` | Same |

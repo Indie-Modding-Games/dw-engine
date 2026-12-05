@@ -1,11 +1,12 @@
+#include <AssetsReadById.hpp>
 #include <CoreMessage.hpp>
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 #include <UiAddon.hpp>
 #include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <format>
 #include <optional>
 #include <utility>
@@ -66,15 +67,6 @@ std::optional<assets::AssetId> document(assets::YamlReader& reader, const core::
   return std::move(*id);
 }
 
-std::optional<std::uint32_t> number(std::string_view text) {
-  std::uint32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || text.empty()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 // "0.8" or "0.8.1": a missing patch is 0.
 std::optional<UiApiVersion> version(std::string_view text) {
   const std::size_t first = text.find('.');
@@ -82,11 +74,12 @@ std::optional<UiApiVersion> version(std::string_view text) {
     return std::nullopt;
   }
   const std::size_t second = text.find('.', first + 1);
-  const auto major = number(text.substr(0, first));
-  const auto minor = number(text.substr(
+  const auto major = core::wholeNumber<std::uint32_t>(text.substr(0, first));
+  const auto minor = core::wholeNumber<std::uint32_t>(text.substr(
       first + 1, second == std::string_view::npos ? std::string_view::npos : second - first - 1));
-  const auto patch = second == std::string_view::npos ? std::optional<std::uint32_t>{0}
-                                                      : number(text.substr(second + 1));
+  const auto patch = second == std::string_view::npos
+                         ? std::optional<std::uint32_t>{0}
+                         : core::wholeNumber<std::uint32_t>(text.substr(second + 1));
   if (!major || !minor || !patch) {
     return std::nullopt;
   }
@@ -251,16 +244,12 @@ core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folde
 }
 
 core::Result<UiAddon> readUiAddon(const assets::VirtualFileSystem& files, std::string_view folder) {
-  auto id = assets::AssetId::parse(std::string{folder} + "/" + std::string{UiAddonManifest});
-  if (!id) {
-    return std::unexpected{id.error()};
+  const auto text =
+      assets::readDocumentText(files, std::string{folder} + "/" + std::string{UiAddonManifest});
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseUiAddon(std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()},
-                      folder);
+  return parseUiAddon(*text, folder);
 }
 
 std::string uiApiRangeText(const UiApiRange& range) {

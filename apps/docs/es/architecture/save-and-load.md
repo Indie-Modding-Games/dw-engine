@@ -234,7 +234,7 @@ lista. El original borra el fichero de la tarjeta sin copia (`main_menu.c: tickM
 
 ### 3.6 Dormir
 
-`pause_menu` gana **«Dormir»**, activo solo si `Partner::canSleep()` (el original lo pone en gris igual) y el menú
+`pause_menu` gana **«Dormir»**, activo solo si `PartnerRest::canSleep()` (el original lo pone en gris igual) y el menú
 podría abrirse sobre el campo: sin combate ni fundido (`tamer.c: 517-528`). Al elegirlo, como `partner.c: partnerTickSleep`:
 
 1. Se cierra el menú, el compañero se acerca al jugador y los dos juegan sus animaciones de dormir (`sleep.scene`,

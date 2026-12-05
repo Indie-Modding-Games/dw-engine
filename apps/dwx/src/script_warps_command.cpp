@@ -2,6 +2,7 @@
 
 #include <AssetId.hpp>
 #include <CoreMessage.hpp>
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
@@ -12,7 +13,6 @@
 #include <ScriptWarps.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstdint>
 #include <format>
 #include <fstream>
@@ -24,7 +24,6 @@
 #include <span>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 
 #include "PackStoryModules.hpp"
@@ -49,13 +48,8 @@ std::optional<std::uint32_t> field(const core::YamlNode& node, std::string_view 
   if (value == nullptr || !value->isScalar()) {
     return std::nullopt;
   }
-  const std::string& text = value->text();
-  std::uint32_t number = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), number);
-  if (error != std::errc{} || end != text.data() + text.size() || number > most) {
-    return std::nullopt;
-  }
-  return number;
+  const std::optional<std::uint32_t> number = core::wholeNumber<std::uint32_t>(value->text());
+  return number > most ? std::nullopt : number;
 }
 
 // The transport menu's destinations of rules/<rules>/bird_transport (packages/session:

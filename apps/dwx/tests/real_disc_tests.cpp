@@ -20,12 +20,16 @@
 #include <string>
 #include <string_view>
 
+#include "RunReports.hpp"
+#include "UserDisc.hpp"
 #include "base_pack.hpp"
 #include "disc_description.hpp"
 #include "schema_check.hpp"
 #include "validate.hpp"
 
 using namespace dwe::dwx;
+
+using dwe::dwx::testing::reportOf;
 
 namespace {
 
@@ -44,13 +48,6 @@ bool hasOutput(const ExtractionRun& run, std::string_view prefix) {
 
 std::ptrdiff_t extractorCount(const ExtractionRun& run, std::string_view extractor) {
   return std::ranges::count(run.files, extractor, &FileReport::extractor);
-}
-
-const FileReport& fileReport(const ExtractionRun& run, std::string_view path) {
-  const auto found =
-      std::ranges::find(run.files, path, [](const FileReport& report) { return report.file.path; });
-  REQUIRE(found != run.files.end());
-  return *found;
 }
 
 const OutputFile& findOutput(const ExtractionRun& run, std::string_view id) {
@@ -102,7 +99,7 @@ void checkSoundBanks(const ExtractionRun& run) {
 
 void checkScriptsAndMovies(const ExtractionRun& run) {
   // DG.SCN's script 0 is a copy of MAPHEAD.SCN, so the map header alone is story/000.
-  const FileReport& pack = fileReport(run, "SCN/DG.SCN");
+  const FileReport& pack = reportOf(run, "SCN/DG.SCN");
   CHECK(std::ranges::any_of(pack.notes, [](const std::string& note) {
     return note.contains("script 0 is a copy of SCN/MAPHEAD.SCN");
   }));
@@ -111,9 +108,9 @@ void checkScriptsAndMovies(const ExtractionRun& run) {
   CHECK(hasOutput(run, "story/000"));
   CHECK(hasOutput(run, "story/001"));
   CHECK(extractorCount(run, "padding") == 1);
-  CHECK(fileReport(run, "MMM.DAT").status == FileStatus::Extracted);
+  CHECK(reportOf(run, "MMM.DAT").status == FileStatus::Extracted);
   CHECK(extractorCount(run, "movie") == 4);
-  CHECK(fileReport(run, "MOVIE/OP1.STR").status == FileStatus::Extracted);
+  CHECK(reportOf(run, "MOVIE/OP1.STR").status == FileStatus::Extracted);
 }
 
 void checkOverlays(const ExtractionRun& run) {
@@ -123,7 +120,7 @@ void checkOverlays(const ExtractionRun& run) {
   CHECK(std::ranges::all_of(run.files, [](const FileReport& report) {
     return report.extractor != "overlay" || report.status == FileStatus::Extracted;
   }));
-  const FileReport& shop = fileReport(run, "SHOP_REL.BIN");
+  const FileReport& shop = reportOf(run, "SHOP_REL.BIN");
   CHECK(std::ranges::count_if(shop.notes, [](const std::string& note) {
           return note.contains("same bytes as the executable's copy");
         }) == 8);
@@ -214,20 +211,14 @@ void checkWrittenPackValidates(const ExtractionRun& run, const DiscInfo& info,
 } // namespace
 
 TEST_CASE("the user's disc: the base pack the extractor writes mounts, validates and opens") {
-  const std::optional<std::filesystem::path> mountedPath = dwe::test_support::userDisc();
-  if (!mountedPath) {
-    MESSAGE("DWE_DISC is not set: skipping the test on the user's disc");
+  const auto user = dwe::dwx::testing::UserDisc::open();
+  if (!user) {
     return;
   }
-  auto image = dwe::formats::disc::DiscImage::open(*mountedPath);
-  REQUIRE_MESSAGE(image.has_value(), errorOf(image));
-  const auto volume = dwe::formats::disc::readIsoVolume(*image);
-  REQUIRE_MESSAGE(volume.has_value(), errorOf(volume));
-  const DiscDescription description = describeDisc(*image, *volume);
-  REQUIRE(description.warnings.empty());
-  REQUIRE(description.tables.has_value());
-  const DiscInfo& info = description.info;
-  const Disc disc{*image, *volume, info, description.tables ? &*description.tables : nullptr};
+  REQUIRE(user->description().warnings.empty());
+  REQUIRE(user->description().tables.has_value());
+  const DiscInfo& info = user->description().info;
+  const Disc& disc = user->disc();
 
   const auto run = runExtractors(disc, extractors());
   REQUIRE_MESSAGE(run.has_value(), errorOf(run));

@@ -51,7 +51,7 @@ bool FieldToilet::checkCell() {
   if (active() ||
       std::cmp_not_equal(field.terrain().collision().trigger(cell).value_or(0),
                          field.rules().triggers.toilet) ||
-      !session_->partner().goesToToilet()) {
+      !session_->partner().toilet().goesToToilet()) {
     return false;
   }
   const session::ToiletWalkRules* rules = toiletWalkOf(*fieldItems_);

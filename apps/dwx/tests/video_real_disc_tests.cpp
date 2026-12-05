@@ -18,6 +18,7 @@
 #include <string>
 #include <string_view>
 
+#include "UserDisc.hpp"
 #include "disc_description.hpp"
 #include "extractor.hpp"
 #include "video_extractors.hpp"
@@ -42,22 +43,15 @@ std::string textOf(std::span<const std::byte> bytes) {
 } // namespace
 
 TEST_CASE("the user's disc: every movie is extracted without unknowns") {
-  const std::optional<std::filesystem::path> mountedPath = dwe::test_support::userDisc();
-  if (!mountedPath) {
-    MESSAGE("DWE_DISC is not set: skipping the test on the user's disc");
+  const auto user = dwe::dwx::testing::UserDisc::open();
+  if (!user) {
     return;
   }
-  const std::filesystem::path& path = *mountedPath;
-  auto image = dwe::formats::disc::DiscImage::open(path);
-  REQUIRE_MESSAGE(image.has_value(), errorOf(image));
-  const auto volume = dwe::formats::disc::readIsoVolume(*image);
-  REQUIRE_MESSAGE(volume.has_value(), errorOf(volume));
-  const DiscDescription description = describeDisc(*image, *volume);
-  const Disc disc{*image, *volume, description.info,
-                  description.tables ? &*description.tables : nullptr};
+  const Disc& disc = user->disc();
+  const dwe::formats::disc::IsoVolume& volume = user->volume();
 
   std::size_t movies = 0;
-  for (const auto& file : volume->files) {
+  for (const auto& file : volume.files) {
     if (!handlesMovie(file.path)) {
       continue;
     }
@@ -77,7 +71,7 @@ TEST_CASE("the user's disc: every movie is extracted without unknowns") {
     CHECK(video->find("fps")->find("numerator")->text() == "30");
     CHECK(video->find("fps")->find("denominator")->text() == "1");
     CHECK(yaml->find("audio")->find("sample_rate")->text() == "37800");
-    if (!description.info.version.empty()) {
+    if (!user->description().info.version.empty()) {
       CHECK(yaml->find("playback")->find("frame_count") != nullptr);
     }
     const auto frames = std::stoull(video->find("frames")->text());

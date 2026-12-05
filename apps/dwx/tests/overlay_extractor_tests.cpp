@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "RunReports.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
 #include "exe_fixture.hpp"
@@ -26,6 +27,8 @@ using dwe::formats::test::ImageBuilder;
 using dwe::formats::test::makeOverlayFile;
 using dwe::formats::test::OverlayFileSpec;
 using dwe::formats::test::putU32;
+
+using dwe::dwx::testing::reportOf;
 
 namespace {
 
@@ -55,13 +58,6 @@ ExtractionRun runOn(const OverlayDisc& fixture) {
   auto run = runExtractors(disc, extractors());
   REQUIRE(run.has_value());
   return std::move(*run);
-}
-
-const FileReport& reportOf(const ExtractionRun& run, std::string_view path) {
-  const auto found =
-      std::ranges::find(run.files, path, [](const FileReport& report) { return report.file.path; });
-  REQUIRE(found != run.files.end());
-  return *found;
 }
 
 bool mentions(const std::vector<std::string>& lines, std::string_view text) {

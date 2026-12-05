@@ -690,7 +690,7 @@ countRegisteredDigimon = { status = "portado", dwe = "packages/session/src/Battl
 registerBattleData = { status = "portado", dwe = "packages/session/src/BattleRegistry.hpp", what = "Registers the partner for versus mode.", note = "the registration is saved; the versus mode that uses it arrives in phase 5" }
 awardMachinedramonData = { status = "portado", dwe = "packages/session/src/SessionGameClear.hpp", note = "species and moves in rules/original/story_scenes.yaml (ending); not measured in the original (Assumption)", what = "When the game ends, the last versus registration takes the name and attributes of the partner with the final boss's species." }
 TRN_saveBaseStats = { system = "training", status = "portado", dwe = "packages/session/src/GymFieldPorts.cpp", what = "Saves the stats before training to count what was gained." }
-TRN_saveTrainingStartTime = { system = "training", status = "portado", dwe = "packages/game/partner/src/partner_activities.cpp", what = "Saves the time when training starts." }
+TRN_saveTrainingStartTime = { system = "training", status = "portado", dwe = "packages/game/partner/src/PartnerActivities.cpp", what = "Saves the time when training starts." }
 
 # --- Audio
 readVHBFile = { status = "no-aplica", note = "disc read; the extraction does it", what = "Reads a sound bank." }
@@ -725,16 +725,16 @@ startTournament = { status = "portado", dwe = "packages/session/src/TournamentRu
 
 # --- Fishing
 FISH_panCameraTo = { status = "portado", dwe = "packages/game/fishing/src/FishingView.cpp:32", what = "Pans the camera toward a point (the bobber) with a per-frame limit.", note = "Dead zone 40 x 30 and 16 pixels per frame; measured: when the rod comes out the view is at (480, 8) in both and the cast drags it frame by frame." }
-FISH_panCameraToTamer = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:478", what = "Returns the camera to the tamer before the bait menu or when reeling in.", note = "16 pixels per frame, no dead zone." }
-FISH_panCameraWithDPad = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:467", what = "Lets the player move the view with the D-pad while fishing.", note = "With E (pad: North) held, 5 pixels per frame; measured the same in the original (45 in 9 frames)." }
-FISH_isWithinCastRange = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Checks whether the bobber or fish is within casting range of the tamer." }
-FISH_isBaitMenuVisible = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:526", what = "Says whether the bait menu is still open, waiting for the choice." }
+FISH_panCameraToTamer = { status = "portado", dwe = "packages/game/fishing/src/steps/FishingCamera.cpp:41", what = "Returns the camera to the tamer before the bait menu or when reeling in.", note = "16 pixels per frame, no dead zone." }
+FISH_panCameraWithDPad = { status = "portado", dwe = "packages/game/fishing/src/steps/FishingCamera.cpp:45", what = "Lets the player move the view with the D-pad while fishing.", note = "With E (pad: North) held, 5 pixels per frame; measured the same in the original (45 in 9 frames)." }
+FISH_isWithinCastRange = { status = "portado", dwe = "packages/game/fishing/src/steps/FishingFrame.cpp:60", what = "Checks whether the bobber or fish is within casting range of the tamer." }
+FISH_isBaitMenuVisible = { status = "portado", dwe = "packages/game/fishing/src/steps/RodMachine.cpp:59", what = "Says whether the bait menu is still open, waiting for the choice." }
 FISH_closeBaitMenu = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:301", what = "Closes the bait menu." }
 FISH_tickBaitMenu = { status = "portado", dwe = "packages/content/packs/game/ui/fishing_bait/logic.lua:1", what = "Moves the bait menu cursor and chooses or cancels the bait.", note = "Improvement: the menu document does it; the cursor, the repeat while held and the move, confirm and cancel sounds come from the common interface (the original: the same sound for everything)." }
 FISH_openBaitMenu = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:491", what = "Opens the menu with the bag's food to choose the bait.", note = "Measured: one row per bag slot with food, in the bag's order and with that slot's quantity (Sirloin 3, Meat 5, Sirloin 2, Giant Meat 4). Before, dwe gave one row per item in the table's order. Presentation: a one-column list in pages of eight, like the other dwe menus (the original: two columns, nine rows)." }
 FISH_initBaitMenu = { status = "no-aplica", what = "Resets the bait menu state to zero.", note = "UI box state; the bait menu document replaces it." }
-FISH_closeBaitMenuIfOpen = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:445", what = "Closes the bait menu if it was left open when fishing ended." }
-FISH_scrollViewToTarget = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:479", what = "Moves the camera to the notice's point (the fish or the bobber) while it is read.", note = "16 pixels per frame toward the bobber (notices) or the catch." }
+FISH_closeBaitMenuIfOpen = { status = "portado", dwe = "packages/game/fishing/src/steps/RodCasting.cpp:123", what = "Closes the bait menu if it was left open when fishing ended." }
+FISH_scrollViewToTarget = { status = "portado", dwe = "packages/game/fishing/src/Fishing.cpp:67", what = "Moves the camera to the notice's point (the fish or the bobber) while it is read.", note = "16 pixels per frame toward the bobber (notices) or the catch." }
 FISH_isTextBoxVisible = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:206", what = "Says whether a notice is open; fishing is paused meanwhile." }
 FISH_closeTextBox = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:190", what = "Closes the fishing notice." }
 FISH_tickTextBox = { status = "portado", dwe = "packages/content/packs/game/ui/fishing_notice/logic.lua:65", what = "Closes the notice with Confirm after 10 frames or with Cancel.", note = "Confirm counts after half a second open (10 frames at 20 per second), Cancel is immediate; both sound like confirm. The view goes to the notice's point (Fishing::scrollToNotice)." }
@@ -744,22 +744,22 @@ FISH_tickMarker = { status = "portado", dwe = "packages/game/fishing/src/Fishing
 FISH_initMarkerPool = { status = "no-aplica", what = "Empties the marker pool.", note = "The pool starts empty with each map's water (Fishing)." }
 FISH_allocMarker = { status = "portado", dwe = "packages/game/fishing/src/FishingEffects.cpp:84", what = "Finds a free slot for a marker.", note = "16 slots, searching from the last one used." }
 FISH_spawnMarker = { status = "portado", dwe = "packages/game/fishing/src/FishingEffects.cpp:98", what = "Puts a marker over the fish that pulls the bite (different if it can bite).", note = "Heart if it can bite, cross if not, from the map's fishing image (fishing_screen.cpp: addWaterSprites), 16 x 16 screen pixels in front of everything, as in the original." }
-FISH_tickMarkers = { status = "portado", dwe = "packages/game/fishing/src/pond.cpp:163", what = "Advances the life of all markers.", note = "After the ripples and before the fish, like FISH_tickFishingWorld; still while a notice is open." }
-FISH_clearMarkers = { status = "portado", dwe = "packages/game/fishing/src/pond.cpp:416", what = "Clears the markers when a fish is hooked." }
+FISH_tickMarkers = { status = "portado", dwe = "packages/game/fishing/src/steps/FishPopulation.cpp:145", what = "Advances the life of all markers.", note = "After the ripples and before the fish, like FISH_tickFishingWorld; still while a notice is open." }
+FISH_clearMarkers = { status = "portado", dwe = "packages/game/fishing/src/steps/HookedFishFight.cpp:59", what = "Clears the markers when a fish is hooked." }
 FISH_tickRipple = { status = "portado", dwe = "packages/game/fishing/src/FishingEffects.cpp:157", what = "Animates a ripple or splash of the water and removes it when done.", note = "Drawn like the original: a standing card over the water, additive, the size of the map scale (fishing_screen.cpp: addWaterSprites). The scare to the fish lasts as long as its ripple." }
 FISH_initRipplePool = { status = "no-aplica", what = "Empties the ripple pool.", note = "The pool starts empty with each map's water (Fishing)." }
 FISH_allocRipple = { status = "portado", dwe = "packages/game/fishing/src/FishingEffects.cpp:84", what = "Finds a free slot for a ripple.", note = "16 slots; with no slot there is no ripple or scare." }
 FISH_loadSpritesAndSeadramon = { status = "no-aplica", what = "Loads the fishing textures and the sea serpent model.", note = "Texture and model loading; the render engine does it." }
 FISH_onRodModelLoaded = { status = "no-aplica", what = "Empty notice after the rod model loads.", note = "Empty model loading function." }
-FISH_resetTension = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:302", what = "Hides and zeroes the line tension." }
-FISH_hideBaitSprite = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:183", what = "Hides the bait or the catch." }
-FISH_clearBaitSprite = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:183", what = "Removes the bait from the screen when the rod is taken out or stored." }
+FISH_resetTension = { status = "portado", dwe = "packages/game/fishing/src/steps/RodReeling.cpp:145", what = "Hides and zeroes the line tension." }
+FISH_hideBaitSprite = { status = "portado", dwe = "packages/game/fishing/src/steps/RodCasting.cpp:35", what = "Hides the bait or the catch." }
+FISH_clearBaitSprite = { status = "portado", dwe = "packages/game/fishing/src/steps/RodCasting.cpp:35", what = "Removes the bait from the screen when the rod is taken out or stored." }
 FISH_showBaitSprite = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:177", what = "Shows the bait or the catch with the item's icon.", note = "The ETCDAT/ITEM icon with its palette, a screen-facing square of 2 x 35 units on the lake (the map's unknown_8), only over water (fishing_screen.cpp: addBait)." }
-FISH_resetBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Leaves the bobber at rest and its animation at zero." }
-FISH_initBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Resets the bobber when fishing starts or ends." }
-FISH_clearBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Resets the bobber when the rod is taken out." }
+FISH_resetBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/Fishing.cpp:27", what = "Leaves the bobber at rest and its animation at zero." }
+FISH_initBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/Fishing.cpp:27", what = "Resets the bobber when fishing starts or ends." }
+FISH_clearBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/Fishing.cpp:27", what = "Resets the bobber when the rod is taken out." }
 FISH_pushSeadramonSegment = { status = "portado", dwe = "packages/game/fishing/src/FishingView.cpp:150", what = "Saves the head's turn so the sea serpent's body follows it.", note = "Five ETCDAT/SEA pieces drawn subtractively (fishing_screen.cpp: showPrims). Each serpent starts straight: the original's history is global and carries over the previous one's." }
-FISH_isSeadramonSpawned = { status = "portado", dwe = "packages/game/fishing/src/pond.cpp:203", what = "Says whether the sea serpent is already in the water so another is not spawned." }
+FISH_isSeadramonSpawned = { status = "portado", dwe = "packages/game/fishing/src/steps/FishPopulation.cpp:165", what = "Says whether the sea serpent is already in the water so another is not spawned." }
 FISH_initFishPool = { status = "no-aplica", what = "Empties the water of fish and their counters when entering the map.", note = "Reset of the pool on entering the map; the water (Fishing) starts empty on each map." }
 FISH_fishPoolStub = { status = "no-aplica", what = "Empty function when fishing closes.", note = "Empty in the original." }
 FISH_clearHookedFish = { status = "no-aplica", what = "Releases the hooked fish.", note = "Reset on entering or leaving the map; the water (Fishing) starts with no hooked fish on each map." }
@@ -768,12 +768,12 @@ FISH_resetRodState = { status = "no-aplica", what = "Leaves the rod stored, with
 FISH_waterTestStub1 = { status = "no-aplica", what = "Empty water test of the first map.", note = "Empty in the original." }
 FISH_waterTestStub2 = { status = "no-aplica", what = "Empty water test of the second map.", note = "Empty in the original." }
 FISH_getBoneTransform = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:224", what = "Gives the position of the tamer's hand bone for the rod and bait." }
-FISH_endFishing = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:403", what = "Stores the rod, returns the camera and leaves the tamer still." }
+FISH_endFishing = { status = "portado", dwe = "packages/game/fishing/src/steps/RodCasting.cpp:117", what = "Stores the rod, returns the camera and leaves the tamer still." }
 FISH_init = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:136", what = "Prepares the map's fishing on entering a map with water." }
 FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp:106", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
 FISH_deinitialize = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:127", what = "Closes fishing when leaving the map.", note = "When the map changes the water (Fishing) is destroyed and the screen closes the bait menu, the notice and the meter." }
 FISH_scrollCameraTo = { status = "portado", dwe = "packages/game/fishing/src/FishingView.cpp:28", what = "Scrolls the map background to a point on the screen.", note = "The app centers the map camera on that background pixel (MapRenderer::setFocusPixel)." }
-FISH_enableCameraControl = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:148", what = "Saves the view when the rod comes out to restore it at the end.", note = "The view starts where the field left it." }
+FISH_enableCameraControl = { status = "portado", dwe = "packages/game/fishing/src/Fishing.cpp:55", what = "Saves the view when the rod comes out to restore it at the end.", note = "The view starts where the field left it." }
 FISH_loadTMDModel = { status = "no-aplica", what = "Loads a 3D model (the rod or the sea serpent).", note = "Model loading; the asset engine does it." }
 FISH_getModelObject = { status = "no-aplica", what = "Gives a piece of a loaded model.", note = "Access to loaded models; the render engine does it." }
 setFishingEnabled = { status = "portado", dwe = "packages/session/src/FishingAdapter.cpp:170", what = "Allows fishing again after the partner's death or rebirth scene.", note = "EvolutionScene calls it when the evolution ends and DeathScene when the death light and the rebirth end, like partnerTickEvolving, partnerTickDying and partnerTickDying2." }
@@ -1088,7 +1088,7 @@ VS_initializeCamera = { status = "parcial", dwe = "apps/game/src/versus/match/Ve
 BTL_removeItemParticles = { status = "no-aplica", note = "cleanup of the original's objects and memory: the engine frees its own" }
 BTL_removeAllItemParticles = { status = "no-aplica", note = "cleanup of the original's objects and memory: the engine frees its own" }
 destroyItemMenuBox = { status = "no-aplica", note = "interface boxes of the original" }
-FISH_applySavedCameraScroll = { system = "fishing", status = "portado", dwe = "packages/game/fishing/src/rod.cpp:435", what = "Restores the saved camera scroll when returning to fishing.", note = "On finishing, the field camera centers on the player again, who has not moved: the saved view." }
+FISH_applySavedCameraScroll = { system = "fishing", status = "portado", dwe = "packages/game/fishing/src/steps/RodCasting.cpp:127", what = "Restores the saved camera scroll when returning to fishing.", note = "On finishing, the field camera centers on the player again, who has not moved: the saved view." }
 checkTournamentMedalConditions = { status = "portado", dwe = "packages/game/tournament/src/TournamentCupExtras.cpp:1", what = "Checks whether it is time to give the tournaments medal." }
 
 # --- Gaps the module docs list (Gap rows) on functions the code names

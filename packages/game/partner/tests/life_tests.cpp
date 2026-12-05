@@ -40,18 +40,8 @@ void dieNaturally(Raising& raising) {
   REQUIRE_FALSE(raising.partner().alive());
 }
 
-// A lost battle as the battle section settles it in the original (tamer.c: startBattle).
 void loseBattle(Raising& raising) {
-  raising.partner().applyBattle({.result = BattleResult::Lost,
-                                 .injured = false,
-                                 .mood = {.happiness = -30, .discipline = -20, .tiredness = 0},
-                                 .battles = 0,
-                                 .foodChange = 0,
-                                 .livesLost = 1,
-                                 .elapsedMinutes = 20,
-                                 .hourCrossed = false,
-                                 .lifetimeHoursLost = 0},
-                                raising.clock());
+  raising.partner().activities().applyBattle(testing::lostBattle(false, 0), raising.clock());
 }
 
 } // namespace
@@ -142,12 +132,12 @@ TEST_CASE(
     "a lost life's scene brings back only a partner counted dead with lives and lifetime left") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  CHECK_FALSE(raising.partner().surviveLostLife());
+  CHECK_FALSE(raising.partner().health().surviveLostLife());
   raising.edit([](PartnerState& state) {
     state.life.lives = 3;
     state.life.phase = LifePhase::DiedOtherwise;
   });
-  CHECK(raising.partner().surviveLostLife());
+  CHECK(raising.partner().health().surviveLostLife());
   CHECK(raising.partner().alive());
   loseBattle(raising);
   CHECK(raising.state().life.lives == 2);
@@ -157,7 +147,7 @@ TEST_CASE(
       state.life.remainingLifetime = lifetime;
       state.life.phase = LifePhase::DiedOtherwise;
     });
-    CHECK_FALSE(raising.partner().surviveLostLife());
+    CHECK_FALSE(raising.partner().health().surviveLostLife());
     CHECK_FALSE(raising.partner().alive());
   }
 }
@@ -169,10 +159,7 @@ TEST_CASE(
   raising.quiet();
   dieNaturally(raising);
   const StatBlock before = raising.state().stats.base;
-  REQUIRE(raising.partner().rebirth(raising.clock(), 5).has_value());
-  const std::int32_t reborn = testing::valueOf(raising.partner().takeEvents(), EventKind::Reborn);
-  const RebirthBaby& baby =
-      raising.rules().life.rebirth.babies.at(static_cast<std::size_t>(reborn));
+  const RebirthBaby& baby = testing::rebirthBaby(raising, 5);
   CHECK(raising.state().species == baby.digimon);
   for (const Stat stat : AllStats) {
     CAPTURE(static_cast<int>(stat));
@@ -191,17 +178,15 @@ TEST_CASE("care.md rebirth: a partner that did not die naturally passes nothing 
   Raising raising(original.rules());
   raising.edit([](PartnerState& state) { state.life.lives = 1; });
   loseBattle(raising);
-  REQUIRE(raising.partner().rebirth(raising.clock(), 10).has_value());
-  const std::int32_t reborn = testing::valueOf(raising.partner().takeEvents(), EventKind::Reborn);
-  const RebirthBaby& baby =
-      raising.rules().life.rebirth.babies.at(static_cast<std::size_t>(reborn));
+  const RebirthBaby& baby = testing::rebirthBaby(raising, 10);
   CHECK(raising.state().stats.base == baby.stats);
 }
 
 TEST_CASE("care.md rebirth: a living partner is not reborn") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  CHECK(testing::errorOf(raising.partner().rebirth(raising.clock(), 1)) == messages::StillAlive);
+  CHECK(testing::errorOf(raising.partner().lineage().rebirth(raising.clock(), 1)) ==
+        messages::StillAlive);
 }
 
 TEST_CASE("care.md rebirth: the baby is a strategy; another one picks differently") {
@@ -213,7 +198,7 @@ TEST_CASE("care.md rebirth: the baby is a strategy; another one picks differentl
     Raising raising(original.rules(), "agu", seed);
     raising.quiet();
     dieNaturally(raising);
-    REQUIRE(raising.partner().rebirth(raising.clock(), 0).has_value());
+    REQUIRE(raising.partner().lineage().rebirth(raising.clock(), 0).has_value());
     CHECK(raising.state().species == "bota");
   }
 }
@@ -227,12 +212,12 @@ TEST_CASE("care.md rebirth: the egg box's egg counts only while the partner has 
   Raising natural(original.rules());
   natural.quiet();
   dieNaturally(natural);
-  REQUIRE(natural.partner().rebirth(natural.clock(), 0, ThirdEgg).has_value());
+  REQUIRE(natural.partner().lineage().rebirth(natural.clock(), 0, ThirdEgg).has_value());
   CHECK(natural.state().species == natural.rules().life.rebirth.babies.at(ThirdEgg).digimon);
   Raising lastLife(original.rules());
   lastLife.edit([](PartnerState& state) { state.life.lives = 1; });
   loseBattle(lastLife);
-  REQUIRE(lastLife.partner().rebirth(lastLife.clock(), 0, ThirdEgg).has_value());
+  REQUIRE(lastLife.partner().lineage().rebirth(lastLife.clock(), 0, ThirdEgg).has_value());
   CHECK(lastLife.state().species == lastLife.rules().life.rebirth.babies.front().digimon);
 }
 
@@ -249,7 +234,7 @@ TEST_CASE("care.md rebirth: without the random egg, the egg box's egg counts wit
     Raising natural(original.rules());
     natural.quiet();
     dieNaturally(natural);
-    REQUIRE(natural.partner().rebirth(natural.clock(), 0, egg).has_value());
+    REQUIRE(natural.partner().lineage().rebirth(natural.clock(), 0, egg).has_value());
     return natural.state().species;
   };
   constexpr std::size_t FirstEgg = 0;
@@ -258,13 +243,13 @@ TEST_CASE("care.md rebirth: without the random egg, the egg box's egg counts wit
   lastLife.edit([](PartnerState& state) { state.life.lives = 1; });
   loseBattle(lastLife);
   REQUIRE(lastLife.state().life.lives == 0);
-  REQUIRE(lastLife.partner().rebirth(lastLife.clock(), 0, ThirdEgg).has_value());
+  REQUIRE(lastLife.partner().lineage().rebirth(lastLife.clock(), 0, ThirdEgg).has_value());
   CHECK(lastLife.state().species == hatched(ThirdEgg));
   // With no egg (a rebirth no box asked for) the rules still pick one.
   Raising noBox(original.rules());
   noBox.edit([](PartnerState& state) { state.life.lives = 1; });
   loseBattle(noBox);
-  REQUIRE(noBox.partner().rebirth(noBox.clock(), 0).has_value());
+  REQUIRE(noBox.partner().lineage().rebirth(noBox.clock(), 0).has_value());
   CHECK(noBox.state().species == hatched(FirstEgg));
 }
 
@@ -272,11 +257,11 @@ TEST_CASE("evolution: a partner that becomes another species says so, for the fi
   OriginalRuleset original;
   Raising raising(original.rules());
   static_cast<void>(raising.partner().takeEvents());
-  REQUIRE(raising.partner().changeSpecies("greymon", raising.clock()));
+  REQUIRE(raising.partner().lineage().changeSpecies("greymon", raising.clock()));
   CHECK(raising.state().species == "greymon");
   CHECK(has(raising.partner().takeEvents(), EventKind::Evolved));
   // An unknown species changes nothing and says nothing.
-  CHECK_FALSE(raising.partner().changeSpecies("nobody", raising.clock()));
+  CHECK_FALSE(raising.partner().lineage().changeSpecies("nobody", raising.clock()));
   CHECK_FALSE(has(raising.partner().takeEvents(), EventKind::Evolved));
 }
 

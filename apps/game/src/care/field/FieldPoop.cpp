@@ -79,7 +79,7 @@ void FieldPoop::update() {
   while (deps_.poop->store().nextPending().has_value()) {
     placeOne();
   }
-  if (deps_.session->partner().wildPoopDue()) {
+  if (deps_.session->partner().toilet().wildPoopDue()) {
     if (wildOf(*deps_.poop) == nullptr) {
       // Without the scene's rules the pile and its care effects come at once.
       deps_.session->care().leaveWildPile();
@@ -114,7 +114,7 @@ void FieldPoop::endScene() {
 
 void FieldPoop::checkEating() {
   const session::EatPoopRules* eat = eatOf(*deps_.poop);
-  if (eat == nullptr || !deps_.session->partner().eatsPoop()) {
+  if (eat == nullptr || !deps_.session->partner().toilet().eatsPoop()) {
     return;
   }
   game::field::Field& field = deps_.field->field();

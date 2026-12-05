@@ -28,44 +28,53 @@ using dwe::assets::DiskFileSystem;
 
 namespace {
 
-// The same gradient as movieY4m in a 10-bit stream (C420p10), as dwx extract now writes the movies:
+// A small Y4M as dwx extract writes the movies: full-range 4:2:0, a gradient that moves a little
+// each frame and grey chroma. The 10-bit stream (C420p10, as dwx extract now writes the movies) has
 // each luma sample four times the 8-bit one plus a fraction the 8-bit stream cannot hold.
-std::string movieY4m10(std::uint32_t width, std::uint32_t height, std::uint32_t frames) {
-  std::string y4m =
-      std::format("YUV4MPEG2 W{} H{} F30:1 Ip A1:1 C420p10 XCOLORRANGE=FULL\n", width, height);
+std::string gradientY4m(std::uint32_t width, std::uint32_t height, std::uint32_t frames,
+                        bool tenBit) {
+  std::string y4m = std::format("YUV4MPEG2 W{} H{} F30:1 Ip A1:1 {} XCOLORRANGE=FULL\n", width,
+                                height, tenBit ? "C420p10" : "C420jpeg");
   const auto put = [&](unsigned sample) {
     y4m += static_cast<char>(sample & 0xFFU);
-    y4m += static_cast<char>(sample >> 8U);
+    if (tenBit) {
+      y4m += static_cast<char>(sample >> 8U);
+    }
+  };
+  const auto luma = [&](std::uint32_t x, std::uint32_t y, std::uint32_t frame) {
+    return tenBit ? ((((x + frame) * 1020) / width) + ((y * 256) / height) + (x % 4)) & 0x3FFU
+                  : ((((x + frame) * 255) / width) + ((y * 64) / height)) & 0xFFU;
   };
   for (std::uint32_t frame = 0; frame < frames; ++frame) {
     y4m += "FRAME\n";
     for (std::uint32_t y = 0; y < height; ++y) {
       for (std::uint32_t x = 0; x < width; ++x) {
-        put(((((x + frame) * 1020) / width) + ((y * 256) / height) + (x % 4)) & 0x3FFU);
+        put(luma(x, y, frame));
       }
     }
     for (std::size_t i = 0; i < 2 * std::size_t{(width + 1) / 2} * ((height + 1) / 2); ++i) {
-      put(512);
+      put(tenBit ? 512 : 128);
     }
   }
   return y4m;
 }
 
-// A small Y4M as dwx extract writes the movies: full-range 4:2:0, a gradient that moves a little
-// each frame.
 std::string movieY4m(std::uint32_t width, std::uint32_t height, std::uint32_t frames) {
-  std::string y4m =
-      std::format("YUV4MPEG2 W{} H{} F30:1 Ip A1:1 C420jpeg XCOLORRANGE=FULL\n", width, height);
-  for (std::uint32_t frame = 0; frame < frames; ++frame) {
-    y4m += "FRAME\n";
-    for (std::uint32_t y = 0; y < height; ++y) {
-      for (std::uint32_t x = 0; x < width; ++x) {
-        y4m += static_cast<char>((((x + frame) * 255) / width + (y * 64) / height) & 0xFFU);
-      }
-    }
-    y4m.append(2 * std::size_t{(width + 1) / 2} * ((height + 1) / 2), static_cast<char>(128));
-  }
-  return y4m;
+  return gradientY4m(width, height, frames, false);
+}
+
+std::string movieY4m10(std::uint32_t width, std::uint32_t height, std::uint32_t frames) {
+  return gradientY4m(width, height, frames, true);
+}
+
+// The engine's reader on the IVF file at path; the running case fails when it does not open.
+dwe::video::Av1Reader openIvf(const std::filesystem::path& path) {
+  const DiskFileSystem disk;
+  auto file = disk.openFile(path);
+  REQUIRE(file.has_value());
+  auto reader = dwe::video::Av1Reader::open(std::move(*file), "video.ivf");
+  REQUIRE_MESSAGE(reader.has_value(), (reader ? std::string{} : reader.error().message));
+  return std::move(*reader);
 }
 
 } // namespace
@@ -103,17 +112,13 @@ TEST_CASE("movies cook to AV1 video and Opus sound that the engine plays back") 
   const auto ivf = readOrEmpty(out / "movie/op1/video.ivf");
   const auto opened = dwe::assets::openAsset("ivf", ivf);
   CHECK_MESSAGE(opened.has_value(), (opened ? std::string{} : opened.error().message));
-  const DiskFileSystem disk;
-  auto file = disk.openFile(out / "movie/op1/video.ivf");
-  REQUIRE(file.has_value());
-  auto reader = dwe::video::Av1Reader::open(std::move(*file), "video.ivf");
-  REQUIRE_MESSAGE(reader.has_value(), (reader ? std::string{} : reader.error().message));
-  CHECK(reader->stream().width == Width);
-  CHECK(reader->stream().height == Height);
+  auto reader = openIvf(out / "movie/op1/video.ivf");
+  CHECK(reader.stream().width == Width);
+  CHECK(reader.stream().height == Height);
   dwe::video::YuvPicture picture;
   std::uint32_t frames = 0;
   for (;;) {
-    const auto read = reader->read(picture);
+    const auto read = reader.read(picture);
     REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
     if (!*read) {
       break;
@@ -157,13 +162,9 @@ TEST_CASE("a 10-bit movie cooks to 10-bit AV1 that the engine reads at full dept
   const auto path = folder.path() / "video.ivf";
   folder.write("video.ivf",
                std::string{reinterpret_cast<const char*>(cooked->data()), cooked->size()});
-  const DiskFileSystem disk;
-  auto file = disk.openFile(path);
-  REQUIRE(file.has_value());
-  auto reader = dwe::video::Av1Reader::open(std::move(*file), "video.ivf");
-  REQUIRE_MESSAGE(reader.has_value(), (reader ? std::string{} : reader.error().message));
+  auto reader = openIvf(path);
   dwe::video::YuvPicture picture;
-  const auto read = reader->read(picture);
+  const auto read = reader.read(picture);
   REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
   REQUIRE(*read);
   CHECK(picture.bitDepth == 10);

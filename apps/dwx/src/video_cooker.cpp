@@ -1,12 +1,12 @@
 #include "video_cooker.hpp"
 
 #include <AssetsMediaHeaders.hpp>
+#include <Y4mReader.hpp>
 
 #include <aom/aom_encoder.h>
 #include <aom/aomcx.h>
 
 #include <algorithm>
-#include <charconv>
 #include <cstdint>
 #include <format>
 #include <limits>
@@ -38,15 +38,6 @@ std::string_view textOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
 
-std::optional<std::uint32_t> numberOf(std::string_view text) {
-  std::uint32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 // The line at offset, without its line end, and where the next starts.
 core::Result<std::pair<std::string_view, std::size_t>> lineAt(std::span<const std::byte> source,
                                                               std::size_t offset) {
@@ -75,23 +66,20 @@ core::Result<Y4mHeader> readHeader(std::string_view line) {
     switch (token.front()) {
     case 'W':
     case 'H': {
-      const auto size = numberOf(value);
-      if (!size || *size == 0 || *size > std::numeric_limits<std::uint16_t>::max()) {
+      const auto size = video::y4mSize(value, std::numeric_limits<std::uint16_t>::max());
+      if (!size) {
         return core::fail(std::format("the Y4M parameter '{}' is not a size", token));
       }
       (token.front() == 'W' ? header.width : header.height) = *size;
       break;
     }
     case 'F': {
-      const std::size_t colon = value.find(':');
-      const auto numerator = numberOf(value.substr(0, colon));
-      const auto denominator =
-          colon == std::string_view::npos ? std::nullopt : numberOf(value.substr(colon + 1));
-      if (!numerator || !denominator || *numerator == 0 || *denominator == 0) {
+      const auto rate = video::y4mFrameRate(value);
+      if (!rate) {
         return core::fail(std::format("the Y4M parameter '{}' is not a frame rate", token));
       }
-      header.fpsNumerator = *numerator;
-      header.fpsDenominator = *denominator;
+      header.fpsNumerator = rate->numerator;
+      header.fpsDenominator = rate->denominator;
       break;
     }
     case 'I':

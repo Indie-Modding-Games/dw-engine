@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <NewGameStory.hpp>
 #include <VirtualFileSystem.hpp>
@@ -8,8 +9,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-
-#include "document_text.hpp"
 
 namespace dwe::assets {
 

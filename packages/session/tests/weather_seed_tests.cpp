@@ -61,7 +61,7 @@ TEST_CASE("the weather seed never rolls the game's random numbers") {
   }
   // The same rolls in the same order with the weather as without it.
   CHECK(with.session->random().state() == without.session->random().state());
-  CHECK(with.session->partner().randomState() == without.session->partner().randomState());
+  CHECK(with.session->partner().random().state() == without.session->partner().random().state());
   CHECK(with.session->partner().state() == without.session->partner().state());
 }
 

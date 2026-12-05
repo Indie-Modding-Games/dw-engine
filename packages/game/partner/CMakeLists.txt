@@ -12,10 +12,17 @@ dwe_add_module(partner
         src/PartnerAreaResponse.cpp
         src/PartnerSpecies.cpp
         src/Partner.cpp
-        src/partner_tick.cpp
-        src/partner_commands.cpp
-        src/partner_activities.cpp
-        src/partner_story.cpp
+        src/PartnerCore.cpp
+        src/PartnerSchedule.cpp
+        src/PartnerDays.cpp
+        src/PartnerMood.cpp
+        src/PartnerHealth.cpp
+        src/PartnerRest.cpp
+        src/PartnerHunger.cpp
+        src/PartnerToilet.cpp
+        src/PartnerActivities.cpp
+        src/PartnerGrowth.cpp
+        src/PartnerLineage.cpp
         src/PoopPiles.cpp
         src/NeedDeadlines.cpp
         src/NeedGauges.cpp
