@@ -1,4 +1,4 @@
-#include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <WeatherClimate.hpp>
 #include <YamlReader.hpp>
@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <format>
 #include <numeric>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -38,6 +39,18 @@ std::vector<std::string> readMaps(YamlReader& reader, const YamlNode& node, std:
   return maps;
 }
 
+// The place in RolledKinds of the weather an entry names; nothing, and the reader fails, when it is
+// not one an area can have.
+std::optional<std::size_t> rolledSlot(YamlReader& reader, const core::YamlEntry& entry) {
+  const auto kind = weatherKindNamed(entry.key);
+  const auto at = std::ranges::find(RolledKinds, kind.value_or(WeatherKind::None));
+  if (!kind || at == RolledKinds.end()) {
+    reader.fail(entry.value, std::format("{} is not a weather an area can have", entry.key));
+    return std::nullopt;
+  }
+  return static_cast<std::size_t>(at - RolledKinds.begin());
+}
+
 WeatherWeights readWeights(YamlReader& reader, const YamlNode& node) {
   WeatherWeights weights{};
   if (!node.isMapping()) {
@@ -45,14 +58,11 @@ WeatherWeights readWeights(YamlReader& reader, const YamlNode& node) {
     return weights;
   }
   for (const core::YamlEntry& entry : node.entries()) {
-    const auto kind = weatherKindNamed(entry.key);
-    const auto at = std::ranges::find(RolledKinds, kind.value_or(WeatherKind::None));
-    if (!kind || at == RolledKinds.end()) {
-      reader.fail(entry.value, std::format("{} is not a weather an area can have", entry.key));
+    const std::optional<std::size_t> slot = rolledSlot(reader, entry);
+    if (!slot) {
       continue;
     }
-    weights.at(static_cast<std::size_t>(at - RolledKinds.begin())) =
-        reader.integer<std::uint32_t>(entry.value);
+    weights.at(*slot) = reader.integer<std::uint32_t>(entry.value);
   }
   return weights;
 }
@@ -124,17 +134,15 @@ WeatherOdds readOdds(YamlReader& reader, const YamlNode& node) {
     return odds;
   }
   for (const core::YamlEntry& entry : node.entries()) {
-    const auto kind = weatherKindNamed(entry.key);
-    const auto at = std::ranges::find(RolledKinds, kind.value_or(WeatherKind::None));
-    if (!kind || at == RolledKinds.end()) {
-      reader.fail(entry.value, std::format("{} is not a weather an area can have", entry.key));
+    const std::optional<std::size_t> slot = rolledSlot(reader, entry);
+    if (!slot) {
       continue;
     }
     const float factor = reader.number(entry.value);
     if (reader.ok() && (factor < 0.0F || factor > 10.0F)) {
       reader.fail(entry.value, "an odds factor is from 0 to 10");
     }
-    odds.at(static_cast<std::size_t>(at - RolledKinds.begin())) = factor;
+    odds.at(*slot) = factor;
   }
   return odds;
 }
@@ -332,16 +340,11 @@ core::Result<ClimateRules> parseClimateRules(std::string_view yaml) {
 }
 
 core::Result<ClimateRules> loadClimateRules(const assets::VirtualFileSystem& files) {
-  auto id = assets::AssetId::parse("field/weather");
-  if (!id) {
-    return std::unexpected{id.error()};
+  const auto text = assets::readDocumentText(files, "field/weather");
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseClimateRules(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parseClimateRules(*text);
 }
 
 } // namespace dwe::game::weather

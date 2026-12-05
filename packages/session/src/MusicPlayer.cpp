@@ -1,4 +1,4 @@
-#include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <MusicPlayer.hpp>
@@ -24,15 +24,6 @@ std::string folderOf(std::int64_t font) {
 }
 
 } // namespace
-
-core::Result<std::vector<std::byte>> readMusicAsset(const assets::VirtualFileSystem& files,
-                                                    const std::string& id) {
-  auto parsed = assets::AssetId::parse(id);
-  if (!parsed) {
-    return std::unexpected{parsed.error()};
-  }
-  return files.read(*parsed);
-}
 
 bool MusicPlayer::release() {
   return std::exchange(held_, false);
@@ -85,7 +76,7 @@ void MusicPlayer::play(std::int64_t font, std::int64_t track) {
     return;
   }
   const std::string file = song->file.substr(0, song->file.rfind('.'));
-  auto bytes = readMusicAsset(*files_, std::format("{}/{}", folder, file));
+  auto bytes = assets::readAssetById(*files_, std::format("{}/{}", folder, file));
   if (!bytes) {
     core::logWarning(
         "{}", core::formatMessage(messages::MusicSongFailed, folder, track, bytes.error().message));
@@ -126,7 +117,7 @@ const MusicPlayer::LoadedFont* MusicPlayer::load(std::int64_t font) {
     failedFonts_.insert(font);
     return nullptr;
   };
-  auto metaBytes = readMusicAsset(*files_, folder + "/font_meta");
+  auto metaBytes = assets::readAssetById(*files_, folder + "/font_meta");
   if (!metaBytes) {
     return fail(metaBytes.error().message);
   }
@@ -135,7 +126,7 @@ const MusicPlayer::LoadedFont* MusicPlayer::load(std::int64_t font) {
   if (!meta) {
     return fail(meta.error().message);
   }
-  auto sf2 = readMusicAsset(*files_, folder + "/font");
+  auto sf2 = assets::readAssetById(*files_, folder + "/font");
   if (!sf2) {
     return fail(sf2.error().message);
   }

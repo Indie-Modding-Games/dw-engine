@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <MedalTable.hpp>
 #include <VirtualFileSystem.hpp>
@@ -7,8 +8,6 @@
 #include <format>
 #include <span>
 #include <utility>
-
-#include "document_text.hpp"
 
 namespace dwe::assets {
 

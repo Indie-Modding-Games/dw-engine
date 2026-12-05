@@ -57,8 +57,4 @@ private:
   bool held_ = false;
 };
 
-// An asset of the packs by its id.
-core::Result<std::vector<std::byte>> readMusicAsset(const assets::VirtualFileSystem& files,
-                                                    const std::string& id);
-
 } // namespace dwe::session

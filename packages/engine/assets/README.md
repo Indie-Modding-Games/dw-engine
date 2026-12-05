@@ -7,6 +7,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 
 - `AssetId.hpp`: the stable name of an asset, such as `digimon/agumon/model`
 - `AssetsContentCheck.hpp`: opens an asset's bytes with the engine's reader for its file type
+- `AssetsReadById.hpp`: `readAssetById` and `readDocumentText`, a file of the packs by the text of its id
 - `AssetsExtractorVersion.hpp`: the version of what dwx extract writes from a disc
 - `AssetsImage.hpp`: an RGBA image and its PNG reading and writing
 - `AssetsImagePalettes.hpp`: the palettes of an extracted image and its metadata document

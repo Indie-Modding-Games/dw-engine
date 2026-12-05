@@ -1,9 +1,8 @@
+#include <AssetsReadById.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <SessionMapHeadLines.hpp>
 #include <VirtualFileSystem.hpp>
-
-#include <document_text.hpp>
 
 #include <algorithm>
 #include <charconv>

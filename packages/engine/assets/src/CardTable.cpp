@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CardTable.hpp>
 #include <CoreYaml.hpp>
 #include <VirtualFileSystem.hpp>
@@ -6,8 +7,6 @@
 #include <algorithm>
 #include <format>
 #include <utility>
-
-#include "document_text.hpp"
 
 namespace dwe::assets {
 

@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <SessionMessages.hpp>
@@ -69,7 +70,7 @@ std::int64_t MusicChoice::battleTrack(const assets::BattleMusic& battle,
 const assets::MusicTable* MusicChoice::table() {
   if (!std::exchange(tableRead_, true)) {
     auto read = [&]() -> core::Result<assets::MusicTable> {
-      auto bytes = readMusicAsset(*files_, std::string{MusicTableId});
+      auto bytes = assets::readAssetById(*files_, MusicTableId);
       if (!bytes) {
         return std::unexpected{bytes.error()};
       }

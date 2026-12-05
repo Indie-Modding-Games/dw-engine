@@ -18,12 +18,7 @@ inline std::int32_t readNumber(YamlReader& reader, const YamlNode& node, std::st
 
 // A divisor or a limit: 0 would divide by zero or never roll.
 inline std::int32_t readPositive(YamlReader& reader, const YamlNode& node, std::string_view key) {
-  const YamlNode& value = reader.field(node, key);
-  const auto number = reader.integer<std::int32_t>(value);
-  if (reader.ok() && number < 1) {
-    reader.fail(value, messages::formatMessage(messages::NotPositive, key));
-  }
-  return number;
+  return assets::positiveInteger(reader, node, key, messages::NotPositive);
 }
 
 } // namespace dwe::game::evolution

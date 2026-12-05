@@ -1,4 +1,5 @@
 #include <AssetsNewGameStats.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
@@ -6,8 +7,6 @@
 #include <algorithm>
 #include <format>
 #include <utility>
-
-#include "document_text.hpp"
 
 namespace dwe::assets {
 

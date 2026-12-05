@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <UiAddon.hpp>
@@ -251,16 +252,12 @@ core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folde
 }
 
 core::Result<UiAddon> readUiAddon(const assets::VirtualFileSystem& files, std::string_view folder) {
-  auto id = assets::AssetId::parse(std::string{folder} + "/" + std::string{UiAddonManifest});
-  if (!id) {
-    return std::unexpected{id.error()};
+  const auto text =
+      assets::readDocumentText(files, std::string{folder} + "/" + std::string{UiAddonManifest});
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseUiAddon(std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()},
-                      folder);
+  return parseUiAddon(*text, folder);
 }
 
 std::string uiApiRangeText(const UiApiRange& range) {

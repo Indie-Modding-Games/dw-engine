@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <AssetsSound.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
@@ -26,15 +27,6 @@ constexpr double StepsPerOctave = 12.0 * StepsPerSemitone;
 constexpr int FineTuneToSteps = 3;
 constexpr float MidiMax = 127.0F;
 constexpr int PanCentre = 64;
-
-core::Result<std::vector<std::byte>> readAsset(const assets::VirtualFileSystem& files,
-                                               const std::string& id) {
-  auto parsed = assets::AssetId::parse(id);
-  if (!parsed) {
-    return std::unexpected{parsed.error()};
-  }
-  return files.read(*parsed);
-}
 
 core::Result<EffectSample> loadSample(const assets::VirtualFileSystem& files,
                                       std::string_view folder,
@@ -86,7 +78,7 @@ EffectBank::EffectBank(assets::SoundBank bank, std::vector<EffectSample> samples
 
 core::Result<EffectBank> EffectBank::load(const assets::VirtualFileSystem& files,
                                           std::string_view folder) {
-  auto meta = readAsset(files, std::format("{}/bank_meta", folder));
+  auto meta = assets::readAssetById(files, std::format("{}/bank_meta", folder));
   if (!meta) {
     return std::unexpected{meta.error()};
   }

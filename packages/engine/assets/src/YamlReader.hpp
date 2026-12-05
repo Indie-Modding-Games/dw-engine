@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 
 #include <concepts>
@@ -116,5 +117,17 @@ private:
 
   std::optional<core::Error> error_;
 };
+
+// The integer under key of a mapping, 1 or more: a divisor, a limit or a count that 0 would break.
+// problem names the key: a message template such as "{} must be 1 or more".
+inline std::int32_t positiveInteger(YamlReader& reader, const core::YamlNode& mapping,
+                                    std::string_view key, std::string_view problem) {
+  const core::YamlNode& value = reader.field(mapping, key);
+  const auto number = reader.integer<std::int32_t>(value);
+  if (reader.ok() && number < 1) {
+    reader.fail(value, core::formatMessage(problem, key));
+  }
+  return number;
+}
 
 } // namespace dwe::assets

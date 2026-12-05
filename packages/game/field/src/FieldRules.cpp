@@ -121,12 +121,7 @@ TransitionRules readTransition(YamlReader& reader, const YamlNode& node) {
     return {};
   }
   const auto count = [&](std::string_view key) {
-    const YamlNode& value = reader.field(node, key);
-    const auto number = reader.integer<std::int32_t>(value);
-    if (reader.ok() && number < 1) {
-      reader.fail(value, core::formatMessage(messages::TransitionCountTooLow, key));
-    }
-    return number;
+    return assets::positiveInteger(reader, node, key, messages::TransitionCountTooLow);
   };
   TransitionRules transition{.frameSeconds =
                                  readPositive(reader, reader.field(node, "frame_seconds")),
