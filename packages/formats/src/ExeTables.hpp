@@ -238,7 +238,6 @@ struct JukeboxTrack {
   bool operator==(const JukeboxTrack&) const = default;
 };
 
-// Every table of ExecutableLayout, read.
 struct EvolutionChartDetail {
   std::array<std::array<std::int16_t, 8>, 20> lines{};
   std::array<std::array<std::uint8_t, 3>, 12> colors{};
@@ -246,28 +245,51 @@ struct EvolutionChartDetail {
   std::array<std::array<std::int16_t, 4>, 6> insets{};
 };
 
-struct ExecutableTables {
+struct ExeSpeciesTables {
   std::vector<DigimonPara> digimonData;
   std::vector<std::string> digimonFileNames;
   std::vector<std::vector<SkeletonBone>> digimonSkeletons;
+  std::vector<std::uint8_t>
+      digimonVlallSoundIds; // VLALL entry by partner type (sound.c: loadPartnerSounds)
+  std::vector<std::uint8_t>
+      digimonVballSoundIds; // VBALL entry by type (sound.c: loadDigimonSounds)
+  // Where a type's condition effects hang (effect_common.c: translateConditionFXToEntity): an
+  // offset x, y, z in a node's space and the node (pad).
+  std::vector<std::array<std::int16_t, 4>> conditionFxOffsets;
+};
+
+struct ExeMoveTables {
   std::vector<Move> moveData;
   std::vector<std::string> moveNames;
   std::vector<std::array<std::uint8_t, 3>>
       moveLearnChances; // by learner special slot (battle_ui.c)
+};
+
+struct ExeItemTables {
   std::vector<Item> itemPara;
   std::vector<std::string> itemDescriptions;
   // The palette of each item's icon in ETCDAT/ITEM.TIM: CLUT row 0x1E8 plus it (utils2.c:
   // setItemTexture).
   std::vector<std::uint8_t> itemCluts;
+  std::vector<ItemEffectCode> itemEffects; // one per item of itemPara
+};
+
+struct ExeEvolutionTables {
   std::vector<EvoRequirements> evolutionRequirements;
   std::vector<EvoStatsGains> evolutionStatsGains;
   std::vector<EvolutionPath> evolutionPaths;
   std::vector<RaiseData> raiseData;
   std::vector<EvolutionChartEntry> evolutionChart;
   std::optional<EvolutionChartDetail> evolutionChartDetail;
+};
+
+struct ExeCardTables {
   std::vector<CardData> cardData;
   std::vector<std::int32_t> cardPrices;
   std::vector<std::uint8_t> cardIconPalettes;
+};
+
+struct ExeTournamentTables {
   std::vector<std::string> tournamentNames;
   std::vector<std::string> tournamentGrades;
   std::vector<std::array<std::uint8_t, 6>>
@@ -275,9 +297,17 @@ struct ExecutableTables {
   std::vector<std::uint16_t> tournamentMedalIds;
   std::vector<std::string> medalNames;
   std::vector<std::string> medalDescriptions;
+};
+
+struct ExeMusicTables {
   std::vector<std::string> bgmTrackNames;
   std::vector<std::uint8_t> enemyMusicMapping;
   MusicCode musicCode; // the music modes' and the battle's constants of the code
+  std::vector<MapSoundPara> mapSoundPara;
+  std::vector<JukeboxTrack> jukeboxTracks;
+};
+
+struct ExeWorldTables {
   std::vector<std::int16_t> shopMaps;
   std::vector<std::uint8_t> shopkeepDigimonTypes;
   std::vector<MapEntry> mapEntries;
@@ -285,18 +315,18 @@ struct ExecutableTables {
   std::vector<DoorMapData> doorMapData;
   std::vector<ToiletData> toiletData;
   std::vector<MapLightUpdateData> mapLightUpdateData;
-  std::vector<std::uint8_t>
-      digimonVlallSoundIds; // VLALL entry by partner type (sound.c: loadPartnerSounds)
-  std::vector<std::uint8_t>
-      digimonVballSoundIds; // VBALL entry by type (sound.c: loadDigimonSounds)
-  std::vector<MapSoundPara> mapSoundPara;
-  std::vector<JukeboxTrack> jukeboxTracks;
-  std::vector<ItemEffectCode> itemEffects; // one per item of itemPara
   std::vector<TransportTarget> transportTargets;
-  // Where a type's condition effects hang (effect_common.c: translateConditionFXToEntity): an
-  // offset x, y, z in a node's space and the node (pad).
-  std::vector<std::array<std::int16_t, 4>> conditionFxOffsets;
 };
+
+// Every table of ExecutableLayout, read.
+struct ExecutableTables : ExeSpeciesTables,
+                          ExeMoveTables,
+                          ExeItemTables,
+                          ExeEvolutionTables,
+                          ExeCardTables,
+                          ExeTournamentTables,
+                          ExeMusicTables,
+                          ExeWorldTables {};
 
 // Reads a table of char* pointers to NUL-terminated strings. A null pointer reads as an empty
 // string.

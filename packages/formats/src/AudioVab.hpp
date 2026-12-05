@@ -51,8 +51,8 @@ struct ProgramAttributes {
   bool operator==(const ProgramAttributes&) const = default;
 };
 
-// VagAtr: a tone, the sample a program plays over a key range.
-struct ToneAttributes {
+// How a tone plays: priority, mode, volume, pan, pitch and key range.
+struct TonePlayback {
   std::uint8_t prior = 0;
   std::uint8_t mode = 0; // bit 2: the voice goes to the reverb
   std::uint8_t vol = 0;
@@ -61,6 +61,13 @@ struct ToneAttributes {
   std::uint8_t shift = 0;  // the centre's fine tune, in 128ths of a semitone
   std::uint8_t min = 0;    // key range
   std::uint8_t max = 0;
+  static constexpr std::uint8_t ReverbMode = 0x04;
+
+  bool operator==(const TonePlayback&) const = default;
+};
+
+// A tone's vibrato, portamento, pitch bend and envelope.
+struct ToneModulation {
   std::uint8_t vibW = 0;
   std::uint8_t vibT = 0;
   std::uint8_t porW = 0;
@@ -71,11 +78,15 @@ struct ToneAttributes {
   std::uint8_t reserved2 = 0;
   std::uint16_t adsr1 = 0; // the sound chip's envelope registers, as they are
   std::uint16_t adsr2 = 0;
+
+  bool operator==(const ToneModulation&) const = default;
+};
+
+// VagAtr: a tone, the sample a program plays over a key range.
+struct ToneAttributes : TonePlayback, ToneModulation {
   std::int16_t prog = 0; // the program the tone belongs to
   std::int16_t vag = 0;  // 1-based sample number
   std::array<std::int16_t, 4> reserved{};
-
-  static constexpr std::uint8_t ReverbMode = 0x04;
 
   bool operator==(const ToneAttributes&) const = default;
 };

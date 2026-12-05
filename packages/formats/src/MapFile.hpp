@@ -120,8 +120,8 @@ struct MapWaypoint {
   bool operator==(const MapWaypoint&) const = default;
 };
 
-// An NPC record, all int16 (overworld.c: loadMapDigimon).
-struct MapNpc {
+// Where an NPC record puts it and the script it runs.
+struct MapNpcPlacement {
   std::int16_t typeId = 0;
   std::int16_t followMode = 0;
   std::int16_t posX = 0;
@@ -133,6 +133,12 @@ struct MapNpc {
   std::int16_t trackingRange = 0;
   std::int16_t unknown12 = 0; // NPCEntity.unk2
   std::int16_t scriptId = 0;
+
+  bool operator==(const MapNpcPlacement&) const = default;
+};
+
+// The fighter an NPC record makes.
+struct MapNpcStats {
   std::int16_t hp = 0;
   std::int16_t mp = 0;
   std::int16_t currentHP = 0;
@@ -146,6 +152,12 @@ struct MapNpc {
   std::int16_t unknown2A = 0; // NPCEntity.unk1
   std::array<std::int16_t, 4> moves{};
   std::array<std::int16_t, 4> movesPrio{};
+
+  bool operator==(const MapNpcStats&) const = default;
+};
+
+// An NPC record, all int16 (overworld.c: loadMapDigimon).
+struct MapNpc : MapNpcPlacement, MapNpcStats {
   std::int16_t fleeX = 0;
   std::int16_t fleeY = 0;
   std::int16_t fleeZ = 0;
