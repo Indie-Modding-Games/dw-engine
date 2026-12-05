@@ -32,7 +32,19 @@ dwe_add_module(net
         src/room/RoomNotices.cpp
         src/room/RoomPhases.cpp
         src/RtcPeerLink.cpp
-        src/NetSignal.cpp
+        src/rtc/RtcBusyKeeper.cpp
+        src/rtc/RtcConnection.cpp
+        src/rtc/RtcHandle.cpp
+        src/rtc/RtcLanes.cpp
+        src/rtc/RtcLinkFlow.cpp
+        src/rtc/RtcLinkStatus.cpp
+        src/rtc/RtcMailbox.cpp
+        src/rtc/RtcWebSocket.cpp
+        src/signal/DirectoryText.cpp
+        src/signal/SignalClient.cpp
+        src/signal/SignalJson.cpp
+        src/signal/SignalRequests.cpp
+        src/signal/SignalUrls.cpp
         src/NetTrustedRoots.cpp
         src/NetWire.cpp
         ${room_listing}
