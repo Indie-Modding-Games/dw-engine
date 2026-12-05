@@ -216,43 +216,49 @@ TEST_CASE("the engine's Lua API is the one its contract declares, no more and no
   for (const auto part : std::views::split(*names, ' ')) {
     bound.emplace(std::string_view{part});
   }
-  // The methods and properties of elements and events (scripting.cpp's usertypes) and the
-  // handlers the UI calls (every source but the contract's own).
+  // The methods and properties of elements and events (the usertypes the files of scripting/ bind)
+  // and the handlers the UI calls (every source but the contract's own).
   const auto readSource = [](std::string_view file) {
     std::ifstream stream{std::filesystem::path{DWE_UI_SOURCE_DIR} / file, std::ios::binary};
     REQUIRE(stream.good());
     return std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
   };
-  const std::string scripting = readSource("scripting.cpp");
   const std::regex usertype{R"re(new_usertype<\w+>\(\s*"(\w+)")re"};
-  const std::regex member{R"re((?:,|\n)[ \t]*"([a-z_]+)",\s*(?:\[|sol::(readonly_property)?))re"};
-  std::vector<std::pair<std::size_t, std::string>> types;
-  for (std::sregex_iterator found{scripting.begin(), scripting.end(), usertype};
-       found != std::sregex_iterator{}; ++found) {
-    types.emplace_back(static_cast<std::size_t>(found->position()), (*found)[1].str());
-  }
-  REQUIRE(types.size() == 2);
-  const std::size_t typesEnd = scripting.find("create_named_table", types.back().first);
-  REQUIRE(typesEnd != std::string::npos);
-  for (std::size_t type = 0; type < types.size(); ++type) {
-    const std::size_t from = types[type].first;
-    const std::size_t to = type + 1 < types.size() ? types[type + 1].first : typesEnd;
-    const std::string body = scripting.substr(from, to - from);
-    for (std::sregex_iterator found{body.begin(), body.end(), member,
-                                    std::regex_constants::match_default};
-         found != std::sregex_iterator{}; ++found) {
-      const bool property = (*found)[2].matched;
-      bound.emplace(
-          std::format("{}{}{}", types[type].second, property ? "." : ":", (*found)[1].str()));
+  const std::regex member{
+      R"re((?:,|\n)[ \t]*"([a-z_]+)",\s*(?:sol::(readonly_property)?|[\[&\w]))re"};
+  std::size_t types = 0;
+  for (const auto& entry : std::filesystem::directory_iterator{
+           std::filesystem::path{DWE_UI_SOURCE_DIR} / "scripting"}) {
+    if (entry.path().extension() != ".cpp") {
+      continue;
+    }
+    const std::string source = readSource("scripting/" + entry.path().filename().string());
+    std::vector<std::pair<std::size_t, std::string>> found;
+    for (std::sregex_iterator type{source.begin(), source.end(), usertype};
+         type != std::sregex_iterator{}; ++type) {
+      found.emplace_back(static_cast<std::size_t>(type->position()), (*type)[1].str());
+    }
+    types += found.size();
+    for (std::size_t type = 0; type < found.size(); ++type) {
+      const std::size_t from = found[type].first;
+      const std::size_t to = type + 1 < found.size() ? found[type + 1].first : source.size();
+      const std::string body = source.substr(from, to - from);
+      for (std::sregex_iterator name{body.begin(), body.end(), member};
+           name != std::sregex_iterator{}; ++name) {
+        const bool property = (*name)[2].matched;
+        bound.emplace(
+            std::format("{}{}{}", found[type].second, property ? "." : ":", (*name)[1].str()));
+      }
     }
   }
+  REQUIRE(types == 2);
   const std::regex handler{R"re("(on_[a-z_]+)")re"};
   for (const auto& entry :
        std::filesystem::recursive_directory_iterator{std::filesystem::path{DWE_UI_SOURCE_DIR}}) {
     const std::filesystem::path relative =
         entry.path().lexically_relative(std::filesystem::path{DWE_UI_SOURCE_DIR});
     const bool code = entry.path().extension() == ".cpp" || entry.path().extension() == ".hpp";
-    if (!code || relative == "ui_contract.cpp") {
+    if (!code || relative == "contract/NativeUiContract.cpp") {
       continue;
     }
     const std::string source = readSource(relative.generic_string());

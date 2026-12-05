@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scripting.hpp"
+#include "scripting/ScriptHost.hpp"
 
 namespace dwe::ui {
 

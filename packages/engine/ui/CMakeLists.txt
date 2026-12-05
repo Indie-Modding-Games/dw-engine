@@ -47,7 +47,23 @@ dwe_add_module(ui
         src/rendering/RenderBridge.cpp
         src/rendering/TextureStore.cpp
         src/rml_interfaces.cpp
-        src/scripting.cpp
+        src/scripting/AddonSandbox.cpp
+        src/scripting/DocumentApi.cpp
+        src/scripting/ElementApi.cpp
+        src/scripting/EventApi.cpp
+        src/scripting/HooksApi.cpp
+        src/scripting/LuaCallFrame.cpp
+        src/scripting/LuaChecks.cpp
+        src/scripting/LuaPush.cpp
+        src/scripting/MessageApi.cpp
+        src/scripting/ScriptInstancers.cpp
+        src/scripting/ScriptRunner.cpp
+        src/scripting/ScriptedDocument.cpp
+        src/scripting/Scripting.cpp
+        src/scripting/SettingsApi.cpp
+        src/scripting/TextApi.cpp
+        src/scripting/UiApiScripts.cpp
+        src/scripting/UiLuaApi.cpp
         src/UiSkin.cpp
         src/SkinCatalog.cpp
         src/skin_styler.cpp
