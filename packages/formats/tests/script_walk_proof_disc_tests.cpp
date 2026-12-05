@@ -1,11 +1,3 @@
-#include <DiscImage.hpp>
-#include <DiscIso9660.hpp>
-#include <ScriptDisassembly.hpp>
-#include <ScriptGuardedWalk.hpp>
-#include <ScriptListing.hpp>
-#include <ScriptScnFile.hpp>
-#include <ScriptStructuring.hpp>
-#include <ScriptWarps.hpp>
 #include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
@@ -16,20 +8,17 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <filesystem>
-#include <iterator>
 #include <limits>
 #include <map>
 #include <optional>
 #include <set>
-#include <span>
 #include <string>
 #include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
 
-#include "script/ScriptMapChanges.hpp"
+#include "DiscWalk.hpp"
 
 // The proof that summarizing routines (WalkOptions::maximumRoutineWalks) finds what walking them in
 // full finds, on the user's disc. Opt-in, and not part of the gate: the full walk of some scripts
@@ -37,13 +26,23 @@
 // "165,166-221"), so that the proof runs in chunks; DWE_WALK_PROOF_LONG to give each script the
 // long budget. A script whose full walk does not finish within the budget is proven by the
 // fallback: the walks that summarize later (FallbackRoutineWalks) give what the summarized walk
-// gives. apps/docs/architecture/script-warps.md has the results. The last test, that the walk the
-// extraction makes ends within a budget on every script, is part of the gate.
+// gives. apps/docs/architecture/script-warps.md has the results. The test that the walk the
+// extraction makes ends within a budget on every script, part of the gate, is in
+// ScriptExtractionWalkDiscTests.cpp.
 
-namespace disc = dwe::formats::disc;
 namespace script = dwe::formats::script;
 
 namespace {
+
+using disc_walk::ChangeKey;
+using disc_walk::changesOf;
+using disc_walk::flowReached;
+using disc_walk::keyOf;
+using disc_walk::keysOf;
+using disc_walk::loadScripts;
+using disc_walk::lookupOf;
+using disc_walk::Walked;
+using disc_walk::walkOptions;
 
 constexpr std::string_view ProofVariable = "DWE_WALK_PROOF";
 constexpr std::string_view LongVariable = "DWE_WALK_PROOF_LONG";
@@ -118,20 +117,6 @@ constexpr std::array<StaticUnreachable, 6> StaticUnreachables = {{
 // The walks of a routine before it is summarized that the fallback of a script whose full walk does
 // not finish compares: each must give what DefaultMaximumRoutineWalks gives.
 constexpr std::array<std::size_t, 2> FallbackRoutineWalks = {256, 1024};
-// How long the walk that the extraction makes may take for one script, all its sections, in the
-// slowest build (the sanitized one). It takes a few seconds; the budget is what stops a walk that
-// blows up, as one did when a recursion left a routine's summary unused
-// (apps/docs/architecture/script-warps.md).
-constexpr std::chrono::minutes ExtractionBudget{2};
-// The most guard terms one map change of the disc may have. The walk gives 16 (script 174,
-// 2026-10-22); twice that leaves room for a walk that keeps a few more decisions, and still stops
-// one whose guards grow with every call.
-constexpr std::size_t MaximumGuardTerms = 32;
-// The recursions the extraction's walk of the disc cuts, all scripts together (2026-10-22). The
-// walk is deterministic, so a change means it walks the routines differently: report it before
-// changing the number.
-constexpr std::size_t ExpectedRecursionCuts = 2134;
-
 std::optional<std::string> variable(std::string_view name) {
   const char* value = std::getenv(std::string{name}.c_str());
   if (value == nullptr || *value == '\0') {
@@ -165,144 +150,10 @@ std::set<std::uint16_t> scriptsIn(std::string_view text, std::size_t count) {
   return scripts;
 }
 
-struct Walked {
-  script::ScriptListing listing;
-  script::StructuredScript structured;
-};
-
-// What identifies a map change, its guard aside.
-using ChangeKey =
-    std::tuple<std::uint16_t, std::size_t, std::optional<std::int32_t>, std::optional<std::int32_t>,
-               std::optional<std::int32_t>, std::optional<std::int32_t>>;
-
-ChangeKey keyOf(const script::MapChange& change) {
-  return {change.path.place.script, change.path.place.instruction, change.screen, change.exit,
-          change.arrivalSection,    change.screenVariable};
-}
-
-// The map changes of every section of a script the game can run.
-std::vector<script::MapChange> changesOf(std::uint16_t id, const Walked& walked,
-                                         const script::ScriptLookup& lookup,
-                                         const script::WalkOptions& options) {
-  std::vector<script::MapChange> changes;
-  for (const script::ListingSection& section : walked.listing.runnableSections()) {
-    auto found = script::findMapChanges(id, section.id, lookup, options);
-    std::ranges::move(found, std::back_inserter(changes));
-  }
-  return changes;
-}
-
-// The instructions the flow of the script gets to from the given sections, whatever the tests give.
-std::set<std::size_t> flowReached(const script::ScriptListing& listing,
-                                  const std::vector<script::ListingSection>& sections) {
-  std::set<std::size_t> seen;
-  std::vector<std::size_t> pending;
-  const auto push = [&](std::optional<std::size_t> index) {
-    if (index && *index < listing.instructions.size() && seen.insert(*index).second) {
-      pending.push_back(*index);
-    }
-  };
-  for (const script::ListingSection& section : sections) {
-    push(listing.indexAt(section.entry));
-  }
-  while (!pending.empty()) {
-    const std::size_t index = pending.back();
-    pending.pop_back();
-    const script::ListingInstruction& instruction = listing.instructions[index];
-    const std::optional<std::size_t> next = index + 1;
-    switch (instruction.role) {
-    case script::FlowRole::Jump:
-    case script::FlowRole::Switch:
-      for (const std::uint32_t target : instruction.targets) {
-        push(listing.indexAt(target));
-      }
-      break;
-    case script::FlowRole::Call:
-    case script::FlowRole::Selection:
-      for (const std::uint32_t target : instruction.targets) {
-        push(listing.indexAt(target));
-      }
-      push(next);
-      break;
-    case script::FlowRole::If:
-      for (const script::ConditionalJump& jump : instruction.conditionalJumps) {
-        push(listing.indexAt(jump.target));
-      }
-      push(next);
-      break;
-    case script::FlowRole::Return:
-    case script::FlowRole::FileJump:
-    case script::FlowRole::MapChange:
-    case script::FlowRole::EndSection:
-    case script::FlowRole::EndScript:
-    case script::FlowRole::Data:
-      break;
-    case script::FlowRole::Plain:
-    case script::FlowRole::FileCall:
-    case script::FlowRole::LoadScript:
-      push(next);
-      break;
-    }
-  }
-  return seen;
-}
-
-// Every script of the disc decoded, listed and structured: MAPHEAD's and DG.SCN's. A REQUIRE stops
-// the test case, so this fills `walked` instead of returning it.
-void loadScripts(const std::filesystem::path& discPath, std::map<std::uint16_t, Walked>& walked) {
-  auto image = disc::DiscImage::open(discPath);
-  REQUIRE(image.has_value());
-  auto volume = disc::readIsoVolume(*image);
-  REQUIRE(volume.has_value());
-  const auto read = [&](std::string_view path) {
-    const auto found = std::ranges::find(volume->files, path, &disc::IsoFile::path);
-    REQUIRE(found != volume->files.end());
-    auto bytes = disc::readIsoFile(*image, *found);
-    REQUIRE(bytes.has_value());
-    return std::move(*bytes);
-  };
-  const auto mapHead = read("SCN/MAPHEAD.SCN");
-  const auto pack = read("SCN/DG.SCN");
-  const auto slots = script::readScriptTable(pack);
-  REQUIRE(slots.has_value());
-  const auto add = [&walked](std::uint16_t id, std::span<const std::byte> bytes) {
-    const auto disassembly = script::disassembleScript(bytes);
-    REQUIRE(disassembly.has_value());
-    auto listing = script::listingOf(*disassembly);
-    auto structured = script::structureScript(listing);
-    REQUIRE(structured.has_value());
-    walked.emplace(id, Walked{.listing = std::move(listing), .structured = std::move(*structured)});
-  };
-  add(script::MapHeadScript, mapHead);
-  for (std::size_t id = 1; id < slots->size(); ++id) {
-    add(static_cast<std::uint16_t>(id),
-        std::span{pack}.subspan((*slots)[id].offset, (*slots)[id].size));
-  }
-}
-
-script::ScriptLookup lookupOf(const std::map<std::uint16_t, Walked>& walked) {
-  return [&walked](std::uint16_t id) -> std::optional<script::WalkableScript> {
-    const auto found = walked.find(id);
-    if (found == walked.end()) {
-      return std::nullopt;
-    }
-    return script::WalkableScript{.listing = &found->second.listing,
-                                  .structured = &found->second.structured};
-  };
-}
-
 long long millisecondsSince(std::chrono::steady_clock::time_point start) {
   return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
                                                                start)
       .count();
-}
-
-std::set<ChangeKey> keysOf(const std::vector<script::MapChange>& changes) {
-  std::set<ChangeKey> keys;
-  for (const script::MapChange& change : changes) {
-    keys.insert(keyOf(change));
-  }
-  return keys;
 }
 
 std::string listOf(const std::vector<std::uint16_t>& scripts) {
@@ -313,19 +164,30 @@ std::string listOf(const std::vector<std::uint16_t>& scripts) {
   return list;
 }
 
-script::WalkOptions walkOptions(std::size_t routineWalks, script::WalkMonitor& monitor) {
-  return {.knownTriggers = {},
-          .othersClear = false,
-          .maximumPaths = script::DefaultMaximumPaths,
-          .maximumRoutineWalks = routineWalks,
-          .monitor = &monitor};
-}
-
 const StaticUnreachable* staticUnreachable(std::uint16_t script, std::uint32_t offset) {
   const auto found = std::ranges::find_if(StaticUnreachables, [&](const StaticUnreachable& entry) {
     return entry.script == script && entry.offset == offset;
   });
   return found == StaticUnreachables.end() ? nullptr : &*found;
+}
+
+// The paths of a section of script 124 to the map change at `index` (`offset`), each checked to
+// know trigger 221 set.
+std::size_t pathsKnowingDeadWarpsTrigger(const script::ScriptLookup& lookup, std::uint16_t section,
+                                         std::uint32_t offset, std::size_t index) {
+  const auto found = script::walkSection(
+      DeadWarpsScript, section, lookup,
+      [&](const script::ListingInstruction& instruction) { return instruction.offset == offset; });
+  std::size_t paths = 0;
+  for (const script::GuardedInstruction& path : found) {
+    if (path.place.script != DeadWarpsScript || path.place.instruction != index) {
+      continue;
+    }
+    ++paths;
+    CHECK(std::ranges::contains(path.state,
+                                script::TriggerEffect{.trigger = DeadWarpsTrigger, .set = true}));
+  }
+  return paths;
 }
 
 // Every path of script 124 to the map changes on the true side of the tests that guard its dead
@@ -343,21 +205,241 @@ void checkDeadWarpsTests(const std::map<std::uint16_t, Walked>& walked,
     }
     std::size_t paths = 0;
     for (const script::ListingSection& section : code.listing.runnableSections()) {
-      const auto found = script::walkSection(DeadWarpsScript, section.id, lookup,
-                                             [&](const script::ListingInstruction& instruction) {
-                                               return instruction.offset == offset;
-                                             });
-      for (const script::GuardedInstruction& path : found) {
-        if (path.place.script != DeadWarpsScript || path.place.instruction != *index) {
-          continue;
-        }
-        ++paths;
-        CHECK(std::ranges::contains(
-            path.state, script::TriggerEffect{.trigger = DeadWarpsTrigger, .set = true}));
-      }
+      paths += pathsKnowingDeadWarpsTrigger(lookup, section.id, offset, *index);
     }
     CHECK(paths > 0);
   }
+}
+
+// The summarized walk of every script: its map changes, wherever they are, for the static check.
+struct SummarizedWalks {
+  std::set<ChangeKey> foundAnywhere;
+  std::map<std::uint16_t, std::vector<script::MapChange>> changes;
+  std::map<std::uint16_t, std::size_t> merges;
+};
+
+SummarizedWalks summarizeAll(const std::map<std::uint16_t, Walked>& walked,
+                             const script::ScriptLookup& lookup) {
+  SummarizedWalks summarized;
+  script::WalkMonitor total;
+  for (const auto& [id, code] : walked) {
+    script::WalkMonitor monitor;
+    auto changes =
+        changesOf(id, code, lookup, walkOptions(script::DefaultMaximumRoutineWalks, monitor));
+    for (const script::MapChange& change : changes) {
+      summarized.foundAnywhere.insert(keyOf(change));
+    }
+    total.merges += monitor.merges;
+    total.summarizedCalls += monitor.summarizedCalls;
+    total.summaryWalks += monitor.summaryWalks;
+    total.recursionCuts += monitor.recursionCuts;
+    summarized.changes.emplace(id, std::move(changes));
+    summarized.merges.emplace(id, monitor.merges);
+  }
+  MESSAGE("every script: ", total.merges, " merges of more than ", script::DefaultMaximumPaths,
+          " paths, ", total.summarizedCalls, " summarized calls, ", total.summaryWalks,
+          " summary walks, ", total.recursionCuts, " recursion cuts");
+  return summarized;
+}
+
+struct ProofTally {
+  std::size_t notFound = 0;
+  std::size_t shadowed = 0;
+  std::size_t mergeUnfinished = 0;
+  std::size_t stillMerging = 0;
+  std::size_t mergeDifferentChanges = 0;
+  std::size_t madeUpGuards = 0;
+  std::size_t differentChanges = 0;
+  std::size_t differentGuards = 0;
+  std::vector<std::uint16_t> byFallback;
+  std::vector<std::uint16_t> unproven;
+};
+
+// The instructions the flow of a script gets to from its runnable sections, and from all of them.
+struct FlowReach {
+  std::set<std::size_t> runnable;
+  std::set<std::size_t> any;
+};
+
+// The checks of one script against the summarized walk of every script.
+class ScriptProof {
+public:
+  ScriptProof(const std::map<std::uint16_t, Walked>& walked, const script::ScriptLookup& lookup,
+              const SummarizedWalks& summarized, std::chrono::minutes budget)
+      : walked_(&walked), lookup_(&lookup), summarized_(&summarized), budget_(budget) {}
+
+  void prove(std::uint16_t id) {
+    INFO("script ", id);
+    checkFound(id);
+    checkMerges(id);
+    checkFullWalk(id);
+  }
+
+  [[nodiscard]] const ProofTally& tally() const { return tally_; }
+
+private:
+  // Every warp_to and teleport of the script is found, or the flow from its sections never gets
+  // to it, or it is one of StaticUnreachable.
+  void checkFound(std::uint16_t id) {
+    const Walked& code = walked_->at(id);
+    const FlowReach reach{.runnable = flowReached(code.listing, code.listing.runnableSections()),
+                          .any = flowReached(code.listing, code.listing.sections)};
+    for (std::size_t index = 0; index < code.listing.instructions.size(); ++index) {
+      if (code.listing.instructions[index].role != script::FlowRole::MapChange) {
+        continue;
+      }
+      const std::uint32_t offset = code.listing.instructions[index].offset;
+      const bool found = std::ranges::any_of(summarized_->foundAnywhere, [&](const ChangeKey& key) {
+        return std::get<0>(key) == id && std::get<1>(key) == index;
+      });
+      const auto* unreachable = staticUnreachable(id, offset);
+      CHECK_MESSAGE((!found || unreachable == nullptr), "excepted but found at offset ", offset);
+      if (!found) {
+        noteNotFound(id, index, unreachable, reach);
+      }
+    }
+  }
+
+  void noteNotFound(std::uint16_t id, std::size_t index, const StaticUnreachable* unreachable,
+                    const FlowReach& reach) {
+    const std::uint32_t offset = walked_->at(id).listing.instructions[index].offset;
+    if (unreachable != nullptr) {
+      MESSAGE("script ", id, ": the map change at offset ", offset,
+              " is unreachable: ", unreachable->reason);
+    } else if (reach.runnable.contains(index)) {
+      ++tally_.notFound;
+      MESSAGE("script ", id, ": the map change at offset ", offset,
+              " is in the flow of a section and the walk does not find it");
+    } else if (reach.any.contains(index)) {
+      ++tally_.shadowed;
+      MESSAGE(
+          "script ", id, ": the map change at offset ", offset,
+          " is unreachable: only a section shadowed by an earlier one with the same id gets to it");
+    } else {
+      MESSAGE("script ", id, ": the map change at offset ", offset,
+              " is unreachable: no flow from a section gets to it");
+    }
+  }
+
+  // The merge check: if the script merged paths, a walk that keeps many more of them must find
+  // the same map changes, and every change the merged walk gives as structured must be one it
+  // gives too (a merge only makes a path unstructured, it never makes up a decision).
+  void checkMerges(std::uint16_t id) {
+    const auto listedStill = std::ranges::find(MergeStillMerges, id, &StillMerging::script);
+    const bool stillExpected = listedStill != MergeStillMerges.end();
+    const std::size_t merges = summarized_->merges.at(id);
+    CHECK_MESSAGE((!stillExpected || merges != 0), "script ", id,
+                  " is in MergeStillMerges but no longer merges");
+    if (merges == 0) {
+      return;
+    }
+    if (const auto excepted = std::ranges::find(MergeExceptions, id, &MergeException::script);
+        excepted != MergeExceptions.end()) {
+      MESSAGE("script ", id, ": not compared by the merge check: ", excepted->reason);
+      return;
+    }
+    compareWithManyPaths(id, stillExpected ? &*listedStill : nullptr);
+  }
+
+  void compareWithManyPaths(std::uint16_t id, const StillMerging* listed) {
+    script::WalkMonitor monitor;
+    monitor.deadline = std::chrono::steady_clock::now() + budget_;
+    const auto many = changesOf(id, walked_->at(id), *lookup_,
+                                {.knownTriggers = {},
+                                 .othersClear = false,
+                                 .maximumPaths = LargeMaximumPaths,
+                                 .maximumRoutineWalks = script::DefaultMaximumRoutineWalks,
+                                 .monitor = &monitor});
+    if (monitor.stopped) {
+      ++tally_.mergeUnfinished;
+      MESSAGE("script ", id, ": the walk with ", LargeMaximumPaths, " paths did not finish in ",
+              budget_.count(), " min");
+      return;
+    }
+    tally_.stillMerging += monitor.merges != 0 && listed == nullptr ? 1 : 0;
+    if (listed != nullptr) {
+      CHECK_MESSAGE(monitor.merges != 0, "script ", id,
+                    " is in MergeStillMerges but no longer merges"
+                    " with ",
+                    LargeMaximumPaths, " paths");
+      MESSAGE("script ", id, ": still merges, as listed: ", listed->reason);
+    }
+    const std::vector<script::MapChange>& mine = summarized_->changes.at(id);
+    const auto madeUp =
+        static_cast<std::size_t>(std::ranges::count_if(mine, [&](const script::MapChange& change) {
+          return !change.path.guard.unstructured && !std::ranges::contains(many, change);
+        }));
+    const bool same = keysOf(mine) == keysOf(many);
+    tally_.mergeDifferentChanges += same ? 0 : 1;
+    tally_.madeUpGuards += madeUp;
+    MESSAGE("script ", id, ": ", summarized_->merges.at(id), " merges; with ", LargeMaximumPaths,
+            " paths ", monitor.merges, " merges, same map changes ", same,
+            ", structured guards not found with them ", madeUp);
+  }
+
+  // The full walk, under the budget; for a script it does not finish, walks that summarize later
+  // (FallbackRoutineWalks) must give what the summarized walk gives, guards and all.
+  void checkFullWalk(std::uint16_t id) {
+    const std::vector<script::MapChange>& mine = summarized_->changes.at(id);
+    script::WalkMonitor monitor;
+    const auto start = std::chrono::steady_clock::now();
+    monitor.deadline = start + budget_;
+    const auto full = changesOf(id, walked_->at(id), *lookup_,
+                                walkOptions(std::numeric_limits<std::size_t>::max(), monitor));
+    if (!monitor.stopped) {
+      const bool sameChanges = keysOf(mine) == keysOf(full);
+      const bool sameGuards = mine == full;
+      tally_.differentChanges += sameChanges ? 0 : 1;
+      tally_.differentGuards += sameGuards ? 0 : 1;
+      MESSAGE("script ", id, ": the full walk took ", millisecondsSince(start), " ms, ",
+              full.size(), " map changes, ", monitor.merges, " merges; same map changes ",
+              sameChanges, ", same guards ", sameGuards);
+      return;
+    }
+    MESSAGE("script ", id, ": the full walk did not finish in ", budget_.count(), " min");
+    (provenByFallback(id) ? tally_.byFallback : tally_.unproven).push_back(id);
+  }
+
+  bool provenByFallback(std::uint16_t id) {
+    bool proven = true;
+    for (const std::size_t walks : FallbackRoutineWalks) {
+      script::WalkMonitor fallback;
+      const auto fallbackStart = std::chrono::steady_clock::now();
+      fallback.deadline = fallbackStart + budget_;
+      const auto changes = changesOf(id, walked_->at(id), *lookup_, walkOptions(walks, fallback));
+      const bool same = !fallback.stopped && changes == summarized_->changes.at(id);
+      MESSAGE("script ", id, ": the walk that summarizes after ", walks, " walks took ",
+              millisecondsSince(fallbackStart), " ms, finished ", !fallback.stopped,
+              ", same guards ", same);
+      proven = proven && same;
+    }
+    return proven;
+  }
+
+  const std::map<std::uint16_t, Walked>* walked_;
+  const script::ScriptLookup* lookup_;
+  const SummarizedWalks* summarized_;
+  std::chrono::minutes budget_;
+  ProofTally tally_;
+};
+
+void checkTally(const ProofTally& tally) {
+  MESSAGE("in a section's flow and not found: ", tally.notFound,
+          "; reached only from shadowed sections: ", tally.shadowed);
+  MESSAGE("merge check: ", tally.mergeUnfinished, " did not finish with ", LargeMaximumPaths,
+          " paths, ", tally.stillMerging, " not in MergeStillMerges still merge with them");
+  MESSAGE("proven by fallback: ", tally.byFallback.size(), " (", listOf(tally.byFallback), ")");
+  MESSAGE("not proven: ", tally.unproven.size(), " (", listOf(tally.unproven), ")");
+  CHECK(tally.notFound == 0);
+  // A script the larger walk cannot settle is not compared at all: it goes in MergeExceptions with
+  // its reason.
+  CHECK(tally.mergeUnfinished == 0);
+  CHECK(tally.stillMerging == 0);
+  CHECK(tally.mergeDifferentChanges == 0);
+  CHECK(tally.madeUpGuards == 0);
+  CHECK(tally.differentChanges == 0);
+  CHECK(tally.differentGuards == 0);
+  CHECK(tally.unproven.empty());
 }
 
 } // namespace
@@ -379,28 +461,7 @@ TEST_CASE(
   MESSAGE("comparing ", compared.size(), " scripts with the full walk, budget ", budget.count(),
           " min per script");
 
-  // The summarized walk of every script: its map changes, wherever they are, for the static check.
-  std::set<ChangeKey> foundAnywhere;
-  std::map<std::uint16_t, std::vector<script::MapChange>> summarized;
-  std::map<std::uint16_t, std::size_t> mergesOf;
-  script::WalkMonitor total;
-  for (const auto& [id, code] : walked) {
-    script::WalkMonitor monitor;
-    auto changes =
-        changesOf(id, code, lookup, walkOptions(script::DefaultMaximumRoutineWalks, monitor));
-    for (const script::MapChange& change : changes) {
-      foundAnywhere.insert(keyOf(change));
-    }
-    total.merges += monitor.merges;
-    total.summarizedCalls += monitor.summarizedCalls;
-    total.summaryWalks += monitor.summaryWalks;
-    total.recursionCuts += monitor.recursionCuts;
-    summarized.emplace(id, std::move(changes));
-    mergesOf.emplace(id, monitor.merges);
-  }
-  MESSAGE("every script: ", total.merges, " merges of more than ", script::DefaultMaximumPaths,
-          " paths, ", total.summarizedCalls, " summarized calls, ", total.summaryWalks,
-          " summary walks, ", total.recursionCuts, " recursion cuts");
+  const SummarizedWalks summarized = summarizeAll(walked, lookup);
 
   // The map changes of script 124 that no flow takes: the ones after the tests of trigger 221 that
   // a path into them knows set.
@@ -408,224 +469,9 @@ TEST_CASE(
     checkDeadWarpsTests(walked, lookup);
   }
 
-  std::size_t notFound = 0;
-  std::size_t shadowed = 0;
-  std::size_t mergeUnfinished = 0;
-  std::size_t stillMerging = 0;
-  std::size_t mergeDifferentChanges = 0;
-  std::size_t madeUpGuards = 0;
-  std::size_t differentChanges = 0;
-  std::size_t differentGuards = 0;
-  std::vector<std::uint16_t> byFallback;
-  std::vector<std::uint16_t> unproven;
+  ScriptProof proof{walked, lookup, summarized, budget};
   for (const std::uint16_t id : compared) {
-    const Walked& code = walked.at(id);
-    const std::vector<script::MapChange>& mine = summarized.at(id);
-    INFO("script ", id);
-
-    // Every warp_to and teleport of the script is found, or the flow from its sections never gets
-    // to it, or it is one of StaticUnreachable.
-    const std::set<std::size_t> reached =
-        flowReached(code.listing, code.listing.runnableSections());
-    const std::set<std::size_t> reachedByAny = flowReached(code.listing, code.listing.sections);
-    std::size_t missing = 0;
-    for (std::size_t index = 0; index < code.listing.instructions.size(); ++index) {
-      if (code.listing.instructions[index].role != script::FlowRole::MapChange) {
-        continue;
-      }
-      const std::uint32_t offset = code.listing.instructions[index].offset;
-      const bool found = std::ranges::any_of(foundAnywhere, [&](const ChangeKey& key) {
-        return std::get<0>(key) == id && std::get<1>(key) == index;
-      });
-      const auto* unreachable = staticUnreachable(id, offset);
-      CHECK_MESSAGE((!found || unreachable == nullptr), "excepted but found at offset ", offset);
-      if (!found && unreachable != nullptr) {
-        MESSAGE("script ", id, ": the map change at offset ", offset,
-                " is unreachable: ", unreachable->reason);
-      } else if (!found && reached.contains(index)) {
-        ++missing;
-        MESSAGE("script ", id, ": the map change at offset ", offset,
-                " is in the flow of a section and the walk does not find it");
-      } else if (!found && reachedByAny.contains(index)) {
-        ++shadowed;
-        MESSAGE(
-            "script ", id, ": the map change at offset ", offset,
-            " is unreachable: only a section shadowed by an earlier one with the same id gets to it");
-      } else if (!found) {
-        MESSAGE("script ", id, ": the map change at offset ", offset,
-                " is unreachable: no flow from a section gets to it");
-      }
-    }
-    notFound += missing;
-
-    // The merge check: if the script merged paths, a walk that keeps many more of them must find
-    // the same map changes, and every change the merged walk gives as structured must be one it
-    // gives too (a merge only makes a path unstructured, it never makes up a decision).
-    const auto listedStill = std::ranges::find(MergeStillMerges, id, &StillMerging::script);
-    const bool stillExpected = listedStill != MergeStillMerges.end();
-    CHECK_MESSAGE((!stillExpected || mergesOf.at(id) != 0), "script ", id,
-                  " is in MergeStillMerges but no longer merges");
-    if (mergesOf.at(id) != 0) {
-      if (const auto excepted = std::ranges::find(MergeExceptions, id, &MergeException::script);
-          excepted != MergeExceptions.end()) {
-        MESSAGE("script ", id, ": not compared by the merge check: ", excepted->reason);
-      } else {
-        script::WalkMonitor monitor;
-        monitor.deadline = std::chrono::steady_clock::now() + budget;
-        const auto many = changesOf(id, code, lookup,
-                                    {.knownTriggers = {},
-                                     .othersClear = false,
-                                     .maximumPaths = LargeMaximumPaths,
-                                     .maximumRoutineWalks = script::DefaultMaximumRoutineWalks,
-                                     .monitor = &monitor});
-        if (monitor.stopped) {
-          ++mergeUnfinished;
-          MESSAGE("script ", id, ": the walk with ", LargeMaximumPaths, " paths did not finish in ",
-                  budget.count(), " min");
-        } else {
-          stillMerging += monitor.merges != 0 && !stillExpected ? 1 : 0;
-          if (stillExpected) {
-            CHECK_MESSAGE(monitor.merges != 0, "script ", id,
-                          " is in MergeStillMerges but no longer merges"
-                          " with ",
-                          LargeMaximumPaths, " paths");
-            MESSAGE("script ", id, ": still merges, as listed: ", listedStill->reason);
-          }
-          const auto madeUp = static_cast<std::size_t>(
-              std::ranges::count_if(mine, [&](const script::MapChange& change) {
-                return !change.path.guard.unstructured && !std::ranges::contains(many, change);
-              }));
-          const bool same = keysOf(mine) == keysOf(many);
-          mergeDifferentChanges += same ? 0 : 1;
-          madeUpGuards += madeUp;
-          MESSAGE("script ", id, ": ", mergesOf.at(id), " merges; with ", LargeMaximumPaths,
-                  " paths ", monitor.merges, " merges, same map changes ", same,
-                  ", structured guards not found with them ", madeUp);
-        }
-      }
-    }
-
-    // The full walk, under the budget; for a script it does not finish, walks that summarize later
-    // (FallbackRoutineWalks) must give what the summarized walk gives, guards and all.
-    script::WalkMonitor monitor;
-    const auto start = std::chrono::steady_clock::now();
-    monitor.deadline = start + budget;
-    const auto full =
-        changesOf(id, code, lookup, walkOptions(std::numeric_limits<std::size_t>::max(), monitor));
-    if (!monitor.stopped) {
-      const bool sameChanges = keysOf(mine) == keysOf(full);
-      const bool sameGuards = mine == full;
-      differentChanges += sameChanges ? 0 : 1;
-      differentGuards += sameGuards ? 0 : 1;
-      MESSAGE("script ", id, ": the full walk took ", millisecondsSince(start), " ms, ",
-              full.size(), " map changes, ", monitor.merges, " merges; same map changes ",
-              sameChanges, ", same guards ", sameGuards);
-      continue;
-    }
-    MESSAGE("script ", id, ": the full walk did not finish in ", budget.count(), " min");
-    bool proven = true;
-    for (const std::size_t walks : FallbackRoutineWalks) {
-      script::WalkMonitor fallback;
-      const auto fallbackStart = std::chrono::steady_clock::now();
-      fallback.deadline = fallbackStart + budget;
-      const auto changes = changesOf(id, code, lookup, walkOptions(walks, fallback));
-      const bool same = !fallback.stopped && changes == mine;
-      MESSAGE("script ", id, ": the walk that summarizes after ", walks, " walks took ",
-              millisecondsSince(fallbackStart), " ms, finished ", !fallback.stopped,
-              ", same guards ", same);
-      proven = proven && same;
-    }
-    (proven ? byFallback : unproven).push_back(id);
+    proof.prove(id);
   }
-  MESSAGE("in a section's flow and not found: ", notFound,
-          "; reached only from shadowed sections: ", shadowed);
-  MESSAGE("merge check: ", mergeUnfinished, " did not finish with ", LargeMaximumPaths, " paths, ",
-          stillMerging, " not in MergeStillMerges still merge with them");
-  MESSAGE("proven by fallback: ", byFallback.size(), " (", listOf(byFallback), ")");
-  MESSAGE("not proven: ", unproven.size(), " (", listOf(unproven), ")");
-  CHECK(notFound == 0);
-  // A script the larger walk cannot settle is not compared at all: it goes in MergeExceptions with
-  // its reason.
-  CHECK(mergeUnfinished == 0);
-  CHECK(stillMerging == 0);
-  CHECK(mergeDifferentChanges == 0);
-  CHECK(madeUpGuards == 0);
-  CHECK(differentChanges == 0);
-  CHECK(differentGuards == 0);
-  CHECK(unproven.empty());
-}
-
-TEST_CASE("the user's disc: the extraction's walk of every script ends within its budget") {
-  const auto discPath = dwe::test_support::userDisc();
-  if (!discPath) {
-    MESSAGE("DWE_DISC is not set: skipping the walk of the disc's scripts");
-    return;
-  }
-  std::map<std::uint16_t, Walked> walked;
-  loadScripts(*discPath, walked);
-  const script::ScriptLookup lookup = lookupOf(walked);
-  std::size_t changes = 0;
-  std::size_t terms = 0;
-  std::size_t mostTerms = 0;
-  std::uint16_t mostTermsScript = 0;
-  std::size_t recursionCuts = 0;
-  for (const auto& [id, code] : walked) {
-    script::WalkMonitor monitor{.deadline = std::chrono::steady_clock::now() + ExtractionBudget,
-                                .stopped = false,
-                                .merges = 0,
-                                .summarizedCalls = 0,
-                                .summaryWalks = 0,
-                                .recursionCuts = 0};
-    const auto found = changesOf(id, code, lookup,
-                                 {.knownTriggers = {},
-                                  .othersClear = false,
-                                  .maximumPaths = script::DefaultMaximumPaths,
-                                  .maximumRoutineWalks = script::DefaultMaximumRoutineWalks,
-                                  .monitor = &monitor});
-    INFO("script ", id);
-    CHECK_FALSE(monitor.stopped);
-    changes += found.size();
-    recursionCuts += monitor.recursionCuts;
-    // How long the paths' guards are: a chain of undecided routines could make them grow with every
-    // call.
-    for (const script::MapChange& change : found) {
-      const std::size_t count = change.path.guard.terms.size();
-      terms += count;
-      if (count > mostTerms) {
-        mostTerms = count;
-        mostTermsScript = id;
-      }
-    }
-  }
-  MESSAGE(changes, " map changes, ", terms, " guard terms; the most on one change: ", mostTerms,
-          " (script ", mostTermsScript, "); ", recursionCuts, " recursion cuts");
-  CHECK(changes > 0);
-  CHECK(mostTerms <= MaximumGuardTerms);
-  CHECK_MESSAGE(recursionCuts == ExpectedRecursionCuts, "recursion cuts: ", recursionCuts);
-
-  // The walk of a new game knows the starting partners' raised triggers clear, though the game code
-  // sets one of them first (data/new_game_story lists them as unknown); that is right only while no
-  // script tests them.
-  const auto startingRaised = [](std::int32_t trigger) {
-    return std::ranges::contains(script::StartingPartnerRaisedTriggers, trigger);
-  };
-  for (const auto& [id, code] : walked) {
-    for (const script::ListingInstruction& instruction : code.listing.instructions) {
-      for (const script::Condition& condition : instruction.conditions) {
-        const auto tested = std::ranges::find(condition.arguments, script::ArgumentKind::Trigger,
-                                              &script::Argument::kind);
-        const bool testsRaised = condition.test == script::ConditionTest::Trigger &&
-                                 tested != condition.arguments.end() &&
-                                 startingRaised(tested->value);
-        CHECK_MESSAGE(!testsRaised, "script ", id, ", offset ", instruction.offset,
-                      " tests a starting partner's raised trigger");
-      }
-      for (const script::Argument& argument : instruction.arguments) {
-        if (argument.kind == script::ArgumentKind::Trigger && startingRaised(argument.value)) {
-          MESSAGE("script ", id, ", offset ", instruction.offset, " (", instruction.op,
-                  ") names trigger ", argument.value);
-        }
-      }
-    }
-  }
+  checkTally(proof.tally());
 }
