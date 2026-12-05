@@ -70,6 +70,20 @@ struct MeterView {
   friend bool operator==(const MeterView&, const MeterView&) = default;
 };
 
+// The rest of the status page's extras: the battles fought (they count for evolution), the hours
+// of life left (remainingLifetime), the evolution counter (evoTimer) with the hours its level
+// checks from, and today's waking hours (wakeUpHour to sleepyHour).
+struct PartnerLifeView {
+  std::int32_t battles = 0;
+  std::int32_t lifetimeHours = 0;
+  std::int32_t evolutionHours = 0;
+  std::optional<std::int32_t> evolutionCheckHours;
+  std::int32_t wakeHour = 0;
+  std::int32_t wakeMinute = 0;
+  std::int32_t sleepyHour = 0;
+  std::int32_t sleepyMinute = 0;
+};
+
 // What the status page shows, in the original's order (game_menu.c: renderDigimonStatsView): the
 // name, age and weight; HP and MP, now and at most, with a bar of the maximum; offense, defense,
 // speed and brain; the lives; the conditions; and the bars of happiness, discipline and the virus.
@@ -116,17 +130,7 @@ struct PartnerStatusView {
   // tiredness, 0 to 100, as a plain bar, and the care mistakes made with this partner.
   MeterView tiredness;
   std::int32_t careMistakes = 0;
-  // The rest of the extras: the battles fought (they count for evolution), the hours of life left
-  // (remainingLifetime), the evolution counter (evoTimer) with the hours its level checks from,
-  // and today's waking hours (wakeUpHour to sleepyHour).
-  std::int32_t battles = 0;
-  std::int32_t lifetimeHours = 0;
-  std::int32_t evolutionHours = 0;
-  std::optional<std::int32_t> evolutionCheckHours;
-  std::int32_t wakeHour = 0;
-  std::int32_t wakeMinute = 0;
-  std::int32_t sleepyHour = 0;
-  std::int32_t sleepyMinute = 0;
+  PartnerLifeView life;
   // The key of the favourite food's name; empty for a species without one.
   std::string favoriteFoodKey;
   // The keys of the conditions it has (partner_menu.condition.<name>).

@@ -167,14 +167,14 @@ TEST_CASE("the status page's extras carry the battles, the lifetime, the evoluti
   partnerView.sleepyMinute = 30;
   const dwe::screens::NameKeys names{nullptr, nullptr, nullptr};
   auto view = dwe::screens::partnerStatusViewOf(partnerView, names);
-  CHECK(view.battles == 7);
-  CHECK(view.lifetimeHours == 353);
-  CHECK(view.evolutionHours == 5);
+  CHECK(view.life.battles == 7);
+  CHECK(view.life.lifetimeHours == 353);
+  CHECK(view.life.evolutionHours == 5);
   // The check's hours come from the evolution rules, which the menu adds; the view alone has none.
-  CHECK_FALSE(view.evolutionCheckHours.has_value());
-  CHECK(view.wakeHour == 8);
-  CHECK(view.sleepyHour == 20);
-  CHECK(view.sleepyMinute == 30);
+  CHECK_FALSE(view.life.evolutionCheckHours.has_value());
+  CHECK(view.life.wakeHour == 8);
+  CHECK(view.life.sleepyHour == 20);
+  CHECK(view.life.sleepyMinute == 30);
 
   const auto numberOf = [](const dwe::screens::ScreenSettings& settings, std::string_view name) {
     const auto found =
@@ -195,7 +195,7 @@ TEST_CASE("the status page's extras carry the battles, the lifetime, the evoluti
   CHECK(numberOf(settings, "partner.awake.sleepy_hour") == doctest::Approx(20.0));
   CHECK(numberOf(settings, "partner.awake.sleepy_minute") == doctest::Approx(30.0));
 
-  view.evolutionCheckHours = 72;
+  view.life.evolutionCheckHours = 72;
   CHECK(numberOf(dwe::screens::settingsOf(view), "partner.evolution.check_hours") ==
         doctest::Approx(72.0));
 }
@@ -221,9 +221,9 @@ TEST_CASE("evolution timer info: life is short below the evolution's wait or at 
 
 TEST_CASE("evolution timer info: the page's settings carry the hours left and the short life") {
   dwe::screens::PartnerStatusView view;
-  view.evolutionHours = 29;
-  view.evolutionCheckHours = 72;
-  view.lifetimeHours = 40;
+  view.life.evolutionHours = 29;
+  view.life.evolutionCheckHours = 72;
+  view.life.lifetimeHours = 40;
   const auto settings = dwe::screens::settingsOf(view);
   const auto valueOf = [&settings](std::string_view name) {
     const auto found =
@@ -235,8 +235,8 @@ TEST_CASE("evolution timer info: the page's settings carry the hours left and th
   };
   CHECK(std::get<double>(valueOf("partner.evolution.hours_left")) == doctest::Approx(43.0));
   CHECK(std::get<bool>(valueOf("partner.life_short")));
-  view.evolutionCheckHours.reset();
-  view.lifetimeHours = 300;
+  view.life.evolutionCheckHours.reset();
+  view.life.lifetimeHours = 300;
   const auto never = dwe::screens::settingsOf(view);
   const auto left = std::ranges::find_if(never, [](const dwe::screens::ScreenSetting& setting) {
     return setting.name == "partner.evolution.hours_left";

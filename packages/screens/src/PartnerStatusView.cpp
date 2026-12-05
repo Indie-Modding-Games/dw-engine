@@ -48,7 +48,6 @@ constexpr std::string_view MinField = "min";
 constexpr std::string_view MaxField = "max";
 constexpr std::string_view TwoToneField = "two_tone";
 constexpr std::string_view KeyField = "key";
-constexpr std::string_view CountSuffix = ".count";
 // The evolution check's hours of a level that never evolves on its own.
 constexpr std::int32_t NoCheckHours = -1;
 
@@ -70,10 +69,6 @@ void addMeter(ScreenSettings& settings, std::string_view list, std::size_t index
   settings.push_back(
       {.name = listEntryName(list, index, MaxField), .value = static_cast<double>(meter.max)});
   settings.push_back({.name = listEntryName(list, index, TwoToneField), .value = meter.twoTone});
-}
-
-std::string countName(std::string_view list) {
-  return std::string{list} + std::string{CountSuffix};
 }
 
 } // namespace
@@ -107,14 +102,14 @@ PartnerStatusView partnerStatusViewOf(const session::PartnerView& partner, const
                                     meterOf(VirusLabel, partner.virusBar, false)},
                          .tiredness = meterOf(TirednessLabel, partner.tiredness, false),
                          .careMistakes = partner.careMistakes,
-                         .battles = partner.battles,
-                         .lifetimeHours = partner.lifetimeHoursLeft,
-                         .evolutionHours = partner.evolutionHours,
-                         .evolutionCheckHours = std::nullopt,
-                         .wakeHour = partner.wakeHour,
-                         .wakeMinute = partner.wakeMinute,
-                         .sleepyHour = partner.sleepyHour,
-                         .sleepyMinute = partner.sleepyMinute,
+                         .life = {.battles = partner.battles,
+                                  .lifetimeHours = partner.lifetimeHoursLeft,
+                                  .evolutionHours = partner.evolutionHours,
+                                  .evolutionCheckHours = std::nullopt,
+                                  .wakeHour = partner.wakeHour,
+                                  .wakeMinute = partner.wakeMinute,
+                                  .sleepyHour = partner.sleepyHour,
+                                  .sleepyMinute = partner.sleepyMinute},
                          .favoriteFoodKey = {},
                          .conditionKeys = {}};
   for (std::size_t index = 0; index < PoolStats.size(); ++index) {
@@ -177,36 +172,90 @@ void setFavoriteFood(PartnerStatusView& view, std::optional<std::string_view> it
   view.favoriteFoodKey = item ? names.item(*item) : std::string{};
 }
 
+namespace {
+
+// A cell of the technique grid (the original's visual order of categories) and the catalog numbers
+// it shows: its technique's and the variant that shares the cell, the same for most cells.
+struct ChoiceCell {
+  int canonical = 0;
+  int variant = 0;
+
+  [[nodiscard]] bool holds(int index) const { return index == canonical || index == variant; }
+};
+
+ChoiceCell choiceCellOf(std::size_t cell) {
+  constexpr std::array<int, 7> Groups{0, 5, 1, 4, 2, 3, 6};
+  const int group = Groups.at(cell / 8);
+  const int canonical = group * 8 + static_cast<int>(cell % 8) + (group == 6 ? 1 : 0);
+  return {.canonical = canonical,
+          .variant = canonical == 44   ? 48
+                     : canonical == 55 ? 57
+                                       : canonical};
+}
+
+// The first slot of the species' move list that holds a technique (never a finisher).
+void markSpeciesSlot(TechniqueChoiceView& choice, const assets::DigimonRow& species,
+                     const game::battle::BattleMove& entry) {
+  for (std::size_t slot = 0; slot < species.moves.size(); ++slot) {
+    if (species.moves[slot] == entry.id &&
+        (choice.speciesSlot < 0 || std::cmp_less(slot, choice.speciesSlot)) && !entry.finisher) {
+      choice.speciesSlot = static_cast<std::int32_t>(slot);
+    }
+  }
+}
+
+// The cell's catalog entry (its own technique before the variant), whether the partner knows any
+// of them and the species' slot of them.
+std::optional<game::battle::MoveRef> scanCatalog(TechniqueChoiceView& choice, ChoiceCell cell,
+                                                 const assets::DigimonRow& species,
+                                                 const session::PartnerMoves& moves,
+                                                 const game::battle::MoveCatalog& catalog) {
+  std::optional<game::battle::MoveRef> selected;
+  for (std::size_t ref = 0; ref < catalog.size(); ++ref) {
+    const auto& entry = catalog.at(ref);
+    if (!cell.holds(entry.index) || catalog.find(entry.id) != ref) {
+      continue;
+    }
+    if (entry.index == cell.canonical || !selected) {
+      selected = ref;
+    }
+    choice.known = choice.known || session::knowsTechnique(moves, catalog, entry.id);
+    markSpeciesSlot(choice, species, entry);
+  }
+  return selected;
+}
+
+// Whether one of the partner's equipped techniques sits in the cell.
+bool equippedIn(ChoiceCell cell, const assets::DigimonRow& species,
+                const session::PartnerMoves& moves, const game::battle::MoveCatalog& catalog) {
+  bool equipped = false;
+  for (std::size_t place = 0; place < game::battle::FinisherSlot; ++place) {
+    const auto slot = moves.equipped[place];
+    if (!slot || *slot < 0 || std::cmp_greater_equal(*slot, species.moves.size()) ||
+        !species.moves[static_cast<std::size_t>(*slot)]) {
+      continue;
+    }
+    const auto ref = catalog.find(*species.moves[static_cast<std::size_t>(*slot)]);
+    equipped = equipped || (ref && cell.holds(catalog.at(*ref).index));
+  }
+  return equipped;
+}
+
+} // namespace
+
 void setTechniqueChoices(PartnerStatusView& view, const assets::DigimonRow& species,
                          const session::PartnerMoves& moves,
                          const game::battle::MoveCatalog& catalog,
                          const game::battle::MoveVariants& variants, const NameKeys& names) {
-  // The original's visual order of categories; the variants share a cell with their base technique.
-  constexpr std::array<int, 7> Groups{0, 5, 1, 4, 2, 3, 6};
   view.techniqueChoices = {};
-  for (std::size_t cell = 0; cell < view.techniqueChoices.size(); ++cell) {
-    const int group = Groups[cell / 8];
-    const int canonical = group * 8 + static_cast<int>(cell % 8) + (group == 6 ? 1 : 0);
-    const int variant = canonical == 44 ? 48 : canonical == 55 ? 57 : canonical;
-    auto& choice = view.techniqueChoices[cell];
-    std::optional<game::battle::MoveRef> selected;
-    for (std::size_t ref = 0; ref < catalog.size(); ++ref) {
-      const auto& entry = catalog.at(ref);
-      if ((entry.index != canonical && entry.index != variant) || catalog.find(entry.id) != ref)
-        continue;
-      if (entry.index == canonical || !selected)
-        selected = ref;
-      choice.known = choice.known || session::knowsTechnique(moves, catalog, entry.id);
-      for (std::size_t slot = 0; slot < species.moves.size(); ++slot) {
-        if (species.moves[slot] == entry.id &&
-            (choice.speciesSlot < 0 || std::cmp_less(slot, choice.speciesSlot)) &&
-            !entry.finisher) {
-          choice.speciesSlot = static_cast<std::int32_t>(slot);
-        }
-      }
-    }
-    if (!selected)
+  for (std::size_t index = 0; index < view.techniqueChoices.size(); ++index) {
+    const ChoiceCell cell = choiceCellOf(index);
+    auto& choice = view.techniqueChoices[index];
+    const std::optional<game::battle::MoveRef> selected =
+        scanCatalog(choice, cell, species, moves, catalog);
+    if (!selected) {
       continue;
+    }
     const auto own = variants.find(catalog.at(*selected).id);
     const auto& entry = catalog.at(own != variants.end() ? own->second : *selected);
     choice.technique = TechniqueView{.nameKey = names.move(*selected),
@@ -217,31 +266,14 @@ void setTechniqueChoices(PartnerStatusView& view, const assets::DigimonRow& spec
                                      .boosted = entry.boosted};
     choice.special = entry.special;
     choice.available = choice.known && choice.speciesSlot >= 0;
-    for (std::size_t place = 0; place < game::battle::FinisherSlot; ++place) {
-      const auto slot = moves.equipped[place];
-      if (!slot || *slot < 0 || std::cmp_greater_equal(*slot, species.moves.size()) ||
-          !species.moves[static_cast<std::size_t>(*slot)])
-        continue;
-      const auto ref = catalog.find(*species.moves[static_cast<std::size_t>(*slot)]);
-      if (ref && (catalog.at(*ref).index == canonical || catalog.at(*ref).index == variant))
-        choice.equipped = true;
-    }
+    choice.equipped = equippedIn(cell, species, moves, catalog);
   }
   view.canFinishTechniqueEdit = session::canFinishTechniqueEdit(moves, species, catalog);
 }
 
-ScreenSettings settingsOf(const PartnerStatusView& view) {
-  ScreenSettings settings{
-      {.name = std::string{PartnerNameSetting}, .value = view.nameKey},
-      {.name = std::string{PartnerNicknameSetting}, .value = view.nickname},
-      {.name = std::string{PartnerAgeSetting}, .value = static_cast<double>(view.ageDays)},
-      {.name = std::string{PartnerWeightSetting}, .value = static_cast<double>(view.weight)},
-      {.name = std::string{PartnerLivesSetting}, .value = static_cast<double>(view.lives)},
-      {.name = std::string{PartnerHpSetting}, .value = static_cast<double>(view.hp)},
-      {.name = std::string{PartnerMaxHpSetting}, .value = static_cast<double>(view.maxHp)},
-      {.name = std::string{PartnerMpSetting}, .value = static_cast<double>(view.mp)},
-      {.name = std::string{PartnerMaxMpSetting}, .value = static_cast<double>(view.maxMp)},
-  };
+namespace {
+
+void addProfile(ScreenSettings& settings, const PartnerStatusView& view) {
   settings.push_back({.name = "partner.profile.type", .value = static_cast<double>(view.type)});
   settings.push_back(
       {.name = "partner.profile.active", .value = static_cast<double>(view.activePattern)});
@@ -249,6 +281,9 @@ ScreenSettings settingsOf(const PartnerStatusView& view) {
     settings.push_back({.name = "partner.profile.special." + std::to_string(index),
                         .value = static_cast<double>(view.specials[index].value_or(-1))});
   }
+}
+
+void addMeters(ScreenSettings& settings, const PartnerStatusView& view) {
   for (std::size_t index = 0; index < view.pools.size(); ++index) {
     addMeter(settings, PartnerPoolList, index, view.pools.at(index));
   }
@@ -256,46 +291,42 @@ ScreenSettings settingsOf(const PartnerStatusView& view) {
     addMeter(settings, PartnerStatList, index, view.stats.at(index));
   }
   settings.push_back(
-      {.name = countName(PartnerMeterList), .value = static_cast<double>(view.meters.size())});
+      {.name = listCountName(PartnerMeterList), .value = static_cast<double>(view.meters.size())});
   for (std::size_t index = 0; index < view.meters.size(); ++index) {
     addMeter(settings, PartnerMeterList, index, view.meters[index]);
   }
-  const std::string tiredness{PartnerTirednessSetting};
-  settings.push_back({.name = tiredness + ".label", .value = view.tiredness.labelKey});
-  settings.push_back(
-      {.name = tiredness + ".value", .value = static_cast<double>(view.tiredness.value)});
-  settings.push_back(
-      {.name = tiredness + ".min", .value = static_cast<double>(view.tiredness.min)});
-  settings.push_back(
-      {.name = tiredness + ".max", .value = static_cast<double>(view.tiredness.max)});
-  settings.push_back({.name = std::string{PartnerCareMistakesSetting},
-                      .value = static_cast<double>(view.careMistakes)});
-  settings.push_back(
-      {.name = std::string{PartnerFavoriteFoodSetting}, .value = view.favoriteFoodKey});
+}
+
+void addTiredness(ScreenSettings& settings, const MeterView& tiredness) {
+  const std::string name{PartnerTirednessSetting};
+  settings.push_back({.name = name + ".label", .value = tiredness.labelKey});
+  settings.push_back({.name = name + ".value", .value = static_cast<double>(tiredness.value)});
+  settings.push_back({.name = name + ".min", .value = static_cast<double>(tiredness.min)});
+  settings.push_back({.name = name + ".max", .value = static_cast<double>(tiredness.max)});
+}
+
+void addLife(ScreenSettings& settings, const PartnerLifeView& life) {
   const std::array<std::pair<std::string_view, std::int32_t>, 8> extras{{
-      {PartnerBattlesSetting, view.battles},
-      {PartnerLifetimeSetting, view.lifetimeHours},
-      {PartnerEvolutionHoursSetting, view.evolutionHours},
-      {PartnerEvolutionCheckSetting, view.evolutionCheckHours.value_or(NoCheckHours)},
-      {PartnerWakeHourSetting, view.wakeHour},
-      {PartnerWakeMinuteSetting, view.wakeMinute},
-      {PartnerSleepyHourSetting, view.sleepyHour},
-      {PartnerSleepyMinuteSetting, view.sleepyMinute},
+      {PartnerBattlesSetting, life.battles},
+      {PartnerLifetimeSetting, life.lifetimeHours},
+      {PartnerEvolutionHoursSetting, life.evolutionHours},
+      {PartnerEvolutionCheckSetting, life.evolutionCheckHours.value_or(NoCheckHours)},
+      {PartnerWakeHourSetting, life.wakeHour},
+      {PartnerWakeMinuteSetting, life.wakeMinute},
+      {PartnerSleepyHourSetting, life.sleepyHour},
+      {PartnerSleepyMinuteSetting, life.sleepyMinute},
   }};
   for (const auto& [name, value] : extras) {
     settings.push_back({.name = std::string{name}, .value = static_cast<double>(value)});
   }
-  const auto left = evolutionHoursLeft(view.evolutionHours, view.evolutionCheckHours);
+  const auto left = evolutionHoursLeft(life.evolutionHours, life.evolutionCheckHours);
   settings.push_back({.name = std::string{PartnerEvolutionLeftSetting},
                       .value = static_cast<double>(left.value_or(NoCheckHours))});
   settings.push_back({.name = std::string{PartnerLifeShortSetting},
-                      .value = lifeIsShort(view.lifetimeHours, left)});
-  settings.push_back({.name = countName(PartnerConditionList),
-                      .value = static_cast<double>(view.conditionKeys.size())});
-  for (std::size_t index = 0; index < view.conditionKeys.size(); ++index) {
-    settings.push_back({.name = listEntryName(PartnerConditionList, index, KeyField),
-                        .value = view.conditionKeys[index]});
-  }
+                      .value = lifeIsShort(life.lifetimeHours, left)});
+}
+
+void addTechniques(ScreenSettings& settings, const PartnerStatusView& view) {
   for (std::size_t index = 0; index < view.techniques.size(); ++index) {
     const auto& move = view.techniques[index];
     const auto base = std::string{"partner.technique."} + std::to_string(index) + ".";
@@ -313,30 +344,56 @@ ScreenSettings settingsOf(const PartnerStatusView& view) {
   }
   settings.push_back(
       {.name = "partner.technique.can_finish", .value = view.canFinishTechniqueEdit});
+}
+
+void addTechniqueChoice(ScreenSettings& settings, std::size_t index,
+                        const TechniqueChoiceView& choice) {
+  const auto base = std::string{"partner.technique.choice."} + std::to_string(index) + ".";
+  const TechniqueView technique = choice.technique.value_or(TechniqueView{});
+  settings.push_back({.name = base + "name", .value = technique.nameKey});
+  settings.push_back({.name = base + "available", .value = choice.available});
+  settings.push_back({.name = base + "equipped", .value = choice.equipped});
+  settings.push_back({.name = base + "known", .value = choice.known});
+  settings.push_back({.name = base + "power", .value = static_cast<double>(technique.power)});
+  settings.push_back({.name = base + "mp", .value = static_cast<double>(technique.mpCost)});
+  settings.push_back({.name = base + "range", .value = static_cast<double>(technique.range)});
+  settings.push_back({.name = base + "effect", .value = static_cast<double>(technique.effect)});
+  settings.push_back({.name = base + "slot", .value = static_cast<double>(choice.speciesSlot)});
+  settings.push_back({.name = base + "special", .value = static_cast<double>(choice.special)});
+  settings.push_back({.name = base + "boosted", .value = technique.boosted});
+}
+
+} // namespace
+
+ScreenSettings settingsOf(const PartnerStatusView& view) {
+  ScreenSettings settings{
+      {.name = std::string{PartnerNameSetting}, .value = view.nameKey},
+      {.name = std::string{PartnerNicknameSetting}, .value = view.nickname},
+      {.name = std::string{PartnerAgeSetting}, .value = static_cast<double>(view.ageDays)},
+      {.name = std::string{PartnerWeightSetting}, .value = static_cast<double>(view.weight)},
+      {.name = std::string{PartnerLivesSetting}, .value = static_cast<double>(view.lives)},
+      {.name = std::string{PartnerHpSetting}, .value = static_cast<double>(view.hp)},
+      {.name = std::string{PartnerMaxHpSetting}, .value = static_cast<double>(view.maxHp)},
+      {.name = std::string{PartnerMpSetting}, .value = static_cast<double>(view.mp)},
+      {.name = std::string{PartnerMaxMpSetting}, .value = static_cast<double>(view.maxMp)},
+  };
+  addProfile(settings, view);
+  addMeters(settings, view);
+  addTiredness(settings, view.tiredness);
+  settings.push_back({.name = std::string{PartnerCareMistakesSetting},
+                      .value = static_cast<double>(view.careMistakes)});
+  settings.push_back(
+      {.name = std::string{PartnerFavoriteFoodSetting}, .value = view.favoriteFoodKey});
+  addLife(settings, view.life);
+  settings.push_back({.name = listCountName(PartnerConditionList),
+                      .value = static_cast<double>(view.conditionKeys.size())});
+  for (std::size_t index = 0; index < view.conditionKeys.size(); ++index) {
+    settings.push_back({.name = listEntryName(PartnerConditionList, index, KeyField),
+                        .value = view.conditionKeys[index]});
+  }
+  addTechniques(settings, view);
   for (std::size_t index = 0; index < view.techniqueChoices.size(); ++index) {
-    const auto& choice = view.techniqueChoices[index];
-    const auto base = std::string{"partner.technique.choice."} + std::to_string(index) + ".";
-    settings.push_back({.name = base + "name",
-                        .value = choice.technique ? choice.technique->nameKey : std::string{}});
-    settings.push_back({.name = base + "available", .value = choice.available});
-    settings.push_back({.name = base + "equipped", .value = choice.equipped});
-    settings.push_back({.name = base + "known", .value = choice.known});
-    settings.push_back(
-        {.name = base + "power",
-         .value = static_cast<double>(choice.technique ? choice.technique->power : 0)});
-    settings.push_back(
-        {.name = base + "mp",
-         .value = static_cast<double>(choice.technique ? choice.technique->mpCost : 0)});
-    settings.push_back(
-        {.name = base + "range",
-         .value = static_cast<double>(choice.technique ? choice.technique->range : 0)});
-    settings.push_back(
-        {.name = base + "effect",
-         .value = static_cast<double>(choice.technique ? choice.technique->effect : 0)});
-    settings.push_back({.name = base + "slot", .value = static_cast<double>(choice.speciesSlot)});
-    settings.push_back({.name = base + "special", .value = static_cast<double>(choice.special)});
-    settings.push_back(
-        {.name = base + "boosted", .value = choice.technique && choice.technique->boosted});
+    addTechniqueChoice(settings, index, view.techniqueChoices[index]);
   }
   return settings;
 }
