@@ -79,7 +79,7 @@ public:
   using GymFieldPorts::GymFieldPorts;
 
   bool animationEnded(dwe::game::gym::Actor actor) override {
-    return !anyEntityOf(actor).has_value();
+    return !dwe::session::gymEntityOf(field(), actor).has_value();
   }
   void storeObjects(const dwe::game::gym::ObjectGroup& group) override {
     stored_.clear();

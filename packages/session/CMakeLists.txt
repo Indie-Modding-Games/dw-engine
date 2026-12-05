@@ -57,6 +57,7 @@ dwe_add_module(session
         src/SessionWorldClock.cpp
         src/GameSystems.cpp
         src/GymAdapter.cpp
+        src/GymFieldActors.cpp
         src/GymFieldPorts.cpp
         src/InventoryAdapter.cpp
         src/ItemsSetAside.cpp
