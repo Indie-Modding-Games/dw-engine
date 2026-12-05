@@ -690,7 +690,7 @@ countRegisteredDigimon = { status = "portado", dwe = "packages/session/src/Battl
 registerBattleData = { status = "portado", dwe = "packages/session/src/BattleRegistry.hpp", what = "Registers the partner for versus mode.", note = "the registration is saved; the versus mode that uses it arrives in phase 5" }
 awardMachinedramonData = { status = "portado", dwe = "packages/session/src/SessionGameClear.hpp", note = "species and moves in rules/original/story_scenes.yaml (ending); not measured in the original (Assumption)", what = "When the game ends, the last versus registration takes the name and attributes of the partner with the final boss's species." }
 TRN_saveBaseStats = { system = "training", status = "portado", dwe = "packages/session/src/GymFieldPorts.cpp", what = "Saves the stats before training to count what was gained." }
-TRN_saveTrainingStartTime = { system = "training", status = "portado", dwe = "packages/game/partner/src/partner_activities.cpp", what = "Saves the time when training starts." }
+TRN_saveTrainingStartTime = { system = "training", status = "portado", dwe = "packages/game/partner/src/PartnerActivities.cpp", what = "Saves the time when training starts." }
 
 # --- Audio
 readVHBFile = { status = "no-aplica", note = "disc read; the extraction does it", what = "Reads a sound bank." }

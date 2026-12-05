@@ -393,7 +393,7 @@ bubble over the partner (`bubble.c`; by priority, sleep, tiredness, hunger, pott
 | Sleep | On entering its sleep window (`partner_impl.c: tickSleepMechanics`) | At wake-up time |
 | Potty | When the potty counter reaches 0 (`partner_impl.c: tickPoopingMechanic`) | After `(discipline + 20) × 0.6` game minutes, doing it where it stands |
 | Tiredness | When tiredness reaches 80 (the ruleset's `tired_threshold`; `partner_impl.c: tickTirednessMechanics`) | It does not end on its own: tiredness goes down by resting or sleeping, and the condition goes away on dropping below 80 |
-| Wound | By chance at the end of a battle (`Partner::applyBattle`) | It does not end on its own: it is cured with medicine, and after 12 game hours it becomes sickness (`partner_impl.c: tickSicknessMechanics`) |
+| Wound | By chance at the end of a battle (`PartnerActivities::applyBattle`) | It does not end on its own: it is cured with medicine, and after 12 game hours it becomes sickness (`partner_impl.c: tickSicknessMechanics`) |
 | Sickness | From lack of sleep, from a map it dislikes, from an uncured wound or from food (`partner_impl.c: tickSicknessMechanics`) | It does not end on its own: it is cured with medicine or at the hospital; after 12 game hours it loses a life |
 
 These deadlines are partner rules (`packages/game/partner`, ruleset `original`); the contract only publishes whether the need
@@ -482,12 +482,12 @@ fixed priority, the two highest taking turns). With all six at once the sixth, t
 
 *Order by urgency.* Urgency is how long until the need does lasting harm if nobody tends to it,
 measured with the same counters the care rules already run (`packages/game/partner`:
-`need_deadlines.hpp`, `needDeadlinesOf`; `partner_tick.cpp`), in clock frames from now:
+`need_deadlines.hpp`, `needDeadlinesOf`; `PartnerHunger.cpp`, `PartnerToilet.cpp`), in clock frames from now:
 
 | Need | Harm | Deadline (`original` rules) |
 |---|---|---|
-| Potty | It does it on the floor: care mistake, virus gauge, tamer level (`tickPoop`) | `urgeFrames`, one per frame: (discipline + 20) × 1200 / 100, from 240 to 1440 frames (12 to 72 game minutes); 0 if the pile is already waiting for its scene |
-| Hunger | The window closes without eating: care mistake (`tickHunger`) | `windowSteps` steps of 10 frames: 90 minutes from when it gets hungry |
+| Potty | It does it on the floor: care mistake, virus gauge, tamer level (`PartnerToilet::tick`) | `urgeFrames`, one per frame: (discipline + 20) × 1200 / 100, from 240 to 1440 frames (12 to 72 game minutes); 0 if the pile is already waiting for its scene |
+| Hunger | The window closes without eating: care mistake (`PartnerHunger::tick`) | `windowSteps` steps of 10 frames: 90 minutes from when it gets hungry |
 | Sleep | Wake-up time arrives without having put it to bed: care mistake (`tickSleep`: `missSleep`) | Until wake-up time (`wakeHour`), hours |
 | Wound | After 12 hours wounded it gets sick (`tickSickness`: `injuredHours`) | (`injury_hours` − hours wounded) hours; no deadline if it is already sick, because it cannot get sick again |
 | Sickness | After 12 hours uncured it loses a life (`tickSickness`: `sickHours`) | (`untreated_hours` − hours sick) hours |

@@ -51,9 +51,9 @@ evolution->rebirth(inputs, random);                                     // on dy
   form's list), whether the virus bar goes back to 0, the copy to save on entering the virus form and whether the item
   mark stays.
 - **Stats**: evolution caps nothing. `statChange` is what each stat changes by (negative if a scale lowers it) and the
-  session adds it with `Partner::addStatGains`, which keeps each gain at 999 at most and each stat at its cap
+  session adds it with `PartnerGrowth::addStatGains`, which keeps each gain at 999 at most and each stat at its cap
   (`care.limits`). On leaving the virus form, in contrast, `restoredStats` brings the stats rebuilt from the copy,
-  uncapped; the session sets them with `Partner::setStats` and then leaves them at each stat's cap (`care.limits`: 9999
+  uncapped; the session sets them with `PartnerGrowth::setStats` and then leaves them at each stat's cap (`care.limits`: 9999
   HP and MP, 999 the rest), like `EVL_clampBaseStats`, but without the cap of 999 per gain (decided by the design lead,
   2026-10-20); `statChange` stays at 0.
 - **Virus form copy**: on entering the virus form, `EvolutionResult::virusBackup` brings the previous form and stats.
@@ -267,7 +267,7 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Fixed and table evolution items | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Same |
 | Contagious item mark | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Fixed: the original keeps the mark and suppresses every later gain; dwe suppresses only the item evolution |
 | Stat gains and scale | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Same |
-| Stat caps | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
+| Stat caps | `evl.c`: `EVL_clampBaseStats` | `PartnerGrowth::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
 | Weight, care, battles, counter, life, tamer level | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Same |
 | Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleMoveBook::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
 | Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `rebirth(Evolution)`, `EvolutionEffects::rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |

@@ -48,7 +48,7 @@ El resto de una sesión, según el [módulo gym](../modules/game/gym.md) y la [f
 
 ## 2. Qué hacía el cooperativo antes de este ticket
 
-Medido en el código (`SessionWorldClock::advance`, `Partner::passTrainingHour`, el puente cooperativo):
+Medido en el código (`SessionWorldClock::advance`, `PartnerActivities::passTrainingHour`, el puente cooperativo):
 
 | Qué | Antes | Por qué se rompe |
 |---|---|---|
@@ -107,7 +107,7 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
 ### 4.2 La hora del compañero
 
 `TrainingRequest::sharedClock` (lo pone la sesión en cooperativo, anfitrión o invitado) hace que
-`Partner::passTrainingHour` pague todos los costes de §1 **sin** el salto del reloj y sin el cambio de día:
+`PartnerActivities::passTrainingHour` pague todos los costes de §1 **sin** el salto del reloj y sin el cambio de día:
 
 - las ganancias, los costes, la penalización por sobreentrenamiento, el hambre, sueño, baño, vida y temporizador de
   evolución de la hora: sin cambios, así que diez sesiones dan el mismo compañero que diez sesiones a solas;
@@ -197,12 +197,12 @@ Dormir salta la noche, y la noche es del mundo. Las reglas:
   otra vez (`SessionPartnerLead::unlived`).
 - **Una noche cortada descansa menos (#448).** El `sleepRegen` del original cura según las horas dormidas: PV y PM
   suben (horas dormidas / la noche habitual del compañero) × un 70 a 79 % del máximo, y el cansancio baja igual. Un invitado que despierta antes solo conserva la parte de ese descanso que corrió el reloj del mundo desde que
-  se acostó (`SessionActivities::wakeEarly`, `Partner::loseRest`): si despierta al momento no conserva nada, a media noche la
+  se acostó (`SessionActivities::wakeEarly`, `PartnerRest::loseRest`): si despierta al momento no conserva nada, a media noche la
   mitad y en la mañana del mundo (o a menos de cinco minutos de ella) todo. Las horas de vida y de evolución de la noche
   quedan pagadas, porque el compañero no vuelve a vivir esas horas. A solas, y en el anfitrión, dormir cura como antes.
 - **Volver a la cama esa noche (#454).** Hasta la mañana del mundo, un invitado que despertó antes puede acostarse otra
   vez aunque su compañero no tenga sueño (`SessionActivities::canSleep`): el compañero recupera la parte del descanso perdido
-  que corresponde a lo que queda de noche (`Partner::regainRest`) y su reloj salta a la misma mañana. Los días y las
+  que corresponde a lo que queda de noche (`PartnerRest::regainRest`) y su reloj salta a la misma mañana. Los días y las
   horas de vida y de evolución no se cuentan dos veces.
 - **Quien duerme queda fuera de los combates (#448).** Mientras corre el sueño de un jugador (de ir a la cama a que la
   pantalla vuelve) su compañero no se ofrece como aliado, está ocupado para intercambios, y un combate que otro jugador
@@ -311,11 +311,11 @@ Los casos que lista el issue:
 
 | Pieza | Dónde |
 |---|---|
-| La hora del compañero sin salto | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
+| La hora del compañero sin salto | `packages/game/partner` (`TrainingRequest::sharedClock`, `PartnerActivities::passTrainingHour`) |
 | Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
+| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
 | La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
@@ -379,7 +379,7 @@ Lo que se construyó y lo que queda, como tickets de implementación. Todos mant
 | Ticket | Alcance | Estado |
 |---|---|---|
 | T1. Un reloj del mundo | `WorldClock`, el seguidor y el que avisa, `ClockShare` | Hecho (#381) |
-| T2. La hora del compañero sin salto | `TrainingRequest::sharedClock`, `Partner::passTrainingHour` | Hecho (#381) |
+| T2. La hora del compañero sin salto | `TrainingRequest::sharedClock`, `PartnerActivities::passTrainingHour` | Hecho (#381) |
 | T3. Quién entrena | `TrainingStatus`, la etiqueta **Entrenando**, ocupado para intercambios y combates | Hecho (#381) |
 | T4. Clips de entrenamiento remotos | Clips y sitio del compañero en instantáneas y estados del invitado | Hecho (#420) |
 | T5. Dormir en cooperativo | El sueño de un invitado espera la mañana del mundo | Hecho (#424) |
@@ -486,7 +486,7 @@ no puede empezar un curso.
 - **El sueño** gasta primero la ventaja: el salto del mundo a la mañana pasa el tiempo propio del compañero, y un
   jugador dormido cuenta como ocupado para el salto.
 - **Los días.** La edad y el contador de días siguen las medianoches del mundo. Una medianoche que el compañero ya había
-  adelantado empieza su día una vez (`Partner::startWorldDay`), y una medianoche que ya contó el propio sueño o salto de
+  adelantado empieza su día una vez (`PartnerActivities::startWorldDay`), y una medianoche que ya contó el propio sueño o salto de
   un invitado no se cuenta otra vez.
 - **El HUD** muestra un aviso cuando una sesión acaba con ventaja: «Tu compañero vivió esta hora por delante del mundo
   (+1 h)» (`online.coop.training_lead`, `online.coop.lead_hours`, `online.coop.lead_minutes`).

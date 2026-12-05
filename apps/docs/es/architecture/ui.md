@@ -400,7 +400,7 @@ burbuja sobre el compañero (`bubble.c`; por prioridad, sueño, cansancio, hambr
 | Sueño | Al entrar en su franja de sueño (`partner_impl.c: tickSleepMechanics`) | A la hora de despertar |
 | Baño | Cuando el contador del baño llega a 0 (`partner_impl.c: tickPoopingMechanic`) | Tras `(disciplina + 20) × 0,6` minutos de juego, haciéndolo donde está |
 | Cansancio | Cuando el cansancio llega a 80 (`tired_threshold` del ruleset; `partner_impl.c: tickTirednessMechanics`) | No acaba sola: el cansancio baja descansando o durmiendo, y la condición se va al bajar de 80 |
-| Herida | Por azar al acabar un combate (`Partner::applyBattle`) | No acaba sola: se cura con una medicina, y a las 12 horas de juego se vuelve enfermedad (`partner_impl.c: tickSicknessMechanics`) |
+| Herida | Por azar al acabar un combate (`PartnerActivities::applyBattle`) | No acaba sola: se cura con una medicina, y a las 12 horas de juego se vuelve enfermedad (`partner_impl.c: tickSicknessMechanics`) |
 | Enfermedad | Por falta de sueño, por un mapa que no le gusta, por una herida sin curar o por comida (`partner_impl.c: tickSicknessMechanics`) | No acaba sola: se cura con una medicina o en el hospital; a las 12 horas de juego pierde una vida |
 
 Estos plazos son reglas del compañero (`packages/game/partner`, ruleset `original`); el contrato solo publica si la necesidad
@@ -489,12 +489,12 @@ fija, turnándose las dos más altas). Con las seis a la vez la sexta, la menos 
 
 *Orden por urgencia.* La urgencia es cuánto falta para que la necesidad haga un daño duradero si nadie la atiende,
 medido con los mismos contadores que ya corren las reglas del cuidado (`packages/game/partner`:
-`need_deadlines.hpp`, `needDeadlinesOf`; `partner_tick.cpp`), en frames del reloj desde ahora:
+`need_deadlines.hpp`, `needDeadlinesOf`; `PartnerHunger.cpp`, `PartnerToilet.cpp`), en frames del reloj desde ahora:
 
 | Necesidad | Daño | Plazo (reglas `original`) |
 |---|---|---|
-| Baño | Se hace encima en el suelo: fallo de cuidado, barra del virus, nivel del domador (`tickPoop`) | `urgeFrames`, uno por frame: (disciplina + 20) × 1200 / 100, de 240 a 1440 frames (12 a 72 minutos de juego); 0 si el montón ya espera su escena |
-| Hambre | Se cierra la ventana sin comer: fallo de cuidado (`tickHunger`) | `windowSteps` pasos de 10 frames: 90 minutos desde que tiene hambre |
+| Baño | Se hace encima en el suelo: fallo de cuidado, barra del virus, nivel del domador (`PartnerToilet::tick`) | `urgeFrames`, uno por frame: (disciplina + 20) × 1200 / 100, de 240 a 1440 frames (12 a 72 minutos de juego); 0 si el montón ya espera su escena |
+| Hambre | Se cierra la ventana sin comer: fallo de cuidado (`PartnerHunger::tick`) | `windowSteps` pasos de 10 frames: 90 minutos desde que tiene hambre |
 | Sueño | Llega la hora de despertar sin haberlo acostado: fallo de cuidado (`tickSleep`: `missSleep`) | Hasta la hora de despertar (`wakeHour`), horas |
 | Herida | A las 12 horas herido enferma (`tickSickness`: `injuredHours`) | (`injury_hours` − horas herido) horas; sin plazo si ya está enfermo, porque no puede volver a enfermar |
 | Enfermedad | A las 12 horas sin curar pierde una vida (`tickSickness`: `sickHours`) | (`untreated_hours` − horas enfermo) horas |

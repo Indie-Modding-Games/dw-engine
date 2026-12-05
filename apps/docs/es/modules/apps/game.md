@@ -431,7 +431,7 @@ confusión de los enemigos en combate y la mariposa del compañero.
 Una caca en el campo tiene su escena (`partner.c: tickWildPoop`, estado 7), con `poop_piles.wild`: el jugador se para y
 mira al compañero, que corre hacia él hasta su distancia de correr (`CareWalks::runUp`), se agacha (`squat_clip`),
 deja el montón delante de él y hace `after_clip`; luego el jugador queda libre. La escena empieza cuando el compañero
-tiene una caca esperando (`Partner::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
+tiene una caca esperando (`PartnerToilet::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
 dejarlo (`SessionCare::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
 (`SessionCare::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
 una noche de sueño sale sin escena (`handleSleeping`). Con `poop_piles.eat`, un compañero que come cacas (`care.toilet.poop_eaters`) busca con el
@@ -789,7 +789,7 @@ de huevo y confirmar elige uno; no se puede salir sin elegir. Lo que no está: l
   todas las vidas, la sección 0x49 no abre caja: dice que por el peligro el huevo no heredó todas las habilidades (esa
   línea solo sale en este caso), baja el nivel del jugador si puede, corre la rutina 47 (olvidar técnicas) y renace; y
   `DOOA_getSequenceState` sortea el huevo (`lives == 0`: `eggSlot = rand() % 4`). dwe hace lo mismo
-  (`Partner::rebirth`: el huevo de la caja solo cuenta con vidas; sin ellas decide `life.rebirth.baby_choice`, al azar).
+  (`PartnerLineage::rebirth`: el huevo de la caja solo cuenta con vidas; sin ellas decide `life.rebirth.baby_choice`, al azar).
   No es un fallo. Mejora (opción, apagada por defecto): «Elegir el huevo al perder las vidas»
   (`choose_egg_after_lives_lost`, [Opciones de reglas](#opciones-de-reglas)) apaga
   `life.rebirth.random_egg_without_lives`; entonces la rutina 4 de la sección 0x49 abre antes la caja de los huevos

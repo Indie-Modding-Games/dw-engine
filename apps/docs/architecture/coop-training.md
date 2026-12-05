@@ -43,7 +43,7 @@ The rest of a session, from the [gym module](../modules/game/gym.md) and the [ca
 
 ## 2. What co-op did before this ticket
 
-Measured in the code (`SessionWorldClock::advance`, `Partner::passTrainingHour`, the co-op bridge):
+Measured in the code (`SessionWorldClock::advance`, `PartnerActivities::passTrainingHour`, the co-op bridge):
 
 | What | Before | Why it breaks |
 |---|---|---|
@@ -99,7 +99,7 @@ them"), and it still jumps the world for players who are not training.
 
 ### 4.2 The partner's hour
 
-`TrainingRequest::sharedClock` (set by the session in co-op, host or guest) makes `Partner::passTrainingHour` pay
+`TrainingRequest::sharedClock` (set by the session in co-op, host or guest) makes `PartnerActivities::passTrainingHour` pay
 every cost of §1 **without** the clock jump and without the day roll:
 
 - the stat gains, the costs, the overwork penalty, the hour's hunger, sleep, toilet, lifetime and evolution timer:
@@ -189,12 +189,12 @@ Sleeping skips the night, and the night is the world's. The rules:
 - **A night cut short rests less (#448).** The original's `sleepRegen` heals by the hours slept: HP and MP rise by
   (hours slept / the partner's usual night) × 70 to 79 % of the maximum, and tiredness falls the same way. A guest
   that wakes early keeps only the share of that rest the world's clock ran since it went to bed
-  (`SessionActivities::wakeEarly`, `Partner::loseRest`): woken at once it keeps none, at half the night half, and at the
+  (`SessionActivities::wakeEarly`, `PartnerRest::loseRest`): woken at once it keeps none, at half the night half, and at the
   world's morning (or within five minutes of it) all. The night's lifetime and evolution hours stay paid, as the
   partner does not live those hours again. Alone, and on the host, a sleep heals as before.
 - **Back to bed the same night (#454).** Until the world's morning, a guest woken early may go to bed again even if
   its partner is not sleepy (`SessionActivities::canSleep`): the partner gets back the share of the lost rest for the part
-  of the night still ahead (`Partner::regainRest`), and its clock jumps to the same morning. Days, lifetime and
+  of the night still ahead (`PartnerRest::regainRest`), and its clock jumps to the same morning. Days, lifetime and
   evolution hours are not counted twice.
 - **A sleeper is out of battles (#448).** While a player's sleep runs (from walking to bed to the fade back in) its
   partner is not offered as an ally, it is busy for trades, and a battle another player starts on its map is not
@@ -299,11 +299,11 @@ The cases the issue lists:
 
 | Piece | Where |
 |---|---|
-| The partner's hour without a jump | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
+| The partner's hour without a jump | `packages/game/partner` (`TrainingRequest::sharedClock`, `PartnerActivities::passTrainingHour`) |
 | Clock sharing, follow and tell | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| The partner's lead | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
+| The partner's lead | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
 | The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
@@ -365,7 +365,7 @@ What was built, and what is left, as implementation tickets. Each keeps rule zer
 | Ticket | Scope | Status |
 |---|---|---|
 | T1. One world clock | `WorldClock`, the follower and the teller, `ClockShare` | Done (#381) |
-| T2. The partner's hour without a jump | `TrainingRequest::sharedClock`, `Partner::passTrainingHour` | Done (#381) |
+| T2. The partner's hour without a jump | `TrainingRequest::sharedClock`, `PartnerActivities::passTrainingHour` | Done (#381) |
 | T3. Who trains | `TrainingStatus`, the **Training** tag, busy for trades and battles | Done (#381) |
 | T4. Remote training clips | Clips and partner place in snapshots and guest states | Done (#420) |
 | T5. Co-op sleep | A guest's sleep waits for the world's morning | Done (#424) |
@@ -468,7 +468,7 @@ before), and a sleeper or a dead partner cannot start a course.
 - **Sleep** uses the lead up first: the world's jump to morning passes the partner's own time, and a sleeper counts as
   busy for the jump.
 - **Days.** Age and the day counter stay on the world's midnights. A midnight the partner was ahead of still starts its
-  day once (`Partner::startWorldDay`), and a midnight a guest's own sleep or skip already counted is not counted again.
+  day once (`PartnerActivities::startWorldDay`), and a midnight a guest's own sleep or skip already counted is not counted again.
 - **The HUD** shows a notice when a session ends with a lead: «Your partner lived this hour ahead of the world (+1 h)»
   (`online.coop.training_lead`, `online.coop.lead_hours`, `online.coop.lead_minutes`).
 
