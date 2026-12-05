@@ -5,11 +5,13 @@
 #include <array>
 #include <chrono>
 #include <format>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "VulkanCalls.hpp"
+#include "device/DeviceState.hpp"
 
 namespace dwe::rhi {
 namespace {
@@ -168,78 +170,65 @@ core::Result<void> validate(const GraphicsPipelineDesc& desc) {
   return {};
 }
 
-core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const BindlessTable& table,
-                                                        const GraphicsPipelineDesc& desc) {
-  if (auto valid = validate(desc); !valid) {
-    return std::unexpected{valid.error()};
-  }
-  const VkDevice gpu = device.nativeHandles().device;
-  const VkPipelineCache cache = device.pipelineCache();
-  if (device.lost()) {
-    return core::fail(std::format("{}: the GPU device was lost", desc.name));
-  }
-  gpuNoteActivity(
-      std::format("building pipeline '{}' (spirv {:#x})", desc.name, gpuSpirvHash(desc.spirv)));
+namespace {
 
+struct PipelinePair {
+  VkPipeline single = VK_NULL_HANDLE;
+  VkPipeline multisampled = VK_NULL_HANDLE;
+};
+
+VkShaderModule createShaderModule(VkDevice gpu, std::span<const std::uint32_t> spirv) {
   const VkShaderModuleCreateInfo moduleInfo{.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
                                             .pNext = nullptr,
                                             .flags = 0,
-                                            .codeSize = desc.spirv.size_bytes(),
-                                            .pCode = desc.spirv.data()};
+                                            .codeSize = spirv.size_bytes(),
+                                            .pCode = spirv.data()};
   VkShaderModule module = VK_NULL_HANDLE;
   if (gpuCheck("vkCreateShaderModule", vkCreateShaderModule(gpu, &moduleInfo, nullptr, &module)) !=
       VK_SUCCESS) {
-    return core::fail(std::format("{}: could not create the shader module", desc.name));
+    return VK_NULL_HANDLE;
   }
+  return module;
+}
 
-  // Vulkan wants the entry point names null-terminated.
-  const std::string vertexEntry{desc.vertexEntry};
-  const std::string fragmentEntry{desc.fragmentEntry};
-  const std::array stages{
-      VkPipelineShaderStageCreateInfo{.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-                                      .pNext = nullptr,
-                                      .flags = 0,
-                                      .stage = VK_SHADER_STAGE_VERTEX_BIT,
-                                      .module = module,
-                                      .pName = vertexEntry.c_str(),
-                                      .pSpecializationInfo = nullptr},
-      VkPipelineShaderStageCreateInfo{.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-                                      .pNext = nullptr,
-                                      .flags = 0,
-                                      .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-                                      .module = module,
-                                      .pName = fragmentEntry.c_str(),
-                                      .pSpecializationInfo = nullptr},
-  };
+VkPipelineShaderStageCreateInfo shaderStage(VkShaderStageFlagBits stage, VkShaderModule module,
+                                            const std::string& entry) {
+  return {.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+          .pNext = nullptr,
+          .flags = 0,
+          .stage = stage,
+          .module = module,
+          .pName = entry.c_str(),
+          .pSpecializationInfo = nullptr};
+}
 
-  const VkVertexInputBindingDescription binding{
-      .binding = 0, .stride = desc.vertex.stride, .inputRate = VK_VERTEX_INPUT_RATE_VERTEX};
+std::vector<VkVertexInputAttributeDescription> vertexAttributes(const VertexLayout& vertex) {
   std::vector<VkVertexInputAttributeDescription> attributes;
-  attributes.reserve(desc.vertex.attributes.size());
-  for (const VertexAttribute& attribute : desc.vertex.attributes) {
+  attributes.reserve(vertex.attributes.size());
+  for (const VertexAttribute& attribute : vertex.attributes) {
     attributes.push_back({.location = attribute.location,
                           .binding = 0,
                           .format = toVulkan(attribute.format),
                           .offset = attribute.offset});
   }
+  return attributes;
+}
+
+VkPipelineVertexInputStateCreateInfo
+vertexInputState(std::uint32_t stride, const VkVertexInputBindingDescription& binding,
+                 const std::vector<VkVertexInputAttributeDescription>& attributes) {
   VkPipelineVertexInputStateCreateInfo vertexInput{};
   vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-  if (desc.vertex.stride != 0) {
+  if (stride != 0) {
     vertexInput.vertexBindingDescriptionCount = 1;
     vertexInput.pVertexBindingDescriptions = &binding;
     vertexInput.vertexAttributeDescriptionCount = static_cast<std::uint32_t>(attributes.size());
     vertexInput.pVertexAttributeDescriptions = attributes.data();
   }
+  return vertexInput;
+}
 
-  VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
-  inputAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-  inputAssembly.topology = toVulkan(desc.topology);
-
-  VkPipelineViewportStateCreateInfo viewport{};
-  viewport.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
-  viewport.viewportCount = 1;
-  viewport.scissorCount = 1;
-
+VkPipelineRasterizationStateCreateInfo rasterizationState(const GraphicsPipelineDesc& desc) {
   VkPipelineRasterizationStateCreateInfo rasterization{};
   rasterization.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
   rasterization.polygonMode = VK_POLYGON_MODE_FILL;
@@ -249,8 +238,11 @@ core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const Bi
                                 : VK_FRONT_FACE_CLOCKWISE;
   rasterization.depthBiasEnable = desc.depth.bias ? VK_TRUE : VK_FALSE;
   rasterization.lineWidth = 1.0F;
+  return rasterization;
+}
 
-  VkPipelineMultisampleStateCreateInfo multisample{
+VkPipelineMultisampleStateCreateInfo singleSampleState() {
+  return {
       .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
       .pNext = nullptr,
       .flags = 0,
@@ -261,86 +253,155 @@ core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const Bi
       .alphaToCoverageEnable = VK_FALSE,
       .alphaToOneEnable = VK_FALSE,
   };
+}
 
+VkPipelineDepthStencilStateCreateInfo depthStencilState(const GraphicsPipelineDesc& desc) {
   VkPipelineDepthStencilStateCreateInfo depthStencil{};
   depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
   depthStencil.depthTestEnable = desc.depth.test ? VK_TRUE : VK_FALSE;
   depthStencil.depthWriteEnable = desc.depth.write ? VK_TRUE : VK_FALSE;
   depthStencil.depthCompareOp = toVulkan(desc.depth.compare);
+  return depthStencil;
+}
 
-  const VkPipelineColorBlendAttachmentState blendAttachment = toVulkan(desc.blend);
-  VkPipelineColorBlendStateCreateInfo blend{};
-  blend.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-  blend.attachmentCount = 1;
-  blend.pAttachments = &blendAttachment;
-
+std::vector<VkDynamicState> dynamicStatesOf(const GraphicsPipelineDesc& desc) {
   std::vector<VkDynamicState> dynamicStates{VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
   if (desc.depth.bias) {
     dynamicStates.push_back(VK_DYNAMIC_STATE_DEPTH_BIAS);
   }
-  VkPipelineDynamicStateCreateInfo dynamic{};
-  dynamic.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
-  dynamic.dynamicStateCount = static_cast<std::uint32_t>(dynamicStates.size());
-  dynamic.pDynamicStates = dynamicStates.data();
+  return dynamicStates;
+}
 
-  const VkFormat colorFormat = toVulkan(desc.colorFormat);
-  VkPipelineRenderingCreateInfo rendering{};
-  rendering.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
-  rendering.colorAttachmentCount = 1;
-  rendering.pColorAttachmentFormats = &colorFormat;
-  rendering.depthAttachmentFormat = toVulkan(desc.depthFormat);
+class PipelineBuild {
+public:
+  PipelineBuild(VkDevice gpu, VkPipelineCache cache, const GraphicsPipelineDesc& desc)
+      : gpu_{gpu}, cache_{cache}, desc_{&desc} {}
 
-  VkGraphicsPipelineCreateInfo pipelineInfo{};
-  pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-  pipelineInfo.pNext = &rendering;
-  pipelineInfo.stageCount = static_cast<std::uint32_t>(stages.size());
-  pipelineInfo.pStages = stages.data();
-  pipelineInfo.pVertexInputState = &vertexInput;
-  pipelineInfo.pInputAssemblyState = &inputAssembly;
-  pipelineInfo.pViewportState = &viewport;
-  pipelineInfo.pRasterizationState = &rasterization;
-  pipelineInfo.pMultisampleState = &multisample;
-  pipelineInfo.pDepthStencilState = &depthStencil;
-  pipelineInfo.pColorBlendState = &blend;
-  pipelineInfo.pDynamicState = &dynamic;
-  pipelineInfo.layout = table.pipelineLayout();
+  VkResult build(VkShaderModule module, VkPipelineLayout layout, PipelinePair& pair) const {
+    // Vulkan wants the entry point names null-terminated.
+    const std::string vertexEntry{desc_->vertexEntry};
+    const std::string fragmentEntry{desc_->fragmentEntry};
+    const std::array stages{shaderStage(VK_SHADER_STAGE_VERTEX_BIT, module, vertexEntry),
+                            shaderStage(VK_SHADER_STAGE_FRAGMENT_BIT, module, fragmentEntry)};
+    const VkVertexInputBindingDescription binding{
+        .binding = 0, .stride = desc_->vertex.stride, .inputRate = VK_VERTEX_INPUT_RATE_VERTEX};
+    const auto attributes = vertexAttributes(desc_->vertex);
+    const auto vertexInput = vertexInputState(desc_->vertex.stride, binding, attributes);
+    VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
+    inputAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    inputAssembly.topology = toVulkan(desc_->topology);
+    VkPipelineViewportStateCreateInfo viewport{};
+    viewport.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    viewport.viewportCount = 1;
+    viewport.scissorCount = 1;
+    const auto rasterization = rasterizationState(*desc_);
+    VkPipelineMultisampleStateCreateInfo multisample = singleSampleState();
+    const auto depthStencil = depthStencilState(*desc_);
+    const VkPipelineColorBlendAttachmentState blendAttachment = toVulkan(desc_->blend);
+    VkPipelineColorBlendStateCreateInfo blend{};
+    blend.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    blend.attachmentCount = 1;
+    blend.pAttachments = &blendAttachment;
+    const std::vector<VkDynamicState> dynamicStates = dynamicStatesOf(*desc_);
+    VkPipelineDynamicStateCreateInfo dynamic{};
+    dynamic.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    dynamic.dynamicStateCount = static_cast<std::uint32_t>(dynamicStates.size());
+    dynamic.pDynamicStates = dynamicStates.data();
+    const VkFormat colorFormat = toVulkan(desc_->colorFormat);
+    VkPipelineRenderingCreateInfo rendering{};
+    rendering.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+    rendering.colorAttachmentCount = 1;
+    rendering.pColorAttachmentFormats = &colorFormat;
+    rendering.depthAttachmentFormat = toVulkan(desc_->depthFormat);
 
-  const auto build = [&](VkPipelineCreateFlags flags, VkPipeline& single,
-                         VkPipeline& multisampledPipeline) {
-    pipelineInfo.flags = flags;
+    VkGraphicsPipelineCreateInfo info{};
+    info.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+    info.pNext = &rendering;
+    info.stageCount = static_cast<std::uint32_t>(stages.size());
+    info.pStages = stages.data();
+    info.pVertexInputState = &vertexInput;
+    info.pInputAssemblyState = &inputAssembly;
+    info.pViewportState = &viewport;
+    info.pRasterizationState = &rasterization;
+    info.pMultisampleState = &multisample;
+    info.pDepthStencilState = &depthStencil;
+    info.pColorBlendState = &blend;
+    info.pDynamicState = &dynamic;
+    info.layout = layout;
+    return buildWithFallback(info, multisample, pair);
+  }
+
+private:
+  VkResult buildWithFallback(VkGraphicsPipelineCreateInfo& info,
+                             VkPipelineMultisampleStateCreateInfo& multisample,
+                             PipelinePair& pair) const {
+    VkResult result = buildPair(0, info, multisample, pair);
+    if (result != VK_SUCCESS && !gpuDeviceLost()) {
+      // Some drivers fail while optimizing a shader: a slower pipeline beats not starting.
+      core::logWarning("{}: pipeline build failed (Vulkan error {}, spirv {:#x}); retrying without "
+                       "optimization",
+                       desc_->name, static_cast<int>(result), gpuSpirvHash(desc_->spirv));
+      destroy(pair);
+      result = buildPair(VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT, info, multisample, pair);
+    }
+    return result;
+  }
+
+  VkResult buildPair(VkPipelineCreateFlags flags, VkGraphicsPipelineCreateInfo& info,
+                     VkPipelineMultisampleStateCreateInfo& multisample, PipelinePair& pair) const {
+    info.flags = flags;
     multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
     VkResult status =
         gpuCheck("vkCreateGraphicsPipelines",
-                 vkCreateGraphicsPipelines(gpu, cache, 1, &pipelineInfo, nullptr, &single));
-    if (status == VK_SUCCESS && desc.multisampled > 1) {
+                 vkCreateGraphicsPipelines(gpu_, cache_, 1, &info, nullptr, &pair.single));
+    if (status == VK_SUCCESS && desc_->multisampled > 1) {
       // The same pipeline for multisampled targets: only the rasterization's sample count differs.
-      multisample.rasterizationSamples = static_cast<VkSampleCountFlagBits>(desc.multisampled);
-      status = gpuCheck(
-          "vkCreateGraphicsPipelines (multisampled)",
-          vkCreateGraphicsPipelines(gpu, cache, 1, &pipelineInfo, nullptr, &multisampledPipeline));
+      multisample.rasterizationSamples = static_cast<VkSampleCountFlagBits>(desc_->multisampled);
+      status =
+          gpuCheck("vkCreateGraphicsPipelines (multisampled)",
+                   vkCreateGraphicsPipelines(gpu_, cache_, 1, &info, nullptr, &pair.multisampled));
     }
     return status;
-  };
-
-  VkPipeline single = VK_NULL_HANDLE;
-  VkPipeline multisampledPipeline = VK_NULL_HANDLE;
-  const auto started = std::chrono::steady_clock::now();
-  VkResult result = build(0, single, multisampledPipeline);
-  if (result != VK_SUCCESS && !device.lost()) {
-    // Some drivers fail while optimizing a shader: a slower pipeline beats not starting.
-    core::logWarning("{}: pipeline build failed (Vulkan error {}, spirv {:#x}); retrying without "
-                     "optimization",
-                     desc.name, static_cast<int>(result), gpuSpirvHash(desc.spirv));
-    if (single != VK_NULL_HANDLE) {
-      vkDestroyPipeline(gpu, single, nullptr);
-    }
-    if (multisampledPipeline != VK_NULL_HANDLE) {
-      vkDestroyPipeline(gpu, multisampledPipeline, nullptr);
-    }
-    single = VK_NULL_HANDLE;
-    multisampledPipeline = VK_NULL_HANDLE;
-    result = build(VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT, single, multisampledPipeline);
   }
+
+  void destroy(PipelinePair& pair) const {
+    if (pair.single != VK_NULL_HANDLE) {
+      vkDestroyPipeline(gpu_, pair.single, nullptr);
+    }
+    if (pair.multisampled != VK_NULL_HANDLE) {
+      vkDestroyPipeline(gpu_, pair.multisampled, nullptr);
+    }
+    pair = {};
+  }
+
+  VkDevice gpu_;
+  VkPipelineCache cache_;
+  const GraphicsPipelineDesc* desc_;
+};
+
+} // namespace
+
+core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const BindlessTable& table,
+                                                        const GraphicsPipelineDesc& desc) {
+  if (auto valid = validate(desc); !valid) {
+    return std::unexpected{valid.error()};
+  }
+  const VkDevice gpu = device.nativeHandles().device;
+  const VkPipelineCache cache = device.state().pipelineCache.handle();
+  if (device.lost()) {
+    return core::fail(std::format("{}: the GPU device was lost", desc.name));
+  }
+  gpuNoteActivity(
+      std::format("building pipeline '{}' (spirv {:#x})", desc.name, gpuSpirvHash(desc.spirv)));
+  const VkShaderModule module = createShaderModule(gpu, desc.spirv);
+  if (module == VK_NULL_HANDLE) {
+    return core::fail(std::format("{}: could not create the shader module", desc.name));
+  }
+
+  PipelinePair pair;
+  const auto started = std::chrono::steady_clock::now();
+  const VkResult result =
+      PipelineBuild{gpu, cache, desc}.build(module, table.pipelineLayout(), pair);
   vkDestroyShaderModule(gpu, module, nullptr);
   core::logDebug(
       "pipeline '{}' built in {:.1f} ms", desc.name,
@@ -354,8 +415,8 @@ core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const Bi
   GraphicsPipeline pipeline{device};
   pipeline.layout_ = table.pipelineLayout();
   pipeline.depthBias_ = desc.depth.bias;
-  pipeline.pipeline_ = single;
-  pipeline.multisampled_ = multisampledPipeline;
+  pipeline.pipeline_ = pair.single;
+  pipeline.multisampled_ = pair.multisampled;
   pipeline.multisampledSamples_ = desc.multisampled;
   return pipeline;
 }

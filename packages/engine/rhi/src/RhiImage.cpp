@@ -16,6 +16,7 @@
 #include <utility>
 
 #include "VulkanCalls.hpp"
+#include "device/DeviceState.hpp"
 #include "messages.hpp"
 
 namespace dwe::rhi {
@@ -50,6 +51,18 @@ core::Result<void> checkImageExtent(VkPhysicalDevice physicalDevice, Extent exte
                                   maxSide, extent.width, extent.height));
   }
   return {};
+}
+
+void releaseImage(Device*& device, const ImageHandles& handles) {
+  if (device == nullptr) {
+    return;
+  }
+  device->destroyLater(
+      [gpu = device->nativeHandles().device, allocator = device->state().gpu.allocator, handles] {
+        vkDestroyImageView(gpu, handles.view, nullptr);
+        vmaDestroyImage(allocator, handles.image, handles.allocation);
+      });
+  device = nullptr;
 }
 
 } // namespace
@@ -131,8 +144,9 @@ core::Result<Image> Image::make(Device& device, const ImageDesc& desc,
     // Render targets are recreated with the window: give them their own memory, as drivers prefer.
     allocationInfo.flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
   }
-  if (const VkResult result = vmaCreateImage(device.allocator(), &imageInfo, &allocationInfo,
-                                             &image.image_, &image.allocation_, nullptr);
+  if (const VkResult result =
+          vmaCreateImage(device.state().gpu.allocator, &imageInfo, &allocationInfo,
+                         &image.handles_.image, &image.handles_.allocation, nullptr);
       gpuCheck("vmaCreateImage", result) != VK_SUCCESS) {
     image.device_ = nullptr;
     return core::fail(
@@ -141,7 +155,7 @@ core::Result<Image> Image::make(Device& device, const ImageDesc& desc,
 
   VkImageViewCreateInfo viewInfo{};
   viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-  viewInfo.image = image.image_;
+  viewInfo.image = image.handles_.image;
   viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
   viewInfo.format = imageInfo.format;
   viewInfo.subresourceRange = {.aspectMask = aspectOf(desc.format),
@@ -149,14 +163,15 @@ core::Result<Image> Image::make(Device& device, const ImageDesc& desc,
                                .levelCount = image.mipLevels_,
                                .baseArrayLayer = 0,
                                .layerCount = 1};
-  if (gpuCheck("vkCreateImageView",
-               vkCreateImageView(gpu.device, &viewInfo, nullptr, &image.view_)) != VK_SUCCESS) {
+  if (gpuCheck("vkCreateImageView", vkCreateImageView(gpu.device, &viewInfo, nullptr,
+                                                      &image.handles_.view)) != VK_SUCCESS) {
     return core::fail("could not create the view of an image");
   }
 
   if (hasAll(desc.usage, ImageUsage::Sampled) && desc.initialize) {
-    auto cleared = submitAndWait(
-        device, [&](VkCommandBuffer commands) { recordImageClear(commands, image.image_); });
+    auto cleared = submitAndWait(device, [&](VkCommandBuffer commands) {
+      recordImageClear(device.state().gpu.calls, commands, image.handles_.image);
+    });
     if (!cleared) {
       return std::unexpected{cleared.error()};
     }
@@ -177,7 +192,7 @@ core::Result<Image> Image::createTexture(Device& device, Extent extent,
   }
   const VkFormat format = toVulkan(Format::Rgba8Unorm);
   const VkImageUsageFlags usage = toVulkan(ImageUsage::Sampled, false);
-  if (const auto host = mipmapped ? std::nullopt : device.hostImageCopy(format, usage)) {
+  if (const auto host = mipmapped ? std::nullopt : device.state().hostCopies.find(format, usage)) {
     auto image = make(device,
                       {.extent = extent,
                        .format = Format::Rgba8Unorm,
@@ -198,8 +213,8 @@ core::Result<Image> Image::createTexture(Device& device, Extent extent,
           .imageOffset = {.x = 0, .y = 0, .z = 0},
           .imageExtent = {.width = extent.width, .height = extent.height, .depth = 1},
       };
-      if (auto written = hostWriteImage(device.nativeHandles().device, *host, image->image_, 1,
-                                        std::span{&region, 1});
+      if (auto written = hostWriteImage(device.nativeHandles().device, *host, image->handles_.image,
+                                        1, std::span{&region, 1});
           !written) {
         return std::unexpected{written.error()};
       }
@@ -208,7 +223,7 @@ core::Result<Image> Image::createTexture(Device& device, Extent extent,
     core::logWarning("{}",
                      core::formatMessage(messages::HostCopyImageFailed, extent.width, extent.height,
                                          image.error().message, static_cast<std::int32_t>(format)));
-    device.refuseHostImageCopy(format, usage);
+    device.state().hostCopies.refuse(format, usage);
   }
   auto image = create(device, {.extent = extent,
                                .format = Format::Rgba8Unorm,
@@ -238,25 +253,22 @@ core::Result<void> Image::write(const Rect& region, std::span<const std::byte> p
   }
   std::memcpy(staging->mapped().data(), pixels.data(), pixels.size());
   return submitAndWait(*device_, [&](VkCommandBuffer commands) {
-    recordImageWrite(commands, image_, staging->native(), 0, region, extent_, mipLevels_);
+    recordImageWrite(device_->state().gpu.calls, commands, handles_.image, staging->native(), 0,
+                     region, extent_, mipLevels_);
   });
 }
 
 Image::Image(Image&& other) noexcept
-    : device_(std::exchange(other.device_, nullptr)),
-      image_(std::exchange(other.image_, VK_NULL_HANDLE)),
-      allocation_(std::exchange(other.allocation_, VK_NULL_HANDLE)),
-      view_(std::exchange(other.view_, VK_NULL_HANDLE)), extent_(std::exchange(other.extent_, {})),
+    : device_(std::exchange(other.device_, nullptr)), handles_(std::exchange(other.handles_, {})),
+      extent_(std::exchange(other.extent_, {})),
       format_(std::exchange(other.format_, Format::Undefined)),
       mipLevels_(std::exchange(other.mipLevels_, 1U)) {}
 
 Image& Image::operator=(Image&& other) noexcept {
   if (this != &other) {
-    release();
+    releaseImage(device_, handles_);
     device_ = std::exchange(other.device_, nullptr);
-    image_ = std::exchange(other.image_, VK_NULL_HANDLE);
-    allocation_ = std::exchange(other.allocation_, VK_NULL_HANDLE);
-    view_ = std::exchange(other.view_, VK_NULL_HANDLE);
+    handles_ = std::exchange(other.handles_, {});
     extent_ = std::exchange(other.extent_, {});
     format_ = std::exchange(other.format_, Format::Undefined);
     mipLevels_ = std::exchange(other.mipLevels_, 1U);
@@ -265,19 +277,7 @@ Image& Image::operator=(Image&& other) noexcept {
 }
 
 Image::~Image() {
-  release();
-}
-
-void Image::release() {
-  if (device_ == nullptr) {
-    return;
-  }
-  device_->destroyLater([device = device_->nativeHandles().device, allocator = device_->allocator(),
-                         image = image_, allocation = allocation_, view = view_] {
-    vkDestroyImageView(device, view, nullptr);
-    vmaDestroyImage(allocator, image, allocation);
-  });
-  device_ = nullptr;
+  releaseImage(device_, handles_);
 }
 
 Format swapchainFormat(const Device& device) {

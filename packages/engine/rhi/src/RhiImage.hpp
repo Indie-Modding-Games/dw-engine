@@ -43,6 +43,13 @@ struct ImageDesc {
   std::uint32_t samples = 1;
 };
 
+// The Vulkan objects behind one Image: the image, its memory and its view.
+struct ImageHandles {
+  VkImage image = VK_NULL_HANDLE;
+  VmaAllocation allocation = VK_NULL_HANDLE;
+  VkImageView view = VK_NULL_HANDLE;
+};
+
 // The mip levels of a full chain for an extent: 1 + log2 of its longer side.
 [[nodiscard]] std::uint32_t mipLevelCount(Extent extent);
 
@@ -72,8 +79,8 @@ public:
   // pixels, later ones the new.
   core::Result<void> write(const Rect& region, std::span<const std::byte> pixels);
 
-  [[nodiscard]] VkImage native() const { return image_; }
-  [[nodiscard]] VkImageView view() const { return view_; }
+  [[nodiscard]] VkImage native() const { return handles_.image; }
+  [[nodiscard]] VkImageView view() const { return handles_.view; }
   [[nodiscard]] Extent extent() const { return extent_; }
   [[nodiscard]] Format format() const { return format_; }
   [[nodiscard]] std::uint32_t mipLevels() const { return mipLevels_; }
@@ -85,12 +92,8 @@ private:
   Image(Device& device, Extent extent, Format format, std::uint32_t mipLevels)
       : device_(&device), extent_(extent), format_(format), mipLevels_(mipLevels) {}
 
-  void release();
-
   Device* device_ = nullptr;
-  VkImage image_ = VK_NULL_HANDLE;
-  VmaAllocation allocation_ = VK_NULL_HANDLE;
-  VkImageView view_ = VK_NULL_HANDLE;
+  ImageHandles handles_;
   Extent extent_;
   Format format_ = Format::Undefined;
   std::uint32_t mipLevels_ = 1;

@@ -13,9 +13,8 @@
 #include <vector>
 
 #include "VulkanCalls.hpp"
+#include "device/DeviceState.hpp"
 #include "messages.hpp"
-#include "transition.hpp"
-#include "vulkan_calls.hpp"
 
 namespace dwe::rhi {
 namespace {
@@ -187,7 +186,8 @@ core::Result<void> fill(Upload& upload, const NativeHandles& gpu,
   return {};
 }
 
-core::Result<void> copyToImage(const NativeHandles& gpu, const TextureDesc& desc, VkImage image) {
+core::Result<void> copyToImage(const NativeHandles& gpu, const Sync2Calls& calls,
+                               const TextureDesc& desc, VkImage image) {
   const auto offsets = levelOffsets(desc.levels);
   Upload upload;
   upload.device = gpu.device;
@@ -216,9 +216,9 @@ core::Result<void> copyToImage(const NativeHandles& gpu, const TextureDesc& desc
   beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
   beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
   vkBeginCommandBuffer(commands, &beginInfo);
-  transitionImage(commands, image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                  VK_PIPELINE_STAGE_2_NONE, VK_ACCESS_2_NONE, VK_PIPELINE_STAGE_2_COPY_BIT,
-                  VK_ACCESS_2_TRANSFER_WRITE_BIT);
+  transitionImage(calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
+                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_NONE, VK_ACCESS_2_NONE,
+                  VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
   std::vector<VkBufferImageCopy> regions;
   regions.reserve(desc.levels.size());
   for (std::uint32_t level = 0; level < desc.levels.size(); ++level) {
@@ -238,10 +238,10 @@ core::Result<void> copyToImage(const NativeHandles& gpu, const TextureDesc& desc
                          static_cast<std::uint32_t>(regions.size()), regions.data());
   // Later submissions come after this barrier in submission order, so the frames that sample the
   // image see the copy.
-  transitionImage(commands, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT,
-                  VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                  VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+  transitionImage(calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT,
+                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                  VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                  VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
   vkEndCommandBuffer(commands);
 
   const VkFenceCreateInfo fenceInfo{
@@ -256,7 +256,7 @@ core::Result<void> copyToImage(const NativeHandles& gpu, const TextureDesc& desc
   submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
   submit.commandBufferInfoCount = 1;
   submit.pCommandBufferInfos = &commandInfo;
-  if (sync2().queueSubmit2(gpu.queue, 1, &submit, upload.fence) != VK_SUCCESS ||
+  if (calls.queueSubmit2(gpu.queue, 1, &submit, upload.fence) != VK_SUCCESS ||
       vkWaitForFences(gpu.device, 1, &upload.fence, VK_TRUE, UINT64_MAX) != VK_SUCCESS) {
     return core::fail("could not upload a texture to the GPU");
   }
@@ -286,12 +286,10 @@ core::Result<void> hostCopyToImage(const NativeHandles& gpu, const HostImageCopy
                         regions);
 }
 
-} // namespace
-
-core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
-  const NativeHandles gpu = device.nativeHandles();
+// The size, the mip levels and their bytes the GPU can take.
+core::Result<void> checkDesc(const Device& device, const TextureDesc& desc) {
   VkPhysicalDeviceProperties properties{};
-  vkGetPhysicalDeviceProperties(gpu.physicalDevice, &properties);
+  vkGetPhysicalDeviceProperties(device.nativeHandles().physicalDevice, &properties);
   const std::uint32_t maxSide = properties.limits.maxImageDimension2D;
   if (desc.width == 0 || desc.height == 0 || desc.width > maxSide || desc.height > maxSide) {
     return core::fail(std::format("a texture has 1 to {} pixels on a side; this one is {}x{}",
@@ -303,7 +301,7 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
     return core::fail(std::format("a {}x{} texture has 1 to {} mip levels, not {}", desc.width,
                                   desc.height, maxLevels, desc.levels.size()));
   }
-  if (isBc7(desc.format) && !device.supportsBc7()) {
+  if (isBc7(desc.format) && !supportsBc7(device)) {
     return core::fail("the GPU does not sample BC7 textures; transcode them to RGBA8 instead");
   }
   for (std::uint32_t level = 0; level < desc.levels.size(); ++level) {
@@ -315,12 +313,40 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
                                     desc.levels[level].size()));
     }
   }
+  return {};
+}
 
+core::Result<void> createView(VkDevice device, const TextureDesc& desc, VkImage image,
+                              VkImageView& view) {
+  VkImageViewCreateInfo viewInfo{};
+  viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+  viewInfo.image = image;
+  viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+  viewInfo.format = vulkanFormat(desc.format);
+  viewInfo.subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                               .baseMipLevel = 0,
+                               .levelCount = static_cast<std::uint32_t>(desc.levels.size()),
+                               .baseArrayLayer = 0,
+                               .layerCount = 1};
+  if (vkCreateImageView(device, &viewInfo, nullptr, &view) != VK_SUCCESS) {
+    return core::fail("could not create the view of a texture");
+  }
+  return {};
+}
+
+} // namespace
+
+core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
+  if (auto valid = checkDesc(device, desc); !valid) {
+    return std::unexpected{valid.error()};
+  }
+  const NativeHandles gpu = device.nativeHandles();
   // Whatever this holds goes back to the device if a later step fails.
   Texture texture{device, desc.width, desc.height};
   const VkFormat format = vulkanFormat(desc.format);
   const auto levelCount = static_cast<std::uint32_t>(desc.levels.size());
-  auto host = device.hostImageCopy(format, VK_IMAGE_USAGE_SAMPLED_BIT);
+  HostImageCopies& hostCopies = device.state().hostCopies;
+  auto host = hostCopies.find(format, VK_IMAGE_USAGE_SAMPLED_BIT);
   VkImageCreateInfo imageInfo{
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
       .pNext = nullptr,
@@ -344,7 +370,7 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
     core::logWarning("{}",
                      core::formatMessage(messages::HostCopyImageFailed, desc.width, desc.height,
                                          made.error().message, static_cast<std::int32_t>(format)));
-    device.refuseHostImageCopy(format, VK_IMAGE_USAGE_SAMPLED_BIT);
+    hostCopies.refuse(format, VK_IMAGE_USAGE_SAMPLED_BIT);
     host.reset();
     imageInfo.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     made = createImageMemory(gpu, imageInfo);
@@ -356,23 +382,13 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
   texture.memory_ = made->memory;
 
   if (auto copied = host ? hostCopyToImage(gpu, *host, desc, texture.image_)
-                         : copyToImage(gpu, desc, texture.image_);
+                         : copyToImage(gpu, device.state().gpu.calls, desc, texture.image_);
       !copied) {
     return std::unexpected{copied.error()};
   }
 
-  VkImageViewCreateInfo viewInfo{};
-  viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-  viewInfo.image = texture.image_;
-  viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-  viewInfo.format = format;
-  viewInfo.subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                               .baseMipLevel = 0,
-                               .levelCount = levelCount,
-                               .baseArrayLayer = 0,
-                               .layerCount = 1};
-  if (vkCreateImageView(gpu.device, &viewInfo, nullptr, &texture.view_) != VK_SUCCESS) {
-    return core::fail("could not create the view of a texture");
+  if (auto viewed = createView(gpu.device, desc, texture.image_, texture.view_); !viewed) {
+    return std::unexpected{viewed.error()};
   }
   return texture;
 }
