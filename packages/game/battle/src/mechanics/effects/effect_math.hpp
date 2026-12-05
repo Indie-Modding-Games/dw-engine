@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreOriginalMath.hpp>
-#include <EffectRunner.hpp>
+#include <EffectGeometry.hpp>
 
 #include <array>
 #include <cstdint>

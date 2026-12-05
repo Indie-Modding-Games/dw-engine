@@ -32,11 +32,24 @@ dwe_add_module(battle
         src/mechanics/decisions/targets.cpp
         src/mechanics/decisions/usability.cpp
         src/mechanics/effects/effect_math.cpp
+        src/mechanics/effects/EffectCamera.cpp
+        src/mechanics/effects/EffectDrawOps.cpp
+        src/mechanics/effects/EffectFighterOps.cpp
+        src/mechanics/effects/EffectFighters.cpp
+        src/mechanics/effects/EffectFx.cpp
+        src/mechanics/effects/EffectHeldSounds.cpp
+        src/mechanics/effects/EffectInterpreter.cpp
+        src/mechanics/effects/EffectLineOps.cpp
+        src/mechanics/effects/EffectOp.cpp
+        src/mechanics/effects/EffectQuadOps.cpp
+        src/mechanics/effects/EffectRolls.cpp
         src/mechanics/effects/EffectRunner.cpp
-        src/mechanics/effects/effect_runner_fx.cpp
-        src/mechanics/effects/effect_runner_prims.cpp
-        src/mechanics/effects/effect_runner_quads.cpp
-        src/mechanics/effects/effect_runner_subops.cpp
+        src/mechanics/effects/EffectScreenOps.cpp
+        src/mechanics/effects/EffectScriptOps.cpp
+        src/mechanics/effects/EffectSlot.cpp
+        src/mechanics/effects/EffectTouchOps.cpp
+        src/mechanics/effects/EffectTransformOps.cpp
+        src/mechanics/effects/EffectVectorOps.cpp
         src/mechanics/effects/HitParticles.cpp
         src/mechanics/movement/Facings.cpp
         src/mechanics/movement/movement.cpp
