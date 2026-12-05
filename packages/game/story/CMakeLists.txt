@@ -4,10 +4,31 @@ dwe_add_module(story
         src/StoryState.cpp
         src/StoryStateYaml.cpp
         src/StoryOrders.cpp
+        src/orders/StoryVariables.cpp
         src/orders_npc.cpp
         src/StoryRunner.cpp
+        src/runner/FlowVariables.cpp
+        src/runner/MapScript.cpp
+        src/runner/PlayerHold.cpp
+        src/runner/ScriptAudience.cpp
+        src/runner/ScriptContinuations.cpp
+        src/runner/ScriptFlow.cpp
+        src/runner/SectionFlow.cpp
+        src/runner/SectionStack.cpp
+        src/runner/SectionWait.cpp
         src/StoryDialogue.cpp
+        src/dialogue/DialogueOrders.cpp
+        src/dialogue/DialogueOutput.cpp
+        src/dialogue/DialogueTicks.cpp
+        src/dialogue/DialogueView.cpp
         src/ScriptMotion.cpp
+        src/motion/MotionSlots.cpp
+        src/motion/MotionWaits.cpp
+        src/motion/MoveTicker.cpp
+        src/motion/PoseOrders.cpp
+        src/motion/SceneOrders.cpp
+        src/motion/SlideOrders.cpp
+        src/motion/WalkOrders.cpp
         src/StoryRoutines.cpp
         src/StoryBattle.cpp
         src/ScreenHistory.cpp

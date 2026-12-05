@@ -1,7 +1,6 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
 #include <StoryOrders.hpp>
-#include <StoryState.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -42,49 +41,49 @@ std::int64_t subtractInRange(std::int64_t current, std::int64_t amount, std::int
 
 StoryOrders::StoryOrders(StoryStatePort& state, StoryRandomPort& random, StoryRules rules,
                          const StoryRollPort* rolls)
-    : state_{&state}, random_{&random}, rules_{rules}, rolls_{rolls} {
-  DWE_ASSERT(rules_.variableMax > 0);
-}
+    : variables_{state, rules}, random_{&random}, rolls_{rolls} {}
 
 core::Result<void> StoryOrders::setTrigger(std::int64_t trigger) {
-  return checkTrigger(trigger).and_then([&] { return state_->setTrigger(trigger, true); });
+  return variables_.setTrigger(trigger, true);
 }
 
 core::Result<void> StoryOrders::unsetTrigger(std::int64_t trigger) {
-  return checkTrigger(trigger).and_then([&] { return state_->setTrigger(trigger, false); });
+  return variables_.setTrigger(trigger, false);
 }
 
 core::Result<void> StoryOrders::setVariable(std::int64_t variable, std::int64_t value) {
-  return writeVariable(variable, inVariableRange(variable, value));
+  return variables_.write(variable, variables_.inRange(variable, value));
 }
 
 core::Result<void> StoryOrders::addToVariable(std::int64_t variable, std::int64_t amount) {
   // script_interp.c: scriptInstruction28to3F stops a sum past 255 at 255.
-  return readVariable(variable).and_then([&](std::int64_t current) {
-    return writeVariable(variable, addInRange(current, amount, highestOf(variable)));
+  return variables_.read(variable).and_then([&](std::int64_t current) {
+    return variables_.write(variable, addInRange(current, amount, variables_.highestOf(variable)));
   });
 }
 
 core::Result<void> StoryOrders::reduceVariable(std::int64_t variable, std::int64_t amount) {
-  return readVariable(variable).and_then([&](std::int64_t current) {
-    return writeVariable(variable, subtractInRange(current, amount, highestOf(variable)));
+  return variables_.read(variable).and_then([&](std::int64_t current) {
+    return variables_.write(variable,
+                            subtractInRange(current, amount, variables_.highestOf(variable)));
   });
 }
 
 core::Result<void> StoryOrders::copyVariable(std::int64_t source, std::int64_t target) {
-  return readVariable(source).and_then(
-      [&](std::int64_t value) { return writeVariable(target, inVariableRange(target, value)); });
+  return variables_.read(source).and_then([&](std::int64_t value) {
+    return variables_.write(target, variables_.inRange(target, value));
+  });
 }
 
 core::Result<void> StoryOrders::storeRandom(std::int64_t variable, std::int64_t highest) {
-  const std::int64_t limit = inVariableRange(variable, highest) + 1;
+  const std::int64_t limit = variables_.inRange(variable, highest) + 1;
   const std::int64_t r = random_->next();
   DWE_ASSERT(r >= 0 && r <= StoryRandomPort::RandomMax);
   if (const std::optional<TunedRoll> tuned =
           rolls_ != nullptr ? rolls_->tuned(variable, highest) : std::nullopt) {
-    return writeVariable(variable, tunedRollValue(r, limit, *tuned));
+    return variables_.write(variable, tunedRollValue(r, limit, *tuned));
   }
-  return writeVariable(variable, (limit * r) >> RandomBits);
+  return variables_.write(variable, (limit * r) >> RandomBits);
 }
 
 std::int64_t tunedRollValue(std::int64_t drawn, std::int64_t limit, TunedRoll roll) {
@@ -128,47 +127,15 @@ core::Result<MapChangeWait> StoryOrders::warpTo(std::int64_t map, std::int64_t e
 core::Result<MapChangeWait> StoryOrders::teleport(std::int64_t variable) const {
   // script_interp.c: scriptInstruction46to58 reads the map and the exit from two variables in a
   // row.
-  auto map = readVariable(variable);
+  auto map = variables_.read(variable);
   if (!map) {
     return std::unexpected{map.error()};
   }
-  return readVariable(variable + 1).and_then([&](std::int64_t exit) {
+  return variables_.read(variable + 1).and_then([&](std::int64_t exit) {
     core::logDebug(
         "{}", messages::formatMessage(messages::PortTeleport, variable, variable + 1, *map, exit));
     return warpTo(*map, exit, NoArrivalSection);
   });
-}
-
-core::Result<void> StoryOrders::checkTrigger(std::int64_t trigger) const {
-  if (trigger < 0 || trigger >= state_->triggerCount()) {
-    return core::fail(
-        messages::formatMessage(messages::NoSuchTrigger, trigger, state_->triggerCount()));
-  }
-  return {};
-}
-
-core::Result<void> StoryOrders::checkVariable(std::int64_t variable) const {
-  if (variable < 0 || variable >= state_->variableCount()) {
-    return core::fail(
-        messages::formatMessage(messages::NoSuchVariable, variable, state_->variableCount()));
-  }
-  return {};
-}
-
-core::Result<std::int64_t> StoryOrders::readVariable(std::int64_t variable) const {
-  return checkVariable(variable).and_then([&] { return state_->variable(variable); });
-}
-
-core::Result<void> StoryOrders::writeVariable(std::int64_t variable, std::int64_t value) {
-  return checkVariable(variable).and_then([&] { return state_->setVariable(variable, value); });
-}
-
-std::int64_t StoryOrders::highestOf(std::int64_t variable) const {
-  return variable < BaseVariableCount ? rules_.variableMax : rules_.extraVariableMax;
-}
-
-std::int64_t StoryOrders::inVariableRange(std::int64_t variable, std::int64_t value) const {
-  return std::clamp<std::int64_t>(value, 0, highestOf(variable));
 }
 
 } // namespace dwe::game::story
