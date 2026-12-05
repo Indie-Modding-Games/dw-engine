@@ -142,6 +142,88 @@ core::Result<UiApiRange> parseUiApiRange(std::string_view text) {
   return range;
 }
 
+namespace {
+
+void readUiApi(assets::YamlReader& reader, const core::YamlNode& range, UiAddon& addon) {
+  const std::string text = reader.text(range);
+  if (!reader.ok()) {
+    return;
+  }
+  if (auto read = parseUiApiRange(text)) {
+    addon.uiApi = *read;
+  } else {
+    reader.fail(range, read.error().message);
+  }
+}
+
+void readType(assets::YamlReader& reader, const core::YamlNode& type, UiAddon& addon) {
+  if (const std::string text = reader.text(type); text == "ui") {
+    addon.type = UiAddonType::Ui;
+  } else if (text == "plugin") {
+    addon.type = UiAddonType::Plugin;
+  } else if (reader.ok()) {
+    reader.fail(type, messages::BadUiAddonType);
+  }
+}
+
+// The manifest and its two optional parts: a whole UI's screens or a plugin's documents.
+struct AddonParts {
+  const core::YamlNode& manifest;
+  const core::YamlNode* screens = nullptr;
+  const core::YamlNode* documents = nullptr;
+};
+
+// A whole UI's screens, each mapped to one of its documents.
+void readUiScreens(assets::YamlReader& reader, const AddonParts& parts, UiAddon& addon) {
+  if (parts.documents != nullptr) {
+    reader.fail(*parts.documents,
+                core::formatMessage(messages::UiAddonWrongPart, "ui", "documents"));
+    return;
+  }
+  if (parts.screens == nullptr) {
+    reader.fail(parts.manifest, messages::UiAddonNeedsScreens);
+    return;
+  }
+  const core::YamlNode& screens = *parts.screens;
+  if (!screens.isMapping() || screens.entries().empty() ||
+      screens.entries().size() > MaxDocuments) {
+    reader.fail(screens, messages::UiAddonScreensNotMapping);
+    return;
+  }
+  for (const core::YamlEntry& entry : screens.entries()) {
+    if (!isPlainName(entry.key)) {
+      reader.fail(entry.value, messages::BadUiAddonId);
+    }
+    if (auto id = document(reader, entry.value, addon.folder)) {
+      addon.screens.insert_or_assign(entry.key, std::move(*id));
+    }
+  }
+}
+
+// A plugin's documents, shown over whichever UI is on.
+void readPluginDocuments(assets::YamlReader& reader, const AddonParts& parts, UiAddon& addon) {
+  if (parts.screens != nullptr) {
+    reader.fail(*parts.screens,
+                core::formatMessage(messages::UiAddonWrongPart, "plugin", "screens"));
+    return;
+  }
+  if (parts.documents == nullptr) {
+    reader.fail(parts.manifest, messages::UiAddonNeedsDocuments);
+    return;
+  }
+  for (const core::YamlNode& node :
+       reader.sequence(*parts.documents, messages::UiAddonDocumentsWhat)) {
+    if (auto id = document(reader, node, addon.folder)) {
+      addon.documents.push_back(std::move(*id));
+    }
+  }
+  if (reader.ok() && (addon.documents.empty() || addon.documents.size() > MaxDocuments)) {
+    reader.fail(*parts.documents, messages::UiAddonNeedsDocuments);
+  }
+}
+
+} // namespace
+
 core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folder) {
   auto tree = core::parseYaml(yaml);
   if (!tree) {
@@ -155,59 +237,15 @@ core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folde
   addon.id = plainName(reader, reader.field(*tree, "id"));
   addon.name = shownText(reader, reader.field(*tree, "name"), MaxNameLength);
   addon.version = shownText(reader, reader.field(*tree, "version"), MaxVersionLength);
-  const core::YamlNode& range = reader.field(*tree, "ui_api");
-  if (const std::string text = reader.text(range); reader.ok()) {
-    if (auto read = parseUiApiRange(text)) {
-      addon.uiApi = *read;
-    } else {
-      reader.fail(range, read.error().message);
-    }
-  }
-  const core::YamlNode& type = reader.field(*tree, "type");
-  if (const std::string text = reader.text(type); text == "ui") {
-    addon.type = UiAddonType::Ui;
-  } else if (text == "plugin") {
-    addon.type = UiAddonType::Plugin;
-  } else if (reader.ok()) {
-    reader.fail(type, messages::BadUiAddonType);
-  }
-  const core::YamlNode* screens = tree->find("screens");
-  const core::YamlNode* documents = tree->find("documents");
+  readUiApi(reader, reader.field(*tree, "ui_api"), addon);
+  readType(reader, reader.field(*tree, "type"), addon);
+  const AddonParts parts{
+      .manifest = *tree, .screens = tree->find("screens"), .documents = tree->find("documents")};
   if (reader.ok() && addon.type == UiAddonType::Ui) {
-    if (documents != nullptr) {
-      reader.fail(*documents, core::formatMessage(messages::UiAddonWrongPart, "ui", "documents"));
-    } else if (screens == nullptr) {
-      reader.fail(*tree, messages::UiAddonNeedsScreens);
-    } else if (!screens->isMapping() || screens->entries().empty() ||
-               screens->entries().size() > MaxDocuments) {
-      reader.fail(*screens, messages::UiAddonScreensNotMapping);
-    } else {
-      for (const core::YamlEntry& entry : screens->entries()) {
-        if (!isPlainName(entry.key)) {
-          reader.fail(entry.value, messages::BadUiAddonId);
-        }
-        if (auto id = document(reader, entry.value, folder)) {
-          addon.screens.insert_or_assign(entry.key, std::move(*id));
-        }
-      }
-    }
+    readUiScreens(reader, parts, addon);
   }
   if (reader.ok() && addon.type == UiAddonType::Plugin) {
-    if (screens != nullptr) {
-      reader.fail(*screens, core::formatMessage(messages::UiAddonWrongPart, "plugin", "screens"));
-    } else if (documents == nullptr) {
-      reader.fail(*tree, messages::UiAddonNeedsDocuments);
-    } else {
-      for (const core::YamlNode& node :
-           reader.sequence(*documents, messages::UiAddonDocumentsWhat)) {
-        if (auto id = document(reader, node, folder)) {
-          addon.documents.push_back(std::move(*id));
-        }
-      }
-      if (reader.ok() && (addon.documents.empty() || addon.documents.size() > MaxDocuments)) {
-        reader.fail(*documents, messages::UiAddonNeedsDocuments);
-      }
-    }
+    readPluginDocuments(reader, parts, addon);
   }
   return reader.finish(std::move(addon), messages::UiAddonContext);
 }
