@@ -56,8 +56,10 @@ dwe_add_module(battle
         src/mechanics/movement/movement.cpp
         src/mechanics/movement/StepBlocking.cpp
         src/mechanics/status/status_effects.cpp
+        src/mechanics/status/StatusAuras.cpp
+        src/mechanics/status/StatusBuffs.cpp
+        src/mechanics/status/StatusMarks.cpp
         src/mechanics/status/StatusVisuals.cpp
-        src/mechanics/status/status_visuals_effects.cpp
         src/mechanics/strategies/original_damage.cpp
         src/mechanics/strategies/original_enemy_ai.cpp
         src/mechanics/strategies/original_obedience.cpp
