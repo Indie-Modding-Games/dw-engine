@@ -283,19 +283,19 @@ void DebugUi::Impl::drawStats(const FrameStats& stats) {
 void DebugUi::Impl::drawInput(const input::InputState& input) {
   ImGui::SetNextWindowPos({10, 110}, ImGuiCond_FirstUseEver);
   ImGui::Begin("Input", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-  const bool gamepad = input.lastDevice() == input::DeviceKind::Gamepad;
+  const bool gamepad = input.devices().lastDevice() == input::DeviceKind::Gamepad;
   ImGui::TextUnformatted(
       std::format("last device: {}",
-                  gamepad ? input::gamepad::familyInfo(input.lastGamepadFamily()).label
+                  gamepad ? input::gamepad::familyInfo(input.devices().lastGamepadFamily()).label
                           : "keyboard and mouse")
           .c_str());
   ImGui::Separator();
-  if (input.gamepads().empty()) {
+  if (input.devices().gamepads().empty()) {
     ImGui::BeginDisabled();
     ImGui::TextUnformatted("no gamepad connected");
     ImGui::EndDisabled();
   }
-  for (const input::ConnectedGamepad& pad : input.gamepads()) {
+  for (const input::ConnectedGamepad& pad : input.devices().gamepads()) {
     ImGui::Bullet();
     ImGui::TextUnformatted(
         std::format("{} ({})", pad.name, input::gamepad::familyInfo(pad.family).label).c_str());

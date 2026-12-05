@@ -7,9 +7,9 @@ namespace dwe::input {
 
 // Sends each platform event to the device package that owns it, and turns what the device reports
 // into actions and the device in use.
-class InputState::EventVisitor {
+class InputEventVisitor {
 public:
-  explicit EventVisitor(InputState& state) : state_{state} {}
+  explicit InputEventVisitor(InputState& state) : state_{state} {}
 
   void operator()(const platform::KeyChanged& key) const;
   void operator()(const platform::MouseButtonChanged& mouse) const;
@@ -25,6 +25,8 @@ public:
   void operator()(const OtherEvent& /*unused*/) const {}
 
 private:
+  void notePressed(const Binding& changed, bool byMouse) const;
+
   InputState& state_;
 };
 

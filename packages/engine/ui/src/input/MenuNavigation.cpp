@@ -128,9 +128,9 @@ void MenuNavigation::tick(const input::InputState& state, double seconds, Rml::C
                           Documents& documents, CommandQueue& queue) {
   input = &state;
   capturedThisTick = false;
-  if (state.lastDevice() != device || state.lastGamepadFamily() != family) {
-    device = state.lastDevice();
-    family = state.lastGamepadFamily();
+  if (state.devices().lastDevice() != device || state.devices().lastGamepadFamily() != family) {
+    device = state.devices().lastDevice();
+    family = state.devices().lastGamepadFamily();
     documents.forEachVisible(
         [](Document& document) { document.element->callHandler("on_device"); });
   }
