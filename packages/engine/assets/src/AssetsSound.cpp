@@ -138,6 +138,35 @@ core::Result<Comments> readTags(std::span<const std::byte> packet) {
   return comments;
 }
 
+// Decodes the audio packets after the two headers into pcm, as many frames as the last page says.
+core::Result<void> decodePackets(OpusDecoder& decoder, const OggStream& stream,
+                                 std::uint16_t channels, std::size_t granule,
+                                 std::vector<std::int16_t>& pcm) {
+  std::vector<std::int16_t> frames(static_cast<std::size_t>(MaxPacketFrames) * channels);
+  std::size_t decoded = 0;
+  for (std::size_t i = 2; i < stream.packets.size(); ++i) {
+    const auto& packet = stream.packets[i];
+    const int count =
+        opus_decode(&decoder, reinterpret_cast<const unsigned char*>(packet.data()),
+                    static_cast<opus_int32>(packet.size()), frames.data(), MaxPacketFrames, 0);
+    if (count < 0) {
+      return core::fail(std::format("Opus packet {} does not decode: {}", i, opus_strerror(count)));
+    }
+    decoded += static_cast<std::size_t>(count);
+    // The last packet may decode to more than the stream's length; any further would be damage.
+    if (decoded - static_cast<std::size_t>(count) > granule) {
+      return core::fail("it decodes to more frames than its last page says");
+    }
+    pcm.insert(pcm.end(), frames.begin(),
+               frames.begin() +
+                   static_cast<std::ptrdiff_t>(static_cast<std::size_t>(count) * channels));
+  }
+  if (decoded < granule) {
+    return core::fail("it decodes to fewer frames than its last page says");
+  }
+  return {};
+}
+
 } // namespace
 
 core::Result<Sound> decodeOpus(std::span<const std::byte> file) {
@@ -183,27 +212,9 @@ core::Result<Sound> decodeOpus(std::span<const std::byte> file) {
               .loop = {},
               .unityNote = comments->unityNote.value_or(60),
               .sourceRate = head->sourceRate};
-  std::vector<std::int16_t> frames(static_cast<std::size_t>(MaxPacketFrames) * head->channels);
-  std::size_t decoded = 0;
-  for (std::size_t i = 2; i < stream->packets.size(); ++i) {
-    const auto& packet = stream->packets[i];
-    const int count =
-        opus_decode(decoder.get(), reinterpret_cast<const unsigned char*>(packet.data()),
-                    static_cast<opus_int32>(packet.size()), frames.data(), MaxPacketFrames, 0);
-    if (count < 0) {
-      return core::fail(std::format("Opus packet {} does not decode: {}", i, opus_strerror(count)));
-    }
-    decoded += static_cast<std::size_t>(count);
-    // The last packet may decode to more than the stream's length; any further would be damage.
-    if (decoded - static_cast<std::size_t>(count) > granule) {
-      return core::fail("it decodes to more frames than its last page says");
-    }
-    sound.pcm.insert(sound.pcm.end(), frames.begin(),
-                     frames.begin() + static_cast<std::ptrdiff_t>(static_cast<std::size_t>(count) *
-                                                                  head->channels));
-  }
-  if (decoded < granule) {
-    return core::fail("it decodes to fewer frames than its last page says");
+  if (auto decoded = decodePackets(*decoder, *stream, head->channels, granule, sound.pcm);
+      !decoded) {
+    return std::unexpected{decoded.error()};
   }
   // Drops the encoder's lead-in and the padding of the last packet.
   sound.pcm.resize(granule * head->channels);

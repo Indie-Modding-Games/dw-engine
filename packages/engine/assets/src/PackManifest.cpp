@@ -189,6 +189,85 @@ core::Result<std::vector<SchemaRule>> readSchemaRules(const YamlNode& node) {
   return rules;
 }
 
+// The keys a manifest must have, as they are read, and where its dependencies are.
+struct ManifestKeys {
+  bool id = false;
+  bool version = false;
+  bool layer = false;
+  const YamlNode* dependencies = nullptr;
+};
+
+core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest& manifest,
+                                     ManifestKeys& seen) {
+  const YamlNode& value = entry.value;
+  if (entry.key == "id") {
+    auto id = readPackId(value, entry.key);
+    if (!id) {
+      return std::unexpected{id.error()};
+    }
+    manifest.id = std::move(*id);
+    seen.id = true;
+  } else if (entry.key == "version") {
+    auto version = readVersion(value, entry.key);
+    if (!version) {
+      return std::unexpected{version.error()};
+    }
+    manifest.version = *version;
+    seen.version = true;
+  } else if (entry.key == "layer") {
+    auto name = readText(value, entry.key);
+    if (!name) {
+      return std::unexpected{name.error()};
+    }
+    const auto layer = parseLayer(*name);
+    if (!layer) {
+      return failAt(value,
+                    std::format("unknown layer '{}': use base, remaster, mods or user", *name));
+    }
+    manifest.layer = *layer;
+    seen.layer = true;
+  } else if (entry.key == "priority") {
+    auto number = readText(value, entry.key);
+    if (!number) {
+      return std::unexpected{number.error()};
+    }
+    const auto priority = parseNumber<std::int32_t>(*number);
+    if (!priority) {
+      return failAt(value, std::format("priority '{}' is not a whole number", *number));
+    }
+    manifest.priority = *priority;
+  } else if (entry.key == "name") {
+    auto name = readPeopleText(value, entry.key);
+    if (!name) {
+      return std::unexpected{name.error()};
+    }
+    manifest.name = std::move(*name);
+  } else if (entry.key == "description") {
+    auto description = readPeopleText(value, entry.key);
+    if (!description) {
+      return std::unexpected{description.error()};
+    }
+    manifest.description = std::move(*description);
+  } else if (entry.key == "api") {
+    auto requirement = readApiRequirement(value, entry.key);
+    if (!requirement) {
+      return std::unexpected{requirement.error()};
+    }
+    manifest.api = *requirement;
+  } else if (entry.key == "dependencies") {
+    seen.dependencies = &value;
+  } else if (entry.key == "schemas") {
+    auto rules = readSchemaRules(value);
+    if (!rules) {
+      return std::unexpected{rules.error()};
+    }
+    manifest.schemas = std::move(*rules);
+  } else {
+    return failAt(value, std::format("unknown key '{}'", entry.key));
+  }
+  return {};
+}
+
 } // namespace
 
 core::Result<void> checkSchemaName(std::string_view name) {
@@ -307,85 +386,18 @@ core::Result<PackManifest> parsePackManifest(std::string_view text) {
   if (!root->isMapping()) {
     return failAt(*root, "a manifest must be a mapping");
   }
-
   PackManifest manifest;
-  bool hasId = false;
-  bool hasVersion = false;
-  bool hasLayer = false;
-  const YamlNode* dependencies = nullptr;
+  ManifestKeys seen;
   for (const core::YamlEntry& entry : root->entries()) {
-    const YamlNode& value = entry.value;
-    if (entry.key == "id") {
-      auto id = readPackId(value, entry.key);
-      if (!id) {
-        return std::unexpected{id.error()};
-      }
-      manifest.id = std::move(*id);
-      hasId = true;
-    } else if (entry.key == "version") {
-      auto version = readVersion(value, entry.key);
-      if (!version) {
-        return std::unexpected{version.error()};
-      }
-      manifest.version = *version;
-      hasVersion = true;
-    } else if (entry.key == "layer") {
-      auto name = readText(value, entry.key);
-      if (!name) {
-        return std::unexpected{name.error()};
-      }
-      const auto layer = parseLayer(*name);
-      if (!layer) {
-        return failAt(value,
-                      std::format("unknown layer '{}': use base, remaster, mods or user", *name));
-      }
-      manifest.layer = *layer;
-      hasLayer = true;
-    } else if (entry.key == "priority") {
-      auto number = readText(value, entry.key);
-      if (!number) {
-        return std::unexpected{number.error()};
-      }
-      const auto priority = parseNumber<std::int32_t>(*number);
-      if (!priority) {
-        return failAt(value, std::format("priority '{}' is not a whole number", *number));
-      }
-      manifest.priority = *priority;
-    } else if (entry.key == "name") {
-      auto name = readPeopleText(value, entry.key);
-      if (!name) {
-        return std::unexpected{name.error()};
-      }
-      manifest.name = std::move(*name);
-    } else if (entry.key == "description") {
-      auto description = readPeopleText(value, entry.key);
-      if (!description) {
-        return std::unexpected{description.error()};
-      }
-      manifest.description = std::move(*description);
-    } else if (entry.key == "api") {
-      auto requirement = readApiRequirement(value, entry.key);
-      if (!requirement) {
-        return std::unexpected{requirement.error()};
-      }
-      manifest.api = *requirement;
-    } else if (entry.key == "dependencies") {
-      dependencies = &value;
-    } else if (entry.key == "schemas") {
-      auto rules = readSchemaRules(value);
-      if (!rules) {
-        return std::unexpected{rules.error()};
-      }
-      manifest.schemas = std::move(*rules);
-    } else {
-      return failAt(value, std::format("unknown key '{}'", entry.key));
+    if (auto read = readManifestEntry(entry, manifest, seen); !read) {
+      return std::unexpected{read.error()};
     }
   }
-  if (!hasId || !hasVersion || !hasLayer) {
+  if (!seen.id || !seen.version || !seen.layer) {
     return failAt(*root, "a manifest needs 'id', 'version' and 'layer'");
   }
-  if (dependencies != nullptr) {
-    auto list = readDependencies(*dependencies, manifest.id);
+  if (seen.dependencies != nullptr) {
+    auto list = readDependencies(*seen.dependencies, manifest.id);
     if (!list) {
       return std::unexpected{list.error()};
     }

@@ -1,12 +1,87 @@
 # assets
 
 Content by package: the stable asset ids, each package's `pack.yaml` and the virtual file system that mounts them in
-layers.
+layers, plus the readers of the game tables, maps, models, images and sounds.
+
+## Public files
+
+- `AssetId.hpp`: the stable name of an asset, such as `digimon/agumon/model`
+- `AssetsContentCheck.hpp`: opens an asset's bytes with the engine's reader for its file type
+- `AssetsExtractorVersion.hpp`: the version of what dwx extract writes from a disc
+- `AssetsImage.hpp`: an RGBA image and its PNG reading and writing
+- `AssetsImagePalettes.hpp`: the palettes of an extracted image and its metadata document
+- `AssetsImageReplacement.hpp`: the player's own images that replace extracted ones
+- `AssetsLuaApi.hpp`: the version of the Lua API the engine gives scripts
+- `AssetsMapPatch.hpp`: partial overrides of a map's data
+- `AssetsMapWarps.hpp`: where the warps of a map lead
+- `AssetsMediaHeaders.hpp`: the WAV and other media headers
+- `AssetsMessages.hpp`: the names the game table readers use in their errors
+- `AssetsModel.hpp`: what the tools need to know about a glTF model
+- `AssetsMusic.hpp`: the music as dwx extracts it
+- `AssetsNewGameStats.hpp`: the stats a partner starts a new game with
+- `AssetsOriginalSpeciesTables.hpp`: the disc species' rows of the central tables
+- `AssetsPak.hpp`: the .pak archive and how packs are found and opened
+- `AssetsPartnerClips.hpp`: the recipes that give a model the partner clips it lacks
+- `AssetsPngOnlyImages.hpp`: the images the game decodes from PNG instead of loading as textures
+- `AssetsSound.hpp`: the sound effects and their Opus decoding
+- `AssetsSpeciesFiles.hpp`: the data files of one species folder in the mounted packs
+- `AssetsSpeciesTablesPack.hpp`: the pack that serves the disc species' rows to the typed tables
+- `AssetsTableKinds.hpp`: which assets are content tables that compose entry by entry
+- `AssetsTexture.hpp`: a loaded texture and its transcoding
+- `CardTable.hpp`: the cards, `data/cards`
+- `CatalogCache.hpp`: the cooked species catalog
+- `CharacterModel.hpp`: which model a character draws and which clip each animation uses
+- `ClipMotion.hpp`: the root motion of a clip
+- `ContentId.hpp`: splits a pack's namespace from the name in a content id
+- `DevAssetSources.hpp`: the local assets a developer may opt into
+- `DevPackSelection.hpp`: which packs of an extracted content folder are used
+- `DigimonTable.hpp`: the species table, `data/digimon`
+- `EffectScript.hpp`: a technique's effect scripts as dwx extracts them
+- `EntryClass.hpp`: a class of table entries that a ruleset names
+- `EvolutionChart.hpp`: the evolution chart's layout
+- `EvolutionTable.hpp`: the evolution tables, `data/evolution`
+- `FileSystem.hpp`: the file system the readers go through, and the disk one
+- `FishingTable.hpp`: the fishing tables, `data/fishing`
+- `IndexedImage.hpp`: a palette image and its colours
+- `ItemEffectTable.hpp`: what using each item does, `data/item_effects`
+- `ItemTable.hpp`: the items, `data/items`
+- `ListedFileSystem.hpp`: a file system whose folder listings are read once and kept
+- `LocalizedText.hpp`: a text for people in a manifest, by language
+- `MapDocument.hpp`: the data of a field map, `map/<id>/data`
+- `MapImages.hpp`: the images of a field map and its sprite sheet
+- `MapTable.hpp`: the field maps, `data/maps`
+- `MedalTable.hpp`: the medals, `data/medals`
+- `ModelData.hpp`: a model's vertices, materials and skeleton, ready to upload
+- `MountedPacks.hpp`: the packs of some content folders, opened and mounted as one stack
+- `MoveTable.hpp`: the moves, `data/moves`
+- `NewGameStory.hpp`: the story a new game starts with, `data/new_game_story`
+- `PackManifest.hpp`: a pack's `pack.yaml` and its versions
+- `RaiseTable.hpp`: the care parameters of each partner, `data/raise`
+- `ShopTable.hpp`: the shops, `data/shops`
+- `SoundBank.hpp`: a bank of sound effects as dwx describes it
+- `TableComposition.hpp`: how the packs' files of a content table combine
+- `TableHandle.hpp`: the handle of an entry of a composed table
+- `TableReference.hpp`: a reference from one game table to an entry of another
+- `TextTable.hpp`: the tables of player-facing text
+- `VirtualFileSystem.hpp`: the layered virtual file system that mounts the packs
+- `YamlReader.hpp`: reads typed values out of a parsed YAML document
+
+## Diagram
+
+```mermaid
+graph LR
+  Game -->|AssetId| VirtualFileSystem
+  VirtualFileSystem --> MountedPacks --> AssetsPak
+  AssetsPak --> PackManifest
+  VirtualFileSystem --> FileSystem
+  Readers[Tables, MapDocument, ModelData, AssetsTexture, AssetsSound] --> VirtualFileSystem
+  Readers --> TableComposition --> TableHandle
+```
+
+## Package
 
 - Folder: `packages/engine/assets`; CMake targets: `dwe::assets` (`systems` layer).
 - Depends on: `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
 - Documentation: [modules/engine/assets](https://indie-modding-games.github.io/dw-engine/modules/engine/assets).
 
 Build and test only this package:

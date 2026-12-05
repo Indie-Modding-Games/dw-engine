@@ -1,9 +1,9 @@
 #pragma once
 
-#include <AssetsPak.hpp>
 #include <CoreError.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
+#include <MountedPacks.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <filesystem>
@@ -12,11 +12,8 @@
 namespace dwe::app {
 
 // The packs of the content folder and the team's packs (content::teamPacksFolder), mounted
-// together. The opened archives must outlive the file system mounted from them.
-struct MountedContent {
-  assets::OpenedPacks opened;
-  assets::VirtualFileSystem files;
-};
+// together.
+using MountedContent = assets::MountedPacks;
 
 [[nodiscard]] core::Result<MountedContent> mountContent(const assets::FileSystem& disk,
                                                         const std::filesystem::path& content);
