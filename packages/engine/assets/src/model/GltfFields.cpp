@@ -1,16 +1,15 @@
 #include "model/GltfFields.hpp"
 
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 
 #include <cgltf.h>
 
 #include <array>
-#include <charconv>
 #include <cmath>
 #include <format>
 #include <optional>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -19,16 +18,6 @@ namespace dwe::assets {
 namespace {
 
 using core::YamlNode;
-
-template <typename T>
-std::optional<T> parseNumber(std::string_view text) {
-  T value{};
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
 
 bool isFinite(glm::vec4 v) {
   return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z) && std::isfinite(v.w);
@@ -73,7 +62,8 @@ core::Result<std::optional<std::uint32_t>> extrasNumber(const YamlNode& extras,
   if (node == nullptr || (node->isScalar() && node->text() == "null")) {
     return std::nullopt;
   }
-  const auto value = node->isScalar() ? parseNumber<std::uint32_t>(node->text()) : std::nullopt;
+  const auto value =
+      node->isScalar() ? core::wholeNumber<std::uint32_t>(node->text()) : std::nullopt;
   if (!value || *value > max) {
     return core::fail(
         std::format("{}: extras.{} must be a whole number from 0 to {}", owner, key, max));
@@ -88,8 +78,8 @@ core::Result<std::optional<VramPoint>> extrasVram(const YamlNode& extras, std::s
     return std::nullopt;
   }
   if (node->isSequence() && node->items().size() == 2) {
-    const auto x = parseNumber<std::uint32_t>(node->items()[0].text());
-    const auto y = parseNumber<std::uint32_t>(node->items()[1].text());
+    const auto x = core::wholeNumber<std::uint32_t>(node->items()[0].text());
+    const auto y = core::wholeNumber<std::uint32_t>(node->items()[1].text());
     if (x && y) {
       return VramPoint{.x = *x, .y = *y};
     }

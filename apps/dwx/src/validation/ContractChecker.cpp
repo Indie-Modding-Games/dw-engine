@@ -1,15 +1,14 @@
 #include "validation/ContractChecker.hpp"
 
+#include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <format>
 #include <functional>
 #include <span>
-#include <system_error>
 
 #include "asset_names.hpp"
 #include "validation/AssetReference.hpp"
@@ -20,20 +19,6 @@ namespace {
 
 using core::YamlNode;
 using Breach = std::function<void(std::string)>;
-
-// Reads a decimal integer of a document that its schema already found to be one.
-std::optional<std::int64_t> integerOf(const YamlNode& node) {
-  if (!node.isScalar()) {
-    return std::nullopt;
-  }
-  const std::string& text = node.text();
-  std::int64_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
 
 void checkJoints(const assets::ModelSummary& model, std::span<const YamlNode> parents,
                  const Breach& breach) {
@@ -48,7 +33,8 @@ void checkJoints(const assets::ModelSummary& model, std::span<const YamlNode> pa
     return;
   }
   for (std::size_t joint = 0; joint < joints.size(); ++joint) {
-    if (const auto parent = integerOf(parents[joint]); parent != joints[joint]) {
+    if (const auto parent = core::scalarNumber<std::int64_t>(parents[joint]);
+        parent != joints[joint]) {
       breach(std::format("joint {} has the parent {}, the contract says {}", joint, joints[joint],
                          parents[joint].text()));
       return;

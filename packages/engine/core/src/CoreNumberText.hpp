@@ -2,6 +2,9 @@
 
 #include <charconv>
 #include <concepts>
+#include <optional>
+#include <string_view>
+#include <system_error>
 #include <type_traits>
 
 namespace dwe::core {
@@ -35,6 +38,20 @@ std::from_chars_result fromChars(const char* first, const char* last, T& value) 
   } else {
     return std::from_chars(first, last, value);
   }
+}
+
+// The number a whole text spells, read as fromChars reads it, or nothing when it is not one or
+// something follows it.
+template <typename T>
+  requires std::is_arithmetic_v<T> && (!std::same_as<T, bool>)
+std::optional<T> wholeNumber(std::string_view text) {
+  T value{};
+  const char* last = text.data() + text.size();
+  const auto [end, error] = fromChars(text.data(), last, value);
+  if (error != std::errc{} || end != last) {
+    return std::nullopt;
+  }
+  return value;
 }
 
 } // namespace dwe::core

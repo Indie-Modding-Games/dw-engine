@@ -1,12 +1,11 @@
 #include <AssetsImagePalettes.hpp>
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 #include <MapImages.hpp>
 
-#include <charconv>
 #include <cstdint>
 #include <format>
 #include <string>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -21,13 +20,11 @@ core::Result<std::int32_t> readInt(const core::YamlNode& node, std::string_view 
   if (value == nullptr || !value->isScalar()) {
     return core::fail(std::format("texture metadata: '{}' is missing", key));
   }
-  std::int32_t number = 0;
-  const std::string& text = value->text();
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), number);
-  if (error != std::errc{} || end != text.data() + text.size()) {
+  const std::optional<std::int32_t> number = core::wholeNumber<std::int32_t>(value->text());
+  if (!number) {
     return core::fail(std::format("texture metadata: '{}' is not a number", key));
   }
-  return number;
+  return *number;
 }
 
 core::Result<std::vector<PaletteColor>> readClut(const core::YamlNode& node) {

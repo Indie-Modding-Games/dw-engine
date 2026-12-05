@@ -114,6 +114,8 @@ public:
 private:
   std::optional<std::int64_t> readInteger(const core::YamlNode& node);
   std::optional<std::uint64_t> readUnsigned(const core::YamlNode& node);
+  template <typename T>
+  std::optional<T> readWhole(const core::YamlNode& node);
 
   std::optional<core::Error> error_;
 };

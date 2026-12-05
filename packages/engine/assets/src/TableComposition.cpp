@@ -1,11 +1,11 @@
 #include <AssetsMessages.hpp>
 #include <ContentId.hpp>
+#include <CoreYaml.hpp>
 #include <PackManifest.hpp>
 #include <TableComposition.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -27,19 +27,6 @@ bool hasBaseRights(const TableContribution& contribution) {
 
 std::string textOf(std::span<const std::byte> bytes) {
   return std::string{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-}
-
-std::optional<std::int64_t> integerOf(const YamlNode& node) {
-  if (!node.isScalar()) {
-    return std::nullopt;
-  }
-  const std::string& text = node.text();
-  std::int64_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
 }
 
 // A copy of an entry with its index right after its key.
@@ -132,7 +119,7 @@ private:
     if (given == nullptr) {
       return std::nullopt;
     }
-    const std::optional<std::int64_t> index = integerOf(*given);
+    const std::optional<std::int64_t> index = core::scalarNumber<std::int64_t>(*given);
     if (!index) {
       return core::fail(messages::formatMessage(messages::CompositionBadIndex, contribution.file,
                                                 id.str(), rule_->section,

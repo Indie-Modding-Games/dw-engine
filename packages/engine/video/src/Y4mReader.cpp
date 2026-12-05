@@ -1,7 +1,7 @@
+#include <CoreNumberText.hpp>
 #include <Y4mReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <format>
 #include <optional>
 #include <span>
@@ -45,38 +45,26 @@ core::Result<std::optional<std::string>> readLine(assets::FileReader& file, std:
   }
 }
 
-std::optional<std::uint32_t> numberOf(std::string_view text) {
-  std::uint32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 // Reads one parameter of the stream header into stream; false when it is not acceptable.
 bool readParameter(std::string_view token, Y4mStream& stream) {
   const std::string_view value = token.substr(1);
   switch (token.front()) {
   case 'W':
   case 'H': {
-    const auto size = numberOf(value);
-    if (!size || *size == 0 || *size > MaxDimension) {
+    const auto size = y4mSize(value, MaxDimension);
+    if (!size) {
       return false;
     }
     (token.front() == 'W' ? stream.width : stream.height) = *size;
     return true;
   }
   case 'F': {
-    const std::size_t colon = value.find(':');
-    const auto numerator = numberOf(value.substr(0, colon));
-    const auto denominator =
-        colon == std::string_view::npos ? std::nullopt : numberOf(value.substr(colon + 1));
-    if (!numerator || !denominator || *numerator == 0 || *denominator == 0) {
+    const auto rate = y4mFrameRate(value);
+    if (!rate) {
       return false;
     }
-    stream.fpsNumerator = *numerator;
-    stream.fpsDenominator = *denominator;
+    stream.fpsNumerator = rate->numerator;
+    stream.fpsDenominator = rate->denominator;
     return true;
   }
   case 'C':
@@ -94,6 +82,24 @@ bool readParameter(std::string_view token, Y4mStream& stream) {
 }
 
 } // namespace
+
+std::optional<std::uint32_t> y4mSize(std::string_view value, std::uint32_t most) {
+  const auto size = core::wholeNumber<std::uint32_t>(value);
+  return size > 0U && size <= most ? size : std::nullopt;
+}
+
+std::optional<Y4mFrameRate> y4mFrameRate(std::string_view value) {
+  const std::size_t colon = value.find(':');
+  if (colon == std::string_view::npos) {
+    return std::nullopt;
+  }
+  const auto numerator = core::wholeNumber<std::uint32_t>(value.substr(0, colon));
+  const auto denominator = core::wholeNumber<std::uint32_t>(value.substr(colon + 1));
+  if (numerator > 0U && denominator > 0U) {
+    return Y4mFrameRate{.numerator = *numerator, .denominator = *denominator};
+  }
+  return std::nullopt;
+}
 
 core::Result<Y4mReader> Y4mReader::open(std::unique_ptr<assets::FileReader> file,
                                         std::string name) {

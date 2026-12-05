@@ -1,5 +1,6 @@
 #include <AssetsMapPatch.hpp>
 #include <ContentId.hpp>
+#include <CoreNumberText.hpp>
 #include <MapDocument.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -8,7 +9,6 @@
 #include <cmath>
 #include <format>
 #include <numbers>
-#include <system_error>
 #include <utility>
 
 namespace dwe::assets {
@@ -32,15 +32,6 @@ int variantOrder(std::string_view variant) {
     std::from_chars(digits.data(), digits.data() + digits.size(), number);
   }
   return static_cast<int>(Named.size()) + number;
-}
-
-std::optional<std::int32_t> parseIndex(std::string_view text) {
-  std::int32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || text.empty()) {
-    return std::nullopt;
-  }
-  return value;
 }
 
 } // namespace
@@ -147,7 +138,7 @@ MapAssetIds findMapAssets(const VirtualFileSystem& vfs, std::string_view mapId) 
       const std::string_view file = name.substr(folder.size());
       if (file.ends_with(MetaSuffix)) {
         metas.push_back(id);
-      } else if (const auto index = parseIndex(file)) {
+      } else if (const auto index = core::wholeNumber<std::int32_t>(file)) {
         assets.textures.push_back(
             {.bitsPerPixel = bits, .index = *index, .image = id, .meta = std::nullopt});
       }

@@ -15,7 +15,7 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 - `CoreMath.hpp`: vectors, matrices and quaternions, with GLM configured once
 - `CoreMessage.hpp`: `formatMessage`, which fills a named message template
 - `CoreMessages.hpp`: the message templates of this package
-- `CoreNumberText.hpp`: `from_chars` for floating point that behaves the same on every platform
+- `CoreNumberText.hpp`: `fromChars` the same on every platform, and `wholeNumber`, the number a whole text spells
 - `CoreOriginalMath.hpp`: the original's integer trigonometry, for what must land on its numbers
 - `CoreSha1.hpp`: an incremental SHA-1 digest
 - `CoreStoryModules.hpp`: the version of the story modules, shared by the extractor and the game

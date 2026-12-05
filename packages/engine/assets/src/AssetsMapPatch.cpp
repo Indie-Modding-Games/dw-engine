@@ -7,10 +7,8 @@
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstdint>
 #include <format>
-#include <system_error>
 #include <utility>
 
 #include "map_document_reader.hpp"
@@ -180,13 +178,7 @@ std::optional<std::size_t> exitPlace(const YamlNode& warps, std::int32_t exit) {
   const std::span<const YamlNode> items = warps.items();
   for (std::size_t i = 0; i < items.size(); ++i) {
     const YamlNode* number = items[i].isMapping() ? items[i].find(ExitKey) : nullptr;
-    if (number == nullptr || !number->isScalar()) {
-      continue;
-    }
-    const std::string& text = number->text();
-    std::int32_t value = 0;
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-    if (error == std::errc{} && end == text.data() + text.size() && value == exit) {
+    if (number != nullptr && core::scalarNumber<std::int32_t>(*number) == exit) {
       return i;
     }
   }

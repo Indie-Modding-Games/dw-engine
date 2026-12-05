@@ -78,7 +78,8 @@ std::span<const YamlNode> YamlReader::sequence(const YamlNode& node, std::string
   return items;
 }
 
-std::optional<std::int64_t> YamlReader::readInteger(const YamlNode& node) {
+template <typename T>
+std::optional<T> YamlReader::readWhole(const YamlNode& node) {
   if (!ok()) {
     return std::nullopt;
   }
@@ -86,32 +87,19 @@ std::optional<std::int64_t> YamlReader::readInteger(const YamlNode& node) {
     fail(node, "expected a number");
     return std::nullopt;
   }
-  const std::string& text = node.text();
-  std::int64_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || text.empty()) {
-    fail(node, std::format("'{}' is not a whole number", text));
-    return std::nullopt;
+  const std::optional<T> value = core::wholeNumber<T>(node.text());
+  if (!value) {
+    fail(node, std::format("'{}' is not a whole number", node.text()));
   }
   return value;
 }
 
+std::optional<std::int64_t> YamlReader::readInteger(const YamlNode& node) {
+  return readWhole<std::int64_t>(node);
+}
+
 std::optional<std::uint64_t> YamlReader::readUnsigned(const YamlNode& node) {
-  if (!ok()) {
-    return std::nullopt;
-  }
-  if (!node.isScalar()) {
-    fail(node, "expected a number");
-    return std::nullopt;
-  }
-  const std::string& text = node.text();
-  std::uint64_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || text.empty()) {
-    fail(node, std::format("'{}' is not a whole number", text));
-    return std::nullopt;
-  }
-  return value;
+  return readWhole<std::uint64_t>(node);
 }
 
 float YamlReader::number(const YamlNode& node) {
