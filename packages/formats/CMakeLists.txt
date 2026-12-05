@@ -22,6 +22,7 @@ dwe_add_module(formats
         src/disc/DiscKnownReleases.cpp
         src/disc/DiscSector.cpp
         src/effect/EfeAnalysis.cpp
+        src/effect/EfeDataCollector.cpp
         src/effect/EffectEfeFile.cpp
         src/effect/EffectEfeScript.cpp
         src/effect/efe_subops.cpp
