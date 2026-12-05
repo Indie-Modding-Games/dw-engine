@@ -1,0 +1,78 @@
+#pragma once
+
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <Tournament.hpp>
+#include <TournamentArenas.hpp>
+#include <TournamentCupExtras.hpp>
+
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <vector>
+
+namespace dwe::assets {
+class VirtualFileSystem;
+} // namespace dwe::assets
+
+namespace dwe::session {
+
+// The record's highest values (story_values: enforceStatsLimits 0x11 to 0x13).
+struct TournamentRecordLimits {
+  std::int32_t won = 0;
+  std::int32_t wins = 0;
+  std::int32_t lost = 0;
+};
+
+// The tournaments' tables and rules as the ruleset and data/stadium give them: the cups, the
+// arenas and the bracket, the registration's schedule, the extra prizes, the medal and the record's
+// limits.
+class TournamentTables {
+public:
+  explicit TournamentTables(const assets::VirtualFileSystem* files)
+      : files_(files), arenas_(files) {}
+
+  core::Result<void> read(const ruleset::Ruleset& rules);
+
+  // Whether the ruleset has tournaments.
+  [[nodiscard]] bool enabled() const { return rules_.has_value(); }
+  [[nodiscard]] const game::tournament::TournamentRules* rules() const {
+    return rules_ ? &*rules_ : nullptr;
+  }
+  // The story variable that holds the cup entered (pstat 3); 0 without rules.
+  [[nodiscard]] std::int32_t cupVariable() const { return rules_ ? rules_->cupVariable : 0; }
+  [[nodiscard]] const TournamentRecordLimits& limits() const { return limits_; }
+  // The registration at the counter (story routine 18: dget/dget.c: initTournamentSchedule).
+  [[nodiscard]] const game::tournament::ScheduleRules* scheduleRules() const {
+    return schedule_ ? &*schedule_ : nullptr;
+  }
+  [[nodiscard]] const game::tournament::TournamentTable* table() const {
+    return table_ ? &*table_ : nullptr;
+  }
+  // The ruleset's extra prizes of a cup (tournament.yaml: extra_prizes).
+  [[nodiscard]] std::vector<game::tournament::ExtraPrize> extraPrizes(std::int32_t cup) const {
+    return game::tournament::extraPrizesOf(extraPrizes_, cup);
+  }
+  [[nodiscard]] const game::tournament::TournamentMedalRules* medalRules() const {
+    return medalRules_ ? &*medalRules_ : nullptr;
+  }
+  template <class Self> [[nodiscard]] auto& arenas(this Self& self) {
+    return std::forward_like<Self&>(self.arenas_);
+  }
+
+private:
+  // The cups, the arenas, the bracket, the extra prizes and the medal.
+  core::Result<void> readCups(const ruleset::Ruleset& rules, const ruleset::Section& section,
+                              const core::YamlNode& stadium);
+
+  const assets::VirtualFileSystem* files_;
+  std::optional<game::tournament::TournamentRules> rules_;
+  TournamentRecordLimits limits_;
+  TournamentArenas arenas_;
+  std::optional<game::tournament::ScheduleRules> schedule_;
+  std::optional<game::tournament::TournamentTable> table_;
+  std::vector<game::tournament::ExtraPrize> extraPrizes_;
+  std::optional<game::tournament::TournamentMedalRules> medalRules_;
+};
+
+} // namespace dwe::session

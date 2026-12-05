@@ -15,12 +15,23 @@ dwe_add_module(session
         src/CalendarAdapter.cpp
         src/CityAdapter.cpp
         src/MedalsAdapter.cpp
+        src/EvolutionActions.cpp
         src/EvolutionAdapter.cpp
+        src/EvolutionCatalog.cpp
+        src/EvolutionHold.cpp
+        src/EvolutionRecord.cpp
+        src/EvolutionSources.cpp
         src/SessionFieldFacts.cpp
         src/FieldItemsAdapter.cpp
         src/FishingAdapter.cpp
         src/GameHooks.cpp
         src/TournamentAdapter.cpp
+        src/TournamentArenas.cpp
+        src/TournamentLines.cpp
+        src/TournamentLookups.cpp
+        src/TournamentRegistration.cpp
+        src/TournamentRun.cpp
+        src/TournamentTables.cpp
         src/SessionVersusMatch.cpp
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
