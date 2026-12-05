@@ -276,7 +276,7 @@ void buildArena(VersusScreenState& s) {
   if (!s.arena) {
     return;
   }
-  s.arena->scene().field().actors().timing().setSmoothMotion(s.smoothMotion);
+  s.arena->scene().field().actors().timing().smoothMotion() = s.smoothMotion;
   s.flow->attachView(s.arena.get());
   if (s.rivalDesc) {
     s.rivalView = std::make_unique<ReadiedOnly>(*s.arena);
@@ -414,7 +414,7 @@ void VersusScreen::update(double frameSeconds, float alpha, const GraphicsOption
 void VersusScreen::setSmoothMotion(bool on) {
   state_.smoothMotion = on;
   if (state_.arena) {
-    state_.arena->scene().field().actors().timing().setSmoothMotion(on);
+    state_.arena->scene().field().actors().timing().smoothMotion() = on;
   }
 }
 

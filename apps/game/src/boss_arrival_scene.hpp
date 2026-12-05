@@ -22,12 +22,6 @@ namespace dwe::app {
 
 class FieldFeature;
 
-// The app's side of the final boss's charge (story routine 40: eab.c: EAB_startBuildup) and arrival
-// (the partner's routine 8: EAB_tick, EAB_tickSpawn) over game::field::BossArrival, stepping once
-// an original frame. The charge keeps the boss off the drawn map, draws the rings of ETCHI\BOSS_EFE
-// round where it stands and plays the hum. The arrival blacks the screen out, shows the boss alone
-// on black (FieldStage) with the camera going round it, the rings, the light squares and its
-// animations and sounds, and then gives the field back. Entering a map takes it all away.
 // The arrival's sounds on the story's sound port: the held one (playSound2: the hum, then the
 // rise) and the others.
 class BossArrivalSounds {
@@ -38,10 +32,16 @@ public:
   void stop();
 
 private:
-  BossArrivalSounds sounds_;
+  game::story::SoundPort* sound_ = nullptr;
   std::optional<std::int64_t> held_;
 };
 
+// The app's side of the final boss's charge (story routine 40: eab.c: EAB_startBuildup) and arrival
+// (the partner's routine 8: EAB_tick, EAB_tickSpawn) over game::field::BossArrival, stepping once
+// an original frame. The charge keeps the boss off the drawn map, draws the rings of ETCHI\BOSS_EFE
+// round where it stands and plays the hum. The arrival blacks the screen out, shows the boss alone
+// on black (FieldStage) with the camera going round it, the rings, the light squares and its
+// animations and sounds, and then gives the field back. Entering a map takes it all away.
 class BossArrivalScene {
 public:
   // The scene must outlive this object. events: where the arrival's end is published

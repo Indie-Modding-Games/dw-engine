@@ -23,7 +23,7 @@ TEST_CASE("the release rule leaves characters standing apart where they are") {
   CHECK(field.actors().spacing().separate("test") == 0);
   CHECK(field.actors().host().state().position == player);
   CHECK(field.actors().partner().state().position == partner);
-  CHECK(field.overlapEpisodes() == 0);
+  CHECK(field.actors().spacing().watch().episodes() == 0);
 }
 
 TEST_CASE("the release rule puts a partner left on the player on the nearest free spot") {
@@ -183,7 +183,7 @@ TEST_CASE("a care scene or a script let go with the partner on the player sets t
                                 squareAt(*field.npcs().roster().positionOf(4), 100.0F)));
   }
   run(field, 2.0F);
-  CHECK(field.overlapEpisodes() == 0);
+  CHECK(field.actors().spacing().watch().episodes() == 0);
 }
 
 TEST_CASE("the overlap watch logs a player standing on the partner once per episode") {
@@ -193,11 +193,11 @@ TEST_CASE("the overlap watch logs a player standing on the partner once per epis
   run(field, 0.2F);
   placeAt(world, field.actors().partner().entity(), 10.0F, 0.0F);
   run(field, 0.5F);
-  CHECK(field.overlapEpisodes() == 0);
+  CHECK(field.actors().spacing().watch().episodes() == 0);
   run(field, 1.0F);
-  CHECK(field.overlapEpisodes() == 1);
+  CHECK(field.actors().spacing().watch().episodes() == 1);
   run(field, 1.0F);
-  CHECK(field.overlapEpisodes() == 1);
+  CHECK(field.actors().spacing().watch().episodes() == 1);
 }
 
 } // namespace dwe::game::field::testing

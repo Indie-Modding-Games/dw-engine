@@ -15,6 +15,7 @@ using dwe::assets::ClipMotions;
 using dwe::assets::RootStep;
 using dwe::game::field::OriginalPoint;
 using dwe::game::field::PartnerFollow;
+using dwe::game::field::PartnerTrail;
 
 // The first partner's standing, walking and running clips (agum: animations 0, 2 and 4), their
 // root steps a frame (side, forward).

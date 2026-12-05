@@ -31,6 +31,7 @@
 #include "condition_point.hpp"
 #include "field/FieldFeature.hpp"
 #include "field/scene/FieldParts.hpp"
+#include "story/props/StoryCharacters.hpp"
 #include "scene_prims.hpp"
 
 namespace dwe::app {

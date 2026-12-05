@@ -68,7 +68,7 @@ void PlaySettingRoutes::freeExploration(const ui::UiValue& value) {
 void PlaySettingRoutes::smoothMotion(const ui::UiValue& value) {
   game::field::Field& field = parts_.core.scene->field();
   if (const bool* smooth = std::get_if<bool>(&value)) {
-    field.actors().timing().setSmoothMotion(*smooth);
+    field.actors().timing().smoothMotion() = *smooth;
     keep(&GraphicsSettings::smoothMotion, *smooth);
   }
   parts_.core.context.ui->setSetting(SmoothMotionSetting, field.actors().timing().smoothMotion());

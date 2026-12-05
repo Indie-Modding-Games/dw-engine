@@ -174,7 +174,7 @@ BugReportState PlayReports::reportState() const {
   for (const screens::ScreenSetting& setting : parts_.hud.partnerMenu.statusSettings()) {
     state.partnerStats.status.push_back({.name = setting.name, .value = valueText(setting.value)});
   }
-  state.overlaps = field.overlapEpisodes();
+  state.overlaps = field.actors().spacing().watch().episodes();
   return state;
 }
 

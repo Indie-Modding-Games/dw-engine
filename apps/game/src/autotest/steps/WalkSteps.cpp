@@ -139,7 +139,7 @@ void waitOutEncounter(const StepContext& context) {
   const ui::Ui& ui = *context.host.ui;
   if (progress.walk.walked < 0.0) {
     progress.walk.walked = context.now - progress.start;
-    const glm::vec3 position = fieldOf(context).player().position;
+    const glm::vec3 position = fieldOf(context).actors().host().state().position;
     core::logInfo("autotest: an encounter at ({:.0f}, {:.0f}); waiting it out", position.x,
                   position.z);
   }

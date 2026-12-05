@@ -58,7 +58,7 @@ public:
   [[nodiscard]] std::vector<FieldGlow> glows(const EndingSparkPlacer& place, std::int32_t scale);
 
   [[nodiscard]] const std::vector<EndingSpark>& all() const { return sparks_; }
-  [[nodiscard]] bool released() const { return sparks_.released(); }
+  [[nodiscard]] bool released() const { return released_; }
   [[nodiscard]] std::int32_t risen() const { return rise_; }
 
 private:
