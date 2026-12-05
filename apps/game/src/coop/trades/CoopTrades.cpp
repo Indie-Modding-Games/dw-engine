@@ -3,6 +3,7 @@
 #include "coop/trades/CoopTrades.hpp"
 
 #include <CoreLog.hpp>
+#include <InputState.hpp>
 
 #include <cmath>
 #include <optional>

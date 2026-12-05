@@ -4,7 +4,6 @@
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
 #include <FileSystem.hpp>
-#include <InputState.hpp>
 #include <MapRenderer.hpp>
 #include <PlatformEvents.hpp>
 #include <RenderDrawer.hpp>
@@ -17,6 +16,10 @@
 #include <optional>
 #include <string>
 #include <vector>
+
+namespace dwe::input {
+class InputState;
+} // namespace dwe::input
 
 namespace dwe::app {
 

@@ -147,10 +147,10 @@ void addNpcs(const assets::MapDocument& map, const OverlayProjector& project,
       const auto point = project(assets::toWorldPosition(waypoint));
       if (point) {
         out.dots.push_back({.at = *point, .radius = 3.0F, .color = WaypointColor});
-        if (previous) {
-          out.lines.push_back(
-              {.from = *previous, .to = *point, .color = WaypointColor, .thickness = 1.0F});
-        }
+      }
+      if (point && previous) {
+        out.lines.push_back(
+            {.from = *previous, .to = *point, .color = WaypointColor, .thickness = 1.0F});
       }
       previous = point;
     }

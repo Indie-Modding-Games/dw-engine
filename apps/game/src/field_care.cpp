@@ -254,20 +254,9 @@ void FieldCare::takeNotices() {
     case session::CareNotice::Kind::Kit:
       toasts_.push_back({.key = "poop_care.notice.kit"});
       break;
-    case session::CareNotice::Kind::Level: {
-      toasts_.push_back({.key = "poop_care.notice.level", .thing = levelKey(notice.id)});
-      if (const game::carer::CarerRules* rules = care_->rules(); rules != nullptr) {
-        const auto level = std::ranges::find(rules->levels, notice.id, &game::carer::Level::id);
-        if (level != rules->levels.end() && level->title) {
-          toasts_.push_back({.key = "poop_care.notice.title", .thing = levelKey(notice.id)});
-        }
-        if (level != rules->levels.end() && level->bagSize) {
-          toasts_.push_back({.key = "poop_care.notice.bag_upgrade", .number = *level->bagSize});
-        }
-      }
-      queueGiven(notice, {});
+    case session::CareNotice::Kind::Level:
+      toastLevel(notice);
       break;
-    }
     case session::CareNotice::Kind::Achievement:
       toasts_.push_back(
           {.key = "poop_care.notice.achievement", .thing = achievementKey(notice.id)});
@@ -290,6 +279,20 @@ void FieldCare::takeNotices() {
     }
   }
   publishToast();
+}
+
+void FieldCare::toastLevel(const session::CareNotice& notice) {
+  toasts_.push_back({.key = "poop_care.notice.level", .thing = levelKey(notice.id)});
+  if (const game::carer::CarerRules* rules = care_->rules(); rules != nullptr) {
+    const auto level = std::ranges::find(rules->levels, notice.id, &game::carer::Level::id);
+    if (level != rules->levels.end() && level->title) {
+      toasts_.push_back({.key = "poop_care.notice.title", .thing = levelKey(notice.id)});
+    }
+    if (level != rules->levels.end() && level->bagSize) {
+      toasts_.push_back({.key = "poop_care.notice.bag_upgrade", .number = *level->bagSize});
+    }
+  }
+  queueGiven(notice, {});
 }
 
 void FieldCare::queueGiven(const session::CareNotice& notice, const std::string& name) {

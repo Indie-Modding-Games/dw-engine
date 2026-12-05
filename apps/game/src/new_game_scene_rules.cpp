@@ -6,6 +6,7 @@
 #include <glm/vec3.hpp>
 
 #include <cstddef>
+#include <optional>
 #include <utility>
 
 namespace dwe::app {
@@ -58,6 +59,35 @@ SceneSounds readSounds(YamlReader& reader, const YamlNode& node) {
           .refused = readSound(reader, reader.field(node, "refused"))};
 }
 
+std::optional<NamingPage> readNamingPage(YamlReader& reader, const YamlNode& item,
+                                         std::size_t rows) {
+  if (!reader.expectKeys(item, "a page of letters", {"page", "rows"}, {"after_rows"})) {
+    return std::nullopt;
+  }
+  const YamlNode* after = item.find("after_rows");
+  NamingPage page{.name = reader.text(reader.field(item, "page")),
+                  .rows = {},
+                  .afterRows = after != nullptr && reader.boolean(*after)};
+  for (const YamlNode& row : reader.sequence(reader.field(item, "rows"), "the page's rows", rows)) {
+    page.rows.push_back(reader.text(row));
+  }
+  return page;
+}
+
+bool readNamingPages(YamlReader& reader, const YamlNode& pages, NamingRules& naming) {
+  for (const core::YamlEntry& language : pages.entries()) {
+    std::vector<NamingPage>& added = naming.pages[language.key];
+    for (const YamlNode& item : reader.sequence(language.value, "a language's pages")) {
+      auto page = readNamingPage(reader, item, naming.rows.size());
+      if (!page) {
+        return false;
+      }
+      added.push_back(std::move(*page));
+    }
+  }
+  return true;
+}
+
 NamingRules readNaming(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "the naming box",
                          {"length", "columns", "rows", "full_delete_takes_two",
@@ -84,24 +114,9 @@ NamingRules readNaming(YamlReader& reader, const YamlNode& node) {
   if (const YamlNode* page = node.find("rows_page"); page != nullptr) {
     naming.rowsPage = reader.text(*page);
   }
-  if (const YamlNode* pages = node.find("pages"); pages != nullptr) {
-    for (const core::YamlEntry& language : pages->entries()) {
-      std::vector<NamingPage>& added = naming.pages[language.key];
-      for (const YamlNode& item : reader.sequence(language.value, "a language's pages")) {
-        if (!reader.expectKeys(item, "a page of letters", {"page", "rows"}, {"after_rows"})) {
-          return {};
-        }
-        const YamlNode* after = item.find("after_rows");
-        NamingPage page{.name = reader.text(reader.field(item, "page")),
-                        .rows = {},
-                        .afterRows = after != nullptr && reader.boolean(*after)};
-        for (const YamlNode& row :
-             reader.sequence(reader.field(item, "rows"), "the page's rows", naming.rows.size())) {
-          page.rows.push_back(reader.text(row));
-        }
-        added.push_back(std::move(page));
-      }
-    }
+  if (const YamlNode* pages = node.find("pages");
+      pages != nullptr && !readNamingPages(reader, *pages, naming)) {
+    return {};
   }
   if (const YamlNode* languages = node.find("typed_beyond_pages"); languages != nullptr) {
     for (const YamlNode& language : reader.sequence(*languages, "the languages")) {

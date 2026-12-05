@@ -2,6 +2,7 @@
 
 #include <AssetsPak.hpp>
 #include <CoreLog.hpp>
+#include <InputState.hpp>
 #include <MapTable.hpp>
 
 #include <algorithm>

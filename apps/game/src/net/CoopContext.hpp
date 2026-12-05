@@ -1,10 +1,5 @@
 #pragma once
 
-#include <EventBus.hpp>
-#include <Platform.hpp>
-#include <Ui.hpp>
-#include <VirtualFileSystem.hpp>
-
 #include "coop/CoopFeature.hpp"
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "core/settings/UserConfig.hpp"
@@ -12,6 +7,22 @@
 #include "net/CoopState.hpp"
 #include "online/rooms/OnlineRooms.hpp"
 #include "player_registry.hpp"
+
+namespace dwe::modules {
+class EventBus;
+} // namespace dwe::modules
+
+namespace dwe::platform {
+class Platform;
+} // namespace dwe::platform
+
+namespace dwe::ui {
+class Ui;
+} // namespace dwe::ui
+
+namespace dwe::assets {
+class VirtualFileSystem;
+} // namespace dwe::assets
 
 namespace dwe::app {
 

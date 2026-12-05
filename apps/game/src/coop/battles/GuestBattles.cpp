@@ -3,6 +3,8 @@
 #include "coop/battles/GuestBattles.hpp"
 
 #include <CoreLog.hpp>
+#include <EventBus.hpp>
+#include <InputState.hpp>
 
 #include <algorithm>
 #include <array>

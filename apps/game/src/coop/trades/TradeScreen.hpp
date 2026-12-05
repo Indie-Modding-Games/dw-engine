@@ -3,7 +3,6 @@
 #include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
 #include <GameSession.hpp>
-#include <InputState.hpp>
 #include <ItemTrader.hpp>
 #include <StoryPorts.hpp>
 #include <StoryScenes.hpp>
@@ -14,6 +13,10 @@
 #include "TradeVisit.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
 #include "shop/shops/StoryShopScreen.hpp"
+
+namespace dwe::input {
+class InputState;
+} // namespace dwe::input
 
 namespace dwe::app {
 

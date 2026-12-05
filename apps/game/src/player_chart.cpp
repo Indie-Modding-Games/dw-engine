@@ -62,6 +62,28 @@ bool reachedBy(const assets::EvolutionTable& evolution, const ruleset::SpeciesEx
          });
 }
 
+// The chart cell a path arrow points at: -1 for no arrow, -2 for a species off the chart.
+template <typename Ref>
+int chartTarget(const assets::EvolutionChart& chart, const Ref& ref) {
+  if (!ref) {
+    return -1;
+  }
+  int target = -2;
+  for (std::size_t k = 0; k < chart.entries.size(); ++k) {
+    target = chart.entries[k].digimon == *ref ? static_cast<int>(k) : target;
+  }
+  return target;
+}
+
+template <typename Refs>
+void publishArrows(ui::Ui& ui, const assets::EvolutionChart& chart, std::size_t cell,
+                   std::string_view direction, const Refs& refs) {
+  for (std::size_t j = 0; j < refs.size(); ++j) {
+    ui.setSetting(std::format("player.chart.{}.{}.{}", cell, direction, j),
+                  static_cast<double>(chartTarget(chart, refs[j])));
+  }
+}
+
 } // namespace
 
 void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,
@@ -86,6 +108,7 @@ void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,
   }
   ui.setSetting("player.chart.count", static_cast<double>(chart.entries.size()));
 }
+
 void publishChartPaths(ui::Ui& ui, const assets::EvolutionChart& chart,
                        const assets::EvolutionTable& evolution) {
   const std::size_t slots = pathSlots(evolution);
@@ -99,20 +122,8 @@ void publishChartPaths(ui::Ui& ui, const assets::EvolutionChart& chart,
       if (!path.digimon || *path.digimon != chart.entries[i].digimon) {
         continue;
       }
-      const auto publishPaths = [&](std::string_view direction, const auto& refs) {
-        for (std::size_t j = 0; j < refs.size(); ++j) {
-          int target = refs[j] ? -2 : -1;
-          if (refs[j]) {
-            for (std::size_t k = 0; k < chart.entries.size(); ++k)
-              if (chart.entries[k].digimon == *refs[j])
-                target = static_cast<int>(k);
-          }
-          ui.setSetting(std::format("player.chart.{}.{}.{}", i, direction, j),
-                        static_cast<double>(target));
-        }
-      };
-      publishPaths("from", path.from);
-      publishPaths("to", path.to);
+      publishArrows(ui, chart, i, "from", path.from);
+      publishArrows(ui, chart, i, "to", path.to);
     }
   }
   ui.setSetting("player.chart.detail.paths_ready", true);

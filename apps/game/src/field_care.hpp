@@ -87,6 +87,7 @@ private:
   // city's NPCs use story copies of the species, like eand for Andromon).
   [[nodiscard]] std::optional<std::int32_t> residentOf(std::int32_t npcType) const;
   void takeNotices();
+  void toastLevel(const session::CareNotice& notice);
   void queueGiven(const session::CareNotice& notice, const std::string& name);
   void playSound();
   void publish();

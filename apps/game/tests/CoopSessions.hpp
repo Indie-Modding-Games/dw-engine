@@ -1,8 +1,6 @@
 #pragma once
 
 #include <EventBus.hpp>
-#include <GameSession.hpp>
-#include <InventoryAdapter.hpp>
 #include <SaveSettings.hpp>
 #include <SaveStorage.hpp>
 #include <Ui.hpp>
@@ -16,41 +14,16 @@
 #include <string_view>
 
 #include "CoopLoopbackRoom.hpp"
+#include "WindowlessGame.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
 #include "coop/lobby/CoopGuestReturn.hpp"
 #include "coop/lobby/CoopLobbyEvents.hpp"
 #include "coop/lobby/CoopScreen.hpp"
-#include "session_fixture.hpp"
 
 // A co-op room of two windowless games in one process (no window, no disc): each game is a
 // GameSession over the test packs, the lobby is the game's own CoopScreen over loopback links, and
 // the steps between them are runGame's (game.cpp): the start, the guest's trip home and its return.
 namespace dwe::app::test {
-
-// One game without a window: a session over the test packs with the evolution and the bag.
-class WindowlessGame {
-public:
-  static std::unique_ptr<WindowlessGame> started(const session::testing::TestPacks& packs,
-                                                 game::save::SaveStorage* storage,
-                                                 std::uint64_t seed);
-  // A game on the save the lobby made (the host's world with the guest's own sections).
-  static std::unique_ptr<WindowlessGame> loaded(const session::testing::TestPacks& packs,
-                                                std::string_view saveText);
-
-  [[nodiscard]] session::GameSession& session() { return *session_; }
-  [[nodiscard]] session::InventoryAdapter& inventory() { return *inventory_; }
-  [[nodiscard]] game::inventory::Inventory& bag() { return inventory_->inventory(); }
-  [[nodiscard]] std::string saveText() const;
-  // The player stands on `map`, as a game saved on the field left it.
-  void standOn(std::string_view map);
-
-private:
-  WindowlessGame(const session::testing::TestPacks& packs, game::save::SaveStorage* storage,
-                 std::uint64_t seed);
-
-  std::unique_ptr<session::GameSession> session_;
-  session::InventoryAdapter* inventory_ = nullptr;
-};
 
 inline constexpr game::save::SlotId GuestHomeSlot{.kind = game::save::SlotKind::Manual, .index = 3};
 
