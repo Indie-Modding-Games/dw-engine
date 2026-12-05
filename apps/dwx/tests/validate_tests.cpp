@@ -407,6 +407,27 @@ schemas:
   CHECK_FALSE(problems("twna01").contains("is no entry of data/maps"));
 }
 
+namespace {
+
+// A map as a Windows editor saves it: CRLF line ends and the warp items indented.
+std::string asWindowsEditorSaves(std::string_view unix) {
+  std::string windows;
+  bool inWarps = false;
+  for (const auto line : std::views::split(unix, '\n')) {
+    const std::string_view text{line.begin(), line.end()};
+    if (!text.empty() && text.front() != ' ' && text.front() != '-') {
+      inWarps = text == "warps:";
+    } else if (inWarps && !text.empty()) {
+      windows += "  ";
+    }
+    windows += text;
+    windows += "\r\n";
+  }
+  return windows;
+}
+
+} // namespace
+
 TEST_CASE(
     "dwx validate names a mod map's dead warp, with the hint that an editor may have dropped its id") {
   MemoryFileSystem files;
@@ -461,19 +482,7 @@ schemas:
     std::string unix = dwe::assets::testing::fixtureMap();
     unix.replace(unix.find(fixtureExit), fixtureExit.size(),
                  "  target_map: -1\n  target_map_id: null\n");
-    std::string windows;
-    bool inWarps = false;
-    for (const auto line : std::views::split(std::string_view{unix}, '\n')) {
-      const std::string_view text{line.begin(), line.end()};
-      if (!text.empty() && text.front() != ' ' && text.front() != '-') {
-        inWarps = text == "warps:";
-      } else if (inWarps && !text.empty()) {
-        windows += "  ";
-      }
-      windows += text;
-      windows += "\r\n";
-    }
-    files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml", windows);
+    files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml", asWindowsEditorSaves(unix));
     const std::array<std::filesystem::path, 1> bases{"content/base"};
     const auto crlf = validatePacks(files, "packs/my_mod", "content/schemas", bases);
     REQUIRE_MESSAGE(crlf.has_value(), errorOf(crlf));

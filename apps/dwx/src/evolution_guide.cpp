@@ -1,9 +1,9 @@
 #include "evolution_guide.hpp"
 
 #include <AssetId.hpp>
-#include <AssetsPak.hpp>
 #include <CoreMessage.hpp>
 #include <FileSystem.hpp>
+#include <MountedPacks.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
@@ -13,6 +13,7 @@
 #include <format>
 #include <fstream>
 #include <print>
+#include <span>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -296,28 +297,21 @@ core::Result<void> writeEvolutionGuide(const std::filesystem::path& content,
     return core::fail(core::formatMessage(messages::GuideOutputTaken, assets::pathText(out)));
   }
   const assets::DiskFileSystem disk;
-  auto found = assets::findPacks(disk, content);
-  if (!found) {
-    return std::unexpected{found.error()};
+  auto mounted = assets::mountPackFolders(disk, std::span{&content, 1});
+  if (!mounted) {
+    return std::unexpected{mounted.error()};
   }
-  auto opened = assets::openPacks(disk, found->packs, assets::PackOrigin::Engine);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  auto files = assets::VirtualFileSystem::mount(opened->locations);
-  if (!files) {
-    return std::unexpected{files.error()};
-  }
+  const assets::VirtualFileSystem& files = mounted->files;
   auto evolutionId = assets::AssetId::parse("data/evolution");
   auto speciesId = assets::AssetId::parse("data/digimon");
   if (!evolutionId || !speciesId) {
     return std::unexpected{evolutionId ? speciesId.error() : evolutionId.error()};
   }
-  auto evolution = assets::loadEvolutionTable(*files, *evolutionId);
+  auto evolution = assets::loadEvolutionTable(files, *evolutionId);
   if (!evolution) {
     return std::unexpected{evolution.error()};
   }
-  auto species = assets::loadDigimonTable(*files, *speciesId);
+  auto species = assets::loadDigimonTable(files, *speciesId);
   if (!species) {
     return std::unexpected{species.error()};
   }

@@ -22,9 +22,14 @@ dwe_add_module(dwx
         src/asset_names.cpp
         src/audio_cooker.cpp
         src/audio_extractors.cpp
+        src/SoundUsers.cpp
+        src/VabYaml.cpp
         src/SpeciesFolders.cpp
         src/base_pack.cpp
+        src/ExtractionCoverage.cpp
         src/cook.cpp
+        src/CookCache.cpp
+        src/GlbCooker.cpp
         src/cook_pak.cpp
         src/disc_cache.cpp
         src/disc_description.cpp
@@ -38,15 +43,19 @@ dwe_add_module(dwx
         src/index_scale.cpp
         src/map_extractors.cpp
         src/map_reach.cpp
+        src/StackReach.cpp
         src/overlay_extractor.cpp
         src/padding_extractor.cpp
         src/script_extractors.cpp
+        src/ScriptWarpExtraction.cpp
         src/script_maps.cpp
         src/script_warps_command.cpp
+        src/StoryModules.cpp
         src/story_conversion.cpp
         src/table_extractors.cpp
         src/chart_extract.cpp
         src/model_extractors.cpp
+        src/StaticModelScenes.cpp
         src/model_textures.cpp
         src/pack.cpp
         src/text_extractors.cpp

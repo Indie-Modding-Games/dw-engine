@@ -1,7 +1,7 @@
-#include <AssetsPak.hpp>
 #include <FieldGrid.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
+#include <MountedPacks.hpp>
 #include <TestSupportUserAssets.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -206,19 +206,12 @@ TEST_CASE(
     return;
   }
   const dwe::assets::DiskFileSystem files;
-  std::vector<dwe::assets::FoundPack> packs;
-  for (const std::filesystem::path& folder :
-       {*content / "base", std::filesystem::path{DWE_GAME_PACK}}) {
-    const auto found = dwe::assets::findPacks(files, folder);
-    REQUIRE_MESSAGE(found.has_value(), found.error().message);
-    packs.insert(packs.end(), found->packs.begin(), found->packs.end());
-  }
-  auto opened = dwe::assets::openPacks(files, packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), opened.error().message);
-  const auto stack = dwe::assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(stack.has_value(), stack.error().message);
+  const std::array<std::filesystem::path, 2> folders{*content / "base",
+                                                     std::filesystem::path{DWE_GAME_PACK}};
+  const auto mounted = dwe::assets::mountPackFolders(files, folders);
+  REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
 
-  const auto maps = auditStackReach(*stack);
+  const auto maps = auditStackReach(mounted->files);
   REQUIRE_MESSAGE(maps.has_value(), maps.error().message);
   std::string text;
   for (const MapReach& map : *maps) {

@@ -3,13 +3,13 @@
 #include <AssetsImage.hpp>
 #include <AssetsImagePalettes.hpp>
 #include <AssetsImageReplacement.hpp>
-#include <AssetsPak.hpp>
 #include <AssetsTexture.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
 #include <IndexedImage.hpp>
 #include <MapTable.hpp>
+#include <MountedPacks.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <cstdint>
@@ -274,21 +274,9 @@ core::Result<ExportSummary> exportImages(std::span<const std::filesystem::path> 
                                          const std::filesystem::path& out,
                                          const std::string& language) {
   const assets::DiskFileSystem disk;
-  std::vector<assets::FoundPack> found;
-  for (const std::filesystem::path& folder : folders) {
-    auto packs = assets::findPacks(disk, folder);
-    if (!packs) {
-      return std::unexpected{packs.error()};
-    }
-    found.insert(found.end(), packs->packs.begin(), packs->packs.end());
-  }
-  auto opened = assets::openPacks(disk, found, assets::PackOrigin::Engine);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  auto files = assets::VirtualFileSystem::mount(opened->locations);
-  if (!files) {
-    return std::unexpected{files.error()};
+  auto mounted = assets::mountPackFolders(disk, folders);
+  if (!mounted) {
+    return std::unexpected{mounted.error()};
   }
   std::filesystem::path partial = out;
   partial += PartialSuffix;
@@ -297,7 +285,7 @@ core::Result<ExportSummary> exportImages(std::span<const std::filesystem::path> 
   }
   std::error_code error;
   std::filesystem::remove_all(partial, error);
-  auto summary = writeExport(*files, language, partial);
+  auto summary = writeExport(mounted->files, language, partial);
   if (summary) {
     std::filesystem::remove_all(out, error);
     if (!error) {

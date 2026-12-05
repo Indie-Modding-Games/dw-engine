@@ -1,11 +1,9 @@
 #pragma once
 
-#include <CoreError.hpp>
 #include <CoreYaml.hpp>
 #include <MapFile.hpp>
 #include <MapTable.hpp>
 #include <MapYaml.hpp>
-#include <PackManifest.hpp>
 #include <ScriptDisassembly.hpp>
 #include <ScriptYaml.hpp>
 
