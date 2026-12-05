@@ -66,6 +66,8 @@ dwe_add_module(assets
         src/ShopTable.cpp
         src/IndexedImage.cpp
         src/MapImages.cpp
+        src/MapTexturePage.cpp
+        src/MapSpriteSheet.cpp
         src/AssetsPngOnlyImages.cpp
         src/AssetsImageReplacement.cpp
         src/AssetsImagePalettes.cpp
