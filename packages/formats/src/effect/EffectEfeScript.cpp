@@ -132,6 +132,93 @@ bool EfeInstruction::isUsualIgnored(const EfeIgnoredOperand& ignored) const {
   return false;
 }
 
+namespace {
+
+core::Result<void> decodeOperator(EfeInstruction& in, std::span<const std::uint16_t> ops) {
+  const unsigned low = in.variant() & 0xFU;
+  const unsigned high = in.variant() >> 4U;
+  if (low >= OperatorRowWidths.size() || high >= OperatorNames.size()) {
+    return core::fail(std::format("{:#06x}: operator {:#04x} is past BTL_EFE_VARIABLE_OPERATORS",
+                                  in.offset, in.variant()));
+  }
+  in.width = OperatorRowWidths[low];
+  in.op = static_cast<EfeOperator>(high);
+  in.variable = variableAt(ops, 0);
+  return {};
+}
+
+core::Result<void> decodeBranch(EfeInstruction& in, std::span<const std::uint16_t> ops) {
+  const unsigned high = in.variant() >> 4U;
+  if (high >= ComparisonNames.size()) {
+    return core::fail(
+        std::format("{:#06x}: comparison {} is past BTL_EFE_COMPARISONS", in.offset, high));
+  }
+  in.width = widthOf(in.variant() & 0xFU);
+  in.comparison = static_cast<EfeComparison>(high);
+  in.variable = variableAt(ops, 0);
+  in.target = static_cast<std::int16_t>(ops[2]);
+  return {};
+}
+
+core::Result<void> decodeSubOp(EfeInstruction& in) {
+  if (in.variant() >= EfeSubOpCount) {
+    return core::fail(std::format("{:#06x}: sub-op {:#04x} is past BTL_EFE_SUB_OPCODES", in.offset,
+                                  in.variant()));
+  }
+  in.subOp = in.variant();
+  return {};
+}
+
+// Reads the operands into the fields the opcode gives them.
+core::Result<void> decodeOperands(EfeInstruction& in) {
+  const std::span<const std::uint16_t> ops = in.operands;
+  const unsigned low = in.variant() & 0xFU;
+  switch (in.opcode) {
+  case EfeOpcode::LoadImmediate:
+  case EfeOpcode::PushImmediate:
+    in.value = static_cast<std::int16_t>(ops[0]);
+    break;
+  case EfeOpcode::LoadVariable:
+  case EfeOpcode::PushVariable:
+  case EfeOpcode::PushAddress:
+  case EfeOpcode::PopToVariable:
+    in.width = widthOf(low);
+    in.variable = variableAt(ops, 0);
+    break;
+  case EfeOpcode::LoadIndexed:
+    in.width = widthOf(low);
+    in.indexWidth = widthOf(in.variant() >> 4U);
+    in.target = static_cast<std::int16_t>(ops[0]);
+    in.variable = variableAt(ops, 2);
+    break;
+  case EfeOpcode::ApplyOperator:
+    return decodeOperator(in, ops);
+  case EfeOpcode::BranchIf:
+    return decodeBranch(in, ops);
+  case EfeOpcode::Jump:
+  case EfeOpcode::Call:
+    in.target = static_cast<std::int16_t>(ops[0]);
+    break;
+  case EfeOpcode::SubOp:
+    return decodeSubOp(in);
+  case EfeOpcode::Spawn:
+    in.ordinal = in.variant();
+    in.count = static_cast<std::int16_t>(ops[0]);
+    in.target = static_cast<std::int16_t>(ops[1]);
+    in.stride = static_cast<std::int16_t>(ops[3]);
+    break;
+  case EfeOpcode::LoadRandom:
+  case EfeOpcode::Stop:
+  case EfeOpcode::Stop6:
+  case EfeOpcode::Stop8:
+  case EfeOpcode::Return:
+    break;
+  }
+  return {};
+}
+
+} // namespace
+
 core::Result<EfeInstruction> decodeEfeInstruction(std::span<const std::byte> payload,
                                                   std::uint32_t offset, std::uint32_t end) {
   const ByteReader reader{payload.first(std::min<std::size_t>(end, payload.size()))};
@@ -154,69 +241,8 @@ core::Result<EfeInstruction> decodeEfeInstruction(std::span<const std::byte> pay
   for (std::size_t at = offset + 2; at < offset + *size; at += 2) {
     in.operands.push_back(reader.u16(at).value_or(0)); // inside the checked range
   }
-  const std::span<const std::uint16_t> ops = in.operands;
-  const unsigned low = in.variant() & 0xFU;
-  const unsigned high = in.variant() >> 4U;
-  switch (in.opcode) {
-  case EfeOpcode::LoadImmediate:
-  case EfeOpcode::PushImmediate:
-    in.value = static_cast<std::int16_t>(ops[0]);
-    break;
-  case EfeOpcode::LoadVariable:
-  case EfeOpcode::PushVariable:
-  case EfeOpcode::PushAddress:
-  case EfeOpcode::PopToVariable:
-    in.width = widthOf(low);
-    in.variable = variableAt(ops, 0);
-    break;
-  case EfeOpcode::LoadIndexed:
-    in.width = widthOf(low);
-    in.indexWidth = widthOf(high);
-    in.target = static_cast<std::int16_t>(ops[0]);
-    in.variable = variableAt(ops, 2);
-    break;
-  case EfeOpcode::ApplyOperator:
-    if (low >= OperatorRowWidths.size() || high >= OperatorNames.size()) {
-      return core::fail(std::format("{:#06x}: operator {:#04x} is past BTL_EFE_VARIABLE_OPERATORS",
-                                    offset, in.variant()));
-    }
-    in.width = OperatorRowWidths[low];
-    in.op = static_cast<EfeOperator>(high);
-    in.variable = variableAt(ops, 0);
-    break;
-  case EfeOpcode::BranchIf:
-    if (high >= ComparisonNames.size()) {
-      return core::fail(
-          std::format("{:#06x}: comparison {} is past BTL_EFE_COMPARISONS", offset, high));
-    }
-    in.width = widthOf(low);
-    in.comparison = static_cast<EfeComparison>(high);
-    in.variable = variableAt(ops, 0);
-    in.target = static_cast<std::int16_t>(ops[2]);
-    break;
-  case EfeOpcode::Jump:
-  case EfeOpcode::Call:
-    in.target = static_cast<std::int16_t>(ops[0]);
-    break;
-  case EfeOpcode::SubOp:
-    if (in.variant() >= EfeSubOpCount) {
-      return core::fail(
-          std::format("{:#06x}: sub-op {:#04x} is past BTL_EFE_SUB_OPCODES", offset, in.variant()));
-    }
-    in.subOp = in.variant();
-    break;
-  case EfeOpcode::Spawn:
-    in.ordinal = in.variant();
-    in.count = static_cast<std::int16_t>(ops[0]);
-    in.target = static_cast<std::int16_t>(ops[1]);
-    in.stride = static_cast<std::int16_t>(ops[3]);
-    break;
-  case EfeOpcode::LoadRandom:
-  case EfeOpcode::Stop:
-  case EfeOpcode::Stop6:
-  case EfeOpcode::Stop8:
-  case EfeOpcode::Return:
-    break;
+  if (auto decoded = decodeOperands(in); !decoded) {
+    return std::unexpected(decoded.error());
   }
   return in;
 }

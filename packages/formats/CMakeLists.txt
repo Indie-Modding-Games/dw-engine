@@ -26,6 +26,8 @@ dwe_add_module(formats
         src/effect/EffectEfeFile.cpp
         src/effect/EffectEfeScript.cpp
         src/effect/efe_subops.cpp
+        src/effect/EfeDataYaml.cpp
+        src/effect/EfeInstructionYaml.cpp
         src/effect/EffectEfeYaml.cpp
         src/exe/ExePsxExe.cpp
         src/exe/ConstantSwitch.cpp
