@@ -12,6 +12,16 @@
 
 namespace dwe::game::field::testing {
 
+namespace {
+
+// Checks where the player stands across the screen and how it moves.
+void checkHost(const Field& field, const doctest::Approx& x, Motion motion) {
+  CHECK(field.actors().host().state().position.x == x);
+  CHECK(field.actors().host().state().motion == motion);
+}
+
+} // namespace
+
 TEST_CASE("the stick moves the player relative to the map's camera") {
   scene::World world;
   Field field{world, originalRules()};
@@ -25,21 +35,18 @@ TEST_CASE("the stick moves the player relative to the map's camera") {
   field.actors().host().setInput({.stick = {0.0F, 1.0F}, .run = true});
   run(field, 1.0F);
   CHECK(field.actors().host().state().position.z == doctest::Approx(-950.0F).epsilon(1e-3));
-  CHECK(field.actors().host().state().position.x == doctest::Approx(0.0F));
-  CHECK(field.actors().host().state().motion == Motion::Run);
+  checkHost(field, doctest::Approx(0.0F), Motion::Run);
   CHECK(std::abs(field.actors().host().state().yaw) == doctest::Approx(Pi));
 
   // Walking is another clip: its first frame stands too, then 19 steps of 20.
   field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = false});
   run(field, 1.0F);
-  CHECK(field.actors().host().state().position.x == doctest::Approx(380.0F).epsilon(1e-3));
-  CHECK(field.actors().host().state().motion == Motion::Walk);
+  checkHost(field, doctest::Approx(380.0F).epsilon(1e-3), Motion::Walk);
   CHECK(field.actors().host().state().yaw == doctest::Approx(Pi / 2.0F));
 
   field.actors().host().setInput({.stick = {0.1F, 0.1F}}); // inside the dead zone
   run(field, 0.5F);
-  CHECK(field.actors().host().state().position.x == doctest::Approx(380.0F).epsilon(1e-3));
-  CHECK(field.actors().host().state().motion == Motion::Idle);
+  checkHost(field, doctest::Approx(380.0F).epsilon(1e-3), Motion::Idle);
 
   // The scene components follow.
   const auto& transform = world.registry().get<scene::Transform>(field.actors().host().entity());
@@ -89,8 +96,7 @@ TEST_CASE(
   field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
   field.tick(Tick);
   CHECK(field.actors().host().state().yaw == doctest::Approx(Pi / 2.0F));
-  CHECK(field.actors().host().state().position.x == doctest::Approx(0.0F));
-  CHECK(field.actors().host().state().motion == Motion::Run);
+  checkHost(field, doctest::Approx(0.0F), Motion::Run);
   // A frame is three ticks: 50 on each frame's tick, nothing on the two between.
   std::vector<float> xs;
   for (int i = 0; i < 6; ++i) {
@@ -101,8 +107,7 @@ TEST_CASE(
   // Let go: the next frame stands at once, without another step.
   field.actors().host().setInput({});
   run(field, 3.0F * Tick);
-  CHECK(field.actors().host().state().position.x == doctest::Approx(100.0F));
-  CHECK(field.actors().host().state().motion == Motion::Idle);
+  checkHost(field, doctest::Approx(100.0F), Motion::Idle);
   run(field, 0.5F);
   CHECK(field.actors().host().state().position.x == doctest::Approx(100.0F));
 }

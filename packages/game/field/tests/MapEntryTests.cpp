@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -44,6 +45,19 @@ std::pair<MapDocument, MapDocument> townToHouse() {
   return {std::move(town), roomMap("house")};
 }
 
+// Walks the player up the stick until a map change is pending, for up to two seconds, running a
+// check before each tick.
+void walkOntoWarp(Field& field, const std::function<void()>& beforeTick = {}) {
+  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
+  for (int i = 0; i < 120 && !field.transition().mapChangePending(); ++i) {
+    if (beforeTick) {
+      beforeTick();
+    }
+    field.tick(Tick);
+  }
+  REQUIRE(field.transition().mapChangePending());
+}
+
 // A field that has just started play on exit 0 of the town.
 struct PlayStart {
   PlayStart() {
@@ -67,11 +81,7 @@ TEST_CASE("a warp fades out while the player walks on, and fades in on the new m
   const auto darkness = [&](std::int32_t shade) { return shadeDarkness(transition, shade); };
   Field field{world, rules};
   field.enterMapAt(town, at(0.0F, -600.0F, Pi)); // facing world -Z, toward the warp
-  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
-  for (int i = 0; i < 120 && !field.transition().mapChangePending(); ++i) {
-    field.tick(Tick);
-  }
-  REQUIRE(field.transition().mapChangePending());
+  walkOntoWarp(field);
   // fade.c: renderFadeOut's first frame: the 20 the last fade in left plus 7.
   CHECK(field.transition().fadeLevel() == doctest::Approx(darkness(27)));
   CHECK_FALSE(field.transition().mapNameShown().has_value());
@@ -139,12 +149,7 @@ TEST_CASE("a map change's fade protects the game from the warp until the fade in
   Field field{world, originalRules()};
   field.enterMapAt(town, at(0.0F, -600.0F, Pi));
   CHECK_FALSE(field.transition().fadeProtected());
-  field.actors().host().setInput({.stick = {0.0F, 1.0F}});
-  for (int i = 0; i < 120 && !field.transition().mapChangePending(); ++i) {
-    CHECK_FALSE(field.transition().fadeProtected());
-    field.tick(Tick);
-  }
-  REQUIRE(field.transition().mapChangePending());
+  walkOntoWarp(field, [&field] { CHECK_FALSE(field.transition().fadeProtected()); });
   CHECK(field.transition().fadeProtected());
   std::optional<MapChange> change;
   for (int ticks = 0; ticks < 60 && !change; ++ticks) {
@@ -182,13 +187,13 @@ TEST_CASE("a step cell is the one the original reads, the neighbour away from 0 
   Field field{world, originalRules()};
   REQUIRE(field.enterMap(rink, 1).has_value());
   field.transition().startPlay();
-  field.tick(Tick);
-  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) !=
-        field.triggers().events().cellSections().end());
+  const auto tickAsks = [&field] {
+    field.tick(Tick);
+    return std::ranges::contains(field.triggers().events().cellSections(), 51);
+  };
+  CHECK(tickAsks());
   // Standing on it, the cell asks again every frame (tamer.c: checkMapInteraction).
-  field.tick(Tick);
-  CHECK(std::ranges::find(field.triggers().events().cellSections(), 51) !=
-        field.triggers().events().cellSections().end());
+  CHECK(tickAsks());
 }
 
 TEST_CASE("play starts with a long fade in that holds no one, and a map change then stays dark") {

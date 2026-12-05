@@ -9,7 +9,7 @@ namespace dwe::app {
 
 // The recruit bars (an engine improvement, one option, on unless turned off): while a job or a
 // match decides whether someone joins the city, a bar shows how close the player is (the canyon
-// shop's job: shop_job_bar.hpp; the stones game: curling_recruit_bar.hpp). They change no rule.
+// shop's job: ShopJobBar.hpp; the stones game: curling_recruit_bar.hpp). They change no rule.
 // The option keeps the key it was added with.
 inline constexpr std::string_view RecruitBarSetting = "shop_job_bar";
 

@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "common.hpp"
 #include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::app {

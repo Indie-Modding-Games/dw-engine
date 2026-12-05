@@ -9,7 +9,9 @@
 #include <CoreError.hpp>
 #include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <PlayerRetreat.hpp>
@@ -36,8 +38,6 @@
 
 #include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 // The player's throw in battle and the item on its way to the partner (main.c: startThrowingItem,
 // addThrownItem, tickThrownItem, renderThrownItem).

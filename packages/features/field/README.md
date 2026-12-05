@@ -2,7 +2,7 @@
 
 The field as the other features see it: the map shown and how it was entered (`FieldQueries`), the story's hold on
 the player's and the partner's clips (`FieldActorsPort`) and the warps to another map (`FieldWarpsPort`), with the
-field's clock. The scene behind the ports lives in `apps/game/src/field` (`FieldFeature`); other features test against
+field's clock. The scene behind the ports lives in `packages/field_scene` (`FieldFeature`); other features test against
 `src/testing/FakeFieldQueries.hpp`.
 
 ## Public files

@@ -40,10 +40,8 @@ public:
 
   // The species FigureAsset names.
   static core::Result<std::string> species(const assets::VirtualFileSystem& files);
-  [[nodiscard]] bool loaded() const { return figure_->model().has_value(); }
-  [[nodiscard]] render::TextureId texture() const { return figure_->texture(); }
-  // Its models, for the graphics options (graphics_options.hpp: applyTextureFilter).
-  [[nodiscard]] render::ModelRenderer& models() { return figure_->models(); }
+  // Its texture and models (the graphics options' texture filter: applyTextureFilter).
+  [[nodiscard]] auto& figure(this auto& self) { return *self.figure_; }
   // Moves the run on and gives the frame's scene; only while the indicator is shown.
   render::TextureScene scene(double seconds);
 

@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <FieldItemsAdapter.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <PartnerEvents.hpp>
@@ -11,7 +12,7 @@
 #include <string_view>
 
 #include "feed_item.hpp"
-#include "field/scene/FieldParts.hpp"
+#include "partner_walk_up.hpp"
 
 namespace dwe::app {
 
@@ -135,9 +136,7 @@ void FeedScene::showItem() {
 // partner ate it or turned it down (partner.c, states 6 and 8).
 void FeedScene::finish() {
   deps_.scene->parts().overlays.itemSprites.setHeldItem(std::nullopt);
-  deps_.scene->parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
-  deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
-  deps_.scene->field().stage().holds().holdForCare(false);
+  releaseCareHold(*deps_.scene);
   meal_.step = Step::None;
   meal_.item.reset();
   meal_.relieves = false;

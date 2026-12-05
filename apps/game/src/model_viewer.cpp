@@ -1,5 +1,6 @@
 #include "model_viewer.hpp"
 
+#include <ChibiStyle.hpp>
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
 #include <FileSystem.hpp>
@@ -15,8 +16,6 @@
 #include <numbers>
 #include <tuple>
 #include <utility>
-
-#include "chibi_style.hpp"
 
 namespace dwe::app {
 

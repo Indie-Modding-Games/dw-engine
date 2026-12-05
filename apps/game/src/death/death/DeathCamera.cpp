@@ -2,6 +2,9 @@
 
 #include <CoreMath.hpp>
 #include <CoreOriginalMath.hpp>
+#include <EvolutionEffects.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 #include <RenderCamera.hpp>
 
@@ -9,9 +12,6 @@
 #include <numbers>
 
 #include "death/death/DeathStage.hpp"
-#include "evolution/scene/EvolutionEffects.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

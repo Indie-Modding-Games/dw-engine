@@ -4,6 +4,7 @@
 
 #include <CoreLog.hpp>
 #include <EventBus.hpp>
+#include <FieldParts.hpp>
 #include <InputState.hpp>
 
 #include <algorithm>
@@ -19,7 +20,6 @@
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/battles/CoopBattleEvents.hpp"
 #include "coop/world/CoopWorld.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

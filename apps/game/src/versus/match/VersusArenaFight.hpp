@@ -3,6 +3,7 @@
 #include <Battle.hpp>
 #include <BattleEffects.hpp>
 #include <BattleFlights.hpp>
+#include <FighterFigure.hpp>
 #include <RulesetRandom.hpp>
 #include <TournamentMatchShow.hpp>
 
@@ -13,7 +14,6 @@
 #include <vector>
 
 #include "battle_effect_bodies.hpp"
-#include "fighter_figure.hpp"
 
 namespace dwe::app {
 

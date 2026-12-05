@@ -1,6 +1,7 @@
 #include "death/death/RebirthEgg.hpp"
 
 #include <CoreMath.hpp>
+#include <EvolutionPrims.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -8,7 +9,6 @@
 #include <span>
 
 #include "death/death/DeathGeometry.hpp"
-#include "evolution/scene/EvolutionPrims.hpp"
 
 namespace dwe::app {
 namespace {

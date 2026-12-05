@@ -4,6 +4,7 @@
 #include <GameSession.hpp>
 #include <GameSystems.hpp>
 #include <OptionId.hpp>
+#include <ShopJobRulesPanel.hpp>
 
 #include <doctest/doctest.h>
 
@@ -53,7 +54,6 @@
 #include "shop/shops/MeritShopScreen.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop/shops/ShopScreen.hpp"
-#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 #include "tournament/medals/AwardScreen.hpp"

@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldParts.hpp>
 #include <LocalizationCatalog.hpp>
 #include <NameKeys.hpp>
 
@@ -9,7 +10,6 @@
 #include <string>
 
 #include "core/ui/Messages.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

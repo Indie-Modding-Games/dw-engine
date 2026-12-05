@@ -1,14 +1,13 @@
 #pragma once
 
 #include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
 #include <GameSession.hpp>
 #include <PartnerEvents.hpp>
 
 #include <span>
 #include <string>
 #include <string_view>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

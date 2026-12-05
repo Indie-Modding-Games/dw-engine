@@ -50,6 +50,13 @@ core::Result<void> FigureTexture::add(const assets::ModelData& data) {
   return {};
 }
 
+void FigureTexture::removeModel() {
+  if (model_) {
+    models_->remove(*model_);
+    model_.reset();
+  }
+}
+
 render::TextureScene FigureTexture::scene() const {
   return {.target = texture_, .drawers = drawers_, .keep = false};
 }

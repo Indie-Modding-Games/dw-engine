@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 
 #include <cstddef>
@@ -7,7 +8,6 @@
 #include "arena_letters.hpp"
 #include "arena_view.hpp"
 #include "battle/screen/BattleScreen.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_match_screen.hpp"

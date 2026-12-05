@@ -1,12 +1,12 @@
 #pragma once
 
+#include <GraphicsOptions.hpp>
 #include <Platform.hpp>
 
 #include <memory>
 #include <string>
 #include <string_view>
 
-#include "core/display/GraphicsOptions.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "flow/PlayFlow.hpp"
 #include "flow/title/TitleScreen.hpp"

@@ -1,10 +1,10 @@
 #include "tournament/arena/ArenaFighters.hpp"
 
+#include <BattleClips.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <iterator>
-
-#include "battle_motion.hpp"
 
 namespace dwe::app {
 namespace {
@@ -48,8 +48,7 @@ std::int32_t letterCount(std::string_view text) {
 game::tournament::IntroFighter introFighterOf(const game::battle::Combatant& fighter,
                                               std::string_view name,
                                               game::tournament::ArenaPoint start, std::int32_t yaw,
-                                              std::int32_t walkIn,
-                                              const assets::ModelData* model) {
+                                              std::int32_t walkIn, const assets::ModelData* model) {
   game::tournament::IntroFighter out{.start = start,
                                      .yaw = yaw,
                                      .walkIn = walkIn,

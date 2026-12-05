@@ -28,6 +28,17 @@ ScriptWarpSetup exploring(TestStory& story, std::vector<ScriptWarp> warps) {
           .explore = true};
 }
 
+// Walks south onto the map's door, which must ask where to go instead of warping, and gives the
+// question.
+DestinationChoice askedWalkingSouth(Field& field, const MapDocument& map) {
+  CHECK_FALSE(walkSouth(field, map).has_value());
+  const auto& found = field.triggers().exploration().choice();
+  if (!found) {
+    FAIL("no destination choice");
+  }
+  return found.value();
+}
+
 } // namespace
 
 TEST_CASE("free exploration opens a cell the story keeps closed, and logs it") {
@@ -71,15 +82,10 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
   Field field{world,
               originalRules(),
               {.warps = {houseDoor()}, .facts = triggersSet({203}), .explore = true}};
-  CHECK_FALSE(walkSouth(field, snowfield).has_value());
-  const auto& found = field.triggers().exploration().choice();
-  if (!found) {
-    FAIL("no destination choice");
-    return;
-  }
-  REQUIRE(found->places.size() == 1);
-  CHECK(found->places.front().map == "town");
-  CHECK_FALSE(found->vanilla.has_value());
+  const DestinationChoice found = askedWalkingSouth(field, snowfield);
+  REQUIRE(found.places.size() == 1);
+  CHECK(found.places.front().map == "town");
+  CHECK_FALSE(found.vanilla.has_value());
 
   // Staying: the walk goes on south past the band, with no warp and no second question.
   field.triggers().exploration().choose(std::nullopt);
@@ -123,13 +129,7 @@ TEST_CASE(
   TestStory story;
   scene::World world;
   Field field{world, originalRules(), exploring(story, {castleDoor(), houseDoor()})};
-  CHECK_FALSE(walkSouth(field, house).has_value());
-  const auto& found = field.triggers().exploration().choice();
-  if (!found) {
-    FAIL("no destination choice");
-    return;
-  }
-  const auto& choice = *found;
+  const DestinationChoice choice = askedWalkingSouth(field, house);
   CHECK(choice.map == "house");
   CHECK(choice.cell == 51);
   REQUIRE(choice.places.size() == 2);
@@ -189,14 +189,9 @@ TEST_CASE("free exploration takes the story's place by the original's warp, with
   TestStory story;
   scene::World world;
   Field field{world, originalRules(), exploring(story, {castleDoor(), blocked, original})};
-  CHECK_FALSE(walkSouth(field, house).has_value());
-  const auto& found = field.triggers().exploration().choice();
-  if (!found) {
-    FAIL("no destination choice");
-    return;
-  }
-  REQUIRE(found->places.size() == 2);
-  CHECK(found->vanilla == std::optional<std::size_t>{1});
+  const DestinationChoice found = askedWalkingSouth(field, house);
+  REQUIRE(found.places.size() == 2);
+  CHECK(found.vanilla == std::optional<std::size_t>{1});
   field.triggers().exploration().choose(1);
   const auto change = tickToChange(field);
   if (!change) {

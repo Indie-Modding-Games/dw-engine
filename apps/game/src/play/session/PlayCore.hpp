@@ -1,8 +1,9 @@
 #pragma once
 
+#include <FieldFeature.hpp>
+
 #include <memory>
 
-#include "field/FieldFeature.hpp"
 #include "mode_options.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayContext.hpp"
@@ -10,12 +11,22 @@
 
 namespace dwe::app {
 
-// What the rest of the game is built on: the app's context, the game's session and systems, the
-// field and the ruleset's species and mode options.
+// What the rest of the game is built on: the app services it was given, the game's session and
+// systems, the field and the ruleset's species and mode options. The app's PlayContext only hands
+// them over: no part looks a service up in it.
 struct PlayCore {
-  PlayCore(const PlayContext& playContext, GameStart started, std::unique_ptr<FieldFeature> field);
+  PlayCore(const PlayContext& services, GameStart started, std::unique_ptr<FieldFeature> field);
 
-  PlayContext context;
+  const Options& options;
+  const assets::VirtualFileSystem& files;
+  rhi::Device& device;
+  ui::Ui& ui;
+  audio::Audio* sound;
+  debug::DebugUi& debugUi;
+  UserSettings& userSettings;
+  std::optional<std::filesystem::path> settingsFile;
+  const game::modes::ModeCatalog* modes;
+  bool returnsToLauncher;
   GameStart game;
   std::unique_ptr<FieldFeature> scene;
   RulesetSpecies species;

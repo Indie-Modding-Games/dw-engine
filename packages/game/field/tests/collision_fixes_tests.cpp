@@ -46,6 +46,12 @@ dwe::assets::SpawnPoint spawnAt(float x, float z) {
   return {.position = {x, 0.0F, z}, .yaw = 0.0F};
 }
 
+// Enters a room with the room's fixes on, the player at world (-1000, -1000).
+void enterWithFixes(Field& field, const dwe::assets::MapDocument& room) {
+  field.terrain().setCollisionFixes(roomFixes());
+  field.enterMapAt(room, spawnAt(-1000.0F, -1000.0F));
+}
+
 } // namespace
 
 TEST_CASE("collision fixes parse and refuse a cell outside the grid") {
@@ -108,8 +114,7 @@ TEST_CASE("a collision put in place again gets the fixes") {
   const dwe::assets::MapDocument room = roomMap("room");
   dwe::scene::World world;
   Field field{world, originalRules()};
-  field.terrain().setCollisionFixes(roomFixes());
-  field.enterMapAt(room, spawnAt(-1000.0F, -1000.0F));
+  enterWithFixes(field, room);
   field.terrain().setCollision(room.collision);
   CHECK(field.terrain().collision().value(Pocket) == 128);
 }
@@ -119,8 +124,7 @@ TEST_CASE("cells a script blocked open again to the values the map entered with"
   fill(room, Edge, Edge, MapCollision::BlockedBit);
   dwe::scene::World world;
   Field field{world, originalRules()};
-  field.terrain().setCollisionFixes(roomFixes());
-  field.enterMapAt(room, spawnAt(-1000.0F, -1000.0F));
+  enterWithFixes(field, room);
   field.terrain().blockCells({.column = 44, .row = 50}, 3, 1);
   CHECK(field.terrain().collision().value(Edge) == MapCollision::BlockedBit);
   CHECK(field.terrain().collision().value(Taken) == MapCollision::BlockedBit);

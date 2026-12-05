@@ -1,13 +1,13 @@
 #include <AssetId.hpp>
+#include <BattleClips.hpp>
 #include <BattleCombatant.hpp>
 #include <BattleTextKeys.hpp>
+#include <FieldParts.hpp>
 #include <LocalizationCatalog.hpp>
 
 #include <algorithm>
 
 #include "arena_view.hpp"
-#include "battle_motion.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "versus/match/VersusArenaState.hpp"
 

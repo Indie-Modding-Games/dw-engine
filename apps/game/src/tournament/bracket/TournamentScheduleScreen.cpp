@@ -1,14 +1,13 @@
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <GameSession.hpp>
 #include <InputState.hpp>
 #include <StoryPorts.hpp>
 #include <StoryScenes.hpp>
 #include <TournamentAdapter.hpp>
 #include <Ui.hpp>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -35,7 +34,8 @@ bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
     }
   }
   session::TournamentAdapter* tournament = desc_.tournament;
-  if (tournament == nullptr || desc_.session == nullptr || tournament->tables().scheduleRules() == nullptr) {
+  if (tournament == nullptr || desc_.session == nullptr ||
+      tournament->tables().scheduleRules() == nullptr) {
     core::logWarning("[port:tournament] initTournamentSchedule (dget.c:664): no registration "
                      "rules; the routine ends at once");
     return true;
@@ -154,7 +154,8 @@ void TournamentScheduleScreen::pick() {
 // States 5 and 6: entered, or not.
 void TournamentScheduleScreen::answer(std::size_t option) {
   if (option != DontEnter) {
-    if (auto entered = desc_.tournament->registration().enter(*desc_.session, state_.column); !entered) {
+    if (auto entered = desc_.tournament->registration().enter(*desc_.session, state_.column);
+        !entered) {
       core::logWarning("[port:tournament] initTournamentSchedule (dget.c:722): {}",
                        entered.error().message);
     }

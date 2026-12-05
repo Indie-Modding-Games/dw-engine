@@ -90,8 +90,7 @@ core::Result<void> GuestPlayers::addNearHost(PlayerId id) {
   if (!spot) {
     return core::fail("no free spot near the host for a field player");
   }
-  const glm::vec2 towardHost =
-      ground(bodies_->world->registry().get<Transform>(bodies_->player).position) - ground(*spot);
+  const glm::vec2 towardHost = ground(bodies_->playerPosition()) - ground(*spot);
   return add(
       id, {.position = *spot, .yaw = assets::yawOfDirection({towardHost.x, 0.0F, towardHost.y})});
 }

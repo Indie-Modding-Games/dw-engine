@@ -2,6 +2,7 @@
 
 #include <CareRules.hpp>
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <FieldRules.hpp>
 #include <GameSession.hpp>
 #include <ScreenSettings.hpp>
@@ -17,7 +18,6 @@
 
 #include "common.hpp"
 #include "core/ui/Messages.hpp"
-#include "field/FieldFeature.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
 

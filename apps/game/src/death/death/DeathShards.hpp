@@ -1,6 +1,8 @@
 #pragma once
 
+#include <EvolutionEffects.hpp>
 #include <RulesetRandom.hpp>
+#include <ScenePrims.hpp>
 
 #include <glm/glm.hpp>
 
@@ -8,9 +10,6 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
-
-#include "evolution/scene/EvolutionEffects.hpp"
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 

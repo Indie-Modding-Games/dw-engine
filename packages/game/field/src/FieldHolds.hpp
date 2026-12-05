@@ -49,6 +49,7 @@ public:
   bool tick(float seconds, bool wasFollowing);
 
 private:
+  void standPlayer();
   void tickScripted(float seconds);
   void tickCare(float seconds);
   void tickItemHold(float seconds, bool wasFollowing);

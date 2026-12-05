@@ -1,7 +1,9 @@
 #include "partner_walk_up.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
+#include <optional>
 #include <utility>
 
 namespace dwe::app {
@@ -11,6 +13,12 @@ void sendPartnerToPlayer(game::field::Field& field) {
     const game::field::PartnerRules& rules = field.rules().partner;
     field.actors().care().walkToRange(rules.walkDistance * rules.mover.radius);
   }
+}
+
+void releaseCareHold(FieldFeature& scene) {
+  scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
+  scene.field().stage().holds().holdForCare(false);
 }
 
 bool PartnerWalkUp::tick(FieldFeature& scene, float seconds, session::GameSession* clock) {

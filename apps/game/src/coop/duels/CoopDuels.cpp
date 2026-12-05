@@ -3,6 +3,7 @@
 #include "coop/duels/CoopDuels.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 #include <ScreenSettings.hpp>
 
 #include <algorithm>
@@ -12,7 +13,6 @@
 #include "coop/battles/HostBattles.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
 #include "coop/duels/CoopDuelView.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {

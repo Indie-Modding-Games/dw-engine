@@ -1,10 +1,10 @@
 #pragma once
 
 #include <FeatureLifecycle.hpp>
+#include <MouseSteering.hpp>
 #include <Renderer.hpp>
 
 #include "core/settings/SettingsApply.hpp"
-#include "field/input/MouseSteering.hpp"
 #include "loop/FrameState.hpp"
 #include "platform/TouchControls.hpp"
 #include "player_registry.hpp"

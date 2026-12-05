@@ -70,9 +70,9 @@ void HostPlayer::move(std::int32_t frames) {
     auto& transform = registry.get<Transform>(bodies_->player);
     // map.c: entityCheckCollision as collisionGrace calls it: the grace counts the partner among
     // what blocks a side.
-    const WalkTouch partner = [this, &registry](glm::vec3 from, glm::vec2 step) {
+    const WalkTouch partner = [this](glm::vec3 from, glm::vec2 step) {
       const GroundSquare self{.centre = ground(from) + step, .half = bodies_->rules.player.radius};
-      const GroundSquare there{.centre = ground(registry.get<Transform>(bodies_->partner).position),
+      const GroundSquare there{.centre = ground(bodies_->partnerPosition()),
                                .half = bodies_->rules.partner.mover.radius};
       return squaresOverlap(self, there);
     };

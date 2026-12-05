@@ -3,6 +3,7 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <FieldFeature.hpp>
 #include <GameSession.hpp>
 #include <ScreenSettings.hpp>
 #include <SessionFieldFacts.hpp>
@@ -21,7 +22,6 @@
 #include "chart_requirements.hpp"
 #include "common.hpp"
 #include "coop/trades/BulkTrades.hpp"
-#include "field/FieldFeature.hpp"
 #include "flow/options/NamingBox.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "partner/PartnerMenuController.hpp"
@@ -29,7 +29,6 @@
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
@@ -61,7 +60,7 @@ void PlayController::quickSaveFromMenu() {
   // The pause menu's save entry: writes the game at once, in any safe moment (the menu itself only
   // opens there, but the guard keeps scripts and routes honest, as to_title's does).
   if (playing::safeForMenuEntry(parts_)) {
-    parts_.core.context.ui->hide(MenuDocument);
+    parts_.core.ui.hide(MenuDocument);
     quickSave();
   }
 }
@@ -70,16 +69,16 @@ void PlayController::askToTitle() {
   if (!playing::safeForMenuEntry(parts_)) {
     return;
   }
-  parts_.core.context.ui->hide(MenuDocument);
+  parts_.core.ui.hide(MenuDocument);
   screens::publish(
-      *parts_.core.context.ui,
+      parts_.core.ui,
       dialogSettings({.text = parts_.coop.coopGuest ? "save.coop_guest_to_title_confirm"
                                                     : "save.to_title_confirm",
                       .file = {},
                       .question = true,
                       .startOnYes = false}),
       "dialog.revision");
-  parts_.core.context.ui->show(DialogDocument, true);
+  parts_.core.ui.show(DialogDocument, true);
   parts_.flags.toTitleAsked = true;
   parts_.flags.lockNoticeShown = false;
 }
@@ -141,16 +140,15 @@ bool PlayController::quit() {
   // asked to save first; yes writes the quick save and closes the game, no stays in it (the
   // dialog's cancel also answers no, so it can never quit by accident).
   if (playing::safeForMenuEntry(parts_)) {
-    parts_.core.context.ui->hide(MenuDocument);
-    screens::publish(
-        *parts_.core.context.ui,
-        dialogSettings({.text = std::string{quitQuestion(parts_.coop.coopGuest,
-                                                         parts_.core.context.returnsToLauncher)},
-                        .file = {},
-                        .question = true,
-                        .startOnYes = true}),
-        "dialog.revision");
-    parts_.core.context.ui->show(DialogDocument, true);
+    parts_.core.ui.hide(MenuDocument);
+    screens::publish(parts_.core.ui,
+                     dialogSettings({.text = std::string{quitQuestion(
+                                         parts_.coop.coopGuest, parts_.core.returnsToLauncher)},
+                                     .file = {},
+                                     .question = true,
+                                     .startOnYes = true}),
+                     "dialog.revision");
+    parts_.core.ui.show(DialogDocument, true);
     parts_.flags.quitAsked = true;
     parts_.flags.lockNoticeShown = false;
   }
@@ -159,13 +157,13 @@ bool PlayController::quit() {
 
 bool PlayController::answerDialog(const ui::UiValue& answer) {
   if (parts_.flags.lockNoticeShown) {
-    parts_.core.context.ui->hide(DialogDocument);
+    parts_.core.ui.hide(DialogDocument);
     parts_.flags.lockNoticeShown = false;
     return true;
   }
   if (parts_.flags.toTitleAsked) {
     const bool* yes = std::get_if<bool>(&answer);
-    parts_.core.context.ui->hide(DialogDocument);
+    parts_.core.ui.hide(DialogDocument);
     parts_.flags.toTitleAsked = false;
     if (yes != nullptr && *yes) {
       parts_.core.composition.modules().events.publish(GameExitChosen{.exit = GameExit::ToTitle});
@@ -174,7 +172,7 @@ bool PlayController::answerDialog(const ui::UiValue& answer) {
   }
   if (parts_.flags.quitAsked) {
     const bool* yes = std::get_if<bool>(&answer);
-    parts_.core.context.ui->hide(DialogDocument);
+    parts_.core.ui.hide(DialogDocument);
     parts_.flags.quitAsked = false;
     // Yes: the game writes its save once, and only then the app closes; a failed write shows its
     // notice and the game goes on, so no progress is lost quietly. A co-op guest's game has nothing
@@ -188,14 +186,14 @@ bool PlayController::answerDialog(const ui::UiValue& answer) {
 }
 
 void PlayController::showLockNotice(const std::string& textKey) {
-  if (parts_.core.context.ui->isVisible(DialogDocument)) {
+  if (parts_.core.ui.isVisible(DialogDocument)) {
     return;
   }
   screens::publish(
-      *parts_.core.context.ui,
+      parts_.core.ui,
       dialogSettings({.text = textKey, .file = {}, .question = false, .startOnYes = false}),
       "dialog.revision");
-  parts_.core.context.ui->show(DialogDocument, true);
+  parts_.core.ui.show(DialogDocument, true);
   parts_.flags.lockNoticeShown = true;
 }
 

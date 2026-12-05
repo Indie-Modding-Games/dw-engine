@@ -2,6 +2,7 @@
 
 #include <CardsAdapter.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
 #include <StoryAdapter.hpp>
@@ -30,7 +31,6 @@
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
-#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -47,7 +47,6 @@
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
 #include "player_menu_gate.hpp"
@@ -87,7 +86,7 @@ bool storyBusy(const PlayParts& parts) {
 }
 
 LocalScreens localScreens(const PlayParts& parts) {
-  const ui::Ui& ui = *parts.core.context.ui;
+  const ui::Ui& ui = parts.core.ui;
   // The DS format's panel holds the game's menus beside a field that runs on, the stick walking:
   // they do not stop it.
   return {.gameMenu = ui.isVisible(MenuDocument) && !parts.flags.panelPlay,
@@ -108,10 +107,10 @@ bool localMenusOpen(const PlayParts& parts) {
 // A battle in a shared world takes the player's screen: the game menu and the field's partner
 // pages close, and do not come back after it.
 void putAwayFieldMenus(PlayParts& parts) {
-  if (parts.core.context.ui->isVisible(MenuDocument)) {
-    parts.core.context.ui->hide(MenuDocument);
+  if (parts.core.ui.isVisible(MenuDocument)) {
+    parts.core.ui.hide(MenuDocument);
   }
-  closeFieldBag(*parts.core.context.ui);
+  closeFieldBag(parts.core.ui);
 }
 
 bool paused(const PlayParts& parts) {

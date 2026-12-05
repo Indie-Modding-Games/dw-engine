@@ -1,11 +1,11 @@
 #pragma once
 
+#include <ScenePrims.hpp>
+
 #include <glm/glm.hpp>
 
 #include <cstdint>
 #include <vector>
-
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 

@@ -12,6 +12,12 @@ namespace dwe::game::field::testing {
 
 namespace {
 
+// Clicks a ground point and tells whether the player took it as a walk order.
+bool click(Field& field, glm::vec3 target) {
+  field.actors().host().setInput({.moveTarget = target});
+  return field.actors().host().hasMoveTarget();
+}
+
 // Lets go of the stick and walks to the clicked target, with no map change on the way.
 void walkToTarget(Field& field, glm::vec3 target, int frames) {
   field.actors().host().setInput({});
@@ -37,24 +43,21 @@ TEST_CASE("click-to-move walks around walls to the target") {
   field.enterMapAt(map, at(-1000.0F, 0.0F));
 
   const glm::vec3 target{1000.0F, 0.0F, 0.0F};
-  field.actors().host().setInput({.moveTarget = target});
-  CHECK(field.actors().host().hasMoveTarget());
+  CHECK(click(field, target));
   CHECK_FALSE(field.actors().host().path().empty());
   walkToTarget(field, target, 60 * 20);
   run(field, 0.2F);
   CHECK(field.actors().host().state().motion == Motion::Idle);
 
   // A click on a wall goes to the nearest free cell; the stick cancels a target.
-  field.actors().host().setInput({.moveTarget = glm::vec3{50.0F, 0.0F, 0.0F}});
-  CHECK(field.actors().host().hasMoveTarget());
+  CHECK(click(field, glm::vec3{50.0F, 0.0F, 0.0F}));
   field.actors().host().setInput({.stick = {0.0F, 1.0F}});
   field.tick(Tick);
   CHECK_FALSE(field.actors().host().hasMoveTarget());
   // A click that cannot be reached does nothing.
   fill(map, {.column = 50, .row = 66}, {.column = 50, .row = 69}, Blocked);
   field.enterMapAt(map, at(-1000.0F, 0.0F));
-  field.actors().host().setInput({.moveTarget = target});
-  CHECK_FALSE(field.actors().host().hasMoveTarget());
+  CHECK_FALSE(click(field, target));
 }
 
 TEST_CASE("a click-to-move target never outlives a hold of the player") {
@@ -67,8 +70,7 @@ TEST_CASE("a click-to-move target never outlives a hold of the player") {
 
   // A script (a talk) takes the player while he walks to a click: the target goes, and the player
   // stands still once the script lets go.
-  field.actors().host().setInput({.moveTarget = target});
-  REQUIRE(field.actors().host().hasMoveTarget());
+  REQUIRE(click(field, target));
   field.actors().host().setInput({});
   field.tick(Tick);
   CHECK(field.actors().timing().playerFree());
@@ -77,8 +79,7 @@ TEST_CASE("a click-to-move target never outlives a hold of the player") {
   CHECK_FALSE(field.actors().host().hasMoveTarget());
   CHECK_FALSE(field.actors().timing().playerFree());
   // A click while held (the one that closes a textbox) is no walk order either.
-  field.actors().host().setInput({.moveTarget = target});
-  CHECK_FALSE(field.actors().host().hasMoveTarget());
+  CHECK_FALSE(click(field, target));
   field.stage().holds().holdForScript(false);
   field.actors().host().setInput({});
   const glm::vec3 released = field.actors().host().state().position;
@@ -86,18 +87,15 @@ TEST_CASE("a click-to-move target never outlives a hold of the player") {
   CHECK(glm::distance(field.actors().host().state().position, released) < 1.0F);
 
   // The same for a care scene (praise, feeding, the toilet) ...
-  field.actors().host().setInput({.moveTarget = target});
-  REQUIRE(field.actors().host().hasMoveTarget());
+  REQUIRE(click(field, target));
   field.stage().holds().holdForCare(true);
   CHECK_FALSE(field.actors().host().hasMoveTarget());
-  field.actors().host().setInput({.moveTarget = target});
-  CHECK_FALSE(field.actors().host().hasMoveTarget());
+  CHECK_FALSE(click(field, target));
   field.stage().holds().holdForCare(false);
 
   // ... and for whatever runs instead of the field (a menu, a gym course, a battle), which drops
   // it.
-  field.actors().host().setInput({.moveTarget = target});
-  REQUIRE(field.actors().host().hasMoveTarget());
+  REQUIRE(click(field, target));
   field.actors().host().dropMoveTarget();
   CHECK_FALSE(field.actors().host().hasMoveTarget());
   CHECK(field.actors().host().path().empty());
@@ -131,8 +129,7 @@ TEST_CASE(
   field.enterMapAt(
       house, {.position = assets::collisionCellCenter({.column = 50, .row = 50}), .yaw = 0.0F});
   const glm::vec3 target = assets::collisionCellCenter({.column = 50, .row = 40});
-  field.actors().host().setInput({.moveTarget = target});
-  REQUIRE(field.actors().host().hasMoveTarget());
+  REQUIRE(click(field, target));
   walkToTarget(field, target, 60 * 10);
 }
 

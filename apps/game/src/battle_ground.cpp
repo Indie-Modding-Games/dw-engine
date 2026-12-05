@@ -1,12 +1,11 @@
 #include "battle_ground.hpp"
 
+#include <FieldFeature.hpp>
 #include <FieldGrid.hpp>
+#include <FieldParts.hpp>
 #include <MapCamera.hpp>
 
 #include <cmath>
-
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 

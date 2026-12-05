@@ -2,6 +2,7 @@
 
 #include <CommandId.hpp>
 #include <Field.hpp>
+#include <FieldFeature.hpp>
 #include <FieldItemsAdapter.hpp>
 #include <GameSession.hpp>
 #include <MapTable.hpp>
@@ -12,8 +13,6 @@
 
 #include <cstdint>
 #include <optional>
-
-#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 

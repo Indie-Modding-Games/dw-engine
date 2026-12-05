@@ -25,17 +25,43 @@ struct HostAndGuest {
   CharacterState guest;
 };
 
-// Runs the host and the guest on their own sticks for a second and gives where they end.
-HostAndGuest runBoth(Field& field, glm::vec2 hostStick, glm::vec2 guestStick) {
-  CHECK(field.actors().guests().setInput(HostPlayerId, {.stick = hostStick, .run = true}));
-  CHECK(field.actors().guests().setInput(GuestPlayerId, {.stick = guestStick, .run = true}));
-  run(field, 1.0F);
+HostAndGuest bothPlayers(const Field& field) {
   const auto host = field.actors().guests().player(HostPlayerId);
   const auto guest = field.actors().guests().player(GuestPlayerId);
   REQUIRE(host.has_value());
   REQUIRE(guest.has_value());
   return {.host = *host, .guest = *guest};
 }
+
+// Runs the host and the guest on their own sticks for a second and gives where they end.
+HostAndGuest runBoth(Field& field, glm::vec2 hostStick, glm::vec2 guestStick) {
+  CHECK(field.actors().guests().setInput(HostPlayerId, {.stick = hostStick, .run = true}));
+  CHECK(field.actors().guests().setInput(GuestPlayerId, {.stick = guestStick, .run = true}));
+  run(field, 1.0F);
+  return bothPlayers(field);
+}
+
+// Runs the guest on a stick for a time and gives where it ends.
+glm::vec3 runGuest(Field& field, glm::vec2 stick, float seconds) {
+  CHECK(field.actors().guests().setInput(GuestPlayerId, {.stick = stick, .run = true}));
+  run(field, seconds);
+  return field.actors().guests().player(GuestPlayerId)->position;
+}
+
+// The room with the host at world (-1500, 0).
+struct FarHostField {
+  FarHostField() { field.enterMapAt(map, at(-1500.0F, 0.0F)); }
+
+  // Adds the guest at the origin, with a partner of its own.
+  void addGuestWithPartner() {
+    REQUIRE(field.actors().guests().add(GuestPlayerId, at(0.0F, 0.0F)));
+    REQUIRE(field.actors().guests().addPartner(GuestPlayerId, "models/guest_partner", 120.0F));
+  }
+
+  scene::World world;
+  Field field{world, originalRules()};
+  const MapDocument map = roomMap("room");
+};
 
 } // namespace
 
@@ -149,9 +175,7 @@ TEST_CASE_FIXTURE(GuestField,
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
   const glm::vec3 placed = field.actors().guests().player(GuestPlayerId)->position;
   CHECK(placed != glm::vec3{700.0F, 0.0F, -300.0F});
-  CHECK(field.actors().guests().setInput(GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true}));
-  run(field, 1.0F);
-  CHECK(field.actors().guests().player(GuestPlayerId)->position.x > placed.x);
+  CHECK(runGuest(field, {1.0F, 0.0F}, 1.0F).x > placed.x);
 }
 
 TEST_CASE("held exits keep every map change closed, without the filter's notice") {
@@ -204,9 +228,7 @@ TEST_CASE("the guest waits on its warp until the host enters the next map") {
   CHECK(field.triggers().warpsOn(
       field.terrain().collision().trigger(assets::originalCellAt(guest->position)).value_or(0)));
   const glm::vec3 waitingPosition = guest->position;
-  CHECK(field.actors().guests().setInput(GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true}));
-  run(field, 1.0F);
-  CHECK(field.actors().guests().player(GuestPlayerId)->position == waitingPosition);
+  CHECK(runGuest(field, {1.0F, 0.0F}, 1.0F) == waitingPosition);
 
   const MapDocument house = roomMap("house");
   field.enterMapAt(house, at(500.0F, 0.0F));
@@ -256,23 +278,15 @@ TEST_CASE("a partner left on another player's body walks off it to its own playe
 TEST_CASE_FIXTURE(GuestField, "map entry keeps the guest beside the host in the shared map") {
 
   field.enterMapAt(map, at(1000.0F, 0.0F));
-  const auto host = field.actors().guests().player(HostPlayerId);
-  const auto guest = field.actors().guests().player(GuestPlayerId);
-  REQUIRE(host.has_value());
-  REQUIRE(guest.has_value());
-  CHECK(glm::distance(host->position, guest->position) >= 200.0F);
-  CHECK(glm::distance(host->position, guest->position) < 500.0F);
-  CHECK(guest->position != glm::vec3{500.0F, 0.0F, 0.0F});
+  const auto [host, guest] = bothPlayers(field);
+  CHECK(glm::distance(host.position, guest.position) >= 200.0F);
+  CHECK(glm::distance(host.position, guest.position) < 500.0F);
+  CHECK(guest.position != glm::vec3{500.0F, 0.0F, 0.0F});
 }
 
-TEST_CASE("the guest's partner follows the guest, not the host") {
-  scene::World world;
-  Field field{world, originalRules()};
-  const MapDocument map = roomMap("room");
-  field.enterMapAt(map, at(-1500.0F, 0.0F));
+TEST_CASE_FIXTURE(FarHostField, "the guest's partner follows the guest, not the host") {
   CHECK_FALSE(field.actors().guests().addPartner(GuestPlayerId, "models/guest_partner", 120.0F));
-  REQUIRE(field.actors().guests().add(GuestPlayerId, at(0.0F, 0.0F)));
-  REQUIRE(field.actors().guests().addPartner(GuestPlayerId, "models/guest_partner", 120.0F));
+  addGuestWithPartner();
   const auto entity = field.actors().guests().partnerEntity(GuestPlayerId);
   REQUIRE(entity.has_value());
   CHECK(world.registry().get<scene::ModelRef>(*entity).asset == "models/guest_partner");
@@ -300,13 +314,10 @@ TEST_CASE("the guest's partner follows the guest, not the host") {
   CHECK(glm::distance(followed->position, moved->position) < 400.0F);
 }
 
-TEST_CASE("a guest's held partner stands where its owner says and plays its owner's clip") {
-  scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(-1500.0F, 0.0F));
+TEST_CASE_FIXTURE(FarHostField,
+                  "a guest's held partner stands where its owner says and plays its owner's clip") {
   CHECK_FALSE(field.actors().guests().drivePartner(GuestPlayerId, std::nullopt));
-  REQUIRE(field.actors().guests().add(GuestPlayerId, at(0.0F, 0.0F)));
-  REQUIRE(field.actors().guests().addPartner(GuestPlayerId, "models/guest_partner", 120.0F));
+  addGuestWithPartner();
   const auto entity = *field.actors().guests().partnerEntity(GuestPlayerId);
 
   const glm::vec3 equipment{700.0F, 0.0F, 600.0F};
@@ -334,8 +345,7 @@ TEST_CASE("a co-op placement on the same map brings the partner next to the play
   Field field{world, originalRules()};
   field.actors().partner().cues().setOffScreenTest([](glm::vec3) { return false; });
   field.enterMapAt(roomMap("room"), at(-1500.0F, 0.0F));
-  field.actors().host().setInput({.stick = {1.0F, 0.0F}, .run = true});
-  run(field, 1.0F);
+  runHost(field, {1.0F, 0.0F}, 1.0F);
   field.actors().host().setInput({});
   run(field, 2.0F);
   const glm::vec3 spot{1200.0F, 0.0F, 400.0F};

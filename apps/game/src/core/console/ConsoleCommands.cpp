@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "core/display/GraphicsOptions.hpp"
+#include "core/display/GraphicsChanger.hpp"
 #include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {

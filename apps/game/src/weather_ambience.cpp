@@ -3,12 +3,11 @@
 #include <AssetId.hpp>
 #include <AssetsSound.hpp>
 #include <CoreLog.hpp>
+#include <WeatherParticles.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <string_view>
-
-#include "field/weather/WeatherParticles.hpp"
 
 namespace dwe::app {
 

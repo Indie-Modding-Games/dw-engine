@@ -12,7 +12,6 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -22,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "FieldTestSupport.hpp"
 #include "content_fixture.hpp"
 
 // The vertical slice's route on the real extracted content: File City (twna01) to Jijimon's house
@@ -35,6 +35,7 @@ using dwe::game::field::Field;
 using dwe::game::field::FieldInput;
 using dwe::game::field::MapChange;
 using dwe::game::field::testing::mountContent;
+using dwe::game::field::testing::partnerDistance;
 
 namespace {
 
@@ -53,12 +54,6 @@ struct Content {
   dwe::assets::DiskFileSystem disk;
   std::optional<dwe::assets::VirtualFileSystem> vfs;
 };
-
-float partnerDistance(const Field& field) {
-  const glm::vec3 delta =
-      field.actors().partner().state().position - field.actors().host().state().position;
-  return std::hypot(delta.x, delta.z);
-}
 
 bool isWarpValue(std::int32_t value) {
   return value >= 110 && value < 120;

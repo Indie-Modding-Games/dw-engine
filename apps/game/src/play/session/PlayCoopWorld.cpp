@@ -4,7 +4,9 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <EvolutionAdapter.hpp>
+#include <FieldFeature.hpp>
 #include <FieldNpcSpawns.hpp>
+#include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <SessionFieldFacts.hpp>
@@ -37,8 +39,6 @@
 #include "coop/world/CoopContacts.hpp"
 #include "coop/world/CoopWorldState.hpp"
 #include "curling/match/CurlingScreen.hpp"
-#include "field/FieldFeature.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
@@ -49,7 +49,6 @@
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayChoices.hpp"
-#include "play/session/PlayContext.hpp"
 #include "play/session/PlayCoopApi.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayParts.hpp"
@@ -106,7 +105,7 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
     return;
   }
   if (!parts_.coop.npcSpawns) {
-    auto read = game::field::loadNpcSpawns(*parts_.core.context.files);
+    auto read = game::field::loadNpcSpawns(parts_.core.files);
     if (!read) {
       core::logWarning("coop: field/npc_spawns: {}", read.error().message);
     } else if (read->empty()) {
@@ -179,7 +178,7 @@ std::string PlayCoopWorld::trainingCourse() const {
 
 void PlayCoopPresence::holdForCoopBattle(bool on) {
   if (on && !parts_.coop.coopBattleHold) {
-    closeFieldBag(*parts_.core.context.ui);
+    closeFieldBag(parts_.core.ui);
     parts_.field.awardScreen.putAway();
     parts_.core.scene->parts().look.timeOfDayLight.matchClock();
   }

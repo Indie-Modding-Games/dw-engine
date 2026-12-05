@@ -2,6 +2,7 @@
 
 #include <DigimonTable.hpp>
 #include <EventBus.hpp>
+#include <FieldFeature.hpp>
 #include <StoryScenes.hpp>
 
 #include <cstddef>
@@ -11,7 +12,6 @@
 #include <vector>
 
 #include "battle/screen/BattleScreen.hpp"
-#include "field/FieldFeature.hpp"
 #include "play/PlayEvents.hpp"
 
 namespace dwe::app {

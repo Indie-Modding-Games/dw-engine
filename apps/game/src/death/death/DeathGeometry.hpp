@@ -2,6 +2,7 @@
 
 #include <CoreMath.hpp>
 #include <RulesetRandom.hpp>
+#include <ScenePrims.hpp>
 
 #include <glm/glm.hpp>
 
@@ -10,8 +11,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
-
-#include "scene_prims.hpp"
 
 namespace dwe::app {
 

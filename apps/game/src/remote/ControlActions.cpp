@@ -1,9 +1,10 @@
 #include "remote/ControlActions.hpp"
 
+#include <FieldParts.hpp>
+
 #include <format>
 
 #include "debug/MapOverlay.hpp"
-#include "field/scene/FieldParts.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "platform/PlatformShell.hpp"

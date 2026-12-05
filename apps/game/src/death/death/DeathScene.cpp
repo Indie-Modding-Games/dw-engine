@@ -2,12 +2,12 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <FieldParts.hpp>
 
 #include <array>
 #include <optional>
 
 #include "core/ui/Messages.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {

@@ -33,10 +33,8 @@ public:
 
   // Loads the medal model (initializeMedalModel); an error when the content lacks it.
   core::Result<void> load(const assets::VirtualFileSystem& files);
-  [[nodiscard]] bool loaded() const { return figure_->model().has_value(); }
-  [[nodiscard]] render::TextureId texture() const { return figure_->texture(); }
-  // Its models, for the graphics options (graphics_options.hpp: applyTextureFilter).
-  [[nodiscard]] render::ModelRenderer& models() { return figure_->models(); }
+  // Its texture and models (the graphics options' texture filter: applyTextureFilter).
+  [[nodiscard]] auto& figure(this auto& self) { return *self.figure_; }
   // Puts medal `medal`'s face on the model, when it is not the one on it (activateMedalTexture).
   void show(std::int32_t medal);
   // Turns the medal by the frame's time and gives the frame's scene; only while it is shown.

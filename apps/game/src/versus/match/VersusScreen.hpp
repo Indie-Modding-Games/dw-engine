@@ -1,6 +1,8 @@
 #pragma once
 
 #include <Audio.hpp>
+#include <FieldFeature.hpp>
+#include <GraphicsOptions.hpp>
 #include <Renderer.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
@@ -9,8 +11,6 @@
 #include <string_view>
 #include <utility>
 
-#include "core/display/GraphicsOptions.hpp"
-#include "field/FieldFeature.hpp"
 #include "options.hpp"
 #include "versus/match/VersusScreenState.hpp"
 

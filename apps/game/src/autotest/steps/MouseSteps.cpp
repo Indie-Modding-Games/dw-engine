@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -9,7 +10,6 @@
 #include <vector>
 
 #include "autotest/steps/Steps.hpp"
-#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
