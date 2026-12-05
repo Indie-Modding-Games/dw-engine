@@ -14,7 +14,7 @@ ofrece.
 
 | Opción | Qué cambia | Dónde |
 | --- | --- | --- |
-| Evoluciones | Cada evolución natural da una forma al azar de la etapa del objetivo | `Evolution::mapNaturalTargets`, `EvolutionAdapter::mapEvolutions` |
+| Evoluciones | Cada evolución natural da una forma al azar de la etapa del objetivo | `Evolution::mapNaturalTargets`, `EvolutionCatalog::mapEvolutions` |
 | Aprender técnicas | Original, 25, 50, 75 o 100 % para cada técnica que el compañero vio y puede aprender | `BattleSetup::learnChance`, `learnedMoves` en `aftermath.cpp` |
 | Compañero inicial | El primer compañero es un Novato al azar | `GameSession::startNewGame` |
 | Enemigos salvajes | Cada enemigo salvaje de la lista es una especie al azar de su etapa | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |

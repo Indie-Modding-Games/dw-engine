@@ -14,7 +14,7 @@ offer it.
 
 | Option | What changes | Where |
 | --- | --- | --- |
-| Evolutions | Each natural evolution gives a random form of the target's stage | `Evolution::mapNaturalTargets`, `EvolutionAdapter::mapEvolutions` |
+| Evolutions | Each natural evolution gives a random form of the target's stage | `Evolution::mapNaturalTargets`, `EvolutionCatalog::mapEvolutions` |
 | Technique learning | Original, 25, 50, 75 or 100 % for every technique the partner saw and can learn | `BattleSetup::learnChance`, `learnedMoves` in `aftermath.cpp` |
 | Starter | The first partner is a random Rookie | `GameSession::startNewGame` |
 | Wild enemies | Each listed wild enemy is a random species of its stage | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |

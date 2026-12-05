@@ -607,7 +607,7 @@ objetivos); el controlador no cambia. Las pantallas que solo dejan el menú cerr
 En la consola de depuración (y en los pasos `script` de los autotests), `battle("")` empieza un combate contra el
 primer NPC del mapa que puede luchar, o contra los NPC que se le den (`battle("0,2")`), y `give_item("meat 3")` mete
 objetos en la bolsa. `evolve("species_b")` hace evolucionar al compañero a esa forma como lo hace un guion de mapa
-(`EvolutionAdapter::evolveByScript`). Son ayudas de depuración: el original empieza los combates desde los scripts de los NPC (`script_interp.c`: la operación
+(`EvolutionActions::evolveByScript`). Son ayudas de depuración: el original empieza los combates desde los scripts de los NPC (`script_interp.c`: la operación
 `START_BATTLE`), que ahora corre el intérprete de la historia, y la partida nueva empieza con la bolsa vacía. `use_item("medicine")` usa uno de la bolsa
 con el compañero, y `toilet("")`, `sleep("")`, `save_machine("")` (la máquina de guardado), `gym("hp")` (un curso del gimnasio, solo en su mapa), `scold("")`, `train("trn brain")` y `clock_speed("600")` llaman a los
 comandos de cuidado de la sesión y aceleran el reloj; la lista está en [la guía de la prueba

@@ -599,7 +599,7 @@ their own routes instead.
 In the debug console (and in the autotests' `script` steps), `battle("")` starts a battle against the
 first NPC on the map that can fight, or against the NPCs it is given (`battle("0,2")`), and `give_item("meat 3")` puts
 items in the bag. `evolve("species_b")` makes the partner evolve to that form as a map script does
-(`EvolutionAdapter::evolveByScript`). They are debug aids: the original starts battles from the NPCs' scripts (`script_interp.c`: the `START_BATTLE`
+(`EvolutionActions::evolveByScript`). They are debug aids: the original starts battles from the NPCs' scripts (`script_interp.c`: the `START_BATTLE`
 operation), which the story interpreter now runs, and a new game starts with an empty bag. `use_item("medicine")` uses one from the bag
 on the partner, and `toilet("")`, `sleep("")`, `save_machine("")` (the save machine), `gym("hp")` (a gym course, only on its map), `scold("")`, `train("trn brain")` and `clock_speed("600")` call the
 session's care commands and speed up the clock; the list is in [the vertical slice

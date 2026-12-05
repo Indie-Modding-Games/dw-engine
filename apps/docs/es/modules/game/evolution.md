@@ -140,7 +140,7 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
 - **Ranuras.** Cada destino nuevo toma la primera ranura libre de `to` **después** del último destino del origen, así
   que en un empate gana el destino del original (el plan decía la ranura 0 para `species_ak`; se cambió para no tocar la
   prioridad de los destinos de siempre).
-- **Copas.** La puerta `cup` es el número de la copa en `data/tournaments`. `EvolutionAdapter::cupReader` la lee de
+- **Copas.** La puerta `cup` es el número de la copa en `data/tournaments`. `EvolutionSources::inputsOf` la lee de
   `TournamentAdapter::cupWon` (el disparador 15 + copa que pone la copa ganada y que se guarda con la partida); sin
   torneos (`setCupSource` sin llamar, como en los tests del adaptador solo) `cupWon` va vacío y la puerta está
   abierta. Los premios van en `extra_prizes` del mismo fichero, que los torneos suman a los de `tournament.yaml`:
@@ -170,7 +170,7 @@ destinos tras los del original y cada camino elegido por la revisión),
 `the game pack's optional rulesets follow their schemas and read` (`packages/engine/ruleset/tests/species_extra_tests.cpp`)
 y `extra_prizes: the hidden content's species patches give each new form's item`
 (`packages/game/tournament/tests/cup_extras_tests.cpp`), `a species past the raised triggers is kept apart, and a new game clears it`
-(`packages/session/tests/evolution_adapter_tests.cpp`). Rutas: `route-hidden-content.yaml`,
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`). Rutas: `route-hidden-content.yaml`,
 `route-hidden-content-off.yaml` y `route-mega-step.yaml` ([prueba vertical](../../guides/vertical-slice.md)).
 
 ### Paso Ultra → Mega
@@ -196,7 +196,7 @@ prosperidad) un Mega sigue contando como nivel 5.
 
 Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/battle_tests.cpp`),
 `a ruleset's species patches give the partner its own type and move values`
-(`packages/session/tests/battle_adapter_tests.cpp`) y los de «Contenido oculto».
+(`packages/session/tests/BattleAdapterRulesTests.cpp`) y los de «Contenido oculto».
 
 Las etapas canónicas (Supremo/Mega para `species_v`, `species_bd`, `species_o` y `species_t`) son solo de la
 UI: las reglas siguen viendo nivel 5 ([game.md](../apps/game.md#etapas-canónicas)).

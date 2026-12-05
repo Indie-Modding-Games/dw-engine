@@ -721,7 +721,7 @@ handlePause = { status = "portado", dwe = "apps/game/src/pause_box.cpp", what = 
 createPauseBox = { status = "portado", dwe = "packages/content/packs/game/ui/pause_box/document.rml", what = "Pause box." }
 unlearnMove = { status = "portado", dwe = "packages/session/src/PartnerMoves.cpp", what = "Makes the partner forget a move." }
 isTamerOnScreen = { status = "no-aplica", note = "draw query", what = "Says whether the tamer is on screen." }
-startTournament = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:1", what = "Loads and plays a tournament; adds up the wins." }
+startTournament = { status = "portado", dwe = "packages/session/src/TournamentRun.cpp:1", what = "Loads and plays a tournament; adds up the wins." }
 
 # --- Fishing
 FISH_panCameraTo = { status = "portado", dwe = "packages/game/fishing/src/FishingView.cpp:32", what = "Pans the camera toward a point (the bobber) with a per-frame limit.", note = "Dead zone 40 x 30 and 16 pixels per frame; measured: when the rod comes out the view is at (480, 8) in both and the cast drags it frame by frame." }
@@ -885,12 +885,12 @@ fillEnabledTournamentTable = { status = "portado", dwe = "packages/game/tourname
 buildScheduleLabels = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the header with the days of the cup calendar on the notice board." }
 buildScheduleEntries = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the calendar grid with each cup and its rank per day." }
 initTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Opens the box with the selected cup's information (requirements and prize)." }
-tournamentCheckFair = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:1", what = "Tells whether the partner's species is among those the cup admits." }
+tournamentCheckFair = { status = "portado", dwe = "packages/session/src/TournamentRegistration.cpp:1", what = "Tells whether the partner's species is among those the cup admits." }
 isTournamentEnabled = { status = "portado", dwe = "packages/game/tournament/src/schedule.cpp:1", what = "Tells whether a cup is available according to story progress." }
-tournamentCheckEligible = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:1", what = "Checks whether the partner meets the cup's entry requirements." }
+tournamentCheckEligible = { status = "portado", dwe = "packages/session/src/TournamentRegistration.cpp:1", what = "Checks whether the partner meets the cup's entry requirements." }
 tickTournamentSchedule = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Moves the calendar cursor and confirms or cancels the cup choice." }
 tickTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp:1", what = "Closes the cup information box when a button is pressed." }
-updateTournamentRegistration = { status = "portado", dwe = "packages/session/src/TournamentAdapter.cpp:497", note = "the decision in packages/game/tournament/src/schedule.cpp:245 (entryReminder); hours and sections in tournament.yaml (schedule.notice)", what = "Validates the pending registration and warns when the cup's day and time arrive." }
+updateTournamentRegistration = { status = "portado", dwe = "packages/session/src/TournamentRegistration.cpp:226", note = "the decision in packages/game/tournament/src/schedule.cpp:245 (entryReminder); hours and sections in tournament.yaml (schedule.notice)", what = "Validates the pending registration and warns when the cup's day and time arrive." }
 minutesOfDay = { status = "no-aplica", note = "generic clock utility", what = "Converts the current game time to minutes of the day." }
 getCupDataJumpTable = { status = "portado", dwe = "packages/game/tournament/src/cup_data.cpp:1", what = "Looks up a cup's data in the map script by section and id." }
 getCupDataJumpTableEntry = { status = "no-aplica", note = "reading pointers from the original's script", what = "Resolves an entry of the cup data jump table." }

@@ -35,7 +35,7 @@ en el log de depuración. Si el modelo de una especie no se puede cargar, el com
 lo avisa.
 
 `evolve("<especie>")`, en la consola y en los pasos `script` de las rutas, hace evolucionar al compañero como un guion
-de mapa (`EvolutionAdapter::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
+de mapa (`EvolutionActions::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
 `packages/testing/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
 
 El radio de colisión sí es el de la especie (el de la tabla de especies): `showPartnerSpecies` lo pasa al campo
@@ -493,7 +493,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   entidad sin cambiar), y el HUD pone la clase `evolving` en el globo en vez de las necesidades. El aspecto original lo
   dibuja con sus sprites (`ow-evolving`, paleta 2 de `FEEL_EF`); el moderno no enseña el globo, como con las
   necesidades. Pruebas: `evolving_bubble_tests.cpp`, `field_hud_view_tests.cpp` («the evolving bubble's frame goes to
-  the field HUD…»), `ui_tests` («the evolving bubble shows over the partner…») y `evolution_adapter_tests.cpp` («every
+  the field HUD…»), `ui_tests` («the evolving bubble shows over the partner…») y `EvolutionWaysTests.cpp` («every
   way to evolve reports one evolution…»); capturas en vivo con `evolve` desde la consola y desde el menú de desarrollo.
 - Igual (2026-11-09): antes de la escena el compañero va andando hasta el jugador (`partner.c: partnerTickEvolving`,
   subestado 0: para la hora, cierra los menús, retiene al jugador, que se gira hacia el compañero, y pone el clip 2,
@@ -1380,7 +1380,7 @@ número), le da bayas grandes para mover el peso (con una `species_bb` queda con
 opción. Tests: `apps/game/tests/chart_requirements_tests.cpp` (rangos, filas y formas no descubiertas), `packages/game/evolution/tests/report_tests.cpp`
 (los puntos del informe son los de la puntuación en cada mezcla de grupos; la forma que da `outlook` es la que elige
 `checkNatural`) y `the chart's outlook names the form the next check evolves the partner into`
-(`packages/session/tests/evolution_adapter_tests.cpp`).
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`).
 
 ## Carteles traducidos
 
@@ -1410,7 +1410,7 @@ piel y de dónde sale cada valor: [screens.md](screens.md#extras-de-la-ficha).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Ficha del compañero con más datos | La vista de estado (`game_menu.c`) dibuja nombre, edad, peso, vidas, HP, MP, stats, especialidades, tipo, patrón de actividad, felicidad, disciplina y virus (sin número); el cansancio, los errores, los combates, el horario de sueño, la vida restante y el contador de evolución existen en `PartnerPara` pero no salen | Con la opción: cansancio y número de las barras de cuidado, errores y combates, horas despierto de hoy, vida restante y contador de evolución con las horas de la comprobación de su nivel, en las dos pieles y los dos idiomas; todo leído del estado del compañero y de las reglas de evolución. Apagada, la ficha del original | `partner_status_view_tests.cpp` («…tiredness and the care mistakes…», «…battles, the lifetime, the evolution counter and the waking hours»); `session_tests.cpp` («the partner view carries the lifetime, the counters and the sleep schedule it lives by»); `report_tests.cpp` («a form's check hours are its level's…»); `user_settings_tests`; ruta `route-status-extras.yaml`; capturas antes/después en las dos pieles | Mejora (opción) |
+| Ficha del compañero con más datos | La vista de estado (`game_menu.c`) dibuja nombre, edad, peso, vidas, HP, MP, stats, especialidades, tipo, patrón de actividad, felicidad, disciplina y virus (sin número); el cansancio, los errores, los combates, el horario de sueño, la vida restante y el contador de evolución existen en `PartnerPara` pero no salen | Con la opción: cansancio y número de las barras de cuidado, errores y combates, horas despierto de hoy, vida restante y contador de evolución con las horas de la comprobación de su nivel, en las dos pieles y los dos idiomas; todo leído del estado del compañero y de las reglas de evolución. Apagada, la ficha del original | `partner_status_view_tests.cpp` («…tiredness and the care mistakes…», «…battles, the lifetime, the evolution counter and the waking hours»); `SessionPlayTests.cpp` («the partner view carries the lifetime, the counters and the sleep schedule it lives by»); `report_tests.cpp` («a form's check hours are its level's…»); `user_settings_tests`; ruta `route-status-extras.yaml`; capturas antes/después en las dos pieles | Mejora (opción) |
 
 ## Nombres largos
 
@@ -1462,7 +1462,7 @@ de sus letras con tilde después de la latina (`after_rows: true`): «ÄÖÜ» (
 La caja publica `naming_box.pages`, `naming_box.page` y `naming_box.page_name`, y `naming.state()` los devuelve como
 `page` (index, count, name_key). Los nombres de las páginas (`naming.page.*`) son sus primeras letras, iguales en todos
 los idiomas. Probado: `apps/game/tests/naming_box_tests.cpp`, `hangul_input_tests.cpp` y la ida y vuelta de la partida
-en `packages/session/tests/session_tests.cpp`.
+en `packages/session/tests/SessionSaveTests.cpp`.
 
 ## Espacio tras los nombres
 
@@ -1561,7 +1561,7 @@ consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, l
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
 (`dev_menu.<lista>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). La de evolucionar es la de todas las especies con modelo
-(`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), en el orden de la tabla: las formas de compañero,
+(`EvolutionCatalog::cheatTargets`, `EvolutionTables::cheatTargets`), en el orden de la tabla: las formas de compañero,
 las especiales (virus, de objeto o evento, las Mega que añada un conjunto de reglas) y también los enemigos, los jefes y
 los personajes, aunque ninguna evolución del juego los alcance. Con los datos del original son 178 (todas salvo las dos
 sin modelo). Muchas comparten nombre: la forma de compañero muestra el nombre solo, y cada otra copia dice qué es, "(NPC)" la copia de un personaje del mapa, cuyo modelo camina, o "(escena)" la copia de una escena de la historia, cuyo contrato no tiene `anim_02` (`devMenuSpecies`); las copias de un mismo tipo van numeradas, como las dos copias de mapa de MetalGreymon ("NPC 1", "NPC 2"). Una especie sin modelo queda fuera aunque tenga fila de evolución propia, y `evolve` la rechaza:
@@ -1604,11 +1604,11 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   nada nuevo; no hay forma de deshacerlo. Con los datos del original Agumon acaba con 7 aprendidas y Gabumon con 8.
 
 Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus listas), `tables_tests.cpp` y
-`evolution_adapter_tests.cpp` (la lista de evolucionar tiene todas las especies con modelo y cada una evoluciona),
+`EvolutionWaysTests.cpp` (la lista de evolucionar tiene todas las especies con modelo y cada una evoluciona),
 `game_table_tests.cpp` (el orden de los sustitutos), `species_tests.cpp` (los cuidados prestados),
-`partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `battle_adapter_tests.cpp` (los ataques prestados;
-`learn_all`: el conjunto aprendible, una vez, equipado y guardado, y los dos compañeros iniciales con el contenido
-extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
+`partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `BattleAdapterPartnerTests.cpp` (los ataques prestados),
+`BattleAdapterSaveTests.cpp` (`learn_all`: el conjunto aprendible, una vez, equipado y guardado),
+`BattleAdapterDiscTests.cpp` (los dos compañeros iniciales con el contenido extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
 y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
 apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
 que solo las tres teclas juntas lo abren, y `user_settings_tests.cpp` la migración de una sola vez.
@@ -2493,7 +2493,7 @@ evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, 
 aplican al momento y no se pueden detener. Cada escena empieza con el estado de cancelar a cero, así que un cancelar
 nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido. Mientras
 la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en cooperativo.
-Pruebas: `evolution_adapter_tests.cpp` («hold to cancel: …»).
+Pruebas: `EvolutionHoldTests.cpp` («hold to cancel: …»).
 
 **Info del tiempo de evolución** (`evolution_timer_info`, fila «Info del tiempo de evolución», encendida por defecto).
 La página del compañero muestra las horas que faltan para la comprobación de su nivel (`partner.evolution.hours_left`,
@@ -2683,7 +2683,7 @@ compañero (`BattleScreen::fighterOf`), la pantalla de combate muestra la tarjet
 resultado del aliado vuelve en el botín (`BattleScreen::takeAllyResults`);
 `BattleAdapter::finishVisitor` deja los bits y los objetos en el mundo del anfitrión, y la parte del compañero vuelve
 como `BattleSpoils`, que aplica el `BattleAdapter::finish` del invitado. El botón `extra` ordena el remate al jugador cuyo
-compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/battle_tests.cpp`, `packages/session/tests/battle_adapter_tests.cpp`.
+compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/battle_tests.cpp`, `packages/session/tests/BattleAdapterMatchTests.cpp`.
 
 **Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
 (`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada

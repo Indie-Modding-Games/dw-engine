@@ -777,7 +777,7 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/game/partner/src/PoopPiles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | orientation bands | a | Mechanic. |
 | `packages/game/evolution/src/EvolutionTables.hpp` | requirement sentinel and bits 0x01/0x10 | a | Format. |
 | `packages/screens/src/PartnerStatusView.cpp`, `bag_view.cpp`; `apps/game/src/field/light/TimeOfDayLight.cpp` | bar caps 999 and 9999, color 255, ambient light 0.5 | a | Presentation mechanic. |
-| `packages/session/src/BattleAdapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |
+| `packages/session/src/BattleAdapter.cpp`, `EvolutionActions.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | the energy and weight the original's meat gives | **b** | Effect of a specific item copied into C++ (`handleFood`). Target: read it from `data/item_effects` or use invented values. |
 | `apps/sim/tests/stand-in/*.yaml`, `packages/testing/mods/example_mod/data/*.yaml` | invented species and techniques, with the original's ids and indices | a | Invented. "Decided by the coordinator (2026-10-21)": a test with a disc checks that no value of a fixture matches its entity's real table. |
 | `packages/content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radius and speeds of the initial partner and the player | **b** | D11. "Decided by the coordinator (2026-10-21)": radius from `data/digimon`, speeds from the model's root motion. |
@@ -807,20 +807,20 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/game/partner/tests/sleep_tests.cpp:41-45` | the sleep hours of a baby and of an in-training, which come from their schedules | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/hunger_tests.cpp:172-185` | the wake-up hour of a schedule, on which the next meal depends | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/life_tests.cpp:180` | the first baby of the rebirth list | **b** | Repeats (b) values. |
-| `packages/session/tests/session_tests.cpp:373-374` | the four rebirth babies | **b** | Repeats (b) values. |
+| `packages/session/tests/SessionPartnerLifeTests.cpp:62-63` | the four rebirth babies | **b** | Repeats (b) values. |
 | `packages/game/partner/tests/partner_fixture.hpp:129`, `packages/session/tests/session_fixture.hpp:103`, `packages/session/tests/example_mod_tests.cpp:110` | fixtures that create the species of the four rebirth babies, in their order | **b** | Repeats (b) values. |
 | `packages/game/partner/tests/toilet_tests.cpp:152-153, 167` | that one species eats poop and another does not | **b** | Repeats (b) values (D2). |
 | `packages/game/evolution/tests/selection_tests.cpp:62-67, 108-116` | a baby's target, and a baby that is removed from `baby_targets` | **b** | Repeats (b) values. |
 | `packages/game/evolution/tests/state_tests.cpp:150-160` | that a baby has an in-training target | **b** | Repeats (b) values. |
 | `packages/game/evolution/tests/effects_tests.cpp:58-66` | the stat changes of two species of `scaled_targets` | **b** | Repeats (b) values (D2). |
-| `packages/session/tests/evolution_adapter_tests.cpp:91-99` | a baby's target (`baby_targets`) | **b** | Repeats (b) values. |
-| `packages/session/tests/evolution_adapter_tests.cpp:201-203, 231-243` | the fixed target of an evolution item (`items.fixed`) | **b** | Repeats (b) values. |
+| `packages/session/tests/EvolutionNaturalCheckTests.cpp:29-50` | a baby's target (`baby_targets`) | **b** | Repeats (b) values. |
+| `packages/session/tests/EvolutionWaysTests.cpp:61-78, 169-171` | the fixed target of an evolution item (`items.fixed`) | **b** | Repeats (b) values. |
 | `packages/game/inventory/tests/effects_tests.cpp:77-83, 86` | a chip from the tamer level list, and one that is outside the chip lists | **b** | Repeats (b) values (D7). |
 | `packages/game/inventory/tests/effects_tests.cpp:111-114` | the fixed target of an evolution item | **b** | Repeats (b) values. |
 | `packages/game/inventory/tests/use_tests.cpp:91, 100-101` | a chip that is outside the chip lists and does nothing | **b** | Repeats (b) values (D7). |
 | `packages/game/inventory/tests/bag_tests.cpp:114-129` | two orders of `ITEM_SORT_ORDER`, in comments and in the expected order | **b** | Repeats (b) values (D3). |
-| `packages/session/tests/inventory_adapter_tests.cpp:162-171` | an item of `refusal.never_taken` | **b** | Repeats (b) values (D5). |
-| `packages/session/tests/inventory_adapter_tests.cpp:173-190` | the acceptance level of a fixed-evolution item (`refusal.fixed_level_evolutions`) | **b** | Repeats (b) values. |
+| `packages/session/tests/InventoryAdapterUseTests.cpp:170-179` | an item of `refusal.never_taken` | **b** | Repeats (b) values (D5). |
+| `packages/session/tests/InventoryAdapterUseTests.cpp:181-197` | the acceptance level of a fixed-evolution item (`refusal.fixed_level_evolutions`) | **b** | Repeats (b) values. |
 | `packages/game/battle/tests/core/battle_tests.cpp:245-251, 355-360` | a technique of `moves.buffs` and its boost percentage | **b** | Repeats (b) values. |
 | `packages/game/battle/tests/core/battle_tests.cpp:439-442` | the map of `rewards.no_drop_maps` | **b** | Repeats (b) values. |
 | `packages/game/battle/tests/core/battle_tests.cpp:256-266` | the expected damage range, which comes from a diagonal cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |

@@ -52,7 +52,7 @@ Neither can be a partner:
   the Moon mirror finds no form one stage up (WereGarurumon has no stage).
 - A partner already saved as one (a save made before this guard) keeps its species and stats, but the field no longer
   keeps the previous model: it and the status portrait draw the form its chart comes from whose name ends its own, else the first of those with
-  a model (`EvolutionTables::drawnAs`, `EvolutionAdapter::drawnSpecies`), with that form's size and clips, and the log
+  a model (`EvolutionTables::drawnAs`, `EvolutionCatalog::drawnSpecies`), with that form's size and clips, and the log
   says so (`game: weag has no model of its own; the partner is drawn as garu`). WereGarurumon is drawn as Garurumon. Its
   techniques stay the placeholder list. `taka` has no chart and keeps the game pack's partner model.
 
@@ -280,10 +280,10 @@ targets; the extra paths exist but are not drawn.
   (`apps/game/tests/partner_clip_battle_tests.cpp`, with `DWE_CONTENT`): each one fights to the end, its combat clips
   advance step by step like the donor's and each technique is released on the same frame.
 - `an upright body moves forward where it would lean` (`clip_synthesis_tests.cpp`) and `a species drawn at another size
-  fights with its body at that size` (`packages/session/tests/battle_adapter_tests.cpp`).
+  fights with its body at that size` (`packages/session/tests/BattleAdapterRulesTests.cpp`).
 - `a form with no model is no chart's target and is drawn as the form it comes from` (`tables_tests.cpp`), `no
   evolution makes the partner a form with no model` (`specials_tests.cpp`) and `the developer's evolve refuses a form
-  with no model and keeps the partner as it was` (`packages/session/tests/evolution_adapter_tests.cpp`).
+  with no model and keeps the partner as it was` (`packages/session/tests/EvolutionWaysTests.cpp`).
 - `a form only a ruleset's wake-up special leads to gets its cell` (`apps/game/tests/player_chart_tests.cpp`).
 - Route `route-all-species.yaml` ([vertical slice](../../guides/vertical-slice.md)): the option on by default, the tree
   with 121 cells and `tane` → `otam` → `geco` in the game. The routes for the hidden content, the Mega step and the

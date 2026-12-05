@@ -35,7 +35,7 @@ to the debug log. If the model of a species cannot be loaded, the partner keeps 
 warns about it.
 
 `evolve("<species>")`, in the console and in the `script` steps of the routes, makes the partner evolve like a map
-script (`EvolutionAdapter::evolveByScript`, the same path the scripts use); it is a debugging aid. The route
+script (`EvolutionActions::evolveByScript`, the same path the scripts use); it is a debugging aid. The route
 `packages/testing/autotest/route-evolve.yaml` uses it to check that the model changes (`wait: {partner_model: ...}`).
 
 The collision radius is the species' own (the one from the species table): `showPartnerSpecies` passes it to the field
@@ -487,7 +487,7 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   without changing it), and the HUD puts the class `evolving` on the bubble instead of the needs. The original skin
   draws it with its sprites (`ow-evolving`, palette 2 of `FEEL_EF`); the modern one does not show the bubble, as with
   the needs. Tests: `evolving_bubble_tests.cpp`, `field_hud_view_tests.cpp` ("the evolving bubble's frame goes to
-  the field HUD…"), `ui_tests` ("the evolving bubble shows over the partner…") and `evolution_adapter_tests.cpp` ("every
+  the field HUD…"), `ui_tests` ("the evolving bubble shows over the partner…") and `EvolutionWaysTests.cpp` ("every
   way to evolve reports one evolution…"); live captures with `evolve` from the console and from the development menu.
 - Same (2026-11-09): before the scene the partner walks up to the player (`partner.c: partnerTickEvolving`,
   substate 0: stops time, closes the menus, holds the player, who turns toward the partner, and sets clip 2,
@@ -1369,7 +1369,7 @@ number), gives it big berries to move the weight (with a `species_bb` it ends wi
 option off and on. Tests: `apps/game/tests/chart_requirements_tests.cpp` (ranges, rows and undiscovered forms), `packages/game/evolution/tests/report_tests.cpp`
 (the report's points are those of the score in each mix of groups; the form `outlook` gives is the one `checkNatural`
 chooses) and `the chart's outlook names the form the next check evolves the partner into`
-(`packages/session/tests/evolution_adapter_tests.cpp`).
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`).
 
 ## Translated signs
 
@@ -1399,7 +1399,7 @@ skin and where each value comes from: [screens.md](screens.md#sheet-extras).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Partner's sheet with more data | The status view (`game_menu.c`) draws name, age, weight, lives, HP, MP, stats, specialties, type, activity pattern, happiness, discipline and virus (without a number); tiredness, mistakes, battles, sleep schedule, remaining life and evolution counter exist in `PartnerPara` but are not shown | With the option: tiredness and the number of the care bars, mistakes and battles, hours awake today, remaining life and evolution counter with the hours of its level's check, in both skins and both languages; everything read from the partner's state and the evolution rules. Off, the original's sheet | `partner_status_view_tests.cpp` ("…tiredness and the care mistakes…", "…battles, the lifetime, the evolution counter and the waking hours"); `session_tests.cpp` ("the partner view carries the lifetime, the counters and the sleep schedule it lives by"); `report_tests.cpp` ("a form's check hours are its level's…"); `user_settings_tests`; route `route-status-extras.yaml`; before/after captures in both skins | Improvement (option) |
+| Partner's sheet with more data | The status view (`game_menu.c`) draws name, age, weight, lives, HP, MP, stats, specialties, type, activity pattern, happiness, discipline and virus (without a number); tiredness, mistakes, battles, sleep schedule, remaining life and evolution counter exist in `PartnerPara` but are not shown | With the option: tiredness and the number of the care bars, mistakes and battles, hours awake today, remaining life and evolution counter with the hours of its level's check, in both skins and both languages; everything read from the partner's state and the evolution rules. Off, the original's sheet | `partner_status_view_tests.cpp` ("…tiredness and the care mistakes…", "…battles, the lifetime, the evolution counter and the waking hours"); `SessionPlayTests.cpp` ("the partner view carries the lifetime, the counters and the sleep schedule it lives by"); `report_tests.cpp` ("a form's check hours are its level's…"); `user_settings_tests`; route `route-status-extras.yaml`; before/after captures in both skins | Improvement (option) |
 
 ## Long names
 
@@ -1449,7 +1449,7 @@ without an alphabet of their own, keep the Latin page.
 The box publishes `naming_box.pages`, `naming_box.page` and `naming_box.page_name`, and `naming.state()` returns them
 as `page` (index, count, name_key). The pages' names (`naming.page.*`) are their first letters, the same in every
 language. Tested: `apps/game/tests/naming_box_tests.cpp`, `hangul_input_tests.cpp`, and the save round trip in
-`packages/session/tests/session_tests.cpp`.
+`packages/session/tests/SessionSaveTests.cpp`.
 
 ## Space after names
 
@@ -1548,7 +1548,7 @@ giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
 (`dev_menu.<list>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). The evolve one is that of all species with a model
-(`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), in the table's order: the partner forms,
+(`EvolutionCatalog::cheatTargets`, `EvolutionTables::cheatTargets`), in the table's order: the partner forms,
 the special ones (virus, by item or event, the Megas a ruleset adds) and also the enemies, the bosses and
 the characters, even if no evolution in the game reaches them. With the original's data there are 178 (all but the two
 with no model). Many share a name: the partner form shows the name alone, and each other copy says what it is, "(NPC)" for a map character's copy, whose own model walks, or "(scene)" for a story scene's copy, whose contract has no `anim_02` (`devMenuSpecies`); copies of one kind are numbered, as MetalGreymon's two map copies ("NPC 1", "NPC 2"). A species with no model is left out even with an evolution row of its own, and `evolve` refuses
@@ -1591,10 +1591,10 @@ then of the same level and type, then of the same level and if not that of a Roo
   original's data Agumon ends with 7 and Gabumon with 8 learned.
 
 Tests: `dev_tools_tests.cpp` (which lines the menu accepts and how it publishes its lists), `tables_tests.cpp` and
-`evolution_adapter_tests.cpp` (the evolve list has all species with a model and each one evolves),
+`EvolutionWaysTests.cpp` (the evolve list has all species with a model and each one evolves),
 `game_table_tests.cpp` (the order of the stand-ins), `species_tests.cpp` (the borrowed care),
-`partner_clip_fallbacks_tests.cpp` (the stand-in clips), `battle_adapter_tests.cpp` (the borrowed attacks; `learn_all`:
-the learnable set, once, equipped and saved, and the two starting partners on extracted content),
+`partner_clip_fallbacks_tests.cpp` (the stand-in clips), `BattleAdapterPartnerTests.cpp` (the borrowed attacks), `BattleAdapterSaveTests.cpp` (`learn_all`:
+the learnable set, once, equipped and saved), `BattleAdapterDiscTests.cpp` (the two starting partners on extracted content),
 `dev_menu_tests.cpp` (the Techniques entry in every skin and language), `partner_set_command_tests.cpp`
 and the route `route-dev-menu.yaml` (F2 and F9 alone open nothing, the combo does; money, an item, the tools off from the
 settings page, and the combo still opens the menu). `dev_tools_tests.cpp` also checks that only the three keys
@@ -2469,7 +2469,7 @@ instead of applied: the scene starts with the old form and the evolution is comm
 virus evolutions apply at once and cannot be stopped. Every scene starts with the cancel state cleared, so a cancel
 never leaves the next scene stuck. The `evolution_notice` document shows the prompt with the hold's bar. While the
 scene can be stopped, cancel only holds and `skip_evolution` answers to confirm. Off in co-op games. Tests:
-`evolution_adapter_tests.cpp` ("hold to cancel: …").
+`EvolutionHoldTests.cpp` ("hold to cancel: …").
 
 **Evolution timer info** (`evolution_timer_info`, row "Evolution timer info", on by default). The partner page shows the
 hours left to its level's check (`partner.evolution.hours_left`, `screens::evolutionHoursLeft`, never below 0: "Due
@@ -2650,7 +2650,7 @@ bag throws from its own bag. The `coop_battle` document is only the end box the 
 in the spoils (`BattleScreen::takeAllyResults`); `BattleAdapter::finishVisitor` keeps the bits and drops in the host's world, and the partner's part goes
 back as `BattleSpoils`, which the guest's `BattleAdapter::finish` applies. The `extra` button orders the finisher for a
 player whose partner fights and cheers for a helper. Tests: `packages/game/coop/tests/battle_tests.cpp`,
-`packages/session/tests/battle_adapter_tests.cpp`.
+`packages/session/tests/BattleAdapterMatchTests.cpp`.
 
 **Item trades** ([multiplayer, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop/trades/CoopTrades.hpp`)
 runs the host's `game::coop::TradeBroker` and every player's own `TradeParty`. The `trade` action (T) asks the nearest
