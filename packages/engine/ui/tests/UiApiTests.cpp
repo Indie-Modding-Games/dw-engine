@@ -190,14 +190,19 @@ TEST_CASE("the game asks for a screen and the active UI decides which document s
   CHECK(ui->screenDocument("menu") == "menu");
 }
 
-TEST_CASE("the engine's Lua API is the one its contract declares, no more and no less") {
+namespace {
+
+std::set<std::string> declaredApi() {
   std::set<std::string> declared;
   for (const UiContractEntry& entry : nativeUiContract()) {
     CHECK(entry.kind == UiContractKind::Function);
     declared.emplace(entry.name);
   }
-  std::set<std::string> bound;
-  // What a shown document's environment holds: the ui table, hooks, t and document_name.
+  return declared;
+}
+
+// What a shown document's environment holds: the ui table, hooks, t and document_name.
+void addEnvironmentNames(std::set<std::string>& bound) {
   Content content;
   content.add("ui/names/document.rml",
               "<rml><head><script>function on_show() local names = {} "
@@ -216,57 +221,76 @@ TEST_CASE("the engine's Lua API is the one its contract declares, no more and no
   for (const auto part : std::views::split(*names, ' ')) {
     bound.emplace(std::string_view{part});
   }
-  // The methods and properties of elements and events (the usertypes the files of scripting/ bind)
-  // and the handlers the UI calls (every source but the contract's own).
-  const auto readSource = [](std::string_view file) {
-    std::ifstream stream{std::filesystem::path{DWE_UI_SOURCE_DIR} / file, std::ios::binary};
-    REQUIRE(stream.good());
-    return std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-  };
+}
+
+std::string readUiSource(const std::filesystem::path& relative) {
+  std::ifstream stream{std::filesystem::path{DWE_UI_SOURCE_DIR} / relative, std::ios::binary};
+  REQUIRE(stream.good());
+  return std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
+}
+
+// The methods and properties one source binds, each usertype's up to the next one; returns how
+// many usertypes it binds.
+std::size_t addUsertypeMembers(const std::string& source, std::set<std::string>& bound) {
   const std::regex usertype{R"re(new_usertype<\w+>\(\s*"(\w+)")re"};
   const std::regex member{
       R"re((?:,|\n)[ \t]*"([a-z_]+)",\s*(?:sol::(readonly_property)?|[\[&\w]))re"};
+  std::vector<std::pair<std::size_t, std::string>> found;
+  for (std::sregex_iterator type{source.begin(), source.end(), usertype};
+       type != std::sregex_iterator{}; ++type) {
+    found.emplace_back(static_cast<std::size_t>(type->position()), (*type)[1].str());
+  }
+  for (std::size_t type = 0; type < found.size(); ++type) {
+    const std::size_t from = found[type].first;
+    const std::size_t to = type + 1 < found.size() ? found[type + 1].first : source.size();
+    const std::string body = source.substr(from, to - from);
+    for (std::sregex_iterator name{body.begin(), body.end(), member};
+         name != std::sregex_iterator{}; ++name) {
+      const char* separator = (*name)[2].matched ? "." : ":";
+      bound.emplace(std::format("{}{}{}", found[type].second, separator, (*name)[1].str()));
+    }
+  }
+  return found.size();
+}
+
+// The methods and properties of elements and events: the usertypes the files of scripting/ bind.
+void addElementAndEventMembers(std::set<std::string>& bound) {
   std::size_t types = 0;
   for (const auto& entry : std::filesystem::directory_iterator{
            std::filesystem::path{DWE_UI_SOURCE_DIR} / "scripting"}) {
-    if (entry.path().extension() != ".cpp") {
-      continue;
-    }
-    const std::string source = readSource("scripting/" + entry.path().filename().string());
-    std::vector<std::pair<std::size_t, std::string>> found;
-    for (std::sregex_iterator type{source.begin(), source.end(), usertype};
-         type != std::sregex_iterator{}; ++type) {
-      found.emplace_back(static_cast<std::size_t>(type->position()), (*type)[1].str());
-    }
-    types += found.size();
-    for (std::size_t type = 0; type < found.size(); ++type) {
-      const std::size_t from = found[type].first;
-      const std::size_t to = type + 1 < found.size() ? found[type + 1].first : source.size();
-      const std::string body = source.substr(from, to - from);
-      for (std::sregex_iterator name{body.begin(), body.end(), member};
-           name != std::sregex_iterator{}; ++name) {
-        const bool property = (*name)[2].matched;
-        bound.emplace(
-            std::format("{}{}{}", found[type].second, property ? "." : ":", (*name)[1].str()));
-      }
+    if (entry.path().extension() == ".cpp") {
+      types += addUsertypeMembers(readUiSource("scripting" / entry.path().filename()), bound);
     }
   }
   REQUIRE(types == 2);
+}
+
+// The handlers the UI calls: every source but the contract's own.
+void addCalledHandlers(std::set<std::string>& bound) {
   const std::regex handler{R"re("(on_[a-z_]+)")re"};
-  for (const auto& entry :
-       std::filesystem::recursive_directory_iterator{std::filesystem::path{DWE_UI_SOURCE_DIR}}) {
-    const std::filesystem::path relative =
-        entry.path().lexically_relative(std::filesystem::path{DWE_UI_SOURCE_DIR});
+  const std::filesystem::path root{DWE_UI_SOURCE_DIR};
+  for (const auto& entry : std::filesystem::recursive_directory_iterator{root}) {
+    const std::filesystem::path relative = entry.path().lexically_relative(root);
     const bool code = entry.path().extension() == ".cpp" || entry.path().extension() == ".hpp";
     if (!code || relative == "contract/NativeUiContract.cpp") {
       continue;
     }
-    const std::string source = readSource(relative.generic_string());
+    const std::string source = readUiSource(relative);
     for (std::sregex_iterator found{source.begin(), source.end(), handler};
          found != std::sregex_iterator{}; ++found) {
       bound.emplace((*found)[1].str());
     }
   }
+}
+
+} // namespace
+
+TEST_CASE("the engine's Lua API is the one its contract declares, no more and no less") {
+  const std::set<std::string> declared = declaredApi();
+  std::set<std::string> bound;
+  addEnvironmentNames(bound);
+  addElementAndEventMembers(bound);
+  addCalledHandlers(bound);
   for (const std::string& name : bound) {
     CHECK_MESSAGE(declared.contains(name),
                   std::format("{} exists but nativeUiContract() does not declare it", name));
