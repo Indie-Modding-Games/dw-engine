@@ -34,7 +34,7 @@ namespace {
 std::vector<Autosave> playUntilSleepy(GameSession& session) {
   std::vector<Autosave> autosaves;
   const auto ticks = static_cast<std::int64_t>(SecondsPerGameDay / Tick);
-  for (std::int64_t step = 0; step < ticks && !session.partner().canSleep(); ++step) {
+  for (std::int64_t step = 0; step < ticks && !session.partner().rest().canSleep(); ++step) {
     session.tick(Tick);
     if (const std::optional<Autosave> autosave = session.autosave().takeAutosaved()) {
       autosaves.push_back(*autosave);
@@ -89,7 +89,7 @@ TEST_CASE("the partner going to sleep autosaves") {
   const auto session = newGame(packs, &storage);
   session->clock().setSpeed(SixtyGameHoursPerSecond);
   const std::vector<Autosave> before = playUntilSleepy(*session);
-  REQUIRE(session->partner().canSleep());
+  REQUIRE(session->partner().rest().canSleep());
   CHECK_FALSE(savedFor(before, AutosaveReason::PartnerSleep));
 
   const auto slept = session->activities().sleep({});

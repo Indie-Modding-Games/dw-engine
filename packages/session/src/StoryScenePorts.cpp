@@ -219,7 +219,7 @@ private:
     case PartnerScene::BattleLostLife:
       scenes_->death.deathPending = false;
       if (scene != PartnerScene::Dying && scenes_->session != nullptr &&
-          scenes_->session->partner().surviveLostLife()) {
+          scenes_->session->partner().health().surviveLostLife()) {
         core::logWarning("[port:death] MURD_tick (murd.c:756): the partner was counted dead with "
                          "{} lives left; it lives on after its lost life",
                          scenes_->session->partner().state().life.lives);

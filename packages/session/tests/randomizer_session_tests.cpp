@@ -83,10 +83,10 @@ TEST_CASE("the randomizer never takes the game's random numbers") {
     careFor(*game, OneGameDay);
   }
   CHECK(off->partner().state() == plain->partner().state());
-  CHECK(off->partner().randomState() == plain->partner().randomState());
+  CHECK(off->partner().random().state() == plain->partner().random().state());
   // The made-up species have one rookie, so the random starter is the same partner.
   CHECK(randomized->partner().state() == plain->partner().state());
-  CHECK(randomized->partner().randomState() == plain->partner().randomState());
+  CHECK(randomized->partner().random().state() == plain->partner().random().state());
 }
 
 TEST_CASE("the same seed starts the same partner, a rookie of the partner's own species") {

@@ -65,53 +65,53 @@ void tellPraiseOrScold(SessionParts& parts, const PraiseOrScold& event) {
 SessionCare::SessionCare(SessionParts& parts) : parts_(&parts) {}
 
 bool SessionCare::refuses(const game::partner::ItemOffer& offer) {
-  const bool refused = parts_->state->partner.refuses(offer);
+  const bool refused = parts_->state->partner.hunger().refuses(offer);
   afterCommand();
   return refused;
 }
 
 void SessionCare::feed(const game::partner::FoodEffect& food) {
-  parts_->state->partner.eat(food, parts_->state->clock);
+  parts_->state->partner.hunger().eat(food, parts_->state->clock);
   afterCommand();
 }
 
 bool SessionCare::cure(const game::partner::CureEffect& cure) {
-  const bool cured = parts_->state->partner.cure(cure);
+  const bool cured = parts_->state->partner.health().cure(cure);
   afterCommand();
   return cured;
 }
 
 void SessionCare::scold() {
   const PraiseOrScold event = praiseOrScold(*parts_, true);
-  parts_->state->partner.scold();
+  parts_->state->partner.mood().scold();
   tellPraiseOrScold(*parts_, event);
   afterCommand();
 }
 
 void SessionCare::praise() {
   const PraiseOrScold event = praiseOrScold(*parts_, false);
-  parts_->state->partner.praise();
+  parts_->state->partner.mood().praise();
   tellPraiseOrScold(*parts_, event);
   afterCommand();
 }
 
 void SessionCare::useToilet() {
-  parts_->state->partner.useToilet();
+  parts_->state->partner.toilet().useToilet();
   afterCommand();
 }
 
 void SessionCare::eatPoop(std::int32_t pileSize) {
-  parts_->state->partner.eatPoop(pileSize);
+  parts_->state->partner.toilet().eatPoop(pileSize);
   afterCommand();
 }
 
 void SessionCare::leaveWildPile() {
-  parts_->state->partner.leaveWildPile();
+  parts_->state->partner.toilet().leaveWildPile();
   afterCommand();
 }
 
 void SessionCare::finishWildPoop() {
-  parts_->state->partner.finishWildPoop();
+  parts_->state->partner.toilet().finishWildPoop();
   afterCommand();
 }
 
@@ -154,7 +154,7 @@ void SessionCare::routeEvents() {
 
 void SessionCare::rebirthPartner(std::optional<std::size_t> egg) {
   SessionState& state = *parts_->state;
-  if (auto reborn = state.partner.rebirth(state.clock, state.tamer.level, egg); !reborn) {
+  if (auto reborn = state.partner.lineage().rebirth(state.clock, state.tamer.level, egg); !reborn) {
     core::logError("{}", messages::formatMessage(messages::RebirthFailed, reborn.error().message));
     return;
   }

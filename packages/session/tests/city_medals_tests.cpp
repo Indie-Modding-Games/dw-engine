@@ -141,7 +141,7 @@ TEST_CASE("the field's medal check gives a medal once and leaves its notice due"
   CHECK_FALSE(medals->awardPending());
   auto counters = session->partner().state().evolution;
   counters.fishCaught = 100;
-  session->partner().setEvolutionCounters(counters);
+  session->partner().growth().setEvolutionCounters(counters);
   medals->check(*session);
   CHECK(medals->awardPending());
   CHECK(story->state().trigger(FirstMedalTrigger + 9).value());

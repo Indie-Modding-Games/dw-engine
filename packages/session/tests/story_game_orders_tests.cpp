@@ -52,7 +52,7 @@ void setHp(dwe::session::GameSession& session, std::int32_t maximum, std::int32_
   dwe::game::partner::PartnerState partner = session.partner().state();
   partner.stats.base[dwe::game::partner::Stat::Hp] = maximum;
   partner.stats.currentHp = current;
-  session.partner().takeStoryChange(std::move(partner));
+  session.partner().growth().takeStoryChange(std::move(partner));
 }
 
 void run(StoryAdapter& story, std::string_view code) {

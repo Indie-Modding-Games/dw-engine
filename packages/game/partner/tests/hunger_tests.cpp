@@ -103,9 +103,9 @@ TEST_CASE("care.md hunger: a hungry partner that eats enough is fed: happiness +
   REQUIRE(raising.state().conditions.has(Condition::Hungry));
   const std::int32_t happiness = raising.state().mood.happiness;
   const std::int32_t discipline = raising.state().mood.discipline;
-  raising.partner().eat(meal(10), raising.clock());
+  raising.partner().hunger().eat(meal(10), raising.clock());
   CHECK(raising.state().conditions.has(Condition::Hungry));
-  raising.partner().eat(meal(10), raising.clock());
+  raising.partner().hunger().eat(meal(10), raising.clock());
   CHECK_FALSE(raising.state().conditions.has(Condition::Hungry));
   CHECK(raising.state().mood.happiness == happiness + 5);
   CHECK(raising.state().mood.discipline == discipline + 1);
@@ -119,13 +119,13 @@ TEST_CASE(
     "care.md hunger: feeding a partner that is not hungry costs happiness -3 and discipline -2") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  raising.partner().eat(meal(1), raising.clock());
+  raising.partner().hunger().eat(meal(1), raising.clock());
   CHECK(raising.state().mood.happiness == 47);
   CHECK(raising.state().mood.discipline == 48);
   // Only a meal counts: another item that goes through the food rules leaves the mood alone.
   FoodEffect chip = meal(1);
   chip.meal = false;
-  raising.partner().eat(chip, raising.clock());
+  raising.partner().hunger().eat(chip, raising.clock());
   CHECK(raising.state().mood.happiness == 47);
 }
 
@@ -136,7 +136,7 @@ TEST_CASE("care.md hunger: the favourite food gives 40 % more energy and +2 happ
   FoodEffect favorite = meal(10);
   favorite.item = "meat";
   favorite.meal = false;
-  raising.partner().eat(favorite, raising.clock());
+  raising.partner().hunger().eat(favorite, raising.clock());
   CHECK(raising.state().hunger.energy == 14);
   CHECK(raising.state().mood.happiness == 52);
 }
@@ -153,26 +153,26 @@ TEST_CASE("care.md hunger: a hungry partner cheers when it eats enough or its fa
   REQUIRE(raising.state().conditions.has(Condition::Hungry));
   static_cast<void>(raising.partner().takeEvents());
   // Not enough and not its favourite: no cheer.
-  raising.partner().eat(meal(1), raising.clock());
+  raising.partner().hunger().eat(meal(1), raising.clock());
   CHECK_FALSE(has(raising.partner().takeEvents(), EventKind::Cheered));
   // Its favourite, still not enough: a cheer, and it stays hungry.
   FoodEffect favorite = meal(1);
   favorite.item = "meat";
-  raising.partner().eat(favorite, raising.clock());
+  raising.partner().hunger().eat(favorite, raising.clock());
   CHECK(raising.state().conditions.has(Condition::Hungry));
   CHECK(has(raising.partner().takeEvents(), EventKind::Cheered));
   // Enough: a cheer as the hunger ends.
-  raising.partner().eat(meal(100), raising.clock());
+  raising.partner().hunger().eat(meal(100), raising.clock());
   CHECK(has(raising.partner().takeEvents(), EventKind::Cheered));
   // Not hungry any more: even the favourite gets no cheer.
-  raising.partner().eat(favorite, raising.clock());
+  raising.partner().hunger().eat(favorite, raising.clock());
   CHECK_FALSE(has(raising.partner().takeEvents(), EventKind::Cheered));
 }
 
 TEST_CASE("care.md hunger: the energy has a cap per species") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  raising.partner().eat(meal(1000), raising.clock());
+  raising.partner().hunger().eat(meal(1000), raising.clock());
   CHECK(raising.state().hunger.energy == 60);
 }
 
@@ -187,7 +187,7 @@ TEST_CASE("care.md hunger: some items are refused less the more discipline the p
         state.mood.discipline = discipline;
         state.mood.scoldBoost = ScoldBoost::None;
       });
-      refused += raising.partner().refuses(offer) ? 1 : 0;
+      refused += raising.partner().hunger().refuses(offer) ? 1 : 0;
     }
     return refused;
   };
@@ -195,7 +195,7 @@ TEST_CASE("care.md hunger: some items are refused less the more discipline the p
   CHECK(refusals(100) == 0);
   CHECK(refusals(0) > 170);
   CHECK(raising.state().mood.scoldBoost == ScoldBoost::Ready);
-  CHECK(raising.partner().refuses({.item = "evolution", .check = RefusalCheck::Always}));
+  CHECK(raising.partner().hunger().refuses({.item = "evolution", .check = RefusalCheck::Always}));
 }
 
 TEST_CASE("care.md hunger: waking searches the next meal from the wake hour") {
@@ -209,7 +209,7 @@ TEST_CASE("care.md hunger: waking searches the next meal from the wake hour") {
   raising.quiet();
   raising.playUntil(SleepyHour, 0);
   raising.edit([](PartnerState& state) { state.hunger.nextHungerHour = 8; });
-  raising.partner().sleep(raising.clock(), {});
+  raising.partner().rest().sleep(raising.clock(), {});
   REQUIRE(raising.clock().time().hour == WakeHour);
   CHECK(raising.state().hunger.nextHungerHour == 8);
   CHECK(raising.state().hunger.foodLevel == 60);
@@ -223,14 +223,14 @@ TEST_CASE(
   std::int32_t refused = 0;
   for (int offerCount = 0; offerCount < 1000; ++offerCount) {
     raising.edit([](PartnerState& state) { state.hunger.refusedFavorite = false; });
-    refused += raising.partner().refuses(favorite) ? 1 : 0;
+    refused += raising.partner().hunger().refuses(favorite) ? 1 : 0;
   }
   CHECK(refused > 150);
   CHECK(refused < 250);
   // The mark lasts for one offer only (partner_impl.c:1440 clears it first): the next food that is
   // not the favourite is taken.
   raising.edit([](PartnerState& state) { state.hunger.refusedFavorite = true; });
-  CHECK_FALSE(raising.partner().refuses({.item = "plain"}));
+  CHECK_FALSE(raising.partner().hunger().refuses({.item = "plain"}));
   CHECK_FALSE(raising.state().hunger.refusedFavorite);
 }
 
@@ -247,8 +247,8 @@ TEST_CASE("care.md hunger: an item past the discipline roll is still refused as 
   std::int32_t otherRefused = 0;
   for (int offerCount = 0; offerCount < 1000; ++offerCount) {
     raising.edit([](PartnerState& state) { state.mood.discipline = 100; });
-    refused += raising.partner().refuses(favorite) ? 1 : 0;
-    otherRefused += raising.partner().refuses(other) ? 1 : 0;
+    refused += raising.partner().hunger().refuses(favorite) ? 1 : 0;
+    otherRefused += raising.partner().hunger().refuses(other) ? 1 : 0;
   }
   CHECK(refused > 150);
   CHECK(refused < 250);

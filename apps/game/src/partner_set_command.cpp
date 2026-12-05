@@ -96,25 +96,25 @@ void applyPartnerWrite(game::partner::Partner& partner, const PartnerWrite& writ
   game::partner::EvolutionCounters counters = state.evolution;
   switch (write.kind) {
   case Kind::Weight:
-    partner.setWeight(write.value);
+    partner.growth().setWeight(write.value);
     return;
   case Kind::CareMistakes:
     counters.careMistakes = write.value;
-    partner.setEvolutionCounters(counters);
+    partner.growth().setEvolutionCounters(counters);
     return;
   case Kind::Battles:
     counters.battles = write.value;
-    partner.setEvolutionCounters(counters);
+    partner.growth().setEvolutionCounters(counters);
     return;
   case Kind::Hours:
     counters.hours = write.value;
-    partner.setEvolutionCounters(counters);
+    partner.growth().setEvolutionCounters(counters);
     return;
   case Kind::Discipline: {
     // Set in place, as a story order would, between 0 and 100.
     game::partner::PartnerState changed = state;
     changed.mood.discipline = std::clamp(write.value, 0, 100);
-    partner.takeStoryChange(std::move(changed));
+    partner.growth().takeStoryChange(std::move(changed));
     return;
   }
   case Kind::Happiness:
@@ -123,14 +123,14 @@ void applyPartnerWrite(game::partner::Partner& partner, const PartnerWrite& writ
     game::partner::PartnerState changed = state;
     (write.kind == Kind::Happiness ? changed.mood.happiness : changed.mood.tiredness) =
         std::clamp(write.value, 0, 100);
-    partner.takeStoryChange(std::move(changed));
+    partner.growth().takeStoryChange(std::move(changed));
     return;
   }
   case Kind::Lives:
   case Kind::Lifetime: {
     game::partner::PartnerState changed = state;
     (write.kind == Kind::Lives ? changed.life.lives : changed.life.remainingLifetime) = write.value;
-    partner.takeStoryChange(std::move(changed));
+    partner.growth().takeStoryChange(std::move(changed));
     return;
   }
   case Kind::Poop: {
@@ -139,7 +139,7 @@ void applyPartnerWrite(game::partner::Partner& partner, const PartnerWrite& writ
     game::partner::PartnerState changed = state;
     changed.conditions.set(game::partner::Condition::NeedsToilet);
     changed.toilet.urgeFrames = write.value;
-    partner.takeStoryChange(std::move(changed));
+    partner.growth().takeStoryChange(std::move(changed));
     return;
   }
   default:
@@ -147,7 +147,7 @@ void applyPartnerWrite(game::partner::Partner& partner, const PartnerWrite& writ
   }
   game::partner::PartnerStats stats = state.stats;
   stats.base[statOf(write.kind)] = write.value;
-  partner.setStats(stats);
+  partner.growth().setStats(stats);
 }
 
 } // namespace dwe::app

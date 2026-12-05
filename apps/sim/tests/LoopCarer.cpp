@@ -153,7 +153,7 @@ void LoopCarer::turn(double seconds) {
   const auto events = session_->care().takePartnerEvents();
   // Good care keeps the partner alive: a death would start the loop again from a reborn baby.
   REQUIRE_FALSE(hasEvent(events, partner::EventKind::Died));
-  const partner::Partner& raised = session_->partner();
+  partner::Partner& raised = session_->partner();
   // Once it evolved the carer only watches.
   if (raised.state().species != startSpecies_) {
     return;
@@ -167,7 +167,7 @@ void LoopCarer::turn(double seconds) {
     care_.feed();
   } else if (conditions.has(partner::Condition::NeedsToilet)) {
     care_.useToilet();
-  } else if (raised.canSleep()) {
+  } else if (raised.rest().canSleep()) {
     care_.sleep();
   } else if (wantsTraining()) {
     care_.train(course_, aim_.stat);

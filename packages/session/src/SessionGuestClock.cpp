@@ -66,7 +66,7 @@ ruleset::ClockAdvance SessionGuestClock::skipHours(SessionParts& parts, SessionP
     core::logInfo("[coop] the world {} {} hours: the guest's clock follows",
                   first ? "is ahead by" : "skipped", step.skippedHours);
     if (parts.state->playing && !first) {
-      parts.state->partner.skipHours(step.skippedHours, clock);
+      parts.state->partner.activities().skipHours(step.skippedHours, clock);
     }
     clock.restore(clock.elapsedFrames() + (step.skippedHours * framesPerHour),
                   clock.pendingFrames());

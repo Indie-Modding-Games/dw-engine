@@ -58,7 +58,7 @@ void PoopCareRewards::cheer(GameSession& session, std::int32_t happiness) const 
   }
   game::partner::PartnerState state = session.partner().state();
   state.mood.happiness = std::min(state.mood.happiness + happiness, setup_->happinessMax);
-  session.partner().takeStoryChange(std::move(state));
+  session.partner().growth().takeStoryChange(std::move(state));
 }
 
 void PoopCareRewards::giveKit() {

@@ -45,7 +45,7 @@ TEST_CASE("a save whose partner section is version 1 loads, its virus backup wit
   dwe::game::partner::PartnerState state = saved->partner().state();
   state.virusBackup = {.species = "agum", .stats = {}};
   state.virusBackup.stats[Stat::Offense] = KeptOffense;
-  REQUIRE(saved->partner().restore(state).has_value());
+  REQUIRE(saved->partner().lineage().restore(state).has_value());
   auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   CHECK(file->sections.at("partner").version == dwe::game::partner::PartnerStateVersion);
@@ -79,5 +79,5 @@ TEST_CASE(
   auto loaded = newGame(packs, nullptr);
   const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loaded->random().state() == saved->partner().randomState());
+  CHECK(loaded->random().state() == saved->partner().random().state());
 }

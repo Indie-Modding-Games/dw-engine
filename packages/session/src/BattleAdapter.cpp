@@ -354,10 +354,10 @@ core::Result<BattleAftermath> BattleAdapter::finish(GameSession& session,
   game::partner::PartnerStats stats = partner.state().stats;
   stats.currentHp = result.partnerHp;
   stats.currentMp = result.partnerMp;
-  partner.setStats(stats);
+  partner.growth().setStats(stats);
   aftermath.statsBefore = stats.base;
-  aftermath.statGains = partner.addStatGains(statBlockOf(result.statGains));
-  partner.applyBattle(consequencesOf(result), session.clock());
+  aftermath.statGains = partner.growth().addStatGains(statBlockOf(result.statGains));
+  partner.activities().applyBattle(consequencesOf(result), session.clock());
   for (const std::string& move : result.learnedMoves) {
     if (learn(book_.moves(), move)) {
       aftermath.learnedMoves.push_back(move);

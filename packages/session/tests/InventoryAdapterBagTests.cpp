@@ -87,7 +87,7 @@ TEST_CASE("buying a key item asks for the key item autosave; a baby buys at the 
 
   PartnerState state = session->partner().state();
   state.species = "bota";
-  REQUIRE(session->partner().restore(state).has_value());
+  REQUIRE(session->partner().lineage().restore(state).has_value());
   const auto discounted =
       adapters.inventory->buy(*session, items::handleOf(items::Tonic), 1, stock);
   REQUIRE_MESSAGE(discounted.has_value(), errorOf(discounted));

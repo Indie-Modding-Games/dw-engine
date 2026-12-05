@@ -87,7 +87,7 @@ core::Result<ApiValue> advanceToDate(const StoryGameContext& context, std::int64
     const auto hours =
         static_cast<std::int32_t>((targetMinutes - nowMinutes) / ruleset::MinutesPerHour);
     core::logDebug("[port:story] advance_to_date_at (script_interp.c:1238): skipHours({})", hours);
-    session.partner().skipHours(hours, clock);
+    session.partner().activities().skipHours(hours, clock);
   }
   core::logDebug("[port:story] advance_to_date_at (script_interp.c:1242): year {} day {} "
                  "{:02}:{:02} -> year {} day {} {:02}:{:02}",

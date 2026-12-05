@@ -39,7 +39,7 @@ core::Result<void> SessionActivities::sleep(const game::partner::SleepContext& c
 }
 
 bool SessionActivities::canSleep() const {
-  return parts_->state->partner.canSleep() || resumesNight();
+  return parts_->state->partner.rest().canSleep() || resumesNight();
 }
 
 bool SessionActivities::resumesNight() const {
@@ -61,7 +61,7 @@ void SessionActivities::resumeNight() {
   core::logInfo("[coop] back to bed {} frames before the partner's morning: it gets that part of "
                 "its rest back",
                 ahead);
-  state.partner.regainRest(given.hp, given.mp, given.tiredness);
+  state.partner.rest().regainRest(given.hp, given.mp, given.tiredness);
   state.clock.restore(night.morning, 0.0);
   guestNight_ = given;
   parts_->care->afterCommand();
@@ -69,7 +69,7 @@ void SessionActivities::resumeNight() {
 
 core::Result<void> SessionActivities::fallAsleep(const game::partner::SleepContext& context) {
   SessionState& state = *parts_->state;
-  if (!state.partner.canSleep()) {
+  if (!state.partner.rest().canSleep()) {
     if (resumesNight()) {
       resumeNight();
       return {};
@@ -79,7 +79,7 @@ core::Result<void> SessionActivities::fallAsleep(const game::partner::SleepConte
   brokenNight_.reset();
   const game::partner::PartnerState before = state.partner.state();
   const std::int64_t start = state.clock.elapsedFrames();
-  state.partner.sleep(state.clock, context);
+  state.partner.rest().sleep(state.clock, context);
   guestNight_.reset();
   if (isGuest(*parts_)) {
     keepGuestNight(before, start);
@@ -119,7 +119,7 @@ void SessionActivities::wakeEarly() {
     return static_cast<std::int32_t>(rest - (rest * slept / length));
   });
   lost.start = world;
-  state.partner.loseRest(lost.hp, lost.mp, lost.tiredness);
+  state.partner.rest().loseRest(lost.hp, lost.mp, lost.tiredness);
   brokenNight_ = lost;
   parts_->care->afterCommand();
 }
@@ -139,7 +139,7 @@ SessionActivities::train(const game::partner::TrainingRequest& request) {
   game::partner::TrainingRequest session = request;
   session.sharedClock = session.sharedClock || shared;
   if (!shared) {
-    auto trained = state.partner.train(session, state.clock);
+    auto trained = state.partner.activities().train(session, state.clock);
     parts_->care->afterCommand();
     return trained;
   }
@@ -151,7 +151,7 @@ SessionActivities::train(const game::partner::TrainingRequest& request) {
   if (start > partnerTime.elapsedFrames()) {
     partnerTime.restore(start, 0.0);
   }
-  auto trained = state.partner.train(session, partnerTime);
+  auto trained = state.partner.activities().train(session, partnerTime);
   if (trained) {
     lead.trained(start);
   }

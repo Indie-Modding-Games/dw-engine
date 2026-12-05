@@ -119,7 +119,7 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
   }
   game::partner::EvolutionCounters counters = partner.evolution;
   counters.hours = check.evolutionTimer;
-  session.partner().setEvolutionCounters(counters);
+  session.partner().growth().setEvolutionCounters(counters);
 }
 
 void EvolutionAdapter::routePartnerEvent(GameSession& session,

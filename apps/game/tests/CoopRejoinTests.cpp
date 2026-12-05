@@ -43,7 +43,7 @@ GuestOwn playAsGuest(WindowlessGame& game, std::int32_t round) {
   auto partner = game.session().partner().state();
   partner.stats.base[dwe::game::partner::Stat::Offense] += 10 * round;
   partner.stats.base[dwe::game::partner::Stat::Brain] += 5 * round;
-  REQUIRE(game.session().partner().restore(partner).has_value());
+  REQUIRE(game.session().partner().lineage().restore(partner).has_value());
   REQUIRE(game.bag().add(items::handleOf(items::Bun), round).added == round);
   REQUIRE(game.bag().add(items::handleOf(items::Steak), 1).added == 1);
   return ownOf(game);

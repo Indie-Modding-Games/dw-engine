@@ -84,7 +84,7 @@ template <typename Change>
 void changePartner(GameSession& session, Change change) {
   PartnerState state = session.partner().state();
   change(state);
-  REQUIRE(session.partner().restore(state).has_value());
+  REQUIRE(session.partner().lineage().restore(state).has_value());
 }
 
 using dwe::session::testing::autosavedFor;

@@ -174,7 +174,7 @@ core::Result<void> ClockSave::read(const YamlNode& state) {
 }
 
 core::Result<YamlNode> PartnerSave::write() const {
-  return game::partner::toYaml(state_->partner.savedState());
+  return game::partner::toYaml(state_->partner.lineage().savedState());
 }
 
 core::Result<void> PartnerSave::read(const YamlNode& state) {
@@ -182,7 +182,7 @@ core::Result<void> PartnerSave::read(const YamlNode& state) {
   if (!partner) {
     return std::unexpected{partner.error()};
   }
-  return state_->partner.restore(std::move(*partner), state_->rules.newGame.partner);
+  return state_->partner.lineage().restore(std::move(*partner), state_->rules.newGame.partner);
 }
 
 core::Result<YamlNode> TamerSave::write() const {
@@ -305,7 +305,7 @@ core::Result<void> FieldSave::read(const YamlNode& state) {
 
 core::Result<YamlNode> RandomSave::write() const {
   YamlNode node = YamlNode::mapping();
-  node.set(std::string{PartnerKey}, scalarOf(state_->partner.randomState()));
+  node.set(std::string{PartnerKey}, scalarOf(state_->partner.random().state()));
   node.set(std::string{SystemsKey}, scalarOf(state_->random.state()));
   return node;
 }
@@ -322,7 +322,7 @@ core::Result<void> RandomSave::read(const YamlNode& state) {
   if (auto done = reader.finish(true, messages::RandomStateText); !done) {
     return std::unexpected{done.error()};
   }
-  state_->partner.restoreRandomState(partner);
+  state_->partner.random().restoreState(partner);
   state_->random.restoreState(systems);
   return {};
 }

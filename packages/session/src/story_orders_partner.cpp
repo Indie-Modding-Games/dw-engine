@@ -147,7 +147,7 @@ void writeStat(const StoryGameContext& context, ScriptStat stat, std::int64_t va
   std::int32_t* field = partnerField(partner, stat);
   DWE_ASSERT(field != nullptr);
   *field = number;
-  session.partner().takeStoryChange(std::move(partner));
+  session.partner().growth().takeStoryChange(std::move(partner));
 }
 
 core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t number,
@@ -175,7 +175,7 @@ core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t 
   core::logDebug("[port:story] stat change {} (script_interp.c:1179-1225): stat {} {} by {} -> {}",
                  static_cast<int>(change), number, current, amount, value);
   writeStat(context, *stat, value);
-  context.game().partner().keepEnergyInBounds(context.game().clock());
+  context.game().partner().hunger().keepEnergyInBounds(context.game().clock());
   return ApiValue{};
 }
 
@@ -209,7 +209,7 @@ core::Result<ApiValue> removeCondition(const StoryGameContext& context, std::int
     }
   }
   core::logDebug("[port:story] remove_condition (script_interp.c:1893): mask {:#x}", mask);
-  context.game().partner().takeStoryChange(std::move(partner));
+  context.game().partner().growth().takeStoryChange(std::move(partner));
   return ApiValue{};
 }
 
@@ -244,7 +244,7 @@ core::Result<ApiValue> dealDamage(StoryGameContext& context, std::int64_t variab
                  *percent, partner.stats.base[Stat::Hp], damage, partner.stats.currentHp,
                  partner.stats.currentHp - damage);
   partner.stats.currentHp -= static_cast<std::int32_t>(damage);
-  context.game().partner().takeStoryChange(std::move(partner));
+  context.game().partner().growth().takeStoryChange(std::move(partner));
   // script_interp.c:1989: addEntityText(partner, 0, 0, damage, 0), the number over the partner.
   context.partnerDamage.push_back(static_cast<std::int32_t>(damage));
   return ApiValue{};

@@ -45,7 +45,7 @@ GymStats statsOf(const game::partner::StatBlock& block) {
 
 GymFieldPorts::GymFieldPorts(const GymFieldPortsDesc& desc)
     : GymFieldActors(desc),
-      random_(static_cast<std::uint_fast32_t>(desc.session->partner().randomState())) {}
+      random_(static_cast<std::uint_fast32_t>(desc.session->partner().random().state())) {}
 
 void GymFieldPorts::moveCamera(std::optional<Point> spot, std::int32_t speed) {
   // map.c: tickCameraMovement steps the camera to the target in `speed` frames.

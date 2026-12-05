@@ -189,7 +189,7 @@ bool TournamentRun::matchOver(GameSession& session, game::battle::Outcome outcom
       std::min(std::max(stats.currentHp, 0) + (maxHp / rules->recoveryDivisor), maxHp);
   stats.currentMp =
       std::min(std::max(stats.currentMp, 0) + (maxMp / rules->recoveryDivisor), maxMp);
-  partner.setStats(stats);
+  partner.growth().setStats(stats);
   ++round_;
   if (outcome == game::battle::Outcome::Victory) {
     ++wins_;

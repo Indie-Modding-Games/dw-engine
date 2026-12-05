@@ -77,7 +77,7 @@ template <typename Change>
 void changePartner(GameSession& session, Change change) {
   game::partner::PartnerState state = session.partner().state();
   change(state);
-  REQUIRE(session.partner().restore(state).has_value());
+  REQUIRE(session.partner().lineage().restore(state).has_value());
 }
 
 inline game::battle::BattleResult victory() {

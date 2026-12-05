@@ -50,7 +50,7 @@ std::unique_ptr<dwe::session::GameSession> woundedWithTonic(const TestPacks& pac
   auto session = sessionWithItems(packs, adapters);
   PartnerState state = session->partner().state();
   state.stats.currentHp = 1;
-  REQUIRE(session->partner().restore(state).has_value());
+  REQUIRE(session->partner().lineage().restore(state).has_value());
   adapters.inventory->inventory().add(items::handleOf(items::Tonic), 1);
   return session;
 }
@@ -202,7 +202,7 @@ TEST_CASE("a fixed evolution item is refused away from its level and evolves the
 
   PartnerState state = session->partner().state();
   state.species = "species_b";
-  REQUIRE(session->partner().restore(state).has_value());
+  REQUIRE(session->partner().lineage().restore(state).has_value());
   const auto used =
       adapters.inventory->partnerUse().use(*session, items::handleOf(items::BigCrest));
   REQUIRE_MESSAGE(used.has_value(), errorOf(used));
@@ -240,7 +240,7 @@ TEST_CASE(
     state.mood.discipline = FullDiscipline;
     state.conditions.set(Condition::Hungry);
     state.hunger.energy = Bits;
-    REQUIRE(session->partner().restore(state).has_value());
+    REQUIRE(session->partner().lineage().restore(state).has_value());
     const dwe::assets::ItemHandle bun = adapter.items().handleOf(HoneyBun).value();
     adapter.inventory().add(bun, 1);
     const auto used = adapter.partnerUse().use(*session, bun);
