@@ -7,7 +7,7 @@
 #include <utility>
 
 #include "VulkanCalls.hpp"
-#include "vulkan_calls.hpp"
+#include "device/DeviceState.hpp"
 
 namespace dwe::rhi {
 namespace {
@@ -57,8 +57,9 @@ core::Result<Buffer> Buffer::create(Device& device, const BufferDesc& desc) {
 
   Buffer buffer{device};
   VmaAllocationInfo allocated{};
-  if (const VkResult result = vmaCreateBuffer(device.allocator(), &bufferInfo, &allocationInfo,
-                                              &buffer.buffer_, &buffer.allocation_, &allocated);
+  if (const VkResult result =
+          vmaCreateBuffer(device.state().gpu.allocator, &bufferInfo, &allocationInfo,
+                          &buffer.buffer_, &buffer.allocation_, &allocated);
       result != VK_SUCCESS) {
     buffer.device_ = nullptr;
     return core::fail(std::format("could not create a buffer of {} bytes (Vulkan error {})",
@@ -113,7 +114,7 @@ core::Result<Buffer> Buffer::createWithData(Device& device, BufferUsage usage,
     dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
     dependency.memoryBarrierCount = 1;
     dependency.pMemoryBarriers = &barrier;
-    sync2().pipelineBarrier2(commands, &dependency);
+    device.state().gpu.calls.pipelineBarrier2(commands, &dependency);
   });
   if (!copied) {
     return std::unexpected{copied.error()};
@@ -150,7 +151,7 @@ void Buffer::release() {
     return;
   }
   device_->destroyLater(
-      [allocator = device_->allocator(), buffer = buffer_, allocation = allocation_] {
+      [allocator = device_->state().gpu.allocator, buffer = buffer_, allocation = allocation_] {
         vmaDestroyBuffer(allocator, buffer, allocation);
       });
   device_ = nullptr;

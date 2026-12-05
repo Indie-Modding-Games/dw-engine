@@ -65,11 +65,11 @@ openDevice(platform::Window& window, const Options& options, const UserConfig& c
                                              .pipelineCacheFile = pipelineCacheFile});
   if (!device) {
     core::logError("{}", device.error().message);
-    logDiagnosis(rhi::lastStartFailure());
+    logDiagnosis(device.error().start);
     return std::unexpected{GraphicsStartExitCode};
   }
   core::logInfo("game: validation layer {}, vsync {}",
-                validationState((*device)->validationEnabled()),
+                validationState((*device)->validation() != nullptr),
                 config.display.vsync ? "on" : "off");
   return std::move(*device);
 }

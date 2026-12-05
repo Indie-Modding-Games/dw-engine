@@ -63,7 +63,7 @@ public:
   // validation layer's state and messages and how many [error] lines the log had, and gives the
   // exit code: 0 when every step passed with no error and no validation message, 2 when it passed
   // but walk_to or wait steps were skipped, 1 otherwise.
-  [[nodiscard]] int verdict(bool validationActive) const;
+  [[nodiscard]] int verdict(std::optional<std::uint64_t> validationMessages) const;
   // Stops the run with a failure, for problems the driver cannot see (the window closed).
   void fail(std::string message);
 

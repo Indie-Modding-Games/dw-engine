@@ -83,7 +83,7 @@ en un nivel de su tamaño; los de BasisLZ se cargan tal cual, así que los acota
 promete inflarse a gigas se rechaza sin reservar nada. Solo entonces carga e infla los texels
 (`ktxTexture2_LoadImageData`) y transcodifica todos los niveles a la vez:
 
-- a **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes por bloque de 4×4, si `rhi::Device::supportsBc7()` dice que la GPU lo
+- a **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes por bloque de 4×4, si `rhi::supportsBc7(device)` dice que la GPU lo
   muestrea en UNORM y en sRGB (todas las de escritorio);
 - si no, a **RGBA8** (`KTX_TTF_RGBA32`), 4 bytes por texel.
 

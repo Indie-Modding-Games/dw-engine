@@ -83,7 +83,7 @@ they are, so the file itself bounds them. A texture that promises to inflate to 
 reserving anything. Only then does it load and inflate the texels (`ktxTexture2_LoadImageData`) and transcode all the
 levels at once:
 
-- to **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes per 4×4 block, if `rhi::Device::supportsBc7()` says the GPU samples it
+- to **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes per 4×4 block, if `rhi::supportsBc7(device)` says the GPU samples it
   in UNORM and in sRGB (all desktop ones);
 - otherwise, to **RGBA8** (`KTX_TTF_RGBA32`), 4 bytes per texel.
 

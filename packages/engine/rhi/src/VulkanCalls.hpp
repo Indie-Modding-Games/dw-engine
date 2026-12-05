@@ -14,6 +14,8 @@
 
 namespace dwe::rhi {
 
+struct Sync2Calls;
+
 // A GPU's name, vendor, kind, API version and driver.
 GpuInfo describeGpu(VkPhysicalDevice device);
 
@@ -28,23 +30,26 @@ Format fromVulkan(VkFormat format);
 // The aspect (color or depth) of the images of a format.
 VkImageAspectFlags aspectOf(Format format);
 
+// The recording helpers take the device's Sync2Calls (DeviceState::gpu).
+
 // Records a barrier that moves a whole image (every mip level), of the given aspect, from one
 // layout to another.
-void transitionImage(VkCommandBuffer commands, VkImage image, VkImageAspectFlags aspect,
-                     VkImageLayout from, VkImageLayout to, VkPipelineStageFlags2 srcStage,
-                     VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage,
-                     VkAccessFlags2 dstAccess);
+void transitionImage(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image,
+                     VkImageAspectFlags aspect, VkImageLayout from, VkImageLayout to,
+                     VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
+                     VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess);
 
 // Records a clear of a whole sampled color image to transparent black, moving it from the undefined
 // layout (its contents discarded) to the shader read layout.
-void recordImageClear(VkCommandBuffer commands, VkImage image);
+void recordImageClear(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image);
 
 // Records a copy of tightly packed texels from source, at offset, into region of a sampled color
 // image in the shader read layout, which it waits for earlier reads of and returns to.
 // With more than one mip level (an image of `extent`), the levels after the first are blitted again
 // from it.
-void recordImageWrite(VkCommandBuffer commands, VkImage image, VkBuffer source, VkDeviceSize offset,
-                      const Rect& region, Extent extent = {}, std::uint32_t mipLevels = 1);
+void recordImageWrite(const Sync2Calls& calls, VkCommandBuffer commands, VkImage image,
+                      VkBuffer source, VkDeviceSize offset, const Rect& region, Extent extent = {},
+                      std::uint32_t mipLevels = 1);
 
 // Moves a fresh color image to the shader read layout and fills it from the CPU (Vulkan 1.4 host
 // image copy), with no command buffer or staging buffer. The GPU must not be using the image.

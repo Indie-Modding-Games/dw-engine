@@ -26,7 +26,7 @@ GraphicsStart::GraphicsStart(rhi::Device& device, const Options& options, UserSe
     startSoftware(settings);
   }
   // Weak cards (integrated, Compatible12) start unchosen options balanced, auto quality on.
-  compatiblePath_ = device.vulkanPath() == rhi::VulkanPath::Compatible12;
+  compatiblePath_ = rhi::vulkanPath(device) == rhi::VulkanPath::Compatible12;
   weakGpu_ = !softwareMode_ && !autotest && !options.lowPerformance &&
              (gpu_.kind == rhi::GpuKind::Integrated || compatiblePath_);
   if (weakGpu_) {

@@ -27,7 +27,7 @@ El único módulo que habla con Vulkan: 1.3 como mínimo, 1.4 cuando el controla
 - `CommandList`: grabación de un frame (pases, subidas a imágenes, pipelines, viewport, scissor recortado al target,
   push constants, buffers, draws).
 - `Texture`: sube a la GPU una imagen con su cadena de mipmaps, en RGBA de 8 bits o en BC7 (hoy, el visor de assets
-  del overlay); `Device::supportsBc7` dice si la GPU muestrea BC7.
+  del overlay); `rhi::supportsBc7(device)` dice si la GPU muestrea BC7.
 
 **Ruta de Vulkan** (`vulkan_path.hpp`). `Device::create` elige una de tres rutas y la escribe en el log con las
 versiones que vio, por ejemplo `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader 1.4.341)`:
@@ -55,7 +55,7 @@ versiones que vio, por ejemplo `vulkan: Vulkan 1.4 path (host image copy on; dev
   una 1.4, corre como una 1.2: los drivers y la capa de validación ven exactamente lo que vería una tarjeta antigua.
   El renderizado dinámico y synchronization2 vienen de sus extensiones, y sus puntos de entrada
   (`vkCmdBeginRenderingKHR`, `vkCmdPipelineBarrier2KHR`, `vkQueueSubmit2KHR`...) se cargan con `vkGetDeviceProcAddr`
-  (`vulkan_calls.hpp`): un driver estricto no da puntos de entrada del núcleo 1.3 a un dispositivo 1.2. Las cadenas de
+  (`Sync2Calls`, propiedad del dispositivo): un driver estricto no da puntos de entrada del núcleo 1.3 a un dispositivo 1.2. Las cadenas de
   mipmaps se copian con el `vkCmdBlitImage` de 1.0, que tienen todas las rutas.
 
 **Respaldo.** Cuando una ruta no consigue crear el dispositivo (ninguna GPU pasa su selección, falla `vkCreateDevice` o

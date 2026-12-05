@@ -1,5 +1,6 @@
 #pragma once
 
+#include <RhiStartFailure.hpp>
 #include <SystemCheck.hpp>
 
 #include <cstddef>
@@ -61,16 +62,6 @@ struct AdapterFacts {
 struct LayerFacts {
   std::string name;
   std::string manifest;
-};
-
-enum class StartStage : std::uint8_t { Window, Instance, Surface, SelectGpu, Device, Running };
-
-// Where the game's own start failed (Device::create, the window, an early device lost).
-struct StartFailure {
-  StartStage stage = StartStage::Device;
-  // A VkResult, VK_SUCCESS when the failure was not one.
-  std::int32_t result = 0;
-  std::string message;
 };
 
 enum class OsKind : std::uint8_t { Windows, Linux, MacOs };
@@ -152,11 +143,6 @@ enum class GpuFamilySupport : std::uint8_t { Unknown, NoVulkan, UpTo12, Full };
 // implicit layers, a remote session or a virtual machine. `start` is the game's own failure, if
 // any.
 [[nodiscard]] SystemFacts gatherSystemFacts(std::optional<StartFailure> start = std::nullopt);
-
-// The last failure of Device::create in this process (each attempt overwrites it), for the
-// diagnosis the game writes when it cannot start.
-void noteStartFailure(StartFailure failure);
-[[nodiscard]] std::optional<StartFailure> lastStartFailure();
 
 inline constexpr std::string_view DiagnosisLogPrefix = "dwe-diagnosis 1 ";
 

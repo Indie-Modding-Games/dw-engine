@@ -21,7 +21,7 @@ dependencias que hacen falta para ellos.
   - **PNG → KTX2 con Basis Universal UASTC y supercompresión zstd** ([KTX2](../formats/ktx2.md)), con la cadena de
     mipmaps completa, en sRGB para el color y lineal para los datos. UASTC nivel 2, sin RDO, un hilo por textura,
     zstd nivel 18 y metadatos fijos, escrito con libktx. El motor lo **transcodifica al cargarlo a BC7**, o a RGBA8
-    si la GPU no muestrea BC7 (`assets::decodeKtx2`, `rhi::Device::supportsBc7`). Lo deciden los metadatos, no el
+    si la GPU no muestrea BC7 (`assets::decodeKtx2`, `rhi::supportsBc7`). Lo deciden los metadatos, no el
     nombre: el espacio de color sale de la clave `color_space` del YAML lateral (`<id>_meta.yaml`; sRGB si no la
     tiene), y los PNG cuya paleta se elige al jugar se copian tal cual (abajo).
   - **GLB → GLB**: se comprueba la cabecera y se copia.

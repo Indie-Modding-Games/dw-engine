@@ -1,21 +1,18 @@
 #pragma once
 
-#include <CoreError.hpp>
 #include <PlatformWindow.hpp>
+#include <RhiStartFailure.hpp>
 #include <VulkanPath.hpp>
 
 #include <vulkan/vulkan.h>
 
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 #include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
-
-// VMA's allocator handle, declared as vk_mem_alloc.h does, so users of this header need not include
-// VMA.
-VK_DEFINE_HANDLE(VmaAllocator)
 
 namespace dwe::rhi {
 
@@ -77,14 +74,17 @@ struct NativeHandles {
   std::uint32_t apiVersion;
 };
 
+class ValidationLog;
+struct DeviceState;
+
 // The GPU, its queue and the swapchain of one window. Frames are recorded with dynamic rendering,
 // and the swapchain is rebuilt on its own when the window changes size.
 class Device {
 public:
   // When a GPU cannot make the device on its path, the next one is tried in the same call: 1.4,
   // then 1.3, then the 1.2 compatible mode (nextVulkanAttempt).
-  static core::Result<std::unique_ptr<Device>> create(const platform::Window& window,
-                                                      const DeviceDesc& desc);
+  static std::expected<std::unique_ptr<Device>, DeviceStartError>
+  create(const platform::Window& window, const DeviceDesc& desc);
 
   Device(const Device&) = delete;
   Device& operator=(const Device&) = delete;
@@ -117,57 +117,37 @@ public:
   // beginFrame and waitIdle no longer wait for it.
   [[nodiscard]] bool lost() const;
 
-  // Returns true if the GPU samples BC7 textures, in both their UNORM and sRGB formats. Every
-  // desktop GPU does; without it, textures are uploaded as RGBA8.
-  [[nodiscard]] bool supportsBc7() const;
-
   [[nodiscard]] NativeHandles nativeHandles() const;
-
-  [[nodiscard]] VulkanPath vulkanPath() const;
-  [[nodiscard]] VkPipelineCache pipelineCache() const;
-  // Writes the cache to DeviceDesc::pipelineCacheFile when it grew; the device also does it when
-  // it is destroyed.
-  void savePipelineCache();
-  // The Vulkan 1.4 host copy entry points, when images of this format and usage can be written
-  // from the CPU without a staging buffer. Decided once per format and usage.
-  [[nodiscard]] std::optional<HostImageCopy> hostImageCopy(VkFormat format,
-                                                           VkImageUsageFlags usage) const;
-  // An image of this format and usage could not be made for host copies: later ones of the same
-  // kind take the staging upload.
-  void refuseHostImageCopy(VkFormat format, VkImageUsageFlags usage) const;
-
-  // Whether the validation layer is on: requested in DeviceDesc and installed.
-  [[nodiscard]] bool validationEnabled() const;
 
   // Turns vsync on or off while running (DeviceDesc::vsync): the swapchain is rebuilt with the new
   // present mode before the next frame.
   void setVsync(bool vsync);
   [[nodiscard]] bool vsync() const;
 
-  // How many warnings and errors the validation layer has reported since the program started, by
-  // every device.
-  [[nodiscard]] static std::uint64_t validationMessageCount();
+  // What the validation layer reported, when it is on (requested in DeviceDesc and installed);
+  // null when it is off. It outlives the device for whoever keeps it.
+  [[nodiscard]] std::shared_ptr<const ValidationLog> validation() const;
 
-  // Whether the swapchain images may be copied to the CPU (FrameCapture).
-  [[nodiscard]] bool canCaptureFrames() const;
-
-  // The memory allocator (VMA) of the device's buffers and images.
-  [[nodiscard]] VmaAllocator allocator() const;
-  // Bytes of GPU memory the allocator holds for live buffers and images, over every heap.
-  [[nodiscard]] std::uint64_t allocatedBytes() const;
+  // The device's parts (device/DeviceState.hpp), for the rest of this module.
+  [[nodiscard]] DeviceState& state() const;
 
 private:
-  struct Impl;
+  explicit Device(std::unique_ptr<DeviceState> state);
 
-  // One attempt of create with the floor and path `desc` asks for; `reached` is the path it had
-  // chosen when it failed after selecting a GPU.
-  static core::Result<std::unique_ptr<Device>> createOnce(const platform::Window& window,
-                                                          const DeviceDesc& desc,
-                                                          std::optional<VulkanPath>& reached);
-
-  explicit Device(std::unique_ptr<Impl> impl);
-
-  std::unique_ptr<Impl> impl_;
+  std::unique_ptr<DeviceState> state_;
 };
+
+// Returns true if the GPU samples BC7 textures, in both their UNORM and sRGB formats. Every desktop
+// GPU does; without it, textures are uploaded as RGBA8.
+[[nodiscard]] bool supportsBc7(const Device& device);
+
+[[nodiscard]] VulkanPath vulkanPath(const Device& device);
+
+// Writes the device's pipeline cache to DeviceDesc::pipelineCacheFile when it grew; the device also
+// does it when it is destroyed.
+void savePipelineCache(Device& device);
+
+// Bytes of GPU memory the device's allocator holds for live buffers and images, over every heap.
+[[nodiscard]] std::uint64_t allocatedBytes(const Device& device);
 
 } // namespace dwe::rhi

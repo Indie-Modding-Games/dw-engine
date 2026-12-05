@@ -34,7 +34,7 @@ core::Result<PlaySession*> ControlActions::playing() const {
 ControlStatus ControlActions::status() const {
   ControlStatus now;
   now.textures = deps_.shell.renderer().bindless().used();
-  now.gpuBytes = deps_.shell.device().allocatedBytes();
+  now.gpuBytes = rhi::allocatedBytes(deps_.shell.device());
   now.overlay = deps_.overlay.shown();
   now.clients = deps_.tools.controlSocket->clients();
   now.mode = modeOver();

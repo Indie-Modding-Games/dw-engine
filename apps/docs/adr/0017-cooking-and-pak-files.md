@@ -21,7 +21,7 @@ needed for them.
   - **PNG → KTX2 with Basis Universal UASTC and zstd supercompression** ([KTX2](../formats/ktx2.md)), with the full
     mipmap chain, in sRGB for color and linear for data. UASTC level 2, no RDO, one thread per texture, zstd level 18
     and fixed metadata, written with libktx. The engine **transcodes it to BC7 when loading**, or to RGBA8 if the GPU
-    does not sample BC7 (`assets::decodeKtx2`, `rhi::Device::supportsBc7`). The metadata decides, not the name: the
+    does not sample BC7 (`assets::decodeKtx2`, `rhi::supportsBc7`). The metadata decides, not the name: the
     color space comes from the `color_space` key of the sidecar YAML (`<id>_meta.yaml`; sRGB if it does not have it),
     and the PNGs whose palette is chosen at play time are copied as is (below).
   - **GLB → GLB**: the header is checked and it is copied.
