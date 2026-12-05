@@ -1,6 +1,5 @@
 #include <BattleFlights.hpp>
 #include <CoreOriginalMath.hpp>
-#include <CoreYaml.hpp>
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
@@ -29,6 +28,8 @@
 
 using dwe::assets::EffectScript;
 using dwe::game::battle::EffectRunner;
+using dwe::game::battle::effect_tests::oneInstanceStartYaml;
+using dwe::game::battle::effect_tests::readScript;
 using dwe::game::battle::effect_tests::RecordingSounds;
 
 namespace {
@@ -40,32 +41,12 @@ EffectScript emitterScript(int kind) {
 header:
   sub_effect_count: 1
 )";
-  const std::string scriptYaml = std::string{R"(start_script:
-- label: "start"
-  at: "0x0100"
-  op: spawn
-  count: 1
-  table: "base+0x0010"
-  stride: 28
-  ordinal: 0
-- at: "0x0102"
-  op: push_address
-  address: "base+0x0120"
-- at: "0x0104"
-  op: push_address
-  address: "base+0x0122"
-- at: "0x0106"
-  op: sub
-  sub: set_sub_effect_scripts
-  args:
-    tick_script: "l_0120"
-    render_script: "l_0122"
-- at: "0x0108"
+  const std::string scriptYaml = oneInstanceStartYaml() + R"(- at: "0x0108"
   op: sub
   sub: init_transform
 - at: "0x010a"
   op: push_immediate
-  value: )"} + std::to_string(kind) +
+  value: )" + std::to_string(kind) +
                                  R"(
 - at: "0x010c"
   op: push_immediate
@@ -106,13 +87,7 @@ data:
   kind: color
   values: [300, 128, 64]
 )";
-  const auto effect = dwe::core::parseYaml(EmitterEffectYaml);
-  const auto script = dwe::core::parseYaml(scriptYaml);
-  REQUIRE(effect.has_value());
-  REQUIRE(script.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *script);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
-  return std::move(*read);
+  return readScript(EmitterEffectYaml, scriptYaml);
 }
 
 std::int64_t lengthOf(const dwe::game::battle::EffectVector& v) {
@@ -219,13 +194,7 @@ data:
   kind: vector
   values: [120, -300, 900]
 )";
-  const auto effect = dwe::core::parseYaml(CloudEffectYaml);
-  const auto script = dwe::core::parseYaml(CloudScriptYaml);
-  REQUIRE(effect.has_value());
-  REQUIRE(script.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *script);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
-  return std::move(*read);
+  return readScript(CloudEffectYaml, CloudScriptYaml);
 }
 
 } // namespace
@@ -318,13 +287,7 @@ data:
   kind: color
   values: [200, 100, 0]
 )";
-  const auto effect = dwe::core::parseYaml(FlashEffectYaml);
-  const auto script = dwe::core::parseYaml(scriptYaml);
-  REQUIRE(effect.has_value());
-  REQUIRE(script.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *script);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
-  return std::move(*read);
+  return readScript(FlashEffectYaml, scriptYaml);
 }
 
 std::vector<dwe::game::battle::EffectFlash> flashFrames(int mode, int frames) {

@@ -1,6 +1,5 @@
 #include <BattleFlights.hpp>
 #include <CoreOriginalMath.hpp>
-#include <CoreYaml.hpp>
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
@@ -29,9 +28,10 @@
 
 using dwe::assets::EffectScript;
 using dwe::game::battle::EffectRunner;
-using dwe::game::battle::effect_tests::BreathCheck;
-using dwe::game::battle::effect_tests::placedBreath;
+using dwe::game::battle::effect_tests::readScript;
 using dwe::game::battle::effect_tests::RecordingSounds;
+using dwe::game::battle::effect_tests::runLineBreath;
+using dwe::game::battle::effect_tests::StandingPair;
 
 namespace {
 
@@ -85,73 +85,26 @@ data:
   value: {3}
 )",
                                          width, op, variable, value);
-  const auto effect = dwe::core::parseYaml(R"(move: "made_up_sum"
+  EffectScript read = readScript(R"(move: "made_up_sum"
 header:
   sub_effect_count: 1
-)");
-  const auto parsed = dwe::core::parseYaml(script);
-  REQUIRE(effect.has_value());
-  REQUIRE(parsed.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *parsed);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
+)",
+                                 script);
   RecordingSounds sounds;
   EffectRunner runner{sounds};
-  runner.start(runner.load(std::move(*read)));
+  runner.start(runner.load(std::move(read)));
   if (sounds.log.size() != 1) {
     return std::nullopt;
   }
   return sounds.log.front().value - 100;
 }
 
-// Two fighters on the console's x and z: the source (0) at (sourceX, sourceZ), radius 100, and the
-// defender (1) at (defenderX, defenderZ) with a square `size` wide and tall.
-class PlacedPair final : public dwe::game::battle::EffectBodies {
-public:
-  PlacedPair(std::array<std::int32_t, 2> source, std::array<std::int32_t, 2> defender,
-             std::int32_t size)
-      : source_(source), defender_(defender), size_(size) {}
-
-  [[nodiscard]] std::optional<dwe::game::battle::EffectBody>
-  body(dwe::game::battle::FighterId fighter) const override {
-    if (fighter > 1) {
-      return std::nullopt;
-    }
-    const auto& at = fighter == 0 ? source_ : defender_;
-    return dwe::game::battle::EffectBody{.species = "hero",
-                                         .location = {.x = at[0], .y = 0, .z = at[1]},
-                                         .rotationY = 0,
-                                         .radius = fighter == 0 ? 100 : size_,
-                                         .height = fighter == 0 ? 100 : size_,
-                                         .standing = true};
-  }
-  [[nodiscard]] std::optional<dwe::game::battle::EffectMatrix>
-  node(dwe::game::battle::FighterId /*fighter*/, std::int32_t /*index*/) const override {
-    return std::nullopt;
-  }
-  [[nodiscard]] std::vector<dwe::game::battle::FighterId> fighters() const override {
-    return {0, 1};
-  }
-  [[nodiscard]] dwe::game::battle::Point
-  ground(const dwe::game::battle::EffectVector& at) const override {
-    return {.x = at.x, .z = -at.z};
-  }
-
-private:
-  std::array<std::int32_t, 2> source_;
-  std::array<std::int32_t, 2> defender_;
-  std::int32_t size_;
-};
-
 bool lineTouches(std::array<std::int32_t, 2> source, std::array<std::int32_t, 2> defender,
                  std::int32_t size) {
   RecordingSounds sounds;
   EffectRunner runner{sounds};
-  const PlacedPair bodies{source, defender, size};
-  runner.setBodies(bodies);
-  runner.touchBodies(true);
-  const std::size_t slot = runner.load(placedBreath(BreathCheck::Line));
-  runner.start(slot, 0, 1);
-  runner.tick();
+  const StandingPair bodies{source, defender, size};
+  runLineBreath(runner, bodies);
   return !runner.touched().empty();
 }
 

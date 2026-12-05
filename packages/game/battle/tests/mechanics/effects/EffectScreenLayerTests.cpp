@@ -21,19 +21,18 @@
 #include "EffectScreenSupport.hpp"
 #include "EffectTestSupport.hpp"
 
-using dwe::assets::EffectScript;
-using dwe::game::battle::EffectBlend;
-using dwe::game::battle::EffectRunner;
-using dwe::game::battle::EffectScreenPoint;
-using dwe::game::battle::EffectScreenQuad;
-using dwe::game::battle::effect_tests::firstFrame;
-using dwe::game::battle::effect_tests::NoSounds;
-using dwe::game::battle::effect_tests::renderingScript;
+using namespace dwe::game::battle::effect_tests;
 
 namespace {
 
-// Winter Blast's tile offsets and tiles (base+0x0122 and base+0x012a), at 0x40 and 0x48.
-constexpr std::string_view TilesData = R"(- at: "0x0040"
+// Winter Blast's tile offsets and tiles (base+0x0122 and base+0x012a), at 0x40 and 0x48: nine rows
+// of eleven, every other one the same.
+std::string tilesData() {
+  constexpr std::array<std::string_view, 4> Rows{
+      "[3, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]", "[1, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1]",
+      "[2, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2]", "[3, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2]"};
+  constexpr std::array<std::size_t, 9> RowOrder{0, 1, 0, 2, 0, 1, 0, 3, 0};
+  std::string out = R"(- at: "0x0040"
   kind: tile_offsets
   size: 8
   values: [0, 0, 128, 160]
@@ -41,16 +40,12 @@ constexpr std::string_view TilesData = R"(- at: "0x0040"
   kind: tile_map
   size: 99
   tiles:
-  - [3, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
-  - [1, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1]
-  - [3, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
-  - [2, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2]
-  - [3, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
-  - [1, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1]
-  - [3, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
-  - [3, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2]
-  - [3, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
 )";
+  for (const std::size_t row : RowOrder) {
+    out += std::format("  - {}\n", Rows.at(row));
+  }
+  return out;
+}
 
 // render_scrolling_background with scroll (37, -5) and brightness 60.
 constexpr std::string_view ScrollingRender = R"(  at: "0x0122"
@@ -80,13 +75,18 @@ constexpr std::string_view ScrollingRender = R"(  at: "0x0122"
 - at: "0x012e"
   op: return)";
 
+// The forest battle's drawing offset (125, 384): the projection's centre 264 below the screen's.
+EffectView forestView() {
+  EffectView view;
+  view.centre = {.x = -35, .y = 264};
+  return view;
+}
+
 } // namespace
 
 TEST_CASE("a scrolling background lays its 11 by 9 tiles over the screen, wrapped by its scroll") {
-  NoSounds sounds;
-  EffectRunner runner{sounds};
   const std::vector<EffectScreenQuad> quads =
-      firstFrame(runner, renderingScript(ScrollingRender, TilesData));
+      firstFrameUnder(EffectView{}, renderingScript(ScrollingRender, tilesData()));
   REQUIRE(quads.size() == 99);
   // Scroll x 37: the second column of tiles first, 5 pixels right of 0xc0 left of the centre.
   // Scroll y -5 wraps to 251: the eighth row first, 27 pixels below 0x98 up.
@@ -108,13 +108,10 @@ TEST_CASE("a scrolling background lays its 11 by 9 tiles over the screen, wrappe
 }
 
 TEST_CASE("a scrolling background repeats its tiles out to a wider screen's edges") {
-  NoSounds sounds;
-  EffectRunner runner{sounds};
-  dwe::game::battle::EffectView view;
+  EffectView view;
   view.screen = {.x = 427, .y = 240};
-  runner.setView(view);
   const std::vector<EffectScreenQuad> quads =
-      firstFrame(runner, renderingScript(ScrollingRender, TilesData));
+      firstFrameUnder(view, renderingScript(ScrollingRender, tilesData()));
   // Two more columns each side, the same rows.
   REQUIRE(quads.size() == 15 * 9);
   CHECK(quads.front().corners[0] == EffectScreenPoint{.x = -251, .y = -125});
@@ -125,14 +122,8 @@ TEST_CASE("a scrolling background repeats its tiles out to a wider screen's edge
 }
 
 TEST_CASE("a scrolling background covers the whole screen wherever the projection's centre is") {
-  NoSounds sounds;
-  EffectRunner runner{sounds};
-  dwe::game::battle::EffectView view;
-  // The forest battle's drawing offset (125, 384): the projection's centre 264 below the screen's.
-  view.centre = {.x = -35, .y = 264};
-  runner.setView(view);
   const std::vector<EffectScreenQuad> quads =
-      firstFrame(runner, renderingScript(ScrollingRender, TilesData));
+      firstFrameUnder(forestView(), renderingScript(ScrollingRender, tilesData()));
   // At entry 0x1e, nearer than the DR_OFFSET at 0x20 that puts the origin back on the screen's
   // centre: the original's 11 x 9 tiles round the screen's centre, as without a drawing offset.
   REQUIRE(quads.size() == 11 * 9);
@@ -179,13 +170,9 @@ TEST_CASE("parallax sprites move by their depth times the offset and wrap as the
   - {size: 32, x: 200, y: 200, depth: 243, u: 32}
   - {size: 32, x: 250, y: 0, depth: 115, u: 96}
 )";
-  NoSounds sounds;
-  EffectRunner runner{sounds};
   // Placed from the screen's centre (entry 0x1e) whatever the drawing offset.
-  dwe::game::battle::EffectView view;
-  view.centre = {.x = -35, .y = 264};
-  runner.setView(view);
-  const std::vector<EffectScreenQuad> quads = firstFrame(runner, renderingScript(Render, Data));
+  const std::vector<EffectScreenQuad> quads =
+      firstFrameUnder(forestView(), renderingScript(Render, Data));
   REQUIRE(quads.size() == 2);
   // 243 * 210 >> 7 = 398, 0xc8 left: 198; 243 * -100 >> 7 = -190, + 280, 0xa0 up: -70; side
   // 32 * 243 >> 8 = 30.

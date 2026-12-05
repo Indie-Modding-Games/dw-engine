@@ -21,20 +21,7 @@
 #include "EffectScreenSupport.hpp"
 #include "EffectTestSupport.hpp"
 
-using dwe::assets::EffectScript;
-using dwe::game::battle::EffectBlend;
-using dwe::game::battle::EffectRunner;
-using dwe::game::battle::EffectScreenPoint;
-using dwe::game::battle::EffectScreenQuad;
-using dwe::game::battle::effect_tests::firstFrame;
-using dwe::game::battle::effect_tests::instruction;
-using dwe::game::battle::effect_tests::NoSounds;
-using dwe::game::battle::effect_tests::pushes;
-using dwe::game::battle::effect_tests::renderingScript;
-using dwe::game::battle::effect_tests::renderOf;
-using dwe::game::battle::effect_tests::screenLines;
-using dwe::game::battle::effect_tests::screenSprite;
-using dwe::game::battle::effect_tests::subOf;
+using namespace dwe::game::battle::effect_tests;
 
 TEST_CASE("both viewport distance sub-ops give the projection distance now in use") {
   // battle_effect.c: BTL_getViewportDistance and BTL_getViewportDistance2 (Confused Storm reads the
@@ -56,7 +43,7 @@ TEST_CASE("both viewport distance sub-ops give the projection distance now in us
   size: 4
   value: 0
 )";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.projection = 700;
@@ -83,7 +70,7 @@ TEST_CASE("a line is drawn from the projection's centre, four times round at hal
   size: 12
   values: [200, 101, 7]
 )";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.centre = {.x = 5, .y = -3};
@@ -135,7 +122,7 @@ TEST_CASE("wireframes project through the fixed effect camera from the screen's 
   size: 4
   value: 0
 )";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.centre = {.x = 40, .y = 40};
@@ -181,7 +168,7 @@ TEST_CASE("palette loads rewrite a row of the effect's palette from a colour on,
   - [0, 31, 0, 0]
   - [1, 2, 3, 0]
 )";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   const std::size_t slot = runner.load(renderingScript(render, Data));
   REQUIRE(runner.start(slot, 0, 1).has_value());
@@ -214,7 +201,7 @@ TEST_CASE("a particle flash draws its texels four times round its point, mirrore
     out += subOf(at, "render_particle_flash", 9);
     return out;
   });
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.centre = {.x = 5, .y = -5};

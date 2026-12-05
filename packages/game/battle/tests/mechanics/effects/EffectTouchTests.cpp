@@ -1,6 +1,5 @@
 #include <BattleFlights.hpp>
 #include <CoreOriginalMath.hpp>
-#include <CoreYaml.hpp>
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
@@ -29,14 +28,18 @@
 
 using dwe::assets::EffectScript;
 using dwe::game::battle::EffectRunner;
+using dwe::game::battle::effect_tests::BoxCheckYaml;
 using dwe::game::battle::effect_tests::BreathCheck;
 using dwe::game::battle::effect_tests::EffectYaml;
 using dwe::game::battle::effect_tests::FarOff;
 using dwe::game::battle::effect_tests::placedBreath;
+using dwe::game::battle::effect_tests::readScript;
 using dwe::game::battle::effect_tests::Recorded;
 using dwe::game::battle::effect_tests::RecordingSounds;
+using dwe::game::battle::effect_tests::runLineBreath;
 using dwe::game::battle::effect_tests::StandingPair;
 using dwe::game::battle::effect_tests::Wide;
+using dwe::game::battle::effect_tests::ZeroVariablesYaml;
 
 TEST_CASE("touching bodies, an effect's box check hits a fighter in reach and not one far off") {
   for (const auto& [defenderX, hits] : {std::pair{0, true}, std::pair{FarOff, false}}) {
@@ -93,11 +96,7 @@ TEST_CASE("touching bodies, a line check hits the fighter on its body toward the
   // The source stands at x 1000 and the instance at the origin: the line crosses a defender of
   // radius 50 at x 500.
   const StandingPair bodies{500, 50};
-  runner.setBodies(bodies);
-  runner.touchBodies(true);
-  const std::size_t slot = runner.load(placedBreath(BreathCheck::Line));
-  runner.start(slot, 0, 1);
-  runner.tick();
+  runLineBreath(runner, bodies);
   // BTL_applyLineAttackHit registers the hit at BTL_calculateAttackHitPosition: the defender's
   // radius from its root toward the source, at its height.
   CHECK(runner.touched() ==
@@ -160,7 +159,7 @@ TEST_CASE("a scripted flight keeps the later contacts of a check that runs over 
 
 // A made-up thrower: its first sub-effect waits two frames, then spawns a second one that checks
 // the box each frame and ends on a hit, the way Spit Fire throws its fireball.
-constexpr std::string_view ThrowerYaml = R"(start_script:
+constexpr std::string_view ThrowerStart = R"(start_script:
 - label: "start"
   at: "0x0100"
   op: spawn
@@ -182,34 +181,10 @@ constexpr std::string_view ThrowerYaml = R"(start_script:
     render_script: "l_0250"
 - at: "0x0140"
   op: return
-- label: "l_0200"
-  at: "0x0200"
-  op: push_address
-  address: "base+0x0020"
-- at: "0x0210"
-  op: push_address
-  address: "base+0x0000"
-- at: "0x0220"
-  op: sub
-  sub: check_collision
-  args:
-    extent: "&base+0x0020"
-    hit: "&base+0x0000"
-- at: "0x0230"
-  op: load_immediate
-  value: 0
-- at: "0x0240"
-  op: branch_if
-  variable: "base+0x0000"
-  width: 4
-  comparison: not_equal
-  target: "l_0260"
-- label: "l_0250"
-  at: "0x0250"
-  op: return
-- label: "l_0260"
-  at: "0x0260"
-  op: load_immediate
+)";
+
+std::string throwerYaml() {
+  return std::string{ThrowerStart} + std::string{BoxCheckYaml} + R"(  op: load_immediate
   value: -1
 - at: "0x0270"
   op: apply_operator
@@ -262,27 +237,8 @@ data:
   count: 2
   stride: 8
   free: true
-- at: "0x0014"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x001c"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x0020"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x0024"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x0028"
-  kind: variable
-  width: 4
-  value: 0
-)";
+)" + std::string{ZeroVariablesYaml};
+}
 
 TEST_CASE(
     "a touch by a part the effect spawned is committed from that spawn, its own part's never") {
@@ -296,13 +252,7 @@ TEST_CASE(
     if (move != "made_up_thrower") {
       return std::nullopt;
     }
-    const auto effect = dwe::core::parseYaml(EffectYaml);
-    const auto parsed = dwe::core::parseYaml(ThrowerYaml);
-    REQUIRE(effect.has_value());
-    REQUIRE(parsed.has_value());
-    auto read = dwe::assets::readEffectScript(*effect, *parsed);
-    REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
-    return std::move(*read);
+    return readScript(EffectYaml, throwerYaml());
   };
   const StandingPair near{0, Wide};
   const dwe::game::battle::ScriptedFlights flights{source, near};

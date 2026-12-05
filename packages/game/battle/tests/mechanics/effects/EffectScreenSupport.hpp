@@ -17,15 +17,12 @@
 namespace dwe::game::battle::effect_tests {
 
 using dwe::assets::EffectScript;
-
-class NoSounds final : public EffectSounds {
-public:
-  void play(std::size_t /*slot*/, std::int32_t /*sound*/) override {}
-  std::optional<std::int64_t> playHeld(std::size_t /*slot*/, std::int32_t /*sound*/) override {
-    return std::nullopt;
-  }
-  void stop(std::int64_t /*voice*/) override {}
-};
+using dwe::game::battle::EffectBlend;
+using dwe::game::battle::EffectRunner;
+using dwe::game::battle::EffectScreenPoint;
+using dwe::game::battle::EffectScreenQuad;
+using dwe::game::battle::EffectView;
+using dwe::game::battle::SilentEffectSounds;
 
 // A made-up technique whose one sub-effect runs `render` (instructions from 0x0122 on) as its
 // render script every frame, over `data` (data items after the instance table).
@@ -34,6 +31,10 @@ EffectScript renderingScript(std::string_view render, std::string_view data);
 std::vector<EffectScreenQuad> screenQuads(EffectRunner& runner);
 std::vector<EffectScreenQuad> firstFrame(EffectRunner& runner, const EffectScript& script);
 std::vector<EffectScreenLine> screenLines(const EffectRunner& runner);
+// The screen quads of the first frame of a made-up technique run without sounds under `view`.
+std::vector<EffectScreenQuad> firstFrameUnder(const EffectView& view, const EffectScript& script);
+// A camera `distance` in front of the origin on z, projecting at 512.
+EffectView cameraAt(std::int32_t distance);
 
 // One instruction of a made-up script at `address`, then the next free address. The script runs its
 // instructions in address order, so the helpers that take `address` are called one statement after

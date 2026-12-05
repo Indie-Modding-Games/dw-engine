@@ -4,19 +4,23 @@
 
 #include <doctest/doctest.h>
 
+#include <array>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace dwe::game::battle::effect_tests {
 
 namespace {
 
-constexpr std::string_view ScriptYaml = R"(start_script:
+constexpr std::string_view BreathStart = R"(start_script:
 - label: "start"
   at: "0x0100"
   op: spawn
@@ -82,34 +86,8 @@ constexpr std::string_view ScriptYaml = R"(start_script:
   operator: set
 - at: "0x01f0"
   op: return
-- label: "l_0200"
-  at: "0x0200"
-  op: push_address
-  address: "base+0x0020"
-- at: "0x0210"
-  op: push_address
-  address: "base+0x0000"
-- at: "0x0220"
-  op: sub
-  sub: check_collision
-  args:
-    extent: "&base+0x0020"
-    hit: "&base+0x0000"
-- at: "0x0230"
-  op: load_immediate
-  value: 0
-- at: "0x0240"
-  op: branch_if
-  variable: "base+0x0000"
-  width: 4
-  comparison: not_equal
-  target: "l_0260"
-- label: "l_0250"
-  at: "0x0250"
-  op: return
-- label: "l_0260"
-  at: "0x0260"
-  op: push_immediate
+)";
+constexpr std::string_view BreathEnd = R"(  op: push_immediate
   value: 16
 - at: "0x0270"
   op: sub
@@ -194,12 +172,32 @@ constexpr std::string_view FindCheck = R"(  op: push_address
     extent: "&base+0x0020"
 )";
 
+std::string breathYaml() {
+  return std::string{BreathStart} + std::string{BoxCheckYaml} + std::string{BreathEnd};
+}
+
 std::string fileText(const std::filesystem::path& path) {
   std::ifstream in{path, std::ios::binary};
   return {std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
 }
 
 } // namespace
+
+std::string oneInstanceStartYaml() {
+  return std::string{SpawnOneYaml} + R"(- at: "0x0102"
+  op: push_address
+  address: "base+0x0120"
+- at: "0x0104"
+  op: push_address
+  address: "base+0x0122"
+- at: "0x0106"
+  op: sub
+  sub: set_sub_effect_scripts
+  args:
+    tick_script: "l_0120"
+    render_script: "l_0122"
+)";
+}
 
 EffectScript readScript(std::string_view effectYaml, std::string_view scriptYaml) {
   const auto effect = dwe::core::parseYaml(effectYaml);
@@ -212,7 +210,7 @@ EffectScript readScript(std::string_view effectYaml, std::string_view scriptYaml
 }
 
 EffectScript madeUpScript() {
-  return readScript(EffectYaml, ScriptYaml);
+  return readScript(EffectYaml, breathYaml());
 }
 
 std::optional<EffectScript> extractedEffect(const std::filesystem::path& folder) {
@@ -229,8 +227,74 @@ std::optional<EffectScript> extractedEffect(const std::filesystem::path& folder)
   return std::move(*read);
 }
 
+std::optional<EffectBody> TwoFighters::body(FighterId fighter) const {
+  if (fighter > 1) {
+    return std::nullopt;
+  }
+  const bool attacker = fighter == 0;
+  return EffectBody{.species = species_,
+                    .location = {.x = attacker ? 0 : Distance, .y = 0, .z = 0},
+                    .rotationY = attacker ? FacingPlusX : FacingMinusX,
+                    .radius = Radius,
+                    .height = Height,
+                    .standing = true};
+}
+
+std::optional<EffectMatrix> TwoFighters::node(FighterId fighter, std::int32_t /*index*/) const {
+  return body(fighter).transform([](const EffectBody& place) {
+    EffectMatrix out;
+    out.t = place.location;
+    out.t.y = -place.height / 2;
+    return out;
+  });
+}
+
+std::vector<FighterId> TwoFighters::fighters() const {
+  return {0, 1};
+}
+
+dwe::game::battle::Point TwoFighters::ground(const dwe::game::battle::EffectVector& at) const {
+  return {.x = at.x, .z = at.z};
+}
+
+StandingPair::StandingPair(std::int32_t defenderX, std::int32_t size,
+                           std::optional<std::int32_t> bystanderX)
+    : standing_{{.x = 1000, .z = 0, .size = 100}, {.x = defenderX, .z = 0, .size = size}} {
+  if (bystanderX) {
+    standing_.push_back({.x = *bystanderX, .z = 0, .size = size});
+  }
+}
+
+StandingPair::StandingPair(std::array<std::int32_t, 2> source, std::array<std::int32_t, 2> defender,
+                           std::int32_t size)
+    : standing_{{.x = source[0], .z = source[1], .size = 100},
+                {.x = defender[0], .z = defender[1], .size = size}} {}
+
+std::optional<EffectBody> StandingPair::body(FighterId fighter) const {
+  if (fighter >= standing_.size()) {
+    return std::nullopt;
+  }
+  const Standing& at = standing_[fighter];
+  return EffectBody{.species = "hero",
+                    .location = {.x = at.x, .y = 0, .z = at.z},
+                    .rotationY = 0,
+                    .radius = at.size,
+                    .height = at.size,
+                    .standing = true};
+}
+
+std::vector<FighterId> StandingPair::fighters() const {
+  std::vector<FighterId> all(standing_.size());
+  std::iota(all.begin(), all.end(), FighterId{0});
+  return all;
+}
+
+dwe::game::battle::Point StandingPair::ground(const dwe::game::battle::EffectVector& at) const {
+  return {.x = at.x, .z = -at.z};
+}
+
 EffectScript placedBreath(BreathCheck check, bool goesOn) {
-  std::string checked{ScriptYaml};
+  std::string checked = breathYaml();
   if (goesOn) {
     constexpr std::string_view EndsOnHit = R"(- at: "0x0280"
   op: load_immediate
@@ -248,34 +312,16 @@ EffectScript placedBreath(BreathCheck check, bool goesOn) {
   } else if (check == BreathCheck::Find) {
     checked.replace(checked.find(BoxPushes), BoxPushes.size(), FindCheck);
   }
-  const std::string script = checked + R"(- at: "0x0014"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x001c"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x0020"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x0024"
-  kind: variable
-  width: 4
-  value: 0
-- at: "0x0028"
-  kind: variable
-  width: 4
-  value: 0
-)";
-  const auto effect = dwe::core::parseYaml(EffectYaml);
-  const auto parsed = dwe::core::parseYaml(script);
-  REQUIRE(effect.has_value());
-  REQUIRE(parsed.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *parsed);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
-  return std::move(*read);
+  const std::string script = checked + std::string{ZeroVariablesYaml};
+  return readScript(EffectYaml, script);
+}
+
+void runLineBreath(EffectRunner& runner, const EffectBodies& bodies) {
+  runner.setBodies(bodies);
+  runner.touchBodies(true);
+  const std::size_t slot = runner.load(placedBreath(BreathCheck::Line));
+  runner.start(slot, 0, 1);
+  runner.tick();
 }
 
 } // namespace dwe::game::battle::effect_tests

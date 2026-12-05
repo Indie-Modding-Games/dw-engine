@@ -19,17 +19,7 @@
 #include "EffectScreenSupport.hpp"
 #include "EffectTestSupport.hpp"
 
-using dwe::assets::EffectScript;
-using dwe::game::battle::EffectBlend;
-using dwe::game::battle::EffectRunner;
-using dwe::game::battle::EffectScreenPoint;
-using dwe::game::battle::EffectScreenQuad;
-using dwe::game::battle::effect_tests::firstFrame;
-using dwe::game::battle::effect_tests::instruction;
-using dwe::game::battle::effect_tests::NoSounds;
-using dwe::game::battle::effect_tests::renderingScript;
-using dwe::game::battle::effect_tests::renderOf;
-using dwe::game::battle::effect_tests::screenSprite;
+using namespace dwe::game::battle::effect_tests;
 
 TEST_CASE("a screen sprite is scaled and turned round its pivot, from the projection's centre or "
           "the screen's") {
@@ -40,7 +30,7 @@ TEST_CASE("a screen sprite is scaled and turned round its pivot, from the projec
     out += screenSprite(at, 20, 30, 0, 0x10, 4096, 0);
     return out;
   });
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.centre = {.x = 10, .y = -4};
@@ -84,13 +74,8 @@ TEST_CASE("a point projects to the screen as the original's perspective does") {
   size: 12
   values: [100, -50, 0]
 )";
-  NoSounds sounds;
-  EffectRunner runner{sounds};
-  dwe::game::battle::EffectView view;
-  view.camera.t = {.x = 0, .y = 0, .z = 1000};
-  view.projection = 512;
-  runner.setView(view);
-  const std::vector<EffectScreenQuad> quads = firstFrame(runner, renderingScript(render, Data));
+  const std::vector<EffectScreenQuad> quads =
+      firstFrameUnder(cameraAt(1000), renderingScript(render, Data));
   REQUIRE(quads.size() == 1);
   // H / SZ = 512 / 1000 in 16.16 (33554): x 100 -> 51 and y -50 -> -26, the pivot (8, 31) from
   // there; the entry is SZ >> 4.
@@ -114,7 +99,7 @@ TEST_CASE("a screen fade darkens the whole screen behind everything; an overlay 
   size: 12
   values: [10, 20, 30]
 )";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.screen = {.x = 427, .y = 240};

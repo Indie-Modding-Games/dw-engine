@@ -3,6 +3,7 @@
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -51,6 +52,73 @@ public:
   std::vector<Recorded> log;
 };
 
+// The first instruction of a made-up technique of one instance: it spawns it (28 bytes, from the
+// table at base+0x0010) at 0x0100.
+inline constexpr std::string_view SpawnOneYaml = R"(start_script:
+- label: "start"
+  at: "0x0100"
+  op: spawn
+  count: 1
+  table: "base+0x0010"
+  stride: 28
+  ordinal: 0
+)";
+// SpawnOneYaml, then the instance's sub-effect ticks l_0120 and renders l_0122 (up to 0x0106).
+std::string oneInstanceStartYaml();
+
+// The made-up breath's hit check from 0x0200: the box at base+0x0020 against the bodies, on to
+// l_0260 on a hit, else to the return at l_0250.
+inline constexpr std::string_view BoxCheckYaml = R"(- label: "l_0200"
+  at: "0x0200"
+  op: push_address
+  address: "base+0x0020"
+- at: "0x0210"
+  op: push_address
+  address: "base+0x0000"
+- at: "0x0220"
+  op: sub
+  sub: check_collision
+  args:
+    extent: "&base+0x0020"
+    hit: "&base+0x0000"
+- at: "0x0230"
+  op: load_immediate
+  value: 0
+- at: "0x0240"
+  op: branch_if
+  variable: "base+0x0000"
+  width: 4
+  comparison: not_equal
+  target: "l_0260"
+- label: "l_0250"
+  at: "0x0250"
+  op: return
+- label: "l_0260"
+  at: "0x0260"
+)";
+// The variables the made-up breath and its thrower start at 0, after their instance table.
+inline constexpr std::string_view ZeroVariablesYaml = R"(- at: "0x0014"
+  kind: variable
+  width: 4
+  value: 0
+- at: "0x001c"
+  kind: variable
+  width: 4
+  value: 0
+- at: "0x0020"
+  kind: variable
+  width: 4
+  value: 0
+- at: "0x0024"
+  kind: variable
+  width: 4
+  value: 0
+- at: "0x0028"
+  kind: variable
+  width: 4
+  value: 0
+)";
+
 // The effect and script read from their YAML, which must read.
 EffectScript readScript(std::string_view effectYaml, std::string_view scriptYaml);
 EffectScript madeUpScript();
@@ -62,34 +130,12 @@ class TwoFighters final : public EffectBodies {
 public:
   explicit TwoFighters(std::string species) : species_(std::move(species)) {}
 
-  [[nodiscard]] std::optional<EffectBody> body(FighterId fighter) const override {
-    if (fighter > 1) {
-      return std::nullopt;
-    }
-    EffectBody out{.species = species_,
-                   .location = {.x = fighter == 0 ? 0 : Distance, .y = 0, .z = 0},
-                   .rotationY = fighter == 0 ? FacingPlusX : FacingMinusX,
-                   .radius = Radius,
-                   .height = Height,
-                   .standing = true};
-    return out;
-  }
+  [[nodiscard]] std::optional<EffectBody> body(FighterId fighter) const override;
   [[nodiscard]] std::optional<EffectMatrix> node(FighterId fighter,
-                                                 std::int32_t /*index*/) const override {
-    const std::optional<EffectBody> place = body(fighter);
-    if (!place) {
-      return std::nullopt;
-    }
-    EffectMatrix out;
-    out.t = place->location;
-    out.t.y = -Height / 2;
-    return out;
-  }
-  [[nodiscard]] std::vector<FighterId> fighters() const override { return {0, 1}; }
+                                                 std::int32_t index) const override;
+  [[nodiscard]] std::vector<FighterId> fighters() const override;
   [[nodiscard]] dwe::game::battle::Point
-  ground(const dwe::game::battle::EffectVector& at) const override {
-    return {.x = at.x, .z = at.z};
-  }
+  ground(const dwe::game::battle::EffectVector& at) const override;
 
   static constexpr std::int32_t Distance = 1000;
   static constexpr std::int32_t FacingPlusX = 3072;
@@ -101,48 +147,35 @@ private:
   std::string species_;
 };
 
-// The attacker and the defender standing on the console's x: the defender at `defenderX` with a
-// square `size` wide and tall, the attacker at 1000 with one 100 wide. The made-up breath's
-// instance stays at the origin.
-class StandingPair final : public dwe::game::battle::EffectBodies {
+// The attacker and the defender standing on the console's x and z, without nodes: the defender a
+// square `size` wide and tall, the attacker one 100 wide. The battle's ground mirrors the console's
+// z, as the game's does.
+class StandingPair final : public EffectBodies {
 public:
+  // The attacker at x 1000, the defender at `defenderX` and a bystander as big at `bystanderX`.
+  // The made-up breath's instance stays at the origin.
   StandingPair(std::int32_t defenderX, std::int32_t size,
-               std::optional<std::int32_t> bystanderX = std::nullopt)
-      : defenderX_(defenderX), size_(size), bystanderX_(bystanderX) {}
+               std::optional<std::int32_t> bystanderX = std::nullopt);
+  // The attacker at `source` and the defender at `defender`, as x and z.
+  StandingPair(std::array<std::int32_t, 2> source, std::array<std::int32_t, 2> defender,
+               std::int32_t size);
 
-  [[nodiscard]] std::optional<dwe::game::battle::EffectBody>
-  body(dwe::game::battle::FighterId fighter) const override {
-    if (fighter > (bystanderX_ ? 2U : 1U)) {
-      return std::nullopt;
-    }
-    const std::int32_t x = fighter == 0 ? 1000 : fighter == 1 ? defenderX_ : *bystanderX_;
-    return dwe::game::battle::EffectBody{.species = "hero",
-                                         .location = {.x = x, .y = 0, .z = 0},
-                                         .rotationY = 0,
-                                         .radius = fighter == 0 ? 100 : size_,
-                                         .height = fighter == 0 ? 100 : size_,
-                                         .standing = true};
-  }
-  [[nodiscard]] std::optional<dwe::game::battle::EffectMatrix>
-  node(dwe::game::battle::FighterId /*fighter*/, std::int32_t /*index*/) const override {
+  [[nodiscard]] std::optional<EffectBody> body(FighterId fighter) const override;
+  [[nodiscard]] std::optional<EffectMatrix> node(FighterId /*fighter*/,
+                                                 std::int32_t /*index*/) const override {
     return std::nullopt;
   }
-  [[nodiscard]] std::vector<dwe::game::battle::FighterId> fighters() const override {
-    if (bystanderX_) {
-      return {0, 1, 2};
-    }
-    return {0, 1};
-  }
-  // The battle's ground mirrors the console's z, as the game's does.
+  [[nodiscard]] std::vector<FighterId> fighters() const override;
   [[nodiscard]] dwe::game::battle::Point
-  ground(const dwe::game::battle::EffectVector& at) const override {
-    return {.x = at.x, .z = -at.z};
-  }
+  ground(const dwe::game::battle::EffectVector& at) const override;
 
 private:
-  std::int32_t defenderX_;
-  std::int32_t size_;
-  std::optional<std::int32_t> bystanderX_;
+  struct Standing {
+    std::int32_t x = 0;
+    std::int32_t z = 0;
+    std::int32_t size = 0;
+  };
+  std::vector<Standing> standing_;
 };
 
 constexpr std::int32_t Wide = 4000;
@@ -154,5 +187,7 @@ constexpr std::int32_t FarOff = 100000;
 // With `goesOn`, a hit no longer ends it: it checks on every frame until it gives up.
 enum class BreathCheck : std::uint8_t { Box, Line, Find };
 EffectScript placedBreath(BreathCheck check, bool goesOn = false);
+// One frame of the made-up breath with its line check, touching `bodies`.
+void runLineBreath(EffectRunner& runner, const EffectBodies& bodies);
 
 } // namespace dwe::game::battle::effect_tests

@@ -21,28 +21,30 @@
 #include "EffectScreenSupport.hpp"
 #include "EffectTestSupport.hpp"
 
-using dwe::assets::EffectScript;
-using dwe::game::battle::EffectBlend;
-using dwe::game::battle::EffectRunner;
-using dwe::game::battle::EffectScreenPoint;
-using dwe::game::battle::EffectScreenQuad;
-using dwe::game::battle::effect_tests::firstFrame;
-using dwe::game::battle::effect_tests::instruction;
-using dwe::game::battle::effect_tests::NoSounds;
-using dwe::game::battle::effect_tests::pushes;
-using dwe::game::battle::effect_tests::readScript;
-using dwe::game::battle::effect_tests::renderingScript;
-using dwe::game::battle::effect_tests::renderOf;
-using dwe::game::battle::effect_tests::subOf;
-using dwe::game::battle::effect_tests::zeroInstance;
+using namespace dwe::game::battle::effect_tests;
+
+namespace {
+
+// A scale of 1 at base+0x00a0 and the zero vector zeroInstance copies.
+constexpr std::string_view UnitScaleData = R"(- at: "0x00a0"
+  kind: vector
+  size: 12
+  values: [4096, 4096, 4096]
+- at: "0x00f0"
+  kind: vector
+  size: 12
+  values: [0, 0, 0]
+)";
+
+} // namespace
 
 TEST_CASE("an effect without sub-effects never runs its scripts") {
-  constexpr std::string_view EffectYaml = R"(move: "made_up_empty"
+  constexpr std::string_view EmptyEffectYaml = R"(move: "made_up_empty"
 header:
   sub_effect_count: 0
 )";
   // Both scripts work on a sub-effect, which it has none of.
-  constexpr std::string_view ScriptYaml = R"(start_script:
+  constexpr std::string_view EmptyScriptYaml = R"(start_script:
 - label: "start"
   at: "0x0100"
   op: sub
@@ -58,15 +60,10 @@ init_script:
   op: stop
 data: []
 )";
-  const auto effect = dwe::core::parseYaml(EffectYaml);
-  const auto script = dwe::core::parseYaml(ScriptYaml);
-  REQUIRE(effect.has_value());
-  REQUIRE(script.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *script);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
-  NoSounds sounds;
+  EffectScript read = readScript(EmptyEffectYaml, EmptyScriptYaml);
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
-  const std::size_t slot = runner.load(std::move(*read));
+  const std::size_t slot = runner.load(std::move(read));
   CHECK_FALSE(runner.start(slot, 0, 1).has_value());
   runner.tick();
   runner.render();
@@ -110,7 +107,7 @@ TEST_CASE("battle_effect.c BTL_render2DTexturedQuad: a textured quad from a plac
   size: 12
   values: [9, 8, 0]
 )";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.centre = {.x = 5, .y = 6};
@@ -163,13 +160,8 @@ TEST_CASE("battle_effect.c BTL_render3DTexturedQuad: four world points projected
   size: 12
   values: [100, 100, 0]
 )";
-  NoSounds sounds;
-  EffectRunner runner{sounds};
-  dwe::game::battle::EffectView view;
-  view.camera.t = {.x = 0, .y = 0, .z = 1000};
-  view.projection = 512;
-  runner.setView(view);
-  const std::vector<EffectScreenQuad> quads = firstFrame(runner, renderingScript(render, Data));
+  const std::vector<EffectScreenQuad> quads =
+      firstFrameUnder(cameraAt(1000), renderingScript(render, Data));
   REQUIRE(quads.size() == 1);
   CHECK(quads[0].corners == std::array<EffectScreenPoint, 4>{EffectScreenPoint{.x = -52, .y = -52},
                                                              EffectScreenPoint{.x = 51, .y = -52},
@@ -206,13 +198,8 @@ TEST_CASE("battle_effect.c BTL_renderRingTube: ten points a ring, a quad between
   size: 8
   values: [77, 0]
 )";
-  NoSounds sounds;
-  EffectRunner runner{sounds};
-  dwe::game::battle::EffectView view;
-  view.camera.t = {.x = 0, .y = 0, .z = 1000};
-  view.projection = 512;
-  runner.setView(view);
-  const std::vector<EffectScreenQuad> quads = firstFrame(runner, renderingScript(render, Data));
+  const std::vector<EffectScreenQuad> quads =
+      firstFrameUnder(cameraAt(1000), renderingScript(render, Data));
   REQUIRE(quads.size() == 10);
   // The first point of a ring is at +z (_sin(0x80)): 1100 deep, the centre of the screen; the
   // next ring's is 100 above it.
@@ -237,22 +224,8 @@ TEST_CASE("battle_effect.c BTL_renderRadialWaves: six rays of 27 quads out from 
     out += subOf(at, "render_radial_waves", 1);
     return out;
   });
-  constexpr std::string_view Data = R"(- at: "0x00a0"
-  kind: vector
-  size: 12
-  values: [4096, 4096, 4096]
-- at: "0x00f0"
-  kind: vector
-  size: 12
-  values: [0, 0, 0]
-)";
-  NoSounds sounds;
-  EffectRunner runner{sounds};
-  dwe::game::battle::EffectView view;
-  view.camera.t = {.x = 0, .y = 0, .z = 10000};
-  view.projection = 512;
-  runner.setView(view);
-  const std::vector<EffectScreenQuad> quads = firstFrame(runner, renderingScript(render, Data));
+  const std::vector<EffectScreenQuad> quads =
+      firstFrameUnder(cameraAt(10000), renderingScript(render, UnitScaleData));
   REQUIRE(quads.size() == 6 * 27);
   CHECK(quads[0].u == 8);
   CHECK(quads[0].texelWidth == 0xF);
@@ -277,22 +250,13 @@ TEST_CASE("battle_effect.c BTL_disableMapLayer hides the map until the next tick
     out += subOf(at, "draw_tmd_on_screen", 2);
     return out;
   });
-  constexpr std::string_view Data = R"(- at: "0x00a0"
-  kind: vector
-  size: 12
-  values: [4096, 4096, 4096]
-- at: "0x00f0"
-  kind: vector
-  size: 12
-  values: [0, 0, 0]
-)";
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   dwe::game::battle::EffectView view;
   view.camera.t = {.x = 0, .y = 0, .z = 1000};
   view.centre = {.x = 10, .y = 0};
   runner.setView(view);
-  EffectScript script = renderingScript(render, Data);
+  EffectScript script = renderingScript(render, UnitScaleData);
   script.modelObjects = 1;
   firstFrame(runner, script);
   CHECK(runner.mapHidden());

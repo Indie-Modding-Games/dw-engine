@@ -21,13 +21,7 @@
 #include "EffectScreenSupport.hpp"
 #include "EffectTestSupport.hpp"
 
-using dwe::assets::EffectScript;
-using dwe::game::battle::EffectBlend;
-using dwe::game::battle::EffectRunner;
-using dwe::game::battle::EffectScreenPoint;
-using dwe::game::battle::EffectScreenQuad;
-using dwe::game::battle::effect_tests::NoSounds;
-using dwe::game::battle::effect_tests::readScript;
+using namespace dwe::game::battle::effect_tests;
 
 namespace {
 
@@ -146,7 +140,7 @@ std::optional<dwe::game::battle::EffectRibbon> ribbonOf(const EffectRunner& runn
 TEST_CASE("a ribbon's points sway within their bounds and its colour fades in round its three") {
   using dwe::game::battle::EffectRibbon;
   using dwe::game::battle::EffectVector;
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   const std::size_t slot = runner.load(ribbonScript(false));
   REQUIRE(runner.start(slot, 0, 1).has_value());
@@ -172,7 +166,7 @@ TEST_CASE("a ribbon's points sway within their bounds and its colour fades in ro
 
 TEST_CASE("a ribbon turned by the camera's rotation faces the camera") {
   using dwe::game::battle::EffectRibbon;
-  NoSounds sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   // A camera turned a quarter round y (RotMatrixY 1024).
   dwe::game::battle::EffectView view;

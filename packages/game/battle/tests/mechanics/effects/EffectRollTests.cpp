@@ -1,6 +1,5 @@
 #include <BattleFlights.hpp>
 #include <CoreOriginalMath.hpp>
-#include <CoreYaml.hpp>
 #include <EffectRunner.hpp>
 #include <EffectScript.hpp>
 #include <RulesetRandom.hpp>
@@ -29,7 +28,9 @@
 
 using dwe::assets::EffectScript;
 using dwe::game::battle::EffectRunner;
+using dwe::game::battle::effect_tests::readScript;
 using dwe::game::battle::effect_tests::RecordingSounds;
+using dwe::game::battle::effect_tests::SpawnOneYaml;
 
 TEST_CASE("with the battle's rolls an effect's random load takes one of the battle's draws") {
   // The original's effect scripts draw from the game's one rand() (efe.c: load_random), so with
@@ -49,25 +50,20 @@ init_script:
   at: "0x0120"
   op: stop
 )";
-  const auto effect = dwe::core::parseYaml(RandomEffectYaml);
-  const auto script = dwe::core::parseYaml(RandomScriptYaml);
-  REQUIRE(effect.has_value());
-  REQUIRE(script.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *script);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
+  EffectScript read = readScript(RandomEffectYaml, RandomScriptYaml);
 
   RecordingSounds sounds;
   EffectRunner runner{sounds};
   dwe::ruleset::Random rolls = dwe::ruleset::Random::original(0x5CF299CBU);
   runner.useRolls(&rolls);
-  runner.start(runner.load(*read));
+  runner.start(runner.load(read));
   dwe::ruleset::Random expected = dwe::ruleset::Random::original(0x5CF299CBU);
   static_cast<void>(expected.next());
   CHECK(rolls.state() == expected.state());
 
   EffectRunner own{sounds};
   dwe::ruleset::Random untouched = dwe::ruleset::Random::original(0x5CF299CBU);
-  own.start(own.load(*read));
+  own.start(own.load(read));
   CHECK(untouched.state() == dwe::ruleset::Random::original(0x5CF299CBU).state());
 }
 
@@ -77,15 +73,7 @@ TEST_CASE("with the battle's particles an effect's attacker particle takes one a
 header:
   sub_effect_count: 1
 )";
-  constexpr std::string_view SparkScriptYaml = R"(start_script:
-- label: "start"
-  at: "0x0100"
-  op: spawn
-  count: 1
-  table: "base+0x0010"
-  stride: 28
-  ordinal: 0
-- at: "0x0102"
+  const std::string sparkScriptYaml = std::string{SpawnOneYaml} + R"(- at: "0x0102"
   op: push_immediate
   value: 12
 - at: "0x0106"
@@ -106,19 +94,14 @@ data:
   stride: 28
   free: true
 )";
-  const auto effect = dwe::core::parseYaml(SparkEffectYaml);
-  const auto script = dwe::core::parseYaml(SparkScriptYaml);
-  REQUIRE(effect.has_value());
-  REQUIRE(script.has_value());
-  auto read = dwe::assets::readEffectScript(*effect, *script);
-  REQUIRE_MESSAGE(read.has_value(), (read ? std::string{} : read.error().message));
+  EffectScript read = readScript(SparkEffectYaml, sparkScriptYaml);
 
   RecordingSounds sounds;
   EffectRunner runner{sounds};
   dwe::ruleset::Random rolls = dwe::ruleset::Random::original(0x5CF299CBU);
   dwe::game::battle::HitParticles particles;
   runner.useRolls(&rolls, &particles);
-  runner.start(runner.load(*read), 0, 1);
+  runner.start(runner.load(read), 0, 1);
   // The node's draw, then the particle's first tick (12 % 4 == 0): bone and offset.
   dwe::ruleset::Random expected = dwe::ruleset::Random::original(0x5CF299CBU);
   for (int draw = 0; draw < 3; ++draw) {
@@ -132,14 +115,14 @@ data:
   EffectRunner own{sounds};
   dwe::game::battle::HitParticles ownParticles;
   own.useRolls(nullptr, &ownParticles);
-  own.start(own.load(*read), 0, 1);
+  own.start(own.load(read), 0, 1);
   CHECK(ownParticles.fighterParticles() == 1);
 
   // Without the battle's particles nothing is put on the attacker.
   EffectRunner none{sounds};
   dwe::ruleset::Random untouched = dwe::ruleset::Random::original(0x5CF299CBU);
   none.useRolls(&untouched);
-  none.start(none.load(*read), 0, 1);
+  none.start(none.load(read), 0, 1);
   CHECK(untouched.state() == dwe::ruleset::Random::original(0x5CF299CBU).state());
 }
 

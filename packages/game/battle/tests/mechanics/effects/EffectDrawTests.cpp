@@ -25,6 +25,7 @@
 #include <variant>
 #include <vector>
 
+#include "EffectScreenSupport.hpp"
 #include "EffectTestSupport.hpp"
 
 using dwe::assets::EffectScript;
@@ -34,8 +35,10 @@ using dwe::game::battle::EffectModel;
 using dwe::game::battle::EffectRunner;
 using dwe::game::battle::EffectSprite;
 using dwe::game::battle::effect_tests::extractedEffect;
+using dwe::game::battle::effect_tests::pushes;
 using dwe::game::battle::effect_tests::readScript;
 using dwe::game::battle::effect_tests::RecordingSounds;
+using dwe::game::battle::effect_tests::SpawnOneYaml;
 using dwe::game::battle::effect_tests::TwoFighters;
 
 namespace {
@@ -50,15 +53,8 @@ header:
 uv_anim_count: 2
 )";
 
-constexpr std::string_view DrawingScriptYaml = R"(start_script:
-- label: "start"
-  at: "0x0100"
-  op: spawn
-  count: 1
-  table: "base+0x0010"
-  stride: 28
-  ordinal: 0
-- at: "0x0102"
+// Its start script after the spawn, and its render script up to the sprite's sizes and texels.
+constexpr std::string_view DrawingStart = R"(- at: "0x0102"
   op: push_address
   address: "base+0x0060"
 - at: "0x0104"
@@ -93,25 +89,9 @@ constexpr std::string_view DrawingScriptYaml = R"(start_script:
 - at: "0x0132"
   op: push_address
   address: "base+0x0040"
-- at: "0x0134"
-  op: push_immediate
-  value: 64
-- at: "0x0136"
-  op: push_immediate
-  value: 64
-- at: "0x0138"
-  op: push_immediate
-  value: 0
-- at: "0x013a"
-  op: push_immediate
-  value: 0
-- at: "0x013c"
-  op: push_immediate
-  value: 31
-- at: "0x013e"
-  op: push_immediate
-  value: 31
-- at: "0x0140"
+)";
+// The sprite's render, the model's draw and the init script that colours it.
+constexpr std::string_view DrawingEnd = R"(- at: "0x0140"
   op: sub
   sub: render_centered_sprite
   args:
@@ -177,7 +157,11 @@ data:
 )";
 
 EffectScript drawingScript() {
-  return readScript(DrawingEffectYaml, DrawingScriptYaml);
+  std::int32_t sizes = 0x0134;
+  const std::string script = std::string{SpawnOneYaml} + std::string{DrawingStart} +
+                             pushes(sizes, {"64", "64", "0", "0", "31", "31"}) +
+                             std::string{DrawingEnd};
+  return readScript(DrawingEffectYaml, script);
 }
 
 // Runs an effect from fighter 0 at fighter 1 for some frames, keeping what each frame drew.

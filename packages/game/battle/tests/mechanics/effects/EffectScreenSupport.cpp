@@ -23,33 +23,13 @@ EffectScript renderingScript(std::string_view render, std::string_view data) {
 header:
   sub_effect_count: 1
 )";
-  const std::string scriptYaml = std::string{R"(start_script:
-- label: "start"
-  at: "0x0100"
-  op: spawn
-  count: 1
-  table: "base+0x0010"
-  stride: 28
-  ordinal: 0
-- at: "0x0102"
-  op: push_address
-  address: "base+0x0120"
-- at: "0x0104"
-  op: push_address
-  address: "base+0x0122"
-- at: "0x0106"
-  op: sub
-  sub: set_sub_effect_scripts
-  args:
-    tick_script: "l_0120"
-    render_script: "l_0122"
-- at: "0x0108"
+  const std::string scriptYaml = oneInstanceStartYaml() + R"(- at: "0x0108"
   op: return
 - label: "l_0120"
   at: "0x0120"
   op: return
 - label: "l_0122"
-)"} + std::string{render} + R"(
+)" + std::string{render} + R"(
 init_script:
 - label: "init"
   at: "0x01f0"
@@ -80,6 +60,20 @@ std::vector<EffectScreenQuad> firstFrame(EffectRunner& runner, const EffectScrip
   runner.tick();
   runner.render();
   return screenQuads(runner);
+}
+
+std::vector<EffectScreenQuad> firstFrameUnder(const EffectView& view, const EffectScript& script) {
+  SilentEffectSounds sounds;
+  EffectRunner runner{sounds};
+  runner.setView(view);
+  return firstFrame(runner, script);
+}
+
+EffectView cameraAt(std::int32_t distance) {
+  EffectView view;
+  view.camera.t = {.x = 0, .y = 0, .z = distance};
+  view.projection = 512;
+  return view;
 }
 
 std::vector<EffectScreenLine> screenLines(const EffectRunner& runner) {
