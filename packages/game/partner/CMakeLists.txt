@@ -3,6 +3,8 @@ dwe_add_module(partner
     SOURCES
         src/section_reading.cpp
         src/CareRules.cpp
+        src/care/SleepRulesYaml.cpp
+        src/care/ToiletRulesYaml.cpp
         src/LifeRules.cpp
         src/TrainingRules.cpp
         src/PartnerStrategies.cpp
@@ -19,6 +21,7 @@ dwe_add_module(partner
         src/NeedGauges.cpp
         src/FieldAnimation.cpp
         src/PartnerStateYaml.cpp
+        src/PartnerStateYamlWriter.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack and its schemas from the source tree.

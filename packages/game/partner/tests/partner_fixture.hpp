@@ -138,8 +138,32 @@ inline PartnerStats testStats() {
   return stats;
 }
 
+// Neither copyable nor movable: for a fixture whose members point at each other.
+class Pinned {
+public:
+  Pinned() = default;
+  Pinned(const Pinned&) = delete;
+  Pinned& operator=(const Pinned&) = delete;
+  Pinned(Pinned&&) = delete;
+  Pinned& operator=(Pinned&&) = delete;
+  ~Pinned() = default;
+};
+
+// The meal and toilet levels that put both off for the length of any test.
+inline constexpr std::int32_t QuietMinutes = 1'000'000;
+
+// The minutes from the clock's time to this time (the next day if it is past).
+inline std::int64_t minutesUntil(const ruleset::GameClock& clock, std::int32_t hour,
+                                 std::int32_t minute) {
+  const ruleset::GameTime now = clock.time();
+  const std::int64_t target = (hour * ruleset::MinutesPerHour) + minute;
+  const std::int64_t current = (now.hour * ruleset::MinutesPerHour) + now.minute;
+  return target > current ? target - current
+                          : target - current + (ruleset::HoursPerDay * ruleset::MinutesPerHour);
+}
+
 // A partner raised on a clock, with the rules and species it points to. Not movable.
-class Raising {
+class Raising : Pinned {
 public:
   explicit Raising(PartnerRules rules, std::string_view species = "agu", std::uint64_t seed = 1)
       : rules_(std::move(rules)), species_(testSpecies()), clock_(ruleset::ClockRules{}),
@@ -147,11 +171,6 @@ public:
     auto started = partner_.start(species, testStats(), clock_);
     REQUIRE_MESSAGE(started.has_value(), errorOf(started));
   }
-  Raising(const Raising&) = delete;
-  Raising& operator=(const Raising&) = delete;
-  Raising(Raising&&) = delete;
-  Raising& operator=(Raising&&) = delete;
-  ~Raising() = default;
 
   [[nodiscard]] Partner& partner() { return partner_; }
   [[nodiscard]] const PartnerState& state() const { return partner_.state(); }
@@ -173,26 +192,15 @@ public:
   // Plays until the clock shows this time (the next day if it is past).
   std::vector<PartnerEvent> playUntil(std::int32_t hour, std::int32_t minute,
                                       const CareContext& context = {}) {
-    const ruleset::GameTime now = clock_.time();
-    std::int64_t target = (hour * ruleset::MinutesPerHour) + minute;
-    const std::int64_t current = (now.hour * ruleset::MinutesPerHour) + now.minute;
-    if (target <= current) {
-      target += ruleset::HoursPerDay * ruleset::MinutesPerHour;
-    }
     const std::int64_t frameOfMinute = clock_.frameOfDay() % clock_.rules().framesPerMinute;
-    return playFrames(((target - current) * clock_.rules().framesPerMinute) - frameOfMinute,
+    return playFrames((minutesUntil(clock_, hour, minute) * clock_.rules().framesPerMinute) -
+                          frameOfMinute,
                       context);
   }
 
   // Moves the clock to this time (the next day if it is past) without playing the frames between.
   void skipTo(std::int32_t hour, std::int32_t minute) {
-    const ruleset::GameTime now = clock_.time();
-    std::int64_t target = (hour * ruleset::MinutesPerHour) + minute;
-    const std::int64_t current = (now.hour * ruleset::MinutesPerHour) + now.minute;
-    if (target <= current) {
-      target += ruleset::HoursPerDay * ruleset::MinutesPerHour;
-    }
-    clock_.advanceFrames((target - current) * clock_.rules().framesPerMinute);
+    clock_.advanceFrames(minutesUntil(clock_, hour, minute) * clock_.rules().framesPerMinute);
   }
 
   // Overwrites the state, for a test that starts from a given need.
@@ -212,8 +220,6 @@ public:
   }
 
 private:
-  static constexpr std::int32_t QuietMinutes = 1'000'000;
-
   PartnerRules rules_;
   SpeciesTable species_;
   ruleset::GameClock clock_;
