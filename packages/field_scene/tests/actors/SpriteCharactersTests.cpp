@@ -5,15 +5,13 @@
 #include <MapDocument.hpp>
 #include <RenderMapLayers.hpp>
 #include <SpriteCharacters.hpp>
+#include <TestSupportGamePackFile.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -71,11 +69,6 @@ SpriteCharacter characterOf(std::string species, std::vector<std::size_t> sprite
   character.sprites = std::move(sprites);
   character.shadow = shadow;
   return character;
-}
-
-std::string readPackFile(std::string_view path) {
-  std::ifstream stream{std::filesystem::path{DWE_GAME_PACK} / path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
 }
 
 } // namespace
@@ -139,7 +132,8 @@ TEST_CASE("a sprite character needs its maps, species and sprites, takes no othe
 }
 
 TEST_CASE("the game pack's sprite characters read, each with a species and its sprites") {
-  const auto table = parseSpriteCharacters(readPackFile("field/sprite_characters.yaml"));
+  const auto table =
+      parseSpriteCharacters(dwe::test_support::readGamePackFile("field/sprite_characters.yaml"));
   REQUIRE(table);
   // The opening's six babies, the ending's nine, the farm's two, the elder's house's two.
   CHECK(table->of("topn01").size() == 6);

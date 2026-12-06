@@ -3,6 +3,7 @@
 #include <OptionId.hpp>
 #include <RenderSceneLight.hpp>
 #include <TempFolder.hpp>
+#include <TestSupportGamePackFile.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -11,8 +12,6 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -33,15 +32,6 @@ using dwe::app::startGraphicsOptions;
 using dwe::app::TextureFilter;
 using dwe::app::withGraphicsFlag;
 using dwe::app::test::MenuUi;
-
-namespace {
-
-std::string readPackFile(std::string_view path) {
-  std::ifstream stream{std::filesystem::path{DWE_GAME_PACK} / path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-}
-
-} // namespace
 
 TEST_CASE("the graphics options start on, with the sun's shadows, and read what was saved") {
   const GraphicsOptions defaults = startGraphicsOptions({});
@@ -85,10 +75,7 @@ TEST_CASE("the pause menu's graphics rows change the options at once and save th
   GraphicsChanger changer{settings, file, startGraphicsOptions(settings)};
   MenuUi menu;
   changer.publish(*menu.ui);
-  menu.ui->setSetting("pause_menu.start_page", std::string{"options"});
-  menu.ui->show("pause_menu", true);
-  REQUIRE(menu.ui->callScript("pause_menu", "show_tab", std::vector<std::string>{"", "graphics"}));
-  menu.ui->update();
+  menu.openOptionsTab("graphics");
   CHECK(menu.ui->elementText("pause_menu", "shadows-value") == "Del sol");
   std::ignore = menu.ui->takeCommands();
   // The three rows of the Graphics tab, as game.cpp routes their commands.
@@ -200,7 +187,8 @@ TEST_CASE("the pause menu's autosave row turns the autosave off and on and saves
 }
 
 TEST_CASE("the game pack's light table reads, and lights the maps it was made for") {
-  const auto table = dwe::render::parseMapLights(readPackFile("field/lights.yaml"));
+  const auto table =
+      dwe::render::parseMapLights(dwe::test_support::readGamePackFile("field/lights.yaml"));
   REQUIRE_MESSAGE(table.has_value(), table.error().message);
   for (const std::string_view map : {"twna01", "leom01", "frzl01"}) {
     CAPTURE(map);

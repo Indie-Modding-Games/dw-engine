@@ -9,36 +9,29 @@
 #include <optional>
 #include <vector>
 
+#include "MadeUpBody.hpp"
+
 using dwe::app::BodyFace;
 using dwe::app::EvolutionBody;
 using dwe::app::EvolutionEffects;
 using dwe::app::EvolutionView;
 using dwe::app::ScenePrim;
+using dwe::app::test::MadeUpBody;
+using dwe::app::test::triangleFace;
 
 namespace {
 
-// A made-up body of six bones a metre apart up the y axis, each with one triangle except bone 3,
-// which has no object.
-class MadeUpBody final : public EvolutionBody {
-public:
-  [[nodiscard]] std::optional<glm::vec3> bonePoint(std::uint32_t bone) const override {
-    return glm::vec3{0.0F, 100.0F * static_cast<float>(bone), 0.0F};
-  }
-  [[nodiscard]] std::vector<BodyFace> boneFaces(std::uint32_t bone) const override {
-    if (bone == 3 || bone >= Bones) {
-      return {};
-    }
-    const float y = 100.0F * static_cast<float>(bone);
-    BodyFace face{.bone = bone, .index = 0, .count = 3};
-    face.corners = {glm::vec3{0.0F, y, 0.0F}, glm::vec3{0.0F, y + 50.0F, 0.0F},
-                    glm::vec3{50.0F, y, 0.0F}, glm::vec3{0.0F}};
-    face.normal = glm::vec3{0.0F, 0.0F, 1.0F};
-    return {face};
-  }
-  [[nodiscard]] std::uint32_t boneCount() const override { return Bones; }
+constexpr std::uint32_t Bones = 6;
 
-  static constexpr std::uint32_t Bones = 6;
-};
+// A made-up body of six bones, each with one triangle except bone 3, which has no object.
+MadeUpBody sixBones() {
+  return {Bones, [](std::uint32_t bone, float y) -> std::vector<BodyFace> {
+            if (bone == 3 || bone >= Bones) {
+              return {};
+            }
+            return {triangleFace(bone, 0, glm::vec3{0.0F, y, 0.0F}, 50.0F)};
+          }};
+}
 
 constexpr std::int32_t BurstFrame = 0x6A;
 constexpr std::int32_t SwapFrame = 0x11C;
@@ -65,9 +58,9 @@ std::vector<std::int32_t> runTo(EvolutionEffects& effects, const EvolutionBody& 
 } // namespace
 
 TEST_CASE("the evolution breaks every bone with an object once, in a random order") {
-  MadeUpBody body;
+  const MadeUpBody body = sixBones();
   EvolutionEffects effects;
-  effects.start(MadeUpBody::Bones, glm::vec3{0.0F}, 0x3039);
+  effects.start(Bones, glm::vec3{0.0F}, 0x3039);
   std::vector<std::uint32_t> order = effects.order();
   std::ranges::sort(order);
   CHECK(order == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
@@ -83,9 +76,9 @@ TEST_CASE("the evolution breaks every bone with an object once, in a random orde
 }
 
 TEST_CASE("the evolution's objects live as long as the original's") {
-  MadeUpBody body;
+  const MadeUpBody body = sixBones();
   EvolutionEffects effects;
-  effects.start(MadeUpBody::Bones, glm::vec3{0.0F}, 1);
+  effects.start(Bones, glm::vec3{0.0F}, 1);
   effects.burst(BurstFrame, body);
   REQUIRE(effects.shards().size() == 1);
   REQUIRE(effects.sparks().size() == 1);
@@ -147,9 +140,9 @@ TEST_CASE("a new evolution starts with none of the last one's objects and keeps 
 }
 
 TEST_CASE("the evolution's squares spawn nine frames in eighteen and fade over 0x56") {
-  MadeUpBody body;
+  const MadeUpBody body = sixBones();
   EvolutionEffects effects;
-  effects.start(MadeUpBody::Bones, glm::vec3{0.0F}, 1);
+  effects.start(Bones, glm::vec3{0.0F}, 1);
   for (std::int32_t frame = 0x6C; frame < 0x6C + 18; ++frame) {
     effects.step(frame, body);
   }
@@ -166,9 +159,9 @@ TEST_CASE("the evolution's squares spawn nine frames in eighteen and fade over 0
 }
 
 TEST_CASE("the new form fills in from wireframe after it shows") {
-  MadeUpBody body;
+  const MadeUpBody body = sixBones();
   EvolutionEffects effects;
-  effects.start(MadeUpBody::Bones, glm::vec3{0.0F}, 1);
+  effects.start(Bones, glm::vec3{0.0F}, 1);
   static_cast<void>(runTo(effects, body, SwapFrame - 1));
   CHECK(effects.bodyShare() == 16);
   CHECK(effects.lift() != glm::vec3{0.0F});
@@ -184,9 +177,9 @@ TEST_CASE("the new form fills in from wireframe after it shows") {
 }
 
 TEST_CASE("the evolution draws its squares behind and its flash in front of the body") {
-  MadeUpBody body;
+  const MadeUpBody body = sixBones();
   EvolutionEffects effects;
-  effects.start(MadeUpBody::Bones, glm::vec3{0.0F}, 1);
+  effects.start(Bones, glm::vec3{0.0F}, 1);
   effects.step(0x6C, body);
   // 0xD8 breaks a bone (its flash sorted by depth) and makes a flash over the body (0xD8 is even),
   // in front when 0xD8 & lerp(5, 1) is 0.

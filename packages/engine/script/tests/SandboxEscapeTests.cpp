@@ -34,6 +34,11 @@ namespace {
 
 constexpr std::size_t MebiByte = std::size_t{1024} * 1024;
 
+core::Result<void> runScript(script::ScriptVm& vm, const assets::VirtualFileSystem& files,
+                             std::string_view path) {
+  return vm.runAsset(files, script::testing::assetId(path));
+}
+
 } // namespace
 
 TEST_CASE("finalizers and error handlers that loop are stopped or refused") {
@@ -223,9 +228,9 @@ TEST_CASE("a mod cannot provide a script that runs with the engine's globals") {
   packs.addPack("my_mod");
   packs.addFile("my_mod", "scripts/dev.lua", "value = 2");
   const auto& files = packs.mount();
-  CHECK(vm->runAsset(files, script::testing::assetId("scripts/console")));
+  CHECK(runScript(*vm, files, "scripts/console"));
   CHECK(
-      errorOf(vm->runAsset(files, script::testing::assetId("scripts/dev"))) ==
+      errorOf(runScript(*vm, files, "scripts/dev")) ==
       "the engine script scripts/dev comes from the pack 'my_mod' (a mod, mods layer); only the engine's own packs "
       "of the base and remaster layers provide engine scripts, and a pack's scripts run in its own environment");
   CHECK(vm->number("value") == 1.0);
@@ -243,13 +248,13 @@ TEST_CASE(
   packs.addPack("fake_remaster", {}, "remaster");
   packs.addFile("fake_remaster", "scripts/tools.lua", "value = 3");
   const auto& files = packs.mount();
-  CHECK(vm->runAsset(files, script::testing::assetId("scripts/console")));
+  CHECK(runScript(*vm, files, "scripts/console"));
   CHECK(
-      errorOf(vm->runAsset(files, script::testing::assetId("scripts/dev")))
+      errorOf(runScript(*vm, files, "scripts/dev"))
           .starts_with(
               "the engine script scripts/dev comes from the pack 'fake_base' (a mod, base layer)"));
   CHECK(
-      errorOf(vm->runAsset(files, script::testing::assetId("scripts/tools")))
+      errorOf(runScript(*vm, files, "scripts/tools"))
           .starts_with(
               "the engine script scripts/tools comes from the pack 'fake_remaster' (a mod, remaster "
               "layer)"));
@@ -264,10 +269,10 @@ TEST_CASE("a script larger than the cap is not compiled") {
   packs.addFile("game", "scripts/huge.lua", std::string(MaxScriptBytes + 1, ' '));
   packs.addFile("game", "scripts/limit.lua", std::string(MaxScriptBytes - 10, ' ') + "value = 1");
   const auto& files = packs.mount();
-  CHECK(errorOf(vm->runAsset(files, script::testing::assetId("scripts/huge"))) ==
+  CHECK(errorOf(runScript(*vm, files, "scripts/huge")) ==
         std::format("the script scripts/huge has {} bytes; scripts may have at most {}",
                     MaxScriptBytes + 1, MaxScriptBytes));
-  CHECK(vm->runAsset(files, script::testing::assetId("scripts/limit")));
+  CHECK(runScript(*vm, files, "scripts/limit"));
   CHECK(vm->number("value") == 1.0);
 }
 

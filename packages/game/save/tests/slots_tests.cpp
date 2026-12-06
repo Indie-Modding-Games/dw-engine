@@ -3,23 +3,22 @@
 #include <SaveSettings.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
+#include <TempFolder.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
 #include <chrono>
 #include <filesystem>
-#include <format>
 #include <ostream>
-#include <random>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <vector>
 
 namespace {
 
 using namespace dwe::game::save;
+using dwe::test_support::TempFolder;
 
 template <typename T>
 std::string errorOf(const dwe::core::Result<T>& result) {
@@ -43,29 +42,6 @@ std::chrono::sys_seconds at(int hour) {
   using namespace std::chrono;
   return sys_days{2026y / October / 20} + hours{hour};
 }
-
-// A folder under the system's temporary folder, removed with everything in it at the end.
-class TempFolder {
-public:
-  TempFolder() {
-    std::random_device random;
-    path_ = std::filesystem::temp_directory_path() /
-            std::format("dwe_save_tests_{:08x}{:08x}", random(), random());
-  }
-  ~TempFolder() {
-    std::error_code error;
-    std::filesystem::remove_all(path_, error);
-  }
-  TempFolder(const TempFolder&) = delete;
-  TempFolder& operator=(const TempFolder&) = delete;
-  TempFolder(TempFolder&&) = delete;
-  TempFolder& operator=(TempFolder&&) = delete;
-
-  [[nodiscard]] const std::filesystem::path& path() const { return path_; }
-
-private:
-  std::filesystem::path path_;
-};
 
 constexpr std::string_view Settings = "manual_slots: 3\n";
 
