@@ -1,10 +1,10 @@
 #include "pak/PakLayout.hpp"
 
 #include <AssetId.hpp>
+#include <CoreBytes.hpp>
 
 #include <algorithm>
 #include <format>
-#include <ranges>
 #include <utility>
 
 namespace dwe::assets::pak {
@@ -12,23 +12,6 @@ namespace dwe::assets::pak {
 namespace {
 
 constexpr std::uint32_t CompressionMask = 0xFF;
-
-// Little-endian fields of a buffer whose size the caller has checked.
-template <typename T>
-T fieldAt(std::span<const std::byte> bytes, std::size_t offset) {
-  T value = 0;
-  for (const std::byte byte : bytes.subspan(offset, sizeof(T)) | std::views::reverse) {
-    value = static_cast<T>((value << 8U) | std::to_integer<T>(byte));
-  }
-  return value;
-}
-
-template <typename T>
-void putField(std::span<std::byte> bytes, std::size_t offset, T value) {
-  for (std::size_t i = 0; i < sizeof(T); ++i) {
-    bytes[offset + i] = static_cast<std::byte>((value >> (8U * i)) & 0xFFU);
-  }
-}
 
 // The fields of one table of contents row, as stored.
 struct RawEntry {
@@ -42,13 +25,13 @@ struct RawEntry {
 };
 
 RawEntry rawEntryAt(std::span<const std::byte> entry) {
-  return RawEntry{.offset = fieldAt<std::uint64_t>(entry, 0x00),
-                  .storedSize = fieldAt<std::uint64_t>(entry, 0x08),
-                  .size = fieldAt<std::uint64_t>(entry, 0x10),
-                  .nameOffset = fieldAt<std::uint32_t>(entry, 0x18),
-                  .nameSize = fieldAt<std::uint32_t>(entry, 0x1C),
-                  .flags = fieldAt<std::uint32_t>(entry, 0x20),
-                  .reserved = fieldAt<std::uint64_t>(entry, 0x38)};
+  return RawEntry{.offset = core::littleEndianAt<std::uint64_t>(entry, 0x00),
+                  .storedSize = core::littleEndianAt<std::uint64_t>(entry, 0x08),
+                  .size = core::littleEndianAt<std::uint64_t>(entry, 0x10),
+                  .nameOffset = core::littleEndianAt<std::uint32_t>(entry, 0x18),
+                  .nameSize = core::littleEndianAt<std::uint32_t>(entry, 0x1C),
+                  .flags = core::littleEndianAt<std::uint32_t>(entry, 0x20),
+                  .reserved = core::littleEndianAt<std::uint64_t>(entry, 0x38)};
 }
 
 // How entry i is stored, or why it cannot be read.
@@ -113,15 +96,15 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 }
 
 Header parseHeader(std::span<const std::byte, PakHeaderSize> bytes) {
-  return Header{.version = fieldAt<std::uint32_t>(bytes, 0x08),
-                .flags = fieldAt<std::uint32_t>(bytes, 0x0C),
-                .entryCount = fieldAt<std::uint32_t>(bytes, 0x10),
-                .alignment = fieldAt<std::uint32_t>(bytes, 0x14),
-                .tocOffset = fieldAt<std::uint64_t>(bytes, 0x18),
-                .namesOffset = fieldAt<std::uint64_t>(bytes, 0x20),
-                .namesSize = fieldAt<std::uint64_t>(bytes, 0x28),
-                .manifestOffset = fieldAt<std::uint64_t>(bytes, 0x30),
-                .manifestSize = fieldAt<std::uint64_t>(bytes, 0x38)};
+  return Header{.version = core::littleEndianAt<std::uint32_t>(bytes, 0x08),
+                .flags = core::littleEndianAt<std::uint32_t>(bytes, 0x0C),
+                .entryCount = core::littleEndianAt<std::uint32_t>(bytes, 0x10),
+                .alignment = core::littleEndianAt<std::uint32_t>(bytes, 0x14),
+                .tocOffset = core::littleEndianAt<std::uint64_t>(bytes, 0x18),
+                .namesOffset = core::littleEndianAt<std::uint64_t>(bytes, 0x20),
+                .namesSize = core::littleEndianAt<std::uint64_t>(bytes, 0x28),
+                .manifestOffset = core::littleEndianAt<std::uint64_t>(bytes, 0x30),
+                .manifestSize = core::littleEndianAt<std::uint64_t>(bytes, 0x38)};
 }
 
 std::optional<std::string> headerProblem(const Header& header, std::uint64_t fileSize) {
@@ -188,15 +171,15 @@ core::Result<std::vector<PakEntry>> parseEntries(const Header& header,
 std::vector<std::byte> headerBytes(const Header& header) {
   std::vector<std::byte> bytes(PakHeaderSize);
   std::ranges::copy(Magic, bytes.begin());
-  putField(bytes, 0x08, header.version);
-  putField(bytes, 0x0C, header.flags);
-  putField(bytes, 0x10, header.entryCount);
-  putField(bytes, 0x14, header.alignment);
-  putField(bytes, 0x18, header.tocOffset);
-  putField(bytes, 0x20, header.namesOffset);
-  putField(bytes, 0x28, header.namesSize);
-  putField(bytes, 0x30, header.manifestOffset);
-  putField(bytes, 0x38, header.manifestSize);
+  core::storeLittleEndian(bytes, 0x08, header.version);
+  core::storeLittleEndian(bytes, 0x0C, header.flags);
+  core::storeLittleEndian(bytes, 0x10, header.entryCount);
+  core::storeLittleEndian(bytes, 0x14, header.alignment);
+  core::storeLittleEndian(bytes, 0x18, header.tocOffset);
+  core::storeLittleEndian(bytes, 0x20, header.namesOffset);
+  core::storeLittleEndian(bytes, 0x28, header.namesSize);
+  core::storeLittleEndian(bytes, 0x30, header.manifestOffset);
+  core::storeLittleEndian(bytes, 0x38, header.manifestSize);
   return bytes;
 }
 
@@ -207,12 +190,12 @@ std::vector<std::byte> indexBytes(std::span<const PakEntry> entries,
   for (std::size_t i = 0; i < entries.size(); ++i) {
     const PakEntry& entry = entries[i];
     const auto bytes = std::span{index}.subspan(i * PakEntrySize, PakEntrySize);
-    putField(bytes, 0x00, entry.offset);
-    putField(bytes, 0x08, entry.storedSize);
-    putField(bytes, 0x10, entry.size);
-    putField(bytes, 0x18, nameOffset);
-    putField(bytes, 0x1C, static_cast<std::uint32_t>(entry.path.size()));
-    putField(bytes, 0x20, static_cast<std::uint32_t>(entry.compression));
+    core::storeLittleEndian(bytes, 0x00, entry.offset);
+    core::storeLittleEndian(bytes, 0x08, entry.storedSize);
+    core::storeLittleEndian(bytes, 0x10, entry.size);
+    core::storeLittleEndian(bytes, 0x18, nameOffset);
+    core::storeLittleEndian(bytes, 0x1C, static_cast<std::uint32_t>(entry.path.size()));
+    core::storeLittleEndian(bytes, 0x20, static_cast<std::uint32_t>(entry.compression));
     std::ranges::copy(entry.sha1, bytes.begin() + 0x24);
     nameOffset += static_cast<std::uint32_t>(entry.path.size());
   }

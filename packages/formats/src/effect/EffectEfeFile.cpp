@@ -48,10 +48,13 @@ std::uint16_t clutPage(std::uint16_t x, std::uint16_t y) {
   return static_cast<std::uint16_t>((y << 6U) | (x >> 4U));
 }
 
-void storeWord(std::span<std::byte> bytes, std::size_t offset, std::uint32_t value) {
-  for (std::size_t i = 0; i < 4; ++i) {
-    bytes[offset + i] = static_cast<std::byte>((value >> (8U * i)) & 0xFFU);
+// The number of objects of a TMD whose object table is all there.
+core::Result<std::uint32_t> tmdObjectCount(const ByteReader& reader) {
+  const auto objectCount = reader.u32(8);
+  if (!objectCount || !reader.contains(TmdObjectTable, std::size_t{*objectCount} * TmdObjectSize)) {
+    return core::fail("the TMD is shorter than its object table");
   }
+  return *objectCount;
 }
 
 } // namespace
@@ -145,9 +148,9 @@ core::Result<EfeVramCell> efeVramCell(std::size_t cell) {
 
 core::Result<void> placeEfeModel(std::span<std::byte> tmd, const EfeVramCell& cell) {
   const ByteReader reader{tmd};
-  const auto objectCount = reader.u32(8);
-  if (!objectCount || !reader.contains(TmdObjectTable, std::size_t{*objectCount} * TmdObjectSize)) {
-    return core::fail("the TMD is shorter than its object table");
+  const auto objectCount = tmdObjectCount(reader);
+  if (!objectCount) {
+    return std::unexpected{objectCount.error()};
   }
   const EfeVramCell first = *efeVramCell(0);
   // The UVs move by the cell's offset inside its page, the CBA by the distance between the two
@@ -175,16 +178,18 @@ core::Result<void> placeEfeModel(std::span<std::byte> tmd, const EfeVramCell& ce
       if (words <= uvWords || !reader.contains(primitive, words * 4)) {
         return core::fail(std::format("object {}'s primitive {} is past the TMD", object, i));
       }
-      storeWord(tmd, primitive + 4,
-                core::littleEndianAt<std::uint32_t>(tmd, primitive + 4) + (clutDelta << 16U) +
-                    pageOffset);
-      storeWord(tmd, primitive + 8,
-                pageOffset +
-                    ((core::littleEndianAt<std::uint32_t>(tmd, primitive + 8) & TsbPageMask) +
-                     (std::uint32_t{cell.pixelPage} << 16U)));
+      core::storeLittleEndian<std::uint32_t>(
+          tmd, primitive + 4,
+          core::littleEndianAt<std::uint32_t>(tmd, primitive + 4) + (clutDelta << 16U) +
+              pageOffset);
+      core::storeLittleEndian<std::uint32_t>(
+          tmd, primitive + 8,
+          pageOffset + ((core::littleEndianAt<std::uint32_t>(tmd, primitive + 8) & TsbPageMask) +
+                        (std::uint32_t{cell.pixelPage} << 16U)));
       for (std::size_t word = 3; word <= uvWords; ++word) {
-        storeWord(tmd, primitive + (word * 4),
-                  core::littleEndianAt<std::uint32_t>(tmd, primitive + (word * 4)) + pageOffset);
+        core::storeLittleEndian<std::uint32_t>(
+            tmd, primitive + (word * 4),
+            core::littleEndianAt<std::uint32_t>(tmd, primitive + (word * 4)) + pageOffset);
       }
       primitive += words * 4;
     }
@@ -194,9 +199,9 @@ core::Result<void> placeEfeModel(std::span<std::byte> tmd, const EfeVramCell& ce
 
 core::Result<std::vector<EfeByteRange>> efeModelGaps(std::span<const std::byte> tmd) {
   const ByteReader reader{tmd};
-  const auto objectCount = reader.u32(8);
-  if (!objectCount || !reader.contains(TmdObjectTable, std::size_t{*objectCount} * TmdObjectSize)) {
-    return core::fail("the TMD is shorter than its object table");
+  const auto objectCount = tmdObjectCount(reader);
+  if (!objectCount) {
+    return std::unexpected{objectCount.error()};
   }
   std::vector<bool> covered(tmd.size(), false);
   const auto cover = [&](std::size_t offset, std::size_t size) {
