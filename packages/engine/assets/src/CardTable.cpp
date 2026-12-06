@@ -52,15 +52,11 @@ std::optional<std::int32_t> CardTable::priceOf(std::int32_t rarity) const {
 }
 
 core::Result<CardTable> parseCardTable(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = readYamlDocument(yaml, Context, "the card table", {PricesKey, CardsKey});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the card table", {PricesKey, CardsKey})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   CardTable table;
   for (const YamlNode& price : reader.sequence(reader.field(root, PricesKey), PricesKey)) {
     table.prices.push_back(reader.integer<std::int32_t>(price));

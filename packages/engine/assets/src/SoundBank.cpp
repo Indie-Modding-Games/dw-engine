@@ -98,12 +98,11 @@ const SoundBankSample* SoundBank::sample(std::uint32_t number) const {
 }
 
 core::Result<SoundBank> readSoundBank(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = readYamlDocument(yaml, Context);
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
+  auto& [root, reader] = *document;
   SoundBank bank{.volume =
                      midiValue(reader, reader.field(reader.field(root, "vab"), "master_volume")),
                  .programs = {},

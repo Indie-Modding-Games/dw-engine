@@ -147,16 +147,12 @@ const MapDoorSet* MapTable::doorsOf(const MapEntry& entry) const {
 
 core::Result<MapTable> parseMapTable(std::string_view yaml,
                                      const std::set<std::string, std::less<>>& engineNumbered) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("map table: {}", tree.error().message)}};
+  auto document = readYamlDocument(yaml, "map table", "the map table",
+                                   {"maps", "doors", "toilets", "map_names", "light_updates"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the map table",
-                         {"maps", "doors", "toilets", "map_names", "light_updates"})) {
-    return std::unexpected{reader.error("map table")};
-  }
+  auto& [root, reader] = *document;
   MapTable table;
   for (const YamlNode& item : reader.sequence(reader.field(root, "maps"), "maps")) {
     table.maps.push_back(readEntry(reader, item));

@@ -134,15 +134,11 @@ const ItemEffectEntry* ItemEffectTable::find(std::string_view item) const {
 }
 
 core::Result<ItemEffectTable> parseItemEffectTable(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = readYamlDocument(yaml, Context, "the item effect table", {"item_effects"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the item effect table", {"item_effects"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   ItemEffectTable table;
   const std::span<const YamlNode> effects =
       reader.sequence(reader.field(root, "item_effects"), "item_effects");

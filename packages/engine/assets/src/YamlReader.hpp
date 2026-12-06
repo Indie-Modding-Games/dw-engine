@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace dwe::assets {
 
@@ -78,6 +79,16 @@ public:
     return optionalInteger<T>(*value);
   }
 
+  // The numbers of the sequence at a key of a mapping, each one as integer() reads it.
+  template <std::integral T>
+  std::vector<T> integers(const core::YamlNode& mapping, std::string_view key) {
+    std::vector<T> values;
+    for (const core::YamlNode& item : sequence(field(mapping, key), key)) {
+      values.push_back(integer<T>(item));
+    }
+    return values;
+  }
+
   // A decimal number, whole or with a fraction (tunables such as speeds); 0 on error.
   float number(const core::YamlNode& node);
 
@@ -131,5 +142,20 @@ inline std::int32_t positiveInteger(YamlReader& reader, const core::YamlNode& ma
   }
   return number;
 }
+
+// A parsed YAML document and the reader of its values.
+struct YamlDocument {
+  core::YamlNode root;
+  YamlReader reader;
+};
+
+// Parses a document; a syntax error is prefixed with what was being read (context).
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context);
+
+// The same, and checks that the root is a mapping with these keys (YamlReader::expectKeys).
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context,
+                                            std::string_view what,
+                                            std::initializer_list<std::string_view> required,
+                                            std::initializer_list<std::string_view> optional = {});
 
 } // namespace dwe::assets

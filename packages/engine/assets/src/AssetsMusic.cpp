@@ -230,13 +230,13 @@ std::vector<std::string> readJukeboxUse(YamlReader& reader, const YamlNode& trac
 } // namespace
 
 core::Result<MusicFont> readMusicFont(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = readYamlDocument(yaml, Context);
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
+  auto& [root, reader] = *document;
   MusicFont font;
-  for (const YamlNode& node : reader.sequence(reader.field(*tree, "tracks"), "tracks")) {
+  for (const YamlNode& node : reader.sequence(reader.field(root, "tracks"), "tracks")) {
     MusicTrack track{.track = reader.integer<std::uint32_t>(reader.field(node, "track")),
                      .file = reader.text(reader.field(node, "file")),
                      .loops = true,
@@ -262,13 +262,13 @@ const FieldMusicOverride* MusicTable::overrideOf(std::int64_t mode) const {
 
 core::Result<MusicTable> readMusicTable(std::string_view yaml) {
   constexpr std::string_view TableContext = "data/music";
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", TableContext, tree.error().message)}};
+  auto document = readYamlDocument(yaml, TableContext);
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
+  auto& [root, reader] = *document;
   MusicTable table;
-  if (const YamlNode* tracks = tree->find("bgm_tracks"); tracks != nullptr) {
+  if (const YamlNode* tracks = root.find("bgm_tracks"); tracks != nullptr) {
     for (const YamlNode& node : reader.sequence(*tracks, "bgm_tracks")) {
       BgmTrack entry{.id = reader.text(reader.field(node, "id")), .font = {}, .track = {}};
       const auto index = reader.integer<std::int64_t>(reader.field(node, "index"));
@@ -283,10 +283,10 @@ core::Result<MusicTable> readMusicTable(std::string_view yaml) {
     }
   }
   for (const YamlNode& value :
-       reader.sequence(reader.field(*tree, "enemy_music_mapping"), "enemy_music_mapping")) {
+       reader.sequence(reader.field(root, "enemy_music_mapping"), "enemy_music_mapping")) {
     table.enemyMusicMapping.push_back(reader.integer<std::int64_t>(value));
   }
-  if (const YamlNode* overrides = tree->find("field_overrides"); overrides != nullptr) {
+  if (const YamlNode* overrides = root.find("field_overrides"); overrides != nullptr) {
     for (const YamlNode& node : reader.sequence(*overrides, "field_overrides")) {
       table.fieldOverrides.push_back(
           {.mode = reader.integer<std::int64_t>(reader.field(node, "mode")),
@@ -294,7 +294,7 @@ core::Result<MusicTable> readMusicTable(std::string_view yaml) {
            .track = reader.integer<std::int64_t>(reader.field(node, "track"))});
     }
   }
-  if (const YamlNode* battle = tree->find("battle"); battle != nullptr) {
+  if (const YamlNode* battle = root.find("battle"); battle != nullptr) {
     const auto at = [&](std::string_view key) {
       return reader.integer<std::int64_t>(reader.field(*battle, key));
     };

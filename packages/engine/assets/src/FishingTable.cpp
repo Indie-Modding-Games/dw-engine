@@ -158,16 +158,13 @@ const FishingMapEntry* FishingTable::findMap(std::string_view id) const {
 }
 
 core::Result<FishingTable> parseFishingTable(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document =
+      readYamlDocument(yaml, Context, "the fishing table",
+                       {BaitChancesKey, BiteChancesKey, KindsKey, ShorelinesKey, MapsKey});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the fishing table",
-                         {BaitChancesKey, BiteChancesKey, KindsKey, ShorelinesKey, MapsKey})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   FishingTable table;
   for (const YamlNode& junk : reader.sequence(reader.field(root, BaitChancesKey), BaitChancesKey)) {
     if (reader.expectKeys(junk, "a bait chance", {ItemKey, ThresholdKey})) {
