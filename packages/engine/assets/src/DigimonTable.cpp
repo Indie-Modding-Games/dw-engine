@@ -12,6 +12,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 namespace dwe::assets {
@@ -38,24 +39,14 @@ constexpr std::string_view NodeKey = "node";
 constexpr std::string_view OffsetKey = "offset";
 constexpr std::size_t OffsetAxes = 3;
 
-template <std::size_t Count>
-std::array<std::optional<std::int32_t>, Count>
-readOptionalIntegers(YamlReader& reader, const YamlNode& node, std::string_view what) {
-  std::array<std::optional<std::int32_t>, Count> values{};
+// The items of a sequence of exactly Count values, each read with read(item); missing ones stay
+// empty.
+template <std::size_t Count, typename Read>
+auto readOptionals(YamlReader& reader, const YamlNode& node, std::string_view what, Read read) {
+  std::array<std::invoke_result_t<Read, const YamlNode&>, Count> values{};
   const std::span<const YamlNode> items = reader.sequence(node, what, Count);
   for (std::size_t i = 0; i < items.size(); ++i) {
-    values.at(i) = reader.optionalInteger<std::int32_t>(items[i]);
-  }
-  return values;
-}
-
-template <std::size_t Count>
-std::array<std::optional<std::string>, Count>
-readOptionalTexts(YamlReader& reader, const YamlNode& node, std::string_view what) {
-  std::array<std::optional<std::string>, Count> values{};
-  const std::span<const YamlNode> items = reader.sequence(node, what, Count);
-  for (std::size_t i = 0; i < items.size(); ++i) {
-    values.at(i) = reader.optionalText(items[i]);
+    values.at(i) = read(items[i]);
   }
   return values;
 }
@@ -82,9 +73,7 @@ DigimonRow readRow(YamlReader& reader, const YamlNode& node) {
                          {ConditionFxKey})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = reader.integerFields(node);
   return {.id = reader.text(reader.field(node, IdKey)),
           .index = integer(EntryIndexKey),
           .name = reader.text(reader.field(node, NameKey)),
@@ -94,11 +83,14 @@ DigimonRow readRow(YamlReader& reader, const YamlNode& node) {
           .height = integer(HeightKey),
           .type = integer(TypeKey),
           .level = integer(LevelKey),
-          .special = readOptionalIntegers<3>(reader, reader.field(node, SpecialKey),
-                                             messages::SpecialsText),
+          .special = readOptionals<3>(
+              reader, reader.field(node, SpecialKey), messages::SpecialsText,
+              [&](const YamlNode& item) { return reader.optionalInteger<std::int32_t>(item); }),
           .dropItem = reader.optionalText(reader.field(node, DropItemKey)),
           .dropChance = integer(DropChanceKey),
-          .moves = readOptionalTexts<16>(reader, reader.field(node, MovesKey), messages::MovesText),
+          .moves =
+              readOptionals<16>(reader, reader.field(node, MovesKey), messages::MovesText,
+                                [&](const YamlNode& item) { return reader.optionalText(item); }),
           .conditionFx = readConditionFx(reader, node)};
 }
 
