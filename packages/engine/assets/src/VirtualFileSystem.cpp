@@ -248,28 +248,28 @@ const AssetSource* VirtualFileSystem::resolve(const AssetId& id) const {
   return found == assets_.end() ? nullptr : &found->second.back();
 }
 
-core::Result<std::vector<std::byte>> VirtualFileSystem::read(const AssetId& id) const {
+core::Result<const AssetSource*> VirtualFileSystem::winner(const AssetId& id) const {
   const AssetSource* source = resolve(id);
   if (source == nullptr) {
     return core::fail(core::formatMessage(messages::NoPackHasAsset, id.str()));
   }
-  return packs_[indexOf(packs_, source->packId)].fileSystem->readFile(source->file);
+  return source;
+}
+
+core::Result<std::vector<std::byte>> VirtualFileSystem::read(const AssetId& id) const {
+  return winner(id).and_then([this](const AssetSource* source) { return read(*source); });
 }
 
 core::Result<std::unique_ptr<FileReader>> VirtualFileSystem::open(const AssetId& id) const {
-  const AssetSource* source = resolve(id);
-  if (source == nullptr) {
-    return core::fail(core::formatMessage(messages::NoPackHasAsset, id.str()));
-  }
-  return packs_[indexOf(packs_, source->packId)].fileSystem->openFile(source->file);
+  return winner(id).and_then([this](const AssetSource* source) {
+    return packOf(*source).fileSystem->openFile(source->file);
+  });
 }
 
 core::Result<std::uint64_t> VirtualFileSystem::size(const AssetId& id) const {
-  const AssetSource* source = resolve(id);
-  if (source == nullptr) {
-    return core::fail(core::formatMessage(messages::NoPackHasAsset, id.str()));
-  }
-  return packs_[indexOf(packs_, source->packId)].fileSystem->fileSize(source->file);
+  return winner(id).and_then([this](const AssetSource* source) {
+    return packOf(*source).fileSystem->fileSize(source->file);
+  });
 }
 
 const MountedPack& VirtualFileSystem::packOf(const AssetSource& source) const {
