@@ -1,9 +1,9 @@
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 #include <SignOverlay.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
 #include <format>
 #include <initializer_list>
@@ -312,16 +312,6 @@ Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
   return sign;
 }
 
-std::optional<std::uint8_t> hexByte(std::string_view digits) {
-  std::uint8_t value = 0;
-  const auto [end, error] =
-      std::from_chars(digits.data(), digits.data() + digits.size(), value, 16);
-  if (error != std::errc{} || end != digits.data() + digits.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 } // namespace
 
 std::optional<assets::PaletteColor> parseSignColor(std::string_view text) {
@@ -330,7 +320,7 @@ std::optional<assets::PaletteColor> parseSignColor(std::string_view text) {
   }
   std::array<std::uint8_t, 4> channels{0, 0, 0, 255};
   for (std::size_t channel = 0; (channel * 2) + 1 < text.size(); ++channel) {
-    const auto value = hexByte(text.substr(1 + (channel * 2), 2));
+    const auto value = core::wholeHexNumber<std::uint8_t>(text.substr(1 + (channel * 2), 2));
     if (!value) {
       return std::nullopt;
     }
