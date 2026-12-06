@@ -6,6 +6,7 @@
 	<script src="../common/screen_fit.lua"></script>
 	<script src="../common/fit_text.lua"></script>
 	<script src="../common/text_field_prompts.lua"></script>
+	<script src="../common/online_screen.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>

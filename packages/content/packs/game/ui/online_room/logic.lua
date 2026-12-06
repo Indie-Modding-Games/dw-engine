@@ -20,35 +20,9 @@ local MemberRows = 4
 local focus = "start"
 local mode_row = 1
 
-local function say(key, values)
-  return (
-    string.gsub(t(key), "{([%w_]+)}", function(name)
-      local value = values and values[name]
-      return value ~= nil and tostring(value) or ""
-    end)
-  )
-end
-
-local function show(document, id, visible)
-  document:get(id):set_class("hidden", not visible)
-end
-
--- The room a name has: the width of the column round it, once laid out (common/fit_text.lua).
-local function column_width(column)
-  return function()
-    local _, _, width = column:rect()
-    return width
-  end
-end
+local say, show, column_width = online_screen.say, online_screen.show, online_screen.column_width
 
 local squeezed_name_letters = 24
-
-local function refresh_prompts(document)
-  document:get("prompt-confirm"):set_prompt("confirm")
-  document:get("prompt-cancel"):set_prompt("cancel")
-  document:get("prompt-join"):set_prompt("menu")
-  document:get("prompt-roam"):set_prompt("tab_next")
-end
 
 local function host_name(room)
   for _, member in ipairs(room.members) do
@@ -283,6 +257,11 @@ local function elsewhere(room)
 end
 
 local function refresh(document)
+  -- The prompts name the keys of the device in use.
+  document:get("prompt-confirm"):set_prompt("confirm")
+  document:get("prompt-cancel"):set_prompt("cancel")
+  document:get("prompt-join"):set_prompt("menu")
+  document:get("prompt-roam"):set_prompt("tab_next")
   local room = online.room()
   local other = elsewhere(room)
   if other ~= nil then
@@ -344,7 +323,6 @@ function press(document, button)
 end
 
 function on_show(document)
-  refresh_prompts(document)
   local room = online.room()
   focus = (room ~= nil and room.host) and "mode" or "start"
   mode_row = 1
@@ -358,24 +336,18 @@ function on_show(document)
   refresh(document)
 end
 
-hooks.on("online.changed", function(_, document)
-  if ui.is_visible(document_name) then
-    refresh(document)
-  end
-end)
+online_screen.refresh_on_change(refresh)
 
 function on_language(document)
-  refresh_prompts(document)
   refresh(document)
 end
 
 function on_device(document)
-  refresh_prompts(document)
+  refresh(document)
 end
 
 function on_tick(document, _seconds)
-  fit_text.tick()
-  screen_fit.apply(document, document:get("stage"))
+  online_screen.tick(document, "stage")
 end
 
 -- Up and down go through the modes and down to the buttons, left and right along the buttons.

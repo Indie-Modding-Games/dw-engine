@@ -15,9 +15,7 @@ local function refresh_prompts(document)
   document:get("prompt-cancel"):set_prompt("cancel")
 end
 
-local function show(document, id, visible)
-  document:get(id):set_class("hidden", not visible)
-end
+local show = online_screen.show
 
 local function place_focus(document)
   document:get(focus):focus()
@@ -101,11 +99,7 @@ function on_show(document)
   refresh(document)
 end
 
-hooks.on("online.changed", function(_, document)
-  if ui.is_visible(document_name) then
-    refresh(document)
-  end
-end)
+online_screen.refresh_on_change(refresh)
 
 function on_language(document)
   refresh_prompts(document)
