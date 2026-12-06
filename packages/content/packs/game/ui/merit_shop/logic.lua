@@ -15,94 +15,34 @@ local ThumbTrack = 270
 -- The player's choices.
 local ChoicePhases = { choice = true, card_choice = true, item_choice = true }
 
-local function number(name)
-  return math.floor(tonumber(ui.setting(name)) or 0)
-end
-
-local function text(name)
-  local key = ui.setting(name) or ""
-  if key == "" then
-    return ""
-  end
-  return t(key)
-end
-
-local function lines_of(value)
-  local lines = {}
-  for line in string.gmatch(value, "[^\n]+") do
-    lines[#lines + 1] = line
-  end
-  return lines
-end
-
--- renderCardSprite: the rarity's 12 x 12 card of SYSTEM_W.
-local function set_rarity(element, rarity)
-  for value = 0, 4 do
-    element:set_class("rarity-" .. value, rarity == value)
-  end
-  element:set_class("hidden", rarity < 0)
-end
+local number, text, lines_of = game_menu.number, game_menu.text, game_menu.lines_of
 
 local function draw_list(document)
   local total = number("merit_shop.total")
   local top = number("merit_shop.top")
   for row = 0, Rows - 1 do
-    local prefix = "merit_shop.row." .. row .. "."
-    local name = ui.setting(prefix .. "name") or ""
-    local shown = name ~= ""
-    document:get("name-" .. row):set_text(shown and t(name) or "")
+    local prefix, shown = game_menu.draw_row_name(document, "merit_shop", row)
     document:get("value-" .. row):set_text(shown and tostring(number(prefix .. "value")) or "")
     document:get("row-" .. row):set_class("stuck", shown and ui.setting(prefix .. "stuck") == true)
-    set_rarity(document:get("rarity-" .. row), shown and number(prefix .. "rarity") or -1)
-    local icon = document:get("icon-" .. row)
-    local source = shown and (ui.setting(prefix .. "icon") or "") or ""
-    icon:set_class("hidden", source == "")
-    if source ~= "" then
-      icon:set_attribute("src", source)
-      icon:set_attribute("rect", ui.setting(prefix .. "icon_rect") or "")
-    end
+    game_menu.set_rarity(document:get("rarity-" .. row), shown and number(prefix .. "rarity") or -1)
+    game_menu.draw_icon(document:get("icon-" .. row), prefix, shown)
   end
   document
     :get("cursor")
     :set_property("top", string.format("%ddp", 48 + 54 * number("merit_shop.cursor")))
-  local height = ThumbTrack
-  local offset = 0
-  if total > Rows then
-    height = ThumbTrack * Rows / total
-    offset = ThumbTrack * top / total
-  end
-  local thumb = document:get("thumb")
-  thumb:set_property("height", string.format("%.2fdp", height))
-  thumb:set_property("top", string.format("%.2fdp", offset))
+  game_menu.draw_thumb(document:get("thumb"), total, top, Rows, ThumbTrack)
 end
 
 local function draw_talk(document, phase)
   local choice = ChoicePhases[phase] == true
   local speaker = choice and (ui.setting("merit_shop.player") or "") or text("merit_shop.speaker")
-  document:get("speaker"):set_text(speaker)
-  document:get("speaker"):set_class("hidden", speaker == "")
-  document:get("speaker"):set_class("player", choice)
+  game_menu.draw_speaker(document, speaker, choice)
   -- showTextbox writes SHOP_VARIABLE, the card's worth, for {shopvar}.
   local line = string.gsub(text("merit_shop.line_key"), "{shopvar}", function()
     return tostring(number("merit_shop.shopvar"))
   end)
-  local rows = lines_of(line)
   local selected = choice and number("merit_shop.choice") or nil
-  -- showMapheadSelection: the bar is as wide as the longest choice, GLYPH_WIDTH (12 px) a letter
-  -- plus 2 px.
-  local widest = 0
-  for _, value in ipairs(rows) do
-    widest = math.max(widest, (utf8 and utf8.len(value)) or #value)
-  end
-  for index = 0, 2 do
-    local value = rows[index + 1]
-    local row = document:get("talk-" .. index)
-    row:set_class("hidden", value == nil)
-    row:set_class("selected", selected == index)
-    local run = document:get("talk-run-" .. index)
-    run:set_text(value or "")
-    run:set_property("width", choice and string.format("%ddp", widest * 36 + 6) or "auto")
-  end
+  game_menu.draw_talk_rows(document, lines_of(line), choice, selected)
 end
 
 -- renderShopBitsBox: the line's word on the first row, the points right-aligned on the second.

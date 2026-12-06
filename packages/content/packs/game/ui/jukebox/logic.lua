@@ -9,39 +9,18 @@ local Rows = 6
 -- renderItemMenuScrollBar: the track is 90 original pixels (3dp each).
 local ThumbTrack = 270
 
-local function number(name)
-  return math.floor(tonumber(ui.setting(name)) or 0)
-end
-
-local function text(name)
-  local key = ui.setting(name) or ""
-  if key == "" then
-    return ""
-  end
-  return t(key)
-end
-
-local function lines_of(value)
-  local lines = {}
-  for line in string.gmatch(value, "[^\n]+") do
-    lines[#lines + 1] = line
-  end
-  return lines
-end
+local number, text, lines_of = game_menu.number, game_menu.text, game_menu.lines_of
 
 local function draw_list(document)
   local total = number("jukebox.total")
   local top = number("jukebox.top")
   for row = 0, Rows - 1 do
-    local prefix = "jukebox.row." .. row .. "."
-    local name = ui.setting(prefix .. "name") or ""
-    local shown = name ~= ""
+    local prefix, shown = game_menu.draw_row_name(document, "jukebox", row)
     -- calculateMusicMenuStrings: the number in two places, then the name; and the number with a
     -- leading zero (01), for a skin that shows that one instead (.number.padded).
     local song = number(prefix .. "number")
     document:get("number-" .. row):set_text(shown and string.format("%2d", song) or "")
     document:get("padded-" .. row):set_text(shown and string.format("%02d", song) or "")
-    document:get("name-" .. row):set_text(shown and t(name) or "")
     -- The song that plays is in colour 6.
     document
       :get("row-" .. row)
@@ -50,21 +29,11 @@ local function draw_list(document)
   document
     :get("cursor")
     :set_property("top", string.format("%ddp", 51 + 54 * number("jukebox.cursor")))
-  local height = ThumbTrack
-  local offset = 0
-  if total > Rows then
-    height = ThumbTrack * Rows / total
-    offset = ThumbTrack * top / total
-  end
-  local thumb = document:get("thumb")
-  thumb:set_property("height", string.format("%.2fdp", height))
-  thumb:set_property("top", string.format("%.2fdp", offset))
+  game_menu.draw_thumb(document:get("thumb"), total, top, Rows, ThumbTrack)
 end
 
 local function draw_talk(document)
-  local speaker = text("jukebox.speaker")
-  document:get("speaker"):set_text(speaker)
-  document:get("speaker"):set_class("hidden", speaker == "")
+  game_menu.draw_speaker(document, text("jukebox.speaker"))
   -- showTextbox fills {bgm:pstat=249} with the chosen song's name.
   local song = text("jukebox.chosen_key")
   local line = string.gsub(text("jukebox.line_key"), "{bgm:pstat=%d+}", function()
@@ -83,10 +52,7 @@ local function refresh(document)
   local phase = ui.setting("jukebox.phase") or "closed"
   -- The talk only waits for the player to go on here (common/talk_wait.lua).
   talk_wait.draw(document, phase == "greeting" or phase == "farewell")
-  local frame = document:get("frame")
-  for _, name in ipairs({ "greeting", "list", "farewell" }) do
-    frame:set_class("phase-" .. name, phase == name)
-  end
+  game_menu.mark_phase(document:get("frame"), { "greeting", "list", "farewell" }, phase)
   draw_list(document)
   draw_talk(document)
 end

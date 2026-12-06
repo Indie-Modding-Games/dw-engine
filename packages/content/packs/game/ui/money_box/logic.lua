@@ -3,14 +3,9 @@
 -- (the keeper's "Bits" line) and money_box.money (the money when the story wrote it), and counts
 -- up money_box.revision; the box takes no input.
 
--- renderShopBitsBox: the line's word on the first row, the money right-aligned on the second.
 local function refresh(document)
-  local money = math.floor(tonumber(ui.setting("money_box.money")) or 0)
-  local key = ui.setting("money_box.bits_key") or ""
-  local bits = key ~= "" and t(key, { bits = money }) or tostring(money)
-  local label, value = string.match(bits, "^(.-)%s*(%S+)$")
-  document:get("bits-label"):set_text(label or "")
-  document:get("bits-value"):set_text(value or bits)
+  local money = game_menu.number("money_box.money")
+  game_menu.draw_bits(document, money, ui.setting("money_box.bits_key") or "")
 end
 
 function on_show(document)
