@@ -16,15 +16,7 @@
 local BagRows = 10
 local OfferRows = 8
 
-local function number(name)
-  local value = ui.setting(name)
-  return type(value) == "number" and math.floor(value) or 0
-end
-
-local function text(name)
-  local value = ui.setting(name)
-  return type(value) == "string" and value or ""
-end
+local number, text = coop_screen.number, coop_screen.text
 
 local function named(key)
   if key == "" then
@@ -34,15 +26,7 @@ local function named(key)
 end
 
 local function other_name()
-  local name = text("coop_trade.other.name")
-  if name ~= "" then
-    return name
-  end
-  local key = text("coop_trade.other.name_key")
-  if key == "" then
-    return ""
-  end
-  return (string.gsub(t(key), "{number}", tostring(number("coop_trade.other.number"))))
+  return coop_screen.player_name("coop_trade.other")
 end
 
 -- Where the keys are: the column (bag, own, actions), its row and the bag's first row shown.

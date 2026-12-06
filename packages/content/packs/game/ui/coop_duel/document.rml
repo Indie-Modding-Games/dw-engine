@@ -3,6 +3,7 @@
 	<title>Co-op duel</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/coop_screen.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
