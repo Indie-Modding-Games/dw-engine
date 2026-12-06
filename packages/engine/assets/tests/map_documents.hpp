@@ -44,6 +44,44 @@ inline std::string fixtureWarps() {
   return text;
 }
 
+// Where a fixture NPC stands and goes, as YAML flow values.
+struct FixtureNpcPlace {
+  std::string_view position = "{x: 0, y: 0, z: 0}";
+  std::string_view rotation = "{x: 0, y: 0, z: 0}";
+  std::string_view flee = "{x: 0, y: 0, z: 0}";
+  std::string_view waypoints = "[]";
+};
+
+// An NPC slot of a map's data, naming a species, for the extra NPCs of fixtureMap.
+inline std::string fixtureNpc(std::string_view species, const FixtureNpcPlace& place = {}) {
+  return std::format(R"(
+- type_id: 117
+  digimon: "{}"
+  follow_mode: 1
+  position: {}
+  rotation: {}
+  tracking_range: 1000
+  unknown_12: 0
+  script_id: 5
+  hp: 500
+  mp: 500
+  current_hp: 500
+  current_mp: 500
+  off: 50
+  def: 50
+  speed: 50
+  brain: 50
+  bits: 100
+  charge_mode: 1
+  unknown_2a: 1
+  moves: [46, 51, 53, 255]
+  moves_prio: [50, 30, 20, 0]
+  flee: {}
+  ai_sections: [0, -1, -1, -1, -1, -1, -1, -1]
+  waypoints: {})",
+                     species, place.position, place.rotation, place.flee, place.waypoints);
+}
+
 inline std::string fixtureMap(std::string_view objects = "null",
                               std::string_view extraNpcs = "[]") {
   return std::format(R"(camera:

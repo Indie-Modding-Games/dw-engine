@@ -1,6 +1,7 @@
 #include <AssetsMessages.hpp>
 #include <CoreYaml.hpp>
 #include <RaiseTable.hpp>
+#include <TableComposition.hpp>
 #include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
 
@@ -64,11 +65,9 @@ RaiseRow readRow(YamlReader& reader, const YamlNode& node) {
                          {EntryIndexKey})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.digimon = reader.optionalText(reader.field(node, DigimonKey)),
-          .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey),
+          .index = entryIndex(reader, node),
           .hungerTimes = readHungerTimes(reader, reader.field(node, HungerTimesKey)),
           .energyCap = integer(EnergyCapKey),
           .energyThreshold = integer(EnergyThresholdKey),

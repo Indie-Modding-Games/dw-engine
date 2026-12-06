@@ -1,6 +1,7 @@
 #include "base_pack.hpp"
 
 #include <AssetsContentCheck.hpp>
+#include <CoreParallel.hpp>
 #include <CoreSha1.hpp>
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
@@ -8,7 +9,6 @@
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <format>
 #include <fstream>
 #include <map>
@@ -184,27 +184,15 @@ std::vector<FileWork> extractFiles(const Disc& disc, std::span<const Extractor> 
   const Disc view{shared, disc.volume(), disc.info(), disc.tables()};
   const auto& files = disc.volume().files;
   std::vector<FileWork> work(files.size());
-  std::atomic<std::size_t> next{0};
   std::mutex progressMutex;
   std::size_t done = 0;
-  const auto worker = [&] {
-    for (std::size_t i = next++; i < files.size(); i = next++) {
-      work[i] = extractFile(shared, view, registry, files[i]);
-      if (onFile) {
-        const std::scoped_lock lock{progressMutex};
-        onFile(++done, files.size());
-      }
+  core::runInParallel(files.size(), MaxThreads, [&](std::size_t i) {
+    work[i] = extractFile(shared, view, registry, files[i]);
+    if (onFile) {
+      const std::scoped_lock lock{progressMutex};
+      onFile(++done, files.size());
     }
-  };
-  const unsigned count = std::clamp(std::thread::hardware_concurrency(), 1U, MaxThreads);
-  std::vector<std::thread> threads;
-  for (unsigned i = 1; i < count; ++i) {
-    threads.emplace_back(worker);
-  }
-  worker();
-  for (auto& thread : threads) {
-    thread.join();
-  }
+  });
   return work;
 }
 

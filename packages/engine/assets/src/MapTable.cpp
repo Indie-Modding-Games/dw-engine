@@ -24,9 +24,7 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
                           "loading_name"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .filename = reader.text(reader.field(node, "filename")),
@@ -63,9 +61,7 @@ MapToilet readToilet(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a toilet", {"index", "x1", "z1", "x2", "z2"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.index = integer("index"),
           .x1 = integer("x1"),
           .z1 = integer("z1"),
@@ -77,9 +73,7 @@ MapLightUpdate readLightUpdate(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a light update", {"map", "mode", "start_id", "count", "trigger"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.map = reader.text(reader.field(node, "map")),
           .mode = integer("mode"),
           .startId = integer("start_id"),
@@ -147,16 +141,12 @@ const MapDoorSet* MapTable::doorsOf(const MapEntry& entry) const {
 
 core::Result<MapTable> parseMapTable(std::string_view yaml,
                                      const std::set<std::string, std::less<>>& engineNumbered) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("map table: {}", tree.error().message)}};
+  auto document = readYamlDocument(yaml, "map table", "the map table",
+                                   {"maps", "doors", "toilets", "map_names", "light_updates"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the map table",
-                         {"maps", "doors", "toilets", "map_names", "light_updates"})) {
-    return std::unexpected{reader.error("map table")};
-  }
+  auto& [root, reader] = *document;
   MapTable table;
   for (const YamlNode& item : reader.sequence(reader.field(root, "maps"), "maps")) {
     table.maps.push_back(readEntry(reader, item));

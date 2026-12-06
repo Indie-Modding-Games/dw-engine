@@ -19,10 +19,6 @@ using core::YamlNode;
 // The longest animation name: a word such as walk_tired, not text.
 constexpr std::size_t MaxAnimationName = 64;
 
-std::unexpected<core::Error> failAt(const YamlNode& node, std::string_view problem) {
-  return core::fail(std::format("line {}, column {}: {}", node.line(), node.column(), problem));
-}
-
 bool isAnimationName(std::string_view name) {
   if (name.empty() || name.size() > MaxAnimationName) {
     return false;
@@ -40,19 +36,20 @@ core::Result<std::uint32_t> readClipId(const YamlNode& node) {
       return value;
     }
   }
-  return failAt(node, "a clip id must be a whole number from 0 to 4294967295");
+  return core::failAt(node, "a clip id must be a whole number from 0 to 4294967295");
 }
 
 // Adds the animations of an 'animations' mapping, names to clip ids.
 core::Result<void> readAnimations(const YamlNode& node,
                                   std::map<std::string, std::uint32_t, std::less<>>& animations) {
   if (!node.isMapping() || node.entries().empty()) {
-    return failAt(node, "'animations' must map animation names to clip ids");
+    return core::failAt(node, "'animations' must map animation names to clip ids");
   }
   for (const core::YamlEntry& animation : node.entries()) {
     if (!isAnimationName(animation.key)) {
-      return failAt(animation.value,
-                    std::format("'{}' is not an animation name (a-z, 0-9 and _)", animation.key));
+      return core::failAt(
+          animation.value,
+          std::format("'{}' is not an animation name (a-z, 0-9 and _)", animation.key));
     }
     auto clip = readClipId(animation.value);
     if (!clip) {
@@ -79,7 +76,7 @@ core::Result<CharacterModel> parseCharacterModel(std::string_view yaml) {
     return std::unexpected{root.error()};
   }
   if (!root->isMapping()) {
-    return failAt(*root, "a character model must be a mapping with 'model' and 'animations'");
+    return core::failAt(*root, "a character model must be a mapping with 'model' and 'animations'");
   }
   std::optional<AssetId> model;
   std::map<std::string, std::uint32_t, std::less<>> animations;
@@ -89,8 +86,8 @@ core::Result<CharacterModel> parseCharacterModel(std::string_view yaml) {
       auto id = entry.value.isScalar() ? AssetId::parse(entry.value.text())
                                        : core::fail("not a single value");
       if (!id) {
-        return failAt(entry.value,
-                      std::format("'model' must be an asset id: {}", id.error().message));
+        return core::failAt(entry.value,
+                            std::format("'model' must be an asset id: {}", id.error().message));
       }
       model = std::move(*id);
     } else if (entry.key == "animations") {
@@ -99,11 +96,11 @@ core::Result<CharacterModel> parseCharacterModel(std::string_view yaml) {
       }
       hasAnimations = true;
     } else {
-      return failAt(entry.value, std::format("unknown key '{}'", entry.key));
+      return core::failAt(entry.value, std::format("unknown key '{}'", entry.key));
     }
   }
   if (!model || !hasAnimations) {
-    return failAt(*root, "a character model needs 'model' and 'animations'");
+    return core::failAt(*root, "a character model needs 'model' and 'animations'");
   }
   return CharacterModel{.model = std::move(*model), .animations = std::move(animations)};
 }

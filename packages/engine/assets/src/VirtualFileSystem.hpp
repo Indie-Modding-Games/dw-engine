@@ -107,6 +107,8 @@ private:
   explicit VirtualFileSystem(std::vector<MountedPack> packs) : packs_(std::move(packs)) {}
 
   core::Result<void> indexPack(const MountedPack& pack);
+  // The file that provides an asset, or an error naming the asset when no pack has it.
+  [[nodiscard]] core::Result<const AssetSource*> winner(const AssetId& id) const;
 
   std::vector<MountedPack> packs_;
   std::map<AssetId, std::vector<AssetSource>> assets_;

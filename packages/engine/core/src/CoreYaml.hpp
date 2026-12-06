@@ -101,6 +101,9 @@ struct YamlLimits {
   std::size_t maxDepth = 64;
 };
 
+// The failure of a problem found at a node, naming its line and column.
+std::unexpected<Error> failAt(const YamlNode& node, std::string_view problem);
+
 // Parses a single YAML document. Anchors, aliases, tags, duplicate keys and keys that are not
 // scalars are errors, as is anything past the limits. Errors name the line and column. An empty
 // text is an empty plain scalar.

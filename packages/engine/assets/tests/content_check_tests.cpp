@@ -2,6 +2,7 @@
 #include <AssetsMediaHeaders.hpp>
 #include <AssetsModel.hpp>
 #include <AssetsPak.hpp>
+#include <CoreBytes.hpp>
 #include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
@@ -49,9 +50,7 @@ std::vector<std::byte> pngFile() {
 // The same bytes with one 32-bit little-endian field changed.
 std::vector<std::byte> patched(std::vector<std::byte> bytes, std::size_t offset,
                                std::uint32_t value) {
-  for (std::size_t i = 0; i < 4; ++i) {
-    bytes[offset + i] = static_cast<std::byte>((value >> (8U * i)) & 0xFFU);
-  }
+  dwe::core::storeLittleEndian(bytes, offset, value);
   return bytes;
 }
 

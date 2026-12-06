@@ -23,6 +23,14 @@ void appendPlane(std::vector<std::byte>& out, std::span<const std::uint8_t> plan
   out.insert(out.end(), bytes.begin(), bytes.end());
 }
 
+// Whether a 4:2:0 frame has the stream's size: chroma planes of a quarter of the luma samples.
+template <typename Frame>
+bool fitsStream(const Y4mFormat& format, const Frame& frame) {
+  const std::size_t luma = std::size_t{format.width} * format.height;
+  return frame.width == format.width && frame.height == format.height && frame.y.size() == luma &&
+         frame.cb.size() == luma / 4 && frame.cr.size() == luma / 4;
+}
+
 void appendLittleEndian(std::vector<std::byte>& out, std::uint32_t value, std::size_t size) {
   for (std::size_t i = 0; i < size; ++i) {
     out.push_back(static_cast<std::byte>((value >> (8 * i)) & 0xFFU));
@@ -57,8 +65,7 @@ std::uint16_t tenBitChroma(int precise) {
 core::Result<void> appendY4mFrame(const Y4mFormat& format, const YCbCrFrame& frame,
                                   std::vector<std::byte>& out) {
   const std::size_t luma = std::size_t{format.width} * format.height;
-  if (frame.width != format.width || frame.height != format.height || frame.y.size() != luma ||
-      frame.cb.size() != luma / 4 || frame.cr.size() != luma / 4) {
+  if (!fitsStream(format, frame)) {
     return core::fail(std::format("a {}x{} frame does not fit a {}x{} stream", frame.width,
                                   frame.height, format.width, format.height));
   }
@@ -73,8 +80,7 @@ core::Result<void> appendY4mFrame(const Y4mFormat& format, const YCbCrFrame& fra
 core::Result<void> appendY4mFrame(const Y4mFormat& format, const PreciseFrame& frame,
                                   std::vector<std::byte>& out) {
   const std::size_t luma = std::size_t{format.width} * format.height;
-  if (format.bitDepth != 10 || frame.width != format.width || frame.height != format.height ||
-      frame.y.size() != luma || frame.cb.size() != luma / 4 || frame.cr.size() != luma / 4) {
+  if (format.bitDepth != 10 || !fitsStream(format, frame)) {
     return core::fail(std::format("a {}x{} precise frame does not fit a {}x{} {}-bit stream",
                                   frame.width, frame.height, format.width, format.height,
                                   format.bitDepth));

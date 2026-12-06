@@ -2,10 +2,9 @@
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cmath>
 #include <format>
-#include <system_error>
+#include <utility>
 
 namespace dwe::assets {
 
@@ -111,14 +110,12 @@ float YamlReader::number(const YamlNode& node) {
     return 0.0F;
   }
   const std::string& text = node.text();
-  float value = 0.0F;
-  const auto [end, error] = core::fromChars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || text.empty() ||
-      !std::isfinite(value)) {
+  const std::optional<float> value = core::wholeNumber<float>(text);
+  if (!value || text.empty() || !std::isfinite(*value)) {
     fail(node, std::format("'{}' is not a number", text));
     return 0.0F;
   }
-  return value;
+  return *value;
 }
 
 bool YamlReader::boolean(const YamlNode& node) {
@@ -162,7 +159,7 @@ bool YamlReader::isNull(const YamlNode& node) {
 
 void YamlReader::fail(const YamlNode& at, std::string_view problem) {
   if (!error_) {
-    error_ = core::Error{std::format("line {}, column {}: {}", at.line(), at.column(), problem)};
+    error_ = core::failAt(at, problem).error();
   }
 }
 
@@ -171,6 +168,25 @@ core::Error YamlReader::error(std::string_view context) const {
     return core::Error{};
   }
   return core::Error{std::format("{}: {}", context, error_->message)};
+}
+
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context) {
+  auto tree = core::parseYaml(yaml);
+  if (!tree) {
+    return std::unexpected{core::Error{std::format("{}: {}", context, tree.error().message)}};
+  }
+  return YamlDocument{.root = std::move(*tree), .reader = {}};
+}
+
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context,
+                                            std::string_view what,
+                                            std::initializer_list<std::string_view> required,
+                                            std::initializer_list<std::string_view> optional) {
+  auto document = readYamlDocument(yaml, context);
+  if (document && !document->reader.expectKeys(document->root, what, required, optional)) {
+    return std::unexpected{document->reader.error(context)};
+  }
+  return document;
 }
 
 } // namespace dwe::assets

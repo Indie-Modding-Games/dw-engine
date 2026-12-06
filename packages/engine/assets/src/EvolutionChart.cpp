@@ -64,9 +64,7 @@ core::Result<EvolutionChart> parseEvolutionChart(std::string_view text) {
   for (const auto& row : rows) {
     if (!reader.expectKeys(row, "chart cell", {"digimon", "index", "x", "y", "u", "v", "palette"}))
       continue;
-    const auto value = [&](std::string_view key) {
-      return reader.integer<std::int32_t>(reader.field(row, key));
-    };
+    const auto value = integerFields(reader, row);
     ChartCell cell{.digimon = reader.text(reader.field(row, "digimon")),
                    .index = value("index"),
                    .x = value("x"),

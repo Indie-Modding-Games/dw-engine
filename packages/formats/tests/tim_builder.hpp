@@ -12,6 +12,12 @@
 // Builds synthetic TIMs for the tests, so no fixture comes from the disc.
 namespace dwe::formats::image::test {
 
+// Colours for the palettes of the image tests.
+inline constexpr Rgba8 Clear{.r = 0, .g = 0, .b = 0, .a = 0};
+inline constexpr Rgba8 OpaqueRed{.r = 255, .g = 0, .b = 0, .a = 255};
+inline constexpr Rgba8 OpaqueGreen{.r = 0, .g = 255, .b = 0, .a = 255};
+inline constexpr Rgba8 OpaqueBlue{.r = 0, .g = 0, .b = 255, .a = 255};
+
 inline void putU16(std::vector<std::byte>& out, std::uint16_t value) {
   out.push_back(static_cast<std::byte>(value & 0xFFU));
   out.push_back(static_cast<std::byte>(value >> 8U));

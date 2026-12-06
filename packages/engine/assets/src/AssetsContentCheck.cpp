@@ -10,6 +10,7 @@
 #include <AssetsTableKinds.hpp>
 #include <AssetsTexture.hpp>
 #include <ContentId.hpp>
+#include <CoreParallel.hpp>
 #include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionChart.hpp>
@@ -28,11 +29,9 @@
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <format>
 #include <optional>
 #include <span>
-#include <thread>
 #include <utility>
 #include <vector>
 
@@ -382,21 +381,7 @@ std::vector<ContentProblem> checkContent(const VirtualFileSystem& fileSystem,
     return std::nullopt;
   };
   std::vector<std::optional<ContentProblem>> found(ids.size());
-  std::atomic<std::size_t> next{0};
-  const auto worker = [&] {
-    for (std::size_t i = next++; i < ids.size(); i = next++) {
-      found[i] = check(ids[i]);
-    }
-  };
-  const unsigned count = std::clamp(std::thread::hardware_concurrency(), 1U, MaxThreads);
-  std::vector<std::thread> threads;
-  for (unsigned i = 1; i < count; ++i) {
-    threads.emplace_back(worker);
-  }
-  worker();
-  for (auto& thread : threads) {
-    thread.join();
-  }
+  core::runInParallel(ids.size(), MaxThreads, [&](std::size_t i) { found[i] = check(ids[i]); });
   std::vector<ContentProblem> problems;
   for (std::size_t i = 0; i < ids.size(); ++i) {
     std::optional<ContentProblem>& first = found[i];

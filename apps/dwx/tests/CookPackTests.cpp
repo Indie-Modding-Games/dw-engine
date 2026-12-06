@@ -18,6 +18,7 @@
 
 #include "CookFixtures.hpp"
 #include "cook.hpp"
+#include "tim_builder.hpp"
 
 using namespace dwe::dwx;
 using namespace dwe::dwx::testing;
@@ -34,9 +35,9 @@ bool srgbOf(const std::vector<std::byte>& ktx2) {
 
 std::string indexedPngText(std::uint8_t last = 1) {
   const std::vector<std::uint8_t> indices{0, 1, 2, last};
-  const std::vector<dwe::formats::image::Rgba8> palette{{.r = 0, .g = 0, .b = 0, .a = 0},
-                                                        {.r = 255, .g = 0, .b = 0, .a = 255},
-                                                        {.r = 0, .g = 0, .b = 255, .a = 255}};
+  namespace colors = dwe::formats::image::test;
+  const std::vector<dwe::formats::image::Rgba8> palette{colors::Clear, colors::OpaqueRed,
+                                                        colors::OpaqueBlue};
   const auto png = dwe::formats::image::encodePngIndexed(2, 2, indices, palette);
   REQUIRE(png.has_value());
   return {reinterpret_cast<const char*>(png->data()), png->size()};

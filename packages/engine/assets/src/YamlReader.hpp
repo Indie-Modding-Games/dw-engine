@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace dwe::assets {
 
@@ -131,5 +132,39 @@ inline std::int32_t positiveInteger(YamlReader& reader, const core::YamlNode& ma
   }
   return number;
 }
+
+// The numbers of the sequence at a key of a mapping, each one as YamlReader::integer reads it.
+template <std::integral T>
+std::vector<T> integers(YamlReader& reader, const core::YamlNode& mapping, std::string_view key) {
+  std::vector<T> values;
+  for (const core::YamlNode& item : reader.sequence(reader.field(mapping, key), key)) {
+    values.push_back(reader.integer<T>(item));
+  }
+  return values;
+}
+
+// A function that reads the number at a key of one mapping, as YamlReader::integer does:
+// `const auto integer = integerFields(reader, row); integer("hp")`.
+template <std::integral T = std::int32_t>
+[[nodiscard]] auto integerFields(YamlReader& reader, const core::YamlNode& mapping) {
+  return [&reader, &mapping](std::string_view key) {
+    return reader.integer<T>(reader.field(mapping, key));
+  };
+}
+
+// A parsed YAML document and the reader of its values.
+struct YamlDocument {
+  core::YamlNode root;
+  YamlReader reader;
+};
+
+// Parses a document; a syntax error is prefixed with what was being read (context).
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context);
+
+// The same, and checks that the root is a mapping with these keys (YamlReader::expectKeys).
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context,
+                                            std::string_view what,
+                                            std::initializer_list<std::string_view> required,
+                                            std::initializer_list<std::string_view> optional = {});
 
 } // namespace dwe::assets

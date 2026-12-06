@@ -1,3 +1,4 @@
+#include <CoreNumberText.hpp>
 #include <TextGameText.hpp>
 
 #include <algorithm>
@@ -102,16 +103,10 @@ std::uint8_t byteAt(std::span<const std::byte> bytes, std::size_t index) {
 }
 
 std::optional<std::uint32_t> parseHex(std::string_view digits, std::size_t count) {
-  std::uint32_t value = 0;
   if (digits.size() != count) {
     return std::nullopt;
   }
-  const auto [end, error] =
-      std::from_chars(digits.data(), digits.data() + digits.size(), value, 16);
-  if (error != std::errc{} || end != digits.data() + digits.size()) {
-    return std::nullopt;
-  }
-  return value;
+  return core::wholeHexNumber<std::uint32_t>(digits);
 }
 
 std::optional<std::uint8_t> parseByte(std::string_view digits) {

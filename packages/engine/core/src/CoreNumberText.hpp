@@ -54,4 +54,17 @@ std::optional<T> wholeNumber(std::string_view text) {
   return value;
 }
 
+// The unsigned number a whole text spells in hexadecimal digits (no prefix), or nothing when it is
+// not one, something follows it or it does not fit in T.
+template <std::unsigned_integral T>
+std::optional<T> wholeHexNumber(std::string_view text) {
+  T value{};
+  const char* last = text.data() + text.size();
+  const auto [end, error] = std::from_chars(text.data(), last, value, 16);
+  if (error != std::errc{} || end != last) {
+    return std::nullopt;
+  }
+  return value;
+}
+
 } // namespace dwe::core

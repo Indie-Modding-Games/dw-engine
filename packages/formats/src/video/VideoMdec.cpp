@@ -196,6 +196,14 @@ core::Result<void> fillPlanes(std::span<const std::uint16_t> codes, Frame& frame
   return {};
 }
 
+// The codes of every macroblock of a frame of this size.
+core::Result<std::vector<std::uint16_t>> frameCodes(std::span<const std::byte> bitstream,
+                                                    std::uint32_t width, std::uint32_t height) {
+  return countMacroblocks(width, height).and_then([&](std::size_t count) {
+    return decodeBitstream(bitstream, count);
+  });
+}
+
 } // namespace
 
 core::Result<std::size_t> countMacroblocks(std::uint32_t width, std::uint32_t height) {
@@ -226,15 +234,10 @@ core::Result<YCbCrFrame> decodeMacroblocks(std::span<const std::uint16_t> codes,
 
 core::Result<YCbCrFrame> decodeFrame(std::span<const std::byte> bitstream, std::uint32_t width,
                                      std::uint32_t height) {
-  const auto count = countMacroblocks(width, height);
-  if (!count) {
-    return std::unexpected{count.error()};
-  }
-  const auto codes = decodeBitstream(bitstream, *count);
-  if (!codes) {
-    return std::unexpected{codes.error()};
-  }
-  return decodeMacroblocks(*codes, width, height);
+  return frameCodes(bitstream, width, height)
+      .and_then([&](const std::vector<std::uint16_t>& codes) {
+        return decodeMacroblocks(codes, width, height);
+      });
 }
 
 std::array<std::int8_t, 64> inverseDct(const std::array<std::int16_t, 64>& coefficients) {
@@ -280,17 +283,13 @@ std::array<std::int8_t, 64> inverseDct(const std::array<std::int16_t, 64>& coeff
 
 core::Result<PreciseFrame> decodePreciseFrame(std::span<const std::byte> bitstream,
                                               std::uint32_t width, std::uint32_t height) {
-  const auto count = countMacroblocks(width, height);
-  if (!count) {
-    return std::unexpected{count.error()};
+  const auto codes = frameCodes(bitstream, width, height);
+  if (!codes) {
+    return std::unexpected{codes.error()};
   }
   const auto header = readBitstreamHeader(bitstream);
   if (!header) {
     return std::unexpected{header.error()};
-  }
-  const auto codes = decodeBitstream(bitstream, *count);
-  if (!codes) {
-    return std::unexpected{codes.error()};
   }
   PreciseFrame frame{.width = width,
                      .height = height,

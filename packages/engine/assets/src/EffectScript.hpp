@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreEffectOpcodes.hpp>
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
 
@@ -19,27 +20,7 @@ namespace dwe::assets {
 // (battle_effect.c: BTL_runEFEScript). Instructions keep the original's offsets and opcodes, so the
 // interpreter can follow the scripts as the original does.
 
-// The opcodes of the effect scripts (battle_effect.c: BTL_jtbl_80073604).
-enum class EffectOpcode : std::uint8_t {
-  LoadImmediate = 0x00, // register = value
-  LoadVariable = 0x01,  // register = variable
-  LoadRandom = 0x02,    // register = rand()
-  LoadIndexed = 0x03,   // register = table[index variable]
-  ApplyOperator = 0x04, // variable <operator>= register
-  Stop = 0x05,
-  Stop6 = 0x06,
-  BranchIf = 0x07, // goes to the target when (variable <comparison> register) holds
-  Stop8 = 0x08,
-  Jump = 0x09,
-  PushImmediate = 0x0A,
-  PushVariable = 0x0B,
-  PushAddress = 0x0C,
-  Call = 0x0D,
-  SubOp = 0x0E, // takes its arguments from the stack
-  Return = 0x0F,
-  PopToVariable = 0x10,
-  Spawn = 0x11, // starts a sub-effect on the first free instance of a table
-};
+using EffectOpcode = core::EffectOpcode;
 
 enum class EffectWidth : std::uint8_t { Int8 = 1, Int16 = 2, Int32 = 4 };
 
