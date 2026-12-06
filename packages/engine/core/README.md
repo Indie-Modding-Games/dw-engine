@@ -8,7 +8,8 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 ## Public files
 
 - `CoreAssert.hpp`: `DWE_ASSERT`, which stops the program when an invariant breaks, in every build
-- `CoreBytes.hpp`: `littleEndianAt`, an unsigned integer read from bytes
+- `CoreBytes.hpp`: `littleEndianAt` and `storeLittleEndian`, an unsigned integer read from or written to bytes
+- `CoreEffectOpcodes.hpp`: the opcodes of the effect scripts, shared by the extractor and the battle
 - `CoreCollisionTriggers.hpp`: the collision values of a map cell that make the player's cell do something
 - `CoreError.hpp`: `Error` and `Result<T>`, the way a recoverable failure travels
 - `CoreLog.hpp`: `logInfo` and its siblings, over the process's log (`platform/process_log`)
@@ -17,6 +18,7 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 - `CoreMessages.hpp`: the message templates of this package
 - `CoreNumberText.hpp`: `fromChars` the same on every platform, and `wholeNumber`, the number a whole text spells
 - `CoreOriginalMath.hpp`: the original's integer trigonometry, for what must land on its numbers
+- `CoreParallel.hpp`: `runInParallel`, which spreads the indices of a job over the machine's threads
 - `CoreSha1.hpp`: an incremental SHA-1 digest
 - `CoreStoryModules.hpp`: the version of the story modules, shared by the extractor and the game
 - `CoreYaml.hpp`: `YamlNode`, `parseYaml` and `emitYaml`
