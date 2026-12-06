@@ -322,10 +322,10 @@ jobs:
           -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
 
       - name: Build the measured programs
-        run: packages/tooling/dev.sh shell -c 'cmake --build --preset "$PRESET" --target game sim_cli'
+        run: packages/tooling/dev.sh build --target game sim_cli
 
       - name: Performance budget
-        run: packages/tooling/dev.sh shell -c 'ctest --preset "$PRESET" -L perf --output-on-failure'
+        run: packages/tooling/dev.sh test -L perf --output-on-failure
 
       - name: Keep the measurements
         if: always()
