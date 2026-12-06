@@ -34,15 +34,13 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
   allocationInfo.usage = VMA_MEMORY_USAGE_AUTO;
   allocationInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
   FrameCapture capture{device};
-  if (const VkResult result =
-          vmaCreateBuffer(device.state().gpu.allocator, &bufferInfo, &allocationInfo,
-                          &capture.buffer_, &capture.allocation_, nullptr);
-      result != VK_SUCCESS) {
-    capture.device_ = nullptr;
+  auto buffer = AllocatedBuffer::create(device, bufferInfo, allocationInfo);
+  if (!buffer) {
     return core::fail(
         std::format("could not create a readback buffer of {} bytes (Vulkan error {})", size,
-                    static_cast<int>(result)));
+                    static_cast<int>(buffer.error())));
   }
+  capture.buffer_ = std::move(*buffer);
   capture.format_ = format;
   capture.width_ = frame.extent.width;
   capture.height_ = frame.extent.height;
@@ -59,7 +57,7 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
       .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .mipLevel = 0, .baseArrayLayer = 0, .layerCount = 1};
   region.imageExtent = {.width = frame.extent.width, .height = frame.extent.height, .depth = 1};
   vkCmdCopyImageToBuffer(frame.commands, frame.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                         capture.buffer_, 1, &region);
+                         capture.buffer_.native(), 1, &region);
   // The copy must be visible to the host before it reads the buffer, after the frame's fence.
   VkBufferMemoryBarrier2 toHost{};
   toHost.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2;
@@ -69,7 +67,7 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
   toHost.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
   toHost.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
   toHost.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-  toHost.buffer = capture.buffer_;
+  toHost.buffer = capture.buffer_.native();
   toHost.offset = 0;
   toHost.size = VK_WHOLE_SIZE;
   VkDependencyInfo dependency{};
@@ -85,57 +83,23 @@ core::Result<FrameCapture> FrameCapture::record(Device& device, const Frame& fra
   return capture;
 }
 
-FrameCapture::FrameCapture(FrameCapture&& other) noexcept
-    : device_(std::exchange(other.device_, nullptr)),
-      buffer_(std::exchange(other.buffer_, VK_NULL_HANDLE)),
-      allocation_(std::exchange(other.allocation_, VK_NULL_HANDLE)), format_(other.format_),
-      width_(other.width_), height_(other.height_) {}
-
-FrameCapture& FrameCapture::operator=(FrameCapture&& other) noexcept {
-  if (this != &other) {
-    release();
-    device_ = std::exchange(other.device_, nullptr);
-    buffer_ = std::exchange(other.buffer_, VK_NULL_HANDLE);
-    allocation_ = std::exchange(other.allocation_, VK_NULL_HANDLE);
-    format_ = other.format_;
-    width_ = other.width_;
-    height_ = other.height_;
-  }
-  return *this;
-}
-
-FrameCapture::~FrameCapture() {
-  release();
-}
-
-void FrameCapture::release() {
-  if (device_ == nullptr || buffer_ == VK_NULL_HANDLE) {
-    return;
-  }
-  device_->destroyLater(
-      [allocator = device_->state().gpu.allocator, buffer = buffer_, allocation = allocation_] {
-        vmaDestroyBuffer(allocator, buffer, allocation);
-      });
-  buffer_ = VK_NULL_HANDLE;
-  allocation_ = VK_NULL_HANDLE;
-}
-
 core::Result<CapturedImage> FrameCapture::read() {
-  if (device_ == nullptr || buffer_ == VK_NULL_HANDLE) {
+  if (device_ == nullptr || buffer_.native() == VK_NULL_HANDLE) {
     return core::fail("nothing was captured");
   }
   device_->waitIdle();
   VmaAllocator allocator = device_->state().gpu.allocator;
   void* mapped = nullptr;
-  if (const VkResult result = vmaMapMemory(allocator, allocation_, &mapped); result != VK_SUCCESS) {
+  if (const VkResult result = vmaMapMemory(allocator, buffer_.allocation(), &mapped);
+      result != VK_SUCCESS) {
     return core::fail(std::format("could not map the readback buffer (Vulkan error {})",
                                   static_cast<int>(result)));
   }
   const std::size_t size = std::size_t{width_} * height_ * 4;
-  vmaInvalidateAllocation(allocator, allocation_, 0, VK_WHOLE_SIZE);
+  vmaInvalidateAllocation(allocator, buffer_.allocation(), 0, VK_WHOLE_SIZE);
   CapturedImage image{.width = width_, .height = height_, .pixels = std::vector<std::byte>(size)};
   std::memcpy(image.pixels.data(), mapped, size);
-  vmaUnmapMemory(allocator, allocation_);
+  vmaUnmapMemory(allocator, buffer_.allocation());
   const bool bgra = format_ == VK_FORMAT_B8G8R8A8_UNORM || format_ == VK_FORMAT_B8G8R8A8_SRGB;
   for (std::size_t pixel = 0; pixel < size; pixel += 4) {
     if (bgra) {
@@ -143,7 +107,7 @@ core::Result<CapturedImage> FrameCapture::read() {
     }
     image.pixels[pixel + 3] = std::byte{0xFF};
   }
-  release();
+  buffer_ = {};
   return image;
 }
 

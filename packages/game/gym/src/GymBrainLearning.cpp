@@ -53,8 +53,7 @@ std::optional<OrderRows> orderRows(const BrainLearning& rules, const BrainMilest
   return rows;
 }
 
-std::optional<std::int32_t> trainingMove(const BrainLearning& rules,
-                                         const std::array<std::optional<std::int32_t>, 3>& specials,
+std::optional<std::int32_t> trainingMove(const BrainLearning& rules, const Specials& specials,
                                          const std::function<bool(std::int32_t)>& learnable,
                                          std::int32_t roll) {
   std::optional<std::int32_t> best;

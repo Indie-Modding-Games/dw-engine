@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <fstream>
 #include <ios>
 #include <optional>
 #include <span>
@@ -198,9 +197,7 @@ core::Result<assets::AssetId> sectionId(const Section& section) {
 }
 
 core::Result<void> writeText(const std::filesystem::path& file, std::string_view text) {
-  std::ofstream stream{file, std::ios::binary | std::ios::trunc};
-  stream.write(text.data(), static_cast<std::streamsize>(text.size()));
-  if (!stream) {
+  if (!assets::writeWholeFile(file, text)) {
     return core::fail(formatMessage(messages::WriteFailed, assets::pathText(file)));
   }
   return {};

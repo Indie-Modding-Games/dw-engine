@@ -283,6 +283,19 @@ core::Result<assets::RaiseTable> loadPatchedRaiseTable(const assets::VirtualFile
   return loadPatched<assets::RaiseTable>(vfs, ruleset, "raise", assets::loadRaiseTable);
 }
 
+core::Result<PatchedSpeciesTables> loadPatchedSpeciesTables(const assets::VirtualFileSystem& vfs,
+                                                            const Ruleset& ruleset) {
+  auto digimon = loadPatchedDigimonTable(vfs, ruleset);
+  if (!digimon) {
+    return std::unexpected{digimon.error()};
+  }
+  auto raise = loadPatchedRaiseTable(vfs, ruleset);
+  if (!raise) {
+    return std::unexpected{raise.error()};
+  }
+  return PatchedSpeciesTables{.digimon = std::move(*digimon), .raise = std::move(*raise)};
+}
+
 core::Result<assets::EvolutionTable> loadPatchedEvolutionTable(const assets::VirtualFileSystem& vfs,
                                                                const Ruleset& ruleset) {
   auto table =

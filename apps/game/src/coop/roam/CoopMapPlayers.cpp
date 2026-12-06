@@ -39,15 +39,7 @@ void CoopMapPlayers::receive(std::string_view mapId, std::span<const coop::Playe
     }
     const net::Millis sentAt{static_cast<std::int64_t>(state.sequence) * 1000 /
                              SenderTicksPerSecond};
-    (void)shown.player.push(state.sequence, sentAt,
-                            {.mapId = state.mapId,
-                             .x = state.x,
-                             .y = state.y,
-                             .z = state.z,
-                             .yaw = state.yaw,
-                             .motion = state.motion,
-                             .teleports = state.teleports},
-                            now);
+    (void)shown.player.push(state.sequence, sentAt, coop::poseOf(state), now);
     shown.action = state.action;
     shown.hasPartner = state.partner.has_value();
     if (state.partner) {

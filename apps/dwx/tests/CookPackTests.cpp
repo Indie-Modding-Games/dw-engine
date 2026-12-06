@@ -38,9 +38,7 @@ std::string indexedPngText(std::uint8_t last = 1) {
   namespace colors = dwe::formats::image::test;
   const std::vector<dwe::formats::image::Rgba8> palette{colors::Clear, colors::OpaqueRed,
                                                         colors::OpaqueBlue};
-  const auto png = dwe::formats::image::encodePngIndexed(2, 2, indices, palette);
-  REQUIRE(png.has_value());
-  return {reinterpret_cast<const char*>(png->data()), png->size()};
+  return twoByTwoPng(indices, palette);
 }
 
 std::string cookError(const TempFolder& folder, std::string_view out = "out") {

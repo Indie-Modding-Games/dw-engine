@@ -34,11 +34,14 @@ struct OrderRows {
 orderRows(const BrainLearning& rules, const BrainMilestones& milestones,
           const std::function<bool(std::size_t)>& hasSecondLine);
 
+// A species' three specials, each a move list or none.
+using Specials = std::array<std::optional<std::int32_t>, 3>;
+
 // trn_reward.c: TRN_tryLearnMove: for each of the species' specials, the first move of its list
 // that the partner may learn (`learnable`: in its species' list and not known yet) and that rank's
 // weight; the heaviest wins if its weight beats `roll` (0 to 99). The original's move number.
 [[nodiscard]] std::optional<std::int32_t>
-trainingMove(const BrainLearning& rules, const std::array<std::optional<std::int32_t>, 3>& specials,
+trainingMove(const BrainLearning& rules, const Specials& specials,
              const std::function<bool(std::int32_t)>& learnable, std::int32_t roll);
 
 } // namespace dwe::game::gym

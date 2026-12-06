@@ -38,6 +38,12 @@ bool isInk(const assets::Image& atlas, std::size_t x, std::size_t y) {
   return atlas.pixels[(((y * atlas.width) + x) * RgbaBytes) + AlphaByte] != std::byte{0};
 }
 
+// Whether the pixel at (column, row) of glyph's cell is ink.
+bool isGlyphInk(const assets::Image& atlas, const BitmapGlyph& glyph, int column, int row) {
+  return isInk(atlas, static_cast<std::size_t>(glyph.x) + static_cast<std::size_t>(column),
+               static_cast<std::size_t>(glyph.y) + static_cast<std::size_t>(row));
+}
+
 // Adds the characters a glyph answers to: its character and its ASCII equivalent, each when
 // present.
 void addCharacters(assets::YamlReader& reader, const core::YamlNode& entry,
@@ -140,8 +146,7 @@ std::vector<TextRun> BitmapFont::splitRuns(std::string_view text) const {
 int BitmapFont::inkTop(const BitmapGlyph& glyph) const {
   for (int row = 0; row < cellHeight_; ++row) {
     for (int column = 0; column < cellWidth_; ++column) {
-      if (isInk(atlas_, static_cast<std::size_t>(glyph.x) + static_cast<std::size_t>(column),
-                static_cast<std::size_t>(glyph.y) + static_cast<std::size_t>(row))) {
+      if (isGlyphInk(atlas_, glyph, column, row)) {
         return row;
       }
     }
@@ -152,8 +157,7 @@ int BitmapFont::inkTop(const BitmapGlyph& glyph) const {
 int BitmapFont::inkRight(const BitmapGlyph& glyph) const {
   for (int column = cellWidth_ - 1; column >= 0; --column) {
     for (int row = 0; row < cellHeight_; ++row) {
-      if (isInk(atlas_, static_cast<std::size_t>(glyph.x) + static_cast<std::size_t>(column),
-                static_cast<std::size_t>(glyph.y) + static_cast<std::size_t>(row))) {
+      if (isGlyphInk(atlas_, glyph, column, row)) {
         return column;
       }
     }

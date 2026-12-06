@@ -1,25 +1,17 @@
 #pragma once
 
+#include <CoreGenerationalKey.hpp>
+
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
 
 namespace dwe::render {
 
-// Where a value lives in a SlotMap: its slot and that slot's generation, which tells a live value
-// from an earlier one that used the same slot.
-struct SlotKey {
-  static constexpr std::uint32_t InvalidIndex = std::numeric_limits<std::uint32_t>::max();
-
-  std::uint32_t index = InvalidIndex;
-  std::uint32_t generation = 0;
-
-  [[nodiscard]] bool valid() const { return index != InvalidIndex; }
-  friend bool operator==(const SlotKey&, const SlotKey&) = default;
-};
+// Where a value lives in a SlotMap.
+using SlotKey = core::GenerationalKey<struct SlotMapTag>;
 
 // Values reached by generational keys: erasing a value bumps its slot's generation, so a key kept
 // after the erase, even once the slot holds a new value, finds nothing. Plain CPU bookkeeping,

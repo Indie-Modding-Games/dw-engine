@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "map/GuardYaml.hpp"
+#include "map/ScriptSourceYaml.hpp"
 
 namespace dwe::game::field {
 
@@ -36,15 +37,7 @@ NpcSpawnRule readSpawn(YamlReader& reader, const YamlNode& item) {
       rule.sectionWrites.push_back(reader.integer<std::int32_t>(variable));
     }
   }
-  const YamlNode& source = reader.field(item, "source");
-  if (reader.expectKeys(source, "the source", {"script", "section"}, {"offset"})) {
-    rule.source = std::format("script {}, section {}",
-                              reader.integer<std::int32_t>(reader.field(source, "script")),
-                              reader.integer<std::int32_t>(reader.field(source, "section")));
-    if (const auto offset = reader.optionalInteger<std::int32_t>(source, "offset")) {
-      rule.source += std::format(", offset 0x{:04x}", *offset);
-    }
-  }
+  rule.source = readScriptSource(reader, item);
   return rule;
 }
 
@@ -75,16 +68,13 @@ const NpcSpawnRule* holdingSpawn(std::span<const NpcSpawnRule> rules, std::strin
 } // namespace
 
 core::Result<std::vector<NpcSpawnRule>> parseNpcSpawns(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = assets::readYamlDocument(yaml, Context, "the NPC spawns", {"spawns"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  if (!reader.expectKeys(*tree, "the NPC spawns", {"spawns"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   std::vector<NpcSpawnRule> rules;
-  for (const YamlNode& item : reader.sequence(reader.field(*tree, "spawns"), "spawns")) {
+  for (const YamlNode& item : reader.sequence(reader.field(root, "spawns"), "spawns")) {
     rules.push_back(readSpawn(reader, item));
     if (!reader.ok()) {
       break;

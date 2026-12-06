@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,12 +23,21 @@ namespace dwe::dwx::testing {
 using formats::audio::test::readU32;
 using test_support::TempFolder;
 
+inline std::string encodedText(const core::Result<std::vector<std::byte>>& encoded) {
+  REQUIRE(encoded.has_value());
+  return {reinterpret_cast<const char*>(encoded->data()), encoded->size()};
+}
+
 inline std::string pngText(std::uint8_t red) {
   formats::image::RgbaImage image{.width = 2, .height = 2, .pixels = {}};
   image.pixels.assign(4, {.r = red, .g = 20, .b = 30, .a = 255});
-  const auto png = formats::image::encodePngRgba(image);
-  REQUIRE(png.has_value());
-  return {reinterpret_cast<const char*>(png->data()), png->size()};
+  return encodedText(formats::image::encodePngRgba(image));
+}
+
+// A 2x2 palettized PNG of four colour indices.
+inline std::string twoByTwoPng(std::span<const std::uint8_t> indices,
+                               std::span<const formats::image::Rgba8> palette) {
+  return encodedText(formats::image::encodePngIndexed(2, 2, indices, palette));
 }
 
 // A binary glTF with only its header, which is all the cooker checks.

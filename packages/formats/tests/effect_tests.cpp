@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "effect_decoding.hpp"
+#include "EffectDecoding.hpp"
 #include "effect_fixtures.hpp"
 #include "model_fixtures.hpp"
 #include "schema_check.hpp"

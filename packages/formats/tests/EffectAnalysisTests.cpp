@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <utility>
 
-#include "effect_decoding.hpp"
+#include "EffectDecoding.hpp"
 #include "effect_fixtures.hpp"
 
 using namespace dwe::formats::effect;

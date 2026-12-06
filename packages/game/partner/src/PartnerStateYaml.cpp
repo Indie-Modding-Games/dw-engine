@@ -41,16 +41,10 @@ Enum readEnum(YamlReader& reader, const YamlNode& parent, std::string_view key,
   return Enum{};
 }
 
-bool expectStats(YamlReader& reader, const YamlNode& node, std::string_view what) {
-  return reader.expectKeys(node, what,
-                           {statName(Stat::Hp), statName(Stat::Mp), statName(Stat::Offense),
-                            statName(Stat::Defense), statName(Stat::Speed), statName(Stat::Brain)});
-}
-
 StatBlock readStats(YamlReader& reader, const YamlNode& parent, std::string_view key) {
   StatBlock stats;
   const YamlNode& node = reader.field(parent, key);
-  if (!reader.ok() || !expectStats(reader, node, key)) {
+  if (!reader.ok() || !expectStatKeys(reader, node, key)) {
     return stats;
   }
   for (const Stat stat : AllStats) {

@@ -11,6 +11,8 @@
 #include <string>
 #include <utility>
 
+#include "story/scenes/StorySceneWait.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -121,10 +123,7 @@ void JukeboxScreen::update(session::StoryScenes& scenes) {
     screens::publish(*desc_.ui, settings(), Revision);
     return;
   }
-  if (waiting_) {
-    waiting_ = false;
-    scenes.screenClosed();
-  }
+  releaseWaitingScene(waiting_, scenes);
 }
 
 screens::ScreenSettings JukeboxScreen::settings() const {

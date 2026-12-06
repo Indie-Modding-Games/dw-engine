@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <VersusNetwork.hpp>
 #include <YamlReader.hpp>
@@ -51,16 +52,11 @@ core::Result<NetworkConfig> parseNetworkConfig(std::string_view yaml) {
 }
 
 core::Result<NetworkConfig> loadNetworkConfig(const assets::VirtualFileSystem& files) {
-  auto id = assets::AssetId::parse(NetworkAssetId);
-  if (!id) {
-    return std::unexpected{id.error()};
+  auto text = assets::readDocumentText(files, NetworkAssetId);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseNetworkConfig(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parseNetworkConfig(*text);
 }
 
 } // namespace dwe::game::versus

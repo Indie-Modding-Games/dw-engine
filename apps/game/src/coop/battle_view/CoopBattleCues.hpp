@@ -61,6 +61,8 @@ private:
 
 // Drops the oldest sparks, then the oldest cues, until the frame fits one datagram.
 void fitCoopCues(game::coop::BattleFrame& frame);
+// The same for a frame sent inside another message: encodedSize is that message's encoded size.
+void fitCoopCues(game::coop::BattleFrame& frame, const std::function<std::size_t()>& encodedSize);
 
 // The guest: the battle frames each frame of the host moves its view on by, and the effects'
 // events and the sparks of each one. Attacks name moves of the guest's catalog (`moveCount`).

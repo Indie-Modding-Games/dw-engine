@@ -7,6 +7,7 @@ devices, the asset viewer and the tuning panel that edits the ruleset live. Neve
 
 ## Public files
 
+- `DebugImGuiVulkan.hpp`: the setup of ImGui's Vulkan backend, shared with the game's first-run window (only for targets that link ImGui)
 - `DebugMessages.hpp`: the tuning panel's messages, as format templates
 - `DebugTuning.hpp`: what the tuning panel works on, and the tabs systems add to it
 - `DebugTuningDock.hpp`: `TuningDock`, where the game attaches the tuning panel and adds its tabs

@@ -5,6 +5,7 @@
 #include <NameKeys.hpp>
 #include <ScreenSettings.hpp>
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -43,6 +44,14 @@ inline constexpr std::string_view ShoutScaleSetting = "battle.shout.scale";
 class CommandShout {
 public:
   static constexpr std::int32_t Frames = 20;
+  // command_menu.c: BTL_SHOUT_HOP_OFFSETS and BTL_SHOUT_DROP_OFFSETS, a frame's hop or drop.
+  static constexpr std::array<std::int32_t, Frames> HopOffsets{
+      0,   -8,  -14, -20, -25, -30, -34, -36, -38, -39,
+      -40, -39, -38, -36, -34, -30, -34, -36, -38, -39,
+  };
+  static constexpr std::array<std::int32_t, Frames> DropOffsets{
+      0, 1, 2, 4, 6, 10, 15, 20, 26, 32, 40, 36, 34, 32, 31, 30, 31, 32, 34, 36,
+  };
 
   // BTL_drawCommandShout: `node` is where the player's node 4 shows, as a fraction of the window,
   // and `aspect` the window's width over its height; without a node the shout hangs in the middle.

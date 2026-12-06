@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <SaveSettings.hpp>
 #include <VirtualFileSystem.hpp>
@@ -45,16 +46,11 @@ core::Result<SaveSettings> parseSaveSettings(std::string_view yaml) {
 }
 
 core::Result<SaveSettings> loadSaveSettings(const assets::VirtualFileSystem& vfs) {
-  auto id = assets::AssetId::parse(SettingsAssetId);
-  if (!id) {
-    return std::unexpected{id.error()};
+  auto text = assets::readDocumentText(vfs, SettingsAssetId);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = vfs.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseSaveSettings(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parseSaveSettings(*text);
 }
 
 } // namespace dwe::game::save

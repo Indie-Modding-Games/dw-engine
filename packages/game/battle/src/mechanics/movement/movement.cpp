@@ -162,9 +162,7 @@ void tickRootMotion(BattleContext& context) {
     const Point whole = wholeUnits(x, z);
     fighter.position.x += whole.x;
     fighter.position.z += whole.z;
-    fighter.rootRemainder = {
-        .x = static_cast<std::int32_t>(x - (static_cast<std::int64_t>(whole.x) * FacingScale)),
-        .z = static_cast<std::int32_t>(z - (static_cast<std::int64_t>(whole.z) * FacingScale))};
+    fighter.rootRemainder = unitRemainder(x, z, whole);
   }
 }
 

@@ -1,13 +1,12 @@
+#include <CoreNumberText.hpp>
+#include <CoreWords.hpp>
 #include <MapDocument.hpp>
 #include <PlaceCommand.hpp>
 
 #include <array>
-#include <charconv>
 #include <format>
 #include <optional>
-#include <ranges>
 #include <string>
-#include <system_error>
 #include <vector>
 
 namespace dwe::app {
@@ -16,24 +15,10 @@ namespace {
 
 constexpr std::string_view NpcPrefix = "npc:";
 
-std::optional<std::int32_t> integerOf(std::string_view text) {
-  std::int32_t value = 0;
-  const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 } // namespace
 
 core::Result<Placement> placementFromText(std::string_view text) {
-  std::vector<std::string_view> words;
-  for (const auto word : std::views::split(text, ' ')) {
-    if (!std::ranges::empty(word)) {
-      words.emplace_back(std::ranges::begin(word), std::ranges::end(word));
-    }
-  }
+  const std::vector<std::string_view> words = core::wordsOf(text);
   const auto usage = [&] {
     return core::fail(
         std::format("'{}': expected '<player|partner|npc:<id>> <x> <z> <rotation>' (the partner "
@@ -49,7 +34,7 @@ core::Result<Placement> placementFromText(std::string_view text) {
   } else if (words[0] == "partner") {
     placement.who = Placement::Who::Partner;
   } else if (words[0].starts_with(NpcPrefix)) {
-    const auto npc = integerOf(words[0].substr(NpcPrefix.size()));
+    const auto npc = core::wholeNumber<std::int32_t>(words[0].substr(NpcPrefix.size()));
     if (!npc) {
       return usage();
     }
@@ -60,7 +45,7 @@ core::Result<Placement> placementFromText(std::string_view text) {
   }
   std::array<std::int32_t, 3> numbers{};
   for (std::size_t index = 0; index < numbers.size(); ++index) {
-    const auto number = integerOf(words[index + 1]);
+    const auto number = core::wholeNumber<std::int32_t>(words[index + 1]);
     if (!number) {
       return usage();
     }
@@ -72,7 +57,7 @@ core::Result<Placement> placementFromText(std::string_view text) {
   if (words.size() == 8) {
     std::array<std::int32_t, 4> clip{};
     for (std::size_t index = 0; index < clip.size(); ++index) {
-      const auto number = integerOf(words[index + 4]);
+      const auto number = core::wholeNumber<std::int32_t>(words[index + 4]);
       if (!number || (index < 2 && *number < 0)) {
         return usage();
       }

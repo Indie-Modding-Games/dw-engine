@@ -89,29 +89,46 @@ struct Hash {
   void add(double number) { add(std::bit_cast<std::uint64_t>(number)); }
 };
 
+// Moves the glide to x on the x axis, facing ahead.
+void moveAlongX(PoseGlide& glide, float x) {
+  glide.moveTo({.position = {x, 0.0F, 0.0F}, .yaw = 0.0F});
+}
+
+float drawnX(const PoseGlide& glide, double alpha) {
+  return glide.drawn(alpha).position.x;
+}
+
+// Runs ticks of the player, the tween following each.
+void runTicks(dwe::animation::AnimationPlayer& player, ClipTween& tween, int ticks) {
+  for (int tick = 0; tick < ticks; ++tick) {
+    static_cast<void>(player.advance(static_cast<float>(Tick)));
+    tween.follow(player, true, Tick);
+  }
+}
+
 } // namespace
 
 TEST_CASE("a fighter glides over the battle's frame from where it was drawn, one frame behind") {
   PoseGlide glide;
   CHECK_FALSE(glide.started());
   // The first place is drawn at once.
-  glide.moveTo({.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F});
-  CHECK(glide.drawn(0.0).position.x == doctest::Approx(0.0F));
+  moveAlongX(glide, 0.0F);
+  CHECK(drawnX(glide, 0.0) == doctest::Approx(0.0F));
   // A frame moves it 30 units: three ticks of 60 a second draw a third of the way each.
   glide.advance(Tick);
-  glide.moveTo({.position = {30.0F, 0.0F, 0.0F}, .yaw = 0.0F});
-  CHECK(glide.drawn(0.0).position.x == doctest::Approx(0.0F));
-  CHECK(glide.drawn(Tick * 0.5).position.x == doctest::Approx(5.0F));
+  moveAlongX(glide, 30.0F);
+  CHECK(drawnX(glide, 0.0) == doctest::Approx(0.0F));
+  CHECK(drawnX(glide, Tick * 0.5) == doctest::Approx(5.0F));
   glide.advance(Tick);
   // The same place again (a tick with no frame) goes on gliding.
-  glide.moveTo({.position = {30.0F, 0.0F, 0.0F}, .yaw = 0.0F});
-  CHECK(glide.drawn(0.0).position.x == doctest::Approx(10.0F));
+  moveAlongX(glide, 30.0F);
+  CHECK(drawnX(glide, 0.0) == doctest::Approx(10.0F));
   glide.advance(Tick);
-  CHECK(glide.drawn(0.0).position.x == doctest::Approx(20.0F));
+  CHECK(drawnX(glide, 0.0) == doctest::Approx(20.0F));
   glide.advance(Tick);
-  CHECK(glide.drawn(0.0).position.x == doctest::Approx(30.0F));
+  CHECK(drawnX(glide, 0.0) == doctest::Approx(30.0F));
   // It never draws past the frame's place.
-  CHECK(glide.drawn(Tick).position.x == doctest::Approx(30.0F));
+  CHECK(drawnX(glide, Tick) == doctest::Approx(30.0F));
   CHECK(BattleFrameSeconds == doctest::Approx(3.0 * Tick));
 }
 
@@ -190,10 +207,7 @@ TEST_CASE("a held fighter's clip is drawn between its last two ticks, one tick b
   REQUIRE(player.play(0U));
   tween.follow(player, false, Tick);
   // Two ticks run: the clip is at 2/60 s (2 units); the drawing goes from 1 to 2 over the next.
-  static_cast<void>(player.advance(static_cast<float>(Tick)));
-  tween.follow(player, true, Tick);
-  static_cast<void>(player.advance(static_cast<float>(Tick)));
-  tween.follow(player, true, Tick);
+  runTicks(player, tween, 2);
   tween.pose(model, 0.0F);
   CHECK(jointZ(tween.nodes()) == doctest::Approx(1.0F));
   tween.pose(model, 0.5F);
@@ -218,24 +232,16 @@ TEST_CASE("a fighter's new clip, or the same one started over, is drawn from its
   dwe::animation::AnimationPlayer player{model};
   ClipTween tween;
   REQUIRE(player.play(0U));
-  for (int tick = 0; tick < 30; ++tick) {
-    static_cast<void>(player.advance(static_cast<float>(Tick)));
-    tween.follow(player, true, Tick);
-  }
+  runTicks(player, tween, 30);
   // Clip 1 starts (at 100 units) and runs a tick: nothing of clip 0's 30 units is mixed in.
   REQUIRE(player.play(1U));
-  static_cast<void>(player.advance(static_cast<float>(Tick)));
-  tween.follow(player, true, Tick);
+  runTicks(player, tween, 1);
   tween.pose(model, 0.0F);
   CHECK(jointZ(tween.nodes()) == doctest::Approx(jointZ(player.pose())));
   // Clip 1 again from its start: the drawing does not run back over the last pass.
-  for (int tick = 0; tick < 10; ++tick) {
-    static_cast<void>(player.advance(static_cast<float>(Tick)));
-    tween.follow(player, true, Tick);
-  }
+  runTicks(player, tween, 10);
   REQUIRE(player.play(1U));
-  static_cast<void>(player.advance(static_cast<float>(Tick)));
-  tween.follow(player, true, Tick);
+  runTicks(player, tween, 1);
   CHECK(tween.timeAt(0.0F) == doctest::Approx(Tick));
   CHECK(tween.timeAt(1.0F) == doctest::Approx(Tick));
 }
@@ -248,10 +254,7 @@ TEST_CASE("a clip played over a held fighter without the tween is drawn by the p
   ClipTween tween;
   CHECK_FALSE(tween.follows(player));
   REQUIRE(player.play(0U));
-  for (int tick = 0; tick < 10; ++tick) {
-    static_cast<void>(player.advance(static_cast<float>(Tick)));
-    tween.follow(player, true, Tick);
-  }
+  runTicks(player, tween, 10);
   tween.pose(model, 1.0F);
   CHECK(tween.follows(player));
   REQUIRE(player.play(1U));

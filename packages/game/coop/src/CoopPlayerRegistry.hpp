@@ -28,6 +28,9 @@ struct PlayerPose {
   friend bool operator==(const PlayerPose&, const PlayerPose&) = default;
 };
 
+// The pose a player's state message carries.
+PlayerPose poseOf(const PlayerState& state);
+
 // One player of the session, as the authority keeps it (#354, #355).
 struct PlayerRecord {
   PlayerId id = HostPlayerId;

@@ -20,11 +20,12 @@ void publishLabel(ui::UiFrame& ui, const CoopPeerLabel& peer, std::string_view n
   ui.setSetting(number, static_cast<double>(peer.number));
 }
 
-// Counts a revision setting up, so the document redraws once for what changed with it.
-void countUp(ui::UiFrame& ui, std::string_view revision) {
-  const ui::UiValue current = ui.setting(revision);
-  const double* count = std::get_if<double>(&current);
-  ui.setSetting(revision, (count == nullptr ? 0.0 : *count) + 1.0);
+// A peer's label as the settings <prefix>name, <prefix>name_key and <prefix>number.
+void pushPeerLabel(screens::ScreenSettings& settings, const std::string& prefix,
+                   const CoopPeerLabel& peer) {
+  settings.push_back({.name = prefix + "name", .value = peer.name});
+  settings.push_back({.name = prefix + "name_key", .value = peer.key});
+  settings.push_back({.name = prefix + "number", .value = static_cast<double>(peer.number)});
 }
 
 } // namespace
@@ -95,9 +96,7 @@ void CoopHud::showTags(std::span<const CoopTagView> views) {
     settings.push_back({.name = prefix + "visible", .value = view.visible});
     settings.push_back({.name = prefix + "x", .value = view.x});
     settings.push_back({.name = prefix + "y", .value = view.y});
-    settings.push_back({.name = prefix + "name", .value = view.peer.name});
-    settings.push_back({.name = prefix + "name_key", .value = view.peer.key});
-    settings.push_back({.name = prefix + "number", .value = static_cast<double>(view.peer.number)});
+    pushPeerLabel(settings, prefix, view.peer);
     settings.push_back({.name = prefix + "trade", .value = view.trade});
     settings.push_back({.name = prefix + "training", .value = view.training});
   }
@@ -113,7 +112,7 @@ void CoopHud::notice(std::string_view textKey, const CoopPeerLabel& peer, double
   ui_->setSetting(CoopNoticeZoneKeySetting, std::string{zoneKey});
   ui_->setSetting(CoopNoticeTextSetting, std::string{textKey});
   ui_->setSetting(CoopNoticeShownSetting, true);
-  countUp(*ui_, CoopNoticeRevisionSetting);
+  screens::countUp(*ui_, CoopNoticeRevisionSetting);
   noticeLeft_ = seconds;
   noticePublished_ = true;
   showDocument();
@@ -138,9 +137,7 @@ void CoopHud::showAway(std::span<const CoopAwayView> views) {
     const CoopAwayView& view = shown[index];
     const std::string prefix = std::format("coop_hud.away.{}.", index + 1);
     settings.push_back({.name = prefix + "visible", .value = index < views.size()});
-    settings.push_back({.name = prefix + "name", .value = view.peer.name});
-    settings.push_back({.name = prefix + "name_key", .value = view.peer.key});
-    settings.push_back({.name = prefix + "number", .value = static_cast<double>(view.peer.number)});
+    pushPeerLabel(settings, prefix, view.peer);
     settings.push_back({.name = prefix + "zone_key", .value = view.zoneKey});
   }
   screens::publish(*ui_, settings, CoopAwayRevisionSetting);
@@ -162,7 +159,7 @@ void CoopHud::advance(double seconds) {
     noticeLeft_ = 0.0;
     noticePublished_ = false;
     ui_->setSetting(CoopNoticeShownSetting, false);
-    countUp(*ui_, CoopNoticeRevisionSetting);
+    screens::countUp(*ui_, CoopNoticeRevisionSetting);
   }
   showDocument();
 }

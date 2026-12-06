@@ -1,3 +1,4 @@
+#include <AssetsReadById.hpp>
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <FieldRules.hpp>
@@ -259,15 +260,11 @@ NpcRules readNpc(YamlReader& reader, const YamlNode& node) {
 template <typename T>
 core::Result<T> loadDocument(const assets::VirtualFileSystem& vfs, std::string_view idText,
                              core::Result<T> (*parse)(std::string_view)) {
-  auto id = assets::AssetId::parse(idText);
-  if (!id) {
-    return std::unexpected{id.error()};
+  auto text = assets::readDocumentText(vfs, idText);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = vfs.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parse(std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parse(*text);
 }
 
 } // namespace

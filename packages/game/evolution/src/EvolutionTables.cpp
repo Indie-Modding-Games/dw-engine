@@ -68,13 +68,9 @@ core::Result<EvolutionTables> EvolutionTables::load(const assets::VirtualFileSys
     }
   }
   // The ruleset's species patches (the hidden content) go over the disc's tables.
-  auto digimon = ruleset::loadPatchedDigimonTable(vfs, ruleset);
-  if (!digimon) {
-    return std::unexpected{digimon.error()};
-  }
-  auto raise = ruleset::loadPatchedRaiseTable(vfs, ruleset);
-  if (!raise) {
-    return std::unexpected{raise.error()};
+  auto species = ruleset::loadPatchedSpeciesTables(vfs, ruleset);
+  if (!species) {
+    return std::unexpected{species.error()};
   }
   auto moves = assets::loadMoveTable(vfs, **movesId);
   if (!moves) {
@@ -88,7 +84,7 @@ core::Result<EvolutionTables> EvolutionTables::load(const assets::VirtualFileSys
   if (!itemEffects) {
     return std::unexpected{itemEffects.error()};
   }
-  auto tables = build(*digimon, *raise, *moves, *evolution, *itemEffects);
+  auto tables = build(species->digimon, species->raise, *moves, *evolution, *itemEffects);
   if (!tables) {
     return tables;
   }
@@ -96,7 +92,7 @@ core::Result<EvolutionTables> EvolutionTables::load(const assets::VirtualFileSys
   if (!extra) {
     return std::unexpected{extra.error()};
   }
-  ruleset::pruneAbsentSpecies(*extra, *digimon);
+  ruleset::pruneAbsentSpecies(*extra, species->digimon);
   if (auto used = tables->useExtra(*extra); !used) {
     return std::unexpected{used.error()};
   }

@@ -27,6 +27,15 @@ namespace net = dwe::net;
 
 namespace {
 
+// Polls a host and a guest until the guest is out of the handshake, at most eight steps.
+void pollHandshake(net::LoopbackNetwork& network, CoopLink& host, CoopLink& guest) {
+  for (int poll = 0; poll < 8 && guest.phase() == LinkPhase::Connecting; ++poll) {
+    network.advance(net::Millis{1});
+    host.poll(network.now());
+    guest.poll(network.now());
+  }
+}
+
 // A host and a guest that greeted each other.
 struct ReadyPair : CoopPair {
   ReadyPair() { REQUIRE(connect()); }
@@ -218,11 +227,7 @@ TEST_CASE("cooperative link rejects incompatible game content") {
   guestIdentity.contentHash = "different-content";
   CoopLink host = CoopLink::host(network.link(0), pairIdentity());
   CoopLink guest = CoopLink::guest(network.link(1), guestIdentity, "Guest");
-  for (int poll = 0; poll < 8 && guest.phase() == LinkPhase::Connecting; ++poll) {
-    network.advance(net::Millis{1});
-    host.poll(network.now());
-    guest.poll(network.now());
-  }
+  pollHandshake(network, host, guest);
   CHECK(host.phase() == LinkPhase::Rejected);
   CHECK(host.failure() == LinkFailure::ContentMismatch);
   CHECK(guest.phase() == LinkPhase::Rejected);
@@ -236,11 +241,7 @@ TEST_CASE("cooperative link rejects another species catalog and lets an unknown 
                                    std::move(hostCatalog));
     CoopLink guest =
         CoopLink::guest(network.link(1), pairIdentity(), "Guest", {}, 0, std::move(guestCatalog));
-    for (int poll = 0; poll < 8 && guest.phase() == LinkPhase::Connecting; ++poll) {
-      network.advance(net::Millis{1});
-      host.poll(network.now());
-      guest.poll(network.now());
-    }
+    pollHandshake(network, host, guest);
     return guest.failure();
   };
   CHECK(handshake("catalog-a", "catalog-b") == LinkFailure::ContentMismatch);
@@ -449,13 +450,6 @@ TEST_CASE("each side of a cooperative link knows the other's name") {
 }
 
 TEST_CASE("the host's admission seats a returning guest by its key and refuses a closed game") {
-  const auto connect = [](CoopLink& host, CoopLink& guest, net::LoopbackNetwork& network) {
-    for (int i = 0; i < 8 && guest.phase() == LinkPhase::Connecting; ++i) {
-      network.advance(net::Millis{1});
-      host.poll(network.now());
-      guest.poll(network.now());
-    }
-  };
   std::vector<Hello> heard;
   const auto decide = [&](const Hello& hello) {
     heard.push_back(hello);
@@ -470,7 +464,7 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   host.admit(decide);
   CoopLink returning =
       CoopLink::guest(back.link(1), pairIdentity(), "Ana", LinkTimeouts{}, std::uint64_t{77});
-  connect(host, returning, back);
+  pollHandshake(back, host, returning);
   REQUIRE(returning.phase() == LinkPhase::Ready);
   CHECK(returning.localPlayer() == 3);
   CHECK(returning.seatKey() == 77);
@@ -483,7 +477,7 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   CoopLink closedHost = CoopLink::host(closed.link(0), pairIdentity(), "Mika");
   closedHost.admit(decide);
   CoopLink stranger = CoopLink::guest(closed.link(1), pairIdentity(), "Leo");
-  connect(closedHost, stranger, closed);
+  pollHandshake(closed, closedHost, stranger);
   CHECK(stranger.phase() == LinkPhase::Rejected);
   CHECK(stranger.failure() == LinkFailure::RoomClosed);
   CHECK(closedHost.phase() == LinkPhase::Rejected);

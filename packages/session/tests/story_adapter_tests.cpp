@@ -14,9 +14,9 @@
 #include <utility>
 #include <vector>
 
+#include "StoryAdapterFixture.hpp"
 #include "adapter_fixture.hpp"
 #include "session_fixture.hpp"
-#include "story_adapter_fixture.hpp"
 
 using dwe::session::FirstRaisedTrigger;
 using dwe::session::SessionSystem;

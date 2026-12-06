@@ -5,6 +5,16 @@
 
 namespace dwe::game::coop {
 
+PlayerPose poseOf(const PlayerState& state) {
+  return {.mapId = state.mapId,
+          .x = state.x,
+          .y = state.y,
+          .z = state.z,
+          .yaw = state.yaw,
+          .motion = state.motion,
+          .teleports = state.teleports};
+}
+
 namespace {
 
 std::string clipped(std::string text) {

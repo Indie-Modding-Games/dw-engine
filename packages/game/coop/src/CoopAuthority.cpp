@@ -108,13 +108,7 @@ StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net
   if (player->sequence && !sequenceNewer(state.sequence, *player->sequence)) {
     return StateVerdict::Stale;
   }
-  PlayerPose pose{.mapId = state.mapId,
-                  .x = state.x,
-                  .y = state.y,
-                  .z = state.z,
-                  .yaw = state.yaw,
-                  .motion = state.motion,
-                  .teleports = state.teleports};
+  PlayerPose pose = poseOf(state);
   const auto refuse = [&](StateVerdict verdict) {
     ++player->refusedInRow;
     return verdict;

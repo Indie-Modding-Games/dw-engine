@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "StandInBasePacks.hpp"
 #include "TestPackMount.hpp"
 #include "core/content/EssentialContent.hpp"
 #include "core/content/MapSpawnCheck.hpp"
@@ -34,7 +35,7 @@ std::string standInTable(std::string_view role) {
 class ReportPacks {
 public:
   ReportPacks() {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
+    memory_.addFile("base/pack.yaml", test_support::StandInBaseManifest);
     memory_.addFile("base/data/digimon.yaml", standInTable("digimon"));
     memory_.addFile("base/data/maps.yaml", assets::testing::FixtureTable);
     memory_.addFile("base/rules/original/new_game.yaml", "partner: \"agum\"\n");
@@ -49,10 +50,7 @@ public:
         assets::testing::fixtureMap("null", assets::testing::fixtureNpc("agum") +
                                                 assets::testing::fixtureNpc("sample:gone")));
     const std::array<assets::PackLocation, 2> packs{
-        assets::PackLocation{.fileSystem = &memory_,
-                             .root = "base",
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine},
+        test_support::enginePack(memory_, "base"),
         assets::PackLocation{.fileSystem = &memory_, .root = "mod"}};
     files_ = test_support::mountTestPacks(packs);
   }

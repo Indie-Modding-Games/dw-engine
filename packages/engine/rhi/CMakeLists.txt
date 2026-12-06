@@ -7,6 +7,7 @@ dwe_add_module(rhi
     LAYER base
     SOURCES
         src/RhiBindless.cpp
+        src/RhiAllocatedBuffer.cpp
         src/RhiBuffer.cpp
         src/CommandList.cpp
         src/RhiDevice.cpp

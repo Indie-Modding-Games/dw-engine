@@ -98,6 +98,21 @@ public:
   [[nodiscard]] float width() const { return frame_->areaSize.x / frame_->scale; }
   [[nodiscard]] float height() const { return frame_->areaSize.y / frame_->scale; }
 
+  // The whole area's corners in window pixels, as a quad's corners.
+  [[nodiscard]] std::array<glm::vec2, 4> areaCorners() const {
+    return {frame_->areaOrigin, frame_->areaOrigin + glm::vec2{frame_->areaSize.x, 0.0F},
+            frame_->areaOrigin + glm::vec2{0.0F, frame_->areaSize.y},
+            frame_->areaOrigin + frame_->areaSize};
+  }
+
+  // The texture coordinates over the area of a picture that repeats every `tile` original
+  // pixels, starting at `from`.
+  [[nodiscard]] std::array<glm::vec2, 4> tiledUv(glm::vec2 from, float tile) const {
+    const glm::vec2 size{width(), height()};
+    return {from / tile, (from + glm::vec2{size.x, 0.0F}) / tile,
+            (from + glm::vec2{0.0F, size.y}) / tile, (from + size) / tile};
+  }
+
   // A point of the area in original pixels, in window pixels.
   [[nodiscard]] glm::vec2 window(glm::vec2 point) const {
     return frame_->areaOrigin + (point * frame_->scale);
@@ -108,9 +123,7 @@ public:
       return;
     }
     WeatherQuad quad{.color = glm::vec4{color, alpha}, .blend = blend};
-    quad.corners = {frame_->areaOrigin, frame_->areaOrigin + glm::vec2{frame_->areaSize.x, 0.0F},
-                    frame_->areaOrigin + glm::vec2{0.0F, frame_->areaSize.y},
-                    frame_->areaOrigin + frame_->areaSize};
+    quad.corners = areaCorners();
     quads.push_back(quad);
   }
 
@@ -122,14 +135,10 @@ public:
     WeatherQuad quad{.color = glm::vec4{tint, std::max(tintAlpha, 0.0F)},
                      .shadow = glm::vec4{CloudShadow, std::max(shadow, 0.0F)},
                      .shape = WeatherShape::Clouds};
-    quad.corners = {frame_->areaOrigin, frame_->areaOrigin + glm::vec2{frame_->areaSize.x, 0.0F},
-                    frame_->areaOrigin + glm::vec2{0.0F, frame_->areaSize.y},
-                    frame_->areaOrigin + frame_->areaSize};
+    quad.corners = areaCorners();
     const glm::vec2 from =
         frame_->scroll + (CloudWind * static_cast<float>(std::fmod(frame_->seconds, 3600.0)));
-    const glm::vec2 size{width(), height()};
-    quad.uv = {from / CloudTile, (from + glm::vec2{size.x, 0.0F}) / CloudTile,
-               (from + glm::vec2{0.0F, size.y}) / CloudTile, (from + size) / CloudTile};
+    quad.uv = tiledUv(from, CloudTile);
     quads.push_back(quad);
   }
 
@@ -141,14 +150,10 @@ public:
     WeatherQuad quad{.color = glm::vec4{colour, 1.0F},
                      .cornerAlpha = {far, far, near, near},
                      .shape = WeatherShape::Fog};
-    quad.corners = {frame_->areaOrigin, frame_->areaOrigin + glm::vec2{frame_->areaSize.x, 0.0F},
-                    frame_->areaOrigin + glm::vec2{0.0F, frame_->areaSize.y},
-                    frame_->areaOrigin + frame_->areaSize};
+    quad.corners = areaCorners();
     const glm::vec2 from = (frame_->scroll * FogParallax) +
                            (FogDrift * static_cast<float>(std::fmod(frame_->seconds, 3600.0)));
-    const glm::vec2 size{width(), height()};
-    quad.uv = {from / FogTile, (from + glm::vec2{size.x, 0.0F}) / FogTile,
-               (from + glm::vec2{0.0F, size.y}) / FogTile, (from + size) / FogTile};
+    quad.uv = tiledUv(from, FogTile);
     quads.push_back(quad);
   }
 

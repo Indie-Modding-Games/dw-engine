@@ -201,10 +201,7 @@ TEST_CASE("the options page shows the preset's values, and a choice stops being 
   changer.setAutomatic(knobs);
   MenuUi menu;
   changer.publish(*menu.ui);
-  menu.ui->setSetting("pause_menu.start_page", std::string{"options"});
-  menu.ui->show("pause_menu", true);
-  REQUIRE(menu.ui->callScript("pause_menu", "show_tab", std::vector<std::string>{"", "graphics"}));
-  menu.ui->update();
+  menu.openOptionsTab("graphics");
   CHECK(menu.ui->elementText("pause_menu", "render-scale-value") == "50%");
   CHECK(menu.ui->elementText("pause_menu", "frame-limit-value") == "30 fps");
   std::ignore = menu.ui->takeCommands();

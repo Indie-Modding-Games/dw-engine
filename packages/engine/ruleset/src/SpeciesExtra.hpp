@@ -201,4 +201,12 @@ core::Result<assets::RaiseTable> loadPatchedRaiseTable(const assets::VirtualFile
 core::Result<assets::EvolutionTable> loadPatchedEvolutionTable(const assets::VirtualFileSystem& vfs,
                                                                const Ruleset& ruleset);
 
+// The patched species and raise tables, which every reader of a species needs together.
+struct PatchedSpeciesTables {
+  assets::DigimonTable digimon;
+  assets::RaiseTable raise;
+};
+core::Result<PatchedSpeciesTables> loadPatchedSpeciesTables(const assets::VirtualFileSystem& vfs,
+                                                            const Ruleset& ruleset);
+
 } // namespace dwe::ruleset

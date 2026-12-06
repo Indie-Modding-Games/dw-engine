@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "death/death/DeathEffects.hpp"
+#include "packages/field_scene/tests/MadeUpBody.hpp"
 
 using dwe::app::BodyFace;
 using dwe::app::DeathEffects;
@@ -15,34 +16,25 @@ using dwe::app::DeathShard;
 using dwe::app::EvolutionBody;
 using dwe::app::ScenePrim;
 using dwe::app::ScenePrimBlend;
+using dwe::app::test::MadeUpBody;
+using dwe::app::test::triangleFace;
 
 namespace {
 
-// A made-up body of five bones a metre apart up the y axis, each with sixteen small triangles, one
-// for each place in the wireframe table.
-class MadeUpBody final : public EvolutionBody {
-public:
-  [[nodiscard]] std::optional<glm::vec3> bonePoint(std::uint32_t bone) const override {
-    return glm::vec3{0.0F, 100.0F * static_cast<float>(bone), 0.0F};
-  }
-  [[nodiscard]] std::vector<BodyFace> boneFaces(std::uint32_t bone) const override {
-    std::vector<BodyFace> faces;
-    const float y = 100.0F * static_cast<float>(bone);
-    for (std::uint32_t index = 0; index < FacesPerBone; ++index) {
-      const float x = 20.0F + (10.0F * static_cast<float>(index));
-      BodyFace face{.bone = bone, .index = index, .count = 3};
-      face.corners = {glm::vec3{x, y, 0.0F}, glm::vec3{x, y + 10.0F, 0.0F},
-                      glm::vec3{x + 10.0F, y, 0.0F}, glm::vec3{0.0F}};
-      face.normal = glm::vec3{0.0F, 0.0F, 1.0F};
-      faces.push_back(face);
-    }
-    return faces;
-  }
-  [[nodiscard]] std::uint32_t boneCount() const override { return Bones; }
+constexpr std::uint32_t FacesPerBone = 16;
 
-  static constexpr std::uint32_t Bones = 5;
-  static constexpr std::uint32_t FacesPerBone = 16;
-};
+// A made-up body of five bones, each with sixteen small triangles, one for each place in the
+// wireframe table.
+MadeUpBody fiveBones() {
+  return {5, [](std::uint32_t bone, float y) {
+            std::vector<BodyFace> faces;
+            for (std::uint32_t index = 0; index < FacesPerBone; ++index) {
+              const float x = 20.0F + (10.0F * static_cast<float>(index));
+              faces.push_back(triangleFace(bone, index, glm::vec3{x, y, 0.0F}, 10.0F));
+            }
+            return faces;
+          }};
+}
 
 constexpr DeathPartner Partner{.feet = glm::vec3{0.0F}, .height = 300.0F};
 
@@ -82,7 +74,7 @@ TEST_CASE("the iris is a ring and four rectangles subtracted, only the side ones
 }
 
 TEST_CASE("the body turns to wireframe in waves from 0x69 to 0x8C and is whole again at 0xD1") {
-  const MadeUpBody body;
+  const MadeUpBody body = fiveBones();
   DeathEffects effects;
   effects.start(0x3039);
   dissolveTo(effects, body, 0x68);
@@ -111,7 +103,7 @@ TEST_CASE("the body turns to wireframe in waves from 0x69 to 0x8C and is whole a
 }
 
 TEST_CASE("a flash a frame comes down from 0xD2 to 0x135, then the shards flicker") {
-  const MadeUpBody body;
+  const MadeUpBody body = fiveBones();
   DeathEffects effects;
   effects.start(0x3039);
   dissolveTo(effects, body, 0xD1);
@@ -138,7 +130,7 @@ TEST_CASE("a flash a frame comes down from 0xD2 to 0x135, then the shards flicke
 }
 
 TEST_CASE("the rebirth spirals the shards up, closes them in and fills the egg in") {
-  const MadeUpBody body;
+  const MadeUpBody body = fiveBones();
   DeathEffects effects;
   effects.start(0x3039);
   dissolveTo(effects, body, 0x1B7);

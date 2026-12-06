@@ -180,8 +180,11 @@ void CoopCueRecorder::reset() {
 }
 
 void fitCoopCues(game::coop::BattleFrame& frame) {
-  while ((!frame.sparks.empty() || !frame.cues.empty()) &&
-         coop::encode(frame).size() + 1 > net::MaxDatagram) {
+  fitCoopCues(frame, [&frame] { return coop::encode(frame).size(); });
+}
+
+void fitCoopCues(game::coop::BattleFrame& frame, const std::function<std::size_t()>& encodedSize) {
+  while ((!frame.sparks.empty() || !frame.cues.empty()) && encodedSize() + 1 > net::MaxDatagram) {
     if (!frame.sparks.empty()) {
       frame.sparks.erase(frame.sparks.begin());
     } else {

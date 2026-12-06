@@ -25,15 +25,6 @@ constexpr std::string_view DayKey = "day";
 constexpr std::string_view HourKey = "hour";
 constexpr std::string_view MinuteKey = "minute";
 
-std::int32_t readCount(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value <= 0) {
-    reader.fail(node, formatMessage(messages::NotPositive, key));
-  }
-  return value;
-}
-
 double readRate(YamlReader& reader, const YamlNode& parent, std::string_view key) {
   const YamlNode& node = reader.field(parent, key);
   const double value = reader.number(node);
@@ -74,10 +65,12 @@ core::Result<ClockRules> readClockRules(const Section& section) {
           {FramesPerSecondKey, FramesPerMinuteKey, DaysPerYearKey, YearLimitKey, StartKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  ClockRules rules{.framesPerSecond = readRate(reader, root, FramesPerSecondKey),
-                   .framesPerMinute = readCount(reader, root, FramesPerMinuteKey),
-                   .daysPerYear = readCount(reader, root, DaysPerYearKey),
-                   .yearLimit = readCount(reader, root, YearLimitKey)};
+  ClockRules rules{
+      .framesPerSecond = readRate(reader, root, FramesPerSecondKey),
+      .framesPerMinute =
+          assets::positiveInteger(reader, root, FramesPerMinuteKey, messages::NotPositive),
+      .daysPerYear = assets::positiveInteger(reader, root, DaysPerYearKey, messages::NotPositive),
+      .yearLimit = assets::positiveInteger(reader, root, YearLimitKey, messages::NotPositive)};
   rules.start = readStart(reader, root, rules);
   return reader.finish(rules, section.file);
 }

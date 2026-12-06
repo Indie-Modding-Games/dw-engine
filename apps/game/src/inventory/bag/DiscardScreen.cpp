@@ -12,6 +12,8 @@
 #include <variant>
 #include <vector>
 
+#include "story/scenes/StorySceneWait.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -164,10 +166,7 @@ void DiscardScreen::update(session::StoryScenes& scenes) {
     screens::publish(*desc_.ui, settings(), Revision);
     return;
   }
-  if (waiting_) {
-    waiting_ = false;
-    scenes.screenClosed();
-  }
+  releaseWaitingScene(waiting_, scenes);
 }
 
 std::int32_t DiscardScreen::rowCount() const {

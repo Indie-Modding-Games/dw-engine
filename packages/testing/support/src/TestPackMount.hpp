@@ -5,6 +5,7 @@
 
 #include <doctest/doctest.h>
 
+#include <filesystem>
 #include <memory>
 #include <span>
 #include <string>
@@ -24,6 +25,15 @@ mountTestPacks(std::span<const assets::PackLocation> packs) {
   auto vfs = assets::VirtualFileSystem::mount(packs);
   REQUIRE_MESSAGE(vfs.has_value(), errorMessage(vfs));
   return std::make_unique<assets::VirtualFileSystem>(std::move(*vfs));
+}
+
+// One of the game's own packs, at root in fileSystem.
+inline assets::PackLocation enginePack(const assets::FileSystem& fileSystem,
+                                       std::filesystem::path root) {
+  return {.fileSystem = &fileSystem,
+          .root = std::move(root),
+          .fillsGaps = false,
+          .origin = assets::PackOrigin::Engine};
 }
 
 } // namespace dwe::test_support

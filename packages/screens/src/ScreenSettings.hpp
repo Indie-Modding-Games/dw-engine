@@ -29,5 +29,7 @@ using ScreenSettings = std::vector<ScreenSetting>;
 // revision setting, the one its document refreshes on, so the document redraws once per change
 // instead of once per value.
 void publish(ui::UiFrame& ui, const ScreenSettings& settings, std::string_view revision);
+// Counts a revision setting up, so the document redraws once for what changed with it.
+void countUp(ui::UiFrame& ui, std::string_view revision);
 
 } // namespace dwe::screens

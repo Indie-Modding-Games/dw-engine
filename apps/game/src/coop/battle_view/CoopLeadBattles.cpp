@@ -7,6 +7,8 @@
 #include <type_traits>
 #include <variant>
 
+#include "coop/battle_view/CoopBattleCues.hpp"
+
 namespace dwe::app {
 
 namespace coop = game::coop;
@@ -39,15 +41,8 @@ coop::Message messageOf(coop::LeadBattleMessage battle) {
 
 // A frame's newest cues and sparks that fit the envelope (fitCoopCues for a bare frame).
 void fitFrame(coop::LeadBattle& wrapped) {
-  auto& frame = std::get<coop::BattleFrame>(wrapped.message);
-  while ((!frame.sparks.empty() || !frame.cues.empty()) &&
-         coop::encode(coop::Message{wrapped}).size() + 1 > net::MaxDatagram) {
-    if (!frame.sparks.empty()) {
-      frame.sparks.erase(frame.sparks.begin());
-    } else {
-      frame.cues.erase(frame.cues.begin());
-    }
-  }
+  fitCoopCues(std::get<coop::BattleFrame>(wrapped.message),
+              [&wrapped] { return coop::encode(coop::Message{wrapped}).size(); });
 }
 
 } // namespace

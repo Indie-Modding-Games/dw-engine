@@ -114,6 +114,13 @@ std::string pathText(const std::filesystem::path& path) {
   return std::string{reinterpret_cast<const char*>(text.data()), text.size()};
 }
 
+bool writeWholeFile(const std::filesystem::path& file, std::string_view text) {
+  std::ofstream stream{file, std::ios::binary | std::ios::trunc};
+  stream.write(text.data(), static_cast<std::streamsize>(text.size()));
+  stream.close();
+  return static_cast<bool>(stream);
+}
+
 core::Result<std::vector<std::string>>
 DiskFileSystem::listFiles(const std::filesystem::path& folder) const {
   std::error_code error;

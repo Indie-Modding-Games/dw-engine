@@ -21,9 +21,12 @@ void publish(ui::UiFrame& ui, const ScreenSettings& settings, std::string_view r
       changed = true;
     }
   }
-  if (!changed) {
-    return;
+  if (changed) {
+    countUp(ui, revision);
   }
+}
+
+void countUp(ui::UiFrame& ui, std::string_view revision) {
   const ui::UiValue current = ui.setting(revision);
   const double* count = std::get_if<double>(&current);
   ui.setSetting(revision, (count == nullptr ? 0.0 : *count) + 1.0);

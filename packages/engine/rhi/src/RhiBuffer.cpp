@@ -55,23 +55,21 @@ core::Result<Buffer> Buffer::create(Device& device, const BufferDesc& desc) {
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
   }
 
-  Buffer buffer{device};
   VmaAllocationInfo allocated{};
-  if (const VkResult result =
-          vmaCreateBuffer(device.state().gpu.allocator, &bufferInfo, &allocationInfo,
-                          &buffer.buffer_, &buffer.allocation_, &allocated);
-      result != VK_SUCCESS) {
-    buffer.device_ = nullptr;
+  auto made = AllocatedBuffer::create(device, bufferInfo, allocationInfo, &allocated);
+  if (!made) {
     return core::fail(std::format("could not create a buffer of {} bytes (Vulkan error {})",
-                                  desc.size, static_cast<int>(result)));
+                                  desc.size, static_cast<int>(made.error())));
   }
+  Buffer buffer;
+  buffer.buffer_ = std::move(*made);
   buffer.size_ = desc.size;
   if (desc.location == MemoryLocation::Host) {
     buffer.mapped_ = {static_cast<std::byte*>(allocated.pMappedData), desc.size};
   }
   const VkBufferDeviceAddressInfo addressInfo{.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO,
                                               .pNext = nullptr,
-                                              .buffer = buffer.buffer_};
+                                              .buffer = buffer.buffer_.native()};
   buffer.address_ = vkGetBufferDeviceAddress(device.nativeHandles().device, &addressInfo);
   return buffer;
 }
@@ -123,38 +121,17 @@ core::Result<Buffer> Buffer::createWithData(Device& device, BufferUsage usage,
 }
 
 Buffer::Buffer(Buffer&& other) noexcept
-    : device_(std::exchange(other.device_, nullptr)),
-      buffer_(std::exchange(other.buffer_, VK_NULL_HANDLE)),
-      allocation_(std::exchange(other.allocation_, VK_NULL_HANDLE)),
-      size_(std::exchange(other.size_, 0)), address_(std::exchange(other.address_, 0)),
-      mapped_(std::exchange(other.mapped_, {})) {}
+    : buffer_(std::move(other.buffer_)), size_(std::exchange(other.size_, 0)),
+      address_(std::exchange(other.address_, 0)), mapped_(std::exchange(other.mapped_, {})) {}
 
 Buffer& Buffer::operator=(Buffer&& other) noexcept {
   if (this != &other) {
-    release();
-    device_ = std::exchange(other.device_, nullptr);
-    buffer_ = std::exchange(other.buffer_, VK_NULL_HANDLE);
-    allocation_ = std::exchange(other.allocation_, VK_NULL_HANDLE);
+    buffer_ = std::move(other.buffer_);
     size_ = std::exchange(other.size_, 0);
     address_ = std::exchange(other.address_, 0);
     mapped_ = std::exchange(other.mapped_, {});
   }
   return *this;
-}
-
-Buffer::~Buffer() {
-  release();
-}
-
-void Buffer::release() {
-  if (device_ == nullptr) {
-    return;
-  }
-  device_->destroyLater(
-      [allocator = device_->state().gpu.allocator, buffer = buffer_, allocation = allocation_] {
-        vmaDestroyBuffer(allocator, buffer, allocation);
-      });
-  device_ = nullptr;
 }
 
 } // namespace dwe::rhi

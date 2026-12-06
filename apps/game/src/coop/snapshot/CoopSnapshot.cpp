@@ -80,6 +80,29 @@ core::Result<game::coop::EntityState> toCoopEntityState(std::uint16_t networkId,
       .teleports = static_cast<std::uint8_t>(state.placements % game::coop::TeleportWrap)};
 }
 
+namespace {
+
+// Appends the field's NPCs to entities as long as a snapshot holds them; false when some did not
+// fit.
+bool appendNpcStates(const game::field::Field& field,
+                     std::vector<game::coop::EntityState>& entities) {
+  for (const game::field::NpcPose& pose : field.npcs().mirrors().poses()) {
+    if (entities.size() >= game::coop::MaxSnapshotEntities ||
+        pose.slot > std::numeric_limits<std::uint16_t>::max() - game::coop::NpcNetworkBase) {
+      return false;
+    }
+    if (auto state = toCoopEntityState(
+            static_cast<std::uint16_t>(game::coop::NpcNetworkBase + pose.slot),
+            game::coop::HostPlayerId, game::coop::EntityRole::Npc,
+            {.position = pose.position, .yaw = pose.yaw, .motion = pose.motion})) {
+      entities.push_back(*state);
+    }
+  }
+  return true;
+}
+
+} // namespace
+
 core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& field,
                                                     std::string mapId, std::uint32_t worldTick,
                                                     std::uint32_t acknowledgedCommand,
@@ -133,21 +156,7 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
   }
   // None when the NPCs don't all fit one datagram, so a guest never takes a listed one for gone.
   const std::size_t players = snapshot.entities.size();
-  snapshot.npcsWhole = true;
-  for (const game::field::NpcPose& pose : field.npcs().mirrors().poses()) {
-    if (snapshot.entities.size() >= game::coop::MaxSnapshotEntities ||
-        pose.slot > std::numeric_limits<std::uint16_t>::max() - game::coop::NpcNetworkBase) {
-      snapshot.npcsWhole = false;
-      break;
-    }
-    auto state =
-        toCoopEntityState(static_cast<std::uint16_t>(game::coop::NpcNetworkBase + pose.slot),
-                          game::coop::HostPlayerId, game::coop::EntityRole::Npc,
-                          {.position = pose.position, .yaw = pose.yaw, .motion = pose.motion});
-    if (state) {
-      snapshot.entities.push_back(*state);
-    }
-  }
+  snapshot.npcsWhole = appendNpcStates(field, snapshot.entities);
   if (game::coop::encode(snapshot).size() + 1 > net::MaxDatagram) {
     snapshot.entities.resize(players);
     snapshot.npcsWhole = false;
@@ -159,19 +168,7 @@ game::coop::LeadNpcs makeCoopLeadNpcs(const game::field::Field& field, std::stri
                                       game::coop::PlayerId lead, std::uint32_t tick) {
   game::coop::LeadNpcs npcs{
       .mapId = std::move(mapId), .lead = lead, .tick = tick, .npcs = {}, .npcsWhole = true};
-  for (const game::field::NpcPose& pose : field.npcs().mirrors().poses()) {
-    if (npcs.npcs.size() >= game::coop::MaxSnapshotEntities ||
-        pose.slot > std::numeric_limits<std::uint16_t>::max() - game::coop::NpcNetworkBase) {
-      npcs.npcsWhole = false;
-      break;
-    }
-    if (auto state = toCoopEntityState(
-            static_cast<std::uint16_t>(game::coop::NpcNetworkBase + pose.slot),
-            game::coop::HostPlayerId, game::coop::EntityRole::Npc,
-            {.position = pose.position, .yaw = pose.yaw, .motion = pose.motion})) {
-      npcs.npcs.push_back(*state);
-    }
-  }
+  npcs.npcsWhole = appendNpcStates(field, npcs.npcs);
   if (game::coop::encode(npcs).size() + 1 > net::MaxDatagram) {
     npcs.npcs.clear();
     npcs.npcsWhole = false;

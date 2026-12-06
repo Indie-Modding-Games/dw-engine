@@ -68,12 +68,8 @@ core::Result<void> SaveFigure::load(const assets::VirtualFileSystem& files) {
   if (!species) {
     return std::unexpected{species.error()};
   }
-  const auto id =
-      assets::AssetId::parse(std::format("digimon/{}/model", assets::contentAssetPath(*species)));
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  auto data = assets::loadModel(files, *id);
+  auto data = assets::loadModelById(
+      files, std::format("digimon/{}/model", assets::contentAssetPath(*species)));
   if (!data) {
     return std::unexpected{data.error()};
   }

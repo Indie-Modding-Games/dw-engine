@@ -2,13 +2,12 @@
 #include <CoreLog.hpp>
 #include <DiscardMenu.hpp>
 #include <InventoryAdapter.hpp>
+#include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cstddef>
-#include <format>
-#include <limits>
 #include <utility>
 
 namespace dwe::session {
@@ -24,16 +23,6 @@ constexpr std::string_view CancelTriggerKey = "cancel_trigger";
 constexpr std::string_view ChosenVariableKey = "chosen_variable";
 constexpr std::string_view NoItemKey = "no_item";
 
-std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_view key,
-                     std::int32_t most = std::numeric_limits<std::int32_t>::max()) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && (value < 0 || value > most)) {
-    reader.fail(node, std::format("{} must be from 0 to {}", key, most));
-  }
-  return value;
-}
-
 } // namespace
 
 core::Result<DiscardMenuRules> readDiscardMenuRules(const ruleset::Section& section) {
@@ -45,11 +34,12 @@ core::Result<DiscardMenuRules> readDiscardMenuRules(const ruleset::Section& sect
     return std::unexpected{reader.error(section.file)};
   }
   constexpr std::int32_t ByteMost = 0xFF;
-  DiscardMenuRules rules{.confirmSection = inRange(reader, root, ConfirmSectionKey),
-                         .confirmLine = inRange(reader, root, ConfirmLineKey),
-                         .cancelTrigger = inRange(reader, root, CancelTriggerKey),
-                         .chosenVariable = inRange(reader, root, ChosenVariableKey, ByteMost),
-                         .noItem = inRange(reader, root, NoItemKey, ByteMost)};
+  DiscardMenuRules rules{.confirmSection = integerInRange(reader, root, ConfirmSectionKey),
+                         .confirmLine = integerInRange(reader, root, ConfirmLineKey),
+                         .cancelTrigger = integerInRange(reader, root, CancelTriggerKey),
+                         .chosenVariable =
+                             integerInRange(reader, root, ChosenVariableKey, ByteMost),
+                         .noItem = integerInRange(reader, root, NoItemKey, ByteMost)};
   return reader.finish(std::move(rules), section.file);
 }
 

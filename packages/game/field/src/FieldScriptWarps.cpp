@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "map/GuardYaml.hpp"
+#include "map/ScriptSourceYaml.hpp"
 #include "messages.hpp"
 
 namespace dwe::game::field {
@@ -289,15 +290,7 @@ ScriptWarp readWarp(YamlReader& reader, const YamlNode& item) {
         .cost = reader.integer<std::int64_t>(reader.field(*transport, "cost")),
         .handOff = reader.integer<std::int32_t>(reader.field(*transport, "hand_off"))};
   }
-  const YamlNode& source = reader.field(item, "source");
-  if (reader.expectKeys(source, "the source", {"script", "section"}, {"offset"})) {
-    warp.source = std::format("script {}, section {}",
-                              reader.integer<std::int32_t>(reader.field(source, "script")),
-                              reader.integer<std::int32_t>(reader.field(source, "section")));
-    if (const auto offset = reader.optionalInteger<std::int32_t>(source, "offset")) {
-      warp.source += std::format(", offset 0x{:04x}", *offset);
-    }
-  }
+  warp.source = readScriptSource(reader, item);
   return warp;
 }
 
@@ -421,16 +414,13 @@ std::vector<const ScriptWarp*> explorationWarps(std::span<const ScriptWarp> warp
 }
 
 core::Result<std::vector<ScriptWarp>> parseScriptWarps(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = assets::readYamlDocument(yaml, Context, "the script warps", {"warps"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  if (!reader.expectKeys(*tree, "the script warps", {"warps"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   std::vector<ScriptWarp> warps;
-  for (const YamlNode& item : reader.sequence(reader.field(*tree, "warps"), "warps")) {
+  for (const YamlNode& item : reader.sequence(reader.field(root, "warps"), "warps")) {
     warps.push_back(readWarp(reader, item));
     if (!reader.ok()) {
       break;

@@ -51,6 +51,15 @@ struct NoticeUi : dwe::app::test::GamePackUi {
   }
 };
 
+// A new game with the award screen over the notice's UI.
+struct NoticeGame {
+  session::testing::TestPacks packs;
+  game::save::MemorySaveStorage storage;
+  std::unique_ptr<session::GameSession> session = session::testing::newGame(packs, &storage);
+  NoticeUi notice;
+  AwardScreen screen{nullptr, *session, *notice.ui, nullptr};
+};
+
 // The next tick opens the sickness notice for Agumon.
 void showsSickNotice(AwardScreen& screen, const NoticeUi& notice) {
   screen.tick();
@@ -65,11 +74,9 @@ void showsSickNotice(AwardScreen& screen, const NoticeUi& notice) {
 TEST_CASE("the partner falling sick opens the award box with its name and the sickness line") {
   // partner_impl.c: tickSicknessMechanics: tamerSetState(0x14), the name in TEXT_COLORS 10 and
   // "is Sick!" after it in 1, in the box of tamerTickAwardSomething, until confirmed.
-  const session::testing::TestPacks packs;
-  game::save::MemorySaveStorage storage;
-  const auto session = session::testing::newGame(packs, &storage);
-  NoticeUi notice;
-  AwardScreen screen{nullptr, *session, *notice.ui, nullptr};
+  NoticeGame fixture;
+  AwardScreen& screen = fixture.screen;
+  NoticeUi& notice = fixture.notice;
 
   screen.tick();
   CHECK_FALSE(screen.active());
@@ -94,11 +101,9 @@ TEST_CASE("the partner falling sick opens the award box with its name and the si
 }
 
 TEST_CASE("a co-op guest's battle puts the sickness notice away until the field goes on") {
-  const session::testing::TestPacks packs;
-  game::save::MemorySaveStorage storage;
-  const auto session = session::testing::newGame(packs, &storage);
-  NoticeUi notice;
-  AwardScreen screen{nullptr, *session, *notice.ui, nullptr};
+  NoticeGame fixture;
+  AwardScreen& screen = fixture.screen;
+  NoticeUi& notice = fixture.notice;
   screen.noteSickness("Agumon");
   screen.tick();
   REQUIRE(screen.active());
@@ -116,11 +121,9 @@ TEST_CASE("a co-op guest's battle puts the sickness notice away until the field 
 }
 
 TEST_CASE("a co-op guest follows the host to another zone under the sickness notice") {
-  const session::testing::TestPacks packs;
-  game::save::MemorySaveStorage storage;
-  const auto session = session::testing::newGame(packs, &storage);
-  NoticeUi notice;
-  AwardScreen screen{nullptr, *session, *notice.ui, nullptr};
+  NoticeGame fixture;
+  AwardScreen& screen = fixture.screen;
+  NoticeUi& notice = fixture.notice;
   screen.noteSickness("Palmon");
   screen.tick();
   REQUIRE(screen.active());

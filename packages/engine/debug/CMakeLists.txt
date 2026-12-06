@@ -7,6 +7,7 @@ dwe_add_module(debug
         src/assets/AssetPreview.cpp
         src/assets/AssetViewer.cpp
         src/assets/MountedAssets.cpp
+        src/DebugImGuiVulkan.cpp
         src/DebugUi.cpp
         src/tuning/TuningClockTab.cpp
         src/tuning/TuningDock.cpp

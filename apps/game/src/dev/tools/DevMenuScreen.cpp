@@ -31,7 +31,7 @@ void addList(screens::ScreenSettings& out, std::string_view list,
 
 std::vector<DevMenuEntry>
 devMenuSpecies(std::span<const std::string> targets, const assets::DigimonTable& table,
-               const std::function<std::string(std::string_view)>& nameKey,
+               const SpeciesNameKey& nameKey,
                const std::function<bool(std::string_view)>& walksOnItsOwn) {
   std::vector<DevMenuEntry> entries;
   std::map<std::string_view, std::vector<std::pair<const assets::DigimonRow*, std::size_t>>> named;

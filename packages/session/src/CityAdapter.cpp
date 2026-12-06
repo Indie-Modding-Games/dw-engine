@@ -32,15 +32,6 @@ constexpr std::string_view RegistrationKey = "registration_triggers";
 constexpr std::string_view TriggersKey = "triggers";
 constexpr std::string_view MapKey = "map";
 
-std::vector<std::int32_t> numbers(YamlReader& reader, const YamlNode& parent,
-                                  std::string_view key) {
-  std::vector<std::int32_t> values;
-  for (const YamlNode& value : reader.sequence(reader.field(parent, key), key)) {
-    values.push_back(reader.integer<std::int32_t>(value));
-  }
-  return values;
-}
-
 game::story::ProsperityRules readProsperity(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, progress_messages::ProsperityText,
                          {PointsVariableKey, RecruitTriggerKey, FirstSpeciesKey, EndSpeciesKey,
@@ -57,10 +48,10 @@ game::story::ProsperityRules readProsperity(YamlReader& reader, const YamlNode& 
           .endSpecies = integer(EndSpeciesKey),
           .minLevel = integer(MinLevelKey),
           .levelOffset = integer(LevelOffsetKey),
-          .onePointSpecies = numbers(reader, node, OnePointKey),
+          .onePointSpecies = assets::integers<std::int32_t>(reader, node, OnePointKey),
           .cupVariable = integer(CupVariableKey),
           .noCupFrom = integer(NoCupFromKey),
-          .registrationTriggers = numbers(reader, node, RegistrationKey)};
+          .registrationTriggers = assets::integers<std::int32_t>(reader, node, RegistrationKey)};
 }
 
 } // namespace
@@ -78,8 +69,9 @@ core::Result<CityRules> readCityRules(const ruleset::Section& section) {
     if (!reader.expectKeys(choice, progress_messages::ClearedMapText, {TriggersKey, MapKey})) {
       break;
     }
-    rules.clearedMap.push_back({.triggers = numbers(reader, choice, TriggersKey),
-                                .map = reader.integer<std::int32_t>(reader.field(choice, MapKey))});
+    rules.clearedMap.push_back(
+        {.triggers = assets::integers<std::int32_t>(reader, choice, TriggersKey),
+         .map = reader.integer<std::int32_t>(reader.field(choice, MapKey))});
   }
   return reader.finish(std::move(rules), section.file);
 }

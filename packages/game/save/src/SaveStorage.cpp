@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <format>
-#include <fstream>
 #include <system_error>
 #include <utility>
 
@@ -27,10 +26,7 @@ core::Result<void> checkNames(std::string_view name, std::string_view backup) {
 }
 
 core::Result<void> writeWhole(const std::filesystem::path& file, std::string_view text) {
-  std::ofstream stream{file, std::ios::binary | std::ios::trunc};
-  stream.write(text.data(), static_cast<std::streamsize>(text.size()));
-  stream.close();
-  if (!stream) {
+  if (!assets::writeWholeFile(file, text)) {
     return core::fail(std::format(messages::CannotWrite, assets::pathText(file)));
   }
   return {};

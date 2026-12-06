@@ -12,6 +12,7 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 - `CoreEffectOpcodes.hpp`: the opcodes of the effect scripts, shared by the extractor and the battle
 - `CoreCollisionTriggers.hpp`: the collision values of a map cell that make the player's cell do something
 - `CoreError.hpp`: `Error` and `Result<T>`, the way a recoverable failure travels
+- `CoreGenerationalKey.hpp`: `GenerationalKey`, a slot and its generation, which tells a live value from an earlier one in a reused slot
 - `CoreLog.hpp`: `logInfo` and its siblings, over the process's log (`platform/process_log`)
 - `CoreMath.hpp`: vectors, matrices and quaternions, with GLM configured once
 - `CoreMessage.hpp`: `formatMessage`, which fills a named message template
@@ -21,6 +22,7 @@ Documentation: [modules/engine/core](https://indie-modding-games.github.io/dw-en
 - `CoreParallel.hpp`: `runInParallel`, which spreads the indices of a job over the machine's threads
 - `CoreSha1.hpp`: an incremental SHA-1 digest
 - `CoreStoryModules.hpp`: the version of the story modules, shared by the extractor and the game
+- `CoreWords.hpp`: `wordsOf`, the space-separated words of a text
 - `CoreYaml.hpp`: `YamlNode`, `parseYaml` and `emitYaml`
 - `FixedStep.hpp`: splits real time into fixed logic ticks
 - `JsonSchema.hpp`: compiles a JSON Schema and checks YAML documents against it

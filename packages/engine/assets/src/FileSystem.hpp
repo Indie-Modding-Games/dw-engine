@@ -112,4 +112,7 @@ private:
 // Returns a path as UTF-8 with '/' separators, for messages and asset ids.
 std::string pathText(const std::filesystem::path& path);
 
+// Writes text to a file, replacing what it held; false when it could not be written whole.
+bool writeWholeFile(const std::filesystem::path& file, std::string_view text);
+
 } // namespace dwe::assets

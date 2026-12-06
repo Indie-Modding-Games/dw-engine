@@ -43,9 +43,9 @@
 #include <vector>
 
 #include "LogCounter.hpp"
+#include "StoryLuaReference.hpp"
 #include "story_lua_fixture.hpp"
 #include "story_lua_harness.hpp"
-#include "story_lua_reference.hpp"
 
 namespace script = dwe::formats::script;
 namespace api = dwe::session::story_api;

@@ -9,6 +9,8 @@
 #include <TournamentAdapter.hpp>
 #include <Ui.hpp>
 
+#include "story/scenes/StorySceneWait.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -182,10 +184,7 @@ void TournamentScheduleScreen::update(session::StoryScenes& scenes) {
     publishSchedule(desc_, state_);
     return;
   }
-  if (state_.waiting) {
-    state_.waiting = false;
-    scenes.screenClosed();
-  }
+  releaseWaitingScene(state_.waiting, scenes);
 }
 
 } // namespace dwe::app

@@ -17,6 +17,8 @@ Facing facingToward(Point from, Point to);
 // takes it (anim.c: applyRootMomentum shifts its fixed-point sum right): rounded down along the
 // original's axes, so up along world z, which runs the other way.
 Point wholeUnits(std::int64_t x, std::int64_t z);
+// What is left of that sum past its whole units, in FacingScale parts.
+Point unitRemainder(std::int64_t x, std::int64_t z, Point whole);
 // battle_effect.c: BTL_calculateAttackHitPosition: the point of a body at `at` of `radius` toward
 // `toward`, where a radius or line check hits it.
 Point bodyPointToward(Point at, Point toward, std::int32_t radius);

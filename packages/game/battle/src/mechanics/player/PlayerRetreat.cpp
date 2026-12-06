@@ -73,9 +73,7 @@ bool PlayerRetreat::step(const BattleGround* ground, Point partner) {
     return true;
   }
   position_ = ahead;
-  remainder_ = {
-      .x = static_cast<std::int32_t>(x - (static_cast<std::int64_t>(whole.x) * FacingScale)),
-      .z = static_cast<std::int32_t>(z - (static_cast<std::int64_t>(whole.z) * FacingScale))};
+  remainder_ = unitRemainder(x, z, whole);
   return false;
 }
 
@@ -134,9 +132,7 @@ void PlayerFlight::step() {
       (static_cast<std::int64_t>(facing_.z) * timing_->retreatStep) + remainder_.z;
   const Point whole = wholeUnits(x, z);
   position_ = {.x = position_.x + whole.x, .z = position_.z + whole.z};
-  remainder_ = {
-      .x = static_cast<std::int32_t>(x - (static_cast<std::int64_t>(whole.x) * FacingScale)),
-      .z = static_cast<std::int32_t>(z - (static_cast<std::int64_t>(whole.z) * FacingScale))};
+  remainder_ = unitRemainder(x, z, whole);
 }
 
 Point wayOut(Point spawn, Facing spawnFacing, std::int32_t distance) {

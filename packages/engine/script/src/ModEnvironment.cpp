@@ -12,6 +12,21 @@
 #include "vm_state.hpp"
 
 namespace dwe::script {
+namespace {
+
+// Reads the script asset id names, which must come from pack: a mod runs only its own scripts.
+core::Result<detail::ScriptAsset> readOwnScriptAsset(const assets::VirtualFileSystem& files,
+                                                     const assets::AssetId& id,
+                                                     const std::string& pack) {
+  auto script = detail::readScriptAsset(files, id);
+  if (script && script->pack != pack) {
+    return core::fail(
+        core::formatMessage(messages::AssetOfAnotherPack, id.str(), script->pack, pack));
+  }
+  return script;
+}
+
+} // namespace
 
 core::Result<ModEnvironment> ModEnvironment::forPack(ScriptVm& vm,
                                                      const assets::PackManifest& pack) {
@@ -69,14 +84,10 @@ core::Result<void> ModEnvironment::run(std::string_view source, std::string_view
 
 core::Result<void> ModEnvironment::runAsset(const assets::VirtualFileSystem& files,
                                             const assets::AssetId& id) {
-  auto script = detail::readScriptAsset(files, id);
+  detail::ModState& mod = vm_->mods[index_];
+  auto script = readOwnScriptAsset(files, id, mod.pack);
   if (!script) {
     return std::unexpected{script.error()};
-  }
-  detail::ModState& mod = vm_->mods[index_];
-  if (script->pack != mod.pack) {
-    return core::fail(
-        core::formatMessage(messages::AssetOfAnotherPack, id.str(), script->pack, mod.pack));
   }
   detail::rememberAsset(mod.assets, files, id, script->text);
   return detail::runInEnvironment(*vm_, mod.tables, mod.memoryOwner, script->text,
@@ -85,14 +96,10 @@ core::Result<void> ModEnvironment::runAsset(const assets::VirtualFileSystem& fil
 
 core::Result<ScriptModule> ModEnvironment::loadModule(const assets::VirtualFileSystem& files,
                                                       const assets::AssetId& id) {
-  auto script = detail::readScriptAsset(files, id);
+  const detail::ModState& mod = vm_->mods[index_];
+  auto script = readOwnScriptAsset(files, id, mod.pack);
   if (!script) {
     return std::unexpected{script.error()};
-  }
-  const detail::ModState& mod = vm_->mods[index_];
-  if (script->pack != mod.pack) {
-    return core::fail(
-        core::formatMessage(messages::AssetOfAnotherPack, id.str(), script->pack, mod.pack));
   }
   auto reference = detail::loadInEnvironment(*vm_, mod.tables, mod.memoryOwner, script->text,
                                              detail::assetChunkName(mod.pack, id));

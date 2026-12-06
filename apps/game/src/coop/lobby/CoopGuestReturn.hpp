@@ -15,6 +15,9 @@
 
 namespace dwe::app {
 
+// A save file of the guest's: the one on its disk, the one it brought or the one it played.
+using CoopSave = game::save::SaveFile;
+
 inline constexpr std::string_view CoopReturnSection = "coop_return";
 inline constexpr std::int32_t CoopReturnVersion = 1;
 
@@ -31,14 +34,12 @@ coopReturnNoteOf(const game::save::SavedSection& section);
 
 [[nodiscard]] core::Result<void> checkReturningPartner(const game::partner::PartnerState& partner);
 
-[[nodiscard]] core::Result<game::save::SaveFile>
-coopGuestReturn(const game::save::SaveFile& home, const game::save::SaveFile& brought,
-                const game::save::SaveFile& played, std::string_view host,
-                std::chrono::sys_seconds now);
+[[nodiscard]] core::Result<CoopSave> coopGuestReturn(const CoopSave& home, const CoopSave& brought,
+                                                     const CoopSave& played, std::string_view host,
+                                                     std::chrono::sys_seconds now);
 
 enum class CoopReturnChange : std::uint8_t { None, Partner, Bag };
-[[nodiscard]] CoopReturnChange coopReturnChange(const game::save::SaveFile& last,
-                                                const game::save::SaveFile& played);
+[[nodiscard]] CoopReturnChange coopReturnChange(const CoopSave& last, const CoopSave& played);
 
 class CoopGuestHome {
 public:
@@ -55,14 +56,14 @@ public:
   [[nodiscard]] const std::optional<Home>& home() const { return home_; }
   [[nodiscard]] const std::string& host() const { return host_; }
 
-  [[nodiscard]] bool due(const game::save::SaveFile& played, double seconds) const;
-  [[nodiscard]] bool changed(const game::save::SaveFile& played) const;
+  [[nodiscard]] bool due(const CoopSave& played, double seconds) const;
+  [[nodiscard]] bool changed(const CoopSave& played) const;
   void failed(double seconds) { failedAt_ = seconds; }
 
   core::Result<std::string> bringHome(game::save::SaveStorage& storage,
                                       const game::save::SaveSettings& settings,
-                                      const game::save::SaveFile& played,
-                                      std::chrono::sys_seconds now, double seconds);
+                                      const CoopSave& played, std::chrono::sys_seconds now,
+                                      double seconds);
 
   void end();
 

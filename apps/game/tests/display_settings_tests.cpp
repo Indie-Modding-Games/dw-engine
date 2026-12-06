@@ -92,10 +92,7 @@ TEST_CASE("the options page's UI scale row changes the scale and the next run st
   DisplayChanger changer{settings, file};
   test::MenuUi menu;
   menu.ui->setSetting(UiScaleSetting, 1.0);
-  menu.ui->setSetting("pause_menu.start_page", std::string{"options"});
-  menu.ui->show("pause_menu", true);
-  REQUIRE(menu.ui->callScript("pause_menu", "show_tab", std::vector<std::string>{"", "interface"}));
-  menu.ui->update();
+  menu.openOptionsTab("interface");
   std::ignore = menu.ui->takeCommands();
   // Each step goes to the game as in a run (game.cpp: apply): the UI takes the scale, the changer
   // keeps the one the UI took and the game publishes it back.

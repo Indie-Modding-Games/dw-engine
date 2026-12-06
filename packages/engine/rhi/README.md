@@ -9,6 +9,7 @@ table, plus the GPU report and diagnosis. Its `shaders/` hold the shader modules
 - `CommandList.hpp`: records render passes and draws into a frame's command buffer
 - `FrameCapture.hpp`: copies the presented frame back as RGBA pixels
 - `LinearAllocator.hpp`: aligned ranges of a fixed capacity, handed out until reset
+- `RhiAllocatedBuffer.hpp`: a buffer and its memory, freed once the GPU is done with them
 - `RhiBindless.hpp`: the bindless texture table, its samplers and its pipeline layout
 - `RhiBuffer.hpp`: buffers in GPU memory and what they are used for
 - `RhiDevice.hpp`: the Vulkan device, its frames and swapchain, and its start options
