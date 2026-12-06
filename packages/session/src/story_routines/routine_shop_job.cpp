@@ -82,7 +82,8 @@ core::Result<game::story::RoutineStart> nextCustomer(StoryScenesContext& scenes)
 core::Result<game::story::RoutineStart> arrival(StoryScenesContext& scenes) {
   ShopJobAdapter* job = improvedJob(scenes);
   const std::int64_t served = customersServed(scenes);
-  if (job == nullptr || served <= 0 || !job->counter().beginCustomer(static_cast<std::size_t>(served - 1))) {
+  if (job == nullptr || served <= 0 ||
+      !job->counter().beginCustomer(static_cast<std::size_t>(served - 1))) {
     return answer(scenes, 0);
   }
   return answer(scenes, static_cast<std::int64_t>(job->counter().haggle()->customer().item));
@@ -94,11 +95,12 @@ core::Result<game::story::RoutineStart> counter(StoryScenesContext& scenes) {
   if (job == nullptr || job->counter().haggle() == nullptr) {
     return answer(scenes, static_cast<std::int64_t>(ShopJobTurn::Dismissed));
   }
-  return scenes.requests.openScreen({.screen = StoryScreen::ShopHaggle,
-                                     .routine = CounterRoutine,
-                                     .first = static_cast<std::int64_t>(job->counter().customerIndex()),
-                                     .second = 0,
-                                     .waits = true});
+  return scenes.requests.openScreen(
+      {.screen = StoryScreen::ShopHaggle,
+       .routine = CounterRoutine,
+       .first = static_cast<std::int64_t>(job->counter().customerIndex()),
+       .second = 0,
+       .waits = true});
 }
 
 // 260: the job's end: the bonus item over the original's pay.

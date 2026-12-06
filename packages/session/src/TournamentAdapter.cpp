@@ -42,8 +42,8 @@ core::Result<std::optional<std::string>> TournamentAdapter::awardMedal(GameSessi
   const std::optional<MedalsRules>* medalRules = medals_ != nullptr ? &medals_->rules() : nullptr;
   const game::tournament::TournamentMedalRules* cupsMedal = tables_.medalRules();
   const game::tournament::TournamentTable* table = tables_.table();
-  if (cupsMedal == nullptr || table == nullptr || desc_.story == nullptr ||
-      medalRules == nullptr || !medalRules->has_value()) {
+  if (cupsMedal == nullptr || table == nullptr || desc_.story == nullptr || medalRules == nullptr ||
+      !medalRules->has_value()) {
     return core::fail("there are no tournament medal rules");
   }
   game::story::StoryState& story = desc_.story->state();

@@ -46,8 +46,8 @@ public:
   // IS_SCRIPT_PAUSED's opposite: whether a story script runs now.
   [[nodiscard]] bool scriptRunning() const;
   // What the rules read of the partner now, or nothing when its form is not in the tables.
-  [[nodiscard]] std::optional<game::evolution::EvolutionInputs>
-  inputsOf(const GameSession& session, bool scriptRunning) const;
+  [[nodiscard]] std::optional<game::evolution::EvolutionInputs> inputsOf(const GameSession& session,
+                                                                         bool scriptRunning) const;
   // Gives the battle adapter the new form's moves, when there is one.
   void evolveMoves(const game::evolution::EvolutionResult& result) const;
 

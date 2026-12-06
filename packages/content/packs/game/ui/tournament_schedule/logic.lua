@@ -1,8 +1,8 @@
 -- The registration at the arena's counter (dget/dget.c: initTournamentSchedule,
 -- tickTournamentSchedule, initTournamentInfo). The game drives it
--- (apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp) and publishes it as settings, bumping
--- tournament_schedule.revision once per change: .phase (schedule, peek, question, choice), .title,
--- .column and .row of the cursor, .day.<c> (the day of the cycle over each column),
+-- (apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp) and publishes it as settings,
+-- bumping tournament_schedule.revision once per change: .phase (schedule, peek, question, choice),
+-- .title, .column and .row of the cursor, .day.<c> (the day of the cycle over each column),
 -- .cell.<c>.<r>.grade and .state (closed, open, overlevel or empty), and two boxes of coloured
 -- runs, info (the cup's text) and talk (the question or the choice): .<box>.rows, .<box>.<r>.runs
 -- and .<box>.<r>.run.<k>.text/.color, with .talk_cursor the choice's row. Every button goes to the

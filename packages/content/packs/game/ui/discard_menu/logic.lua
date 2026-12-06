@@ -1,8 +1,8 @@
 -- The menu the story opens to pick an item from the bag (script_common.c: openDiscardItem). The
--- game drives it (apps/game/src/inventory/bag/DiscardScreen.cpp) and publishes it as settings, bumping
--- discard.revision once per change: discard.phase (list, confirm, description), .total, .top and
--- .cursor of the list, .choice (0 yes, 1 no), .confirm_key (the "is it OK?" box: the question,
--- then the two answers on one line), .cancellable (whether cancel closes the menu),
+-- game drives it (apps/game/src/inventory/bag/DiscardScreen.cpp) and publishes it as settings,
+-- bumping discard.revision once per change: discard.phase (list, confirm, description), .total,
+-- .top and .cursor of the list, .choice (0 yes, 1 no), .confirm_key (the "is it OK?" box: the
+-- question, then the two answers on one line), .cancellable (whether cancel closes the menu),
 -- .description_key (with .description_species_key, the name its {species} shows), and
 -- discard.row.<n>.name/count/choosable/icon/icon_rect for the six rows shown. Every button goes to
 -- the game as discard_action.

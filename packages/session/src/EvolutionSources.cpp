@@ -60,8 +60,8 @@ std::int32_t masteredMoves(const BattleAdapter* battle,
                                              evolution.tables().moves());
 }
 
-std::optional<game::evolution::VirusBackup> virusBackupOf(const game::partner::PartnerState& partner,
-                                                          const EvolutionTables& tables) {
+std::optional<game::evolution::VirusBackup>
+virusBackupOf(const game::partner::PartnerState& partner, const EvolutionTables& tables) {
   const auto kept = tables.find(partner.virusBackup.species);
   if (!kept) {
     return std::nullopt;

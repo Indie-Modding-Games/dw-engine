@@ -56,7 +56,8 @@ public:
   [[nodiscard]] const game::tournament::TournamentMedalRules* medalRules() const {
     return medalRules_ ? &*medalRules_ : nullptr;
   }
-  template <class Self> [[nodiscard]] auto& arenas(this Self& self) {
+  template <class Self>
+  [[nodiscard]] auto& arenas(this Self& self) {
     return std::forward_like<Self&>(self.arenas_);
   }
 

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "platform/DeviceMotion.hpp"
 #include "ds_panel/ds_panel.hpp"
 #include "platform/DeviceMotion.hpp"
 #include "touch/minimap_tap.hpp"
