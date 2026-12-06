@@ -16,21 +16,7 @@ local ColumnDp = 153
 local RowDp = 48
 local Boxes = { info = { rows = 8, runs = 4 }, talk = { rows = 4, runs = 6 } }
 
-local function number(name, fallback)
-  local value = ui.setting(name)
-  if type(value) ~= "number" then
-    return fallback
-  end
-  return value
-end
-
-local function text(name)
-  local value = ui.setting(name)
-  if type(value) ~= "string" then
-    return ""
-  end
-  return value
-end
+local number, text = tournament_screen.number, tournament_screen.text
 
 local function draw_grid(document)
   for column = 0, Days - 1 do

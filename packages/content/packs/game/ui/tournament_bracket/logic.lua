@@ -10,36 +10,15 @@
 
 local Slots = 8
 local MaxShots = 8
-local Pixel = 3
-local CentreX = 160
-local CentreY = 120
 -- The names stand under the first row (STD_drawBracket's glyphs start 0x12 below it).
 local NameDrop = 18
 
-local function number(name, fallback)
-  local value = ui.setting(name)
-  if type(value) ~= "number" then
-    return fallback
-  end
-  return value
-end
-
-local function text(name)
-  local value = ui.setting(name)
-  if type(value) ~= "string" then
-    return ""
-  end
-  return value
-end
+local number, text = tournament_screen.number, tournament_screen.text
+local place = tournament_screen.place
 
 local function flag(name)
   local value = ui.setting(name)
   return value == true or (type(value) == "number" and value ~= 0)
-end
-
-local function place(element, x, y)
-  element:set_property("left", string.format("%ddp", math.floor((x + CentreX) * Pixel)))
-  element:set_property("top", string.format("%ddp", math.floor((y + CentreY) * Pixel)))
 end
 
 local function picture(element, source, rect)
