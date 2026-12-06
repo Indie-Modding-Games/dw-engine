@@ -14,11 +14,11 @@
 #include <variant>
 #include <vector>
 
+#include "StoryPropsFixture.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/session/src/story_routines/routines.hpp"
 #include "packages/session/src/story_scenes_context.hpp"
 #include "story_lua_fixture.hpp"
-#include "story_props_fixture.hpp"
 
 using dwe::session::BoulderShown;
 using dwe::session::DirtCartShown;

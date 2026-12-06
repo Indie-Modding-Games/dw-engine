@@ -668,7 +668,7 @@ guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a 
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
 from the Lua, a mod's patch included), the MAPHEAD case of
 `packages/formats/tests/ScriptWarpsTests.cpp`, the co-op case of
-`packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/story_adapter_events_tests.cpp`; the piles:
+`packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/StoryAdapterEventsTests.cpp`; the piles:
 `apps/game/tests/coop_poop_piles_tests.cpp` (a host and two guests over real links: piles left on either side, one
 pile eaten by two partners at once, a late joiner and a new map) and the shared piles case of
 `packages/game/partner/tests/toilet_tests.cpp`.

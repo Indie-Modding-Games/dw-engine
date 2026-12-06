@@ -783,7 +783,7 @@ sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
 del Lua, con el parche de un mod), el caso MAPHEAD de
 `packages/formats/tests/ScriptWarpsTests.cpp`, el caso cooperativo de
-`packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/story_adapter_events_tests.cpp`; las cacas:
+`packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/StoryAdapterEventsTests.cpp`; las cacas:
 `apps/game/tests/coop_poop_piles_tests.cpp` (un anfitrión y dos invitados con enlaces reales: cacas dejadas en cada
 lado, una caca que se comen dos compañeros a la vez, uno que entra tarde y un mapa nuevo) y el caso de cacas compartidas
 de `packages/game/partner/tests/toilet_tests.cpp`.
