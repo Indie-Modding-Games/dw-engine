@@ -268,13 +268,7 @@ function routines.walk_out()
   story.set_var(119, 0) -- var, value
   story.play_sound(8, 7) -- bank, sound
   story.delay(10)
-  story.set_var(247, 8) -- var, value
-  story.set_var(248, 5) -- var, value
-  story.call_routine(28)
-  story.entity_walk_to(8, -109, -853, 0, 0) -- entity, x, z, animation, unknown07
-  story.wait_for_entity(8)
-  story.unload_entity(8)
-  story.unload_species_model("zass")
+  routines.walk_away()
   story.delay(40)
   story.set_dialog_owner(PLAYER)
   story.show_textbox("story_201.text.0f06")
@@ -283,6 +277,12 @@ end
 
 -- The customer walks out of the shop; the job goes on in script 49 (section 0x300).
 function routines.leave()
+  routines.walk_away()
+  story.delay(20)
+end
+
+-- The customer walks to the door and is gone.
+function routines.walk_away()
   story.set_var(247, 8) -- var, value
   story.set_var(248, 5) -- var, value
   story.call_routine(28)
@@ -290,7 +290,6 @@ function routines.leave()
   story.wait_for_entity(8)
   story.unload_entity(8)
   story.unload_species_model("zass")
-  story.delay(20)
 end
 
 return {
