@@ -94,6 +94,14 @@ class LayoutTests(unittest.TestCase):
         found = layout_rules.cycle_findings(self.packages)
         self.assertEqual([finding.detail for finding in found], ["depend on each other: core, session"])
 
+    def test_the_dwx_only_build_adds_each_module_after_its_dependencies(self):
+        (self.root / "CMakeLists.txt").write_text(
+            "if(DWE_DWX_ONLY)\n    add_subdirectory(vendors)\n    add_subdirectory(packages/session)\n"
+            "    add_subdirectory(packages/engine/core)\nelse()\n    add_subdirectory(packages)\nendif()\n",
+            encoding="utf-8")
+        self.assertEqual([finding.detail for finding in layout_rules.dwx_only_findings(self.root)],
+                         ["packages/session needs core added before it"])
+
     def test_a_take_call_in_a_feature_that_includes_another_feature_crosses_features(self):
         owners = layout_rules.flat_header_owners(self.root, self.packages)
         texts = {"packages/features/curling/src/Ice.cpp": "#include <FishingFeature.hpp>\nvoid f(){ s.takeBites(); }\n",

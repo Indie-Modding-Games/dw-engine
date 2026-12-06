@@ -163,7 +163,9 @@ moves or edits to the same limits; without `--strict` an untouched file outside 
 
 Some rules are errors everywhere: only `apps/`, `packages/`, `vendors/` and configuration files at the root, no
 dependency cycle between packages, no flat public header name in two packages, no `take*()` call from a feature into
-another one (features talk through domain events) and no test that passes without checking anything. A file that
+another one (features talk through domain events), no test that passes without checking anything, and no module
+that the dwx-only build of the root `CMakeLists.txt` (`DWE_DWX_ONLY`, the Android release's host job) adds before the
+modules it depends on. A file that
 registers a doctest reporter or listener may keep the state it shares with the test's `main` in a static, since doctest
 builds those itself. The report also counts, without a limit, the production files of more than 500 lines, the C++
 files of each folder and the files of `apps/game`.

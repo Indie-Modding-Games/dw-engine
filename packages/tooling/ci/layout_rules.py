@@ -25,6 +25,8 @@ FEATURES = "packages/features/"
 TAKE_CALL = re.compile(r"(?:\.|->)\s*take[A-Z]\w*\s*\(")
 PASCAL_CASE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 LISTED_FILE = re.compile(r"^\s*[-*]\s+`([^`]+)`", re.M)
+DWX_ONLY = re.compile(r"^if\(DWE_DWX_ONLY\)\n(.*?)^else\(\)", re.M | re.S)
+SUBDIRECTORY = re.compile(r"\badd_subdirectory\(([\w./-]+)\)")
 
 
 @dataclass(frozen=True)
@@ -166,6 +168,41 @@ def cycle_findings(packages: dict[str, package_map.Package]) -> list[Finding]:
             visit(name)
     return [Finding("cycle", packages[group[0]].folder, "depend on each other: " + ", ".join(group))
             for group in groups if len(group) > 1]
+
+
+def declarations(text: str) -> tuple[set[str], set[str]]:
+    """The modules a CMakeLists.txt declares and the DEPS they name, test programs included."""
+    names: set[str] = set()
+    deps: set[str] = set()
+    for _, arguments in package_map.DECLARATION.findall(package_map.COMMENT.sub("", text)):
+        tokens = arguments.split()
+        names.add(tokens[0])
+        in_deps = False
+        for token in tokens[1:]:
+            if token in package_map.KEYWORDS:
+                in_deps = token == "DEPS"
+            elif in_deps:
+                deps.add(token)
+    return names, deps
+
+
+def dwx_only_findings(root: Path) -> list[Finding]:
+    """The folders the dwx-only build of the root CMakeLists.txt (DWE_DWX_ONLY, the Android release's host job) adds
+    before the modules they depend on: CMake stops there, and no pull request's CI configures that build."""
+    root_build = root / "CMakeLists.txt"
+    block = DWX_ONLY.search(root_build.read_text(encoding="utf-8")) if root_build.is_file() else None
+    declared: set[str] = set()
+    found = []
+    for folder in SUBDIRECTORY.findall(block.group(1)) if block else []:
+        build_file = root / folder / "CMakeLists.txt"
+        if not folder.startswith(("apps/", "packages/")) or not build_file.is_file():
+            continue
+        names, deps = declarations(build_file.read_text(encoding="utf-8"))
+        missing = sorted(deps - names - declared)
+        if missing:
+            found.append(Finding("dwx-only", "CMakeLists.txt", f"{folder} needs {', '.join(missing)} added before it"))
+        declared |= names
+    return found
 
 
 def feature_of(path: str) -> str | None:
