@@ -1,4 +1,5 @@
 #include <AssetsSound.hpp>
+#include <CoreBytes.hpp>
 #include <CoreNumberText.hpp>
 
 #include <opus.h>
@@ -41,16 +42,6 @@ struct FreeDecoder {
   void operator()(OpusDecoder* decoder) const { opus_decoder_destroy(decoder); }
 };
 
-template <typename T>
-T fieldAt(std::span<const std::byte> bytes, std::size_t offset) {
-  T value = 0;
-  for (std::size_t i = 0; i < sizeof(T); ++i) {
-    value = static_cast<T>(
-        value | (static_cast<T>(std::to_integer<std::uint8_t>(bytes[offset + i])) << (8U * i)));
-  }
-  return value;
-}
-
 std::string_view textOf(std::span<const std::byte> bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
 }
@@ -64,9 +55,10 @@ core::Result<Head> readHead(std::span<const std::byte> packet) {
     return core::fail(std::format("OpusHead version {} is not supported", version));
   }
   const Head head{.channels = std::to_integer<std::uint16_t>(packet[9]),
-                  .preSkip = fieldAt<std::uint16_t>(packet, 10),
-                  .sourceRate = fieldAt<std::uint32_t>(packet, 12),
-                  .gain = static_cast<std::int16_t>(fieldAt<std::uint16_t>(packet, 16))};
+                  .preSkip = core::littleEndianAt<std::uint16_t>(packet, 10),
+                  .sourceRate = core::littleEndianAt<std::uint32_t>(packet, 12),
+                  .gain =
+                      static_cast<std::int16_t>(core::littleEndianAt<std::uint16_t>(packet, 16))};
   if (std::to_integer<std::uint8_t>(packet[18]) != 0 || head.channels < 1 || head.channels > 2) {
     return core::fail("only mono and stereo Opus (channel mapping family 0) are read");
   }
@@ -80,12 +72,12 @@ core::Result<Comments> readTags(std::span<const std::byte> packet) {
     return fail();
   }
   std::size_t at = TagsMagic.size();
-  const auto vendor = fieldAt<std::uint32_t>(packet, at);
+  const auto vendor = core::littleEndianAt<std::uint32_t>(packet, at);
   if (vendor > packet.size() - at - 8) {
     return fail();
   }
   at += 4 + vendor;
-  const auto count = fieldAt<std::uint32_t>(packet, at);
+  const auto count = core::littleEndianAt<std::uint32_t>(packet, at);
   at += 4;
   if (count > MaxComments) {
     return fail();
@@ -95,7 +87,7 @@ core::Result<Comments> readTags(std::span<const std::byte> packet) {
     if (packet.size() - at < 4) {
       return fail();
     }
-    const auto length = fieldAt<std::uint32_t>(packet, at);
+    const auto length = core::littleEndianAt<std::uint32_t>(packet, at);
     at += 4;
     if (length > packet.size() - at) {
       return fail();
