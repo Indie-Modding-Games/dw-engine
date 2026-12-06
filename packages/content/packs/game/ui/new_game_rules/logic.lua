@@ -16,19 +16,9 @@ local function yes_no(on)
   return t(on and "common.yes" or "common.no")
 end
 
--- A rule's line in its button: the text before the value, the value (yes or no, in a span of its
--- own that a skin may colour, .rule-value) and the text after it.
-local value_mark = "\1"
+-- A rule's line in its button, its value yes or no (common/value_line.lua).
 local function set_rule(document, id, key, on)
-  local line = t(key, { value = value_mark })
-  local at = string.find(line, value_mark, 1, true)
-  local before, after = line, ""
-  if at ~= nil then
-    before, after = string.sub(line, 1, at - 1), string.sub(line, at + #value_mark)
-  end
-  document:get(id .. "-label"):set_text(before)
-  document:get(id .. "-value"):set_text(at ~= nil and yes_no(on) or "")
-  document:get(id .. "-after"):set_text(after)
+  value_line.set(document, id, key, yes_no(on))
 end
 
 -- Every species as a partner, when the packs have its rulesets (new_game_rules.all, published by

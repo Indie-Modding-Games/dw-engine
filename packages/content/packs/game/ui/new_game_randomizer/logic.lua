@@ -32,20 +32,7 @@ function edit_seed()
   act(editing() and "commit" or "edit")
 end
 
--- A row's line: the text before the value, the value in a span a skin may colour (.rule-value)
--- and the text after it.
-local value_mark = "\1"
-local function set_row(document, id, key, value)
-  local line = t(key, { value = value_mark })
-  local at = string.find(line, value_mark, 1, true)
-  local before, after = line, ""
-  if at ~= nil then
-    before, after = string.sub(line, 1, at - 1), string.sub(line, at + #value_mark)
-  end
-  document:get(id .. "-label"):set_text(before)
-  document:get(id .. "-value"):set_text(at ~= nil and value or "")
-  document:get(id .. "-after"):set_text(after)
-end
+local set_row = value_line.set
 
 local chaos
 
