@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <ModeCatalog.hpp>
@@ -39,12 +40,11 @@ bool hasRuleset(const assets::VirtualFileSystem& files, std::string_view ruleset
 
 core::Result<GameMode> readMode(const assets::VirtualFileSystem& files, const assets::AssetId& id,
                                 std::string_view folder) {
-  auto bytes = files.read(id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
+  auto text = assets::readDocumentText(files, id.str());
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto mode = parseGameMode(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()}, folder);
+  auto mode = parseGameMode(*text, folder);
   if (!mode) {
     return core::fail(std::format("{}: {}", id.str(), mode.error().message));
   }

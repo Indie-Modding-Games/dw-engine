@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreYaml.hpp>
 #include <FieldExtraToilets.hpp>
 #include <VirtualFileSystem.hpp>
@@ -95,32 +96,25 @@ std::vector<assets::CollisionCell> ExtraToilet::frontCells() const {
 }
 
 core::Result<std::vector<ExtraToilet>> parseExtraToilets(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = assets::readYamlDocument(yaml, Context, Context, {"model", "toilets"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
+  auto& [root, reader] = *document;
   std::vector<ExtraToilet> toilets;
-  if (reader.expectKeys(*tree, Context, {"model", "toilets"})) {
-    const std::string model = reader.text(reader.field(*tree, "model"));
-    for (const YamlNode& node : reader.sequence(reader.field(*tree, "toilets"), "toilets")) {
-      toilets.push_back(readToilet(reader, node, model));
-    }
+  const std::string model = reader.text(reader.field(root, "model"));
+  for (const YamlNode& node : reader.sequence(reader.field(root, "toilets"), "toilets")) {
+    toilets.push_back(readToilet(reader, node, model));
   }
   return reader.finish(std::move(toilets), Context);
 }
 
 core::Result<std::vector<ExtraToilet>> loadExtraToilets(const assets::VirtualFileSystem& vfs) {
-  auto id = assets::AssetId::parse(ExtraToiletsId);
-  if (!id) {
-    return std::unexpected{id.error()};
+  auto text = assets::readDocumentText(vfs, ExtraToiletsId);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = vfs.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseExtraToilets(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parseExtraToilets(*text);
 }
 
 } // namespace dwe::game::field

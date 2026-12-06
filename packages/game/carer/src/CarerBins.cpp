@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CarerBins.hpp>
 #include <CoreMath.hpp>
 #include <CoreYaml.hpp>
@@ -59,36 +60,29 @@ bool TrashBin::on(std::string_view map) const {
 }
 
 core::Result<std::vector<TrashBin>> parseTrashBins(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = assets::readYamlDocument(yaml, Context, Context, {"model", "bins"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
+  auto& [root, reader] = *document;
   std::vector<TrashBin> bins;
-  if (reader.expectKeys(*tree, Context, {"model", "bins"})) {
-    const std::string model = reader.text(reader.field(*tree, "model"));
-    std::set<std::string, std::less<>> ids;
-    for (const YamlNode& node : reader.sequence(reader.field(*tree, "bins"), "bins")) {
-      bins.push_back(readBin(reader, node, model));
-      if (!ids.insert(bins.back().id).second) {
-        reader.fail(node, std::format("the bin id '{}' is used twice", bins.back().id));
-      }
+  const std::string model = reader.text(reader.field(root, "model"));
+  std::set<std::string, std::less<>> ids;
+  for (const YamlNode& node : reader.sequence(reader.field(root, "bins"), "bins")) {
+    bins.push_back(readBin(reader, node, model));
+    if (!ids.insert(bins.back().id).second) {
+      reader.fail(node, std::format("the bin id '{}' is used twice", bins.back().id));
     }
   }
   return reader.finish(std::move(bins), Context);
 }
 
 core::Result<std::vector<TrashBin>> loadTrashBins(const assets::VirtualFileSystem& vfs) {
-  auto id = assets::AssetId::parse(TrashBinsId);
-  if (!id) {
-    return std::unexpected{id.error()};
+  auto text = assets::readDocumentText(vfs, TrashBinsId);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = vfs.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseTrashBins(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parseTrashBins(*text);
 }
 
 std::vector<std::string> cityBins(const std::vector<TrashBin>& bins) {

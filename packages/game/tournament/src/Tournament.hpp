@@ -29,6 +29,8 @@ inline constexpr std::string_view TournamentSectionName = "tournament";
 inline constexpr std::size_t Rivals = 7;
 inline constexpr std::size_t Entrants = 8;
 inline constexpr std::size_t Rounds = 3;
+// The species drawn for a cup's rivals.
+using RivalLineup = std::array<std::int32_t, Rivals>;
 
 // The stat scale of a rival's level (STD_initializeOpponent: x1, x2, x2.5).
 struct LevelScale {
@@ -127,10 +129,10 @@ std::vector<std::int32_t> sectionList(const core::YamlNode& listing, std::int32_
 
 // startTournament: the seven rivals. `resident(species)` tells whether the species lives in the
 // city. Fails when the cup has nobody to draw.
-core::Result<std::array<std::int32_t, Rivals>>
-drawRivals(const TournamentRules& rules, std::int32_t cup, const CupData& data,
-           const std::function<bool(std::int32_t)>& resident, std::int32_t partnerSpecies,
-           ruleset::Random& random);
+core::Result<RivalLineup> drawRivals(const TournamentRules& rules, std::int32_t cup,
+                                     const CupData& data,
+                                     const std::function<bool(std::int32_t)>& resident,
+                                     std::int32_t partnerSpecies, ruleset::Random& random);
 
 // The bracket (STD_setupParticipants): the partner in a random slot, the rivals shuffled into the
 // others, the matches it does not play rolled by level, and the three it plays.
@@ -146,8 +148,7 @@ struct Bracket {
 
 // `rivals` as drawRivals gave them; the stand-ins go in first (STD_tournamentMain).
 // `levelOf(species)` is the species' level (DIGIMON_DATA level).
-Bracket drawBracket(const TournamentRules& rules, std::array<std::int32_t, Rivals> rivals,
-                    std::int32_t partnerSpecies,
+Bracket drawBracket(const TournamentRules& rules, RivalLineup rivals, std::int32_t partnerSpecies,
                     const std::function<std::int32_t(std::int32_t)>& levelOf,
                     ruleset::Random& random);
 

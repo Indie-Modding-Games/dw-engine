@@ -57,12 +57,6 @@ constexpr std::string_view BaseKey = "base";
 constexpr std::string_view BoostedByKey = "boosted_by";
 
 // The stat names, as expectKeys wants them.
-bool expectStatKeys(YamlReader& reader, const YamlNode& node, std::string_view what) {
-  return reader.expectKeys(node, what,
-                           {statName(Stat::Hp), statName(Stat::Mp), statName(Stat::Offense),
-                            statName(Stat::Defense), statName(Stat::Speed), statName(Stat::Brain)});
-}
-
 template <std::size_t Count>
 std::array<std::int32_t, Count> readTenths(YamlReader& reader, const YamlNode& node,
                                            std::string_view what) {

@@ -1,4 +1,5 @@
 #include <AssetId.hpp>
+#include <AssetsReadById.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
 #include <FieldCollisionFixes.hpp>
@@ -46,31 +47,24 @@ bool holdsOriginal(const assets::MapCollision& collision, const CollisionFix& fi
 } // namespace
 
 core::Result<std::vector<CollisionFix>> parseCollisionFixes(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = assets::readYamlDocument(yaml, Context, Context, {"fixes"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
+  auto& [root, reader] = *document;
   std::vector<CollisionFix> fixes;
-  if (reader.expectKeys(*tree, Context, {"fixes"})) {
-    for (const YamlNode& node : reader.sequence(reader.field(*tree, "fixes"), "fixes")) {
-      fixes.push_back(readFix(reader, node));
-    }
+  for (const YamlNode& node : reader.sequence(reader.field(root, "fixes"), "fixes")) {
+    fixes.push_back(readFix(reader, node));
   }
   return reader.finish(std::move(fixes), Context);
 }
 
 core::Result<std::vector<CollisionFix>> loadCollisionFixes(const assets::VirtualFileSystem& vfs) {
-  auto id = assets::AssetId::parse(CollisionFixesId);
-  if (!id) {
-    return std::unexpected{id.error()};
+  auto text = assets::readDocumentText(vfs, CollisionFixesId);
+  if (!text) {
+    return std::unexpected{text.error()};
   }
-  auto bytes = vfs.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
-  }
-  return parseCollisionFixes(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return parseCollisionFixes(*text);
 }
 
 std::vector<const CollisionFix*> mismatchedCollisionFixes(const assets::MapCollision& collision,

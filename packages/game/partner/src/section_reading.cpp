@@ -36,15 +36,13 @@ std::int32_t nonNegative(YamlReader& reader, const YamlNode& parent, std::string
 }
 
 std::int32_t positive(YamlReader& reader, const YamlNode& parent, std::string_view key) {
-  const YamlNode& node = reader.field(parent, key);
-  if (!reader.ok()) {
-    return 0;
-  }
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && value <= 0) {
-    reader.fail(node, formatMessage(messages::NotPositive, key));
-  }
-  return value;
+  return assets::positiveInteger(reader, parent, key, messages::NotPositive);
+}
+
+bool expectStatKeys(YamlReader& reader, const YamlNode& node, std::string_view what) {
+  return reader.expectKeys(node, what,
+                           {statName(Stat::Hp), statName(Stat::Mp), statName(Stat::Offense),
+                            statName(Stat::Defense), statName(Stat::Speed), statName(Stat::Brain)});
 }
 
 bool flag(YamlReader& reader, const YamlNode& parent, std::string_view key) {

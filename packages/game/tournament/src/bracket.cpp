@@ -59,10 +59,10 @@ std::vector<std::int32_t> cupList(std::span<const std::uint8_t> bytes) {
   return species;
 }
 
-core::Result<std::array<std::int32_t, Rivals>>
-drawRivals(const TournamentRules& rules, std::int32_t cup, const CupData& data,
-           const std::function<bool(std::int32_t)>& resident, std::int32_t partnerSpecies,
-           ruleset::Random& random) {
+core::Result<RivalLineup> drawRivals(const TournamentRules& rules, std::int32_t cup,
+                                     const CupData& data,
+                                     const std::function<bool(std::int32_t)>& resident,
+                                     std::int32_t partnerSpecies, ruleset::Random& random) {
   std::vector<std::int32_t> pool;
   if (data.rivals.empty()) {
     for (std::int32_t species = 0; species < rules.speciesCount; ++species) {
@@ -78,7 +78,7 @@ drawRivals(const TournamentRules& rules, std::int32_t cup, const CupData& data,
   if (pool.empty()) {
     return core::fail(std::format("cup {} has no rival to draw", cup));
   }
-  std::array<std::int32_t, Rivals> rivals{};
+  RivalLineup rivals{};
   if (pool.size() <= Rivals) {
     // Fewer than seven: the pool as it is, then repeats drawn from it.
     const std::size_t count = pool.size();
@@ -105,8 +105,7 @@ std::int32_t standIn(const TournamentRules& rules, std::int32_t species) {
   return found != rules.standIns.end() ? found->second : species;
 }
 
-Bracket drawBracket(const TournamentRules& rules, std::array<std::int32_t, Rivals> rivals,
-                    std::int32_t partnerSpecies,
+Bracket drawBracket(const TournamentRules& rules, RivalLineup rivals, std::int32_t partnerSpecies,
                     const std::function<std::int32_t(std::int32_t)>& levelOf,
                     ruleset::Random& random) {
   for (std::int32_t& rival : rivals) {

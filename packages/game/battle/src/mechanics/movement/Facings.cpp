@@ -167,6 +167,11 @@ Point wholeUnits(std::int64_t x, std::int64_t z) {
           .z = static_cast<std::int32_t>(-floorUnits(-z))};
 }
 
+Point unitRemainder(std::int64_t x, std::int64_t z, Point whole) {
+  return {.x = static_cast<std::int32_t>(x - (static_cast<std::int64_t>(whole.x) * FacingScale)),
+          .z = static_cast<std::int32_t>(z - (static_cast<std::int64_t>(whole.z) * FacingScale))};
+}
+
 Point bodyPointToward(Point at, Point toward, std::int32_t radius) {
   // The original's angle away from `toward` (_atan plus half a turn) turns (0, 0, radius) back
   // toward it; ApplyMatrixSV rounds down along the original's axes (world z runs the other way).

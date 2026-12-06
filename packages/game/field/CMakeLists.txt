@@ -4,6 +4,7 @@ dwe_add_module(field
         src/FieldRules.cpp
         src/FieldScriptWarps.cpp
         src/map/GuardYaml.cpp
+        src/map/ScriptSourceYaml.cpp
         src/FieldNpcSpawns.cpp
         src/TriggerBands.cpp
         src/FieldGrid.cpp

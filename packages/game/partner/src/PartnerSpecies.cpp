@@ -95,15 +95,11 @@ core::Result<SpeciesTable> loadSpeciesTable(const assets::VirtualFileSystem& vfs
     return core::fail(formatMessage(messages::NoTableRole, ruleset.id(), RaiseTableRole));
   }
   // With the ruleset's species patches (the hidden content's raise rows and moves).
-  auto digimon = ruleset::loadPatchedDigimonTable(vfs, ruleset);
-  if (!digimon) {
-    return std::unexpected{digimon.error()};
+  auto species = ruleset::loadPatchedSpeciesTables(vfs, ruleset);
+  if (!species) {
+    return std::unexpected{species.error()};
   }
-  auto raise = ruleset::loadPatchedRaiseTable(vfs, ruleset);
-  if (!raise) {
-    return std::unexpected{raise.error()};
-  }
-  return buildSpeciesTable(*digimon, *raise);
+  return buildSpeciesTable(species->digimon, species->raise);
 }
 
 } // namespace dwe::game::partner

@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <format>
+#include <limits>
 #include <span>
 #include <string>
 #include <string_view>
@@ -90,31 +91,26 @@ bool readTriggerDigits(std::string_view digits, StoryState& state, Dropped& drop
   return true;
 }
 
-void readBaseVariables(YamlReader& reader, std::span<const YamlNode> variables, StoryState& state) {
-  for (std::size_t index = 0; reader.ok() && index < variables.size(); ++index) {
-    const auto value = reader.integer<std::int32_t>(variables[index]);
-    if (value < 0 || value > ByteLimit) {
-      reader.fail(variables[index], core::formatMessage(messages::VariableNotAByte, value));
-      return;
-    }
-    if (auto set = state.setVariable(static_cast<std::int32_t>(index), value); !set) {
-      reader.fail(variables[index], set.error().message);
-      return;
-    }
-  }
-}
+// A run of saved variables: the first one's number, the highest value and the message for a value
+// out of range.
+struct VariableRun {
+  std::int32_t first = 0;
+  std::int32_t most = std::numeric_limits<std::int32_t>::max();
+  std::string_view outOfRange;
+};
 
-void readExtraVariables(YamlReader& reader, std::span<const YamlNode> variables, StoryState& state,
-                        Dropped& dropped) {
+// With dropped, the variables past the state's are counted there instead of failing the reader.
+void readVariables(YamlReader& reader, std::span<const YamlNode> variables, StoryState& state,
+                   const VariableRun& run, Dropped* dropped) {
   for (std::size_t index = 0; reader.ok() && index < variables.size(); ++index) {
     const auto value = reader.integer<std::int32_t>(variables[index]);
-    if (value < 0) {
-      reader.fail(variables[index], core::formatMessage(messages::ExtraVariableNegative, value));
+    if (value < 0 || value > run.most) {
+      reader.fail(variables[index], core::formatMessage(run.outOfRange, value));
       return;
     }
-    const auto variable = BaseVariableCount + static_cast<std::int32_t>(index);
-    if (variable >= state.variableCount()) {
-      dropped.variables += value != 0 ? 1 : 0;
+    const auto variable = run.first + static_cast<std::int32_t>(index);
+    if (dropped != nullptr && variable >= state.variableCount()) {
+      dropped->variables += value != 0 ? 1 : 0;
     } else if (auto set = state.setVariable(variable, value); !set) {
       reader.fail(variables[index], set.error().message);
       return;
@@ -155,13 +151,14 @@ core::Result<StoryState> fromYaml(const YamlNode& node, StoryCapacity capacity) 
                 core::formatMessage(messages::TriggerDigitsWrong,
                                     static_cast<std::size_t>(BaseTriggerBytes) * DigitsPerByte));
   }
-  readBaseVariables(reader,
-                    reader.sequence(reader.field(node, VariablesKey), VariablesKey,
-                                    static_cast<std::size_t>(SavedVariableCount)),
-                    state);
-  readExtraVariables(reader,
-                     reader.sequence(reader.field(node, ExtraVariablesKey), ExtraVariablesKey),
-                     state, dropped);
+  readVariables(reader,
+                reader.sequence(reader.field(node, VariablesKey), VariablesKey,
+                                static_cast<std::size_t>(SavedVariableCount)),
+                state, {.first = 0, .most = ByteLimit, .outOfRange = messages::VariableNotAByte},
+                nullptr);
+  readVariables(reader, reader.sequence(reader.field(node, ExtraVariablesKey), ExtraVariablesKey),
+                state, {.first = BaseVariableCount, .outOfRange = messages::ExtraVariableNegative},
+                &dropped);
   if (reader.ok() && (dropped.triggers > 0 || dropped.variables > 0)) {
     core::logWarning("{}", core::formatMessage(messages::StoryStateDropped, dropped.triggers,
                                                dropped.variables));

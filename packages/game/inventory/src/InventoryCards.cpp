@@ -28,15 +28,6 @@ constexpr std::string_view FewCopiesKey = "few_copies";
 constexpr std::string_view AgainKey = "again";
 constexpr std::string_view ManyKey = "many";
 
-std::vector<std::int32_t> integers(YamlReader& reader, const YamlNode& parent,
-                                   std::string_view key) {
-  std::vector<std::int32_t> values;
-  for (const YamlNode& value : reader.sequence(reader.field(parent, key), key)) {
-    values.push_back(reader.integer<std::int32_t>(value));
-  }
-  return values;
-}
-
 std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_view key) {
   return reader.integer<std::int32_t>(reader.field(parent, key));
 }
@@ -57,16 +48,17 @@ core::Result<CardRules> parseCardRules(const ruleset::Section& section) {
       !reader.expectKeys(lines, LinesKey, {NewByRarityKey, FewCopiesKey, AgainKey, ManyKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  CardRules rules{.maxCopies = integer(reader, root, MaxCopiesKey),
-                  .firstListed = integer(reader, listed, FirstKey),
-                  .lastListed = integer(reader, listed, LastKey),
-                  .pack = {.draws = integer(reader, pack, DrawsKey),
-                           .rarityRoll = integer(reader, pack, RarityRollKey),
-                           .rarityBelow = integers(reader, pack, RarityBelowKey)},
-                  .lines = {.newByRarity = integers(reader, lines, NewByRarityKey),
-                            .fewCopies = integer(reader, lines, FewCopiesKey),
-                            .again = integer(reader, lines, AgainKey),
-                            .many = integer(reader, lines, ManyKey)}};
+  CardRules rules{
+      .maxCopies = integer(reader, root, MaxCopiesKey),
+      .firstListed = integer(reader, listed, FirstKey),
+      .lastListed = integer(reader, listed, LastKey),
+      .pack = {.draws = integer(reader, pack, DrawsKey),
+               .rarityRoll = integer(reader, pack, RarityRollKey),
+               .rarityBelow = assets::integers<std::int32_t>(reader, pack, RarityBelowKey)},
+      .lines = {.newByRarity = assets::integers<std::int32_t>(reader, lines, NewByRarityKey),
+                .fewCopies = integer(reader, lines, FewCopiesKey),
+                .again = integer(reader, lines, AgainKey),
+                .many = integer(reader, lines, ManyKey)}};
   return reader.finish(std::move(rules), section.file);
 }
 

@@ -9,6 +9,10 @@ namespace dwe::game::fishing {
 
 namespace {
 
+// Sprites 5 and 10 of FISH_SPRITES: the same cell.
+constexpr FishingSprite RepeatedCell{
+    .u0 = 0x80, .v0 = 0xB4, .u1 = 0x8F, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0};
+
 // FISH_SPRITES (the fishing's image; the bobbers from 17, the fish from 33).
 constexpr std::array<FishingSprite, FishingSpriteCount> Sprites{{
     {.u0 = 0xD0, .v0 = 0xB4, .u1 = 0xDF, .v1 = 0xC3, .originX = 8, .originY = 10, .palette = 0},
@@ -16,12 +20,12 @@ constexpr std::array<FishingSprite, FishingSpriteCount> Sprites{{
     {.u0 = 0xA0, .v0 = 0xD4, .u1 = 0xBF, .v1 = 0xE3, .originX = 16, .originY = 8, .palette = 0},
     {.u0 = 0xC0, .v0 = 0xD4, .u1 = 0xDF, .v1 = 0xE3, .originX = 16, .originY = 8, .palette = 0},
     {.u0 = 0x80, .v0 = 0xE4, .u1 = 0x9F, .v1 = 0xF3, .originX = 16, .originY = 8, .palette = 0},
-    {.u0 = 0x80, .v0 = 0xB4, .u1 = 0x8F, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0},
+    RepeatedCell,
     {.u0 = 0x90, .v0 = 0xB4, .u1 = 0x9F, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0},
     {.u0 = 0xA0, .v0 = 0xB4, .u1 = 0xAF, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0},
     {.u0 = 0xB0, .v0 = 0xB4, .u1 = 0xBF, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0},
     {.u0 = 0xC0, .v0 = 0xB4, .u1 = 0xCF, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0},
-    {.u0 = 0x80, .v0 = 0xB4, .u1 = 0x8F, .v1 = 0xC3, .originX = 8, .originY = 8, .palette = 0},
+    RepeatedCell,
     {.u0 = 0x90, .v0 = 0xC4, .u1 = 0x9F, .v1 = 0xD3, .originX = 8, .originY = 8, .palette = 0},
     {.u0 = 0xA0, .v0 = 0xC4, .u1 = 0xAF, .v1 = 0xD3, .originX = 8, .originY = 8, .palette = 0},
     {.u0 = 0xB0, .v0 = 0xC4, .u1 = 0xBF, .v1 = 0xD3, .originX = 8, .originY = 8, .palette = 0},
