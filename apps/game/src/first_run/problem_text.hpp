@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/content/disc_install.hpp>
+#include <DiscInstall.hpp>
 
 #include <string>
 

@@ -1,0 +1,84 @@
+// What the load report computes besides the mount (D11): the essential species of the game's own
+// packs and the mod maps' spawns of species that are not installed.
+
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
+
+#include <doctest/doctest.h>
+
+#include <array>
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "StandInBasePacks.hpp"
+#include "TestPackMount.hpp"
+#include "core/content/EssentialContent.hpp"
+#include "core/content/MapSpawnCheck.hpp"
+#include "packages/engine/assets/tests/map_documents.hpp"
+
+namespace dwe::app {
+namespace {
+
+std::string standInTable(std::string_view role) {
+  std::ifstream stream{std::filesystem::path{DWE_STAND_IN_TABLES} / std::format("{}.yaml", role)};
+  return {std::istreambuf_iterator<char>{stream}, {}};
+}
+
+// A base pack with the made-up species, a rule and a story script naming two of them and a map
+// naming a missing one; a mod with a map patch naming one installed and one missing species.
+class ReportPacks {
+public:
+  ReportPacks() {
+    memory_.addFile("base/pack.yaml", test_support::StandInBaseManifest);
+    memory_.addFile("base/data/digimon.yaml", standInTable("digimon"));
+    memory_.addFile("base/data/maps.yaml", assets::testing::FixtureTable);
+    memory_.addFile("base/rules/original/new_game.yaml", "partner: \"agum\"\n");
+    memory_.addFile("base/story/opening.lua", "story.load_species_model(\"bota\")\n");
+    memory_.addFile("base/map/room08/data.yaml",
+                    assets::testing::fixtureMap("null", assets::testing::fixtureNpc("gone")));
+    memory_.addFile("mod/pack.yaml",
+                    "id: mod\nversion: 1.0.0\nlayer: mods\npriority: 1\napi: \"1.x\"\n");
+    memory_.addFile("mod/rules/original/new_game.yaml", "partner: \"puni\"\n");
+    memory_.addFile(
+        "mod/map/twna01/data.yaml",
+        assets::testing::fixtureMap("null", assets::testing::fixtureNpc("agum") +
+                                                assets::testing::fixtureNpc("sample:gone")));
+    const std::array<assets::PackLocation, 2> packs{
+        test_support::enginePack(memory_, "base"),
+        assets::PackLocation{.fileSystem = &memory_, .root = "mod"}};
+    files_ = test_support::mountTestPacks(packs);
+  }
+
+  [[nodiscard]] const assets::VirtualFileSystem& files() const { return *files_; }
+
+private:
+  assets::MemoryFileSystem memory_;
+  std::unique_ptr<assets::VirtualFileSystem> files_;
+};
+
+TEST_CASE("the essential species are the ones the game's own rules, maps and story name") {
+  const ReportPacks packs;
+  const std::vector<EssentialSpecies> essentials = essentialSpecies(packs.files());
+  std::vector<std::string> ids;
+  for (const EssentialSpecies& essential : essentials) {
+    ids.push_back(essential.species);
+  }
+  CHECK(ids == std::vector<std::string>{"agum", "bota"});
+}
+
+TEST_CASE("a mod map's spawn of a species that is not installed is skipped; the base maps' are not "
+          "checked") {
+  const ReportPacks packs;
+  const std::vector<SkippedSpawn> skipped = modSpawnsWithoutSpecies(packs.files());
+  REQUIRE(skipped.size() == 1);
+  CHECK(skipped.front() == SkippedSpawn{.map = "twna01", .slot = 1, .species = "sample:gone"});
+}
+
+} // namespace
+} // namespace dwe::app

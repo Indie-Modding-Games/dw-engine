@@ -1,11 +1,11 @@
 #include "walk_control.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 #include <variant>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
@@ -44,7 +44,7 @@ WalkOrder walkOrderOf(WalkControl control, const WalkDevices& devices) {
 WalkControlChanger::WalkControlChanger(UserSettings& settings,
                                        std::optional<std::filesystem::path> settingsFile)
     : settings_{&settings}, settingsFile_{std::move(settingsFile)},
-      control_{startWalkControl(settings.walkControl)} {}
+      control_{startWalkControl(settings.ui.walkControl)} {}
 
 WalkControl WalkControlChanger::change(const ui::UiValue& value, game::field::Field* field) {
   const std::string* name = std::get_if<std::string>(&value);
@@ -53,7 +53,7 @@ WalkControl WalkControlChanger::change(const ui::UiValue& value, game::field::Fi
     return control_;
   }
   use(*control, field);
-  settings_->walkControl = std::string{walkControlName(*control)};
+  settings_->ui.walkControl = std::string{walkControlName(*control)};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }
@@ -63,7 +63,7 @@ WalkControl WalkControlChanger::change(const ui::UiValue& value, game::field::Fi
 void WalkControlChanger::use(WalkControl control, game::field::Field* field) {
   control_ = control;
   if (field != nullptr) {
-    field->dropMoveTarget();
+    field->actors().host().dropMoveTarget();
   }
 }
 

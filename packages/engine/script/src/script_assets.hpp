@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
+#include <AssetId.hpp>
+#include <CoreError.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <string>
 #include <string_view>
@@ -17,6 +17,22 @@ struct ScriptAsset {
   assets::Layer layer = assets::Layer::Mods;
   assets::PackOrigin origin = assets::PackOrigin::Mod;
 };
+
+// The file that wins an id, or the error that no script provides it.
+core::Result<const assets::AssetSource*> resolveScript(const assets::VirtualFileSystem& files,
+                                                       const assets::AssetId& id);
+
+// The mounted pack a file came from; nullptr for a pack the stack does not list.
+const assets::MountedPack* mountedPackOf(const assets::VirtualFileSystem& files,
+                                         const assets::AssetSource& source);
+
+// Where the pack a file came from stands. A pack the stack does not list is no engine pack: the
+// user's layer, a mod.
+struct PackPlace {
+  assets::Layer layer = assets::Layer::User;
+  assets::PackOrigin origin = assets::PackOrigin::Mod;
+};
+PackPlace packPlaceOf(const assets::VirtualFileSystem& files, const assets::AssetSource& source);
 
 // Reads the Lua script that provides an asset id. A file of another type is an error, so data never
 // runs as code.

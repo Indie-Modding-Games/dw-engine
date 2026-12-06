@@ -1,9 +1,9 @@
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/city_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/medals_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <CityAdapter.hpp>
+#include <GameSession.hpp>
+#include <MedalsAdapter.hpp>
+#include <PartnerState.hpp>
+#include <SaveStorage.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 
@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "DigimonRows.hpp"
 #include "adapter_fixture.hpp"
 #include "session_fixture.hpp"
 
@@ -26,33 +27,17 @@ using dwe::session::MedalsAdapter;
 using dwe::session::SessionSystem;
 using dwe::session::StoryAdapter;
 using dwe::session::TamerLevelChange;
+using dwe::session::testing::digimonYamlRow;
 using dwe::session::testing::errorOf;
 using dwe::session::testing::newGameWith;
 using dwe::session::testing::TestPacks;
 
 namespace {
 
-std::string digimonRow(std::string_view id, std::int32_t index, std::int32_t level) {
-  return std::format(R"(  - id: {}
-    index: {}
-    name: {}
-    file_name: X
-    bone_count: 1
-    radius: 100
-    height: 200
-    type: 1
-    level: {}
-    special: [0, null, null]
-    drop_item: null
-    drop_chance: 0
-    moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-)",
-                     id, index, id, level);
-}
-
 // The first partner (3, a rookie), a champion (5) and Numemon's number (11), a champion too.
-const std::string digimonTable =
-    "digimon:\n" + digimonRow("agum", 3, 3) + digimonRow("champ", 5, 4) + digimonRow("nume", 11, 4);
+const std::string digimonTable = "digimon:\n" + digimonYamlRow("agum", 3, 3, "X") +
+                                 digimonYamlRow("champ", 5, 4, "X") +
+                                 digimonYamlRow("nume", 11, 4, "X");
 
 struct ProgressSession {
   std::unique_ptr<dwe::session::GameSession> session;
@@ -99,7 +84,7 @@ TEST_CASE("a save of the player's rebuilds the prosperity from the recruit trigg
   set(*story, 200 + 11);
   REQUIRE(story->state().setVariable(3, 0xff).has_value());
   set(*story, 38);
-  const auto saved = session->save(SlotId{.kind = SlotKind::Manual, .index = 1});
+  const auto saved = session->saves().save(SlotId{.kind = SlotKind::Manual, .index = 1});
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   // The champion adds 4 - 2, Numemon 1.
   CHECK(prosperity(*story) == 3);
@@ -112,11 +97,11 @@ TEST_CASE("a load rebuilds the prosperity, whatever the save held") {
   const auto saved = progressSession(packs);
   set(*saved.story, 200 + 5);
   REQUIRE(saved.story->state().setVariable(1, 40).has_value());
-  auto file = saved.session->saveFile();
+  auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
 
   const auto loaded = progressSession(packs);
-  const auto read = loaded.session->loadFile(*file);
+  const auto read = loaded.session->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(prosperity(*loaded.story) == 2);
 }
@@ -156,12 +141,12 @@ TEST_CASE("the field's medal check gives a medal once and leaves its notice due"
   CHECK_FALSE(medals->awardPending());
   auto counters = session->partner().state().evolution;
   counters.fishCaught = 100;
-  session->partner().setEvolutionCounters(counters);
+  session->partner().growth().setEvolutionCounters(counters);
   medals->check(*session);
   CHECK(medals->awardPending());
   CHECK(story->state().trigger(FirstMedalTrigger + 9).value());
-  // The player page reads it (StoryAdapter::hasMedal).
-  CHECK(story->medalCount() == 1);
+  // The player page reads it (StoryPlayerRecord::hasMedal).
+  CHECK(story->record().medalCount() == 1);
   medals->clearAward();
   medals->check(*session);
   CHECK_FALSE(medals->awardPending());
@@ -170,15 +155,15 @@ TEST_CASE("the field's medal check gives a medal once and leaves its notice due"
 TEST_CASE("a tamer level change is announced only when it stays within the limits") {
   const TestPacks packs{{"data/digimon.yaml", digimonTable}};
   const auto [session, story, city, medals] = progressSession(packs);
-  CHECK_FALSE(session->tamerLevelAward().has_value());
-  session->addTamerLevel(100, 1);
-  CHECK(session->tamerLevelAward() == TamerLevelChange::Up);
-  session->clearTamerLevelAward();
-  session->addTamerLevel(100, -1);
-  CHECK(session->tamerLevelAward() == TamerLevelChange::Down);
-  session->clearTamerLevelAward();
+  CHECK_FALSE(session->progress().tamerLevelAward().has_value());
+  session->progress().addTamerLevel(100, 1);
+  CHECK(session->progress().tamerLevelAward() == TamerLevelChange::Up);
+  session->progress().clearTamerLevelAward();
+  session->progress().addTamerLevel(100, -1);
+  CHECK(session->progress().tamerLevelAward() == TamerLevelChange::Down);
+  session->progress().clearTamerLevelAward();
   // tamer.c: addTamerLevel: below the limit the level stays and nothing is announced.
-  session->addTamerLevel(100, -1);
-  CHECK(session->tamer().level == 0);
-  CHECK_FALSE(session->tamerLevelAward().has_value());
+  session->progress().addTamerLevel(100, -1);
+  CHECK(session->progress().tamer().level == 0);
+  CHECK_FALSE(session->progress().tamerLevelAward().has_value());
 }

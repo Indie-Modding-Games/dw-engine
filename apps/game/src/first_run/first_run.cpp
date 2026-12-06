@@ -1,8 +1,8 @@
 #include "first_run.hpp"
 
-#include <dwe/content/disc_install.hpp>
-#include <dwe/content/user_data.hpp>
-#include <dwe/core/log.hpp>
+#include <ContentUserData.hpp>
+#include <CoreLog.hpp>
+#include <DiscInstall.hpp>
 
 #include <string>
 #include <system_error>

@@ -1,17 +1,14 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
+#include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <numbers>
 #include <string>
@@ -19,8 +16,9 @@
 #include <variant>
 #include <vector>
 
+#include "GamePackUi.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "save_indicator.hpp"
-#include "user_settings.hpp"
 
 namespace dwe::app {
 namespace {
@@ -29,59 +27,11 @@ using Rect = ui::Ui::Rect;
 
 // The game pack from the source tree, and a test document with a window where the test puts it,
 // in memory, and their UI at 1280x720 (a pixel a dp).
-struct IndicatorUi {
-  assets::MemoryFileSystem memory;
-  std::unique_ptr<assets::VirtualFileSystem> files;
-  std::unique_ptr<localization::Catalog> texts;
-  std::unique_ptr<ui::Ui> ui;
-
-  explicit IndicatorUi(std::string_view windowStyle) {
-    const std::filesystem::path pack{DWE_GAME_PACK};
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{pack}) {
-      if (entry.is_regular_file()) {
-        std::ifstream stream{entry.path(), std::ios::binary};
-        memory.addFile(
-            std::filesystem::path{"packs/game"} / entry.path().lexically_relative(pack),
-            std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}});
-      }
-    }
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    memory.addFile("packs/tests/pack.yaml",
-                   "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
-    memory.addFile("packs/tests/ui/window/document.rml",
-                   std::string{R"(<rml><head><link type="text/rcss" href="../common/base.rcss"/>
-<style>#window { position: absolute; background-color: #000080; )"} +
-                       std::string{windowStyle} +
-                       R"( }</style></head><body><div id="window"></div></body></rml>)");
-    const auto location = [this](std::string_view root) {
-      return assets::PackLocation{
-          .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
-    };
-    const std::array locations{location("packs/base"), location("packs/game"),
-                               location("packs/tests")};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
-    auto catalog = localization::Catalog::load(*files, "en");
-    REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-    texts = std::make_unique<localization::Catalog>(std::move(*catalog));
-    auto created = ui::Ui::create(ui::UiDesc{.files = files.get(),
-                                             .texts = texts.get(),
-                                             .width = 1280,
-                                             .height = 720,
-                                             .clock = {},
-                                             .scripts = {},
-                                             .cursor = {}});
-    REQUIRE_MESSAGE(created.has_value(), created.error().message);
-    ui = std::move(*created);
-    for (const auto [name, asset] : std::array{
-             std::pair{SaveIndicatorDocument, std::string_view{"ui/save_indicator/document"}},
-             std::pair{std::string_view{"window"}, std::string_view{"ui/window/document"}}}) {
-      auto document = assets::AssetId::parse(asset);
-      REQUIRE_MESSAGE(document.has_value(), document.error().message);
-      auto loaded = ui->loadDocument(name, *document);
-      REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
-    }
+struct IndicatorUi : dwe::app::test::GamePackUi {
+  explicit IndicatorUi(std::string_view windowStyle)
+      : GamePackUi{"en", dwe::app::test::windowPack(windowStyle), "packs/tests"} {
+    load(SaveIndicatorDocument, "ui/save_indicator/document");
+    load("window", "ui/window/document");
     ui->show("window");
   }
 
@@ -292,13 +242,13 @@ TEST_CASE("the autosave option is published and kept in the user settings") {
   CHECK(changeAutosave(ui::UiValue{false}, *game.ui, settings, std::nullopt) ==
         std::optional<bool>{false});
   CHECK(game.ui->setting(AutosaveSetting) == ui::UiValue{false});
-  CHECK(settings.autosave == std::optional<bool>{false});
+  CHECK(settings.rules.autosave == std::optional<bool>{false});
   CHECK(changeAutosave(ui::UiValue{true}, *game.ui, settings, std::nullopt) ==
         std::optional<bool>{true});
-  CHECK(settings.autosave == std::optional<bool>{true});
+  CHECK(settings.rules.autosave == std::optional<bool>{true});
   // A value that is not on or off changes nothing.
   CHECK_FALSE(changeAutosave(ui::UiValue{std::string{"x"}}, *game.ui, settings, std::nullopt));
-  CHECK(settings.autosave == std::optional<bool>{true});
+  CHECK(settings.rules.autosave == std::optional<bool>{true});
 }
 
 TEST_CASE("the indicator moves up clear of a window in its corner, and hides when none is clear") {

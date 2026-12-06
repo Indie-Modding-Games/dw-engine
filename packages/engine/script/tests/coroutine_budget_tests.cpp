@@ -1,8 +1,8 @@
-#include <dwe/script/budget_stop.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <BudgetStop.hpp>
+#include <ScriptVm.hpp>
+#include <lua.hpp>
 
 #include <doctest/doctest.h>
-#include <lua.hpp>
 #include <sol/sol.hpp>
 
 #include <cstdint>

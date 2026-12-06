@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/input/touch/ds/ds_layout.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/rhi/types.hpp>
-#include <dwe/ui/ui.hpp>
+#include <DsLayout.hpp>
+#include <PlatformWindow.hpp>
+#include <RhiTypes.hpp>
+#include <TouchControls.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 
@@ -13,7 +13,7 @@ namespace dwe::app {
 class PlaySession;
 
 // The DS format of a foldable half open: the game in the upper half, the panel with the menus and
-// the touch buttons in the lower (docs/architecture/ui.md, «The DS format»).
+// the touch buttons in the lower (apps/docs/architecture/ui.md, «The DS format»).
 class DsPanel {
 public:
   // Before the frame's events: the layout of this window at the hinge's angle.
@@ -31,7 +31,7 @@ public:
 private:
   static constexpr float OpenProgress = 0.5F;
 
-  void showHome(ui::Ui& ui, bool home);
+  void showHome(ui::UiScreens& ui, bool home);
 
   platform::PixelSize window_{};
   input::touch::DsLayout layout_;

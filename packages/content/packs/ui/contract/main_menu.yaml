@@ -1,0 +1,32 @@
+# The title's main menu (apps/game: flow/title/TitleScreen.cpp, flow/title/TitleOptions.cpp,
+# core/skins/UiSkinSetting.cpp, versus/match/VersusScreen.cpp).
+screen: main_menu
+entries:
+  - kind: Command
+    name: "title_landing"
+    value: Boolean
+    summary: "Whether the menu shows its landing (the press-start view); sent each time it is entered or left."
+  - kind: Command
+    name: "play"
+    value: None
+    summary: "Starts a new game: the slots or the game modes come next."
+  - kind: Command
+    name: "continue"
+    value: None
+    summary: "Loads the last save."
+  - kind: Command
+    name: "erase"
+    value: None
+    summary: "Opens the save slots to erase one."
+  - kind: Command
+    name: "versus"
+    value: None
+    summary: "Opens online versus (from the main menu or the online hub)."
+  - kind: Command
+    name: "title_options"
+    value: None
+    summary: "Opens the options over the title."
+  - kind: Command
+    name: "title_skin_picker"
+    value: None
+    summary: "Asks for the skin picker over the title once the language box closes."

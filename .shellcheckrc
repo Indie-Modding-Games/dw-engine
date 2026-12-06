@@ -1,4 +1,4 @@
-# shellcheck's settings for the scripts in scripts/ (scripts/dev.sh lint), run from the repository's
+# shellcheck's settings for the scripts in packages/tooling/ (packages/tooling/dev.sh lint), run from the repository's
 # root.
 shell=bash
 external-sources=true

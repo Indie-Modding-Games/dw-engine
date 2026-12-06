@@ -180,9 +180,10 @@ moves:
   unknown_0e: 0
   unknown_0f: 0
   learn_chances: [0, 0, 0]
-# Fillers for the other numbers of the original, which the session checks the rulesets' ranges against.
-- {id: "filler_5", index: 5, name: "Test filler_5", distance: 0, power: 0, mp_cost: 0, iframes: 0, range: 0, special: 0, status: 0, accuracy: 0, status_chance: 0, unknown_0d: 0, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}
-- {id: "filler_6", index: 6, name: "Test filler_6", distance: 0, power: 0, mp_cost: 0, iframes: 0, range: 0, special: 0, status: 0, accuracy: 0, status_chance: 0, unknown_0d: 0, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}
+# Fillers for the other numbers of the original, which the session checks the rulesets' ranges against, and two
+# attacks the battle scenario's duel fights with (test_punch, test_shot).
+- {id: "test_punch", index: 5, name: "Test punch", distance: 0, power: 30, mp_cost: 5, iframes: 6, range: 1, special: 1, status: 0, accuracy: 100, status_chance: 0, unknown_0d: 1, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}
+- {id: "test_shot", index: 6, name: "Test shot", distance: 250000, power: 40, mp_cost: 10, iframes: 6, range: 2, special: 0, status: 0, accuracy: 100, status_chance: 0, unknown_0d: 1, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}
 - {id: "filler_7", index: 7, name: "Test filler_7", distance: 0, power: 0, mp_cost: 0, iframes: 0, range: 0, special: 0, status: 0, accuracy: 0, status_chance: 0, unknown_0d: 0, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}
 - {id: "filler_8", index: 8, name: "Test filler_8", distance: 0, power: 0, mp_cost: 0, iframes: 0, range: 0, special: 0, status: 0, accuracy: 0, status_chance: 0, unknown_0d: 0, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}
 - {id: "filler_9", index: 9, name: "Test filler_9", distance: 0, power: 0, mp_cost: 0, iframes: 0, range: 0, special: 0, status: 0, accuracy: 0, status_chance: 0, unknown_0d: 0, unknown_0e: 0, unknown_0f: 0, learn_chances: [0, 0, 0]}

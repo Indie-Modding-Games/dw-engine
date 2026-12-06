@@ -1,7 +1,7 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/platform/process.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <FileSystem.hpp>
+#include <PlatformProcess.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

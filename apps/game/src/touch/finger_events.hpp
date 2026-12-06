@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/input/touch/controls/finger_event.hpp>
+#include <FingerEvent.hpp>
 
 #include <SDL3/SDL_events.h>
 

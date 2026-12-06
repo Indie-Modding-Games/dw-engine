@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/story_props.hpp>
+#include <CoreLog.hpp>
+#include <SessionStoryProps.hpp>
 
 #include <memory>
 
@@ -21,7 +21,7 @@ public:
 protected:
   game::story::TaskStep step() override {
     ++frames_;
-    if (!removeMistOneFrame(scenes_->mist)) {
+    if (!removeMistOneFrame(scenes_->marks.mist)) {
       return game::story::TaskRunning{};
     }
     core::logDebug("[port:story] tickRemoveMist (overworld.c:1012): the mist is gone after {} "
@@ -47,7 +47,7 @@ core::Result<void> registerRemoveMistRoutine(StoryScenesContext& scenes) {
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         if (scenes.trigger(MistGoneTrigger) && scenes.screens.place().screen != MistKeptScreen) {
           // The frames drawn since the trigger was set (renderMist).
-          scenes.mist = {.mist05 = MistClearedMist05, .others = MistClearedOthers};
+          scenes.marks.mist = {.mist05 = MistClearedMist05, .others = MistClearedOthers};
         }
         return game::story::RoutineWaits{.task = std::make_shared<RemoveMistTask>(scenes)};
       });

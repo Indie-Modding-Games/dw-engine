@@ -1,6 +1,6 @@
 #include "folder/strip.hpp"
 
-#include <dwe/game/battle/messages.hpp>
+#include <BattleMessages.hpp>
 
 #include <cstddef>
 #include <optional>

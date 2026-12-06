@@ -1,4 +1,4 @@
-#include <dwe/screens/partner_bars.hpp>
+#include <ScreensPartnerBars.hpp>
 
 #include <doctest/doctest.h>
 

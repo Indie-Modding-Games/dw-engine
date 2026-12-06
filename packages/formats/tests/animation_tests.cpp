@@ -1,6 +1,6 @@
-#include <dwe/formats/model/animation.hpp>
-#include <dwe/formats/model/mmd.hpp>
-#include <dwe/formats/model/skeleton.hpp>
+#include <ModelAnimation.hpp>
+#include <ModelMmd.hpp>
+#include <ModelSkeleton.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
-#include <dwe/game/randomizer/run_settings.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <GameSession.hpp>
+#include <RunSettings.hpp>
+#include <SaveFile.hpp>
+#include <SaveStorage.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <doctest/doctest.h>
 
@@ -31,20 +31,11 @@ constexpr std::uint64_t RunSeed = 0xABCDE12345U;
 constexpr double OneGameDay = 24.0;
 
 std::unique_ptr<GameSession> randomizedGame(const TestPacks& packs, const RunSettings& run) {
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .randomizer = run,
-                                      .species = madeUpTable(),
-                                      .seed = GameSeed,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = {}});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  return std::move(*session);
+  dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(packs.files());
+  desc.randomizer = run;
+  desc.species = madeUpTable();
+  desc.seed = GameSeed;
+  return dwe::session::testing::startedSession(std::move(desc));
 }
 
 } // namespace
@@ -55,8 +46,8 @@ TEST_CASE("a randomized run keeps its settings and seed through a save and a loa
   run.learnChance = LearnChance::ThreeQuarters;
   run.items = false;
   const auto game = randomizedGame(packs, run);
-  CHECK(game->randomizer().settings() == run);
-  const auto saved = game->saveFile();
+  CHECK(game->rules().randomizer().settings() == run);
+  const auto saved = game->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   CHECK(saved->header.summary.randomizer == runCode(run));
   CHECK(summaryFromSections(*saved).randomizer == runCode(run));
@@ -66,16 +57,16 @@ TEST_CASE("a randomized run keeps its settings and seed through a save and a loa
   auto parsed = dwe::game::save::parseSaveFile(*text);
   REQUIRE_MESSAGE(parsed.has_value(), errorOf(parsed));
   const auto other = randomizedGame(packs, RunSettings{});
-  const auto loaded = other->loadFile(*parsed);
+  const auto loaded = other->saves().loadFile(*parsed);
   REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
-  CHECK(other->randomizer().settings() == run);
+  CHECK(other->rules().randomizer().settings() == run);
 }
 
 TEST_CASE("a game that is no randomized run saves an inactive randomizer and no run code") {
   const TestPacks packs;
   const auto game = randomizedGame(packs, RunSettings{.seed = RunSeed});
-  CHECK_FALSE(game->randomizer().settings().active());
-  const auto saved = game->saveFile();
+  CHECK_FALSE(game->rules().randomizer().settings().active());
+  const auto saved = game->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   CHECK(saved->header.summary.randomizer.empty());
   CHECK(summaryFromSections(*saved).randomizer.empty());
@@ -92,10 +83,10 @@ TEST_CASE("the randomizer never takes the game's random numbers") {
     careFor(*game, OneGameDay);
   }
   CHECK(off->partner().state() == plain->partner().state());
-  CHECK(off->partner().randomState() == plain->partner().randomState());
+  CHECK(off->partner().random().state() == plain->partner().random().state());
   // The made-up species have one rookie, so the random starter is the same partner.
   CHECK(randomized->partner().state() == plain->partner().state());
-  CHECK(randomized->partner().randomState() == plain->partner().randomState());
+  CHECK(randomized->partner().random().state() == plain->partner().random().state());
 }
 
 TEST_CASE("the same seed starts the same partner, a rookie of the partner's own species") {
@@ -104,5 +95,5 @@ TEST_CASE("the same seed starts the same partner, a rookie of the partner's own 
   const auto second = randomizedGame(packs, chaos(RunSeed));
   CHECK(first->partner().state().species == second->partner().state().species);
   CHECK(first->partner().state().species == "agum");
-  CHECK(first->roster().size() == 5);
+  CHECK(first->rules().roster().size() == 5);
 }

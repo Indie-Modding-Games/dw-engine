@@ -1,6 +1,0 @@
-# The Tamer (packages/session: TamerRules, docs/modules/apps/session.md).
-# tamer.c: addTamerLevel: the level goes up or down with its roll and stays between 0 and 10.
-level_min: 0
-level_max: 10
-# evl.c: EVL_applyEvolution: addTamerLevel(20 or 100, 1); the evolution gives the probability, this the levels.
-evolution_level_gain: 1

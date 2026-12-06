@@ -1,4 +1,4 @@
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
 
 #include <charconv>
 #include <cstdint>

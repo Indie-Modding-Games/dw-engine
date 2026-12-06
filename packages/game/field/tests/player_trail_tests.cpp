@@ -1,4 +1,4 @@
-#include <dwe/game/field/player_trail.hpp>
+#include <PlayerTrail.hpp>
 
 #include <doctest/doctest.h>
 

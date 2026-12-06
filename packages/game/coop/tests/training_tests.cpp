@@ -1,6 +1,6 @@
-#include <dwe/game/coop/link.hpp>
-#include <dwe/game/coop/protocol.hpp>
-#include <dwe/net/loopback.hpp>
+#include <CoopLink.hpp>
+#include <CoopProtocol.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 
@@ -8,7 +8,7 @@
 #include <cstddef>
 #include <string>
 
-// docs/architecture/coop-training.md: the world's clock and who trains, over the wire.
+// apps/docs/architecture/coop-training.md: the world's clock and who trains, over the wire.
 using namespace dwe::game::coop;
 
 TEST_CASE("coop training: the world clock and the training status round trip, damaged ones "
@@ -76,7 +76,7 @@ TEST_CASE("coop training: the world clock and the training status round trip, da
 
 TEST_CASE("coop training: the clock goes only from the host, a training status both ways, over a "
           "real link") {
-  // link.cpp (directionAllowed): a kind with no rule is refused by a live game.
+  // CoopLink.cpp (directionAllowed): a kind with no rule is refused by a live game.
   dwe::net::LoopbackNetwork network({});
   const Identity identity{.protocol = ProtocolVersion, .gameVersion = "1", .contentHash = "h"};
   CoopLink host = CoopLink::host(network.link(0), identity);

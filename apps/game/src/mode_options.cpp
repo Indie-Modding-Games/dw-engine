@@ -1,7 +1,7 @@
 #include "mode_options.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
 
 #include <algorithm>
 #include <charconv>
@@ -11,7 +11,7 @@
 #include <system_error>
 #include <utility>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
@@ -55,7 +55,7 @@ ui::UiValue pinnedUiValue(std::string_view text) {
   return std::string{text};
 }
 
-ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::Ui* ui) : ui_(ui) {
+ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::UiFrame* ui) : ui_(ui) {
   if (mode != nullptr) {
     for (const game::modes::OptionPin& pin : mode->options) {
       if (!std::ranges::contains(FixableOptions, std::string_view{pin.option})) {

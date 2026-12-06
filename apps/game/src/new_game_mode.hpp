@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ModeCatalog.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -15,9 +15,9 @@ namespace dwe::app {
 // The most modes the mode list (ui/new_game_mode) shows; the catalog's first ones, in its order.
 inline constexpr std::size_t ShownModes = 6;
 
-// The game modes a new game chooses from (docs/modules/game/modes.md): the title screen asks only
-// when the packs have more than one, so the shipped game, with only the original's story, never
-// shows the list.
+// The game modes a new game chooses from (apps/docs/modules/game/modes.md): the title screen asks
+// only when the packs have more than one, so the shipped game, with only the original's story,
+// never shows the list.
 class NewGameModes {
 public:
   explicit NewGameModes(game::modes::ModeCatalog catalog) : catalog_(std::move(catalog)) {}

@@ -1,0 +1,6 @@
+# No partner form is built like them: made motions on their own idle.
+donor: beta
+mode: procedural
+bones: {1: 1}
+keep: all
+groups: {body: 1, left_arm: [3], right_arm: [5], left_leg: [11], right_leg: [13]}

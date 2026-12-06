@@ -1,7 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/platform/process.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <CoreSha1.hpp>
+#include <FileSystem.hpp>
+#include <PlatformProcess.hpp>
+#include <TempFolder.hpp>
+#include <TestSkip.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,6 +12,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iterator>
 #include <memory>
@@ -79,6 +81,8 @@ constexpr std::array Fingerprints{
                    .unseenBySyntheticDisc = true},
     // field/npc_spawns: the NPCs each map's head section spawns, with their conditions.
     FingerprintRow{.version = 16, .fingerprint = "fa22a0864031f82df7d5448f341c457d749b43da"},
+    // digimon/<id>/: one folder per species instead of the per-species tables (D10).
+    FingerprintRow{.version = 17, .fingerprint = "0d7d66cb1a9480d34ec45dfdae9102a0ed3300dc"},
 };
 
 std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {
@@ -353,7 +357,7 @@ TEST_CASE(
   if (error) {
     // Windows only lets an administrator or developer mode make links: there is nothing to test
     // without one.
-    MESSAGE("cannot make a link here: " << error.message());
+    dwe::test_support::skipCase(std::format("cannot make a link here: {}", error.message()));
     return;
   }
   std::filesystem::create_directory_symlink(outside, cache / "ab-v5");

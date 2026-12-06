@@ -1,5 +1,5 @@
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
+#include <Partner.hpp>
+#include <PartnerStateYaml.hpp>
 
 #include <doctest/doctest.h>
 
@@ -29,16 +29,16 @@ void careFor(Raising& raising, std::int32_t days) {
     raising.playMinutes(1);
     const Conditions& conditions = raising.state().conditions;
     if (conditions.has(Condition::Hungry)) {
-      raising.partner().eat(meal, raising.clock());
+      raising.partner().hunger().eat(meal, raising.clock());
     }
     if (conditions.has(Condition::NeedsToilet)) {
-      raising.partner().useToilet();
+      raising.partner().toilet().useToilet();
     }
     if (conditions.has(Condition::Sleepy)) {
-      raising.partner().sleep(raising.clock(), {});
+      raising.partner().rest().sleep(raising.clock(), {});
     }
     if (conditions.has(Condition::Sick)) {
-      raising.partner().cure({.injuryPercent = 100, .sicknessPercent = 100});
+      raising.partner().health().cure({.injuryPercent = 100, .sicknessPercent = 100});
     }
     static_cast<void>(raising.partner().takeEvents());
   }
@@ -94,7 +94,7 @@ TEST_CASE("time: a partner restored with its state and random numbers goes on as
   careFor(saved, 3);
   Raising loaded(original.rules(), "bota", 99);
   loaded.edit([&](PartnerState& state) { state = saved.state(); });
-  loaded.partner().restoreRandomState(saved.partner().randomState());
+  loaded.partner().random().restoreState(saved.partner().random().state());
   loaded.clock().restore(saved.clock().elapsedFrames(), saved.clock().pendingFrames());
   careFor(saved, 3);
   careFor(loaded, 3);
@@ -109,7 +109,7 @@ TEST_CASE("time: different seeds roll differently") {
     raising.quiet();
     raising.playUntil(22, 0);
     raising.edit([](PartnerState& state) { state.stats.currentHp = 0; });
-    raising.partner().sleep(raising.clock(), {});
+    raising.partner().rest().sleep(raising.clock(), {});
     heals.insert(raising.state().stats.currentHp);
   }
   CHECK(heals.size() > 1);

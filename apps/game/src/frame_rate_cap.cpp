@@ -1,21 +1,22 @@
 #include "frame_rate_cap.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 
 #include <algorithm>
 #include <string_view>
 
+#include "core/ui/Messages.hpp"
 #include "launcher_choices/launcher_choices.hpp"
-#include "messages.hpp"
 
 namespace dwe::app {
 
 FrameRateCap::FrameRateCap(const UserSettings& settings)
-    : launcherLimit_(effectiveFpsLimit(settings.fpsLimit, settings.lowPower.value_or(false))) {
+    : launcherLimit_(
+          effectiveFpsLimit(settings.app.fpsLimit, settings.app.lowPower.value_or(false))) {
   if (launcherLimit_ > 0) {
     core::logInfo("{}", core::formatMessage(messages::FrameLimit, launcherLimit_,
-                                            settings.lowPower.value_or(false)
+                                            settings.app.lowPower.value_or(false)
                                                 ? messages::FrameLimitLowPower
                                                 : std::string_view{}));
   }

@@ -137,112 +137,17 @@ impl MapOverlay {
         bands: &TriggerBands,
     ) -> Self {
         let project = |world: Vec3| camera.project_to_background(world).map(|point| point.pixel);
-        let arrow = |position: IVec3, rotation: i32| -> Option<Arrow> {
-            let from = world::to_world(position);
-            let to =
-                from + world::forward_of_yaw(world::yaw_from_original(rotation)) * ARROW_LENGTH;
-            Some(Arrow {
-                from: project(from)?,
-                to: project(to)?,
-            })
-        };
-
-        let mut cells = Vec::new();
-        for (cell, value) in map.collision.cells() {
-            let kind = dwe_map::collision::kind_of(value);
-            if kind == CellKind::Free {
-                continue;
-            }
-            let Some(quad) = cell_quad(cell, &project) else {
-                continue;
-            };
-            let band = match kind {
-                CellKind::Trigger(value) => Some(bands.band(value)),
-                _ => None,
-            };
-            cells.push(CellShape {
-                cell,
-                value,
-                kind,
-                band,
-                quad,
-            });
-        }
-
-        let exits = map
-            .warps
-            .iter()
-            .map(|warp| {
-                let trigger = u8::try_from(warp.exit)
-                    .ok()
-                    .and_then(|exit| bands.exit_trigger(exit));
-                let centres: Vec<Vec2> = cells
-                    .iter()
-                    .filter(|shape| Some(shape.value) == trigger)
-                    .map(|shape| shape.quad.iter().copied().sum::<Vec2>() / 4.0)
-                    .collect();
-                let label = (!centres.is_empty())
-                    .then(|| centres.iter().copied().sum::<Vec2>() / centres.len() as f32);
-                ExitMark {
-                    exit: warp.exit,
-                    label,
-                    cell_count: centres.len(),
-                    target: ExitTarget::of(warp_target(table, warp), warp.target_exit),
-                    arrival: arrow(warp.spawn.into(), warp.rotation),
-                }
-            })
-            .collect();
-
-        let npcs = map
-            .npcs
-            .iter()
-            .enumerate()
-            .map(|(slot, npc)| {
-                let (parts, waypoints) = npc
-                    .path()
-                    .into_iter()
-                    .enumerate()
-                    .filter_map(|(part, step)| match step {
-                        PathPart::Walk(point) | PathPart::Run(point) => {
-                            Some((part, project(world::to_world(point.into()))?))
-                        }
-                        PathPart::Wait(_) => None,
-                    })
-                    .unzip();
-                NpcMark {
-                    slot,
-                    type_id: npc.type_id,
-                    script_id: npc.script_id,
-                    position: arrow(npc.position.into(), npc.rotation.y),
-                    waypoints,
-                    parts,
-                }
-            })
-            .collect();
-
-        let doors = places
-            .doors
-            .iter()
-            .enumerate()
-            .filter_map(|(slot, door)| {
-                Some(DoorMark {
-                    slot,
-                    model_id: door.model_id?,
-                    position: arrow(door.position.into(), door.rotation)?,
-                })
-            })
-            .collect();
-
+        let cells = cell_shapes(map, bands, &project);
+        let exits = exit_marks(map, table, bands, &cells, &project);
         let toilet = places.toilet.as_ref().and_then(|toilet| {
             let [first, second] = toilet.points();
             Some([project(first)?, project(second)?])
         });
-
         Self {
             cells,
             exits,
-            npcs,
-            doors,
+            npcs: npc_marks(map, &project),
+            doors: door_marks(places, &project),
             toilet,
             grid: grid_lines(&project),
         }
@@ -294,4 +199,121 @@ fn grid_lines(project: &impl Fn(Vec3) -> Option<Vec2>) -> Vec<Vec<Vec2>> {
         }
     }
     lines
+}
+
+/// An arrow from a position along a rotation, projected.
+fn arrow(project: &impl Fn(Vec3) -> Option<Vec2>, position: IVec3, rotation: i32) -> Option<Arrow> {
+    let from = world::to_world(position);
+    let to = from + world::forward_of_yaw(world::yaw_from_original(rotation)) * ARROW_LENGTH;
+    Some(Arrow {
+        from: project(from)?,
+        to: project(to)?,
+    })
+}
+
+/// The cells that are not free, projected.
+fn cell_shapes(
+    map: &MapDocument,
+    bands: &TriggerBands,
+    project: &impl Fn(Vec3) -> Option<Vec2>,
+) -> Vec<CellShape> {
+    let mut cells = Vec::new();
+    for (cell, value) in map.collision.cells() {
+        let kind = dwe_map::collision::kind_of(value);
+        if kind == CellKind::Free {
+            continue;
+        }
+        let Some(quad) = cell_quad(cell, project) else {
+            continue;
+        };
+        let band = match kind {
+            CellKind::Trigger(value) => Some(bands.band(value)),
+            _ => None,
+        };
+        cells.push(CellShape {
+            cell,
+            value,
+            kind,
+            band,
+            quad,
+        });
+    }
+    cells
+}
+
+/// Each exit with its trigger cells' centre, its target and where it arrives.
+fn exit_marks(
+    map: &MapDocument,
+    table: &MapTable,
+    bands: &TriggerBands,
+    cells: &[CellShape],
+    project: &impl Fn(Vec3) -> Option<Vec2>,
+) -> Vec<ExitMark> {
+    map.warps
+        .iter()
+        .map(|warp| {
+            let trigger = u8::try_from(warp.exit)
+                .ok()
+                .and_then(|exit| bands.exit_trigger(exit));
+            let centres: Vec<Vec2> = cells
+                .iter()
+                .filter(|shape| Some(shape.value) == trigger)
+                .map(|shape| shape.quad.iter().copied().sum::<Vec2>() / 4.0)
+                .collect();
+            let label = (!centres.is_empty())
+                .then(|| centres.iter().copied().sum::<Vec2>() / centres.len() as f32);
+            ExitMark {
+                exit: warp.exit,
+                label,
+                cell_count: centres.len(),
+                target: ExitTarget::of(warp_target(table, warp), warp.target_exit),
+                arrival: arrow(project, warp.spawn.into(), warp.rotation),
+            }
+        })
+        .collect()
+}
+
+/// Each NPC with where it stands and its path's points.
+fn npc_marks(map: &MapDocument, project: &impl Fn(Vec3) -> Option<Vec2>) -> Vec<NpcMark> {
+    map.npcs
+        .iter()
+        .enumerate()
+        .map(|(slot, npc)| {
+            let (parts, waypoints) = npc
+                .path()
+                .into_iter()
+                .enumerate()
+                .filter_map(|(part, step)| match step {
+                    PathPart::Walk(point) | PathPart::Run(point) => {
+                        Some((part, project(world::to_world(point.into()))?))
+                    }
+                    PathPart::Wait(_) => None,
+                })
+                .unzip();
+            NpcMark {
+                slot,
+                type_id: npc.type_id,
+                script_id: npc.script_id,
+                position: arrow(project, npc.position.into(), npc.rotation.y),
+                waypoints,
+                parts,
+            }
+        })
+        .collect()
+}
+
+/// Each door with a model, where it stands.
+fn door_marks(places: &Places, project: &impl Fn(Vec3) -> Option<Vec2>) -> Vec<DoorMark> {
+    places
+        .doors
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, door)| {
+            Some(DoorMark {
+                slot,
+                model_id: door.model_id?,
+                position: arrow(project, door.position.into(), door.rotation)?,
+            })
+        })
+        .collect()
 }

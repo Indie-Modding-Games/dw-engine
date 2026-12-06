@@ -1,6 +1,6 @@
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/carer/bins.hpp>
+#include <CarerBins.hpp>
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
 
 #include <doctest/doctest.h>
 

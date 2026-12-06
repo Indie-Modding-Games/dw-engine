@@ -1,0 +1,49 @@
+#pragma once
+
+#include <CoreError.hpp>
+#include <PartnerCore.hpp>
+
+#include <cstddef>
+#include <optional>
+#include <string_view>
+
+namespace dwe::game::partner {
+
+// Which species the partner is and the line of forms it came through: a new game, a loaded one,
+// an evolution and a rebirth, and the installed form that stands in for a missing species (D11).
+class PartnerLineage {
+public:
+  explicit PartnerLineage(PartnerCore& core) : core_(&core) {}
+
+  // Starts a new game with a species and its stats (initializePartner).
+  core::Result<void> start(std::string_view species, const PartnerStats& stats,
+                           const ruleset::GameClock& clock);
+  // Takes a loaded state. A species that is not installed any more is played by the last
+  // installed form of its line, or by `lastResort` (the new game's partner) when no form of it is,
+  // and the save keeps the original.
+  core::Result<void> restore(PartnerState state, std::string_view lastResort = {});
+  // The partner evolved into another species: its care starts again (evl.c:
+  // initializeEvolvedPartner). The evolution system sets the stats and the counters it owns.
+  core::Result<void> changeSpecies(std::string_view species, const ruleset::GameClock& clock);
+  // After the death: the partner is reborn as a baby (evolution.c: reincarnatePartner,
+  // initializeReincarnatedPartner). A natural death passes on a part of the stats, as much as the
+  // tamer's level. `egg` is the baby the egg box gave, by its place in life.rebirth.babies; it
+  // counts only while the partner has lives left (dooa.c: DOOA_getSequenceState), and without it
+  // the rebirth strategy picks.
+  core::Result<void> rebirth(const ruleset::GameClock& clock, std::int32_t tamerLevel,
+                             std::optional<std::size_t> egg = std::nullopt);
+  // The state to save: the one restored when the partner is standing in for a missing species.
+  [[nodiscard]] PartnerState savedState() const;
+
+private:
+  [[nodiscard]] core::Result<const SpeciesCare*> findSpecies(std::string_view species) const;
+  [[nodiscard]] std::optional<PartnerStandIn> standInFor(PartnerState& state,
+                                                         std::string_view lastResort) const;
+  [[nodiscard]] std::size_t babyIndex(std::optional<std::size_t> egg);
+  // partner_impl.c: setReincarnateStats. Only a natural death passes stats on.
+  [[nodiscard]] StatBlock inheritedStats(std::int32_t tamerLevel) const;
+
+  PartnerCore* core_;
+};
+
+} // namespace dwe::game::partner

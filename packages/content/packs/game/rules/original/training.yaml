@@ -1,0 +1,92 @@
+# Training at the gym (apps/docs/reference/care.md, "Training"). Read by packages/game/partner. Each stat's gain
+# is base x multiplier; the multiplier is counted in tenths as in the original (10 = x 1).
+# src/trn/trn_reward.c: TRN_calculateTrainingMultiplier and src/trn2/trn2_hud.c: TRN2_calculateTrainingMultiplier:
+# the species' aptitude (training_type of RAISE_DATA) for each stat, in tenths: types 0, 1, 2 and 3, and the rest.
+aptitude_tenths:
+  hp: [10, 10, 9, 11, 8]
+  mp: [10, 9, 11, 10, 8]
+  offense: [10, 11, 10, 9, 8]
+  defense: [10, 10, 9, 11, 8]
+  speed: [10, 11, 10, 9, 8]
+  brain: [10, 9, 11, 10, 8]
+# The same functions: by level 1 to 5, in tenths (Fresh and In-Training x 0.9 ... Ultimate x 1.2).
+level_tenths: [9, 9, 10, 11, 12]
+# TRN_calculateTrainingMultiplier: improved gym (isTriggerSet(0xdb) for HP, defense and speed; 0xfb for
+# attack, MP and intelligence): x 6 / 5.
+upgrade_bonus: { multiplier: 6, divisor: 5 }
+upgrade_flags: { hp: 219, mp: 251, offense: 251, defense: 219, speed: 219, brain: 251 }
+# TRN_calculateTrainingMultiplier: 10 or more sessions of that stat as Fresh or In-Training: x 6 / 5. The TRN_setup*
+# count the session if the level is below 3.
+practice_bonus: { multiplier: 6, divisor: 5 }
+practice_sessions: 10
+practice_level_below: 3
+# TRN_calculateTrainingMultiplier: the training manual (getItemCount(0x21)): x 11 / 10.
+manual_bonus: { multiplier: 11, divisor: 10 }
+# TRN_award*TrainingGains: with a meal's bonus, base x (multiplier x value) / 100; without it, base x
+# multiplier / 10; then x the roulette in tenths / 10. With tiredness 100 each gain is 1. The cap of each
+# gain is the same for all: care.limits.stat_gain_max.
+tired_out_tiredness: 100
+tired_out_gain: 1
+# trn_slots.c: without the roulette, the result is 10 (x 1).
+slot_default_tenths: 10
+# dwe improvement (not in the original): each session's gains as a percentage of the formula's, before
+# total tiredness. 100 is the original; easy difficulty changes it (difficulty.yaml).
+gain_percent: 100
+# TRN_advanceTrainingTime: with tiredness 70 or more after the session, happiness -3 and discipline -3.
+overwork_tiredness: 70
+overwork_happiness: -3
+overwork_discipline: -3
+gain_formula: original
+# The two training modules of the original. Each session advances an hour with its own numbers:
+# TRN_advanceTrainingTime lowers the hunger window 120 steps (60 minutes) and the food 60 minutes; TRN2's lowers the
+# window 12 steps (6 minutes) and the food 61 minutes. Both lower the toilet 6 steps and the urge 1200 frames.
+places:
+  - id: trn
+    hunger_window_minutes: 60
+    food_minutes: 60
+    poop_steps: 6
+    urge_frames: 1200
+    counts_practice: true
+    # trn_reward.c: TRN_award*TrainingGains: what each session gives (the base, the stat and the meal bonus that
+    # multiplies it) and what it costs (tiredness, energy, happiness). trn_off.c and trn_speed.c use variant 6 at the
+    # second training spot, without the improvement or practice bonuses.
+    courses:
+      - { id: hp, aptitude: hp, practice_bonuses: true, tiredness: 10, energy: 1, happiness: 1,
+          gains: [{ stat: hp, base: 80, boosted_by: hp }, { stat: offense, base: 2, boosted_by: offense }] }
+      - { id: mp, aptitude: mp, practice_bonuses: true, tiredness: 7, energy: 1, happiness: 1,
+          gains: [{ stat: mp, base: 80, boosted_by: mp }, { stat: defense, base: 2, boosted_by: defense }] }
+      - { id: offense, aptitude: offense, practice_bonuses: true, tiredness: 9, energy: 1, happiness: 1,
+          gains: [{ stat: offense, base: 8, boosted_by: offense }, { stat: speed, base: 2, boosted_by: speed }] }
+      - { id: offense_alt, aptitude: offense, practice_bonuses: false, tiredness: 9, energy: 1, happiness: 1,
+          gains: [{ stat: hp, base: 10, boosted_by: hp }, { stat: offense, base: 8, boosted_by: offense }] }
+      - { id: defense, aptitude: defense, practice_bonuses: true, tiredness: 9, energy: 1, happiness: 1,
+          gains: [{ stat: defense, base: 8, boosted_by: defense }, { stat: brain, base: 2, boosted_by: brain }] }
+      - { id: speed, aptitude: speed, practice_bonuses: true, tiredness: 8, energy: 1, happiness: 1,
+          gains: [{ stat: hp, base: 10, boosted_by: hp }, { stat: speed, base: 8, boosted_by: speed }] }
+      - { id: speed_alt, aptitude: speed, practice_bonuses: false, tiredness: 8, energy: 1, happiness: 1,
+          gains: [{ stat: hp, base: 10, boosted_by: hp }, { stat: speed, base: 8, boosted_by: speed }] }
+      - { id: brain, aptitude: brain, practice_bonuses: true, tiredness: 6, energy: 1, happiness: 1,
+          gains: [{ stat: mp, base: 10, boosted_by: mp }, { stat: brain, base: 8, boosted_by: brain }] }
+  - id: trn2
+    hunger_window_minutes: 6
+    food_minutes: 61
+    poop_steps: 6
+    urge_frames: 1200
+    counts_practice: false
+    # trn2_reward.c: TRN2_award*TrainingGains. Quirk: in hp_b defense is multiplied by the HP bonus and in defense_b
+    # speed, by the defense one.
+    courses:
+      - { id: hp_a, aptitude: hp, practice_bonuses: false, tiredness: 10, energy: 2, happiness: 1,
+          gains: [{ stat: hp, base: 120, boosted_by: hp }] }
+      - { id: hp_b, aptitude: hp, practice_bonuses: false, tiredness: 10, energy: 2, happiness: 2,
+          gains: [{ stat: hp, base: 120, boosted_by: hp }, { stat: defense, base: 2, boosted_by: hp }] }
+      - { id: mp, aptitude: mp, practice_bonuses: false, tiredness: 7, energy: 1, happiness: 4,
+          gains: [{ stat: mp, base: 150, boosted_by: mp }] }
+      - { id: offense, aptitude: offense, practice_bonuses: false, tiredness: 9, energy: 2, happiness: 1,
+          gains: [{ stat: offense, base: 12, boosted_by: offense }] }
+      - { id: speed, aptitude: speed, practice_bonuses: false, tiredness: 8, energy: 2, happiness: 1,
+          gains: [{ stat: speed, base: 12, boosted_by: speed }] }
+      - { id: defense_a, aptitude: defense, practice_bonuses: false, tiredness: 9, energy: 2, happiness: 1,
+          gains: [{ stat: defense, base: 12, boosted_by: defense }] }
+      - { id: defense_b, aptitude: defense, practice_bonuses: false, tiredness: 9, energy: 2, happiness: 2,
+          gains: [{ stat: defense, base: 12, boosted_by: defense }, { stat: speed, base: 2, boosted_by: defense }] }

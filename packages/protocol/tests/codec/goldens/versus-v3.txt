@@ -1,0 +1,8 @@
+# The versus messages' samples (CoopMessagesSamples.cpp, VersusMessagesSamples.cpp) as protocol 3's
+# hand-written codec wrote them (packages/game/*/src/protocol.cpp before netplay.yaml). Keep this file when the
+# protocol's version changes: VersionTests.cpp reads it to show what an older peer still understands.
+Hello 1007000000027338027339
+Welcome 110800000002733903733130090000000a0000000b000000000000000c00000001
+Lineup 1201027339037331300b0000000c0000000d0000000e0000000f0000001000000011000000010373313801037331390103733230
+RoundOver 130a0000000b0000000c00000000000000
+Leave 1405

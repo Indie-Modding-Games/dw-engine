@@ -1,10 +1,12 @@
-#include <doctest/doctest.h>
 #include <lua.hpp>
+
+#include <doctest/doctest.h>
 #include <sol/sol.hpp>
 
 #include <array>
 #include <chrono>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -58,12 +60,20 @@ std::string evaluate(script::ScriptVm& vm, std::string_view expression) {
   return script::ScriptCall{vm}.lua()["result"].get<std::string>();
 }
 
-} // namespace
-
-TEST_CASE("the budgeted pattern functions give what Lua's own give") {
+// The budgeted pattern functions give what Lua's own give for each expression.
+void checkParity(std::span<const std::string_view> expressions) {
   ReferenceLua reference;
   auto vm = makeVm();
-  const auto expressions = std::to_array<std::string_view>({
+  for (const std::string_view expression : expressions) {
+    CAPTURE(expression);
+    CHECK(evaluate(*vm, expression) == reference.evaluate(expression));
+  }
+}
+
+} // namespace
+
+TEST_CASE("string.find gives what Lua's own gives") {
+  checkParity(std::to_array<std::string_view>({
       R"lua(string.find("hello world", "o w"))lua",
       R"lua(string.find("hello world", "o", 6))lua",
       R"lua(string.find("hello", "l", -2))lua",
@@ -76,6 +86,11 @@ TEST_CASE("the budgeted pattern functions give what Lua's own give") {
       R"lua(string.find("hello", "()ll()"))lua",
       R"lua(("hello"):find("l+"))lua",
       R"lua(string.find("a\0b\0c", "b\0c"))lua",
+  }));
+}
+
+TEST_CASE("string.match gives what Lua's own gives") {
+  checkParity(std::to_array<std::string_view>({
       R"lua(string.match("key = value", "(%w+)%s*=%s*(%w+)"))lua",
       R"lua(string.match("  trim me  ", "^%s*(.-)%s*$"))lua",
       R"lua(string.match("x [[nested] list] y", "%b[]"))lua",
@@ -100,6 +115,11 @@ TEST_CASE("the budgeted pattern functions give what Lua's own give") {
       R"lua(string.match("hello", "()", 3))lua",
       R"lua(string.match("hello", "x*"))lua",
       R"lua(string.match("", ".?"))lua",
+  }));
+}
+
+TEST_CASE("string.gsub gives what Lua's own gives") {
+  checkParity(std::to_array<std::string_view>({
       R"lua(string.gsub("hello world", "o", "0"))lua",
       R"lua(string.gsub("hello world", "(%w+)", "<%1>"))lua",
       R"lua(string.gsub("hello", "", "-"))lua",
@@ -115,12 +135,22 @@ TEST_CASE("the budgeted pattern functions give what Lua's own give") {
       R"lua(string.gsub("abc", "^a", "X"))lua",
       R"lua(string.gsub("abc", "()", "%1"))lua",
       R"lua(string.gsub("abc", "%w", {a = 1}))lua",
+  }));
+}
+
+TEST_CASE("string.gmatch gives what Lua's own gives") {
+  checkParity(std::to_array<std::string_view>({
       R"lua(collect(("one two  three"):gmatch("%a+")))lua",
       R"lua(collect(("k=v, a=b"):gmatch("(%w+)=(%w+)")))lua",
       R"lua(collect(("abc"):gmatch("")))lua",
       R"lua(collect(("abcd"):gmatch(".", 3)))lua",
       R"lua(collect(("abcd"):gmatch(".", 10)))lua",
       R"lua(collect(("^a^a"):gmatch("^a")))lua",
+  }));
+}
+
+TEST_CASE("malformed patterns and arguments fail as in Lua's own") {
+  checkParity(std::to_array<std::string_view>({
       R"lua(string.find("a", "%"))lua",
       R"lua(string.find("a", "[a"))lua",
       R"lua(string.find("a", "[%"))lua",
@@ -141,11 +171,7 @@ TEST_CASE("the budgeted pattern functions give what Lua's own give") {
       R"lua(string.match(("a"):rep(300), ("a?"):rep(300) .. ("a"):rep(300)))lua",
       R"lua(string.find({}, "a"))lua",
       R"lua(string.find("a"))lua",
-  });
-  for (const std::string_view expression : expressions) {
-    CAPTURE(expression);
-    CHECK(evaluate(*vm, expression) == reference.evaluate(expression));
-  }
+  }));
 }
 
 TEST_CASE("patterns that backtrack for too long are stopped by the budget") {

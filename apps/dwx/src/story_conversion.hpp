@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/script_listing.hpp>
+#include <CoreError.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
 
 #include <cstddef>
 #include <filesystem>

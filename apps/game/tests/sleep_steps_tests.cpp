@@ -1,4 +1,4 @@
-#include <dwe/game/partner/care_rules.hpp>
+#include <CareRules.hpp>
 
 #include <doctest/doctest.h>
 

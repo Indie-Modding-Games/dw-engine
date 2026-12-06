@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Species flame",
+  "description": "digimon/<id>/flame.yaml of the game pack: the species flickers its flames by copying one of three strips of its texture over the top one (anim.c: animateEntityTexture); width is the strip's width in texels.",
+  "type": "object",
+  "required": [
+    "width"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

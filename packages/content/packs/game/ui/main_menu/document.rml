@@ -1,0 +1,65 @@
+<rml>
+<head>
+	<title>Main menu</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/title_picture.lua"></script>
+	<script src="../common/touch_input.lua"></script>
+	<script src="language.lua"></script>
+	<script src="press.lua"></script>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="scrim" onmousemove="pointer_moved(document)">
+		<!-- The original look's title picture filling the window (../common/title_picture.lua), under everything. -->
+		<div id="picture"></div>
+		<div id="picture-fade-left" class="picture-fade"></div>
+		<div id="picture-fade-right" class="picture-fade"></div>
+		<!-- The original look's screen before the menu: the whole screen is the button, so any confirm or click goes on. -->
+		<button id="press-start" class="hidden" onclick="leave_boot(document)"><span id="press-start-text"></span></button>
+		<div id="panel">
+			<h1 id="title" text-key="main_menu.title"></h1>
+			<button id="play" autofocus="autofocus" onclick="play()"></button>
+			<button id="continue" onclick="continue_game()"></button>
+			<button id="erase" class="hidden" onclick="erase_game()" text-key="main_menu.original.erase"></button>
+			<!-- The online versus (versus_screen.hpp), in the modern layout; the original one reaches it through battle mode. -->
+			<button id="versus" onclick="open_versus()" text-key="main_menu.versus"></button>
+			<!-- The online rooms (ui/online_rooms): co-op rooms by list or by code. -->
+			<button id="multiplayer" onclick="open_coop(document)" text-key="main_menu.coop"></button>
+			<button id="battle" class="hidden" onclick="open_view(document, 'battle')" text-key="main_menu.original.battle_mode"></button>
+			<!-- The pause menu's options page over the title (logic.lua: open_options). -->
+			<button id="options" onclick="open_options(document)"></button>
+			<button id="quit" onclick="ui.send(commands.Quit)" text-key="main_menu.quit"></button>
+			<div id="prompts">
+				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="common.accept"></span></span>
+			</div>
+		</div>
+		<!-- The original look's language box before the "Press Start" screen: one row per language the packs offer, its flag
+		     and its name in its own language. -->
+		<div id="language-box" class="hidden">
+			<h2 id="language-heading" text-key="main_menu.original.language_heading"></h2>
+			<button id="language-1" class="language-row" onclick="pick_language(document, 1)"><img id="language-flag-1" class="flag hidden"/><span id="language-name-1" class="language-name"></span></button>
+			<button id="language-2" class="language-row" onclick="pick_language(document, 2)"><img id="language-flag-2" class="flag hidden"/><span id="language-name-2" class="language-name"></span></button>
+			<button id="language-3" class="language-row" onclick="pick_language(document, 3)"><img id="language-flag-3" class="flag hidden"/><span id="language-name-3" class="language-name"></span></button>
+			<button id="language-4" class="language-row" onclick="pick_language(document, 4)"><img id="language-flag-4" class="flag hidden"/><span id="language-name-4" class="language-name"></span></button>
+			<button id="language-5" class="language-row" onclick="pick_language(document, 5)"><img id="language-flag-5" class="flag hidden"/><span id="language-name-5" class="language-name"></span></button>
+			<button id="language-6" class="language-row" onclick="pick_language(document, 6)"><img id="language-flag-6" class="flag hidden"/><span id="language-name-6" class="language-name"></span></button>
+			<button id="language-7" class="language-row" onclick="pick_language(document, 7)"><img id="language-flag-7" class="flag hidden"/><span id="language-name-7" class="language-name"></span></button>
+			<button id="language-8" class="language-row" onclick="pick_language(document, 8)"><img id="language-flag-8" class="flag hidden"/><span id="language-name-8" class="language-name"></span></button>
+			<button id="language-9" class="language-row" onclick="pick_language(document, 9)"><img id="language-flag-9" class="flag hidden"/><span id="language-name-9" class="language-name"></span></button>
+			<button id="language-done" onclick="close_language(document)" text-key="main_menu.original.language_done"></button>
+		</div>
+		<!-- The original look's battle mode question. -->
+		<div id="battle-box" class="hidden">
+			<div id="battle-heading"><p text-key="main_menu.original.battle_mode"></p></div>
+			<div id="battle-message"><p text-key="main_menu.original.battle_mode_message"></p></div>
+			<div id="battle-answers">
+				<button id="battle-yes" onclick="open_versus()" text-key="common.yes"></button>
+				<button id="battle-no" onclick="close_view(document)" text-key="common.no"></button>
+			</div>
+		</div>
+		<!-- The original's fades from and to black (fade.c: fadeFromBlack, fadeToBlack), drawn over everything. -->
+		<div id="fade" class="hidden"></div>
+	</div>
+</body>
+</rml>

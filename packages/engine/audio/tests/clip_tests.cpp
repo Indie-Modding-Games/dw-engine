@@ -1,4 +1,4 @@
-#include <dwe/audio/clip.hpp>
+#include <AudioClip.hpp>
 
 #include <doctest/doctest.h>
 

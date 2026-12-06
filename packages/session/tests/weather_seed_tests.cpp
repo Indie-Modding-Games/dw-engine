@@ -1,7 +1,7 @@
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/weather/climate.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/weather_seed.hpp>
+#include <GameSession.hpp>
+#include <SaveFile.hpp>
+#include <WeatherClimate.hpp>
+#include <WeatherSeed.hpp>
 
 #include <doctest/doctest.h>
 
@@ -61,7 +61,7 @@ TEST_CASE("the weather seed never rolls the game's random numbers") {
   }
   // The same rolls in the same order with the weather as without it.
   CHECK(with.session->random().state() == without.session->random().state());
-  CHECK(with.session->partner().randomState() == without.session->partner().randomState());
+  CHECK(with.session->partner().random().state() == without.session->partner().random().state());
   CHECK(with.session->partner().state() == without.session->partner().state());
 }
 
@@ -69,31 +69,31 @@ TEST_CASE("a save keeps the weather seed; a save from before the weather takes o
   const TestPacks packs;
   Played saved = play(packs, true, 11);
   saved.weather->setSeed(123456789012345ULL);
-  const auto file = saved.session->saveFile();
+  const auto file = saved.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains(WeatherSeed::SaveName));
 
   // Another seed: the loaded game's weather comes from the save.
   Played loaded = play(packs, true, 99);
-  const auto read = loaded.session->loadFile(throughText(*file));
+  const auto read = loaded.session->saves().loadFile(throughText(*file));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded.weather->seed() == 123456789012345ULL);
 
   // A save written before the weather existed has no section: it loads and takes the session's.
   Played old = play(packs, false, 5);
-  const auto oldFile = old.session->saveFile();
+  const auto oldFile = old.session->saves().saveFile();
   REQUIRE_MESSAGE(oldFile.has_value(), errorOf(oldFile));
   CHECK_FALSE(oldFile->sections.contains(WeatherSeed::SaveName));
   Played upgraded = play(packs, true, 99);
   upgraded.weather->setSeed(1);
-  const auto readOld = upgraded.session->loadFile(throughText(*oldFile));
+  const auto readOld = upgraded.session->saves().loadFile(throughText(*oldFile));
   REQUIRE_MESSAGE(readOld.has_value(), errorOf(readOld));
   CHECK(upgraded.weather->seed() == dwe::game::weather::weatherSeedOf(99));
   // Its next save keeps that seed.
-  const auto resaved = upgraded.session->saveFile();
+  const auto resaved = upgraded.session->saves().saveFile();
   REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
   Played again = play(packs, true, 3);
-  REQUIRE(again.session->loadFile(throughText(*resaved)).has_value());
+  REQUIRE(again.session->saves().loadFile(throughText(*resaved)).has_value());
   CHECK(again.weather->seed() == dwe::game::weather::weatherSeedOf(99));
 }
 

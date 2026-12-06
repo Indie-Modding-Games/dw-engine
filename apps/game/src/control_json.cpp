@@ -1,6 +1,6 @@
 #include "control_json.hpp"
 
-#include <dwe/core/number_text.hpp>
+#include <CoreNumberText.hpp>
 
 #include <algorithm>
 #include <charconv>
@@ -150,48 +150,57 @@ private:
       if (at_ >= text_.size()) {
         break;
       }
-      switch (const char escaped = text_[at_++]) {
-      case '"':
-      case '\\':
-      case '/':
-        out += escaped;
-        break;
-      case 'b':
-        out += '\b';
-        break;
-      case 'f':
-        out += '\f';
-        break;
-      case 'n':
-        out += '\n';
-        break;
-      case 'r':
-        out += '\r';
-        break;
-      case 't':
-        out += '\t';
-        break;
-      case 'u': {
-        auto code = hex4();
-        if (!code) {
-          return failHere("a bad \\u escape");
-        }
-        // A surrogate pair is one code point.
-        if (*code >= 0xD800 && *code < 0xDC00 && take("\\u")) {
-          const auto low = hex4();
-          if (!low || *low < 0xDC00 || *low >= 0xE000) {
-            return failHere("a bad surrogate pair");
-          }
-          *code = 0x10000 + ((*code - 0xD800) << 10) + (*low - 0xDC00);
-        }
-        appendUtf8(out, *code);
-        break;
-      }
-      default:
-        return failHere("an unknown escape");
+      if (auto escaped = escape(out); !escaped) {
+        return std::unexpected{escaped.error()};
       }
     }
     return failHere("an unterminated string");
+  }
+
+  core::Result<void> escape(std::string& out) {
+    switch (const char escaped = text_[at_++]) {
+    case '"':
+    case '\\':
+    case '/':
+      out += escaped;
+      return {};
+    case 'b':
+      out += '\b';
+      return {};
+    case 'f':
+      out += '\f';
+      return {};
+    case 'n':
+      out += '\n';
+      return {};
+    case 'r':
+      out += '\r';
+      return {};
+    case 't':
+      out += '\t';
+      return {};
+    case 'u':
+      return unicodeEscape(out);
+    default:
+      return failHere("an unknown escape");
+    }
+  }
+
+  core::Result<void> unicodeEscape(std::string& out) {
+    auto code = hex4();
+    if (!code) {
+      return failHere("a bad \\u escape");
+    }
+    // A surrogate pair is one code point.
+    if (*code >= 0xD800 && *code < 0xDC00 && take("\\u")) {
+      const auto low = hex4();
+      if (!low || *low < 0xDC00 || *low >= 0xE000) {
+        return failHere("a bad surrogate pair");
+      }
+      *code = 0x10000 + ((*code - 0xD800) << 10) + (*low - 0xDC00);
+    }
+    appendUtf8(out, *code);
+    return {};
   }
 
   core::Result<JsonValue> array(int depth) {
@@ -366,6 +375,27 @@ std::string jsonString(std::string_view text) {
   return out;
 }
 
+namespace {
+
+const JsonValue* itemOf(const JsonArray& items, std::string_view segment) {
+  if (const auto index = indexOf(segment)) {
+    return *index < items.size() ? &items[*index] : nullptr;
+  }
+  const auto equals = segment.find('=');
+  if (equals == std::string_view::npos) {
+    return nullptr;
+  }
+  const std::string_view key = segment.substr(0, equals);
+  const std::string_view wanted = segment.substr(equals + 1);
+  const auto found = std::ranges::find_if(items, [&](const JsonValue& item) {
+    const JsonValue* member = item.find(key);
+    return member != nullptr && memberMatches(*member, wanted);
+  });
+  return found == items.end() ? nullptr : &*found;
+}
+
+} // namespace
+
 core::Result<JsonValue> selectJson(const JsonValue& value, std::string_view path) {
   const JsonValue* at = &value;
   std::string walked;
@@ -374,22 +404,8 @@ core::Result<JsonValue> selectJson(const JsonValue& value, std::string_view path
     if (segment.empty()) {
       continue;
     }
-    const JsonValue* next = nullptr;
-    if (const JsonArray* items = at->array()) {
-      if (const auto index = indexOf(segment)) {
-        next = *index < items->size() ? &(*items)[*index] : nullptr;
-      } else if (const auto equals = segment.find('='); equals != std::string_view::npos) {
-        const std::string_view key = segment.substr(0, equals);
-        const std::string_view wanted = segment.substr(equals + 1);
-        const auto found = std::ranges::find_if(*items, [&](const JsonValue& item) {
-          const JsonValue* member = item.find(key);
-          return member != nullptr && memberMatches(*member, wanted);
-        });
-        next = found == items->end() ? nullptr : &*found;
-      }
-    } else {
-      next = at->find(segment);
-    }
+    const JsonArray* items = at->array();
+    const JsonValue* next = items != nullptr ? itemOf(*items, segment) : at->find(segment);
     if (next == nullptr) {
       return core::fail(std::format("'{}': nothing at '{}'{}", path, segment,
                                     walked.empty() ? "" : std::format(" under '{}'", walked)));

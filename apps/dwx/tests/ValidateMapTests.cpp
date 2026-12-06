@@ -1,0 +1,161 @@
+#include <FileSystem.hpp>
+
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <array>
+#include <filesystem>
+#include <format>
+#include <ranges>
+#include <string>
+#include <string_view>
+
+#include "ValidationFixtures.hpp"
+#include "map_documents.hpp"
+#include "validate.hpp"
+
+using namespace dwe::dwx;
+using namespace dwe::dwx::testing;
+
+TEST_CASE("dwx validate reports a map of the evolution rules that is no map of data/maps") {
+  // The game pack's evolution section, whose special rule asks for mayo02, over a base whose maps
+  // lack it.
+  MemoryFileSystem files;
+  addSchemas(files);
+  addBasePack(files);
+  files.addFile("content/schemas/ruleset_evolution.schema.json",
+                readText(std::format("{}/ruleset_evolution.schema.json", DWE_SCHEMA_DIR)));
+  files.addFile("packs/my_mod/pack.yaml", R"(id: my_mod
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: My mod
+schemas:
+  ruleset_evolution: ["rules/*/evolution"]
+)");
+  const std::string section =
+      readText(std::format("{}/rules/original/evolution.yaml", DWE_GAME_PACK));
+  REQUIRE(section.contains("map: { equals: mayo02 }"));
+  const auto problems = [&](std::string_view map) {
+    std::string text = section;
+    const std::string_view rule = "equals: mayo02";
+    text.replace(text.find(rule), rule.size(), std::format("equals: {}", map));
+    files.addFile("packs/my_mod/rules/original/evolution.yaml", text);
+    return textOf(validateOverBase(files, "packs/my_mod"));
+  };
+  CHECK(problems("mayo02").contains("'mayo02' is no entry of data/maps"));
+  CHECK_FALSE(problems("twna01").contains("is no entry of data/maps"));
+}
+
+namespace {
+
+// A map as a Windows editor saves it: CRLF line ends and the warp items indented.
+std::string asWindowsEditorSaves(std::string_view unix) {
+  std::string windows;
+  bool inWarps = false;
+  for (const auto line : std::views::split(unix, '\n')) {
+    const std::string_view text{line.begin(), line.end()};
+    if (!text.empty() && text.front() != ' ' && text.front() != '-') {
+      inWarps = text == "warps:";
+    } else if (inWarps && !text.empty()) {
+      windows += "  ";
+    }
+    windows += text;
+    windows += "\r\n";
+  }
+  return windows;
+}
+
+} // namespace
+
+TEST_CASE(
+    "dwx validate names a mod map's dead warp, with the hint that an editor may have dropped its id") {
+  MemoryFileSystem files;
+  addSchemas(files);
+  addBasePack(files);
+  files.addFile("packs/my_mod/pack.yaml", R"(id: my_mod
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: My mod
+dependencies:
+  - id: base
+    min_version: 1.0.0
+schemas:
+  map: ["map/*/*/data"]
+)");
+  files.addFile("packs/my_mod/data/maps.yaml", MeadowMapsTable);
+  addMeadowBackground(files);
+  const std::string_view fixtureExit = "  target_map: 118\n  target_map_id: \"room08\"\n";
+  const auto withExit = [&](std::string_view exit) {
+    std::string map = dwe::assets::testing::fixtureMap();
+    map.replace(map.find(fixtureExit), fixtureExit.size(), exit);
+    files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml", map);
+    return textOf(validateOverBase(files, "packs/my_mod"));
+  };
+  // The editor's shape: target_map -1 and no id, though the collision has the exit's trigger.
+  const std::string dead = withExit("  target_map: -1\n  target_map_id: null\n");
+  CHECK(dead.contains("map 'my_mod:meadow', exit 0"));
+  CHECK(dead.contains("may have dropped target_map_id"));
+  // The problem is at the line of the exit's item.
+  const std::string map = dwe::assets::testing::fixtureMap();
+  const auto exitLine =
+      std::ranges::count(std::string_view{map}.substr(0, map.find("- exit: 0\n")), '\n') + 1;
+  CHECK(dead.contains(std::format("meadow/data.yaml:{}:0: ", exitLine)));
+  // As a Windows editor saves it, with CRLF line ends and the items indented: the same line.
+  {
+    std::string unix = dwe::assets::testing::fixtureMap();
+    unix.replace(unix.find(fixtureExit), fixtureExit.size(),
+                 "  target_map: -1\n  target_map_id: null\n");
+    files.addFile("packs/my_mod/map/my_mod/meadow/data.yaml", asWindowsEditorSaves(unix));
+    const std::array<std::filesystem::path, 1> bases{"content/base"};
+    const auto crlf = validatePacks(files, "packs/my_mod", "content/schemas", bases);
+    REQUIRE_MESSAGE(crlf.has_value(), errorOf(crlf));
+    CHECK_MESSAGE(textOf(*crlf).contains(std::format("meadow/data.yaml:{}:0: ", exitLine)),
+                  textOf(*crlf));
+  }
+  // An id of no map next to an index of the original leads there, but the id is reported.
+  CHECK(withExit("  target_map: 118\n  target_map_id: \"my_mod:nowhere\"\n")
+            .contains("'my_mod:nowhere' is no map"));
+  // By id alone, even to the mod's own map, or by the original's index alone, the warp leads
+  // somewhere.
+  CHECK(withExit("  target_map: -1\n  target_map_id: \"my_mod:meadow\"\n").empty());
+  CHECK(withExit("  target_map: 118\n  target_map_id: null\n").empty());
+  CHECK(
+      withExit("  target_map: 104\n  target_map_id: \"room08\"\n").contains("name different maps"));
+}
+
+TEST_CASE("dwx validate checks a mod's map patch as the game applies it, at the patch's lines") {
+  MemoryFileSystem files;
+  addSchemas(files);
+  addBasePack(files);
+  files.addFile("content/schemas/map_patch.schema.json",
+                R"({"type": "object", "properties": {"warps": {"type": "array"}}})");
+  files.addFile("packs/my_mod/pack.yaml", R"(id: my_mod
+version: 1.0.0
+layer: mods
+api: "1.x"
+name: My mod
+dependencies:
+  - id: base
+    min_version: 1.0.0
+schemas:
+  map_patch: ["map/*/patch"]
+)");
+  const auto withPatch = [&](std::string_view patch) {
+    files.addFile("packs/my_mod/map/town/patch.yaml", patch);
+    return textOf(validateOverBase(files, "packs/my_mod"));
+  };
+  CHECK(withPatch("warps:\n- {exit: 0, target_exit: 1}\n").empty());
+  // The editor's dead warp, made by the patch: reported at the patch's change, not the data.
+  const std::string dead =
+      withPatch("# exit 0\nwarps:\n- exit: 0\n  target_map: -1\n  target_map_id: null\n");
+  CHECK_MESSAGE(dead.contains("packs/my_mod/map/town/patch.yaml:3:0: map 'town', exit 0"), dead);
+  CHECK_FALSE(dead.contains("data.yaml"));
+  // An exit the map does not have: the map does not load.
+  const std::string missing = withPatch("warps:\n- {exit: 12, target_exit: 1}\n");
+  CHECK_MESSAGE(missing.contains("cannot load map/town/data"), missing);
+  CHECK_MESSAGE(missing.contains("no 'warps' with 'exit' 12"), missing);
+  // Against its schema.
+  CHECK(withPatch("warps: 3\n").contains("patch.yaml:1:"));
+}

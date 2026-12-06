@@ -1,17 +1,24 @@
 # signs
 
-The signs painted into the map images, written again in the player's language.
+The signs painted into the map images, written again in the player's language: each pack's sign overlays, the old
+text cleared and the new one drawn with a font into the image's own palette. Target `dwe::signs` (`systems` layer);
+depends on `assets` and `core`. Read [modules/engine/signs](../../../apps/docs/modules/engine/signs.md).
 
-- Folder: `packages/engine/signs`; CMake targets: `dwe::signs` (`systems` layer).
-- Depends on: `assets`, `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/signs](https://indie-modding-games.github.io/dw-engine/modules/engine/signs).
+## Public files
 
-Build and test only this package:
+- `MapSigns.hpp`: the packs' overlays and fonts, and the patches painted per map and language
+- `SignFont.hpp`: a TrueType or OpenType font drawn to coverage, with its fallbacks
+- `SignOverlay.hpp`: the sign overlay format, its reading and its merge per language
+- `SignsSignPainter.hpp`: paints signs into a map's images as palette indices
 
-```sh
-scripts/dev.sh build --filter signs
-scripts/dev.sh test --filter signs       # its tests (ctest label signs)
-scripts/dev.sh test --filter ...signs    # and those of everything that depends on it
+## Diagram
+
+```mermaid
+graph LR
+  Packs[signs/ and ui/fonts/] --> MapSigns
+  MapSigns -->|SignOverlay| SignPainter[paintSign]
+  SignFont --> SignPainter
+  SignPainter -->|patches| MapImages[map images]
 ```
+
+Build and test only this package: `packages/tooling/dev.sh test --filter signs`.

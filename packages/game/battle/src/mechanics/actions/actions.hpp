@@ -27,6 +27,11 @@ std::int64_t longestReach(const BattleContext& context, FighterId id);
 bool followMoveCommand(BattleContext& context, FighterId id);
 // The end of a fighter's attack, hit or block animation (battle_main.c: BTL_tickFighterAction).
 void endAnimation(BattleContext& context, FighterId id);
+// Whether everyone but the finisher's fighter stands frozen by its aura.
+bool frozenFor(const BattleContext& context, FighterId id);
+// Whether a fighter's move may start now: the finisher's aura holds everyone else, a finisher
+// starts its aura instead, and the shared cooldown holds the moves of its group.
+bool clearToAttack(BattleContext& context, FighterId id, MoveRef move);
 // Starts the queued move's attack (battle_main.c: BTL_setupMoveExecution and the attack animation).
 void beginAttack(BattleContext& context, FighterId id);
 

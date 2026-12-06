@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/story/story_names.hpp>
+#include <FileSystem.hpp>
+#include <StoryNames.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

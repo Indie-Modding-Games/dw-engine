@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/save/slots.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <SaveSlots.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -39,7 +39,7 @@ struct SaveDialog {
   friend bool operator==(const SaveDialog&, const SaveDialog&) = default;
 };
 
-// What the title screen does with the save slots (docs/architecture/save-and-load.md, 3.4, 3.5
+// What the title screen does with the save slots (apps/docs/architecture/save-and-load.md, 3.4, 3.5
 // and 4): the lists, the questions, and the game each answer starts. It knows no UI: the game
 // publishes its settings and shows the documents.
 class SaveFlow {

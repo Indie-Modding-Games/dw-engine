@@ -8,34 +8,100 @@ find_package(Freetype REQUIRED)
 dwe_add_module(ui
     LAYER services
     SOURCES
-        src/bitmap_font.cpp
+        src/addons/UiAddons.cpp
+        src/BitmapFont.cpp
         src/code_trust.cpp
-        src/composed_glyphs.cpp
-        src/font_engine.cpp
-        src/glyph_art.cpp
-        src/image_reference.cpp
-        src/minimap.cpp
+        src/document/CommandQueue.cpp
+        src/document/DocumentLoader.cpp
+        src/document/Documents.cpp
+        src/document/DpScale.cpp
+        src/document/ElementQueries.cpp
+        src/document/HotReload.cpp
+        src/document/RmlRuntime.cpp
+        src/document/ScriptBridge.cpp
+        src/document/SkinSwitch.cpp
+        src/document/TextKeys.cpp
+        src/document/UiSettings.cpp
+        src/fonts/BitmapFaces.cpp
+        src/fonts/FallbackChains.cpp
+        src/fonts/FontCoverage.cpp
+        src/fonts/FontEngine.cpp
+        src/fonts/OriginalLookFaces.cpp
+        src/fonts/UiFonts.cpp
+        src/glyphs/ComposedGlyphs.cpp
+        src/glyphs/GlyphCell.cpp
+        src/glyphs/GlyphComposer.cpp
+        src/glyphs/GlyphShapes.cpp
+        src/glyphs/ModernGlyphs.cpp
+        src/UiGlyphArt.cpp
+        src/ImageReference.cpp
+        src/images/ImageFile.cpp
+        src/images/ImageReplacement.cpp
+        src/input/MenuNavigation.cpp
+        src/input/PointerInput.cpp
+        src/markers/DotLayer.cpp
+        src/markers/MarkerLayer.cpp
+        src/markers/MarkerState.cpp
+        src/markers/MinimapDecorator.cpp
+        src/UiMinimap.cpp
+        src/minimap/MinimapMarkerImages.cpp
         src/minimap_disc.cpp
-        src/navigation.cpp
+        src/UiNavigation.cpp
         src/original_box.cpp
-        src/prompts.cpp
-        src/render_bridge.cpp
+        src/UiPrompts.cpp
+        src/prompts/PromptGlyphs.cpp
+        src/prompts/PromptMarkup.cpp
+        src/rendering/DrawRecorder.cpp
+        src/rendering/ImageSmoother.cpp
+        src/rendering/RenderBridge.cpp
+        src/rendering/TextureStore.cpp
         src/rml_interfaces.cpp
-        src/scripting.cpp
-        src/skin.cpp
-        src/skin_catalog.cpp
+        src/scripting/AddonSandbox.cpp
+        src/scripting/DocumentApi.cpp
+        src/scripting/ElementApi.cpp
+        src/scripting/EventApi.cpp
+        src/scripting/HooksApi.cpp
+        src/scripting/LuaCallFrame.cpp
+        src/scripting/LuaChecks.cpp
+        src/scripting/LuaPush.cpp
+        src/scripting/MessageApi.cpp
+        src/scripting/ScriptInstancers.cpp
+        src/scripting/ScriptRunner.cpp
+        src/scripting/ScriptedDocument.cpp
+        src/scripting/Scripting.cpp
+        src/scripting/SettingsApi.cpp
+        src/scripting/TextApi.cpp
+        src/scripting/UiApiScripts.cpp
+        src/scripting/UiLuaApi.cpp
+        src/UiPlainName.cpp
+        src/UiSkin.cpp
+        src/SkinCatalog.cpp
         src/skin_styler.cpp
-        src/sprite_sheet_rcss.cpp
-        src/text_fit.cpp
-        src/text_font.cpp
-        src/ui_addon.cpp
+        src/UiSpriteSheetRcss.cpp
+        src/text_fit/DrawnRects.cpp
+        src/text_fit/ElementGeometry.cpp
+        src/text_fit/TextOverflows.cpp
+        src/UiTextFont.cpp
+        src/UiAddon.cpp
         src/split_layout/split_layout.cpp
         src/touch_scroll/rml_touch_scroll.cpp
-        src/ui.cpp
-        src/ui_contract.cpp
-        src/ui_renderer.cpp
+        src/Ui.cpp
+        src/UiAddonHost.cpp
+        src/UiFrame.cpp
+        src/UiHudFeed.cpp
+        src/UiLook.cpp
+        src/UiScreens.cpp
+        src/UiValue.cpp
+        src/UiCore.cpp
+        src/UiContractEntry.cpp
+        src/contract/ContractJson.cpp
+        src/contract/ContractLuaStubs.cpp
+        src/contract/ContractMarkdown.cpp
+        src/contract/ContractText.cpp
+        src/contract/NativeUiContract.cpp
+        src/UiRenderer.cpp
         src/whole_words.cpp
-        src/world_map.cpp
+        src/UiWorldMap.cpp
     DEPS core platform input input_gamepad input_touch assets render script
     # FreeType reads which characters each loaded font has (font_engine.cpp: the fallback chains).
     PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype ${LUA_LIBRARIES}
@@ -50,10 +116,10 @@ target_include_directories(dwe_ui SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 target_compile_definitions(dwe_ui PRIVATE SOL_ALL_SAFETIES_ON=1 SOL_NO_EXCEPTIONS=1)
 if(TARGET dwe_ui_tests)
     # The tests load the team pack's real menus and font from the source tree.
-    target_compile_definitions(dwe_ui_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game")
+    target_compile_definitions(dwe_ui_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
     # And the test skin a mod pack adds, which the skin route uses too.
     target_compile_definitions(dwe_ui_tests
-        PRIVATE DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/tests/mods/ui_skin/test_contrast")
+        PRIVATE DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast")
     # The contract test reads which Lua functions the scripts bind and which handlers the UI calls.
     target_compile_definitions(dwe_ui_tests PRIVATE DWE_UI_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src")
 endif()

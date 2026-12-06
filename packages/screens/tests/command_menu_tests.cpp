@@ -1,4 +1,4 @@
-#include <dwe/screens/command_menu.hpp>
+#include <ScreensCommandMenu.hpp>
 
 #include <doctest/doctest.h>
 

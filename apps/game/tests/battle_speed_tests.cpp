@@ -1,4 +1,4 @@
-// Quick battles: two logic ticks a frame while a fight runs at x2 (docs/modules/apps/game.md,
+// Quick battles: two logic ticks a frame while a fight runs at x2 (apps/docs/modules/apps/game.md,
 // «In-game options»).
 
 #include <doctest/doctest.h>
@@ -7,7 +7,7 @@
 #include <string>
 
 #include "battle_speed.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {
@@ -37,7 +37,7 @@ TEST_CASE("at the original's speed a fight runs one tick a frame and the key doe
 
 TEST_CASE("fast runs a fight at two ticks a frame, never the field, and the key switches it off") {
   UserSettings settings;
-  settings.battleSpeed = "fast";
+  settings.tweaks.battleSpeed = "fast";
   BattleSpeedChanger speed{settings, std::nullopt};
   CHECK(speed.ticksPerTick(Fighting) == FastBattleTicks);
   CHECK(speed.ticksPerTick(Field) == 1);
@@ -51,7 +51,7 @@ TEST_CASE("with the key a fight starts at its speed and the key switches x2 on")
   UserSettings settings;
   BattleSpeedChanger speed{settings, std::nullopt};
   speed.change(std::string{BattleSpeedKey});
-  CHECK(settings.battleSpeed == std::optional<std::string>{"key"});
+  CHECK(settings.tweaks.battleSpeed == std::optional<std::string>{"key"});
   CHECK(speed.ticksPerTick(Fighting) == 1);
   speed.press();
   CHECK(speed.fastSwitched());
@@ -60,20 +60,20 @@ TEST_CASE("with the key a fight starts at its speed and the key switches x2 on")
 
 TEST_CASE("a fight waits at the original's speed while the player has to react") {
   UserSettings settings;
-  settings.battleSpeed = "fast";
+  settings.tweaks.battleSpeed = "fast";
   const BattleSpeedChanger speed{settings, std::nullopt};
   CHECK(speed.ticksPerTick(Reacting) == 1);
 }
 
 TEST_CASE("a value that is not a battle speed changes nothing, and a saved unknown one is normal") {
   UserSettings settings;
-  settings.battleSpeed = "turbo";
+  settings.tweaks.battleSpeed = "turbo";
   BattleSpeedChanger speed{settings, std::nullopt};
   CHECK(speed.speed() == BattleSpeed::Normal);
   speed.change(std::string{"turbo"});
   speed.change(true);
   CHECK(speed.speed() == BattleSpeed::Normal);
-  CHECK(settings.battleSpeed == std::optional<std::string>{"turbo"});
+  CHECK(settings.tweaks.battleSpeed == std::optional<std::string>{"turbo"});
 }
 
 } // namespace dwe::app

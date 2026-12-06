@@ -1,11 +1,11 @@
-#include <dwe/game/coop/duel.hpp>
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopDuel.hpp>
+#include <CoopProtocol.hpp>
 
 #include <doctest/doctest.h>
 
 #include <vector>
 
-#include "coop_duel_view.hpp"
+#include "coop/duels/CoopDuelView.hpp"
 
 namespace coop = dwe::game::coop;
 using dwe::app::DuelCandidate;

@@ -2,18 +2,18 @@
 // over loopback links, a lead's battle reaches the other guest there through the host and its
 // commands come back; a follower drops a battle whose lead went.
 
-#include <dwe/game/field/field.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
+#include <Field.hpp>
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 
 #include <variant>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_lead_battles.hpp"
-#include "coop_world.hpp"
+#include "coop/battle_view/CoopLeadBattles.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;
@@ -73,10 +73,10 @@ struct ThreeGames {
   // The host takes what reached it and sends its relays on; each guest takes the host's.
   void relay() {
     pump();
-    for (const coop::Message& message : hostToFirst.takeWorldMessages()) {
+    for (const coop::Message& message : hostToFirst.drain(coop::MessageFeature::World)) {
       host.receive(1, message, now);
     }
-    for (const coop::Message& message : hostToSecond.takeWorldMessages()) {
+    for (const coop::Message& message : hostToSecond.drain(coop::MessageFeature::World)) {
       host.receive(2, message, now);
     }
     for (const CoopOutgoing& out : host.tick(field, 1, std::nullopt, now)) {
@@ -85,10 +85,10 @@ struct ThreeGames {
       }
     }
     pump();
-    for (const coop::Message& message : firstBridge.takeWorldMessages()) {
+    for (const coop::Message& message : firstBridge.drain(coop::MessageFeature::World)) {
       firstWorld.receive(message);
     }
-    for (const coop::Message& message : secondBridge.takeWorldMessages()) {
+    for (const coop::Message& message : secondBridge.drain(coop::MessageFeature::World)) {
       secondWorld.receive(message);
     }
   }

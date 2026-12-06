@@ -1,4 +1,4 @@
-#include <dwe/formats/image/png.hpp>
+#include <ImagePng.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>
@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <string_view>
 #include <vector>
+
+#include "tim_builder.hpp"
 
 using namespace dwe::formats::image;
 
@@ -77,10 +79,8 @@ TEST_CASE("PNG encoding is deterministic") {
 
 TEST_CASE("an indexed PNG keeps its indices and palette, with alpha in tRNS") {
   const std::vector<std::uint8_t> indices = {0, 1, 2, 3, 3, 2};
-  const std::vector<Rgba8> palette = {{.r = 0, .g = 0, .b = 0, .a = 0},
-                                      {.r = 255, .g = 0, .b = 0, .a = 255},
-                                      {.r = 0, .g = 255, .b = 0, .a = 255},
-                                      {.r = 0, .g = 0, .b = 255, .a = 255}};
+  const std::vector<Rgba8> palette = {test::Clear, test::OpaqueRed, test::OpaqueGreen,
+                                      test::OpaqueBlue};
   const auto png = encodePngIndexed(3, 2, indices, palette);
   REQUIRE(png.has_value());
   CHECK(hasChunk(*png, "PLTE"));

@@ -1,52 +1,24 @@
-#include <dwe/game/shop_job/shop_job.hpp>
+#include <ShopJob.hpp>
 
 #include <algorithm>
-#include <cstddef>
-#include <numeric>
 
 namespace dwe::game::shop_job {
 
-namespace {
-
-constexpr std::int64_t Percent = 100;
-
-} // namespace
-
 Haggle::Haggle(const ShopJobRules& rules, const Customer& customer)
-    : rules_{&rules}, customer_{customer}, patience_{rules.species.at(customer.species).patience},
-      moodShift_{rules.moods.at(customer.mood).shift} {
-  known_ = shiftWeights(budgetWeights(rules.species.at(customer.species)), moodShift_);
-}
+    : rules_{&rules}, customer_{customer}, known_{budgetWeights(rules.species.at(customer.species)),
+                                                  rules.moods.at(customer.mood).shift},
+      patience_{rules.species.at(customer.species).patience} {}
 
 bool Haggle::canTalk() const {
   return !over_ && !talked_ && patience_ >= rules_->talkNeeds;
 }
 
-std::int64_t Haggle::total() const {
-  return std::accumulate(known_.begin(), known_.end(), std::int64_t{0});
-}
-
 std::int32_t Haggle::chance(Level level) const {
-  const std::int64_t total = this->total();
-  if (total <= 0 || level < 0 || level >= NoSale) {
-    return 0;
-  }
-  std::int64_t buys = 0;
-  for (Level budget = 0; budget <= level; ++budget) {
-    buys += known_.at(static_cast<std::size_t>(budget));
-  }
-  // Rounded to the nearest percent.
-  return static_cast<std::int32_t>(((buys * Percent) + (total / 2)) / total);
+  return known_.chance(level);
 }
 
 Reaction Haggle::predicted(Level level) const {
-  std::array<std::int64_t, Reactions> likely{};
-  for (std::size_t budget = 0; budget < known_.size(); ++budget) {
-    const Reaction reaction = reactionTo(*rules_, level, static_cast<Level>(budget));
-    likely.at(static_cast<std::size_t>(reaction)) += known_.at(budget);
-  }
-  const auto most = std::ranges::max_element(likely);
-  return static_cast<Reaction>(std::distance(likely.begin(), most));
+  return known_.predicted(*rules_, level);
 }
 
 OfferResult Haggle::offer(Level level) {
@@ -62,12 +34,7 @@ OfferResult Haggle::offer(Level level) {
             .profit = rules_->profit(customer_.item, level),
             .leaves = false};
   }
-  // The reaction rules out every budget that would have answered otherwise.
-  for (std::size_t budget = 0; budget < known_.size(); ++budget) {
-    if (reactionTo(*rules_, level, static_cast<Level>(budget)) != reaction) {
-      known_.at(budget) = 0;
-    }
-  }
+  known_.ruleOut(*rules_, level, reaction);
   patience_ = std::max(0, patience_ - rules_->rulesOf(reaction).patienceCost);
   over_ = patience_ == 0;
   return {.reaction = reaction, .sold = false, .profit = 0, .leaves = over_};
@@ -79,9 +46,8 @@ bool Haggle::talk() {
   }
   talked_ = true;
   patience_ -= rules_->talkCost;
-  moodShift_ += rules_->talkShift;
   customer_.budget = shiftBudget(customer_.budget, rules_->talkShift);
-  known_ = shiftWeights(known_, rules_->talkShift);
+  known_.shift(rules_->talkShift);
   return true;
 }
 

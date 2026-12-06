@@ -1,14 +1,14 @@
 #include "base_pack.hpp"
 
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/core/yaml.hpp>
+#include <AssetsContentCheck.hpp>
+#include <CoreParallel.hpp>
+#include <CoreSha1.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <format>
 #include <fstream>
 #include <map>
@@ -20,6 +20,8 @@
 #include <utility>
 #include <vector>
 
+#include "SpeciesFolders.hpp"
+#include "YamlScalars.hpp"
 #include "asset_names.hpp"
 #include "dwx.hpp"
 
@@ -28,6 +30,9 @@ namespace dwe::dwx {
 namespace {
 
 using core::YamlNode;
+using yaml::number;
+using yaml::quoted;
+using yaml::quotedList;
 
 constexpr std::string_view PackId = "base";
 constexpr std::string_view PackVersion = "0.1.0";
@@ -41,22 +46,6 @@ constexpr std::string_view MarkerText =
     "Written by dwx extract. The next extraction empties this folder.\n";
 // The manifest takes this asset id.
 constexpr std::string_view ManifestId = "pack";
-
-YamlNode quoted(std::string text) {
-  return YamlNode::scalar(std::move(text), YamlNode::ScalarStyle::Quoted);
-}
-
-YamlNode number(std::uint64_t value) {
-  return YamlNode::scalar(std::to_string(value));
-}
-
-YamlNode quotedList(std::span<const std::string> texts) {
-  YamlNode list = YamlNode::sequence();
-  for (const auto& text : texts) {
-    list.append(quoted(text));
-  }
-  return list;
-}
 
 bool isExtension(std::string_view extension) {
   return !extension.empty() && std::ranges::all_of(extension, [](char c) {
@@ -144,8 +133,8 @@ public:
   [[nodiscard]] std::uint32_t sectorCount() const override { return source_->sectorCount(); }
 
   core::Result<formats::disc::SectorData> readSector(std::uint32_t lba) override {
-    thread_local std::vector<std::byte> copy;
     const std::scoped_lock lock{mutex_};
+    std::vector<std::byte>& copy = copies_[std::this_thread::get_id()];
     auto sector = source_->readSector(lba);
     if (!sector) {
       return sector;
@@ -158,6 +147,7 @@ public:
 private:
   formats::disc::SectorSource* source_;
   std::mutex mutex_;
+  std::map<std::thread::id, std::vector<std::byte>> copies_;
 };
 
 // What a worker made of one file.
@@ -168,6 +158,25 @@ struct FileWork {
   std::vector<core::Sha1Digest> outputDigests; // of each output's bytes, to find duplicates
 };
 
+// Hashes a file and runs the extractor that takes it, if one does.
+FileWork extractFile(formats::disc::SectorSource& source, const Disc& view,
+                     std::span<const Extractor> registry, const formats::disc::IsoFile& file) {
+  FileWork item;
+  item.digest = formats::disc::hashIsoFile(source, file);
+  item.extractor = findExtractor(registry, file.path);
+  if (!*item.digest || item.extractor == nullptr) {
+    return item;
+  }
+  item.extraction = item.extractor->extract(view, file);
+  if (!*item.extraction) {
+    return item;
+  }
+  for (const auto& output : (*item.extraction)->outputs) {
+    item.outputDigests.push_back(core::sha1(output.bytes));
+  }
+  return item;
+}
+
 // Hashes every file and runs the extractor that takes it, on several threads.
 std::vector<FileWork> extractFiles(const Disc& disc, std::span<const Extractor> registry,
                                    const FileProgress& onFile) {
@@ -175,37 +184,15 @@ std::vector<FileWork> extractFiles(const Disc& disc, std::span<const Extractor> 
   const Disc view{shared, disc.volume(), disc.info(), disc.tables()};
   const auto& files = disc.volume().files;
   std::vector<FileWork> work(files.size());
-  std::atomic<std::size_t> next{0};
   std::mutex progressMutex;
   std::size_t done = 0;
-  const auto worker = [&] {
-    for (std::size_t i = next++; i < files.size(); i = next++) {
-      FileWork& item = work[i];
-      item.digest = formats::disc::hashIsoFile(shared, files[i]);
-      item.extractor = findExtractor(registry, files[i].path);
-      if (*item.digest && item.extractor != nullptr) {
-        item.extraction = item.extractor->extract(view, files[i]);
-        if (*item.extraction) {
-          for (const auto& output : (*item.extraction)->outputs) {
-            item.outputDigests.push_back(core::sha1(output.bytes));
-          }
-        }
-      }
-      if (onFile) {
-        const std::scoped_lock lock{progressMutex};
-        onFile(++done, files.size());
-      }
+  core::runInParallel(files.size(), MaxThreads, [&](std::size_t i) {
+    work[i] = extractFile(shared, view, registry, files[i]);
+    if (onFile) {
+      const std::scoped_lock lock{progressMutex};
+      onFile(++done, files.size());
     }
-  };
-  const unsigned count = std::clamp(std::thread::hardware_concurrency(), 1U, MaxThreads);
-  std::vector<std::thread> threads;
-  for (unsigned i = 1; i < count; ++i) {
-    threads.emplace_back(worker);
-  }
-  worker();
-  for (auto& thread : threads) {
-    thread.join();
-  }
+  });
   return work;
 }
 
@@ -258,17 +245,59 @@ core::Result<void> writeFile(const std::filesystem::path& file, std::span<const 
   return {};
 }
 
-std::string_view fileStatusName(FileStatus status) {
-  switch (status) {
-  case FileStatus::Extracted:
-    return "extracted";
-  case FileStatus::Partial:
-    return "partial";
-  case FileStatus::Pending:
-    return "pending";
+namespace {
+
+// What the run has collected so far: its outputs, the asset ids taken and the outputs' digests.
+struct Collected {
+  ExtractionRun& run;
+  std::set<std::string, std::less<>>& ids;
+  std::vector<core::Sha1Digest>& outputDigests;
+};
+
+// Checks an extraction's outputs and moves them into the run, their paths into the report.
+core::Result<void> addOutputs(const formats::disc::IsoFile& file, const Extractor& extractor,
+                              Extraction& extraction, FileReport& report, Collected& collected) {
+  for (auto& output : extraction.outputs) {
+    if (!isExtension(output.extension)) {
+      return core::fail(std::format("{}: extractor {} gave '{}' the extension '{}'", file.path,
+                                    extractor.name, output.id.str(), output.extension));
+    }
+    if (output.id.str().starts_with(ToolFolder) || !collected.ids.insert(output.id.str()).second) {
+      return core::fail(std::format("{}: extractor {} gave the asset id '{}' twice or a reserved "
+                                    "one",
+                                    file.path, extractor.name, output.id.str()));
+    }
+    report.outputs.push_back(outputPath(output));
+    collected.run.outputs.push_back(std::move(output));
   }
-  return "unknown";
+  return {};
 }
+
+// Puts what the file's extractor made into its report and the run.
+core::Result<void> addExtraction(const formats::disc::IsoFile& file, FileWork& item,
+                                 FileReport& report, Collected& collected) {
+  const Extractor& extractor = *item.extractor;
+  report.extractor = extractor.name;
+  if (!item.extraction) {
+    return core::fail(std::format("{}: extractor {} did not run", file.path, extractor.name));
+  }
+  auto& extraction = *item.extraction;
+  if (!extraction) {
+    report.unknowns.push_back(std::format("not extracted: {}", extraction.error().message));
+  } else {
+    if (auto added = addOutputs(file, extractor, *extraction, report, collected); !added) {
+      return added;
+    }
+    collected.outputDigests.insert(collected.outputDigests.end(), item.outputDigests.begin(),
+                                   item.outputDigests.end());
+    report.unknowns = std::move(extraction->unknowns);
+    report.notes = std::move(extraction->notes);
+  }
+  report.status = report.unknowns.empty() ? FileStatus::Extracted : FileStatus::Partial;
+  return {};
+}
+
+} // namespace
 
 core::Result<ExtractionRun> runExtractors(const Disc& disc, std::span<const Extractor> registry,
                                           const FileProgress& onFile) {
@@ -276,6 +305,7 @@ core::Result<ExtractionRun> runExtractors(const Disc& disc, std::span<const Extr
   std::set<std::string, std::less<>> ids{std::string{ManifestId}};
   auto work = extractFiles(disc, registry, onFile);
   std::vector<core::Sha1Digest> outputDigests;
+  Collected collected{.run = run, .ids = ids, .outputDigests = outputDigests};
   for (std::size_t i = 0; i < work.size(); ++i) {
     const auto& file = disc.volume().files[i];
     FileWork& item = work[i];
@@ -293,119 +323,18 @@ core::Result<ExtractionRun> runExtractors(const Disc& disc, std::span<const Extr
                       .outputs = {},
                       .unknowns = {},
                       .notes = {}};
-    if (const Extractor* extractor = item.extractor; extractor != nullptr) {
-      report.extractor = extractor->name;
-      if (!item.extraction) {
-        return core::fail(std::format("{}: extractor {} did not run", file.path, extractor->name));
+    if (item.extractor != nullptr) {
+      if (auto added = addExtraction(file, item, report, collected); !added) {
+        return std::unexpected{added.error()};
       }
-      auto& extraction = *item.extraction;
-      if (!extraction) {
-        report.unknowns.push_back(std::format("not extracted: {}", extraction.error().message));
-      } else {
-        for (auto& output : extraction->outputs) {
-          if (!isExtension(output.extension)) {
-            return core::fail(std::format("{}: extractor {} gave '{}' the extension '{}'",
-                                          file.path, extractor->name, output.id.str(),
-                                          output.extension));
-          }
-          if (output.id.str().starts_with(ToolFolder) || !ids.insert(output.id.str()).second) {
-            return core::fail(
-                std::format("{}: extractor {} gave the asset id '{}' twice or a reserved "
-                            "one",
-                            file.path, extractor->name, output.id.str()));
-          }
-          report.outputs.push_back(outputPath(output));
-          run.outputs.push_back(std::move(output));
-        }
-        outputDigests.insert(outputDigests.end(), item.outputDigests.begin(),
-                             item.outputDigests.end());
-        report.unknowns = std::move(extraction->unknowns);
-        report.notes = std::move(extraction->notes);
-      }
-      report.status = report.unknowns.empty() ? FileStatus::Extracted : FileStatus::Partial;
     }
     run.files.push_back(std::move(report));
   }
   run.duplicates = findDuplicates(run.outputs, outputDigests);
+  if (auto split = splitSpeciesTables(run); !split) {
+    return std::unexpected{split.error()};
+  }
   return run;
-}
-
-CoverageSummary summarize(const ExtractionRun& run) {
-  CoverageSummary summary;
-  summary.files = run.files.size();
-  summary.outputs = run.outputs.size();
-  for (const auto& group : run.duplicates) {
-    summary.duplicates += group.size() - 1;
-  }
-  for (const auto& report : run.files) {
-    summary.bytes += report.file.size;
-    switch (report.status) {
-    case FileStatus::Extracted:
-      ++summary.extracted;
-      summary.bytesCovered += report.file.size;
-      break;
-    case FileStatus::Partial:
-      ++summary.partial;
-      summary.bytesCovered += report.file.size;
-      break;
-    case FileStatus::Pending:
-      ++summary.pending;
-      break;
-    }
-  }
-  return summary;
-}
-
-core::Result<std::string> coverageYaml(const ExtractionRun& run, const DiscInfo& info) {
-  YamlNode disc = YamlNode::mapping();
-  disc.set("volume", quoted(info.volumeId));
-  disc.set("executable", quoted(info.executablePath));
-  disc.set("executable_sha1", quoted(info.executableSha1));
-  disc.set("version", quoted(info.version));
-
-  const CoverageSummary summary = summarize(run);
-  YamlNode totals = YamlNode::mapping();
-  totals.set("files", number(summary.files));
-  totals.set("extracted", number(summary.extracted));
-  totals.set("partial", number(summary.partial));
-  totals.set("pending", number(summary.pending));
-  totals.set("bytes", number(summary.bytes));
-  totals.set("bytes_covered", number(summary.bytesCovered));
-  totals.set("outputs", number(summary.outputs));
-  totals.set("duplicate_outputs", number(summary.duplicates));
-
-  YamlNode files = YamlNode::sequence();
-  for (const auto& report : run.files) {
-    YamlNode entry = YamlNode::mapping();
-    entry.set("path", quoted(report.file.path));
-    entry.set("size", number(report.file.size));
-    entry.set("sha1", quoted(report.sha1));
-    entry.set("status", YamlNode::scalar(std::string{fileStatusName(report.status)}));
-    if (!report.extractor.empty()) {
-      entry.set("extractor", quoted(std::string{report.extractor}));
-    }
-    if (!report.outputs.empty()) {
-      entry.set("outputs", quotedList(report.outputs));
-    }
-    if (!report.unknowns.empty()) {
-      entry.set("unknowns", quotedList(report.unknowns));
-    }
-    if (!report.notes.empty()) {
-      entry.set("notes", quotedList(report.notes));
-    }
-    files.append(std::move(entry));
-  }
-
-  YamlNode root = YamlNode::mapping();
-  root.set("disc", std::move(disc));
-  root.set("summary", std::move(totals));
-  root.set("files", std::move(files));
-  YamlNode duplicates = YamlNode::sequence();
-  for (const auto& group : run.duplicates) {
-    duplicates.append(quotedList(group));
-  }
-  root.set("duplicates", std::move(duplicates));
-  return core::emitYaml(root);
 }
 
 bool writtenByExtract(const std::filesystem::path& folder) {

@@ -1,8 +1,8 @@
 #include "partner_tab.hpp"
 
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/session/partner_view.hpp>
+#include <PartnerSpecies.hpp>
+#include <PartnerState.hpp>
+#include <PartnerView.hpp>
 
 #include <array>
 #include <cstddef>
@@ -61,16 +61,16 @@ std::vector<debug::TuningRow> rowsOf(const session::PartnerView& view) {
       textRow("lives", std::to_string(view.lives)),
       textRow("lifetime left (h)", std::to_string(view.lifetimeHoursLeft)),
       textRow("conditions", conditionsText(view.conditions)),
-      meterRow("happiness", view.happiness),
-      meterRow("discipline", view.discipline),
-      meterRow("tiredness", view.tiredness),
-      meterRow("energy", view.energy),
-      meterRow("weight", view.weight),
-      meterRow("virus bar", view.virusBar),
-      textRow("next meal (min)", std::to_string(view.minutesToMeal)),
-      textRow("toilet in (steps)", std::to_string(view.stepsToToilet)),
-      textRow("care mistakes", std::to_string(view.careMistakes)),
-      textRow("battles", std::to_string(view.battles)),
+      meterRow("happiness", view.meters.happiness),
+      meterRow("discipline", view.meters.discipline),
+      meterRow("tiredness", view.meters.tiredness),
+      meterRow("energy", view.meters.energy),
+      meterRow("weight", view.meters.weight),
+      meterRow("virus bar", view.meters.virusBar),
+      textRow("next meal (min)", std::to_string(view.meters.minutesToMeal)),
+      textRow("toilet in (steps)", std::to_string(view.meters.stepsToToilet)),
+      textRow("care mistakes", std::to_string(view.record.careMistakes)),
+      textRow("battles", std::to_string(view.record.battles)),
       textRow("HP left",
               std::format(MeterFormat, view.currentHp, view.stats[game::partner::Stat::Hp])),
       textRow("MP left",
@@ -87,7 +87,7 @@ std::vector<debug::TuningRow> rowsOf(const session::PartnerView& view) {
 
 debug::TuningTab partnerTab(const session::GameSession& session) {
   return {.name = std::string{TabName},
-          .rows = [&session] { return rowsOf(session.partnerView()); }};
+          .rows = [&session] { return rowsOf(session.care().partnerView()); }};
 }
 
 } // namespace dwe::app

@@ -1,0 +1,655 @@
+<rml>
+<head>
+	<title>Pause menu</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/ui_skin_choice.lua"></script>
+	<script src="../common/original_box.lua"></script>
+	<script src="../common/screen_fit.lua"></script>
+	<script src="../common/touch_input.lua"></script>
+	<script src="../common/panel_enter.lua"></script>
+	<script src="../common/game_options.lua"></script>
+	<script src="../common/fit_text.lua"></script>
+	<script src="../common/lists.lua"></script>
+	<script src="state.lua"></script>
+	<script src="options.lua"></script>
+	<script src="tabs.lua"></script>
+	<script src="clock.lua"></script>
+	<script src="chart/layout.lua"></script>
+	<script src="chart/page.lua"></script>
+	<script src="chart/detail.lua"></script>
+	<script src="chart/requirements.lua"></script>
+	<script src="player.lua"></script>
+	<script src="city.lua"></script>
+	<script src="actions.lua"></script>
+	<script src="main.lua"></script>
+</head>
+<body>
+	<div id="scrim">
+		<div id="panel">
+			<h1 id="title"></h1>
+			<h1 id="title-date"><span id="field-year-label" text-key="pause_menu.year_label"></span><span id="field-year-digits"><span id="field-year-1" class="date-digit"></span><span id="field-year-2" class="date-digit"></span><span id="field-year-3" class="date-digit"></span></span><span id="field-year-unit" class="hidden" text-key="pause_menu.year_unit"></span><span id="field-day-label" text-key="pause_menu.day_label"></span><span id="field-day-digits"><span id="field-day-1" class="date-digit"></span><span id="field-day-2" class="date-digit"></span></span><span id="field-day-unit" class="hidden" text-key="pause_menu.day_unit"></span><span id="field-season" class="hidden"></span><span id="field-date-separator"></span></h1>
+
+			<div id="page-main" class="page">
+				<button id="continue" class="menu-utility" autofocus="autofocus" onclick="resume()" text-key="pause_menu.continue"></button>
+				<button id="open-minimap" class="menu-utility" onclick="open_page(document, 'minimap')" text-key="pause_menu.minimap"></button>
+				<button id="open-options" class="menu-utility" onclick="open_page(document, 'options')" text-key="pause_menu.options"></button>
+				<button id="open-items" class="field-entry" onclick="open_partner('items')"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-item"></span><span id="open-items-label" class="menu-label menu-item-label"><span id="open-items-text" class="menu-label-text" text-key="pause_menu.items"></span></span></button>
+				<button id="open-partner" class="field-entry" onclick="open_partner('status')"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-digimon"></span><span id="open-partner-label" class="menu-label menu-digimon-label"><span id="open-partner-text" class="menu-label-text" text-key="pause_menu.partner"></span></span></button>
+				<button id="open-player" class="field-entry" onclick="open_player(document)"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-player"></span><span id="open-player-label" class="menu-label menu-player-label"><span id="open-player-text" class="menu-label-text" text-key="pause_menu.player"></span></span></button>
+				<button id="praise" class="field-entry" onclick="ui.send(commands.Praise)"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-praise"></span><span id="praise-label" class="menu-label menu-praise-label"><span id="praise-text" class="menu-label-text" text-key="pause_menu.praise"></span></span></button>
+				<button id="scold" class="field-entry" onclick="ui.send(commands.Scold)"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-scold"></span><span id="scold-label" class="menu-label menu-scold-label"><span id="scold-text" class="menu-label-text" text-key="pause_menu.scold"></span></span></button>
+				<button id="sleep" class="field-entry" onclick="sleep()"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-sleep"></span><span id="sleep-label" class="menu-label menu-sleep-label"><span id="sleep-text" class="menu-label-text" text-key="pause_menu.sleep"></span></span></button>
+				<button id="fish" class="field-entry hidden" onclick="fish()"><span class="field-menu-focus"><span class="cursor-part cursor-left"></span><span class="cursor-part cursor-right"></span><span class="cursor-part cursor-top"></span><span class="cursor-part cursor-bottom"></span><span class="cursor-part cursor-tl"></span><span class="cursor-part cursor-tr"></span><span class="cursor-part cursor-bl"></span><span class="cursor-part cursor-br"></span></span><span class="field-menu-icon menu-fish"></span><span id="fish-label" class="menu-label menu-fish-label"><span id="fish-text" class="menu-label-text" text-key="pause_menu.fish"></span></span></button>
+				<button id="quick-save" class="menu-utility" onclick="ui.send(commands.QuickSave)" text-key="pause_menu.quick_save"></button>
+				<button id="to-title" class="menu-utility" onclick="ui.send(commands.ToTitle)" text-key="pause_menu.to_title"></button>
+				<button id="quit" class="menu-utility" onclick="ui.send(commands.Quit)" text-key="pause_menu.quit"></button>
+			</div>
+
+			<div id="page-player" class="page hidden">
+                <div id="player-tabs" class="player-native">
+                  <span id="player-tab-previous-key" class="key tab-key" onclick="player_step_tab(document, -1)"></span>
+                  <button id="player-tab-player" class="player-tab selected" onclick="show_player_tab(document, 'player')"><span class="player-tab-left"></span><span class="player-tab-middle"></span><span class="player-tab-right"></span><span class="player-tab-label" text-key="pause_menu.player"></span></button>
+                  <button id="player-tab-chart" class="player-tab" onclick="show_player_tab(document, 'chart')"><span class="player-tab-left"></span><span class="player-tab-middle"></span><span class="player-tab-right"></span><span class="player-tab-label" text-key="pause_menu.player_tab_chart"></span></button>
+                  <button id="player-tab-medals" class="player-tab" onclick="show_player_tab(document, 'medals')"><span class="player-tab-left"></span><span class="player-tab-middle"></span><span class="player-tab-right"></span><span class="player-tab-label" text-key="pause_menu.player_tab_medals"></span></button>
+                  <button id="player-tab-card" class="player-tab" onclick="show_player_tab(document, 'card')"><span class="player-tab-left"></span><span class="player-tab-middle"></span><span class="player-tab-right"></span><span class="player-tab-label" text-key="pause_menu.player_tab_card"></span></button>
+                  <button id="player-tab-city" class="player-tab" onclick="show_player_tab(document, 'city')"><span class="player-tab-left"></span><span class="player-tab-middle"></span><span class="player-tab-right"></span><span class="player-tab-label" id="player-tab-city-label" text-key="pause_menu.player_tab_city"></span></button>
+                  <span id="player-tab-next-key" class="key tab-key" onclick="player_step_tab(document, 1)"></span>
+                  <button id="player-tab-back" class="player-tab" onclick="back(document)" text-key="common.back"></button>
+                </div>
+                <div id="player-profile">
+                <div id="player-portrait-clip" class="player-native"><img id="player-portrait" src="/runtime/player-portrait"/></div>
+                <div id="player-name-box" class="player-inset player-native"></div>
+                <div id="player-level-box" class="player-inset player-native"></div>
+                <div id="player-rank-box" class="player-inset player-native"></div>
+                <div id="player-raised-box" class="player-inset player-native"></div>
+                <div id="player-bits-box" class="player-inset player-native"></div>
+                <div id="player-time-box" class="player-inset player-native"></div>
+                <div id="player-medals-box" class="player-inset player-native"></div>
+                <div id="player-item-box-0" class="player-inset player-item-box player-native"><div id="player-item-0" class="player-item-icon hidden"></div></div><div id="player-item-box-1" class="player-inset player-item-box player-native"><div id="player-item-1" class="player-item-icon hidden"></div></div><div id="player-item-box-2" class="player-inset player-item-box player-native"><div id="player-item-2" class="player-item-icon hidden"></div></div><div id="player-item-box-3" class="player-inset player-item-box player-native"><div id="player-item-3" class="player-item-icon hidden"></div></div>
+                <div id="player-header-line" class="player-separator player-native"><span class="rule-first"></span><span class="rule-light"></span><span class="rule-last"></span></div><div id="player-vertical-line" class="player-separator player-native"><span class="rule-first"></span><span class="rule-light"></span><span class="rule-last"></span><span class="rule-tail"></span></div><div id="player-items-line" class="player-separator player-native"><span class="rule-first"></span><span class="rule-light"></span><span class="rule-last"></span></div>
+                <div id="player-raised-line" class="player-line player-native"><span text-key="pause_menu.player_raised"></span><span class="player-value" id="player-raised"></span></div>
+                <div id="player-items-line-label" class="player-line player-native"><span text-key="pause_menu.player_items"></span></div>
+                <div id="player-medals-line" class="player-line player-native"><span text-key="pause_menu.player_medals"></span><span class="player-value" id="player-medals"></span></div>
+				<div class="player-line" id="player-name-line"><span text-key="pause_menu.player_name"></span><span class="player-value" id="player-name"></span></div>
+				<div class="player-line" id="player-level-line"><span text-key="pause_menu.player_level"></span><span class="player-value" id="player-level"></span><span class="player-rank" id="player-rank"></span></div>
+				<div class="player-line" id="player-bits-line"><span text-key="pause_menu.player_bits"></span><span class="player-value" id="player-bits"></span></div>
+				<div class="player-line" id="player-time-line"><span text-key="pause_menu.player_time"></span><span class="player-value" id="player-time"></span></div>
+                </div>
+                <div id="player-chart" class="player-native" onmousescroll="chart_wheel(document, event)">
+                  <div id="chart-clip"><div id="chart-pages">
+                    <div class="chart-stage stage-0" id="chart-stage-0"></div><div class="chart-stage stage-1" id="chart-stage-1"></div><div class="chart-stage stage-2" id="chart-stage-2"></div><div class="chart-stage stage-3" id="chart-stage-3"></div><div class="chart-stage stage-4" id="chart-stage-4"></div><div class="chart-stage stage-5" id="chart-stage-5"></div>
+                    <div class="chart-stage stage-0 off-page" id="chart-stage-other-0"></div><div class="chart-stage stage-1 off-page" id="chart-stage-other-1"></div><div class="chart-stage stage-2 off-page" id="chart-stage-other-2"></div><div class="chart-stage stage-3 off-page" id="chart-stage-other-3"></div><div class="chart-stage stage-4 off-page" id="chart-stage-other-4"></div><div class="chart-stage stage-5 off-page" id="chart-stage-other-5"></div>
+                    <button id="chart-cell-0" class="chart-cell hidden" onclick="chart_pick(document, 0)"><img id="chart-icon-0" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-1" class="chart-cell hidden" onclick="chart_pick(document, 1)"><img id="chart-icon-1" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-2" class="chart-cell hidden" onclick="chart_pick(document, 2)"><img id="chart-icon-2" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-3" class="chart-cell hidden" onclick="chart_pick(document, 3)"><img id="chart-icon-3" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-4" class="chart-cell hidden" onclick="chart_pick(document, 4)"><img id="chart-icon-4" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-5" class="chart-cell hidden" onclick="chart_pick(document, 5)"><img id="chart-icon-5" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-6" class="chart-cell hidden" onclick="chart_pick(document, 6)"><img id="chart-icon-6" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-7" class="chart-cell hidden" onclick="chart_pick(document, 7)"><img id="chart-icon-7" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-8" class="chart-cell hidden" onclick="chart_pick(document, 8)"><img id="chart-icon-8" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-9" class="chart-cell hidden" onclick="chart_pick(document, 9)"><img id="chart-icon-9" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-10" class="chart-cell hidden" onclick="chart_pick(document, 10)"><img id="chart-icon-10" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-11" class="chart-cell hidden" onclick="chart_pick(document, 11)"><img id="chart-icon-11" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-12" class="chart-cell hidden" onclick="chart_pick(document, 12)"><img id="chart-icon-12" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-13" class="chart-cell hidden" onclick="chart_pick(document, 13)"><img id="chart-icon-13" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-14" class="chart-cell hidden" onclick="chart_pick(document, 14)"><img id="chart-icon-14" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-15" class="chart-cell hidden" onclick="chart_pick(document, 15)"><img id="chart-icon-15" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-16" class="chart-cell hidden" onclick="chart_pick(document, 16)"><img id="chart-icon-16" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-17" class="chart-cell hidden" onclick="chart_pick(document, 17)"><img id="chart-icon-17" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-18" class="chart-cell hidden" onclick="chart_pick(document, 18)"><img id="chart-icon-18" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-19" class="chart-cell hidden" onclick="chart_pick(document, 19)"><img id="chart-icon-19" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-20" class="chart-cell hidden" onclick="chart_pick(document, 20)"><img id="chart-icon-20" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-21" class="chart-cell hidden" onclick="chart_pick(document, 21)"><img id="chart-icon-21" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-22" class="chart-cell hidden" onclick="chart_pick(document, 22)"><img id="chart-icon-22" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-23" class="chart-cell hidden" onclick="chart_pick(document, 23)"><img id="chart-icon-23" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-24" class="chart-cell hidden" onclick="chart_pick(document, 24)"><img id="chart-icon-24" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-25" class="chart-cell hidden" onclick="chart_pick(document, 25)"><img id="chart-icon-25" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-26" class="chart-cell hidden" onclick="chart_pick(document, 26)"><img id="chart-icon-26" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-27" class="chart-cell hidden" onclick="chart_pick(document, 27)"><img id="chart-icon-27" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-28" class="chart-cell hidden" onclick="chart_pick(document, 28)"><img id="chart-icon-28" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-29" class="chart-cell hidden" onclick="chart_pick(document, 29)"><img id="chart-icon-29" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-30" class="chart-cell hidden" onclick="chart_pick(document, 30)"><img id="chart-icon-30" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-31" class="chart-cell hidden" onclick="chart_pick(document, 31)"><img id="chart-icon-31" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-32" class="chart-cell hidden" onclick="chart_pick(document, 32)"><img id="chart-icon-32" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-33" class="chart-cell hidden" onclick="chart_pick(document, 33)"><img id="chart-icon-33" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-34" class="chart-cell hidden" onclick="chart_pick(document, 34)"><img id="chart-icon-34" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-35" class="chart-cell hidden" onclick="chart_pick(document, 35)"><img id="chart-icon-35" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-36" class="chart-cell hidden" onclick="chart_pick(document, 36)"><img id="chart-icon-36" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-37" class="chart-cell hidden" onclick="chart_pick(document, 37)"><img id="chart-icon-37" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-38" class="chart-cell hidden" onclick="chart_pick(document, 38)"><img id="chart-icon-38" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-39" class="chart-cell hidden" onclick="chart_pick(document, 39)"><img id="chart-icon-39" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-40" class="chart-cell hidden" onclick="chart_pick(document, 40)"><img id="chart-icon-40" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-41" class="chart-cell hidden" onclick="chart_pick(document, 41)"><img id="chart-icon-41" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-42" class="chart-cell hidden" onclick="chart_pick(document, 42)"><img id="chart-icon-42" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-43" class="chart-cell hidden" onclick="chart_pick(document, 43)"><img id="chart-icon-43" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-44" class="chart-cell hidden" onclick="chart_pick(document, 44)"><img id="chart-icon-44" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-45" class="chart-cell hidden" onclick="chart_pick(document, 45)"><img id="chart-icon-45" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-46" class="chart-cell hidden" onclick="chart_pick(document, 46)"><img id="chart-icon-46" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-47" class="chart-cell hidden" onclick="chart_pick(document, 47)"><img id="chart-icon-47" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-48" class="chart-cell hidden" onclick="chart_pick(document, 48)"><img id="chart-icon-48" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-49" class="chart-cell hidden" onclick="chart_pick(document, 49)"><img id="chart-icon-49" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-50" class="chart-cell hidden" onclick="chart_pick(document, 50)"><img id="chart-icon-50" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-51" class="chart-cell hidden" onclick="chart_pick(document, 51)"><img id="chart-icon-51" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-52" class="chart-cell hidden" onclick="chart_pick(document, 52)"><img id="chart-icon-52" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-53" class="chart-cell hidden" onclick="chart_pick(document, 53)"><img id="chart-icon-53" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-54" class="chart-cell hidden" onclick="chart_pick(document, 54)"><img id="chart-icon-54" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-55" class="chart-cell hidden" onclick="chart_pick(document, 55)"><img id="chart-icon-55" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-56" class="chart-cell hidden" onclick="chart_pick(document, 56)"><img id="chart-icon-56" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-57" class="chart-cell hidden" onclick="chart_pick(document, 57)"><img id="chart-icon-57" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-58" class="chart-cell hidden" onclick="chart_pick(document, 58)"><img id="chart-icon-58" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-59" class="chart-cell hidden" onclick="chart_pick(document, 59)"><img id="chart-icon-59" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-60" class="chart-cell hidden" onclick="chart_pick(document, 60)"><img id="chart-icon-60" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-61" class="chart-cell hidden" onclick="chart_pick(document, 61)"><img id="chart-icon-61" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-62" class="chart-cell hidden" onclick="chart_pick(document, 62)"><img id="chart-icon-62" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-63" class="chart-cell hidden" onclick="chart_pick(document, 63)"><img id="chart-icon-63" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-64" class="chart-cell hidden" onclick="chart_pick(document, 64)"><img id="chart-icon-64" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-65" class="chart-cell hidden" onclick="chart_pick(document, 65)"><img id="chart-icon-65" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-66" class="chart-cell hidden" onclick="chart_pick(document, 66)"><img id="chart-icon-66" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-67" class="chart-cell hidden" onclick="chart_pick(document, 67)"><img id="chart-icon-67" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-68" class="chart-cell hidden" onclick="chart_pick(document, 68)"><img id="chart-icon-68" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-69" class="chart-cell hidden" onclick="chart_pick(document, 69)"><img id="chart-icon-69" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-70" class="chart-cell hidden" onclick="chart_pick(document, 70)"><img id="chart-icon-70" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-71" class="chart-cell hidden" onclick="chart_pick(document, 71)"><img id="chart-icon-71" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-72" class="chart-cell hidden" onclick="chart_pick(document, 72)"><img id="chart-icon-72" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-73" class="chart-cell hidden" onclick="chart_pick(document, 73)"><img id="chart-icon-73" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-74" class="chart-cell hidden" onclick="chart_pick(document, 74)"><img id="chart-icon-74" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-75" class="chart-cell hidden" onclick="chart_pick(document, 75)"><img id="chart-icon-75" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-76" class="chart-cell hidden" onclick="chart_pick(document, 76)"><img id="chart-icon-76" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-77" class="chart-cell hidden" onclick="chart_pick(document, 77)"><img id="chart-icon-77" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-78" class="chart-cell hidden" onclick="chart_pick(document, 78)"><img id="chart-icon-78" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-79" class="chart-cell hidden" onclick="chart_pick(document, 79)"><img id="chart-icon-79" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-80" class="chart-cell hidden" onclick="chart_pick(document, 80)"><img id="chart-icon-80" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-81" class="chart-cell hidden" onclick="chart_pick(document, 81)"><img id="chart-icon-81" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-82" class="chart-cell hidden" onclick="chart_pick(document, 82)"><img id="chart-icon-82" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-83" class="chart-cell hidden" onclick="chart_pick(document, 83)"><img id="chart-icon-83" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-84" class="chart-cell hidden" onclick="chart_pick(document, 84)"><img id="chart-icon-84" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-85" class="chart-cell hidden" onclick="chart_pick(document, 85)"><img id="chart-icon-85" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-86" class="chart-cell hidden" onclick="chart_pick(document, 86)"><img id="chart-icon-86" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-87" class="chart-cell hidden" onclick="chart_pick(document, 87)"><img id="chart-icon-87" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-88" class="chart-cell hidden" onclick="chart_pick(document, 88)"><img id="chart-icon-88" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-89" class="chart-cell hidden" onclick="chart_pick(document, 89)"><img id="chart-icon-89" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-90" class="chart-cell hidden" onclick="chart_pick(document, 90)"><img id="chart-icon-90" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-91" class="chart-cell hidden" onclick="chart_pick(document, 91)"><img id="chart-icon-91" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-92" class="chart-cell hidden" onclick="chart_pick(document, 92)"><img id="chart-icon-92" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-93" class="chart-cell hidden" onclick="chart_pick(document, 93)"><img id="chart-icon-93" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-94" class="chart-cell hidden" onclick="chart_pick(document, 94)"><img id="chart-icon-94" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-95" class="chart-cell hidden" onclick="chart_pick(document, 95)"><img id="chart-icon-95" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-96" class="chart-cell hidden" onclick="chart_pick(document, 96)"><img id="chart-icon-96" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-97" class="chart-cell hidden" onclick="chart_pick(document, 97)"><img id="chart-icon-97" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-98" class="chart-cell hidden" onclick="chart_pick(document, 98)"><img id="chart-icon-98" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-99" class="chart-cell hidden" onclick="chart_pick(document, 99)"><img id="chart-icon-99" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-100" class="chart-cell hidden" onclick="chart_pick(document, 100)"><img id="chart-icon-100" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-101" class="chart-cell hidden" onclick="chart_pick(document, 101)"><img id="chart-icon-101" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-102" class="chart-cell hidden" onclick="chart_pick(document, 102)"><img id="chart-icon-102" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-103" class="chart-cell hidden" onclick="chart_pick(document, 103)"><img id="chart-icon-103" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-104" class="chart-cell hidden" onclick="chart_pick(document, 104)"><img id="chart-icon-104" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-105" class="chart-cell hidden" onclick="chart_pick(document, 105)"><img id="chart-icon-105" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-106" class="chart-cell hidden" onclick="chart_pick(document, 106)"><img id="chart-icon-106" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-107" class="chart-cell hidden" onclick="chart_pick(document, 107)"><img id="chart-icon-107" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-108" class="chart-cell hidden" onclick="chart_pick(document, 108)"><img id="chart-icon-108" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-109" class="chart-cell hidden" onclick="chart_pick(document, 109)"><img id="chart-icon-109" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-110" class="chart-cell hidden" onclick="chart_pick(document, 110)"><img id="chart-icon-110" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-111" class="chart-cell hidden" onclick="chart_pick(document, 111)"><img id="chart-icon-111" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-112" class="chart-cell hidden" onclick="chart_pick(document, 112)"><img id="chart-icon-112" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-113" class="chart-cell hidden" onclick="chart_pick(document, 113)"><img id="chart-icon-113" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-114" class="chart-cell hidden" onclick="chart_pick(document, 114)"><img id="chart-icon-114" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-115" class="chart-cell hidden" onclick="chart_pick(document, 115)"><img id="chart-icon-115" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-116" class="chart-cell hidden" onclick="chart_pick(document, 116)"><img id="chart-icon-116" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-117" class="chart-cell hidden" onclick="chart_pick(document, 117)"><img id="chart-icon-117" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-118" class="chart-cell hidden" onclick="chart_pick(document, 118)"><img id="chart-icon-118" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-119" class="chart-cell hidden" onclick="chart_pick(document, 119)"><img id="chart-icon-119" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-120" class="chart-cell hidden" onclick="chart_pick(document, 120)"><img id="chart-icon-120" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-121" class="chart-cell hidden" onclick="chart_pick(document, 121)"><img id="chart-icon-121" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-122" class="chart-cell hidden" onclick="chart_pick(document, 122)"><img id="chart-icon-122" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-123" class="chart-cell hidden" onclick="chart_pick(document, 123)"><img id="chart-icon-123" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-124" class="chart-cell hidden" onclick="chart_pick(document, 124)"><img id="chart-icon-124" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-125" class="chart-cell hidden" onclick="chart_pick(document, 125)"><img id="chart-icon-125" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-126" class="chart-cell hidden" onclick="chart_pick(document, 126)"><img id="chart-icon-126" class="chart-icon hidden"/></button>
+                    <button id="chart-cell-127" class="chart-cell hidden" onclick="chart_pick(document, 127)"><img id="chart-icon-127" class="chart-icon hidden"/></button>
+                    <div id="chart-cursor" class="hidden cursor-frame"><img class="cursor-picture" src="/texture/etcdat/sboy?palette=15" rect="0 232 24 20"/></div>
+                  </div></div>
+                  <div id="chart-less" class="chart-arrow" onclick="chart_less(document)"></div><div id="chart-page"></div><div id="chart-more" class="chart-arrow" onclick="chart_more(document)"></div><div id="chart-partner-note" class="hidden"></div>
+                  <div id="chart-prompts" class="page-prompts"><div class="page-prompt"><span id="chart-confirm-key" class="prompt-key confirm-key"></span><span class="prompt-text" text-key="pause_menu.chart_select"></span></div><div class="page-prompt"><span id="chart-cancel-key" class="prompt-key cancel-key"></span><span class="prompt-text" text-key="common.cancel"></span></div></div>
+                </div>
+                <div id="chart-detail" class="player-native">
+                  <div id="chart-detail-inset-0" class="player-inset"></div>
+                  <div id="chart-detail-inset-1" class="player-inset"></div>
+                  <div id="chart-detail-inset-2" class="player-inset"></div>
+                  <div id="chart-detail-inset-3" class="player-inset"></div>
+                  <div id="chart-detail-inset-4" class="player-inset"></div>
+                  <div id="chart-detail-inset-5" class="player-inset"></div>
+                  <div id="chart-detail-line-0" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-1" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-2" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-3" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-4" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-5" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-6" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-7" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-8" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-9" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-10" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-11" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-12" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-13" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-14" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-15" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-16" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-17" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-18" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-19" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-20" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-21" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-22" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-23" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-24" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-25" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-26" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-27" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-28" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-29" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-30" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-31" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-32" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-33" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-34" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-35" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-36" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-37" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-38" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-39" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-40" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-41" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-42" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-43" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-44" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-45" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-46" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-47" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-48" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-49" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-50" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-51" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-52" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-53" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-54" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-55" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-56" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-57" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-58" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-59" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-60" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-61" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-62" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-63" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-64" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-65" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-66" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-67" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-68" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-69" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-70" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-71" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-72" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-73" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-74" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-75" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-76" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-77" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-78" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-79" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-80" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-81" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-82" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-83" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-84" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-85" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-86" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-87" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-88" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-89" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-90" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-91" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-92" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-93" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-94" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-95" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-96" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-97" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-line-98" class="chart-detail-line hidden"></div>
+                  <div id="chart-detail-cell-0" class="chart-detail-cell hidden"><img id="chart-detail-icon-0" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-1" class="chart-detail-cell hidden"><img id="chart-detail-icon-1" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-2" class="chart-detail-cell hidden"><img id="chart-detail-icon-2" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-3" class="chart-detail-cell hidden"><img id="chart-detail-icon-3" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-4" class="chart-detail-cell hidden"><img id="chart-detail-icon-4" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-5" class="chart-detail-cell hidden"><img id="chart-detail-icon-5" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-6" class="chart-detail-cell hidden"><img id="chart-detail-icon-6" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-7" class="chart-detail-cell hidden"><img id="chart-detail-icon-7" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-8" class="chart-detail-cell hidden"><img id="chart-detail-icon-8" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-9" class="chart-detail-cell hidden"><img id="chart-detail-icon-9" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-10" class="chart-detail-cell hidden"><img id="chart-detail-icon-10" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-cell-11" class="chart-detail-cell hidden"><img id="chart-detail-icon-11" class="chart-icon hidden"/></div>
+                  <div id="chart-detail-tree" text-key="pause_menu.chart_tree"></div>
+                  <div id="chart-detail-level"></div>
+                  <div id="chart-detail-name"></div>
+                  <div id="chart-req" class="player-inset hidden">
+                    <div id="chart-req-row-0" class="chart-req-row hidden"><span id="chart-req-mark-0" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-0" class="chart-req-label"></span><span id="chart-req-value-0" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-1" class="chart-req-row hidden"><span id="chart-req-mark-1" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-1" class="chart-req-label"></span><span id="chart-req-value-1" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-2" class="chart-req-row hidden"><span id="chart-req-mark-2" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-2" class="chart-req-label"></span><span id="chart-req-value-2" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-3" class="chart-req-row hidden"><span id="chart-req-mark-3" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-3" class="chart-req-label"></span><span id="chart-req-value-3" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-4" class="chart-req-row hidden"><span id="chart-req-mark-4" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-4" class="chart-req-label"></span><span id="chart-req-value-4" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-5" class="chart-req-row hidden"><span id="chart-req-mark-5" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-5" class="chart-req-label"></span><span id="chart-req-value-5" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-6" class="chart-req-row hidden"><span id="chart-req-mark-6" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-6" class="chart-req-label"></span><span id="chart-req-value-6" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-7" class="chart-req-row hidden"><span id="chart-req-mark-7" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-7" class="chart-req-label"></span><span id="chart-req-value-7" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-8" class="chart-req-row hidden"><span id="chart-req-mark-8" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-8" class="chart-req-label"></span><span id="chart-req-value-8" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-9" class="chart-req-row hidden"><span id="chart-req-mark-9" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-9" class="chart-req-label"></span><span id="chart-req-value-9" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-10" class="chart-req-row hidden"><span id="chart-req-mark-10" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-10" class="chart-req-label"></span><span id="chart-req-value-10" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-11" class="chart-req-row hidden"><span id="chart-req-mark-11" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-11" class="chart-req-label"></span><span id="chart-req-value-11" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-12" class="chart-req-row hidden"><span id="chart-req-mark-12" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-12" class="chart-req-label"></span><span id="chart-req-value-12" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-13" class="chart-req-row hidden"><span id="chart-req-mark-13" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-13" class="chart-req-label"></span><span id="chart-req-value-13" class="chart-req-value"></span></div>
+                    <div id="chart-req-row-14" class="chart-req-row hidden"><span id="chart-req-mark-14" class="chart-req-mark hidden"><span class="mark-a"></span><span class="mark-b"></span></span><span id="chart-req-label-14" class="chart-req-label"></span><span id="chart-req-value-14" class="chart-req-value"></span></div>
+                    <div id="chart-req-score"></div>
+                    <div id="chart-req-next"></div>
+                  </div>
+                  <div id="chart-detail-cursor" class="hidden cursor-frame"><img class="cursor-picture" src="/texture/etcdat/sboy?palette=15" rect="0 232 24 20"/></div>
+                </div>
+                <div id="chart-detail-transition" class="hidden"></div>
+                <div id="player-medals-view" class="player-native">
+                  <div id="medals-title" text-key="pause_menu.medals_chart"></div>
+                  <div id="medals-rule-header" class="medals-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+                  <div id="medals-rule-middle" class="medals-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+                  <div id="medals-rule-footer" class="medals-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+                  <div id="medals-rule-vertical" class="medals-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+                  <button id="medal-0" class="medal-cell" onclick="medal_pick(document, 0)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-1" class="medal-cell" onclick="medal_pick(document, 1)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-2" class="medal-cell" onclick="medal_pick(document, 2)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-3" class="medal-cell" onclick="medal_pick(document, 3)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-4" class="medal-cell" onclick="medal_pick(document, 4)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-5" class="medal-cell" onclick="medal_pick(document, 5)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-6" class="medal-cell" onclick="medal_pick(document, 6)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-7" class="medal-cell" onclick="medal_pick(document, 7)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-8" class="medal-cell" onclick="medal_pick(document, 8)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-9" class="medal-cell" onclick="medal_pick(document, 9)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-10" class="medal-cell" onclick="medal_pick(document, 10)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-11" class="medal-cell" onclick="medal_pick(document, 11)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-12" class="medal-cell" onclick="medal_pick(document, 12)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-13" class="medal-cell" onclick="medal_pick(document, 13)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <button id="medal-14" class="medal-cell" onclick="medal_pick(document, 14)"><img class="medal-ribbon" src="/texture/etcdat/sboy?palette=15" rect="240 176 15 24"/><img class="medal-shadow" src="/texture/etcdat/sboy?palette=15" rect="240 200 15 24"/></button>
+                  <div id="medals-cursor" class="hidden cursor-frame"><img class="cursor-picture" src="/texture/etcdat/sboy?palette=15" rect="0 208 24 24"/></div>
+                  <div id="medals-name-box" class="player-inset"></div>
+                  <div id="medal-name" class="medal-text"></div>
+                  <div id="medal-line-0" class="medal-text medal-line"></div>
+                  <div id="medal-line-1" class="medal-text medal-line"></div>
+                  <div id="medal-line-2" class="medal-text medal-line"></div>
+                  <img id="medal-figure" class="hidden" src="/runtime/medal-figure"/>
+                  <div id="medals-prompts" class="page-prompts"><div class="page-prompt"><span id="medals-confirm-key" class="prompt-key confirm-key"></span><span class="prompt-text" text-key="pause_menu.chart_select"></span></div><div class="page-prompt"><span id="medals-cancel-key" class="prompt-key cancel-key"></span><span class="prompt-text" text-key="common.cancel"></span></div></div>
+                </div>
+                <div id="player-cards-view" class="player-native">
+                  <div id="cards-title" text-key="pause_menu.card_list"></div>
+                  <div id="card-0" class="card-cell"><img id="card-icon-0" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 0 16 16"/></div>
+                  <div id="card-1" class="card-cell"><img id="card-icon-1" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 0 16 16"/></div>
+                  <div id="card-2" class="card-cell"><img id="card-icon-2" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 0 16 16"/></div>
+                  <div id="card-3" class="card-cell"><img id="card-icon-3" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 0 16 16"/></div>
+                  <div id="card-4" class="card-cell"><img id="card-icon-4" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 0 16 16"/></div>
+                  <div id="card-5" class="card-cell"><img id="card-icon-5" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 0 16 16"/></div>
+                  <div id="card-6" class="card-cell"><img id="card-icon-6" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 0 16 16"/></div>
+                  <div id="card-7" class="card-cell"><img id="card-icon-7" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 0 16 16"/></div>
+                  <div id="card-8" class="card-cell"><img id="card-icon-8" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 16 16 16"/></div>
+                  <div id="card-9" class="card-cell"><img id="card-icon-9" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 16 16 16"/></div>
+                  <div id="card-10" class="card-cell"><img id="card-icon-10" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 16 16 16"/></div>
+                  <div id="card-11" class="card-cell"><img id="card-icon-11" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 16 16 16"/></div>
+                  <div id="card-12" class="card-cell"><img id="card-icon-12" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 16 16 16"/></div>
+                  <div id="card-13" class="card-cell"><img id="card-icon-13" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 16 16 16"/></div>
+                  <div id="card-14" class="card-cell"><img id="card-icon-14" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 16 16 16"/></div>
+                  <div id="card-15" class="card-cell"><img id="card-icon-15" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 16 16 16"/></div>
+                  <div id="card-16" class="card-cell"><img id="card-icon-16" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 32 16 16"/></div>
+                  <div id="card-17" class="card-cell"><img id="card-icon-17" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 32 16 16"/></div>
+                  <div id="card-18" class="card-cell"><img id="card-icon-18" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 32 16 16"/></div>
+                  <div id="card-19" class="card-cell"><img id="card-icon-19" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 32 16 16"/></div>
+                  <div id="card-20" class="card-cell"><img id="card-icon-20" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 32 16 16"/></div>
+                  <div id="card-21" class="card-cell"><img id="card-icon-21" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 32 16 16"/></div>
+                  <div id="card-22" class="card-cell"><img id="card-icon-22" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 32 16 16"/></div>
+                  <div id="card-23" class="card-cell"><img id="card-icon-23" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 32 16 16"/></div>
+                  <div id="card-24" class="card-cell"><img id="card-icon-24" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 48 16 16"/></div>
+                  <div id="card-25" class="card-cell"><img id="card-icon-25" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 48 16 16"/></div>
+                  <div id="card-26" class="card-cell"><img id="card-icon-26" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 48 16 16"/></div>
+                  <div id="card-27" class="card-cell"><img id="card-icon-27" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 48 16 16"/></div>
+                  <div id="card-28" class="card-cell"><img id="card-icon-28" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 48 16 16"/></div>
+                  <div id="card-29" class="card-cell"><img id="card-icon-29" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 48 16 16"/></div>
+                  <div id="card-30" class="card-cell"><img id="card-icon-30" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 48 16 16"/></div>
+                  <div id="card-31" class="card-cell"><img id="card-icon-31" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 48 16 16"/></div>
+                  <div id="card-32" class="card-cell"><img id="card-icon-32" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 64 16 16"/></div>
+                  <div id="card-33" class="card-cell"><img id="card-icon-33" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 64 16 16"/></div>
+                  <div id="card-34" class="card-cell"><img id="card-icon-34" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 64 16 16"/></div>
+                  <div id="card-35" class="card-cell"><img id="card-icon-35" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 64 16 16"/></div>
+                  <div id="card-36" class="card-cell"><img id="card-icon-36" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 64 16 16"/></div>
+                  <div id="card-37" class="card-cell"><img id="card-icon-37" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 64 16 16"/></div>
+                  <div id="card-38" class="card-cell"><img id="card-icon-38" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 64 16 16"/></div>
+                  <div id="card-39" class="card-cell"><img id="card-icon-39" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 64 16 16"/></div>
+                  <div id="card-40" class="card-cell"><img id="card-icon-40" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 80 16 16"/></div>
+                  <div id="card-41" class="card-cell"><img id="card-icon-41" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 80 16 16"/></div>
+                  <div id="card-42" class="card-cell"><img id="card-icon-42" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 80 16 16"/></div>
+                  <div id="card-43" class="card-cell"><img id="card-icon-43" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 80 16 16"/></div>
+                  <div id="card-44" class="card-cell"><img id="card-icon-44" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 80 16 16"/></div>
+                  <div id="card-45" class="card-cell"><img id="card-icon-45" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 80 16 16"/></div>
+                  <div id="card-46" class="card-cell"><img id="card-icon-46" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 80 16 16"/></div>
+                  <div id="card-47" class="card-cell"><img id="card-icon-47" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 80 16 16"/></div>
+                  <div id="card-48" class="card-cell"><img id="card-icon-48" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 96 16 16"/></div>
+                  <div id="card-49" class="card-cell"><img id="card-icon-49" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 96 16 16"/></div>
+                  <div id="card-50" class="card-cell"><img id="card-icon-50" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 96 16 16"/></div>
+                  <div id="card-51" class="card-cell"><img id="card-icon-51" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 96 16 16"/></div>
+                  <div id="card-52" class="card-cell"><img id="card-icon-52" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 96 16 16"/></div>
+                  <div id="card-53" class="card-cell"><img id="card-icon-53" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 96 16 16"/></div>
+                  <div id="card-54" class="card-cell"><img id="card-icon-54" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 96 16 16"/></div>
+                  <div id="card-55" class="card-cell"><img id="card-icon-55" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 96 16 16"/></div>
+                  <div id="card-56" class="card-cell"><img id="card-icon-56" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 112 16 16"/></div>
+                  <div id="card-57" class="card-cell"><img id="card-icon-57" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 112 16 16"/></div>
+                  <div id="card-58" class="card-cell"><img id="card-icon-58" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="64 112 16 16"/></div>
+                  <div id="card-59" class="card-cell"><img id="card-icon-59" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="96 112 16 16"/></div>
+                  <div id="card-60" class="card-cell"><img id="card-icon-60" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="128 112 16 16"/></div>
+                  <div id="card-61" class="card-cell"><img id="card-icon-61" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="160 112 16 16"/></div>
+                  <div id="card-62" class="card-cell"><img id="card-icon-62" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="192 112 16 16"/></div>
+                  <div id="card-63" class="card-cell"><img id="card-icon-63" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="224 112 16 16"/></div>
+                  <div id="card-64" class="card-cell"><img id="card-icon-64" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="0 128 16 16"/></div>
+                  <div id="card-65" class="card-cell"><img id="card-icon-65" class="card-icon hidden" src="/texture/etcdat/sboy?palette=0" rect="32 128 16 16"/></div>
+                  <div id="cards-cursor" class="hidden cursor-frame"><img class="cursor-picture" src="/texture/etcdat/sboy?palette=15" rect="0 232 24 20"/></div>
+                  <div id="card-detail" class="original-box box-closed"><img id="card-detail-image"/></div>
+                  <div id="card-count-box" class="original-box box-closed"><span id="card-count"></span></div>
+                  <div id="cards-prompts" class="page-prompts"><div class="page-prompt"><span id="cards-confirm-key" class="prompt-key confirm-key"></span><span class="prompt-text" text-key="pause_menu.chart_select"></span></div><div class="page-prompt"><span id="cards-cancel-key" class="prompt-key cancel-key"></span><span class="prompt-text" text-key="common.cancel"></span></div></div>
+                </div>
+                <div id="player-city-view">
+                  <div id="city-header">
+                    <div id="city-prosperity-label" text-key="pause_menu.city_prosperity"></div>
+                    <div id="city-prosperity-box" class="player-inset"><span id="city-prosperity"></span></div>
+                    <div id="city-residents-label" text-key="pause_menu.city_residents"></div>
+                    <div id="city-residents"></div>
+                  </div>
+                  <div id="city-rule" class="medals-rule"><span class="first"></span><span class="light"></span><span class="last"></span></div>
+                  <div id="city-grid">
+                    <button id="city-cell-0" class="city-cell hidden" onclick="city_pick(document, 0)"><img id="city-icon-0" class="city-icon"/></button>
+                    <button id="city-cell-1" class="city-cell hidden" onclick="city_pick(document, 1)"><img id="city-icon-1" class="city-icon"/></button>
+                    <button id="city-cell-2" class="city-cell hidden" onclick="city_pick(document, 2)"><img id="city-icon-2" class="city-icon"/></button>
+                    <button id="city-cell-3" class="city-cell hidden" onclick="city_pick(document, 3)"><img id="city-icon-3" class="city-icon"/></button>
+                    <button id="city-cell-4" class="city-cell hidden" onclick="city_pick(document, 4)"><img id="city-icon-4" class="city-icon"/></button>
+                    <button id="city-cell-5" class="city-cell hidden" onclick="city_pick(document, 5)"><img id="city-icon-5" class="city-icon"/></button>
+                    <button id="city-cell-6" class="city-cell hidden" onclick="city_pick(document, 6)"><img id="city-icon-6" class="city-icon"/></button>
+                    <button id="city-cell-7" class="city-cell hidden" onclick="city_pick(document, 7)"><img id="city-icon-7" class="city-icon"/></button>
+                    <button id="city-cell-8" class="city-cell hidden" onclick="city_pick(document, 8)"><img id="city-icon-8" class="city-icon"/></button>
+                    <button id="city-cell-9" class="city-cell hidden" onclick="city_pick(document, 9)"><img id="city-icon-9" class="city-icon"/></button>
+                    <button id="city-cell-10" class="city-cell hidden" onclick="city_pick(document, 10)"><img id="city-icon-10" class="city-icon"/></button>
+                    <button id="city-cell-11" class="city-cell hidden" onclick="city_pick(document, 11)"><img id="city-icon-11" class="city-icon"/></button>
+                    <button id="city-cell-12" class="city-cell hidden" onclick="city_pick(document, 12)"><img id="city-icon-12" class="city-icon"/></button>
+                    <button id="city-cell-13" class="city-cell hidden" onclick="city_pick(document, 13)"><img id="city-icon-13" class="city-icon"/></button>
+                    <button id="city-cell-14" class="city-cell hidden" onclick="city_pick(document, 14)"><img id="city-icon-14" class="city-icon"/></button>
+                    <button id="city-cell-15" class="city-cell hidden" onclick="city_pick(document, 15)"><img id="city-icon-15" class="city-icon"/></button>
+                    <button id="city-cell-16" class="city-cell hidden" onclick="city_pick(document, 16)"><img id="city-icon-16" class="city-icon"/></button>
+                    <button id="city-cell-17" class="city-cell hidden" onclick="city_pick(document, 17)"><img id="city-icon-17" class="city-icon"/></button>
+                    <button id="city-cell-18" class="city-cell hidden" onclick="city_pick(document, 18)"><img id="city-icon-18" class="city-icon"/></button>
+                    <button id="city-cell-19" class="city-cell hidden" onclick="city_pick(document, 19)"><img id="city-icon-19" class="city-icon"/></button>
+                    <button id="city-cell-20" class="city-cell hidden" onclick="city_pick(document, 20)"><img id="city-icon-20" class="city-icon"/></button>
+                    <button id="city-cell-21" class="city-cell hidden" onclick="city_pick(document, 21)"><img id="city-icon-21" class="city-icon"/></button>
+                    <button id="city-cell-22" class="city-cell hidden" onclick="city_pick(document, 22)"><img id="city-icon-22" class="city-icon"/></button>
+                    <button id="city-cell-23" class="city-cell hidden" onclick="city_pick(document, 23)"><img id="city-icon-23" class="city-icon"/></button>
+                    <button id="city-cell-24" class="city-cell hidden" onclick="city_pick(document, 24)"><img id="city-icon-24" class="city-icon"/></button>
+                    <button id="city-cell-25" class="city-cell hidden" onclick="city_pick(document, 25)"><img id="city-icon-25" class="city-icon"/></button>
+                    <button id="city-cell-26" class="city-cell hidden" onclick="city_pick(document, 26)"><img id="city-icon-26" class="city-icon"/></button>
+                    <button id="city-cell-27" class="city-cell hidden" onclick="city_pick(document, 27)"><img id="city-icon-27" class="city-icon"/></button>
+                    <button id="city-cell-28" class="city-cell hidden" onclick="city_pick(document, 28)"><img id="city-icon-28" class="city-icon"/></button>
+                    <button id="city-cell-29" class="city-cell hidden" onclick="city_pick(document, 29)"><img id="city-icon-29" class="city-icon"/></button>
+                    <button id="city-cell-30" class="city-cell hidden" onclick="city_pick(document, 30)"><img id="city-icon-30" class="city-icon"/></button>
+                    <button id="city-cell-31" class="city-cell hidden" onclick="city_pick(document, 31)"><img id="city-icon-31" class="city-icon"/></button>
+                    <button id="city-cell-32" class="city-cell hidden" onclick="city_pick(document, 32)"><img id="city-icon-32" class="city-icon"/></button>
+                    <button id="city-cell-33" class="city-cell hidden" onclick="city_pick(document, 33)"><img id="city-icon-33" class="city-icon"/></button>
+                    <button id="city-cell-34" class="city-cell hidden" onclick="city_pick(document, 34)"><img id="city-icon-34" class="city-icon"/></button>
+                    <button id="city-cell-35" class="city-cell hidden" onclick="city_pick(document, 35)"><img id="city-icon-35" class="city-icon"/></button>
+                    <button id="city-cell-36" class="city-cell hidden" onclick="city_pick(document, 36)"><img id="city-icon-36" class="city-icon"/></button>
+                    <button id="city-cell-37" class="city-cell hidden" onclick="city_pick(document, 37)"><img id="city-icon-37" class="city-icon"/></button>
+                    <button id="city-cell-38" class="city-cell hidden" onclick="city_pick(document, 38)"><img id="city-icon-38" class="city-icon"/></button>
+                    <button id="city-cell-39" class="city-cell hidden" onclick="city_pick(document, 39)"><img id="city-icon-39" class="city-icon"/></button>
+                    <button id="city-cell-40" class="city-cell hidden" onclick="city_pick(document, 40)"><img id="city-icon-40" class="city-icon"/></button>
+                    <button id="city-cell-41" class="city-cell hidden" onclick="city_pick(document, 41)"><img id="city-icon-41" class="city-icon"/></button>
+                    <button id="city-cell-42" class="city-cell hidden" onclick="city_pick(document, 42)"><img id="city-icon-42" class="city-icon"/></button>
+                    <button id="city-cell-43" class="city-cell hidden" onclick="city_pick(document, 43)"><img id="city-icon-43" class="city-icon"/></button>
+                    <button id="city-cell-44" class="city-cell hidden" onclick="city_pick(document, 44)"><img id="city-icon-44" class="city-icon"/></button>
+                    <button id="city-cell-45" class="city-cell hidden" onclick="city_pick(document, 45)"><img id="city-icon-45" class="city-icon"/></button>
+                    <button id="city-cell-46" class="city-cell hidden" onclick="city_pick(document, 46)"><img id="city-icon-46" class="city-icon"/></button>
+                    <button id="city-cell-47" class="city-cell hidden" onclick="city_pick(document, 47)"><img id="city-icon-47" class="city-icon"/></button>
+                    <button id="city-cell-48" class="city-cell hidden" onclick="city_pick(document, 48)"><img id="city-icon-48" class="city-icon"/></button>
+                    <button id="city-cell-49" class="city-cell hidden" onclick="city_pick(document, 49)"><img id="city-icon-49" class="city-icon"/></button>
+                    <button id="city-cell-50" class="city-cell hidden" onclick="city_pick(document, 50)"><img id="city-icon-50" class="city-icon"/></button>
+                    <button id="city-cell-51" class="city-cell hidden" onclick="city_pick(document, 51)"><img id="city-icon-51" class="city-icon"/></button>
+                    <button id="city-cell-52" class="city-cell hidden" onclick="city_pick(document, 52)"><img id="city-icon-52" class="city-icon"/></button>
+                    <button id="city-cell-53" class="city-cell hidden" onclick="city_pick(document, 53)"><img id="city-icon-53" class="city-icon"/></button>
+                    <button id="city-cell-54" class="city-cell hidden" onclick="city_pick(document, 54)"><img id="city-icon-54" class="city-icon"/></button>
+                    <button id="city-cell-55" class="city-cell hidden" onclick="city_pick(document, 55)"><img id="city-icon-55" class="city-icon"/></button>
+                    <button id="city-cell-56" class="city-cell hidden" onclick="city_pick(document, 56)"><img id="city-icon-56" class="city-icon"/></button>
+                    <button id="city-cell-57" class="city-cell hidden" onclick="city_pick(document, 57)"><img id="city-icon-57" class="city-icon"/></button>
+                    <button id="city-cell-58" class="city-cell hidden" onclick="city_pick(document, 58)"><img id="city-icon-58" class="city-icon"/></button>
+                    <button id="city-cell-59" class="city-cell hidden" onclick="city_pick(document, 59)"><img id="city-icon-59" class="city-icon"/></button>
+                    <button id="city-cell-60" class="city-cell hidden" onclick="city_pick(document, 60)"><img id="city-icon-60" class="city-icon"/></button>
+                    <button id="city-cell-61" class="city-cell hidden" onclick="city_pick(document, 61)"><img id="city-icon-61" class="city-icon"/></button>
+                    <button id="city-cell-62" class="city-cell hidden" onclick="city_pick(document, 62)"><img id="city-icon-62" class="city-icon"/></button>
+                    <button id="city-cell-63" class="city-cell hidden" onclick="city_pick(document, 63)"><img id="city-icon-63" class="city-icon"/></button>
+                  </div>
+                  <div id="city-cursor" class="hidden"></div>
+                  <div id="city-footer">
+                    <div id="city-name-box" class="player-inset"></div>
+                    <div id="city-name"></div>
+                    <div id="city-points"></div>
+                  </div>
+                  <div id="city-prompts" class="page-prompts"><div class="page-prompt"><span id="city-confirm-key" class="prompt-key confirm-key"></span><span class="prompt-text" text-key="pause_menu.chart_select"></span></div><div class="page-prompt"><span id="city-cancel-key" class="prompt-key cancel-key"></span><span class="prompt-text" text-key="common.cancel"></span></div></div>
+                </div>
+                <div id="player-tools">
+				<button id="player-city" onclick="open_city(document)" text-key="pause_menu.player_tab_city"></button>
+				<button id="player-minimap" onclick="open_page(document, 'minimap')" text-key="pause_menu.minimap"></button>
+				<button id="player-options" onclick="open_page(document, 'options')" text-key="pause_menu.options"></button>
+				<button id="player-save" onclick="ui.send(commands.QuickSave)" text-key="pause_menu.quick_save"></button>
+				<button id="player-to-title" onclick="ui.send(commands.ToTitle)" text-key="pause_menu.to_title"></button>
+				<button id="player-quit" onclick="ui.send(commands.Quit)" text-key="pause_menu.quit"></button>
+				<button id="player-back" class="back" onclick="back(document)" text-key="common.back"></button>
+                </div>
+			</div>
+
+			<div id="page-minimap" class="page hidden">
+				<button id="minimap-mode" class="option" onclick="adjust(document, 'minimap-mode', 1)">
+					<span class="label" text-key="pause_menu.minimap_mode"></span><span class="value" id="minimap-mode-value"></span>
+				</button>
+				<button id="minimap-size" class="option" onclick="adjust(document, 'minimap-size', 1)">
+					<span class="label" text-key="pause_menu.minimap_size"></span><span class="value" id="minimap-size-value"></span>
+				</button>
+				<button id="minimap-back" class="back" onclick="back(document)" text-key="common.back"></button>
+			</div>
+
+			<!-- The options (apps/docs/modules/apps/game.md, «In-game options»): the tabs, the rows of the tab shown, what the
+			     focused row does, and the keys. The rows are one pool the tab shown fills in order (tabs.lua: show), each
+			     given the id of its option while the tab is shown; the rest stay hidden. -->
+			<div id="page-options" class="page hidden">
+				<!-- The game's own actions lead the page (apps/docs/architecture/save-and-load.md, 3.8): up from the first row
+				     reaches them, left and right step through them; the settings by tabs follow. -->
+				<div id="options-quick">
+					<button id="options-save" class="quick-action" onclick="ui.send(commands.QuickSave)" onfocus="action_focus(document, 'save')" text-key="pause_menu.quick_save"></button>
+					<button id="options-to-title" class="quick-action" onclick="ui.send(commands.ToTitle)" onfocus="action_focus(document, 'to_title')" text-key="pause_menu.to_title"></button>
+					<button id="options-quit" class="quick-action" onclick="ui.send(commands.Quit)" onfocus="action_focus(document, 'quit')" text-key="pause_menu.quit"></button>
+				</div>
+				<div id="menu-tabs">
+					<span id="tabs-previous-key" class="key tab-key" onclick="step_tab(document, -1)"></span>
+					<div id="tab-game" class="option-tab" onclick="show_tab(document, 'game')"><span class="option-tab-left"></span><span class="option-tab-middle"></span><span class="option-tab-right"></span><span class="option-tab-label" text-key="pause_menu.tab.game"></span></div>
+					<div id="tab-graphics" class="option-tab" onclick="show_tab(document, 'graphics')"><span class="option-tab-left"></span><span class="option-tab-middle"></span><span class="option-tab-right"></span><span class="option-tab-label" text-key="pause_menu.tab.graphics"></span></div>
+					<div id="tab-sound" class="option-tab" onclick="show_tab(document, 'sound')"><span class="option-tab-left"></span><span class="option-tab-middle"></span><span class="option-tab-right"></span><span class="option-tab-label" text-key="pause_menu.tab.sound"></span></div>
+					<div id="tab-interface" class="option-tab" onclick="show_tab(document, 'interface')"><span class="option-tab-left"></span><span class="option-tab-middle"></span><span class="option-tab-right"></span><span class="option-tab-label" text-key="pause_menu.tab.interface"></span></div>
+					<span id="tabs-next-key" class="key tab-key" onclick="step_tab(document, 1)"></span>
+				</div>
+				<div id="option-list">
+					<button id="row-1" class="option hidden" onclick="row_confirm(document, 1)" onfocus="row_focus(document, 1)"><span class="label" id="row-1-label"></span><span class="control"><span class="arrow less" id="row-1-less" onclick="row_arrow(document, event, 1, -1)"></span><span class="bar" id="row-1-bar"><span class="fill" id="row-1-fill"></span></span><span class="cell" id="row-1-cell"><span class="value" id="row-1-value"></span></span><span class="arrow more" id="row-1-more" onclick="row_arrow(document, event, 1, 1)"></span></span></button>
+					<button id="row-2" class="option hidden" onclick="row_confirm(document, 2)" onfocus="row_focus(document, 2)"><span class="label" id="row-2-label"></span><span class="control"><span class="arrow less" id="row-2-less" onclick="row_arrow(document, event, 2, -1)"></span><span class="bar" id="row-2-bar"><span class="fill" id="row-2-fill"></span></span><span class="cell" id="row-2-cell"><span class="value" id="row-2-value"></span></span><span class="arrow more" id="row-2-more" onclick="row_arrow(document, event, 2, 1)"></span></span></button>
+					<button id="row-3" class="option hidden" onclick="row_confirm(document, 3)" onfocus="row_focus(document, 3)"><span class="label" id="row-3-label"></span><span class="control"><span class="arrow less" id="row-3-less" onclick="row_arrow(document, event, 3, -1)"></span><span class="bar" id="row-3-bar"><span class="fill" id="row-3-fill"></span></span><span class="cell" id="row-3-cell"><span class="value" id="row-3-value"></span></span><span class="arrow more" id="row-3-more" onclick="row_arrow(document, event, 3, 1)"></span></span></button>
+					<button id="row-4" class="option hidden" onclick="row_confirm(document, 4)" onfocus="row_focus(document, 4)"><span class="label" id="row-4-label"></span><span class="control"><span class="arrow less" id="row-4-less" onclick="row_arrow(document, event, 4, -1)"></span><span class="bar" id="row-4-bar"><span class="fill" id="row-4-fill"></span></span><span class="cell" id="row-4-cell"><span class="value" id="row-4-value"></span></span><span class="arrow more" id="row-4-more" onclick="row_arrow(document, event, 4, 1)"></span></span></button>
+					<button id="row-5" class="option hidden" onclick="row_confirm(document, 5)" onfocus="row_focus(document, 5)"><span class="label" id="row-5-label"></span><span class="control"><span class="arrow less" id="row-5-less" onclick="row_arrow(document, event, 5, -1)"></span><span class="bar" id="row-5-bar"><span class="fill" id="row-5-fill"></span></span><span class="cell" id="row-5-cell"><span class="value" id="row-5-value"></span></span><span class="arrow more" id="row-5-more" onclick="row_arrow(document, event, 5, 1)"></span></span></button>
+					<button id="row-6" class="option hidden" onclick="row_confirm(document, 6)" onfocus="row_focus(document, 6)"><span class="label" id="row-6-label"></span><span class="control"><span class="arrow less" id="row-6-less" onclick="row_arrow(document, event, 6, -1)"></span><span class="bar" id="row-6-bar"><span class="fill" id="row-6-fill"></span></span><span class="cell" id="row-6-cell"><span class="value" id="row-6-value"></span></span><span class="arrow more" id="row-6-more" onclick="row_arrow(document, event, 6, 1)"></span></span></button>
+					<button id="row-7" class="option hidden" onclick="row_confirm(document, 7)" onfocus="row_focus(document, 7)"><span class="label" id="row-7-label"></span><span class="control"><span class="arrow less" id="row-7-less" onclick="row_arrow(document, event, 7, -1)"></span><span class="bar" id="row-7-bar"><span class="fill" id="row-7-fill"></span></span><span class="cell" id="row-7-cell"><span class="value" id="row-7-value"></span></span><span class="arrow more" id="row-7-more" onclick="row_arrow(document, event, 7, 1)"></span></span></button>
+					<button id="row-8" class="option hidden" onclick="row_confirm(document, 8)" onfocus="row_focus(document, 8)"><span class="label" id="row-8-label"></span><span class="control"><span class="arrow less" id="row-8-less" onclick="row_arrow(document, event, 8, -1)"></span><span class="bar" id="row-8-bar"><span class="fill" id="row-8-fill"></span></span><span class="cell" id="row-8-cell"><span class="value" id="row-8-value"></span></span><span class="arrow more" id="row-8-more" onclick="row_arrow(document, event, 8, 1)"></span></span></button>
+					<button id="row-9" class="option hidden" onclick="row_confirm(document, 9)" onfocus="row_focus(document, 9)"><span class="label" id="row-9-label"></span><span class="control"><span class="arrow less" id="row-9-less" onclick="row_arrow(document, event, 9, -1)"></span><span class="bar" id="row-9-bar"><span class="fill" id="row-9-fill"></span></span><span class="cell" id="row-9-cell"><span class="value" id="row-9-value"></span></span><span class="arrow more" id="row-9-more" onclick="row_arrow(document, event, 9, 1)"></span></span></button>
+					<button id="row-10" class="option hidden" onclick="row_confirm(document, 10)" onfocus="row_focus(document, 10)"><span class="label" id="row-10-label"></span><span class="control"><span class="arrow less" id="row-10-less" onclick="row_arrow(document, event, 10, -1)"></span><span class="bar" id="row-10-bar"><span class="fill" id="row-10-fill"></span></span><span class="cell" id="row-10-cell"><span class="value" id="row-10-value"></span></span><span class="arrow more" id="row-10-more" onclick="row_arrow(document, event, 10, 1)"></span></span></button>
+					<button id="row-11" class="option hidden" onclick="row_confirm(document, 11)" onfocus="row_focus(document, 11)"><span class="label" id="row-11-label"></span><span class="control"><span class="arrow less" id="row-11-less" onclick="row_arrow(document, event, 11, -1)"></span><span class="bar" id="row-11-bar"><span class="fill" id="row-11-fill"></span></span><span class="cell" id="row-11-cell"><span class="value" id="row-11-value"></span></span><span class="arrow more" id="row-11-more" onclick="row_arrow(document, event, 11, 1)"></span></span></button>
+					<button id="row-12" class="option hidden" onclick="row_confirm(document, 12)" onfocus="row_focus(document, 12)"><span class="label" id="row-12-label"></span><span class="control"><span class="arrow less" id="row-12-less" onclick="row_arrow(document, event, 12, -1)"></span><span class="bar" id="row-12-bar"><span class="fill" id="row-12-fill"></span></span><span class="cell" id="row-12-cell"><span class="value" id="row-12-value"></span></span><span class="arrow more" id="row-12-more" onclick="row_arrow(document, event, 12, 1)"></span></span></button>
+					<button id="row-13" class="option hidden" onclick="row_confirm(document, 13)" onfocus="row_focus(document, 13)"><span class="label" id="row-13-label"></span><span class="control"><span class="arrow less" id="row-13-less" onclick="row_arrow(document, event, 13, -1)"></span><span class="bar" id="row-13-bar"><span class="fill" id="row-13-fill"></span></span><span class="cell" id="row-13-cell"><span class="value" id="row-13-value"></span></span><span class="arrow more" id="row-13-more" onclick="row_arrow(document, event, 13, 1)"></span></span></button>
+					<button id="row-14" class="option hidden" onclick="row_confirm(document, 14)" onfocus="row_focus(document, 14)"><span class="label" id="row-14-label"></span><span class="control"><span class="arrow less" id="row-14-less" onclick="row_arrow(document, event, 14, -1)"></span><span class="bar" id="row-14-bar"><span class="fill" id="row-14-fill"></span></span><span class="cell" id="row-14-cell"><span class="value" id="row-14-value"></span></span><span class="arrow more" id="row-14-more" onclick="row_arrow(document, event, 14, 1)"></span></span></button>
+					<button id="row-15" class="option hidden" onclick="row_confirm(document, 15)" onfocus="row_focus(document, 15)"><span class="label" id="row-15-label"></span><span class="control"><span class="arrow less" id="row-15-less" onclick="row_arrow(document, event, 15, -1)"></span><span class="bar" id="row-15-bar"><span class="fill" id="row-15-fill"></span></span><span class="cell" id="row-15-cell"><span class="value" id="row-15-value"></span></span><span class="arrow more" id="row-15-more" onclick="row_arrow(document, event, 15, 1)"></span></span></button>
+					<button id="row-16" class="option hidden" onclick="row_confirm(document, 16)" onfocus="row_focus(document, 16)"><span class="label" id="row-16-label"></span><span class="control"><span class="arrow less" id="row-16-less" onclick="row_arrow(document, event, 16, -1)"></span><span class="bar" id="row-16-bar"><span class="fill" id="row-16-fill"></span></span><span class="cell" id="row-16-cell"><span class="value" id="row-16-value"></span></span><span class="arrow more" id="row-16-more" onclick="row_arrow(document, event, 16, 1)"></span></span></button>
+					<button id="row-17" class="option hidden" onclick="row_confirm(document, 17)" onfocus="row_focus(document, 17)"><span class="label" id="row-17-label"></span><span class="control"><span class="arrow less" id="row-17-less" onclick="row_arrow(document, event, 17, -1)"></span><span class="bar" id="row-17-bar"><span class="fill" id="row-17-fill"></span></span><span class="cell" id="row-17-cell"><span class="value" id="row-17-value"></span></span><span class="arrow more" id="row-17-more" onclick="row_arrow(document, event, 17, 1)"></span></span></button>
+					<button id="row-18" class="option hidden" onclick="row_confirm(document, 18)" onfocus="row_focus(document, 18)"><span class="label" id="row-18-label"></span><span class="control"><span class="arrow less" id="row-18-less" onclick="row_arrow(document, event, 18, -1)"></span><span class="bar" id="row-18-bar"><span class="fill" id="row-18-fill"></span></span><span class="cell" id="row-18-cell"><span class="value" id="row-18-value"></span></span><span class="arrow more" id="row-18-more" onclick="row_arrow(document, event, 18, 1)"></span></span></button>
+					<button id="row-19" class="option hidden" onclick="row_confirm(document, 19)" onfocus="row_focus(document, 19)"><span class="label" id="row-19-label"></span><span class="control"><span class="arrow less" id="row-19-less" onclick="row_arrow(document, event, 19, -1)"></span><span class="bar" id="row-19-bar"><span class="fill" id="row-19-fill"></span></span><span class="cell" id="row-19-cell"><span class="value" id="row-19-value"></span></span><span class="arrow more" id="row-19-more" onclick="row_arrow(document, event, 19, 1)"></span></span></button>
+					<button id="row-20" class="option hidden" onclick="row_confirm(document, 20)" onfocus="row_focus(document, 20)"><span class="label" id="row-20-label"></span><span class="control"><span class="arrow less" id="row-20-less" onclick="row_arrow(document, event, 20, -1)"></span><span class="bar" id="row-20-bar"><span class="fill" id="row-20-fill"></span></span><span class="cell" id="row-20-cell"><span class="value" id="row-20-value"></span></span><span class="arrow more" id="row-20-more" onclick="row_arrow(document, event, 20, 1)"></span></span></button>
+					<button id="row-21" class="option hidden" onclick="row_confirm(document, 21)" onfocus="row_focus(document, 21)"><span class="label" id="row-21-label"></span><span class="control"><span class="arrow less" id="row-21-less" onclick="row_arrow(document, event, 21, -1)"></span><span class="bar" id="row-21-bar"><span class="fill" id="row-21-fill"></span></span><span class="cell" id="row-21-cell"><span class="value" id="row-21-value"></span></span><span class="arrow more" id="row-21-more" onclick="row_arrow(document, event, 21, 1)"></span></span></button>
+					<button id="row-22" class="option hidden" onclick="row_confirm(document, 22)" onfocus="row_focus(document, 22)"><span class="label" id="row-22-label"></span><span class="control"><span class="arrow less" id="row-22-less" onclick="row_arrow(document, event, 22, -1)"></span><span class="bar" id="row-22-bar"><span class="fill" id="row-22-fill"></span></span><span class="cell" id="row-22-cell"><span class="value" id="row-22-value"></span></span><span class="arrow more" id="row-22-more" onclick="row_arrow(document, event, 22, 1)"></span></span></button>
+					<button id="row-23" class="option hidden" onclick="row_confirm(document, 23)" onfocus="row_focus(document, 23)"><span class="label" id="row-23-label"></span><span class="control"><span class="arrow less" id="row-23-less" onclick="row_arrow(document, event, 23, -1)"></span><span class="bar" id="row-23-bar"><span class="fill" id="row-23-fill"></span></span><span class="cell" id="row-23-cell"><span class="value" id="row-23-value"></span></span><span class="arrow more" id="row-23-more" onclick="row_arrow(document, event, 23, 1)"></span></span></button>
+					<button id="row-24" class="option hidden" onclick="row_confirm(document, 24)" onfocus="row_focus(document, 24)"><span class="label" id="row-24-label"></span><span class="control"><span class="arrow less" id="row-24-less" onclick="row_arrow(document, event, 24, -1)"></span><span class="bar" id="row-24-bar"><span class="fill" id="row-24-fill"></span></span><span class="cell" id="row-24-cell"><span class="value" id="row-24-value"></span></span><span class="arrow more" id="row-24-more" onclick="row_arrow(document, event, 24, 1)"></span></span></button>
+					<button id="row-25" class="option hidden" onclick="row_confirm(document, 25)" onfocus="row_focus(document, 25)"><span class="label" id="row-25-label"></span><span class="control"><span class="arrow less" id="row-25-less" onclick="row_arrow(document, event, 25, -1)"></span><span class="bar" id="row-25-bar"><span class="fill" id="row-25-fill"></span></span><span class="cell" id="row-25-cell"><span class="value" id="row-25-value"></span></span><span class="arrow more" id="row-25-more" onclick="row_arrow(document, event, 25, 1)"></span></span></button>
+					<button id="row-26" class="option hidden" onclick="row_confirm(document, 26)" onfocus="row_focus(document, 26)"><span class="label" id="row-26-label"></span><span class="control"><span class="arrow less" id="row-26-less" onclick="row_arrow(document, event, 26, -1)"></span><span class="bar" id="row-26-bar"><span class="fill" id="row-26-fill"></span></span><span class="cell" id="row-26-cell"><span class="value" id="row-26-value"></span></span><span class="arrow more" id="row-26-more" onclick="row_arrow(document, event, 26, 1)"></span></span></button>
+					<button id="row-27" class="option hidden" onclick="row_confirm(document, 27)" onfocus="row_focus(document, 27)"><span class="label" id="row-27-label"></span><span class="control"><span class="arrow less" id="row-27-less" onclick="row_arrow(document, event, 27, -1)"></span><span class="bar" id="row-27-bar"><span class="fill" id="row-27-fill"></span></span><span class="cell" id="row-27-cell"><span class="value" id="row-27-value"></span></span><span class="arrow more" id="row-27-more" onclick="row_arrow(document, event, 27, 1)"></span></span></button>
+					<button id="row-28" class="option hidden" onclick="row_confirm(document, 28)" onfocus="row_focus(document, 28)"><span class="label" id="row-28-label"></span><span class="control"><span class="arrow less" id="row-28-less" onclick="row_arrow(document, event, 28, -1)"></span><span class="bar" id="row-28-bar"><span class="fill" id="row-28-fill"></span></span><span class="cell" id="row-28-cell"><span class="value" id="row-28-value"></span></span><span class="arrow more" id="row-28-more" onclick="row_arrow(document, event, 28, 1)"></span></span></button>
+					<button id="row-29" class="option hidden" onclick="row_confirm(document, 29)" onfocus="row_focus(document, 29)"><span class="label" id="row-29-label"></span><span class="control"><span class="arrow less" id="row-29-less" onclick="row_arrow(document, event, 29, -1)"></span><span class="bar" id="row-29-bar"><span class="fill" id="row-29-fill"></span></span><span class="cell" id="row-29-cell"><span class="value" id="row-29-value"></span></span><span class="arrow more" id="row-29-more" onclick="row_arrow(document, event, 29, 1)"></span></span></button>
+					<button id="row-30" class="option hidden" onclick="row_confirm(document, 30)" onfocus="row_focus(document, 30)"><span class="label" id="row-30-label"></span><span class="control"><span class="arrow less" id="row-30-less" onclick="row_arrow(document, event, 30, -1)"></span><span class="bar" id="row-30-bar"><span class="fill" id="row-30-fill"></span></span><span class="cell" id="row-30-cell"><span class="value" id="row-30-value"></span></span><span class="arrow more" id="row-30-more" onclick="row_arrow(document, event, 30, 1)"></span></span></button>
+					<button id="row-31" class="option hidden" onclick="row_confirm(document, 31)" onfocus="row_focus(document, 31)"><span class="label" id="row-31-label"></span><span class="control"><span class="arrow less" id="row-31-less" onclick="row_arrow(document, event, 31, -1)"></span><span class="bar" id="row-31-bar"><span class="fill" id="row-31-fill"></span></span><span class="cell" id="row-31-cell"><span class="value" id="row-31-value"></span></span><span class="arrow more" id="row-31-more" onclick="row_arrow(document, event, 31, 1)"></span></span></button>
+					<button id="row-32" class="option hidden" onclick="row_confirm(document, 32)" onfocus="row_focus(document, 32)"><span class="label" id="row-32-label"></span><span class="control"><span class="arrow less" id="row-32-less" onclick="row_arrow(document, event, 32, -1)"></span><span class="bar" id="row-32-bar"><span class="fill" id="row-32-fill"></span></span><span class="cell" id="row-32-cell"><span class="value" id="row-32-value"></span></span><span class="arrow more" id="row-32-more" onclick="row_arrow(document, event, 32, 1)"></span></span></button>
+					<button id="row-33" class="option hidden" onclick="row_confirm(document, 33)" onfocus="row_focus(document, 33)"><span class="label" id="row-33-label"></span><span class="control"><span class="arrow less" id="row-33-less" onclick="row_arrow(document, event, 33, -1)"></span><span class="bar" id="row-33-bar"><span class="fill" id="row-33-fill"></span></span><span class="cell" id="row-33-cell"><span class="value" id="row-33-value"></span></span><span class="arrow more" id="row-33-more" onclick="row_arrow(document, event, 33, 1)"></span></span></button>
+					<button id="row-34" class="option hidden" onclick="row_confirm(document, 34)" onfocus="row_focus(document, 34)"><span class="label" id="row-34-label"></span><span class="control"><span class="arrow less" id="row-34-less" onclick="row_arrow(document, event, 34, -1)"></span><span class="bar" id="row-34-bar"><span class="fill" id="row-34-fill"></span></span><span class="cell" id="row-34-cell"><span class="value" id="row-34-value"></span></span><span class="arrow more" id="row-34-more" onclick="row_arrow(document, event, 34, 1)"></span></span></button>
+					<button id="row-35" class="option hidden" onclick="row_confirm(document, 35)" onfocus="row_focus(document, 35)"><span class="label" id="row-35-label"></span><span class="control"><span class="arrow less" id="row-35-less" onclick="row_arrow(document, event, 35, -1)"></span><span class="bar" id="row-35-bar"><span class="fill" id="row-35-fill"></span></span><span class="cell" id="row-35-cell"><span class="value" id="row-35-value"></span></span><span class="arrow more" id="row-35-more" onclick="row_arrow(document, event, 35, 1)"></span></span></button>
+					<button id="row-36" class="option hidden" onclick="row_confirm(document, 36)" onfocus="row_focus(document, 36)"><span class="label" id="row-36-label"></span><span class="control"><span class="arrow less" id="row-36-less" onclick="row_arrow(document, event, 36, -1)"></span><span class="bar" id="row-36-bar"><span class="fill" id="row-36-fill"></span></span><span class="cell" id="row-36-cell"><span class="value" id="row-36-value"></span></span><span class="arrow more" id="row-36-more" onclick="row_arrow(document, event, 36, 1)"></span></span></button>
+					<button id="row-37" class="option hidden" onclick="row_confirm(document, 37)" onfocus="row_focus(document, 37)"><span class="label" id="row-37-label"></span><span class="control"><span class="arrow less" id="row-37-less" onclick="row_arrow(document, event, 37, -1)"></span><span class="bar" id="row-37-bar"><span class="fill" id="row-37-fill"></span></span><span class="cell" id="row-37-cell"><span class="value" id="row-37-value"></span></span><span class="arrow more" id="row-37-more" onclick="row_arrow(document, event, 37, 1)"></span></span></button>
+					<button id="row-38" class="option hidden" onclick="row_confirm(document, 38)" onfocus="row_focus(document, 38)"><span class="label" id="row-38-label"></span><span class="control"><span class="arrow less" id="row-38-less" onclick="row_arrow(document, event, 38, -1)"></span><span class="bar" id="row-38-bar"><span class="fill" id="row-38-fill"></span></span><span class="cell" id="row-38-cell"><span class="value" id="row-38-value"></span></span><span class="arrow more" id="row-38-more" onclick="row_arrow(document, event, 38, 1)"></span></span></button>
+					<button id="row-39" class="option hidden" onclick="row_confirm(document, 39)" onfocus="row_focus(document, 39)"><span class="label" id="row-39-label"></span><span class="control"><span class="arrow less" id="row-39-less" onclick="row_arrow(document, event, 39, -1)"></span><span class="bar" id="row-39-bar"><span class="fill" id="row-39-fill"></span></span><span class="cell" id="row-39-cell"><span class="value" id="row-39-value"></span></span><span class="arrow more" id="row-39-more" onclick="row_arrow(document, event, 39, 1)"></span></span></button>
+					<button id="row-40" class="option hidden" onclick="row_confirm(document, 40)" onfocus="row_focus(document, 40)"><span class="label" id="row-40-label"></span><span class="control"><span class="arrow less" id="row-40-less" onclick="row_arrow(document, event, 40, -1)"></span><span class="bar" id="row-40-bar"><span class="fill" id="row-40-fill"></span></span><span class="cell" id="row-40-cell"><span class="value" id="row-40-value"></span></span><span class="arrow more" id="row-40-more" onclick="row_arrow(document, event, 40, 1)"></span></span></button>
+				</div>
+				<div id="option-info"><span id="option-tag" class="hidden"></span><span id="option-help"></span></div>
+				<div id="option-foot">
+					<div id="option-actions">
+						<button id="options-reset" class="action" onclick="ask_reset(document)" onfocus="action_focus(document, 'reset')" text-key="pause_menu.options_reset"></button>
+						<button id="options-back" class="back" onclick="back(document)" onfocus="action_focus(document, 'back')" text-key="common.back"></button>
+					</div>
+					<div id="options-hints">
+						<span id="options-hints-row"><span class="hint" id="hint-tabs"><span class="key" id="hint-tab-previous"></span><span class="key" id="hint-tab-next"></span><span text-key="pause_menu.hint.tabs"></span></span>
+						<span class="hint" id="hint-change"><span class="key arrow-key" id="hint-change-less"><span class="glyph-art"></span></span><span class="key arrow-key" id="hint-change-more"><span class="glyph-art"></span></span><span class="key pad-key" id="hint-change-pad-less"></span><span class="key pad-key" id="hint-change-pad-more"></span><span text-key="pause_menu.hint.change"></span></span>
+						<span class="hint" id="hint-accept"><span class="key" id="hint-confirm"></span><span text-key="common.accept"></span></span>
+						<span class="hint" id="hint-back"><span class="key" id="hint-cancel"></span><span text-key="common.back"></span></span></span>
+					</div>
+				</div>
+				<!-- «Reset to defaults» asks first; the question covers the list until it is answered. -->
+				<div id="reset-confirm" class="hidden">
+					<p id="reset-question"></p>
+					<p id="reset-note" text-key="pause_menu.reset_note"></p>
+					<div id="reset-buttons"><button id="reset-yes" onclick="confirm_reset(document)" text-key="pause_menu.reset_confirm"></button><button id="reset-no" onclick="close_reset(document)" text-key="common.cancel"></button></div>
+				</div>
+			</div>
+
+			<div id="prompts">
+				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="common.accept"></span></span>
+				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="common.back"></span></span>
+			</div>
+		</div>
+	</div>
+	<div id="box-outline" class="box-outline hidden"></div>
+</body>
+</rml>

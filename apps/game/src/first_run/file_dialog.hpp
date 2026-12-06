@@ -1,17 +1,26 @@
 #pragma once
 
-#include <dwe/platform/window.hpp>
+#include <PlatformWindow.hpp>
 
+#include <memory>
 #include <optional>
 #include <string>
 
 namespace dwe::app::first_run {
 
-// Opens the system's file dialog for a disc image unless one is open; `imageFilter` names the disc
-// images in its list of file kinds.
-void openFileDialog(platform::Window& window, const std::string& imageFilter);
+struct PickedFile;
 
-// The file the dialog picked since the last call, if any.
-[[nodiscard]] std::optional<std::string> takePickedFile();
+// The system's open-file dialog. It may answer on another thread, and after its owner is gone, so
+// each open request keeps the picked file's slot alive until the dialog calls back.
+class FileDialog {
+public:
+  FileDialog();
+
+  void open(platform::Window& window, const std::string& imageFilter);
+  [[nodiscard]] std::optional<std::string> takePicked();
+
+private:
+  std::shared_ptr<PickedFile> picked_;
+};
 
 } // namespace dwe::app::first_run

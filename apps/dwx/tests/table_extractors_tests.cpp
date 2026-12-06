@@ -1,6 +1,6 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "RunReports.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
 #include "exe_fixture.hpp"
@@ -18,6 +19,8 @@
 #include "written_pack.hpp"
 
 using namespace dwe::dwx;
+
+using dwe::dwx::testing::reportOf;
 
 namespace {
 
@@ -57,13 +60,6 @@ struct TableDisc {
   GameTables tables;
 };
 
-const FileReport& reportOf(const ExtractionRun& run, std::string_view path) {
-  const auto found =
-      std::ranges::find(run.files, path, [](const FileReport& report) { return report.file.path; });
-  REQUIRE(found != run.files.end());
-  return *found;
-}
-
 bool hasNote(const FileReport& report, std::string_view text) {
   return std::ranges::any_of(report.notes,
                              [text](const std::string& note) { return note.contains(text); });
@@ -82,9 +78,11 @@ TEST_CASE("the executable gives the documents of its tables") {
   const auto& executable = reportOf(*run, ExecutablePath);
   CHECK(executable.extractor == "executable");
   CHECK(executable.status == FileStatus::Extracted);
-  CHECK(executable.outputs.size() == 13);
+  CHECK(executable.outputs.size() == 18);
   CHECK(std::ranges::contains(executable.outputs, "data/item_effects.yaml"));
-  CHECK(std::ranges::contains(executable.outputs, "data/digimon.yaml"));
+  CHECK_FALSE(std::ranges::contains(executable.outputs, "data/digimon.yaml"));
+  CHECK(std::ranges::contains(executable.outputs, "digimon/tsta/species.yaml"));
+  CHECK(std::ranges::contains(executable.outputs, "digimon/tsta/skeleton.yaml"));
   CHECK(std::ranges::contains(executable.outputs, "data/maps.yaml"));
   CHECK(hasNote(executable, "only the data tables are taken"));
   CHECK(hasNote(executable, "tables: digimon, skeletons, moves"));

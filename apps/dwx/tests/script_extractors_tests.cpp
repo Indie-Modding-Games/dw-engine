@@ -1,6 +1,6 @@
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/script/scn_file.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <ScriptScnFile.hpp>
 
 #include <doctest/doctest.h>
 
@@ -13,11 +13,14 @@
 #include <string_view>
 #include <vector>
 
+#include "RunReports.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
 #include "written_pack.hpp"
 
 using namespace dwe::dwx;
+
+using dwe::dwx::testing::reportOf;
 
 namespace {
 
@@ -78,13 +81,6 @@ struct ScriptDisc {
   dwe::formats::disc::IsoVolume volume{.volumeId = {}, .volumeSectors = 0, .files = {}};
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
 };
-
-const FileReport& reportOf(const ExtractionRun& run, std::string_view path) {
-  const auto found =
-      std::ranges::find(run.files, path, [](const FileReport& report) { return report.file.path; });
-  REQUIRE(found != run.files.end());
-  return *found;
-}
 
 bool hasNote(const FileReport& report, std::string_view text) {
   return std::ranges::any_of(report.notes,

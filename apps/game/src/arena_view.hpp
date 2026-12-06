@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/original_math.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/tournament/match_show.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <Battle.hpp>
+#include <CoreOriginalMath.hpp>
+#include <MapDocument.hpp>
+#include <Tournament.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <glm/ext/vector_int3.hpp>
 #include <glm/vec3.hpp>
@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-// The arena of a tournament's match (story_tournament.hpp) and of a versus battle
+// The arena of a tournament's match (tournament/medals/StoryTournament.hpp) and of a versus battle
 // (versus_arena.hpp): where its points are in the battle and in the world, and what its cameras
 // read of the fighters.
 

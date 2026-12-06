@@ -1,10 +1,10 @@
 #include "text_font_setting.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
@@ -35,7 +35,7 @@ void TextFontChanger::change(std::string_view name) {
   }
   ui_->setTextFont(*font);
   ui_->setSetting(ui::TextFontSetting, std::string{ui::textFontName(*font)});
-  settings_->textFont = std::string{ui::textFontName(*font)};
+  settings_->ui.textFont = std::string{ui::textFontName(*font)};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }

@@ -1,9 +1,9 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
-#include <dwe/game/field/rules.hpp>
+#include <AssetId.hpp>
+#include <FieldExtraToilets.hpp>
+#include <FieldRules.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -169,7 +169,7 @@ TEST_CASE("field warps read the start, and the old scripted warps are refused") 
   REQUIRE_MESSAGE(warps.has_value(), errorOf(warps));
   CHECK(warps->startMap == "twna01");
   CHECK(warps->startExit == 1);
-  // The scripts' warps moved to field/script_warps (docs/architecture/script-warps.md).
+  // The scripts' warps moved to field/script_warps (apps/docs/architecture/script-warps.md).
   CHECK_FALSE(dwe::game::field::parseFieldWarps("start:\n  map: a\n  exit: 0\nscripted_warps: []\n")
                   .has_value());
 }

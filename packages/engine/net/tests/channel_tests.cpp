@@ -1,6 +1,6 @@
-#include <dwe/net/loopback.hpp>
-#include <dwe/net/reliable_channel.hpp>
-#include <dwe/net/wire.hpp>
+#include <NetLoopback.hpp>
+#include <NetWire.hpp>
+#include <ReliableChannel.hpp>
 
 #include <doctest/doctest.h>
 

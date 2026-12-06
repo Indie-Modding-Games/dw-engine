@@ -1,6 +1,6 @@
 #include "bug_report.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 
 #include <cctype>
 #include <format>
@@ -135,8 +135,8 @@ std::string bugReportFolderName(const std::tm& local, std::string_view map) {
 core::Result<std::string> bugReportStateYaml(const BugReportState& state) {
   YamlNode root = YamlNode::mapping();
   YamlNode build = YamlNode::mapping();
-  build.set("commit", text(state.commit));
-  build.set("game_version", text(state.gameVersion));
+  build.set("commit", text(state.build.commit));
+  build.set("game_version", text(state.build.gameVersion));
   root.set("build", std::move(build));
   root.set("created", text(state.created));
   root.set("map", text(state.map));
@@ -161,9 +161,9 @@ core::Result<std::string> bugReportStateYaml(const BugReportState& state) {
   }
   root.set("battle_fighters", std::move(fighters));
   YamlNode partnerStats = YamlNode::mapping();
-  partnerStats.set("species", text(state.partnerSpecies));
+  partnerStats.set("species", text(state.partnerStats.species));
   YamlNode status = YamlNode::mapping();
-  for (const ReportSetting& setting : state.partnerStatus) {
+  for (const ReportSetting& setting : state.partnerStats.status) {
     status.set(setting.name, text(setting.value));
   }
   partnerStats.set("status", std::move(status));

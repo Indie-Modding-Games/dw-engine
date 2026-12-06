@@ -1,6 +1,6 @@
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/strategies.hpp>
-#include <dwe/ruleset/species_extra.hpp>
+#include <Evolution.hpp>
+#include <EvolutionStrategies.hpp>
+#include <SpeciesExtra.hpp>
 
 #include <doctest/doctest.h>
 
@@ -9,8 +9,8 @@
 
 #include "fixture.hpp"
 
-// The species patches' rules (docs/modules/game/evolution.md, «Hidden content»): gates before a
-// target scores, and the optional Ultimate to Mega step.
+// The species patches' rules (apps/docs/modules/game/evolution.md, «Hidden content»): gates before
+// a target scores, and the optional Ultimate to Mega step.
 namespace dwe::game::evolution {
 
 namespace {

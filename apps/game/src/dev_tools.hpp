@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
+#include <InputState.hpp>
 
 #include <string_view>
 
 namespace dwe::app {
 
-// The developer tools (docs/modules/apps/game.md, «Developer tools»): the debug console
+// The developer tools (apps/docs/modules/apps/game.md, «Developer tools»): the debug console
 // (F1 or the key left of 1) and the map overlay (F3), behind one switch of the hidden developer
 // menu. While it is off their keys do nothing. A package (DWE_PACKAGE) starts with it
 // off and a development build with it on, until the player chooses.
@@ -31,9 +31,6 @@ private:
   bool wasOpen_ = false;
   bool spent_ = false;
 };
-
-// The UI command the developer menu sends with a console line to run (dev_menu document).
-inline constexpr std::string_view DevMenuRunCommand = "dev_menu_run";
 
 // Whether the developer menu may run a console line: a single call, name("argument"), of one of
 // the commands the menu offers (give_item, story_set, partner_set, clock_speed, evolve, learn_all,

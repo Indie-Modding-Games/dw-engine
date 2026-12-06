@@ -2,7 +2,7 @@
 
 namespace dwe::rhi {
 
-// How the system's presentation differs (docs/modules/engine/rhi.md, "Swapchain").
+// How the system's presentation differs (apps/docs/modules/engine/rhi.md, "Swapchain").
 struct SwapchainPlatform {
   // SUBOPTIMAL asks for a new swapchain (desktop); Android answers it to every turned frame.
   bool suboptimalIsStale;

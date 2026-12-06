@@ -1,0 +1,5 @@
+# An original bug (apps/docs/architecture/game-variants.md, «Original bugs»): the counter's depth point (camera depth 10657)
+# lay nearer than the back order cells (up to 10908), so the player ordering there was drawn behind the counter. The
+# point moves back to z 1255 (depth past 11000), as the MIT-licensed dw1horizon project measured.
+objects:
+  sprites: [{index: 0, position: {x: 464, y: 0, z: 1255}}]

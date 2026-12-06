@@ -1,13 +1,11 @@
 #pragma once
 
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/map/map_yaml.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
+#include <CoreYaml.hpp>
+#include <MapFile.hpp>
+#include <MapTable.hpp>
+#include <MapYaml.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptYaml.hpp>
 
 #include <doctest/doctest.h>
 
@@ -30,7 +28,7 @@
 #include "yaml_edits.hpp"
 
 // Synthetic documents of each kind that the org's tools read from the base pack and write into a
-// mods pack (docs/architecture/external-tools.md), made the way dwx extract makes them.
+// mods pack (apps/docs/architecture/external-tools.md), made the way dwx extract makes them.
 namespace dwe::dwx::testing {
 
 // A map as dwx extract writes map/<id>/data.yaml: a synthetic .MAP converted with mapToYaml.

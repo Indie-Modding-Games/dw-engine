@@ -1,4 +1,4 @@
-// The developer menu (docs/modules/apps/game.md, «Developer tools»): its first page offers the
+// The developer menu (apps/docs/modules/apps/game.md, «Developer tools»): its first page offers the
 // developer switches and the Techniques entry, which runs learn_all and says what it did, in every
 // skin and language, and the whole page stays inside the window. Over the title it shows only the
 // switches.

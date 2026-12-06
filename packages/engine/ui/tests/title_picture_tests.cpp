@@ -1,9 +1,9 @@
 // The title's pictures fill the window with the «widescreen pictures» option
-// (content/packs/game/ui/common/title_picture.lua): scaled as one to cover the window's width, cut
-// at most to a 16:9 window's rows, mirrored past their sides beyond that, and the boxes over them
-// kept off the logo.
+// (packages/content/packs/game/ui/common/title_picture.lua): scaled as one to cover the window's
+// width, cut at most to a 16:9 window's rows, mirrored past their sides beyond that, and the boxes
+// over them kept off the logo.
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

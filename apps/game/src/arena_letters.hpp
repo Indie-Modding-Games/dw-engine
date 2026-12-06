@@ -1,18 +1,17 @@
 #pragma once
 
-#include <dwe/game/tournament/match_show.hpp>
+#include <FieldFeature.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <cstddef>
 #include <optional>
 #include <span>
 #include <string_view>
 
-#include "field_scene.hpp"
-
 namespace dwe::app {
 
-// The 3D letters over an arena's match (story_tournament.hpp) and over a versus battle
-// (versus_arena.hpp): a model whose objects are the letters, posed in the eye's own space.
+// The 3D letters over an arena's match (tournament/medals/StoryTournament.hpp) and over a versus
+// battle (versus_arena.hpp): a model whose objects are the letters, posed in the eye's own space.
 struct LetterModel {
   std::string_view model;
   std::size_t objects = 0;
@@ -31,7 +30,7 @@ inline constexpr LetterModel VersusWinModel{.model = "model/stddat/1p2pwin",
 // Poses `letters` with `shown` 1000 in front of the eye of `view` (STD_MODEL_SCENE_MATRIX), seen
 // with the letters' projection, and poses nothing of the other `models`; without letters, none
 // shows.
-void showLetterModel(FieldScene& scene, std::span<const LetterModel> models, LetterModel shown,
+void showLetterModel(FieldFeature& scene, std::span<const LetterModel> models, LetterModel shown,
                      const std::optional<game::tournament::LetterScene>& letters,
                      const game::tournament::ShowView& view);
 

@@ -1,0 +1,19 @@
+#pragma once
+
+#include <GymBrainLearning.hpp>
+#include <GymCourseFlow.hpp>
+#include <GymFieldPorts.hpp>
+
+#include <vector>
+
+#include "GymScreenDesc.hpp"
+
+namespace dwe::app {
+
+// trn_reward.c: TRN_awardBrainsTrainingGains: new orders, or else maybe a move (TRN_tryLearnMove),
+// as the lines of the box under the stats.
+void teachBrains(const GymScreenDesc& desc, session::GymFieldPorts& ports,
+                 const game::gym::BrainLearning& learning, const game::gym::Award& award,
+                 std::vector<GymNotice>& notices);
+
+} // namespace dwe::app

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <filesystem>
 #include <optional>
@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

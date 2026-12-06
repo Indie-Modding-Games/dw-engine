@@ -1,8 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>
@@ -408,9 +408,9 @@ TEST_CASE("loadModel reads a model by asset id") {
   CHECK_FALSE(dwe::assets::loadModel(*vfs, *missing).has_value());
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it); the CI has none.
-// Every extracted .glb must load, and the clips as dwx writes them must keep the invariants the
-// animation player relies on.
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it); the CI has
+// none. Every extracted .glb must load, and the clips as dwx writes them must keep the invariants
+// the animation player relies on.
 TEST_CASE("the user's disc, extracted: every model loads") {
   const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
   if (!mountedContent) {

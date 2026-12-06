@@ -1,0 +1,14 @@
+# The UI API (ui/api/<namespace>.lua): what any UI reads and asks through, the default one included. The queries
+# return fresh tables; the actions check their arguments and queue a command; the events reach the handlers of
+# hooks.on with {version, name, value}.
+screen: clock
+entries:
+  - kind: Query
+    name: "clock.now"
+    value: Table
+    signature: "(): table"
+    summary: "The time: year, day, hour, minute, night, phase (morning, day, late, night) and running (whether the game's time runs)."
+  - kind: Event
+    name: "clock.changed"
+    source: "hud.revision"
+    summary: "The field state changed, the time included."

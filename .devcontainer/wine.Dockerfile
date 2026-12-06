@@ -1,4 +1,4 @@
-# Wine image: runs the Windows package on Linux for a smoke test (scripts/wine_smoke.sh). Vulkan goes through Wine's
+# Wine image: runs the Windows package on Linux for a smoke test (packages/tooling/wine_smoke.sh). Vulkan goes through Wine's
 # own loader (winevulkan) to Mesa's lavapipe, so it needs no GPU; xdotool presses keys and ImageMagick takes the
 # screenshots on the test's own X display.
 FROM ubuntu:26.04

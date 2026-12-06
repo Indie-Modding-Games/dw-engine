@@ -1,8 +1,8 @@
-#include <dwe/game/battle/hit_particles.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/game/coop/protocol.hpp>
-#include <dwe/net/datagram.hpp>
+#include <BattleMoves.hpp>
+#include <BattleState.hpp>
+#include <CoopProtocol.hpp>
+#include <HitParticles.hpp>
+#include <NetDatagram.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-#include "coop_battle_cues.hpp"
+#include "coop/battle_view/CoopBattleCues.hpp"
 
 namespace coop = dwe::game::coop;
 namespace battle = dwe::game::battle;

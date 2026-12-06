@@ -2,6 +2,30 @@
 
 DWE Studio is a desktop workbench separate from the game. It brings together a code editor, the engine tree, a command terminal and controls to build and run `dwe-game`.
 
+## Public files
+
+- `src/main/index.js`: the Electron main process: the window, the file watcher and the polls
+- `src/main/ipc.js`: what the page may call, by area; `state.js` holds what the main process shares
+- `src/main/project.js`, `processes.js`, `managed.js`: the project files, the build, the terminal and the games Studio launches
+- `src/main/control.js`, `observer.js`, `samples.js`: the observer loop: the control mailbox and the saved samples
+- `src/preload/index.js`: what the page may call in the main process
+- `src/renderer/index.html`, `src/renderer/src/main.js`: the workbench page and its entry
+- `src/renderer/src/layout.js`, `editor.js`, `tree.js`, `runs.js`: the workbench, the editor tabs, the explorer and the run states
+- `src/renderer/src/capture.js`, `images.js`, `observer.js`: the window captures, the comparison images and the observer loop
+- `src/shared/i18n.js`: the texts in English and Spanish
+- `src/main/x11_input.c`, `x11_focus.c`, `scripts/build-native-input.mjs`: the native input to the game window on X11
+
+## Diagram
+
+```mermaid
+graph LR
+  Renderer[renderer main.js] -->|preload calls| Ipc[main ipc.js]
+  Ipc --> Processes[processes.js]
+  Ipc --> Observer[observer.js, control.js]
+  Processes -->|build, run| Game[dwe-game]
+  Observer --> Native[x11_input, x11_focus]
+```
+
 ## Running in development
 
 It needs Node.js and npm. From this folder:
@@ -18,7 +42,7 @@ npm run build
 npm start
 ```
 
-By default it opens the repository root that contains `apps/studio`. You can select another DWE root with the folder button; it must have `scripts/dev.sh`.
+By default it opens the repository root that contains `apps/studio`. You can select another DWE root with the folder button; it must have `packages/tooling/dev.sh`.
 
 ## Language
 
@@ -28,7 +52,7 @@ The interface and its messages are in English or Spanish. `DWE_STUDIO_LANG=es` o
 
 - The editor opens and saves files of the repository. `Ctrl/Cmd+P` searches for files and `Ctrl/Cmd+S` saves.
 - The explorer watches for changes on disk. Changes saved from another tool, such as Codex or Claude Code, appear in "Recent changes" and update the tabs that have no local changes.
-- The build button runs `scripts/dev.sh build`; "Run" builds `dwe-game` and `dwx`, updates the cache with `disc_image` and creates a run content root with that base and the project's packages. It does not modify `content/base`. Then it starts the game with `--tuning --dev-assets` and opens the debug overlay: FPS, inputs, Lua console and a status panel. `F1` hides it or opens it again. The output of the build and of the game appears in the bottom panel. The disc path is set in `dev-assets.yaml` inside the project or in the user's data folder.
+- The build button runs `packages/tooling/dev.sh build`; "Run" builds `dwe-game` and `dwx`, updates the cache with `disc_image` and creates a run content root with that base and the project's packages. It does not modify `content/base`. Then it starts the game with `--tuning --dev-assets` and opens the debug overlay: FPS, inputs, Lua console and a status panel. `F1` hides it or opens it again. The output of the build and of the game appears in the bottom panel. The disc path is set in `dev-assets.yaml` inside the project or in the user's data folder.
 - The console keeps a `bash` session from the selected root; you can change directory and the commands keep their state.
 - The `DW_DECOMP` explorer opens the local decompiled tree as a read-only reference. It looks for `DWE_DECOMP` or, by default, `~/code/dw_decomp`. DWE Studio does not copy or modify that repository.
 - The "Compare" tab shows two windows side by side: DuckStation with the user's disc and DWE Engine with the project's run. Studio refreshes the windows when it opens and while it starts the game; it recognizes titles such as `dwe`, `dwe-game`, `dw1` and `digimon world`. "Find windows" forces a refresh of the list. On Linux/X11, click a screen to give focus to that game; the keyboard and the controller go to the chosen window while the capture stays visible in Studio.

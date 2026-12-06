@@ -1,12 +1,12 @@
-// HD scenery (docs/modules/apps/game.md, «HD scenery»): the setting, and that it
+// HD scenery (apps/docs/modules/apps/game.md, «HD scenery»): the setting, and that it
 // changes only the look of the field, never what the player walks into.
 
-#include <dwe/assets/map_images.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_cutouts.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <Field.hpp>
+#include <MapCamera.hpp>
+#include <MapCutouts.hpp>
+#include <MapImages.hpp>
+#include <SceneWorld.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/vec2.hpp>
@@ -18,9 +18,9 @@
 #include <string>
 #include <vector>
 
+#include "core/settings/UserSettings.hpp"
 #include "hd_scenery_setting.hpp"
 #include "packages/game/field/tests/fixture.hpp"
-#include "user_settings.hpp"
 
 namespace dwe::app {
 namespace {
@@ -79,25 +79,25 @@ std::vector<TickRecord> walk(bool hdScenery) {
   game::field::Field field{world, game::field::testing::originalRules()};
   std::vector<TickRecord> ticks;
   const auto run = [&](game::field::FieldInput input, int count) {
-    field.setInput(input);
+    field.actors().host().setInput(input);
     for (int tick = 0; tick < count; ++tick) {
       field.tick(1.0F / 60.0F);
-      camera.follow(field.player().position);
+      camera.follow(field.actors().host().state().position);
       if (changer.on()) {
         CHECK(cutouts.isCutout(0, {2.0F, 2.0F}));
       }
-      TickRecord record{.player = field.player().position,
-                        .yaw = field.player().yaw,
-                        .partner = field.partner().position,
+      TickRecord record{.player = field.actors().host().state().position,
+                        .yaw = field.actors().host().state().yaw,
+                        .partner = field.actors().partner().state().position,
                         .triggers = {},
-                        .mapChangePending = field.mapChangePending(),
+                        .mapChangePending = field.transition().mapChangePending(),
                         .mapChange = std::nullopt,
-                        .onScreen = camera.worldToWindow(field.player().position),
+                        .onScreen = camera.worldToWindow(field.actors().host().state().position),
                         .picked = std::nullopt};
-      for (const game::field::TriggerStep& step : field.triggerSteps()) {
+      for (const game::field::TriggerStep& step : field.triggers().events().triggerSteps()) {
         record.triggers.push_back(step.trigger);
       }
-      if (const auto change = field.takeMapChange()) {
+      if (const auto change = field.transition().takeMapChange()) {
         record.mapChange = change->map;
       }
       if (record.onScreen) {
@@ -130,11 +130,11 @@ TEST_CASE("HD scenery is on unless the player turned it off, and the choice is s
   HdSceneryChanger changer{settings, file};
   CHECK(changer.on());
   CHECK_FALSE(changer.change(ui::UiValue{false}));
-  CHECK(loadUserSettings(file).hdScenery == std::optional<bool>{false});
+  CHECK(loadUserSettings(file).graphics.hdScenery == std::optional<bool>{false});
   // Anything but a boolean changes nothing.
   CHECK_FALSE(changer.change(ui::UiValue{std::string{"on"}}));
   CHECK(changer.change(ui::UiValue{true}));
-  CHECK(loadUserSettings(file).hdScenery == std::optional<bool>{true});
+  CHECK(loadUserSettings(file).graphics.hdScenery == std::optional<bool>{true});
 }
 
 TEST_CASE("HD scenery changes no collision, trigger, map change or camera of a walk") {

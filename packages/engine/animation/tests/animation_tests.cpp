@@ -1,10 +1,10 @@
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/clip_sampling.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationPlayer.hpp>
+#include <AssetsPak.hpp>
+#include <CharacterModel.hpp>
+#include <FileSystem.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -378,10 +378,10 @@ TEST_CASE("the game pack's character models parse") {
   }
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it). Mounts it with the
-// game pack and checks the player and the starting partner against what the original does with them
-// (docs/architecture/models.md): every animation has its clip, and the walk and run cycles cover
-// the ground at these speeds, in units per second.
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Mounts it
+// with the game pack and checks the player and the starting partner against what the original does
+// with them (apps/docs/architecture/models.md): every animation has its clip, and the walk and run
+// cycles cover the ground at these speeds, in units per second.
 TEST_CASE(
     "the user's disc, extracted: the characters' walk and run cycles move as in the original") {
   const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();

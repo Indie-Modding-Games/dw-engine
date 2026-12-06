@@ -1,2 +1,2 @@
-# Cargo builds on the host (scripts/mapper.sh builds in build/mapper)
+# Cargo builds on the host (packages/tooling/mapper.sh builds in build/mapper)
 /target/

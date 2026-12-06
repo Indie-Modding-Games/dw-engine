@@ -1,10 +1,10 @@
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/merit_shop.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <CardTable.hpp>
+#include <CardsAdapter.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemTable.hpp>
+#include <MeritShop.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 
@@ -84,9 +84,9 @@ struct Exchange {
 
   [[nodiscard]] MeritShop& shop() const { return *meritShop; }
   void setMerit(std::int32_t merit) const {
-    dwe::session::TamerRecord record = session->tamer().record;
+    dwe::session::TamerRecord record = session->progress().tamer().record;
     record.merit = merit;
-    session->setTamerRecord(record);
+    session->progress().setTamerRecord(record);
   }
   [[nodiscard]] dwe::assets::ItemHandle item(std::string_view id) const {
     const auto handle = inventory->items().handleOf(id);
@@ -103,43 +103,43 @@ TEST_CASE("the merit exchange takes a card for its merit and keeps the merit at 
   REQUIRE(exchange.cards->giveCopy(1).has_value());
   REQUIRE(exchange.cards->giveCopy(1).has_value());
   REQUIRE(exchange.cards->giveCopy(2).has_value());
-  const auto rows = exchange.shop().cardRows();
+  const auto rows = exchange.shop().exchange().cardRows();
   REQUIRE(rows.size() >= 2);
   REQUIRE(rows[0].has_value());
   CHECK(rows[0]->copies == 2);
   // createMeritCardTradeDialogue: the worth and the line of the card's rarity (7 + spriteId).
-  CHECK(exchange.shop().cardWorth(1) == 100);
-  CHECK(exchange.shop().worthLine(1) == 7);
-  CHECK(exchange.shop().worthLine(2) == 8);
+  CHECK(exchange.shop().exchange().cardWorth(1) == 100);
+  CHECK(exchange.shop().exchange().worthLine(1) == 7);
+  CHECK(exchange.shop().exchange().worthLine(2) == 8);
   // openMeritShop state 8: MERIT += worth, a copy goes.
-  CHECK(exchange.shop().giveCard(1));
-  CHECK(exchange.shop().merit() == 100);
+  CHECK(exchange.shop().exchange().giveCard(1));
+  CHECK(exchange.shop().exchange().merit() == 100);
   CHECK(exchange.cards->copies(1) == 1);
   exchange.setMerit(9980);
-  CHECK(exchange.shop().giveCard(2));
-  CHECK(exchange.shop().merit() == 9999);
+  CHECK(exchange.shop().exchange().giveCard(2));
+  CHECK(exchange.shop().exchange().merit() == 9999);
   CHECK(exchange.cards->copies(2) == 0);
   // A card not held is worth nothing and is not taken.
-  CHECK_FALSE(exchange.shop().cardWorth(2).has_value());
-  CHECK_FALSE(exchange.shop().giveCard(2));
-  CHECK(exchange.shop().merit() == 9999);
+  CHECK_FALSE(exchange.shop().exchange().cardWorth(2).has_value());
+  CHECK_FALSE(exchange.shop().exchange().giveCard(2));
+  CHECK(exchange.shop().exchange().merit() == 9999);
 }
 
 TEST_CASE("the merit exchange gives an item for its merit price only when the merit reaches it") {
   const Exchange exchange;
   REQUIRE(exchange.shop().open());
   exchange.setMerit(500);
-  const auto offers = exchange.shop().itemOffers();
+  const auto offers = exchange.shop().exchange().itemOffers();
   REQUIRE(offers.size() == 2);
   CHECK(offers[0].item == exchange.item(items::Tonic));
   CHECK(offers[0].buyable);
   CHECK(offers[1].item == exchange.item(items::BrainChip));
   CHECK_FALSE(offers[1].buyable);
-  CHECK_FALSE(exchange.shop().takeItem(exchange.item(items::BrainChip)));
-  CHECK(exchange.shop().merit() == 500);
+  CHECK_FALSE(exchange.shop().exchange().takeItem(exchange.item(items::BrainChip)));
+  CHECK(exchange.shop().exchange().merit() == 500);
   // openMeritShop state 0xc: MERIT -= price, giveItem(item, 1).
-  CHECK(exchange.shop().takeItem(exchange.item(items::Tonic)));
-  CHECK(exchange.shop().merit() == 480);
+  CHECK(exchange.shop().exchange().takeItem(exchange.item(items::Tonic)));
+  CHECK(exchange.shop().exchange().merit() == 480);
   CHECK(exchange.inventory->inventory().countOf(exchange.item(items::Tonic)) == 1);
 }
 
@@ -151,11 +151,11 @@ TEST_CASE("the merit exchange's rules carry its lines, the lock trigger and the 
   CHECK(rules.lines.cardWorth == 7);
   CHECK(rules.mostMerit == 9999);
   CHECK(rules.failSound.sound == 11);
-  CHECK(exchange.shop().choiceCancellable());
+  CHECK(exchange.shop().talk().choiceCancellable());
   // The stand-in packs have no MAPHEAD listing: the lines have no key, and nothing breaks.
   REQUIRE(exchange.shop().open());
-  CHECK(exchange.shop().lineKey(rules.lines.greeting).empty());
-  exchange.shop().playFailSound();
+  CHECK(exchange.shop().talk().lineKey(rules.lines.greeting).empty());
+  exchange.shop().talk().playFailSound();
   exchange.shop().close();
   CHECK_FALSE(exchange.shop().visiting());
 }

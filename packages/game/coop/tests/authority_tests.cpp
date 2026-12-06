@@ -1,8 +1,8 @@
 // The host's authority over the co-op session (#353), the per-player transform it keeps (#354) and
 // the player registry (#355).
-#include <dwe/game/coop/authority.hpp>
-#include <dwe/game/coop/link.hpp>
-#include <dwe/net/loopback.hpp>
+#include <CoopAuthority.hpp>
+#include <CoopLink.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 
@@ -170,7 +170,7 @@ TEST_CASE("a client cannot write authoritative state") {
   CHECK(authority.accept(GuestPlayerId, stateAt(GuestPlayerId, 71, 20, 2), ms(220)) ==
         StateVerdict::Accepted);
   // The protocol layer refuses the same writes before they reach the authority: a guest sending
-  // the host's messages loses its link (link.cpp: directionAllowed).
+  // the host's messages loses its link (CoopLink.cpp: directionAllowed).
   net::LoopbackNetwork network({});
   const Identity identity{.protocol = ProtocolVersion, .gameVersion = "1", .contentHash = "h"};
   CoopLink host = CoopLink::host(network.link(0), identity);
@@ -210,6 +210,30 @@ TEST_CASE("the welcome gives the guest the id its registry chose") {
   CHECK(host.leaveReason() == LeaveReason::Quit);
 }
 
+struct StateTally {
+  std::uint32_t accepted = 0;
+  std::uint32_t refusedStale = 0;
+  std::uint32_t newest = 0;
+};
+
+// Every state the host's link delivered, judged by the authority: each accepted one is newer than
+// the last, the others are stale.
+void judgeArrivals(CoopLink& host, WorldAuthority& authority, net::Millis now, StateTally& tally) {
+  while (auto message = host.receive()) {
+    const auto* state = std::get_if<PlayerState>(&*message);
+    REQUIRE(state != nullptr);
+    const StateVerdict verdict = authority.accept(GuestPlayerId, *state, now);
+    if (verdict == StateVerdict::Accepted) {
+      ++tally.accepted;
+      CHECK(sequenceNewer(state->sequence, tally.newest));
+      tally.newest = state->sequence;
+    } else {
+      CHECK(verdict == StateVerdict::Stale);
+      ++tally.refusedStale;
+    }
+  }
+}
+
 TEST_CASE("player states over a jittery, lossy, duplicating link keep the newest one") {
   // 60 ms plus up to 80 ms of jitter: datagrams reorder; 10% are lost and 10% arrive twice.
   net::LoopbackNetwork network(
@@ -224,9 +248,7 @@ TEST_CASE("player states over a jittery, lossy, duplicating link keep the newest
   }
   REQUIRE(guest.phase() == LinkPhase::Ready);
   WorldAuthority authority = sessionWithGuest();
-  std::uint32_t accepted = 0;
-  std::uint32_t refusedStale = 0;
-  std::uint32_t newest = 0;
+  StateTally tally;
   // The guest runs right at 900 units a second and sends its state every 3 ticks (20 Hz).
   for (std::uint32_t tick = 3; tick <= 600; tick += 3) {
     const auto x = static_cast<std::int32_t>(std::lround(900.0 * tick / 60.0));
@@ -235,19 +257,7 @@ TEST_CASE("player states over a jittery, lossy, duplicating link keep the newest
       network.advance(ms(5));
       guest.poll(network.now());
       host.poll(network.now());
-      while (auto message = host.receive()) {
-        const auto* state = std::get_if<PlayerState>(&*message);
-        REQUIRE(state != nullptr);
-        const StateVerdict verdict = authority.accept(GuestPlayerId, *state, network.now());
-        if (verdict == StateVerdict::Accepted) {
-          ++accepted;
-          CHECK(sequenceNewer(state->sequence, newest));
-          newest = state->sequence;
-        } else {
-          CHECK(verdict == StateVerdict::Stale);
-          ++refusedStale;
-        }
-      }
+      judgeArrivals(host, authority, network.now(), tally);
     }
   }
   for (int step = 0; step < 40; ++step) {
@@ -256,18 +266,18 @@ TEST_CASE("player states over a jittery, lossy, duplicating link keep the newest
     while (auto message = host.receive()) {
       const auto& state = std::get<PlayerState>(*message);
       if (authority.accept(GuestPlayerId, state, network.now()) == StateVerdict::Accepted) {
-        newest = state.sequence;
+        tally.newest = state.sequence;
       }
     }
   }
   // Reordering and duplicates happened and were dropped; whatever arrived last, the record holds
   // the newest state that made it, and its position is that state's.
-  CHECK(refusedStale > 0);
-  CHECK(accepted > 100);
+  CHECK(tally.refusedStale > 0);
+  CHECK(tally.accepted > 100);
   const PlayerRecord* record = authority.find(GuestPlayerId);
   REQUIRE(record->sequence);
-  CHECK(*record->sequence == newest);
-  CHECK(record->pose->x == static_cast<std::int32_t>(std::lround(900.0 * newest / 60.0)));
+  CHECK(*record->sequence == tally.newest);
+  CHECK(record->pose->x == static_cast<std::int32_t>(std::lround(900.0 * tally.newest / 60.0)));
 }
 
 TEST_CASE("four players keep one transform each, by id") {

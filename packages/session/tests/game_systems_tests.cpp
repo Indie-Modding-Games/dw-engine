@@ -1,7 +1,7 @@
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
-#include <dwe/session/gym_adapter.hpp>
+#include <CardsAdapter.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
+#include <GymAdapter.hpp>
 
 #include <doctest/doctest.h>
 
@@ -33,12 +33,12 @@ cards:
 TEST_CASE("the game's systems read the cards from the packs when they are given no tables") {
   const TestPacks packs{{"data/cards.yaml", CardTable}};
   dwe::session::GameSystems systems = dwe::session::createGameSystems(packs.files());
-  REQUIRE(systems.cards != nullptr);
-  dwe::session::CardsAdapter& cards = *systems.cards;
+  REQUIRE(systems.raising.cards != nullptr);
+  dwe::session::CardsAdapter& cards = *systems.raising.cards;
   // Only the cards play: the stand-in packs have no other tables.
   std::vector<std::unique_ptr<dwe::session::SessionSystem>> playing;
   for (auto& system : systems.systems) {
-    if (system.get() == static_cast<dwe::session::SessionSystem*>(systems.cards)) {
+    if (system.get() == static_cast<dwe::session::SessionSystem*>(systems.raising.cards)) {
       playing.push_back(std::move(system));
     }
   }

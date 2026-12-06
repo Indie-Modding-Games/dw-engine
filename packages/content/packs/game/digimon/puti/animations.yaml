@@ -1,0 +1,4 @@
+# The same skeleton as its partner form.
+donor: tuno
+bones: same
+keep: [0, 2, 4]

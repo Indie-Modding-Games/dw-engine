@@ -76,42 +76,39 @@ void addCells(const assets::MapDocument& map, const assets::MapCollision& grid,
               const TriggerBands& bands, const OverlayProjector& project,
               debug::OverlayShapes& out) {
   std::map<std::uint8_t, ValueCells> triggers;
-  for (std::int32_t row = 0; row < assets::MapCollision::Size; ++row) {
-    for (std::int32_t column = 0; column < assets::MapCollision::Size; ++column) {
-      const assets::CollisionCell cell{.column = column, .row = row};
-      const std::uint8_t value = grid.value(cell);
-      const CellBand band = cellBandOf(value, bands);
-      if (band == CellBand::Free) {
-        continue;
-      }
-      const glm::vec3 low = assets::collisionCellMin(cell);
-      const std::array<glm::vec3, 4> world{low, low + glm::vec3{CellSize, 0.0F, 0.0F},
-                                           low + glm::vec3{CellSize, 0.0F, CellSize},
-                                           low + glm::vec3{0.0F, 0.0F, CellSize}};
-      debug::OverlayQuad quad{.corners = {}, .fill = bandColor(band), .outline = 0};
-      bool shown = true;
-      bool anyInside = false;
-      for (std::size_t corner = 0; corner < world.size(); ++corner) {
-        const auto point = project(world[corner]);
-        if (!point) {
-          shown = false;
-          break;
-        }
-        quad.corners[corner] = *point;
-        anyInside = anyInside || !outside(*point);
-      }
-      if (!shown || !anyInside) {
-        continue;
-      }
-      if (band != CellBand::Wall) {
-        // A trigger's cells are outlined too, so neighbouring bands stay apart.
-        quad.outline = bandColor(band) | 0xFF000000U;
-        ValueCells& cells = triggers[value];
-        cells.sum += assets::collisionCellCenter(cell);
-        ++cells.count;
-      }
-      out.quads.push_back(quad);
+  for (const assets::CollisionCell cell : assets::MapCollision::cells()) {
+    const std::uint8_t value = grid.value(cell);
+    const CellBand band = cellBandOf(value, bands);
+    if (band == CellBand::Free) {
+      continue;
     }
+    const glm::vec3 low = assets::collisionCellMin(cell);
+    const std::array<glm::vec3, 4> world{low, low + glm::vec3{CellSize, 0.0F, 0.0F},
+                                         low + glm::vec3{CellSize, 0.0F, CellSize},
+                                         low + glm::vec3{0.0F, 0.0F, CellSize}};
+    debug::OverlayQuad quad{.corners = {}, .fill = bandColor(band), .outline = 0};
+    bool shown = true;
+    bool anyInside = false;
+    for (std::size_t corner = 0; corner < world.size(); ++corner) {
+      const auto point = project(world[corner]);
+      if (!point) {
+        shown = false;
+        break;
+      }
+      quad.corners[corner] = *point;
+      anyInside = anyInside || !outside(*point);
+    }
+    if (!shown || !anyInside) {
+      continue;
+    }
+    if (band != CellBand::Wall) {
+      // A trigger's cells are outlined too, so neighbouring bands stay apart.
+      quad.outline = bandColor(band) | 0xFF000000U;
+      ValueCells& cells = triggers[value];
+      cells.sum += assets::collisionCellCenter(cell);
+      ++cells.count;
+    }
+    out.quads.push_back(quad);
   }
   for (const auto& [value, cells] : triggers) {
     const glm::vec3 centre = cells.sum / static_cast<float>(cells.count);
@@ -150,10 +147,10 @@ void addNpcs(const assets::MapDocument& map, const OverlayProjector& project,
       const auto point = project(assets::toWorldPosition(waypoint));
       if (point) {
         out.dots.push_back({.at = *point, .radius = 3.0F, .color = WaypointColor});
-        if (previous) {
-          out.lines.push_back(
-              {.from = *previous, .to = *point, .color = WaypointColor, .thickness = 1.0F});
-        }
+      }
+      if (point && previous) {
+        out.lines.push_back(
+            {.from = *previous, .to = *point, .color = WaypointColor, .thickness = 1.0F});
       }
       previous = point;
     }

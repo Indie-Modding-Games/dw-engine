@@ -1,11 +1,13 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/input/touch/ds/ds_layout.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/quad_batch.hpp>
-#include <dwe/render/renderer.hpp>
+#include <CoreError.hpp>
+#include <DsLayout.hpp>
+#include <QuadBatch.hpp>
+#include <RenderDrawer.hpp>
+#include <Renderer.hpp>
+#include <TouchControls.hpp>
+
+#include <optional>
 
 #include "touch_glyphs.hpp"
 #include "touch_icon_set.hpp"
@@ -19,10 +21,7 @@ public:
                                                   input::touch::TouchControls& controls);
 
   // Empty pictures fall back to the symbol.
-  void setIcons(const TouchIconSet& icons) {
-    icons_ = icons;
-    hasIcons_ = true;
-  }
+  void setIcons(const TouchIconSet& icons) { icons_ = icons; }
   void setVisible(bool visible) { visible_ = visible; }
   // Only the DS format's panel ground and hinge strip, to go under the UI.
   void setFrameOnly(bool frameOnly) { frameOnly_ = frameOnly; }
@@ -37,17 +36,8 @@ private:
   TouchControlsDrawer(render::QuadBatch quads, render::TextureId white,
                       input::touch::TouchControls& controls, TouchGlyphs glyphs);
 
-  void drawDsFrame(render::DrawContext& context);
-  void drawBattery(render::DrawContext& context);
-  void drawStick(float opacity);
   void drawRound(const input::touch::Control& control, float opacity);
   void drawMenuAction(const input::touch::Control& control, float opacity);
-  void drawPills(float opacity);
-  void put(glm::vec2 center, glm::vec2 size, render::TextureId texture, glm::vec4 color,
-           float opacity);
-  void pill(glm::vec2 center, glm::vec2 size, glm::vec4 color, float opacity);
-  [[nodiscard]] render::TextureId icon(TouchIcon which) const;
-  [[nodiscard]] TouchIcon iconOf(const input::touch::Control& control) const;
 
   render::QuadBatch quads_;
   render::TextureId white_;
@@ -56,8 +46,8 @@ private:
   bool frameOnly_ = false;
   int battery_ = -1;
   input::touch::DsLayout ds_;
-  TouchIconSet icons_{};
-  bool hasIcons_ = false;
+  // Empty until setIcons: the symbols alone.
+  std::optional<TouchIconSet> icons_;
   TouchGlyphs glyphs_;
 };
 

@@ -1,6 +1,6 @@
-//! World space (docs/architecture/world-space.md): right-handed, +Y up, in the original's units;
+//! World space (apps/docs/architecture/world-space.md): right-handed, +Y up, in the original's units;
 //! 100 units are one collision cell. The original's `(x, y, z)` is `(x, -y, -z)` here. Mirrors
-//! the world-space helpers of `packages/engine/assets/include/dwe/assets/map_document.hpp`.
+//! the world-space helpers of `packages/engine/assets/src/MapDocument.hpp`.
 
 use glam::{IVec3, Vec3};
 

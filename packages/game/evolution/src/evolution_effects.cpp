@@ -45,7 +45,7 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, Species t
                                         const StatReference& reference,
                                         EvolutionReason reason) const {
   const Species form = reference.loads;
-  const SpeciesData& formData = *tables_->species(form);
+  const SpeciesData& formData = *tables_->catalogue().species(form);
   // The stats and the life bonus are left alone by an item evolution only; the original's
   // HAS_USED_EVOITEM also blocks every later one of the session.
   const bool suppressed = reason == EvolutionReason::Item;
@@ -75,9 +75,9 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, Species t
   }
   // The Mega step (an option): a Mega counts as Ultimate, with its own life bonus and tamer level
   // chance, and its counter starts again as on a change of level.
-  const ruleset::MegaStep* mega = tables_->megaStep();
+  const ruleset::MegaStep* mega = tables_->extra().megaStep();
   const bool becomesMega =
-      mega != nullptr && tables_->isMega(form) && !tables_->isMega(inputs.species);
+      mega != nullptr && tables_->extra().isMega(form) && !tables_->extra().isMega(inputs.species);
   if (becomesMega && result.tamerLevelChance != 0) {
     result.tamerLevelChance = mega->tamerLevelChance;
   }
@@ -233,6 +233,44 @@ EquippedMoves EvolutionEffects::equippedMoves(const SpeciesData& form,
     }
   }
   return equipped;
+}
+
+void fightWithFirstMove(const EvolutionTables& tables, EvolutionResult& result) {
+  // A form whose specialty teaches none of its moves (some enemies' and characters') still fights
+  // with a technique: the first known move of its list.
+  const SpeciesData* form = tables.catalogue().species(result.target);
+  if (form == nullptr || result.learnedMove || result.equippedMoves.front()) {
+    return;
+  }
+  for (std::size_t slot = 0; slot < form->moves.size(); ++slot) {
+    const std::optional<std::string>& move = form->moves.at(slot);
+    if (move && tables.moves().find(*move) != nullptr) {
+      result.learnedMove = move;
+      result.equippedMoves.front() = static_cast<std::int32_t>(slot);
+      return;
+    }
+  }
+}
+
+std::optional<EvolutionResult> evolveInto(const EvolutionRules& rules,
+                                          const EvolutionTables& tables,
+                                          const EvolutionInputs& inputs, Species target,
+                                          EvolutionReason reason) {
+  if (!tables.catalogue().drawable(target)) {
+    return std::nullopt;
+  }
+  const StatReference* reference = tables.statReference(target);
+  if (reference == nullptr || tables.catalogue().species(reference->loads) == nullptr) {
+    return std::nullopt;
+  }
+  const EvolutionEffects effects{rules, tables};
+  EvolutionResult result = effects.apply(inputs, target, *reference, reason);
+  // The fallback forms (all_species) are enemies' species: they fight as the developer's evolve
+  // makes them.
+  if (tables.extra().yields(target)) {
+    fightWithFirstMove(tables, result);
+  }
+  return result;
 }
 
 } // namespace dwe::game::evolution

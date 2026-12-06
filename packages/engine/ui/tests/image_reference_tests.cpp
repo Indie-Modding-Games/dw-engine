@@ -1,8 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/texture.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/image_reference.hpp>
+#include <AssetsImage.hpp>
+#include <AssetsTexture.hpp>
+#include <FileSystem.hpp>
+#include <ImageReference.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <RmlUi/Core/Types.h>
 #include <doctest/doctest.h>
@@ -21,7 +21,7 @@
 #include <string_view>
 #include <vector>
 
-#include "render_bridge.hpp"
+#include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
 namespace dwe::ui {

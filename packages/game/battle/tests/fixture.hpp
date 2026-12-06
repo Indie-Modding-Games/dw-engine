@@ -3,11 +3,11 @@
 // Shared helpers of the battle tests: the original battle section from the game pack, a small
 // made-up moves table with the moves the section names, and fighters to put in a battle.
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <Battle.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <MoveTable.hpp>
+#include <Ruleset.hpp>
 
 #include <doctest/doctest.h>
 
@@ -218,6 +218,41 @@ inline MoveRef refOf(const MoveCatalog& moves, std::string_view id) {
   const std::optional<MoveRef> found = moves.find(id);
   REQUIRE(found.has_value());
   return found.value_or(MoveRef{});
+}
+
+// A duel whose enemy shoots from 650 units away, as fast as the partner.
+inline BattleSetup shootingDuel(std::vector<std::string> partnerMoves) {
+  BattleSetup setup =
+      duel(evenStats(400, 120), evenStats(400, 120), std::move(partnerMoves), {"shot"});
+  setup.enemies.front().position = {.x = 0, .z = 650};
+  return setup;
+}
+
+// The duel of the finisher's tests (seed 11), run until the partner's finisher gauge is full or
+// for 5000 frames.
+inline Battle finisherDuel() {
+  Battle battle = startBattle(
+      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "big_finish"}), 11);
+  while (battle.state().partner().finisherProgress < battle.state().partner().finisherGoal &&
+         battle.state().frame < 5000) {
+    battle.step();
+  }
+  return battle;
+}
+
+// Whether the enemy fought cautiously at any frame of the first `frames`.
+inline bool enemyEverCautious(Battle& battle, std::int64_t frames) {
+  bool cautious = false;
+  while (!battle.finished() && battle.state().frame < frames) {
+    battle.step();
+    cautious = cautious || battle.state().fighters.at(1).chargeMode == ChargeMode::Cautious;
+  }
+  return cautious;
+}
+
+// Where the partner and the enemy of a duel stand.
+inline std::vector<Point> duelPositions(const Battle& battle) {
+  return {battle.state().fighters[0].position, battle.state().fighters[1].position};
 }
 
 inline bool hasEvent(const BattleEvents& events, EventKind kind) {

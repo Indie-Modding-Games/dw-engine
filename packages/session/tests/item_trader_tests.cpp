@@ -1,11 +1,11 @@
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/story/story_state.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_trader.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemTable.hpp>
+#include <ItemTrader.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryState.hpp>
 
 #include <doctest/doctest.h>
 
@@ -71,7 +71,7 @@ Inventory emptyBag() {
       given.push_back(slot->item);
     }
   }
-  for (const dwe::assets::ItemHandle item : given) {
+  for (const dwe::assets::ItemHandle& item : given) {
     bag.remove(item, bag.countOf(item));
   }
   return bag;
@@ -214,11 +214,11 @@ TEST_CASE("openMojyamonShop takes the table from variable 249 and writes 255 the
   CHECK(visit.visit());
   CHECK(state.state().variable(TableVariable).value_or(0) == NoItem);
   // The made-up item table has none of the original's trade items: no row can be offered.
-  CHECK_FALSE(visit.offer(0));
-  CHECK_FALSE(visit.offered());
-  CHECK(visit.choiceCancellable());
+  CHECK_FALSE(visit.deal().offer(0));
+  CHECK_FALSE(visit.deal().offered());
+  CHECK(visit.deal().choiceCancellable());
   REQUIRE(state.state().setTrigger(0x31, true));
-  CHECK_FALSE(visit.choiceCancellable());
+  CHECK_FALSE(visit.deal().choiceCancellable());
   visit.close();
   CHECK_FALSE(visit.visit());
 }

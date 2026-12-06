@@ -1,0 +1,203 @@
+# Module rules
+
+How the code is split into modules, what each one may use and the checks that keep it so. The rules live in the build
+and in the lint, not in comments: whoever breaks one gets a message that says what to do instead and links the section
+below. The [dependency rules](dependency-rules.md) explain why the layers exist.
+
+## Layers
+
+Every module is declared with `dwe_add_module` (or `dwe_add_app`) and a `LAYER`. A module uses its own layer and the
+ones below it, never one above. From the bottom up:
+
+| Layer | Folder | What it is | It may not use |
+|---|---|---|---|
+| `core` | `packages/engine/core` | Types, logging, results, math | |
+| `base` | `packages/engine/{platform,rhi,net}`, `packages/formats` | The window and devices, the GPU, the network, the original game's formats | |
+| `systems` | `packages/engine/*` | Assets, render, audio, input, scene, animation… | |
+| `services` | `packages/engine/*` | Script, UI, ruleset, debug and the module framework (`packages/engine/modules`) | |
+| `game` | `packages/game/<system>` | The pure domain: the rules of each game system | `rhi`, `platform`, `modules` |
+| `session` | `packages/session` | The game session that joins the game systems | `rhi`, `platform`, `render` |
+| `presentation` | `packages/screens` | The screens' view models | `rhi`, `platform`, `render` |
+| `features` | `packages/features/<feature>` | The application layer of each feature: its module, services, controllers, presenters and gateways, on top of its domain in `packages/game/<feature>` | `rhi`, `platform` |
+| `apps` | `apps/*`, `packages/content`, `packages/field_scene` | The programs; `apps/game` is a thin composition root that builds the features and runs them; `packages/field_scene` draws the field behind the ports of `packages/features/field` | |
+
+What to do instead when a rule stops you:
+
+- A game module that needs the window, the GPU or a device declares a port (an interface it exports) and the
+  layer above fills it.
+- `session` and `presentation` run without a window (`dwe-sim`, the tests): they take ports the app fills, or build
+  view models the app draws.
+- The pure domain knows nothing about the module framework: the feature in `packages/features/<feature>` registers it.
+- A feature reaches the window and the devices through ports the app fills.
+
+Other rules: `packages/engine/` only uses the engine; `packages/game/` modules are all in the `game` layer and
+`packages/features/` ones in the `features` layer; no package uses `apps/`; only `dwx` uses `formats`. The module
+framework in `packages/engine/modules` is generic: it knows nothing about the game, which the engine rule already
+enforces.
+
+A feature's package is named `<feature>_feature` (`packages/features/battle` is `battle_feature` in
+`packages/tooling/dev.sh --filter` and in the ctest labels), so it differs from its game module; name its module the same way.
+
+## Exports
+
+A flat package (D14) exports the headers at the root of its `src/`, named after their system (`BattleFeature.hpp`,
+`BattleStarter.hpp`) and unique in the whole repository, so others include them by name: `#include <BattleStarter.hpp>`.
+Its subsystems are plain folders inside `src/` (`src/rules/`, `src/turns/`), its own: no other package includes them.
+Its test doubles go in `src/testing/`, and only tests include them. Another package only includes the exports, and
+lists the package in its `DEPS`:
+
+```
+error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/src/motion/Bodies.hpp
+  A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
+  subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
+  of battle. See apps/docs/architecture/modules.md#exports
+```
+
+- Never include another package's subsystem folders, its `src/` or its `tests/` from production code.
+- Tests may share another module's test fixtures (`packages/game/<system>/tests/fixture.hpp`), never its `src/`.
+- Game modules do not use each other at all, not even their exports: declare the interface you need in your module
+  and let `session` (later, the feature) join the two.
+- Features use each other only through the ports a feature exports; export small ports (`FieldQueries`,
+  `BattleStarter`), never the whole class.
+
+## Platform
+
+Only `platform` includes or links SDL. Everything else uses the `platform` module's API (`Platform.hpp`, `PlatformWindow.hpp`...); what is
+missing there is added to it. The files that included SDL before the rule are listed in the lint's baseline and leave
+it as they move.
+
+## Folders
+
+The repository's root has three folders (D15): `apps/` for everything that runs or deploys (the documentation site is
+`apps/docs`), `packages/` for the libraries and the data (`packages/content` keeps the C++ library in `src/` apart from
+its data, `packages/testing` the test support and `packages/tooling` the build and the CI) and `vendors/` for
+third-party code. Besides them only configuration files sit at the root; anything else fails the lint.
+
+A package (D14) is a folder with a `CMakeLists.txt`, one `src/` and its `tests/`, which repeats the subsystem folders of
+`src/`. There is no `include/` folder and no `src/` inside `src/`. A subsystem folder holds about 12 files.
+Every package has a `README.md` of a fixed form, so a reader knows where to start:
+
+````markdown
+# battle
+
+What the package is for, in at most five lines.
+
+## Public files
+
+- `BattleFeature.hpp`: builds the feature and ticks it
+- `BattleStarter.hpp`: the port that starts a battle
+
+## Diagram
+
+```mermaid
+graph LR
+  BattleFeature --> rules & turns
+```
+````
+
+Its Public files list exactly the headers at the root of `src/` (or, before the package moves, those of `include/`).
+
+## Names
+
+C++ files are named in PascalCase after their main type: `BattleController.hpp` and `BattleController.cpp`, its tests
+`BattleControllerTests.cpp`. One responsibility per file: types and interfaces, constants, one class, and free
+functions each go in their own file. Folders stay lowercase. Rust, Lua, YAML and scripts keep their language's
+conventions. A name says what the file is: no file is called `Manager`, `Helper`, `Util` or `Misc`, in any language.
+
+A new or moved C++ file that is not in PascalCase fails the lint, and so does any in `packages/engine/modules` or
+`packages/features`. Elsewhere the lint only prints how many are left, as a warning: the existing files get their names
+when their module moves.
+
+## Duplication
+
+Reuse code instead of copying it: shared logic goes into a function, a table or a package used everywhere it is
+needed. `packages/tooling/ci/clone_check.py` finds token-level clones (50 tokens or more, comments and spaces aside) in
+the C++, Lua, Rust and TypeScript sources. A clone that touches a line of code the change adds is an error; the clones
+that were there before print their count as a warning (`--top N` lists the biggest).
+
+In C++ a member declaration that ends in `override;`, with no body and no initializer (`= default`, `= delete` and
+`= 0` still count), is left out like a comment: classes that implement the same interface list the same overrides,
+and that list is not shared code. The code around it still counts, and code on both sides of such a list is compared
+as one run.
+
+## The lint
+
+`packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints and, on the host,
+the [limits](#limits) (`packages/tooling/ci/arch_limits.py`), the feature map and the duplicate check. With
+`--since <commit>` the clones look at what the change adds and the limits at the files it adds, moves or edits; with
+`--staged`, which the pre-commit hook runs, the limits look at the staged files. The CI runs `lint --since` on each pull
+request and the limits of the whole tree with `--strict`. `packages/tooling/ci/module_lint_baseline.txt` lists the violations that were there before
+a rule. It only shrinks: when a listed violation is gone, the lint fails until its line is removed. The checks' own
+tests (`packages/tooling/ci/tests/`) include a case that must fail for each rule.
+
+CMake checks the same layers when configuring (`packages/tooling/cmake/DweModule.cmake`), so a forbidden dependency
+fails before anything compiles.
+
+## Limits
+
+`packages/tooling/ci/arch_limits.py` measures the C++, Lua, Rust, TypeScript and Python sources of `apps/` and
+`packages/` (function, nesting and class measures for C++ and Python); generated code and data stay out. Over a
+warning limit is a warning. Over an error limit is an error anywhere: the whole tree meets the limits, and the CI
+runs `arch_limits.py --strict`, which fails on any place over an error limit. The lint holds the files a change adds,
+moves or edits to the same limits; without `--strict` an untouched file outside `packages/features`,
+`packages/engine/modules` and `packages/engine/routing` only warns, so a local run on old code stays quiet.
+
+| Metric | Warning above | Error above |
+|---|---|---|
+| Lines of a file | 300 | 500 |
+| Lines of a function | 40 | 80 |
+| Nesting of control blocks in a function | 3 | 3 |
+| Cognitive complexity of a function | 15 | never |
+| Members of a class | 20 | 20 |
+| Local includes of a header | 10 | 10 |
+| Mutable globals and statics outside `platform` | 0 | 0 |
+| Literal tables of more than 20 rows | 0 | never |
+| Files named `Manager`, `Helper`, `Util` or `Misc` | 0 | 0 |
+| C++ files not in PascalCase (new or moved) | 0 | 0 |
+| Files under `include/dwe/` or a `src/` inside `src/` | 0 | 0 |
+| Public headers of a package | 12 | never |
+| Public header names two packages share | 0 | never |
+| Packages without the README form | 0 | 0 |
+| `take*()` calls in `apps/game` and the features | 0 | never |
+| Includes of another package's private files, game includes in `packages/engine` | 0 | 0 |
+
+Some rules are errors everywhere: only `apps/`, `packages/`, `vendors/` and configuration files at the root, no
+dependency cycle between packages, no flat public header name in two packages, no `take*()` call from a feature into
+another one (features talk through domain events) and no test that passes without checking anything. A file that
+registers a doctest reporter or listener may keep the state it shares with the test's `main` in a static, since doctest
+builds those itself. The report also counts, without a limit, the production files of more than 500 lines, the C++
+files of each folder and the files of `apps/game`.
+
+### New or moved code
+
+A file is new or moved when the change adds its path and no file of the same name leaves: a file split out of a big
+one, or renamed in PascalCase when its module moves (D8), is new code; a folder that only changes place keeps its
+files' names and stays old code. A package whose build file is new is a new package, and its README must have the
+fixed form.
+
+## Tests that need the user's assets
+
+A test that needs the user's disc or extracted content (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`) gets the path from
+`TestSupportUserAssets.hpp`. Without it, the test case is marked skipped (`dwe::test_support::skipCase`) and
+returns; a case that checks nothing after being marked counts as skipped, and a run whose every case skipped exits with
+77, which ctest shows as skipped (`SKIP_RETURN_CODE`). Name such a case "the user's disc…" so it gets a ctest entry of
+its own. A test that returns early without marking itself is what the limit "tests that pass without checking
+anything" counts.
+
+## Feature map
+
+`apps/docs/features.yaml` lists each feature the player reaches, the module that owns it, how to reach it and the tests that
+prove it. A pull request that adds or changes a feature updates its entry and shows the evidence it names.
+
+```yaml
+- id: coop.rejoin
+  module: coop
+  reach: "Play online → Join; cut the guest's network and join again"
+  proof:
+    unit: [apps/game/tests/CoopRejoinTests.cpp]
+    e2e: []
+  evidence: "the guest back in their seat"
+```
+
+`packages/tooling/ci/feature_map.py` checks that each entry has every field, a module that exists and proof files that exist; a
+feature without proof is a gap it counts as a warning.

@@ -1,5 +1,7 @@
 #include "ogg.hpp"
 
+#include <CoreBytes.hpp>
+
 #include <array>
 #include <format>
 #include <string_view>
@@ -27,16 +29,6 @@ constexpr std::array<std::uint32_t, 256> CrcTable = [] {
   }
   return table;
 }();
-
-template <typename T>
-T fieldAt(std::span<const std::byte> bytes, std::size_t offset) {
-  T value = 0;
-  for (std::size_t i = 0; i < sizeof(T); ++i) {
-    value = static_cast<T>(
-        value | (static_cast<T>(std::to_integer<std::uint8_t>(bytes[offset + i])) << (8U * i)));
-  }
-  return value;
-}
 
 // The Ogg CRC-32 of a page, with its own CRC field taken as zero.
 std::uint32_t pageCrc(std::span<const std::byte> page) {
@@ -86,17 +78,18 @@ core::Result<OggStream> readOggStream(std::span<const std::byte> bytes) {
       return failure("is cut short");
     }
     const auto page = bytes.subspan(at, pageSize);
-    if (pageCrc(page) != fieldAt<std::uint32_t>(page, CrcOffset)) {
+    if (pageCrc(page) != core::littleEndianAt<std::uint32_t>(page, CrcOffset)) {
       return failure("does not match its CRC");
     }
     const bool first = at == 0;
     if (((type & FirstPage) != 0) != first) {
       return failure(first ? "does not start the stream" : "starts a second stream");
     }
-    const auto serial = fieldAt<std::uint32_t>(page, 14);
+    const auto serial = core::littleEndianAt<std::uint32_t>(page, 14);
     if (first) {
       stream.serial = serial;
-    } else if (serial != stream.serial || fieldAt<std::uint32_t>(page, 18) != sequence) {
+    } else if (serial != stream.serial ||
+               core::littleEndianAt<std::uint32_t>(page, 18) != sequence) {
       return failure("is not the next page of the stream");
     }
     if (((type & Continued) != 0) != !pending.empty()) {
@@ -115,12 +108,13 @@ core::Result<OggStream> readOggStream(std::span<const std::byte> bytes) {
       }
     }
     // -1: no packet ends on this page.
-    if (const auto granule = static_cast<std::int64_t>(fieldAt<std::uint64_t>(page, 6));
+    if (const auto granule =
+            static_cast<std::int64_t>(core::littleEndianAt<std::uint64_t>(page, 6));
         granule != -1) {
       stream.lastGranule = granule;
     }
     ended = (type & LastPage) != 0;
-    sequence = fieldAt<std::uint32_t>(page, 18) + 1;
+    sequence = core::littleEndianAt<std::uint32_t>(page, 18) + 1;
     at += pageSize;
   }
   if (!ended || !pending.empty()) {

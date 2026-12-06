@@ -1,5 +1,5 @@
-#include <dwe/game/partner/messages.hpp>
-#include <dwe/game/partner/partner.hpp>
+#include <Partner.hpp>
+#include <PartnerMessages.hpp>
 
 #include <doctest/doctest.h>
 
@@ -9,8 +9,8 @@
 
 #include "partner_fixture.hpp"
 
-// docs/reference/care.md, "Entrenamiento": one test per rule. The test rookie has aptitude 1 (×1
-// for HP) and the rookie level (×1), so the HP course gives its bases: HP 80, offense 2.
+// apps/docs/reference/care.md, "Entrenamiento": one test per rule. The test rookie has aptitude 1
+// (×1 for HP) and the rookie level (×1), so the HP course gives its bases: HP 80, offense 2.
 namespace dwe::game::partner {
 
 namespace {
@@ -28,7 +28,7 @@ TrainingRequest hpCourse() {
 }
 
 StatBlock trained(Raising& raising, const TrainingRequest& request) {
-  auto result = raising.partner().train(request, raising.clock());
+  auto result = raising.partner().activities().train(request, raising.clock());
   REQUIRE_MESSAGE(result.has_value(), testing::errorOf(result));
   return result->gains;
 }
@@ -112,7 +112,7 @@ TEST_CASE("care.md training: a food's boost multiplies the gains of its stats wh
   boost.item = "boost";
   boost.meal = false;
   boost.boost = {.stats = {Stat::Hp}, .value = 20, .hours = 1};
-  raising.partner().eat(boost, raising.clock());
+  raising.partner().hunger().eat(boost, raising.clock());
   const StatBlock gains = trained(raising, hpCourse());
   CHECK(gains[Stat::Hp] == 160);
   CHECK(gains[Stat::Offense] == 2);
@@ -129,8 +129,8 @@ TEST_CASE("care.md training: a later food without a boost keeps the running one"
   FoodEffect snack;
   snack.item = "snack";
   snack.meal = false;
-  raising.partner().eat(boost, raising.clock());
-  raising.partner().eat(snack, raising.clock());
+  raising.partner().hunger().eat(boost, raising.clock());
+  raising.partner().hunger().eat(snack, raising.clock());
   CHECK(trained(raising, hpCourse())[Stat::Hp] == 160);
 }
 
@@ -246,12 +246,16 @@ TEST_CASE(
     "care.md training: an unknown place or course is an error, and a dead partner does not train") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  CHECK_FALSE(
-      raising.partner().train({.place = "nowhere", .course = "hp"}, raising.clock()).has_value());
-  CHECK_FALSE(
-      raising.partner().train({.place = "trn", .course = "luck"}, raising.clock()).has_value());
+  CHECK_FALSE(raising.partner()
+                  .activities()
+                  .train({.place = "nowhere", .course = "hp"}, raising.clock())
+                  .has_value());
+  CHECK_FALSE(raising.partner()
+                  .activities()
+                  .train({.place = "trn", .course = "luck"}, raising.clock())
+                  .has_value());
   raising.edit([](PartnerState& state) { state.life.phase = LifePhase::DiedNaturally; });
-  CHECK(testing::errorOf(raising.partner().train(hpCourse(), raising.clock())) ==
+  CHECK(testing::errorOf(raising.partner().activities().train(hpCourse(), raising.clock())) ==
         messages::NotAlive);
 }
 
@@ -291,7 +295,7 @@ TEST_CASE("care.md training: a second-place gain is capped at 999, and 1 when wo
   boost.item = "boost";
   boost.meal = false;
   boost.boost = {.stats = {Stat::Mp}, .value = 100, .hours = 1};
-  raising.partner().eat(boost, raising.clock());
+  raising.partner().hunger().eat(boost, raising.clock());
   // 150 × (9 × 100) / 100 = 1350.
   CHECK(trained(raising, {.place = "trn2", .course = "mp"})[Stat::Mp] == 999);
   raising.edit([](PartnerState& state) { state.mood.tiredness = 100; });

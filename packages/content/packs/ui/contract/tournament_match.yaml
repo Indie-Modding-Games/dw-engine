@@ -1,0 +1,75 @@
+# What a cup match shows over the arena (apps/game: tournament_match_screen.cpp), which battle.match() reads.
+screen: tournament_match
+entries:
+  - kind: Setting
+    name: "tournament_match.revision"
+    value: Number
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "tournament_match.shown"
+    value: Boolean
+    summary: "Whether it is shown."
+  - kind: Setting
+    name: "tournament_match.name"
+    value: Text
+    summary: "The name of the fighter in the introduction, as much of it as has come in (already in the language)."
+  - kind: Setting
+    name: "tournament_match.name_y"
+    value: Number
+    summary: "The name's row."
+  - kind: Setting
+    name: "tournament_match.stats"
+    value: Boolean
+    summary: "Whether the stats box is shown."
+  - kind: Setting
+    name: "tournament_match.counted"
+    value: Boolean
+    summary: "Whether its numbers are shown."
+  - kind: Setting
+    name: "tournament_match.stat.<n>.label"
+    value: Text
+    summary: "The name of a stat."
+  - kind: Setting
+    name: "tournament_match.stat.<n>.value"
+    value: Number
+    summary: "The value of a stat."
+  - kind: Setting
+    name: "tournament_match.stat.<n>.width"
+    value: Number
+    summary: "The width of its bar."
+  - kind: Setting
+    name: "tournament_match.time_up"
+    value: Boolean
+    summary: "Whether the time-up notice is shown."
+  - kind: Setting
+    name: "tournament_match.time_up_label"
+    value: Text
+    summary: "The text of that notice."
+  - kind: Setting
+    name: "tournament_match.box"
+    value: Boolean
+    summary: "Whether the damage box is shown."
+  - kind: Setting
+    name: "tournament_match.partner"
+    value: Text
+    summary: "The partner's name."
+  - kind: Setting
+    name: "tournament_match.rival"
+    value: Text
+    summary: "The rival's name."
+  - kind: Setting
+    name: "tournament_match.damage_label"
+    value: Text
+    summary: "The title of the damage box."
+  - kind: Setting
+    name: "tournament_match.dealt"
+    value: Number
+    summary: "The damage dealt."
+  - kind: Setting
+    name: "tournament_match.taken"
+    value: Number
+    summary: "The damage taken."
+  - kind: Setting
+    name: "tournament_match.wipe.<n>"
+    value: Number
+    summary: "The height of one of the curtain's 32 columns, from 0 to 240."

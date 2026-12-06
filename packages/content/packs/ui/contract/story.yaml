@@ -1,0 +1,148 @@
+# The story's textbox, the save dialog and the naming box (apps/game: story/text/StoryTextbox.cpp,
+# flow/new_game/NewGameInterview.cpp, story_text_rows.cpp, save_flow.cpp, flow/options/NamingBox.cpp,
+# story/commands/StoryCommands.hpp): what the story shows and the presses a UI may give its boxes while they wait for
+# the player.
+screen: story
+entries:
+  - kind: Setting
+    name: "story_textbox.revision"
+    value: Number
+    summary: "Goes up each time the text box below changes."
+  - kind: Setting
+    name: "story_textbox.open"
+    value: Boolean
+    summary: "Whether a text box is open."
+  - kind: Setting
+    name: "story_textbox.kind"
+    value: Text
+    summary: "speech (the speaker's box) or sized (a box of its own size)."
+  - kind: Setting
+    name: "story_textbox.columns"
+    value: Number
+    summary: "The text columns of the box of its own size."
+  - kind: Setting
+    name: "story_textbox.rows"
+    value: Number
+    summary: "The text rows of the box of its own size."
+  - kind: Setting
+    name: "story_textbox.opening"
+    value: Number
+    summary: "How far the box has opened, from 0 to 1; the text shows at 1."
+  - kind: Setting
+    name: "story_textbox.origin_x"
+    value: Number
+    summary: "Where the box grows from, as a fraction of the window's width; -1 if it appears without growing."
+  - kind: Setting
+    name: "story_textbox.origin_y"
+    value: Number
+    summary: "Where the box grows from, as a fraction of the window's height; -1 if it appears without growing."
+  - kind: Setting
+    name: "story_textbox.prompt"
+    value: Boolean
+    summary: "Whether the page waits for confirmation and shows its prompt."
+  - kind: Setting
+    name: "story_textbox.cursor_row"
+    value: Number
+    summary: "The row the cursor of a choice is on, from 0; -1 without a choice."
+  - kind: Setting
+    name: "story_textbox.cursor_columns"
+    value: Number
+    summary: "The characters the bar of a choice spans; -1 without a choice."
+  - kind: Setting
+    name: "story_textbox.row_count"
+    value: Number
+    summary: "How many rows the page has."
+  - kind: Setting
+    name: "story_textbox.top"
+    value: Boolean
+    summary: "Whether the box is at the top of the window instead of the bottom."
+  - kind: Setting
+    name: "story_textbox.row.<n>.runs"
+    value: Number
+    summary: "How many runs of one color a row has."
+  - kind: Setting
+    name: "story_textbox.row.<n>.run.<n>.text"
+    value: Text
+    summary: "The text of a run, already in the player's language."
+  - kind: Setting
+    name: "story_textbox.row.<n>.run.<n>.color"
+    value: Number
+    summary: "The font color of a run, from 0 to 10."
+  - kind: Setting
+    name: "story_textbox.speaker"
+    value: Text
+    summary: "The speaker's name (also in the first row); empty if nobody speaks."
+  - kind: Setting
+    name: "story_textbox.speaker_kind"
+    value: Text
+    summary: "Who speaks: none, player, partner, character or special."
+  - kind: Setting
+    name: "story_textbox.options"
+    value: Number
+    summary: "How many options the visible choice has; 0 without a choice."
+  - kind: Setting
+    name: "story_textbox.first_option"
+    value: Number
+    summary: "The row of the choice's first option."
+  - kind: Setting
+    name: "story_textbox.input"
+    value: Text
+    summary: "What the box waits for from the player: page, choice or empty."
+  - kind: Setting
+    name: "story_textbox.page"
+    value: Number
+    summary: "Counts the pages that have appeared: it changes with each new page."
+  - kind: Command
+    name: "story_advance"
+    value: None
+    summary: "Confirms, like the confirm button, while the box waits for the player."
+  - kind: Command
+    name: "story_choose"
+    value: Number
+    summary: "Picks an option of the visible choice, from 0, like a click on it."
+  - kind: Command
+    name: "story_cancel"
+    value: None
+    summary: "Cancels, like the cancel button, while the box waits for the player."
+  - kind: Query
+    name: "story.input"
+    value: Text
+    signature: "(): string"
+    summary: "What the box waits for from the player: page (its confirmation), choice (an option) or \"\" (nothing)."
+  - kind: Query
+    name: "story.textbox"
+    value: Table
+    signature: "(): table"
+    summary: "The box: open, kind, size (columns, rows), top, opening, origin, prompt, input, page, speaker (name, kind), rows (each with runs: text, color), cursor_row and cursor_columns."
+  - kind: Query
+    name: "story.choice"
+    value: Table
+    signature: "(): table?"
+    summary: "The visible choice: options (text and row of each) and cursor (from 0); nil without a choice."
+  - kind: Action
+    name: "story.advance"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Asks to confirm: the page goes on or the choice takes the cursor's option."
+  - kind: Action
+    name: "story.choose"
+    value: Boolean
+    signature: "(option: integer): boolean, string?"
+    summary: "Asks to pick an option of the choice, from 0."
+  - kind: Action
+    name: "story.cancel"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Asks to cancel, like the cancel button."
+  - kind: Event
+    name: "story.changed"
+    source: "story_textbox.revision"
+    summary: "The box changed: it opened, grew, another page, the cursor."
+  - kind: Event
+    name: "story.text"
+    source: "story_textbox.page"
+    summary: "A new page appears."
+  - kind: Event
+    name: "story.input"
+    source: "story_textbox.input"
+    summary: "The box started or stopped waiting for the player."

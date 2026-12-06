@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <filesystem>
@@ -8,11 +8,11 @@
 #include <string>
 #include <string_view>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 
-// Quick battles, an engine improvement (docs/modules/apps/game.md, «In-game options»): a fight
+// Quick battles, an engine improvement (apps/docs/modules/apps/game.md, «In-game options»): a fight
 // runs two logic ticks a frame, so it plays at twice the speed and ends in half the real time. Each
 // tick is the original's, so what the fight does, what the partner gains and the game time it
 // costs do not change; only the time the player waits does. normal is the original; key starts

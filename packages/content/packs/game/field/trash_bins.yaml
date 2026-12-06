@@ -1,0 +1,25 @@
+# Trash bins for the poop cleanup (an engine improvement, option poop_cleanup: on by default; rules in
+# rules/*/poop_care, player's guide apps/docs/reference/poop-care.md; packages/content/schemas/field_trash_bins.schema.json). Each
+# entry is drawn on its maps while the option is on, its cell is solid, and next to it the action key empties the bag
+# and scoop. A mod can add more entries or change the model.
+# Where they stand: one bin per public toilet, right beside it (the bag goes where the partner goes), against its wall
+# and facing the walkway, never two on one screen. Areas without a toilet have none; File City has only the one by
+# its toilet.
+# model: the bin model (props/trash_bin, ours, made by packages/tooling/art/make_trash_bin.py); an entry can carry its own.
+# id: the bin's name (the poop_care save keeps the File City ones used, for Ciudad limpia). maps: the maps it stands on
+# (File City's growth screens, twna01 to twna13, each list them all). position: the bin's middle (x, z on the original's
+# axes, like the toilet points of the map table), the middle of a free cell. facing: the original's Y rotation
+# (0-4095), the label toward the camera. city: true for the File City bins, all needed for Ciudad limpia.
+model: props/trash_bin
+bins:
+  - {id: city_toilet, maps: [twna01, twna02, twna03, twna04, twna05, twna06, twna07, twna08, twna09, twna10, twna11,
+           twna12, twna13], position: [-1750, -1850], facing: 0, city: true}
+  - {id: native_forest, maps: [mayo01], position: [350, -1350], facing: 0}
+  - {id: tropical_jungle, maps: [trop02], position: [-1050, 1050], facing: 0}
+  - {id: mt_panorama, maps: [miha04a, miha04b], position: [-2650, -550], facing: 0}
+  - {id: great_canyon, maps: [gcan09], position: [-1450, -650], facing: 3072}
+  - {id: grey_lord_mansion, maps: [yaka15], position: [250, 850], facing: 576}
+  - {id: gear_savanna, maps: [gias08], position: [-750, -450], facing: 192}
+  - {id: ancient_dino, maps: [koda00], position: [850, 150], facing: 1024}
+  - {id: freezeland, maps: [frzl03], position: [2850, -2250], facing: 3456}
+  - {id: geko_swamp, maps: [stic02], position: [250, 1750], facing: 0}

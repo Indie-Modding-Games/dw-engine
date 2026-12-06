@@ -1,5 +1,5 @@
 # Development image: everything needed to build and test the engine, so nothing is installed on the host.
-# The host only runs the resulting binary (docs/getting-started/setup.md).
+# The host only runs the resulting binary (apps/docs/getting-started/setup.md).
 FROM ubuntu:24.04
 
 ARG LLVM_VERSION=22
@@ -67,13 +67,13 @@ ENV VCPKG_DEFAULT_BINARY_CACHE=/cache/vcpkg
 ENV PATH=${VCPKG_ROOT}:${PATH}
 
 # The compiler cache, last so adding it reuses every layer above. The presets put DWE_COMPILER_LAUNCHER in front of
-# the compiler, so a compilation whose inputs have not changed comes out of the cache that scripts/dev.sh mounts.
+# the compiler, so a compilation whose inputs have not changed comes out of the cache that packages/tooling/dev.sh mounts.
 RUN apt-get update && apt-get install -y --no-install-recommends ccache \
     && rm -rf /var/lib/apt/lists/*
 ENV DWE_COMPILER_LAUNCHER=ccache
 
 # The Windows build from Linux (PRESET=windows-cross): LLVM's MSVC-style tools, and xwin, which fetches the MSVC CRT
-# and STL and the Windows SDK into a volume (scripts/dev.sh windows-sdk). The image has only the tool: the files
+# and STL and the Windows SDK into a volume (packages/tooling/dev.sh windows-sdk). The image has only the tool: the files
 # themselves come with Microsoft's license, which whoever runs windows-sdk accepts.
 ARG XWIN_VERSION=0.6.5
 RUN for tool in clang-cl lld-link llvm-lib llvm-rc llvm-mt; do \
@@ -83,7 +83,7 @@ RUN for tool in clang-cl lld-link llvm-lib llvm-rc llvm-mt; do \
         | tar -xz -C /usr/local/bin --strip-components=1 "xwin-${XWIN_VERSION}-x86_64-unknown-linux-musl/xwin" \
     && xwin --version
 
-# The formatters and linters of Lua and shell (scripts/dev.sh format and lint), from the official
+# The formatters and linters of Lua and shell (packages/tooling/dev.sh format and lint), from the official
 # releases, pinned by version and checksum, and clangd for the editors in the dev container
 # (.devcontainer/devcontainer.json). luacheck's release binary aborts in a container (its threads
 # ask for a scheduling policy), so it runs from its source rock on the release's Lua 5.4 with the
@@ -123,7 +123,7 @@ RUN release="https://github.com" && cd /tmp \
     && chmod 755 /usr/local/bin/stylua /usr/local/bin/luacheck /usr/local/bin/shfmt /usr/local/bin/shellcheck \
     && stylua --version && luacheck --version && shfmt --version && shellcheck --version
 
-# The documentation site (docs/, scripts/dev.sh docs): Node from its official build, checked
+# The documentation site (apps/docs/, packages/tooling/dev.sh docs): Node from its official build, checked
 # against its checksum.
 ARG NODE_VERSION=24.22.1
 ARG NODE_SHA256=eb6728e77c576a35162c122c45ccadf224d89ff00abc8dae46cc2897c6002d7c
@@ -146,7 +146,7 @@ RUN npm ci --prefix ${DWE_DOCS_TOOLS} --ignore-scripts --no-audit --no-fund \
     && npm ls --prefix ${DWE_DOCS_TOOLS} vitepress mermaid
 ENV PATH=${DWE_DOCS_TOOLS}/node_modules/.bin:${PATH}
 
-# The assembler of the AV1 codec's port (aom, the cooked movies: docs/architecture/movies.md), which
+# The assembler of the AV1 codec's port (aom, the cooked movies: apps/docs/architecture/movies.md), which
 # vcpkg takes from the system on a Linux host; last, so adding it reuses every layer above.
 RUN apt-get update && apt-get install -y --no-install-recommends nasm \
     && rm -rf /var/lib/apt/lists/*

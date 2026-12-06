@@ -1,5 +1,6 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
+#include <TournamentYaml.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <format>
@@ -57,15 +58,6 @@ std::int32_t integer(YamlReader& reader, const YamlNode& parent, std::string_vie
   return reader.integer<std::int32_t>(reader.field(parent, key));
 }
 
-std::vector<std::int32_t> integers(YamlReader& reader, const YamlNode& node,
-                                   std::string_view what) {
-  std::vector<std::int32_t> values;
-  for (const YamlNode& value : reader.sequence(node, what)) {
-    values.push_back(reader.integer<std::int32_t>(value));
-  }
-  return values;
-}
-
 std::vector<std::pair<std::int32_t, std::int32_t>> pairs(YamlReader& reader, const YamlNode& parent,
                                                          std::string_view key) {
   std::vector<std::pair<std::int32_t, std::int32_t>> values;
@@ -101,36 +93,36 @@ void readRivals(YamlReader& reader, const YamlNode& root, TournamentRules& rules
   const YamlNode& stats = reader.field(root, StatsKey);
   if (reader.expectKeys(stats, StatsKey,
                         {SpreadKey, VitalityFactorKey, StatCapKey, VitalityCapKey})) {
-    rules.statSpread = integer(reader, stats, SpreadKey);
-    rules.vitalityFactor = integer(reader, stats, VitalityFactorKey);
-    rules.statCap = integer(reader, stats, StatCapKey);
-    rules.vitalityCap = integer(reader, stats, VitalityCapKey);
+    rules.stats.spread = integer(reader, stats, SpreadKey);
+    rules.stats.vitalityFactor = integer(reader, stats, VitalityFactorKey);
+    rules.stats.cap = integer(reader, stats, StatCapKey);
+    rules.stats.vitalityCap = integer(reader, stats, VitalityCapKey);
   }
   for (const YamlNode& level : reader.sequence(reader.field(root, LevelsKey), LevelsKey)) {
     const auto values = reader.sequence(level, LevelsKey, LevelSize);
     if (values.size() == LevelSize) {
-      rules.levels.push_back({.level = reader.integer<std::int32_t>(values[0]),
-                              .multiply = reader.integer<std::int32_t>(values[1]),
-                              .divide = reader.integer<std::int32_t>(values[2])});
+      rules.stats.levels.push_back({.level = reader.integer<std::int32_t>(values[0]),
+                                    .multiply = reader.integer<std::int32_t>(values[1]),
+                                    .divide = reader.integer<std::int32_t>(values[2])});
     }
   }
   rules.firstLevel = integer(reader, root, FirstLevelKey);
   const YamlNode& moves = reader.field(root, MovesKey);
   if (reader.expectKeys(moves, MovesKey,
                         {SlotsKey, FinishersKey, MpCostFactorKey, MpDivisorKey, PrioritiesKey})) {
-    rules.moveSlots = integer(reader, moves, SlotsKey);
+    rules.moves.slots = integer(reader, moves, SlotsKey);
     const auto finishers = reader.sequence(reader.field(moves, FinishersKey), FinishersKey, 2);
     if (finishers.size() == 2) {
-      rules.finishers = {reader.integer<std::int32_t>(finishers[0]),
-                         reader.integer<std::int32_t>(finishers[1])};
+      rules.moves.finishers = {reader.integer<std::int32_t>(finishers[0]),
+                               reader.integer<std::int32_t>(finishers[1])};
     }
-    rules.mpCostFactor = integer(reader, moves, MpCostFactorKey);
-    rules.mpDivisor = integer(reader, moves, MpDivisorKey);
+    rules.moves.mpCostFactor = integer(reader, moves, MpCostFactorKey);
+    rules.moves.mpDivisor = integer(reader, moves, MpDivisorKey);
     const auto priorities = reader.sequence(reader.field(moves, PrioritiesKey), PrioritiesKey,
-                                            rules.movePriorities.size());
-    for (std::size_t slot = 0; slot < priorities.size() && slot < rules.movePriorities.size();
+                                            rules.moves.priorities.size());
+    for (std::size_t slot = 0; slot < priorities.size() && slot < rules.moves.priorities.size();
          ++slot) {
-      rules.movePriorities.at(slot) = reader.integer<std::int32_t>(priorities[slot]);
+      rules.moves.priorities.at(slot) = reader.integer<std::int32_t>(priorities[slot]);
     }
   }
 }
@@ -159,17 +151,17 @@ core::Result<TournamentRules> parseTournamentRules(const ruleset::Section& secti
   if (!reader.ok()) {
     return std::unexpected{reader.error(section.file)};
   }
-  if (rules.recoveryDivisor <= 0 || rules.mpDivisor <= 0 ||
-      std::ranges::any_of(rules.levels,
+  if (rules.recoveryDivisor <= 0 || rules.moves.mpDivisor <= 0 ||
+      std::ranges::any_of(rules.stats.levels,
                           [](const LevelScale& scale) { return scale.divide <= 0; })) {
     return core::fail(std::format("{}: a divisor is not positive", section.file));
   }
   // data/stadium: the tables of the executable's STD overlay; it has more than these.
   YamlReader tables;
   rules.opponentBaseStats =
-      integers(tables, tables.field(stadium, OpponentBaseStatsKey), OpponentBaseStatsKey);
+      readIntegers(tables, tables.field(stadium, OpponentBaseStatsKey), OpponentBaseStatsKey);
   for (const YamlNode& row : tables.sequence(tables.field(stadium, WinChancesKey), WinChancesKey)) {
-    rules.winChances.push_back(integers(tables, row, WinChancesKey));
+    rules.winChances.push_back(readIntegers(tables, row, WinChancesKey));
   }
   if (!tables.ok()) {
     return std::unexpected{tables.error(StadiumText)};

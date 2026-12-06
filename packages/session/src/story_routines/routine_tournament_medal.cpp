@@ -1,7 +1,7 @@
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/tournament_adapter.hpp>
+#include <CoreLog.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryDialogue.hpp>
+#include <TournamentAdapter.hpp>
 
 #include <memory>
 #include <string>
@@ -28,8 +28,8 @@ protected:
     if (!shown_) {
       shown_ = true;
       // showMapHeadTextbox(result, 0xff, 0, 0x4db): no speaker.
-      dialogue.setOwner(game::story::NoSpeaker);
-      static_cast<void>(dialogue.showText(line_));
+      dialogue.orders().setOwner(game::story::NoSpeaker);
+      static_cast<void>(dialogue.orders().showText(line_));
       return game::story::TaskRunning{};
     }
     return dialogue.poll() ? game::story::TaskStep{game::story::TaskDone{}}
@@ -51,13 +51,13 @@ core::Result<void> registerTournamentMedalRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       Routine,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-        if (scenes.tournament == nullptr || scenes.session == nullptr ||
+        if (scenes.setup.tournament == nullptr || scenes.session == nullptr ||
             scenes.desc.story == nullptr) {
           core::logDebug("[port:story] call_routine 22 (script_interp.c:1662): no tournaments; "
                          "it goes on");
           return game::story::RoutineGoesOn{};
         }
-        auto line = scenes.tournament->awardMedal(*scenes.session);
+        auto line = scenes.setup.tournament->awardMedal(*scenes.session);
         if (!line) {
           core::logWarning("[port:tournament] scriptCheckTournamentMedal (tournament.c:248): {}",
                            line.error().message);

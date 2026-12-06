@@ -1,9 +1,9 @@
-// Runs only when DWE_DISC names the user's disc image (scripts/dev.sh mounts it); the CI never has
-// one.
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
+// never has one.
 
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>
@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 
+#include "UserDisc.hpp"
 #include "disc_description.hpp"
 #include "extractor.hpp"
 
@@ -33,19 +34,11 @@ std::string errorOf(const dwe::core::Result<T>& result) {
 
 TEST_CASE(
     "the user's disc: every effect slot decodes and every byte of its data is typed, fill or unused") {
-  const std::optional<std::filesystem::path> mountedPath = dwe::test_support::userDisc();
-  if (!mountedPath) {
-    MESSAGE("DWE_DISC is not set: skipping the test on the user's disc");
+  const auto user = dwe::dwx::testing::UserDisc::open();
+  if (!user) {
     return;
   }
-  const std::filesystem::path& path = *mountedPath;
-  auto image = dwe::formats::disc::DiscImage::open(path);
-  REQUIRE_MESSAGE(image.has_value(), errorOf(image));
-  const auto volume = dwe::formats::disc::readIsoVolume(*image);
-  REQUIRE_MESSAGE(volume.has_value(), errorOf(volume));
-  const DiscDescription description = describeDisc(*image, *volume);
-  const GameTables* tables = description.tables ? &*description.tables : nullptr;
-  const Disc disc{*image, *volume, description.info, tables};
+  const Disc& disc = user->disc();
   const auto* file = disc.findFile("ETCHI/EFEDAT.EFE");
   REQUIRE(file != nullptr);
   const Extractor* extractor = findExtractor(extractors(), file->path);

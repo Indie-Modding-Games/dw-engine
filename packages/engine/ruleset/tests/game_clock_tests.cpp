@@ -1,5 +1,5 @@
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
+#include <GameClock.hpp>
+#include <RulesetRandom.hpp>
 
 #include <doctest/doctest.h>
 

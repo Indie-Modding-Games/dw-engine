@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/curling/curling.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <Curling.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstdint>
 

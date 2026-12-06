@@ -1,4 +1,5 @@
-#include <dwe/render/screen_target.hpp>
+#include <OptionId.hpp>
+#include <RenderScreenTarget.hpp>
 
 #include <doctest/doctest.h>
 
@@ -8,10 +9,10 @@
 #include <tuple>
 #include <vector>
 
-#include "graphics_options.hpp"
+#include "core/display/GraphicsChanger.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "pause_menu_ui.hpp"
 #include "software_mode.hpp"
-#include "user_settings.hpp"
 
 using dwe::app::decideQuality;
 using dwe::app::FrameLimiter;
@@ -86,8 +87,8 @@ TEST_CASE("the preset sets only the options the player left") {
   CHECK(lowest.frameLimit == dwe::app::SoftwareFrameLimit);
 
   dwe::app::UserSettings settings;
-  settings.shadows = "sun";
-  settings.renderScale = "100";
+  settings.graphics.shadows = "sun";
+  settings.graphics.renderScale = "100";
   const GraphicsKnobs knobs = dwe::app::unchosenKnobs(settings);
   CHECK_FALSE(knobs.test(knobIndex(GraphicsKnob::Shadows)));
   CHECK_FALSE(knobs.test(knobIndex(GraphicsKnob::RenderScale)));
@@ -200,20 +201,17 @@ TEST_CASE("the options page shows the preset's values, and a choice stops being 
   changer.setAutomatic(knobs);
   MenuUi menu;
   changer.publish(*menu.ui);
-  menu.ui->setSetting("pause_menu.start_page", std::string{"options"});
-  menu.ui->show("pause_menu", true);
-  REQUIRE(menu.ui->callScript("pause_menu", "show_tab", std::vector<std::string>{"", "graphics"}));
-  menu.ui->update();
+  menu.openOptionsTab("graphics");
   CHECK(menu.ui->elementText("pause_menu", "render-scale-value") == "50%");
   CHECK(menu.ui->elementText("pause_menu", "frame-limit-value") == "30 fps");
   std::ignore = menu.ui->takeCommands();
   REQUIRE(menu.ui->callScript("pause_menu", "adjust",
                               std::vector<std::string>{"", "render-scale", "1"}));
   for (const auto& command : menu.ui->takeCommands()) {
-    std::ignore = changer.handle(command, *menu.ui);
+    changer.change(*dwe::contract::optionIdOf(command.name), command.value, *menu.ui);
   }
   CHECK(changer.options().renderScale != 50);
-  CHECK(settings.renderScale.has_value());
+  CHECK(settings.graphics.renderScale.has_value());
   CHECK_FALSE(changer.automatic().test(knobIndex(GraphicsKnob::RenderScale)));
   GraphicsOptions tuned = changer.options();
   tuned.renderScale = 50;
@@ -221,7 +219,7 @@ TEST_CASE("the options page shows the preset's values, and a choice stops being 
   changer.applyAutomatic(tuned, *menu.ui);
   CHECK(changer.options().renderScale != 50);
   CHECK(changer.options().shadows == ShadowMode::Round);
-  CHECK_FALSE(settings.shadows.has_value());
+  CHECK_FALSE(settings.graphics.shadows.has_value());
 }
 
 TEST_CASE("the launcher's graphics reason is read with its values") {

@@ -1,9 +1,9 @@
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <ImagePng.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "CookFixtures.hpp"
 #include "cook.hpp"
 #include "cook_pak.hpp"
 #include "dwx.hpp"
@@ -46,9 +47,7 @@ std::vector<std::string> namesIn(const std::filesystem::path& folder) {
 std::string indexedPng() {
   const std::vector<std::uint8_t> indices(4, 1);
   const std::array<dwe::formats::image::Rgba8, 2> palette{{{}, {.r = 200, .a = 255}}};
-  const auto png = dwe::formats::image::encodePngIndexed(2, 2, indices, palette);
-  REQUIRE(png.has_value());
-  return {reinterpret_cast<const char*>(png->data()), png->size()};
+  return dwe::dwx::testing::twoByTwoPng(indices, palette);
 }
 
 } // namespace

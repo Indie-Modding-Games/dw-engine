@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/field/grid.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <FieldGrid.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <MountedPacks.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -197,7 +197,7 @@ TEST_CASE("a script's step warp is a way out of an arrival's room") {
   CHECK(auditReach(map, PlayerRadius).empty());
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: every map of the base and game packs passes the reach audit") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
@@ -206,19 +206,12 @@ TEST_CASE(
     return;
   }
   const dwe::assets::DiskFileSystem files;
-  std::vector<dwe::assets::FoundPack> packs;
-  for (const std::filesystem::path& folder :
-       {*content / "base", std::filesystem::path{DWE_GAME_PACK}}) {
-    const auto found = dwe::assets::findPacks(files, folder);
-    REQUIRE_MESSAGE(found.has_value(), found.error().message);
-    packs.insert(packs.end(), found->packs.begin(), found->packs.end());
-  }
-  auto opened = dwe::assets::openPacks(files, packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), opened.error().message);
-  const auto stack = dwe::assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(stack.has_value(), stack.error().message);
+  const std::array<std::filesystem::path, 2> folders{*content / "base",
+                                                     std::filesystem::path{DWE_GAME_PACK}};
+  const auto mounted = dwe::assets::mountPackFolders(files, folders);
+  REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
 
-  const auto maps = auditStackReach(*stack);
+  const auto maps = auditStackReach(mounted->files);
   REQUIRE_MESSAGE(maps.has_value(), maps.error().message);
   std::string text;
   for (const MapReach& map : *maps) {

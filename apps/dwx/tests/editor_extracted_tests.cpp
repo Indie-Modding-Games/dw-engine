@@ -1,10 +1,10 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,39 +1,73 @@
-// The title screen's options (docs/modules/apps/game.md, «In-game options»): with no game
+// The title screen's options (apps/docs/modules/apps/game.md, «In-game options»): with no game
 // running, the options page's on/off rows that only a game applies are kept in the user's settings
 // and shown back, so the next game starts with them.
 
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <OptionId.hpp>
+#include <TempFolder.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <filesystem>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
+#include "core/settings/UserConfig.hpp"
 #include "danger_alert.hpp"
 #include "field_hud.hpp"
+#include "flow/title/TitleOptions.hpp"
 #include "pause_menu_ui.hpp"
-#include "title_options.hpp"
-#include "user_settings.hpp"
 
 namespace dwe::app {
 namespace {
 
 // The developer menu's switch: no tab of the page shows it.
-constexpr std::string_view DeveloperSwitch = "free_exploration";
+constexpr contract::OptionId DeveloperSwitch = contract::OptionId::FreeExploration;
 
 // The page's row of a setting: its name with dashes.
-std::string rowOf(std::string_view setting) {
-  std::string row{setting};
+std::string rowOf(contract::OptionId option) {
+  std::string row{contract::optionName(option)};
   std::ranges::replace(row, '_', '-');
   return row;
 }
+
+// The title's toggles and the UI's own on an option router, as the app adds them.
+struct ToggleRouter {
+  explicit ToggleRouter(ui::Ui& ui, std::optional<std::filesystem::path> file = std::nullopt)
+      : title{ui, config}, own{ui, config} {
+    config.file = std::move(file);
+    REQUIRE(options.add(title));
+    REQUIRE(options.add(own));
+  }
+
+  routing::RouteOutcome change(std::string_view option, ui::UiValue value) {
+    return options.dispatch({.name = std::string{option}, .value = std::move(value)});
+  }
+
+  UserConfig config;
+  routing::CommandRouter options{contract::OptionNames};
+  TitleToggleOptions title;
+  UiToggleOptions own;
+};
+
+// A title with both routed and published, saving to a settings file of its own.
+struct SavingTitle {
+  SavingTitle() : router{*menu.ui, file} { publishGameToggles(*menu.ui, router.config.settings); }
+
+  test_support::TempFolder folder;
+  std::filesystem::path file = folder.path() / "settings.yaml";
+  test::MenuUi menu;
+  ToggleRouter router;
+};
 
 } // namespace
 
@@ -41,121 +75,116 @@ TEST_CASE("the title publishes each game option's saved value, or its default") 
   test::MenuUi menu;
   UserSettings settings;
   publishGameToggles(*menu.ui, settings);
-  for (const GameToggle& toggle : gameToggles()) {
-    CAPTURE(toggle.setting);
-    CHECK(menu.ui->setting(toggle.setting) == ui::UiValue{toggle.fallback});
+  for (const GameToggle& toggle : GameToggles) {
+    CAPTURE(contract::optionName(toggle.option));
+    CHECK(menu.ui->setting(contract::optionName(toggle.option)) == ui::UiValue{toggle.fallback});
   }
-  settings.freeExploration = true;
-  settings.worldMap = false;
+  settings.app.freeExploration = true;
+  settings.hud.worldMap = false;
   publishGameToggles(*menu.ui, settings);
   CHECK(menu.ui->setting("free_exploration") == ui::UiValue{true});
   CHECK(menu.ui->setting("world_map") == ui::UiValue{false});
 }
 
 TEST_CASE("every game option's row on the title's options page changes and saves it") {
-  const test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  UserSettings settings;
-  test::MenuUi menu;
-  publishGameToggles(*menu.ui, settings);
-  menu.ui->setSetting(MenuAtTitleSetting, true);
-  menu.ui->setSetting("pause_menu.start_page", std::string{"options"});
-  menu.ui->show("pause_menu", true);
-  menu.ui->setSetting("pause_menu.start_page", std::string{});
-  menu.ui->setSetting(MenuAtTitleSetting, false);
-  menu.ui->update();
-  std::ignore = menu.ui->takeCommands();
+  SavingTitle title;
+  title.menu.ui->setSetting(MenuAtTitleSetting, true);
+  title.menu.ui->setSetting("pause_menu.start_page", std::string{"options"});
+  title.menu.ui->show("pause_menu", true);
+  title.menu.ui->setSetting("pause_menu.start_page", std::string{});
+  title.menu.ui->setSetting(MenuAtTitleSetting, false);
+  title.menu.ui->update();
+  std::ignore = title.menu.ui->takeCommands();
 
-  std::vector<std::string_view> changed;
+  std::vector<contract::OptionId> changed;
   for (const std::string_view tab : {"game", "graphics", "sound", "interface"}) {
-    REQUIRE(menu.ui->callScript("pause_menu", "show_tab",
-                                std::vector<std::string>{"", std::string{tab}}));
-    menu.ui->update();
-    for (const GameToggle& toggle : gameToggles()) {
-      const std::string row = rowOf(toggle.setting);
-      if (toggle.setting == DeveloperSwitch) {
-        CHECK_FALSE(menu.ui->elementShown("pause_menu", row));
+    REQUIRE(title.menu.ui->callScript("pause_menu", "show_tab",
+                                      std::vector<std::string>{"", std::string{tab}}));
+    title.menu.ui->update();
+    for (const GameToggle& toggle : GameToggles) {
+      const std::string row = rowOf(toggle.option);
+      if (toggle.option == DeveloperSwitch) {
+        CHECK_FALSE(title.menu.ui->elementShown("pause_menu", row));
       }
-      if (!menu.ui->elementShown("pause_menu", row)) {
+      if (!title.menu.ui->elementShown("pause_menu", row)) {
         continue;
       }
-      CAPTURE(toggle.setting);
-      const std::string before = menu.ui->elementText("pause_menu", row + "-value");
-      REQUIRE(menu.ui->callScript("pause_menu", "adjust", std::vector<std::string>{"", row, "1"}));
-      for (const ui::UiCommand& command : menu.ui->takeCommands()) {
-        CHECK(command.name == toggle.setting);
-        CHECK(changeGameToggle(command, *menu.ui, settings, file));
+      CAPTURE(contract::optionName(toggle.option));
+      const std::string before = title.menu.ui->elementText("pause_menu", row + "-value");
+      REQUIRE(title.menu.ui->callScript("pause_menu", "adjust",
+                                        std::vector<std::string>{"", row, "1"}));
+      for (const ui::UiCommand& command : title.menu.ui->takeCommands()) {
+        CHECK(contract::optionIdOf(command.name) == toggle.option);
+        CHECK(title.router.options.handlerOf(static_cast<std::size_t>(toggle.option)) ==
+              TitleToggleOptions::Name);
+        CHECK(title.router.options.dispatch(command) == routing::RouteOutcome::Handled);
       }
-      menu.ui->update();
-      CHECK(menu.ui->elementText("pause_menu", row + "-value") != before);
-      changed.push_back(toggle.setting);
+      title.menu.ui->update();
+      CHECK(title.menu.ui->elementText("pause_menu", row + "-value") != before);
+      changed.push_back(toggle.option);
     }
   }
   // Each one but the developer switch is on one of the tabs, and each one is saved flipped.
-  CHECK(changed.size() == gameToggles().size() - 1);
-  const UserSettings saved = loadUserSettings(file);
-  for (const GameToggle& toggle : gameToggles()) {
-    if (toggle.setting == DeveloperSwitch) {
+  CHECK(changed.size() == GameToggles.size() - 1);
+  const UserSettings saved = loadUserSettings(title.file);
+  for (const GameToggle& toggle : GameToggles) {
+    if (toggle.option == DeveloperSwitch) {
       continue;
     }
-    CAPTURE(toggle.setting);
-    CHECK(saved.*toggle.saved == std::optional<bool>{!toggle.fallback});
+    CAPTURE(contract::optionName(toggle.option));
+    CHECK(settingIn(saved, toggle.saved) == std::optional<bool>{!toggle.fallback});
   }
 }
 
 TEST_CASE("the widescreen pictures are the UI's option: on until the player turns them off") {
-  const test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  test::MenuUi menu;
-  UserSettings settings;
-  publishGameToggles(*menu.ui, settings);
-  CHECK(menu.ui->setting(WidescreenPicturesSetting) == ui::UiValue{WidescreenPicturesDefault});
+  SavingTitle title;
+  CHECK(title.menu.ui->setting(WidescreenPicturesSetting) ==
+        ui::UiValue{WidescreenPicturesDefault});
   CHECK(WidescreenPicturesDefault);
   // Changed at the title and in a game alike, kept in the settings.
-  CHECK_FALSE(changeGameToggle(
-      ui::UiCommand{.name = std::string{WidescreenPicturesSetting}, .value = false}, *menu.ui,
-      settings, file));
-  CHECK(
-      changeUiToggle(ui::UiCommand{.name = std::string{WidescreenPicturesSetting}, .value = false},
-                     *menu.ui, settings, file));
-  CHECK(menu.ui->setting(WidescreenPicturesSetting) == ui::UiValue{false});
-  CHECK(loadUserSettings(file).widescreenPictures == std::optional<bool>{false});
+  CHECK(title.router.options.handlerOf(static_cast<std::size_t>(
+            contract::OptionId::WidescreenPictures)) == UiToggleOptions::Name);
+  CHECK(title.router.change(WidescreenPicturesSetting, false) == routing::RouteOutcome::Handled);
+  CHECK(title.menu.ui->setting(WidescreenPicturesSetting) == ui::UiValue{false});
+  CHECK(loadUserSettings(title.file).graphics.widescreenPictures == std::optional<bool>{false});
 }
 
 TEST_CASE(
     "the need meters and the danger alert are UI options, on until the player turns them off") {
-  const test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  test::MenuUi menu;
-  UserSettings settings;
-  publishGameToggles(*menu.ui, settings);
+  SavingTitle title;
   for (const std::string_view setting : {NeedMetersSetting, DangerAlertSetting}) {
     CAPTURE(setting);
-    CHECK(menu.ui->setting(setting) == ui::UiValue{true});
-    CHECK(changeUiToggle(ui::UiCommand{.name = std::string{setting}, .value = false}, *menu.ui,
-                         settings, file));
-    CHECK(menu.ui->setting(setting) == ui::UiValue{false});
+    CHECK(title.menu.ui->setting(setting) == ui::UiValue{true});
+    CHECK(title.router.change(setting, false) == routing::RouteOutcome::Handled);
+    CHECK(title.menu.ui->setting(setting) == ui::UiValue{false});
   }
-  const UserSettings saved = loadUserSettings(file);
-  CHECK(saved.needMeters == std::optional<bool>{false});
-  CHECK(saved.dangerAlert == std::optional<bool>{false});
+  const UserSettings saved = loadUserSettings(title.file);
+  CHECK(saved.hud.needMeters == std::optional<bool>{false});
+  CHECK(saved.hud.dangerAlert == std::optional<bool>{false});
 }
 
-TEST_CASE("a game option's command keeps a true or false and leaves other commands alone") {
+TEST_CASE("a game option's route keeps a true or false and leaves other options alone") {
   test::MenuUi menu;
-  UserSettings settings;
-  CHECK(changeGameToggle(ui::UiCommand{.name = "world_map", .value = false}, *menu.ui, settings,
-                         std::nullopt));
-  CHECK(settings.worldMap == std::optional<bool>{false});
+  ToggleRouter router{*menu.ui};
+  CHECK(router.change("world_map", false) == routing::RouteOutcome::Handled);
+  CHECK(router.config.settings.hud.worldMap == std::optional<bool>{false});
   CHECK(menu.ui->setting("world_map") == ui::UiValue{false});
   // Not a switch's value: taken, nothing changes.
-  CHECK(changeGameToggle(ui::UiCommand{.name = "world_map", .value = std::string{"on"}}, *menu.ui,
-                         settings, std::nullopt));
-  CHECK(settings.worldMap == std::optional<bool>{false});
-  CHECK_FALSE(changeGameToggle(ui::UiCommand{.name = "shadows", .value = 3.0}, *menu.ui, settings,
-                               std::nullopt));
-  CHECK_FALSE(changeGameToggle(ui::UiCommand{.name = "quit", .value = true}, *menu.ui, settings,
-                               std::nullopt));
+  CHECK(router.change("world_map", std::string{"on"}) == routing::RouteOutcome::Handled);
+  CHECK(router.config.settings.hud.worldMap == std::optional<bool>{false});
+  CHECK(router.change("shadows", 3.0) == routing::RouteOutcome::Unrouted);
+  CHECK(router.change(contract::commandName(contract::CommandId::Quit), true) ==
+        routing::RouteOutcome::Unrouted);
+}
+
+TEST_CASE("the title keeps the minimap items for the next game, on until turned off") {
+  test::MenuUi menu;
+  ToggleRouter router{*menu.ui};
+  publishGameToggles(*menu.ui, router.config.settings);
+  CHECK(menu.ui->setting("minimap_items") == ui::UiValue{true});
+  CHECK(router.change("minimap_items", false) == routing::RouteOutcome::Handled);
+  CHECK(router.config.settings.hud.minimapItems == std::optional<bool>{false});
+  CHECK(menu.ui->setting("minimap_items") == ui::UiValue{false});
 }
 
 } // namespace dwe::app

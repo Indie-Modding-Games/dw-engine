@@ -1,4 +1,4 @@
-#include <dwe/formats/video/xa_adpcm.hpp>
+#include <VideoXaAdpcm.hpp>
 
 #include <doctest/doctest.h>
 

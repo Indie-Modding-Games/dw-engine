@@ -1,5 +1,5 @@
-#include <dwe/game/coop/link.hpp>
-#include <dwe/net/loopback.hpp>
+#include <CoopLink.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 
@@ -7,8 +7,8 @@
 #include <optional>
 #include <vector>
 
-#include "coop_events.hpp"
-#include "coop_gameplay_bridge.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/events/CoopEvents.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;
@@ -69,7 +69,7 @@ struct Room {
 
   void run(int ticks = 20) {
     for (int tick = 0; tick < ticks; ++tick) {
-      std::vector<CoopEventPeer> peers;
+      std::vector<CoopBridgePeer> peers;
       for (auto& guest : guests) {
         peers.push_back({.id = guest->id, .bridge = &guest->hostSide});
       }

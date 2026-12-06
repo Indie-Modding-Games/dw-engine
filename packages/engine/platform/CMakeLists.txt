@@ -7,14 +7,15 @@ dwe_add_module(platform
     LAYER base
     SOURCES
         src/executable.cpp
-        src/file_copy.cpp
-        src/locale.cpp
-        src/platform.cpp
+        src/PlatformFileCopy.cpp
+        src/PlatformLocale.cpp
+        src/Platform.cpp
+        src/PlatformCursor.cpp
         src/process/argument_pointers.cpp
         src/process/child_process.cpp
         src/process/process_backend.cpp
         src/utf8_path.cpp
-        src/window.cpp
+        src/PlatformWindow.cpp
     DEPS core
     PUBLIC_LIBS SDL3::SDL3)
 

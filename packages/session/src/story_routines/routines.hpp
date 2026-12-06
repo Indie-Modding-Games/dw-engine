@@ -1,11 +1,13 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/story_routines.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <CoreError.hpp>
+#include <StoryRoutines.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <utility>
 
 // The call_routine handlers, one file each (script_interp.c: scriptInstruction64to7E and
 // tickScript, SCRIPT_OP_CALL_ROUTINE). A lane that adds routines adds its file here and one line
@@ -19,6 +21,13 @@ class GameSession;
 core::Result<void> registerScreenRoutine(StoryScenesContext& scenes,
                                          game::story::RoutineNumber number, StoryScreen screen,
                                          bool waits);
+// The operands of a screen request, read from the story when the routine runs.
+using ScreenOperands =
+    std::function<std::pair<std::int64_t, std::int64_t>(const StoryScenesContext&)>;
+// A routine that hands the app a screen request and ends the section's frame without holding it.
+core::Result<void> registerFrameRoutine(StoryScenesContext& scenes,
+                                        game::story::RoutineNumber number, StoryScreen screen,
+                                        ScreenOperands operands);
 
 core::Result<void> registerDiscardItemRoutine(StoryScenesContext& scenes);
 core::Result<void> registerMeritShopRoutine(StoryScenesContext& scenes);

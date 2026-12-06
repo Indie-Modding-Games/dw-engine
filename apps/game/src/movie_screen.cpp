@@ -1,10 +1,9 @@
 #include "movie_screen.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <memory>
 #include <string_view>
 #include <utility>
@@ -42,39 +41,18 @@ bool MovieScreen::play(const assets::VirtualFileSystem& files, const MovieRule& 
                    rule.file);
     return false;
   }
-  auto texture =
-      renderer_->queueTexture({.width = player->info().width, .height = player->info().height});
-  if (!texture) {
-    core::logWarning("movie '{}' does not play: {}", rule.file, texture.error().message);
+  if (auto opened = picture_.open(player->info()); !opened) {
+    core::logWarning("movie '{}' does not play: {}", rule.file, opened.error().message);
     return false;
   }
-  texture_ = *texture;
-  auto sound = video::MoviePlayer::loadSound(files, rule.file);
-  if (!sound) {
-    core::logWarning("movie '{}' plays without sound: {}", rule.file, sound.error().message);
-  } else if (*sound) {
-    soundRate_ = (*sound)->sampleRate;
-    auto clip = std::make_shared<const audio::Clip>(audio::Clip{.sampleRate = (*sound)->sampleRate,
-                                                                .channels = (*sound)->channels,
-                                                                .pcm = std::move((*sound)->pcm),
-                                                                .loop = std::nullopt});
-    auto voice = sound_->play({.clip = std::move(clip), .bus = audio::Bus::Music});
-    if (voice) {
-      voice_ = *voice;
-    } else {
-      core::logWarning("movie '{}' plays without sound: {}", rule.file, voice.error().message);
-    }
-  }
+  clock_.start(files, rule.file);
   player_.emplace(std::move(*player));
   file_ = rule.file;
   skippable_ = rule.skippable;
   armed_ = false;
-  clock_ = 0.0;
-  elapsed_ = 0.0;
-  loggedDrift_ = 0.0;
   core::logInfo("movie '{}' starts", rule.file);
   core::logDebug("[port:movie] MOV_playMovie (mov.c:239): '{}' starts, skippable {}, sound {}",
-                 rule.file, rule.skippable, voice_.has_value());
+                 rule.file, rule.skippable, clock_.voiced());
   return true;
 }
 
@@ -91,104 +69,47 @@ void MovieScreen::tick(const input::InputState& input) {
     return;
   }
   if (!skippable_) {
-    core::logDebug("[port:movie] MOV_playMovie (mov.c:265): a skip at {:.2f} s keeps '{}'", clock_,
-                   file_);
+    core::logDebug("[port:movie] MOV_playMovie (mov.c:265): a skip at {:.2f} s keeps '{}'",
+                   clock_.seconds(), file_);
     return;
   }
   core::logInfo("movie skipped");
   core::logDebug("[port:movie] MOV_playMovie (mov.c:265): a skip key ends '{}' at {:.2f} s", file_,
-                 clock_);
+                 clock_.seconds());
   stop();
 }
 
-// The sound leads: while it plays, the clock is its position; before it starts, or once it has
-// ended or failed, game time moves the clock on from there.
-double MovieScreen::clockAfter(double frameSeconds) const {
-  if (voice_ && soundRate_ > 0 && sound_->isActive(*voice_)) {
-    const auto position = sound_->position(*voice_);
-    return position ? static_cast<double>(*position) / soundRate_ : clock_;
-  }
-  return clock_ + frameSeconds;
-}
-
 void MovieScreen::update(double frameSeconds) {
-  if (!player_ || !texture_) {
+  if (!player_ || !picture_.opened()) {
     return;
   }
-  // Bound once: the calls below leave both in place until stop(), which ends the update.
+  // Bound once: the calls below leave it in place until stop(), which ends the update.
   auto& player = *player_;
-  const render::TextureId texture = *texture_;
-  clock_ = clockAfter(frameSeconds);
-  elapsed_ += frameSeconds;
-  logDrift();
-  auto changed = player.advanceTo(clock_);
+  const double clock = clock_.advance(frameSeconds, file_);
+  auto changed = player.advanceTo(clock);
   if (!changed) {
     core::logWarning("movie stops: {}", changed.error().message);
     stop();
     return;
   }
   if (*changed) {
-    const auto& info = player.info();
-    if (auto updated = renderer_->queueTextureUpdate(
-            texture, {.x = 0, .y = 0, .width = info.width, .height = info.height},
-            player.picture());
-        !updated) {
-      core::logWarning("movie picture not shown: {}", updated.error().message);
-    }
+    picture_.upload(player);
   }
-  if (player.finishedAt(clock_)) {
+  if (player.finishedAt(clock)) {
     core::logInfo("movie ends");
     core::logDebug("[port:movie] MOV_readFrame (mov.c:191): '{}' showed its {} frames at {:.2f} s",
-                   file_, player.info().shownFrames, clock_);
+                   file_, player.info().shownFrames, clock);
     stop();
     return;
   }
-  showPicture(player, texture);
-}
-
-// How far the sound's clock is from the frames' time, logged when it moves by DriftStep: the
-// sound leads, so a growing gap is the game falling behind.
-void MovieScreen::logDrift() {
-  constexpr double DriftStep = 0.1;
-  const double drift = clock_ - elapsed_;
-  if (std::abs(drift - loggedDrift_) >= DriftStep) {
-    loggedDrift_ = drift;
-    core::logDebug("[port:movie] MOV_playMovie (mov.c:256): '{}' sound clock {:.2f} s, game time "
-                   "{:.2f} s, drift {:+.2f} s",
-                   file_, clock_, elapsed_, drift);
-  }
-}
-
-// The picture where movieFrame puts it: on the original's screen fitted to the window, or fitted to
-// the window alone with fillWindow_.
-void MovieScreen::showPicture(const video::MoviePlayer& player, render::TextureId texture) {
-  quads_.clear();
-  if (player.picture().empty()) {
-    return;
-  }
-  const rhi::Extent target = renderer_->targetExtent();
-  const auto& info = player.info();
-  const MovieFrame frame =
-      movieFrame(static_cast<float>(target.width), static_cast<float>(target.height),
-                 static_cast<float>(info.width), static_cast<float>(info.height), fillWindow_);
-  quads_.add({.position = glm::vec2{frame.left, frame.top},
-              .size = glm::vec2{frame.width, frame.height},
-              .texture = texture});
+  picture_.place(player);
 }
 
 // The original pauses the stream and clears the screen (mov.c: MOV_playMovie, after its loop).
 void MovieScreen::stop() {
-  if (voice_) {
-    sound_->stop(*voice_);
-    voice_.reset();
-  }
-  if (texture_) {
-    renderer_->destroyTexture(*texture_);
-    texture_.reset();
-  }
+  clock_.stop();
+  picture_.close();
   player_.reset();
-  quads_.clear();
-  soundRate_ = 0;
 }
 
 } // namespace dwe::app

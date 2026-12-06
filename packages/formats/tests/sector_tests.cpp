@@ -1,4 +1,4 @@
-#include <dwe/formats/disc/sector.hpp>
+#include <DiscSector.hpp>
 
 #include <doctest/doctest.h>
 

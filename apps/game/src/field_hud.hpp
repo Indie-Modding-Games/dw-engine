@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/screens/field_hud_view.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
+#include <FieldHudView.hpp>
+#include <GameSession.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,4 +1,4 @@
-#include <dwe/core/sha1.hpp>
+#include <CoreSha1.hpp>
 
 #include <doctest/doctest.h>
 

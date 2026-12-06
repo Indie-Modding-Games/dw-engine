@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CoreBytes.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -29,11 +31,7 @@ struct RiffChunk {
 };
 
 inline std::uint32_t readU32(std::span<const std::byte> bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
+  return dwe::core::littleEndianAt<std::uint32_t>(bytes, offset);
 }
 
 inline std::uint16_t readU16(std::span<const std::byte> bytes, std::size_t offset) {

@@ -1,8 +1,8 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreYaml.hpp>
+#include <GameSession.hpp>
+#include <PartnerState.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveFile.hpp>
 
 #include <doctest/doctest.h>
 
@@ -45,14 +45,14 @@ TEST_CASE("a save whose partner section is version 1 loads, its virus backup wit
   dwe::game::partner::PartnerState state = saved->partner().state();
   state.virusBackup = {.species = "agum", .stats = {}};
   state.virusBackup.stats[Stat::Offense] = KeptOffense;
-  REQUIRE(saved->partner().restore(state).has_value());
-  auto file = saved->saveFile();
+  REQUIRE(saved->partner().lineage().restore(state).has_value());
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   CHECK(file->sections.at("partner").version == dwe::game::partner::PartnerStateVersion);
   writeAsVersion1(*file);
 
   auto loaded = newGame(packs, nullptr);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loaded->partner().state().virusBackup.species.empty());
   CHECK(loaded->partner().state().virusBackup.stats[Stat::Offense] == KeptOffense);
@@ -63,7 +63,7 @@ TEST_CASE(
     "a save whose random section is version 1 loads, the systems' numbers going on from the partner's") {
   const TestPacks packs;
   auto saved = newGame(packs, nullptr);
-  auto file = saved->saveFile();
+  auto file = saved->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   auto found = file->sections.find("random");
   REQUIRE(found != file->sections.end());
@@ -77,7 +77,7 @@ TEST_CASE(
   found->second.version = 1;
 
   auto loaded = newGame(packs, nullptr);
-  const auto read = loaded->loadFile(*file);
+  const auto read = loaded->saves().loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
-  CHECK(loaded->random().state() == saved->partner().randomState());
+  CHECK(loaded->random().state() == saved->partner().random().state());
 }

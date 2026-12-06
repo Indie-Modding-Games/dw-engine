@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# git's pre-commit hook, which packages/tooling/dev.sh setup-hooks installs. First it checks the
+# publication policy (packages/tooling/hooks/policy.sh) on the staged changes, without Docker: no
+# forbidden path and the project's author identity, which stop the commit, and the banned words in
+# the added lines, which only warn (internal code and the content API keep the original names). Then
+# it formats the staged C++, Lua and shell files with the image's formatters and stages them again,
+# and lints them. A lint error stops the commit. A file with changes not staged, or deleted in the
+# working tree, is not formatted. Without Docker, or with an image that lacks the formatters, the
+# formatting only warns: the gate checks the same. DWE_SKIP_HOOK=1 skips this hook and commit-msg
+# for one commit.
+#
+# The formatters may rewrite this file while it runs, and bash reads a script as it goes: all of it
+# is in main, which the block at the end reads whole before it runs anything.
+set -uo pipefail
+
+# Seconds a docker command may take before Docker counts as not reachable.
+docker_timeout="${DWE_HOOK_DOCKER_TIMEOUT:-5}"
+# Seconds the look for the formatters in the image may take (it starts a container).
+image_timeout="${DWE_HOOK_IMAGE_TIMEOUT:-30}"
+# The formatters and linters that packages/tooling/dev.sh format and lint run in the image.
+style_tools=(stylua shfmt shellcheck luacheck)
+
+stop() {
+  echo "pre-commit: $1. The commit stops: fix it, stage it and commit again." >&2
+  exit 1
+}
+
+# run_for <seconds> <command...>: runs the command and stops it after the seconds, as timeout(1)
+# does. macOS has no timeout: there perl's alarm, which the command inherits, stops it.
+run_for() {
+  local seconds="$1"
+  shift
+  if command -v timeout >/dev/null; then
+    timeout "$seconds" "$@"
+  else
+    # shellcheck disable=SC2016 # perl's program
+    perl -e 'alarm shift @ARGV; exec { $ARGV[0] } @ARGV or exit 127' "$seconds" "$@"
+  fi
+}
+
+docker_reachable() {
+  run_for "$docker_timeout" docker info </dev/null >/dev/null 2>&1
+}
+
+# Prints the formatters and linters the image lacks, on one line; nothing when it has them all or
+# the look fails.
+missing_style_tools() {
+  # shellcheck disable=SC2016 # code for the image's sh, which expands it
+  run_for "$image_timeout" docker run --rm "$1" sh -c \
+    'for tool in "$@"; do command -v "$tool" >/dev/null || printf "%s " "$tool"; done' \
+    sh "${style_tools[@]}" </dev/null 2>/dev/null | sed 's/ $//'
+}
+
+# The user is in the docker group, but this session started before they joined it: only sg reaches
+# Docker. macOS has no getent, and no sg either.
+docker_group_pending() {
+  local user
+  command -v getent >/dev/null || return 1
+  user="$(id -un 2>/dev/null)" && [[ -n "$user" ]] || return 1
+  getent group docker | cut -d: -f4 | tr ',' '\n' | grep -qxF -- "$user" \
+    && ! id -nG | tr ' ' '\n' | grep -qxF docker
+}
+
+# The publication policy on the staged changes: every rule is checked, and any break stops the
+# commit after naming each one. The banned words only warn.
+check_policy() {
+  local root="$1" hits author failed=0
+  # shellcheck source=packages/tooling/hooks/policy.sh
+  source "$root/packages/tooling/hooks/policy.sh" \
+    || stop "packages/tooling/hooks/policy.sh could not be read"
+  hits="$(policy_added_lines | policy_scan_words "$policy_allowed")"
+  if [[ -n "$hits" ]]; then
+    printf 'pre-commit: WARNING: added lines name the franchise, a console or a company' >&2
+    printf ' (the words are in packages/tooling/hooks/policy.sh)' >&2
+    printf '; the commit goes on:\n%s\n' "$hits" >&2
+  fi
+  hits="$(policy_forbidden_staged)"
+  if [[ -n "$hits" ]]; then
+    printf 'pre-commit: these staged paths may never be committed' >&2
+    printf ' (disc or game data, savestates, traces, run folders or .claude):\n%s\n' "$hits" >&2
+    failed=1
+  fi
+  author="$(policy_author)"
+  if [[ "$author" != "$policy_identity" ]]; then
+    echo "pre-commit: the author is $author; commits are authored by $policy_identity" >&2
+    failed=1
+  fi
+  ((failed == 0)) || stop "the publication policy is broken (see above)"
+}
+
+main() {
+  local root dev image
+  if [[ "${DWE_SKIP_HOOK:-}" == "1" ]]; then
+    echo "pre-commit: DWE_SKIP_HOOK=1, so the publication policy, the formatting and the lint are" \
+      "not checked; the gate checks the formatting and the lint" >&2
+    exit 0
+  fi
+  root="$(git rev-parse --show-toplevel)"
+  dev="$root/packages/tooling/dev.sh"
+  # Under sg the hook runs again from the start: the policy was checked before.
+  [[ -n "${DWE_HOOK_IN_SG:-}" ]] || check_policy "$root"
+  if [[ "${DWE_HOOK_RUNNER:-}" != "direct" ]]; then
+    if ! docker_reachable; then
+      if [[ -z "${DWE_HOOK_IN_SG:-}" ]] && command -v sg >/dev/null && docker_group_pending \
+        && run_for "$docker_timeout" sg docker -c 'docker info' </dev/null >/dev/null 2>&1; then
+        exec sg docker -c "DWE_HOOK_IN_SG=1 $(printf '%q' "$0")"
+      fi
+      echo "pre-commit: Docker is not reachable, so the staged files are not formatted or linted;" \
+        "the gate checks them" >&2
+      exit 0
+    fi
+    image="$("$dev" image-name)"
+    if ! run_for "$docker_timeout" docker image inspect "$image" </dev/null >/dev/null 2>&1; then
+      echo "pre-commit: there is no image $image (packages/tooling/dev.sh image builds it)," \
+        "so the staged files are not formatted or linted; the gate checks them" >&2
+      exit 0
+    fi
+    local missing
+    missing="$(missing_style_tools "$image")"
+    if [[ -n "$missing" ]]; then
+      echo "pre-commit: the image $image has no $missing, so the staged files are not" \
+        "formatted or linted (DWE_IMAGE=dwe-dev-speed has them); the gate checks them" >&2
+      exit 0
+    fi
+  fi
+  "$dev" format --staged || stop "a staged file could not be formatted (see above)"
+  "$dev" lint --staged || stop "the linters found the errors above"
+}
+
+{
+  main "$@"
+  exit "$?"
+}

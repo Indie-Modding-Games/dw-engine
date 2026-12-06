@@ -1,12 +1,12 @@
 #include "save_command.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <utility>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
@@ -42,7 +42,7 @@ core::Result<void> SaveCommand::apply(session::GameSession& session) {
     return {};
   }
   // A dwe safety rule (GameSession::savesWait): the save stays queued until the care scene ends.
-  if (session.playing() && session.savesWait()) {
+  if (session.playing() && session.autosave().savesWait()) {
     if (!std::exchange(waitLogged_, true)) {
       core::logDebug("{}", core::formatMessage(messages::SaveWaitsForCare, *pending_));
     }
@@ -65,7 +65,7 @@ core::Result<void> SaveCommand::save(session::GameSession& session, std::string_
   if (!slot) {
     return std::unexpected{slot.error()};
   }
-  return session.save(*slot);
+  return session.saves().save(*slot);
 }
 
 } // namespace dwe::app

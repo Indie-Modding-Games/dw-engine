@@ -1,6 +1,6 @@
 // The shared world's sync diagnostics (#359): updates lost and late on their way, map changes and
 // divergences between the host's authority and what each guest holds.
-#include <dwe/game/coop/sync_watch.hpp>
+#include <CoopSyncWatch.hpp>
 
 #include <doctest/doctest.h>
 
@@ -33,6 +33,16 @@ SyncReport reportOf(std::uint32_t sequence, std::vector<SyncHeld> players, std::
 bool mentions(const std::vector<std::string>& events, std::string_view word) {
   return std::ranges::any_of(events,
                              [&](const std::string& event) { return event.contains(word); });
+}
+
+// Every report that reached the host's links, given to the monitor.
+void reportAll(test::CoopRoom& room, SyncMonitor& monitor, Millis now) {
+  for (auto& seat : room.seats()) {
+    for (const Message& message : test::CoopPair::drain(*seat.host)) {
+      if (const auto* report = std::get_if<SyncReport>(&message))
+        monitor.report(seat.id, *report, now);
+    }
+  }
 }
 
 // A room of `guests` + 1 over real links: the host asks every guest to report, each reports what
@@ -68,13 +78,7 @@ void runRoom(std::size_t guests) {
       REQUIRE(seat.guest->send(reportOf(round, std::move(held), seat.id == 1 ? round * 2 : 0)));
     }
     room.pump();
-    for (auto& seat : room.seats()) {
-      for (const Message& message : test::CoopPair::drain(*seat.host)) {
-        if (const auto* report = std::get_if<SyncReport>(&message)) {
-          monitor.report(seat.id, *report, now);
-        }
-      }
-    }
+    reportAll(room, monitor, now);
     for (std::string& event : monitor.takeEvents()) {
       events.push_back(std::move(event));
     }

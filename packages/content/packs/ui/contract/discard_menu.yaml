@@ -1,0 +1,7 @@
+# The box that asks which item to throw away when the bag is full (apps/game: inventory/bag/DiscardScreen.cpp).
+screen: discard_menu
+entries:
+  - kind: Command
+    name: "discard_action"
+    value: Text
+    summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."

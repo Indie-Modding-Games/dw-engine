@@ -1,0 +1,133 @@
+#include <CoreLog.hpp>
+#include <SpeciesPacks.hpp>
+
+#include <algorithm>
+#include <format>
+#include <set>
+#include <span>
+
+#include "packs/LoadOrder.hpp"
+#include "packs/PackTables.hpp"
+
+namespace dwe::species {
+
+namespace {
+
+std::string textOf(std::span<const std::byte> bytes) {
+  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+}
+
+// The first species `folder` needs that is not among `installed`.
+const SpeciesId* missingDependency(const SpeciesFolder& folder,
+                                   std::span<const SpeciesFolder> installed) {
+  const auto isInstalled = [&](const SpeciesId& needed) {
+    return std::ranges::contains(installed, needed, &SpeciesFolder::id);
+  };
+  const auto& needs = folder.definition().dependencies;
+  const auto missing = std::ranges::find_if_not(needs, isInstalled);
+  return missing != needs.end() ? &*missing : nullptr;
+}
+
+} // namespace
+
+SpeciesPacks::SpeciesPacks(std::filesystem::path folder, const SpeciesFolderLimits& limits)
+    : folder_(std::move(folder)) {
+  auto ids = readLoadOrder(folder_);
+  if (!ids) {
+    leftOut_.push_back({.folder = folder_.string(), .reason = ids.error().message});
+    return;
+  }
+  readSpecies(*ids, limits);
+  dropMissingDependencies();
+  addPacks();
+}
+
+void SpeciesPacks::readSpecies(std::span<const std::string> ids,
+                               const SpeciesFolderLimits& limits) {
+  std::set<std::string, std::less<>> seen;
+  for (const std::string& id : ids) {
+    auto parsed = SpeciesId::parse(id);
+    if (!parsed || parsed->isOriginal() || !seen.insert(id).second) {
+      leftOut_.push_back({.folder = id,
+                          .reason = !parsed                ? parsed.error().message
+                                    : parsed->isOriginal() ? "an installed species is author.name"
+                                                           : "listed twice"});
+      continue;
+    }
+    auto read = SpeciesFolder::read(disk_, folder_ / id, limits);
+    auto bones = read.and_then([&](const SpeciesFolder&) {
+      return disk_.readFile(folder_ / id / "contract.yaml").and_then([](const auto& bytes) {
+        return contractBoneCount(textOf(bytes));
+      });
+    });
+    if (!bones) {
+      leftOut_.push_back({.folder = id, .reason = bones.error().message});
+      continue;
+    }
+    species_.push_back(std::move(*read));
+    boneCounts_.push_back(*bones);
+  }
+}
+
+void SpeciesPacks::dropMissingDependencies() {
+  for (std::size_t i = 0; i < species_.size();) {
+    const SpeciesId* missing = missingDependency(species_[i], species_);
+    if (missing == nullptr) {
+      ++i;
+      continue;
+    }
+    leftOut_.push_back({.folder = species_[i].id().str(),
+                        .reason = std::format("needs {}, which is not installed", missing->str())});
+    species_.erase(species_.begin() + static_cast<std::ptrdiff_t>(i));
+    boneCounts_.erase(boneCounts_.begin() + static_cast<std::ptrdiff_t>(i));
+    i = 0;
+  }
+}
+
+void SpeciesPacks::addPacks() {
+  std::vector<std::string> authors;
+  for (const SpeciesFolder& species : species_) {
+    if (!std::ranges::contains(authors, species.id().author())) {
+      authors.emplace_back(species.id().author());
+    }
+  }
+  for (const std::string& author : authors) {
+    std::vector<const SpeciesFolder*> own;
+    for (const SpeciesFolder& species : species_) {
+      if (species.id().author() == author) {
+        own.push_back(&species);
+      }
+    }
+    addPack(author, own);
+  }
+}
+
+void SpeciesPacks::addPack(std::string_view author, std::span<const SpeciesFolder* const> species) {
+  std::vector<std::int32_t> bones;
+  for (const SpeciesFolder* folder : species) {
+    bones.push_back(boneCounts_.at(static_cast<std::size_t>(folder - species_.data())));
+  }
+  auto tables = packTables(author, static_cast<std::int32_t>(packRoots_.size()), species, bones);
+  if (!tables) {
+    leftOut_.push_back({.folder = std::string{author}, .reason = tables.error().message});
+    return;
+  }
+  const std::filesystem::path root = folder_ / author;
+  for (const auto& [path, text] : *tables) {
+    files_.addFile(root / path, text);
+  }
+  for (const SpeciesFolder* folder : species) {
+    for (const std::string& file : folder->files()) {
+      auto bytes = disk_.readFile(folder->root() / file);
+      if (!bytes) {
+        leftOut_.push_back({.folder = folder->id().str(), .reason = bytes.error().message});
+        continue;
+      }
+      files_.addFile(root / folder->id().assetFolder() / file, std::move(*bytes));
+    }
+  }
+  packRoots_.push_back(root);
+  core::logInfo("species: pack {} with {} species", author, species.size());
+}
+
+} // namespace dwe::species

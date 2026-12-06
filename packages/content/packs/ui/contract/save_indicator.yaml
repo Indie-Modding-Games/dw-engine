@@ -1,0 +1,18 @@
+screen: save_indicator
+entries:
+  - kind: Setting
+    name: "save_indicator.text"
+    value: Text
+    summary: "What the save indicator says (saving, loading...)."
+  - kind: Setting
+    name: "save_indicator.opacity"
+    value: Number
+    summary: "How visible the indicator is, from 0 to 1."
+  - kind: Setting
+    name: "save_indicator.lift"
+    value: Number
+    summary: "How far the indicator has risen on appearing, from 0 to 1."
+  - kind: Setting
+    name: "save_indicator.figure"
+    value: Boolean
+    summary: "Whether the indicator shows the spinning figure."

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -13,7 +13,7 @@
 
 namespace dwe::app {
 
-// A bug report (F12, the report_bug action; docs/guides/vertical-slice.md): what the game was
+// A bug report (F12, the report_bug action; apps/docs/guides/vertical-slice.md): what the game was
 // doing when the player pressed it, written to state.yaml next to a save, a screenshot, the log's
 // tail and an autotest route that loads the save. This is the report's data and its files' text;
 // PlaySession gathers it and BugReporter writes the folder.
@@ -87,11 +87,21 @@ struct ReportSave {
   std::string reason;
 };
 
-struct BugReportState {
-  // The source the game was built from (git describe), the game's version and when the report was
-  // made (local time).
+// The source the game was built from (git describe) and the game's version.
+struct ReportBuild {
   std::string commit;
   std::string gameVersion;
+};
+
+// The partner's species and its status screen's settings.
+struct ReportPartnerStats {
+  std::string species;
+  std::vector<ReportSetting> status;
+};
+
+struct BugReportState {
+  ReportBuild build;
+  // When the report was made (local time).
   std::string created;
   std::string map;
   ReportTime time;
@@ -111,9 +121,8 @@ struct BugReportState {
   ReportPose partner;
   std::vector<ReportNpc> npcs;
   std::vector<ReportFighter> fighters;
-  std::string partnerSpecies;
-  std::vector<ReportSetting> partnerStatus;
-  // How many times two characters stood in each other on this field (Field::overlapEpisodes).
+  ReportPartnerStats partnerStats;
+  // How many times two characters stood in each other on this field (OverlapWatch::episodes).
   std::int32_t overlaps = 0;
   ReportSave save;
 };

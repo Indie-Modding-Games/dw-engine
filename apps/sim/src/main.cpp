@@ -1,11 +1,11 @@
-#include <dwe/assets/dev_asset_sources.hpp>
-#include <dwe/content/dev_assets.hpp>
-#include <dwe/content/game_content.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
-#include <dwe/sim/sim_options.hpp>
-#include <dwe/sim/simulation.hpp>
+#include <ContentDevAssets.hpp>
+#include <CoreLog.hpp>
+#include <DevAssetSources.hpp>
+#include <GameContent.hpp>
+#include <SimMessages.hpp>
+#include <SimOptions.hpp>
+#include <SimScenario.hpp>
+#include <Simulation.hpp>
 
 #include <cstdio>
 #include <cstdlib>
@@ -42,7 +42,8 @@ int runSimulation(std::span<char* const> arguments) {
     }
     devAssets = std::move(*loaded);
   }
-  auto content = dwe::content::GameContent::mount(options->content, options->mods, devAssets);
+  auto content = dwe::content::GameContent::mount(options->content, options->mods, devAssets,
+                                                  /*userData=*/{}, options->species);
   if (!content) {
     core::logError("{}", content.error().message);
     return EXIT_FAILURE;

@@ -1,6 +1,6 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
 
 #include <doctest/doctest.h>
 
@@ -14,7 +14,7 @@
 
 // R4.7: the map editor (dw1fe) opens the engine's documents, edits them and writes them back with
 // the rules of emitYaml, with no conversion of its own
-// (docs/architecture/external-tools.md). These tests make the edits it makes on synthetic
+// (apps/docs/architecture/external-tools.md). These tests make the edits it makes on synthetic
 // documents of each kind it writes.
 
 using namespace dwe::dwx::testing;

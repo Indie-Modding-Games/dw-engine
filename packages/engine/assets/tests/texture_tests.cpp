@@ -1,5 +1,5 @@
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/texture.hpp>
+#include <AssetsImage.hpp>
+#include <AssetsTexture.hpp>
 
 #include <doctest/doctest.h>
 #include <ktx.h>

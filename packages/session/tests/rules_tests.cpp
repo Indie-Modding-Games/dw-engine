@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/session_rules.hpp>
+#include <CoreYaml.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <FileSystem.hpp>
+#include <JsonSchema.hpp>
+#include <Ruleset.hpp>
+#include <SessionRules.hpp>
 
 #include <doctest/doctest.h>
 
@@ -60,7 +60,7 @@ TEST_CASE("the session's sections follow their schemas") {
 TEST_CASE("the original's tamer level runs from 0 to 10 and a new game starts at 0") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
-  const dwe::session::SessionRules& rules = session->sessionRules();
+  const dwe::session::SessionRules& rules = session->rules().sessionRules();
   // tamer.c: addTamerLevel.
   CHECK(rules.tamer.levelMin == 0);
   CHECK(rules.tamer.levelMax == 10);
@@ -72,12 +72,12 @@ TEST_CASE("the session's checks refuse values it cannot use") {
   const TestPacks packs;
   const auto session = newGame(packs, nullptr);
   auto& store = session->rules();
-  CHECK_FALSE(store.setValue("tamer", "level_min", "11").has_value());
-  CHECK_FALSE(store.setValue("new_game", "tamer_level", "-1").has_value());
-  CHECK_FALSE(store.setValue("new_game", "stats.hp", "-5").has_value());
-  CHECK(store.setValue("new_game", "stats.hp", "600").has_value());
+  CHECK_FALSE(store.store().setValue("tamer", "level_min", "11").has_value());
+  CHECK_FALSE(store.store().setValue("new_game", "tamer_level", "-1").has_value());
+  CHECK_FALSE(store.store().setValue("new_game", "stats.hp", "-5").has_value());
+  CHECK(store.store().setValue("new_game", "stats.hp", "600").has_value());
   session->tick(dwe::session::testing::Tick);
-  CHECK(session->sessionRules().newGame.stats[dwe::game::partner::Stat::Hp] == 600);
+  CHECK(session->rules().sessionRules().newGame.stats[dwe::game::partner::Stat::Hp] == 600);
 }
 
 TEST_CASE("the original's feeding takes the item at 360, or farther for the big species, and the "

@@ -1,4 +1,4 @@
-#include <dwe/game/randomizer/run_settings.hpp>
+#include <RunSettings.hpp>
 
 #include <doctest/doctest.h>
 

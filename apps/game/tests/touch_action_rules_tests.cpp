@@ -5,7 +5,7 @@
 namespace dwe::app::touch {
 
 using input::touch::TouchAction;
-using Interaction = game::field::Field::Interaction;
+using Interaction = game::field::TalkReach::Interaction;
 
 TEST_CASE("without a game the big touch button confirms") {
   CHECK(touchActionFor({}) == TouchAction::Accept);

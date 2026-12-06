@@ -1,7 +1,6 @@
 #pragma once
 
-#include <dwe/script/budget_stop.hpp>
-
+#include <BudgetStop.hpp>
 #include <lua.hpp>
 
 #include <chrono>
@@ -46,6 +45,26 @@ private:
   ThreadCpuClock::time_point processor_;
 };
 
+// Whether the running call was stopped, and how.
+struct StopRecord {
+  bool stopped = false;
+  // What the call had left when it was stopped: stopping on time empties the budget's
+  // instructions, which must not count as spent.
+  std::int64_t leftAtStop = 0;
+  // Why the latest stop of the outermost call happened; a nested call that goes on after its stop
+  // keeps it.
+  BudgetStop cause = BudgetStop::None;
+
+  // Keeps the first stop of the call.
+  void record(BudgetStop why, std::int64_t left) {
+    if (!stopped) {
+      stopped = true;
+      leftAtStop = left;
+      cause = why;
+    }
+  }
+};
+
 // What the running call may still spend: instructions, counted by a Lua count hook on each thread,
 // and time, a loose ceiling (TimeCeiling) read at the same checks. The state's extra space points
 // to it, so the coroutines a script creates share it.
@@ -67,13 +86,7 @@ struct Budget {
   bool chargesAllocations = false;
   // Lines the call printed, to keep a looping script from flooding the log.
   std::size_t linesPrinted = 0;
-  // Whether the call was stopped, and what it had left then: stopping on time empties left, which
-  // must not count as instructions spent.
-  bool stopped = false;
-  std::int64_t leftAtStop = 0;
-  // Why the latest stop of the outermost call happened; a nested call that goes on after its stop
-  // keeps it.
-  BudgetStop lastStop = BudgetStop::None;
+  StopRecord stop;
 
   // Points the state's extra space at this budget. Coroutines copy it when they are created.
   void attach();

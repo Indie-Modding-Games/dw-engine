@@ -1,17 +1,34 @@
 # Versus signaling server
 
-A Cloudflare Worker with one Durable Object per room that introduces the two players of the online versus
-(`docs/modules/game/versus.md`). It is only a go-between while the two games connect: the host creates a room and gets
-a four-character code, the guest types it in, and the server relays the WebRTC offer, answer and candidates between
-the two until they open their direct connection. Then it closes the room; the match does not go through the server.
-Public rooms are also listed in a directory (one more Durable Object) that games read to find a room, and with TURN
-on the server hands out relay servers for networks with no direct route. TypeScript with no dependencies.
+A Cloudflare Worker with one Durable Object per room that introduces the players of the online versus and co-op
+(`apps/docs/modules/game/versus.md`): it relays the WebRTC offer, answer and candidates until the games open their
+direct connection, lists public rooms in a directory and hands out TURN relays. TypeScript with no dependencies.
+
+## Public files
+
+- `src/worker.ts`: the entry; the routes and the Durable Object classes
+- `src/room.ts`, `src/seats.ts`: a room and its seats (up to four players), the relay of the messages
+- `src/directory.ts`: the public rooms
+- `src/codes.ts`, `src/limits.ts`, `src/turn.ts`: room codes, limits and the TURN credentials
+- `src/generated/`: the message types generated from the netplay contract
+- `wrangler.toml`: the Worker's settings
+
+## Diagram
 
 ```
 host ──WebSocket /v1/host──►  room K7Q2  ◄──WebSocket /v1/join/K7Q2── guest
  ▲                            (relays)                                  ▲
  └────────────── direct WebRTC connection (data channels) ───────────────┘
 ```
+
+## What it is
+
+A Cloudflare Worker with one Durable Object per room that introduces the two players of the online versus
+(`apps/docs/modules/game/versus.md`). It is only a go-between while the two games connect: the host creates a room and gets
+a four-character code, the guest types it in, and the server relays the WebRTC offer, answer and candidates between
+the two until they open their direct connection. Then it closes the room; the match does not go through the server.
+Public rooms are also listed in a directory (one more Durable Object) that games read to find a room, and with TURN
+on the server hands out relay servers for networks with no direct route. TypeScript with no dependencies.
 
 ## Protocol
 
@@ -170,7 +187,9 @@ cd apps/versus-signal && node --test     # Node 22.18 or later: runs the TypeScr
 `test/room.test.ts` tests the rooms with fake sockets and state; `test/worker.test.ts`, the Worker's routes;
 `test/directory.test.ts`, the directory, its limits and expiry; `test/protocol.test.ts`, the whole server over a fake
 Workers runtime (public rooms, the host's notices, the limits and TURN with the API faked); `test/turn.test.ts`, the
-TURN spending guard (cap, missing token, analytics errors and timeout, the cached reading). The game
+TURN spending guard (cap, missing token, analytics errors and timeout, the cached reading); `test/lobby.test.ts`, a
+co-op lobby of four recorded as the transcript the game's client replays (`packages/testing/support/signal`, see
+`apps/docs/modules/tests/support.md`). The game
 has its own fake in-memory server (`packages/engine/net/tests/fake_signal_server.hpp`) with the same rules, with which
 two real libdatachannel peers connect in a test with no network.
 
@@ -186,7 +205,7 @@ npx wrangler dev            # local: ws://localhost:8787
 npx wrangler deploy         # with the account and route that apply
 ```
 
-and put the address (`wss://…`) in `content/packs/game/versus/network.yaml` (`signal_server`), or give it to the game
+and put the address (`wss://…`) in `packages/content/packs/game/versus/network.yaml` (`signal_server`), or give it to the game
 with `--versus-server wss://…` to try it. With no address the game says no server is set up.
 
 Deploying adds the two rate limit bindings and the `TURN_MONTHLY_CAP_GB` var of `wrangler.toml` (no cost). TURN stays

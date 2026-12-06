@@ -1,7 +1,7 @@
 #include "save_flow.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/modes/game_mode.hpp>
+#include <CoreLog.hpp>
+#include <GameMode.hpp>
 
 #include <algorithm>
 #include <format>
@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {

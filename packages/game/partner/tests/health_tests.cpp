@@ -1,4 +1,4 @@
-#include <dwe/game/partner/partner.hpp>
+#include <Partner.hpp>
 
 #include <doctest/doctest.h>
 
@@ -7,7 +7,7 @@
 
 #include "partner_fixture.hpp"
 
-// docs/reference/care.md, "Enfermedad y heridas": one test per rule.
+// apps/docs/reference/care.md, "Enfermedad y heridas": one test per rule.
 namespace dwe::game::partner {
 
 namespace {
@@ -132,7 +132,7 @@ TEST_CASE("care.md sickness: a food may make the partner sick, and clears an inj
   bad.item = "rotten";
   bad.meal = false;
   bad.sicknessPercent = 100;
-  raising.partner().eat(bad, raising.clock());
+  raising.partner().hunger().eat(bad, raising.clock());
   CHECK(has(raising.partner().takeEvents(), EventKind::GotSick));
   CHECK(raising.state().conditions.has(Condition::Sick));
   CHECK_FALSE(raising.state().conditions.has(Condition::Injured));
@@ -146,11 +146,11 @@ TEST_CASE("care.md cures: a medicine heals what its chances roll; a bandage only
     state.conditions.set(Condition::Sick);
   });
   const CureEffect bandage{.injuryPercent = 100, .sicknessPercent = 0};
-  CHECK_FALSE(raising.partner().cure(bandage));
+  CHECK_FALSE(raising.partner().health().cure(bandage));
   CHECK_FALSE(raising.state().conditions.has(Condition::Injured));
   CHECK(raising.state().conditions.has(Condition::Sick));
   const CureEffect medicine{.injuryPercent = 100, .sicknessPercent = 100};
-  CHECK(raising.partner().cure(medicine));
+  CHECK(raising.partner().health().cure(medicine));
   CHECK_FALSE(raising.state().conditions.has(Condition::Sick));
   CHECK(raising.state().health.sickHours == 0);
 }
@@ -162,7 +162,7 @@ TEST_CASE("care.md cures: a fainted partner takes no medicine") {
     state.conditions.set(Condition::Sick);
     state.stats.currentHp = 0;
   });
-  CHECK_FALSE(raising.partner().cure({.injuryPercent = 100, .sicknessPercent = 100}));
+  CHECK_FALSE(raising.partner().health().cure({.injuryPercent = 100, .sicknessPercent = 100}));
   CHECK(raising.state().conditions.has(Condition::Sick));
 }
 
@@ -173,7 +173,7 @@ TEST_CASE("care.md cures: a poop eater may heal eating a pile") {
   for (std::uint64_t seed = 1; seed < 40 && !healed; ++seed) {
     Raising raising(original.rules(), "nume", seed);
     raising.edit([](PartnerState& state) { state.conditions.set(Condition::Sick); });
-    raising.partner().eatPoop(20);
+    raising.partner().toilet().eatPoop(20);
     healed = !raising.state().conditions.has(Condition::Sick);
   }
   CHECK(healed);

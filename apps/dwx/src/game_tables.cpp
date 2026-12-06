@@ -1,7 +1,7 @@
 #include "game_tables.hpp"
 
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/map/map_file.hpp>
+#include <MapFile.hpp>
+#include <MemoryImage.hpp>
 
 #include <algorithm>
 #include <utility>

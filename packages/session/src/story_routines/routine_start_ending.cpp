@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <memory>
 
@@ -24,7 +24,7 @@ protected:
     }
     core::logDebug("[port:story] call_routine 53 (script_interp.c:503): the ending scene is "
                    "over, the game ends (MAIN_STATE 3)");
-    scenes_->gameEnded = true;
+    scenes_->requests.gameEnded = true;
     return game::story::TaskDone{};
   }
 
@@ -42,8 +42,8 @@ core::Result<void> registerStartEndingRoutine(StoryScenesContext& scenes) {
       Routine,
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         scenes.sync.begin();
-        if (scenes.partnerPort != nullptr) {
-          scenes.partnerPort->startScene(game::story::PartnerScene::Ending, std::nullopt);
+        if (scenes.ports.partnerPort != nullptr) {
+          scenes.ports.partnerPort->startScene(game::story::PartnerScene::Ending, std::nullopt);
         } else {
           scenes.sync.finish();
         }

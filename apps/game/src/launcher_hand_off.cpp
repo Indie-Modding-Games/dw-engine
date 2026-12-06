@@ -1,18 +1,18 @@
 #include "launcher_hand_off.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/content/user_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/platform/platform.hpp>
+#include <ContentUserData.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <CustomImages.hpp>
+#include <FileSystem.hpp>
+#include <Platform.hpp>
 
 #include <cstdlib>
 
-#include "android_bridge.hpp"
-#include "custom_images/custom_images.hpp"
+#include "core/ui/Messages.hpp"
 #include "first_run/first_run.hpp"
 #include "launcher_choices/launcher_choices.hpp"
-#include "messages.hpp"
+#include "platform/android/AndroidBridge.hpp"
 
 namespace dwe::app {
 
@@ -32,7 +32,7 @@ void addCustomImages(Options& options) {
 }
 
 void askRefreshRate(const UserSettings& settings) {
-  const int rate = refreshRateChoice(settings.refreshRate);
+  const int rate = refreshRateChoice(settings.app.refreshRate);
   if (rate == RefreshAuto) {
     return;
   }

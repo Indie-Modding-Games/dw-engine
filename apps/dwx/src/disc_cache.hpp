@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/extractor_version.hpp>
-#include <dwe/core/error.hpp>
+#include <AssetsExtractorVersion.hpp>
+#include <CoreError.hpp>
 
 #include <chrono>
 #include <filesystem>
@@ -10,9 +10,9 @@
 #include <string_view>
 #include <vector>
 
-// The dev cache of extracted discs (docs/architecture/development-assets.md): one content folder
-// per disc and extractor version, which the game mounts with --dev-assets so it can read a disc
-// image without a manual extraction.
+// The dev cache of extracted discs (apps/docs/architecture/development-assets.md): one content
+// folder per disc and extractor version, which the game mounts with --dev-assets so it can read a
+// disc image without a manual extraction.
 namespace dwe::dwx {
 
 // The version of what dwx extract writes from a disc (assets/extractor_version.hpp, where it is

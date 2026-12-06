@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Save indicator figure",
+  "description": "ui/save_indicator/figure.yaml of the game pack: the species whose model walks and runs along the save indicator while the game saves.",
+  "type": "object",
+  "required": [
+    "species"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "species": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,5 +1,8 @@
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/ruleset/random.hpp>
+#include <Inventory.hpp>
+#include <InventoryBagMenu.hpp>
+#include <InventoryDefeatLoss.hpp>
+#include <InventoryTrade.hpp>
+#include <RulesetRandom.hpp>
 
 #include <doctest/doctest.h>
 
@@ -87,7 +90,7 @@ std::vector<Stack> referenceDefeatLoss(std::vector<std::optional<Stack>>& slots,
 
 TEST_CASE("a new game's bag has 10 slots, no items and no money") {
   const Inventory inventory = originalInventory();
-  CHECK(inventory.slotCount() == 10);
+  CHECK(inventory.state().slotCount == 10);
   CHECK(inventory.slots().size() == 10);
   CHECK(inventory.state().slots.size() == 30);
   CHECK(inventory.money() == 0);
@@ -162,14 +165,14 @@ TEST_CASE("moving swaps two slots; discarding throws away a droppable stack, in 
   Inventory inventory = originalInventory();
   inventory.add(handleOf(Tonic), 4);
   inventory.add(handleOf(Rod), 1);
-  REQUIRE(inventory.move(0, 5).has_value());
+  REQUIRE(moveSlot(inventory, 0, 5).has_value());
   CHECK(itemsInOrder(inventory)[5] == Tonic);
-  CHECK_FALSE(inventory.move(0, 10).has_value());
+  CHECK_FALSE(moveSlot(inventory, 0, 10).has_value());
 
-  CHECK_FALSE(inventory.discard(5, items, UseContext::Battle).has_value());
-  CHECK_FALSE(inventory.discard(1, items, UseContext::Field).has_value());
-  CHECK_FALSE(inventory.discard(0, items, UseContext::Field).has_value());
-  REQUIRE(inventory.discard(5, items, UseContext::Field).has_value());
+  CHECK_FALSE(discardSlot(inventory, 5, items, UseContext::Battle).has_value());
+  CHECK_FALSE(discardSlot(inventory, 1, items, UseContext::Field).has_value());
+  CHECK_FALSE(discardSlot(inventory, 0, items, UseContext::Field).has_value());
+  REQUIRE(discardSlot(inventory, 5, items, UseContext::Field).has_value());
   CHECK(inventory.countOf(handleOf(Tonic)) == 0);
   CHECK(inventory.countOf(handleOf(Rod)) == 1);
 }
@@ -183,13 +186,13 @@ TEST_CASE("discarding a slot takes its count from every other stack of the item 
       bagHolding({stackOf(handleOf(Steak), 3), std::nullopt, stackOf(handleOf(Tonic), 2),
                   std::nullopt, std::nullopt, stackOf(handleOf(Tonic), 5)},
                  10);
-  REQUIRE(inventory.discard(2, items, UseContext::Field).has_value());
+  REQUIRE(discardSlot(inventory, 2, items, UseContext::Field).has_value());
   CHECK_FALSE(inventory.slots()[2].has_value());
   REQUIRE(inventory.slots()[5].has_value());
   CHECK(inventory.slots()[5]->count == 3);
   CHECK(inventory.slots()[0]->count == 3);
   // A stack with no more than the discarded count goes too.
-  REQUIRE(inventory.discard(5, items, UseContext::Field).has_value());
+  REQUIRE(discardSlot(inventory, 5, items, UseContext::Field).has_value());
   CHECK(inventory.countOf(handleOf(Tonic)) == 0);
 }
 
@@ -212,17 +215,17 @@ TEST_CASE(
     inventory.add(handleOf(item), 1);
   }
   inventory.remove(handleOf(Floppy), 1);
-  REQUIRE(inventory.sort(0, items).has_value());
+  REQUIRE(sortBag(inventory, 0, items).has_value());
   // Order 0: categories 0, 1, 3, 2, 5, 4.
   CHECK(itemsInOrder(inventory) == std::vector<std::string_view>{Tonic, Bun, Steak, PowerDisk,
                                                                  Bandage, Charm, Empty, Empty,
                                                                  Empty, Empty});
-  REQUIRE(inventory.sort(1, items).has_value());
+  REQUIRE(sortBag(inventory, 1, items).has_value());
   // Order 1: categories 2, 5, 0, 1, 4, 3.
   CHECK(itemsInOrder(inventory) == std::vector<std::string_view>{Bandage, Charm, Tonic, Bun, Steak,
                                                                  PowerDisk, Empty, Empty, Empty,
                                                                  Empty});
-  CHECK_FALSE(inventory.sort(3, items).has_value());
+  CHECK_FALSE(sortBag(inventory, 3, items).has_value());
 }
 
 TEST_CASE("a defeat loses 30 % of the occupied slots, rounded down, as whole stacks") {
@@ -231,7 +234,7 @@ TEST_CASE("a defeat loses 30 % of the occupied slots, rounded down, as whole sta
     inventory.add(filler(item), 5);
   }
   dwe::ruleset::Random random{7};
-  const std::vector<Stack> lost = inventory.loseOnDefeat(random);
+  const std::vector<Stack> lost = loseOnDefeat(inventory, random);
   CHECK(lost.size() == 3);
   for (const Stack& stack : lost) {
     CHECK(stack.count == 5);
@@ -241,7 +244,7 @@ TEST_CASE("a defeat loses 30 % of the occupied slots, rounded down, as whole sta
   few.add(handleOf(Tonic), 1);
   few.add(handleOf(Bun), 1);
   few.add(handleOf(Steak), 1);
-  CHECK(few.loseOnDefeat(random).empty());
+  CHECK(loseOnDefeat(few, random).empty());
 }
 
 TEST_CASE(
@@ -253,7 +256,7 @@ TEST_CASE(
        stackOf(filler(6), 5), stackOf(filler(7), 5)},
       10);
   dwe::ruleset::Random random{11};
-  const std::vector<Stack> lost = inventory.loseOnDefeat(random);
+  const std::vector<Stack> lost = loseOnDefeat(inventory, random);
   // Seed 11 picks slots 1, 9 and 6; slot 1's pick also takes filler_1's other stack, in slot 5.
   CHECK(lost ==
         std::vector<Stack>{stackOf(filler(1), 5), stackOf(filler(7), 5), stackOf(filler(4), 5)});
@@ -271,7 +274,7 @@ TEST_CASE("a defeat that empties the bag stops there with the bag empty") {
   }
   Inventory inventory = bagHolding(stacks, 10);
   dwe::ruleset::Random random{5};
-  const std::vector<Stack> lost = inventory.loseOnDefeat(random);
+  const std::vector<Stack> lost = loseOnDefeat(inventory, random);
   // Seed 5 picks slot 0.
   CHECK(lost == std::vector<Stack>{stackOf(filler(0), 1)});
   CHECK(itemsInOrder(inventory) == std::vector<std::string_view>(10, Empty));
@@ -305,7 +308,7 @@ TEST_CASE("a defeat loses what the original's rule loses, on random bags with re
     const auto seed = static_cast<std::uint64_t>(bag);
     dwe::ruleset::Random ours{seed};
     dwe::ruleset::Random reference{seed};
-    const std::vector<Stack> lost = inventory.loseOnDefeat(ours);
+    const std::vector<Stack> lost = loseOnDefeat(inventory, ours);
     CHECK(lost == referenceDefeatLoss(stacks, inventory.rules().defeatLostPercent, reference));
     CHECK(std::ranges::equal(inventory.slots(), stacks));
     if (std::cmp_less(lost.size(), picksDue)) {
@@ -331,9 +334,9 @@ TEST_CASE("a swap gives exactly what it names from every stack and takes what it
       {stackOf(handleOf(Tonic), 2), stackOf(handleOf(Bun), 4), stackOf(handleOf(Tonic), 3)}, 10);
   const std::array give{stackOf(handleOf(Tonic), 4)};
   const std::array get{stackOf(handleOf(Steak), 2), stackOf(handleOf(Bun), 1)};
-  CHECK(inventory.canSwap(give, get) == SwapCheck::Ok);
+  CHECK(canSwap(inventory, give, get) == SwapCheck::Ok);
   CHECK(inventory.totalOf(handleOf(Tonic)) == 5);
-  CHECK(inventory.swap(give, get) == SwapCheck::Ok);
+  CHECK(swapItems(inventory, give, get) == SwapCheck::Ok);
   CHECK(inventory.totalOf(handleOf(Tonic)) == 1);
   CHECK(inventory.totalOf(handleOf(Bun)) == 5);
   CHECK(inventory.totalOf(handleOf(Steak)) == 2);
@@ -346,13 +349,13 @@ TEST_CASE("a swap that does not fit changes nothing") {
   const InventoryState before = inventory.state();
   SUBCASE("giving more than the bag holds") {
     const std::array give{stackOf(handleOf(Tonic), 3)};
-    CHECK(inventory.canSwap(give, {}) == SwapCheck::Missing);
-    CHECK(inventory.swap(give, {}) == SwapCheck::Missing);
+    CHECK(canSwap(inventory, give, {}) == SwapCheck::Missing);
+    CHECK(swapItems(inventory, give, {}) == SwapCheck::Missing);
   }
   SUBCASE("getting past a stack's limit is never lost: it does not fit") {
     const std::array give{stackOf(handleOf(Tonic), 1)};
     const std::array get{stackOf(handleOf(Bun), 2)};
-    CHECK(inventory.swap(give, get) == SwapCheck::NoRoom);
+    CHECK(swapItems(inventory, give, get) == SwapCheck::NoRoom);
   }
   SUBCASE("a full bag takes no new kind, even after giving part of a stack") {
     for (std::int32_t item = 0; item < 8; ++item) {
@@ -361,11 +364,11 @@ TEST_CASE("a swap that does not fit changes nothing") {
     const InventoryState full = inventory.state();
     const std::array give{stackOf(handleOf(Tonic), 1)};
     const std::array get{stackOf(handleOf(Steak), 1)};
-    CHECK(inventory.swap(give, get) == SwapCheck::NoRoom);
+    CHECK(swapItems(inventory, give, get) == SwapCheck::NoRoom);
     CHECK(inventory.state() == full);
     // Giving the whole stack frees its slot for it.
     const std::array whole{stackOf(handleOf(Tonic), 2)};
-    CHECK(inventory.swap(whole, get) == SwapCheck::Ok);
+    CHECK(swapItems(inventory, whole, get) == SwapCheck::Ok);
     CHECK(inventory.totalOf(handleOf(Steak)) == 1);
     return;
   }

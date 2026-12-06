@@ -1,0 +1,209 @@
+# Reglas de módulos
+
+Cómo se reparte el código en módulos, qué puede usar cada uno y las comprobaciones que lo mantienen así. Las reglas
+viven en el build y en el lint, no en comentarios: quien rompe una recibe un mensaje que dice qué hacer en su lugar y
+enlaza la sección de abajo. Las [reglas de dependencias](dependency-rules.md) explican por qué existen las capas.
+
+## Capas {#layers}
+
+Cada módulo se declara con `dwe_add_module` (o `dwe_add_app`) y un `LAYER`. Un módulo usa su propia capa y las de
+abajo, nunca una de arriba. De abajo hacia arriba:
+
+| Capa | Carpeta | Qué es | No puede usar |
+|---|---|---|---|
+| `core` | `packages/engine/core` | Tipos, logs, resultados, matemáticas | |
+| `base` | `packages/engine/{platform,rhi,net}`, `packages/formats` | La ventana y los dispositivos, la GPU, la red, los formatos del juego original | |
+| `systems` | `packages/engine/*` | Assets, render, audio, entrada, escena, animación… | |
+| `services` | `packages/engine/*` | Script, UI, ruleset, debug y el marco de módulos (`packages/engine/modules`) | |
+| `game` | `packages/game/<sistema>` | El dominio puro: las reglas de cada sistema del juego | `rhi`, `platform`, `modules` |
+| `session` | `packages/session` | La sesión de juego que une los sistemas | `rhi`, `platform`, `render` |
+| `presentation` | `packages/screens` | Los modelos de vista de las pantallas | `rhi`, `platform`, `render` |
+| `features` | `packages/features/<feature>` | La capa de aplicación de cada feature: su módulo, services, controllers, presenters y gateways, sobre su dominio en `packages/game/<feature>` | `rhi`, `platform` |
+| `apps` | `apps/*`, `packages/content`, `packages/field_scene` | Los programas; `apps/game` es una raíz de composición delgada que arma las features y las corre; `packages/field_scene` dibuja el campo detrás de los puertos de `packages/features/field` | |
+
+Qué hacer cuando una regla te frena:
+
+- Un módulo de juego que necesita la ventana, la GPU o un dispositivo declara un puerto (una interfaz que
+  exporta) y la capa de arriba lo llena.
+- `session` y `presentation` corren sin ventana (`dwe-sim`, los tests): reciben puertos que llena la app, o arman
+  modelos de vista que la app dibuja.
+- El dominio puro no conoce el marco de módulos: lo registra la feature en `packages/features/<feature>`.
+- Una feature llega a la ventana y a los dispositivos por puertos que llena la app.
+
+Otras reglas: `packages/engine/` solo usa el motor; los módulos de `packages/game/` están todos en la capa `game` y los
+de `packages/features/` en la capa `features`; ningún paquete usa `apps/`; solo `dwx` usa `formats`. El marco de
+módulos de `packages/engine/modules` es genérico: no sabe nada del juego, cosa que ya hace cumplir la regla del motor.
+
+El paquete de una feature se llama `<feature>_feature` (`packages/features/battle` es `battle_feature` en
+`packages/tooling/dev.sh --filter` y en las etiquetas de ctest), para distinguirlo de su módulo de juego; su módulo se nombra
+igual.
+
+## Exports {#exports}
+
+Un paquete plano (D14) exporta los headers de la raíz de su `src/`, con el nombre de su sistema adelante
+(`BattleFeature.hpp`, `BattleStarter.hpp`) y únicos en todo el repositorio, así que los demás los incluyen por nombre:
+`#include <BattleStarter.hpp>`. Sus subsistemas son carpetas simples dentro de `src/` (`src/rules/`, `src/turns/`), y
+son suyas: ningún otro paquete las incluye. Sus dobles de test van en `src/testing/` y solo los incluyen los tests. Otro
+paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
+
+```
+error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/src/motion/Bodies.hpp
+  A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
+  subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
+  of battle. See apps/docs/architecture/modules.md#exports
+```
+
+- Nunca incluyas las carpetas de subsistema, el `src/` ni los `tests/` de otro paquete desde código de producción.
+- Los tests pueden compartir los fixtures de test de otro módulo (`packages/game/<sistema>/tests/fixture.hpp`), nunca
+  su `src/`.
+- Los módulos de juego no se usan entre sí, ni siquiera sus exports: declara la interfaz que necesitas en tu módulo y
+  deja que `session` (más adelante, la feature) los una.
+- Las features se usan entre sí solo por los puertos que una feature exporta; exporta puertos chicos (`FieldQueries`,
+  `BattleStarter`), nunca la clase entera.
+
+## Plataforma {#platform}
+
+Solo `platform` incluye o enlaza SDL. Todo lo demás usa la API del módulo `platform` (`Platform.hpp`, `PlatformWindow.hpp`...); lo que falte
+se le agrega. Los archivos que incluían SDL antes de la regla están en la lista base del lint y salen de ella al
+moverse.
+
+## Carpetas {#folders}
+
+La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega (el sitio de la
+documentación es `apps/docs`), `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
+`src/` de sus datos, `packages/testing` guarda el soporte de los tests y `packages/tooling` el build y el CI) y
+`vendors/` para el código de terceros. Fuera de ellas en la raíz solo van archivos de configuración; cualquier otra
+cosa hace fallar el lint.
+
+Un paquete (D14) es una carpeta con un `CMakeLists.txt`, un solo `src/` y sus `tests/`, que repite las carpetas de
+subsistema de `src/`. No hay carpeta `include/` ni un `src/` dentro de `src/`. Una carpeta de
+subsistema tiene unos 12 archivos. Cada paquete tiene un `README.md` de forma fija, para que el lector sepa por dónde
+empezar:
+
+````markdown
+# battle
+
+Para qué sirve el paquete, en cinco líneas como mucho.
+
+## Public files
+
+- `BattleFeature.hpp`: arma la feature y la hace avanzar
+- `BattleStarter.hpp`: el puerto que empieza una batalla
+
+## Diagram
+
+```mermaid
+graph LR
+  BattleFeature --> rules & turns
+```
+````
+
+Su lista de Public files son exactamente los headers de la raíz de `src/` (o, antes de que el paquete se mude, los de
+`include/`). Los títulos de las secciones van en inglés, como el README.
+
+## Nombres {#names}
+
+Los archivos C++ se nombran en PascalCase según su tipo principal: `BattleController.hpp` y `BattleController.cpp`, y
+sus tests `BattleControllerTests.cpp`. Una responsabilidad por archivo: los tipos e interfaces, las constantes, una
+clase y las funciones libres van cada uno en su archivo. Las carpetas siguen en minúsculas. Rust, Lua, YAML y los
+scripts siguen las convenciones de su lenguaje. El nombre dice qué es el archivo: ninguno se llama `Manager`,
+`Helper`, `Util` ni `Misc`, en ningún lenguaje.
+
+Un archivo C++ nuevo o movido que no está en PascalCase hace fallar el lint, y también cualquiera de
+`packages/engine/modules` o `packages/features`. En el resto el lint solo dice cuántos faltan, como aviso: los
+archivos existentes toman su nombre cuando su módulo se muda.
+
+## Duplicación {#duplication}
+
+Reutiliza el código en vez de copiarlo: la lógica compartida va en una función, una tabla o un paquete que se usa en
+todos lados donde haga falta. `packages/tooling/ci/clone_check.py` busca clones a nivel de tokens (50 tokens o más, sin
+contar comentarios ni espacios) en el código C++, Lua, Rust y TypeScript. Un clon que toca una línea de código que el
+cambio agrega es un error; los clones que ya estaban muestran su cantidad como aviso (`--top N` lista los más grandes).
+
+En C++, una declaración de miembro que termina en `override;`, sin cuerpo ni inicializador (`= default`, `= delete` y
+`= 0` sí cuentan), se deja fuera como un comentario: las clases que implementan la misma interfaz repiten la misma
+lista de overrides, y esa lista no es código compartido. El código alrededor sigue contando, y el código a ambos lados
+de una lista así se compara como un solo tramo.
+
+## El lint {#the-lint}
+
+`packages/tooling/dev.sh lint` corre `packages/tooling/ci/module_lint.py` sobre el código C++ que revisa y, en el
+host, los [límites](#limits) (`packages/tooling/ci/arch_limits.py`), el mapa de features y el chequeo de duplicados.
+Con `--since <commit>` los clones miran lo que el cambio agrega y los límites los archivos que agrega, mueve o edita;
+con `--staged`, que corre el hook de pre-commit, los límites miran los archivos del índice. El CI corre `lint --since`
+en cada pull request y los límites de todo el árbol con `--strict`. `packages/tooling/ci/module_lint_baseline.txt` lista las violaciones que ya estaban antes de
+una regla. Solo se achica: cuando una violación listada desaparece, el lint falla hasta que se borra su línea. Los
+tests de los chequeos (`packages/tooling/ci/tests/`) incluyen un caso que debe fallar por cada regla.
+
+CMake revisa las mismas capas al configurar (`packages/tooling/cmake/DweModule.cmake`), así que una dependencia
+prohibida falla antes de compilar nada.
+
+## Límites {#limits}
+
+`packages/tooling/ci/arch_limits.py` mide el código C++, Lua, Rust, TypeScript y Python de `apps/` y `packages/` (las
+medidas de funciones, anidación y clases, en C++ y Python); el código generado y los datos quedan fuera. Pasar un
+límite de aviso es un aviso. Pasar un límite de error es un error en cualquier lugar: todo el árbol cumple los
+límites y el CI corre `arch_limits.py --strict`, que falla en cualquier lugar que pase un límite de error. El lint exige
+los mismos límites a los archivos que un cambio agrega, mueve o edita; sin `--strict` un archivo sin tocar fuera de
+`packages/features`, `packages/engine/modules` y `packages/engine/routing` solo avisa, así una corrida local sobre
+código viejo no hace ruido.
+
+| Métrica | Aviso arriba de | Error arriba de |
+|---|---|---|
+| Líneas de un archivo | 300 | 500 |
+| Líneas de una función | 40 | 80 |
+| Anidación de bloques de control en una función | 3 | 3 |
+| Complejidad cognitiva de una función | 15 | nunca |
+| Miembros de una clase | 20 | 20 |
+| Includes locales de un header | 10 | 10 |
+| Variables globales y static mutables fuera de `platform` | 0 | 0 |
+| Tablas literales de más de 20 filas | 0 | nunca |
+| Archivos llamados `Manager`, `Helper`, `Util` o `Misc` | 0 | 0 |
+| Archivos C++ sin PascalCase (nuevos o movidos) | 0 | 0 |
+| Archivos bajo `include/dwe/` o bajo un `src/` dentro de `src/` | 0 | 0 |
+| Headers públicos de un paquete | 12 | nunca |
+| Nombres de header público que comparten dos paquetes | 0 | nunca |
+| Paquetes sin el README de forma fija | 0 | 0 |
+| Llamadas a `take*()` en `apps/game` y las features | 0 | nunca |
+| Includes a archivos privados de otro paquete, includes de juego en `packages/engine` | 0 | 0 |
+
+Algunas reglas son error en todos lados: en la raíz solo `apps/`, `packages/`, `vendors/` y archivos de
+configuración, ningún ciclo de dependencias entre paquetes, ningún nombre de header público plano en dos paquetes,
+ninguna llamada a `take*()` de una feature a otra (las features se hablan con eventos de dominio) y ningún test que
+pase sin comprobar nada. Un archivo que registra un reporter o listener de doctest puede guardar en un static el estado
+que comparte con el `main` de los tests, porque doctest los construye él mismo. El reporte también cuenta, sin límite,
+los archivos de producción de más de 500 líneas, los archivos C++ de cada carpeta y los archivos de `apps/game`.
+
+### Código nuevo o movido {#new-or-moved-code}
+
+Un archivo es nuevo o movido cuando el cambio agrega su ruta y no se va ningún archivo con el mismo nombre: un archivo
+que sale de partir uno grande, o que se renombra en PascalCase cuando su módulo se muda (D8), es código nuevo; una
+carpeta que solo cambia de lugar conserva los nombres de sus archivos y sigue siendo código viejo. Un paquete cuyo
+archivo de build es nuevo es un paquete nuevo, y su README tiene que tener la forma fija.
+
+## Tests que necesitan los assets del usuario {#tests-that-need-the-users-assets}
+
+Un test que necesita el disco del usuario o el contenido extraído (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`) toma la
+ruta de `TestSupportUserAssets.hpp`. Sin ella, el caso queda marcado como omitido
+(`dwe::test_support::skipCase`) y vuelve; un caso que no comprueba nada después de marcarse cuenta como omitido, y una
+corrida en la que todos los casos se omitieron sale con 77, que ctest muestra como omitido (`SKIP_RETURN_CODE`). Nombra
+ese caso «the user's disc…» para que tenga su propia entrada de ctest. Un test que vuelve antes sin marcarse es lo que
+cuenta el límite «tests que pasan sin comprobar nada».
+
+## Mapa de features {#feature-map}
+
+`apps/docs/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
+la prueban. Un pull request que agrega o cambia una feature actualiza su entrada y muestra la evidencia que nombra.
+
+```yaml
+- id: coop.rejoin
+  module: coop
+  reach: "Play online → Join; cut the guest's network and join again"
+  proof:
+    unit: [apps/game/tests/CoopRejoinTests.cpp]
+    e2e: []
+  evidence: "the guest back in their seat"
+```
+
+`packages/tooling/ci/feature_map.py` revisa que cada entrada tenga todos los campos, un módulo que exista y archivos de prueba
+que existan; una feature sin prueba es un hueco que cuenta como aviso.

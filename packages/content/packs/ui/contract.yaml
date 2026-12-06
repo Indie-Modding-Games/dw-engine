@@ -1,0 +1,68 @@
+# The UI contract: what the game offers the UI's documents and takes from them, screen by screen and namespace by
+# namespace: the settings they read, the commands they send, the options they change and the UI API's queries, actions
+# and events. packages/tooling/codegen/ui_contract.py generates from it the game's contract table and its CommandId
+# for C++, and the commands table of the documents' Lua (game/ui/api/commands.lua). The reference page
+# (apps/docs/modding/ui-api.md) is generated from the contract too, and apps/game's tests check the documents against
+# it. The summaries are the reference page's text, so they are modder-facing English.
+# A screen file holds `screen:` and its `entries:`, each with a kind (Setting, Command, Option, Argument, Query,
+# Action, Event or Report), a name, a value (None, Boolean, Number, Text, Any or Table; an event's is Table), a
+# summary and, for a query or an action, its Lua signature, for an event the settings it fires on (source). A name may
+# hold placeholders: <n> for a whole number, <id> for an identifier.
+format: 1
+# The screens and namespaces, in the order the reference page lists them.
+files:
+  - contract/hud.yaml
+  - contract/pause_menu.yaml
+  - contract/ui_notice.yaml
+  - contract/software_notice.yaml
+  - contract/field_item_notice.yaml
+  - contract/award_notice.yaml
+  - contract/fishing_notice.yaml
+  - contract/save_indicator.yaml
+  - contract/evolution_notice.yaml
+  - contract/coop_hud.yaml
+  - contract/coop_battle.yaml
+  - contract/coop_trade.yaml
+  - contract/coop_duel.yaml
+  - contract/money_box.yaml
+  - contract/bird_transport.yaml
+  - contract/lives_box.yaml
+  - contract/partner_menu.yaml
+  - contract/skin_picker.yaml
+  - contract/story.yaml
+  - contract/dialog.yaml
+  - contract/naming.yaml
+  - contract/clock.yaml
+  - contract/field.yaml
+  - contract/partner.yaml
+  - contract/bag.yaml
+  - contract/player.yaml
+  - contract/options.yaml
+  - contract/battle.yaml
+  - contract/tournament_match.yaml
+  - contract/versus.yaml
+  - contract/online.yaml
+  - contract/carer.yaml
+  - contract/main_menu.yaml
+  - contract/save_slots.yaml
+  - contract/new_game_mode.yaml
+  - contract/new_game_rules.yaml
+  - contract/new_game_randomizer.yaml
+  - contract/sleep_menu.yaml
+  - contract/save_machine.yaml
+  - contract/egg_box.yaml
+  - contract/destination_choice.yaml
+  - contract/fishing_bait.yaml
+  - contract/world_map.yaml
+  - contract/shop_menu.yaml
+  - contract/shop_haggle.yaml
+  - contract/shop_job_rules.yaml
+  - contract/card_shop.yaml
+  - contract/merit_shop.yaml
+  - contract/item_keeper.yaml
+  - contract/jukebox.yaml
+  - contract/trade_menu.yaml
+  - contract/discard_menu.yaml
+  - contract/tournament_schedule.yaml
+  - contract/ds_settings.yaml
+  - contract/dev_menu.yaml

@@ -1,8 +1,7 @@
-#include <dwe/formats/audio/envelope.hpp>
-#include <dwe/formats/audio/midi.hpp>
-#include <dwe/formats/audio/sf2.hpp>
-#include <dwe/formats/audio/vab_sf2.hpp>
-#include <dwe/formats/audio/wav.hpp>
+#include <AudioMidi.hpp>
+#include <AudioSf2.hpp>
+#include <AudioVabSf2.hpp>
+#include <AudioWav.hpp>
 
 #include <doctest/doctest.h>
 
@@ -10,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "audio/AudioEnvelope.hpp"
 #include "audio_fixtures.hpp"
 #include "riff_reader.hpp"
 

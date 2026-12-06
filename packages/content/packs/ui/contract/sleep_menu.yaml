@@ -1,0 +1,15 @@
+# The bed's sleep box (apps/game: sleep/sleep/SleepScreen.cpp).
+screen: sleep_menu
+entries:
+  - kind: Command
+    name: "sleep_only"
+    value: None
+    summary: "Sleeps without saving."
+  - kind: Command
+    name: "sleep_and_save"
+    value: None
+    summary: "Saves, then sleeps."
+  - kind: Command
+    name: "sleep_wake"
+    value: None
+    summary: "Wakes the partner while the box waits for the night to pass."

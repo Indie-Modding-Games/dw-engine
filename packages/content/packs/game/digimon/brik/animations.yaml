@@ -1,0 +1,6 @@
+# No similar partner form: made motions.
+donor: ogre
+mode: procedural
+bones: {1: 1, 2: 2, 3: 3, 4: 8, 5: 5, 6: 11}
+keep: [0, 2]
+groups: {body: 1, head: [3], left_arm: [5], right_arm: [4]}

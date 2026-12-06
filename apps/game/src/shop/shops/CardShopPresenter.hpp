@@ -1,0 +1,24 @@
+#pragma once
+
+#include <CardShop.hpp>
+#include <DigimonTable.hpp>
+#include <ScreenSettings.hpp>
+
+#include <optional>
+#include <vector>
+
+#include "CardShopMenu.hpp"
+
+namespace dwe::app {
+
+// The rows of the open list: the day's stock, the cards held to sell or the packs' cards.
+[[nodiscard]] std::vector<CardShopRow> cardShopRows(const session::CardShop& shop,
+                                                    const CardShopMenu& menu);
+[[nodiscard]] std::optional<CardShopRow> currentCardShopRow(const session::CardShop& shop,
+                                                            const CardShopMenu& menu);
+// The card_shop document's settings for the open menu.
+[[nodiscard]] screens::ScreenSettings cardShopSettings(const session::CardShop& shop,
+                                                       const assets::DigimonTable* species,
+                                                       const CardShopMenu& menu);
+
+} // namespace dwe::app

@@ -1,0 +1,11 @@
+# Free exploration's destination list (apps/game: dev/tools/FreeExploration.cpp).
+screen: destination_choice
+entries:
+  - kind: Command
+    name: "choose_destination"
+    value: Any
+    summary: "The place the player chose to go to."
+  - kind: Command
+    name: "stay_here"
+    value: Boolean
+    summary: "Closes the list and stays."

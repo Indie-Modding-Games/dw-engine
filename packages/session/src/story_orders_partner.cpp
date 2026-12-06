@@ -1,10 +1,10 @@
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleMoves.hpp>
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <PartnerState.hpp>
+#include <StoryAdapter.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,6 +12,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -133,20 +134,20 @@ void writeStat(const StoryGameContext& context, ScriptStat stat, std::int64_t va
   const auto number = static_cast<std::int32_t>(std::clamp<std::int64_t>(
       value, std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max()));
   if (stat == ScriptStat::TamerLevel) {
-    session.setTamerLevel(number);
+    session.progress().setTamerLevel(number);
     return;
   }
-  TamerRecord record = session.tamer().record;
+  TamerRecord record = session.progress().tamer().record;
   if (std::int32_t* count = recordField(record, stat)) {
     *count = number;
-    session.setTamerRecord(record);
+    session.progress().setTamerRecord(record);
     return;
   }
   PartnerState partner = session.partner().state();
   std::int32_t* field = partnerField(partner, stat);
   DWE_ASSERT(field != nullptr);
   *field = number;
-  session.partner().takeStoryChange(std::move(partner));
+  session.partner().growth().takeStoryChange(std::move(partner));
 }
 
 core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t number,
@@ -174,7 +175,7 @@ core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t 
   core::logDebug("[port:story] stat change {} (script_interp.c:1179-1225): stat {} {} by {} -> {}",
                  static_cast<int>(change), number, current, amount, value);
   writeStat(context, *stat, value);
-  context.game().partner().keepEnergyInBounds(context.game().clock());
+  context.game().partner().hunger().keepEnergyInBounds(context.game().clock());
   return ApiValue{};
 }
 
@@ -182,12 +183,12 @@ core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t 
 // 0, so the merit became 0 whatever it was; no script of the disc uses it. dwe takes the amount
 // off and stops at 0, as its name says and as a mod's script expects.
 core::Result<ApiValue> reduceMerit(const StoryGameContext& context, std::int64_t amount) {
-  TamerRecord record = context.game().tamer().record;
+  TamerRecord record = context.game().progress().tamer().record;
   const auto merit = std::max<std::int64_t>(record.merit - amount, 0);
   core::logDebug("[port:story] reduce_merit (script_interp.c:1173): by {}: {} -> {}", amount,
                  record.merit, merit);
   record.merit = static_cast<std::int32_t>(merit);
-  context.game().setTamerRecord(record);
+  context.game().progress().setTamerRecord(record);
   return ApiValue{};
 }
 
@@ -208,7 +209,7 @@ core::Result<ApiValue> removeCondition(const StoryGameContext& context, std::int
     }
   }
   core::logDebug("[port:story] remove_condition (script_interp.c:1893): mask {:#x}", mask);
-  context.game().partner().takeStoryChange(std::move(partner));
+  context.game().partner().growth().takeStoryChange(std::move(partner));
   return ApiValue{};
 }
 
@@ -243,7 +244,7 @@ core::Result<ApiValue> dealDamage(StoryGameContext& context, std::int64_t variab
                  *percent, partner.stats.base[Stat::Hp], damage, partner.stats.currentHp,
                  partner.stats.currentHp - damage);
   partner.stats.currentHp -= static_cast<std::int32_t>(damage);
-  context.game().partner().takeStoryChange(std::move(partner));
+  context.game().partner().growth().takeStoryChange(std::move(partner));
   // script_interp.c:1989: addEntityText(partner, 0, 0, damage, 0), the number over the partner.
   context.partnerDamage.push_back(static_cast<std::int32_t>(damage));
   return ApiValue{};
@@ -262,7 +263,7 @@ core::Result<ApiValue> learnMove(const StoryGameContext& context, std::int64_t m
     return std::unexpected{battle.error()};
   }
   core::logDebug("[port:story] learn_move (script_interp.c:2475, utils2.c:320): move {}", move);
-  return done((*battle)->learnMoveNumber(move));
+  return done((*battle)->moveBook().learnMoveNumber(move));
 }
 
 core::Result<ApiValue> knowsMove(const StoryGameContext& context, std::int64_t move) {
@@ -271,31 +272,23 @@ core::Result<ApiValue> knowsMove(const StoryGameContext& context, std::int64_t m
   if (!battle) {
     return std::unexpected{battle.error()};
   }
-  const auto known = (*battle)->knowsMoveNumber(move);
+  const auto known = (*battle)->moveBook().knowsMoveNumber(move);
   if (!known) {
     return std::unexpected{known.error()};
   }
   return ApiValue{*known};
 }
 
-const assets::DigimonRow* speciesByNumber(const StoryGameContext& context, std::int64_t number) {
-  if (!context.digimon) {
-    return nullptr;
-  }
-  const auto found =
-      std::ranges::find(context.digimon->digimon, number, &assets::DigimonRow::index);
-  return found == context.digimon->digimon.end() ? nullptr : &*found;
-}
-
+// The scripts compare the disc's numbers (`var(103) == 6`), so the species go in as theirs.
 core::Result<ApiValue> storePartnerSpecies(const StoryGameContext& context, std::int64_t variable) {
   const std::string& species = context.game().partner().state().species;
-  const assets::DigimonRow* row = context.digimon ? context.digimon->find(species) : nullptr;
-  if (row == nullptr) {
+  const std::optional<std::int32_t> number = context.originals.numberOf(species);
+  if (!number) {
     return core::fail(msg::formatMessage(msg::PartnerUnnumbered, species));
   }
   core::logDebug("[port:story] store_partner_species (script_interp.c:811): {} is {}", species,
-                 row->index);
-  return done(context.setVariable(variable, row->index));
+                 *number);
+  return done(context.setVariable(variable, *number));
 }
 
 core::Result<ApiValue> storeSpeciesType(const StoryGameContext& context, std::int64_t source,
@@ -304,7 +297,8 @@ core::Result<ApiValue> storeSpeciesType(const StoryGameContext& context, std::in
   if (!number) {
     return std::unexpected{number.error()};
   }
-  const assets::DigimonRow* row = speciesByNumber(context, *number);
+  const std::optional<std::string_view> id = context.originals.idOf(*number);
+  const assets::DigimonRow* row = id && context.digimon ? context.digimon->find(*id) : nullptr;
   if (row == nullptr) {
     return core::fail(msg::formatMessage(msg::NoSuchSpecies, *number));
   }
@@ -315,88 +309,11 @@ core::Result<ApiValue> storeSpeciesType(const StoryGameContext& context, std::in
 
 } // namespace
 
-core::Result<void> BattleAdapter::learnMoveNumber(std::int64_t number) {
-  if (catalog_ == nullptr) {
-    return core::fail(std::string{msg::NoMoves});
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    if (catalog_->at(move).index != number) {
-      continue;
-    }
-    learn(moves_, catalog_->at(move).id);
-    for (const game::battle::MoveRef together : catalog_->learnedWith(move)) {
-      core::logDebug("[port:story] learnMove (utils2.c:322): {} comes with {}",
-                     catalog_->at(move).id, catalog_->at(together).id);
-      learn(moves_, catalog_->at(together).id);
-    }
-    return {};
-  }
-  return core::fail(msg::formatMessage(msg::NoSuchMove, number));
-}
-
-core::Result<bool> BattleAdapter::knowsMoveNumber(std::int64_t number) const {
-  if (catalog_ == nullptr) {
-    return core::fail(std::string{msg::NoMoves});
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    if (catalog_->at(move).index == number) {
-      return knows(moves_, catalog_->at(move).id);
-    }
-  }
-  return core::fail(msg::formatMessage(msg::NoSuchMove, number));
-}
-
-std::vector<std::int32_t> BattleAdapter::knownMoveNumbers() const {
-  std::vector<std::int32_t> known;
-  if (catalog_ == nullptr) {
-    return known;
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    const game::battle::BattleMove& entry = catalog_->at(move);
-    if (entry.index < ForgettableMoves && knows(moves_, entry.id)) {
-      known.push_back(entry.index);
-    }
-  }
-  std::ranges::sort(known);
-  const auto repeats = std::ranges::unique(known);
-  known.erase(repeats.begin(), repeats.end());
-  return known;
-}
-
-std::vector<std::string> BattleAdapter::unlearnMoveNumber(const GameSession& session,
-                                                          std::int32_t number) {
-  std::vector<std::string> forgotten;
-  if (catalog_ == nullptr) {
-    return forgotten;
-  }
-  // The first place whose move is this one empties (stats.base.moves[i] = 0xFF).
-  if (const assets::DigimonRow* row = rowOf(session.partner().state().species)) {
-    for (std::optional<MoveSlot>& place : moves_.equipped) {
-      if (!place || *place < 0 || std::cmp_greater_equal(*place, row->moves.size())) {
-        continue;
-      }
-      const std::optional<std::string>& id = row->moves.at(static_cast<std::size_t>(*place));
-      const auto move = id ? catalog_->find(*id) : std::nullopt;
-      if (move && catalog_->at(*move).index == number) {
-        place.reset();
-        break;
-      }
-    }
-  }
-  for (game::battle::MoveRef move = 0; move < catalog_->size(); ++move) {
-    const game::battle::BattleMove& entry = catalog_->at(move);
-    if (entry.index == number && forget(moves_, entry.id)) {
-      forgotten.push_back(entry.id);
-    }
-  }
-  return forgotten;
-}
-
 std::int64_t scriptStatOf(const GameSession& session, ScriptStat stat) {
   if (stat == ScriptStat::TamerLevel) {
-    return session.tamer().level;
+    return session.progress().tamer().level;
   }
-  TamerRecord record = session.tamer().record;
+  TamerRecord record = session.progress().tamer().record;
   if (const std::int32_t* count = recordField(record, stat)) {
     return *count;
   }

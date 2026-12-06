@@ -1,9 +1,9 @@
 #include "battle_trigger.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/evolution/tables.hpp>
+#include <BattleCombatant.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <EvolutionTables.hpp>
 
 #include <glm/vec3.hpp>
 
@@ -15,25 +15,20 @@
 #include <string>
 #include <utility>
 
-#include "messages.hpp"
+#include "battle/BattlePoint.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 namespace {
 
 constexpr char NpcSeparator = ',';
 
-// The battle's positions are the field's, in world axes, on the ground.
-game::battle::Point battlePointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(world.z))};
-}
-
 // Where the NPC in a slot stands when the battle starts: its live place on the field, or, when it
 // is not on the map, its record's spawn, which is in the original's axes. By slot: NPCs that share
 // a script id each fight from where they stand (btl.c: the fighters are their entities).
 glm::vec3 fieldPositionOf(const game::field::Field& field, std::size_t slot,
                           const assets::MapNpc& npc) {
-  if (const std::optional<glm::vec3> live = field.npcs().positionAt(slot)) {
+  if (const std::optional<glm::vec3> live = field.npcs().roster().positionAt(slot)) {
     return *live;
   }
   return assets::toWorldPosition(npc.position);
@@ -83,7 +78,7 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
       }
     }
     if (chosen.empty()) {
-      return core::fail(core::formatMessage(messages::NoMapFighter, field.mapId()));
+      return core::fail(core::formatMessage(messages::NoMapFighter, field.terrain().mapId()));
     }
   }
   MapBattle battle;
@@ -91,9 +86,9 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
   request = {.enemies = {},
              .scripted = false,
              .tamerless = false,
-             .map = field.mapId(),
-             .tamer = battlePointOf(field.player().position),
-             .partner = battlePointOf(field.partner().position),
+             .map = field.terrain().mapId(),
+             .tamer = battlePointOf(field.actors().host().state().position),
+             .partner = battlePointOf(field.actors().partner().state().position),
              .kind = game::battle::BattleKind::Normal,
              .timeLimit = std::nullopt,
              .recruitOnVictory = std::nullopt,
@@ -105,12 +100,13 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
              .duel = std::nullopt};
   for (const std::size_t index : chosen) {
     if (index >= map.npcs.size()) {
-      return core::fail(core::formatMessage(messages::NoMapNpc, field.mapId(), index));
+      return core::fail(core::formatMessage(messages::NoMapNpc, field.terrain().mapId(), index));
     }
     const assets::MapNpc& npc = map.npcs[index];
     const assets::DigimonRow* row = npc.digimon ? species.find(*npc.digimon) : nullptr;
     if (row == nullptr || !canFight(npc, species)) {
-      return core::fail(core::formatMessage(messages::NpcNotAFighter, index, field.mapId()));
+      return core::fail(
+          core::formatMessage(messages::NpcNotAFighter, index, field.terrain().mapId()));
     }
     auto enemy =
         game::battle::enemyFromMap(*row, npc, battlePointOf(fieldPositionOf(field, index, npc)));
@@ -135,7 +131,7 @@ std::vector<std::size_t> enemiesOnField(const game::field::Field& field,
       continue;
     }
     const auto slot = static_cast<std::size_t>(npc);
-    if (storyBattle || field.npcs().entityAt(slot)) {
+    if (storyBattle || field.npcs().roster().entityAt(slot)) {
       slots.push_back(slot);
     } else {
       core::logInfo("coop: the guest's enemy in NPC slot {} is not on this map here: left out",

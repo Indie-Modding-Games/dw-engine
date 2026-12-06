@@ -1,14 +1,13 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/session/game_session.hpp>
+#include <DigimonTable.hpp>
+#include <FieldFeature.hpp>
+#include <GameSession.hpp>
+#include <PartnerEvents.hpp>
 
 #include <span>
 #include <string>
 #include <string_view>
-
-#include "field_scene.hpp"
 
 namespace dwe::app {
 
@@ -31,7 +30,7 @@ inline constexpr std::string_view LearnAllCommand = "learn_all";
 // new species in the field. Nothing shows the others yet (the HUD's reactions come with the map
 // scripts), so they are only logged.
 void showPartnerEvents(std::span<const game::partner::PartnerEvent> events,
-                       const session::GameSession& session, FieldScene& scene);
+                       const session::GameSession& session, FieldFeature& scene);
 
 // Whether the partner fell sick among these events (its notice: AwardScreen::noteSickness).
 [[nodiscard]] bool fellSick(std::span<const game::partner::PartnerEvent> events);

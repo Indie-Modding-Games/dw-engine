@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/platform/window.hpp>
+#include <PlatformWindow.hpp>
 
 #include <VkBootstrap.h>
 

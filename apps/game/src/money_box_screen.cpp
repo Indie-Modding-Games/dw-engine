@@ -1,6 +1,6 @@
 #include "money_box_screen.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 
@@ -20,7 +20,7 @@ screens::ScreenSettings moneyBoxSettings(std::string bitsKey, std::int64_t money
 
 MoneyBoxScreen::MoneyBoxScreen(MoneyBoxScreenDesc desc) : desc_(desc) {}
 
-bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const FieldFeature& scene) {
   if (request.screen == session::StoryScreen::CloseTextBox) {
     // triggerBoxCloseFlag(2): the second text box is the money box.
     close();
@@ -33,7 +33,7 @@ bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const Fiel
   // the map's NPC with that script id, by its species.
   session::ShopVisit keeper{
       .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = false};
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : scene.queries().map().npcs) {
     if (!keeper.ownerless && npc.scriptId == request.first && npc.digimon) {
       keeper.keeperSpecies = *npc.digimon;
     }
@@ -41,8 +41,8 @@ bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const Fiel
   std::string key;
   std::int64_t money = 0;
   if (desc_.shop != nullptr && desc_.shop->available()) {
-    key = desc_.shop->keeperLineKey(keeper, desc_.shop->rules().lines.bits);
-    money = desc_.shop->money();
+    key = desc_.shop->talk().keeperLineKey(keeper, desc_.shop->rules().lines.bits);
+    money = desc_.shop->trade().money();
   }
   core::logDebug("[port:script] createShopBitsBox (script_common.c:1757) and tickShopBitsBox: "
                  "keeper '{}', line '{}', money {}",

@@ -1,26 +1,30 @@
-#include <dwe/content/disc_install.hpp>
-#include <dwe/content/user_data.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/rhi/gpu_report.hpp>
-#include <dwe/rhi/system_check.hpp>
+#include <ContentUserData.hpp>
+#include <DiscInstall.hpp>
+#include <Platform.hpp>
+#include <RhiGpuReport.hpp>
+#include <SystemCheck.hpp>
 
 #include <cstdio>
 #include <cstdlib>
 #include <optional>
 #include <span>
 
+#include "App.hpp"
+#include "dev/viewers/UiDemo.hpp"
 #include "dev_views.hpp"
-#include "game.hpp"
 #include "options.hpp"
 #include "saves.hpp"
 #include "sign_dump.hpp"
-#include "ui_demo.hpp"
 
 int main(int argc, char** argv) {
   using namespace dwe::app;
   auto options = parseOptions(std::span{argv, static_cast<std::size_t>(argc)});
   if (!options) {
     return EXIT_FAILURE;
+  }
+  if (options->launcherFlags) {
+    std::fputs(launcherFlagsText().c_str(), stdout);
+    return EXIT_SUCCESS;
   }
   if (options->checkSystem) {
     const auto check = dwe::rhi::checkSystem(options->compatibleMode);
@@ -62,5 +66,5 @@ int main(int argc, char** argv) {
     }
     return runUiDemo(demo);
   }
-  return wantsDevView(*options) ? runDevView(*options) : runGame(*options);
+  return wantsDevView(*options) ? runDevView(*options) : App::run(*options);
 }

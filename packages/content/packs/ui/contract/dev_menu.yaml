@@ -1,0 +1,24 @@
+# The hidden developer menu (apps/game: dev/tools/DevMenuScreen.cpp, dev_tools.cpp, dev/tools/FreeExploration.cpp); the
+# touch console's settings panel opens it (open_dev_menu).
+screen: dev_menu
+entries:
+  - kind: Command
+    name: "open_dev_menu"
+    value: None
+    summary: "Closes the touch console's settings panel and opens the developer menu over the game."
+  - kind: Command
+    name: "dev_menu_run"
+    value: Text
+    summary: "A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game."
+  - kind: Command
+    name: "dev_menu_close"
+    value: Boolean
+    summary: "Closes the developer menu."
+  - kind: Option
+    name: "dev_tools"
+    value: Boolean
+    summary: "The developer tools: the hidden menu's switch."
+  - kind: Option
+    name: "free_exploration"
+    value: Boolean
+    summary: "Free exploration: the hidden menu's switch."

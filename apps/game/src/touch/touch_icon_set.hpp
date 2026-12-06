@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/render/renderer.hpp>
+#include <Renderer.hpp>
 
 #include <array>
 #include <utility>

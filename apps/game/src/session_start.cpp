@@ -1,20 +1,22 @@
 #include "session_start.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <BattleAdapter.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <GameMode.hpp>
+#include <InventoryAdapter.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryScenes.hpp>
 
 #include <chrono>
 #include <cstdint>
+#include <format>
 #include <string>
 #include <utility>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "saves.hpp"
 
 namespace dwe::app {
@@ -37,13 +39,13 @@ core::Result<void> begin(session::GameSession& session, const PlayStart& start,
     auto file = game::save::parseSaveFile(*start.networkSaveText);
     if (!file)
       return std::unexpected{file.error()};
-    if (auto loaded = session.loadFile(*file); !loaded)
+    if (auto loaded = session.saves().loadFile(*file); !loaded)
       return loaded;
     core::logInfo("coop: loaded the host's shared save in memory");
     return {};
   }
   if (start.load) {
-    if (auto loaded = session.load(*start.load, start.backup); !loaded) {
+    if (auto loaded = session.saves().load(*start.load, start.backup); !loaded) {
       return loaded;
     }
     core::logInfo("{}", core::formatMessage(messages::SessionLoaded,
@@ -117,6 +119,22 @@ void eraseAutosavesWithoutSlot(const assets::VirtualFileSystem& files, const Opt
 
 } // namespace
 
+void reportSaveFallbacks(const GameStart& game, modules::LoadReport& report) {
+  const session::GameSession& session = *game.session;
+  if (const auto& standIn = session.partner().standingInFor()) {
+    report.add(
+        modules::Reference::PartnerSpecies, standIn->species,
+        std::format("not installed; the partner plays as {}", session.partner().state().species));
+  }
+  if (game.systems.raising.inventory == nullptr) {
+    return;
+  }
+  for (const auto& stack : game.systems.raising.inventory->itemsSetAside()) {
+    report.add(modules::Reference::SaveData, std::format("item {}", stack.item),
+               std::format("no pack has it: {} kept out of the bag", stack.count));
+  }
+}
+
 std::unique_ptr<game::save::DiskSaveStorage> saveStorageFor(const Options& options,
                                                             bool keepsSaves) {
   if (!keepsSaves && !options.saves) {
@@ -142,9 +160,9 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
                                  : saveStorageFor(options, keepsSaves),
                   .session = nullptr,
                   .systems = session::createGameSystems(files)};
-  start.systems.story->setStoryStage(options.storyStage);
-  if (start.systems.scenes != nullptr) {
-    start.systems.scenes->setNewGameChain(options.newGameChain);
+  start.systems.world.story->setStoryStage(options.storyStage);
+  if (start.systems.world.scenes != nullptr) {
+    start.systems.world.scenes->setup().setNewGameChain(options.newGameChain);
   }
   const std::uint64_t seed = options.seed ? *options.seed : newSeed();
   auto session = session::GameSession::create(
@@ -168,14 +186,15 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
   if (auto begun = begin(*start.session, play, seed); !begun) {
     return core::fail(core::formatMessage(messages::SessionFailed, begun.error().message));
   }
+
   if (options.battle) {
-    (void)start.session->setBattleSystem(*options.battle);
+    (void)start.session->rules().setBattleSystem(*options.battle);
   }
   if (options.clockSpeed) {
     start.session->clock().setSpeed(*options.clockSpeed);
   }
-  if (start.systems.battle != nullptr) {
-    start.systems.battle->useOriginalRolls(options.originalRolls);
+  if (start.systems.raising.battle != nullptr) {
+    start.systems.raising.battle->useOriginalRolls(options.originalRolls);
   }
   return start;
 }

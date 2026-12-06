@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/pak.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/sha1.hpp>
+#include <AssetsPak.hpp>
+#include <CoreError.hpp>
+#include <CoreSha1.hpp>
 
 #include <cstddef>
 #include <cstdint>

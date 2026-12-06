@@ -1,0 +1,251 @@
+# The field's HUD (apps/game: field_hud.cpp; packages/screens: field_hud_view.hpp).
+screen: hud
+entries:
+  - kind: Setting
+    name: "hud.revision"
+    value: Number
+    summary: "Goes up each time the field state below changes."
+  - kind: Setting
+    name: "hud.shown"
+    value: Boolean
+    summary: "Whether the field's status panels are shown."
+  - kind: Setting
+    name: "hud.clock.year"
+    value: Number
+    summary: "The year of the game clock."
+  - kind: Setting
+    name: "hud.clock.day"
+    value: Number
+    summary: "The day of the year of the game clock."
+  - kind: Setting
+    name: "hud.clock.hour"
+    value: Number
+    summary: "The hour of the game clock, from 0 to 23."
+  - kind: Setting
+    name: "hud.clock.minute"
+    value: Number
+    summary: "The minute of the game clock."
+  - kind: Setting
+    name: "hud.clock.night"
+    value: Boolean
+    summary: "Whether it is night: before 6:00 and from 17:00, when the original's clock shows the moon."
+  - kind: Setting
+    name: "hud.clock.phase"
+    value: Text
+    summary: "The part of the day: morning, day, late or night (the game's rule, not the interface's)."
+  - kind: Setting
+    name: "hud.meter.<n>.label"
+    value: Text
+    summary: "The text key of a partner meter (happiness, discipline)."
+  - kind: Setting
+    name: "hud.meter.<n>.value"
+    value: Number
+    summary: "The value of a partner meter."
+  - kind: Setting
+    name: "hud.meter.<n>.min"
+    value: Number
+    summary: "The lowest value of a partner meter."
+  - kind: Setting
+    name: "hud.meter.<n>.max"
+    value: Number
+    summary: "The highest value of a partner meter."
+  - kind: Setting
+    name: "hud.meter.<n>.mood"
+    value: Text
+    summary: "low below the middle of its range, where the original changes the bar's icon; otherwise high."
+  - kind: Setting
+    name: "hud.meter.<n>.two_tone"
+    value: Boolean
+    summary: "Whether the meter fills toward both sides from its center."
+  - kind: Setting
+    name: "hud.pool.<n>.label"
+    value: Text
+    summary: "The text key of the HP or the MP."
+  - kind: Setting
+    name: "hud.pool.<n>.value"
+    value: Number
+    summary: "The partner's HP or MP now."
+  - kind: Setting
+    name: "hud.pool.<n>.max"
+    value: Number
+    summary: "The partner's maximum HP or MP."
+  - kind: Setting
+    name: "hud.need.<n>.label"
+    value: Text
+    summary: "The text key of a need (hunger, sleep, toilet...)."
+  - kind: Setting
+    name: "hud.need.<n>.active"
+    value: Boolean
+    summary: "Whether the partner has that need now."
+  - kind: Setting
+    name: "hud.need.<n>.urgency"
+    value: Number
+    summary: "Its rank among the active needs; 1 is the most urgent."
+  - kind: Setting
+    name: "hud.gauge.<n>.label"
+    value: Text
+    summary: "The text key of a need meter's need (hunger, toilet, tiredness)."
+  - kind: Setting
+    name: "hud.gauge.<n>.need"
+    value: Number
+    summary: "The place in the hud.need list of the meter's need."
+  - kind: Setting
+    name: "hud.gauge.<n>.value"
+    value: Number
+    summary: "How far the need has built up: 0 just met, max when it is due."
+  - kind: Setting
+    name: "hud.gauge.<n>.max"
+    value: Number
+    summary: "The value at which the need is due."
+  - kind: Setting
+    name: "hud.gauge.<n>.fill"
+    value: Number
+    summary: "The meter's bar in whole percent, from 0 to 100."
+  - kind: Setting
+    name: "hud.danger.revision"
+    value: Number
+    summary: "Goes up each time a danger mark below changes."
+  - kind: Setting
+    name: "hud.danger.<n>.visible"
+    value: Boolean
+    summary: "Whether the wild monster in that map slot shows the danger mark."
+  - kind: Setting
+    name: "hud.danger.<n>.x"
+    value: Number
+    summary: "Where the mark hangs, as a percentage of the window's width."
+  - kind: Setting
+    name: "hud.danger.<n>.y"
+    value: Number
+    summary: "Where the mark hangs, as a percentage of the window's height."
+  - kind: Setting
+    name: "hud.partner.area"
+    value: Number
+    summary: "1 if the partner likes the area, 2 if it dislikes it, 0 if neither."
+  - kind: Setting
+    name: "hud.partner.revision"
+    value: Number
+    summary: "Goes up each time the partner position below changes."
+  - kind: Setting
+    name: "hud.partner.x"
+    value: Number
+    summary: "The partner's position in the window, as a percentage of its width."
+  - kind: Setting
+    name: "hud.partner.y"
+    value: Number
+    summary: "The partner's position in the window, as a percentage of its height."
+  - kind: Setting
+    name: "hud.partner.visible"
+    value: Boolean
+    summary: "Whether the partner is in the window."
+  - kind: Setting
+    name: "hud.partner.evolving"
+    value: Boolean
+    summary: "Whether the partner is evolving."
+  - kind: Setting
+    name: "hud.minimap_allowed"
+    value: Boolean
+    summary: "False while the minimap is not on screen (battles, scenes)."
+  - kind: Setting
+    name: "hud.minimap_covered"
+    value: Boolean
+    summary: "True while a window covers the minimap."
+  - kind: Setting
+    name: "battle.active"
+    value: Boolean
+    summary: "Whether a battle is in progress."
+  - kind: Setting
+    name: "screen_fade"
+    value: Number
+    summary: "How dark the screen fade is, from 0 to 1."
+  - kind: Setting
+    name: "map_title_key"
+    value: Text
+    summary: "The text key of the map title shown on arrival; empty if there is none."
+  - kind: Setting
+    name: "shop_job.shown"
+    value: Boolean
+    summary: "Whether the shop job bar is shown."
+  - kind: Setting
+    name: "shop_job.tally"
+    value: Number
+    summary: "The shop job's tally so far."
+  - kind: Setting
+    name: "shop_job.goal"
+    value: Number
+    summary: "The tally from which the shopkeeper joins."
+  - kind: Setting
+    name: "shop_job.better_pay"
+    value: Number
+    summary: "The tally from which the pay is better."
+  - kind: Setting
+    name: "shop_job.customers"
+    value: Number
+    summary: "The customers served."
+  - kind: Setting
+    name: "shop_job.customer"
+    value: Number
+    summary: "The customer being served."
+  - kind: Setting
+    name: "shop_job.top"
+    value: Number
+    summary: "The bar's end: the lineup's perfect score in the improved job, the joining tally in the original."
+  - kind: Setting
+    name: "shop_job.bonus"
+    value: Number
+    summary: "The tally from which the improved job gives the bonus; 0 if the bar does not reach it."
+  - kind: Setting
+    name: "shop_job.bonus_icon"
+    value: Text
+    summary: "The image of the bonus icon; empty if there is none."
+  - kind: Setting
+    name: "shop_job.bonus_icon_rect"
+    value: Text
+    summary: "The part of that image."
+  - kind: Setting
+    name: "shop_job.tier"
+    value: Text
+    summary: "The pay reached: lowest, better, joins or bonus."
+  - kind: Setting
+    name: "shop_job.improved"
+    value: Boolean
+    summary: "Whether the improved job is played."
+  - kind: Setting
+    name: "shop_job.revision"
+    value: Number
+    summary: "Goes up each time something about the shop job changes."
+  - kind: Option
+    name: "minimap"
+    value: Text
+    summary: "The minimap: on or off."
+  - kind: Option
+    name: "minimap_size"
+    value: Text
+    summary: "The minimap's size."
+  - kind: Option
+    name: "digital_time"
+    value: Boolean
+    summary: "The time in digits."
+  - kind: Option
+    name: "need_bubble_stack"
+    value: Boolean
+    summary: "All the active needs over the partner, not only the first."
+  - kind: Option
+    name: "need_meters"
+    value: Boolean
+    summary: "The need meters on the field."
+  - kind: Option
+    name: "danger_alert"
+    value: Boolean
+    summary: "The mark over the wild monsters that would crush the partner."
+  - kind: Command
+    name: "open_menu"
+    value: None
+    summary: "Opens the pause menu (the HUD's menu button)."
+  - kind: Command
+    name: "shop_job_rules"
+    value: None
+    summary: "Opens the shop job's rules panel (the ? button on its bar)."
+  - kind: Option
+    name: "minimap_visible"
+    value: Boolean
+    summary: "The old switch minimap replaces: true is on, false off."

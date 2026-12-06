@@ -1,15 +1,15 @@
 #pragma once
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_chart.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/ui/ui.hpp>
+#include <DigimonTable.hpp>
+#include <EvolutionChart.hpp>
+#include <EvolutionTable.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
+#include <Ui.hpp>
 
 namespace dwe::app {
-void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,
+void publishPlayerChart(ui::UiFrame& ui, const assets::EvolutionChart& chart,
                         const assets::DigimonTable* species);
-void publishChartDetailLayout(ui::Ui& ui, const assets::ChartDetailLayout& detail);
+void publishChartDetailLayout(ui::UiFrame& ui, const assets::ChartDetailLayout& detail);
 void loadPlayerChartDetails(ui::Ui& ui, const assets::VirtualFileSystem& files,
                             const assets::EvolutionChart& chart);
 void loadPlayerChart(ui::Ui& ui, const assets::VirtualFileSystem& files);
@@ -29,5 +29,5 @@ void publishRulesetChart(ui::Ui& ui, const assets::VirtualFileSystem& files,
                          const ruleset::Ruleset& rules);
 // The medals chart's names and lines (player.medal.<n>.name, player.medal.<n>.line.<0-2>) and the
 // card list's icon palettes (player.card.<n>.palette), from data/medals and data/cards.
-void loadPlayerMedalsAndCards(ui::Ui& ui, const assets::VirtualFileSystem& files);
+void loadPlayerMedalsAndCards(ui::UiFrame& ui, const assets::VirtualFileSystem& files);
 } // namespace dwe::app

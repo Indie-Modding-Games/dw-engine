@@ -1,0 +1,326 @@
+# The online versus (apps/game: versus/match/VersusFlow.cpp, versus/match/VersusArena.cpp,
+# versus/match/VersusScreen.cpp): the settings the versus namespace reads, its queries, its steps and its event. The
+# versus' document reads only the namespace (and battle.intro() for the arena's banner).
+screen: versus
+entries:
+  - kind: Setting
+    name: "versus.revision"
+    value: Number
+    summary: "Goes up each time the versus changes."
+  - kind: Setting
+    name: "versus.view"
+    value: Text
+    summary: "The view: menu, host_setup, hosting, join_entry, joining, save_pick, lineup, waiting_lineup, match, intermission, result or error."
+  - kind: Setting
+    name: "versus.cursor"
+    value: Number
+    summary: "The row with the focus, or in a battle the command pointed at."
+  - kind: Setting
+    name: "versus.battles"
+    value: Number
+    summary: "How many battles the series has."
+  - kind: Setting
+    name: "versus.choice"
+    value: Number
+    summary: "The row of the chosen series length."
+  - kind: Setting
+    name: "versus.choices"
+    value: Number
+    summary: "How many series lengths there are."
+  - kind: Setting
+    name: "versus.arena"
+    value: Number
+    summary: "The number of the chosen arena (its text is versus.arena.<n>)."
+  - kind: Setting
+    name: "versus.arena_choice"
+    value: Number
+    summary: "The row of the chosen arena."
+  - kind: Setting
+    name: "versus.arenas"
+    value: Number
+    summary: "How many arenas there are."
+  - kind: Setting
+    name: "versus.code"
+    value: Text
+    summary: "The room code; empty until there is one."
+  - kind: Setting
+    name: "versus.stage"
+    value: Text
+    summary: "How the connection stands: creating, waiting or connecting."
+  - kind: Setting
+    name: "versus.typed"
+    value: Text
+    summary: "The code typed so far."
+  - kind: Setting
+    name: "versus.bad_entry"
+    value: Boolean
+    summary: "Whether the last code was not valid."
+  - kind: Setting
+    name: "versus.saves"
+    value: Number
+    summary: "How many saves there are to choose from."
+  - kind: Setting
+    name: "versus.save.<n>.player"
+    value: Text
+    summary: "The name of the save's player."
+  - kind: Setting
+    name: "versus.save.<n>.nickname"
+    value: Text
+    summary: "The partner's name."
+  - kind: Setting
+    name: "versus.save.<n>.partners"
+    value: Number
+    summary: "How many partners it has."
+  - kind: Setting
+    name: "versus.save.<n>.usable"
+    value: Boolean
+    summary: "Whether it has partners for the whole series."
+  - kind: Setting
+    name: "versus.partners"
+    value: Number
+    summary: "How many partners there are to choose from."
+  - kind: Setting
+    name: "versus.partner.<n>.name"
+    value: Text
+    summary: "The partner's name."
+  - kind: Setting
+    name: "versus.partner.<n>.species"
+    value: Text
+    summary: "The text key of its species."
+  - kind: Setting
+    name: "versus.partner.<n>.stats"
+    value: Text
+    summary: "Its stats in a text."
+  - kind: Setting
+    name: "versus.partner.<n>.picked"
+    value: Boolean
+    summary: "Whether it is already chosen."
+  - kind: Setting
+    name: "versus.picks"
+    value: Number
+    summary: "How many partners are chosen."
+  - kind: Setting
+    name: "versus.pick.<n>.name"
+    value: Text
+    summary: "The name of a chosen one, in order."
+  - kind: Setting
+    name: "versus.local"
+    value: Number
+    summary: "The player's side: 0 the host's, 1 the guest's."
+  - kind: Setting
+    name: "versus.round"
+    value: Number
+    summary: "The battle being shown, from 1."
+  - kind: Setting
+    name: "versus.wins.<n>"
+    value: Number
+    summary: "The wins of each side (0 and 1)."
+  - kind: Setting
+    name: "versus.clock"
+    value: Number
+    summary: "The seconds on the battle's clock."
+  - kind: Setting
+    name: "versus.stalled"
+    value: Boolean
+    summary: "Whether the rival has sent nothing for a while."
+  - kind: Setting
+    name: "versus.leave_asked"
+    value: Boolean
+    summary: "Whether another cancel leaves the versus."
+  - kind: Setting
+    name: "versus.blink"
+    value: Boolean
+    summary: "Whether the icon pointed at shows its second frame."
+  - kind: Setting
+    name: "versus.f.<n>.hp"
+    value: Number
+    summary: "The HP of a side (0 and 1)."
+  - kind: Setting
+    name: "versus.f.<n>.max_hp"
+    value: Number
+    summary: "Its maximum HP."
+  - kind: Setting
+    name: "versus.f.<n>.mp"
+    value: Number
+    summary: "Its MP."
+  - kind: Setting
+    name: "versus.f.<n>.max_mp"
+    value: Number
+    summary: "Its maximum MP."
+  - kind: Setting
+    name: "versus.f.<n>.segments"
+    value: Number
+    summary: "The lit letters of the finisher, from 0 to 6."
+  - kind: Setting
+    name: "versus.f.<n>.finisher_ready"
+    value: Boolean
+    summary: "Whether the finisher is ready."
+  - kind: Setting
+    name: "versus.f.<n>.menu"
+    value: Number
+    summary: "How many commands its strip has."
+  - kind: Setting
+    name: "versus.f.<n>.hover"
+    value: Number
+    summary: "The command pointed at in its strip (the rival's, its current command)."
+  - kind: Setting
+    name: "versus.f.<n>.menu.<n>.icon"
+    value: Text
+    summary: "The icon of a strip command; empty for the finisher."
+  - kind: Setting
+    name: "versus.f.<n>.command_name"
+    value: Text
+    summary: "The text key of the command pointed at, or empty."
+  - kind: Setting
+    name: "versus.log"
+    value: Number
+    summary: "How many lines what has happened has."
+  - kind: Setting
+    name: "versus.log.<n>.key"
+    value: Text
+    summary: "The text key of the line."
+  - kind: Setting
+    name: "versus.log.<n>.who"
+    value: Text
+    summary: "Who."
+  - kind: Setting
+    name: "versus.log.<n>.what"
+    value: Text
+    summary: "The text key of the move, or empty."
+  - kind: Setting
+    name: "versus.log.<n>.amount"
+    value: Number
+    summary: "How much."
+  - kind: Setting
+    name: "versus.results"
+    value: Number
+    summary: "How many battles have been played."
+  - kind: Setting
+    name: "versus.result.<n>.outcome"
+    value: Text
+    summary: "How the player did: won, lost or draw."
+  - kind: Setting
+    name: "versus.winner"
+    value: Text
+    summary: "Who won the series at the end: you, rival or draw."
+  - kind: Setting
+    name: "versus.error_key"
+    value: Text
+    summary: "The text key of why it stopped."
+  - kind: Setting
+    name: "versus.error_detail"
+    value: Text
+    summary: "The error in its own words."
+  - kind: Setting
+    name: "versus.show"
+    value: Text
+    summary: "What the arena shows: banner, fight, ending, score or nothing; not present without an arena."
+  - kind: Setting
+    name: "versus.score.round"
+    value: Number
+    summary: "The row of the score screen that moves."
+  - kind: Setting
+    name: "versus.score.offset"
+    value: Number
+    summary: "How far it has moved, in the original's pixels."
+  - kind: Setting
+    name: "versus.score.flash"
+    value: Boolean
+    summary: "Whether the row's flash is shown."
+  - kind: Setting
+    name: "versus.score.black"
+    value: Number
+    summary: "The opacity of the fade to black, from 0 to 1."
+  - kind: Setting
+    name: "versus.score.results"
+    value: Number
+    summary: "How many battles have a result."
+  - kind: Setting
+    name: "versus.score.result.<n>"
+    value: Text
+    summary: "Who won a battle: host, guest or draw."
+  - kind: Setting
+    name: "versus.score.wins.<n>"
+    value: Number
+    summary: "The wins of each side."
+  - kind: Setting
+    name: "versus.score.losses.<n>"
+    value: Number
+    summary: "The losses of each side."
+  - kind: Setting
+    name: "versus.score.face.<n>.<n>"
+    value: Number
+    summary: "The face of a side's fighter in a battle (by its species' number)."
+  - kind: Command
+    name: "versus_action"
+    value: Text
+    summary: "A step in the view: up, down, left, right, confirm, cancel, menu, tab_previous, tab_next, finisher, or pick:<row> to go to a row and confirm it."
+  - kind: Query
+    name: "versus.state"
+    value: Table
+    signature: "(): table"
+    summary: "The view, the cursor, the series' battles and, in a battle: round, clock, side (the player's side), wins, stalled, leave_asked, blink and arena (what the arena shows, or nil without one)."
+  - kind: Query
+    name: "versus.setup"
+    value: Table
+    signature: "(): table"
+    summary: "The host's setup: series and series_count, arena, arena_row and arenas."
+  - kind: Query
+    name: "versus.connection"
+    value: Table
+    signature: "(): table"
+    summary: "The connection: stage (creating, waiting, connecting) and code (the room code)."
+  - kind: Query
+    name: "versus.entry"
+    value: Table
+    signature: "(): table"
+    summary: "The code typed (typed) and whether the last one was not valid (bad)."
+  - kind: Query
+    name: "versus.saves"
+    value: Table
+    signature: "(): table"
+    summary: "The saves: player, nickname, partners and usable."
+  - kind: Query
+    name: "versus.lineup"
+    value: Table
+    signature: "(): table"
+    summary: "The partners (name, species_key, stats, picked) and the chosen ones (picks, their names)."
+  - kind: Query
+    name: "versus.fighters"
+    value: Table
+    signature: "(): table"
+    summary: "The two sides, the host first: hp, max_hp, mp, max_mp, segments, finisher_ready, hover, icons (the strip) and command_key (the command pointed at)."
+  - kind: Query
+    name: "versus.log"
+    value: Table
+    signature: "(): table"
+    summary: "What has happened, the latest last: key, who, what_key and amount."
+  - kind: Query
+    name: "versus.results"
+    value: Table
+    signature: "(): table"
+    summary: "The battles played (rounds: won, lost, draw) and the series' winner (winner)."
+  - kind: Query
+    name: "versus.score"
+    value: Table
+    signature: "(): table"
+    summary: "The score screen: round, offset, flash, black, results and sides (wins, losses, faces)."
+  - kind: Query
+    name: "versus.error"
+    value: Table
+    signature: "(): table"
+    summary: "Why it stopped: key (text key) and detail."
+  - kind: Action
+    name: "versus.step"
+    value: Boolean
+    signature: "(step: string): boolean, string?"
+    summary: "A step in the view: up, down, left, right, confirm, cancel, menu, tab_previous, tab_next or finisher (the finisher, with its meter full)."
+  - kind: Action
+    name: "versus.pick"
+    value: Boolean
+    signature: "(row: integer): boolean, string?"
+    summary: "Goes to a row of the view (or to a command of the player's strip) and confirms it."
+  - kind: Event
+    name: "versus.changed"
+    source: "versus.revision"
+    summary: "The versus changed."

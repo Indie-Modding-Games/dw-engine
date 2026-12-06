@@ -16,15 +16,9 @@ constexpr std::int64_t AnimationVariable = 248;
 // (script_interp.c:1757, overworld.c:1002 resetMapObjectAnimation). The map's objects are the
 // field's: the app takes the request.
 core::Result<void> registerObjectAnimationRoutine(StoryScenesContext& scenes) {
-  return scenes.routines.registerRoutine(
-      Routine,
-      [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
-        scenes.openScreen({.screen = StoryScreen::ObjectAnimation,
-                           .routine = routine,
-                           .first = scenes.variable(ObjectVariable),
-                           .second = scenes.variable(AnimationVariable),
-                           .waits = false});
-        return game::story::RoutineYields{};
+  return registerFrameRoutine(
+      scenes, Routine, StoryScreen::ObjectAnimation, [](const StoryScenesContext& context) {
+        return std::pair{context.variable(ObjectVariable), context.variable(AnimationVariable)};
       });
 }
 

@@ -1,9 +1,7 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/control_flow.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/structure_statistics.hpp>
-#include <dwe/formats/script/structuring.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStructuring.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 
@@ -23,6 +21,8 @@
 #include <string_view>
 #include <vector>
 
+#include "script/ScriptControlFlow.hpp"
+#include "script/StructureStatistics.hpp"
 #include "structure_parity.hpp"
 
 namespace script = dwe::formats::script;
@@ -32,7 +32,7 @@ namespace {
 constexpr std::string_view MapheadListing = "maphead.yaml";
 constexpr std::string_view ScriptFolder = "script";
 constexpr std::string_view DgFolder = "dg";
-// What the US disc gives (docs/reference/scripts.md, "Forma del control de flujo").
+// What the US disc gives (apps/docs/reference/scripts.md, "Forma del control de flujo").
 constexpr std::size_t ExpectedSections = 1553;
 constexpr std::size_t ExpectedMultiJumpIfs = 0; // IFs with more than one jump entry
 // warp_to ends the flow (nothing after it runs), which leaves one two-entry loop with a single way
@@ -153,11 +153,41 @@ std::string_view reasonName(script::FallbackReason reason) {
   return "";
 }
 
+// The shape of the converted code, for the test's log.
+void logReport(const DiscReport& report) {
+  const script::StructureStatistics& total = report.statistics;
+  MESSAGE(std::format("scripts {}, sections {}, subroutines {}, shared tails {}", report.scripts,
+                      total.sections, total.subroutines, total.sharedTails));
+  MESSAGE(std::format("sections structured without a state machine: {} of {} ({:.1f} %)",
+                      report.structuredSections, total.sections,
+                      100.0 * static_cast<double>(report.structuredSections) /
+                          static_cast<double>(std::max<std::size_t>(total.sections, 1))));
+  MESSAGE(std::format("state machines {} (irreducible {}, nested exits {}, duplication {})",
+                      total.stateMachines, total.irreducible, total.nestedExits,
+                      total.duplications));
+  MESSAGE(std::format("ifs {}, loops {}, breaks {}, choices {}, tail calls {}, max depth {}",
+                      total.ifs, total.loops, total.breaks, total.choices, total.tailCalls,
+                      total.maxDepth));
+  MESSAGE(std::format(
+      "routines holding copied code {}; instructions emitted {} for {} distinct ({:.3f}x)",
+      total.copiedRoutines, total.emittedInstructions, total.distinctInstructions,
+      static_cast<double>(total.emittedInstructions) /
+          static_cast<double>(std::max<std::size_t>(total.distinctInstructions, 1))));
+  MESSAGE(std::format(
+      "IFs with several jump entries {}, file calls {}, file jumps {}, set_script {}, references to a "
+      "missing section {}, sections sharing code with another {}",
+      report.multiJumpIfs, report.fileCalls, report.fileJumps, report.loadScripts,
+      report.danglingReferences, report.sectionsSharingCode));
+  for (const std::string& fallback : report.fallbacks) {
+    MESSAGE(fallback);
+  }
+}
+
 } // namespace
 
-// Runs only when DWE_CONTENT names a content folder that dwx extracted (scripts/dev.sh mounts it).
-// Structures every routine of every event script, checks that it runs like its graph, and reports
-// the shape of the converted code.
+// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh
+// mounts it). Structures every routine of every event script, checks that it runs like its graph,
+// and reports the shape of the converted code.
 TEST_CASE(
     "the user's disc, extracted: every event script routine structures and runs like its graph") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
@@ -213,31 +243,7 @@ TEST_CASE(
   }
 
   const script::StructureStatistics& total = report.statistics;
-  MESSAGE(std::format("scripts {}, sections {}, subroutines {}, shared tails {}", report.scripts,
-                      total.sections, total.subroutines, total.sharedTails));
-  MESSAGE(std::format("sections structured without a state machine: {} of {} ({:.1f} %)",
-                      report.structuredSections, total.sections,
-                      100.0 * static_cast<double>(report.structuredSections) /
-                          static_cast<double>(std::max<std::size_t>(total.sections, 1))));
-  MESSAGE(std::format("state machines {} (irreducible {}, nested exits {}, duplication {})",
-                      total.stateMachines, total.irreducible, total.nestedExits,
-                      total.duplications));
-  MESSAGE(std::format("ifs {}, loops {}, breaks {}, choices {}, tail calls {}, max depth {}",
-                      total.ifs, total.loops, total.breaks, total.choices, total.tailCalls,
-                      total.maxDepth));
-  MESSAGE(std::format(
-      "routines holding copied code {}; instructions emitted {} for {} distinct ({:.3f}x)",
-      total.copiedRoutines, total.emittedInstructions, total.distinctInstructions,
-      static_cast<double>(total.emittedInstructions) /
-          static_cast<double>(std::max<std::size_t>(total.distinctInstructions, 1))));
-  MESSAGE(std::format(
-      "IFs with several jump entries {}, file calls {}, file jumps {}, set_script {}, references to a "
-      "missing section {}, sections sharing code with another {}",
-      report.multiJumpIfs, report.fileCalls, report.fileJumps, report.loadScripts,
-      report.danglingReferences, report.sectionsSharingCode));
-  for (const std::string& fallback : report.fallbacks) {
-    MESSAGE(fallback);
-  }
+  logReport(report);
   CHECK(report.parityFailures == 0);
   CHECK(report.gotoFree == report.scripts);
   CHECK(sectionsWithBody == total.sections);

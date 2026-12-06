@@ -1,7 +1,7 @@
-// The default bindings the engine adds to the original's pad (docs/modules/engine/input.md).
+// The default bindings the engine adds to the original's pad (apps/docs/modules/engine/input.md).
 
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
 
 #include <doctest/doctest.h>
 
@@ -9,8 +9,8 @@ using namespace dwe::input;
 using namespace dwe::platform;
 
 TEST_CASE("Escape and F10 open the game's options; cancel lives on the Ctrl pair") {
-  // `settings` takes the keyboard's `Escape` and `F10` (docs/architecture/controls.md): the quick
-  // options page, the PC's classic pause key.
+  // `settings` takes the keyboard's `Escape` and `F10` (apps/docs/architecture/controls.md): the
+  // quick options page, the PC's classic pause key.
   InputState input{defaultActionMap()};
   input.handle(KeyChanged{.key = keys::Escape, .down = true, .repeat = false});
   CHECK(input.wasPressed("settings"));

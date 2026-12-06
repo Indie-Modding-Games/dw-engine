@@ -1,15 +1,15 @@
 name: Docs site (GitHub Pages)
 
-# Publishes the documentation site (docs/) to GitHub Pages every time main changes it. The site is served under
+# Publishes the documentation site (apps/docs/) to GitHub Pages every time main changes it. The site is served under
 # /<repository>/, at https://indie-modding-games.github.io/dw-engine/. A pull request that changes the docs builds the
 # site too, without deploying it, so a page the site cannot build shows up before it reaches main.
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '.devcontainer/docs-site/**', '.github/workflows/docs-pages.yml']
+    paths: ['apps/docs/**', '.devcontainer/docs-site/**', '.github/workflows/docs-pages.yml']
   pull_request:
     branches: [main]
-    paths: ['docs/**', '.devcontainer/docs-site/**', '.github/workflows/docs-pages.yml']
+    paths: ['apps/docs/**', '.devcontainer/docs-site/**', '.github/workflows/docs-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
       - name: Build the site
         env:
           DWE_DOCS_BASE: /${{ github.event.repository.name }}/
-        run: node_modules/.bin/vitepress build docs
+        run: node_modules/.bin/vitepress build apps/docs
 
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

@@ -1,4 +1,4 @@
-#include <dwe/formats/audio/seq.hpp>
+#include <AudioSeq.hpp>
 
 #include <doctest/doctest.h>
 

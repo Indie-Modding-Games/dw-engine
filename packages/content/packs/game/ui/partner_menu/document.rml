@@ -1,0 +1,243 @@
+<rml>
+<head>
+	<title>Partner menu</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<script src="../common/original_box.lua"></script>
+	<script src="../common/panel_enter.lua"></script>
+	<script src="../common/bag_slot.lua"></script>
+	<script src="../common/screen_fit.lua"></script>
+	<script src="../common/fit_text.lua"></script>
+	<script src="state.lua"></script>
+	<script src="meters.lua"></script>
+	<script src="extras.lua"></script>
+	<script src="status.lua"></script>
+	<script src="tech.lua"></script>
+	<script src="slots.lua"></script>
+	<script src="main.lua"></script>
+</head>
+<body>
+	<div id="scrim">
+		<div id="panel">
+			<div id="tabs">
+				<button id="tab-status" class="tab" onclick="open_page(document, 'status')"><span class="tab-edge tab-left"></span><span class="tab-edge tab-middle"></span><span class="tab-edge tab-right"></span><span id="tab-status-label" class="tab-label" text-key="partner_menu.tab.status"></span></button>
+				<button id="tab-tech" class="tab" onclick="open_page(document, 'tech')"><span class="tab-edge tab-left"></span><span class="tab-edge tab-middle"></span><span class="tab-edge tab-right"></span><span class="tab-label" text-key="partner_menu.tab.tech"></span></button>
+                <button id="tab-items" class="tab" onclick="open_page(document, 'items')" text-key="partner_menu.tab.items"></button>
+				<button id="tab-care" class="tab" onclick="open_page(document, 'care')" text-key="partner_menu.tab.care"></button>
+				<button id="close" class="tab" onclick="close_or_finish_tech_edit(document)" text-key="common.back"></button>
+			</div>
+
+			<div id="page-status" class="page">
+                <div id="partner-portrait-clip" class="original-look"><img id="partner-portrait" src="/runtime/partner-portrait"/></div>
+                <div id="profile-heading" class="status-decoration" text-key="partner_menu.section.profile"></div>
+                <div id="condition-heading" class="status-decoration" text-key="partner_menu.section.condition"></div>
+                <div id="parameter-heading" class="status-decoration" text-key="partner_menu.section.parameter"></div>
+                <div id="status-horizontal" class="status-decoration"><span class="separator-first"></span><span class="separator-light"></span><span class="separator-last"></span></div>
+                <div id="status-vertical" class="status-decoration"><span class="separator-first"></span><span class="separator-light"></span><span class="separator-last"></span></div>
+                <span id="status-name-label" class="status-decoration" text-key="partner_menu.name"></span>
+                <span id="status-special-heading" class="profile-meta" text-key="partner_menu.profile.special"></span><span id="status-type-heading" class="profile-meta" text-key="partner_menu.profile.type"></span><span id="status-active-heading" class="profile-meta" text-key="partner_menu.profile.active"></span>
+                <div id="status-specials" class="profile-meta"><span id="status-special-0" class="status-special"></span><span id="status-special-1" class="status-special"></span><span id="status-special-2" class="status-special"></span></div>
+                <span id="status-type" class="profile-meta"></span><span id="status-active" class="profile-meta original-look"></span>
+				<div id="status-head">
+					<span class="original-look" id="status-name"><span id="status-name-text" style="white-space: nowrap;"></span></span>
+					<span class="original-look head-value" id="status-lives"></span>
+				</div>
+                <span id="status-life-label" class="status-native-life original-look"></span><div id="status-life-hearts" class="status-native-life"><span class="life-heart" id="life-heart-0"><span class="life-outline"></span><span class="life-fill" id="life-fill-0"></span></span><span class="life-heart" id="life-heart-1"><span class="life-outline"></span><span class="life-fill" id="life-fill-1"></span></span><span class="life-heart" id="life-heart-2"><span class="life-outline"></span><span class="life-fill" id="life-fill-2"></span></span></div>
+				<div class="status-line" id="status-species-line"><span id="status-species-label" class="original-look" text-key="partner_menu.species"></span><span class="original-look line-value" id="status-species"></span></div>
+				<div class="status-line" id="status-age-line"><span id="status-age-label" class="original-look" text-key="partner_menu.age"></span><span class="original-look line-value" id="status-age"><span id="status-age-text"></span></span></div>
+				<div class="status-line" id="status-weight-line"><span id="status-weight-label" class="original-look" text-key="partner_menu.weight"></span><span class="original-look line-value" id="status-weight"><span id="status-weight-text"></span></span></div>
+				<div class="status-line hidden" id="status-food-line"><span id="status-food-label" class="original-look" text-key="partner_menu.favorite_food"></span><span class="original-look line-value" id="status-food"></span></div>
+				<div class="status-bars" id="status-parameters">
+					<div class="bar-row pool"><span class="label original-look" id="pool-0-label"></span><div class="bar stat"><div class="fill" id="pool-0-fill"></div></div><span class="value original-look" id="pool-0"></span><span class="pool-slash original-look" id="pool-0-slash">/</span><span class="pool-max original-look" id="pool-0-max"></span></div>
+					<div class="bar-row pool"><span class="label original-look" id="pool-1-label"></span><div class="bar stat"><div class="fill" id="pool-1-fill"></div></div><span class="value original-look" id="pool-1"></span><span class="pool-slash original-look" id="pool-1-slash">/</span><span class="pool-max original-look" id="pool-1-max"></span></div>
+					<div id="stat-row-0" class="bar-row"><span class="label original-look" id="stat-0-label"></span><div class="bar stat"><div class="fill" id="stat-0-fill"></div></div><span class="value original-look" id="stat-0"></span></div>
+					<div id="stat-row-1" class="bar-row"><span class="label original-look" id="stat-1-label"></span><div class="bar stat"><div class="fill" id="stat-1-fill"></div></div><span class="value original-look" id="stat-1"></span></div>
+					<div id="stat-row-2" class="bar-row"><span class="label original-look" id="stat-2-label"></span><div class="bar stat"><div class="fill" id="stat-2-fill"></div></div><span class="value original-look" id="stat-2"></span></div>
+					<div id="stat-row-3" class="bar-row"><span class="label original-look" id="stat-3-label"></span><div class="bar stat"><div class="fill" id="stat-3-fill"></div></div><span class="value original-look" id="stat-3"></span></div>
+				</div>
+				<div class="status-bars" id="status-condition">
+					<div class="bar-row"><span class="label original-look" id="meter-0-label"></span><span class="status-native-happiness" id="status-happiness-name"></span><div class="bar meter"><div class="fill" id="meter-0-fill"></div><div class="fill high" id="meter-0-high"></div></div><span class="value original-look" id="meter-0"></span></div>
+					<div class="bar-row"><span class="label original-look" id="meter-1-label"></span><div class="bar meter"><div class="fill" id="meter-1-fill"></div><div class="fill high" id="meter-1-high"></div></div><span class="value original-look" id="meter-1"></span></div>
+					<div class="bar-row"><span class="label original-look" id="meter-2-label"></span><div class="bar meter"><div class="fill" id="meter-2-fill"></div><div class="fill high" id="meter-2-high"></div></div><span class="value original-look" id="meter-2"></span></div>
+					<div class="bar-row status-extra" id="tiredness-row"><span class="label original-look" id="tiredness-label"></span><div class="bar meter"><div class="fill" id="tiredness-fill"></div></div><span class="value original-look" id="tiredness"></span></div>
+				</div>
+				<div id="status-mistakes" class="status-extra"><span id="status-mistakes-label" class="original-look" text-key="partner_menu.care_mistakes"></span><span id="status-mistakes-value" class="original-look"></span></div>
+				<div id="status-battles" class="status-extra"><span id="status-battles-label" class="original-look" text-key="partner_menu.battles"></span><span id="status-battles-value" class="original-look"></span></div>
+				<div id="status-awake" class="status-extra"><span id="status-awake-label" class="original-look" text-key="partner_menu.awake"></span><span id="status-awake-value" class="original-look"></span></div>
+				<div id="status-timers" class="status-extra">
+					<div class="timer-line" id="status-lifetime"><span class="timer-label original-look" id="status-lifetime-label"><span id="status-lifetime-label-text" text-key="partner_menu.lifetime"></span></span><span class="timer-value original-look" id="status-lifetime-value"></span></div>
+					<div class="timer-line" id="status-evolution"><span class="timer-label original-look" id="status-evolution-label"><span id="status-evolution-label-text" text-key="partner_menu.evolution"></span></span><span class="timer-value original-look" id="status-evolution-value"></span></div>
+				</div>
+				<div id="conditions"><span class="condition original-look hidden" id="condition-0"></span><span class="condition original-look hidden" id="condition-1"></span><span class="condition original-look hidden" id="condition-2"></span><span class="condition original-look hidden" id="condition-3"></span><span class="condition original-look hidden" id="condition-4"></span><span class="condition original-look hidden" id="condition-5"></span><span class="condition original-look hidden" id="condition-6"></span><span class="original-look" id="no-condition" text-key="partner_menu.condition.none"></span></div>
+			</div>
+
+            <div id="page-tech" class="page hidden">
+                <div id="techset-separator" class="tech-separator original-look"><span class="separator-first"></span><span class="separator-light"></span><span class="separator-last"></span></div>
+                <div id="tech-final-separator" class="tech-separator original-look"><span class="separator-first"></span><span class="separator-light"></span><span class="separator-last"></span></div>
+                <div id="tech-dots" class="original-look"><span class="tech-dot dot-power dot-row-0"></span><span class="tech-dot dot-mp dot-row-0"></span><span class="tech-dot dot-range dot-row-0"></span><span class="tech-dot dot-power dot-row-1"></span><span class="tech-dot dot-mp dot-row-1"></span><span class="tech-dot dot-range dot-row-1"></span><span class="tech-dot dot-power dot-row-2"></span><span class="tech-dot dot-mp dot-row-2"></span><span class="tech-dot dot-range dot-row-2"></span></div>
+                <span id="tech-final-dot" class="tech-dot original-look"></span>
+                <div id="techset-heading" class="tech-heading original-look" text-key="partner_menu.tech.set"></div>
+                <div id="tech-columns" class="tech-columns original-look"><span class="tech-power" text-key="partner_menu.tech.power"></span><span class="tech-mp" text-key="partner_menu.tech.mp"></span><span class="tech-range" text-key="partner_menu.tech.range"></span><span class="tech-effect" text-key="partner_menu.tech.effect"></span></div>
+<div id="tech-row-0" class="tech-row"><span id="tech-name-0" class="tech-name original-look"><span id="tech-name-text-0"></span></span><span id="tech-power-0" class="tech-power original-look"></span><span id="tech-mp-0" class="tech-mp original-look"></span><span id="tech-range-0" class="tech-range original-look"></span><span id="tech-effect-0" class="tech-effect original-look"></span></div>
+<div id="tech-row-1" class="tech-row"><span id="tech-name-1" class="tech-name original-look"><span id="tech-name-text-1"></span></span><span id="tech-power-1" class="tech-power original-look"></span><span id="tech-mp-1" class="tech-mp original-look"></span><span id="tech-range-1" class="tech-range original-look"></span><span id="tech-effect-1" class="tech-effect original-look"></span></div>
+<div id="tech-row-2" class="tech-row"><span id="tech-name-2" class="tech-name original-look"><span id="tech-name-text-2"></span></span><span id="tech-power-2" class="tech-power original-look"></span><span id="tech-mp-2" class="tech-mp original-look"></span><span id="tech-range-2" class="tech-range original-look"></span><span id="tech-effect-2" class="tech-effect original-look"></span></div>
+
+                <div id="final-heading" class="tech-heading original-look" text-key="partner_menu.tech.final"></div>
+                <div id="final-columns" class="tech-columns original-look"><span class="tech-power" text-key="partner_menu.tech.power"></span><span class="tech-range" text-key="partner_menu.tech.range"></span><span class="tech-effect" text-key="partner_menu.tech.effect"></span></div>
+<div id="tech-row-3" class="tech-row"><span id="tech-name-3" class="tech-name original-look"><span id="tech-name-text-3"></span></span><span id="tech-power-3" class="tech-power original-look"></span><span id="tech-mp-3" class="tech-mp original-look"></span><span id="tech-range-3" class="tech-range original-look"></span><span id="tech-effect-3" class="tech-effect original-look"></span></div>
+                <button id="tech-change" class="original-look" onclick="start_tech_edit(document)"><span id="tech-change-icon" class="tech-action-symbol"></span><span class="tech-action-label" text-key="partner_menu.tech.change"></span></button>
+                <div id="tech-cancel" class="original-look"><span id="tech-cancel-icon" class="tech-action-symbol"></span><span class="tech-action-label" text-key="common.cancel"></span></div>
+                <div id="techs-heading" class="tech-heading original-look" text-key="partner_menu.tech.techs"></div>
+                <div id="tech-help" class="original-look"><div class="tech-help-line"><div class="tech-help-line"></div></div><span id="tech-help-first" text-key="partner_menu.tech.help_first"></span><span id="tech-help-second" text-key="partner_menu.tech.help_second"></span><span id="tech-help-arrow"></span><span id="tech-help-key"></span></div>
+                <div id="tech-help-page" class="original-look"><div id="tech-help-title" class="tech-heading"></div><div id="tech-help-select" class="tech-help-hint"><span class="tech-help-bullet"></span><span id="tech-help-select-before" text-key="partner_menu.tech.help_select_before"></span><span class="tech-help-cell legend-cell-1"><span class="tech-help-glyph"></span></span><span id="tech-help-select-after" text-key="partner_menu.tech.help_select_after"></span></div><div id="tech-help-cancel" class="tech-help-hint"><span class="tech-help-bullet"></span><span id="tech-help-cancel-before" text-key="partner_menu.tech.help_cancel_before"></span><span id="tech-help-cancel-key"></span><span id="tech-help-cancel-after" text-key="partner_menu.tech.help_cancel_after"></span><span class="tech-help-cell legend-cell-0"><span class="tech-help-glyph"></span></span></div><div id="tech-help-separator" class="tech-separator"><span class="separator-first"></span><span class="separator-light"></span><span class="separator-last"></span></div><div id="tech-help-legend-0" class="tech-help-legend"><span class="tech-help-cell legend-cell-0"><span class="tech-help-glyph"></span></span><span id="tech-help-legend-label-0" class="tech-help-legend-label"></span></div><div id="tech-help-legend-1" class="tech-help-legend"><span class="tech-help-cell legend-cell-1"><span class="tech-help-glyph"></span></span><span id="tech-help-legend-label-1" class="tech-help-legend-label"></span></div><div id="tech-help-legend-2" class="tech-help-legend"><span class="tech-help-cell legend-cell-2"><span class="tech-help-glyph"></span></span><span id="tech-help-legend-label-2" class="tech-help-legend-label"></span></div><div id="tech-help-legend-3" class="tech-help-legend"><span class="tech-help-cell legend-cell-3"><span class="tech-help-glyph"></span></span><span id="tech-help-legend-label-3" class="tech-help-legend-label"></span></div><div id="tech-help-legend-4" class="tech-help-legend"><span class="tech-help-cell legend-cell-4"><span class="tech-help-glyph"></span></span><span id="tech-help-legend-label-4" class="tech-help-legend-label"></span></div><div id="tech-help-legend-5" class="tech-help-legend"><span class="tech-help-cell legend-cell-5"><span class="tech-help-glyph"></span></span><span id="tech-help-legend-label-5" class="tech-help-legend-label"></span></div><span id="tech-help-cursor"></span></div>
+                <div id="tech-picker" class="hidden"><button id="tech-choice-0" class="tech-choice" onclick="toggle_technique(document, 0)"><span class="tech-cell" id="tech-cell-0"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-1" class="tech-choice" onclick="toggle_technique(document, 1)"><span class="tech-cell" id="tech-cell-1"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-2" class="tech-choice" onclick="toggle_technique(document, 2)"><span class="tech-cell" id="tech-cell-2"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-3" class="tech-choice" onclick="toggle_technique(document, 3)"><span class="tech-cell" id="tech-cell-3"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-4" class="tech-choice" onclick="toggle_technique(document, 4)"><span class="tech-cell" id="tech-cell-4"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-5" class="tech-choice" onclick="toggle_technique(document, 5)"><span class="tech-cell" id="tech-cell-5"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-6" class="tech-choice" onclick="toggle_technique(document, 6)"><span class="tech-cell" id="tech-cell-6"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-7" class="tech-choice" onclick="toggle_technique(document, 7)"><span class="tech-cell" id="tech-cell-7"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-8" class="tech-choice" onclick="toggle_technique(document, 8)"><span class="tech-cell" id="tech-cell-8"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-9" class="tech-choice" onclick="toggle_technique(document, 9)"><span class="tech-cell" id="tech-cell-9"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-10" class="tech-choice" onclick="toggle_technique(document, 10)"><span class="tech-cell" id="tech-cell-10"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-11" class="tech-choice" onclick="toggle_technique(document, 11)"><span class="tech-cell" id="tech-cell-11"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-12" class="tech-choice" onclick="toggle_technique(document, 12)"><span class="tech-cell" id="tech-cell-12"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-13" class="tech-choice" onclick="toggle_technique(document, 13)"><span class="tech-cell" id="tech-cell-13"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-14" class="tech-choice" onclick="toggle_technique(document, 14)"><span class="tech-cell" id="tech-cell-14"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-15" class="tech-choice" onclick="toggle_technique(document, 15)"><span class="tech-cell" id="tech-cell-15"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-16" class="tech-choice" onclick="toggle_technique(document, 16)"><span class="tech-cell" id="tech-cell-16"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-17" class="tech-choice" onclick="toggle_technique(document, 17)"><span class="tech-cell" id="tech-cell-17"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-18" class="tech-choice" onclick="toggle_technique(document, 18)"><span class="tech-cell" id="tech-cell-18"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-19" class="tech-choice" onclick="toggle_technique(document, 19)"><span class="tech-cell" id="tech-cell-19"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-20" class="tech-choice" onclick="toggle_technique(document, 20)"><span class="tech-cell" id="tech-cell-20"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-21" class="tech-choice" onclick="toggle_technique(document, 21)"><span class="tech-cell" id="tech-cell-21"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-22" class="tech-choice" onclick="toggle_technique(document, 22)"><span class="tech-cell" id="tech-cell-22"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-23" class="tech-choice" onclick="toggle_technique(document, 23)"><span class="tech-cell" id="tech-cell-23"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-24" class="tech-choice" onclick="toggle_technique(document, 24)"><span class="tech-cell" id="tech-cell-24"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-25" class="tech-choice" onclick="toggle_technique(document, 25)"><span class="tech-cell" id="tech-cell-25"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-26" class="tech-choice" onclick="toggle_technique(document, 26)"><span class="tech-cell" id="tech-cell-26"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-27" class="tech-choice" onclick="toggle_technique(document, 27)"><span class="tech-cell" id="tech-cell-27"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-28" class="tech-choice" onclick="toggle_technique(document, 28)"><span class="tech-cell" id="tech-cell-28"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-29" class="tech-choice" onclick="toggle_technique(document, 29)"><span class="tech-cell" id="tech-cell-29"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-30" class="tech-choice" onclick="toggle_technique(document, 30)"><span class="tech-cell" id="tech-cell-30"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-31" class="tech-choice" onclick="toggle_technique(document, 31)"><span class="tech-cell" id="tech-cell-31"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-32" class="tech-choice" onclick="toggle_technique(document, 32)"><span class="tech-cell" id="tech-cell-32"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-33" class="tech-choice" onclick="toggle_technique(document, 33)"><span class="tech-cell" id="tech-cell-33"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-34" class="tech-choice" onclick="toggle_technique(document, 34)"><span class="tech-cell" id="tech-cell-34"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-35" class="tech-choice" onclick="toggle_technique(document, 35)"><span class="tech-cell" id="tech-cell-35"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-36" class="tech-choice" onclick="toggle_technique(document, 36)"><span class="tech-cell" id="tech-cell-36"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-37" class="tech-choice" onclick="toggle_technique(document, 37)"><span class="tech-cell" id="tech-cell-37"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-38" class="tech-choice" onclick="toggle_technique(document, 38)"><span class="tech-cell" id="tech-cell-38"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-39" class="tech-choice" onclick="toggle_technique(document, 39)"><span class="tech-cell" id="tech-cell-39"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-40" class="tech-choice" onclick="toggle_technique(document, 40)"><span class="tech-cell" id="tech-cell-40"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-41" class="tech-choice" onclick="toggle_technique(document, 41)"><span class="tech-cell" id="tech-cell-41"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-42" class="tech-choice" onclick="toggle_technique(document, 42)"><span class="tech-cell" id="tech-cell-42"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-43" class="tech-choice" onclick="toggle_technique(document, 43)"><span class="tech-cell" id="tech-cell-43"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-44" class="tech-choice" onclick="toggle_technique(document, 44)"><span class="tech-cell" id="tech-cell-44"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-45" class="tech-choice" onclick="toggle_technique(document, 45)"><span class="tech-cell" id="tech-cell-45"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-46" class="tech-choice" onclick="toggle_technique(document, 46)"><span class="tech-cell" id="tech-cell-46"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-47" class="tech-choice" onclick="toggle_technique(document, 47)"><span class="tech-cell" id="tech-cell-47"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-48" class="tech-choice" onclick="toggle_technique(document, 48)"><span class="tech-cell" id="tech-cell-48"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-49" class="tech-choice" onclick="toggle_technique(document, 49)"><span class="tech-cell" id="tech-cell-49"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-50" class="tech-choice" onclick="toggle_technique(document, 50)"><span class="tech-cell" id="tech-cell-50"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-51" class="tech-choice" onclick="toggle_technique(document, 51)"><span class="tech-cell" id="tech-cell-51"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-52" class="tech-choice" onclick="toggle_technique(document, 52)"><span class="tech-cell" id="tech-cell-52"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-53" class="tech-choice" onclick="toggle_technique(document, 53)"><span class="tech-cell" id="tech-cell-53"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-54" class="tech-choice" onclick="toggle_technique(document, 54)"><span class="tech-cell" id="tech-cell-54"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<button id="tech-choice-55" class="tech-choice" onclick="toggle_technique(document, 55)"><span class="tech-cell" id="tech-cell-55"></span><span class="tech-cell-shade"></span><span class="tech-boost"></span></button>
+<span class="tech-category category-0 category-left" text-key="partner_menu.tech.category.0"></span><span class="tech-category category-0 category-right" text-key="partner_menu.tech.category.0"></span>
+<span class="tech-category category-1 category-left" text-key="partner_menu.tech.category.1"></span><span class="tech-category category-1 category-right" text-key="partner_menu.tech.category.1"></span>
+<span class="tech-category category-2 category-left" text-key="partner_menu.tech.category.2"></span><span class="tech-category category-2 category-right" text-key="partner_menu.tech.category.2"></span>
+<span class="tech-category category-3 category-left" text-key="partner_menu.tech.category.3"></span><span class="tech-category category-3 category-right" text-key="partner_menu.tech.category.3"></span>
+<span class="tech-category category-4 category-left" text-key="partner_menu.tech.category.4"></span><span class="tech-category category-4 category-right" text-key="partner_menu.tech.category.4"></span>
+<span class="tech-category category-5 category-left" text-key="partner_menu.tech.category.5"></span><span class="tech-category category-5 category-right" text-key="partner_menu.tech.category.5"></span>
+<span class="tech-category category-6 category-left" text-key="partner_menu.tech.category.6"></span><span class="tech-category category-6 category-right" text-key="partner_menu.tech.category.6"></span>
+<span class="tech-column column-0"></span>
+<span class="tech-column column-1"></span>
+<span class="tech-column column-2"></span>
+<span class="tech-column column-3"></span>
+<span class="tech-column column-4"></span>
+<span class="tech-column column-5"></span>
+<span class="tech-column column-6"></span>
+<span class="tech-column column-7"></span>
+</div><div id="tech-info" class="hidden"><span id="tech-info-heading" text-key="partner_menu.tech.data"></span><span id="tech-info-tl" class="info-corner"></span><span id="tech-info-tr" class="info-corner"></span><span id="tech-info-bl" class="info-corner"></span><span id="tech-info-br" class="info-corner"></span><span id="tech-info-notch" class="info-corner"></span><div id="tech-info-stats"><div id="tech-info-name" class="original-look"><span id="tech-info-name-text"></span></div><span class="info-label info-power" text-key="partner_menu.tech.power"></span><span class="info-colon info-power" id="tech-info-colon-power"></span><span class="info-value original-look info-power" id="tech-info-power"></span><span class="info-label info-mp" text-key="partner_menu.tech.mp"></span><span class="info-colon info-mp" id="tech-info-colon-mp"></span><span class="info-value original-look info-mp" id="tech-info-mp"></span><span class="info-label info-range" text-key="partner_menu.tech.range"></span><span class="info-colon info-range" id="tech-info-colon-range"></span><span class="info-value original-look info-range" id="tech-info-range"></span><span class="info-label info-effect" text-key="partner_menu.tech.effect"></span><span class="info-colon info-effect" id="tech-info-colon-effect"></span><span class="info-value original-look info-effect" id="tech-info-effect"></span></div></div><div id="tech-message"></div>
+            </div>
+
+			<div id="page-items" class="page hidden">
+				<div id="bag-grid">
+					<button id="slot-0" class="slot hidden" onclick="pick_slot(document, 0)"><img class="slot-icon hidden" id="slot-0-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-0-name"></span><span class="original-look slot-count" id="slot-0-count"></span></button>
+					<button id="slot-1" class="slot hidden" onclick="pick_slot(document, 1)"><img class="slot-icon hidden" id="slot-1-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-1-name"></span><span class="original-look slot-count" id="slot-1-count"></span></button>
+					<button id="slot-2" class="slot hidden" onclick="pick_slot(document, 2)"><img class="slot-icon hidden" id="slot-2-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-2-name"></span><span class="original-look slot-count" id="slot-2-count"></span></button>
+					<button id="slot-3" class="slot hidden" onclick="pick_slot(document, 3)"><img class="slot-icon hidden" id="slot-3-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-3-name"></span><span class="original-look slot-count" id="slot-3-count"></span></button>
+					<button id="slot-4" class="slot hidden" onclick="pick_slot(document, 4)"><img class="slot-icon hidden" id="slot-4-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-4-name"></span><span class="original-look slot-count" id="slot-4-count"></span></button>
+					<button id="slot-5" class="slot hidden" onclick="pick_slot(document, 5)"><img class="slot-icon hidden" id="slot-5-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-5-name"></span><span class="original-look slot-count" id="slot-5-count"></span></button>
+					<button id="slot-6" class="slot hidden" onclick="pick_slot(document, 6)"><img class="slot-icon hidden" id="slot-6-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-6-name"></span><span class="original-look slot-count" id="slot-6-count"></span></button>
+					<button id="slot-7" class="slot hidden" onclick="pick_slot(document, 7)"><img class="slot-icon hidden" id="slot-7-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-7-name"></span><span class="original-look slot-count" id="slot-7-count"></span></button>
+					<button id="slot-8" class="slot hidden" onclick="pick_slot(document, 8)"><img class="slot-icon hidden" id="slot-8-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-8-name"></span><span class="original-look slot-count" id="slot-8-count"></span></button>
+					<button id="slot-9" class="slot hidden" onclick="pick_slot(document, 9)"><img class="slot-icon hidden" id="slot-9-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-9-name"></span><span class="original-look slot-count" id="slot-9-count"></span></button>
+					<button id="slot-10" class="slot hidden" onclick="pick_slot(document, 10)"><img class="slot-icon hidden" id="slot-10-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-10-name"></span><span class="original-look slot-count" id="slot-10-count"></span></button>
+					<button id="slot-11" class="slot hidden" onclick="pick_slot(document, 11)"><img class="slot-icon hidden" id="slot-11-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-11-name"></span><span class="original-look slot-count" id="slot-11-count"></span></button>
+					<button id="slot-12" class="slot hidden" onclick="pick_slot(document, 12)"><img class="slot-icon hidden" id="slot-12-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-12-name"></span><span class="original-look slot-count" id="slot-12-count"></span></button>
+					<button id="slot-13" class="slot hidden" onclick="pick_slot(document, 13)"><img class="slot-icon hidden" id="slot-13-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-13-name"></span><span class="original-look slot-count" id="slot-13-count"></span></button>
+					<button id="slot-14" class="slot hidden" onclick="pick_slot(document, 14)"><img class="slot-icon hidden" id="slot-14-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-14-name"></span><span class="original-look slot-count" id="slot-14-count"></span></button>
+					<button id="slot-15" class="slot hidden" onclick="pick_slot(document, 15)"><img class="slot-icon hidden" id="slot-15-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-15-name"></span><span class="original-look slot-count" id="slot-15-count"></span></button>
+					<button id="slot-16" class="slot hidden" onclick="pick_slot(document, 16)"><img class="slot-icon hidden" id="slot-16-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-16-name"></span><span class="original-look slot-count" id="slot-16-count"></span></button>
+					<button id="slot-17" class="slot hidden" onclick="pick_slot(document, 17)"><img class="slot-icon hidden" id="slot-17-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-17-name"></span><span class="original-look slot-count" id="slot-17-count"></span></button>
+					<button id="slot-18" class="slot hidden" onclick="pick_slot(document, 18)"><img class="slot-icon hidden" id="slot-18-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-18-name"></span><span class="original-look slot-count" id="slot-18-count"></span></button>
+					<button id="slot-19" class="slot hidden" onclick="pick_slot(document, 19)"><img class="slot-icon hidden" id="slot-19-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-19-name"></span><span class="original-look slot-count" id="slot-19-count"></span></button>
+					<button id="slot-20" class="slot hidden" onclick="pick_slot(document, 20)"><img class="slot-icon hidden" id="slot-20-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-20-name"></span><span class="original-look slot-count" id="slot-20-count"></span></button>
+					<button id="slot-21" class="slot hidden" onclick="pick_slot(document, 21)"><img class="slot-icon hidden" id="slot-21-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-21-name"></span><span class="original-look slot-count" id="slot-21-count"></span></button>
+					<button id="slot-22" class="slot hidden" onclick="pick_slot(document, 22)"><img class="slot-icon hidden" id="slot-22-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-22-name"></span><span class="original-look slot-count" id="slot-22-count"></span></button>
+					<button id="slot-23" class="slot hidden" onclick="pick_slot(document, 23)"><img class="slot-icon hidden" id="slot-23-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-23-name"></span><span class="original-look slot-count" id="slot-23-count"></span></button>
+					<button id="slot-24" class="slot hidden" onclick="pick_slot(document, 24)"><img class="slot-icon hidden" id="slot-24-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-24-name"></span><span class="original-look slot-count" id="slot-24-count"></span></button>
+					<button id="slot-25" class="slot hidden" onclick="pick_slot(document, 25)"><img class="slot-icon hidden" id="slot-25-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-25-name"></span><span class="original-look slot-count" id="slot-25-count"></span></button>
+					<button id="slot-26" class="slot hidden" onclick="pick_slot(document, 26)"><img class="slot-icon hidden" id="slot-26-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-26-name"></span><span class="original-look slot-count" id="slot-26-count"></span></button>
+					<button id="slot-27" class="slot hidden" onclick="pick_slot(document, 27)"><img class="slot-icon hidden" id="slot-27-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-27-name"></span><span class="original-look slot-count" id="slot-27-count"></span></button>
+					<button id="slot-28" class="slot hidden" onclick="pick_slot(document, 28)"><img class="slot-icon hidden" id="slot-28-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-28-name"></span><span class="original-look slot-count" id="slot-28-count"></span></button>
+					<button id="slot-29" class="slot hidden" onclick="pick_slot(document, 29)"><img class="slot-icon hidden" id="slot-29-icon"/><span class="fav-mark"></span><span class="original-look slot-name" id="slot-29-name"></span><span class="original-look slot-count" id="slot-29-count"></span></button>
+				</div>
+				<div id="bag-scrollbar" class="hidden"><div id="bag-scroll-thumb"></div></div>
+				<p id="bag-description" class="original-look"></p>
+				<div id="bag-foot">
+					<span class="original-look" id="bag-result"></span>
+					<span class="original-look" id="bag-money"></span>
+				</div>
+				<div id="throw-hint" class="hidden"><span class="key" id="throw-previous-key"></span><span class="key" id="throw-next-key"></span><span text-key="partner_menu.throw_target_hint"></span></div>
+			</div>
+
+			<div id="page-care" class="page hidden">
+				<button id="care-praise" onclick="ui.send(commands.PartnerPraise)" text-key="partner_menu.care.praise"></button>
+				<button id="care-scold" onclick="ui.send(commands.PartnerScold)" text-key="partner_menu.care.scold"></button>
+				<p class="care-hint" text-key="partner_menu.care.feed_hint"></p>
+				<p class="care-hint" text-key="partner_menu.care.training_hint"></p>
+				<p id="care-result" class="original-look"></p>
+			</div>
+
+			<div id="prompts">
+				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="common.accept"></span></span>
+				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="common.back"></span></span>
+			</div>
+		</div>
+
+		<div id="options" class="box hidden">
+				<button id="opt-use" class="original-look" onclick="choose_option(document, 'use')"></button>
+				<button id="opt-move" class="original-look" onclick="choose_option(document, 'move')"></button>
+				<button id="opt-sort" class="original-look" onclick="choose_option(document, 'sort')"></button>
+				<button id="opt-drop" class="original-look" onclick="choose_option(document, 'drop')"></button>
+		</div>
+		<div id="sort-box" class="box hidden">
+				<button id="sort-0" class="original-look" onclick="choose_sort(document, 0)"></button>
+				<button id="sort-1" class="original-look" onclick="choose_sort(document, 1)"></button>
+				<button id="sort-2" class="original-look" onclick="choose_sort(document, 2)"></button>
+		</div>
+		<div id="confirm-box" class="box hidden">
+			<p class="original-look" id="confirm-text"></p>
+			<button id="confirm-yes" class="original-look" onclick="confirm_drop(document, true)"></button>
+			<button id="confirm-no" class="original-look" onclick="confirm_drop(document, false)"></button>
+		</div>
+	</div>
+	<!-- The carer's level under the panel, on one line, so that it covers nothing of the pages (#444). -->
+	<div id="status-carer" class="hidden"><div id="status-carer-row"><span id="status-carer-level"></span><span id="status-carer-score"></span><div id="status-carer-bar"><div id="status-carer-fill"></div></div><span id="status-carer-hint"><span id="status-carer-key"></span><span text-key="poop_care.screen.open"></span></span></div></div>
+	<div id="box-outline" class="box-outline hidden"></div>
+</body>
+</rml>

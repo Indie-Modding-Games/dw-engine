@@ -1,14 +1,16 @@
 #pragma once
 
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <ModelData.hpp>
+#include <ModelRenderer.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string_view>
+
+#include "figures/FigureTexture.hpp"
 
 namespace dwe::app {
 
@@ -31,25 +33,19 @@ public:
 
   // Loads the medal model (initializeMedalModel); an error when the content lacks it.
   core::Result<void> load(const assets::VirtualFileSystem& files);
-  [[nodiscard]] bool loaded() const { return model_.has_value(); }
-  [[nodiscard]] render::TextureId texture() const { return texture_; }
-  // Its models, for the graphics options (graphics_options.hpp: applyTextureFilter).
-  [[nodiscard]] render::ModelRenderer& models() { return *models_; }
+  // Its texture and models (the graphics options' texture filter: applyTextureFilter).
+  [[nodiscard]] auto& figure(this auto& self) { return *self.figure_; }
   // Puts medal `medal`'s face on the model, when it is not the one on it (activateMedalTexture).
   void show(std::int32_t medal);
   // Turns the medal by the frame's time and gives the frame's scene; only while it is shown.
   render::TextureScene scene(double seconds);
 
 private:
-  MedalFigure(render::Renderer& renderer, std::unique_ptr<render::ModelRenderer> models,
-              render::TextureId texture);
+  explicit MedalFigure(std::unique_ptr<FigureTexture> figure);
 
-  render::Renderer* renderer_;
-  std::unique_ptr<render::ModelRenderer> models_;
-  render::TextureId texture_;
-  std::array<render::Drawer*, 2> drawers_;
   std::unique_ptr<assets::ModelData> data_;
-  std::optional<render::ModelHandle> model_;
+  // After the data: the model leaves the renderer before its data goes.
+  std::unique_ptr<FigureTexture> figure_;
   // The face on the model; none until one is shown.
   std::optional<std::int32_t> medal_;
   // MEDAL_ROTATION.vy and the time toward its next turn.

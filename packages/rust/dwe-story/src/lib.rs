@@ -1,6 +1,6 @@
 //! dwe's story scripts for the tools. The story runs as Lua modules (`story/<n>.lua`, written by
 //! `dwx extract`) that packs patch section by section (`story/patches/*.lua`,
-//! docs/modding/story.md). This crate reads that Lua into a tree ([`ast`], [`parse`]), writes it
+//! apps/docs/modding/story.md). This crate reads that Lua into a tree ([`ast`], [`parse`]), writes it
 //! back ([`write`]), applies the patches of the pack stack like the game's `StoryLuaHost`
 //! ([`script`]), names the commands for people ([`commands`]), reads the dialogue texts ([`texts`]),
 //! lists what can run a section on a map ([`events`]) and lays a section out as a timeline

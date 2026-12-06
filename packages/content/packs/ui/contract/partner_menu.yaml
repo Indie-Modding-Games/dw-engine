@@ -1,0 +1,232 @@
+# The partner's menu: its status, techniques, bag and care (apps/game: partner/menu/PartnerMenu.cpp; packages/screens:
+# partner_status_view.hpp, bag_view.hpp).
+screen: partner_menu
+entries:
+  - kind: Setting
+    name: "partner_menu.start_page"
+    value: Text
+    summary: "The page the menu opens on: items or status."
+  - kind: Setting
+    name: "partner_menu.context"
+    value: Text
+    summary: "battle for the player's bag in a battle; shortcut when opened from a shortcut (Cancel goes back to the field); empty in the field."
+  - kind: Setting
+    name: "partner_menu.extra_presses"
+    value: Number
+    summary: "The presses of the extra button while the menu is open."
+  - kind: Setting
+    name: "partner.revision"
+    value: Number
+    summary: "Goes up each time the partner settings below change."
+  - kind: Setting
+    name: "partner.name"
+    value: Text
+    summary: "The text key of the species' name."
+  - kind: Setting
+    name: "partner.nickname"
+    value: Text
+    summary: "The partner's name."
+  - kind: Setting
+    name: "partner.age"
+    value: Number
+    summary: "Its age in days."
+  - kind: Setting
+    name: "partner.weight"
+    value: Number
+    summary: "Its weight."
+  - kind: Setting
+    name: "partner.lives"
+    value: Number
+    summary: "The lives it has left."
+  - kind: Setting
+    name: "partner.hp"
+    value: Number
+    summary: "Its HP now."
+  - kind: Setting
+    name: "partner.max_hp"
+    value: Number
+    summary: "Its maximum HP."
+  - kind: Setting
+    name: "partner.mp"
+    value: Number
+    summary: "Its MP now."
+  - kind: Setting
+    name: "partner.max_mp"
+    value: Number
+    summary: "Its maximum MP."
+  - kind: Setting
+    name: "partner.pool.<n>.<id>"
+    value: Any
+    summary: "The HP or MP bar: label, value, min, max."
+  - kind: Setting
+    name: "partner.stat.<n>.<id>"
+    value: Any
+    summary: "The bar of a stat: label, value, min, max."
+  - kind: Setting
+    name: "partner.meter.<n>.<id>"
+    value: Any
+    summary: "The bar of a meter: label, value, min, max, two_tone."
+  - kind: Setting
+    name: "partner.condition.count"
+    value: Number
+    summary: "The conditions in the list."
+  - kind: Setting
+    name: "partner.condition.<n>.key"
+    value: Text
+    summary: "The text key of a condition."
+  - kind: Setting
+    name: "partner.tiredness.<id>"
+    value: Any
+    summary: "The tiredness bar (status extras): label, value, min, max."
+  - kind: Setting
+    name: "partner.care_mistakes"
+    value: Number
+    summary: "Care mistakes (status extras)."
+  - kind: Setting
+    name: "partner.battles"
+    value: Number
+    summary: "Battles fought (status extras)."
+  - kind: Setting
+    name: "partner.lifetime_hours"
+    value: Number
+    summary: "Hours lived."
+  - kind: Setting
+    name: "partner.evolution.hours"
+    value: Number
+    summary: "Hours since it last changed level."
+  - kind: Setting
+    name: "partner.evolution.check_hours"
+    value: Number
+    summary: "Hours from which its level checks for an evolution; -1 if never."
+  - kind: Setting
+    name: "partner.evolution.hours_left"
+    value: Number
+    summary: "Hours left until its level checks for an evolution, 0 once due; -1 if never."
+  - kind: Setting
+    name: "partner.life_short"
+    value: Boolean
+    summary: "Its life left is under a day or shorter than the evolution's wait."
+  - kind: Setting
+    name: "partner.awake.<id>"
+    value: Number
+    summary: "Its wake-up and sleep hour and minute (status extras)."
+  - kind: Setting
+    name: "partner.favorite_food"
+    value: Text
+    summary: "The text key of its favorite food's name."
+  - kind: Setting
+    name: "partner.profile.type"
+    value: Number
+    summary: "Its type."
+  - kind: Setting
+    name: "partner.profile.active"
+    value: Number
+    summary: "Its activity pattern."
+  - kind: Setting
+    name: "partner.profile.special.<n>"
+    value: Number
+    summary: "A special type; -1 if none."
+  - kind: Setting
+    name: "partner.technique.<n>.<id>"
+    value: Any
+    summary: "An equipped move: empty, name, power, mp, range, effect, boosted."
+  - kind: Setting
+    name: "partner.technique.choice.<n>.<id>"
+    value: Any
+    summary: "A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special, boosted."
+  - kind: Setting
+    name: "partner.technique.can_finish"
+    value: Boolean
+    summary: "Whether the move editing can finish (a damage move is left)."
+  - kind: Setting
+    name: "partner.technique.result"
+    value: Text
+    summary: "The text key of the last change's message; empty if there is none."
+  - kind: Setting
+    name: "partner.care_result"
+    value: Text
+    summary: "The text key of the last praise or scolding's message."
+  - kind: Setting
+    name: "bag.revision"
+    value: Number
+    summary: "Goes up each time the bag settings below change."
+  - kind: Setting
+    name: "bag.money"
+    value: Number
+    summary: "The player's money."
+  - kind: Setting
+    name: "bag.slot.count"
+    value: Number
+    summary: "The bag's slots."
+  - kind: Setting
+    name: "bag.slot.<n>.<id>"
+    value: Any
+    summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite."
+  - kind: Setting
+    name: "bag.result"
+    value: Text
+    summary: "The text key of the last bag action's message."
+  - kind: Setting
+    name: "bag.result_item"
+    value: Text
+    summary: "The item of the last bag action."
+  - kind: Setting
+    name: "bag.throw_pick"
+    value: Boolean
+    summary: "Whether this bag is a co-op guest's battle bag, whose tab_previous and tab_next pick the partner its item flies to."
+  - kind: Setting
+    name: "field.player_x"
+    value: Number
+    summary: "The player's position in the window as a percentage, from where the boxes grow."
+  - kind: Setting
+    name: "field.player_y"
+    value: Number
+    summary: "The player's position in the window as a percentage, from where the boxes grow."
+  - kind: Report
+    name: "partner_menu.portrait"
+    value: Boolean
+    summary: "Whether the game draws the partner in 3D over the status page (an improvement)."
+  - kind: Command
+    name: "bag_use"
+    value: Number
+    summary: "Uses the item of a slot."
+  - kind: Command
+    name: "bag_drop"
+    value: Number
+    summary: "Drops the item of a slot."
+  - kind: Command
+    name: "bag_move"
+    value: Text
+    summary: "Swaps two slots: \"from to\"."
+  - kind: Command
+    name: "bag_sort"
+    value: Number
+    summary: "Sorts the bag in an order."
+  - kind: Command
+    name: "partner_toggle_technique"
+    value: Number
+    summary: "Equips or removes a move by its slot in the species."
+  - kind: Command
+    name: "partner_praise"
+    value: None
+    summary: "Praises the partner (the care tab)."
+  - kind: Command
+    name: "partner_scold"
+    value: None
+    summary: "Scolds the partner (the care tab)."
+  - kind: Option
+    name: "language"
+    value: Text
+    summary: "The language, for the text the page lays out by hand."
+  - kind: Option
+    name: "status_extras"
+    value: Boolean
+    summary: "The extras of the status page."
+  - kind: Option
+    name: "evolution_timer_info"
+    value: Boolean
+    summary: "The hours left to the evolution check and the short-life mark."
+  - kind: Option
+    name: "favorite_food"
+    value: Boolean
+    summary: "The partner's favorite food."

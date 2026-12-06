@@ -24,8 +24,8 @@ core::Result<void> TextInputFocus::update(platform::Window& window, const ui::Ui
   return window.setTextInput(wanted_);
 }
 
-void TextInputFocus::followField(platform::Window& window, const ui::Ui& ui) {
-  const std::optional<ui::Ui::Area> field = ui.editingField();
+void TextInputFocus::followField(platform::Window& window, const ui::UiFrame& ui) {
+  const std::optional<ui::UiFrame::Area> field = ui.editingField();
   if (field == field_) {
     return;
   }

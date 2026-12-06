@@ -2,9 +2,9 @@
 // a lossy, jittery loopback link of its own, every side with its own field. The players move, then
 // stand; the diagnostics must see the losses and, once everyone stands, every side must hold every
 // player where the host has it.
-#include <dwe/game/field/field.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
+#include <Field.hpp>
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 
@@ -18,11 +18,11 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
-#include "coop_snapshot_interpolation.hpp"
-#include "coop_sync.hpp"
-#include "coop_world.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/snapshot/CoopSnapshotInterpolation.hpp"
+#include "coop/world/CoopSync.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;
@@ -106,7 +106,8 @@ struct Session {
       REQUIRE(guest->hostLink.phase() == coop::LinkPhase::Ready);
       REQUIRE(guest->guestLink.localPlayer() == guest->id);
       REQUIRE(host.join("Guest", "", now, guest->id) == guest->id);
-      REQUIRE(field.addPlayer(guest->id, at(300.0F * static_cast<float>(guest->id), 0.0F)));
+      REQUIRE(
+          field.actors().guests().add(guest->id, at(300.0F * static_cast<float>(guest->id), 0.0F)));
     }
     sync.ask("on");
   }
@@ -136,18 +137,19 @@ struct Session {
         continue;
       }
       guest->guestSide.poll(now);
-      for (const coop::Message& message : guest->guestSide.takeWorldMessages()) {
+      for (const coop::Message& message : guest->guestSide.drain(coop::MessageFeature::World)) {
         guest->shared.receive(message);
       }
       if (const auto move = guest->shared.apply(guest->field, false)) {
-        guest->field.placeAt(guest->field.playerEntity(), move->at.position, move->at.yaw);
+        guest->field.actors().spacing().placeAt(guest->field.actors().host().entity(),
+                                                move->at.position, move->at.yaw);
       }
-      guest->field.setInput(stepOf(static_cast<float>(guest->id) * 1.7F));
+      guest->field.actors().host().setInput(stepOf(static_cast<float>(guest->id) * 1.7F));
       guest->field.tick(TickSeconds);
       if (auto state = guest->shared.report(guest->field, moving, ticks)) {
         (void)guest->guestSide.send(*state);
       }
-      const auto presented = guest->guestSide.presentedWorld(now);
+      const auto presented = guest->guestSide.hostView().presentedWorld(now);
       guest->sync.guestTick(guest->field, presented ? &*presented : nullptr, guest->id,
                             guest->guestSide, ticks);
     }
@@ -157,11 +159,11 @@ struct Session {
     }
     for (auto& guest : guests) {
       guest->hostSide.poll(now);
-      for (const coop::Message& message : guest->hostSide.takeWorldMessages()) {
+      for (const coop::Message& message : guest->hostSide.drain(coop::MessageFeature::World)) {
         host.receive(guest->id, message, now);
       }
     }
-    field.setInput(stepOf(0.4F));
+    field.actors().host().setInput(stepOf(0.4F));
     const auto outgoing = host.tick(field, 1, std::nullopt, now);
     field.tick(TickSeconds);
     for (const CoopOutgoing& message : outgoing) {
@@ -172,7 +174,7 @@ struct Session {
       }
     }
     if (ticks % 3 == 0) {
-      auto snapshot = makeCoopSnapshot(field, field.mapId(), ++worldTick, 0);
+      auto snapshot = makeCoopSnapshot(field, field.terrain().mapId(), ++worldTick, 0);
       REQUIRE(snapshot);
       for (auto& guest : guests) {
         if (!starved.contains(guest->id)) {
@@ -180,7 +182,7 @@ struct Session {
         }
       }
     }
-    std::vector<CoopSyncPeer> peers;
+    std::vector<CoopBridgePeer> peers;
     for (auto& guest : guests) {
       peers.push_back({.id = guest->id, .bridge = &guest->hostSide});
     }
@@ -198,10 +200,10 @@ float worstGap(const Session& session) {
   float worst = 0.0F;
   const auto authority = coopSyncAuthority(session.field);
   for (const auto& guest : session.guests) {
-    const auto presented = guest->guestSide.presentedWorld(session.now);
+    const auto presented = guest->guestSide.hostView().presentedWorld(session.now);
     REQUIRE(presented);
-    const auto held =
-        coopSyncReport(guest->field, &*presented, guest->id, guest->guestSide.snapshotWatch(), 0);
+    const auto held = coopSyncReport(guest->field, &*presented, guest->id,
+                                     guest->guestSide.hostView().snapshotWatch(), 0);
     CHECK(held.players.size() == authority.size());
     for (const coop::SyncHeld& player : held.players) {
       const auto truth = std::ranges::find(authority, player.id, &coop::SyncHeld::id);
@@ -220,12 +222,13 @@ void runConverging(std::size_t players) {
   Session session{
       players,
       {.latency = Millis{30}, .jitter = Millis{40}, .lossPercent = 10, .duplicatePercent = 2}};
-  const glm::vec3 start = session.guests.front()->field.player().position;
+  const glm::vec3 start = session.guests.front()->field.actors().host().state().position;
   for (int step = 0; step < 240; ++step) {
     session.tick(true);
   }
   // Everyone walked.
-  CHECK(glm::distance(session.guests.front()->field.player().position, start) > 100.0F);
+  CHECK(glm::distance(session.guests.front()->field.actors().host().state().position, start) >
+        100.0F);
   for (int step = 0; step < 300; ++step) {
     session.tick(false);
   }
@@ -238,7 +241,8 @@ void runConverging(std::size_t players) {
   // The lossy links lost and reordered snapshots, and the diagnostics said so.
   std::uint32_t lost = 0;
   for (const auto& guest : session.guests) {
-    lost += guest->guestSide.snapshotWatch().lost() + guest->guestSide.snapshotWatch().late();
+    lost += guest->guestSide.hostView().snapshotWatch().lost() +
+            guest->guestSide.hostView().snapshotWatch().late();
   }
   CHECK(lost > 0);
   CHECK(session.events > 0);
@@ -259,8 +263,9 @@ void runStarved(std::size_t players) {
   }
   const auto cutOff = static_cast<coop::PlayerId>(players - 1);
   session.starved.insert(cutOff);
-  session.field.placeAt(session.field.playerEntity(),
-                        session.field.player().position + glm::vec3{1000.0F, 0.0F, 0.0F}, 0.0F);
+  session.field.actors().spacing().placeAt(
+      session.field.actors().host().entity(),
+      session.field.actors().host().state().position + glm::vec3{1000.0F, 0.0F, 0.0F}, 0.0F);
   for (int step = 0; step < 180; ++step) {
     session.tick(false);
   }
@@ -296,7 +301,7 @@ void runStalled(coop::PlayerId stalled) {
     session.tick(true, stalled);
     if (stalled == 0) {
       for (const auto& guest : session.guests) {
-        quietest = std::max(quietest, guest->guestSide.worldQuietFor(session.now));
+        quietest = std::max(quietest, guest->guestSide.hostView().worldQuietFor(session.now));
       }
     }
   }
@@ -317,7 +322,7 @@ void runStalled(coop::PlayerId stalled) {
   // Back in step: every side holds every player where the host has it.
   CHECK(worstGap(session) < 2.0F);
   for (const auto& guest : session.guests) {
-    CHECK(guest->guestSide.worldQuietFor(session.now) < Millis{1000});
+    CHECK(guest->guestSide.hostView().worldQuietFor(session.now) < Millis{1000});
   }
 }
 

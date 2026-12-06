@@ -1,17 +1,26 @@
 # scene
 
-The world's entities and their components (ECS).
+The world's entities and their components (ECS). Depends on `core` (`systems` layer, target `dwe::scene`).
+Documentation: [modules/engine/scene](https://indie-modding-games.github.io/dw-engine/modules/engine/scene).
 
-- Folder: `packages/engine/scene`; CMake targets: `dwe::scene` (`systems` layer).
-- Depends on: `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/scene](https://indie-modding-games.github.io/dw-engine/modules/engine/scene).
+## Public files
 
-Build and test only this package:
+- `SceneComponents.hpp`: the components the game systems and the app share
+- `SceneWorld.hpp`: `World`, a thin owner of the entities and their components
+
+## Diagram
+
+```mermaid
+graph LR
+  GameSystems -->|move| World
+  App -->|draw| World
+  World --> SceneComponents
+```
+
+## Build
 
 ```sh
-scripts/dev.sh build --filter scene
-scripts/dev.sh test --filter scene       # its tests (ctest label scene)
-scripts/dev.sh test --filter ...scene    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter scene
+packages/tooling/dev.sh test --filter scene       # its tests (ctest label scene)
+packages/tooling/dev.sh test --filter ...scene    # and those of everything that depends on it
 ```

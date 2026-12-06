@@ -1,8 +1,8 @@
-#include <dwe/game/partner/state.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_game_orders.hpp>
+#include <GameSession.hpp>
+#include <PartnerState.hpp>
+#include <ScriptVm.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryGameOrders.hpp>
 
 #include <doctest/doctest.h>
 
@@ -52,7 +52,7 @@ void setHp(dwe::session::GameSession& session, std::int32_t maximum, std::int32_
   dwe::game::partner::PartnerState partner = session.partner().state();
   partner.stats.base[dwe::game::partner::Stat::Hp] = maximum;
   partner.stats.currentHp = current;
-  session.partner().takeStoryChange(std::move(partner));
+  session.partner().growth().takeStoryChange(std::move(partner));
 }
 
 void run(StoryAdapter& story, std::string_view code) {
@@ -85,14 +85,14 @@ TEST_CASE("deal_damage freezes the world, takes the percent of the maximum HP an
 TEST_CASE("reduce_merit takes the amount off the merit and stops at 0") {
   const TestPacks packs;
   const OrdersSession game = ordersSession(packs);
-  dwe::session::TamerRecord record = game.session->tamer().record;
+  dwe::session::TamerRecord record = game.session->progress().tamer().record;
   record.merit = 500;
-  game.session->setTamerRecord(record);
+  game.session->progress().setTamerRecord(record);
   // The original wrote -amount and stopped it at 0, leaving 0 (no script of the disc uses it).
   run(*game.story, "story.reduce_merit(120)");
-  CHECK(game.session->tamer().record.merit == 380);
+  CHECK(game.session->progress().tamer().record.merit == 380);
   run(*game.story, "story.reduce_merit(1000)");
-  CHECK(game.session->tamer().record.merit == 0);
+  CHECK(game.session->progress().tamer().record.merit == 0);
 }
 
 TEST_CASE("deal_damage leaves at least 1 HP and shows the damage it did") {

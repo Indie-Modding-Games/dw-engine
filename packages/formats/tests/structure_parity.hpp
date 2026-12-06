@@ -1,8 +1,7 @@
 #pragma once
 
-#include <dwe/formats/script/control_flow.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/structuring.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStructuring.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -13,6 +12,8 @@
 #include <utility>
 #include <variant>
 #include <vector>
+
+#include "script/ScriptControlFlow.hpp"
 
 // Checks that a structured routine runs the same instructions as the graph it came from: both are
 // walked with the same stream of branch outcomes and choices, and must give the same sequence of

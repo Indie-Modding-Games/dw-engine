@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/story_props.hpp>
+#include <CoreLog.hpp>
+#include <SessionStoryProps.hpp>
 
 #include <cstdint>
 
@@ -26,7 +26,7 @@ core::Result<void> registerBossBuildupRoutine(StoryScenesContext& scenes) {
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
         core::logDebug("[port:story] call_routine 40: EAB_startBuildup on character {}",
                        BossCharacter);
-        scenes.propRequests.emplace_back(BossBuildupStarted{.character = BossCharacter});
+        scenes.requests.propRequests.emplace_back(BossBuildupStarted{.character = BossCharacter});
         return game::story::RoutineGoesOn{};
       });
 }

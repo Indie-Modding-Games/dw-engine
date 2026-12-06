@@ -1,17 +1,28 @@
 # game
 
-`dwe-game`, the game: it opens the window, mounts the packages, starts the game and draws the field, combat and the menus.
+`dwe-game`, the game: the composition root that opens the window, mounts the packages, builds the features and runs the
+field, the battles and the menus frame by frame. Built as the `game` program (`apps` layer) over `dwe_game_core`; its
+tests are `dwe_game_tests`. Documentation: [modules/apps/game](https://indie-modding-games.github.io/dw-engine/modules/apps/game).
 
-- Folder: `apps/game`; CMake targets: the `game` program (`apps` layer).
-- Depends on: `animation`, `assets`, `audio`, `battle`, `content`, `core`, `curling`, `debug`, `evolution`, `field`,
-  `fishing`, `gym`, `input`, `input_touch`, `inventory`, `localization`, `partner`, `platform`, `render`, `rhi`,
-  `ruleset`, `save`, `scene`, `screens`, `script`, `session`, `signs`, `story`, `tournament`, `ui`, `video`, `weather`.
-- Layout: `CMakeLists.txt` (the program and its dependencies), `src/` and `tests/`.
-- Documentation: [modules/apps/game](https://indie-modding-games.github.io/dw-engine/modules/apps/game).
+## Public files
 
-Build and test only this package:
+- `App.hpp`: the game's run: its core (platform, window, content, UI), the game on it, the loop and the exit code
+- `Composition.hpp`: the hand-written composition root that builds every feature with its ports
+- `SessionFeatures.hpp`: the features and controllers that live as long as one game, and their routes
+- `SessionLifecycle.hpp`: the features' lifecycle as a session system (a new game, a loaded save)
+- `StoryBirdTransport.hpp`: opens the bird transport on the story's screen, over the field's ports
 
-```sh
-scripts/dev.sh build --filter game
-scripts/dev.sh test --filter game       # its tests (ctest label game)
+## Diagram
+
+```mermaid
+graph LR
+  main[main.cpp] --> App
+  App --> Composition
+  Composition --> Features[packages/features/*]
+  Composition --> SessionFeatures
+  SessionFeatures --> Session[packages/session]
+  App --> Shell[platform/ PlatformShell, android]
 ```
+
+Build and test only this package: `packages/tooling/dev.sh build --filter game` and
+`packages/tooling/dev.sh test --filter game` (ctest label game).

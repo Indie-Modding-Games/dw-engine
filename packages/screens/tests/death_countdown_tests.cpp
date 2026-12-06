@@ -1,4 +1,4 @@
-#include <dwe/screens/death_countdown.hpp>
+#include <ScreensDeathCountdown.hpp>
 
 #include <doctest/doctest.h>
 

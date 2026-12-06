@@ -1,11 +1,11 @@
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/story/story_state_yaml.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveFile.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryStateYaml.hpp>
 
 #include <doctest/doctest.h>
 
-#include "coop_guest_profile.hpp"
+#include "coop/lobby/CoopGuestProfile.hpp"
 
 using namespace dwe;
 

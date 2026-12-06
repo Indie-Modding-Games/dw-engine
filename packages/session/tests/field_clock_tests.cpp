@@ -1,10 +1,10 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/game_session.hpp>
+#include <Field.hpp>
+#include <GameClock.hpp>
+#include <GameSession.hpp>
+#include <MapDocument.hpp>
+#include <SaveAutosave.hpp>
+#include <SaveStorage.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 
@@ -69,13 +69,13 @@ public:
   GameLoop(GameSession& session, const Maps& maps)
       : session_(session), maps_(maps), field_(world_, originalRules()) {
     REQUIRE(field_.enterMap(maps_.town, TownToHouseExit).has_value());
-    session_.attachField(field_);
+    session_.field().attachField(field_);
   }
   GameLoop(const GameLoop&) = delete;
   GameLoop& operator=(const GameLoop&) = delete;
   GameLoop(GameLoop&&) = delete;
   GameLoop& operator=(GameLoop&&) = delete;
-  ~GameLoop() { session_.detachField(); }
+  ~GameLoop() { session_.field().detachField(); }
 
   [[nodiscard]] Field& field() { return field_; }
 
@@ -83,15 +83,15 @@ public:
     LoopRun seen;
     for (std::int32_t step = 0; step < ticks; ++step) {
       field_.tick(static_cast<float>(Tick));
-      if (const std::optional<MapChange> change = field_.takeMapChange()) {
+      if (const std::optional<MapChange> change = field_.transition().takeMapChange()) {
         REQUIRE(field_.enterMap(maps_.house, change->exit).has_value());
       }
       session_.tick(Tick);
       ++seen.ticks;
-      if (!field_.gameTimeRan()) {
+      if (!field_.actors().timing().gameTimeRan()) {
         ++seen.stoppedTicks;
       }
-      if (const std::optional<Autosave> autosave = session_.takeAutosaved()) {
+      if (const std::optional<Autosave> autosave = session_.autosave().takeAutosaved()) {
         seen.autosaves.push_back(*autosave);
       }
     }
@@ -100,13 +100,13 @@ public:
 
   // Walks into the house and on until the fade in ends.
   LoopRun walkIntoHouse() {
-    field_.setInput({.stick = {0.0F, 1.0F}});
+    field_.actors().host().setInput({.stick = {0.0F, 1.0F}});
     LoopRun walked;
-    for (std::int32_t step = 0; step < MaxTicks && field_.mapId() != "house"; ++step) {
+    for (std::int32_t step = 0; step < MaxTicks && field_.terrain().mapId() != "house"; ++step) {
       append(walked, run(1));
     }
-    REQUIRE(field_.mapId() == "house");
-    field_.setInput({});
+    REQUIRE(field_.terrain().mapId() == "house");
+    field_.actors().host().setInput({});
     append(walked, run(MaxTicks / 2));
     return walked;
   }
@@ -138,10 +138,11 @@ TEST_CASE(
   GameLoop loop(*session, maps);
   // The first map fades in with game time stopped, as every map does.
   const std::int64_t before = minutesOf(session->clock().time());
-  for (std::int32_t step = 0; step < MaxTicks && !loop.field().gameTimeRan(); ++step) {
+  for (std::int32_t step = 0; step < MaxTicks && !loop.field().actors().timing().gameTimeRan();
+       ++step) {
     static_cast<void>(loop.run(1));
   }
-  REQUIRE(loop.field().gameTimeRan());
+  REQUIRE(loop.field().actors().timing().gameTimeRan());
   CHECK(minutesOf(session->clock().time()) == before);
 
   const std::int64_t start = minutesOf(session->clock().time());
@@ -188,19 +189,19 @@ TEST_CASE("a map change autosaves, and the save keeps where the player is") {
     REQUIRE(walked.autosaves.size() == 1);
     CHECK(walked.autosaves.front().reasons == std::vector{AutosaveReason::MapChange});
   }
-  const std::optional<dwe::session::FieldPlace> place = session->savedPlace();
+  const std::optional<dwe::session::FieldPlace> place = session->field().savedPlace();
   if (!place) {
     FAIL("no saved place");
     return;
   }
   CHECK(place->map == "house");
 
-  const auto saved = session->saveFile();
+  const auto saved = session->saves().saveFile();
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
   CHECK(saved->header.label == "agum house");
   const auto loaded = newGame(packs, nullptr, 3);
-  REQUIRE(loaded->loadFile(*saved).has_value());
-  const std::optional<dwe::session::FieldPlace> loadedPlace = loaded->savedPlace();
+  REQUIRE(loaded->saves().loadFile(*saved).has_value());
+  const std::optional<dwe::session::FieldPlace> loadedPlace = loaded->field().savedPlace();
   if (!loadedPlace) {
     FAIL("no loaded place");
     return;
@@ -222,19 +223,19 @@ TEST_CASE(
                        .b = {NoRegion, NoRegion, NoRegion, NoRegion}};
   maps.house.regions = {.a = {favored + 1, NoRegion, NoRegion, NoRegion},
                         .b = {NoRegion, favored, NoRegion, NoRegion}};
-  CHECK(session->areaResponse() == AreaResponse::Neutral);
+  CHECK(session->field().areaResponse() == AreaResponse::Neutral);
   {
     GameLoop loop(*session, maps);
     // The first map counts too, though entering it is no map change.
-    CHECK(session->areaResponse() == AreaResponse::Liked);
-    CHECK(session->careContext().area == AreaResponse::Liked);
-    CHECK(session->partnerView().area == AreaResponse::Liked);
+    CHECK(session->field().areaResponse() == AreaResponse::Liked);
+    CHECK(session->field().careContext().area == AreaResponse::Liked);
+    CHECK(session->care().partnerView().area == AreaResponse::Liked);
     loop.walkIntoHouse();
-    CHECK(session->areaResponse() == AreaResponse::Disliked);
-    CHECK(session->careContext().area == AreaResponse::Disliked);
-    CHECK(session->partnerView().area == AreaResponse::Disliked);
+    CHECK(session->field().areaResponse() == AreaResponse::Disliked);
+    CHECK(session->field().careContext().area == AreaResponse::Disliked);
+    CHECK(session->care().partnerView().area == AreaResponse::Disliked);
   }
-  CHECK(session->areaResponse() == AreaResponse::Neutral);
+  CHECK(session->field().areaResponse() == AreaResponse::Neutral);
 }
 
 TEST_CASE("an autosave waits while a care scene holds the field and is written once it ends") {
@@ -244,31 +245,31 @@ TEST_CASE("an autosave waits while a care scene holds the field and is written o
   const Maps maps;
   GameLoop loop(*session, maps);
   static_cast<void>(loop.run(1));
-  CHECK_FALSE(session->savesWait());
+  CHECK_FALSE(session->autosave().savesWait());
 
   // A new day asks for its autosave while the partner's pile scene holds the player.
-  loop.field().holdForCare(true);
-  CHECK(session->savesWait());
-  session->requestAutosave(AutosaveReason::NewDay);
+  loop.field().stage().holds().holdForCare(true);
+  CHECK(session->autosave().savesWait());
+  session->autosave().requestAutosave(AutosaveReason::NewDay);
   constexpr std::int32_t SceneSeconds = 10;
   const LoopRun held = loop.run(static_cast<std::int32_t>(std::lround(SceneSeconds / Tick)));
   CHECK(held.autosaves.empty());
   CHECK_FALSE(storage.read("slot_01.yaml").value().has_value());
   // Nothing written yet: the save indicator waits for the write too.
-  CHECK(session->savesWritten() == 0);
+  CHECK(session->saves().savesWritten() == 0);
 
   // The scene's end writes it on the next tick, with the reasons it was asked for.
-  loop.field().holdForCare(false);
-  CHECK_FALSE(session->savesWait());
+  loop.field().stage().holds().holdForCare(false);
+  CHECK_FALSE(session->autosave().savesWait());
   const LoopRun released = loop.run(1);
   REQUIRE(released.autosaves.size() == 1);
   CHECK(released.autosaves.front().reasons == std::vector{AutosaveReason::NewDay});
-  CHECK(session->savesWritten() == 1);
+  CHECK(session->saves().savesWritten() == 1);
   // A save to a slot counts as well.
   using dwe::game::save::SlotId;
   using dwe::game::save::SlotKind;
-  REQUIRE(session->save(SlotId{.kind = SlotKind::Manual, .index = 1}).has_value());
-  CHECK(session->savesWritten() == 2);
+  REQUIRE(session->saves().save(SlotId{.kind = SlotKind::Manual, .index = 1}).has_value());
+  CHECK(session->saves().savesWritten() == 2);
 }
 
 TEST_CASE("a care scene that never ends keeps a save waiting only up to the wait limit") {
@@ -279,23 +280,23 @@ TEST_CASE("a care scene that never ends keeps a save waiting only up to the wait
   GameLoop loop(*session, maps);
   static_cast<void>(loop.run(1));
 
-  loop.field().holdForCare(true);
-  session->requestAutosave(AutosaveReason::NewDay);
+  loop.field().stage().holds().holdForCare(true);
+  session->autosave().requestAutosave(AutosaveReason::NewDay);
   const auto limitTicks =
       static_cast<std::int32_t>(std::floor(dwe::session::SaveWaitLimitSeconds / Tick));
   CHECK(loop.run(limitTicks - 2).autosaves.empty());
-  CHECK(session->savesWait());
+  CHECK(session->autosave().savesWait());
   // The limit passes with the field still held: the autosave is written anyway.
   const LoopRun past = loop.run(4);
-  CHECK_FALSE(session->savesWait());
+  CHECK_FALSE(session->autosave().savesWait());
   REQUIRE(past.autosaves.size() == 1);
-  CHECK(loop.field().heldForCare());
+  CHECK(loop.field().stage().holds().heldForCare());
 
   // The next care scene waits again from its start.
-  loop.field().holdForCare(false);
+  loop.field().stage().holds().holdForCare(false);
   static_cast<void>(loop.run(1));
-  loop.field().holdForCare(true);
-  CHECK(session->savesWait());
+  loop.field().stage().holds().holdForCare(true);
+  CHECK(session->autosave().savesWait());
 }
 
 TEST_CASE("an autosave waits while the living partner has 0 HP and is written once it has HP") {
@@ -311,14 +312,14 @@ TEST_CASE("an autosave waits while the living partner has 0 HP and is written on
   const std::int32_t hp = stats.currentHp;
   REQUIRE(hp > 0);
   stats.currentHp = 0;
-  session->partner().setStats(stats);
-  CHECK(session->savesWait());
-  session->requestAutosave(AutosaveReason::BattleEnd);
+  session->partner().growth().setStats(stats);
+  CHECK(session->autosave().savesWait());
+  session->autosave().requestAutosave(AutosaveReason::BattleEnd);
   CHECK(loop.run(static_cast<std::int32_t>(std::lround(5 / Tick))).autosaves.empty());
 
   stats.currentHp = hp;
-  session->partner().setStats(stats);
-  CHECK_FALSE(session->savesWait());
+  session->partner().growth().setStats(stats);
+  CHECK_FALSE(session->autosave().savesWait());
   const LoopRun revived = loop.run(1);
   REQUIRE(revived.autosaves.size() == 1);
   CHECK(revived.autosaves.front().reasons == std::vector{AutosaveReason::BattleEnd});

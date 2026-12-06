@@ -1,6 +1,6 @@
 #include "screenshot.hpp"
 
-#include <dwe/assets/image.hpp>
+#include <AssetsImage.hpp>
 
 #include <format>
 #include <fstream>

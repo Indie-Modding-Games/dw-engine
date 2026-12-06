@@ -1,6 +1,6 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <ShopJobAdapter.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -33,12 +33,12 @@ using Handler = core::Result<game::story::RoutineStart> (*)(StoryScenesContext&)
 
 // The improved job's adapter while the improved mode is on; nullptr plays the original's.
 ShopJobAdapter* improvedJob(StoryScenesContext& scenes) {
-  ShopJobAdapter* job = scenes.shopJob;
+  ShopJobAdapter* job = scenes.setup.shopJob;
   return job != nullptr && job->improved() ? job : nullptr;
 }
 
 core::Result<game::story::RoutineStart> answer(StoryScenesContext& scenes, std::int64_t value) {
-  const ShopJobAdapter* job = scenes.shopJob;
+  const ShopJobAdapter* job = scenes.setup.shopJob;
   if (job == nullptr || job->rules() == nullptr) {
     return game::story::RoutineGoesOn{};
   }
@@ -68,8 +68,8 @@ core::Result<game::story::RoutineStart> nextCustomer(StoryScenesContext& scenes)
     return answer(scenes, 0);
   }
   const std::int64_t served = customersServed(scenes);
-  if (job->lineup() == nullptr || (served == 0 && job->lineBegun())) {
-    job->startJob(scenes.session->seed());
+  if (job->lineup() == nullptr || (served == 0 && job->counter().lineBegun())) {
+    job->startJob(scenes.session->rules().seed());
   }
   const shop_job::Customer* customer = job->customerAt(static_cast<std::size_t>(served));
   if (customer == nullptr) {
@@ -82,23 +82,25 @@ core::Result<game::story::RoutineStart> nextCustomer(StoryScenesContext& scenes)
 core::Result<game::story::RoutineStart> arrival(StoryScenesContext& scenes) {
   ShopJobAdapter* job = improvedJob(scenes);
   const std::int64_t served = customersServed(scenes);
-  if (job == nullptr || served <= 0 || !job->beginCustomer(static_cast<std::size_t>(served - 1))) {
+  if (job == nullptr || served <= 0 ||
+      !job->counter().beginCustomer(static_cast<std::size_t>(served - 1))) {
     return answer(scenes, 0);
   }
-  return answer(scenes, static_cast<std::int64_t>(job->haggle()->customer().item));
+  return answer(scenes, static_cast<std::int64_t>(job->counter().haggle()->customer().item));
 }
 
 // 259: one turn at the counter: the app's haggle screen, waited for; the adapter writes the turn.
 core::Result<game::story::RoutineStart> counter(StoryScenesContext& scenes) {
   ShopJobAdapter* job = improvedJob(scenes);
-  if (job == nullptr || job->haggle() == nullptr) {
+  if (job == nullptr || job->counter().haggle() == nullptr) {
     return answer(scenes, static_cast<std::int64_t>(ShopJobTurn::Dismissed));
   }
-  return scenes.openScreen({.screen = StoryScreen::ShopHaggle,
-                            .routine = CounterRoutine,
-                            .first = static_cast<std::int64_t>(job->customerIndex()),
-                            .second = 0,
-                            .waits = true});
+  return scenes.requests.openScreen(
+      {.screen = StoryScreen::ShopHaggle,
+       .routine = CounterRoutine,
+       .first = static_cast<std::int64_t>(job->counter().customerIndex()),
+       .second = 0,
+       .waits = true});
 }
 
 // 260: the job's end: the bonus item over the original's pay.

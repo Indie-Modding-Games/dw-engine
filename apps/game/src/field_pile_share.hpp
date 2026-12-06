@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/partner/poop_piles.hpp>
+#include <PoopPiles.hpp>
 
 #include <cstdint>
 #include <string>

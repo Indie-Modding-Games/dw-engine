@@ -1,8 +1,8 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/scene/world.hpp>
+#include <DigimonTable.hpp>
+#include <Field.hpp>
+#include <FieldNpcs.hpp>
+#include <MapDocument.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 
@@ -66,7 +66,7 @@ TEST_CASE("each enemy of NPCs that share a script id fights from where its own N
   REQUIRE(battle->enemyNpcs.size() == 3);
   for (std::size_t index = 0; index < slots.size(); ++index) {
     CHECK(battle->enemyNpcs[index] == static_cast<std::int32_t>(slots[index]));
-    const glm::vec3 at = *field.npcs().positionAt(slots[index]);
+    const glm::vec3 at = *field.npcs().roster().positionAt(slots[index]);
     CHECK(battle->request.enemies[index].position.x == static_cast<std::int32_t>(at.x));
     CHECK(battle->request.enemies[index].position.z == static_cast<std::int32_t>(at.z));
   }
@@ -142,7 +142,7 @@ TEST_CASE("a guest's wild battle leaves out the enemies this game's field no lon
     REQUIRE(field.npcs().spawn(
         {.slot = slot, .species = 1, .autotalk = false, .model = "npc", .radius = 100.0F}));
   }
-  REQUIRE(field.npcs().takeOffUntilReload(beaten));
+  REQUIRE(field.npcs().absences().takeOffUntilReload(beaten));
   const std::vector<std::int32_t> asked{static_cast<std::int32_t>(standing),
                                         static_cast<std::int32_t>(beaten)};
   CHECK(dwe::app::enemiesOnField(field, asked, false) == std::vector<std::size_t>{standing});

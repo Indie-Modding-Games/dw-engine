@@ -1,29 +1,28 @@
 // The battle scenario: plays one battle per run between a partner and one to three enemies of the
 // ruleset's Digimon table, with no commands from the tamer, and counts how it ended
-// (docs/guides/simulations.md). The mean of each outcome is its rate over the runs. The fighters'
-// stats are made up from their level unless the parameters give them.
+// (apps/docs/guides/simulations.md). The mean of each outcome is its rate over the runs. The
+// fighters' stats are made up from their level unless the parameters give them.
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/battle/simulation.hpp>
-#include <dwe/game/battle/strategies.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <Battle.hpp>
+#include <BattleCombatant.hpp>
+#include <BattleMoves.hpp>
+#include <BattleRules.hpp>
+#include <BattleSimulation.hpp>
+#include <BattleStrategies.hpp>
+#include <CoreError.hpp>
+#include <CoreNumberText.hpp>
+#include <DigimonTable.hpp>
+#include <MoveTable.hpp>
+#include <Ruleset.hpp>
+#include <SimScenario.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <vector>
 
 namespace dwe::sim {
@@ -68,13 +67,12 @@ constexpr double Hundred = 100.0;
 
 template <typename T>
 core::Result<T> parsed(std::string_view key, std::string_view text) {
-  T value{};
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
+  const std::optional<T> value = core::wholeNumber<T>(text);
+  if (!value) {
     return core::fail("battle scenario: --param " + std::string{key} + " is not a number: '" +
                       std::string{text} + "'");
   }
-  return value;
+  return *value;
 }
 
 // A number parameter, or the fallback when it is not given.
@@ -309,12 +307,15 @@ private:
   std::int64_t frameLimit_ = battle::DefaultFrameLimit;
 };
 
-const ScenarioRegistration registration{{
-    .name = "battle",
-    .description =
-        "Plays a partner against one to three enemies of the Digimon table and counts how the battles end.",
-    .create = [] { return std::make_unique<BattleScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo battleScenario() {
+  return {
+      .name = "battle",
+      .description =
+          "Plays a partner against one to three enemies of the Digimon table and counts how the battles end.",
+      .create = [] { return std::make_unique<BattleScenario>(); },
+  };
+}
+
 } // namespace dwe::sim

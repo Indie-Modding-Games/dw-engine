@@ -1,0 +1,157 @@
+#include <GameClock.hpp>
+#include <RulesetMessages.hpp>
+#include <YamlReader.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <string_view>
+
+namespace dwe::ruleset {
+
+namespace {
+
+using assets::YamlReader;
+using core::YamlNode;
+using messages::formatMessage;
+
+// The keys of the clock section.
+constexpr std::string_view FramesPerSecondKey = "frames_per_second";
+constexpr std::string_view FramesPerMinuteKey = "frames_per_minute";
+constexpr std::string_view DaysPerYearKey = "days_per_year";
+constexpr std::string_view YearLimitKey = "year_limit";
+constexpr std::string_view StartKey = "start";
+constexpr std::string_view YearKey = "year";
+constexpr std::string_view DayKey = "day";
+constexpr std::string_view HourKey = "hour";
+constexpr std::string_view MinuteKey = "minute";
+
+double readRate(YamlReader& reader, const YamlNode& parent, std::string_view key) {
+  const YamlNode& node = reader.field(parent, key);
+  const double value = reader.number(node);
+  if (reader.ok() && !(value > 0.0)) {
+    reader.fail(node, formatMessage(messages::NotPositive, key));
+  }
+  return value;
+}
+
+std::int32_t readBelow(YamlReader& reader, const YamlNode& parent, std::string_view key,
+                       std::int64_t limit) {
+  const YamlNode& node = reader.field(parent, key);
+  const auto value = reader.integer<std::int32_t>(node);
+  if (reader.ok() && (value < 0 || value >= limit)) {
+    reader.fail(node, formatMessage(messages::OutOfRange, key, limit - 1));
+  }
+  return value;
+}
+
+GameTime readStart(YamlReader& reader, const YamlNode& root, const ClockRules& rules) {
+  const YamlNode& start = reader.field(root, StartKey);
+  if (!reader.ok() || !reader.expectKeys(start, StartKey, {YearKey, DayKey, HourKey, MinuteKey})) {
+    return rules.start;
+  }
+  return {.year = readBelow(reader, start, YearKey, rules.yearLimit),
+          .day = readBelow(reader, start, DayKey, rules.daysPerYear),
+          .hour = readBelow(reader, start, HourKey, HoursPerDay),
+          .minute = readBelow(reader, start, MinuteKey, MinutesPerHour)};
+}
+
+} // namespace
+
+core::Result<ClockRules> readClockRules(const Section& section) {
+  YamlReader reader;
+  const YamlNode& root = section.node;
+  if (!reader.expectKeys(
+          root, messages::ClockSectionText,
+          {FramesPerSecondKey, FramesPerMinuteKey, DaysPerYearKey, YearLimitKey, StartKey})) {
+    return std::unexpected{reader.error(section.file)};
+  }
+  ClockRules rules{
+      .framesPerSecond = readRate(reader, root, FramesPerSecondKey),
+      .framesPerMinute =
+          assets::positiveInteger(reader, root, FramesPerMinuteKey, messages::NotPositive),
+      .daysPerYear = assets::positiveInteger(reader, root, DaysPerYearKey, messages::NotPositive),
+      .yearLimit = assets::positiveInteger(reader, root, YearLimitKey, messages::NotPositive)};
+  rules.start = readStart(reader, root, rules);
+  return reader.finish(rules, section.file);
+}
+
+core::Result<ClockRules> readClockRules(const Ruleset& ruleset) {
+  auto section = ruleset.requireSection(ClockSection);
+  if (!section) {
+    return std::unexpected{section.error()};
+  }
+  return readClockRules(**section);
+}
+
+GameClock::GameClock(const ClockRules& rules)
+    : calendar_(rules), elapsed_(calendar_.framesAt(rules.start)) {}
+
+void GameClock::setRules(const ClockRules& rules) {
+  const GameTime now = time();
+  const std::int64_t frameOfMinute = frameOfDay() % calendar_.rules().framesPerMinute;
+  calendar_ = GameCalendar{rules};
+  const GameTime kept{.year = std::min(now.year, rules.yearLimit - 1),
+                      .day = std::min(now.day, rules.daysPerYear - 1),
+                      .hour = now.hour,
+                      .minute = now.minute};
+  elapsed_ = calendar_.framesAt(kept) + std::min(frameOfMinute, rules.framesPerMinute - 1);
+}
+
+GameTime GameClock::time() const {
+  return calendar_.timeAt(elapsed_);
+}
+
+std::int64_t GameClock::frameOfDay() const {
+  return elapsed_ % calendar_.framesPerDay();
+}
+
+void GameClock::restore(std::int64_t elapsedFrames, double pendingFrames) {
+  elapsed_ = std::max<std::int64_t>(elapsedFrames, 0);
+  pace_.pendingFrames = std::max(pendingFrames, 0.0);
+}
+
+void GameClock::setSpeed(double multiplier) {
+  pace_.speed = std::max(multiplier, 0.0);
+}
+
+std::int64_t ClockPace::takeFrames(double realSeconds, double framesPerSecond) {
+  pendingFrames += realSeconds * framesPerSecond * speed;
+  const double whole = std::floor(pendingFrames);
+  pendingFrames -= whole;
+  return static_cast<std::int64_t>(whole);
+}
+
+ClockAdvance GameClock::advance(double realSeconds) {
+  if (!running_ || !(realSeconds > 0.0)) {
+    return {};
+  }
+  return moveTo(elapsed_ + pace_.takeFrames(realSeconds, calendar_.rules().framesPerSecond));
+}
+
+ClockAdvance GameClock::advanceFrames(std::int64_t frames) {
+  if (!running_ || frames <= 0) {
+    return {};
+  }
+  return moveTo(elapsed_ + frames);
+}
+
+ClockAdvance GameClock::jumpTo(std::int32_t hour, std::int32_t minute) {
+  const std::int64_t target = ((hour % HoursPerDay) * calendar_.framesPerHour()) +
+                              (minute * calendar_.rules().framesPerMinute);
+  const std::int64_t today = elapsed_ - frameOfDay();
+  const std::int64_t day = target < frameOfDay() ? today + calendar_.framesPerDay() : today;
+  ClockAdvance jumped = moveTo(day + target);
+  // clock.c: advanceToTime moves the clock without the minute and hour rules of tickGameClock.
+  jumped.frames = 0;
+  jumped.minutes = 0;
+  jumped.hours = 0;
+  return jumped;
+}
+
+ClockAdvance GameClock::moveTo(std::int64_t elapsed) {
+  const ClockAdvance advance = calendar_.crossed(elapsed_, elapsed);
+  elapsed_ = elapsed;
+  return advance;
+}
+
+} // namespace dwe::ruleset

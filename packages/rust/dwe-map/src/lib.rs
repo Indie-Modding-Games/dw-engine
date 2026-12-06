@@ -2,7 +2,7 @@
 //! collision grid and its trigger bands (read from `field/triggers`), the map patches of the
 //! packs above the map's data, the story's names (`story/names`), world space, and the fixed camera that projects the world
 //! on the prerendered background exactly as the engine does
-//! (packages/engine/render/src/map_camera.cpp).
+//! (packages/engine/render/src/MapCamera.cpp).
 
 pub mod camera;
 pub mod collision;

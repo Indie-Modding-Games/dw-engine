@@ -1,8 +1,8 @@
 #include "world_map.hpp"
 
-#include <dwe/core/collision_triggers.hpp>
-#include <dwe/core/number_text.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreCollisionTriggers.hpp>
+#include <CoreNumberText.hpp>
+#include <CoreYaml.hpp>
 
 #include <algorithm>
 #include <array>
@@ -34,39 +34,13 @@ const YamlNode* scalarAt(const YamlNode& node, std::string_view key) {
   return value != nullptr && value->isScalar() ? value : nullptr;
 }
 
-std::optional<float> numberOf(const YamlNode& node) {
-  if (!node.isScalar()) {
-    return std::nullopt;
-  }
-  const std::string& text = node.text();
-  float value = 0.0F;
-  const auto [end, error] = core::fromChars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
-std::optional<std::int32_t> integerOf(const YamlNode& node) {
-  if (!node.isScalar()) {
-    return std::nullopt;
-  }
-  const std::string& text = node.text();
-  std::int32_t value = 0;
-  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size()) {
-    return std::nullopt;
-  }
-  return value;
-}
-
 // Two numbers: [x, y].
 std::optional<std::pair<float, float>> pairOf(const YamlNode* node) {
   if (node == nullptr || !node->isSequence() || node->items().size() != 2) {
     return std::nullopt;
   }
-  const auto first = numberOf(node->items()[0]);
-  const auto second = numberOf(node->items()[1]);
+  const auto first = core::scalarNumber<float>(node->items()[0]);
+  const auto second = core::scalarNumber<float>(node->items()[1]);
   if (!first || !second) {
     return std::nullopt;
   }
@@ -99,16 +73,16 @@ core::Result<WorldMapRegion> regionOf(const YamlNode& node) {
   const auto at = pairOf(node.isMapping() ? node.find("at") : nullptr);
   const YamlNode* radius = scalarAt(node, "radius");
   const auto colour = colourOf(node.isMapping() ? node.find("colour") : nullptr);
-  if (id == nullptr || id->text().empty() || name == nullptr || !integerOf(*name) ||
-      places == nullptr || !places->isSequence() || !at || radius == nullptr ||
-      !numberOf(*radius) || !colour) {
+  if (id == nullptr || id->text().empty() || name == nullptr ||
+      !core::scalarNumber<std::int32_t>(*name) || places == nullptr || !places->isSequence() ||
+      !at || radius == nullptr || !core::scalarNumber<float>(*radius) || !colour) {
     return std::unexpected{layoutError(
         node, "an area needs id, name, places, at: [x, y], radius and colour: \"#rrggbb\"")};
   }
   region.id = id->text();
-  region.name = *integerOf(*name);
+  region.name = *core::scalarNumber<std::int32_t>(*name);
   for (const YamlNode& place : places->items()) {
-    const auto value = integerOf(place);
+    const auto value = core::scalarNumber<std::int32_t>(place);
     if (!value) {
       return std::unexpected{layoutError(place, "a place is a slot of main.map_names")};
     }
@@ -116,7 +90,7 @@ core::Result<WorldMapRegion> regionOf(const YamlNode& node) {
   }
   region.x = at->first;
   region.y = at->second;
-  region.radius = *numberOf(*radius);
+  region.radius = *core::scalarNumber<float>(*radius);
   region.colour = *colour;
   return region;
 }

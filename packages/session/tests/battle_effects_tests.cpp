@@ -1,11 +1,11 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/events.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/session/battle_effects.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <BattleEffects.hpp>
+#include <BattleEvents.hpp>
+#include <BattleMoves.hpp>
+#include <EffectRunner.hpp>
+#include <FileSystem.hpp>
+#include <StoryPorts.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -301,7 +301,8 @@ TEST_CASE("the effects run and draw without a sound port") {
   effects.end();
 }
 
-TEST_CASE("another fighter's hit or start does not cut an effect of the same move") {
+TEST_CASE(
+    "the user's disc, extracted: another fighter's hit or start does not cut an effect of the same move") {
   // A fighter's hit lands on its own effect only (BTL_applyBoxAttackHit answers the effect that
   // checked), and a start clears only the starting fighter's: with one copy shared, Spit Fire lost
   // its projectile and Prominence Beam ended early when the enemy's same move started and landed
@@ -325,7 +326,7 @@ TEST_CASE("another fighter's hit or start does not cut an effect of the same mov
   }
 }
 
-TEST_CASE("two Blaze Blasts at once both draw in full") {
+TEST_CASE("the user's disc, extracted: two Blaze Blasts at once both draw in full") {
   constexpr int Frames = 150;
   const auto files = extracted("blaze_blast");
   if (!files) {

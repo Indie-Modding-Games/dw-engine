@@ -1,26 +1,29 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/story/partner_routines.hpp>
-#include <dwe/session/game_session.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <PartnerRoutines.hpp>
 
 #include <cstdint>
 #include <vector>
 
 #include "ending_effects.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct EndingSceneDesc {
   session::GameSession* session = nullptr;
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   // The player's bone count is the species table's first row (the player's model); nullptr takes
   // the original's.
   const assets::DigimonTable* species = nullptr;
   // The field's frame (the scene runs a frame of the original at a time).
   double frameSeconds = 0.05;
+  // Where the scene's end is published (PartnerSceneEnded); nullptr publishes nothing.
+  modules::EventBus* events = nullptr;
 };
 
 // The game's last scene, call_partner_routine 6 (partner.c: callDigimonRoutine), which routine 53
@@ -36,8 +39,6 @@ public:
   [[nodiscard]] bool active() const { return running_; }
   // Runs the scene's frames; the player is held by the story's script meanwhile.
   void tick(double seconds);
-  // Whether the scene ended since the last call (SOME_SCRIPT_SYNC_BIT).
-  [[nodiscard]] bool takeOver() { return std::exchange(over_, false); }
 
 private:
   void step();
@@ -47,11 +48,11 @@ private:
                                                    std::int32_t scale) const;
 
   session::GameSession* session_;
-  FieldScene* scene_;
+  FieldFeature* scene_;
   double frameSeconds_;
   EndingEffects effects_;
+  modules::EventBus* events_;
   bool running_ = false;
-  bool over_ = false;
   double pendingSeconds_ = 0.0;
   std::vector<std::int64_t> heldSounds_;
 };

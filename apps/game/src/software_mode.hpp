@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "graphics_options.hpp"
+#include "core/display/GraphicsChanger.hpp"
 
 namespace dwe::app {
 
@@ -19,7 +19,7 @@ inline constexpr std::string_view SoftwareModeSetting = "software_mode";
 inline constexpr double SoftwareNoticeSeconds = 12.0;
 
 // The launcher's first reason for the processor or compatible mode, as "code|key=value|..."
-// (docs/architecture/graphics-diagnosis.md).
+// (apps/docs/architecture/graphics-diagnosis.md).
 inline constexpr std::string_view GraphicsReasonVariable = "DWE_GRAPHICS_REASON";
 inline constexpr std::string_view NoticeKindSetting = "software_notice.kind";
 inline constexpr std::string_view NoticeReasonSetting = "software_notice.reason";

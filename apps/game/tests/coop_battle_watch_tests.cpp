@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 
-#include "coop_battles.hpp"
+#include "coop/battles/BattleRole.hpp"
 
 using dwe::app::BattleWatch;
 using dwe::app::watchesBattle;

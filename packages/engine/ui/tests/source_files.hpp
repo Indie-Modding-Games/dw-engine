@@ -1,9 +1,9 @@
 #pragma once
 
-// Folders of the source tree (the team pack, a test mod) that the tests put in memory. Each one is
-// read from disk once per run; every copy after that shares the bytes read.
+// Folders of the source tree (the team pack, a test mod) that the tests put in memory. The team
+// pack is read from disk once per run; every copy after that shares the bytes read.
 
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,7 +11,6 @@
 #include <filesystem>
 #include <fstream>
 #include <ios>
-#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -29,33 +28,34 @@ inline std::vector<std::byte> readSourceFile(const std::filesystem::path& path) 
   return bytes;
 }
 
-// Every regular file under `folder`, at any depth, in memory under `into`. Copy it to change it.
-inline const assets::MemoryFileSystem& sourceFolder(const std::filesystem::path& folder,
-                                                    const std::filesystem::path& into) {
-  static std::map<std::pair<std::filesystem::path, std::filesystem::path>,
-                  std::unique_ptr<assets::MemoryFileSystem>>
-      read;
-  auto& memory = read[{folder, into}];
-  if (memory == nullptr) {
-    memory = std::make_unique<assets::MemoryFileSystem>();
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
-      if (entry.is_regular_file()) {
-        memory->addFile(into / entry.path().lexically_relative(folder), readSourceFile(entry));
-      }
-    }
-  }
-  return *memory;
-}
-
-// Adds every file under `folder` to `memory`, under `into`.
+// Adds every regular file under `folder`, at any depth, to `memory`, under `into`.
 inline void copyFolder(assets::MemoryFileSystem& memory, const std::filesystem::path& folder,
                        const std::filesystem::path& into) {
-  const std::filesystem::path root = "source";
-  const assets::MemoryFileSystem& source = sourceFolder(folder, root);
-  auto files = source.listFiles(root);
-  REQUIRE_MESSAGE(files.has_value(), folder.string());
+  for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
+    if (entry.is_regular_file()) {
+      memory.addFile(into / entry.path().lexically_relative(folder), readSourceFile(entry));
+    }
+  }
+}
+
+// The team pack of the source tree under packs/game, read from disk once per run. Copy it to change
+// it.
+inline const assets::MemoryFileSystem& teamPack() {
+  static const std::unique_ptr<const assets::MemoryFileSystem> files = [] {
+    auto memory = std::make_unique<assets::MemoryFileSystem>();
+    copyFolder(*memory, DWE_GAME_PACK, "packs/game");
+    return memory;
+  }();
+  return *files;
+}
+
+// Adds every file `source` holds under `from` to `memory`, under `into`.
+inline void copyFiles(assets::MemoryFileSystem& memory, const assets::MemoryFileSystem& source,
+                      const std::filesystem::path& from, const std::filesystem::path& into) {
+  auto files = source.listFiles(from);
+  REQUIRE_MESSAGE(files.has_value(), from.string());
   for (const std::string& file : *files) {
-    auto bytes = source.readFile(root / file);
+    auto bytes = source.readFile(from / file);
     REQUIRE(bytes.has_value());
     memory.addFile(into / file, std::move(*bytes));
   }

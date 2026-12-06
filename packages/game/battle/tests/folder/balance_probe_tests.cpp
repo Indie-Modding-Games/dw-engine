@@ -1,5 +1,3 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <doctest/doctest.h>
 
 #include <algorithm>
@@ -9,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "../BalanceProbe.hpp"
+#include "folder/BattleFormulas.hpp"
 #include "folder_kit.hpp"
 
 using namespace folder_test;
@@ -28,7 +28,6 @@ TEST_CASE("folder balance probe" * doctest::skip()) {
       {"stronger", evenStats(400, 150), evenStats(300, 100)},
       {"even 600/200", evenStats(600, 200), evenStats(600, 200)},
   };
-  constexpr std::int64_t Seeds = 40;
   struct Variant {
     std::string name;
     BattleSystemId system;
@@ -47,34 +46,13 @@ TEST_CASE("folder balance probe" * doctest::skip()) {
   }
   for (const Matchup& matchup : matchups) {
     for (const Variant& variant : variants) {
-      std::int64_t wins = 0;
-      std::int64_t frames = 0;
-      std::int64_t hpLeft = 0;
-      for (std::int64_t seed = 1; seed <= Seeds; ++seed) {
-        BattleSetup setup =
-            duel(matchup.partner, matchup.enemy, {"punch", "shot"}, {"punch", "shot"});
-        setup.system = variant.system;
-        Battle battle =
-            startBattle(std::move(setup), static_cast<std::uint64_t>(seed), variant.rules);
-        while (!battle.finished() && battle.state().frame < 20000) {
-          if (const FolderFighter* own = battle.folderOf(PartnerId);
-              own && !own->active && own->queue.empty()) {
-            const bool shot = battle.state().fighters[PartnerId].mp >= 10;
-            static_cast<void>(battle.order(shot ? 1 : 0, 1));
-          }
-          battle.step();
-        }
-        if (const std::optional<BattleResult>& result = battle.result()) {
-          wins += result->outcome == Outcome::Victory ? 1 : 0;
-          frames += result->frames;
-          hpLeft += result->partnerHp;
-        } else {
-          frames += battle.state().frame;
-        }
-      }
-      MESSAGE(std::string{matchup.name} << " " << variant.name << ": wins " << wins * 100 / Seeds
-                                        << "%, frames " << frames / Seeds << ", partner hp left "
-                                        << hpLeft / Seeds);
+      BattleSetup setup =
+          duel(matchup.partner, matchup.enemy, {"punch", "shot"}, {"punch", "shot"});
+      setup.system = variant.system;
+      const ProbeTally tally = probeMatchup(setup, variant.rules, false);
+      MESSAGE(std::string{matchup.name}
+              << " " << variant.name << ": wins " << tally.wins * 100 / ProbeSeeds << "%, frames "
+              << tally.frames / ProbeSeeds << ", partner hp left " << tally.hpLeft / ProbeSeeds);
     }
   }
 }

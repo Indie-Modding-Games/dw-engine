@@ -1,10 +1,11 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_map_edits.hpp>
+#include <ApiRegistry.hpp>
+#include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <OriginalIndex.hpp>
+#include <SessionStoryMapEdits.hpp>
+#include <StoryGameOrders.hpp>
 
 #include <array>
 #include <cstddef>
@@ -62,8 +63,9 @@ struct StoryGameContext {
   // The session of the last tick or new game; the orders run only inside a tick.
   GameSession* session = nullptr;
   StoryValueRules rules;
-  // The species by the original's number, for the orders that store one in a variable.
+  // The species, and their numbers on the disc for the orders that store one in a variable.
   std::optional<assets::DigimonTable> digimon;
+  species::OriginalIndex originals;
   // The map edits the field has not taken yet.
   std::vector<StoryMapEdit> mapEdits;
   // The damage deal_damage did that the field has not shown yet, oldest first.

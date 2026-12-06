@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ruleset/game_clock.hpp>
+#include <GameClock.hpp>
 
 #include <cstdint>
 

@@ -18,6 +18,16 @@ namespace {
 
 constexpr std::int32_t Hundred = 100;
 
+std::optional<FighterId> nextUnskippedEnemy(const BattleContext& context, const Fighter& self,
+                                            std::optional<FighterId> skipped) {
+  for (FighterId other = 1; other < context.state->fighters.size(); ++other) {
+    if (context.state->isEnemy(other) && self.target != other && skipped != other) {
+      return other;
+    }
+  }
+  return std::nullopt;
+}
+
 // battle_main.c: BTL_tickPartnerAI, the change command: the next enemy in turn.
 void changeTarget(BattleContext& context, FighterId id, const std::vector<FighterId>& enemies) {
   Fighter& self = context.fighter(id);
@@ -31,14 +41,8 @@ void changeTarget(BattleContext& context, FighterId id, const std::vector<Fighte
       history.at(commands.changeTurn) = self.target;
       commands.changeTurn ^= 1U;
     } else {
-      const std::optional<FighterId> skipped = history.at(commands.changeTurn ^ 1U);
-      std::optional<FighterId> next;
-      for (FighterId other = 1; other < context.state->fighters.size(); ++other) {
-        if (context.state->isEnemy(other) && self.target != other && skipped != other) {
-          next = other;
-          break;
-        }
-      }
+      const std::optional<FighterId> next =
+          nextUnskippedEnemy(context, self, history.at(commands.changeTurn ^ 1U));
       history.at(commands.changeTurn) = self.target;
       commands.changeTurn ^= 1U;
       if (next) {
@@ -154,7 +158,7 @@ void tickCommanded(BattleContext& context, FighterId id) {
     --commands.delay;
   }
   if (!state.frozenByFinisher()) {
-    tickTimers(context, id, context.disciplineOf(id));
+    tickTimers(context, id, disciplineOf(context, id));
   }
   if (self.knockedBack || self.attack || self.blocking || self.fainted) {
     return;

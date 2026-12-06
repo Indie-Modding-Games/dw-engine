@@ -1,0 +1,44 @@
+# The development menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): it runs
+# console commands to test the game.
+title: "Menú de desarrollo"
+items: "Objetos"
+money: "Dinero"
+clock: "Velocidad del reloj"
+stats: "Estadísticas"
+care: "Cuidados"
+evolve: "Evolucionar"
+# The partner learns every technique its species can learn (no finisher).
+techniques: "Técnicas"
+techniques_done: "Aprendió todas las técnicas que puede"
+warp: "Viajar a un mapa"
+save: "Guardar ahora"
+close: "Cerrar"
+# How many units of an item each entry of the list gives, {amount}.
+amount: "Cantidad: {amount}"
+# Sets the money to {bits}.
+money_set: "Dinero a {bits}"
+# The game clock at {speed} times its speed.
+clock_speed: "Reloj x{speed}"
+# Attack, defense, speed and intelligence to {value}; life and energy to {life}.
+stats_set: "Estadísticas a {value} (vida y energía {life})"
+happiness_full: "Felicidad al máximo"
+discipline_full: "Disciplina al máximo"
+rested: "Sin cansancio"
+no_mistakes: "Sin errores de cuidado"
+sleep: "Dormir"
+toilet: "Ir al baño"
+# The last thing the menu did, {what}.
+done: "Hecho: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Ajustes de desarrollo"
+dev_tools: "Herramientas de desarrollo: {value}"
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
+exploration: "Atajos de exploración (dev): {value}"
+on: "Sí"
+off: "No"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (NPC)"
+scene_copy: "{name} (escena)"
+map_copy_number: "{name} (NPC {number})"
+scene_copy_number: "{name} (escena {number})"

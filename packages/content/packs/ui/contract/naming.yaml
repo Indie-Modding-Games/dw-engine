@@ -1,0 +1,100 @@
+screen: naming
+entries:
+  - kind: Setting
+    name: "naming_box.revision"
+    value: Number
+    summary: "Goes up each time the naming box below changes."
+  - kind: Setting
+    name: "naming_box.title"
+    value: Text
+    summary: "The text key of who is being named."
+  - kind: Setting
+    name: "naming_box.length"
+    value: Number
+    summary: "The letters the name can have."
+  - kind: Setting
+    name: "naming_box.name.<n>"
+    value: Text
+    summary: "A letter of the typed name; empty if there is none."
+  - kind: Setting
+    name: "naming_box.rows"
+    value: Number
+    summary: "The rows of the letter grid."
+  - kind: Setting
+    name: "naming_box.columns"
+    value: Number
+    summary: "The columns of the letter grid."
+  - kind: Setting
+    name: "naming_box.cell.<n>.<n>"
+    value: Text
+    summary: "The letter of a grid cell; a space if it is empty."
+  - kind: Setting
+    name: "naming_box.cursor_row"
+    value: Number
+    summary: "The cursor's row in the grid; -1 on a button."
+  - kind: Setting
+    name: "naming_box.cursor_column"
+    value: Number
+    summary: "The cursor's column in the grid; -1 on a button."
+  - kind: Setting
+    name: "naming_box.cursor_button"
+    value: Number
+    summary: "The cursor's button: 0 Back, 1 Accept; -1 in the grid."
+  - kind: Setting
+    name: "naming_box.pages"
+    value: Number
+    summary: "The pages of letters the player's language has (its own, then the Latin one)."
+  - kind: Setting
+    name: "naming_box.page"
+    value: Number
+    summary: "The page of letters shown, from 0."
+  - kind: Setting
+    name: "naming_box.page_name"
+    value: Text
+    summary: "The text key of the shown page's name."
+  - kind: Command
+    name: "naming_write"
+    value: Text
+    summary: "Types the grid letters it carries, like the keyboard."
+  - kind: Command
+    name: "naming_erase"
+    value: None
+    summary: "Removes the last letter, like cancel."
+  - kind: Command
+    name: "naming_accept"
+    value: None
+    summary: "Accept: the game takes the name if it is not empty."
+  - kind: Query
+    name: "naming.is_open"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Whether the naming box is shown, waiting for a name."
+  - kind: Query
+    name: "naming.state"
+    value: Table
+    signature: "(): table"
+    summary: "The box: title_key, length, letters, name, grid (rows, columns), cursor (row, column, button) and page (index, count, name_key)."
+  - kind: Query
+    name: "naming.cell"
+    value: Text
+    signature: "(row: integer, column: integer): string"
+    summary: "The letter of a grid cell, from 0; \" \" if it is empty."
+  - kind: Action
+    name: "naming.write"
+    value: Boolean
+    signature: "(letters: string): boolean, string?"
+    summary: "Asks to type grid letters at the end of the name."
+  - kind: Action
+    name: "naming.erase"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Asks to remove the last letter."
+  - kind: Action
+    name: "naming.accept"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Asks to accept the name; the game does not take an empty one."
+  - kind: Event
+    name: "naming.changed"
+    source: "naming_box.revision"
+    summary: "The name, the cursor or the grid changed."

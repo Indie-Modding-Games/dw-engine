@@ -1,0 +1,170 @@
+id: game
+version: 0.1.0
+layer: base
+priority: 1
+name:
+  en: "Game data"
+  es: "Datos del juego"
+description:
+  en: "The engine's data and UI made by the team: field rules, rulesets, menus, minimap and saving. Uses the base pack's IDs."
+  es: "Datos y UI del motor hechos por el equipo: reglas del campo, rulesets, menús, minimapa y guardado. Usa los IDs del paquete base."
+dependencies:
+  - id: base
+    min_version: 0.1.0
+schemas:
+  map_patch:
+    - map/*/patch
+    - map/*/*/patch
+  character_model:
+    - models/tamer
+    - models/partner
+  chibi_overrides:
+    - models/chibi
+  chibi_profile:
+    - models/chibi_profile
+  field_rules:
+    - field/rules
+  field_warps:
+    - field/warps
+  field_lights:
+    - field/lights
+  field_sprite_characters:
+    - field/sprite_characters
+  field_extra_toilets:
+    - field/extra_toilets
+  field_trash_bins:
+    - field/trash_bins
+  field_collision_fixes:
+    - field/collision_fixes
+  field_weather:
+    - field/weather
+  field_triggers:
+    - field/triggers
+  story_names:
+    - story/names
+  ruleset:
+    - rules/*/ruleset
+  ruleset_battle:
+    - rules/*/battle
+  ruleset_care:
+    - rules/*/care
+  ruleset_clock:
+    - rules/*/clock
+  ruleset_save:
+    - rules/*/save
+  save_settings:
+    - save/settings
+  versus_network:
+    - versus/network
+  ruleset_life:
+    - rules/*/life
+  ruleset_species_extra:
+    - rules/*/species_extra
+  ruleset_mega_step:
+    - rules/*/mega_step
+  ruleset_all_species:
+    - rules/*/all_species
+  ruleset_rare_items:
+    - rules/*/rare_items
+  ruleset_training:
+    - rules/*/training
+  ruleset_inventory:
+    - rules/*/inventory
+  localization:
+    - localization/*/*
+  ui_text_font:
+    - ui/fonts/original_look
+  ui_font_fallbacks:
+    - ui/fonts/fallbacks
+  ui_skin:
+    - ui/skins/*/skin
+  ui_skin_choice:
+    - ui/ui_skin
+  ui_addon:
+    - ui/addon
+  ui_sounds:
+    - ui/ui_sounds
+  world_map_layout:
+    - ui/world_map/layout
+  ruleset_new_game:
+    - rules/*/new_game
+  ruleset_new_game_scene:
+    - rules/*/new_game_scene
+  ruleset_tamer:
+    - rules/*/tamer
+  ruleset_item_use:
+    - rules/*/item_use
+  ruleset_partner_moves:
+    - rules/*/partner_moves
+  ruleset_boosted_moves:
+    - rules/*/boosted_moves
+  ruleset_item_keeper:
+    - rules/*/item_keeper
+  ruleset_discard_menu:
+    - rules/*/discard_menu
+  ruleset_jukebox:
+    - rules/*/jukebox
+  ruleset_item_trader:
+    - rules/*/item_trader
+  ruleset_bird_transport:
+    - rules/*/bird_transport
+  ruleset_card_shop:
+    - rules/*/card_shop
+  ruleset_merit_shop:
+    - rules/*/merit_shop
+  ruleset_shop:
+    - rules/*/shop
+  ruleset_evolution:
+    - rules/*/evolution
+  ruleset_gym:
+    - rules/*/gym
+  ruleset_tournament:
+    - rules/*/tournament
+  ruleset_curling:
+    - rules/*/curling
+  ruleset_shop_job:
+    - rules/*/shop_job
+  ruleset_poop_care:
+    - rules/*/poop_care
+  ruleset_movies:
+    - rules/*/movies
+  ruleset_story_lock:
+    - rules/*/story_lock
+  ruleset_poop_piles:
+    - rules/*/poop_piles
+  ruleset_city:
+    - rules/*/city
+  ruleset_medals:
+    - rules/*/medals
+  ruleset_difficulty:
+    - rules/*/difficulty
+  ruleset_calendar:
+    - rules/*/calendar
+  ruleset_cards:
+    - rules/*/cards
+  ruleset_dialogue:
+    - rules/*/dialogue
+  ruleset_field_items:
+    - rules/*/field_items
+  ruleset_randomizer:
+    - rules/*/randomizer
+  ruleset_fishing:
+    - rules/*/fishing
+  ruleset_story:
+    - rules/*/story
+  ruleset_story_scenes:
+    - rules/*/story_scenes
+  ruleset_story_values:
+    - rules/*/story_values
+  sign_overlay:
+    - signs/*
+  mode:
+    - modes/*/mode
+  partner_clips:
+    - animations/partner_clips
+  species_animations:
+    - digimon/*/animations
+  species_flame:
+    - digimon/*/flame
+  save_figure:
+    - ui/save_indicator/figure

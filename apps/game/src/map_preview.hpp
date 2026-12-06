@@ -1,22 +1,25 @@
 #pragma once
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/render/renderer.hpp>
+#include <AssetsPak.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <FileSystem.hpp>
+#include <MapRenderer.hpp>
+#include <PlatformEvents.hpp>
+#include <RenderDrawer.hpp>
+#include <RenderMapScene.hpp>
+#include <Renderer.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
+
+namespace dwe::input {
+class InputState;
+} // namespace dwe::input
 
 namespace dwe::app {
 
@@ -58,8 +61,7 @@ public:
   // Prepares the next frame.
   void update(double frameSeconds);
 
-  [[nodiscard]] render::Drawer& backgroundDrawer() { return map_->backgroundDrawer(); }
-  [[nodiscard]] render::Drawer& layerDrawer() { return map_->layerDrawer(); }
+  [[nodiscard]] render::MapRenderer& map() { return *map_; }
 
 private:
   // The mounted content, kept to load the next map: the VFS reads through the packs, which read
@@ -71,12 +73,18 @@ private:
     std::unique_ptr<assets::VirtualFileSystem> vfs;
   };
 
+  // The marker on the focus point, the ground point a click sends it to and the cursor.
+  struct Marker {
+    glm::vec3 focus{0.0F};
+    std::optional<glm::vec3> target;
+    glm::vec2 cursor{0.0F};
+  };
+
   MapPreview(std::unique_ptr<Content> content, std::unique_ptr<render::MapRenderer> map,
              MapPreviewDesc desc);
 
   // Loads a map and shows it with the marker on its focus point.
   core::Result<void> show(std::size_t mapIndex, std::optional<glm::vec2> focus);
-  void showNextMap();
 
   std::unique_ptr<Content> content_;
   std::unique_ptr<render::MapRenderer> map_;
@@ -85,9 +93,7 @@ private:
   render::MapSceneData scene_;
   // The map keeps its day palette whatever the time (MapEntry::fixedTimeOfDay).
   bool fixedTime_ = false;
-  glm::vec3 focus_{0.0F};
-  std::optional<glm::vec3> target_;
-  glm::vec2 cursor_{0.0F};
+  Marker marker_;
   // Frame times still to log after a map switch.
   int framesToLog_ = 0;
 };

@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/versus_match.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleRegistry.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <SessionVersusMatch.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "DigimonRows.hpp"
 #include "adapter_fixture.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
@@ -20,23 +21,7 @@
 // versus screens: no game data.
 namespace versus_test {
 
-inline dwe::assets::DigimonRow madeUpRow(std::string id, std::int32_t index,
-                                         std::vector<std::string> moves) {
-  dwe::assets::DigimonRow row;
-  row.id = std::move(id);
-  row.index = index;
-  row.name = row.id;
-  row.radius = 100;
-  row.type = 2;
-  row.level = 3;
-  row.special = {1, std::nullopt, std::nullopt};
-  for (std::size_t slot = 0; slot < moves.size(); ++slot) {
-    if (!moves[slot].empty()) {
-      row.moves.at(slot) = moves[slot];
-    }
-  }
-  return row;
-}
+using dwe::session::testing::madeUpRow;
 
 // The new game partner the session needs, and two made-up species for the registries.
 inline dwe::assets::DigimonTable madeUpSpecies() {

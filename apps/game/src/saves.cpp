@@ -1,20 +1,20 @@
 #include "saves.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/content/game_content.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <CoreLog.hpp>
+#include <FileSystem.hpp>
+#include <GameContent.hpp>
+#include <Platform.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <cstdlib>
 #include <string>
 
 #include "common.hpp"
 #include "content_mount.hpp"
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "slot_description.hpp"
 
 namespace dwe::app {

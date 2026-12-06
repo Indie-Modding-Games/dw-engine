@@ -1,15 +1,13 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <FileSystem.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScriptVm.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>
 
-#include <algorithm>
 #include <array>
 #include <chrono>
 #include <filesystem>
@@ -18,7 +16,10 @@
 #include <string_view>
 #include <vector>
 
+#include "script_test_support.hpp"
+
 using namespace dwe;
+using script::testing::LogCapture;
 
 namespace {
 
@@ -115,14 +116,11 @@ TEST_CASE("table.move refuses ranges that would run for too long") {
 }
 
 TEST_CASE("a printed line is cut to a bounded size") {
-  static std::size_t longest = 0;
-  core::addLogSink([](core::LogLevel /*level*/, std::string_view message) {
-    longest = std::max(longest, message.size());
-  });
+  const LogCapture log;
   auto vm = makeVm();
   REQUIRE(vm->runString("print(string.rep('x', 1000000))", "test"));
-  CHECK(longest > 4096);
-  CHECK(longest < 4200);
+  CHECK(log.longest() > 4096);
+  CHECK(log.longest() < 4200);
 }
 
 TEST_CASE("an endless loop is stopped by the instruction budget") {

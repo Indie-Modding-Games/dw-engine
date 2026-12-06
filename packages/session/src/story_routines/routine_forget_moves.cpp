@@ -1,10 +1,10 @@
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/map_head_lines.hpp>
-#include <dwe/session/partner_moves.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <BattleAdapter.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <PartnerMoves.hpp>
+#include <SessionMapHeadLines.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryDialogue.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -53,20 +53,21 @@ protected:
                         : game::story::TaskStep{game::story::TaskRunning{}};
     }
     BattleAdapter& battle = *scenes.desc.battle;
-    const std::vector<std::int32_t> known = battle.knownMoveNumbers();
+    const std::vector<std::int32_t> known = battle.moveBook().knownMoveNumbers();
     if (known.empty()) {
       return game::story::TaskDone{};
     }
     const auto pick = static_cast<std::size_t>(
         scenes.session->random().below(static_cast<std::int32_t>(known.size())));
     const std::int32_t move = known.at(pick);
-    const std::vector<std::string> forgotten = battle.unlearnMoveNumber(*scenes.session, move);
+    const std::vector<std::string> forgotten =
+        battle.moveBook().unlearnMoveNumber(*scenes.session, move);
     core::logDebug("[port:story] lostAllLives (script_common.c:2514): unlearnMove({:#x}) forgot "
                    "{} move(s), {} box(es) left",
                    move, forgotten.size(), left_);
     setVariable(scenes, rules.moveVariable, move);
-    dialogue.setOwner(game::story::NoSpeaker);
-    static_cast<void>(dialogue.showText(line_));
+    dialogue.orders().setOwner(game::story::NoSpeaker);
+    static_cast<void>(dialogue.orders().showText(line_));
     waiting_ = true;
     return game::story::TaskRunning{};
   }
@@ -80,7 +81,7 @@ private:
 
 // MAPHEAD's line of the box, or empty when the listing does not have it.
 std::string boxLine(const StoryScenesContext& scenes, const StoryForgetMovesRules& rules) {
-  auto tables = readMapHeadLineTables(scenes.desc.story->files());
+  auto tables = readMapHeadLineTables(scenes.desc.story->files(), scenes.desc.story->lineCache());
   if (!tables) {
     core::logWarning("[port:story] lostAllLives (script_common.c:2517): {}",
                      tables.error().message);
@@ -110,11 +111,12 @@ core::Result<void> registerForgetMovesRoutine(StoryScenesContext& scenes) {
           return game::story::RoutineGoesOn{};
         }
         const StoryForgetMovesRules& rules = *scenes.rules.forgetMoves;
-        const auto known = static_cast<std::int32_t>(scenes.desc.battle->knownMoveNumbers().size());
-        const std::int32_t count = movesToForget(known, scenes.session->tamer().level);
+        const auto known =
+            static_cast<std::int32_t>(scenes.desc.battle->moveBook().knownMoveNumbers().size());
+        const std::int32_t count = movesToForget(known, scenes.session->progress().tamer().level);
         core::logDebug("[port:story] lostAllLives (script_common.c:2485): {} known, trainer level "
                        "{}, {} to forget",
-                       known, scenes.session->tamer().level, count);
+                       known, scenes.session->progress().tamer().level, count);
         if (count == 0) {
           return game::story::RoutineGoesOn{};
         }

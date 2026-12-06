@@ -1,0 +1,164 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
+#include <DiscardMenu.hpp>
+#include <InventoryAdapter.hpp>
+#include <SessionYamlFields.hpp>
+#include <StoryAdapter.hpp>
+#include <YamlReader.hpp>
+
+#include <algorithm>
+#include <cstddef>
+#include <utility>
+
+namespace dwe::session {
+
+namespace {
+
+using assets::YamlReader;
+using core::YamlNode;
+
+constexpr std::string_view ConfirmSectionKey = "confirm_section";
+constexpr std::string_view ConfirmLineKey = "confirm_line";
+constexpr std::string_view CancelTriggerKey = "cancel_trigger";
+constexpr std::string_view ChosenVariableKey = "chosen_variable";
+constexpr std::string_view NoItemKey = "no_item";
+
+} // namespace
+
+core::Result<DiscardMenuRules> readDiscardMenuRules(const ruleset::Section& section) {
+  YamlReader reader;
+  const YamlNode& root = section.node;
+  if (!reader.expectKeys(
+          root, DiscardMenuSection,
+          {ConfirmSectionKey, ConfirmLineKey, CancelTriggerKey, ChosenVariableKey, NoItemKey})) {
+    return std::unexpected{reader.error(section.file)};
+  }
+  constexpr std::int32_t ByteMost = 0xFF;
+  DiscardMenuRules rules{.confirmSection = integerInRange(reader, root, ConfirmSectionKey),
+                         .confirmLine = integerInRange(reader, root, ConfirmLineKey),
+                         .cancelTrigger = integerInRange(reader, root, CancelTriggerKey),
+                         .chosenVariable =
+                             integerInRange(reader, root, ChosenVariableKey, ByteMost),
+                         .noItem = integerInRange(reader, root, NoItemKey, ByteMost)};
+  return reader.finish(std::move(rules), section.file);
+}
+
+DiscardMenu::DiscardMenu(DiscardMenuDesc desc)
+    : SectionSystem{{.section = DiscardMenuSection, .read = readDiscardMenuRules}},
+      desc_(std::move(desc)) {}
+
+core::Result<void> DiscardMenu::startNewGame(GameSession& /*session*/) {
+  open_ = false;
+  return {};
+}
+
+const DiscardMenuRules& DiscardMenu::rules() const {
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
+}
+
+const assets::ItemTable& DiscardMenu::items() const {
+  DWE_ASSERT(desc_.inventory != nullptr);
+  return desc_.inventory->items();
+}
+
+bool DiscardMenu::open() {
+  if (!sectionRules() || desc_.inventory == nullptr || desc_.story == nullptr) {
+    core::logDebug(
+        "[port:discard] openDiscardItem (script_common.c:1815): no discard_menu section, "
+        "bag or story; the routine closes at once");
+    return false;
+  }
+  const auto found = rows();
+  const bool any =
+      std::ranges::any_of(found, [](const auto& row) { return row && row->choosable; });
+  if (!any) {
+    // State 0 without an item to pick: setTrigger(3), writePStat(0xfe, 0xff).
+    core::logDebug("[port:discard] openDiscardItem (script_common.c:1815): nothing to pick");
+    auto& state = desc_.story->state();
+    if (auto set = state.setTrigger(static_cast<std::int32_t>(sectionRules()->cancelTrigger), true);
+        !set) {
+      core::logWarning("[port:discard] openDiscardItem: {}", set.error().message);
+    }
+    if (auto set = state.setVariable(static_cast<std::int32_t>(sectionRules()->chosenVariable),
+                                     static_cast<std::uint8_t>(sectionRules()->noItem));
+        !set) {
+      core::logWarning("[port:discard] openDiscardItem: {}", set.error().message);
+    }
+    return false;
+  }
+  lines_.load("discard");
+  core::logDebug("[port:discard] openDiscardItem (script_common.c:1815): state 3, {} slots, "
+                 "cancel {}",
+                 found.size(), cancellable() ? "allowed" : "refused");
+  open_ = true;
+  return true;
+}
+
+std::vector<std::optional<DiscardRow>> DiscardMenu::rows() const {
+  std::vector<std::optional<DiscardRow>> shown;
+  if (desc_.inventory == nullptr) {
+    return shown;
+  }
+  for (const auto& slot : desc_.inventory->inventory().slots()) {
+    if (!slot) {
+      shown.emplace_back();
+      continue;
+    }
+    // The pick goes to a one-byte variable: an item a pack numbers past it cannot be named there.
+    const assets::ItemEntry& entry = items().at(slot->item);
+    const bool named = sectionRules() && entry.index >= 0 && entry.index < sectionRules()->noItem;
+    shown.push_back(DiscardRow{
+        .item = slot->item, .count = slot->count, .choosable = entry.droppable != 0 && named});
+  }
+  return shown;
+}
+
+bool DiscardMenu::choose(const DiscardRow& row) {
+  if (!open_ || !row.choosable) {
+    return false;
+  }
+  return finish(items().at(row.item).index);
+}
+
+bool DiscardMenu::cancel() {
+  if (!open_ || !cancellable()) {
+    return false;
+  }
+  return finish(sectionRules()->noItem);
+}
+
+bool DiscardMenu::cancellable() const {
+  if (!sectionRules() || desc_.story == nullptr) {
+    return false;
+  }
+  const auto set =
+      desc_.story->state().trigger(static_cast<std::int32_t>(sectionRules()->cancelTrigger));
+  return set && *set;
+}
+
+bool DiscardMenu::finish(std::int64_t item) {
+  // tickSingleCardShop: writePStat(0xfe, item) and unsetTrigger(3); the cancel writes 0xff.
+  auto& state = desc_.story->state();
+  if (auto set = state.setVariable(static_cast<std::int32_t>(sectionRules()->chosenVariable),
+                                   static_cast<std::uint8_t>(item));
+      !set) {
+    core::logWarning("[port:discard] openDiscardItem: {}", set.error().message);
+    return false;
+  }
+  if (auto set = state.setTrigger(static_cast<std::int32_t>(sectionRules()->cancelTrigger), false);
+      !set) {
+    core::logWarning("[port:discard] openDiscardItem: {}", set.error().message);
+    return false;
+  }
+  core::logDebug("[port:discard] openDiscardItem (script_common.c:1815): state 4, item {}", item);
+  open_ = false;
+  return true;
+}
+
+std::string DiscardMenu::confirmKey() const {
+  return sectionRules() ? lines_.keyOf(sectionRules()->confirmSection, sectionRules()->confirmLine)
+                        : std::string{};
+}
+
+} // namespace dwe::session

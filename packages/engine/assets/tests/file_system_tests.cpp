@@ -1,5 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <FileSystem.hpp>
+#include <TempFolder.hpp>
+#include <TestSkip.hpp>
 
 #include <doctest/doctest.h>
 
@@ -61,7 +62,8 @@ TEST_CASE("the disk file system refuses symbolic links") {
   std::error_code error;
   std::filesystem::create_symlink(folder.path() / "real.txt", folder.path() / "link.txt", error);
   if (error) {
-    MESSAGE("symbolic links are not available here: " << error.message());
+    dwe::test_support::skipCase(
+        std::format("symbolic links are not available here: {}", error.message()));
     return;
   }
   const auto files = DiskFileSystem{}.listFiles(folder.path());

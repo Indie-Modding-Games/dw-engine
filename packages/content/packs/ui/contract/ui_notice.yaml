@@ -1,0 +1,6 @@
+screen: ui_notice
+entries:
+  - kind: Setting
+    name: "ui_addon.problem"
+    value: Text
+    summary: "Why the chosen interface could not be used; empty if it could."

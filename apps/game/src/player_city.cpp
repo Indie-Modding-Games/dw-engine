@@ -30,7 +30,7 @@ CityTab cityTab(std::span<const game::story::CityResident> residents) {
   return tab;
 }
 
-void publishCityTab(ui::Ui& ui, const CityTab& tab, std::optional<std::int32_t> prosperity) {
+void publishCityTab(ui::UiFrame& ui, const CityTab& tab, std::optional<std::int32_t> prosperity) {
   ui.setSetting("player.city.species", tab.species);
   ui.setSetting("player.city.levels", tab.levels);
   ui.setSetting("player.city.points", tab.points);

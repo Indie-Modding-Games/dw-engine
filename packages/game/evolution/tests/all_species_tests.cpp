@@ -1,6 +1,6 @@
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/strategies.hpp>
-#include <dwe/ruleset/species_extra.hpp>
+#include <Evolution.hpp>
+#include <EvolutionStrategies.hpp>
+#include <SpeciesExtra.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,8 +11,8 @@
 
 #include "fixture.hpp"
 
-// Every species as a partner (docs/modules/game/extra-evolutions.md): the all_species targets are
-// fallback ones, picked only when none of the original's passes.
+// Every species as a partner (apps/docs/modules/game/extra-evolutions.md): the all_species targets
+// are fallback ones, picked only when none of the original's passes.
 namespace dwe::game::evolution {
 
 namespace {

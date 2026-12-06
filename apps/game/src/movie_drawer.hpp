@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/quad_batch.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/pipeline.hpp>
+#include <CoreError.hpp>
+#include <QuadBatch.hpp>
+#include <RenderDrawer.hpp>
+#include <Renderer.hpp>
+#include <RhiPipeline.hpp>
 
 #include <vector>
 
@@ -22,7 +22,7 @@ private:
   rhi::GraphicsPipeline pipeline_;
 };
 
-// Draws a movie's picture (an engine improvement on its scaling; docs/architecture/movies.md,
+// Draws a movie's picture (an engine improvement on its scaling; apps/docs/architecture/movies.md,
 // «Scaling»). With the texture filter «upscaled» the picture goes through an edge-adaptive
 // upscale to the window's pixels (movie_upscale.slang) and a sharpen pass after it (post());
 // otherwise it is stretched with linear filtering, the look movies always had. It takes quads as a

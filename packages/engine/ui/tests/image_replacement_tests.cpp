@@ -1,9 +1,9 @@
 // The player's images in the UI (assets/image_replacement.hpp): `<id>_palette<N>` drawn instead of
 // palette N of an indexed image, at the original's size.
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/image_reference.hpp>
+#include <FileSystem.hpp>
+#include <ImageReference.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <RmlUi/Core/Types.h>
 #include <doctest/doctest.h>
@@ -16,7 +16,7 @@
 #include <string_view>
 #include <vector>
 
-#include "render_bridge.hpp"
+#include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
 namespace dwe::ui {

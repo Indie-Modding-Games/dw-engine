@@ -1,7 +1,8 @@
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/session/story_motion_api.hpp>
+#include <ApiRegistry.hpp>
+#include <ScriptVm.hpp>
+#include <SessionStoryLua.hpp>
+#include <SessionStoryMotionApi.hpp>
+#include <StoryLuaCalls.hpp>
 
 #include <algorithm>
 #include <array>
@@ -42,88 +43,123 @@ core::Result<Operands> readOperands(const ApiCall& call, std::size_t count) {
   return operands;
 }
 
-std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
+// The characters' turns, walks, moves and animations.
+std::vector<MotionOrder> moveOrders(ScriptMotion& motion) {
   namespace api = story_motion_api;
-  // The operands as the emitter writes them; the walks' and entity_move_to's last operand is
-  // never read by the original.
   return {
       {.name = api::LookAt,
        .operands = 2,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.lookAt(o[0], o[1]); }},
+       .run = [&motion](const Operands& o) { motion.poses().lookAt(o[0], o[1]); }},
       {.name = api::SetRotation,
        .operands = 2,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.setRotation(o[0], o[1]); }},
+       .run = [&motion](const Operands& o) { motion.poses().setRotation(o[0], o[1]); }},
       {.name = api::WalkTo,
        .operands = 4,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.walkTo(o[0], o[1], o[2], o[3]); }},
+       .run = [&motion](const Operands& o) { motion.walks().walkTo(o[0], o[1], o[2], o[3]); }},
       {.name = api::WalkToEntity,
        .operands = 3,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.walkToCharacter(o[0], o[1], o[2]); }},
+       .run = [&motion](const Operands& o) { motion.walks().walkToCharacter(o[0], o[1], o[2]); }},
       {.name = api::MoveTo,
        .operands = 4,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveTo(o[0], o[1], o[2], o[3]); }},
+       .run = [&motion](const Operands& o) { motion.slides().moveTo(o[0], o[1], o[2], o[3]); }},
       {.name = api::MoveToAxis,
        .operands = 4,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveToAxis(o[0], o[1], o[2], o[3]); }},
-      {.name = api::CameraTo,
-       .operands = 3,
-       .freezes = true,
-       .run = [&motion](const Operands& o) { motion.cameraTo(o[0], o[1], o[2]); }},
-      {.name = api::CameraToEntity,
-       .operands = 2,
-       .freezes = true,
-       .run = [&motion](const Operands& o) { motion.cameraToCharacter(o[0], o[1]); }},
-      {.name = api::PlayAnimation,
-       .operands = 2,
-       .freezes = false,
-       .run = [&motion](const Operands& o) { motion.playAnimation(o[0], o[1]); }},
-      {.name = api::WalkToWithCamera,
-       .operands = 4,
-       .freezes = true,
-       .run = [&motion](const Operands& o) { motion.walkToWithCamera(o[0], o[1], o[2], o[3]); }},
-      {.name = api::WalkToEntityWithCamera,
-       .operands = 3,
-       .freezes = true,
-       .run = [&motion](const Operands& o) { motion.walkToCharacterWithCamera(o[0], o[1], o[2]); }},
+       .run = [&motion](const Operands& o) { motion.slides().moveToAxis(o[0], o[1], o[2], o[3]); }},
       {.name = api::MoveToEntity,
        .operands = 3,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveToCharacter(o[0], o[1], o[2]); }},
+       .run = [&motion](const Operands& o) { motion.slides().moveToCharacter(o[0], o[1], o[2]); }},
+      {.name = api::PlayAnimation,
+       .operands = 2,
+       .freezes = false,
+       .run = [&motion](const Operands& o) { motion.poses().playAnimation(o[0], o[1]); }},
+  };
+}
+
+// The camera's pans and the walks and moves it follows.
+std::vector<MotionOrder> cameraOrders(ScriptMotion& motion) {
+  namespace api = story_motion_api;
+  return {
+      {.name = api::CameraTo,
+       .operands = 3,
+       .freezes = true,
+       .run = [&motion](const Operands& o) { motion.scene().cameraTo(o[0], o[1], o[2]); }},
+      {.name = api::CameraToEntity,
+       .operands = 2,
+       .freezes = true,
+       .run = [&motion](const Operands& o) { motion.scene().cameraToCharacter(o[0], o[1]); }},
+      {.name = api::WalkToWithCamera,
+       .operands = 4,
+       .freezes = true,
+       .run = [&motion](
+                  const Operands& o) { motion.walks().walkToWithCamera(o[0], o[1], o[2], o[3]); }},
+      {.name = api::WalkToEntityWithCamera,
+       .operands = 3,
+       .freezes = true,
+       .run =
+           [&motion](const Operands& o) {
+             motion.walks().walkToCharacterWithCamera(o[0], o[1], o[2]);
+           }},
       {.name = api::MoveToWithCamera,
        .operands = 4,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveToWithCamera(o[0], o[1], o[2], o[3]); }},
+       .run = [&motion](
+                  const Operands& o) { motion.slides().moveToWithCamera(o[0], o[1], o[2], o[3]); }},
       {.name = api::MoveToEntityWithCamera,
        .operands = 3,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveToCharacterWithCamera(o[0], o[1], o[2]); }},
+       .run =
+           [&motion](const Operands& o) {
+             motion.slides().moveToCharacterWithCamera(o[0], o[1], o[2]);
+           }},
       {.name = api::MoveToAxisWithCamera,
        .operands = 4,
        .freezes = true,
        .run =
-           [&motion](const Operands& o) { motion.moveToAxisWithCamera(o[0], o[1], o[2], o[3]); }},
+           [&motion](const Operands& o) {
+             motion.slides().moveToAxisWithCamera(o[0], o[1], o[2], o[3]);
+           }},
+  };
+}
+
+// The map's objects and sprites, and a character's origin.
+std::vector<MotionOrder> objectOrders(ScriptMotion& motion) {
+  namespace api = story_motion_api;
+  return {
       {.name = api::ResetEntityOrigin,
        .operands = 1,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.resetOrigin(o[0]); }},
+       .run = [&motion](const Operands& o) { motion.poses().resetOrigin(o[0]); }},
       // rotate_3d_object's second operand is never read by the original.
       {.name = api::Rotate3dObject,
        .operands = 3,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.turnMapObject(o[0], o[2]); }},
+       .run = [&motion](const Operands& o) { motion.scene().turnMapObject(o[0], o[2]); }},
       // move_object_to (slot, object, speed, steps, x, y): the emitter names the steps
       // target_entity; the original never reads the speed (script_interp.c:2070, 2335).
       {.name = api::MoveObjectTo,
        .operands = 6,
        .freezes = true,
-       .run = [&motion](const Operands& o) { motion.moveMapSprite(o[0], o[1], o[3], o[4], o[5]); }},
+       .run =
+           [&motion](const Operands& o) {
+             motion.scene().moveMapSprite(o[0], o[1], o[3], o[4], o[5]);
+           }},
   };
+}
+
+// The operands as the emitter writes them; the walks' and entity_move_to's last operand is never
+// read by the original.
+std::vector<MotionOrder> motionOrders(ScriptMotion& motion) {
+  std::vector<MotionOrder> orders = moveOrders(motion);
+  std::ranges::move(cameraOrders(motion), std::back_inserter(orders));
+  std::ranges::move(objectOrders(motion), std::back_inserter(orders));
+  return orders;
 }
 
 } // namespace
@@ -133,6 +169,16 @@ core::Result<void> StoryLuaHost::publishMotionApi(game::story::StoryRunner& runn
   namespace api = story_motion_api;
   script::ApiRegistry registry = vm_->api();
   std::vector<core::Result<void>> published;
+  published.push_back(registry.publishWaiting(
+      StoryNamespace, api::WaitForEntity,
+      [this, &waits = motion.waits()](const ApiCall& call) -> core::Result<ApiValue> {
+        const auto what = call.integer(0);
+        if (!what) {
+          return std::unexpected{what.error()};
+        }
+        yield_.wait = game::story::UntilWait{.done = waits.waitFor(*what)};
+        return ApiValue{};
+      }));
   // The dialogue orders publish the same two script ids (story_dialogue.cpp); whichever family
   // comes first publishes them.
   for (const auto& [name, value] : {std::pair{api::Player, game::story::PlayerScriptId},
@@ -157,18 +203,7 @@ core::Result<void> StoryLuaHost::publishMotionApi(game::story::StoryRunner& runn
           return ApiValue{};
         }));
   }
-  published.push_back(registry.publishWaiting(
-      StoryNamespace, api::WaitForEntity,
-      [this, &motion](const ApiCall& call) -> core::Result<ApiValue> {
-        const auto what = call.integer(0);
-        if (!what) {
-          return std::unexpected{what.error()};
-        }
-        pendingWait_ = game::story::UntilWait{.done = motion.waitFor(*what)};
-        return ApiValue{};
-      }));
-  const auto failed = std::ranges::find_if(published, [](const auto& result) { return !result; });
-  return failed == published.end() ? core::Result<void>{} : *failed;
+  return firstFailure(published);
 }
 
 } // namespace dwe::session

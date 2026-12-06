@@ -1,5 +1,5 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
 
 #include <algorithm>
 #include <cstdio>

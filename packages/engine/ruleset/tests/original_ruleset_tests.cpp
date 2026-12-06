@@ -1,12 +1,12 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <ExtractedContentPacks.hpp>
+#include <FileSystem.hpp>
+#include <GameClock.hpp>
+#include <JsonSchema.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -20,6 +20,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ruleset_fixture.hpp"
@@ -38,6 +39,32 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 constexpr std::array<std::string_view, 8> OriginalTables{
     "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
 
+// The schema the packs give a table: that of the last rule whose patterns match its id.
+std::string schemaOf(const assets::VirtualFileSystem& vfs, const assets::AssetId& id) {
+  std::string schema;
+  for (const assets::MountedPack& pack : vfs.packs()) {
+    for (const assets::SchemaRule& rule : pack.manifest.schemas) {
+      if (std::ranges::any_of(rule.ids, [&](const std::string& pattern) {
+            return assets::matchesIdPattern(pattern, id);
+          })) {
+        schema = rule.schema;
+      }
+    }
+  }
+  return schema;
+}
+
+// The original ruleset of the extracted content mounted in vfs; nothing, and the case is skipped,
+// when DWE_CONTENT is not set.
+std::optional<Ruleset> originalRulesetOf(const std::optional<assets::VirtualFileSystem>& vfs) {
+  if (!vfs) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+    return std::nullopt;
+  }
+  auto ruleset = loadRuleset(*vfs, OriginalRuleset);
+  REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
+  return std::move(*ruleset);
+}
 } // namespace
 
 TEST_CASE("the game pack's original ruleset loads, with the clock of the original") {
@@ -86,21 +113,12 @@ TEST_CASE("the game pack's original ruleset loads, with the clock of the origina
 // cup rival, partner, versus) reads the species table loadPatchedDigimonTable gives.
 TEST_CASE(
     "the user's disc, extracted: H-Kabuterimon's finisher slot loads as High Electro Shocker") {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const auto vfs = test_support::mountContentWithGamePack(disk, DWE_GAME_PACK);
+  const auto ruleset = originalRulesetOf(vfs);
+  if (!ruleset) {
     return;
   }
-  const assets::DiskFileSystem disk;
-  auto found = assets::findPacks(disk, *mountedContent);
-  REQUIRE_MESSAGE(found.has_value(), errorOf(found));
-  found->packs.push_back({.path = DWE_GAME_PACK, .kind = assets::FoundPack::Kind::Folder});
-  const auto opened = assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), errorOf(opened));
-  const auto vfs = assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-  const auto ruleset = loadRuleset(*vfs, OriginalRuleset);
-  REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
   const auto table = loadPatchedDigimonTable(*vfs, *ruleset);
   REQUIRE_MESSAGE(table.has_value(), errorOf(table));
   const assets::DigimonRow* row = table->find("hkab");
@@ -113,42 +131,23 @@ TEST_CASE(
   }
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it). R3.2: the tables of
-// the original ruleset are the ones dwx extracts from the disc: each is in the base pack and
-// follows the schema the base pack gives it.
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). R3.2: the
+// tables of the original ruleset are the ones dwx extracts from the disc: each is in the base pack
+// and follows the schema the base pack gives it.
 TEST_CASE(
     "the user's disc, extracted: every table of the original ruleset is in the base pack and follows its schema") {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+  const assets::DiskFileSystem disk;
+  const auto vfs = test_support::mountContentWithGamePack(disk, DWE_GAME_PACK);
+  const auto ruleset = originalRulesetOf(vfs);
+  if (!ruleset) {
     return;
   }
-  const std::filesystem::path& content = *mountedContent;
-  const assets::DiskFileSystem disk;
-  auto found = assets::findPacks(disk, content);
-  REQUIRE_MESSAGE(found.has_value(), errorOf(found));
-  found->packs.push_back({.path = DWE_GAME_PACK, .kind = assets::FoundPack::Kind::Folder});
-  const auto opened = assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), errorOf(opened));
-  const auto vfs = assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-  const auto ruleset = loadRuleset(*vfs, OriginalRuleset);
-  REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
   CHECK(ruleset->tables().size() == OriginalTables.size());
 
   constexpr std::array<std::string_view, 2> Annotations{"assetReference", "entryReference"};
   for (const auto& [role, id] : ruleset->tables()) {
     CAPTURE(role);
-    std::string schemaName;
-    for (const assets::MountedPack& pack : vfs->packs()) {
-      for (const assets::SchemaRule& rule : pack.manifest.schemas) {
-        for (const std::string& pattern : rule.ids) {
-          if (assets::matchesIdPattern(pattern, id)) {
-            schemaName = rule.schema;
-          }
-        }
-      }
-    }
+    const std::string schemaName = schemaOf(*vfs, id);
     REQUIRE_MESSAGE(!schemaName.empty(),
                     std::format("no schema rule of the packs matches {}", id.str()));
     const auto schemaBytes = disk.readFile(std::filesystem::path{DWE_SCHEMA_DIR} /

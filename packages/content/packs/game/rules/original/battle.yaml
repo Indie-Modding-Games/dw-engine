@@ -1,0 +1,706 @@
+# Battle (apps/docs/reference/battle.md). Times are in battle frames (20 per second, the frames_per_second of
+# clock.yaml: the game clock stops during combat); distances are in world units, and the ones the
+# original compares squared carry _squared in the name. Percentages go from 0 to 100. The per-move and
+# per-Digimon tables (MOVE_DATA, DIGIMON_DATA, MOVE_LEARN_CHANCES) are the base pack's (tables: in ruleset.yaml).
+
+# The rules that are logic, by name (apps/docs/architecture/rulesets.md, "Strategies").
+strategies:
+  # battle_main.c: BTL_selectPartnerMove, BTL_selectFighterTarget, BTL_selectMoveByPower, BTL_selectMoveByMpCost.
+  partner_ai: original
+  # battle_main.c: BTL_selectEnemyMove, BTL_tickEnemyAI.
+  enemy_ai: original
+  # battle_main.c: BTL_calculateDamage, BTL_calculateHitChance.
+  damage: original
+  # battle_main.c: BTL_tickPartnerAI, BTL_tickEnemyAI (disobedience), BTL_retargetAfterHit; battle_tick.c:
+  # handleCommands (command delay).
+  obedience: original
+
+# battle_main.c: pending damage and MP, and the stat caps.
+limits:
+  # btl.c: handleBattleStart: at most 3 enemies.
+  max_enemies: 3
+  # battle_main.c: BTL_tickAttackHits: the pending damage pool never goes above 9999.
+  pending_damage_cap: 9999
+  # battle_main.c: BTL_buffStats: addWithLimit(stat, value, 999); BTL_calculateTargetScore measures defense out of 999.
+  stat_cap: 999
+
+# utils.c: damageTick: every frame, the pending damage pool drops in steps, from the highest to the lowest, and what it
+# drops is subtracted from life.
+damage_tick:
+  - { above: 999, amount: 900 }
+  - { above: 99, amount: 80 }
+  - { above: 9, amount: 6 }
+  - { above: 0, amount: 1 }
+
+# Specialty affinity. Specialties: 0 fire, 1 battle, 2 air, 3 nature, 4 ice, 5 machine, 6 filth.
+affinity:
+  # TYPE_FACTORS (US 0x80125F70): row = the move's specialty, column = the defender's specialty, in tenths.
+  factors:
+    - [10, 15, 5, 20, 20, 15, 20]
+    - [10, 10, 2, 15, 10, 10, 5]
+    - [15, 15, 15, 5, 15, 15, 5]
+    - [5, 15, 20, 10, 10, 5, 15]
+    - [20, 15, 5, 15, 10, 15, 20]
+    - [10, 10, 5, 10, 10, 10, 5]
+    - [5, 15, 5, 2, 10, 20, 2]
+  # battle_main.c: BTL_calculateDamage: an empty specialty slot counts as 10 (x1).
+  empty_slot: 10
+  # battle_main.c: BTL_calculateElementBonus: what each affinity adds to a move's weight when choosing it.
+  move_weight_bonus: { 20: 10, 15: 7, 10: 5, 5: 3, 2: 1 }
+  # battle_main.c: BTL_calculateTargetScore: the inverted affinity that scores a target (low = preferred).
+  target_score: { 20: 2, 15: 5, 10: 10, 5: 15, 2: 20 }
+
+# Moves: the MOVE_DATA index blocks and the moves with their own rules.
+moves:
+  # battle_main.c: BTL_isMoveUsable, BTL_setupMoveExecution: the stored cost is multiplied by 3.
+  mp_cost_multiplier: 3
+  # battle_main.c: moves 0x3A to 0x70 are finishers; the ones below 0x3A can be learned.
+  finisher_first_index: 58
+  finisher_last_index: 112
+  learnable_below_index: 58
+  # battle_main.c: move 0x2D is the counterattack.
+  counter: counter
+  # battle_main.c: BTL_tickFlatState: a flattened fighter only fires move 0x79.
+  flattened_shot: move_121
+  # battle_main.c: BTL_setupMoveExecution: using a move subtracts its power from the speed pool, which never goes below
+  # -155.
+  speed_reserve_floor: -155
+  # battle_main.c: BTL_startQueuedMove: a move with flag bit 1 blocks all the others that have it for
+  # 110 frames.
+  shared_cooldown_frames: 110
+  # battle_main.c: BTL_applyBuffMove: support moves raise stats by a percentage during the fight.
+  buffs:
+    - { move: muscle_charge, offense: 30, defense: 0, speed: 0 }
+    - { move: war_cry, offense: 10, defense: 5, speed: 10 }
+    - { move: mass_morph, offense: 0, defense: 20, speed: 10 }
+    - { move: aqua_magic, offense: 7, defense: 8, speed: 7 }
+    - { move: full_potential, offense: 25, defense: 15, speed: 15 }
+  # battle_setup.c: BTL_initializeCombat: support move uses per fight: intelligence / 100 + 1 below
+  # 400, 4 below 600 and 5 from there.
+  buff_uses:
+    per_brain: 100
+    base: 1
+    tiers:
+      - { brain: 400, uses: 4 }
+      - { brain: 600, uses: 5 }
+  # utils2.c: learnMove: these pairs are learned together.
+  learned_together:
+    - [dynamite_kick, dynamite_kick_48]
+    - [horizontal_kick, horizontal_kick_57]
+  # utils2.c: entityGetTechFromAnim: a fighter's technique is its species row's move at the clip's slot, but
+  # H-Kabuterimon's clip 0x3C (slot 14) is High Electro Shocker where the row says Electro Shocker. The species table
+  # loads with these, so every fighter of the species (wild, story, cup rival, partner, versus) uses them.
+  slot_techniques:
+    - { species: hkab, slot: 14, move: high_electro_shocker }
+
+# The speed pool (battle_main.c: BTL_increaseSpeedBuffer).
+speed_reserve:
+  # battle_setup.c: BTL_initializeCombat: starts full.
+  start: 100
+  cap: 100
+  # Every 2 frames it gains speed / 100 + 1.
+  gain_every_frames: 2
+  gain_per_speed: 100
+  gain_base: 1
+
+# Charge modes and pauses (battle_main.c: BTL_applyChargeRequirement, BTL_tickChargeState,
+# BTL_tickFighterAction).
+pacing:
+  # battle_main.c: BTL_tickFighterAction: pause after each attack.
+  after_attack_frames: 40
+  # battle_main.c: BTL_setFighterCooldown: pause when it cannot afford any move, or the empty slot comes up.
+  no_move_frames: 80
+  # battle_main.c: BTL_tickRangedAttack: if it does not reach its distance in 80 frames, it fires anyway.
+  ranged_patience_frames: 80
+  # battle_main.c: BTL_tickRangedAttack: a ranged move's distance is accepted within ±30 %.
+  ranged_band_percent: 30
+  # battle_main.c: BTL_tickRangedAttack: a flattened fighter only fires on frames that are multiples of 40.
+  flattened_shot_every_frames: 40
+  # battle_main.c: BTL_tickFighterAction: the flattened fighter's shot goes out at 2 frames and its animation lasts 30.
+  flattened_shot_frames: 30
+  flattened_shot_release_frame: 2
+  # battle_effect.c: BTL_addAuraProjectile, BTL_tickAuraProjectile: the shot leaves in front of the chest and moves 35 per
+  # frame where it was facing; it lasts 58 frames and its box is 45 to each side and 200 up and down.
+  flattened_shot_speed: 35
+  flattened_shot_life_frames: 58
+  flattened_shot_half_width: 45
+  flattened_shot_half_height: 200
+
+# Distances each one keeps (battle_main.c: BTL_maintainTargetDistance, BTL_getContactRangeSquared,
+# BTL_handlePartnerMoveCommand).
+spacing:
+  # battle_main.c: BTL_getContactRangeSquared: the radii of the two plus 200.
+  contact_margin: 200
+  # battle_main.c: BTL_maintainTargetDistance: standing still, it moves closer if it is farther than contact + 480 000.
+  standing: { near_squared: 0, far_squared: 480000 }
+  # Walking, it backs off when closer than contact + 160 000 and moves closer when farther than contact + 320 000.
+  walking: { near_squared: 160000, far_squared: 320000 }
+  # battle_main.c: BTL_handlePartnerMoveCommand: with the distance command, outside the target's longest reach
+  # plus 640 000, and 160 000 more while walking.
+  keep_away_margin_squared: 640000
+  keep_away_walking_squared: 160000
+
+# Obedience (battle_main.c: BTL_tickPartnerAI, BTL_tickEnemyAI, BTL_retargetAfterHit; battle_tick.c: handleCommands).
+obedience:
+  # It only disobeys with intelligence below 301.
+  brain_below: 301
+  # It rolls every (intelligence / 2 + 1) x 20 frames.
+  roll_brain_divisor: 2
+  roll_period_frames: 20
+  # Partner: (70 - discipline) %.
+  partner_chance_base: 70
+  # Enemy: (300 - intelligence) / 4 %.
+  enemy_chance_brain: 300
+  enemy_chance_divisor: 4
+  # It stands still for 100 frames.
+  idle_frames: 100
+  # battle_main.c: TARGET_ATTACKER_CHANCE: chance (minus discipline) that the partner turns toward whoever hit it,
+  # by charge mode (aggressive, normal, cautious, none).
+  retarget_chances: [70, 40, 30, 0]
+  # battle_main.c: BTL_selectFighterTarget: an enemy follows whoever hit it with 71 % (otherwise it goes for the partner).
+  enemy_follow_attacker_percent: 71
+  # battle_tick.c: handleCommands: command delay: with discipline below 70, 160 - discipline / 10
+  # frames; otherwise, (10 - discipline / 10) x 10.
+  command_delay:
+    low_discipline_below: 70
+    low_base: 160
+    low_divisor: 10
+    high_base: 10
+    high_divisor: 10
+    high_scale: 10
+
+# Player commands (battle_setup.c: BTL_initializeCombat, BRAIN_TO_COMMAND_MAP). The menu of each intelligence
+# tier, in order. `techniques` are the commands of the equipped moves (from the third to the first), only
+# the ones that have a move.
+commands:
+  menus:
+    - { brain: 0, commands: [finisher, flee, your_call] }
+    - { brain: 100, commands: [finisher, flee, attack, your_call] }
+    - { brain: 200, commands: [finisher, flee, moderate, attack, your_call] }
+    - { brain: 300, commands: [finisher, flee, change, distance, moderate, attack, your_call] }
+    - { brain: 400, commands: [finisher, flee, change, defend, distance, moderate, attack, your_call] }
+    - { brain: 500, commands: [finisher, flee, change, defend, distance, techniques, your_call] }
+  # Menus of a versus fight by intelligence (vs_combat.c: VS__combatInit, VS__COMMANDS):
+  # no run and no target switch. Measured: intelligence 300 gives [finisher, distance, moderate,
+  # attack, your_call]; 600 without a third move gives [finisher, defend, distance, move 2,
+  # move 1, your_call].
+  versus_menus:
+    - { brain: 0, commands: [finisher, your_call] }
+    - { brain: 100, commands: [finisher, attack, your_call] }
+    - { brain: 200, commands: [finisher, moderate, attack, your_call] }
+    - { brain: 300, commands: [finisher, distance, moderate, attack, your_call] }
+    - { brain: 400, commands: [finisher, defend, distance, moderate, attack, your_call] }
+    - { brain: 500, commands: [finisher, defend, distance, techniques, your_call] }
+
+# Partner AI (battle_main.c: BTL_selectPartnerMove, BTL_selectFighterTarget).
+partner_ai:
+  # Intelligence from which it prefers enemies with a status ailment and compares scores.
+  status_target_brain: 300
+  # It only switches to a target that scores at least 40 less than the current one.
+  switch_margin: 40
+  # Intelligence from which it picks the target by score; below it, the nearest.
+  scored_target_brain: 150
+  # Weights per slot: BTL_YOUR_CALL_POWER_PRIO, BTL_YOUR_CALL_MP_PRIO, BTL_YOUR_CALL_WIDE_PRIO.
+  power_weights: [50, 20, 5, 0]
+  mp_weights: [50, 20, 10, 0]
+  reach_weights: [10, 5, 0, 0]
+  # In normal mode, each usable move weighs 20; an empty slot weighs 5.
+  even_weight: 20
+  empty_slot_weight: 5
+  # Area moves: with intelligence 200 or more and at least 2 living enemies, + 10 or 15 per enemy depending on the mode.
+  area_brain: 200
+  area_min_enemies: 2
+  area_weight_per_enemy: [10, 15, 15]
+  # In cautious mode, with less than 31 % life, the move's reach weighs in.
+  low_hp_percent: 31
+  # battle_setup.c: BTL_initializeCombat: the priority counter of support moves starts at
+  # intelligence / 10 + 5 and drops 1 every 20 frames (BTL_tickEnemyAI).
+  buff_priority_brain_divisor: 10
+  buff_priority_base: 5
+  buff_priority_decay_frames: 20
+  # battle_main.c: BTL_selectConfusedMove: when confused, 70 % of the time it attacks the air.
+  confused_air_percent: 70
+  # battle_main.c: BTL_tickConfusedState: while attacking the air, each frame has a 5 % chance of letting the blow go.
+  confused_swing_percent: 5
+  # battle_main.c: BTL_confusedRotate: every frame, with 8 or 9 out of 10, it turns up to 45 degrees.
+  confused_turn_roll: 10
+  confused_turn_from: 8
+
+# Enemy AI (battle_main.c: BTL_selectEnemyMove).
+enemy_ai:
+  # An area move adds 20 if another enemy is still alive.
+  area_weight: 20
+  # In a cup fight (std_main.c: STD_tickEnemyAI) the rival is cautious (mode 2) with 1 in 10 on each decision;
+  # otherwise, offensive or normal (0 or 1).
+  match_cautious_roll: 10
+
+# Hit, block and counterattack (battle_main.c: BTL_calculateHitChance, BTL_tickAttackHits).
+hit:
+  # Always hits against a Fresh or In-Training Digimon (level below 3).
+  always_hit_below_level: 3
+  # x = accuracy / 2 x (defender speed - attacker speed / 10) / 999.
+  accuracy_divisor: 2
+  attacker_speed_divisor: 10
+  speed_scale: 999
+  # x 6 / 5 if the defender is standing still.
+  standing_evasion_percent: 120
+  # Blocking gives 3 frames without being able to take another hit.
+  block_frames: 3
+  # A blocked melee attack still does 10 to 30 % of the damage.
+  blocked_melee_min_percent: 10
+  blocked_melee_max_percent: 30
+  # Counterattacks with probability speed / level %, at no MP cost (the original also asked for 165 MP).
+  # A hit of at least 20 % of the partner's max life counts as a strong hit (for the gains).
+  big_hit_percent: 20
+
+# Damage (battle_main.c: BTL_calculateDamage).
+damage:
+  # The sum of the three affinities is divided by 30.
+  affinity_divisor: 30
+  # diff = attack - defense, between -500 and 500; damage = power + diff x power / 500.
+  difference_cap: 500
+  power_scale: 500
+  # x random(90..110) / 100.
+  variance_min: 90
+  variance_max: 110
+  # The counterattack uses 30 % of the defense.
+  counter_defense_percent: 30
+  # Partner finisher: x charge / 40 if the charge is over 40.
+  finisher_charge_divisor: 40
+  # Enemy finisher: x random(100..200) / 100.
+  enemy_finisher_min: 100
+  enemy_finisher_max: 200
+  min: 1
+  max: 9999
+  # dwe improvement (not in the original): the damage of the partner's hits and of the hits it takes, as a percentage
+  # of the formula's, before the minimum and the maximum. 100 is the original; easy difficulty changes them
+  # (difficulty.yaml).
+  partner_dealt_percent: 100
+  partner_taken_percent: 100
+
+# Status ailments (battle_main.c: BTL_applyMoveStatus, BTL_tickStatusEffects).
+status:
+  # Poison: every 100 frames it removes 1 to 3 % of max life.
+  poison_every_frames: 100
+  poison_min_percent: 1
+  poison_max_percent: 3
+  # Confusion: 200 to 300 frames.
+  confusion_min_frames: 200
+  confusion_max_frames: 300
+  # Stun: 200 to 240 frames.
+  stun_min_frames: 200
+  stun_max_frames: 240
+  # Flat: 65 animation frames on entering and on leaving; lasts 224 to 304.
+  flatten_transition_frames: 65
+  flatten_min_frames: 224
+  flatten_max_frames: 304
+
+# The finisher and its bar (battle_setup.c: BTL_initializeCombat; battle_main.c: BTL_addFinisherProgress,
+# BTL_tickAttackHits, BTL_startQueuedMove; command_menu.c: BTL_tickFinisherChargeup).
+finisher:
+  # Goal = 3000 - speed.
+  goal_base: 3000
+  # +1 per frame; + goal x 2 / 50 per completed attack; + goal x 3 / 50 per block; whoever sees their attack blocked,
+  # + goal x 4 / 50.
+  per_frame: 1
+  per_attack: 2
+  per_block: 3
+  per_blocked_attack: 4
+  progress_divisor: 50
+  # The aura lasts 80 frames; each press adds 2 to the charge, up to 80.
+  aura_frames: 80
+  charge_per_press: 2
+  charge_cap: 80
+
+# Sick or injured partner (battle_setup.c: BTL_initializeCombat; battle_main.c: BTL_isMoveUsable,
+# BTL_setupMoveExecution).
+condition:
+  # It loses 20 % of attack, defense, speed and intelligence.
+  stat_penalty_percent: 20
+  # Its moves cost 50 % more MP.
+  mp_cost_extra_percent: 50
+  # MP discount by intelligence, from the highest to the lowest.
+  mp_discounts:
+    - { brain: 999, percent: 20 }
+    - { brain: 900, percent: 15 }
+    - { brain: 800, percent: 10 }
+    - { brain: 700, percent: 5 }
+
+# Fleeing and defeat (battle_tick.c: handleCommands; battle_setup.c: BTL_isBattleFinished).
+ending:
+  # After the run command, the fight ends at 41 frames and hits stop counting at 19.
+  flee_frames: 41
+  flee_ignores_hits_from: 19
+  # After falling, the partner can still revive with an item for 171 frames; the count shows at 20.
+  revive_frames: 171
+  revive_countdown_shown_at: 20
+  # When fleeing, the screen fades to black in 20 frames from frame 20 (fadeToBlack(0x14)), and
+  # the player runs toward the exit they came in by: 3000 units behind their spawn point (handleFleeing).
+  flee_fade_from: 20
+  flee_fade_frames: 20
+  flee_way_out: 3000
+  # An engine fix: a battle without flee where no fighter can pay for a move ends after 30 seconds of
+  # that; the side with the larger share of its HP left wins, the partner on a tie.
+  stalemate_seconds: 30
+
+# The item the tamer throws (main.c: startThrowingItem, tickThrownItem): it leaves the hand on frame 7 of the
+# throw animation (which the item sees one frame ahead) and flies 24 steps; the last one leaves it on the partner
+# (time >= 0x18), always: measured, 29 frames after throwing it. While it flies, the defeat countdown stops
+# (battle_setup.c: BTL_isBattleFinished).
+item_throw:
+  release_frame: 7
+  flight_frames: 24
+
+# An enemy's HP bar (battle_main.c: BTL_renderEnemyHPBars): it shows when taking damage and hides after
+# 21 frames (0x15) with no hit reaction and no pending damage.
+hud:
+  enemy_hp_bar_frames: 21
+  # battle_ui.c: createPostBattleStatsBox: the final box waits 100 frames before counting the parameters, one point
+  # per frame (POST_BATTLE_STATS_TIMER).
+  end_count_delay_frames: 100
+  # battle_hud.c: BTL_drawBattleEndText: each line of the final box waits 60 frames or a button
+  # (BATTLE_END_WAIT_FRAMES).
+  end_wait_frames: 60
+
+# Consequences for care (tamer.c: startBattle, advanceBattleTime; partner_impl.c: handlePostBattleTiredness;
+# battle_ui.c: handleBattleInjury). This section owns these numbers: the partner receives them from the battle
+# (Partner::applyBattle). The items lost on defeat belong to the inventory section (defeat.lost_percent).
+consequences:
+  victory: { happiness: 2, discipline: 0, tiredness: 0, battles: 1 }
+  flee: { happiness: -10, discipline: -6, tiredness: 2, battles: 0 }
+  defeat: { happiness: -30, discipline: -20, tiredness: 0, battles: 0 }
+  # After winning or fleeing: tiredness +5 and food -15; more tiredness if MP ended below 80 %.
+  after_battle_tiredness: 5
+  after_battle_food: -15
+  mp_tiredness_below_percent: 80
+  mp_tiredness_scale: 10
+  # After losing: a life is lost (script_interp.c: SCRIPT_OP_START_BATTLE).
+  defeat_lives: 1
+  # Each fight advances the clock 20 minutes.
+  elapsed_minutes: 20
+
+# Rewards (battle_ui.c: battleStatsGainsAndDrops, handleBattleEndBox, battleMoveLearning).
+rewards:
+  # STAT_GAIN_ENEMY_FACTORS: the factor by number of enemies (1, 2 or 3).
+  enemy_factors: [10, 12, 16]
+  # The gain is divided by the partner's stat x 10.
+  partner_scale: 10
+  # Roll for +1 on a stat that gained nothing: HP, % of life lost; MP and attack, 10 x attacks; defense, 10 x strong
+  # hits; speed, 10 x blocks + half the % of life lost; intelligence, 5 x attacks + 5 x strong hits.
+  fallback:
+    hp_lost_percent: 100
+    attacks: 10
+    big_hits: 10
+    blocks: 10
+    speed_hp_lost_percent: 50
+    brain_attacks: 5
+    brain_big_hits: 5
+  # battle_ui.c: battleStatsGainsAndDrops: on screen 0x8F no items are dropped.
+  no_drop_maps: [ogre11]
+  # battle_main.c: BTL_setupMoveExecution: up to 12 enemy moves are recorded.
+  tracked_moves: 12
+
+# Enemies that join the fight at the start (btl.c: handleBattleStart).
+joining:
+  # FLEE_CHANCES (US 0x8012BB14): row = partner type, column = enemy type (data, vaccine, virus).
+  chances:
+    - [60, 70, 100]
+    - [80, 60, 100]
+    - [90, 100, 30]
+  # A partner with no type: 70 %.
+  untyped_chance: 70
+  # Wearing Enemy bell subtracts 50 from the roll (more join); otherwise, Enemy repel adds 20 (fewer join).
+  bell_item: enemy_bell
+  bell_roll: -50
+  repel_item: enemy_repel
+  repel_roll: 20
+  # isScreenConcave (CONCAVE_SCREENS, US 0x8012BB20): on these maps nobody joins who has a wall in the straight line
+  # (map.c: isLinearPathBlocked) from the player or from the partner.
+  concave_maps: [mgen01, mgen02, mgen03, mgen04, mgen05, mgen11, mgen12, mgen13, mgen06, mgen07, mgen08, mgen09, mgen10,
+                 fact09, frzl13, mayo03, trop02, icsa05]
+
+# battle_effect.c: BTL_checkTechCompatibility looks up the attacker's original type (effect_common.c: getOriginalType,
+# its original-types table) in each effect's bone list: enemy variants and story variants use the
+# entries of their base species. The ones not listed here are their own type.
+effects:
+  original_types:
+    panj: leom
+    ggdr: mgdr
+    mtet: etem
+    ykag: agum
+    hyog: ogre
+    pcsc: scum
+    doku: kune
+    sima: unim
+    redv: vegi
+    jmoj: moja
+    nise: dori
+    tuti: yuki
+    psyc: gabu
+    modo: beta
+    pidd: ange
+    arur: palm
+    gere: nume
+    varm: mono
+    fuga: ogre
+    tkka: giro
+    mris: shel
+    mcho: penm
+    akat: coca
+    tuka: pata
+    sham: gobr
+    clea: agum
+    zass: vegi
+    icdv: devi
+    dkrz: flar
+    sngb: gobr
+    blmr: mera
+    grur: garu
+    sabd: bird
+    gole: yuki
+    wrse: mgsd
+    ebet: beta
+    egre: grey
+    edev: devi
+    eair: aird
+    etyr: tyra
+    emer: mera
+    esea: sead
+    enum: nume
+    emtg: mtgr
+    emam: mame
+    emon: monz
+    egab: gabu
+    eele: elec
+    ekab: kabu
+    eang: ange
+    ebir: bird
+    egar: garu
+    eyuk: yuki
+    ehoe: hoee
+    eveg: vegi
+    esku: skul
+    emtm: mtma
+    eved: veda
+    epat: pata
+    ekun: kune
+    euni: unim
+    eogr: ogre
+    eshe: shel
+    ecen: cent
+    ebak: bake
+    edor: dori
+    escu: scum
+    eand: andr
+    egir: giro
+    eete: etem
+    epiy: piyo
+    epal: palm
+    emno: mono
+    eleo: leom
+    esir: sira
+    ecoc: coca
+    ekuw: kuwa
+    emoj: moja
+    enan: nani
+    emgd: mgdr
+    epic: picc
+    edig: digi
+    eiga: igam
+    epen: penm
+    evan: vand
+    cegr: grey
+    cemg: mtgr
+
+# Times that in the original come from each model's animations and the map collision, not from a table. In the game,
+# with the models, the duration of the attack, the hit, the block and the faint and the step when walking come from the
+# animations (their root motion) and each move's flight from its effect script; these values, averages and
+# approximate, are left for the simulation and the tests, without models. The UI may replace them.
+timing:
+  attack_frames: 30
+  hit_frame: 12
+  hit_reaction_frames: 20
+  block_animation_frames: 15
+  faint_frames: 40
+  # Walking speed in battle and of projectiles, in units per frame.
+  walk_speed: 22
+  projectile_speed: 60
+  # Without camera or map (the simulation, the tests), the fight stays inside this radius around where it
+  # started; on the map the combat area rules.
+  arena_radius: 2400
+  # map.c: entityCheckCollision: no step leaves the combat area, a rectangle of 280 x 200 pixels around
+  # the center of the original screen; it tests the fighter's lower-left corner on the ground and the
+  # right one at this height.
+  combat_area_width: 280
+  combat_area_height: 200
+  combat_area_corner_height: 200
+  # battle_setup.c: BTL_handleBattleIntro: while the banner forms, the tamer runs (animation 3, 50 units per
+  # frame; his radius, DIGIMON_DATA[0].radius, is the box of the area test) along his way back and then
+  # toward the cell he entered the map by, until reaching it or until his step leaves the combat area: of
+  # 310 x 230 pixels along the way and 300 x 220 on the last stretch.
+  retreat_step: 50
+  retreat_radius: 100
+  retreat_trail_area_width: 310
+  retreat_trail_area_height: 230
+  retreat_entry_area_width: 300
+  retreat_entry_area_height: 220
+
+# Versus fights between two players' registered partners (vs_main.c, vs_combat.c).
+versus:
+  # The fights of a series (VS__BATTLE_COUNTS); a series of n asks for n registered on each side.
+  series: [1, 3, 5]
+  # Each fight's clock in seconds (VS__combatInit: VS_addFighterCounter(99)).
+  time_limit_seconds: 99
+  # The arenas picked before the series (vs_select.c: VS__tickSelectMap, VS_BATTLE_SETUP.stage), by their number
+  # in tournament.yaml (arena.arenas): T_TOGI, B_TOGI and E_TOGI (vs_scene.c: VS_ARENA_MODELS).
+  arenas: [0, 1, 2]
+
+# Co-op battles (an engine addition: the original has no co-op; apps/docs/architecture/coop-difficulty.md §5): with the
+# option coop_difficulty on (standard by default, hard adds hard_hp_bonus_percent to the HP), the enemies grow with the
+# partners that fight, percents of the original value for 1, 2, 3 and 4 partners. Normal fights and fixed fights
+# (trigger 1: story bosses) have their own table. Each player there whose partner does not fight adds helper_hp_percent
+# to the HP. One partner and nobody helping: always the original numbers. Def, Speed and Brains never change, and the
+# stat gains read the enemies' original stats.
+coop_scaling:
+  normal:
+    hp_percent: [100, 180, 250, 320]
+    mp_percent: [100, 150, 200, 250]
+    offense_percent: [100, 100, 105, 110]
+    finisher_fill_percent: [100, 125, 150, 175]
+  fixed:
+    hp_percent: [100, 200, 290, 370]
+    # Fixed fights spend no MP.
+    mp_percent: [100, 100, 100, 100]
+    offense_percent: [100, 105, 110, 115]
+    finisher_fill_percent: [100, 125, 150, 175]
+  helper_hp_percent: 15
+  hard_hp_bonus_percent: 25
+
+# The hard difficulty's enemies (an engine improvement, not in the original; apps/docs/modules/game/battle.md, "Hard
+# difficulty"): difficulty.yaml's hard level sets these, the values here change nothing. Each enemy's stats in percent
+# of its own (MP stays), up to hp_cap and stat_cap; its finishers' power; the least of each hit it lands on a partner,
+# in percent of the same hit against defense 0 (rounded up); fixed_fights false keeps fixed fights (trigger 1: story
+# bosses) as they are. The late step comes first: an enemy over late.from_hp maximum HP gets up to late.hp_percent of
+# it, in a straight line to late.full_hp, and a floor up to late.damage_floor_percent along its stepped HP (the larger
+# floor counts). The rewards and stat gains read the enemies' own stats.
+enemy_difficulty:
+  hp_percent: 100
+  offense_percent: 100
+  defense_percent: 100
+  speed_percent: 100
+  brain_percent: 100
+  finisher_power_percent: 100
+  damage_floor_percent: 0
+  hp_cap: 30000
+  stat_cap: 9999
+  fixed_fights: false
+  late:
+    from_hp: 3500
+    full_hp: 6500
+    hp_percent: 100
+    damage_floor_percent: 0
+
+# Quirks of the original (apps/docs/reference/battle.md, "Quirks"). true reproduces the original; another ruleset turns them off.
+# The Folder battle (apps/docs/architecture/folder-battle.md), an engine addition the original does not have: the numbers of
+# the combat design (apps/docs/architecture/combat-design.md) that Folder Mode's battle plays with. Times are battle frames
+# (20 per second); percents are of the base value. Values marked provisional wait for balance.
+folder:
+  # §6.3: the formulas read the stats out of 1000 (the game caps them at 999).
+  stat_scale: 1000
+  # §4.2, §6.5: an order is processed in 0.8 s, shortened by INT. Provisional.
+  processing_frames: 16
+  # §4.2, §6.4: the preparation before the technique starts, shortened by VEL. Provisional.
+  preparation_frames: 10
+  # §4.2: the recovery after a technique whose MP cost no tier of `timings` reaches. Provisional.
+  recovery_frames: 20
+  # §5: each technique's preparation and recovery by its MP cost, the dearer the slower (the original's costs: 40 MP
+  # for most). `finisher_timing` is the finishers'; `techniques` gives one technique, by move id, its own. Provisional:
+  # the catalogue is pending balance.
+  timings:
+    - {mp_up_to: 20, preparation_frames: 6, recovery_frames: 14}
+    - {mp_up_to: 45, preparation_frames: 10, recovery_frames: 20}
+    - {mp_up_to: 80, preparation_frames: 14, recovery_frames: 26}
+    - {mp_up_to: 999, preparation_frames: 18, recovery_frames: 32}
+  finisher_timing: {preparation_frames: 20, recovery_frames: 36}
+  techniques: {}
+  # §4.6: positioning this long without reaching the range gives the order up.
+  give_up_frames: 200
+  # §2.9: Aggressive chases its target to point-blank this long, then uses the technique from its reach. Provisional.
+  chase_frames: 40
+  # §6.4: MovementMultiplier = 0.75 + 0.5 x VEL / 1000.
+  movement_min_percent: 75
+  movement_span_percent: 50
+  # §6.4: ExecutionMultiplier = 1 - 0.4 x VEL / 1000.
+  execution_cut_percent: 40
+  # §6.5: ResponseMultiplier = 1 - 0.5 x INT / 1000.
+  processing_cut_percent: 50
+  # §6.2: the attribute modifier is ATK times this percent. Provisional: 200 keeps the duels' odds closest to Classic's
+  # (the balance probe in folder/balance_probe_tests.cpp); at 100 DEF outweighs ATK and any stronger foe always wins.
+  attack_percent: 200
+  # What share of the damage above a hit does. The formula adds ATK twice, so at 100 an early wild rookie (ATK 110,
+  # Water Blit 211) does 351 to a starting partner (DEF 80, 700 HP) and fights end in two hits; Classic's formula does
+  # 223 there. 65 brings the early fights back to Classic's three or four hits and keeps the odds (both sides scale).
+  damage_percent: 65
+  # §3.8: every elemental advantage or resistance is worth 20 % of the technique's power, STAB 20 % more, and the
+  # Vaccine, Data and Virus cycle 25 %.
+  element_percent: 20
+  stab_percent: 20
+  type_percent: 25
+  # §3.8: the specialty each specialty beats (0 fire, 1 battle, 2 air, 3 earth, 4 ice, 5 mech, 6 filth): fire > earth >
+  # air > fire, ice > filth > mech > battle > ice.
+  beats: [3, 4, 0, 2, 6, 1, 5]
+  # §2.9: outside Guard a hit is covered with a chance of DEF / 1000 x 30 %; Guard and cover subtract DEF twice.
+  cover_max_percent: 30
+  cover_defense_times: 2
+  # §7.4: damage does not fall off with distance; instead the cover chance gains points by the attacker's distance. The
+  # design's proposal: the closer, the easier to cover. Provisional: +10 points at point-blank, none from 800 pixels on.
+  cover_near_bonus_percent: 10
+  cover_far_bonus_percent: 0
+  cover_far_pixels: 800
+  # §2.9: the defense bar holds 6 x DEF of damage and empties from full in 6 s; it waits 1 s after a hit before it
+  # drains (provisional).
+  bar_defense_times: 6
+  bar_drain_frames: 120
+  bar_rest_frames: 20
+  # §2.9: the break lasts 4 s with -50 % ATK, VEL and DEF; VEL and DEF shorten it and speed the drain by up to 15 %
+  # each, 30 % together.
+  break_frames: 80
+  break_debuff_percent: 50
+  per_stat_cut_percent: 15
+  stat_cut_cap_percent: 30
+  # costo-mp.md v0.2: what the trainer's techniques cost in a Folder battle (enemies keep the move table's).
+  # MP = ceil(power x 30 % + status cost x chance x duration + boost + reach + area). A ranged technique's reach class
+  # comes from its distance (up to 200 px short, up to 500 medium, farther long), a melee one is short, a support one
+  # and an area around the user are personal; an area up to 300 px is small, up to 600 medium, wider large (global
+  # counts as large). Flattening costs as a technique lock (60). The original's statuses and boosts read as short and
+  # long (boosts last the battle). Provisional: the costs are pending balance (costo-mp.md §11).
+  mp_costs:
+    power_percent: 30
+    short_reach_up_to: 200
+    medium_reach_up_to: 500
+    small_area_up_to: 300
+    medium_area_up_to: 600
+    reach_costs: [0, 0, 30, 60]
+    area_costs: [0, 20, 40, 60]
+    status_costs: [35, 40, 50, 60]
+    duration_percents: [100, 125, 150]
+    status_duration: short
+    light_buff_up_to: 10
+    moderate_buff_up_to: 20
+    single_buff_costs: [25, 40, 60]
+    several_buff_costs: [45, 70, 100]
+    buff_duration: long
+  # §3.10: what one technique, by move id, changes from the move table's reading: functions (offensive, defensive,
+  # support, control), area (single, around_self, around_target, global), area_pixels, friendly_fire,
+  # effect_duration (short, medium, long) and mp_cost. Without an entry: power makes it offensive, a status control, a
+  # boost support and the counter defensive; an area move is an area around its user as wide as its distance; an
+  # offensive area hits the user's side too (§2.8), nothing else does.
+  catalog: {}
+
+quirks:
+  # battle_tick.c: handleCommands computes the command delay by discipline and then immediately sets it to 0.
+  command_delay_discarded: true
+  # battle_main.c: BTL_setupMoveExecution: in scripted fights enemies spend no MP.
+  scripted_enemies_free_mp: true
+  # btl.c: handleBattleStart: in scripted fights the roll is 0, so every visible enemy joins.
+  scripted_battle_everyone_joins: true

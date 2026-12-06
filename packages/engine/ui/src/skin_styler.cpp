@@ -1,10 +1,10 @@
 #include "skin_styler.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/ui/image_reference.hpp>
-#include <dwe/ui/sprite_sheet_rcss.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <FileSystem.hpp>
+#include <ImageReference.hpp>
+#include <UiSpriteSheetRcss.hpp>
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
@@ -27,6 +27,52 @@ namespace {
 std::string pathOf(const assets::VirtualFileSystem& files, const assets::AssetId& id) {
   const assets::AssetSource* source = files.resolve(id);
   return source == nullptr ? id.str() : id.str() + assets::pathText(source->file.extension());
+}
+
+// Takes off the document's elements every class a skin of the catalog puts on them, then puts on
+// the skin's, warning about the ids the document lacks.
+void applyClasses(const SkinCatalog& catalog, const Skin* skin, Rml::ElementDocument& document,
+                  std::string_view screen) {
+  for (const auto& [id, classes] : catalog.declaredClassesOf(screen)) {
+    if (Rml::Element* element = document.GetElementById(id)) {
+      for (const std::string& name : classes) {
+        element->SetClass(name, false);
+      }
+    }
+  }
+  if (skin == nullptr) {
+    return;
+  }
+  for (const auto& [id, classes] : catalog.classesOf(*skin, screen)) {
+    Rml::Element* element = document.GetElementById(id);
+    if (element == nullptr) {
+      core::logWarning(
+          "{}", core::formatMessage(messages::SkinClassesUnknownElement, skin->id, id, screen));
+      continue;
+    }
+    for (const std::string& name : classes) {
+      element->SetClass(name, true);
+    }
+  }
+}
+
+// Mirrors the screen's layout options as classes on the document's body
+// (layout-<option>-<value>), taking off those of the previous skin.
+void applyLayout(const SkinCatalog& catalog, const Skin* skin, Rml::ElementDocument& document,
+                 std::string_view screen) {
+  const Rml::String present = document.GetClassNames();
+  for (const auto part : std::views::split(std::string_view{present}, ' ')) {
+    const std::string_view name{part};
+    if (name.starts_with(LayoutClassPrefix)) {
+      document.SetClass(Rml::String{name}, false);
+    }
+  }
+  if (skin == nullptr) {
+    return;
+  }
+  for (const auto& [option, value] : catalog.layoutOf(*skin, screen)) {
+    document.SetClass(std::format("{}{}-{}", LayoutClassPrefix, option, value), true);
+  }
 }
 
 } // namespace
@@ -52,49 +98,9 @@ std::vector<std::string> SkinStyler::style(Rml::ElementDocument& document, std::
                                            const Rml::StyleSheetContainer& own) {
   const ScreenSheet& look = sheetOf(screen);
   document.SetStyleSheetContainer(own.CombineStyleSheetContainer(*look.sheet));
-  applyClasses(document, screen);
-  applyLayout(document, screen);
+  applyClasses(*catalog_, skin_, document, screen);
+  applyLayout(*catalog_, skin_, document, screen);
   return look.paths;
-}
-
-void SkinStyler::applyClasses(Rml::ElementDocument& document, std::string_view screen) const {
-  for (const auto& [id, classes] : catalog_->declaredClassesOf(screen)) {
-    if (Rml::Element* element = document.GetElementById(id)) {
-      for (const std::string& name : classes) {
-        element->SetClass(name, false);
-      }
-    }
-  }
-  if (skin_ == nullptr) {
-    return;
-  }
-  for (const auto& [id, classes] : catalog_->classesOf(*skin_, screen)) {
-    Rml::Element* element = document.GetElementById(id);
-    if (element == nullptr) {
-      core::logWarning(
-          "{}", core::formatMessage(messages::SkinClassesUnknownElement, skin_->id, id, screen));
-      continue;
-    }
-    for (const std::string& name : classes) {
-      element->SetClass(name, true);
-    }
-  }
-}
-
-void SkinStyler::applyLayout(Rml::ElementDocument& document, std::string_view screen) const {
-  const Rml::String present = document.GetClassNames();
-  for (const auto part : std::views::split(std::string_view{present}, ' ')) {
-    const std::string_view name{part};
-    if (name.starts_with(LayoutClassPrefix)) {
-      document.SetClass(Rml::String{name}, false);
-    }
-  }
-  if (skin_ == nullptr) {
-    return;
-  }
-  for (const auto& [option, value] : catalog_->layoutOf(*skin_, screen)) {
-    document.SetClass(std::format("{}{}-{}", LayoutClassPrefix, option, value), true);
-  }
 }
 
 std::optional<std::string> SkinStyler::layoutOption(std::string_view screen,

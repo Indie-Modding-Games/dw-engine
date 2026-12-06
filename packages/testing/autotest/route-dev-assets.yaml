@@ -1,0 +1,16 @@
+# The dev assets banner (apps/docs/architecture/development-assets.md): with --dev-assets it shows over the main menu and
+# over the field. Unlike the other routes it needs the flag and a dev-assets.yaml in the current folder:
+#   packages/tooling/dev.sh run --dev-assets --autotest packages/testing/autotest/route-dev-assets.yaml --lang <en|es> ...
+name: dev_assets
+device: keyboard
+main_menu: true
+timeout: 120
+steps:
+  - wait: {shown: main_menu, seconds: 1}
+  - resize: [1280, 720]
+  - expect_setting: {dev_assets_banner: true}
+  - screenshot: main-menu
+  - menu_select: play
+  - wait: {map: twna01, hidden: main_menu, seconds: 0.5}
+  - expect_setting: {dev_assets_banner: true}
+  - screenshot: field

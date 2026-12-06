@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string_view>
 #include <vector>

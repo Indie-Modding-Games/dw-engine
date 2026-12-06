@@ -1,7 +1,7 @@
-#include <dwe/core/message.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/exe/executable_layout.hpp>
+#include <CoreMessage.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <ExecutableLayout.hpp>
 
 #include <cstddef>
 #include <cstdio>

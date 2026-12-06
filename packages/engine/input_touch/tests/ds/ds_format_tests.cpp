@@ -1,4 +1,4 @@
-#include <dwe/input/touch/ds/ds_format.hpp>
+#include <TouchDsFormat.hpp>
 
 #include <doctest/doctest.h>
 

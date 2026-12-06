@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/story_props.hpp>
+#include <CoreLog.hpp>
+#include <SessionStoryProps.hpp>
 
 #include <memory>
 
@@ -38,13 +38,13 @@ public:
 
 protected:
   game::story::TaskStep step() override {
-    const bool done = slideOneFrame(scenes_->pedestal);
-    scenes_->propRequests.emplace_back(scenes_->pedestal);
+    const bool done = slideOneFrame(scenes_->marks.pedestal);
+    scenes_->requests.propRequests.emplace_back(scenes_->marks.pedestal);
     if (!done) {
       return game::story::TaskRunning{};
     }
     core::logDebug("[port:story] moveAngemonPedestal (map_object.c:1167): at ({}, 0, {})",
-                   scenes_->pedestal.x, scenes_->pedestal.z);
+                   scenes_->marks.pedestal.x, scenes_->marks.pedestal.z);
     return game::story::TaskDone{};
   }
 
@@ -60,8 +60,8 @@ private:
 core::Result<void> registerAngemonPedestalRoutines(StoryScenesContext& scenes) {
   auto spawn =
       [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
-    scenes.pedestal = AngemonPedestalShown{.x = 0, .z = SpawnZ};
-    scenes.propRequests.emplace_back(scenes.pedestal);
+    scenes.marks.pedestal = AngemonPedestalShown{.x = 0, .z = SpawnZ};
+    scenes.requests.propRequests.emplace_back(scenes.marks.pedestal);
     return game::story::RoutineGoesOn{};
   };
   auto slide =

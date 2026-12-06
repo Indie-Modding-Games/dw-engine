@@ -1,5 +1,5 @@
 # Synthetic map cameras in the documents' raw form (original axes, before doubling), shaped like
-# the kinds of maps there are, and points to project on each. scripts/mapper.sh camera-vectors
+# the kinds of maps there are, and points to project on each. packages/tooling/mapper.sh camera-vectors
 # runs the engine's camera on this file and writes camera_vectors.expected next to it.
 
 # A town-like map: a high camera looking down at about 35 degrees.

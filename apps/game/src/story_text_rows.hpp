@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
+#include <InputState.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScreenSettings.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 
@@ -47,7 +47,7 @@ inline constexpr char NameEnd = '\x1E';
 // followed by a letter or a digit (past any colour tags) gets a space.
 inline constexpr std::string_view NameSpacingSetting = "name_spacing";
 // Whether the UI's NameSpacingSetting is on (on when nobody published it).
-[[nodiscard]] bool spacesAfterNames(const ui::Ui& ui);
+[[nodiscard]] bool spacesAfterNames(const ui::UiFrame& ui);
 
 // Appends a page's rows, split at its line breaks and colour markers, starting in PageColor; at
 // most as many rows as the document has room for. From a {stop} tag on ({cell:00XX} in older

@@ -78,57 +78,18 @@ pub fn write_stmt(stmt: &Stmt, level: usize, out: &mut String) {
             body,
         } => {
             out.push_str(&format!("function {table}.{name}({})", params.join(", ")));
-            end_line(&stmt.comment, out);
-            write_block(body, level + 1, out);
-            indent(level, out);
-            out.push_str("end\n");
+            write_body(body, &stmt.comment, level, out);
         }
-        StmtKind::If { arms, otherwise } => {
-            if is_link(&stmt.kind).is_some() {
-                out.push_str("if ");
-                write_expr(&arms[0].0, level, out);
-                out.push_str(" then return ENDED end");
-                end_line(&stmt.comment, out);
-                return;
-            }
-            for (index, (condition, body)) in arms.iter().enumerate() {
-                if index > 0 {
-                    indent(level, out);
-                    out.push_str("else");
-                }
-                out.push_str("if ");
-                write_expr(condition, level, out);
-                out.push_str(" then");
-                if index == 0 {
-                    end_line(&stmt.comment, out);
-                } else {
-                    out.push('\n');
-                }
-                write_block(body, level + 1, out);
-            }
-            if let Some(body) = otherwise {
-                indent(level, out);
-                out.push_str("else\n");
-                write_block(body, level + 1, out);
-            }
-            indent(level, out);
-            out.push_str("end\n");
-        }
+        StmtKind::If { arms, otherwise } => write_if(stmt, arms, otherwise.as_ref(), level, out),
         StmtKind::While { condition, body } => {
             out.push_str("while ");
             write_expr(condition, level, out);
             out.push_str(" do");
-            end_line(&stmt.comment, out);
-            write_block(body, level + 1, out);
-            indent(level, out);
-            out.push_str("end\n");
+            write_body(body, &stmt.comment, level, out);
         }
         StmtKind::Do(body) => {
             out.push_str("do");
-            end_line(&stmt.comment, out);
-            write_block(body, level + 1, out);
-            indent(level, out);
-            out.push_str("end\n");
+            write_body(body, &stmt.comment, level, out);
         }
         StmtKind::Break => {
             out.push_str("break");
@@ -161,6 +122,52 @@ pub fn write_stmt(stmt: &Stmt, level: usize, out: &mut String) {
             out.push('\n');
         }
     }
+}
+
+fn write_if(
+    stmt: &Stmt,
+    arms: &[(Expr, Block)],
+    otherwise: Option<&Block>,
+    level: usize,
+    out: &mut String,
+) {
+    if is_link(&stmt.kind).is_some() {
+        out.push_str("if ");
+        write_expr(&arms[0].0, level, out);
+        out.push_str(" then return ENDED end");
+        end_line(&stmt.comment, out);
+        return;
+    }
+    for (index, (condition, body)) in arms.iter().enumerate() {
+        if index > 0 {
+            indent(level, out);
+            out.push_str("else");
+        }
+        out.push_str("if ");
+        write_expr(condition, level, out);
+        out.push_str(" then");
+        if index == 0 {
+            end_line(&stmt.comment, out);
+        } else {
+            out.push('\n');
+        }
+        write_block(body, level + 1, out);
+    }
+    if let Some(body) = otherwise {
+        indent(level, out);
+        out.push_str("else\n");
+        write_block(body, level + 1, out);
+    }
+    indent(level, out);
+    out.push_str("end\n");
+}
+
+/// The end of a block statement's first line, its body and its `end`.
+fn write_body(body: &Block, comment: &Option<String>, level: usize, out: &mut String) {
+    end_line(comment, out);
+    write_block(body, level + 1, out);
+    indent(level, out);
+    out.push_str("end\n");
 }
 
 /// An expression as text (a function or table inside it at an indentation level).

@@ -1,9 +1,10 @@
 #pragma once
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
+#include <AssetId.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -38,6 +39,14 @@ struct OutputFile {
 
 // Returns the path of an output inside the pack, with '/' between folders: "card/000.png".
 std::string outputPath(const OutputFile& output);
+
+// A YAML text as an output file of an extraction, or the error of its id or of its text.
+[[nodiscard]] core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
+                                                  const core::Result<std::string>& text);
+
+// A YAML document as an output file of an extraction.
+[[nodiscard]] core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
+                                                  const core::YamlNode& node);
 
 // What an extractor made of one disc file.
 struct Extraction {
@@ -79,6 +88,13 @@ public:
         std::ranges::lower_bound(files, path, std::less<>{}, &formats::disc::IsoFile::path);
     return found != files.end() && found->path == path ? &*found : nullptr;
   }
+
+  // Returns the bytes of the file with this volume path, or why it cannot.
+  [[nodiscard]] core::Result<std::vector<std::byte>> readFile(std::string_view path) const;
+
+  // Returns the files with this name in whatever folder they are: the original opens a file by
+  // name (file.c: lookupFileTable), and a folder it names does not always match where the file is.
+  [[nodiscard]] std::vector<const formats::disc::IsoFile*> filesNamed(std::string_view name) const;
 
 private:
   formats::disc::SectorSource* source_;

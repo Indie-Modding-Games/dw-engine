@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/keys.hpp>
-#include <dwe/ui/glyph_art.hpp>
-#include <dwe/ui/prompts.hpp>
+#include <ActionMap.hpp>
+#include <FileSystem.hpp>
+#include <InputKeys.hpp>
+#include <UiGlyphArt.hpp>
+#include <UiPrompts.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -29,8 +29,7 @@ struct GameTexts {
   std::unique_ptr<localization::Catalog> catalog;
 
   explicit GameTexts(std::string_view language) {
-    fixture::copyFolder(memory, std::filesystem::path{DWE_GAME_PACK} / "localization",
-                        "game/localization");
+    fixture::copyFiles(memory, fixture::teamPack(), "packs/game/localization", "game/localization");
     memory.addFile("game/pack.yaml", "id: game\nversion: 1.0.0\nlayer: base\n");
     auto mounted =
         assets::VirtualFileSystem::mount(memory, std::vector<std::filesystem::path>{"game"});

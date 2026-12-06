@@ -1,11 +1,11 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
+#include <ImagePng.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <ModelData.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -27,7 +27,7 @@
 #include "yaml_edits.hpp"
 
 // R4.7: a mods pack with exactly the kinds of file that the map editor and the animation studio
-// write (docs/architecture/external-tools.md), all synthetic, passes dwx validate on top of
+// write (apps/docs/architecture/external-tools.md), all synthetic, passes dwx validate on top of
 // a base pack and wins over it by id.
 
 using namespace dwe::dwx::testing;

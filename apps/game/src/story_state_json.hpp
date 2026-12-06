@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/game/story/story_state.hpp>
+#include <SectionHost.hpp>
+#include <StoryRunner.hpp>
+#include <StoryState.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -15,8 +15,8 @@
 namespace dwe::app {
 
 // The field map's camera as the control channel's story_state shows it, in world space
-// (docs/architecture/world-space.md): the fixed eye and target, the projection's focal length in
-// background pixels, the whole background's size, and the window of it the viewport shows.
+// (apps/docs/architecture/world-space.md): the fixed eye and target, the projection's focal length
+// in background pixels, the whole background's size, and the window of it the viewport shows.
 struct StoryCameraView {
   glm::vec3 eye{0.0F};
   glm::vec3 target{0.0F};
@@ -36,7 +36,7 @@ struct StoryStateView {
   // sections running now, the first requested first, with the lines of code they stand at.
   bool busy = false;
   std::optional<std::uint16_t> mapScript;
-  std::vector<game::story::StoryRunner::RunningSectionLines> sections;
+  std::vector<game::story::RunningSectionLines> sections;
   // The story lock's stage (session::StoryLock), empty when none.
   std::string stage;
   // None while no map is shown.

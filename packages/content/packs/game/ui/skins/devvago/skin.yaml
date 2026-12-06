@@ -1,0 +1,1176 @@
+# The DevVago look: the interface design that DevVago brought in #308, a night-blue widescreen UI with its own cover
+# (the island with its halo and the "PROJECT FOLDER" plate), its field menu icons, a compact partner menu
+# (status and techniques on a single page) and the player page with few tabs and the medals in the
+# profile. It extends the modern one: each screen adds its sheet over the modern one's, as in their version, and the
+# layouts that change are told by `layout` (below), not by classes. It reuses the sprites that dwx extract pulls from the
+# user's disc: without them it is left out and the game starts with the fallback one (ui/ui_skin.yaml: fallback).
+id: devvago
+name: ui_skin.devvago
+extends: modern
+# Yellow arrow with a black border, as the designer defined it (hotspot at the tip). The image
+# lives in this same folder (`cursor.png`); it can be regenerated with `packages/tooling/make_cursor.py`.
+cursor: cursor
+cursor_hotspot: [1, 1]
+theme:
+  - theme
+screens:
+  hud:
+    styles: [hud/style]
+  pause_menu:
+    styles: [pause_menu/style]
+  # The DS panel's home takes this skin's menu icons.
+  digibuddy:
+    styles: [pause_menu/style]
+  # The Start pause box (utils2.c: createPauseBox).
+  pause_box:
+    styles: [pause_box/style]
+  # The cover: the "Press Start" screen, the original's menu and its boxes (main.c: main; main_menu.c).
+  main_menu:
+    styles: [main_menu/style]
+  partner_menu:
+    styles: [partner_menu/style]
+  battle:
+    styles: [battle/style]
+  # The numbers over the partner in the field (entity_text.c: renderEntityText): the battle's digits.
+  field_numbers:
+    styles: [battle/style]
+  # The free-exploration picker uses the pause menu's panel and entries.
+  destination_choice:
+    styles: [pause_menu/style, destination_choice/style]
+  # The slot list, the save dialog and the sleep menu, too.
+  save_slots:
+    styles: [pause_menu/style, save_slots/style]
+  dialog:
+    styles: [pause_menu/style, dialog/style]
+  # The new game's rules (hidden content, Ultra → Mega step), too.
+  new_game_rules:
+    styles: [pause_menu/style, new_game_rules/style]
+  # The new game's mode (only with more than one mode), with the rules box.
+  new_game_mode:
+    styles: [pause_menu/style, new_game_rules/style, new_game_mode/style]
+  new_game_randomizer:
+    styles: [pause_menu/style, new_game_rules/style, new_game_randomizer/style]
+  skin_picker:
+    styles: [pause_menu/style, new_game_rules/style, skin_picker/style]
+  sleep_menu:
+    styles: [pause_menu/style, sleep_menu/style]
+  # The development menu (F2), too.
+  dev_menu:
+    styles: [pause_menu/style]
+  # Online versus: the pause menu's panels, and the fight and the scoreboard with the original's sprites.
+  versus:
+    styles: [pause_menu/style, versus/style]
+  item_keeper:
+    styles: [original_lists/style, item_keeper/style]
+  # The menu to pick an item from the bag (discarding one with a full bag): the keeper's boxes and labels.
+  discard_menu:
+    styles: [original_lists/style, discard_menu/style]
+  # The jukebox: the original's boxes and the number and title labels of the list.
+  jukebox:
+    styles: [original_lists/style, jukebox/style]
+  # The tournament sign-up: the original's boxes and the choice bar.
+  tournament_schedule:
+    styles: [tournament_schedule/style]
+  # The cup's bracket: without names or round, like the original in English.
+  tournament_bracket:
+    styles: [tournament_bracket/style]
+  # What a cup battle shows: without the presentation's name, like the original in English, the figures and
+  # TIME UP with the sprites of ow-std-match and the time-up box with the original's window.
+  tournament_match:
+    styles: [tournament_match/style]
+  # The item trade: the original's boxes.
+  trade_menu:
+    styles: [trade_menu/style]
+  # The item trade between co-op players: the same boxes.
+  coop_trade:
+    styles: [coop_trade/style]
+  coop_duel:
+    styles: [coop_duel/style]
+  coop_battle:
+    styles: [coop_battle/style]
+  # The bird transport: the original's boxes and the PLACE and POINT labels.
+  bird_transport:
+    styles: [original_lists/style, bird_transport/style]
+  # The island map (M key, a dwe improvement): the original's boxes, ink and font.
+  world_map:
+    styles: [world_map/style]
+  # The money box that the script opens over the talk: the original's box.
+  money_box:
+    styles: [money_box/style]
+  # The card shop: the keeper's boxes and labels, and the card of each rarity.
+  card_shop:
+    styles: [original_lists/style, card_shop/style]
+  # The merit exchange: the boxes, the lists' labels and the card of each rarity.
+  merit_shop:
+    styles: [original_lists/style, merit_shop/style]
+  # The shop job's counter and rules: the shop's terminal panel, the rows as cells.
+  shop_haggle:
+    styles: [shop_haggle/style]
+  shop_job_rules:
+    styles: [shop_haggle/style, shop_job_rules/style]
+  # The save machine: the original's boxes where the original draws them (main_menu.c: renderMenuBox).
+  save_machine:
+    styles: [pause_menu/style, save_machine/style]
+  gym_stats:
+    styles: [pause_menu/style, gym_stats/style]
+  # The shop, too, with the original's money box.
+  shop_menu:
+    styles: [pause_menu/style, shop_menu/style]
+  # The notice of a floor item or a chest: the story's dialogue box, like the original, with its rows of
+  # 12 pixels and the animated confirm button (tamer.c: renderItemPickupTextbox).
+  field_item_notice:
+    styles: [story_textbox/style, notice_box/style]
+  # The notice of an award or of the partner's illness, the same (tamer.c: renderAwardSomethingTextbox).
+  award_notice:
+    styles: [story_textbox/style, notice_box/style]
+  # The story's text boxes: the original's box and its selection bar.
+  story_textbox:
+    styles: [story_textbox/style]
+  # The help pages and the stones game's question: the story's dialogue box, like the original;
+  # the recruiting bar (an engine improvement), in an original box.
+  curling_hud:
+    styles: [story_textbox/style, curling_hud/style]
+  # The lives box of a lost life: the original's box, like the story's.
+  lives_box:
+    styles: [story_textbox/style, lives_box/style]
+  # The name box of the new game and of the scripts: the pause menu's panel, placed like the original.
+  naming_box:
+    styles: [pause_menu/style, naming_box/style]
+  # The bait menu and the fishing notices, too.
+  fishing_bait:
+    styles: [pause_menu/style]
+  fishing_notice:
+    styles: [pause_menu/style]
+  gym_slots:
+    styles: [pause_menu/style, gym_slots/style]
+  # The egg box after a death, too.
+  egg_box:
+    styles: [egg_box/style]
+  # The save notice (an engine improvement): an original window with the figure and the text.
+  save_indicator:
+    styles: [save_indicator/style]
+# The field status bars fill in little squares, 25 per bar (partner_impl.c: renderStatusBars).
+  bug_report:
+    styles: [bug_report/style]
+  fishing_hud:
+    styles: [fishing_hud/style]
+  # The online screens (an engine addition): a sheet each over the shared one, in the look of the new game's rules.
+  online_hub:
+    styles: [online_common/style, online_hub/style]
+  online_profile:
+    styles: [online_common/style, online_profile/style]
+  coop_hud:
+    styles: [coop_hud/style]
+  online_status:
+    styles: [online_common/style, online_status/style]
+  online_rooms:
+    styles: [online_common/style, online_rooms/style]
+  online_room:
+    styles: [online_common/style, online_room/style]
+document_classes:
+  # Style only: title-original and slots-original are read by their cover and slot list sheets.
+  # skin-original marks the panel of the screens that share the modern look's sheets (pause_menu,
+  # partner_menu): the rules that look does not let this one inherit carry #panel:not(.skin-original).
+  main_menu:
+    panel: [title-original]
+  save_slots:
+    panel: [slots-original]
+  pause_menu:
+    panel: [skin-original]
+  partner_menu:
+    panel: [skin-original]
+  destination_choice:
+    panel: [skin-original]
+  dialog:
+    panel: [skin-original]
+  story_textbox:
+    box: [skin-original]
+  new_game_mode:
+    panel: [skin-original]
+  new_game_randomizer:
+    panel: [skin-original]
+  versus:
+    panel: [skin-original]
+  sleep_menu:
+    panel: [skin-original]
+  dev_menu:
+    panel: [skin-original]
+  gym_stats:
+    panel: [skin-original]
+  shop_menu:
+    panel: [skin-original]
+  naming_box:
+    panel: [skin-original]
+  fishing_bait:
+    panel: [skin-original]
+  fishing_notice:
+    panel: [skin-original]
+  gym_slots:
+    panel: [skin-original]
+  egg_box:
+    panel: [skin-original]
+  # The online screens have their own sheets: skin-original keeps the modern look's ones (scoped
+  # #scrim:not(.skin-original)) off them.
+  online_hub:
+    scrim: [skin-original]
+  online_profile:
+    scrim: [skin-original]
+  online_status:
+    scrim: [skin-original]
+  online_rooms:
+    scrim: [skin-original]
+  online_room:
+    scrim: [skin-original]
+  hud:
+    field-meter-0-bar: [pips]
+    field-meter-1-bar: [pips]
+    field-pool-0-bar: [pips]
+    field-pool-1-bar: [pips]
+# The layouts (apps/docs/architecture/ui.md#skins): the cover, its slots, the new game's rules and the
+# pause menu like the original's, with its three-tab player page (tabs: minimal) and the medals in the
+# profile (medals: profile); the modern partner menu, compact (pages: compact) and with the HP and MP bars of what
+# is left (pool: current). The boxes open without the original's animation (box: modern). The rest, like the modern one.
+layout:
+  pause_menu: {menu: original, tabs: minimal, medals: profile}
+  partner_menu: {pages: compact, pool: current}
+  battle: {strip: icons}
+  main_menu: {menu: original}
+  save_slots: {menu: original}
+  new_game_rules: {menu: original}
+# One sheet per image and palette: the original picks each sprite's palette when drawing it. Rectangles in pixels of the
+# original (the decompilation's); the x4 copy of ui_original multiplies them by itself.
+sprite_sheets:
+  # The six icons of the field menu, measured in FI_INFO of the user's disc.
+  - name: ow-field-menu
+    image: texture/etcdat/fi_info
+    palette: 12
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      menu-item: [0, 0, 20, 20]
+      menu-player: [0, 20, 20, 20]
+      menu-item-active: [20, 0, 20, 20]
+      menu-player-active: [20, 20, 20, 20]
+      menu-cursor-corner: [0, 59, 4, 4]
+      menu-cursor-bar: [4, 59, 4, 4]
+      menu-cursor-side: [8, 59, 4, 4]
+  # The date's digits (game_menu.c: renderDateDigits): FI_INFO with CLUT 0x7f10 (row 508, palette 12). The
+  # 8x12 cells without their first column, which carries pixels of the neighboring digit and is not seen in the original.
+  - name: ow-field-menu-digits
+    image: texture/etcdat/fi_info
+    palette: 12
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      menu-digit-0: [121, 52, 7, 12]
+      menu-digit-1: [97, 40, 7, 12]
+      menu-digit-2: [105, 40, 7, 12]
+      menu-digit-3: [113, 40, 7, 12]
+      menu-digit-4: [121, 40, 7, 12]
+      menu-digit-5: [81, 52, 7, 12]
+      menu-digit-6: [89, 52, 7, 12]
+      menu-digit-7: [97, 52, 7, 12]
+      menu-digit-8: [105, 52, 7, 12]
+      menu-digit-9: [113, 52, 7, 12]
+  - name: ow-field-menu-neutral
+    image: texture/etcdat/fi_info
+    palette: 13
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      menu-partner: [40, 0, 20, 20]
+      menu-praise: [40, 20, 20, 20]
+      menu-scold: [0, 40, 20, 20]
+      menu-sleep: [40, 40, 20, 20]
+      menu-fish: [80, 0, 20, 19]
+      menu-partner-active: [60, 0, 20, 20]
+      menu-praise-active: [60, 20, 20, 20]
+      menu-scold-active: [20, 40, 20, 20]
+      menu-sleep-active: [60, 40, 20, 20]
+      menu-fish-active: [100, 0, 20, 19]
+      menu-label-item: [80, 19, 24, 7]
+      menu-label-partner: [80, 26, 28, 7]
+      menu-label-player: [80, 33, 28, 7]
+      menu-label-praise: [108, 19, 20, 7]
+      menu-label-scold: [108, 26, 20, 7]
+      menu-label-sleep: [108, 33, 20, 7]
+      menu-label-fish: [80, 40, 16, 7]
+  # The gym roulette's drawings (trn_slots.c: TRN_SLOT_SPRITE1): 32 x 32 at u = (drawing - 1) x 32, v 216 of the
+  # trai00 map texture at (704, 0), with CLUT (48, 486), palette 3.
+  - name: new-field-icons
+    image: ui/skins/devvago/assets/menu_icons
+    original_size: [896, 128]
+    dp_per_pixel: 2.1333333333333333
+    sprites:
+      menu-partner-icon: [0, 0, 128, 128]
+      menu-item-icon: [128, 0, 128, 128]
+      menu-player-icon: [256, 0, 128, 128]
+      menu-praise-icon: [384, 0, 128, 128]
+      menu-scold-icon: [512, 0, 128, 128]
+      menu-settings-icon: [640, 0, 128, 128]
+      menu-sleep-icon: [768, 0, 128, 128]
+  - name: gym-slot-symbols
+    image: map/trai00/texture4/001
+    palette: 3
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      slot-symbol-1: [0, 216, 32, 32]
+      slot-symbol-2: [32, 216, 32, 32]
+      slot-symbol-3: [64, 216, 32, 32]
+      slot-symbol-4: [96, 216, 32, 32]
+      slot-symbol-5: [128, 216, 32, 32]
+      slot-symbol-6: [160, 216, 32, 32]
+      slot-symbol-7: [192, 216, 32, 32]
+  # The player's items in the Player page, the two rods and the other two (game_menu.c: renderPlayerInfoView,
+  # triggers 45 to 48, palette 7).
+  - name: player-items
+    image: texture/etcdat/system_w
+    palette: 7
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      player-item-0: [176, 32, 16, 16]
+      player-item-1: [192, 32, 16, 16]
+      player-item-2: [224, 32, 16, 16]
+      player-item-3: [208, 32, 16, 16]
+  # The boxes' rounded corner (ui.c: renderUIBoxBorder, palette 4).
+  - name: ow-box
+    image: texture/etcdat/system_w
+    palette: 4
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      box-tl: [120, 16, 4, 4]
+      box-tr: [124, 16, 4, 4]
+      box-bl: [120, 20, 4, 4]
+      box-br: [124, 20, 4, 4]
+  # The confirm button of a box that waits for the player, in three 16 x 12 drawings at u = 0x4C + drawing x 16, v 0xB7
+  # of the page (320, 0), which is row 55 of SYSTEM_W, with CLUT (96, 500), palette 12 (script_textbox.c:
+  # renderUIBox).
+  - name: confirm-icon
+    image: texture/etcdat/system_w
+    palette: 12
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      confirm-icon-0: [76, 55, 16, 12]
+      confirm-icon-1: [92, 55, 16, 12]
+      confirm-icon-2: [108, 55, 16, 12]
+  # The MENU and COUNT labels of the item keeper's table (script_menu.c: createItemKeepWindow, palette 4).
+  - name: keeper-labels
+    image: texture/etcdat/system_w
+    palette: 4
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      keeper-menu-label: [0, 34, 20, 7]
+      keeper-count-label: [100, 48, 22, 7]
+      # The PRICE label of the card shop (shop/script_menu.c: renderCardMenu).
+      keeper-price-label: [20, 34, 20, 7]
+      # The POINT label of the merit exchange's list (script_common.c: renderItemMenu, ITEM_MENU_HEADER_UVS 2).
+      keeper-point-label: [80, 48, 20, 7]
+      # The PLACE label of the bird transport (shop/script_menu.c: renderBirdraTransportMenu, ITEM_MENU_HEADER_UVS 6).
+      keeper-place-label: [56, 48, 20, 7]
+  # The card of each rarity in the card shop's lists (script_common.c: renderCardSprite, palette 5).
+  - name: card-rarity
+    image: texture/etcdat/system_w
+    palette: 5
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      card-rarity-0: [0, 64, 12, 12]
+      card-rarity-1: [12, 64, 12, 12]
+      card-rarity-2: [24, 64, 12, 12]
+      card-rarity-3: [36, 64, 12, 12]
+      card-rarity-4: [48, 64, 12, 12]
+  # The labels of the number and title of the jukebox list (script_menu.c: renderJukeboxMenu,
+  # ITEM_MENU_HEADER_UVS 4 and 5, palette 4).
+  - name: jukebox-labels
+    image: texture/etcdat/system_w
+    palette: 4
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      jukebox-number-label: [40, 34, 12, 7]
+      jukebox-title-label: [52, 34, 20, 7]
+  # The frame of the field's happiness and discipline bars (partner_impl.c: renderStatusBars, palette 12).
+  - name: ow-field-bar
+    image: texture/etcdat/system_w
+    palette: 12
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      field-bar-frame: [0, 108, 75, 8]
+  # The happy and sad happiness face (palette 15), and the face it alternates with in a zone the partner
+  # likes (11 pixels to the left) or dislikes (11 to the right): partner_impl.c: renderStatusBars.
+  - name: ow-face
+    image: texture/etcdat/system_w
+    palette: 15
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      face-happy: [64, 116, 11, 11]
+      face-sad: [97, 116, 11, 11]
+      face-happy-liked: [53, 116, 11, 11]
+      face-happy-disliked: [75, 116, 11, 11]
+      face-sad-liked: [86, 116, 11, 11]
+      face-sad-disliked: [108, 116, 11, 11]
+  # The discipline icon, above and below 50 (palette 10).
+  - name: ow-discipline
+    image: texture/etcdat/system_w
+    palette: 10
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      discipline-high: [22, 116, 11, 11]
+      discipline-low: [33, 116, 11, 11]
+  # Status section labels; the image comes only from the user's local disc.
+  - name: status-profile-meta
+    image: texture/etcdat/system_w
+    palette: 9
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-special-heading: [25, 56, 25, 8]
+      status-type-heading: [0, 56, 25, 8]
+      status-active-heading: [50, 56, 25, 8]
+  - name: status-types-conditions
+    image: texture/etcdat/system_w
+    palette: 0
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-type-1: [0, 0, 12, 12]
+      status-type-2: [12, 0, 12, 12]
+      status-type-3: [24, 0, 12, 12]
+      status-condition-injured: [60, 12, 12, 12]
+      status-condition-hungry: [72, 12, 12, 12]
+      status-condition-sleepy: [84, 12, 12, 12]
+      status-condition-toilet: [96, 72, 12, 12]
+  - name: status-condition-mood
+    image: texture/etcdat/system_w
+    palette: 2
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-condition-sick: [48, 12, 12, 12]
+      status-condition-sulking: [96, 12, 12, 12]
+  - name: status-condition-fatigue
+    image: texture/etcdat/system_w
+    palette: 1
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-condition-tired: [108, 12, 12, 12]
+  - name: status-profile-labels
+    image: texture/etcdat/system_w
+    palette: 9
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-name-label: [128, 48, 26, 10]
+      status-species-label: [154, 48, 26, 10]
+      status-age-label: [128, 58, 19, 10]
+      status-weight-label: [180, 48, 28, 10]
+  - name: status-lives
+    image: texture/etcdat/system_w
+    palette: 6
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-life-full: [232, 12, 12, 11]
+      status-life-outline: [244, 12, 12, 11]
+  - name: status-happiness-title
+    image: texture/etcdat/system_w
+    palette: 4
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-happiness-name: [212, 58, 36, 12]
+      # The same word where it is in the texture (x 214 to 254, rows 60 to 67), for the art fixes option: the
+      # original's rectangle above starts two columns early and ends before the last letter.
+      status-happiness-name-fixed: [214, 60, 41, 8]
+      status-speed-name: [212, 70, 36, 12]
+      status-brains-name: [212, 82, 36, 12]
+  - name: status-meter-icons
+    image: texture/etcdat/system_w
+    palette: 10
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-happy: [0, 116, 11, 11]
+      status-sad: [11, 116, 11, 11]
+      status-virus: [44, 116, 9, 11]
+  # Native meter strips: page 0x18, CLUT rows 501/502 of the user's SBOY texture.
+  - name: status-meter-pink
+    image: texture/etcdat/sboy
+    palette: 13
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      status-meter-pink: [74, 240, 50, 6]
+  - name: status-meter-blue
+    image: texture/etcdat/sboy
+    palette: 14
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      status-meter-blue: [24, 240, 50, 6]
+  - name: status-sections
+    image: texture/etcdat/system_w
+    palette: 8
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      status-profile: [0, 75, 53, 11]
+      status-condition: [0, 86, 53, 11]
+      status-parameter: [0, 97, 53, 11]
+  - name: tech-column-labels
+    image: texture/etcdat/system_w
+    palette: 4
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      tech-power-label: [92, 34, 23, 7]
+      tech-mp-label: [116, 34, 11, 7]
+      tech-range-label: [76, 41, 19, 7]
+      tech-effect-label: [0, 48, 16, 7]
+      tech-table-dot: [120, 12, 4, 4]
+  # Tech editor: labels, cursor and SYSTEM_W pictograms from the local disc.
+  - name: tech-grid-labels
+    image: texture/etcdat/system_w
+    palette: 4
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      tech-grid-cursor: [192, 12, 18, 16]
+      tech-info-heading: [17, 48, 37, 7]
+      tech-info-colon: [138, 12, 10, 10]
+      tech-help-arrow: [128, 12, 10, 10]
+      tech-help-bullet: [180, 12, 12, 12]
+      tech-info-tl: [120, 16, 4, 4]
+      tech-info-tr: [124, 16, 4, 4]
+      tech-info-bl: [120, 20, 4, 4]
+      tech-info-br: [124, 20, 4, 4]
+      partner-tab-left-active: [212, 12, 7, 16]
+      partner-tab-left-idle: [212, 12, 7, 15]
+      partner-tab-middle-active: [226, 12, 4, 16]
+      partner-tab-middle-idle: [226, 12, 4, 15]
+      partner-tab-right-active: [219, 12, 7, 16]
+      partner-tab-right-idle: [219, 12, 7, 15]
+      tech-category-0: [0, 24, 20, 10]
+      tech-category-1: [20, 24, 20, 10]
+      tech-category-2: [40, 24, 20, 10]
+      tech-category-3: [60, 24, 20, 10]
+      tech-category-4: [80, 24, 20, 10]
+      tech-category-5: [100, 24, 20, 10]
+      tech-category-6: [120, 24, 20, 10]
+      tech-column-0: [148, 12, 4, 5]
+      tech-column-1: [152, 12, 4, 5]
+      tech-column-2: [156, 12, 4, 5]
+      tech-column-3: [160, 12, 4, 5]
+      tech-column-4: [164, 12, 4, 5]
+      tech-column-5: [168, 12, 4, 5]
+      tech-column-6: [172, 12, 4, 5]
+      tech-column-7: [176, 12, 4, 5]
+  - name: tech-grid-glyphs-0
+    image: texture/etcdat/system_w
+    palette: 0
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      tech-glyph-0-0: [36, 0, 12, 12]
+      tech-glyph-0-1: [48, 0, 12, 12]
+      tech-glyph-1-0: [60, 0, 12, 12]
+      tech-glyph-1-1: [72, 0, 12, 12]
+      tech-glyph-6-0: [180, 0, 12, 12]
+      tech-glyph-6-1: [192, 0, 12, 12]
+      tech-help-current: [84, 0, 12, 12]
+  - name: tech-grid-glyphs-1
+    image: texture/etcdat/system_w
+    palette: 1
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      tech-glyph-2-0: [84, 0, 12, 12]
+      tech-glyph-2-1: [96, 0, 12, 12]
+      tech-glyph-3-0: [108, 0, 12, 12]
+      tech-glyph-3-1: [120, 0, 12, 12]
+      tech-glyph-4-0: [132, 0, 12, 12]
+      tech-glyph-4-1: [144, 0, 12, 12]
+  - name: tech-grid-glyphs-2
+    image: texture/etcdat/system_w
+    palette: 2
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      tech-glyph-5-0: [156, 0, 12, 12]
+      tech-glyph-5-1: [168, 0, 12, 12]
+  - name: tech-effects
+    image: texture/etcdat/system_w
+    palette: 0
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      tech-poison: [0, 12, 12, 12]
+      tech-confusion: [12, 12, 12, 12]
+      tech-stun: [24, 12, 12, 12]
+      tech-flatten: [36, 12, 12, 12]
+  # The parameter icons in the partner menu (the status view, palette 11).
+  - name: ow-stat
+    image: texture/etcdat/system_w
+    palette: 11
+    original_size: [256, 128]
+    dp_per_pixel: 3
+    sprites:
+      stat-hp: [147, 58, 11, 11]
+      stat-mp: [158, 58, 11, 11]
+      stat-off: [169, 58, 11, 11]
+      stat-def: [180, 58, 11, 11]
+      stat-speed: [191, 58, 11, 11]
+      stat-brains: [202, 58, 10, 11]
+  # The field clock (clock.c: renderGameClock): the dial (palette 0), the bells and the hours' dot
+  # (palette 1), the sun and moon (palette 2) and the minutes hand (palette 3).
+  - name: ow-clock-dial
+    image: texture/etcdat/fi_info
+    palette: 0
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      clock-dial: [208, 23, 48, 40]
+  - name: ow-clock-bells
+    image: texture/etcdat/fi_info
+    palette: 1
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      clock-bell-left: [192, 32, 16, 16]
+      clock-bell-right: [192, 48, 16, 16]
+      clock-hour-dot: [203, 24, 6, 6]
+  - name: ow-clock-sky
+    image: texture/etcdat/fi_info
+    palette: 2
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      # The sun's frames 0, 1 and 2 and the moon's 0 and 1 (clock.c: CLOCK_TEXCOORD_U and CLOCK_TEXCOORD_V, v less 192).
+      clock-sun: [128, 0, 32, 16]
+      clock-sun-1: [160, 0, 32, 16]
+      clock-sun-2: [128, 16, 32, 16]
+      clock-moon: [160, 16, 32, 16]
+      clock-moon-1: [128, 32, 32, 16]
+  - name: ow-clock-hand
+    image: texture/etcdat/fi_info
+    palette: 3
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      clock-minute-hand: [120, 0, 8, 16]
+  # The partner's HP and MP bars in battle (BI_IN: the frame with palette 12, the icons with 11).
+  - name: ow-battle-bar
+    image: texture/etcdat/bi_in
+    palette: 12
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      battle-bar-frame: [128, 40, 104, 8]
+  - name: ow-battle-icons
+    image: texture/etcdat/bi_in
+    palette: 11
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      battle-hp: [144, 48, 11, 11]
+      # The end box's up arrow by a rising stat (battle_ui.c: renderPostBattleStatsBox, u 96 and v 180).
+      battle-up-arrow: [96, 52, 12, 12]
+      battle-mp: [155, 48, 11, 11]
+  # The countdown over the fallen partner (command_menu.c: BTL_initializeDeathCountdown, BTL_tickDeathCountdown):
+  # the 40 x 40 star at u 0x32, v 0x80 of the page (896, 256), row 0 of BI_IN, with CLUTs 0x1ed to 0x1ef
+  # (palettes 13 to 15) by turns, and the 16 x 16 digits with palette 13 (BTL_DEATH_COUNTDOWN_DIGIT_U/V; the 1 at
+  # u 0x58, v 0x80).
+  - name: ow-battle-death-badge-0
+    image: texture/etcdat/bi_in
+    palette: 13
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      death-badge-0: [50, 0, 40, 40]
+      death-digit-5: [80, 40, 16, 16]
+      death-digit-4: [104, 16, 16, 16]
+      death-digit-3: [88, 16, 16, 16]
+      death-digit-2: [104, 0, 16, 16]
+      death-digit-1: [88, 0, 16, 16]
+  - name: ow-battle-death-badge-1
+    image: texture/etcdat/bi_in
+    palette: 14
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      death-badge-1: [50, 0, 40, 40]
+  - name: ow-battle-death-badge-2
+    image: texture/etcdat/bi_in
+    palette: 15
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      death-badge-2: [50, 0, 40, 40]
+  # The anger mark over the enemies at the start of the battle (btl.c: renderFleeBubble, palette 7): the red bubble
+  # and the face inside.
+  - name: ow-battle-anger
+    image: texture/etcdat/bi_in
+    palette: 7
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      anger-bubble: [184, 0, 24, 24]
+      anger-mark: [200, 24, 16, 16]
+      # The one of whoever does not fight and flees (setFleeBubble(id, 1)): the next bubble and face.
+      flee-bubble: [208, 0, 24, 24]
+      flee-mark: [216, 24, 16, 16]
+  # A tournament battle's clock (std_main.c: STD_renderCounterDigits): the TIME.TIM panel (8-bit page 0x2c0, v 0x78,
+  # CLUT (512, 255)) and, from the STDTIM page (832, 0) with CLUT (16, 480), the 12 x 15 digits at
+  # u = digit x 12, v 0x30, and the two 8 x 18 side pieces at u 0x78 and 0x88.
+  # The marks of a cup battle between two of the same species (std_main.c: STD_renderPlayerMarker): from the page
+  # (768, 0) of STDTIM with CLUT (0, 481), "1P" at u 0xa0 and "COM" at u 0xd0, v 0xe0, 31 high.
+  - name: ow-std-marks
+    image: texture/stddat/stdtim/003
+    palette: 1
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      std-mark-partner: [160, 224, 48, 31]
+      std-mark-rival: [208, 224, 47, 31]
+  - name: ow-std-clock-panel
+    image: texture/stddat/time
+    palette: 0
+    original_size: [66, 29]
+    dp_per_pixel: 3
+    sprites:
+      std-clock-panel: [0, 0, 66, 29]
+  - name: ow-std-clock
+    image: texture/stddat/stdtim/002
+    palette: 0
+    original_size: [256, 120]
+    dp_per_pixel: 3
+    sprites:
+      std-clock-digit-0: [0, 48, 12, 15]
+      std-clock-digit-1: [12, 48, 12, 15]
+      std-clock-digit-2: [24, 48, 12, 15]
+      std-clock-digit-3: [36, 48, 12, 15]
+      std-clock-digit-4: [48, 48, 12, 15]
+      std-clock-digit-5: [60, 48, 12, 15]
+      std-clock-digit-6: [72, 48, 12, 15]
+      std-clock-digit-7: [84, 48, 12, 15]
+      std-clock-digit-8: [96, 48, 12, 15]
+      std-clock-digit-9: [108, 48, 12, 15]
+      std-clock-side-1: [120, 48, 8, 18]
+      std-clock-side-2: [136, 48, 8, 18]
+      # The versus clock's 2P piece (vs_hud.c: the STD clock with 1P and 2P at its sides).
+      vs-clock-side-2: [128, 48, 8, 18]
+  # What a cup battle draws with the same STDTIM page (std_main.c: STD_renderIntroStatNumber,
+  # STD_tickBattleResultScreen): the 12 x 12 digits of the data and the damage at u = digit x 12, v 32, and TIME UP,
+  # 144 x 24 at (0, 8).
+  - name: ow-std-match
+    image: texture/stddat/stdtim/002
+    palette: 0
+    original_size: [256, 120]
+    dp_per_pixel: 3
+    sprites:
+      std-time-up: [0, 8, 144, 24]
+      std-intro-digit-0: [0, 32, 12, 12]
+      std-intro-digit-1: [12, 32, 12, 12]
+      std-intro-digit-2: [24, 32, 12, 12]
+      std-intro-digit-3: [36, 32, 12, 12]
+      std-intro-digit-4: [48, 32, 12, 12]
+      std-intro-digit-5: [60, 32, 12, 12]
+      std-intro-digit-6: [72, 32, 12, 12]
+      std-intro-digit-7: [84, 32, 12, 12]
+      std-intro-digit-8: [96, 32, 12, 12]
+      std-intro-digit-9: [108, 32, 12, 12]
+  # The damage digits over the fighters (utils2.c: drawEntityText): 8 x 8 cells at u = digit x 8, v = 0xb7 of
+  # the page (896, 256), which is row 55 of BI_IN, with CLUT (256, 484), palette 4.
+  - name: ow-battle-damage-digits
+    image: texture/etcdat/bi_in
+    palette: 4
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      damage-digit-0: [0, 55, 8, 8]
+      damage-digit-1: [8, 55, 8, 8]
+      damage-digit-2: [16, 55, 8, 8]
+      damage-digit-3: [24, 55, 8, 8]
+      damage-digit-4: [32, 55, 8, 8]
+      damage-digit-5: [40, 55, 8, 8]
+      damage-digit-6: [48, 55, 8, 8]
+      damage-digit-7: [56, 55, 8, 8]
+      damage-digit-8: [64, 55, 8, 8]
+      damage-digit-9: [72, 55, 8, 8]
+  # The icons of the healing and boost digits (entity_text.c: ENTITY_TEXT_ICON_U; utils2.c: drawEntityTextIcon):
+  # 8 x 8 cells at v = 0xb8 (row 56 of BI_IN) with CLUT (256, 486), palette 6.
+  - name: ow-battle-number-icons
+    image: texture/etcdat/bi_in
+    palette: 6
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      number-icon-hp: [176, 56, 8, 8]
+      number-icon-offense: [184, 56, 8, 8]
+      number-icon-defense: [192, 56, 8, 8]
+      number-icon-mp: [200, 56, 8, 8]
+      number-icon-speed: [208, 56, 8, 8]
+  # The pieces of the "BATTLE" label (battle_hud.c: BTL_renderBattleStartText): three 8 x 8 textures and the trail, with
+  # palette 8; when all arrive, the label blinks with palettes 8, 9 and 10.
+  - name: ow-battle-banner-0
+    image: texture/etcdat/bi_in
+    palette: 8
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      banner-0-0: [128, 0, 8, 8]
+      banner-0-1: [136, 0, 8, 8]
+      banner-0-2: [144, 0, 8, 8]
+      banner-trail: [134, 0, 24, 8]
+  - name: ow-battle-banner-1
+    image: texture/etcdat/bi_in
+    palette: 9
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      banner-1-0: [128, 0, 8, 8]
+      banner-1-1: [136, 0, 8, 8]
+      banner-1-2: [144, 0, 8, 8]
+  - name: ow-battle-banner-2
+    image: texture/etcdat/bi_in
+    palette: 10
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      banner-2-0: [128, 0, 8, 8]
+      banner-2-1: [136, 0, 8, 8]
+      banner-2-2: [144, 0, 8, 8]
+  # The letters of "FINISH!!" of the finishing-blow gauge (battle_hud.c: BTL_renderFinisherGauge, palette 12) and the
+  # "PUSH" notice when it is full (palette 2).
+  - name: ow-battle-finish
+    image: texture/etcdat/bi_in
+    palette: 12
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      finish-0: [0, 29, 6, 15]
+      finish-1: [6, 29, 4, 15]
+      finish-2: [10, 29, 8, 15]
+      finish-3: [18, 29, 4, 15]
+      finish-4: [22, 29, 8, 15]
+      finish-5: [30, 29, 8, 15]
+      finish-6: [38, 29, 5, 15]
+      finish-7: [43, 29, 5, 15]
+  # "PUSH" of the ready finisher (battle_hud.c: BTL_renderFinisherReadyIcon; BI_IN, palette 2): the original draws [128, 8,
+  # 37, 9], the pad's square button (9 pixels and one of gap) and the word; here only the word, and the key or
+  # button that calls the finisher is put by the interface's notice.
+  - name: ow-battle-push
+    image: texture/etcdat/bi_in
+    palette: 2
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      finish-push: [138, 8, 27, 9]
+  # The icons of the battle commands (command_menu.c: BTL_renderCommandMenu; BTLCOMND, palette 0): one per command,
+  # from flee to switch, and one per technique type, each with its second frame next to it for the blink. The v are
+  # the decompilation's less 192, the image's edge in its page.
+  - name: ow-command-icons
+    image: texture/etcdat/btlcomnd
+    palette: 0
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      command-1: [0, 0, 16, 15]
+      command-1-blink: [16, 0, 16, 15]
+      command-2: [32, 0, 16, 15]
+      command-2-blink: [48, 0, 16, 15]
+      command-3: [64, 0, 16, 15]
+      command-3-blink: [80, 0, 16, 15]
+      command-4: [96, 0, 16, 15]
+      command-4-blink: [112, 0, 16, 15]
+      command-5: [128, 0, 16, 15]
+      command-5-blink: [144, 0, 16, 15]
+      command-6: [160, 0, 16, 15]
+      command-6-blink: [176, 0, 16, 15]
+      command-7: [192, 0, 16, 15]
+      command-7-blink: [208, 0, 16, 15]
+      special-0: [0, 16, 16, 16]
+      special-0-blink: [16, 16, 16, 16]
+      special-1: [32, 16, 16, 16]
+      special-1-blink: [48, 16, 16, 16]
+      special-2: [64, 16, 16, 16]
+      special-2-blink: [80, 16, 16, 16]
+      special-3: [96, 16, 16, 16]
+      special-3-blink: [112, 16, 16, 16]
+      special-4: [128, 16, 16, 16]
+      special-4-blink: [144, 16, 16, 16]
+      special-5: [160, 16, 16, 16]
+      special-5-blink: [176, 16, 16, 16]
+      special-6: [192, 16, 16, 16]
+      special-6-blink: [208, 16, 16, 16]
+  # The versus score screen (vs_scene.c: VS_renderVersusIntro; STDDAT\TAISEN1.TIM with the CLUT rows 0x1e8 and 0x1e9):
+  # each side's row bar played (v 0xec) and to play (v 0xd8), 134 pixels wide, "1P" and "2P", the number boxes and the
+  # frame's pieces (VS_VERSUS_TEXT_PIECES 11 to 20).
+  - name: ow-vs-score-0
+    image: texture/stddat/taisen1
+    palette: 0
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-row-done-0: [0, 236, 134, 19]
+      vs-row-open-0: [0, 216, 134, 20]
+      vs-1p: [150, 156, 20, 10]
+      vs-box-0: [168, 200, 14, 14]
+      vs-edge-corner-tl: [0, 15, 4, 4]
+      vs-edge-corner-bl: [0, 212, 4, 4]
+      vs-edge-left: [0, 19, 4, 8]
+      vs-edge-top-0: [4, 15, 8, 3]
+      vs-edge-bottom-0: [4, 213, 8, 3]
+  - name: ow-vs-score-1
+    image: texture/stddat/taisen1
+    palette: 1
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-row-done-1: [0, 236, 134, 19]
+      vs-row-open-1: [0, 216, 134, 20]
+      vs-2p: [170, 156, 20, 10]
+      vs-box-1: [168, 200, 14, 14]
+      vs-edge-corner-tr: [146, 15, 4, 4]
+      vs-edge-corner-br: [146, 212, 4, 4]
+      vs-edge-right: [0, 19, 4, 8]
+      vs-edge-top-1: [4, 15, 8, 3]
+      vs-edge-bottom-1: [4, 213, 8, 3]
+  # "VS MODE", the won and lost pips and the round's flash (STDDAT\TAISEN2.TIM, its second CLUT).
+  - name: ow-vs-title
+    image: texture/stddat/taisen2
+    palette: 1
+    original_size: [128, 144]
+    dp_per_pixel: 3
+    sprites:
+      vs-mode: [48, 0, 77, 14]
+      vs-pip-won: [48, 40, 16, 16]
+      vs-pip-lost: [64, 40, 16, 16]
+      vs-flash: [48, 16, 78, 24]
+  # Each fighter's face on the score screen (VS_renderFighterNamePlate; STDDAT\16TAISEN.TIM): the 16 x 16 corner of
+  # a 32 x 32 cell by the species' number less 3, eight to a row, each with its species' CLUT (vs_scene.c's sprite CLUT
+  # table).
+  - name: ow-vs-faces-0
+    image: texture/stddat/16taisen
+    palette: 0
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-face-3: [0, 0, 16, 16]
+      vs-face-8: [160, 0, 16, 16]
+      vs-face-9: [192, 0, 16, 16]
+      vs-face-12: [32, 32, 16, 16]
+      vs-face-13: [64, 32, 16, 16]
+      vs-face-14: [96, 32, 16, 16]
+      vs-face-15: [128, 32, 16, 16]
+      vs-face-16: [160, 32, 16, 16]
+      vs-face-18: [224, 32, 16, 16]
+      vs-face-19: [0, 64, 16, 16]
+      vs-face-20: [32, 64, 16, 16]
+      vs-face-21: [64, 64, 16, 16]
+      vs-face-23: [128, 64, 16, 16]
+      vs-face-24: [160, 64, 16, 16]
+      vs-face-26: [224, 64, 16, 16]
+      vs-face-27: [0, 96, 16, 16]
+      vs-face-28: [32, 96, 16, 16]
+      vs-face-30: [96, 96, 16, 16]
+      vs-face-31: [128, 96, 16, 16]
+      vs-face-32: [160, 96, 16, 16]
+      vs-face-33: [192, 96, 16, 16]
+      vs-face-36: [32, 128, 16, 16]
+      vs-face-37: [64, 128, 16, 16]
+      vs-face-38: [96, 128, 16, 16]
+      vs-face-39: [128, 128, 16, 16]
+      vs-face-41: [192, 128, 16, 16]
+      vs-face-42: [224, 128, 16, 16]
+      vs-face-43: [0, 160, 16, 16]
+      vs-face-50: [224, 160, 16, 16]
+      vs-face-51: [0, 192, 16, 16]
+      vs-face-52: [32, 192, 16, 16]
+      vs-face-53: [64, 192, 16, 16]
+      vs-face-54: [96, 192, 16, 16]
+      vs-face-55: [128, 192, 16, 16]
+      vs-face-57: [192, 192, 16, 16]
+      vs-face-58: [224, 192, 16, 16]
+      vs-face-59: [0, 224, 16, 16]
+      vs-face-61: [64, 224, 16, 16]
+      vs-face-66: [224, 224, 16, 16]
+  - name: ow-vs-faces-1
+    image: texture/stddat/16taisen
+    palette: 1
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-face-4: [32, 0, 16, 16]
+      vs-face-5: [64, 0, 16, 16]
+      vs-face-7: [128, 0, 16, 16]
+      vs-face-10: [224, 0, 16, 16]
+      vs-face-11: [0, 32, 16, 16]
+      vs-face-25: [192, 64, 16, 16]
+      vs-face-34: [224, 96, 16, 16]
+      vs-face-44: [32, 160, 16, 16]
+      vs-face-56: [160, 192, 16, 16]
+  - name: ow-vs-faces-2
+    image: texture/stddat/16taisen
+    palette: 2
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-face-17: [192, 32, 16, 16]
+      vs-face-22: [96, 64, 16, 16]
+      vs-face-29: [64, 96, 16, 16]
+      vs-face-35: [0, 128, 16, 16]
+      vs-face-45: [64, 160, 16, 16]
+      vs-face-46: [96, 160, 16, 16]
+      vs-face-62: [96, 224, 16, 16]
+  - name: ow-vs-faces-3
+    image: texture/stddat/16taisen
+    palette: 3
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-face-6: [96, 0, 16, 16]
+      vs-face-40: [160, 128, 16, 16]
+      vs-face-47: [128, 160, 16, 16]
+      vs-face-48: [160, 160, 16, 16]
+      vs-face-49: [192, 160, 16, 16]
+      vs-face-63: [128, 224, 16, 16]
+      vs-face-65: [192, 224, 16, 16]
+  - name: ow-vs-faces-4
+    image: texture/stddat/16taisen
+    palette: 4
+    original_size: [256, 256]
+    dp_per_pixel: 3
+    sprites:
+      vs-face-60: [32, 224, 16, 16]
+      vs-face-64: [160, 224, 16, 16]
+  # The commands' cursor and the strip frame's pieces (palette 1).
+  - name: ow-command-frame
+    image: texture/etcdat/btlcomnd
+    palette: 1
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      command-cursor: [61, 32, 22, 22]
+      frame-left: [0, 32, 11, 31]
+      frame-odd: [11, 32, 14, 31]
+      frame-even: [25, 32, 14, 31]
+      frame-right-odd: [39, 32, 11, 31]
+      frame-right-even: [50, 32, 11, 31]
+  # The needs bubble over the partner (bubble.c: the bubble with palette 4; hunger, bathroom and injury with
+  # 3; sleep with 2).
+  - name: ow-bubble
+    image: texture/etcdat/feel_ef
+    palette: 4
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      need-bubble: [160, 16, 32, 32]
+      # The same bubble in pieces for the bubble with several needs (improvement, need_bubble_stack): its left
+      # edge (columns 0 to 12), column 12 repeated to widen it, the two halves of the center with
+      # the tip (13 to 15 and 16 to 18), column 19 repeated and the right edge (19 to 31). Nothing is stretched.
+      need-bubble-left: [160, 16, 13, 32]
+      need-bubble-fill-left: [172, 16, 1, 32]
+      need-bubble-middle-left: [173, 16, 3, 32]
+      need-bubble-middle-right: [176, 16, 3, 32]
+      need-bubble-fill-right: [179, 16, 1, 32]
+      need-bubble-right: [179, 16, 13, 32]
+      # The burst it leaves with (bubble.c: CONDITION_SPRITES[10], in its frame 51).
+      need-bubble-burst: [208, 48, 16, 16]
+  - name: ow-need
+    image: texture/etcdat/feel_ef
+    palette: 3
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    # The frames of each animation (bubble.c: renderConditionBubble, CONDITION_HUNGRY_FRAMES and the
+    # bathroom and injury tables).
+    sprites:
+      need-hunger: [144, 0, 16, 16]
+      need-hunger-1: [160, 0, 16, 16]
+      need-hunger-2: [176, 0, 16, 16]
+      need-hunger-3: [192, 48, 16, 16]
+      need-toilet: [208, 16, 16, 16]
+      need-toilet-1: [224, 16, 16, 16]
+      need-toilet-2: [240, 16, 16, 16]
+      need-injured: [208, 32, 16, 16]
+      need-injured-1: [224, 32, 16, 16]
+      need-injured-2: [240, 32, 16, 16]
+  - name: ow-sleep
+    image: texture/etcdat/feel_ef
+    palette: 2
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    # The three "Z"s of sleep, from low to high (bubble.c: CONDITION_ICON_SLEEPY).
+    sprites:
+      need-sleep: [128, 48, 8, 8]
+      need-sleep-1: [152, 16, 8, 8]
+      need-sleep-2: [144, 16, 8, 8]
+  # Tiredness and illness (bubble.c: CONDITION_SPRITES[6] and [7], u 0xC0 and v 0x80 and 0x90 with the CLUT of
+  # row 0x1E1): the four falling drops (CONDITION_TIRED_FRAME_U) and the illness's two frames.
+  - name: ow-tired
+    image: texture/etcdat/feel_ef
+    palette: 1
+    original_size: [256, 64]
+    dp_per_pixel: 3
+    sprites:
+      need-tired: [192, 0, 16, 16]
+      need-tired-1: [208, 0, 16, 16]
+      need-tired-2: [224, 0, 16, 16]
+      need-tired-3: [240, 0, 16, 16]
+      need-sick: [192, 16, 16, 16]
+      need-sick-1: [192, 32, 16, 16]
+  # The cover behind the main menu (main_menu.c: renderInitialMenu draws over TITLE2). It is indexed with its only
+  # CLUT (main.c loads ETCNA\TITLE2.TIM with loadTIMFile, which uploads it with the image; clut_rect (0, 480)): palette 0
+  # of its metadata, so it is drawn sharp like the rest of the disc's art. With the "rescaled" texture filter
+  # (the field models' one) it is drawn smoothed by the same rescaler (upscale: smooth): the logo loses
+  # the jagged edges; with the other filters, sharp.
+  - name: ow-title
+    image: texture/etcna/title2
+    palette: 0
+    upscale: smooth
+    original_size: [320, 240]
+    dp_per_pixel: 3
+    sprites:
+      title-screen: [0, 0, 320, 240]
+  # The screen before the menu (main.c: runLandingScreen draws TITLE256 with its only CLUT, (0, 480)). The sprite
+  # stops at row 206: below it is the original's copyright notice, which is left out. Smoothed like the cover.
+  - name: ow-boot
+    image: texture/etcna/title256
+    palette: 0
+    upscale: smooth
+    original_size: [320, 256]
+    dp_per_pixel: 3
+    sprites:
+      boot-screen: [0, 0, 320, 206]
+  # The same two images wider, for the «Widescreen pictures» option (ui/common/title_picture.lua): each
+  # side carries on as a mirror of its edge columns (mirror_sides: [left, right], in pixels of the game's image;
+  # original_size counts them), so a window wider than the enlarged image sees the grid carry on instead of
+  # black. The mirrors do not reach the logo: TITLE2 has it between columns 172 and 293 (26 columns
+  # are free to the right) and TITLE256 its frame between 52 and 263.
+  - name: ow-title-wide
+    image: texture/etcna/title2
+    palette: 0
+    upscale: smooth
+    mirror_sides: [100, 26]
+    original_size: [446, 240]
+    dp_per_pixel: 3
+    sprites:
+      title-wide: [0, 0, 446, 240]
+  - name: ow-boot-wide
+    image: texture/etcna/title256
+    palette: 0
+    upscale: smooth
+    mirror_sides: [52, 56]
+    original_size: [428, 256]
+    dp_per_pixel: 3
+    sprites:
+      boot-wide: [0, 0, 428, 206]

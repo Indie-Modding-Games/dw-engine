@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/ui.hpp>
+#include <FileSystem.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -23,7 +23,7 @@ struct Content {
   assets::MemoryFileSystem memory;
   std::unique_ptr<assets::VirtualFileSystem> files;
 
-  Content() : memory{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
+  Content() : memory{fixture::teamPack()} {
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     memory.addFile("packs/tests/pack.yaml",
                    "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");

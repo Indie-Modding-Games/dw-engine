@@ -1,5 +1,5 @@
-#include <dwe/assets/image.hpp>
-#include <dwe/ui/bitmap_font.hpp>
+#include <AssetsImage.hpp>
+#include <BitmapFont.hpp>
 
 #include <doctest/doctest.h>
 
@@ -49,6 +49,23 @@ struct TestFont {
   assets::Image atlas;
 };
 
+void inkPixel(assets::Image& atlas, std::size_t x, std::size_t y) {
+  const std::size_t at = ((y * atlas.width) + x) * 4;
+  for (std::size_t channel = 0; channel < 4; ++channel) {
+    atlas.pixels[at + channel] = std::byte{0xFF};
+  }
+}
+
+void drawGlyph(assets::Image& atlas, const TestGlyph& glyph, std::size_t left) {
+  for (std::size_t y = 0; y < glyph.rows.size(); ++y) {
+    for (std::size_t x = 0; x < glyph.rows[y].size(); ++x) {
+      if (glyph.rows[y][x] == '#') {
+        inkPixel(atlas, left + x, y);
+      }
+    }
+  }
+}
+
 TestFont makeFont(std::size_t count) {
   TestFont font;
   font.atlas.width = static_cast<std::uint32_t>(CellWidth * count);
@@ -59,16 +76,7 @@ TestFont makeFont(std::size_t count) {
     const TestGlyph& glyph = Glyphs[index];
     font.meta += std::format("- character: \"{}\"\n  x: {}\n  y: 0\n  width: {}\n", glyph.character,
                              index * CellWidth, glyph.advance);
-    for (std::size_t y = 0; y < glyph.rows.size(); ++y) {
-      for (std::size_t x = 0; x < glyph.rows[y].size(); ++x) {
-        if (glyph.rows[y][x] == '#') {
-          const std::size_t at = ((y * font.atlas.width) + (index * CellWidth) + x) * 4;
-          for (std::size_t channel = 0; channel < 4; ++channel) {
-            font.atlas.pixels[at + channel] = std::byte{0xFF};
-          }
-        }
-      }
-    }
+    drawGlyph(font.atlas, glyph, index * CellWidth);
   }
   return font;
 }

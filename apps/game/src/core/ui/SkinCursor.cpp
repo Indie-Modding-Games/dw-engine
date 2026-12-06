@@ -1,0 +1,28 @@
+#include "SkinCursor.hpp"
+
+#include <CoreLog.hpp>
+
+#include <cstddef>
+#include <span>
+#include <utility>
+
+namespace dwe::app {
+
+std::function<void(std::optional<ui::UiCursor>)> skinCursor(platform::Platform& platform,
+                                                            std::string logPrefix) {
+  return [&platform, prefix = std::move(logPrefix)](std::optional<ui::UiCursor> cursor) {
+    if (!cursor) {
+      platform.cursor().clear();
+      return;
+    }
+    if (auto set = platform.cursor().set(
+            std::span<const std::byte>{cursor->image.pixels}, static_cast<int>(cursor->image.width),
+            static_cast<int>(cursor->image.height), static_cast<int>(cursor->hotX),
+            static_cast<int>(cursor->hotY));
+        !set) {
+      core::logWarning("{}: {}", prefix, set.error().message);
+    }
+  };
+}
+
+} // namespace dwe::app

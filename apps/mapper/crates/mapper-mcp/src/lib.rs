@@ -1,5 +1,5 @@
 //! The map editor without a window: an MCP server over stdio for external tools
-//! (docs/guides/mapper-mcp.md). It opens the content as the editor does, keeps one [`Mapper`]
+//! (apps/docs/guides/mapper-mcp.md). It opens the content as the editor does, keeps one [`Mapper`]
 //! and answers JSON-RPC 2.0 requests, one per line: `initialize`, `tools/list` and `tools/call`.
 //! Every edit goes through the editor's [`mapper_core::Action`]s and saves through its savers.
 
@@ -21,7 +21,7 @@ Usage: dwe-mapper mcp --content <dir> [options]
 Serves the map editor to external tools over stdio (MCP, one JSON-RPC message per line).
 
   --content <dir>      the content folder: the base pack and the packs next to it
-  --team-packs <dir>   the team's packs (content/packs of the source tree)
+  --team-packs <dir>   the team's packs (packages/content/packs of the source tree)
   --mods <dir>         a mods folder or a single pack (repeatable)
   --target <pack>      where saves go: the id or folder of a writable pack, or a new folder in a
                        mods folder, which becomes a new mod pack

@@ -1,4 +1,4 @@
-#include <dwe/game/field/grid.hpp>
+#include <FieldGrid.hpp>
 
 #include <doctest/doctest.h>
 

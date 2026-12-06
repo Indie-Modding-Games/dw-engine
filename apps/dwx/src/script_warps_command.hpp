@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <filesystem>
@@ -18,7 +18,7 @@ namespace dwe::dwx {
 inline constexpr std::string_view DefaultTransportRules = "original";
 
 // field/script_warps and field/npc_spawns as the story Lua of the packs gives them
-// (docs/architecture/script-warps.md, «From the Lua»).
+// (apps/docs/architecture/script-warps.md, «From the Lua»).
 struct DerivedScriptWarps {
   std::string yaml; // field/script_warps, as dwx extract writes it
   // field/npc_spawns, as dwx extract writes it: the NPCs the map heads put on their maps, which

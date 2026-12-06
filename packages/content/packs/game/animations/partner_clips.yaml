@@ -1,0 +1,65 @@
+# Partner clips for the models that do not come with them (the character ones: they only have the few clips of their scenes).
+# They are made when the partner model loads, from the models extracted from the user's disc; only the
+# recipes are here. Design: apps/docs/modules/engine/animation.md (partner clips section) and apps/docs/modules/game/extra-evolutions.md.
+# Schema: packages/content/schemas/partner_clips.schema.json.
+
+# The clips the field and the partner's combat ask for (the original's ids): 0 idle, 1 idle tired, 2 walk,
+# 3 walk tired, 4 run, 5 happy, 7 unhappy, 8 eat, 9 lie down to sleep, 10 crouch (poop), 11 cheer,
+# 12 gets scared (scolding), 13 refuse, 14 hurt, 15 hungry, 16 needs the toilet, 17 sleepy, 18 tired, 19 sulking,
+# 21 to 25 and 27 gym, 28 reborn; in combat 33 on guard, 34 on guard weak, 35 walk weak, 36 walk,
+# 37 block, 40 takes a hit, 41 takes it from behind, 42 victory pose, 43 falls, 44 gets up.
+clips: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 27, 28,
+        33, 34, 35, 36, 37, 40, 41, 42, 43, 44]
+# The moves: one clip per slot of its move list from here (battle_main.c: BTL_setupQueuedMove). The donor's
+# are made.
+first_technique: 46
+
+# The motion made for each clip (procedural recipes): angles in degrees, heights in fractions of the hip
+# height. Each clip lasts, repeats and advances (root motion) like the donor's with the same id, so in combat
+# the frames of the hits and effects land where they do with the donor.
+motions:
+  0: {kind: breathe, beats: 1, height: 0.02, angle: 2}
+  1: {kind: breathe, beats: 1, height: 0.02, angle: 3, lean: 15}
+  2: {kind: stride, beats: 1, height: 0.04, angle: 25}
+  3: {kind: stride, beats: 1, height: 0.03, angle: 15, lean: 15}
+  4: {kind: stride, beats: 1, height: 0.08, angle: 40, lean: 10}
+  5: {kind: bounce, beats: 2, height: 0.15, angle: 60}
+  7: {kind: shake, beats: 2, angle: 20, lean: 15}
+  8: {kind: nod, beats: 3, height: 0.05, angle: 25}
+  9: {kind: lie, beats: 2, height: 0.35, angle: 80}
+  10: {kind: squat, beats: 1, height: 0.25, angle: 30}
+  11: {kind: bounce, beats: 1, height: 0.2, angle: 80}
+  12: {kind: recoil, height: 0.05, angle: 20}
+  13: {kind: shake, beats: 3, angle: 25}
+  14: {kind: droop, beats: 1, angle: 6, lean: 20}
+  15: {kind: droop, beats: 2, angle: 5, lean: 25}
+  16: {kind: squat, beats: 1, height: 0.15, angle: 20}
+  17: {kind: droop, beats: 1, angle: 8, lean: 30}
+  18: {kind: droop, beats: 1, angle: 4, lean: 20}
+  19: {kind: shake, beats: 1, angle: 30, lean: 10}
+  21: {kind: lunge, height: 0.1, angle: 20, strike: 0.5}
+  22: {kind: nod, beats: 2, height: 0.02, angle: 15}
+  23: {kind: stride, beats: 2, height: 0.06, angle: 30, lean: 10}
+  24: {kind: guard, height: 0.1, angle: 40}
+  25: {kind: recoil, height: 0.08, angle: 30}
+  27: {kind: squat, beats: 2, height: 0.15, angle: 20}
+  28: {kind: bounce, beats: 1, height: 0.1, angle: 40}
+  33: {kind: breathe, beats: 1, height: 0.02, angle: 3, lean: 10}
+  34: {kind: droop, beats: 1, angle: 5, lean: 25}
+  35: {kind: stride, beats: 1, height: 0.03, angle: 15, lean: 20}
+  36: {kind: stride, beats: 1, height: 0.05, angle: 30, lean: 5}
+  37: {kind: guard, height: 0.08, angle: 60, lean: -10}
+  40: {kind: recoil, height: 0.06, angle: 25}
+  41: {kind: recoil, height: 0.06, angle: 25, from_behind: true}
+  42: {kind: bounce, beats: 2, height: 0.2, angle: 90}
+  43: {kind: fall, height: 0.5, angle: 85}
+  44: {kind: rise, height: 0.5, angle: 85}
+# Each move: it pulls back, strikes forward at `strike` (the part of the clip) and returns.
+technique: {kind: lunge, height: 0.2, angle: 25, strike: 0.45}
+
+# Per species, in digimon/<id>/animations.yaml: the donor (a partner form) and the bone map (own bone: donor bone; `same` if
+# the skeleton is the same). With `retarget` the donor's clips are moved onto this skeleton; with `procedural` they are
+# made with the motions above on the bone groups, and the donor gives the duration, the loops, the advance and
+# the move list. The moves use the donor's effect points on the bones the map joins to it.
+# `keep`: own clips that stay (the character's idle and walk); `all` keeps every clip and technique of its own (an
+# enemy model) and makes only the care, gym and gesture clips it lacks.

@@ -1,6 +1,0 @@
-# Where the field starts (docs/reference/field.md). The warps done by event scripts are extracted by dwx into
-# field/script_warps of the base pack (docs/architecture/script-warps.md).
-start:
-  # File City, coming in from the city entrance (exit 1, the one trai00 uses).
-  map: twna01
-  exit: 1

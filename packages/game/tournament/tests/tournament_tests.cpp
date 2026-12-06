@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <Tournament.hpp>
 
 #include <doctest/doctest.h>
 
@@ -129,7 +129,7 @@ TEST_CASE("std_main.c STD_setupParticipants: the partner meets its pair, the nex
 
 TEST_CASE("std_setup.c STD_initializeOpponent: stats by cup and level, moves it can pay") {
   TournamentRules rules = originalRules();
-  rules.statSpread = 0;
+  rules.stats.spread = 0;
   RivalSpecies champion{.level = 4, .moves = {}};
   champion.moves[0] = SlotMove{.number = 0, .mpCost = 27, .range = 2};
   champion.moves[1] = SlotMove{.number = 1, .mpCost = 61, .range = 2};
@@ -158,7 +158,7 @@ TEST_CASE("std_setup.c STD_initializeOpponent: stats by cup and level, moves it 
   CHECK(strong.slots[0] == std::optional<std::size_t>{0});
   CHECK_FALSE(strong.slots[3]);
 
-  rules.statSpread = 30;
+  rules.stats.spread = 30;
   for (std::uint64_t seed = 1; seed < 20; ++seed) {
     Random roll{seed};
     const Rival rolled = makeRival(rules, 4, ultimate, roll);

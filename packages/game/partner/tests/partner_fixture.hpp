@@ -1,18 +1,20 @@
 #pragma once
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreError.hpp>
+#include <FileSystem.hpp>
+#include <GameClock.hpp>
+#include <Partner.hpp>
+#include <PartnerRules.hpp>
+#include <PartnerSpecies.hpp>
+#include <Ruleset.hpp>
+#include <StandInBasePacks.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -30,10 +32,6 @@ std::string errorOf(const core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
 }
 
-// The tables the original ruleset names, by role (rules/original/ruleset.yaml).
-inline constexpr std::array<std::string_view, 8> OriginalTables{
-    "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
-
 // The game pack's original ruleset, mounted over a stand-in base pack whose tables are empty, so
 // the tests need no disc. Not movable: the file systems must stay where the mounted packs point.
 class OriginalRuleset {
@@ -41,24 +39,8 @@ public:
   explicit OriginalRuleset(std::shared_ptr<const PartnerStrategyRegistries> registries =
                                std::make_shared<const PartnerStrategyRegistries>())
       : registries_(std::move(registries)) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : OriginalTables) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
-    const std::array<assets::PackLocation, 2> packs{
-        assets::PackLocation{.fileSystem = &memory_,
-                             .root = "base",
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine},
-        assets::PackLocation{.fileSystem = &disk_,
-                             .root = DWE_GAME_PACK,
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine}};
-    auto vfs = assets::VirtualFileSystem::mount(packs);
-    REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-    vfs_ = std::make_unique<assets::VirtualFileSystem>(std::move(*vfs));
-    auto ruleset =
-        ruleset::loadRuleset(*vfs_, ruleset::OriginalRuleset, partnerSectionChecks(registries_));
+    auto ruleset = ruleset::loadRuleset(packs_.files(), ruleset::OriginalRuleset,
+                                        partnerSectionChecks(registries_));
     REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
     ruleset_ = std::make_unique<ruleset::Ruleset>(std::move(*ruleset));
   }
@@ -90,9 +72,7 @@ public:
 
 private:
   std::shared_ptr<const PartnerStrategyRegistries> registries_;
-  assets::MemoryFileSystem memory_;
-  assets::DiskFileSystem disk_;
-  std::unique_ptr<assets::VirtualFileSystem> vfs_;
+  test_support::StandInBasePacks packs_{DWE_GAME_PACK};
   std::unique_ptr<ruleset::Ruleset> ruleset_;
 };
 
@@ -159,20 +139,39 @@ inline PartnerStats testStats() {
   return stats;
 }
 
+// Neither copyable nor movable: for a fixture whose members point at each other.
+class Pinned {
+public:
+  Pinned() = default;
+  Pinned(const Pinned&) = delete;
+  Pinned& operator=(const Pinned&) = delete;
+  Pinned(Pinned&&) = delete;
+  Pinned& operator=(Pinned&&) = delete;
+  ~Pinned() = default;
+};
+
+// The meal and toilet levels that put both off for the length of any test.
+inline constexpr std::int32_t QuietMinutes = 1'000'000;
+
+// The minutes from the clock's time to this time (the next day if it is past).
+inline std::int64_t minutesUntil(const ruleset::GameClock& clock, std::int32_t hour,
+                                 std::int32_t minute) {
+  const ruleset::GameTime now = clock.time();
+  const std::int64_t target = (hour * ruleset::MinutesPerHour) + minute;
+  const std::int64_t current = (now.hour * ruleset::MinutesPerHour) + now.minute;
+  return target > current ? target - current
+                          : target - current + (ruleset::HoursPerDay * ruleset::MinutesPerHour);
+}
+
 // A partner raised on a clock, with the rules and species it points to. Not movable.
-class Raising {
+class Raising : Pinned {
 public:
   explicit Raising(PartnerRules rules, std::string_view species = "agu", std::uint64_t seed = 1)
       : rules_(std::move(rules)), species_(testSpecies()), clock_(ruleset::ClockRules{}),
         partner_(rules_, species_, seed) {
-    auto started = partner_.start(species, testStats(), clock_);
+    auto started = partner_.lineage().start(species, testStats(), clock_);
     REQUIRE_MESSAGE(started.has_value(), errorOf(started));
   }
-  Raising(const Raising&) = delete;
-  Raising& operator=(const Raising&) = delete;
-  Raising(Raising&&) = delete;
-  Raising& operator=(Raising&&) = delete;
-  ~Raising() = default;
 
   [[nodiscard]] Partner& partner() { return partner_; }
   [[nodiscard]] const PartnerState& state() const { return partner_.state(); }
@@ -194,33 +193,22 @@ public:
   // Plays until the clock shows this time (the next day if it is past).
   std::vector<PartnerEvent> playUntil(std::int32_t hour, std::int32_t minute,
                                       const CareContext& context = {}) {
-    const ruleset::GameTime now = clock_.time();
-    std::int64_t target = (hour * ruleset::MinutesPerHour) + minute;
-    const std::int64_t current = (now.hour * ruleset::MinutesPerHour) + now.minute;
-    if (target <= current) {
-      target += ruleset::HoursPerDay * ruleset::MinutesPerHour;
-    }
     const std::int64_t frameOfMinute = clock_.frameOfDay() % clock_.rules().framesPerMinute;
-    return playFrames(((target - current) * clock_.rules().framesPerMinute) - frameOfMinute,
+    return playFrames((minutesUntil(clock_, hour, minute) * clock_.rules().framesPerMinute) -
+                          frameOfMinute,
                       context);
   }
 
   // Moves the clock to this time (the next day if it is past) without playing the frames between.
   void skipTo(std::int32_t hour, std::int32_t minute) {
-    const ruleset::GameTime now = clock_.time();
-    std::int64_t target = (hour * ruleset::MinutesPerHour) + minute;
-    const std::int64_t current = (now.hour * ruleset::MinutesPerHour) + now.minute;
-    if (target <= current) {
-      target += ruleset::HoursPerDay * ruleset::MinutesPerHour;
-    }
-    clock_.advanceFrames((target - current) * clock_.rules().framesPerMinute);
+    clock_.advanceFrames(minutesUntil(clock_, hour, minute) * clock_.rules().framesPerMinute);
   }
 
   // Overwrites the state, for a test that starts from a given need.
   void edit(const std::function<void(PartnerState&)>& change) {
     PartnerState state = partner_.state();
     change(state);
-    auto restored = partner_.restore(std::move(state));
+    auto restored = partner_.lineage().restore(std::move(state));
     REQUIRE_MESSAGE(restored.has_value(), errorOf(restored));
   }
 
@@ -233,8 +221,6 @@ public:
   }
 
 private:
-  static constexpr std::int32_t QuietMinutes = 1'000'000;
-
   PartnerRules rules_;
   SpeciesTable species_;
   ruleset::GameClock clock_;
@@ -256,6 +242,26 @@ inline std::int32_t valueOf(const std::vector<PartnerEvent>& events, EventKind k
       std::ranges::find_if(events, [&](const PartnerEvent& event) { return event.kind == kind; });
   REQUIRE_MESSAGE(found != events.end(), "no event of kind ", static_cast<int>(kind));
   return found->value;
+}
+
+// A lost battle as the battle section settles it in the original (tamer.c: startBattle).
+inline BattleConsequences lostBattle(bool hourCrossed, std::int32_t lifetimeHoursLost) {
+  return {.result = BattleResult::Lost,
+          .injured = false,
+          .mood = {.happiness = -30, .discipline = -20, .tiredness = 0},
+          .battles = 0,
+          .foodChange = 0,
+          .livesLost = 1,
+          .elapsedMinutes = 20,
+          .hourCrossed = hourCrossed,
+          .lifetimeHoursLost = lifetimeHoursLost};
+}
+
+// Rebirth at this tamer level; gives the baby it came back as.
+inline const RebirthBaby& rebirthBaby(Raising& raising, std::int32_t tamerLevel) {
+  REQUIRE(raising.partner().lineage().rebirth(raising.clock(), tamerLevel).has_value());
+  const std::int32_t reborn = valueOf(raising.partner().takeEvents(), EventKind::Reborn);
+  return raising.rules().life.rebirth.babies.at(static_cast<std::size_t>(reborn));
 }
 
 } // namespace dwe::game::partner::testing

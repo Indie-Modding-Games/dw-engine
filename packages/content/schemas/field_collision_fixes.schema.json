@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Field collision fixes",
+  "description": "field/collision_fixes.yaml of the game pack: cells of the original maps' collision grids that trap a character, hide part of an exit's trigger or let one walk into a solid prop (apps/docs/architecture/game-variants.md, Original bugs). The field applies each one on every entry of its map, only where the cell still holds `original`.",
+  "type": "object",
+  "required": [
+    "fixes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "map",
+          "cell",
+          "original",
+          "fixed",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "map": {
+            "description": "The map id.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "cell": {
+            "description": "[column, row] of the 100 x 100 grid: column along x, row along the original's z.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "original": {
+            "description": "The raw value the disc's map holds there: the fix applies only over it.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "fixed": {
+            "description": "The raw value it gets: 0 free, 128 blocked, another a trigger.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "reason": {
+            "description": "Why the cell is wrong.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 
 #include <doctest/doctest.h>
 
@@ -14,7 +14,7 @@
 
 // The edits the map editor makes to a document of the engine: it reads the YAML into a tree,
 // changes one value, and writes the tree back with emitYaml
-// (docs/architecture/external-tools.md).
+// (apps/docs/architecture/external-tools.md).
 namespace dwe::dwx::testing {
 
 // The steps from the root to a node: a key of a mapping or the index of a sequence's item.

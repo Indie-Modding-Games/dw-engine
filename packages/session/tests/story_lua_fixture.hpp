@@ -1,15 +1,14 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_orders.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/session/story_lua.hpp>
+#include <ApiRegistry.hpp>
+#include <CoreError.hpp>
+#include <ScriptVm.hpp>
+#include <SectionHost.hpp>
+#include <SessionStoryLua.hpp>
+#include <StoryOrders.hpp>
+#include <StoryPorts.hpp>
+#include <StoryRunner.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -17,7 +16,6 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <format>
 #include <limits>
 #include <memory>
@@ -325,23 +323,6 @@ inline dwe::script::ApiFunction recordedCall(Recorder& recorder, std::string nam
     }
     return result;
   };
-}
-
-// Counts the log lines that contain a text, from the first call on.
-inline std::size_t& loggedLinesWith(std::string_view text) {
-  static std::deque<std::pair<std::string, std::size_t>> counters;
-  const auto found = std::ranges::find(counters, text, &std::pair<std::string, std::size_t>::first);
-  if (found != counters.end()) {
-    return found->second;
-  }
-  if (counters.empty()) {
-    dwe::core::addLogSink([](dwe::core::LogLevel /*level*/, std::string_view message) {
-      for (auto& [wanted, count] : counters) {
-        count += message.contains(wanted) ? 1 : 0;
-      }
-    });
-  }
-  return counters.emplace_back(std::string{text}, 0).second;
 }
 
 } // namespace story_play

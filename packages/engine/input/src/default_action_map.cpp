@@ -1,6 +1,6 @@
-#include <dwe/input/action_ids.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/keys.hpp>
+#include <ActionMap.hpp>
+#include <InputActionIds.hpp>
+#include <InputKeys.hpp>
 
 namespace dwe::input {
 
@@ -8,11 +8,11 @@ using platform::GamepadAxis;
 using platform::GamepadButton;
 using platform::MouseButton;
 
-ActionMap defaultActionMap() {
-  ActionMap map;
+namespace {
 
+void bindMenuKeys(ActionMap& map) {
   // The first key of an action is the one its button prompts show: the space bar confirms. `F` is a
-  // second confirm, the interact key next to `WASD` (docs/architecture/controls.md): it stays
+  // second confirm, the interact key next to `WASD` (apps/docs/architecture/controls.md): it stays
   // after Space so the prompts keep naming the space bar.
   map.bind(actions::Confirm, KeyBinding{keys::Space});
   map.bind(actions::Confirm, KeyBinding{keys::Return});
@@ -39,7 +39,7 @@ ActionMap defaultActionMap() {
   map.bind(actions::Pause, KeyBinding{keys::P});
   map.bind(actions::Pause, GamepadButtonBinding{GamepadButton::Start});
 
-  // The game's options while playing (docs/modules/apps/game.md, «In-game options»): the game
+  // The game's options while playing (apps/docs/modules/apps/game.md, «In-game options»): the game
   // menu opens straight on its options page, also from Start's pause. The original's Select had no
   // use on the field; on the keyboard `Escape` (the classic PC pause key) and `F10` take it: once
   // opens the options page, once more closes it back to the field.
@@ -51,7 +51,9 @@ ActionMap defaultActionMap() {
   // which the original's field leaves without a use.
   map.bind(actions::WorldMap, KeyBinding{keys::M});
   map.bind(actions::WorldMap, GamepadButtonBinding{GamepadButton::LeftShoulder});
+}
 
+void bindMovement(ActionMap& map) {
   map.bind(actions::MoveLeft, KeyBinding{keys::A});
   map.bind(actions::MoveLeft, KeyBinding{keys::Left});
   map.bind(actions::MoveLeft, GamepadButtonBinding{GamepadButton::DpadLeft});
@@ -71,14 +73,16 @@ ActionMap defaultActionMap() {
   map.bind(actions::MoveDown, KeyBinding{keys::Down});
   map.bind(actions::MoveDown, GamepadButtonBinding{GamepadButton::DpadDown});
   map.bind(actions::MoveDown, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = 1.0F});
+}
 
+void bindFaceButtons(ActionMap& map) {
   // Held while moving: walk instead of running. Running is the default, as in the original, where
   // R1 walked. Only the shoulder (and Shift on the keyboard): the west button belongs to `extra`
-  // alone, so holding it no longer walks (docs/architecture/controls.md).
+  // alone, so holding it no longer walks (apps/docs/architecture/controls.md).
   map.bind(actions::Walk, KeyBinding{keys::LeftShift});
   map.bind(actions::Walk, KeyBinding{keys::RightShift});
   map.bind(actions::Walk, GamepadButtonBinding{GamepadButton::RightShoulder});
-  // The touch stick's gentle push (docs/modules/engine/input.md, «Walking on a touch screen»).
+  // The touch stick's gentle push (apps/docs/modules/engine/input.md, «Walking on a touch screen»).
   map.bind(actions::Walk, GamepadButtonBinding{GamepadButton::LeftStick});
 
   // The original pad's other two face buttons (dw/input.h: ALT_BUTTON, the circle on the American
@@ -86,7 +90,7 @@ ActionMap defaultActionMap() {
   // `cancel` here. On the keyboard they live on `E` and `Q` for one-hand play: in the naming box
   // `takeTyping` runs before the actions (naming_box.cpp), so typing `e` or `q` writes a letter and
   // does not fire the shortcut; the pad keeps the shortcuts because its buttons don't type
-  // (docs/architecture/controls.md, «Modern keyboard (one or two hands)»).
+  // (apps/docs/architecture/controls.md, «Modern keyboard (one or two hands)»).
   map.bind(actions::Alt, KeyBinding{keys::E});
   map.bind(actions::Alt, GamepadButtonBinding{GamepadButton::North});
 
@@ -100,7 +104,9 @@ ActionMap defaultActionMap() {
   map.bind(actions::TabPrevious, GamepadButtonBinding{GamepadButton::LeftShoulder});
   map.bind(actions::TabNext, KeyBinding{keys::E});
   map.bind(actions::TabNext, GamepadButtonBinding{GamepadButton::RightShoulder});
+}
 
+void bindImprovements(ActionMap& map) {
   // Quick battles (a dwe improvement; apps/game battle_speed.hpp): switches a fight between the
   // original's speed and twice it. R, and the pad's right trigger, which the original's fights
   // leave without a use.
@@ -108,8 +114,9 @@ ActionMap defaultActionMap() {
   map.bind(actions::BattleSpeed,
            GamepadAxisBinding{.axis = GamepadAxis::RightTrigger, .direction = 1.0F});
 
-  // The rules of the minigame on screen (a dwe improvement; apps/game shop_job_rules_panel.hpp):
-  // H, and the pad's left trigger, which the field leaves without a use. F1 is the console's.
+  // The rules of the minigame on screen (a dwe improvement; apps/game
+  // packages/features/shop_job): H, and the pad's left trigger, which the field leaves
+  // without a use. F1 is the console's.
   map.bind(actions::Help, KeyBinding{keys::H});
   map.bind(actions::Help, GamepadAxisBinding{.axis = GamepadAxis::LeftTrigger, .direction = 1.0F});
 
@@ -117,7 +124,9 @@ ActionMap defaultActionMap() {
   // coop_trades.hpp): T, and the pad's right stick press, which the original's pad never had.
   map.bind(actions::Trade, KeyBinding{keys::T});
   map.bind(actions::Trade, GamepadButtonBinding{GamepadButton::RightStick});
+}
 
+void bindDebugKeys(ActionMap& map) {
   map.bind(actions::DebugConsole, KeyBinding{keys::Grave});
   map.bind(actions::DebugConsole, KeyBinding{keys::F1});
 
@@ -129,11 +138,11 @@ ActionMap defaultActionMap() {
   map.bind(actions::DevMenuShift, KeyBinding{keys::LeftShift});
   map.bind(actions::DevMenuShift, KeyBinding{keys::RightShift});
 
-  // Writes a bug report of the game being played (docs/guides/vertical-slice.md).
+  // Writes a bug report of the game being played (apps/docs/guides/vertical-slice.md).
   map.bind(actions::ReportBug, KeyBinding{keys::F12});
 
   // The field map's debug overlay: collision, exits and NPC slots over the field
-  // (docs/guides/remote-control.md).
+  // (apps/docs/guides/remote-control.md).
   map.bind(actions::DebugMapOverlay, KeyBinding{keys::F3});
 
   // Development views (dwe-game --map): fade to a time of day, show the next map.
@@ -141,7 +150,17 @@ ActionMap defaultActionMap() {
   map.bind(actions::DebugTimeDusk, KeyBinding{keys::Digit2});
   map.bind(actions::DebugTimeNight, KeyBinding{keys::Digit3});
   map.bind(actions::DebugNextMap, KeyBinding{keys::N});
+}
 
+} // namespace
+
+ActionMap defaultActionMap() {
+  ActionMap map;
+  bindMenuKeys(map);
+  bindMovement(map);
+  bindFaceButtons(map);
+  bindImprovements(map);
+  bindDebugKeys(map);
   return map;
 }
 

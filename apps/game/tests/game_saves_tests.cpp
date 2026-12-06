@@ -1,7 +1,7 @@
-#include <dwe/core/error.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <CoreError.hpp>
+#include <SaveFile.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 
 #include <doctest/doctest.h>
 

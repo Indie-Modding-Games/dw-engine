@@ -1,15 +1,16 @@
-#include <dwe/animation/clip_synthesis.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/partner_clips.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <AssetsPak.hpp>
+#include <AssetsPartnerClips.hpp>
+#include <CharacterModel.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <PartnerClipFallbacks.hpp>
+#include <RaiseTable.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -25,8 +26,6 @@
 #include <string_view>
 #include <tuple>
 #include <vector>
-
-#include "partner_clip_fallbacks.hpp"
 
 namespace {
 
@@ -74,7 +73,7 @@ std::optional<assets::ModelData> modelOf(const Content& content, std::string_vie
   return model ? std::optional{std::move(*model)} : std::nullopt;
 }
 
-// What the field gives a partner drawn as `species` (FieldScene::loadActor): its recipe's clips,
+// What the field gives a partner drawn as `species` (SpeciesModels::loadActor): its recipe's clips,
 // the ruleset's stand-ins, then the walk or idle for any partner animation still missing. Returns
 // the clips that last step had to fill.
 std::map<std::uint32_t, std::uint32_t>
@@ -97,12 +96,55 @@ asPartner(const Content& content, std::string_view species, assets::ModelData& m
   return fallbacks;
 }
 
+// Every clip a partner plays (the book's and its techniques') is there, moves and ends.
+void checkPlayedClips(const Content& content, const assets::DigimonRow& row,
+                      const assets::ModelData& own, const assets::ModelData& model) {
+  std::vector<std::uint32_t> wanted = content.book.clips;
+  for (std::size_t slot = 0; slot < row.moves.size(); ++slot) {
+    if (row.moves.at(slot)) {
+      wanted.push_back(content.book.firstTechnique + static_cast<std::uint32_t>(slot));
+    }
+  }
+  const assets::AnimationClip* idle = own.findClip(IdleClip);
+  REQUIRE(idle != nullptr);
+  for (const std::uint32_t clip : wanted) {
+    CAPTURE(clip);
+    const assets::AnimationClip* played = model.findClip(clip);
+    REQUIRE(played != nullptr);
+    CHECK(played->duration > 0.0F);
+    CHECK(assets::clipMoves(*played));
+    // A technique clip that repeats never ends: the battle would wait on it.
+    if (clip >= content.book.firstTechnique) {
+      CHECK_FALSE(played->repeat.has_value());
+    }
+    if (clip != IdleClip) {
+      CHECK(played->name != std::format("{} as {}", idle->name, clip));
+    }
+  }
+}
+
+// Its own clips that move stay as the disc has them.
+void checkOwnClipsKept(const Content& content, std::string_view id, const assets::ModelData& own,
+                       const assets::ModelData& model) {
+  for (const assets::AnimationClip& clip : own.clips) {
+    CAPTURE(clip.name);
+    const assets::AnimationClip* kept = clip.id ? model.findClip(*clip.id) : nullptr;
+    if (const assets::PartnerClipRecipe* recipe = content.book.find(id);
+        (recipe != nullptr && !recipe->keepAll) || !assets::clipMoves(clip)) {
+      continue;
+    }
+    REQUIRE(kept != nullptr);
+    CHECK(kept->name == clip.name);
+    CHECK(kept->channels.size() == clip.channels.size());
+  }
+}
+
 } // namespace
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it). Every species a
-// ruleset lets in as a partner plays, for every clip the partner's field, care, gym, story and
-// battle code asks for and for each technique of its row, a clip that moves and is not its idle
-// (docs/modules/content/extra-species-animations.md).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Every
+// species a ruleset lets in as a partner plays, for every clip the partner's field, care, gym,
+// story and battle code asks for and for each technique of its row, a clip that moves and is not
+// its idle (apps/docs/modules/content/extra-species-animations.md).
 TEST_CASE("the user's disc, extracted: every new partner species plays every partner clip") {
   const std::optional<std::filesystem::path> path = test_support::userContent();
   if (!path) {
@@ -138,40 +180,8 @@ TEST_CASE("the user's disc, extracted: every new partner species plays every par
       const auto filled = asPartner(*content, id, *model, patch.clips);
       CHECK_MESSAGE(filled.empty(), "clips left to the walk or idle: ", filled.size());
 
-      std::vector<std::uint32_t> wanted = content->book.clips;
-      for (std::size_t slot = 0; slot < row->moves.size(); ++slot) {
-        if (row->moves.at(slot)) {
-          wanted.push_back(content->book.firstTechnique + static_cast<std::uint32_t>(slot));
-        }
-      }
-      const assets::AnimationClip* idle = own.findClip(IdleClip);
-      REQUIRE(idle != nullptr);
-      for (const std::uint32_t clip : wanted) {
-        CAPTURE(clip);
-        const assets::AnimationClip* played = model->findClip(clip);
-        REQUIRE(played != nullptr);
-        CHECK(played->duration > 0.0F);
-        CHECK(assets::clipMoves(*played));
-        // A technique clip that repeats never ends: the battle would wait on it.
-        if (clip >= content->book.firstTechnique) {
-          CHECK_FALSE(played->repeat.has_value());
-        }
-        if (clip != IdleClip) {
-          CHECK(played->name != std::format("{} as {}", idle->name, clip));
-        }
-      }
-      // Its own clips that move stay as the disc has them.
-      for (const assets::AnimationClip& clip : own.clips) {
-        CAPTURE(clip.name);
-        const assets::AnimationClip* kept = clip.id ? model->findClip(*clip.id) : nullptr;
-        if (const assets::PartnerClipRecipe* recipe = content->book.find(id);
-            (recipe != nullptr && !recipe->keepAll) || !assets::clipMoves(clip)) {
-          continue;
-        }
-        REQUIRE(kept != nullptr);
-        CHECK(kept->name == clip.name);
-        CHECK(kept->channels.size() == clip.channels.size());
-      }
+      checkPlayedClips(*content, *row, own, *model);
+      checkOwnClipsKept(*content, id, own, *model);
     }
   }
   CHECK(checked.size() == 60);

@@ -1,8 +1,8 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/screens/field_hud_view.hpp>
-#include <dwe/session/partner_view.hpp>
+#include <CoreYaml.hpp>
+#include <FieldHudView.hpp>
+#include <MapDocument.hpp>
+#include <PartnerState.hpp>
+#include <PartnerView.hpp>
 
 #include <doctest/doctest.h>
 

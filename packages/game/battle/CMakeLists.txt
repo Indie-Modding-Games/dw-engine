@@ -3,26 +3,34 @@ dwe_add_module(battle
     NESTED_TESTS
     SOURCES
         src/core/aftermath.cpp
-        src/core/battle.cpp
+        src/core/Battle.cpp
+        src/core/BattleControls.cpp
+        src/core/BattleInputs.cpp
+        src/core/BattleStart.cpp
         src/core/battle_systems.cpp
         src/core/checksum.cpp
-        src/core/combatant.cpp
-        src/core/joining.cpp
-        src/core/simulation.cpp
-        src/core/state.cpp
-        src/core/text_keys.cpp
-        src/rules/boosted_moves.cpp
-        src/rules/coop_scaling.cpp
-        src/rules/enemy_difficulty.cpp
+        src/core/BattleCombatant.cpp
+        src/core/BattleJoining.cpp
+        src/core/BattleSimulation.cpp
+        src/core/BattleState.cpp
+        src/core/BattleTextKeys.cpp
+        src/rules/BattleBoostedMoves.cpp
+        src/rules/CoopScaling.cpp
+        src/rules/BattleEnemyDifficulty.cpp
         src/rules/folder_rules_reader.cpp
-        src/rules/moves.cpp
+        src/rules/BattleMoves.cpp
+        src/rules/AftermathRulesReader.cpp
+        src/rules/FighterRulesReader.cpp
+        src/rules/ModeRulesReader.cpp
         src/rules/rules_reader.cpp
         src/mechanics/actions/fighter_actions.cpp
+        src/mechanics/actions/FighterAttacks.cpp
         src/mechanics/animation/bone_matrix.cpp
         src/mechanics/animation/shown_clips.cpp
         src/mechanics/attacks/attack_hits.cpp
+        src/mechanics/attacks/HitLanding.cpp
         src/mechanics/attacks/flattened_shots.cpp
-        src/mechanics/attacks/flights.cpp
+        src/mechanics/attacks/BattleFlights.cpp
         src/mechanics/decisions/enemy_decisions.cpp
         src/mechanics/decisions/fighter_upkeep.cpp
         src/mechanics/decisions/move_plans.cpp
@@ -30,22 +38,40 @@ dwe_add_module(battle
         src/mechanics/decisions/targets.cpp
         src/mechanics/decisions/usability.cpp
         src/mechanics/effects/effect_math.cpp
-        src/mechanics/effects/effect_runner.cpp
-        src/mechanics/effects/effect_runner_fx.cpp
-        src/mechanics/effects/effect_runner_prims.cpp
-        src/mechanics/effects/effect_runner_quads.cpp
-        src/mechanics/effects/effect_runner_subops.cpp
-        src/mechanics/effects/hit_particles.cpp
+        src/mechanics/effects/EffectCamera.cpp
+        src/mechanics/effects/EffectDrawOps.cpp
+        src/mechanics/effects/EffectFighterOps.cpp
+        src/mechanics/effects/EffectFighters.cpp
+        src/mechanics/effects/EffectFx.cpp
+        src/mechanics/effects/EffectHeldSounds.cpp
+        src/mechanics/effects/EffectInterpreter.cpp
+        src/mechanics/effects/EffectLineOps.cpp
+        src/mechanics/effects/EffectOp.cpp
+        src/mechanics/effects/EffectQuadOps.cpp
+        src/mechanics/effects/EffectRolls.cpp
+        src/mechanics/effects/EffectRunner.cpp
+        src/mechanics/effects/EffectScreenOps.cpp
+        src/mechanics/effects/EffectScriptOps.cpp
+        src/mechanics/effects/EffectSlot.cpp
+        src/mechanics/effects/EffectTouchOps.cpp
+        src/mechanics/effects/EffectTransformOps.cpp
+        src/mechanics/effects/EffectVectorOps.cpp
+        src/mechanics/effects/FighterParticles.cpp
+        src/mechanics/effects/HitParticles.cpp
+        src/mechanics/movement/Facings.cpp
         src/mechanics/movement/movement.cpp
+        src/mechanics/movement/StepBlocking.cpp
         src/mechanics/status/status_effects.cpp
-        src/mechanics/status/status_visuals.cpp
-        src/mechanics/status/status_visuals_effects.cpp
+        src/mechanics/status/StatusAuras.cpp
+        src/mechanics/status/StatusBuffs.cpp
+        src/mechanics/status/StatusMarks.cpp
+        src/mechanics/status/StatusVisuals.cpp
         src/mechanics/strategies/original_damage.cpp
         src/mechanics/strategies/original_enemy_ai.cpp
         src/mechanics/strategies/original_obedience.cpp
         src/mechanics/strategies/original_partner_ai.cpp
-        src/mechanics/strategies/strategies.cpp
-        src/mechanics/player/player_retreat.cpp
+        src/mechanics/strategies/BattleStrategies.cpp
+        src/mechanics/player/PlayerRetreat.cpp
         src/mechanics/player/thrown_item.cpp
         src/classic/attack_resolution.cpp
         src/classic/classic_battle.cpp
@@ -66,5 +92,9 @@ dwe_add_module(battle
 
 # The tests read the game pack from the source tree.
 if(TARGET dwe_battle_tests)
-    target_compile_definitions(dwe_battle_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game")
+    target_link_libraries(dwe_battle_tests PRIVATE dwe_test_packs)
+    target_compile_definitions(dwe_battle_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+                                                        DWE_BATTLE_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden"
+                                                        # Golden files of the user's disc: never in git.
+                                                        DWE_LOCAL_GOLDEN="${CMAKE_BINARY_DIR}/golden")
 endif()

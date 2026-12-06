@@ -1,10 +1,10 @@
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/session/discard_menu.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <DiscardMenu.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemTable.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 
@@ -89,7 +89,7 @@ Picking sessionWithMenu(const TestPacks& packs) {
       given.push_back(slot->item);
     }
   }
-  for (const dwe::assets::ItemHandle item : given) {
+  for (const dwe::assets::ItemHandle& item : given) {
     picking.bag().remove(item, picking.bag().countOf(item));
   }
   return picking;

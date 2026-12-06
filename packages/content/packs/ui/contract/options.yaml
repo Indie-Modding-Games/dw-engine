@@ -1,0 +1,44 @@
+screen: options
+entries:
+  - kind: Query
+    name: "options.list"
+    value: Table
+    signature: "(): table"
+    summary: "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max."
+  - kind: Query
+    name: "options.get"
+    value: Any
+    signature: "(name: string): any"
+    summary: "An option's value now (or its default value); nil if it does not exist."
+  - kind: Query
+    name: "options.value_of"
+    value: Any
+    signature: "(option: table, value: any): any"
+    summary: "The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value."
+  - kind: Action
+    name: "options.set"
+    value: Boolean
+    signature: "(name: string, value: any): boolean, string?"
+    summary: "Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes."
+  - kind: Query
+    name: "options.variant"
+    value: Text
+    signature: "(): string?"
+    summary: "The name key of the game variant (the game mode) of the game being played; nil at the title."
+  - kind: Query
+    name: "options.locked"
+    value: Boolean
+    signature: "(name: string): boolean"
+    summary: "Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts."
+  - kind: Setting
+    name: "options.variant"
+    value: Text
+    summary: "The name key of the game variant being played; empty at the title. See options.variant()."
+  - kind: Setting
+    name: "options.locked.<name>"
+    value: Boolean
+    summary: "Whether the game being played fixes the option. Read it with options.locked(name)."
+  - kind: Event
+    name: "options.changed"
+    source: "@options"
+    summary: "An option changed; name says which and value its value."

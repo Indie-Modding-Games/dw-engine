@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <StoryDialogue.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <glm/vec3.hpp>
 

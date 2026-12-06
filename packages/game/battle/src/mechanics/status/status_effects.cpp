@@ -196,10 +196,95 @@ void tickFlatten(BattleContext& context, FighterId id) {
   }
 }
 
+// BTL_addPoisonStatusVisual: under no other status.
+bool inflictPoison(BattleContext& context, FighterId id) {
+  StatusState& status = context.fighter(id).status;
+  if (status.poisoned) {
+    return false;
+  }
+  status.poisoned = true;
+  status.poisonFrames = context.rules->status.poisonEveryFrames;
+  if (!status.confused && !status.stunned && upright(status)) {
+    showVisual(context, id, Visual::Poison);
+  }
+  return true;
+}
+
+// BTL_addConfusionStatusVisual: over the poison's, under the stun's.
+bool inflictConfusion(BattleContext& context, FighterId id) {
+  Fighter& fighter = context.fighter(id);
+  StatusState& status = fighter.status;
+  if (status.confused) {
+    return false;
+  }
+  const StatusRules& rules = context.rules->status;
+  status.confused = true;
+  status.confusionFrames =
+      rollBetween(*context.random, rules.confusionMinFrames, rules.confusionMaxFrames);
+  if (!status.stunned && upright(status)) {
+    if (status.poisoned) {
+      hideVisual(context, id, Visual::Poison);
+    }
+    showVisual(context, id, Visual::Confusion);
+  }
+  resetAction(fighter);
+  return true;
+}
+
+// BTL_addStunStatusVisual: over the others.
+bool inflictStun(BattleContext& context, FighterId id) {
+  Fighter& fighter = context.fighter(id);
+  StatusState& status = fighter.status;
+  if (status.stunned) {
+    return false;
+  }
+  const StatusRules& rules = context.rules->status;
+  status.stunned = true;
+  status.stunFrames = rollBetween(*context.random, rules.stunMinFrames, rules.stunMaxFrames);
+  if (upright(status)) {
+    if (status.confused) {
+      hideVisual(context, id, Visual::Confusion);
+    }
+    if (status.poisoned) {
+      hideVisual(context, id, Visual::Poison);
+    }
+    showVisual(context, id, Visual::Stun);
+  }
+  resetAction(fighter);
+  return true;
+}
+
+bool inflictFlatten(BattleContext& context, FighterId id) {
+  Fighter& fighter = context.fighter(id);
+  if (fighter.status.flattened) {
+    return false;
+  }
+  fighter.status.flatFrames = -1;
+  removeStatusVisuals(context, id);
+  resetAction(fighter);
+  return true;
+}
+
+bool inflict(BattleContext& context, FighterId id, StatusEffect effect) {
+  switch (effect) {
+  case StatusEffect::Poison:
+    return inflictPoison(context, id);
+  case StatusEffect::Confusion:
+    return inflictConfusion(context, id);
+  case StatusEffect::Stun:
+    return inflictStun(context, id);
+  case StatusEffect::Flatten:
+    return inflictFlatten(context, id);
+  case StatusEffect::None:
+    break;
+  }
+  return false;
+}
+
 } // namespace
 
 void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move) {
-  Fighter& fighter = context.fighter(id);
+  const Fighter& fighter = context.fighter(id);
   const BattleMove& data = context.moves->at(move);
   if (fighter.status.protectedFromStatus || data.statusChance == 0) {
     return;
@@ -207,67 +292,7 @@ void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move) {
   if (context.random->below(Hundred) >= data.statusChance) {
     return;
   }
-  const StatusRules& rules = context.rules->status;
-  StatusState& status = fighter.status;
-  bool applied = false;
-  switch (data.status) {
-  case StatusEffect::Poison:
-    if (!status.poisoned) {
-      status.poisoned = true;
-      status.poisonFrames = rules.poisonEveryFrames;
-      // BTL_addPoisonStatusVisual: under no other status.
-      if (!status.confused && !status.stunned && upright(status)) {
-        showVisual(context, id, Visual::Poison);
-      }
-      applied = true;
-    }
-    break;
-  case StatusEffect::Confusion:
-    if (!status.confused) {
-      status.confused = true;
-      status.confusionFrames =
-          rollBetween(*context.random, rules.confusionMinFrames, rules.confusionMaxFrames);
-      // BTL_addConfusionStatusVisual: over the poison's, under the stun's.
-      if (!status.stunned && upright(status)) {
-        if (status.poisoned) {
-          hideVisual(context, id, Visual::Poison);
-        }
-        showVisual(context, id, Visual::Confusion);
-      }
-      resetAction(fighter);
-      applied = true;
-    }
-    break;
-  case StatusEffect::Stun:
-    if (!status.stunned) {
-      status.stunned = true;
-      status.stunFrames = rollBetween(*context.random, rules.stunMinFrames, rules.stunMaxFrames);
-      // BTL_addStunStatusVisual: over the others.
-      if (upright(status)) {
-        if (status.confused) {
-          hideVisual(context, id, Visual::Confusion);
-        }
-        if (status.poisoned) {
-          hideVisual(context, id, Visual::Poison);
-        }
-        showVisual(context, id, Visual::Stun);
-      }
-      resetAction(fighter);
-      applied = true;
-    }
-    break;
-  case StatusEffect::Flatten:
-    if (!status.flattened) {
-      status.flatFrames = -1;
-      removeStatusVisuals(context, id);
-      resetAction(fighter);
-      applied = true;
-    }
-    break;
-  case StatusEffect::None:
-    break;
-  }
-  if (applied) {
+  if (inflict(context, id, data.status)) {
     context.emit({.kind = EventKind::StatusApplied,
                   .fighter = id,
                   .other = std::nullopt,

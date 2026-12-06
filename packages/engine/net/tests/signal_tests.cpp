@@ -1,7 +1,7 @@
-#include <dwe/net/channel_peer_link.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/net/signal.hpp>
+#include <ChannelPeerLink.hpp>
+#include <NetLoopback.hpp>
+#include <NetSignal.hpp>
+#include <RtcPeerLink.hpp>
 
 #include <doctest/doctest.h>
 
@@ -66,7 +66,7 @@ TEST_CASE("the public list holds the listed rooms only, read in one snapshot") {
   CHECK_FALSE(request.failed());
   REQUIRE(request.rooms().has_value());
   REQUIRE(request.rooms()->size() == 1);
-  const PublicRoom& room = request.rooms()->front();
+  const RoomListing& room = request.rooms()->front();
   CHECK(room.joinCode == listed.roomCode());
   CHECK(room.roomId == listed.roomCode());
   CHECK(room.players == 1);

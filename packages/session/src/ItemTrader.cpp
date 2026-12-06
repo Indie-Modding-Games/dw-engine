@@ -1,0 +1,331 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
+#include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemTrader.hpp>
+#include <SessionYamlFields.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryState.hpp>
+#include <YamlReader.hpp>
+
+#include <format>
+#include <utility>
+
+namespace dwe::session {
+
+namespace {
+
+using assets::YamlReader;
+using core::YamlNode;
+
+constexpr std::string_view ConfirmKey = "confirm";
+constexpr std::string_view ChoicesKey = "choices";
+constexpr std::string_view ThanksKey = "thanks";
+constexpr std::string_view BagFullKey = "bag_full";
+constexpr std::string_view TableVariableKey = "table_variable";
+constexpr std::string_view NoItemKey = "no_item";
+constexpr std::string_view FirstTradedKey = "first_traded_trigger";
+constexpr std::string_view AllTradedKey = "all_traded_trigger";
+constexpr std::string_view ChoiceLockKey = "choice_lock_trigger";
+constexpr std::string_view RefuseSoundKey = "refuse_sound";
+constexpr std::string_view TablesKey = "tables";
+constexpr std::string_view GiveKey = "give";
+constexpr std::string_view GetKey = "get";
+
+constexpr std::int32_t ByteMost = 0xFF;
+constexpr std::int32_t TriggerMost = 799;
+
+// The trade's place across the tables: ITEM_MENU_TYPE (the table times its length) plus the row.
+std::size_t tradeNumber(const ItemTraderRules& rules, std::size_t table, std::size_t row) {
+  std::size_t number = row;
+  for (std::size_t i = 0; i < table && i < rules.tables.size(); ++i) {
+    number += rules.tables[i].size();
+  }
+  return number;
+}
+
+bool triggerSet(const game::story::StoryState& story, std::int64_t trigger) {
+  return story.trigger(static_cast<std::int32_t>(trigger)).value_or(false);
+}
+
+} // namespace
+
+core::Result<ItemTraderRules> readItemTraderRules(const ruleset::Section& section) {
+  YamlReader reader;
+  const YamlNode& root = section.node;
+  if (!reader.expectKeys(root, ItemTraderSection,
+                         {LinesSectionKey, LinesKey, TableVariableKey, NoItemKey, FirstTradedKey,
+                          AllTradedKey, ChoiceLockKey, RefuseSoundKey, TablesKey})) {
+    return std::unexpected{reader.error(section.file)};
+  }
+  ItemTraderRules rules{
+      .linesSection = integerInRange(reader, root, LinesSectionKey),
+      .lines = {},
+      .tableVariable = integerInRange(reader, root, TableVariableKey, ByteMost),
+      .noItem = integerInRange(reader, root, NoItemKey, ByteMost),
+      .firstTradedTrigger = integerInRange(reader, root, FirstTradedKey, TriggerMost),
+      .allTradedTrigger = integerInRange(reader, root, AllTradedKey, TriggerMost),
+      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, TriggerMost),
+      .refuseSound = {},
+      .tables = {}};
+  const YamlNode& lines = reader.field(root, LinesKey);
+  if (reader.expectKeys(
+          lines, LinesKey,
+          {GreetingKey, AskKey, FarewellKey, ConfirmKey, ChoicesKey, ThanksKey, BagFullKey})) {
+    rules.lines = {.greeting = integerInRange(reader, lines, GreetingKey),
+                   .ask = integerInRange(reader, lines, AskKey),
+                   .farewell = integerInRange(reader, lines, FarewellKey),
+                   .confirm = integerInRange(reader, lines, ConfirmKey),
+                   .choices = integerInRange(reader, lines, ChoicesKey),
+                   .thanks = integerInRange(reader, lines, ThanksKey),
+                   .bagFull = integerInRange(reader, lines, BagFullKey)};
+  }
+  readSound(reader, root, RefuseSoundKey, rules.refuseSound);
+  std::size_t trades = 0;
+  for (const YamlNode& table : reader.sequence(reader.field(root, TablesKey), TablesKey)) {
+    std::vector<TradeOffer>& offers = rules.tables.emplace_back();
+    for (const YamlNode& offer : reader.sequence(table, TablesKey)) {
+      if (reader.expectKeys(offer, TablesKey, {GiveKey, GetKey})) {
+        offers.push_back({.give = reader.text(reader.field(offer, GiveKey)),
+                          .get = reader.text(reader.field(offer, GetKey))});
+      }
+    }
+    trades += offers.size();
+  }
+  // Every trade has a trigger before the one that says all are made.
+  if (reader.ok() &&
+      rules.firstTradedTrigger + static_cast<std::int64_t>(trades) > rules.allTradedTrigger) {
+    reader.fail(root, std::format("{} plus the {} trades must not pass {}", FirstTradedKey, trades,
+                                  AllTradedKey));
+  }
+  return reader.finish(std::move(rules), section.file);
+}
+
+std::vector<TradeRow> tradeRows(const ItemTraderRules& rules, std::size_t table,
+                                const game::inventory::Inventory& bag,
+                                const assets::ItemTable& items,
+                                const game::story::StoryState& story) {
+  std::vector<TradeRow> rows;
+  if (table >= rules.tables.size()) {
+    return rows;
+  }
+  const std::vector<TradeOffer>& offers = rules.tables[table];
+  for (std::size_t row = 0; row < offers.size(); ++row) {
+    const auto give = items.handleOf(offers[row].give);
+    const auto get = items.handleOf(offers[row].get);
+    if (!give || !get) {
+      core::logWarning("[port:trader] mojyaTradeFillItemList (shop/script_menu.c:1758): trade "
+                       "'{}' for '{}' names an item the item table does not have",
+                       offers[row].give, offers[row].get);
+      continue;
+    }
+    // getItemCount: the bag's first stack of the item; calculateItemListStrings: the trade's
+    // trigger draws the mark.
+    const auto trigger =
+        rules.firstTradedTrigger + static_cast<std::int64_t>(tradeNumber(rules, table, row));
+    rows.push_back({.give = *give,
+                    .get = *get,
+                    .owned = bag.countOf(*give) != 0,
+                    .traded = triggerSet(story, trigger)});
+  }
+  return rows;
+}
+
+TradeOutcome makeTrade(const ItemTraderRules& rules, std::size_t table, std::size_t row,
+                       game::inventory::Inventory& bag, const assets::ItemTable& items,
+                       game::story::StoryState& story) {
+  const std::vector<TradeRow> rows = tradeRows(rules, table, bag, items, story);
+  DWE_ASSERT(row < rows.size());
+  const TradeRow& trade = rows[row];
+  if (!bag.add(trade.get, 1).taken()) {
+    return TradeOutcome::BagFull;
+  }
+  bag.remove(trade.give, 1);
+  // setMojyaItemTradedTrigger: this trade's trigger, then the last one once every trade's is set.
+  const auto first = rules.firstTradedTrigger;
+  const auto mark = [&](std::int64_t trigger) {
+    if (auto set = story.setTrigger(static_cast<std::int32_t>(trigger), true); !set) {
+      core::logWarning("[port:trader] setMojyaItemTradedTrigger: {}", set.error().message);
+    }
+  };
+  mark(first + static_cast<std::int64_t>(tradeNumber(rules, table, row)));
+  for (std::int64_t trigger = first; trigger < rules.allTradedTrigger; ++trigger) {
+    if (!triggerSet(story, trigger)) {
+      return TradeOutcome::Traded;
+    }
+  }
+  mark(rules.allTradedTrigger);
+  return TradeOutcome::Traded;
+}
+
+std::int32_t tradeLimit(const ItemTraderRules& rules, std::size_t table, std::size_t row,
+                        game::inventory::Inventory& bag, const assets::ItemTable& items,
+                        const game::story::StoryState& story) {
+  const std::vector<TradeRow> rows = tradeRows(rules, table, bag, items, story);
+  if (row >= rows.size()) {
+    return 0;
+  }
+  const TradeRow& trade = rows[row];
+  // The same bag moves as makeTrade's, on the real bag, which is then put back as it was.
+  const game::inventory::InventoryState before = bag.state();
+  std::int32_t made = 0;
+  while (bag.countOf(trade.give) != 0 && bag.add(trade.get, 1).taken()) {
+    bag.remove(trade.give, 1);
+    ++made;
+  }
+  if (auto restored = bag.restore(before); !restored) {
+    core::logWarning("[port:trader] bulk trade: {}", restored.error().message);
+  }
+  return made;
+}
+
+std::int32_t makeTrades(const ItemTraderRules& rules, std::size_t table, std::size_t row,
+                        std::int32_t count, game::inventory::Inventory& bag,
+                        const assets::ItemTable& items, game::story::StoryState& story) {
+  std::int32_t made = 0;
+  while (made < count) {
+    const std::vector<TradeRow> rows = tradeRows(rules, table, bag, items, story);
+    // tickMojyaTradeMenu only lets an item the bag holds be offered.
+    if (row >= rows.size() || !rows[row].owned ||
+        makeTrade(rules, table, row, bag, items, story) != TradeOutcome::Traded) {
+      break;
+    }
+    ++made;
+  }
+  return made;
+}
+
+ItemTrader::ItemTrader(ItemTraderDesc desc)
+    : SectionSystem{{.section = ItemTraderSection, .read = readItemTraderRules}},
+      desc_(std::move(desc)) {}
+
+core::Result<void> ItemTrader::startNewGame(GameSession& /*session*/) {
+  visit_.reset();
+  deal_.withdraw();
+  return {};
+}
+
+const ItemTraderRules& ItemTrader::rules() const {
+  DWE_ASSERT(sectionRules().has_value());
+  return *sectionRules();
+}
+
+const assets::ItemTable& ItemTrader::items() const {
+  DWE_ASSERT(desc_.inventory != nullptr);
+  return desc_.inventory->items();
+}
+
+bool ItemTrader::open(ItemTraderVisit visit) {
+  if (!sectionRules() || desc_.inventory == nullptr || desc_.story == nullptr) {
+    core::logDebug("[port:trader] openMojyamonShop (shop/script_menu.c:1051): no item_trader "
+                   "section, bag or story; the routine closes at once");
+    return false;
+  }
+  auto& state = desc_.story->state();
+  const auto table = state.variable(static_cast<std::int32_t>(sectionRules()->tableVariable));
+  if (!table || *table < 0 || static_cast<std::size_t>(*table) >= sectionRules()->tables.size()) {
+    core::logWarning("[port:trader] openMojyamonShop (shop/script_menu.c:1051): variable {} names "
+                     "no trade table; the routine closes at once",
+                     sectionRules()->tableVariable);
+    return false;
+  }
+  // State 0: the table, then writePStat(249, 0xff).
+  table_ = static_cast<std::size_t>(*table);
+  if (auto set = state.setVariable(static_cast<std::int32_t>(sectionRules()->tableVariable),
+                                   static_cast<std::uint8_t>(sectionRules()->noItem));
+      !set) {
+    core::logWarning("[port:trader] openMojyamonShop: {}", set.error().message);
+  }
+  lines_.load("trader");
+  deal_.withdraw();
+  visit_ = std::move(visit);
+  core::logDebug("[port:trader] openMojyamonShop (shop/script_menu.c:1051): state 0, table {}, "
+                 "trader '{}'",
+                 table_, visit_->traderSpecies);
+  return true;
+}
+
+void ItemTrader::close() {
+  visit_.reset();
+  deal_.withdraw();
+}
+
+std::vector<TradeRow> ItemTrader::rows() const {
+  if (!sectionRules() || !visit_) {
+    return {};
+  }
+  return tradeRows(*sectionRules(), table_, desc_.inventory->inventory(), items(),
+                   desc_.story->state());
+}
+
+std::string ItemTrader::lineKey(std::int32_t line) const {
+  return sectionRules() ? lines_.keyOf(sectionRules()->linesSection, line) : std::string{};
+}
+
+bool ItemTraderDeal::offer(std::size_t row) {
+  const std::vector<TradeRow> shown = trader_->rows();
+  if (row >= shown.size() || !shown[row].owned) {
+    return false;
+  }
+  // tickMojyaTradeMenu: writePStat(249, item & 0x7f), for the "you'll really give me" line.
+  const ItemTraderRules& rules = trader_->rules();
+  const std::int32_t index = trader_->items().at(shown[row].give).index;
+  if (index >= 0 && index < rules.noItem) {
+    if (auto set = trader_->desc().story->state().setVariable(
+            static_cast<std::int32_t>(rules.tableVariable), static_cast<std::uint8_t>(index));
+        !set) {
+      core::logWarning("[port:trader] tickMojyaTradeMenu: {}", set.error().message);
+    }
+  }
+  offeredRow_ = row;
+  return true;
+}
+
+std::optional<assets::ItemHandle> ItemTraderDeal::offered() const {
+  const std::vector<TradeRow> shown = trader_->rows();
+  if (!offeredRow_ || *offeredRow_ >= shown.size()) {
+    return std::nullopt;
+  }
+  return shown[*offeredRow_].give;
+}
+
+TradeOutcome ItemTraderDeal::trade() {
+  DWE_ASSERT(offeredRow_.has_value());
+  const ItemTraderDesc& desc = trader_->desc();
+  const TradeOutcome outcome =
+      makeTrade(trader_->rules(), trader_->table(), *offeredRow_, desc.inventory->inventory(),
+                trader_->items(), desc.story->state());
+  core::logDebug("[port:trader] openMojyamonShop (shop/script_menu.c:1088): state 5, row {}, {}",
+                 *offeredRow_, outcome == TradeOutcome::Traded ? "traded" : "bag full");
+  return outcome;
+}
+
+std::int32_t ItemTraderDeal::tradeLimit() const {
+  if (!trader_->available() || !trader_->visit() || !offeredRow_) {
+    return 0;
+  }
+  const ItemTraderDesc& desc = trader_->desc();
+  return session::tradeLimit(trader_->rules(), trader_->table(), *offeredRow_,
+                             desc.inventory->inventory(), trader_->items(), desc.story->state());
+}
+
+std::int32_t ItemTraderDeal::tradeMany(std::int32_t count) {
+  if (!trader_->available() || !trader_->visit() || !offeredRow_) {
+    return 0;
+  }
+  const ItemTraderDesc& desc = trader_->desc();
+  const std::int32_t made =
+      makeTrades(trader_->rules(), trader_->table(), *offeredRow_, count,
+                 desc.inventory->inventory(), trader_->items(), desc.story->state());
+  core::logDebug("[port:trader] bulk trade: row {}, {} of {} asked made", *offeredRow_, made,
+                 count);
+  return made;
+}
+
+bool ItemTraderDeal::choiceCancellable() const {
+  const ItemTraderDesc& desc = trader_->desc();
+  return trader_->available() && desc.story != nullptr &&
+         !triggerSet(desc.story->state(), trader_->rules().choiceLockTrigger);
+}
+
+} // namespace dwe::session

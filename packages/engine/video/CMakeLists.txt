@@ -9,9 +9,9 @@ endif()
 dwe_add_module(video
     LAYER systems
     SOURCES
-        src/movie_player.cpp
-        src/av1_reader.cpp
-        src/picture.cpp
-        src/y4m_reader.cpp
+        src/MoviePlayer.cpp
+        src/Av1Reader.cpp
+        src/VideoPicture.cpp
+        src/Y4mReader.cpp
     DEPS core assets
     PRIVATE_LIBS AOM::aom)

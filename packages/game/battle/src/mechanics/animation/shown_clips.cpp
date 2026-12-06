@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <array>
@@ -121,6 +121,20 @@ bool showsAnyOf(const Fighter& fighter, std::int32_t a, std::int32_t b) {
   return fighter.shown.clip == a || fighter.shown.clip == b;
 }
 
+void showDisobeying(const BattleContext& context, Fighter& fighter, FighterId id) {
+  if (context.state->matchClock) {
+    // std_main.c: STD_tickDigimonSenile: a match's fighter waits in its stance
+    // (handleBattleIdle), not with the disobeying clip.
+    if (!showsAnyOf(fighter, StanceClip, WeakStanceClip)) {
+      start(fighter, id, stanceClipOf(fighter), "STD_tickDigimonSenile (std_main.c:4866)");
+    }
+    return;
+  }
+  if (fighter.shown.clip != DisobeyClip) {
+    start(fighter, id, DisobeyClip, "BTL_tickSenileState (battle_main.c:1078)");
+  }
+}
+
 void updateShownClip(const BattleContext& context, FighterId id) {
   Fighter& fighter = context.fighter(id);
   ShownClip& shown = fighter.shown;
@@ -185,17 +199,7 @@ void updateShownClip(const BattleContext& context, FighterId id) {
     }
     break;
   case Pose::Disobeying:
-    if (context.state->matchClock) {
-      // std_main.c: STD_tickDigimonSenile: a match's fighter waits in its stance
-      // (handleBattleIdle), not with the disobeying clip.
-      if (!showsAnyOf(fighter, StanceClip, WeakStanceClip)) {
-        start(fighter, id, stanceClipOf(fighter), "STD_tickDigimonSenile (std_main.c:4866)");
-      }
-      break;
-    }
-    if (shown.clip != DisobeyClip) {
-      start(fighter, id, DisobeyClip, "BTL_tickSenileState (battle_main.c:1078)");
-    }
+    showDisobeying(context, fighter, id);
     break;
   case Pose::Fainting:
   case Pose::Fainted:

@@ -1,4 +1,4 @@
-#include <dwe/signs/sign_overlay.hpp>
+#include <SignOverlay.hpp>
 
 #include <doctest/doctest.h>
 
@@ -72,13 +72,13 @@ remove: [old]
   CHECK(sign.skew == doctest::Approx(12));
   CHECK(sign.vertical);
   CHECK_FALSE(sign.fit);
-  CHECK(sign.color == PaletteColor{.red = 255, .green = 128, .blue = 0, .alpha = 128});
-  REQUIRE(sign.outline.has_value());
-  CHECK(sign.outline.value().width == doctest::Approx(1.5));
-  REQUIRE(sign.glow.has_value());
-  CHECK(sign.glow.value().radius == doctest::Approx(3));
-  CHECK(sign.glow.value().strength == doctest::Approx(0.5));
-  CHECK(sign.colors == SignColors::Region);
+  CHECK(sign.style.color == PaletteColor{.red = 255, .green = 128, .blue = 0, .alpha = 128});
+  REQUIRE(sign.style.outline.has_value());
+  CHECK(sign.style.outline.value().width == doctest::Approx(1.5));
+  REQUIRE(sign.style.glow.has_value());
+  CHECK(sign.style.glow.value().radius == doctest::Approx(3));
+  CHECK(sign.style.glow.value().strength == doctest::Approx(0.5));
+  CHECK(sign.style.colors == SignColors::Region);
   CHECK(overlay.remove == std::vector<std::string>{"old"});
 }
 
@@ -100,8 +100,8 @@ signs:
   CHECK(sign.align == HorizontalAlign::Center);
   CHECK(sign.valign == VerticalAlign::Middle);
   CHECK(sign.fit);
-  CHECK(sign.color == PaletteColor{.red = 255, .green = 255, .blue = 255, .alpha = 255});
-  CHECK(sign.colors == SignColors::All);
+  CHECK(sign.style.color == PaletteColor{.red = 255, .green = 255, .blue = 255, .alpha = 255});
+  CHECK(sign.style.colors == SignColors::All);
 }
 
 TEST_CASE("a sign overlay reads a transparent clear for a sprite page") {

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/clip.hpp>
-#include <dwe/game/weather/look.hpp>
+#include <Audio.hpp>
+#include <AudioClip.hpp>
+#include <VirtualFileSystem.hpp>
+#include <WeatherLook.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -30,7 +30,7 @@ public:
   WeatherAmbience& operator=(WeatherAmbience&&) = delete;
 
   // One frame: the look shown, the seconds since the last and the seconds of weather animation
-  // (FieldScene::weatherSeconds, the clock the lightning flashes by).
+  // (FieldWeather::weatherSeconds, the clock the lightning flashes by).
   void update(const game::weather::WeatherLook& look, double seconds, double weatherSeconds);
   // Stops every voice.
   void stop();
@@ -40,14 +40,19 @@ public:
   static constexpr float RainStep = 0.125F;
 
 private:
+  // The rain loop, the gust and the thunder; each null when the content lacks it.
+  struct Clips {
+    std::shared_ptr<const audio::Clip> rain;
+    std::shared_ptr<const audio::Clip> gust;
+    std::shared_ptr<const audio::Clip> thunder;
+  };
+
   void loadClips();
 
   audio::Audio* audio_;
   const assets::VirtualFileSystem* files_;
   bool loaded_ = false;
-  std::shared_ptr<const audio::Clip> rain_;
-  std::shared_ptr<const audio::Clip> gust_;
-  std::shared_ptr<const audio::Clip> thunder_;
+  Clips clips_;
   std::optional<audio::VoiceId> rainVoice_;
   float rainPlaying_ = 0.0F;
   double gustSeconds_ = 2.0;

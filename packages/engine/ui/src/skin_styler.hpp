@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/skin_catalog.hpp>
+#include <SkinCatalog.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/StyleSheetContainer.h>
@@ -66,12 +66,6 @@ private:
   };
 
   const ScreenSheet& sheetOf(std::string_view screen);
-  // Takes off the document's elements every class a skin of the catalog puts on them, then puts on
-  // the current skin's, warning about the ids the document lacks.
-  void applyClasses(Rml::ElementDocument& document, std::string_view screen) const;
-  // Mirrors the screen's layout options as classes on the document's body
-  // (layout-<option>-<value>), taking off those of the previous skin.
-  void applyLayout(Rml::ElementDocument& document, std::string_view screen) const;
   // A sheet's image as RmlUi reads it: smoothed when the sheet lets it and smoothing is on.
   [[nodiscard]] ImageReference imageOf(const SkinSpriteSheet& sheet) const;
   // The skin's sprite sheets as one style sheet, or nullptr for none.

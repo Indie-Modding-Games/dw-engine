@@ -34,14 +34,10 @@ std::string_view stopReason(BudgetStop cause) {
 // stop.
 int stopScript(lua_State* state, BudgetStop cause) {
   Budget& budget = budgetOf(state);
-  if (!budget.stopped) {
-    budget.stopped = true;
-    budget.leftAtStop = budget.left;
-    budget.lastStop = cause;
-  }
+  budget.stop.record(cause, budget.left);
   budget.left = 0;
   lua_sethook(state, checkBudget, LUA_MASKCOUNT, 1);
-  return raiseError(state, {messages::RanTooLong, stopReason(budget.lastStop)});
+  return raiseError(state, {messages::RanTooLong, stopReason(budget.stop.cause)});
 }
 
 // Charges the instructions the thread ran since its hook was armed or last fired: the count it was
@@ -115,9 +111,7 @@ void Budget::reset(std::int64_t instructions, std::chrono::steady_clock::duratio
   left = instructions - checkInterval(state);
   deadline = TimeCeiling::after(time);
   sinceClockCheck = 0;
-  stopped = false;
-  leftAtStop = 0;
-  lastStop = BudgetStop::None;
+  stop = {};
   running = state;
   linesPrinted = 0;
   arm(state);
@@ -139,7 +133,7 @@ void Budget::arm(lua_State* thread) const {
 }
 
 std::int64_t Budget::unspent() const {
-  return stopped ? leftAtStop : left;
+  return stop.stopped ? stop.leftAtStop : left;
 }
 
 bool Budget::pastDeadline() const {

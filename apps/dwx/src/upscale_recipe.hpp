@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
+#include <AssetId.hpp>
+#include <CoreError.hpp>
 
 #include <cstdint>
 #include <string>
@@ -16,8 +16,9 @@ namespace dwe::dwx {
 inline constexpr std::int64_t UpscaleRecipeVersion = 1;
 
 // A recipe for dwx upscale: which images of a pack to grow and by how much, with the built-in
-// index_scale step only (docs/architecture/high-definition.md, «Recipes»). It has no providers, no
-// models and no prompts, so it runs offline and gives the same bytes on every machine.
+// index_scale step only (apps/docs/architecture/high-definition.md, «Recipes»). It has no
+// providers, no models and no prompts, so it runs offline and gives the same bytes on every
+// machine.
 struct UpscaleRecipe {
   // The id of the recipe, which is also the id of the pack it writes.
   std::string id;

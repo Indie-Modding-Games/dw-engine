@@ -1,10 +1,10 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/simulation.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetId.hpp>
+#include <AssetsPak.hpp>
+#include <BattleSimulation.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -18,38 +18,11 @@
 #include <vector>
 
 #include "../fixture.hpp"
+#include "ExtractedTables.hpp"
 
 using namespace battle_test;
 
 namespace {
-
-struct ExtractedTables {
-  dwe::assets::MoveTable moves;
-  dwe::assets::DigimonTable digimon;
-};
-
-// The moves and Digimon tables extracted from the user's disc, or nothing when DWE_CONTENT is not
-// set.
-std::optional<ExtractedTables> extractedTables() {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
-    return std::nullopt;
-  }
-  const std::filesystem::path& content = *mountedContent;
-  const dwe::assets::DiskFileSystem disk;
-  const auto found = dwe::assets::findPacks(disk, content);
-  REQUIRE_MESSAGE(found.has_value(), found.error().message);
-  const auto opened = dwe::assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), opened.error().message);
-  const auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), vfs.error().message);
-  auto moves = dwe::assets::loadMoveTable(*vfs, *dwe::assets::AssetId::parse("data/moves"));
-  REQUIRE_MESSAGE(moves.has_value(), moves.error().message);
-  auto digimon = dwe::assets::loadDigimonTable(*vfs, *dwe::assets::AssetId::parse("data/digimon"));
-  REQUIRE_MESSAGE(digimon.has_value(), digimon.error().message);
-  return ExtractedTables{.moves = std::move(*moves), .digimon = std::move(*digimon)};
-}
 
 constexpr std::int32_t StatsPerLevel = 100;
 constexpr std::int32_t OutOfReachMp = 9999;

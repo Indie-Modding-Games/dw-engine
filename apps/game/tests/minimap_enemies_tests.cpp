@@ -1,7 +1,7 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

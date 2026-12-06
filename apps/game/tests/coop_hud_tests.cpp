@@ -1,17 +1,14 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
+#include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
 #include <array>
 #include <chrono>
 #include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -19,54 +16,15 @@
 #include <utility>
 #include <vector>
 
-#include "coop_hud.hpp"
+#include "GamePackUi.hpp"
+#include "coop/hud/CoopHud.hpp"
 
 namespace dwe::app {
 namespace {
 
 // The game pack from the source tree in memory, its English texts and the co-op HUD's document.
-struct CoopHudUi {
-  assets::MemoryFileSystem memory;
-  std::unique_ptr<assets::VirtualFileSystem> files;
-  std::unique_ptr<localization::Catalog> texts;
-  std::unique_ptr<ui::Ui> ui;
-
-  CoopHudUi() {
-    const std::filesystem::path pack{DWE_GAME_PACK};
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{pack}) {
-      if (entry.is_regular_file()) {
-        std::ifstream stream{entry.path(), std::ios::binary};
-        memory.addFile(
-            std::filesystem::path{"packs/game"} / entry.path().lexically_relative(pack),
-            std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}});
-      }
-    }
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    const auto location = [this](std::string_view root) {
-      return assets::PackLocation{
-          .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
-    };
-    const std::array locations{location("packs/base"), location("packs/game")};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
-    auto catalog = localization::Catalog::load(*files, "en");
-    REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-    texts = std::make_unique<localization::Catalog>(std::move(*catalog));
-    auto created = ui::Ui::create(ui::UiDesc{.files = files.get(),
-                                             .texts = texts.get(),
-                                             .width = 1280,
-                                             .height = 720,
-                                             .clock = {},
-                                             .scripts = {},
-                                             .cursor = {}});
-    REQUIRE_MESSAGE(created.has_value(), created.error().message);
-    ui = std::move(*created);
-    auto document = assets::AssetId::parse("ui/coop_hud/document");
-    REQUIRE_MESSAGE(document.has_value(), document.error().message);
-    auto loaded = ui->loadDocument(CoopHudDocument, *document);
-    REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
-  }
+struct CoopHudUi : dwe::app::test::GamePackUi {
+  CoopHudUi() : GamePackUi{"en"} { load(CoopHudDocument, "ui/coop_hud/document"); }
 
   [[nodiscard]] std::string text(std::string_view element) const {
     return ui->elementText(CoopHudDocument, element);

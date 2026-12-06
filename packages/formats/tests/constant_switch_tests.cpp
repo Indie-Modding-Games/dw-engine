@@ -1,5 +1,4 @@
-#include <dwe/formats/exe/constant_switch.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
+#include <MemoryImage.hpp>
 
 #include <doctest/doctest.h>
 
@@ -10,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "exe/ConstantSwitch.hpp"
 #include "exe_fixture.hpp"
 #include "mips_code.hpp"
 

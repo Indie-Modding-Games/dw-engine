@@ -1,16 +1,16 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <filesystem>
 #include <optional>
 #include <string_view>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 
-// HD scenery (an engine improvement; docs/modules/apps/game.md, «HD scenery»):
+// HD scenery (an engine improvement; apps/docs/modules/apps/game.md, «HD scenery»):
 // the field's prerendered background and its depth layers drawn smooth at the window's resolution
 // (render::MapRenderer::setHdScenery) instead of the original's pixels. A display setting, saved
 // with the user's settings, and the command with the same name that the options page and the

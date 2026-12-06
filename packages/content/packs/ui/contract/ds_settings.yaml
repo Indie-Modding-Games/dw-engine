@@ -1,0 +1,7 @@
+# The touch console's settings panel (apps/game: ds_panel/ds_panel_commands.cpp).
+screen: ds_settings
+entries:
+  - kind: Command
+    name: "ds_select"
+    value: None
+    summary: "Closes the panel and presses the pad's Select."

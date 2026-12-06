@@ -1,4 +1,4 @@
--- luacheck's settings for the engine's own Lua (scripts/dev.sh lint): the interface scripts of the
+-- luacheck's settings for the engine's own Lua (packages/tooling/dev.sh lint): the interface scripts of the
 -- packs and the sample game script. The globals below are the engine's Lua API; any other global is
 -- an error.
 std = "lua54"
@@ -10,7 +10,7 @@ ignore = { "212/_.*" }
 -- gives it the ui table, t() and document_name, and calls the functions it defines at the top:
 -- on_show, on_action, on_tick and the rest, and the handlers its markup names, so a function it
 -- defines at the top is not unused.
-files["content/packs/*/ui/**/*.lua"] = {
+files["packages/content/packs/*/ui/**/*.lua"] = {
   allow_defined_top = true,
   ignore = { "131" },
   read_globals = {
@@ -18,93 +18,133 @@ files["content/packs/*/ui/**/*.lua"] = {
     "panel_enter", "fit_text", "screen_fit", "title_picture", "touch_input", "hud_digits", "hud",
     "hooks",
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer", "text_field_prompts",
+    "naming", "online", "talk_wait", "carer", "text_field_prompts", "commands", "option_ids",
+    "lists", "battle_widgets", "game_menu", "paged_list", "value_line", "online_screen", "tournament_screen", "coop_screen",
   },
 }
 
--- The example addons (examples/ui-addons/, docs/modding/ui-addons.md): documents like the packs',
+-- The example addons (packages/content/examples/ui-addons/, apps/docs/modding/ui-addons.md): documents like the packs',
 -- with the UI API only, none of the game's helper scripts.
-files["examples/ui-addons/**/*.lua"] = {
+files["packages/content/examples/ui-addons/**/*.lua"] = {
   allow_defined_top = true,
   ignore = { "131" },
   read_globals = {
     "ui", "t", "document_name", "hooks", "clock", "field", "partner", "bag", "player", "options",
-    "battle", "versus", "story", "dialog", "naming",
+    "battle", "versus", "story", "dialog", "naming", "commands", "option_ids",
   },
 }
 
 -- The UI API's adapters (ui/api/*.lua), which the engine runs once in the globals every document
 -- copies, before any document; while they load, event_source(setting, event) says which settings
--- fire which event (docs/modding/ui-api.md).
-files["content/packs/*/ui/api/*.lua"] = {
+-- fire which event (apps/docs/modding/ui-api.md).
+files["packages/content/packs/*/ui/api/*.lua"] = {
   read_globals = { "event_source" },
   globals = {
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer",
+    "naming", "online", "talk_wait", "carer", "commands", "option_ids",
   },
 }
 
 -- The HUD's presenter, which its view reads (ui/hud/presenter.lua, ui/hud/view.lua).
-files["content/packs/*/ui/hud/presenter.lua"] = {
+files["packages/content/packs/*/ui/hud/presenter.lua"] = {
   globals = { "hud" },
 }
 
 -- The skin entry the main menu and the pause menu share, loaded into both documents.
-files["content/packs/*/ui/common/ui_skin_choice.lua"] = {
+files["packages/content/packs/*/ui/common/ui_skin_choice.lua"] = {
   globals = { "skin_choice" },
 }
 
 -- The original look's animated boxes, loaded into the menus that open and close them.
-files["content/packs/*/ui/common/original_box.lua"] = {
+files["packages/content/packs/*/ui/common/original_box.lua"] = {
   globals = { "original_box" },
 }
 
 -- The menu panel's short fade when a document opens (only the look), loaded into the menus.
-files["content/packs/*/ui/common/panel_enter.lua"] = {
+files["packages/content/packs/*/ui/common/panel_enter.lua"] = {
   globals = { "panel_enter" },
 }
 
 -- The game options the menus share, loaded into the documents that show them.
-files["content/packs/*/ui/common/game_options.lua"] = {
+files["packages/content/packs/*/ui/common/game_options.lua"] = {
   globals = { "game_options" },
 }
 
 -- The text that shrinks to fit its room, loaded into the documents that need it.
-files["content/packs/*/ui/common/fit_text.lua"] = {
+files["packages/content/packs/*/ui/common/fit_text.lua"] = {
   globals = { "fit_text" },
 }
 
 -- The confirm and cancel prompts of a screen with a text field.
-files["content/packs/*/ui/common/text_field_prompts.lua"] = {
+files["packages/content/packs/*/ui/common/text_field_prompts.lua"] = {
   globals = { "text_field_prompts" },
 }
 
-files["content/packs/*/ui/common/talk_wait.lua"] = {
+files["packages/content/packs/*/ui/common/talk_wait.lua"] = {
   globals = { "talk_wait" },
 }
 
-files["content/packs/*/ui/common/touch_input.lua"] = {
+files["packages/content/packs/*/ui/common/touch_input.lua"] = {
   globals = { "touch_input" },
 }
 
 -- A box kept whole inside the window, loaded into the documents with a box at the original's place.
-files["content/packs/*/ui/common/screen_fit.lua"] = {
+files["packages/content/packs/*/ui/common/screen_fit.lua"] = {
   globals = { "screen_fit" },
 }
 
 -- The title's pictures filling the window, loaded into the documents drawn over them.
-files["content/packs/*/ui/common/title_picture.lua"] = {
+files["packages/content/packs/*/ui/common/title_picture.lua"] = {
   globals = { "title_picture" },
 }
 
 -- A bar's value as the original's HUD digits, loaded into the versus HUD and the battle.
-files["content/packs/*/ui/common/hud_digits.lua"] = {
+files["packages/content/packs/*/ui/common/hud_digits.lua"] = {
   globals = { "hud_digits" },
 }
 
 -- One bag slot (icon, name, count), loaded into the documents that list the bag.
-files["content/packs/*/ui/common/bag_slot.lua"] = {
+files["packages/content/packs/*/ui/common/bag_slot.lua"] = {
   globals = { "bag_slot" },
+}
+
+-- The list helpers the menus share (a pool of rows, a scrolled window over a list).
+files["packages/content/packs/*/ui/common/lists.lua"] = {
+  globals = { "lists" },
+}
+
+-- What the battle and the versus HUD both draw (ui/common/battle/).
+files["packages/content/packs/*/ui/common/battle/*.lua"] = {
+  globals = { "battle_widgets" },
+}
+
+-- A screen split into files: each file holds one module of the screen's folder, which its main.lua
+-- and the other files of the folder use; main.lua defines the document's entry points.
+files["packages/content/packs/*/ui/pause_menu/**/*.lua"] = {
+  globals = {
+    "pause_state", "pause_tabs", "pause_options", "pause_chart_layout", "pause_chart_page",
+    "pause_chart_detail", "pause_chart_requirements", "pause_player", "pause_city", "pause_clock",
+    "pause_actions",
+  },
+}
+
+files["packages/content/packs/*/ui/battle/**/*.lua"] = {
+  globals = {
+    "battle_state", "battle_strip", "battle_stance", "battle_cursor", "battle_hp_bars",
+    "battle_allies", "battle_damage", "battle_anger", "battle_shout", "battle_folder",
+    "battle_zones", "battle_panels", "battle_finisher", "battle_end_rows", "battle_ending",
+  },
+}
+
+files["packages/content/packs/*/ui/partner_menu/**/*.lua"] = {
+  globals = {
+    "partner_state", "partner_slots", "partner_status", "partner_meters", "partner_tech",
+    "partner_extras",
+  },
+}
+
+files["packages/content/packs/*/ui/main_menu/*.lua"] = {
+  globals = { "main_menu_language", "main_menu_press" },
 }
 
 -- The game's sample script: the game calls tick(dt), and marker keeps its state across reloads.
@@ -113,7 +153,7 @@ files["apps/game/scripts/main.lua"] = {
   globals = { "tick", "marker" },
 }
 
--- Story patches: the story loader gives each patch the `story` API (docs/reference/shop-job.md).
-files["content/packs/*/story/patches/*.lua"] = {
+-- Story patches: the story loader gives each patch the `story` API (apps/docs/reference/shop-job.md).
+files["packages/content/packs/*/story/patches/*.lua"] = {
   read_globals = { "story" },
 }

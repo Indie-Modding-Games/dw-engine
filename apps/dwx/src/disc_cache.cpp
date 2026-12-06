@@ -1,9 +1,9 @@
 #include "disc_cache.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
+#include <CoreMessage.hpp>
+#include <CoreSha1.hpp>
+#include <DiscImage.hpp>
+#include <FileSystem.hpp>
 
 #include <charconv>
 #include <cstdio>

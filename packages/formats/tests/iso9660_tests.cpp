@@ -1,5 +1,5 @@
-#include <dwe/core/sha1.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
+#include <CoreSha1.hpp>
+#include <DiscIso9660.hpp>
 
 #include <doctest/doctest.h>
 

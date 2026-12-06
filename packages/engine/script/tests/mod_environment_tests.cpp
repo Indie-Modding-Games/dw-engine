@@ -1,5 +1,5 @@
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/script/mod_environment.hpp>
+#include <ModEnvironment.hpp>
+#include <PackManifest.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>
@@ -23,8 +23,9 @@ using script::testing::publishReport;
 using script::testing::SmallLimits;
 
 TEST_CASE("a pack's environment has the safe standard library and nothing of the engine's") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   vm->bindCommand("give_item", [](std::string_view) {});
   REQUIRE(vm->runString("engine_secret = 42", "test"));
   auto mod = environmentOf(*vm, "my_mod");
@@ -47,8 +48,9 @@ TEST_CASE("a pack's environment has the safe standard library and nothing of the
 }
 
 TEST_CASE("a pack's scripts cannot make globals, so their state lives in locals") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   auto mod = environmentOf(*vm, "my_mod");
   CHECK(errorOf(mod.run("counter = 1", "=my_mod")) ==
         "my_mod:1: cannot assign the global 'counter': declare it local");
@@ -66,8 +68,9 @@ TEST_CASE("a pack's scripts cannot make globals, so their state lives in locals"
 }
 
 TEST_CASE("a pack cannot unlock its environment or the tables the engine shares") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   auto mod = environmentOf(*vm, "my_mod");
   struct Escape {
     std::string_view source;
@@ -105,8 +108,9 @@ TEST_CASE("a pack cannot unlock its environment or the tables the engine shares"
 }
 
 TEST_CASE("one pack cannot read or change another pack's state or the engine's") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   auto first = environmentOf(*vm, "first");
   auto second = environmentOf(*vm, "second");
   REQUIRE(
@@ -121,8 +125,9 @@ TEST_CASE("one pack cannot read or change another pack's state or the engine's")
 }
 
 TEST_CASE("the environment of a pack is made once") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   auto first = environmentOf(*vm, "my_mod");
   REQUIRE(first.run("string.mine = 'kept'", "=my_mod"));
   auto again = environmentOf(*vm, "my_mod");
@@ -135,19 +140,20 @@ TEST_CASE("a pack written for another major version of the API gets no environme
   auto vm = makeVm();
   auto pack = packNamed("old_mod");
   pack.api = assets::ApiRequirement{.major = 0, .minimumMinor = std::nullopt};
-  CHECK(errorOf(vm->modEnvironment(pack)) ==
+  CHECK(errorOf(script::ModEnvironment::forPack(*vm, pack)) ==
         "pack 'old_mod': the scripts need the Lua API 0.x, and this engine has 1.4.0");
   pack.api = assets::ApiRequirement{.major = 1, .minimumMinor = std::nullopt};
-  CHECK(vm->modEnvironment(pack).has_value());
+  CHECK(script::ModEnvironment::forPack(*vm, pack).has_value());
 }
 
 TEST_CASE("a mod that declares no API gets no environment") {
   auto vm = makeVm();
   auto pack = packNamed("silent_mod");
   pack.api.reset();
-  CHECK(errorOf(vm->modEnvironment(pack)).starts_with("pack 'silent_mod' is in the mods layer"));
+  CHECK(errorOf(script::ModEnvironment::forPack(*vm, pack))
+            .starts_with("pack 'silent_mod' is in the mods layer"));
   pack.layer = assets::Layer::Base;
-  CHECK(vm->modEnvironment(pack).has_value());
+  CHECK(script::ModEnvironment::forPack(*vm, pack).has_value());
 }
 
 TEST_CASE("a pack's scripts are stopped like the engine's: loops, pcall, coroutines and memory") {
@@ -190,8 +196,9 @@ TEST_CASE("a pack prints to the log with its id") {
 }
 
 TEST_CASE("a pack's scripts are read from the packs by asset id") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   MemoryPacks packs;
   packs.addPack("my_mod", "api: \"1.x\"\n");
   packs.addPack("other_mod");
@@ -200,13 +207,14 @@ TEST_CASE("a pack's scripts are read from the packs by asset id") {
   packs.addFile("my_mod", "scripts/data.yaml", "test.report('yaml')");
   packs.addFile("other_mod", "scripts/other.lua", "test.report('other')");
   const auto& files = packs.mount();
-  REQUIRE(vm->runModScript(files, assetId("scripts/main")));
-  REQUIRE(vm->runModScript(files, assetId("scripts/other")));
+  REQUIRE(script::ModEnvironment::runPackScript(*vm, files, assetId("scripts/main")));
+  REQUIRE(script::ModEnvironment::runPackScript(*vm, files, assetId("scripts/other")));
   CHECK(reported == std::vector<std::string>{"main", "other"});
-  CHECK(errorOf(vm->runModScript(files, assetId("scripts/broken"))) ==
+  CHECK(errorOf(script::ModEnvironment::runPackScript(*vm, files, assetId("scripts/broken"))) ==
         "my_mod:scripts/broken:2: broken");
-  CHECK(errorOf(vm->runModScript(files, assetId("scripts/data"))).contains("is not a Lua script"));
-  CHECK(errorOf(vm->runModScript(files, assetId("scripts/missing"))) ==
+  CHECK(errorOf(script::ModEnvironment::runPackScript(*vm, files, assetId("scripts/data")))
+            .contains("is not a Lua script"));
+  CHECK(errorOf(script::ModEnvironment::runPackScript(*vm, files, assetId("scripts/missing"))) ==
         "no pack has the script scripts/missing");
   auto mod = environmentOf(*vm, "my_mod");
   CHECK(errorOf(mod.runAsset(files, assetId("scripts/other"))) ==
@@ -215,8 +223,9 @@ TEST_CASE("a pack's scripts are read from the packs by asset id") {
 
 TEST_CASE(
     "the engine's scripts can also be read from the packs, and both reload when their text changes") {
+  std::vector<std::string> reported;
   auto vm = makeVm();
-  auto& reported = publishReport(*vm);
+  publishReport(*vm, reported);
   MemoryPacks packs;
   packs.addEnginePack("game");
   packs.addFile("game", "scripts/dev.lua", "value = 1");
@@ -224,7 +233,7 @@ TEST_CASE(
   packs.addFile("my_mod", "scripts/main.lua", "test.report('first')");
   const auto& files = packs.mount();
   REQUIRE(vm->runAsset(files, assetId("scripts/dev")));
-  REQUIRE(vm->runModScript(files, assetId("scripts/main")));
+  REQUIRE(script::ModEnvironment::runPackScript(*vm, files, assetId("scripts/main")));
   vm->reloadChanged();
   CHECK(vm->number("value") == 1.0);
   CHECK(reported == std::vector<std::string>{"first"});

@@ -1,9 +1,9 @@
 #include "touch_icons.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/ui/image_reference.hpp>
+#include <AssetId.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <ImageReference.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-#include "../messages.hpp"
+#include "core/ui/Messages.hpp"
 #include "touch_icon_sheets.hpp"
 
 namespace dwe::app::touch {

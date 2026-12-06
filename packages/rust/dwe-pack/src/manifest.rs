@@ -72,7 +72,7 @@ pub struct Dependency {
     pub min_version: Version,
 }
 
-/// A pack's `pack.yaml` (content/schemas/pack.schema.json). Unknown keys are errors, as in the
+/// A pack's `pack.yaml` (packages/content/schemas/pack.schema.json). Unknown keys are errors, as in the
 /// engine, so a typo never goes unnoticed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PackManifest {

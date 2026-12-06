@@ -1,10 +1,10 @@
 #include "evolution_guide.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/message.hpp>
+#include <AssetId.hpp>
+#include <CoreMessage.hpp>
+#include <FileSystem.hpp>
+#include <MountedPacks.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>
@@ -13,6 +13,7 @@
 #include <format>
 #include <fstream>
 #include <print>
+#include <span>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -70,7 +71,7 @@ constexpr Words English{
     .intro =
         "# Evolution requirements\n\n"
         "Written by `dwx evolution-guide` from the tables of your own extracted content. It is "
-        "for you only: do not publish it. How to read the columns: docs/guides/evolutions.md.\n\n"
+        "for you only: do not publish it. How to read the columns: apps/docs/guides/evolutions.md.\n\n"
         "A target passes with 3 of the 4 groups (care mistakes, weight, stats and bonus). "
         "\"N+\" is N or more; \"0-N\", N at most. The bonus is met by any one of its "
         "conditions.\n",
@@ -98,7 +99,7 @@ constexpr Words Spanish{
     .intro =
         "# Requisitos de evolución\n\n"
         "Escrito por `dwx evolution-guide` con las tablas de tu propio contenido extraído. Es solo "
-        "para ti: no lo publiques. Cómo se leen las columnas: docs/es/guides/evolutions.md.\n\n"
+        "para ti: no lo publiques. Cómo se leen las columnas: apps/docs/es/guides/evolutions.md.\n\n"
         "Un destino aprueba con 3 de los 4 grupos (errores de cuidado, peso, stats y extra). "
         "«N+» es N o más; «0-N», N como mucho. El extra se cumple con cualquiera de sus "
         "condiciones.\n",
@@ -296,28 +297,21 @@ core::Result<void> writeEvolutionGuide(const std::filesystem::path& content,
     return core::fail(core::formatMessage(messages::GuideOutputTaken, assets::pathText(out)));
   }
   const assets::DiskFileSystem disk;
-  auto found = assets::findPacks(disk, content);
-  if (!found) {
-    return std::unexpected{found.error()};
+  auto mounted = assets::mountPackFolders(disk, std::span{&content, 1});
+  if (!mounted) {
+    return std::unexpected{mounted.error()};
   }
-  auto opened = assets::openPacks(disk, found->packs, assets::PackOrigin::Engine);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  auto files = assets::VirtualFileSystem::mount(opened->locations);
-  if (!files) {
-    return std::unexpected{files.error()};
-  }
+  const assets::VirtualFileSystem& files = mounted->files;
   auto evolutionId = assets::AssetId::parse("data/evolution");
   auto speciesId = assets::AssetId::parse("data/digimon");
   if (!evolutionId || !speciesId) {
     return std::unexpected{evolutionId ? speciesId.error() : evolutionId.error()};
   }
-  auto evolution = assets::loadEvolutionTable(*files, *evolutionId);
+  auto evolution = assets::loadEvolutionTable(files, *evolutionId);
   if (!evolution) {
     return std::unexpected{evolution.error()};
   }
-  auto species = assets::loadDigimonTable(*files, *speciesId);
+  auto species = assets::loadDigimonTable(files, *speciesId);
   if (!species) {
     return std::unexpected{species.error()};
   }

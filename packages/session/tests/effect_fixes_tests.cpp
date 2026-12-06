@@ -1,8 +1,8 @@
-#include <dwe/assets/effect_script.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/session/effect_fixes.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <EffectRunner.hpp>
+#include <EffectScript.hpp>
+#include <SessionEffectFixes.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 
@@ -26,8 +26,8 @@ using dwe::game::battle::EffectBodies;
 using dwe::game::battle::EffectBody;
 using dwe::game::battle::EffectMatrix;
 using dwe::game::battle::EffectRunner;
-using dwe::game::battle::EffectSounds;
 using dwe::game::battle::FighterId;
+using dwe::game::battle::SilentEffectSounds;
 
 EffectInstruction op(EffectOpcode opcode, std::uint32_t at = 0) {
   EffectInstruction in;
@@ -111,15 +111,6 @@ bool usesSub(const EffectScript& script, std::string_view name) {
                              [name](const EffectInstruction& in) { return in.sub == name; });
 }
 
-class Quiet final : public EffectSounds {
-public:
-  void play(std::size_t /*slot*/, std::int32_t /*sound*/) override {}
-  std::optional<std::int64_t> playHeld(std::size_t /*slot*/, std::int32_t /*sound*/) override {
-    return std::nullopt;
-  }
-  void stop(std::int64_t /*voice*/) override {}
-};
-
 // The caster at the origin facing +x and its target `distance` ahead, facing it.
 class Pair final : public EffectBodies {
 public:
@@ -183,7 +174,7 @@ std::optional<EffectScript> extractedDeadlyBomb() {
 bool hitsTarget(const EffectScript& script, std::int32_t distance) {
   REQUIRE_FALSE(script.boneOffsets.empty());
   REQUIRE_FALSE(script.boneOffsets.begin()->second.empty());
-  Quiet sounds;
+  SilentEffectSounds sounds;
   EffectRunner runner{sounds};
   const Pair bodies{script.boneOffsets.begin()->second.front().species, distance};
   runner.setBodies(bodies);

@@ -1,10 +1,10 @@
-#include <dwe/game/battle/battle.hpp>
+#include <Battle.hpp>
 
 #include <doctest/doctest.h>
 
 #include <cstdint>
 
-#include "coop_battle_view.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
 using namespace battle_test;

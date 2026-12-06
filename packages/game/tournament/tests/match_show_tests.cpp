@@ -1,4 +1,4 @@
-#include <dwe/game/tournament/match_show.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <doctest/doctest.h>
 
@@ -462,28 +462,28 @@ TEST_CASE("vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides b
   int frames = 0;
   for (; !show.done() && frames < 1000; ++frames) {
     show.tick();
-    if (frames == VersusScoreShow::SlideFrames) {
+    if (frames == ScoreRows::SlideFrames) {
       CHECK(show.flash());
-      CHECK(show.offset() == VersusScoreShow::SlideFrames);
+      CHECK(show.offset() == ScoreRows::SlideFrames);
     }
   }
   CHECK(show.round() == 0);
   // Slide 10, flash 20, then the fade out over 3 frames and one more.
-  CHECK(frames == VersusScoreShow::SlideFrames + VersusScoreShow::FlashFrames + 4);
+  CHECK(frames == ScoreRows::SlideFrames + ScoreRows::FlashFrames + 4);
   CHECK(show.black() == doctest::Approx(1.0F));
 
   // After the first battle the row slides back, a pause, then the second slides out and flashes.
   show.start(Moment::Between);
   CHECK(show.black() == doctest::Approx(1.0F));
   show.tick();
-  CHECK(show.offset() == VersusScoreShow::SlideFrames - 1);
+  CHECK(show.offset() == ScoreRows::SlideFrames - 1);
   frames = 1;
   for (; !show.done() && frames < 1000; ++frames) {
     show.tick();
   }
   CHECK(show.round() == 1);
-  CHECK(frames == VersusScoreShow::SlideFrames + VersusScoreShow::PauseFrames + 1 +
-                      VersusScoreShow::SlideFrames + VersusScoreShow::FlashFrames + 4);
+  CHECK(frames == ScoreRows::SlideFrames + ScoreRows::PauseFrames + 1 + ScoreRows::SlideFrames +
+                      ScoreRows::FlashFrames + 4);
 
   // After the last battle: back, the pause, then until VS_STATE_TIMER reaches 80, which the pause
   // left at 10, and no fade.
@@ -495,6 +495,6 @@ TEST_CASE("vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides b
   CHECK(show.round() == 2);
   CHECK(show.offset() == 0);
   CHECK_FALSE(show.flash());
-  CHECK(frames == VersusScoreShow::SlideFrames + 1 + VersusScoreShow::LastFrames);
+  CHECK(frames == ScoreRows::SlideFrames + 1 + ScoreRows::LastFrames);
   CHECK(show.black() == doctest::Approx(0.0F));
 }

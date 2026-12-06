@@ -1,0 +1,10 @@
+[
+  {"name": "battle", "align": "fight", "max_seconds": 28, "compared_seconds": 28.0, "first_divergences": {"fighter1.pos": 0.1, "fighter0.mp": 4.017, "fighter0.hp": 4.317, "fighter0.pos": 4.5, "fighter1.hp": 4.7, "player.yaw": 7.65}},
+  {"name": "battle-rolls", "align": "fight", "max_seconds": 28, "compared_seconds": 28.0, "first_divergences": {"fighter0.mp": 4.05, "fighter1.hp": 7.35, "fighter0.pos": 10.05, "fighter1.pos": 10.2, "player.yaw": 10.25, "fighter0.hp": 10.6}},
+  {"name": "battle-rolls-fx", "align": "fight", "max_seconds": 28, "compared_seconds": 28.0, "first_divergences": {"fighter0.mp": 4.05, "fighter1.hp": 7.35, "fighter0.pos": 10.05, "fighter1.pos": 10.2, "player.yaw": 10.25, "fighter0.hp": 10.6}},
+  {"name": "battle-rolls-fx2", "align": "fight", "max_seconds": 28, "compared_seconds": 28.0, "first_divergences": {"fighter0.mp": 4.05, "fighter1.hp": 7.35, "fighter0.pos": 10.05, "fighter1.pos": 10.2, "player.yaw": 10.25, "fighter0.hp": 10.6}},
+  {"name": "field_walk", "align": "input", "max_seconds": 0, "compared_seconds": 9.142, "first_divergences": {"partner.yaw": 0.1, "partner.pos": 0.5, "player.pos": 0.95, "partner.gap": 0.95, "player.yaw": 1.4}},
+  {"name": "field_walk_seen", "align": "input", "max_seconds": 0, "compared_seconds": 9.133, "first_divergences": {"partner.pos": 2.9, "partner.gap": 2.9, "player.pos": 3.75}},
+  {"name": "x-kunemon", "align": "fight", "max_seconds": 28, "compared_seconds": 20.787, "first_divergences": {"player.pos": 0.0, "fighter0.hp": 0.0, "fighter0.mp": 0.0, "fighter1.pos": 1.5, "fighter0.pos": 1.65, "fighter1.hp": 8.1, "player.yaw": 10.2}},
+  {"name": "x-kunemon-rolls", "align": "fight", "max_seconds": 28, "compared_seconds": 28.0, "first_divergences": {}}
+]

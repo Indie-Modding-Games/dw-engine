@@ -1,8 +1,8 @@
-// The world's clock while the co-op host is held (docs/architecture/coop-training.md T7, T9).
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/game_session.hpp>
+// The world's clock while the co-op host is held (apps/docs/architecture/coop-training.md T7, T9).
+#include <Field.hpp>
+#include <GameSession.hpp>
+#include <SaveStorage.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,8 +11,8 @@
 #include <memory>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_training.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/training/CoopTraining.hpp"
 #include "packages/game/coop/tests/support/coop_pair.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 #include "session_fixture.hpp"
@@ -43,15 +43,15 @@ struct Player {
   Player(const dwe::session::testing::TestPacks& packs, dwe::game::save::SaveStorage& storage,
          ClockShare share)
       : session{dwe::session::testing::newGame(packs, &storage)} {
-    session->shareClock(share);
+    session->world().shareClock(share);
     REQUIRE(field.enterMap(map, 0).has_value());
-    session->attachField(field);
+    session->field().attachField(field);
   }
   Player(const Player&) = delete;
   Player& operator=(const Player&) = delete;
   Player(Player&&) = delete;
   Player& operator=(Player&&) = delete;
-  ~Player() { session->detachField(); }
+  ~Player() { session->field().detachField(); }
 
   void tick() {
     field.tick(static_cast<float>(TickSeconds));
@@ -59,10 +59,10 @@ struct Player {
   }
 
   void settle() {
-    for (int step = 0; step < MaxTicks && !field.gameTimeRan(); ++step) {
+    for (int step = 0; step < MaxTicks && !field.actors().timing().gameTimeRan(); ++step) {
       tick();
     }
-    REQUIRE(field.gameTimeRan());
+    REQUIRE(field.actors().timing().gameTimeRan());
   }
 
   [[nodiscard]] std::int64_t frames() const { return session->clock().elapsedFrames(); }
@@ -94,11 +94,11 @@ struct Pair {
 
   void tick() {
     if (hostScreen) {
-      host.session->tickHeldPlayer(TickSeconds);
+      host.session->world().tickHeldPlayer(TickSeconds);
     } else {
       host.tick();
     }
-    const std::vector<CoopTrainingPeer> peers{{.id = coop::GuestPlayerId, .bridge = &hostSide}};
+    const std::vector<CoopBridgePeer> peers{{.id = coop::GuestPlayerId, .bridge = &hostSide}};
     hostTraining.hostTick(*host.session, {}, peers, TickSeconds, false);
     guest.tick();
     guestTraining.guestTick(*guest.session, {}, coop::GuestPlayerId, guestSide, TickSeconds, false);
@@ -127,16 +127,16 @@ TEST_CASE("coop host clock: a script of the host's own runs the world's clock on
   Pair pair;
   const std::int64_t start = pair.host.frames();
   const std::int32_t food = pair.host.food();
-  pair.host.field.holdForScript(true);
+  pair.host.field.stage().holds().holdForScript(true);
   pair.run(30.0);
   // Thirty real seconds of a talk are thirty minutes of the world, for both games.
   const std::int64_t ran = pair.host.frames() - start;
   CHECK(ran >= (30 * FramesPerMinute) - 3);
   CHECK(ran <= (30 * FramesPerMinute) + 3);
   CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
-  CHECK(pair.host.session->worldTime().running);
+  CHECK(pair.host.session->world().worldTime().running);
   CHECK(pair.host.food() == food);
-  pair.host.field.holdForScript(false);
+  pair.host.field.stage().holds().holdForScript(false);
   pair.run(0.1);
   CHECK(pair.host.food() < food);
 }
@@ -152,13 +152,13 @@ TEST_CASE("coop host clock: the host's partner lives what it stood as it would h
   const std::int32_t hours = held.hours();
   // An hour and a half of a talk: one whole hour is skipped as a script's time skip does, the
   // rest is lived frame by frame.
-  held.field.holdForScript(true);
+  held.field.stage().holds().holdForScript(true);
   run(held, 90.0);
   run(free, 90.0);
   CHECK(held.frames() == free.frames());
   CHECK(held.hours() == hours);
   CHECK(free.hours() > hours);
-  held.field.holdForScript(false);
+  held.field.stage().holds().holdForScript(false);
   held.tick();
   free.tick();
   CHECK(held.hours() == free.hours());
@@ -171,21 +171,21 @@ TEST_CASE("coop host clock: alone a script stands the clock, as the original; a 
   dwe::game::save::MemorySaveStorage storage;
   Player alone{packs, storage, ClockShare::Own};
   alone.settle();
-  alone.field.holdForScript(true);
+  alone.field.stage().holds().holdForScript(true);
   run(alone, 0.2);
   const std::int64_t stood = alone.frames();
   run(alone, 10.0);
   CHECK(alone.frames() == stood);
-  alone.session->tickHeldPlayer(TickSeconds);
+  alone.session->world().tickHeldPlayer(TickSeconds);
   CHECK(alone.frames() == stood);
 
   Pair pair;
   const std::int32_t food = pair.guest.food();
-  pair.guest.field.holdForScript(true);
+  pair.guest.field.stage().holds().holdForScript(true);
   pair.run(30.0);
   CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
   CHECK(pair.guest.food() == food);
-  pair.guest.field.holdForScript(false);
+  pair.guest.field.stage().holds().holdForScript(false);
   pair.run(0.5);
   CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
   CHECK(pair.guest.food() < food);
@@ -214,21 +214,21 @@ TEST_CASE("coop host clock: the gym's menu is lived before the course; the cours
   Player host{packs, storage, ClockShare::Host};
   host.settle();
   // The gym's menu: a script of the host's own.
-  host.field.holdForScript(true);
+  host.field.stage().holds().holdForScript(true);
   run(host, 20.0);
   const std::int32_t food = host.food();
   // The course starts under the same script: the menu's minutes are lived at once.
-  host.session->holdForCourse(true);
+  host.session->world().lead().holdForCourse(true);
   host.tick();
   const std::int32_t afterMenu = host.food();
   CHECK(afterMenu < food);
   run(host, 30.0);
   CHECK(host.food() == afterMenu);
-  host.session->holdForCourse(false);
+  host.session->world().lead().holdForCourse(false);
   const std::int32_t afterCourse = host.food();
   // Only the script's own two minutes after the course, not the course's half hour again.
   run(host, 2.0);
-  host.field.holdForScript(false);
+  host.field.stage().holds().holdForScript(false);
   host.tick();
   CHECK(host.food() < afterCourse);
   CHECK(afterCourse - host.food() <= 3);
@@ -239,13 +239,14 @@ TEST_CASE("coop host clock: in free roam the host's map change no longer stands 
   for (const bool free : {true, false}) {
     CAPTURE(free);
     Pair pair;
-    pair.host.session->setRoamsFree(free);
+    pair.host.session->world().setRoamsFree(free);
     const std::int64_t start = pair.host.frames();
     const std::int32_t food = pair.host.food();
     // The host's map change waits for its map: its field holds the player through the fade.
-    pair.host.field.startScriptedMapChange({.map = "room", .exit = 0, .trigger = 0}, false);
+    pair.host.field.transition().startScriptedMapChange({.map = "room", .exit = 0, .trigger = 0},
+                                                        false);
     pair.run(20.0);
-    REQUIRE(pair.host.field.mapChangePending());
+    REQUIRE(pair.host.field.transition().mapChangePending());
     const std::int64_t ran = pair.host.frames() - start;
     if (free) {
       CHECK(ran >= (20 * FramesPerMinute) - 3);

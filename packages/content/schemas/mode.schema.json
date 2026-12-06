@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game mode",
+  "description": "modes/<id>/mode.yaml: a game mode, a way to play the packs' content, and the options its games fix (packages/game/modes: parseGameMode, apps/docs/modding/modes.md, apps/docs/architecture/game-variants.md).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "description",
+    "ruleset",
+    "rulesets",
+    "order"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "The mode's folder name.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "name": {
+      "description": "The localization key of the mode's name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "The localization key of the mode's line in the mode list.",
+      "type": "string",
+      "minLength": 1
+    },
+    "ruleset": {
+      "description": "The ruleset a new game of the mode starts with; one of rulesets.",
+      "type": "string",
+      "minLength": 1
+    },
+    "rulesets": {
+      "description": "The rulesets the new game's rules screen may choose from; with one, the screen is not shown.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "battle": {
+      "description": "The battle system a new game of the mode plays: classic (the original's) or folder (apps/docs/architecture/folder-battle.md); classic when left out.",
+      "enum": ["classic", "folder"]
+    },
+    "battles": {
+      "description": "The battle systems the mode's player may switch between; battle is one. Only battle when left out.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["classic", "folder"]
+      }
+    },
+    "order": {
+      "description": "Where the mode goes in the mode list: lower first, then by id.",
+      "type": "integer"
+    },
+    "options": {
+      "description": "The options of the options page (ui/api/options.lua) the mode's games fix, by name, at one value each (true, false, a value of a choice or a whole number); the options page shows them locked while one of its games is played.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "string",
+          "integer"
+        ]
+      }
+    },
+    "randomizer": {
+      "type": "boolean",
+      "description": "Whether a new game of the mode may be a randomized run (apps/docs/modules/game/randomizer.md). Off by default."
+    }
+  }
+}

@@ -2,12 +2,12 @@
 // and a guest game linked by real CoopLinks over a loopback network, each with its own story and
 // its map's NPCs, following field/npc_spawns.
 
-#include <dwe/game/coop/link.hpp>
-#include <dwe/game/field/npc_spawns.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/story/story_state.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
+#include <CoopLink.hpp>
+#include <FieldNpcSpawns.hpp>
+#include <FieldNpcs.hpp>
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
+#include <StoryState.hpp>
 
 #include <doctest/doctest.h>
 
@@ -17,10 +17,11 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_npc_presence.hpp"
-#include "coop_world.hpp"
-#include "coop_world_state.hpp"
+#include "NpcRowSupport.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/roam/CoopNpcPresence.hpp"
+#include "coop/world/CoopWorld.hpp"
+#include "coop/world/CoopWorldState.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;
@@ -123,15 +124,11 @@ struct Game {
   bool scriptRuns = false;
 
   Game() {
-    std::vector<dwe::assets::MapNpc> records(4);
+    std::vector<dwe::assets::MapNpc> records = dwe::app::test::npcRow(4, 0, 5);
     records[HelperSlot].typeId = 77;
     records[RecruitSlot].typeId = 152;
     records[KeeperSlot].typeId = 9;
     records[VisitorSlot].typeId = 40;
-    for (std::size_t slot = 0; slot < records.size(); ++slot) {
-      records[slot].scriptId = static_cast<std::int32_t>(slot) + 5;
-      records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
-    }
     npcs.enterMap(records);
     for (const field::NpcSpawnRule& rule : rules()) {
       if (field::evaluate(rule.guard, facts()) == field::Truth::True) {
@@ -181,7 +178,9 @@ struct Game {
         {.npcs = &npcs, .spawn = [this](const field::NpcSpawnRule& rule) { return spawn(rule); }});
   }
 
-  [[nodiscard]] bool standing(std::size_t slot) const { return npcs.entityAt(slot).has_value(); }
+  [[nodiscard]] bool standing(std::size_t slot) const {
+    return npcs.roster().entityAt(slot).has_value();
+  }
 };
 
 coop::Identity identity() {
@@ -228,7 +227,7 @@ struct Linked {
 
   // One tick of both games: each side's messages cross the links, then each game follows.
   void tick() {
-    for (const coop::Message& message : hostBridge.takeWorldMessages()) {
+    for (const coop::Message& message : hostBridge.drain(coop::MessageFeature::World)) {
       host.receive(guest->self(), message, network.now());
     }
     auto hostView = hostGame.view();
@@ -237,7 +236,7 @@ struct Linked {
       REQUIRE(hostBridge.send(out.message));
     }
     pump();
-    for (const coop::Message& message : guestBridge.takeWorldMessages()) {
+    for (const coop::Message& message : guestBridge.drain(coop::MessageFeature::World)) {
       guest->receive(message);
     }
     auto guestView = guestGame.view();
@@ -260,7 +259,7 @@ TEST_CASE("the host's recruit leaves the guest's map at once and the map head's 
 
   // The host's recruit scene sets the trigger and takes its own NPC off (unload_entity).
   REQUIRE(linked.hostGame.story.setTrigger(Recruited, true));
-  REQUIRE(linked.hostGame.npcs.unloadAt(RecruitSlot));
+  REQUIRE(linked.hostGame.npcs.roster().unloadAt(RecruitSlot));
   linked.hostGame.scriptRuns = true;
   // A script of the guest's game runs: its NPCs wait for it.
   linked.guestGame.scriptRuns = true;
@@ -295,7 +294,7 @@ TEST_CASE("the host's recruit leaves the guest's map at once and the map head's 
 TEST_CASE("the guest's recruit, asked of the host, leaves the host's map at once") {
   Linked linked;
   REQUIRE(linked.guestGame.story.setTrigger(Recruited, true));
-  REQUIRE(linked.guestGame.npcs.unloadAt(RecruitSlot));
+  REQUIRE(linked.guestGame.npcs.roster().unloadAt(RecruitSlot));
   linked.tick(); // the guest's ask crosses its link
   linked.tick(); // the host takes it
   CHECK(linked.hostGame.story.trigger(Recruited).value_or(false));

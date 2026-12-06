@@ -1,4 +1,5 @@
-#include <dwe/formats/video/str.hpp>
+#include <CoreBytes.hpp>
+#include <VideoStr.hpp>
 
 #include <doctest/doctest.h>
 
@@ -30,14 +31,6 @@ Bytes frameBytes(std::size_t size, std::uint8_t seed) {
   return fixtures::patternBytes(size, seed);
 }
 
-std::uint32_t wordAt(const Bytes& bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8 * i);
-  }
-  return value;
-}
-
 // The video sectors of one frame, split in chunks.
 std::vector<Bytes> frameSectors(std::uint32_t number, const Bytes& frame, std::uint16_t sectors) {
   std::vector<Bytes> out;
@@ -50,8 +43,8 @@ std::vector<Bytes> frameSectors(std::uint32_t number, const Bytes& frame, std::u
                                        .sectorsInFrame = sectors,
                                        .frameNumber = number,
                                        .frameBytes = static_cast<std::uint32_t>(frame.size()),
-                                       .headm = wordAt(frame, 0),
-                                       .headv = wordAt(frame, 4)},
+                                       .headm = dwe::core::littleEndianAt<std::uint32_t>(frame, 0),
+                                       .headv = dwe::core::littleEndianAt<std::uint32_t>(frame, 4)},
                                       chunk));
   }
   return out;

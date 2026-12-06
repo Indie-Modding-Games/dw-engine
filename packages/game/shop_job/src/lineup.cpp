@@ -1,4 +1,4 @@
-#include <dwe/game/shop_job/shop_job.hpp>
+#include <ShopJob.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -6,6 +6,7 @@
 #include <limits>
 #include <numeric>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -67,6 +68,29 @@ struct Pair {
   std::size_t item = 0;
 };
 
+// The species with room that have been given the fewest copies of `item`; `given` holds a row of
+// item counts per species.
+std::vector<std::size_t> leastGiven(std::span<const std::int32_t> room,
+                                    std::span<const std::int32_t> given, std::size_t itemCount,
+                                    std::size_t item) {
+  std::vector<std::size_t> best;
+  std::int32_t least = std::numeric_limits<std::int32_t>::max();
+  for (std::size_t species = 0; species < room.size(); ++species) {
+    if (room[species] <= 0) {
+      continue;
+    }
+    const std::int32_t has = given[(species * itemCount) + item];
+    if (has < least) {
+      least = has;
+      best.clear();
+    }
+    if (has == least) {
+      best.push_back(species);
+    }
+  }
+  return best;
+}
+
 // Each copy of an item goes to the species with room that has asked for it the least, a tie broken
 // at random, so no species hoards one item.
 std::vector<Pair> assignPairs(const ShopJobRules& rules, ruleset::Random& random) {
@@ -77,40 +101,23 @@ std::vector<Pair> assignPairs(const ShopJobRules& rules, ruleset::Random& random
     room[index] = std::max(rules.species[index].count, 0);
   }
   std::vector<std::int32_t> given(speciesCount * itemCount, 0);
-  const auto at = [itemCount](std::size_t species, std::size_t item) {
-    return species * itemCount + item;
-  };
   std::vector<std::size_t> order(itemCount);
   std::iota(order.begin(), order.end(), 0);
   shuffle(order, random);
   for (const std::size_t item : order) {
     const std::int32_t toGive = std::max(rules.items[item].count, 0);
     for (std::int32_t copy = 0; copy < toGive; ++copy) {
-      std::vector<std::size_t> best;
-      std::int32_t least = std::numeric_limits<std::int32_t>::max();
-      for (std::size_t species = 0; species < speciesCount; ++species) {
-        if (room[species] <= 0) {
-          continue;
-        }
-        const std::int32_t has = given[at(species, item)];
-        if (has < least) {
-          least = has;
-          best.clear();
-          best.push_back(species);
-        } else if (has == least) {
-          best.push_back(species);
-        }
-      }
+      const std::vector<std::size_t> best = leastGiven(room, given, itemCount, item);
       const std::size_t species =
           best[static_cast<std::size_t>(random.below(static_cast<std::int32_t>(best.size())))];
       --room[species];
-      ++given[at(species, item)];
+      ++given[(species * itemCount) + item];
     }
   }
   std::vector<Pair> pairs;
   for (std::size_t species = 0; species < speciesCount; ++species) {
     for (std::size_t item = 0; item < itemCount; ++item) {
-      for (std::int32_t copy = 0; copy < given[at(species, item)]; ++copy) {
+      for (std::int32_t copy = 0; copy < given[(species * itemCount) + item]; ++copy) {
         pairs.push_back({species, item});
       }
     }

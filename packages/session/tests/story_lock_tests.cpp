@@ -1,4 +1,4 @@
-#include <dwe/session/story_lock.hpp>
+#include <StoryLock.hpp>
 
 #include <doctest/doctest.h>
 

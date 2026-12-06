@@ -1,5 +1,5 @@
 dwe_add_module(input_keyboard_mouse
     LAYER systems
     SOURCES
-        src/keyboard_mouse.cpp
+        src/KeyboardMouse.cpp
     DEPS core platform)

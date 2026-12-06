@@ -1,25 +1,25 @@
 #include "display_settings.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 #include <variant>
 
-#include "messages.hpp"
+#include "core/ui/Messages.hpp"
 
 namespace dwe::app {
 
 DisplayStart startDisplay(bool fullscreenFlag, bool vsyncFlag, const UserSettings& settings) {
   DisplayStart start{
-      .fullscreen = fullscreenFlag || settings.fullscreen.value_or(false),
-      .vsync = vsyncFlag && settings.vsync.value_or(true),
-      .uiScale = settings.uiScale.value_or(1.0F),
+      .fullscreen = fullscreenFlag || settings.graphics.fullscreen.value_or(false),
+      .vsync = vsyncFlag && settings.graphics.vsync.value_or(true),
+      .uiScale = settings.ui.uiScale.value_or(1.0F),
       .minimapSize = MinimapSizeMedium,
   };
-  if (settings.minimapSize) {
-    start.minimapSize = minimapSizeOf(ui::UiValue{*settings.minimapSize});
-    if (start.minimapSize != *settings.minimapSize) {
-      core::logWarning(messages::UnknownSavedMinimapSize, *settings.minimapSize);
+  if (settings.hud.minimapSize) {
+    start.minimapSize = minimapSizeOf(ui::UiValue{*settings.hud.minimapSize});
+    if (start.minimapSize != *settings.hud.minimapSize) {
+      core::logWarning(messages::UnknownSavedMinimapSize, *settings.hud.minimapSize);
     }
   }
   return start;
@@ -41,23 +41,23 @@ DisplayChanger::DisplayChanger(UserSettings& settings,
     : settings_{&settings}, settingsFile_{std::move(settingsFile)} {}
 
 void DisplayChanger::keepFullscreen(bool fullscreen) {
-  settings_->fullscreen = fullscreen;
+  settings_->graphics.fullscreen = fullscreen;
   save();
 }
 
 void DisplayChanger::keepVsync(bool vsync) {
-  settings_->vsync = vsync;
+  settings_->graphics.vsync = vsync;
   save();
 }
 
 void DisplayChanger::keepUiScale(float scale) {
-  settings_->uiScale = scale;
+  settings_->ui.uiScale = scale;
   save();
 }
 
 std::string_view DisplayChanger::changeMinimapSize(const ui::UiValue& value) {
   const std::string_view size = minimapSizeOf(value);
-  settings_->minimapSize = std::string{size};
+  settings_->hud.minimapSize = std::string{size};
   save();
   return size;
 }

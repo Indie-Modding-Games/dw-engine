@@ -1,0 +1,265 @@
+#include <InputKeys.hpp>
+
+#include <doctest/doctest.h>
+
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "FakeControlGame.hpp"
+#include "control_json.hpp"
+#include "dev/control/RemoteControl.hpp"
+
+namespace {
+
+using dwe::app::ControlHost;
+using dwe::app::ControlRequest;
+using dwe::app::ControlStatus;
+using dwe::app::parseControlRequest;
+using dwe::app::parseJson;
+using dwe::app::RemoteControl;
+using dwe::app::selectJson;
+using dwe::app::writeJson;
+using dwe::app::testing::FakeControlGame;
+using dwe::app::testing::KeyChanges;
+using dwe::app::testing::keysBefore;
+using dwe::app::testing::replyLines;
+using dwe::app::testing::TraceLine;
+namespace keys = dwe::input::keys;
+
+TEST_CASE("json values are read, picked by path and written back") {
+  const auto value = parseJson(TraceLine);
+  REQUIRE(value);
+  CHECK(writeJson(*value).starts_with(R"({"src":"dwe","f":120,"time":2,"in":4096,)"));
+  CHECK(writeJson(*selectJson(*value, "player")) == R"({"x":256,"y":0,"z":-1285,"yaw":1024})");
+  CHECK(writeJson(*selectJson(*value, "player.z")) == "-1285");
+  CHECK(writeJson(*selectJson(*value, "npcs.1.id")) == "6");
+  CHECK(writeJson(*selectJson(*value, "npcs.id=6.x")) == "5");
+  CHECK(writeJson(*selectJson(*value, "")) == writeJson(*value));
+  const auto missing = selectJson(*value, "player.hp");
+  REQUIRE_FALSE(missing);
+  CHECK(missing.error().message.contains("'hp' under 'player'"));
+  CHECK_FALSE(selectJson(*value, "npcs.id=7"));
+
+  const auto text = parseJson(R"( ["a\"b\\cé\n", 1.5, -2e3, true, false, null, {}] )");
+  REQUIRE(text);
+  CHECK(writeJson(*text) == R"(["a\"b\\cé\n",1.5,-2000,true,false,null,{}])");
+  CHECK_FALSE(parseJson(R"({"a":1,})"));
+  CHECK_FALSE(parseJson(R"({"a":1} x)"));
+  CHECK_FALSE(parseJson(R"("open)"));
+  CHECK_FALSE(parseJson(std::string(200, '[')));
+}
+
+TEST_CASE("control requests are read with their fields, and wrong ones say why") {
+  auto press =
+      parseControlRequest(R"({"id":7,"cmd":"press","keys":["right","return"],"ticks":10})");
+  REQUIRE(press.request);
+  CHECK(writeJson(press.id) == "7");
+  CHECK(press.request->kind == ControlRequest::Kind::Press);
+  CHECK(press.request->keys == std::vector{keys::Right, keys::Return});
+  CHECK(press.request->ticks == 10);
+
+  auto joined = parseControlRequest(R"({"id":"a","cmd":"hold","keys":"up+left_shift"})");
+  REQUIRE(joined.request);
+  CHECK(joined.request->keyNames == std::vector<std::string>{"up", "left_shift"});
+
+  CHECK(parseControlRequest(R"({"cmd":"press","keys":["up"]})").request->ticks == 6);
+  CHECK(parseControlRequest(R"({"cmd":"release"})").request->keys.empty());
+  CHECK(parseControlRequest(R"({"cmd":"state","path":"player.x"})").request->text == "player.x");
+  CHECK(parseControlRequest(R"({"cmd":"load","save":"/tmp/a.sav"})").request->path ==
+        std::filesystem::path{"/tmp/a.sav"});
+  CHECK(parseControlRequest(R"({"cmd":"load","scene":"twna01"})").request->text == "twna01");
+
+  const auto problem = [](std::string_view line) {
+    const auto parsed = parseControlRequest(line);
+    REQUIRE_FALSE(parsed.request);
+    return parsed.request.error().message;
+  };
+  CHECK(problem(R"({"id":1,"cmd":"jump"})").contains("unknown cmd 'jump'"));
+  CHECK(problem(R"({"cmd":"press","keys":["start"]})").contains("unknown key 'start'"));
+  CHECK(problem(R"({"cmd":"press","keys":["up"],"ticks":0})").contains("at least one tick"));
+  CHECK(problem(R"({"cmd":"advance","ticks":-1})").contains("whole number"));
+  CHECK(problem(R"({"cmd":"advance"})").contains("'ticks' is missing"));
+  CHECK(problem(R"({"cmd":"place","text":"player 1 2"})").contains("expected"));
+  CHECK(problem(R"({"cmd":"load","save":"a","scene":"b"})").contains("one of them"));
+  CHECK(problem(R"({"cmd":"screenshot"})").contains("'path'"));
+  CHECK(problem("not json").contains("json:"));
+  // The id comes back even when the rest of the request is wrong.
+  CHECK(writeJson(parseControlRequest(R"({"id":[1,2],"cmd":"x"})").id) == "[1,2]");
+}
+
+TEST_CASE("the status gives the textures, the GPU memory, the overlay, the clients and the "
+          "preview the game reports") {
+  FakeControlGame game;
+  ControlHost host = game.host();
+  host.status = [] {
+    return ControlStatus{.mode = "field",
+                         .map = "twna01",
+                         .textures = 812,
+                         .gpuBytes = 9437184,
+                         .overlay = true,
+                         .clients = 2,
+                         .preview = "twna01"};
+  };
+  RemoteControl control{std::move(host)};
+  control.receive(1, R"({"id":1,"cmd":"status"})");
+  const auto replies = replyLines(control);
+  REQUIRE(replies.size() == 1);
+  CHECK(replies[0] ==
+        R"({"id":1,"ok":true,"tick":0,"paused":false,"mode":"field","map":"twna01",)"
+        R"("held":[],"pending":0,"textures":812,"gpu_bytes":9437184,"overlay":true,"clients":2,)"
+        R"("preview":"twna01"})");
+}
+
+TEST_CASE("the dispatcher answers at once what needs no ticks") {
+  FakeControlGame game;
+  RemoteControl control{game.host()};
+  control.receive(1, R"({"id":1,"cmd":"status"})");
+  control.receive(1, R"({"id":2,"cmd":"state","path":"npcs.id=11.z"})");
+  control.receive(1, R"({"id":3,"cmd":"place","text":"npc:6 243 2565 2109"})");
+  control.receive(1, R"({"id":4,"cmd":"battle","target":"story:2"})");
+  control.receive(1, R"j({"id":5,"cmd":"battle","target":"x\")"})j");
+  control.receive(1, R"({"id":6,"cmd":"load","scene":"twna01,2"})");
+  control.receive(1, R"({"id":7,"cmd":"trace","path":"/tmp/t.jsonl"})");
+  control.receive(1, R"({"id":8,"cmd":"bogus"})");
+  control.receive(1, R"({"id":9,"cmd":"quit"})");
+  const auto replies = replyLines(control);
+  REQUIRE(replies.size() == 9);
+  CHECK(replies[0] == R"({"id":1,"ok":true,"tick":0,"paused":false,"mode":"field","map":"twna01",)"
+                      R"("held":[],"pending":0,"preview":null})");
+  CHECK(replies[1] == R"({"id":2,"ok":true,"tick":0,"state":2210})");
+  CHECK(replies[2] == R"j({"id":3,"ok":true,"ran":"place(\"npc:6 243 2565 2109\")"})j");
+  CHECK(replies[3] == R"j({"id":4,"ok":true,"ran":"battle(\"story:2\")"})j");
+  CHECK(replies[4].starts_with(R"({"id":5,"ok":false,"error":)"));
+  CHECK(replies[5].starts_with(R"({"id":6,"ok":true,"tick":0)"));
+  CHECK(replies[6] == R"({"id":7,"ok":true,"trace":"/tmp/t.jsonl"})");
+  CHECK(replies[7].contains("unknown cmd 'bogus'"));
+  CHECK(replies[8] == R"({"id":9,"ok":true})");
+  CHECK(game.scripts ==
+        std::vector<std::string>{R"(place("npc:6 243 2565 2109"))", R"(battle("story:2"))"});
+  CHECK(game.loads == std::vector<std::string>{"scene twna01,2"});
+  CHECK(game.trace == "/tmp/t.jsonl");
+  CHECK(game.quit);
+
+  game.state.reset();
+  control.receive(1, R"({"id":10,"cmd":"state"})");
+  CHECK(replyLines(control).front().contains("no game is being played"));
+}
+
+TEST_CASE("a press holds its keys for exactly its ticks, and answers when they ran") {
+  FakeControlGame game;
+  RemoteControl control{game.host()};
+  control.afterFrame(100);
+  control.receive(1, R"({"id":1,"cmd":"press","keys":["right"],"ticks":3})");
+  control.receive(1, R"({"id":2,"cmd":"press","keys":["down"],"ticks":2})");
+  CHECK(replyLines(control).empty());
+  // Running: the fixed step's ticks run.
+  CHECK(control.ticksThisFrame(2) == 2);
+  CHECK(keysBefore(control, 100) == KeyChanges{{keys::Right, true}});
+  CHECK(keysBefore(control, 101).empty());
+  control.afterFrame(102);
+  CHECK(replyLines(control).empty());
+  CHECK(keysBefore(control, 102).empty());
+  // The second press follows the first tick for tick.
+  CHECK(keysBefore(control, 103) == KeyChanges{{keys::Right, false}, {keys::Down, true}});
+  control.afterFrame(104);
+  const auto first = replyLines(control);
+  REQUIRE(first.size() == 1);
+  CHECK(first[0] == R"({"id":1,"ok":true,"keys":["right"],"from":100,"ticks":3,"tick":104})");
+  CHECK(keysBefore(control, 104).empty());
+  CHECK(keysBefore(control, 105) == KeyChanges{{keys::Down, false}});
+  control.afterFrame(105);
+  CHECK(replyLines(control).front().starts_with(R"({"id":2,"ok":true,"keys":["down"],"from":103)"));
+}
+
+TEST_CASE("paused, the logic runs only the ticks advanced or pressed") {
+  FakeControlGame game;
+  RemoteControl control{game.host(), true};
+  CHECK(control.paused());
+  CHECK(control.idle());
+  CHECK(control.ticksThisFrame(3) == 0);
+
+  control.receive(1, R"({"id":1,"cmd":"advance","ticks":10})");
+  CHECK_FALSE(control.idle());
+  std::uint64_t ran = 0;
+  std::vector<int> frames;
+  while (!control.idle()) {
+    const int ticks = control.ticksThisFrame(1);
+    frames.push_back(ticks);
+    ran += static_cast<std::uint64_t>(ticks);
+    control.afterFrame(ran);
+  }
+  CHECK(frames == std::vector{4, 4, 2});
+  CHECK(replyLines(control) ==
+        std::vector<std::string>{R"({"id":1,"ok":true,"advanced":10,"tick":10})"});
+
+  // A press while paused runs its own ticks; a held key stays down across them and after.
+  control.receive(1, R"({"id":2,"cmd":"hold","keys":["left_shift"]})");
+  control.receive(1, R"({"id":3,"cmd":"press","keys":["up"],"ticks":2})");
+  CHECK(replyLines(control) ==
+        std::vector<std::string>{R"({"id":2,"ok":true,"held":["left_shift"]})"});
+  CHECK(control.ticksThisFrame(0) == 2);
+  CHECK(keysBefore(control, 10) == KeyChanges{{keys::LeftShift, true}, {keys::Up, true}});
+  CHECK(keysBefore(control, 11).empty());
+  control.afterFrame(12);
+  CHECK(control.idle());
+  CHECK(replyLines(control).size() == 1);
+  control.receive(1, R"({"id":4,"cmd":"release"})");
+  control.receive(1, R"({"id":5,"cmd":"advance","ticks":1})");
+  CHECK(control.ticksThisFrame(0) == 1);
+  CHECK(keysBefore(control, 12) == KeyChanges{{keys::LeftShift, false}, {keys::Up, false}});
+
+  control.receive(1, R"({"id":6,"cmd":"resume"})");
+  CHECK_FALSE(control.paused());
+  CHECK(control.ticksThisFrame(3) == 3);
+}
+
+TEST_CASE("a screenshot answers once the frame was written") {
+  FakeControlGame game;
+  RemoteControl control{game.host()};
+  control.receive(1, R"({"id":"s","cmd":"screenshot","path":"/tmp/shot.png"})");
+  REQUIRE(game.shot);
+  control.afterFrame(5);
+  CHECK(replyLines(control).empty());
+  game.shot(std::string{"/tmp/shot.png"});
+  control.afterFrame(6);
+  CHECK(replyLines(control) ==
+        std::vector<std::string>{R"({"id":"s","ok":true,"path":"/tmp/shot.png","tick":6})"});
+}
+
+TEST_CASE("each client gets the replies to its own requests, and a client gone gets none") {
+  FakeControlGame game;
+  RemoteControl control{game.host(), true};
+  control.receive(1, R"({"id":1,"cmd":"advance","ticks":2})");
+  control.receive(2, R"({"id":1,"cmd":"status"})");
+  control.receive(2, R"({"id":2,"cmd":"advance","ticks":1})");
+  control.receive(3, R"({"id":"s","cmd":"screenshot","path":"/tmp/shot.png"})");
+  auto now = control.takeReplies();
+  REQUIRE(now.size() == 1);
+  CHECK(now[0].client == 2);
+  CHECK(now[0].line.starts_with(R"({"id":1,"ok":true,"tick":0,"paused":true)"));
+
+  // Client 3 leaves before its picture is written: its reply is dropped. The ticks still run.
+  control.forget(3);
+  game.shot(std::string{"/tmp/shot.png"});
+  CHECK(control.ticksThisFrame(0) == 3);
+  control.afterFrame(3);
+  auto done = control.takeReplies();
+  REQUIRE(done.size() == 2);
+  CHECK(done[0].client == 1);
+  CHECK(done[0].line == R"({"id":1,"ok":true,"advanced":2,"tick":3})");
+  CHECK(done[1].client == 2);
+  CHECK(done[1].line == R"({"id":2,"ok":true,"advanced":1,"tick":3})");
+
+  // A wait of a client that left is dropped, the other's answered.
+  control.receive(1, R"({"id":3,"cmd":"press","keys":["up"],"ticks":2})");
+  control.receive(2, R"({"id":4,"cmd":"advance","ticks":2})");
+  control.forget(1);
+  CHECK(control.ticksThisFrame(0) == 4);
+  control.afterFrame(7);
+  auto rest = control.takeReplies();
+  REQUIRE(rest.size() == 1);
+  CHECK(rest[0].client == 2);
+}
+
+} // namespace

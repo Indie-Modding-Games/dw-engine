@@ -1,8 +1,10 @@
 //! A map's doors and toilet, which live in the map table (`data/maps`), not in the map's data:
 //! the door set and the toilet the map's entry names. Saving them writes the target pack's
-//! `data/maps` as the composition reads it (docs/formats/maps.md): the `doors` and `toilets`
+//! `data/maps` as the composition reads it (apps/docs/formats/maps.md): the `doors` and `toilets`
 //! sections whole, as a pack that has them replaces them, and the map's entry when it has to name
 //! another set (one shared with other maps gets a copy of its own).
+
+use std::path::Path;
 
 use dwe_pack::{AssetId, MAP_COMPOSITION, MountedPack, Vfs};
 use serde_yaml_ng::{Mapping, Value};
@@ -83,16 +85,8 @@ pub fn plan_places_save(
             entry.remove("index");
         }
     }
-    let file = target.file(&id).map(std::path::Path::to_path_buf);
-    let mut own: Value = match &file {
-        Some(file) => {
-            let text = std::fs::read_to_string(file)
-                .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?;
-            serde_yaml_ng::from_str(&text)
-                .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?
-        }
-        None => Value::Mapping(Mapping::new()),
-    };
+    let file = target.file(&id).map(Path::to_path_buf);
+    let mut own = read_own_table(file.as_deref())?;
     let mut entry_changed = false;
     if before.doors != after.doors {
         let doors = to_value(&after.door_slots())?;
@@ -133,21 +127,7 @@ pub fn plan_places_save(
         }
     }
     if entry_changed {
-        let own_maps = own
-            .as_mapping_mut()
-            .ok_or_else(|| Error::Invalid("data/maps is not a mapping".to_owned()))?
-            .entry("maps".into())
-            .or_insert_with(|| Value::Sequence(Vec::new()));
-        let Some(own_maps) = own_maps.as_sequence_mut() else {
-            return Err(Error::Invalid("data/maps: maps is not a list".to_owned()));
-        };
-        match own_maps
-            .iter_mut()
-            .find(|known| known.get("id").and_then(Value::as_str) == Some(map))
-        {
-            Some(known) => *known = entry,
-            None => own_maps.push(entry),
-        }
+        put_own_entry(&mut own, map, entry)?;
     }
     let text = serde_yaml_ng::to_string(&own).map_err(|error| Error::Invalid(error.to_string()))?;
     Ok(Some(FileChange {
@@ -219,97 +199,41 @@ fn put_set(
     renamed
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::document::RawVec3;
-    use crate::patch::tests::Packs;
-
-    const TABLE: &str = "maps:\n\
-        - {id: area_a, index: 0, filename: AREA_A, images_8bpp: 1, images_4bpp: 0, flags: 128, sound_id: 0, fixed_time_of_day: false, has_npcs: true, doors: 0, toilet: 0, loading_name: 0}\n\
-        - {id: area_b, index: 1, filename: AREA_B, images_8bpp: 1, images_4bpp: 0, flags: 128, sound_id: 0, fixed_time_of_day: false, has_npcs: true, doors: 0, toilet: null, loading_name: 0}\n\
-        - {id: area_c, index: 2, filename: AREA_C, images_8bpp: 1, images_4bpp: 0, flags: 128, sound_id: 0, fixed_time_of_day: false, has_npcs: true, doors: null, toilet: null, loading_name: 0}\n\
-        doors:\n- index: 0\n  doors:\n  - {model_id: 9, position: {x: 1, y: 0, z: 2}, rotation: 0}\n\
-        toilets:\n- {index: 0, x1: 10, z1: 20, x2: 30, z2: 40}\n\
-        map_names: [one]\nlight_updates: []\n";
-
-    fn stack() -> Packs {
-        let packs = Packs::new();
-        packs.pack("base", "base", 0);
-        packs.file("base/data/maps.yaml", TABLE);
-        packs.pack("mine", "mods", 0);
-        packs
-    }
-
-    fn table(packs: &Packs) -> MapTable {
-        crate::load_map_table(&packs.mount(&["base", "mine"])).unwrap()
-    }
-
-    fn save(packs: &Packs, map: &str, change: impl Fn(&mut Places)) -> MapTable {
-        let vfs = packs.mount(&["base", "mine"]);
-        let table = crate::load_map_table(&vfs).unwrap();
-        let before = Places::of(&table, table.find(map));
-        let mut after = before.clone();
-        change(&mut after);
-        let target = vfs.packs().iter().find(|pack| pack.id() == "mine").unwrap();
-        let change = plan_places_save(&vfs, target, map, &before, &after)
-            .unwrap()
-            .unwrap();
-        crate::save::write_changes(&[change]).unwrap();
-        let table = self::table(packs);
-        assert_eq!(Places::of(&table, table.find(map)).doors, after.doors);
-        table
-    }
-
-    #[test]
-    fn a_shared_set_gets_a_copy_and_an_own_set_is_changed() {
-        let packs = stack();
-        let table = save(&packs, "area_a", |places| {
-            places.doors = places.door_slots();
-            places.doors[1].model_id = Some(4);
-            places.doors[1].position = RawVec3 { x: 5, y: 0, z: 6 };
-        });
-        // area_a shared set 0 with area_b: it now has set 1, and area_b keeps set 0.
-        assert_eq!(table.find("area_a").unwrap().doors, Some(1));
-        assert_eq!(table.find("area_b").unwrap().doors, Some(0));
-        assert_eq!(
-            table
-                .doors_of(table.find("area_b").unwrap())
-                .unwrap()
-                .doors
-                .len(),
-            1
-        );
-        // A second save changes area_a's own set in place.
-        let table = save(&packs, "area_a", |places| places.doors[1].rotation = 1024);
-        assert_eq!(table.doors.len(), 2);
-        assert_eq!(table.find("area_a").unwrap().doors, Some(1));
-    }
-
-    #[test]
-    fn toilets_are_moved_added_and_removed() {
-        let packs = stack();
-        let table = save(&packs, "area_a", |places| {
-            places.toilet.as_mut().unwrap().x1 = 99;
-        });
-        assert_eq!(
-            table.toilet_of(table.find("area_a").unwrap()).unwrap().x1,
-            99
-        );
-        assert_eq!(table.toilets.len(), 1);
-        let table = save(&packs, "area_c", |places| {
-            places.toilet = Some(MapToilet {
-                index: 0,
-                x1: 1,
-                z1: 2,
-                x2: 3,
-                z2: 4,
-            });
-        });
-        let c = table.find("area_c").unwrap();
-        assert_eq!(c.toilet, Some(1));
-        assert_eq!(table.toilet_of(c).unwrap().z2, 4);
-        let table = save(&packs, "area_a", |places| places.toilet = None);
-        assert_eq!(table.find("area_a").unwrap().toilet, None);
-    }
+/// The target's own `data/maps`, or an empty one.
+pub(crate) fn read_own_table(file: Option<&Path>) -> Result<Value> {
+    file.map_or_else(|| Ok(Value::Mapping(Mapping::new())), read_yaml)
 }
+
+/// A YAML file as a tree.
+pub(crate) fn read_yaml(file: &Path) -> Result<Value> {
+    let text = std::fs::read_to_string(file)
+        .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?;
+    serde_yaml_ng::from_str(&text)
+        .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))
+}
+
+/// The `maps` list of a target's own `data/maps`, made when it has none.
+pub(crate) fn maps_list(own: &mut Value) -> Result<&mut Vec<Value>> {
+    own.as_mapping_mut()
+        .ok_or_else(|| Error::Invalid("data/maps is not a mapping".to_owned()))?
+        .entry("maps".into())
+        .or_insert_with(|| Value::Sequence(Vec::new()))
+        .as_sequence_mut()
+        .ok_or_else(|| Error::Invalid("data/maps: maps is not a list".to_owned()))
+}
+
+/// Puts a map's entry into the target's own `data/maps`, over the one it had.
+fn put_own_entry(own: &mut Value, map: &str, entry: Value) -> Result<()> {
+    let own_maps = maps_list(own)?;
+    match own_maps
+        .iter_mut()
+        .find(|known| known.get("id").and_then(Value::as_str) == Some(map))
+    {
+        Some(known) => *known = entry,
+        None => own_maps.push(entry),
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,11 +1,11 @@
 // HD scenery's upscaler and its cache (render::upscaleScenery, render::upscaleRgba,
-// render::UpscaleCache; docs/architecture/high-definition.md, «Sharpness»): synthetic pictures
+// render::UpscaleCache; apps/docs/architecture/high-definition.md, «Sharpness»): synthetic pictures
 // with a known right answer.
 
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/render/scenery_upscale.hpp>
-#include <dwe/render/upscale_cache.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <IndexedImage.hpp>
+#include <RenderSceneryUpscale.hpp>
+#include <TempFolder.hpp>
+#include <UpscaleCache.hpp>
 
 #include <doctest/doctest.h>
 

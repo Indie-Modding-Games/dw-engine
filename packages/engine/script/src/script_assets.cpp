@@ -1,8 +1,8 @@
 #include "script_assets.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/script/engine_code.hpp>
+#include <CoreMessage.hpp>
+#include <FileSystem.hpp>
+#include <ScriptEngineCode.hpp>
 
 #include <algorithm>
 #include <format>
@@ -20,12 +20,36 @@ constexpr std::size_t MaxScriptBytes = std::size_t{1} << 20;
 
 } // namespace
 
-core::Result<ScriptAsset> readScriptAsset(const assets::VirtualFileSystem& files,
-                                          const assets::AssetId& id) {
+core::Result<const assets::AssetSource*> resolveScript(const assets::VirtualFileSystem& files,
+                                                       const assets::AssetId& id) {
   const assets::AssetSource* source = files.resolve(id);
   if (source == nullptr) {
     return core::fail(core::formatMessage(messages::NoScriptAsset, id.str()));
   }
+  return source;
+}
+
+const assets::MountedPack* mountedPackOf(const assets::VirtualFileSystem& files,
+                                         const assets::AssetSource& source) {
+  const auto pack =
+      std::ranges::find(files.packs(), source.packId,
+                        [](const assets::MountedPack& mounted) { return mounted.manifest.id; });
+  return pack != files.packs().end() ? &*pack : nullptr;
+}
+
+PackPlace packPlaceOf(const assets::VirtualFileSystem& files, const assets::AssetSource& source) {
+  const assets::MountedPack* pack = mountedPackOf(files, source);
+  return pack != nullptr ? PackPlace{.layer = pack->manifest.layer, .origin = pack->origin}
+                         : PackPlace{};
+}
+
+core::Result<ScriptAsset> readScriptAsset(const assets::VirtualFileSystem& files,
+                                          const assets::AssetId& id) {
+  auto resolved = resolveScript(files, id);
+  if (!resolved) {
+    return std::unexpected{resolved.error()};
+  }
+  const assets::AssetSource* source = *resolved;
   if (source->file.extension() != LuaExtension) {
     return core::fail(
         core::formatMessage(messages::NotLuaScript, id.str(), assets::pathText(source->file)));
@@ -42,16 +66,11 @@ core::Result<ScriptAsset> readScriptAsset(const assets::VirtualFileSystem& files
   }
   std::string text(bytes->size(), '\0');
   std::ranges::transform(*bytes, text.begin(), [](std::byte b) { return static_cast<char>(b); });
-  const auto pack =
-      std::ranges::find(files.packs(), source->packId,
-                        [](const assets::MountedPack& mounted) { return mounted.manifest.id; });
-  // A pack the stack does not list is no engine pack.
-  const assets::Layer layer =
-      pack != files.packs().end() ? pack->manifest.layer : assets::Layer::User;
-  const assets::PackOrigin origin =
-      pack != files.packs().end() ? pack->origin : assets::PackOrigin::Mod;
-  return ScriptAsset{
-      .text = std::move(text), .pack = source->packId, .layer = layer, .origin = origin};
+  const PackPlace place = packPlaceOf(files, *source);
+  return ScriptAsset{.text = std::move(text),
+                     .pack = source->packId,
+                     .layer = place.layer,
+                     .origin = place.origin};
 }
 
 core::Result<ScriptAsset> readEngineScriptAsset(const assets::VirtualFileSystem& files,

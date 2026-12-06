@@ -1,5 +1,4 @@
-#include <dwe/game/battle/boosted_moves.hpp>
-#include <dwe/game/battle/folder/formulas.hpp>
+#include <BattleBoostedMoves.hpp>
 
 #include <doctest/doctest.h>
 
@@ -12,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder_kit.hpp"
 
 using namespace folder_test;

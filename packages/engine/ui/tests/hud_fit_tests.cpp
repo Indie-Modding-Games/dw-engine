@@ -1,8 +1,8 @@
 // The game pack's HUD in both looks: what it writes stays inside the boxes drawn round it
-// (Ui::overflowingTexts, docs/modules/engine/ui.md).
+// (Ui::overflowingTexts, apps/docs/modules/engine/ui.md).
 
-#include <dwe/ui/minimap.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <UiMinimap.hpp>
 
 #include <doctest/doctest.h>
 
@@ -13,11 +13,13 @@
 #include <string_view>
 #include <variant>
 
+#include "ScreenChecks.hpp"
 #include "game_pack_fixture.hpp"
 
 namespace dwe::ui {
 namespace {
 
+using fixture::checkInside;
 using fixture::Screen;
 
 struct Window {
@@ -59,14 +61,6 @@ void publishPartner(Ui& ui, double x, int needs) {
   }
   bump(ui, "hud.revision");
   ui.update();
-}
-
-void checkInside(const Ui::Rect& inner, const Ui::Rect& outer) {
-  constexpr float Tolerance = 0.5F;
-  CHECK(inner.left >= outer.left - Tolerance);
-  CHECK(inner.top >= outer.top - Tolerance);
-  CHECK(inner.right <= outer.right + Tolerance);
-  CHECK(inner.bottom <= outer.bottom + Tolerance);
 }
 
 } // namespace
@@ -146,10 +140,7 @@ TEST_CASE("the minimap's north mark sits on its own badge over the ring, in both
     screen.ui->setSetting("minimap", std::string{"auto"});
     screen.ui->setSetting("minimap_size", std::string{"medium"});
     screen.ui->show("hud");
-    MinimapGrid grid{
-        .columns = 4, .rows = 2, .cells = {}, .cellSize = 100.0F, .originX = 0.0F, .originZ = 0.0F};
-    grid.cells.assign(8, MinimapCell::Walkable);
-    screen.ui->setMinimap(grid, "Bosque");
+    screen.ui->setMinimap(fixture::walkableGrid(4, 2), "Bosque");
     screen.frames();
     const auto north = screen.ui->elementRect("hud", "minimap-north");
     const auto frame = screen.ui->elementRect("hud", "minimap-frame");

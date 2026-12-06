@@ -1,4 +1,4 @@
-#include <dwe/assets/pack_manifest.hpp>
+#include <PackManifest.hpp>
 
 #include <doctest/doctest.h>
 

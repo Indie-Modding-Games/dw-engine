@@ -1,7 +1,7 @@
 #include "bug_reporter.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/platform/platform.hpp>
+#include <CoreLog.hpp>
+#include <Platform.hpp>
 
 #include <array>
 #include <chrono>
@@ -17,7 +17,7 @@
 
 #include "bug_report.hpp"
 #include "common.hpp"
-#include "play_session.hpp"
+#include "play/session/PlaySession.hpp"
 #include "screenshot.hpp"
 
 namespace dwe::app {
@@ -122,8 +122,8 @@ void BugReporter::report(const PlaySession& play, render::Renderer& renderer) {
   }
   const std::tm local = localNow();
   BugReportState state = play.reportState();
-  state.commit = sourceCommit();
-  state.gameVersion = DWE_GAME_VERSION;
+  state.build.commit = sourceCommit();
+  state.build.gameVersion = DWE_GAME_VERSION;
   state.created =
       std::format("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", local.tm_year + 1900, local.tm_mon + 1,
                   local.tm_mday, local.tm_hour, local.tm_min, local.tm_sec);
@@ -173,7 +173,7 @@ void BugReporter::report(const PlaySession& play, render::Renderer& renderer) {
                      : "none");
 }
 
-void BugReporter::update(ui::Ui& ui, double frameSeconds) {
+void BugReporter::update(ui::UiScreens& ui, double frameSeconds) {
   // The toast shows once the screenshot is taken, so it is not in it.
   if (shot_ && *shot_ != Shot::Waiting) {
     shot_.reset();

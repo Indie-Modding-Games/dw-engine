@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Field warps",
+  "description": "field/warps.yaml of the game pack: where the field starts (packages/game/field, apps/docs/reference/field.md). The warps of the event scripts are in field/script_warps (script_warps.schema.json).",
+  "type": "object",
+  "required": [
+    "start"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "start": {
+      "type": "object",
+      "required": [
+        "map",
+        "exit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "map": {
+          "description": "Map id (data/maps).",
+          "type": "string",
+          "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$"
+        },
+        "exit": {
+          "description": "The exit whose spawn the player starts at.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        }
+      }
+    }
+  }
+}

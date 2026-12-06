@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -10,7 +10,7 @@
 #include <optional>
 #include <string_view>
 
-#include "remote_control.hpp"
+#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

@@ -1,6 +1,6 @@
 #include "story_gym.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 namespace dwe::app {
 

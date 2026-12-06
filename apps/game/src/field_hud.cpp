@@ -1,6 +1,6 @@
 #include "field_hud.hpp"
 
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 namespace dwe::app {
 
@@ -33,7 +33,8 @@ void FieldHud::publishPartner(bool fieldRunning,
 void FieldHud::publishStatus(bool fieldRunning) {
   screens::FieldHudView view = published_.value_or(screens::FieldHudView{});
   if (session_->playing()) {
-    view = screens::fieldHudViewOf(session_->clock().time(), session_->partnerView(), fieldRunning);
+    view = screens::fieldHudViewOf(session_->clock().time(), session_->care().partnerView(),
+                                   fieldRunning);
   } else {
     view.shown = false;
   }

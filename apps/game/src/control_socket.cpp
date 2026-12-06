@@ -1,6 +1,6 @@
 #include "control_socket.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <array>
@@ -41,6 +41,15 @@ constexpr std::string_view TcpPrefix = "tcp:";
 // The hosts a TCP endpoint may name: the loopback's.
 constexpr std::array<std::string_view, 2> LoopbackHosts{"127.0.0.1", "localhost"};
 
+// A listening socket: the system's handle as an integer, the Unix socket's path and the TCP port.
+struct Listening {
+  std::intptr_t handle = -1;
+  std::optional<std::filesystem::path> unixPath;
+  std::uint16_t port = 0;
+};
+
+core::Result<Listening> listenOn(const ControlEndpoint& endpoint);
+
 } // namespace
 
 core::Result<ControlEndpoint> parseControlEndpoint(std::string_view text) {
@@ -74,7 +83,12 @@ core::Result<std::unique_ptr<ControlSocket>> ControlSocket::open(std::string_vie
   if (!endpoint) {
     return std::unexpected{endpoint.error()};
   }
-  return open(*endpoint);
+  auto listening = listenOn(*endpoint);
+  if (!listening) {
+    return std::unexpected{listening.error()};
+  }
+  return std::unique_ptr<ControlSocket>{
+      new ControlSocket{listening->handle, std::move(listening->unixPath), listening->port}};
 }
 
 #if defined(DWE_CONTROL_SOCKETS)
@@ -247,17 +261,14 @@ core::Result<std::pair<NativeSocket, std::uint16_t>> listenTcp(std::uint16_t por
   return std::pair{listener, bound};
 }
 
-} // namespace
-
-core::Result<std::unique_ptr<ControlSocket>> ControlSocket::open(const ControlEndpoint& endpoint) {
+core::Result<Listening> listenOn(const ControlEndpoint& endpoint) {
   if (endpoint.unixPath) {
 #if defined(DWE_CONTROL_UNIX_SOCKETS)
     auto listener = listenUnix(*endpoint.unixPath);
     if (!listener) {
       return std::unexpected{listener.error()};
     }
-    return std::unique_ptr<ControlSocket>{
-        new ControlSocket{handleOf(*listener), endpoint.unixPath, 0}};
+    return Listening{.handle = handleOf(*listener), .unixPath = endpoint.unixPath, .port = 0};
 #else
     return core::fail("control: this system has no Unix sockets; use --control tcp:<port>");
 #endif
@@ -266,12 +277,79 @@ core::Result<std::unique_ptr<ControlSocket>> ControlSocket::open(const ControlEn
   if (!listener) {
     return std::unexpected{listener.error()};
   }
-  return std::unique_ptr<ControlSocket>{
-      new ControlSocket{handleOf(listener->first), std::nullopt, listener->second}};
+  return Listening{
+      .handle = handleOf(listener->first), .unixPath = std::nullopt, .port = listener->second};
 }
 
+// Sends what the client's queue holds and the socket takes; false when the client is broken.
+bool flushUnsent(ControlClient& client) {
+  while (!client.unsent.empty()) {
+    const auto sent = ::send(nativeOf(client.socket), client.unsent.data(),
+                             ioLength(client.unsent.size()), SendFlags);
+    if (sent > 0) {
+      client.unsent.erase(0, static_cast<std::size_t>(sent));
+      continue;
+    }
+    return sent < 0 && wouldBlock();
+  }
+  return true;
+}
+
+// Reads what the client sent into its lines; false when it left or sent too long a line.
+bool readLines(ControlClient& client, std::vector<ControlLine>& lines) {
+  std::array<char, 4096> buffer{};
+  while (true) {
+    const auto got = ::recv(nativeOf(client.socket), buffer.data(), ioLength(buffer.size()), 0);
+    if (got > 0) {
+      client.received.append(buffer.data(), static_cast<std::size_t>(got));
+      if (client.received.size() > MaxLineBytes && !client.received.contains('\n')) {
+        break;
+      }
+      continue;
+    }
+    if (got < 0 && wouldBlock()) {
+      break;
+    }
+    // Closed by the client, or broken; a line it left unfinished goes with it.
+    core::logInfo("control: client {} left", client.id);
+    return false;
+  }
+  std::size_t start = 0;
+  for (std::size_t end = client.received.find('\n'); end != std::string::npos;
+       end = client.received.find('\n', start)) {
+    std::string line = client.received.substr(start, end - start);
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    if (!line.empty()) {
+      lines.push_back({.client = client.id, .text = std::move(line)});
+    }
+    start = end + 1;
+  }
+  client.received.erase(0, start);
+  if (client.received.size() > MaxLineBytes) {
+    core::logWarning("control: a line longer than {} bytes; client {} is dropped", MaxLineBytes,
+                     client.id);
+    return false;
+  }
+  return true;
+}
+
+// Closes a client that left or broke; it goes to `gone`.
+void dropClient(ControlClient& client, std::vector<std::uint64_t>& gone) {
+  if (client.socket != NoSocket) {
+    closeSocket(nativeOf(client.socket));
+    client.socket = NoSocket;
+    gone.push_back(client.id);
+  }
+  client.received.clear();
+  client.unsent.clear();
+}
+
+} // namespace
+
 ControlSocket::~ControlSocket() {
-  for (Client& client : clients_) {
+  for (ControlClient& client : clients_) {
     closeSocket(nativeOf(client.socket));
   }
   closeSocket(nativeOf(listener_));
@@ -279,16 +357,6 @@ ControlSocket::~ControlSocket() {
     std::error_code ignored;
     std::filesystem::remove(*unixPath_, ignored);
   }
-}
-
-void ControlSocket::drop(Client& client) {
-  if (client.socket != NoSocket) {
-    closeSocket(nativeOf(client.socket));
-    client.socket = NoSocket;
-    gone_.push_back(client.id);
-  }
-  client.received.clear();
-  client.unsent.clear();
 }
 
 void ControlSocket::accept() {
@@ -334,88 +402,40 @@ void ControlSocket::accept() {
   }
 }
 
-bool ControlSocket::read(Client& client, std::vector<ControlLine>& lines) {
-  std::array<char, 4096> buffer{};
-  while (true) {
-    const auto got = ::recv(nativeOf(client.socket), buffer.data(), ioLength(buffer.size()), 0);
-    if (got > 0) {
-      client.received.append(buffer.data(), static_cast<std::size_t>(got));
-      if (client.received.size() > MaxLineBytes && !client.received.contains('\n')) {
-        break;
-      }
-      continue;
-    }
-    if (got < 0 && wouldBlock()) {
-      break;
-    }
-    // Closed by the client, or broken; a line it left unfinished goes with it.
-    core::logInfo("control: client {} left", client.id);
-    return false;
-  }
-  std::size_t start = 0;
-  for (std::size_t end = client.received.find('\n'); end != std::string::npos;
-       end = client.received.find('\n', start)) {
-    std::string line = client.received.substr(start, end - start);
-    if (!line.empty() && line.back() == '\r') {
-      line.pop_back();
-    }
-    if (!line.empty()) {
-      lines.push_back({.client = client.id, .text = std::move(line)});
-    }
-    start = end + 1;
-  }
-  client.received.erase(0, start);
-  if (client.received.size() > MaxLineBytes) {
-    core::logWarning("control: a line longer than {} bytes; client {} is dropped", MaxLineBytes,
-                     client.id);
-    return false;
-  }
-  return true;
-}
-
 std::vector<ControlLine> ControlSocket::receive() {
   accept();
   std::vector<ControlLine> lines;
-  for (Client& client : clients_) {
-    if (!read(client, lines) || !flush(client)) {
-      drop(client);
+  for (ControlClient& client : clients_) {
+    if (!readLines(client, lines) || !flushUnsent(client)) {
+      dropClient(client, gone_);
     }
   }
-  std::erase_if(clients_, [](const Client& client) { return client.socket == NoSocket; });
+  std::erase_if(clients_, [](const ControlClient& client) { return client.socket == NoSocket; });
   return lines;
 }
 
 void ControlSocket::send(std::uint64_t client, std::string_view line) {
-  const auto found = std::ranges::find(clients_, client, &Client::id);
+  const auto found = std::ranges::find(clients_, client, &ControlClient::id);
   if (found == clients_.end()) {
     return;
   }
   found->unsent += line;
   found->unsent += '\n';
-  if (!flush(*found)) {
-    drop(*found);
+  if (!flushUnsent(*found)) {
+    dropClient(*found, gone_);
     clients_.erase(found);
   }
 }
 
-bool ControlSocket::flush(Client& client) {
-  while (!client.unsent.empty()) {
-    const auto sent = ::send(nativeOf(client.socket), client.unsent.data(),
-                             ioLength(client.unsent.size()), SendFlags);
-    if (sent > 0) {
-      client.unsent.erase(0, static_cast<std::size_t>(sent));
-      continue;
-    }
-    return sent < 0 && wouldBlock();
-  }
-  return true;
-}
-
 #else
 
-core::Result<std::unique_ptr<ControlSocket>> ControlSocket::open(const ControlEndpoint&) {
+namespace {
+
+core::Result<Listening> listenOn(const ControlEndpoint& /*endpoint*/) {
   return core::fail("control: --control needs sockets, which this build does not have");
 }
+
+} // namespace
 
 ControlSocket::~ControlSocket() = default;
 void ControlSocket::accept() {}
@@ -423,13 +443,6 @@ std::vector<ControlLine> ControlSocket::receive() {
   return {};
 }
 void ControlSocket::send(std::uint64_t, std::string_view) {}
-bool ControlSocket::read(Client&, std::vector<ControlLine>&) {
-  return false;
-}
-bool ControlSocket::flush(Client&) {
-  return false;
-}
-void ControlSocket::drop(Client&) {}
 
 #endif
 

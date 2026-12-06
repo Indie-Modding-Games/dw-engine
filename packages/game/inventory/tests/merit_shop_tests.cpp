@@ -1,6 +1,6 @@
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/inventory/merit_shop.hpp>
+#include <CardTable.hpp>
+#include <InventoryMeritShop.hpp>
+#include <ItemTable.hpp>
 
 #include <doctest/doctest.h>
 
@@ -60,7 +60,7 @@ TEST_CASE("with a full bag only an item with a stack below the most can be taken
   const ItemTable items = meritItems();
   Inventory inventory = originalInventory();
   inventory.add(handle(items, "recovery"), 98);
-  for (std::int32_t slot = 1; slot < inventory.slotCount(); ++slot) {
+  for (std::int32_t slot = 1; slot < inventory.state().slotCount; ++slot) {
     inventory.add(handle(items, "filler" + std::to_string(slot)), 1);
   }
   std::vector<MeritOffer> offers = meritOffers(inventory, items, 9999);

@@ -1,4 +1,4 @@
-#include <dwe/game/field/partner_follow.hpp>
+#include <PartnerFollow.hpp>
 
 #include <doctest/doctest.h>
 
@@ -15,6 +15,7 @@ using dwe::assets::ClipMotions;
 using dwe::assets::RootStep;
 using dwe::game::field::OriginalPoint;
 using dwe::game::field::PartnerFollow;
+using dwe::game::field::PartnerTrail;
 
 // The first partner's standing, walking and running clips (agum: animations 0, 2 and 4), their
 // root steps a frame (side, forward).
@@ -128,13 +129,13 @@ TEST_CASE("a partner within its stopping distance stands and looks at the player
 }
 
 TEST_CASE("the partner's cell and its centre are the original's") {
-  CHECK(PartnerFollow::cellOf({.x = 0, .z = 0}) ==
+  CHECK(PartnerTrail::cellOf({.x = 0, .z = 0}) ==
         dwe::assets::CollisionCell{.column = 50, .row = 50});
-  CHECK(PartnerFollow::cellOf({.x = -1, .z = 1}) ==
+  CHECK(PartnerTrail::cellOf({.x = -1, .z = 1}) ==
         dwe::assets::CollisionCell{.column = 49, .row = 49});
-  CHECK(PartnerFollow::cellOf({.x = 150, .z = -150}) ==
+  CHECK(PartnerTrail::cellOf({.x = 150, .z = -150}) ==
         dwe::assets::CollisionCell{.column = 51, .row = 51});
-  CHECK(PartnerFollow::centreOf({.column = 51, .row = 51}) == OriginalPoint{.x = 150, .z = -150});
+  CHECK(PartnerTrail::centreOf({.column = 51, .row = 51}) == OriginalPoint{.x = 150, .z = -150});
 }
 
 TEST_CASE("battle_main.c BTL_tickPartnerWaypointTrail: a fighting partner out of sight leaves "
@@ -149,19 +150,19 @@ TEST_CASE("battle_main.c BTL_tickPartnerWaypointTrail: a fighting partner out of
   }
   const OriginalPoint player{.x = 0, .z = 0};
   PartnerFollow follow;
-  follow.forgetTrail(player);
-  follow.startBattleTrail({.x = 350, .z = 0});
+  follow.trail().forget(player);
+  follow.trail().startBattle({.x = 350, .z = 0});
   // The same cell: nothing.
-  follow.tickBattleTrail(map, player, {.x = 360, .z = -10});
-  CHECK(follow.trail().empty());
+  follow.trail().tickBattle(map, player, {.x = 360, .z = -10});
+  CHECK(follow.trail().cells().empty());
   // Out of sight with no trail: the cell it left starts it.
-  follow.tickBattleTrail(map, player, {.x = 450, .z = 0});
-  CHECK(follow.trail() == std::vector<CollisionCell>{{.column = 53, .row = 50}});
+  follow.trail().tickBattle(map, player, {.x = 450, .z = 0});
+  CHECK(follow.trail().cells() == std::vector<CollisionCell>{{.column = 53, .row = 50}});
   // Past the second wall the head is out of its sight: the cell it left goes in front.
-  follow.tickBattleTrail(map, player, {.x = 650, .z = 0});
-  CHECK(follow.trail() ==
+  follow.trail().tickBattle(map, player, {.x = 650, .z = 0});
+  CHECK(follow.trail().cells() ==
         std::vector<CollisionCell>{{.column = 54, .row = 50}, {.column = 53, .row = 50}});
   // Back in the player's sight: no trail.
-  follow.tickBattleTrail(map, player, {.x = -250, .z = 0});
-  CHECK(follow.trail().empty());
+  follow.trail().tickBattle(map, player, {.x = -250, .z = 0});
+  CHECK(follow.trail().cells().empty());
 }

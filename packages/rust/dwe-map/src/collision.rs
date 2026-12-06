@@ -1,6 +1,6 @@
-//! The 100 x 100 collision grid of a map (docs/formats/maps.md, "Collision"), read from and
+//! The 100 x 100 collision grid of a map (apps/docs/formats/maps.md, "Collision"), read from and
 //! written to the document's `collision` section exactly as `dwx` writes it
-//! (packages/formats/src/map/map_yaml.cpp: collisionToYaml).
+//! (packages/formats/src/map/MapYaml.cpp: collisionToYaml).
 
 use std::collections::BTreeSet;
 
@@ -88,19 +88,7 @@ impl Collision {
             "legend" => false,
             _ => return invalid("the encoding must be 'legend' or 'hex'".to_owned()),
         };
-        let mut legend = [None; 256];
-        for entry in &section.legend {
-            let mut chars = entry.cell.chars();
-            match (chars.next(), chars.next()) {
-                (Some(cell), None) if cell.is_ascii() => legend[cell as usize] = Some(entry.value),
-                _ => {
-                    return invalid(format!(
-                        "legend cell '{}' must be one character",
-                        entry.cell
-                    ));
-                }
-            }
-        }
+        let legend = read_legend(section)?;
         if section.rows.len() != GRID_SIZE as usize {
             return invalid(format!(
                 "it needs {GRID_SIZE} rows, not {}",
@@ -116,24 +104,7 @@ impl Collision {
                     row.chars().count()
                 ));
             }
-            if hex {
-                for pair in row.as_bytes().chunks(2) {
-                    let text = std::str::from_utf8(pair).unwrap_or("");
-                    let Ok(value) = u8::from_str_radix(text, 16) else {
-                        return invalid(format!("row {number}: '{text}' is not a hex value"));
-                    };
-                    values.push(value);
-                }
-            } else {
-                for cell in row.chars() {
-                    let Some(value) = legend[cell as usize] else {
-                        return invalid(format!(
-                            "row {number}: cell '{cell}' is not in the legend"
-                        ));
-                    };
-                    values.push(value);
-                }
-            }
+            read_row(number, row, hex, &legend, &mut values)?;
         }
         Self::from_values(values)
     }
@@ -231,6 +202,52 @@ pub fn kind_of(value: u8) -> CellKind {
 
 fn index_of(cell: Cell) -> usize {
     (cell.row * GRID_SIZE + cell.column) as usize
+}
+
+/// The legend's cells by character.
+fn read_legend(section: &CollisionSection) -> Result<[Option<u8>; 256]> {
+    let mut legend = [None; 256];
+    for entry in &section.legend {
+        let mut chars = entry.cell.chars();
+        match (chars.next(), chars.next()) {
+            (Some(cell), None) if cell.is_ascii() => legend[cell as usize] = Some(entry.value),
+            _ => {
+                return Err(Error::Invalid(format!(
+                    "collision: legend cell '{}' must be one character",
+                    entry.cell
+                )));
+            }
+        }
+    }
+    Ok(legend)
+}
+
+/// A row's values, as hex pairs or legend cells.
+fn read_row(
+    number: usize,
+    row: &str,
+    hex: bool,
+    legend: &[Option<u8>; 256],
+    values: &mut Vec<u8>,
+) -> Result<()> {
+    let invalid = |message: String| Err(Error::Invalid(format!("collision: {message}")));
+    if hex {
+        for pair in row.as_bytes().chunks(2) {
+            let text = std::str::from_utf8(pair).unwrap_or("");
+            let Ok(value) = u8::from_str_radix(text, 16) else {
+                return invalid(format!("row {number}: '{text}' is not a hex value"));
+            };
+            values.push(value);
+        }
+        return Ok(());
+    }
+    for cell in row.chars() {
+        let Some(value) = legend[cell as usize] else {
+            return invalid(format!("row {number}: cell '{cell}' is not in the legend"));
+        };
+        values.push(value);
+    }
+    Ok(())
 }
 
 #[cfg(test)]

@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/collision_triggers.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/game/field/trigger_bands.hpp>
+#include <CoreCollisionTriggers.hpp>
+#include <FieldScriptWarps.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <TriggerBands.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

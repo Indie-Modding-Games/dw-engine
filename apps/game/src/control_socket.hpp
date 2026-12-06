@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 
 #include <cstdint>
 #include <filesystem>
@@ -33,6 +33,15 @@ struct ControlLine {
   std::string text;
 };
 
+// A connected client: its serial number, the system's socket handle as an integer, and what it
+// sent that is not a whole line yet and what it still has to be sent.
+struct ControlClient {
+  std::uint64_t id = 0;
+  std::intptr_t socket = -1;
+  std::string received;
+  std::string unsent;
+};
+
 // The control channel's socket (--control, remote_control.hpp): it takes up to MaxClients clients
 // at once (a test driver and a map editor, say), each read and written without ever blocking the
 // game, a JSON line per message. A Unix socket where the system has them; a TCP socket bound to the
@@ -45,7 +54,6 @@ public:
   // Listens where `where` says (parseControlEndpoint). A Unix socket replaces one left at its path
   // by a game that ended without removing it.
   static core::Result<std::unique_ptr<ControlSocket>> open(std::string_view where);
-  static core::Result<std::unique_ptr<ControlSocket>> open(const ControlEndpoint& endpoint);
 
   ControlSocket(const ControlSocket&) = delete;
   ControlSocket& operator=(const ControlSocket&) = delete;
@@ -72,30 +80,17 @@ public:
   [[nodiscard]] std::size_t clients() const { return clients_.size(); }
 
 private:
-  struct Client {
-    std::uint64_t id = 0;
-    // The system's socket handle as an integer.
-    std::intptr_t socket = -1;
-    std::string received;
-    std::string unsent;
-  };
-
   // `listener` is the system's socket handle as an integer, -1 for none.
   ControlSocket(std::intptr_t listener, std::optional<std::filesystem::path> unixPath,
                 std::uint16_t port);
   // Takes every waiting client: up to MaxClients, the others refused.
   void accept();
-  // Sends what the client's queue holds and the socket takes; false when the client is broken.
-  static bool flush(Client& client);
-  // Reads what the client sent into its lines; false when it left or sent too long a line.
-  static bool read(Client& client, std::vector<ControlLine>& lines);
-  void drop(Client& client);
 
   // Unused where the build has no sockets.
   [[maybe_unused]] std::intptr_t listener_ = -1;
   std::optional<std::filesystem::path> unixPath_;
   std::uint16_t port_ = 0;
-  std::vector<Client> clients_;
+  std::vector<ControlClient> clients_;
   std::uint64_t nextClient_ = 1;
   std::vector<std::uint64_t> gone_;
 };

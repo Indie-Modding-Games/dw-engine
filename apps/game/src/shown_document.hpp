@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <UiScreens.hpp>
 
 #include <string>
 #include <string_view>
@@ -12,7 +12,7 @@ namespace dwe::app {
 // answers.
 class ShownDocument {
 public:
-  ShownDocument(ui::Ui& ui, std::string_view name) : ui_(&ui), name_(name) {}
+  ShownDocument(ui::UiScreens& ui, std::string_view name) : ui_(&ui), name_(name) {}
   ShownDocument(const ShownDocument&) = delete;
   ShownDocument& operator=(const ShownDocument&) = delete;
   ShownDocument(ShownDocument&&) = delete;
@@ -34,7 +34,7 @@ public:
   [[nodiscard]] bool shown() const { return shown_; }
 
 private:
-  ui::Ui* ui_;
+  ui::UiScreens* ui_;
   std::string name_;
   bool shown_ = false;
 };

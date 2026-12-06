@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/battle/folder/state.hpp>
+#include <BattleFolderState.hpp>
+#include <CoreError.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -11,7 +11,7 @@
 #include "core/battle_context.hpp"
 #include "core/battle_system.hpp"
 
-// What the rest of the battle asks of the Folder battle (docs/architecture/folder-battle.md).
+// What the rest of the battle asks of the Folder battle (apps/docs/architecture/folder-battle.md).
 namespace dwe::game::battle {
 
 [[nodiscard]] std::unique_ptr<BattleSystem> makeFolderBattle();

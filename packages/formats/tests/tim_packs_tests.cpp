@@ -1,4 +1,4 @@
-#include <dwe/formats/image/tim_packs.hpp>
+#include <ImageTimPacks.hpp>
 
 #include <doctest/doctest.h>
 

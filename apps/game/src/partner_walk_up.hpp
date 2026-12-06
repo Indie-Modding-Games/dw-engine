@@ -1,10 +1,17 @@
 #pragma once
 
-#include <dwe/session/game_session.hpp>
-
-#include "field_scene.hpp"
+#include <FieldFeature.hpp>
+#include <GameSession.hpp>
 
 namespace dwe::app {
+
+// Unless the partner is beside the player already, sends it straight up to the player (the field's
+// follow stops 2.5 to 3.5 radii away, so it walks on its own).
+void sendPartnerToPlayer(game::field::Field& field);
+
+// Ends a care scene's hold: the player and the partner take their field clips back and the field
+// lets them go (partner.c: the partner's state 1 and the player's state 0).
+void releaseCareHold(FieldFeature& scene);
 
 // The partner comes to the player before it is praised or scolded (partner.c:
 // partnerTickPraiseScold, sub states 0 and 1): the field holds the player, and the partner, unless
@@ -20,7 +27,7 @@ public:
 
   // One field tick with no input while the partner walks up; true on the tick it arrives, when the
   // two have turned to each other. The game time runs with `clock`, and stands still without one.
-  bool tick(FieldScene& scene, float seconds, session::GameSession* clock);
+  bool tick(FieldFeature& scene, float seconds, session::GameSession* clock);
 
 private:
   bool walking_ = false;

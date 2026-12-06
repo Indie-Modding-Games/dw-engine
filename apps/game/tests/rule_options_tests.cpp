@@ -1,11 +1,11 @@
-// The options that change the game's rules (rule_options.hpp; docs/modules/apps/game.md,
+// The options that change the game's rules (rule_options.hpp; apps/docs/modules/apps/game.md,
 // «Difficulty» and «Rule options»): the game pack's own difficulty levels and quirks,
 // applied to and taken back from a running game's ruleset.
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
+#include <BattleRules.hpp>
+#include <CoreYaml.hpp>
+#include <Ruleset.hpp>
+#include <RulesetStore.hpp>
 
 #include <doctest/doctest.h>
 

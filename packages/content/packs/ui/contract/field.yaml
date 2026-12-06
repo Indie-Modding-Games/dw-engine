@@ -1,0 +1,52 @@
+screen: field
+entries:
+  - kind: Query
+    name: "field.fade"
+    value: Number
+    signature: "(): number"
+    summary: "How dark the map change's fade is, from 0 to 1."
+  - kind: Query
+    name: "field.map_title"
+    value: Text
+    signature: "(): string?"
+    summary: "The text key of the map name shown on arrival, or nil."
+  - kind: Query
+    name: "field.minimap"
+    value: Table
+    signature: "(): table"
+    summary: "The minimap: shown (the option and the field allow it), covered (a window covers it) and size."
+  - kind: Query
+    name: "field.player"
+    value: Table
+    signature: "(): table"
+    summary: "Where the player is in the window: x and y as a percentage."
+  - kind: Query
+    name: "field.shop_job"
+    value: Table
+    signature: "(): table?"
+    summary: "The shop job's tally while it lasts (tally, goal, better_pay, customer, customers, top, bonus, bonus_icon, bonus_icon_rect, tier, improved), or nil."
+  - kind: Event
+    name: "field.fade"
+    source: "screen_fade"
+    summary: "The fade changed."
+  - kind: Event
+    name: "field.map_title"
+    source: "map_title_key"
+    summary: "The map name shown changed."
+  - kind: Event
+    name: "field.minimap"
+    source: "hud.minimap_allowed hud.minimap_covered battle.active"
+    summary: "Whether the minimap can be seen, or whether something covers it, changed."
+  - kind: Query
+    name: "field.dangers"
+    value: Table
+    signature: "(): table"
+    summary: "The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped."
+  - kind: Event
+    name: "field.shop_job"
+    source: "shop_job.revision"
+    summary: "The shop job changed."
+  - kind: Event
+    name: "field.danger"
+    source: "hud.danger.revision"
+    summary: "The danger marks changed."

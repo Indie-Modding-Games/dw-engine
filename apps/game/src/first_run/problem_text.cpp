@@ -1,6 +1,6 @@
 #include "problem_text.hpp"
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include <array>
 

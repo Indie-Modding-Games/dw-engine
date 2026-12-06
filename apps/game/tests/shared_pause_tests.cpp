@@ -1,14 +1,15 @@
+#include <FieldClock.hpp>
+
 #include <doctest/doctest.h>
 
-#include "field_clock.hpp"
 #include "shared_pause.hpp"
 
-using dwe::app::FieldClock;
-using dwe::app::fieldClockOf;
 using dwe::app::localMenusOpen;
 using dwe::app::LocalScreens;
 using dwe::app::localScreensBusy;
 using dwe::app::localScreensHoldWorld;
+using dwe::features::field::FieldClock;
+using dwe::features::field::fieldClockOf;
 
 TEST_CASE("alone, the menus and Start's pause stop the game as in the original") {
   CHECK(localScreensHoldWorld({.gameMenu = true}, false));

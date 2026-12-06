@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/script/api_registry.hpp>
-
+#include <ApiRegistry.hpp>
+#include <ScriptLuaStack.hpp>
 #include <lua.hpp>
 
 #include <string_view>
@@ -16,8 +16,6 @@ bool isApiType(int type);
 
 // Another type reads as nil.
 ApiValue readApiValue(lua_State* state, int index);
-
-void pushApiValue(lua_State* state, const ApiValue& value);
 
 // Adds a published function to an environment, as seen by the scripts of a pack (empty for the
 // engine's globals): its namespace's table behind namespaces, and the read-only view of it in the

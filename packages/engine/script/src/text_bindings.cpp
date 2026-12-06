@@ -1,5 +1,5 @@
-#include <dwe/localization/catalog.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScriptVm.hpp>
 
 #include <sol/sol.hpp>
 
@@ -11,7 +11,7 @@
 namespace dwe::script {
 namespace {
 
-// The same names the UI's documents have (docs/architecture/localization.md).
+// The same names the UI's documents have (apps/docs/architecture/localization.md).
 constexpr std::string_view TextFunction = "t";
 constexpr std::string_view TextsTable = "texts";
 

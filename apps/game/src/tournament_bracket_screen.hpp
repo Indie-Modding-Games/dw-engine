@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/tournament/bracket_animation.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/tournament_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <BracketAnimation.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <ScreenSettings.hpp>
+#include <TournamentAdapter.hpp>
+#include <Ui.hpp>
 
 #include <array>
 #include <cstddef>
@@ -53,26 +53,28 @@ public:
 
 private:
   enum class Phase : std::uint8_t { Hidden, Intro, Board, Tail };
+  // The cup as it opened: the intro's card image, the grade and the entrants' species.
+  struct BracketCup {
+    std::string card;
+    std::string grade;
+    std::array<std::int32_t, game::tournament::Entrants> species{};
+  };
+  // What the board is up to: a match of the round, or the champion's climb.
+  struct BracketShowing {
+    game::tournament::BracketShow show = game::tournament::BracketShow::Match;
+    std::size_t round = 0;
+  };
 
   void frame();
   void hide();
-  void playMusic(std::int32_t track);
-  void stopMusic() const;
-  void sounds();
-  [[nodiscard]] std::string pageSource(std::int32_t page, std::int32_t palette) const;
-  [[nodiscard]] std::string speciesName(std::int32_t number) const;
-  [[nodiscard]] std::string label() const;
   [[nodiscard]] screens::ScreenSettings settings() const;
 
   TournamentBracketScreenDesc desc_;
   std::optional<game::tournament::BracketAnimation> animation_;
   std::optional<game::tournament::BracketRules> rules_;
   Phase phase_ = Phase::Hidden;
-  game::tournament::BracketShow show_ = game::tournament::BracketShow::Match;
-  std::string card_;
-  std::string grade_;
-  std::array<std::int32_t, game::tournament::Entrants> species_{};
-  std::size_t round_ = 0;
+  BracketShowing showing_;
+  BracketCup cup_;
   double seconds_ = 0.0;
   std::int32_t tailFrames_ = 0;
   bool musicPlayed_ = false;

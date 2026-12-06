@@ -1,4 +1,4 @@
-#include <dwe/formats/script/disassembly.hpp>
+#include <ScriptDisassembly.hpp>
 
 #include <doctest/doctest.h>
 

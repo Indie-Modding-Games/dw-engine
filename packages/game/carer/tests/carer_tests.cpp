@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/carer/carer.hpp>
+#include <Carer.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -386,10 +386,10 @@ TEST_CASE("at most one gift per resident and two in all on a game day") {
     std::int32_t gifts = 0;
     for (std::int32_t resident = 0; resident < 30; ++resident) {
       for (int again = 0; again < 3; ++again) {
-        if (auto praise = meetResident(record, rules, resident, day); praise && praise->gift) {
-          ++gifts;
-          CHECK(again == 0);
-        }
+        const auto praise = meetResident(record, rules, resident, day);
+        const bool gave = praise && praise->gift;
+        gifts += gave ? 1 : 0;
+        CHECK((!gave || again == 0));
       }
     }
     CHECK(gifts <= 2);

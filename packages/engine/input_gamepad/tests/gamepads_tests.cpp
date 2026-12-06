@@ -1,5 +1,5 @@
-#include <dwe/input/gamepad/gamepads.hpp>
-#include <dwe/input/gamepad/thresholds.hpp>
+#include <GamepadThresholds.hpp>
+#include <Gamepads.hpp>
 
 #include <doctest/doctest.h>
 

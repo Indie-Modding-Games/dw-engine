@@ -1,9 +1,9 @@
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/story/story_state.hpp>
-#include <dwe/session/bird_transport.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <BirdTransport.hpp>
+#include <GameSession.hpp>
+#include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryState.hpp>
 
 #include <doctest/doctest.h>
 
@@ -116,23 +116,23 @@ TEST_CASE("birdraFillTargetList lists the places whose trigger is set, red past 
   }
   bird.setMoney(1800);
   REQUIRE(bird.transport->open());
-  const auto& rows = bird.transport->rows();
+  const auto& rows = bird.transport->trip().rows();
   REQUIRE(rows.size() == 6);
   for (std::size_t row = 0; row < rows.size(); ++row) {
     CHECK(rows[row].destination == row);
     CHECK(rows[row].affordable == (row < 3));
   }
   // A place he cannot pay for only sounds.
-  CHECK_FALSE(bird.transport->pick(3));
-  CHECK_FALSE(bird.transport->picked());
+  CHECK_FALSE(bird.transport->trip().pick(3));
+  CHECK_FALSE(bird.transport->trip().picked());
 
   // Without the canyon's and the savanna's triggers the list starts at the dino region.
-  bird.transport->close();
+  bird.transport->trip().close();
   REQUIRE(bird.story->state().setTrigger(CanyonTrigger, false));
   REQUIRE(bird.story->state().setTrigger(SavannaTrigger, false));
   REQUIRE(bird.transport->open());
-  REQUIRE(bird.transport->rows().size() == 4);
-  CHECK(bird.transport->rows().front().destination == 2);
+  REQUIRE(bird.transport->trip().rows().size() == 4);
+  CHECK(bird.transport->trip().rows().front().destination == 2);
 }
 
 TEST_CASE("the yes writes the place to variables 247 and 248 and takes its price") {
@@ -142,8 +142,8 @@ TEST_CASE("the yes writes the place to variables 247 and 248 and takes its price
   REQUIRE(bird.story->state().setTrigger(DinoTrigger, true));
   bird.setMoney(1800);
   REQUIRE(bird.transport->open());
-  REQUIRE(bird.transport->pick(0));
-  CHECK(bird.transport->travel() == 0x4e3);
+  REQUIRE(bird.transport->trip().pick(0));
+  CHECK(bird.transport->trip().travel() == 0x4e3);
   CHECK(bird.inventory->inventory().money() == 300);
   CHECK(bird.story->state().variable(247).value_or(0) == 0x4f);
   CHECK(bird.story->state().variable(248).value_or(0) == 9);
@@ -158,24 +158,24 @@ TEST_CASE("a place the story lock keeps closed is red and cannot be picked, so n
   REQUIRE(bird.story->state().setTrigger(DinoTrigger, true));
   bird.setMoney(1800);
   REQUIRE(bird.transport->open([](std::int32_t map) { return map == 0x26; }));
-  const auto& rows = bird.transport->rows();
+  const auto& rows = bird.transport->trip().rows();
   REQUIRE(rows.size() == 2);
   CHECK(rows[0].pickable());
   CHECK(rows[1].affordable);
   CHECK_FALSE(rows[1].open);
   CHECK_FALSE(rows[1].pickable());
-  CHECK_FALSE(bird.transport->pick(1));
-  CHECK_FALSE(bird.transport->picked());
+  CHECK_FALSE(bird.transport->trip().pick(1));
+  CHECK_FALSE(bird.transport->trip().picked());
   CHECK(bird.inventory->inventory().money() == 1800);
-  CHECK(bird.transport->pick(0));
+  CHECK(bird.transport->trip().pick(0));
 }
 
 TEST_CASE("cancel answers no to the yes-or-no unless trigger 0x31 is set") {
   const Transport bird;
   REQUIRE(bird.transport->open());
-  CHECK(bird.transport->choiceCancellable());
+  CHECK(bird.transport->trip().choiceCancellable());
   REQUIRE(bird.story->state().setTrigger(0x31, true));
-  CHECK_FALSE(bird.transport->choiceCancellable());
+  CHECK_FALSE(bird.transport->trip().choiceCancellable());
 }
 
 TEST_CASE("routine 10 waits for the transport and goes on at the section the yes leads to") {
@@ -189,26 +189,26 @@ TEST_CASE("routine 10 waits for the transport and goes on at the section the yes
   REQUIRE(started);
   const auto* waits = std::get_if<dwe::game::story::RoutineWaits>(&*started);
   REQUIRE(waits != nullptr);
-  REQUIRE(scenes.screenRequests.size() == 1);
-  CHECK(scenes.screenRequests.front().screen == dwe::session::StoryScreen::BirdTransport);
-  CHECK(scenes.screenRequests.front().first == 5);
+  REQUIRE(scenes.requests.screenRequests.size() == 1);
+  CHECK(scenes.requests.screenRequests.front().screen == dwe::session::StoryScreen::BirdTransport);
+  CHECK(scenes.requests.screenRequests.front().first == 5);
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(waits->task->tick()));
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(waits->task->tick()));
   // The yes: the screen closes and the script moves to MAPHEAD 0x4e3.
-  scenes.screenOpen = false;
-  scenes.screenJump = dwe::game::story::SectionRef{.script = 0, .section = 0x4e3};
+  scenes.requests.screenOpen = false;
+  scenes.requests.screenJump = dwe::game::story::SectionRef{.script = 0, .section = 0x4e3};
   const auto step = waits->task->tick();
   const auto* jump = std::get_if<dwe::game::story::TaskJump>(&step);
   REQUIRE(jump != nullptr);
   CHECK(jump->target.script == 0);
   CHECK(jump->target.section == 0x4e3);
-  CHECK_FALSE(scenes.screenJump);
+  CHECK_FALSE(scenes.requests.screenJump);
 
   // Without a trip the script goes on after the call.
   const auto again = scenes.routines.call(10);
   REQUIRE(again);
   const auto& task = std::get<dwe::game::story::RoutineWaits>(*again).task;
   CHECK(std::holds_alternative<dwe::game::story::TaskRunning>(task->tick()));
-  scenes.screenOpen = false;
+  scenes.requests.screenOpen = false;
   CHECK(std::holds_alternative<dwe::game::story::TaskDone>(task->tick()));
 }

@@ -4,9 +4,7 @@
 
 namespace dwe::app {
 
-// The DS panel's settings screen (ui/ds_settings) and the commands its entries send.
+// The DS panel's settings screen (ui/ds_settings); its entries send ds_select and open_dev_menu.
 inline constexpr std::string_view DsSettingsDocument = "ds_settings";
-inline constexpr std::string_view DsSelectCommand = "ds_select";
-inline constexpr std::string_view OpenDevMenuCommand = "open_dev_menu";
 
 } // namespace dwe::app

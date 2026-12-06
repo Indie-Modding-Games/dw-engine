@@ -1,9 +1,8 @@
 #pragma once
 
-#include <dwe/session/shop_counter.hpp>
-#include <dwe/session/story_scenes.hpp>
-
-#include "field_scene.hpp"
+#include <FieldFeature.hpp>
+#include <ShopCounter.hpp>
+#include <StoryScenes.hpp>
 
 namespace dwe::app {
 
@@ -15,7 +14,7 @@ public:
   // The counter must outlive this object; without one the story's shops close at once.
   void attach(session::ShopCounter* shop) { shop_ = shop; }
   // Takes the story's Shop and RecycleShop screens; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const FieldFeature& scene);
   // Tells the story that the visit it waits on is over.
   void update(session::StoryScenes& scenes);
 

@@ -1,0 +1,11 @@
+# The fishing rod's bait list (apps/game: fishing/fishing/FishingScreen.cpp).
+screen: fishing_bait
+entries:
+  - kind: Command
+    name: "choose_bait"
+    value: Any
+    summary: "The bait the player chose."
+  - kind: Command
+    name: "no_bait"
+    value: Boolean
+    summary: "Fishes without bait."

@@ -1,7 +1,7 @@
 #include "touch_layout.hpp"
 
-#include <dwe/input/touch/controls/fan_commands.hpp>
-#include <dwe/input/touch/controls/touch_pad.hpp>
+#include <TouchFanCommands.hpp>
+#include <TouchPad.hpp>
 
 #include <algorithm>
 #include <array>

@@ -1,7 +1,6 @@
 #pragma once
 
-#include <dwe/formats/exe/executable_layout.hpp>
-#include <dwe/formats/exe/item_effects.hpp>
+#include <ExecutableLayout.hpp>
 
 #include <array>
 #include <cstddef>
@@ -10,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "exe/ExeItemEffects.hpp"
 #include "mips_code.hpp"
 
 // A synthetic executable: a PS-X EXE header and a text with small, made-up tables at addresses
@@ -114,14 +114,9 @@ struct ExecutableFixture {
 };
 
 // Builds an executable where every table of the layout has two or three made-up records.
-inline ExecutableFixture makeExecutableFixture() {
-  constexpr std::uint32_t Base = 0x80010000;
-  ImageBuilder image{Base};
-  exe::ExecutableLayout layout;
-  layout.version = "test";
-  layout.inlineNames = true;
-
-  // Three Digimon: 20-byte name, then the 0x20 bytes of DigimonPara.
+// The species: their records, file names and skeletons.
+inline void placeSpecies(ImageBuilder& image, exe::ExeSpeciesLayout& layout) {
+  // Three of them: 20-byte name, then the 0x20 bytes of DigimonPara.
   layout.digimonData = {.address = image.place(156), .count = 3};
   const std::array<std::string_view, 3> names = {"Testmon", "Testmon", "Other mon"};
   for (std::uint32_t i = 0; i < 3; ++i) {
@@ -151,7 +146,10 @@ inline ExecutableFixture makeExecutableFixture() {
     }
     image.u32(layout.digimonSkeletons.address + (i * 4), bones);
   }
+}
 
+// The moves, their names and learn chances.
+inline void placeMoves(ImageBuilder& image, exe::ExeMoveLayout& layout) {
   layout.moveData = {.address = image.place(32), .count = 2};
   image.u32(layout.moveData.address, 1000);
   image.i16(layout.moveData.address + 4, 120);
@@ -162,7 +160,10 @@ inline ExecutableFixture makeExecutableFixture() {
   image.u8(layout.moveLearnChances.address, 25);
   image.u8(layout.moveLearnChances.address + 1, 16);
   image.u8(layout.moveLearnChances.address + 2, 11);
+}
 
+// The items, their descriptions and icon palettes.
+inline void placeItems(ImageBuilder& image, exe::ExeItemLayout& layout) {
   layout.itemPara = {.address = image.place(64), .count = 2};
   image.bytes(layout.itemPara.address, "Meat");
   image.bytes(layout.itemPara.address + 32, "Odd\x82\xA0\\");
@@ -173,7 +174,10 @@ inline ExecutableFixture makeExecutableFixture() {
   layout.itemDescriptions = {.address = image.stringTable({"Food.", "Strange."}), .count = 2};
   layout.itemCluts = {.address = image.place(2), .count = 2};
   image.u8(layout.itemCluts.address + 1, 12);
+}
 
+// The evolution requirements, stat gains and paths.
+inline void placeEvolution(ImageBuilder& image, exe::ExeEvolutionLayout& layout) {
   layout.evolutionRequirements = {.address = image.place(56), .count = 2};
   image.i16(layout.evolutionRequirements.address, -1);
   image.i16(layout.evolutionRequirements.address + 28, 2);
@@ -187,14 +191,20 @@ inline ExecutableFixture makeExecutableFixture() {
     image.u8(layout.evolutionPaths.address + i, 0xFF);
   }
   image.u8(layout.evolutionPaths.address + 5, 2); // Digimon 1 evolves to 2
+}
 
+// The raise data.
+inline void placeRaise(ImageBuilder& image, exe::ExeEvolutionLayout& layout) {
   layout.raiseData = {.address = image.place(28), .count = 1};
   image.u8(layout.raiseData.address, 6);
   image.u8(layout.raiseData.address + 0xA, 9);     // energyUsage
   image.i16(layout.raiseData.address + 0xC, 400);  // poopTimer
   image.u8(layout.raiseData.address + 0x11, 0);    // favoriteFood
   image.i16(layout.raiseData.address + 0x1A, -20); // viewZ
+}
 
+// The cards, their prices and icon palettes.
+inline void placeCards(ImageBuilder& image, exe::ExeCardLayout& layout) {
   layout.cardData = {.address = image.place(8), .count = 2};
   image.u8(layout.cardData.address, 2);
   image.i16(layout.cardData.address + 2, 300);
@@ -202,7 +212,10 @@ inline ExecutableFixture makeExecutableFixture() {
   image.u32(layout.cardPrices.address, 100);
   layout.cardIconPalettes = {.address = image.place(2), .count = 2};
   image.u8(layout.cardIconPalettes.address + 1, 7);
+}
 
+// The tournaments, medals, music and shops.
+inline void placeTournamentsAndShops(ImageBuilder& image, exe::ExecutableLayout& layout) {
   layout.tournamentNames = {.address = image.stringTable({"Fire Cup", "Wind Cup"}), .count = 2};
   layout.tournamentGrades = {.address = image.stringTable({"C", "B"}), .count = 2};
   layout.tournamentSchedule = {.address = image.place(12), .count = 2};
@@ -223,7 +236,10 @@ inline ExecutableFixture makeExecutableFixture() {
   layout.shopkeepDigimonTypes = {.address = image.place(3), .count = 3};
   image.u8(layout.shopkeepDigimonTypes.address, 2);
   image.u8(layout.shopkeepDigimonTypes.address + 1, 0xFF);
+}
 
+// The maps, doors, toilets and light updates.
+inline void placeMaps(ImageBuilder& image, exe::ExeWorldLayout& layout) {
   layout.mapEntries = {.address = image.place(32), .count = 2};
   image.bytes(layout.mapEntries.address, "START");
   image.u8(layout.mapEntries.address + 0xA, 1);
@@ -239,7 +255,10 @@ inline ExecutableFixture makeExecutableFixture() {
   image.i16(layout.toiletData.address, 10);
   layout.mapLightUpdateData = {.address = image.place(8), .count = 1};
   image.u16(layout.mapLightUpdateData.address + 6, 0xFFFF);
+}
 
+// The sound ids, map sounds, transports, condition effects and jukebox.
+inline void placeSoundsAndTransports(ImageBuilder& image, exe::ExecutableLayout& layout) {
   layout.digimonVlallSoundIds = {.address = image.place(3), .count = 3};
   image.u8(layout.digimonVlallSoundIds.address + 1, 4);
   layout.digimonVballSoundIds = {.address = image.place(3), .count = 3};
@@ -262,8 +281,11 @@ inline ExecutableFixture makeExecutableFixture() {
   layout.jukeboxTracks = {.address = image.place(4), .count = 2};
   image.u8(layout.jukeboxTracks.address, 0x1D);
   image.u8(layout.jukeboxTracks.address + 3, 2);
+}
 
-  // Item 0 is food, item 1 heals HP; the HP handler's code is never run, so any address names it.
+// The item code: item 0 is food, item 1 heals HP; the HP handler's code is never run, so any
+// address names it.
+inline void placeItemCode(ImageBuilder& image, exe::ExeItemLayout& layout) {
   using namespace mips;
   const std::array foodCode{li(V0, 0), bne(A0, Zero, 2), Nop, li(V0, 12), jr(Ra), Nop};
   const std::uint32_t food = placeCode(image, std::span<const std::uint32_t>{foodCode});
@@ -280,7 +302,25 @@ inline ExecutableFixture makeExecutableFixture() {
                      .firstEvolutionItem = 2,
                      .food = {.function = food, .join = food + 16, .values = FixtureFoodValues},
                      .chips = {}};
+}
 
+inline ExecutableFixture makeExecutableFixture() {
+  constexpr std::uint32_t Base = 0x80010000;
+  ImageBuilder image{Base};
+  exe::ExecutableLayout layout;
+  layout.version = "test";
+  layout.inlineNames = true;
+
+  placeSpecies(image, layout);
+  placeMoves(image, layout);
+  placeItems(image, layout);
+  placeEvolution(image, layout);
+  placeRaise(image, layout);
+  placeCards(image, layout);
+  placeTournamentsAndShops(image, layout);
+  placeMaps(image, layout);
+  placeSoundsAndTransports(image, layout);
+  placeItemCode(image, layout);
   return {.file = image.executable(), .layout = layout};
 }
 

@@ -1,0 +1,15 @@
+# The egg box after the partner's lives run out (apps/game: care/feeding/EggBoxScreen.cpp).
+screen: egg_box
+entries:
+  - kind: Command
+    name: "egg_box_move"
+    value: Number
+    summary: "The egg the cursor moved to (from 0)."
+  - kind: Command
+    name: "egg_box_choose"
+    value: Number
+    summary: "The egg the player chose (from 0)."
+  - kind: Command
+    name: "egg_box_closed"
+    value: Number
+    summary: "The box finished closing on the chosen egg (from 0)."

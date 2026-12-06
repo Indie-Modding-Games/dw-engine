@@ -1,21 +1,21 @@
 #include "model_viewer.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/render/camera.hpp>
+#include <ChibiStyle.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <FileSystem.hpp>
+#include <MountedPacks.hpp>
+#include <RenderCamera.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <format>
 #include <numbers>
 #include <tuple>
 #include <utility>
-
-#include "chibi_style.hpp"
 
 namespace dwe::app {
 
@@ -35,6 +35,52 @@ constexpr float CameraRise = 0.15F;
 constexpr float FillHeight = 0.8F;
 constexpr float FillWidth = 0.95F;
 
+struct ViewerModel {
+  assets::CharacterModel character;
+  assets::ModelData model;
+};
+
+// A character and its model. A species model plays the partner's idle and walk, as the field draws
+// a partner or an NPC.
+core::Result<ViewerModel> loadViewerModel(const assets::VirtualFileSystem& vfs,
+                                          const assets::AssetId& id) {
+  const bool species = !chibiSpeciesOf(id).empty();
+  auto character =
+      assets::loadCharacterModel(vfs, species ? *assets::AssetId::parse("models/partner") : id);
+  if (!character) {
+    return std::unexpected{character.error()};
+  }
+  if (species) {
+    character->model = id;
+    std::erase_if(character->animations, [](const auto& animation) {
+      return animation.first != "idle" && animation.first != "walk";
+    });
+  }
+  auto model = assets::loadModel(vfs, character->model);
+  if (!model) {
+    return std::unexpected{model.error()};
+  }
+  if (species) {
+    std::ignore = assets::dropMissingClips(*character, *model);
+  } else if (auto checked = assets::checkCharacterModel(*character, *model); !checked) {
+    return std::unexpected{checked.error()};
+  }
+  return ViewerModel{.character = std::move(*character), .model = std::move(*model)};
+}
+
+// The model's size in its rest pose: its lowest and highest corners.
+std::pair<glm::vec3, glm::vec3> restBounds(const assets::ModelData& data) {
+  glm::vec3 low{0.0F};
+  glm::vec3 high{0.0F};
+  for (const assets::ModelPrimitive& primitive : data.primitives) {
+    for (const assets::ModelVertex& vertex : primitive.vertices) {
+      low = glm::min(low, vertex.position);
+      high = glm::max(high, vertex.position);
+    }
+  }
+  return {low, high};
+}
+
 } // namespace
 
 core::Result<std::unique_ptr<ModelViewer>>
@@ -49,94 +95,80 @@ ModelViewer::create(render::Renderer& renderer, const std::filesystem::path& con
   viewer->style_ = style;
   // The models are read once, so the file systems and the VFS live only while loading.
   const assets::DiskFileSystem disk;
-  auto packs = assets::findPacks(disk, content);
-  if (!packs) {
-    return std::unexpected{packs.error()};
+  const std::array<std::filesystem::path, 2> folders{content, gamePack};
+  const auto mounted = assets::mountPackFolders(disk, folders);
+  if (!mounted) {
+    return std::unexpected{mounted.error()};
   }
-  packs->packs.push_back({.path = gamePack, .kind = assets::FoundPack::Kind::Folder});
-  // The content folder and the team's game pack are the engine's own.
-  const auto opened = assets::openPacks(disk, packs->packs, assets::PackOrigin::Engine);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  auto vfs = assets::VirtualFileSystem::mount(opened->locations);
-  if (!vfs) {
-    return std::unexpected{vfs.error()};
-  }
-  const ChibiStyleData chibiStyle = loadChibiStyleData(*vfs);
+  const assets::VirtualFileSystem& vfs = mounted->files;
+  const ChibiStyleData chibiStyle = loadChibiStyleData(vfs);
   for (std::size_t row = 0; row < characters.size(); ++row) {
-    const auto id = assets::AssetId::parse(characters[row]);
-    if (!id) {
-      return std::unexpected{id.error()};
+    if (auto added = viewer->addRow(vfs, characters[row], row, chibiStyle); !added) {
+      return std::unexpected{added.error()};
     }
-    // A species model plays the partner's idle and walk, as the field draws a partner or an NPC.
-    const bool species = !chibiSpeciesOf(*id).empty();
-    auto character =
-        assets::loadCharacterModel(*vfs, species ? *assets::AssetId::parse("models/partner") : *id);
-    if (!character) {
-      return std::unexpected{character.error()};
-    }
-    if (species) {
-      character->model = *id;
-      std::erase_if(character->animations, [](const auto& animation) {
-        return animation.first != "idle" && animation.first != "walk";
-      });
-    }
-    auto model = assets::loadModel(*vfs, character->model);
-    if (!model) {
-      return std::unexpected{model.error()};
-    }
-    if (species) {
-      std::ignore = assets::dropMissingClips(*character, *model);
-    } else if (auto checked = assets::checkCharacterModel(*character, *model); !checked) {
-      return std::unexpected{checked.error()};
-    }
-    const auto addStart = std::chrono::steady_clock::now();
-    auto handle = viewer->models_->add(*model);
-    if (!handle) {
-      return std::unexpected{handle.error()};
-    }
-    const std::chrono::duration<double, std::milli> addTime =
-        std::chrono::steady_clock::now() - addStart;
-    viewer->data_.push_back(std::make_unique<assets::ModelData>(std::move(*model)));
-    viewer->handles_.push_back(*handle);
-    const assets::ModelData& data = *viewer->data_.back();
-    viewer->rigs_.push_back(chibiRigOf(character->model, data, chibiStyle));
-    // The model's size in its rest pose, for the room between actors and the camera.
-    glm::vec3 low{0.0F};
-    glm::vec3 high{0.0F};
-    for (const assets::ModelPrimitive& primitive : data.primitives) {
-      for (const assets::ModelVertex& vertex : primitive.vertices) {
-        low = glm::min(low, vertex.position);
-        high = glm::max(high, vertex.position);
-      }
-    }
-    const float spacing = std::max(Spacing, high.x - low.x + Margin);
-    const std::size_t looks = style.chibi ? 2 : 1;
-    const std::size_t columns = character->animations.size() * looks;
-    viewer->rowWidth_ = std::max(viewer->rowWidth_, static_cast<float>(columns) * spacing);
-    viewer->tallest_ = std::max(viewer->tallest_, high.y);
-    float column = -0.5F * static_cast<float>(columns - 1);
-    for (const auto& [animation, clip] : character->animations) {
-      for (std::size_t look = 0; look < looks; ++look) {
-        Actor actor{
-            .model = viewer->data_.size() - 1,
-            .position = {column * spacing, 0.0F, (static_cast<float>(row) - 0.5F) * Spacing},
-            .animation = animation,
-            .player = std::make_unique<animation::AnimationPlayer>(data),
-            .chibi = look == 1};
-        if (!actor.player->play(clip)) {
-          return core::fail(std::format("{} has no clip {}", character->model.str(), clip));
-        }
-        viewer->actors_.push_back(std::move(actor));
-        column += 1.0F;
-      }
-    }
-    core::logInfo("model viewer: {} ({}) with {} animations, uploaded in {:.2f} ms",
-                  characters[row], character->model.str(), character->animations.size(),
-                  addTime.count());
   }
   return viewer;
+}
+
+core::Result<void> ModelViewer::addRow(const assets::VirtualFileSystem& vfs,
+                                       const std::string& characterId, std::size_t row,
+                                       const ChibiStyleData& chibiStyle) {
+  const auto id = assets::AssetId::parse(characterId);
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  auto loaded = loadViewerModel(vfs, *id);
+  if (!loaded) {
+    return std::unexpected{loaded.error()};
+  }
+  const assets::CharacterModel& character = loaded->character;
+  assets::ModelData& model = loaded->model;
+  const auto addStart = std::chrono::steady_clock::now();
+  auto handle = models_->add(model);
+  if (!handle) {
+    return std::unexpected{handle.error()};
+  }
+  const std::chrono::duration<double, std::milli> addTime =
+      std::chrono::steady_clock::now() - addStart;
+  auto data = std::make_unique<assets::ModelData>(std::move(model));
+  animation::ChibiRig rig = chibiRigOf(character.model, *data, chibiStyle);
+  loaded_.push_back({.data = std::move(data), .rig = std::move(rig), .handle = *handle});
+  const assets::ModelData& shown = *loaded_.back().data;
+  // The model's size in its rest pose, for the room between actors and the camera.
+  const auto [low, high] = restBounds(shown);
+  const float spacing = std::max(Spacing, high.x - low.x + Margin);
+  const std::size_t looks = style_.chibi ? 2 : 1;
+  const std::size_t columns = character.animations.size() * looks;
+  framing_.rowWidth = std::max(framing_.rowWidth, static_cast<float>(columns) * spacing);
+  framing_.tallest = std::max(framing_.tallest, high.y);
+  if (auto placed = placeActors(character, row, spacing, looks); !placed) {
+    return placed;
+  }
+  core::logInfo("model viewer: {} ({}) with {} animations, uploaded in {:.2f} ms", characterId,
+                character.model.str(), character.animations.size(), addTime.count());
+  return {};
+}
+
+core::Result<void> ModelViewer::placeActors(const assets::CharacterModel& character,
+                                            std::size_t row, float spacing, std::size_t looks) {
+  const assets::ModelData& data = *loaded_.back().data;
+  const std::size_t columns = character.animations.size() * looks;
+  float column = -0.5F * static_cast<float>(columns - 1);
+  for (const auto& [animation, clip] : character.animations) {
+    for (std::size_t look = 0; look < looks; ++look) {
+      Actor actor{.model = loaded_.size() - 1,
+                  .position = {column * spacing, 0.0F, (static_cast<float>(row) - 0.5F) * Spacing},
+                  .animation = animation,
+                  .player = std::make_unique<animation::AnimationPlayer>(data),
+                  .chibi = look == 1};
+      if (!actor.player->play(clip)) {
+        return core::fail(std::format("{} has no clip {}", character.model.str(), clip));
+      }
+      actors_.push_back(std::move(actor));
+      column += 1.0F;
+    }
+  }
+  return {};
 }
 
 void ModelViewer::update(double seconds, rhi::Extent extent) {
@@ -149,15 +181,15 @@ void ModelViewer::update(double seconds, rhi::Extent extent) {
     std::ignore = actor.player->advance(step);
     std::span<const glm::mat4> joints = actor.player->jointMatrices();
     if (actor.chibi) {
-      const assets::ModelData& model = *data_[actor.model];
-      chibiWorld_.resize(model.nodes.size());
-      chibiJoints_.resize(joints.size());
-      animation::computeChibiJointMatrices(model, rigs_[actor.model], actor.player->pose(), joints,
-                                           chibiWorld_, chibiJoints_);
-      joints = chibiJoints_;
+      const LoadedModel& loaded = loaded_[actor.model];
+      chibi_.world.resize(loaded.data->nodes.size());
+      chibi_.joints.resize(joints.size());
+      animation::computeChibiJointMatrices(*loaded.data, loaded.rig, actor.player->pose(), joints,
+                                           chibi_.world, chibi_.joints);
+      joints = chibi_.joints;
     }
     models_->submit(
-        {.model = handles_[actor.model],
+        {.model = loaded_[actor.model].handle,
          .world = glm::rotate(glm::translate(glm::mat4{1.0F}, actor.position),
                               glm::radians(style_.yaw.value_or(0.0F)), glm::vec3{0.0F, 1.0F, 0.0F}),
          .joints = joints});
@@ -171,10 +203,11 @@ void ModelViewer::update(double seconds, rhi::Extent extent) {
                            : 1.0F;
   // Far enough for the tallest model and the whole row (seen from the front) to fit the target.
   const float viewHeight = 2.0F * std::tan(FieldOfView / 2.0F);
-  const float distance = style_.frame ? *style_.frame / viewHeight
-                                      : std::max(tallest_ / (FillHeight * viewHeight),
-                                                 rowWidth_ / (FillWidth * viewHeight * aspect));
-  const float middle = style_.frame ? *style_.frame * FillHeight / 2.0F : tallest_ / 2.0F;
+  const float distance = style_.frame
+                             ? *style_.frame / viewHeight
+                             : std::max(framing_.tallest / (FillHeight * viewHeight),
+                                        framing_.rowWidth / (FillWidth * viewHeight * aspect));
+  const float middle = style_.frame ? *style_.frame * FillHeight / 2.0F : framing_.tallest / 2.0F;
   const glm::vec3 target{0.0F, middle, 0.0F};
   const glm::vec3 eye = target + glm::vec3{distance * std::sin(angle), CameraRise * distance,
                                            distance * std::cos(angle)};

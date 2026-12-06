@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/game/evolution/inputs.hpp>
-#include <dwe/game/evolution/result.hpp>
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/state.hpp>
-#include <dwe/game/evolution/tables.hpp>
+#include <EvolutionInputs.hpp>
+#include <EvolutionResult.hpp>
+#include <EvolutionRules.hpp>
+#include <EvolutionState.hpp>
+#include <EvolutionTables.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -47,5 +47,16 @@ private:
   const EvolutionRules* rules_;
   const EvolutionTables* tables_;
 };
+
+// A form that learns no technique and has none equipped learns and equips the first known move of
+// its list.
+void fightWithFirstMove(const EvolutionTables& tables, EvolutionResult& result);
+
+// Applies EVL_applyEvolution's rules for a target: nothing for a target without a model or without
+// reference stats that load a known species.
+[[nodiscard]] std::optional<EvolutionResult> evolveInto(const EvolutionRules& rules,
+                                                        const EvolutionTables& tables,
+                                                        const EvolutionInputs& inputs,
+                                                        Species target, EvolutionReason reason);
 
 } // namespace dwe::game::evolution

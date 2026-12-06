@@ -1,0 +1,39 @@
+# Items the engine adds, after the original's (apps/docs/modules/game/evolution.md, rare evolution items section):
+# only the optional `rare_items` improvement gives them. They take the icon of an original item by its ID
+# (`icon`) and their description names the species of `description_species` at run time, so neither the
+# image nor the species name is here. The engine gives them their number (`index`).
+# game:poop_kit is the bag and scoop of the poop cleanup (option poop_cleanup, rules/original/poop_care.yaml): a key
+# item (droppable 0) Jijimon hands over, and the shops sell it cheap while the player lacks one.
+items:
+- id: "game:steel_heart"
+  name: "Steel Heart"
+  description: null
+  value: 9999
+  merit_value: 0
+  sorting_value: 4
+  item_color: 0
+  droppable: 1
+  unknown_1e: 0
+  icon: "red_ruby"
+  description_species: "muge"
+- id: "game:blood_moon"
+  name: "Blood Moon"
+  description: null
+  value: 9999
+  merit_value: 0
+  sorting_value: 4
+  item_color: 0
+  droppable: 1
+  unknown_1e: 0
+  icon: "beetlepearl"
+  description_species: "vand"
+- id: "game:poop_kit"
+  name: "Poop Kit"
+  description: null
+  value: 100
+  merit_value: 0
+  sorting_value: 4
+  item_color: 0
+  droppable: 0
+  unknown_1e: 0
+  icon: "port_potty"

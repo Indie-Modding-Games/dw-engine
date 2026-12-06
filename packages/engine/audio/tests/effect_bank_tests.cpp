@@ -1,8 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/effect_bank.hpp>
-#include <dwe/audio/output.hpp>
+#include <Audio.hpp>
+#include <AudioOutput.hpp>
+#include <EffectBank.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/platform/process.hpp>
+#include <CoreError.hpp>
+#include <PlatformProcess.hpp>
 
 #include <memory>
 #include <optional>

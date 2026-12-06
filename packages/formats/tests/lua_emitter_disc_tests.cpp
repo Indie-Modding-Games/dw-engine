@@ -1,17 +1,15 @@
-// Runs only when DWE_DISC names the user's disc image (scripts/dev.sh mounts it); the CI never has
-// one. Nothing read from the disc is printed but counts.
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
+// never has one. Nothing read from the disc is printed but counts.
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/scn_file.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
-#include <dwe/formats/script/structuring.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
+#include <ScriptScnFile.hpp>
+#include <ScriptStoryApiNames.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptYaml.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 
@@ -29,17 +27,17 @@
 #include <utility>
 #include <vector>
 
+#include "DiscWalk.hpp"
 #include "story_lua_harness.hpp"
 
 namespace script = dwe::formats::script;
-namespace disc = dwe::formats::disc;
 
 namespace {
 
 // What the US disc gives. Triggers: every static trigger operand (set_trigger, unset_trigger,
 // spawn_chest, compare_date and the IF tests); none reaches 800, past the 100 bytes of
 // ScriptState.triggers (script.h), so the runtime treats one as out of range
-// (docs/architecture/story-interpreter.md#storystate).
+// (apps/docs/architecture/story-interpreter.md#storystate).
 constexpr std::size_t ExpectedScripts = 222;
 constexpr std::size_t ExpectedTriggerOperands = 3453;
 constexpr std::int32_t ExpectedHighestTrigger = 716;
@@ -57,39 +55,19 @@ struct Script {
   script::Disassembly disassembly;
 };
 
-// MAPHEAD.SCN as script 0 and DG.SCN's scripts from 1 (its script 0 is a copy that the game never
-// reads).
+// The disc's scripts disassembled (disc_walk::forEachDiscScript).
 std::optional<std::vector<Script>> readScripts() {
   const std::optional<std::filesystem::path> path = dwe::test_support::userDisc();
   if (!path) {
     MESSAGE("DWE_DISC is not set: skipping the test on the user's disc");
     return std::nullopt;
   }
-  auto image = disc::DiscImage::open(*path);
-  REQUIRE_MESSAGE(image.has_value(), errorOf(image));
-  auto volume = disc::readIsoVolume(*image);
-  REQUIRE_MESSAGE(volume.has_value(), errorOf(volume));
-  const auto read = [&](std::string_view name) {
-    const auto found = std::ranges::find(volume->files, name, &disc::IsoFile::path);
-    REQUIRE(found != volume->files.end());
-    auto bytes = disc::readIsoFile(*image, *found);
-    REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-    return std::move(*bytes);
-  };
   std::vector<Script> scripts;
-  const auto add = [&](std::uint16_t id, std::span<const std::byte> bytes) {
+  disc_walk::forEachDiscScript(*path, [&](std::uint16_t id, std::span<const std::byte> bytes) {
     auto disassembly = script::disassembleScript(bytes);
     REQUIRE_MESSAGE(disassembly.has_value(), errorOf(disassembly));
     scripts.push_back({.id = id, .disassembly = std::move(*disassembly)});
-  };
-  add(0, read("SCN/MAPHEAD.SCN"));
-  const auto pack = read("SCN/DG.SCN");
-  const auto slots = script::readScriptTable(pack);
-  REQUIRE_MESSAGE(slots.has_value(), errorOf(slots));
-  for (std::size_t id = 1; id < slots->size(); ++id) {
-    add(static_cast<std::uint16_t>(id),
-        std::span{pack}.subspan((*slots)[id].offset, (*slots)[id].size));
-  }
+  });
   return scripts;
 }
 
@@ -110,6 +88,29 @@ script::ScriptListing readBack(const script::Disassembly& disassembly) {
   auto listing = script::readScriptListing(*parsed);
   REQUIRE_MESSAGE(listing.has_value(), errorOf(listing));
   return std::move(*listing);
+}
+
+// Whether a section runs in Lua as in the reference interpreter for every seed; the first seed
+// that differs is logged.
+bool runsAlike(const Script& entry, const script::ScriptListing& listing,
+               const script::ListingSection& section, const std::string& code,
+               std::string_view textSource) {
+  for (std::uint32_t seed = 1; seed <= ParitySeeds; ++seed) {
+    const story_lua::World world = story_lua::randomWorld(seed);
+    const std::size_t start = listing.indexAt(section.entry).value_or(listing.instructions.size());
+    REQUIRE(start < listing.instructions.size());
+    const auto expected =
+        story_lua::runReference(listing, start, world, textSource, story_lua::FullLimits);
+    const auto actual = story_lua::runModule(code, section.id, world, story_lua::FullLimits);
+    if (!story_lua::sameRun(actual, expected, story_lua::FullLimits)) {
+      MESSAGE(std::format(
+          "script {} section {:#06x} seed {}: expected {} calls ({}), Lua {} calls ({})", entry.id,
+          section.id, seed, expected.events.size(), expected.status, actual.events.size(),
+          actual.status));
+      return false;
+    }
+  }
+  return true;
 }
 
 } // namespace
@@ -216,24 +217,7 @@ TEST_CASE(
         continue;
       }
       ++sections;
-      for (std::uint32_t seed = 1; seed <= ParitySeeds; ++seed) {
-        const story_lua::World world = story_lua::randomWorld(seed);
-        const std::size_t start =
-            listing.indexAt(section.entry).value_or(listing.instructions.size());
-        REQUIRE(start < listing.instructions.size());
-        const auto expected =
-            story_lua::runReference(listing, start, world, name.textSource, story_lua::FullLimits);
-        const auto actual =
-            story_lua::runModule(module->code, section.id, world, story_lua::FullLimits);
-        if (!story_lua::sameRun(actual, expected, story_lua::FullLimits)) {
-          ++differ;
-          MESSAGE(std::format(
-              "script {} section {:#06x} seed {}: expected {} calls ({}), Lua {} calls ({})",
-              entry.id, section.id, seed, expected.events.size(), expected.status,
-              actual.events.size(), actual.status));
-          break;
-        }
-      }
+      differ += runsAlike(entry, listing, section, module->code, name.textSource) ? 0 : 1;
     }
   }
   MESSAGE("sections ", sections, ", that run differently ", differ,

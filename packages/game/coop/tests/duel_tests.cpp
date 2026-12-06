@@ -1,5 +1,5 @@
-#include <dwe/game/coop/duel.hpp>
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopDuel.hpp>
+#include <CoopProtocol.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/cards_adapter.hpp>
+#include <CardsAdapter.hpp>
+#include <CoreLog.hpp>
 
 #include <array>
 #include <cstdint>

@@ -30,8 +30,9 @@ constexpr std::array<std::string_view, 16> ColorTags{
 
 // A cell whose first byte is 0 ends the page's drawing: script_textbox.c drawString2 stops at the
 // byte 0 and drawTextboxStrings draws no more rows, while showTextbox still counts the rows after
-// it (docs/formats/texts.md). The US text has a few, before the leftovers of a longer line. dwx
-// writes it {stop} ({stop:raw=XX}); content extracted before ExtractorVersion 11 has {cell:00XX}.
+// it (apps/docs/formats/texts.md). The US text has a few, before the leftovers of a longer line.
+// dwx writes it {stop} ({stop:raw=XX}); content extracted before ExtractorVersion 11 has
+// {cell:00XX}.
 constexpr std::array<std::string_view, 3> EndingTagPrefixes{"{stop}", "{stop:", "{cell:00"};
 constexpr char TagClose = '}';
 
@@ -69,7 +70,7 @@ std::string endedName(std::string_view name) {
   return ended;
 }
 
-bool spacesAfterNames(const ui::Ui& ui) {
+bool spacesAfterNames(const ui::UiFrame& ui) {
   const ui::UiValue value = ui.setting(NameSpacingSetting);
   const bool* on = std::get_if<bool>(&value);
   return on == nullptr || *on;

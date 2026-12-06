@@ -1,5 +1,3 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <doctest/doctest.h>
 
 #include <algorithm>
@@ -9,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder_kit.hpp"
 
 using namespace folder_test;
@@ -77,15 +76,16 @@ TEST_CASE("a technique's timing comes from its own entry, the finisher's or its 
   CHECK(folder::timingOf(rules, move) ==
         TechniqueTiming{.preparationFrames = 18, .recoveryFrames = 32});
   move.finisher = true;
-  CHECK(folder::timingOf(rules, move) == rules.finisherTiming);
-  rules.techniques.emplace("cheap", TechniqueTiming{.preparationFrames = 3, .recoveryFrames = 4});
+  CHECK(folder::timingOf(rules, move) == rules.timing.finisherTiming);
+  rules.timing.techniques.emplace("cheap",
+                                  TechniqueTiming{.preparationFrames = 3, .recoveryFrames = 4});
   CHECK(folder::timingOf(rules, move) ==
         TechniqueTiming{.preparationFrames = 3, .recoveryFrames = 4});
-  rules.timingTiers.clear();
+  rules.timing.timingTiers.clear();
   move.id = "other";
   move.finisher = false;
   move.mpCost = 40;
   CHECK(folder::timingOf(rules, move) ==
-        TechniqueTiming{.preparationFrames = rules.preparationFrames,
-                        .recoveryFrames = rules.recoveryFrames});
+        TechniqueTiming{.preparationFrames = rules.timing.preparationFrames,
+                        .recoveryFrames = rules.timing.recoveryFrames});
 }

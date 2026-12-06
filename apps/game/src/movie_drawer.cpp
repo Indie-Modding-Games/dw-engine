@@ -1,6 +1,6 @@
 #include "movie_drawer.hpp"
 
-#include <dwe/render/camera.hpp>
+#include <RenderCamera.hpp>
 #include <dwe/shaders/movie_sharpen.hpp>
 #include <dwe/shaders/movie_upscale.hpp>
 

@@ -1,10 +1,10 @@
 // The textbox selection and the engine's pointer (the original has none): a click on an option
 // picks it, and the pointer moving onto an option takes the cursor there without a sound
-// (docs/modules/game/story.md, "The pointer in dialogues").
+// (apps/docs/modules/game/story.md, "The pointer in dialogues").
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <CoreError.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 
@@ -79,7 +79,7 @@ struct Selection {
 
   Selection() {
     dialogue.bindSound(&sounds);
-    REQUIRE(dialogue.showSelection("story.options", 3).has_value());
+    REQUIRE(dialogue.orders().showSelection("story.options", 3).has_value());
     frame({}); // the page turns; that frame reads nothing
     frame({}); // the fresh box's guard lets go
     sounds.played.clear();

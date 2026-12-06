@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/field/field.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Field.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -12,7 +12,7 @@
 #include <string>
 #include <string_view>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

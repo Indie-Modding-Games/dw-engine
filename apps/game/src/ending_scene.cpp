@@ -1,10 +1,10 @@
 #include "ending_scene.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
+#include <FieldFeature.hpp>
+#include <FieldParts.hpp>
 
 #include <cmath>
-
-#include "field_scene.hpp"
 
 namespace dwe::app {
 namespace {
@@ -25,7 +25,7 @@ std::int32_t playerBones(const assets::DigimonTable* species) {
 
 EndingScene::EndingScene(const EndingSceneDesc& desc)
     : session_(desc.session), scene_(desc.scene), frameSeconds_(desc.frameSeconds),
-      effects_(playerBones(desc.species), FieldEffectsSeed) {}
+      effects_(playerBones(desc.species), FieldEffectsSeed), events_(desc.events) {}
 
 bool EndingScene::play(game::story::PartnerScene scene) {
   if (scene != game::story::PartnerScene::Ending || scene_ == nullptr) {
@@ -37,7 +37,6 @@ bool EndingScene::play(game::story::PartnerScene scene) {
   core::logDebug("[port:ending] tamerTickEnding (tamer.c:1687): ENDI_tickEnding starts");
   effects_.start();
   running_ = true;
-  over_ = false;
   pendingSeconds_ = 0.0;
   playSounds();
   show();
@@ -61,7 +60,7 @@ void EndingScene::step() {
   if (effects_.over()) {
     core::logDebug("[port:ending] tamerTickEnding (tamer.c:1692): over, the story's sync bit");
     running_ = false;
-    over_ = true;
+    publishOn(events_, PartnerSceneEnded{.scene = PartnerSceneKind::Ending});
     return;
   }
   const EndingSparkPlacer placer = [this](std::int32_t bone, OriginalPoint offset,
@@ -74,7 +73,7 @@ void EndingScene::step() {
 }
 
 void EndingScene::show() {
-  FieldStage stage = scene_->stage();
+  FieldStage stage = scene_->parts().queries.stage();
   stage.playerAdditive = true;
   stage.playerFade = effects_.fade();
   stage.playerScale =
@@ -84,11 +83,11 @@ void EndingScene::show() {
                                           std::int32_t scale) {
     return place(bone, offset, scale);
   };
-  scene_->fieldEffects().setGlows(effects_.glows(placer));
+  scene_->parts().overlays.fx.fieldEffects().setGlows(effects_.glows(placer));
 }
 
 void EndingScene::playSounds() {
-  game::story::SoundPort* port = session_ != nullptr ? session_->sound() : nullptr;
+  game::story::SoundPort* port = session_ != nullptr ? session_->audio().sound() : nullptr;
   for (const EndingSound& sound : effects_.takeSounds()) {
     if (port == nullptr) {
       continue;
@@ -111,12 +110,12 @@ void EndingScene::playSounds() {
 // already scaled once, takes again (ENDI_renderParticles).
 std::optional<OriginalPoint> EndingScene::place(std::int32_t bone, OriginalPoint offset,
                                                 std::int32_t scale) const {
-  const std::optional<glm::vec3> point =
-      scene_->playerNodePoint(static_cast<std::uint32_t>(bone), glm::vec3{offset});
+  const std::optional<glm::vec3> point = scene_->parts().actors.actorPoses.playerNodePoint(
+      static_cast<std::uint32_t>(bone), glm::vec3{offset});
   if (!point) {
     return std::nullopt;
   }
-  const glm::vec3 feet = scene_->field().player().position;
+  const glm::vec3 feet = scene_->field().actors().host().state().position;
   const float times = static_cast<float>(scale) / static_cast<float>(EndingScaleOne);
   const glm::vec3 world = feet + ((*point - feet) * times);
   return OriginalPoint{static_cast<std::int32_t>(std::lround(world.x)),

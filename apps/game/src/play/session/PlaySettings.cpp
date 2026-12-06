@@ -1,0 +1,90 @@
+#include "play/session/PlaySettings.hpp"
+
+#include <BattleView.hpp>
+#include <CoopProtocol.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <ModeCatalog.hpp>
+#include <SessionFieldFacts.hpp>
+
+#include <cstddef>
+#include <format>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "chart_requirements.hpp"
+#include "core/ui/Messages.hpp"
+#include "play/RulesetSpecies.hpp"
+
+namespace dwe::app {
+
+game::battle::CoopLevel coopLevelOf(const std::optional<std::string>& saved) {
+  if (saved == CoopDifficultyOff) {
+    return game::battle::CoopLevel::Off;
+  }
+  if (saved == CoopDifficultyHard) {
+    return game::battle::CoopLevel::Hard;
+  }
+  return game::battle::CoopLevel::Standard;
+}
+
+std::string_view coopLevelName(game::battle::CoopLevel level) {
+  switch (level) {
+  case game::battle::CoopLevel::Off:
+    return CoopDifficultyOff;
+  case game::battle::CoopLevel::Hard:
+    return CoopDifficultyHard;
+  case game::battle::CoopLevel::Standard:
+    break;
+  }
+  return CoopDifficultyStandard;
+}
+
+game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty) {
+  switch (difficulty) {
+  case game::coop::CoopDifficulty::Off:
+    return game::battle::CoopLevel::Off;
+  case game::coop::CoopDifficulty::Hard:
+    return game::battle::CoopLevel::Hard;
+  case game::coop::CoopDifficulty::Standard:
+    break;
+  }
+  return game::battle::CoopLevel::Standard;
+}
+
+game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
+  switch (level) {
+  case game::battle::CoopLevel::Off:
+    return game::coop::CoopDifficulty::Off;
+  case game::battle::CoopLevel::Hard:
+    return game::coop::CoopDifficulty::Hard;
+  case game::battle::CoopLevel::Standard:
+    break;
+  }
+  return game::coop::CoopDifficulty::Standard;
+}
+
+game::battle::Stance startStanceOf(const std::optional<std::string>& saved) {
+  using game::battle::Stance;
+  for (const Stance stance : {Stance::Hold, Stance::Distance, Stance::Guard}) {
+    if (saved == screens::stanceName(stance)) {
+      return stance;
+    }
+  }
+  return Stance::Aggressive;
+}
+
+const game::modes::GameMode* modeOf(const game::modes::ModeCatalog* modes,
+                                    const session::GameSession& session) {
+  if (modes == nullptr) {
+    return nullptr;
+  }
+  const game::modes::GameMode* mode = modes->find(session.rules().mode());
+  if (mode == nullptr) {
+    core::logWarning(messages::ModeNotMounted, session.rules().mode());
+  }
+  return mode;
+}
+
+} // namespace dwe::app

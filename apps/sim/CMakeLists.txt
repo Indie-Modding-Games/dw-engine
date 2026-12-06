@@ -1,5 +1,5 @@
 # dwe-sim (R3.5): plays scenarios of the game's systems many times without graphics, with seeds, and reports the
-# distributions of what they measure (docs/guides/simulations.md).
+# distributions of what they measure (apps/docs/guides/simulations.md).
 
 # Any game module may bring a scenario, so the simulations may use them all.
 get_property(game_modules GLOBAL PROPERTY DWE_GAME_MODULES)
@@ -8,16 +8,15 @@ get_property(game_modules GLOBAL PROPERTY DWE_GAME_MODULES)
 dwe_add_module(sim
     LAYER apps
     SOURCES
-        src/headless_session.cpp
-        src/report.cpp
-        src/runner.cpp
-        src/scenario.cpp
-        src/sim_options.cpp
-        src/simulation.cpp
+        src/SimHeadlessSession.cpp
+        src/SimReport.cpp
+        src/SimRunner.cpp
+        src/SimScenario.cpp
+        src/SimOptions.cpp
+        src/Simulation.cpp
     DEPS core assets ruleset content session ${game_modules})
 
-# Each file of scenarios/ registers one scenario: adding a scenario is adding its file. An object library, so the
-# linker keeps every registration although nothing calls into its file.
+# Each file of scenarios/ defines one scenario; BuiltInScenarios.cpp lists them all.
 file(GLOB scenario_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/*.cpp)
 add_library(dwe_sim_scenarios OBJECT ${scenario_sources})
 target_link_libraries(dwe_sim_scenarios PUBLIC dwe::sim)
@@ -46,7 +45,10 @@ if(BUILD_TESTING)
     foreach(role digimon raise moves items)
         configure_file(tests/stand-in/${role}.yaml ${stand_in}/base/data/${role}.yaml COPYONLY)
     endforeach()
-    target_compile_definitions(dwe_sim_tests PRIVATE DWE_STAND_IN_CONTENT="${stand_in}")
+    # The performance budget (packages/testing/perf) plays the simulator on the same stand-in content.
+    set_property(TARGET sim_cli PROPERTY DWE_STAND_IN_CONTENT ${stand_in})
+    target_compile_definitions(dwe_sim_tests PRIVATE DWE_STAND_IN_CONTENT="${stand_in}"
+                                                     DWE_SIM_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden")
     # The smoke run of check-full: ten runs of the clock scenario on the game pack, none of them off.
     add_test(NAME sim.smoke COMMAND sim_cli --content ${stand_in} --scenario clock --runs 10)
     set_tests_properties(sim.smoke PROPERTIES PASS_REGULAR_EXPRESSION "\\| mismatch \\| 10 \\| 0 \\| 0 \\|")
@@ -54,4 +56,5 @@ if(BUILD_TESTING)
     add_test(NAME sim.care.smoke COMMAND sim_cli --content ${stand_in} --scenario care --runs 4 --days 7 --seed 3)
     set_tests_properties(sim.care.smoke PROPERTIES PASS_REGULAR_EXPRESSION "\\| deaths \\| 4 \\|")
     dwe_label_tests(sim.smoke sim.care.smoke)
+    dwe_add_to_package_tests(sim_cli)
 endif()

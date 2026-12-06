@@ -1,12 +1,12 @@
 #include "sign_dump.hpp"
 
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/signs/map_signs.hpp>
+#include <AssetsImage.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
+#include <MapCamera.hpp>
+#include <MapImages.hpp>
+#include <MapSigns.hpp>
+#include <RenderMapScene.hpp>
 
 #include <array>
 #include <cmath>
@@ -200,8 +200,27 @@ void writeSprites(const std::filesystem::path& path, const assets::MapObjects& o
 // The ground point (y = 0) the map's camera shows at a background pixel, found by narrowing a grid
 // around the camera's target: where to stand to see a sign. Nothing when no ground point lands
 // within a few pixels of it.
-std::optional<glm::vec2> groundUnder(const render::MapCamera& camera, glm::vec2 pixel) {
+// The ground point of a square grid around centre that shows closest to the pixel, if it is
+// closer than best (which it lowers).
+glm::vec2 closestOnGrid(const render::MapCamera& camera, glm::vec2 pixel, glm::vec2 centre,
+                        float step, float& best) {
   constexpr int Reach = 16;
+  glm::vec2 found = centre;
+  for (int cell = 0; cell < (2 * Reach + 1) * (2 * Reach + 1); ++cell) {
+    const glm::vec2 offset{(cell % (2 * Reach + 1)) - Reach, (cell / (2 * Reach + 1)) - Reach};
+    const glm::vec2 ground = centre + (offset * step);
+    const auto shown = camera.projectToBackground({ground.x, 0.0F, ground.y});
+    const float distance =
+        shown ? glm::length(shown->pixel - pixel) : std::numeric_limits<float>::max();
+    if (distance < best) {
+      best = distance;
+      found = ground;
+    }
+  }
+  return found;
+}
+
+std::optional<glm::vec2> groundUnder(const render::MapCamera& camera, glm::vec2 pixel) {
   constexpr int Rounds = 6;
   constexpr float FirstStep = 256.0F;
   constexpr float Narrowing = 4.0F;
@@ -210,22 +229,7 @@ std::optional<glm::vec2> groundUnder(const render::MapCamera& camera, glm::vec2 
   float best = std::numeric_limits<float>::max();
   float step = FirstStep;
   for (int round = 0; round < Rounds; ++round) {
-    glm::vec2 found = centre;
-    for (int dz = -Reach; dz <= Reach; ++dz) {
-      for (int dx = -Reach; dx <= Reach; ++dx) {
-        const glm::vec2 ground = centre + (glm::vec2{dx, dz} * step);
-        const auto shown = camera.projectToBackground({ground.x, 0.0F, ground.y});
-        if (!shown) {
-          continue;
-        }
-        const float distance = glm::length(shown->pixel - pixel);
-        if (distance < best) {
-          best = distance;
-          found = ground;
-        }
-      }
-    }
-    centre = found;
+    centre = closestOnGrid(camera, pixel, centre, step, best);
     step /= Narrowing;
   }
   return best <= Close ? std::optional{centre} : std::nullopt;
@@ -233,6 +237,24 @@ std::optional<glm::vec2> groundUnder(const render::MapCamera& camera, glm::vec2 
 
 // Where each background sign is, and the place() that puts the player just below it (the original's
 // axes: x as is, z negated), for a route or the console.
+// Three steps below the sign, so the player does not stand in front of it; a sign high on a wall
+// shows over no ground there: the first ground below.
+std::optional<glm::vec2> groundBelow(const render::MapCamera& camera, const signs::Sign& sign) {
+  constexpr int First = 3;
+  constexpr int Steps = 14;
+  constexpr float Down = 16.0F;
+  const glm::vec2 bottom{static_cast<float>(sign.region.x) +
+                             (static_cast<float>(sign.region.width) / 2.0F),
+                         static_cast<float>(sign.region.y + sign.region.height)};
+  for (int step = First; step < Steps; ++step) {
+    if (const auto ground =
+            groundUnder(camera, bottom + glm::vec2{0.0F, Down * static_cast<float>(step)})) {
+      return ground;
+    }
+  }
+  return std::nullopt;
+}
+
 void writeSignPlaces(const std::filesystem::path& path, const render::MapCameraDesc& desc,
                      const signs::SignOverlay& overlay) {
   const render::MapCamera camera{desc};
@@ -242,23 +264,12 @@ void writeSignPlaces(const std::filesystem::path& path, const render::MapCameraD
   for (const signs::Sign& sign : overlay.signs) {
     stream << std::format("{}: region [{}, {}, {}, {}]", sign.id, sign.region.x, sign.region.y,
                           sign.region.width, sign.region.height);
-    if (sign.target.kind == signs::SignTarget::Kind::Background) {
-      // Three steps below the sign, so the player does not stand in front of it; a sign high on a
-      // wall shows over no ground there: the first ground below.
-      constexpr int First = 3;
-      constexpr int Steps = 14;
-      constexpr float Down = 16.0F;
-      const glm::vec2 bottom{static_cast<float>(sign.region.x) +
-                                 (static_cast<float>(sign.region.width) / 2.0F),
-                             static_cast<float>(sign.region.y + sign.region.height)};
-      for (int step = First; step < Steps; ++step) {
-        if (const auto ground =
-                groundUnder(camera, bottom + glm::vec2{0.0F, Down * static_cast<float>(step)})) {
-          stream << std::format(" place(\"player {} {} 0\")", std::lround(ground->x),
-                                std::lround(-ground->y));
-          break;
-        }
-      }
+    const auto ground = sign.target.kind == signs::SignTarget::Kind::Background
+                            ? groundBelow(camera, sign)
+                            : std::nullopt;
+    if (ground) {
+      stream << std::format(" place(\"player {} {} 0\")", std::lround(ground->x),
+                            std::lround(-ground->y));
     }
     stream << "\n";
   }

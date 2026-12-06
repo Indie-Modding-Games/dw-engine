@@ -1,6 +1,6 @@
-#include <dwe/input/gamepad/families.hpp>
-#include <dwe/input/gamepad/family_table.hpp>
-#include <dwe/input/gamepad/symbols.hpp>
+#include <GamepadFamilies.hpp>
+#include <GamepadFamilyTable.hpp>
+#include <GamepadSymbols.hpp>
 
 #include <doctest/doctest.h>
 

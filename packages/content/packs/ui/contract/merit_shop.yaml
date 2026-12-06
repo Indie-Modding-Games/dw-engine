@@ -1,0 +1,7 @@
+# The merit shop (apps/game: shop/shops/MeritShopScreen.cpp).
+screen: merit_shop
+entries:
+  - kind: Command
+    name: "merit_shop_action"
+    value: Text
+    summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."

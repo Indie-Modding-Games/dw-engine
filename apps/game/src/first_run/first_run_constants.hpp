@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/rhi/device.hpp>
+#include <RhiDevice.hpp>
 
 #include <imgui.h>
 

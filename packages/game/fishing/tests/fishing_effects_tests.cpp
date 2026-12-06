@@ -1,4 +1,4 @@
-#include <dwe/game/fishing/effects.hpp>
+#include <FishingEffects.hpp>
 
 #include <doctest/doctest.h>
 

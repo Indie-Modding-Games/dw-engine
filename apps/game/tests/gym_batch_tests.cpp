@@ -1,5 +1,5 @@
 // Batch training: a course the story starts runs several sessions in a row
-// (docs/modules/apps/game.md, «Gym sessions»).
+// (apps/docs/modules/apps/game.md, «Gym sessions»).
 
 #include <doctest/doctest.h>
 

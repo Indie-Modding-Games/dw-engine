@@ -1,17 +1,15 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreLog.hpp>
+#include <FileSystem.hpp>
+#include <LocalizationCatalog.hpp>
+#include <TempFolder.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
 #include <array>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -20,8 +18,9 @@
 #include <tuple>
 #include <vector>
 
+#include "GamePackUi.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "minimap_setting.hpp"
-#include "user_settings.hpp"
 
 namespace {
 
@@ -29,30 +28,22 @@ namespace {
 class Warnings {
 public:
   Warnings() {
-    static const bool added = [] {
-      dwe::core::addLogSink([](dwe::core::LogLevel level, std::string_view message) {
-        if (level == dwe::core::LogLevel::Warning) {
-          lines().emplace_back(message);
-        }
-      });
-      return true;
-    }();
-    static_cast<void>(added);
-    lines().clear();
+    dwe::core::addLogSink([lines = lines_](dwe::core::LogLevel level, std::string_view message) {
+      if (level == dwe::core::LogLevel::Warning) {
+        lines->emplace_back(message);
+      }
+    });
   }
 
-  [[nodiscard]] static bool any(std::string_view text) {
-    return std::ranges::any_of(lines(),
+  [[nodiscard]] bool any(std::string_view text) const {
+    return std::ranges::any_of(*lines_,
                                [text](const std::string& line) { return line.contains(text); });
   }
 
-  [[nodiscard]] static bool none() { return lines().empty(); }
+  [[nodiscard]] bool none() const { return lines_->empty(); }
 
 private:
-  static std::vector<std::string>& lines() {
-    static std::vector<std::string> written;
-    return written;
-  }
+  std::shared_ptr<std::vector<std::string>> lines_ = std::make_shared<std::vector<std::string>>();
 };
 
 } // namespace
@@ -78,9 +69,9 @@ TEST_CASE("the run starts on the saved minimap mode, or on when none or an unkno
   CHECK(startMinimapMode(std::string{"off"}) == dwe::app::MinimapOff);
   CHECK(startMinimapMode(std::string{"on"}) == dwe::app::MinimapOn);
   CHECK(startMinimapMode(std::string{"auto"}) == dwe::app::MinimapOn);
-  CHECK(Warnings::none());
+  CHECK(warnings.none());
   CHECK(startMinimapMode(std::string{"sometimes"}) == dwe::app::MinimapOn);
-  CHECK(Warnings::any("sometimes"));
+  CHECK(warnings.any("sometimes"));
 }
 
 TEST_CASE("the minimap shows only while the field runs, never in a battle or a minigame") {
@@ -96,31 +87,31 @@ TEST_CASE("the minimap shows only while the field runs, never in a battle or a m
       minimapAllowed(MinimapScene{.fieldRunning = true, .battle = false, .minigame = true}));
 }
 
-TEST_CASE("a minimap mode the player picks is saved and the next run starts on it") {
-  const dwe::test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  dwe::app::UserSettings settings{.language = std::string{"es"},
-                                  .textFont = std::nullopt,
-                                  .uiSkin = std::nullopt,
-                                  .uiAddon = std::nullopt,
-                                  .uiPlugins = std::nullopt,
-                                  .minimap = std::nullopt};
+// A settings file and a minimap changer that saves into it, over settings in Spanish.
+struct SpanishSave {
+  dwe::test_support::TempFolder folder;
+  std::filesystem::path file = folder.path() / "settings.yaml";
+  dwe::app::UserSettings settings{.ui = {.language = std::string{"es"}}};
   dwe::app::MinimapChanger changer{settings, file};
-  CHECK(changer.change(dwe::ui::UiValue{std::string{"off"}}) == dwe::app::MinimapOff);
-  const dwe::app::UserSettings read = dwe::app::loadUserSettings(file);
-  CHECK(read.minimap == std::optional<std::string>{"off"});
+};
+
+TEST_CASE("a minimap mode the player picks is saved and the next run starts on it") {
+  SpanishSave saved;
+  CHECK(saved.changer.change(dwe::ui::UiValue{std::string{"off"}}) == dwe::app::MinimapOff);
+  const dwe::app::UserSettings read = dwe::app::loadUserSettings(saved.file);
+  CHECK(read.hud.minimap == std::optional<std::string>{"off"});
   // The other choices stay as they were.
-  CHECK(read.language == std::optional<std::string>{"es"});
-  CHECK(dwe::app::startMinimapMode(read.minimap) == dwe::app::MinimapOff);
+  CHECK(read.ui.language == std::optional<std::string>{"es"});
+  CHECK(dwe::app::startMinimapMode(read.hud.minimap) == dwe::app::MinimapOff);
   // The old boolean command saves the mode it means.
-  CHECK(changer.change(dwe::ui::UiValue{true}) == dwe::app::MinimapOn);
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"on"});
+  CHECK(saved.changer.change(dwe::ui::UiValue{true}) == dwe::app::MinimapOn);
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"on"});
 
   // A run that must not touch the user's settings changes the mode without saving it.
   dwe::app::UserSettings unsaved;
   dwe::app::MinimapChanger autotest{unsaved, std::nullopt};
   CHECK(autotest.change(dwe::ui::UiValue{std::string{"off"}}) == dwe::app::MinimapOff);
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"on"});
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"on"});
 }
 
 namespace {
@@ -132,60 +123,11 @@ constexpr double Frame = 1.0 / 60.0;
 
 // The game pack from the source tree with a test window document, whose style the test gives, and
 // their UI at 1280x720, on the modern skin (the packs have no disc art).
-struct HudUi {
-  dwe::assets::MemoryFileSystem memory;
-  std::unique_ptr<dwe::assets::VirtualFileSystem> files;
-  std::unique_ptr<dwe::localization::Catalog> texts;
-  std::unique_ptr<dwe::ui::Ui> ui;
-
-  explicit HudUi(std::string_view windowStyle) {
-    const std::filesystem::path pack{DWE_GAME_PACK};
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{pack}) {
-      if (entry.is_regular_file()) {
-        std::ifstream stream{entry.path(), std::ios::binary};
-        memory.addFile(
-            std::filesystem::path{"packs/game"} / entry.path().lexically_relative(pack),
-            std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}});
-      }
-    }
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    memory.addFile("packs/tests/pack.yaml",
-                   "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
-    memory.addFile("packs/tests/ui/window/document.rml",
-                   std::string{R"(<rml><head><link type="text/rcss" href="../common/base.rcss"/>
-<style>#window { position: absolute; background-color: #000080; )"} +
-                       std::string{windowStyle} +
-                       R"( }</style></head><body><div id="window"></div></body></rml>)");
-    const auto location = [this](std::string_view root) {
-      return dwe::assets::PackLocation{.fileSystem = &memory,
-                                       .root = std::string{root},
-                                       .origin = dwe::assets::PackOrigin::Engine};
-    };
-    const std::array locations{location("packs/base"), location("packs/game"),
-                               location("packs/tests")};
-    auto mounted = dwe::assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<dwe::assets::VirtualFileSystem>(std::move(*mounted));
-    auto catalog = dwe::localization::Catalog::load(*files, "en");
-    REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-    texts = std::make_unique<dwe::localization::Catalog>(std::move(*catalog));
-    auto created = dwe::ui::Ui::create(dwe::ui::UiDesc{.files = files.get(),
-                                                       .texts = texts.get(),
-                                                       .width = 1280,
-                                                       .height = 720,
-                                                       .clock = {},
-                                                       .scripts = {},
-                                                       .cursor = {}});
-    REQUIRE_MESSAGE(created.has_value(), created.error().message);
-    ui = std::move(*created);
-    for (const auto [name, asset] : std::array{
-             std::pair{dwe::app::HudDocument, std::string_view{"ui/hud/document"}},
-             std::pair{std::string_view{"window"}, std::string_view{"ui/window/document"}}}) {
-      auto document = dwe::assets::AssetId::parse(asset);
-      REQUIRE_MESSAGE(document.has_value(), document.error().message);
-      auto loaded = ui->loadDocument(name, *document);
-      REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
-    }
+struct HudUi : dwe::app::test::GamePackUi {
+  explicit HudUi(std::string_view windowStyle)
+      : GamePackUi{"en", dwe::app::test::windowPack(windowStyle), "packs/tests"} {
+    load(dwe::app::HudDocument, "ui/hud/document");
+    load("window", "ui/window/document");
     ui->setSetting(dwe::app::MinimapSetting, std::string{dwe::app::MinimapOn});
     ui->show(dwe::app::HudDocument);
     ui->update();
@@ -261,22 +203,14 @@ TEST_CASE("the HUD draws no minimap under a window, whatever the window") {
 }
 
 TEST_CASE("the options page's minimap row hides the HUD's minimap at once and saves the choice") {
-  const dwe::test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  dwe::app::UserSettings settings{.language = std::string{"es"},
-                                  .textFont = std::nullopt,
-                                  .uiSkin = std::nullopt,
-                                  .uiAddon = std::nullopt,
-                                  .uiPlugins = std::nullopt,
-                                  .minimap = std::nullopt};
-  dwe::app::MinimapChanger changer{settings, file};
+  SpanishSave saved;
   const HudUi hud{"left: 0px; top: 0px; width: 1px; height: 1px;"};
   auto menu = dwe::assets::AssetId::parse("ui/pause_menu/document");
   REQUIRE_MESSAGE(menu.has_value(), menu.error().message);
   auto loaded = hud.ui->loadDocument("pause_menu", *menu);
   REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
   hud.ui->setSetting(dwe::app::MinimapSetting,
-                     std::string{dwe::app::startMinimapMode(settings.minimap)});
+                     std::string{dwe::app::startMinimapMode(saved.settings.hud.minimap)});
   hud.ui->update();
   REQUIRE_FALSE(hud.ui->elementHasClass(dwe::app::HudDocument, dwe::app::MinimapPanel, "hidden"));
 
@@ -292,17 +226,18 @@ TEST_CASE("the options page's minimap row hides the HUD's minimap at once and sa
                                std::vector<std::string>{"", "show-minimap", "1"}));
     for (const dwe::ui::UiCommand& command : hud.ui->takeCommands()) {
       if (command.name == dwe::app::MinimapSetting) {
-        hud.ui->setSetting(dwe::app::MinimapSetting, std::string{changer.change(command.value)});
+        hud.ui->setSetting(dwe::app::MinimapSetting,
+                           std::string{saved.changer.change(command.value)});
       }
     }
   };
   press();
   // At once, with no map reload: the HUD's minimap is hidden and the choice is saved.
   CHECK(hud.ui->elementHasClass(dwe::app::HudDocument, dwe::app::MinimapPanel, "hidden"));
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"off"});
-  CHECK(dwe::app::startMinimapMode(dwe::app::loadUserSettings(file).minimap) ==
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"off"});
+  CHECK(dwe::app::startMinimapMode(dwe::app::loadUserSettings(saved.file).hud.minimap) ==
         dwe::app::MinimapOff);
   press();
   CHECK_FALSE(hud.ui->elementHasClass(dwe::app::HudDocument, dwe::app::MinimapPanel, "hidden"));
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"on"});
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"on"});
 }

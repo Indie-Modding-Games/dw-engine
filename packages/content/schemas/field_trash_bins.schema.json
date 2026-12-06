@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Field trash bins",
+  "description": "field/trash_bins.yaml of the game pack: the bins the bag and scoop is emptied into with the poop cleanup option (an engine improvement, apps/docs/reference/poop-care.md). Positions and rotations are on the original's axes and units.",
+  "type": "object",
+  "required": [
+    "model",
+    "bins"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "model": {
+      "description": "The bin's model, an asset id of the packs (a binary glTF in world units, +Y up).",
+      "type": "string"
+    },
+    "bins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "maps",
+          "position"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The bin's name, unique.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "maps": {
+            "description": "The map ids it stands on.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "position": {
+            "description": "The bin's middle (x, z on the original's axes), the middle of the cell it makes solid.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "facing": {
+            "description": "The original Y rotation (0-4095); 0 when left out.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4095
+          },
+          "city": {
+            "description": "A File City bin: every one is needed for the achievement Ciudad limpia.",
+            "type": "boolean"
+          },
+          "model": {
+            "description": "This bin's own model, instead of the document's.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

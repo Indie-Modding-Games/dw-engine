@@ -1,4 +1,4 @@
-#include <dwe/game/partner/partner.hpp>
+#include <Partner.hpp>
 
 #include <doctest/doctest.h>
 
@@ -8,7 +8,7 @@
 
 #include "partner_fixture.hpp"
 
-// docs/reference/care.md, "Felicidad y disciplina" and "Cansancio": one test per rule.
+// apps/docs/reference/care.md, "Felicidad y disciplina" and "Cansancio": one test per rule.
 namespace dwe::game::partner {
 
 namespace {
@@ -29,7 +29,7 @@ TEST_CASE("care.md mood: a partner starts with 50 happiness and 50 discipline") 
 TEST_CASE("care.md mood: a scold gives discipline +2 and happiness -10") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  raising.partner().scold();
+  raising.partner().mood().scold();
   CHECK(raising.state().mood.discipline == 52);
   CHECK(raising.state().mood.happiness == 40);
 }
@@ -40,12 +40,13 @@ TEST_CASE(
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.edit([](PartnerState& state) { state.mood.scoldBoost = ScoldBoost::Ready; });
-  raising.partner().scold();
+  raising.partner().mood().scold();
   CHECK(raising.state().mood.discipline == 58);
   CHECK(raising.state().mood.happiness == 50);
   CHECK(raising.state().mood.scoldBoost == ScoldBoost::Used);
   // The next offer finds the boost used and resets it.
-  CHECK_FALSE(raising.partner().refuses({.item = "disk", .check = RefusalCheck::Discipline}));
+  CHECK_FALSE(
+      raising.partner().hunger().refuses({.item = "disk", .check = RefusalCheck::Discipline}));
   CHECK(raising.state().mood.scoldBoost == ScoldBoost::None);
 }
 
@@ -53,7 +54,7 @@ TEST_CASE("care.md mood: a scold ends the sulking") {
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.edit([](PartnerState& state) { state.conditions.set(Condition::Sulking); });
-  raising.partner().scold();
+  raising.partner().mood().scold();
   CHECK_FALSE(raising.state().conditions.has(Condition::Sulking));
 }
 
@@ -65,7 +66,7 @@ TEST_CASE(
     state.mood.discipline = 0;
     state.mood.happiness = -100;
   });
-  raising.partner().scold();
+  raising.partner().mood().scold();
   CHECK(has(raising.partner().takeEvents(), EventKind::ScoldedAtRockBottom));
 }
 
@@ -73,7 +74,7 @@ TEST_CASE(
     "care.md mood: a praise gives happiness +2 plus a tenth of the discipline, and discipline -5") {
   OriginalRuleset original;
   Raising raising(original.rules());
-  raising.partner().praise();
+  raising.partner().mood().praise();
   CHECK(raising.state().mood.happiness == 57);
   CHECK(raising.state().mood.discipline == 45);
 }
@@ -141,7 +142,7 @@ TEST_CASE(
   Raising raising(original.rules());
   raising.quiet();
   raising.edit([](PartnerState& state) { state.mood.tiredness = 10; });
-  raising.partner().enterMap();
+  raising.partner().mood().enterMap();
   raising.playFrames(1201, {.tamerIdle = true, .scriptIdle = true, .area = AreaResponse::Liked});
   CHECK(raising.state().mood.happiness == 51);
   CHECK(raising.state().mood.tiredness == 8);
@@ -171,7 +172,7 @@ TEST_CASE("care.md tiredness: a meal or a rest takes tiredness off") {
   drink.item = "drink";
   drink.meal = false;
   drink.tirednessRelief = 50;
-  raising.partner().eat(drink, raising.clock());
+  raising.partner().hunger().eat(drink, raising.clock());
   CHECK(raising.state().mood.tiredness == 0);
 }
 

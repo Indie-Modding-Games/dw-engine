@@ -1,5 +1,5 @@
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
 
 #include <doctest/doctest.h>
 
@@ -25,7 +25,7 @@ TEST_CASE("a key drives every action bound to it") {
   CHECK(input.isDown("confirm"));
   CHECK(input.wasPressed("confirm"));
   CHECK_FALSE(input.isDown("cancel"));
-  CHECK(input.lastDevice() == DeviceKind::KeyboardMouse);
+  CHECK(input.devices().lastDevice() == DeviceKind::KeyboardMouse);
 }
 
 TEST_CASE("a press is reported for one tick, even if released before the tick") {
@@ -51,8 +51,8 @@ TEST_CASE("gamepad buttons drive actions and switch the prompts to that gamepad"
   InputState input = withGamepad();
   input.handle(GamepadButtonChanged{.id = Pad, .button = GamepadButton::East, .down = true});
   CHECK(input.isDown("cancel"));
-  CHECK(input.lastDevice() == DeviceKind::Gamepad);
-  CHECK(input.lastGamepadFamily() == GamepadFamily::PlayStation);
+  CHECK(input.devices().lastDevice() == DeviceKind::Gamepad);
+  CHECK(input.devices().lastGamepadFamily() == GamepadFamily::PlayStation);
 }
 
 TEST_CASE("only a real pointer move switches back to the keyboard and mouse") {
@@ -61,9 +61,9 @@ TEST_CASE("only a real pointer move switches back to the keyboard and mouse") {
   input.handle(GamepadButtonChanged{.id = Pad, .button = GamepadButton::South, .down = true});
   // The window reports the pointer where it was, as when it gains the focus.
   input.handle(MouseMoved{.x = 100.0F, .y = 50.0F});
-  CHECK(input.lastDevice() == DeviceKind::Gamepad);
+  CHECK(input.devices().lastDevice() == DeviceKind::Gamepad);
   input.handle(MouseMoved{.x = 140.0F, .y = 50.0F});
-  CHECK(input.lastDevice() == DeviceKind::KeyboardMouse);
+  CHECK(input.devices().lastDevice() == DeviceKind::KeyboardMouse);
 }
 
 TEST_CASE("a diagonal direction never exceeds length 1") {
@@ -109,7 +109,7 @@ TEST_CASE("walk is held with either shift key or the gamepad's right shoulder") 
   input.handle(
       GamepadButtonChanged{.id = Pad, .button = GamepadButton::RightShoulder, .down = true});
   CHECK(input.isDown("walk"));
-  CHECK(input.lastDevice() == DeviceKind::Gamepad);
+  CHECK(input.devices().lastDevice() == DeviceKind::Gamepad);
 }
 
 TEST_CASE("a click tells itself apart from a key's or a gamepad's press of the same action") {
@@ -132,6 +132,6 @@ TEST_CASE("a click tells itself apart from a key's or a gamepad's press of the s
 TEST_CASE("the touch controls are the device in use as soon as they connect") {
   InputState input{defaultActionMap()};
   input.handle(GamepadConnected{.id = Pad, .family = GamepadFamily::Touch, .name = "Touch"});
-  CHECK(input.lastDevice() == DeviceKind::Gamepad);
-  CHECK(input.lastGamepadFamily() == GamepadFamily::Touch);
+  CHECK(input.devices().lastDevice() == DeviceKind::Gamepad);
+  CHECK(input.devices().lastGamepadFamily() == GamepadFamily::Touch);
 }

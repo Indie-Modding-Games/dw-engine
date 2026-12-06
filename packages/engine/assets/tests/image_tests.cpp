@@ -1,4 +1,4 @@
-#include <dwe/assets/image.hpp>
+#include <AssetsImage.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

@@ -1,0 +1,15 @@
+# The hidden content with the Ultimate → Mega step (new game option, off by default): an Ultimate evolves
+# again to a Mega. MetalEtemon now comes from Etemon and Machinedramon from Megadramon and Gigadramon. Design:
+# apps/docs/modules/game/evolution.md, "Hidden content". Format: apps/docs/architecture/rulesets.md.
+id: oculto_mega
+name:
+  en: "Original + hidden content + Mega step"
+  es: "Original + contenido oculto + paso Mega"
+version: 0.1.0
+description:
+  en: "The hidden content, with the Ultimate to Mega step: MetalEtemon from Etemon, and Machinedramon."
+  es: "El contenido oculto, con el paso de Ultra a Mega: MetalEtemon desde Etemon y Machinedramon."
+extends: oculto
+sections:
+  - mega_step
+  - rare_items

@@ -1,0 +1,33 @@
+#pragma once
+
+#include <CommandId.hpp>
+#include <Ui.hpp>
+
+namespace dwe::app {
+
+// A part of the game that takes some of the contract's commands while it is up: the co-op lobby,
+// the online rooms, the co-op play, the versus screens and the battle. The routes ask takes()
+// first; a command it does not take goes on to the next taker.
+class CommandPort {
+public:
+  class Null;
+
+  CommandPort() = default;
+  CommandPort(const CommandPort&) = delete;
+  CommandPort& operator=(const CommandPort&) = delete;
+  CommandPort(CommandPort&&) = delete;
+  CommandPort& operator=(CommandPort&&) = delete;
+  virtual ~CommandPort() = default;
+
+  [[nodiscard]] virtual bool takes(contract::CommandId id) const = 0;
+  virtual void act(contract::CommandId id, const ui::UiValue& value) = 0;
+};
+
+// Without the part its commands are taken by nothing.
+class CommandPort::Null final : public CommandPort {
+public:
+  [[nodiscard]] bool takes(contract::CommandId /*id*/) const override { return false; }
+  void act(contract::CommandId /*id*/, const ui::UiValue& /*value*/) override {}
+};
+
+} // namespace dwe::app

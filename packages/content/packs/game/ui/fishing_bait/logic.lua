@@ -1,0 +1,76 @@
+-- The fishing's bait menu (fish.c: FISH_tickBaitMenu, the food of the bag in its order). The game
+-- publishes the baits as settings (fishing_baits, the count; fishing_bait_name.<n>, the item's name
+-- key, and fishing_bait_count.<n>, how many the bag holds, from 0) and shows this document; it
+-- sends choose_bait with the bait, from 0, or no_bait. Pages of eight, turned with left and right.
+
+local PageSize = 8
+
+local function count()
+  return math.floor(ui.setting("fishing_baits") or 0)
+end
+
+local baits = paged_list.new(PageSize, count)
+
+-- FISH_renderBaitMenu draws an 8-pixel "x" and then the count in two digit cells, right-aligned
+-- (renderItemAmount(0, 2, ...)): "x 3", "x12". The original font has a plain x and no
+-- multiplication sign (its code draws a triangle), so the label uses the x for both looks.
+local function label_of(bait)
+  local key = ui.setting("fishing_bait_name." .. bait) or ""
+  local held = math.floor(ui.setting("fishing_bait_count." .. bait) or 0)
+  return t(
+    "fishing.bait.entry",
+    { item = key ~= "" and t(key) or "?", count = string.format("%2d", held) }
+  )
+end
+
+local function refresh(document)
+  baits:draw_rows(document, "bait", function(entry, bait)
+    entry:set_text(label_of(bait))
+  end)
+  baits:draw_turns(document)
+  -- The prompts name the keys of the device in use.
+  document:get("prompt-confirm"):set_prompt("confirm")
+  document:get("prompt-cancel"):set_prompt("cancel")
+end
+
+function choose(slot)
+  local bait = baits:item_of(slot)
+  if bait ~= nil then
+    ui.send(commands.ChooseBait, bait)
+  end
+end
+
+function none()
+  ui.send(commands.NoBait, true)
+end
+
+function turn(document, step)
+  baits:turn(step)
+  refresh(document)
+  document:get("bait-1"):focus()
+end
+
+function on_show(document)
+  baits.page = 1
+  refresh(document)
+  document:get(count() > 0 and "bait-1" or "none"):focus()
+end
+
+function on_setting(document, _name)
+  refresh(document)
+end
+
+function on_language(document)
+  refresh(document)
+end
+
+function on_device(document)
+  refresh(document)
+end
+
+-- Cancel and menu put the rod away; left and right turn the page.
+function on_action(document, action)
+  return baits:act(action, none, function(step)
+    turn(document, step)
+  end)
+end

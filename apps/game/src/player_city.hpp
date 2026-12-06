@@ -1,15 +1,15 @@
 #pragma once
-#include <dwe/game/story/prosperity.hpp>
-#include <dwe/ui/ui.hpp>
+#include <StoryProsperity.hpp>
+#include <UiFrame.hpp>
 
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
 
-// The player page's City tab (a dwe addition, docs/modules/apps/screens.md): who already lives in
-// the city and who is still missing, with the points each adds to the prosperity. The residents and
-// their points come from the city's rules (main.c: recalculatePPandArena), never from a list of
+// The player page's City tab (a dwe addition, apps/docs/modules/apps/screens.md): who already lives
+// in the city and who is still missing, with the points each adds to the prosperity. The residents
+// and their points come from the city's rules (main.c: recalculatePPandArena), never from a list of
 // its own.
 namespace dwe::app {
 
@@ -27,6 +27,6 @@ struct CityTab {
 [[nodiscard]] CityTab cityTab(std::span<const game::story::CityResident> residents);
 
 // Publishes the tab (player.city.*); the UI passes on only what changed.
-void publishCityTab(ui::Ui& ui, const CityTab& tab, std::optional<std::int32_t> prosperity);
+void publishCityTab(ui::UiFrame& ui, const CityTab& tab, std::optional<std::int32_t> prosperity);
 
 } // namespace dwe::app

@@ -1,9 +1,9 @@
-#include <dwe/render/camera.hpp>
-#include <dwe/render/hd_scenery_wrap.hpp>
-#include <dwe/render/quad_batch.hpp>
-#include <dwe/render/screen_fade.hpp>
-#include <dwe/render/screen_target.hpp>
-#include <dwe/render/upload_budget.hpp>
+#include <QuadBatch.hpp>
+#include <RenderCamera.hpp>
+#include <RenderHdSceneryWrap.hpp>
+#include <RenderScreenTarget.hpp>
+#include <RenderUploadBudget.hpp>
+#include <ScreenFade.hpp>
 
 #include <doctest/doctest.h>
 
@@ -147,41 +147,64 @@ TEST_CASE("HD scenery filters the whole window first, then only what the scroll 
   CHECK(render::hdUncoveredRegions(size, {0, -240}, true) == Regions{{0, 0, 320, 240}});
 }
 
-TEST_CASE("HD scenery's wrapped target shows every window pixel's own background pixel") {
-  // A small window; each target pixel remembers which pixel of the scaled background it holds.
-  constexpr int Width = 7;
-  constexpr int Height = 5;
-  std::array<glm::ivec2, std::size_t{Width} * Height> target{};
-  const glm::ivec2 size{Width, Height};
-  const auto fill = [&](glm::ivec2 shift, glm::ivec2 moved, bool filled) {
-    for (const glm::ivec4& region : render::hdUncoveredRegions(size, moved, filled)) {
-      for (const glm::ivec3& across :
-           render::hdWrappedSpan(region.x + shift.x, region.z + shift.x, Width)) {
-        for (const glm::ivec3& down :
-             render::hdWrappedSpan(region.y + shift.y, region.w + shift.y, Height)) {
-          for (int y = 0; y < down.z; ++y) {
-            for (int x = 0; x < across.z; ++x) {
-              target[static_cast<std::size_t>(((down.y + y) * Width) + across.y + x)] = {
-                  across.x + x, down.x + y};
-            }
-          }
-        }
+namespace {
+
+constexpr int WrapWidth = 7;
+constexpr int WrapHeight = 5;
+constexpr glm::ivec2 WrapSize{WrapWidth, WrapHeight};
+
+// A small window's wrapped target; each pixel remembers which pixel of the scaled background it
+// holds.
+struct WrappedTarget {
+  std::array<glm::ivec2, std::size_t{WrapWidth} * WrapHeight> pixels{};
+
+  void fill(glm::ivec2 shift, glm::ivec2 moved, bool filled) {
+    for (const glm::ivec4& region : render::hdUncoveredRegions(WrapSize, moved, filled)) {
+      paintRegion(region, shift);
+    }
+  }
+
+  void paintRegion(const glm::ivec4& region, glm::ivec2 shift) {
+    for (const glm::ivec3& across :
+         render::hdWrappedSpan(region.x + shift.x, region.z + shift.x, WrapWidth)) {
+      for (const glm::ivec3& down :
+           render::hdWrappedSpan(region.y + shift.y, region.w + shift.y, WrapHeight)) {
+        paint(across, down);
       }
     }
-  };
-  glm::ivec2 shift{-3, 2};
-  fill(shift, {}, false);
-  for (const glm::ivec2 next : {glm::ivec2{-1, 2}, glm::ivec2{4, 1}, glm::ivec2{4, -6},
-                                glm::ivec2{-2, -5}, glm::ivec2{12, 9}, glm::ivec2{11, 9}}) {
-    fill(next, next - shift, true);
-    shift = next;
-    const glm::ivec2 wrap = ((shift % size) + size) % size;
-    for (int y = 0; y < Height; ++y) {
-      for (int x = 0; x < Width; ++x) {
-        const glm::ivec2 held = (glm::ivec2{x, y} + wrap) % size;
-        CHECK(target[static_cast<std::size_t>((held.y * Width) + held.x)] ==
+  }
+
+  void paint(const glm::ivec3& across, const glm::ivec3& down) {
+    for (int y = 0; y < down.z; ++y) {
+      for (int x = 0; x < across.z; ++x) {
+        pixels[static_cast<std::size_t>(((down.y + y) * WrapWidth) + across.y + x)] = {across.x + x,
+                                                                                       down.x + y};
+      }
+    }
+  }
+
+  void checkShows(glm::ivec2 shift) const {
+    const glm::ivec2 wrap = ((shift % WrapSize) + WrapSize) % WrapSize;
+    for (int y = 0; y < WrapHeight; ++y) {
+      for (int x = 0; x < WrapWidth; ++x) {
+        const glm::ivec2 held = (glm::ivec2{x, y} + wrap) % WrapSize;
+        CHECK(pixels[static_cast<std::size_t>((held.y * WrapWidth) + held.x)] ==
               glm::ivec2{x, y} + shift);
       }
     }
+  }
+};
+
+} // namespace
+
+TEST_CASE("HD scenery's wrapped target shows every window pixel's own background pixel") {
+  WrappedTarget target;
+  glm::ivec2 shift{-3, 2};
+  target.fill(shift, {}, false);
+  for (const glm::ivec2 next : {glm::ivec2{-1, 2}, glm::ivec2{4, 1}, glm::ivec2{4, -6},
+                                glm::ivec2{-2, -5}, glm::ivec2{12, 9}, glm::ivec2{11, 9}}) {
+    target.fill(next, next - shift, true);
+    shift = next;
+    target.checkShows(shift);
   }
 }

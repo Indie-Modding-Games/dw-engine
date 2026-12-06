@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/screens/damage_numbers.hpp>
-#include <dwe/screens/field_hud_view.hpp>
-#include <dwe/ui/ui.hpp>
+#include <DamageNumbers.hpp>
+#include <FieldHudView.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <optional>

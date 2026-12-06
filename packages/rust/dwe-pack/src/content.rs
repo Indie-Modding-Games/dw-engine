@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::slice;
 
 use crate::{Error, MountedPack, PackLocation, PackOrigin, Result, Vfs, find::find_packs};
 
@@ -11,7 +12,7 @@ const GAME_PACK_NAME: &str = "game";
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GameFolders {
     pub content: PathBuf,
-    /// The team's packs (the source tree's `content/packs`), mounted when the content folder has
+    /// The team's packs (the source tree's `packages/content/packs`), mounted when the content folder has
     /// no game pack.
     pub team_packs: Option<PathBuf>,
     pub mods: Vec<PathBuf>,
@@ -38,217 +39,133 @@ impl GameContent {
     /// with a broken manifest, a missing dependency or an engine layer is left out with its
     /// reason, as the game does.
     pub fn mount(folders: &GameFolders) -> Result<Self> {
-        let mut archives = Vec::new();
-        let mut game_packs = Vec::new();
-        let mut add = |folder: &Path, packs: &mut Vec<PathBuf>| -> Result<()> {
-            let found = find_packs(folder)?;
-            archives.extend(found.archives);
-            packs.extend(found.packs);
-            Ok(())
-        };
-        add(&folders.content, &mut game_packs)?;
-        let extra = folders.content.join(PACKS_FOLDER);
-        if extra.is_dir() {
-            add(&extra, &mut game_packs)?;
-        }
-        let has_game_pack = game_packs
-            .iter()
-            .any(|pack| pack.file_name().is_some_and(|name| name == GAME_PACK_NAME));
-        if !has_game_pack && let Some(team) = &folders.team_packs {
-            add(team, &mut game_packs)?;
-        }
-        if game_packs.is_empty() {
-            return Err(Error::invalid(format!(
-                "{} has no pack (a folder with a pack.yaml)",
-                folders.content.display()
-            )));
-        }
-        let packs = game_packs
-            .iter()
+        let mut mounting = Mounting::default();
+        let packs = mounting
+            .game_packs(folders)?
+            .into_iter()
             .map(|root| {
                 MountedPack::read(&PackLocation {
-                    root: root.clone(),
+                    root,
                     origin: PackOrigin::Engine,
                 })
             })
             .collect::<Result<Vec<_>>>()?;
         // The game's own packs must all mount.
-        let mut vfs = Vfs::from_packs(packs.clone())?;
-
-        let mut skipped_mods = Vec::new();
-        let mut candidates = Vec::new();
-        for folder in &folders.mods {
-            match find_packs(folder) {
-                Ok(found) => {
-                    archives.extend(found.archives);
-                    candidates.extend(found.packs);
-                }
-                Err(error) => skipped_mods.push(SkippedMod {
-                    path: folder.clone(),
-                    reason: error.to_string(),
-                }),
-            }
-        }
-        let mut mods = Vec::new();
-        for root in candidates {
-            let location = PackLocation {
-                root: root.clone(),
-                origin: PackOrigin::Mod,
-            };
-            match MountedPack::read(&location) {
-                Ok(pack) if pack.manifest.layer.is_engine_layer() => {
-                    skipped_mods.push(SkippedMod {
-                        path: root,
-                        reason: format!(
-                            "mod '{}' declares the layer {}, which only the engine's packs use",
-                            pack.id(),
-                            pack.manifest.layer.name()
-                        ),
-                    })
-                }
-                Ok(pack) => mods.push(pack),
-                Err(error) => skipped_mods.push(SkippedMod {
-                    path: root,
-                    reason: error.to_string(),
-                }),
-            }
-        }
-        // A mod that breaks the stack (a missing dependency, a repeated id) is left out on its
-        // own; the others still mount. Repeat until every remaining mod mounts.
-        loop {
-            let mut stack = packs.clone();
-            stack.extend(mods.iter().cloned());
-            match Vfs::from_packs(stack) {
-                Ok(mounted) => {
-                    vfs = mounted;
-                    break;
-                }
-                Err(error) => {
-                    let Some(culprit) = mods.iter().position(|candidate| {
-                        let mut alone = packs.clone();
-                        alone.push(candidate.clone());
-                        Vfs::from_packs(alone).is_err()
-                    }) else {
-                        // Mods that only fail together: leave them all out.
-                        skipped_mods.extend(mods.drain(..).map(|pack| SkippedMod {
-                            path: pack.root,
-                            reason: error.to_string(),
-                        }));
-                        break;
-                    };
-                    let pack = mods.remove(culprit);
-                    let mut alone = packs.clone();
-                    alone.push(pack.clone());
-                    let reason = Vfs::from_packs(alone)
-                        .err()
-                        .map_or_else(|| error.to_string(), |e| e.to_string());
-                    skipped_mods.push(SkippedMod {
-                        path: pack.root,
-                        reason,
-                    });
-                }
-            }
-        }
-        archives.sort();
+        let game = Vfs::from_packs(packs.clone())?;
+        let mods = mounting.read_mods(&folders.mods);
+        let vfs = mounting.stack_mods(&packs, mods).unwrap_or(game);
+        mounting.archives.sort();
         Ok(Self {
             vfs,
-            skipped_mods,
-            archives,
+            skipped_mods: mounting.skipped_mods,
+            archives: mounting.archives,
         })
     }
+}
+
+/// What mounting found on the way: the archives it does not read and the mods it left out.
+#[derive(Default)]
+struct Mounting {
+    archives: Vec<PathBuf>,
+    skipped_mods: Vec<SkippedMod>,
+}
+
+impl Mounting {
+    /// The roots of the game's own packs: the content folder's, its `packs/`, and the team's
+    /// when the content has no game pack.
+    fn game_packs(&mut self, folders: &GameFolders) -> Result<Vec<PathBuf>> {
+        let mut packs = self.find(&folders.content)?;
+        let extra = folders.content.join(PACKS_FOLDER);
+        if extra.is_dir() {
+            packs.extend(self.find(&extra)?);
+        }
+        let has_game_pack = packs
+            .iter()
+            .any(|pack| pack.file_name().is_some_and(|name| name == GAME_PACK_NAME));
+        if !has_game_pack && let Some(team) = &folders.team_packs {
+            packs.extend(self.find(team)?);
+        }
+        if packs.is_empty() {
+            return Err(Error::invalid(format!(
+                "{} has no pack (a folder with a pack.yaml)",
+                folders.content.display()
+            )));
+        }
+        Ok(packs)
+    }
+
+    fn find(&mut self, folder: &Path) -> Result<Vec<PathBuf>> {
+        let found = find_packs(folder)?;
+        self.archives.extend(found.archives);
+        Ok(found.packs)
+    }
+
+    /// The mods of the mods folders that read; the rest are left out with their reason.
+    fn read_mods(&mut self, folders: &[PathBuf]) -> Vec<MountedPack> {
+        let mut roots = Vec::new();
+        for folder in folders {
+            match self.find(folder) {
+                Ok(found) => roots.extend(found),
+                Err(error) => self.skip(folder.clone(), error.to_string()),
+            }
+        }
+        roots
+            .into_iter()
+            .filter_map(|root| self.read_mod(root))
+            .collect()
+    }
+
+    fn read_mod(&mut self, root: PathBuf) -> Option<MountedPack> {
+        let location = PackLocation {
+            root: root.clone(),
+            origin: PackOrigin::Mod,
+        };
+        let reason = match MountedPack::read(&location) {
+            Ok(pack) if pack.manifest.layer.is_engine_layer() => format!(
+                "mod '{}' declares the layer {}, which only the engine's packs use",
+                pack.id(),
+                pack.manifest.layer.name()
+            ),
+            Ok(pack) => return Some(pack),
+            Err(error) => error.to_string(),
+        };
+        self.skip(root, reason);
+        None
+    }
+
+    fn skip(&mut self, path: PathBuf, reason: String) {
+        self.skipped_mods.push(SkippedMod { path, reason });
+    }
+
+    /// The game's packs with the mods. A mod that breaks the stack (a missing dependency, a
+    /// repeated id) is left out on its own and the others still mount, until every remaining
+    /// mod mounts. None when every mod was left out.
+    fn stack_mods(&mut self, packs: &[MountedPack], mut mods: Vec<MountedPack>) -> Option<Vfs> {
+        loop {
+            let error = match Vfs::from_packs(stacked(packs, &mods)) {
+                Ok(mounted) => return Some(mounted),
+                Err(error) => error,
+            };
+            let alone = |pack: &MountedPack| Vfs::from_packs(stacked(packs, slice::from_ref(pack)));
+            let Some(culprit) = mods.iter().position(|pack| alone(pack).is_err()) else {
+                // Mods that only fail together: leave them all out.
+                for pack in mods {
+                    self.skip(pack.root, error.to_string());
+                }
+                return None;
+            };
+            let pack = mods.remove(culprit);
+            let reason = alone(&pack)
+                .err()
+                .map_or_else(|| error.to_string(), |e| e.to_string());
+            self.skip(pack.root, reason);
+        }
+    }
+}
+
+fn stacked(packs: &[MountedPack], mods: &[MountedPack]) -> Vec<MountedPack> {
+    packs.iter().chain(mods).cloned().collect()
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn pack(root: &Path, folder: &str, manifest: &str) -> PathBuf {
-        let path = root.join(folder);
-        std::fs::create_dir_all(&path).unwrap();
-        std::fs::write(path.join("pack.yaml"), manifest).unwrap();
-        path
-    }
-
-    #[test]
-    fn mounts_content_its_packs_the_team_packs_and_good_mods() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path();
-        pack(
-            root,
-            "content/base",
-            "id: base\nversion: 1.0.0\nlayer: base\n",
-        );
-        pack(
-            root,
-            "content/packs/extra",
-            "id: extra\nversion: 1.0.0\nlayer: remaster\n",
-        );
-        pack(
-            root,
-            "team/game",
-            "id: game\nversion: 1.0.0\nlayer: base\npriority: 1\n",
-        );
-        pack(root, "mods/good", "id: good\nversion: 1.0.0\nlayer: mods\n");
-        pack(
-            root,
-            "mods/sneaky",
-            "id: sneaky\nversion: 1.0.0\nlayer: base\n",
-        );
-        pack(
-            root,
-            "mods/needy",
-            "id: needy\nversion: 1.0.0\nlayer: mods\ndependencies:\n  - id: nowhere\n    min_version: 1.0.0\n",
-        );
-        let content = GameContent::mount(&GameFolders {
-            content: root.join("content"),
-            team_packs: Some(root.join("team")),
-            mods: vec![root.join("mods")],
-        })
-        .unwrap();
-        let ids: Vec<_> = content.vfs.packs().iter().map(MountedPack::id).collect();
-        assert_eq!(ids, vec!["base", "game", "extra", "good"]);
-        let skipped: Vec<_> = content
-            .skipped_mods
-            .iter()
-            .map(|skipped| skipped.path.file_name().unwrap().to_str().unwrap())
-            .collect();
-        assert_eq!(skipped, vec!["sneaky", "needy"]);
-        assert_eq!(
-            content.vfs.packs()[0].origin,
-            PackOrigin::Engine,
-            "the content's packs are the engine's"
-        );
-        assert_eq!(content.vfs.packs()[3].origin, PackOrigin::Mod);
-    }
-
-    #[test]
-    fn the_team_packs_stay_out_when_the_content_has_a_game_pack() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path();
-        pack(
-            root,
-            "content/base",
-            "id: base\nversion: 1.0.0\nlayer: base\n",
-        );
-        pack(
-            root,
-            "content/game",
-            "id: game\nversion: 1.0.0\nlayer: base\n",
-        );
-        pack(root, "team/game", "id: game\nversion: 1.0.0\nlayer: base\n");
-        let content = GameContent::mount(&GameFolders {
-            content: root.join("content"),
-            team_packs: Some(root.join("team")),
-            mods: Vec::new(),
-        })
-        .unwrap();
-        assert_eq!(content.vfs.packs().len(), 2);
-        assert!(
-            GameContent::mount(&GameFolders {
-                content: root.join("team/empty_nowhere"),
-                ..GameFolders::default()
-            })
-            .is_err()
-        );
-    }
-}
+mod tests;

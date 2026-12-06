@@ -1,7 +1,7 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 
@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "RunReports.hpp"
 #include "asset_names.hpp"
 #include "base_pack.hpp"
 #include "disc_fixtures.hpp"
@@ -28,6 +29,8 @@ using dwe::formats::image::test::directTim;
 using dwe::formats::image::test::indexedTim;
 using dwe::formats::image::test::TimSpec;
 using dwe::test_support::TempFolder;
+
+using dwe::dwx::testing::reportOf;
 
 namespace {
 
@@ -101,13 +104,6 @@ struct ImageDisc {
   dwe::formats::disc::IsoVolume volume{.volumeId = {}, .volumeSectors = 0, .files = {}};
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
 };
-
-const FileReport& reportOf(const ExtractionRun& run, std::string_view path) {
-  const auto found =
-      std::ranges::find(run.files, path, [](const FileReport& report) { return report.file.path; });
-  REQUIRE(found != run.files.end());
-  return *found;
-}
 
 bool hasOutput(const FileReport& report, std::string_view path) {
   return std::ranges::contains(report.outputs, path);

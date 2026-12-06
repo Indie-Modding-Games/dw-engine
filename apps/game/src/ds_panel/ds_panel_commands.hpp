@@ -1,13 +1,12 @@
 #pragma once
 
-#include <string_view>
-
 #include "ds_panel_command_context.hpp"
 
 namespace dwe::app {
 
-// Runs a command of the DS panel's settings; false for a command that is not one of them.
-[[nodiscard]] bool handleDsPanelCommand(std::string_view name,
-                                        const DsPanelCommandContext& context);
+// The DS panel's settings entries (ds_select, open_dev_menu): Select presses the pad's Back once
+// the settings close; the developer menu opens over a game, if it is not open yet.
+void pressDsSelect(const DsPanelCommandContext& context);
+void openDevMenuFromDsPanel(const DsPanelCommandContext& context);
 
 } // namespace dwe::app

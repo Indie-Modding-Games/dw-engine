@@ -1,14 +1,15 @@
 #pragma once
 
-#include <dwe/audio/clip.hpp>
-#include <dwe/audio/mixing.hpp>
-#include <dwe/audio/voice.hpp>
+#include <AudioClip.hpp>
+#include <AudioMixing.hpp>
+#include <AudioVoice.hpp>
 
 #include <cstdint>
 #include <span>
 
 #include "envelope.hpp"
 #include "orders.hpp"
+#include "voices/ClipCursor.hpp"
 
 namespace dwe::audio {
 
@@ -45,21 +46,17 @@ public:
   [[nodiscard]] VoiceId voice() const { return voice_; }
   [[nodiscard]] Bus bus() const { return bus_; }
   // The clip frame the voice has reached; with a loop it wraps back into the loop.
-  [[nodiscard]] std::uint64_t playedFrames() const { return static_cast<std::uint64_t>(position_); }
+  [[nodiscard]] std::uint64_t playedFrames() const { return cursor_.playedFrames(); }
 
 private:
-  [[nodiscard]] float sampleAt(std::uint64_t frame, std::uint16_t channel) const;
-  [[nodiscard]] std::uint64_t nextFrame(std::uint64_t frame) const;
   void advance();
 
   State state_ = State::Idle;
   VoiceId voice_;
-  const Clip* clip_ = nullptr;
   Bus bus_ = Bus::Effects;
   StereoGains gains_;
   float reverbSend_ = 0.0F;
-  double position_ = 0.0;
-  double step_ = 1.0;
+  ClipCursor cursor_;
   bool stopping_ = false;
   float fade_ = 1.0F;
   bool enveloped_ = false;

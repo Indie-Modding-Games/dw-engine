@@ -1,12 +1,12 @@
 // The game events mods handle (game_hooks.hpp) and the mods' entry scripts (mod_scripts.hpp).
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/script/api_version.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/session/game_hooks.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/mod_scripts.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <FileSystem.hpp>
+#include <GameHooks.hpp>
+#include <GameSession.hpp>
+#include <ModScripts.hpp>
+#include <ScriptApiVersion.hpp>
+#include <ScriptVm.hpp>
+#include <StoryAdapter.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -124,19 +124,10 @@ HookSession hookSession(const ModPacks& packs) {
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(story));
   systems.push_back(std::move(mods));
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .species = dwe::session::testing::fixtureFormsTable(),
-                                      .seed = 7,
-                                      .storage = nullptr,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return dwe::session::testing::SaveDate; },
-                                      .systems = std::move(systems)});
-  REQUIRE_MESSAGE(session.has_value(), errorOf(session));
-  auto started = (*session)->startNewGame();
-  REQUIRE_MESSAGE(started.has_value(), errorOf(started));
-  made.session = std::move(*session);
+  dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(packs.files());
+  desc.species = dwe::session::testing::fixtureFormsTable();
+  desc.systems = std::move(systems);
+  made.session = dwe::session::testing::startedSession(std::move(desc));
   return made;
 }
 
@@ -167,10 +158,10 @@ TEST_CASE("a mod's entry script runs in its environment and hears the game's eve
     CHECK_MESSAGE(heard(*game.story, index), "event " << index);
   }
 
-  auto file = game.session->saveFile();
+  auto file = game.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(game.story->state().setTrigger(FirstHeardTrigger + 1, false).has_value());
-  REQUIRE(game.session->loadFile(*file).has_value());
+  REQUIRE(game.session->saves().loadFile(*file).has_value());
   CHECK(heard(*game.story, 1));
 }
 
@@ -199,8 +190,8 @@ TEST_CASE("every game event is declared once and named as hooks.on wants") {
 
 namespace {
 
-// The part of docs/modding/lua-api.md this test writes: between these markers, the API the game
-// gives mods as the code publishes it.
+// The part of apps/docs/modding/lua-api.md this test writes: between these markers, the API the
+// game gives mods as the code publishes it.
 constexpr std::string_view GeneratedStart = "<!-- api-lua:generated -->";
 constexpr std::string_view GeneratedEnd = "<!-- /api-lua:generated -->";
 
@@ -271,6 +262,6 @@ TEST_CASE("the Lua API page lists every game event and story function the game p
     return;
   }
   CHECK_MESSAGE(text.substr(from, end - from) == generated,
-                "docs/modding/lua-api.md is out of date: run the session tests with "
+                "apps/docs/modding/lua-api.md is out of date: run the session tests with "
                 "DWE_WRITE_API_DOC=1");
 }

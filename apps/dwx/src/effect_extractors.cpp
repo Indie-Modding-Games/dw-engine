@@ -1,12 +1,12 @@
 #include "effect_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/effect/efe_analysis.hpp>
-#include <dwe/formats/effect/efe_file.hpp>
-#include <dwe/formats/effect/efe_script.hpp>
-#include <dwe/formats/effect/efe_yaml.hpp>
-#include <dwe/formats/image/tim.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <EfeAnalysis.hpp>
+#include <EffectEfeFile.hpp>
+#include <EffectEfeScript.hpp>
+#include <EffectEfeYaml.hpp>
+#include <ImageTim.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -37,19 +37,6 @@ YamlNode quotedNode(std::string text) {
 
 YamlNode numberNode(std::int64_t value) {
   return YamlNode::scalar(std::to_string(value));
-}
-
-core::Result<OutputFile> yamlFile(const core::Result<assets::AssetId>& id, const YamlNode& node) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
 }
 
 // Ranges of the bytes that are not the fill byte, from the given offset of the file on.
@@ -83,39 +70,16 @@ std::string joined(const std::vector<std::string>& parts) {
   return text;
 }
 
-// One slot of the file: its assets, and what the report should say about it.
-class SlotExtractor {
+// What one slot adds to the extraction: its outputs, and its unknowns and notes, each named by
+// the slot.
+class SlotReport {
 public:
-  SlotExtractor(Extraction& extraction, const GameTables* tables, std::string_view source,
-                std::size_t slot, std::size_t slotOffset)
-      : extraction_(&extraction), tables_(tables), source_(source), slot_(slot),
-        slotOffset_(slotOffset) {}
+  SlotReport(Extraction& extraction, std::size_t slot, std::size_t slotOffset)
+      : extraction_(&extraction), slot_(slot), slotOffset_(slotOffset) {}
 
-  void extract(std::span<const std::byte> bytes) {
-    const auto header = fx::readEfeHeader(bytes);
-    if (!header) {
-      unknown(std::format("{:#x}-{:#x} not read: {}", slotOffset_, slotOffset_ + bytes.size(),
-                          header.error().message));
-      return;
-    }
-    const std::span<const std::byte> payload = fx::efePayload(bytes, *header);
-    writeScripts(payload, *header);
-    writeTexture(payload, *header);
-    if (header->tmdEnd > header->tmdStart) {
-      writeModel(payload, *header);
-    }
-    // Last, so that it names only the files the slot did write.
-    writeEffect(*header);
-    checkPadding(bytes.subspan(fx::EfeHeaderSize + static_cast<std::size_t>(header->dataEnd)),
-                 *header);
-  }
+  [[nodiscard]] std::size_t slotOffset() const { return slotOffset_; }
+  [[nodiscard]] Extraction& extraction() const { return *extraction_; }
 
-  [[nodiscard]] std::size_t instructions() const { return instructions_; }
-  [[nodiscard]] std::size_t models() const { return models_; }
-  [[nodiscard]] std::size_t unusedRanges() const { return unusedRanges_; }
-  [[nodiscard]] std::size_t unusedBytes() const { return unusedBytes_; }
-
-private:
   [[nodiscard]] std::size_t fileOffset(std::int32_t payloadOffset) const {
     return slotOffset_ + fx::EfeHeaderSize + static_cast<std::size_t>(payloadOffset);
   }
@@ -136,6 +100,49 @@ private:
     extraction_->outputs.push_back(std::move(*output));
   }
 
+private:
+  Extraction* extraction_;
+  std::size_t slot_;
+  std::size_t slotOffset_;
+};
+
+// What the slots of a file hold, added up for the file's notes.
+struct SlotCounts {
+  std::size_t instructions = 0;
+  std::size_t models = 0;
+  std::size_t unusedRanges = 0;
+  std::size_t unusedBytes = 0;
+};
+
+// One slot of the file: its assets, and what the report should say about it.
+class SlotExtractor {
+public:
+  SlotExtractor(Extraction& extraction, const GameTables* tables, std::string_view source,
+                std::size_t slot, std::size_t slotOffset)
+      : report_(extraction, slot, slotOffset), tables_(tables), source_(source), slot_(slot) {}
+
+  void extract(std::span<const std::byte> bytes) {
+    const auto header = fx::readEfeHeader(bytes);
+    if (!header) {
+      report_.unknown(std::format("{:#x}-{:#x} not read: {}", report_.slotOffset(),
+                                  report_.slotOffset() + bytes.size(), header.error().message));
+      return;
+    }
+    const std::span<const std::byte> payload = fx::efePayload(bytes, *header);
+    writeScripts(payload, *header);
+    writeTexture(payload, *header);
+    if (header->tmdEnd > header->tmdStart) {
+      writeModel(payload, *header);
+    }
+    // Last, so that it names only the files the slot did write.
+    writeEffect(*header);
+    checkPadding(bytes.subspan(fx::EfeHeaderSize + static_cast<std::size_t>(header->dataEnd)),
+                 *header);
+  }
+
+  [[nodiscard]] const SlotCounts& counts() const { return counts_; }
+
+private:
   [[nodiscard]] std::uint32_t expectedId() const {
     return static_cast<std::uint32_t>(fx::EfeEffectIdBase + slot_);
   }
@@ -159,50 +166,52 @@ private:
     if (!matches) {
       // BTL_setupLoadedEFEFile compares the stored id with the one it asked for and gives up on the
       // slot.
-      note(std::format(
+      report_.note(std::format(
           "its effect id is {:#x}, not {:#x}: the original refuses to load it "
           "(BTL_setupLoadedEFEFile), so the technique shows no effect; extracted as stored",
           header.effectId, expectedId()));
     }
-    add(yamlFile(names::effectAsset(tables_, slot_, "effect"), root));
+    report_.add(yamlOutput(names::effectAsset(tables_, slot_, "effect"), root));
   }
 
   void writeScripts(std::span<const std::byte> payload, const fx::EfeHeader& header) {
     const auto scripts = fx::decodeEfeScripts(payload, header);
     if (!scripts) {
-      unknown(std::format("scripts {:#x}-{:#x} not decoded: {}", fileOffset(header.startScript),
-                          fileOffset(header.uvAnims), scripts.error().message));
+      report_.unknown(std::format("scripts {:#x}-{:#x} not decoded: {}",
+                                  report_.fileOffset(header.startScript),
+                                  report_.fileOffset(header.uvAnims), scripts.error().message));
       return;
     }
     const auto analysis = fx::analyzeEfeScripts(payload, header, *scripts);
     if (!analysis) {
-      unknown(std::format("data area {:#x}-{:#x} not followed: {}", fileOffset(0),
-                          fileOffset(header.startScript), analysis.error().message));
+      report_.unknown(std::format("data area {:#x}-{:#x} not followed: {}", report_.fileOffset(0),
+                                  report_.fileOffset(header.startScript),
+                                  analysis.error().message));
       return;
     }
     // The analysis counts from the slot's base, as script.yaml does.
     for (const auto& issue : analysis->issues) {
-      unknown(std::format("base {:#x}: {}", fileOffset(0), issue));
+      report_.unknown(std::format("base {:#x}: {}", report_.fileOffset(0), issue));
     }
     std::vector<std::string> unused;
     for (const fx::EfeDataItem& item : analysis->data) {
       if (item.kind == fx::EfeDataKind::Unused) {
         unused.push_back(std::format("{:#06x}-{:#06x}", item.offset, item.offset + item.size));
-        unusedBytes_ += item.size;
+        counts_.unusedBytes += item.size;
       }
     }
     if (!unused.empty()) {
-      note(std::format("base {:#x}: unused data, kept in script.yaml: {}", fileOffset(0),
-                       joined(unused)));
-      unusedRanges_ += unused.size();
+      report_.note(std::format("base {:#x}: unused data, kept in script.yaml: {}",
+                               report_.fileOffset(0), joined(unused)));
+      counts_.unusedRanges += unused.size();
     }
     fx::EfeYamlIds ids;
     if (tables_ != nullptr) {
       ids.digimon = tables_->ids.digimon;
     }
-    add(yamlFile(names::effectAsset(tables_, slot_, "script"),
-                 fx::efeScriptToYaml(payload, header, *scripts, *analysis, ids)));
-    instructions_ += scripts->instructions.size();
+    report_.add(yamlOutput(names::effectAsset(tables_, slot_, "script"),
+                           fx::efeScriptToYaml(payload, header, *scripts, *analysis, ids)));
+    counts_.instructions += scripts->instructions.size();
   }
 
   void writeTexture(std::span<const std::byte> payload, const fx::EfeHeader& header) {
@@ -211,29 +220,31 @@ private:
                         static_cast<std::size_t>(header.timEnd - header.timStart));
     const auto tim = formats::image::readTim(bytes);
     if (!tim) {
-      unknown(std::format("TIM {:#x}-{:#x} not read: {}", fileOffset(header.timStart),
-                          fileOffset(header.timEnd), tim.error().message));
+      report_.unknown(std::format("TIM {:#x}-{:#x} not read: {}",
+                                  report_.fileOffset(header.timStart),
+                                  report_.fileOffset(header.timEnd), tim.error().message));
       return;
     }
     if (tim->byteSize != bytes.size()) {
-      unknown(std::format("{:#x}-{:#x} after the TIM", fileOffset(header.timStart) + tim->byteSize,
-                          fileOffset(header.timEnd)));
+      report_.unknown(std::format("{:#x}-{:#x} after the TIM",
+                                  report_.fileOffset(header.timStart) + tim->byteSize,
+                                  report_.fileOffset(header.timEnd)));
     }
     tim_ = *tim;
     const auto id = names::effectAsset(tables_, slot_, "texture");
     if (!id) {
-      unknown(std::format("texture not written: {}", id.error().message));
+      report_.unknown(std::format("texture not written: {}", id.error().message));
       return;
     }
     const auto added = addTimImage(
-        *extraction_, *id, *tim,
-        TimPlace{.source = source_, .entry = slot_, .offset = fileOffset(header.timStart)});
+        report_.extraction(), *id, *tim,
+        TimPlace{.source = source_, .entry = slot_, .offset = report_.fileOffset(header.timStart)});
     if (!added) {
-      unknown(std::format("texture not written: {}", added.error().message));
+      report_.unknown(std::format("texture not written: {}", added.error().message));
       return;
     }
     // A TIM that cannot be encoded adds no PNG, only an unknown.
-    if (std::ranges::contains(extraction_->outputs, *id, &OutputFile::id)) {
+    if (std::ranges::contains(report_.extraction().outputs, *id, &OutputFile::id)) {
       texture_ = siblingFile(id->str(), "png");
     }
   }
@@ -244,22 +255,24 @@ private:
                         static_cast<std::size_t>(header.tmdEnd - header.tmdStart));
     const auto gaps = fx::efeModelGaps(stored);
     if (!gaps) {
-      unknown(std::format("TMD {:#x}-{:#x} not read: {}", fileOffset(header.tmdStart),
-                          fileOffset(header.tmdEnd), gaps.error().message));
+      report_.unknown(std::format("TMD {:#x}-{:#x} not read: {}",
+                                  report_.fileOffset(header.tmdStart),
+                                  report_.fileOffset(header.tmdEnd), gaps.error().message));
       return;
     }
     for (const auto& gap : *gaps) {
-      unknown(std::format("TMD bytes {:#x}-{:#x} that no part of it covers",
-                          fileOffset(header.tmdStart) + gap.offset,
-                          fileOffset(header.tmdStart) + gap.offset + gap.size));
+      report_.unknown(std::format("TMD bytes {:#x}-{:#x} that no part of it covers",
+                                  report_.fileOffset(header.tmdStart) + gap.offset,
+                                  report_.fileOffset(header.tmdStart) + gap.offset + gap.size));
     }
     // The model as the original draws it from cell 0: texture page and CLUT rewritten, the TIM
     // moved there.
     std::vector<std::byte> placed(stored.begin(), stored.end());
     const fx::EfeVramCell cell = *fx::efeVramCell(0);
     if (const auto moved = fx::placeEfeModel(placed, cell); !moved) {
-      unknown(std::format("TMD {:#x}-{:#x} not placed: {}", fileOffset(header.tmdStart),
-                          fileOffset(header.tmdEnd), moved.error().message));
+      report_.unknown(std::format("TMD {:#x}-{:#x} not placed: {}",
+                                  report_.fileOffset(header.tmdStart),
+                                  report_.fileOffset(header.tmdEnd), moved.error().message));
       return;
     }
     std::vector<NamedScene> scenes;
@@ -275,56 +288,52 @@ private:
     }
     auto model = buildStaticModel(placed, scenes);
     if (!model) {
-      unknown(std::format("model not built: {}", model.error().message));
+      report_.unknown(std::format("model not built: {}", model.error().message));
       return;
     }
     if (scenes.empty() && model->texturedPrimitives > 0) {
-      unknown(std::format(
+      report_.unknown(std::format(
           "no texture: the slot's TIM could not be read; its {} textured primitives keep their "
           "UVs on their texture page, without an image",
           model->texturedPrimitives));
     }
     for (auto& text : model->unknowns) {
-      unknown(std::move(text));
+      report_.unknown(std::move(text));
     }
     for (auto& text : model->notes) {
       // Every model is textured from cell 0; the file's notes say so once.
       if (!text.starts_with("textured with")) {
-        note(std::move(text));
+        report_.note(std::move(text));
       }
     }
     const auto id = names::effectAsset(tables_, slot_, "model");
     if (!id) {
-      unknown(std::format("model not written: {}", id.error().message));
+      report_.unknown(std::format("model not written: {}", id.error().message));
       return;
     }
-    extraction_->outputs.push_back(
+    report_.extraction().outputs.push_back(
         OutputFile{.id = *id, .extension = "glb", .bytes = std::move(model->glb)});
     model_ = siblingFile(id->str(), "glb");
-    ++models_;
+    ++counts_.models;
   }
 
   void checkPadding(std::span<const std::byte> padding, const fx::EfeHeader& header) {
-    const auto stale = nonFillRanges(padding, fileOffset(header.dataEnd));
+    const auto stale = nonFillRanges(padding, report_.fileOffset(header.dataEnd));
     if (!stale.empty()) {
       // The header bounds what the original reads; past dataEnd nothing points, so these are
       // leftovers.
-      note(
+      report_.note(
           std::format("bytes past the slot's data that are not fill and that no offset reaches: {}",
                       joined(stale)));
     }
   }
 
-  Extraction* extraction_;
+  SlotReport report_;
   const GameTables* tables_;
   std::string_view source_;
   std::size_t slot_;
-  std::size_t slotOffset_;
   std::optional<formats::image::Tim> tim_;
-  std::size_t instructions_ = 0;
-  std::size_t models_ = 0;
-  std::size_t unusedRanges_ = 0;
-  std::size_t unusedBytes_ = 0;
+  SlotCounts counts_;
   std::optional<std::string> texture_;
   std::optional<std::string> model_;
 };
@@ -360,11 +369,12 @@ core::Result<Extraction> extractEffects(std::span<const std::byte> bytes, const 
     }
     SlotExtractor extractor{extraction, tables, source, slot, slot * fx::EfeSlotSize};
     extractor.extract(*slotBytes);
-    instructions += extractor.instructions();
-    models += extractor.models();
-    unusedRanges += extractor.unusedRanges();
-    unusedBytes += extractor.unusedBytes();
-    unusedSlots += extractor.unusedRanges() > 0 ? 1 : 0;
+    const SlotCounts& counts = extractor.counts();
+    instructions += counts.instructions;
+    models += counts.models;
+    unusedRanges += counts.unusedRanges;
+    unusedBytes += counts.unusedBytes;
+    unusedSlots += counts.unusedRanges > 0 ? 1 : 0;
     ++used;
   }
   extraction.notes.push_back(

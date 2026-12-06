@@ -1,9 +1,9 @@
 #include "folder/fighters.hpp"
 
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <cstdint>
 #include <optional>
+
+#include "folder/BattleFormulas.hpp"
 
 namespace dwe::game::battle {
 

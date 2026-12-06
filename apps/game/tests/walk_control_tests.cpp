@@ -1,8 +1,8 @@
 // What walks the player: the keyboard and the pad, or the mouse, never both
-// (docs/modules/apps/game.md, «Walking with keyboard or mouse»).
+// (apps/docs/modules/apps/game.md, «Walking with keyboard or mouse»).
 
-#include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
+#include <Field.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/vec2.hpp>
@@ -10,6 +10,7 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 
 #include "packages/game/field/tests/fixture.hpp"
 #include "walk_control.hpp"
@@ -67,17 +68,15 @@ TEST_CASE("switching the walk control drops the walk target the player had, both
   Room room;
   const glm::vec3 target{300.0F, 0.0F, 0.0F};
 
-  room.field.setInput({.moveTarget = target});
-  REQUIRE(room.field.hasMoveTarget());
-  CHECK(changer.change(ui::UiValue{std::string{"mouse"}}, &room.field) == WalkControl::Mouse);
-  CHECK_FALSE(room.field.hasMoveTarget());
-  CHECK(settings.walkControl == std::optional<std::string>{"mouse"});
-
-  room.field.setInput({.moveTarget = target});
-  REQUIRE(room.field.hasMoveTarget());
-  CHECK(changer.change(ui::UiValue{std::string{"keys"}}, &room.field) == WalkControl::Keys);
-  CHECK_FALSE(room.field.hasMoveTarget());
-  CHECK(settings.walkControl == std::optional<std::string>{"keys"});
+  for (const auto& [name, control] :
+       {std::pair{"mouse", WalkControl::Mouse}, std::pair{"keys", WalkControl::Keys}}) {
+    CAPTURE(name);
+    room.field.actors().host().setInput({.moveTarget = target});
+    REQUIRE(room.field.actors().host().hasMoveTarget());
+    CHECK(changer.change(ui::UiValue{std::string{name}}, &room.field) == control);
+    CHECK_FALSE(room.field.actors().host().hasMoveTarget());
+    CHECK(settings.ui.walkControl == std::optional<std::string>{name});
+  }
 
   // A value that is not a walk control changes nothing, and with no game running there is no
   // field to drop a target from.

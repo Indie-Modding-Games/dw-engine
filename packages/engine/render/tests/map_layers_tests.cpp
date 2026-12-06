@@ -1,11 +1,11 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_layers.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <MapCamera.hpp>
+#include <MapRenderer.hpp>
+#include <RenderMapLayers.hpp>
+#include <RenderMapScene.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

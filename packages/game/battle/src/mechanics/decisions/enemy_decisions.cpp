@@ -29,6 +29,22 @@ bool enemyOffScreen(const BattleContext& context, FighterId id) {
                   body->y < -OffScreenHalfHeight || body->y > OffScreenHalfHeight);
 }
 
+ChargeMode rollChargeMode(const BattleContext& context, FighterId id) {
+  if (context.state->matchClock) {
+    // std_main.c: STD_tickEnemyAI: a tournament rival is cautious one time in ten, otherwise it
+    // rolls aggressive or normal.
+    return context.random->below(context.rules->enemyAi.matchCautiousRoll) == 0
+               ? ChargeMode::Cautious
+               : static_cast<ChargeMode>(context.random->below(2));
+  }
+  if (enemyOffScreen(context, id)) {
+    // battle_main.c:631-640: an enemy whose body (node 1) is off a 200 x 160 box in the middle of
+    // the screen (map.c: isOffScreen) is cautious, with no roll.
+    return ChargeMode::Cautious;
+  }
+  return static_cast<ChargeMode>(context.random->below(2));
+}
+
 } // namespace
 
 void tickEnemy(BattleContext& context, FighterId id, bool& stop) {
@@ -94,19 +110,7 @@ void tickEnemy(BattleContext& context, FighterId id, bool& stop) {
   if (!enemy.chasingAttacker) {
     setTarget(context, id, enemyTargetOf(context, id));
   }
-  if (context.state->matchClock) {
-    // std_main.c: STD_tickEnemyAI: a tournament rival is cautious one time in ten, otherwise it
-    // rolls aggressive or normal.
-    enemy.chargeMode = context.random->below(context.rules->enemyAi.matchCautiousRoll) == 0
-                           ? ChargeMode::Cautious
-                           : static_cast<ChargeMode>(context.random->below(2));
-  } else if (enemyOffScreen(context, id)) {
-    // battle_main.c:631-640: an enemy whose body (node 1) is off a 200 x 160 box in the middle of
-    // the screen (map.c: isOffScreen) is cautious, with no roll.
-    enemy.chargeMode = ChargeMode::Cautious;
-  } else {
-    enemy.chargeMode = static_cast<ChargeMode>(context.random->below(2));
-  }
+  enemy.chargeMode = rollChargeMode(context, id);
   const std::array<bool, EquippedSlots> usable = usableSlots(context.view(), id);
   if (!anyUsable(usable)) {
     enemy.chargeMode = ChargeMode::Cautious;

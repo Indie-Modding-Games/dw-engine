@@ -1,13 +1,13 @@
 #include "text_extractors.hpp"
 
-#include <dwe/assets/text_table.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/text/font.hpp>
-#include <dwe/formats/text/game_text.hpp>
-#include <dwe/formats/text/string_manifest.hpp>
+#include <CoreYaml.hpp>
+#include <ImagePng.hpp>
+#include <ImageTim.hpp>
+#include <MemoryImage.hpp>
+#include <StringManifest.hpp>
+#include <TextFont.hpp>
+#include <TextGameText.hpp>
+#include <TextTable.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -44,14 +44,6 @@ core::Result<OutputFile> encodedOutput(const core::Result<assets::AssetId>& id,
                     .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
 }
 
-core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id, const YamlNode& node) {
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  return encodedOutput(id, "yaml", std::as_bytes(std::span{*text}));
-}
-
 // The id segment of a source: "main", or the overlay's name without _REL.BIN ("btl").
 std::string sourceName(std::string_view file) {
   if (file.empty()) {
@@ -62,8 +54,8 @@ std::string sourceName(std::string_view file) {
 }
 
 // Reads the strings of the blocks of one source into a flat table {"<block>.<slot>": string}
-// (docs/formats/texts.md). An empty slot has no key. A block that does not read is an unknown and
-// is left out.
+// (apps/docs/formats/texts.md). An empty slot has no key. A block that does not read is an unknown
+// and is left out.
 YamlNode readSource(std::string_view source, const StringManifest& manifest,
                     const MemoryImage& image, const MemoryImage& executable, Extraction& extraction,
                     std::size_t& strings) {

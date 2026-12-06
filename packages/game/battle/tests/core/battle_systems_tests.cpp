@@ -1,5 +1,3 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <doctest/doctest.h>
 
 #include <algorithm>
@@ -10,6 +8,7 @@
 #include <vector>
 
 #include "../folder/folder_kit.hpp"
+#include "folder/BattleFormulas.hpp"
 
 using namespace folder_test;
 

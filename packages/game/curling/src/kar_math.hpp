@@ -1,11 +1,12 @@
 #pragma once
 
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
+#include <RulesetRandom.hpp>
 
 #include <cstdint>
 
-// The integer maths the KAR overlay leans on: libgte rcos/rsin (4096 a turn, 4096 for 1), ratan2
-// and SquareRoot0.
+// The integer maths the KAR overlay leans on: libgte rcos/rsin (4096 a turn, 4096 for 1), ratan2,
+// SquareRoot0, its 16-bit stores and its rand() rolls.
 namespace dwe::game::curling::kar {
 
 inline constexpr std::int32_t Turn = 4096;
@@ -36,6 +37,16 @@ inline constexpr std::int32_t One = 4096;
 }
 [[nodiscard]] inline std::int32_t alongZ(std::int32_t length, std::int32_t angle) {
   return length * rsin(angle) / One;
+}
+
+// A value stored in one of the overlay's 16-bit fields.
+[[nodiscard]] inline std::int32_t shortOf(std::int32_t value) {
+  return static_cast<std::int16_t>(value);
+}
+
+// libc rand() % limit, as the overlay rolls.
+[[nodiscard]] inline std::int32_t roll(ruleset::Random& random, std::int32_t limit) {
+  return static_cast<std::int32_t>(random.next() % static_cast<std::uint32_t>(limit));
 }
 
 } // namespace dwe::game::curling::kar

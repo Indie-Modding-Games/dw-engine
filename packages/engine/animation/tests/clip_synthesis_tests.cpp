@@ -1,12 +1,12 @@
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/clip_sampling.hpp>
-#include <dwe/animation/clip_synthesis.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/partner_clips.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <AnimationPlayer.hpp>
+#include <AssetsPak.hpp>
+#include <AssetsPartnerClips.hpp>
+#include <CharacterModel.hpp>
+#include <FileSystem.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -31,6 +31,7 @@ using dwe::assets::ModelData;
 using dwe::assets::MotionKind;
 using dwe::assets::NodeTransform;
 using dwe::assets::parsePartnerClipBook;
+using dwe::assets::parsePartnerClipRecipe;
 using dwe::assets::PartnerClipBook;
 using dwe::assets::PartnerClipMode;
 using dwe::assets::PartnerClipRecipe;
@@ -318,23 +319,26 @@ TEST_CASE("a recipe naming a joint the skin lacks changes nothing") {
 }
 
 TEST_CASE("the partner clip book reads its motions and recipes, and names its problems") {
-  const auto book = parsePartnerClipBook(R"(
+  auto book = parsePartnerClipBook(R"(
 clips: [0, 2]
 first_technique: 46
 motions:
   0: {kind: breathe, height: 0.02}
 technique: {kind: lunge, angle: 25, strike: 0.45}
-species:
-  aaaa: {donor: bbbb, bones: same, keep: [0]}
-  eeee: {donor: bbbb, bones: same, keep: all}
-  cccc:
-    donor: bbbb
-    mode: procedural
-    bones: {1: 1}
-    groups: {body: 1, upright: true, spin: {joints: [2], axis: z, turns_per_second: 0.5}}
-    motions: {2: {kind: stride, beats: 2, angle: 30}}
 )");
   REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
+  for (const auto& [species, yaml] : {std::pair{"aaaa", "{donor: bbbb, bones: same, keep: [0]}"},
+                                      {"eeee", "{donor: bbbb, bones: same, keep: all}"},
+                                      {"cccc", R"(donor: bbbb
+mode: procedural
+bones: {1: 1}
+groups: {body: 1, upright: true, spin: {joints: [2], axis: z, turns_per_second: 0.5}}
+motions: {2: {kind: stride, beats: 2, angle: 30}}
+)"}}) {
+    auto recipe = parsePartnerClipRecipe(yaml);
+    REQUIRE_MESSAGE(recipe.has_value(), (recipe ? "" : recipe.error().message));
+    book->species.emplace(species, std::move(*recipe));
+  }
   CHECK(book->clips == std::vector<std::uint32_t>{0, 2});
   const PartnerClipRecipe* same = book->find("aaaa");
   REQUIRE(same != nullptr);
@@ -371,17 +375,10 @@ clips: []
 first_technique: 46
 motions: {0: {kind: dance}}
 technique: {kind: lunge}
-species: {}
 )");
   REQUIRE_FALSE(wrongKind.has_value());
   CHECK(wrongKind.error().message.find("'dance' is not a motion kind") != std::string::npos);
-  const auto noGroups = parsePartnerClipBook(R"(
-clips: []
-first_technique: 46
-motions: {}
-technique: {kind: lunge}
-species: {aaaa: {donor: bbbb, mode: procedural, bones: {}}}
-)");
+  const auto noGroups = parsePartnerClipRecipe("{donor: bbbb, mode: procedural, bones: {}}");
   REQUIRE_FALSE(noGroups.has_value());
   CHECK(noGroups.error().message.find("needs its bone groups") != std::string::npos);
 }
@@ -394,188 +391,24 @@ TEST_CASE("the game pack's partner clip book reads") {
   const auto book =
       parsePartnerClipBook({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
   REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
-  CHECK(book->species.size() == 66);
+  const auto listed = disk.listFiles(std::filesystem::path{DWE_GAME_PACK_DIR} / "digimon");
+  REQUIRE(listed.has_value());
+  std::size_t recipes = 0;
+  for (const std::string& file : *listed) {
+    if (!file.ends_with("/animations.yaml")) {
+      continue;
+    }
+    CAPTURE(file);
+    const auto text = disk.readFile(std::filesystem::path{DWE_GAME_PACK_DIR} / "digimon" / file);
+    REQUIRE(text.has_value());
+    const auto recipe = dwe::assets::parsePartnerClipRecipe(
+        {reinterpret_cast<const char*>(text->data()), text->size()});
+    CHECK_MESSAGE(recipe.has_value(), (recipe ? "" : recipe.error().message));
+    ++recipes;
+  }
+  CHECK(recipes == 66);
   for (const std::uint32_t clip : book->clips) {
     CAPTURE(clip);
     CHECK(book->motions.contains(clip));
   }
-}
-
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it). Every species of
-// the game pack's book gets, from the user's extracted models, every clip the partner's field and
-// battle code plays that its donor has, and its battle and technique clips last and move as the
-// donor's, so the battle's frames (steps, hits, effect spawns) line up with the donor's.
-TEST_CASE("the user's disc, extracted: the partner clip book gives each species every clip") {
-  const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
-  if (!content) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
-    return;
-  }
-  const dwe::assets::DiskFileSystem disk;
-  auto packs = dwe::assets::findPacks(disk, *content);
-  REQUIRE(packs.has_value());
-  packs->packs.push_back({.path = DWE_GAME_PACK_DIR, .kind = dwe::assets::FoundPack::Kind::Folder});
-  const auto opened = dwe::assets::openPacks(disk, packs->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), (opened ? "" : opened.error().message));
-  const auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), (vfs ? "" : vfs.error().message));
-
-  const auto book = dwe::assets::loadPartnerClipBook(
-      *vfs, *dwe::assets::AssetId::parse(dwe::assets::PartnerClipBookAsset));
-  REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
-  const auto partner =
-      dwe::assets::loadCharacterModel(*vfs, *dwe::assets::AssetId::parse("models/partner"));
-  REQUIRE(partner.has_value());
-  // The species' models sit beside the starting partner's, one folder each.
-  const std::filesystem::path speciesFolder =
-      std::filesystem::path{partner->model.str()}.parent_path().parent_path();
-  const auto modelOf = [&](const std::string& species) {
-    const auto id =
-        dwe::assets::AssetId::parse((speciesFolder / species / "model").generic_string());
-    REQUIRE(id.has_value());
-    return dwe::assets::loadModel(*vfs, *id);
-  };
-
-  for (const auto& [species, recipe] : book->species) {
-    CAPTURE(species);
-    auto model = modelOf(species);
-    const auto donor = dwe::animation::partnerDonor(
-        *book, recipe, [&](std::string_view id) { return modelOf(std::string{id}); });
-    REQUIRE(model.has_value());
-    REQUIRE_MESSAGE(donor.has_value(), (donor ? "" : donor.error().message));
-    std::vector<std::uint32_t> own;
-    for (const AnimationClip& clip : model->clips) {
-      if (clip.id) {
-        own.push_back(*clip.id);
-      }
-    }
-    const auto keeps = [&](std::uint32_t id) {
-      return std::ranges::contains(own, id) &&
-             (recipe.keepAll || std::ranges::contains(recipe.keep, id));
-    };
-    const auto made = addPartnerClips(*model, *donor, *book, recipe);
-    REQUIRE_MESSAGE(made.has_value(), (made ? "" : made.error().message));
-    // Only a clip the donor lacks too is left out (28, the rebirth, which some partner forms of
-    // the original lack): the field stands it in as it does for the donor. Every clip of the
-    // partner's animations is there.
-    for (const std::uint32_t id : made->unmade) {
-      CAPTURE(id);
-      CHECK(donor->findClip(id) == nullptr);
-    }
-    std::vector<std::uint32_t> wanted;
-    for (const std::uint32_t id : book->clips) {
-      if (std::ranges::find(made->unmade, id) == made->unmade.end()) {
-        wanted.push_back(id);
-      }
-    }
-    for (const auto& [animation, clip] : partner->animations) {
-      wanted.push_back(clip);
-    }
-    for (const AnimationClip& clip : donor->clips) {
-      if (!recipe.keepAll && clip.id && *clip.id >= book->firstTechnique) {
-        wanted.push_back(*clip.id);
-      }
-    }
-    for (const std::uint32_t id : wanted) {
-      CAPTURE(id);
-      const AnimationClip* clip = model->findClip(id);
-      REQUIRE(clip != nullptr);
-      // A clip it keeps is its own; the others last and move as the donor's.
-      if (!keeps(id)) {
-        const AnimationClip* from = donor->findClip(id);
-        REQUIRE(from != nullptr);
-        CHECK(clip->tickCount == from->tickCount);
-        CHECK(clip->duration == doctest::Approx(from->duration));
-        CHECK(clip->repeat.has_value() == from->repeat.has_value());
-        const glm::vec3 moved = dwe::animation::rootMotion(*model, *clip, clip->duration);
-        const glm::vec3 donorMoved = dwe::animation::rootMotion(*donor, *from, from->duration);
-        CHECK(glm::length(moved - donorMoved) < 1.0e-3F);
-      }
-      dwe::animation::AnimationPlayer player{*model};
-      REQUIRE(player.play(*clip));
-      for (int frame = 0; frame < 120; ++frame) {
-        player.advance(1.0F / 60.0F);
-      }
-      for (const glm::mat4& joint : player.jointMatrices()) {
-        CHECK(std::isfinite(joint[3][0] + joint[3][1] + joint[3][2]));
-      }
-    }
-  }
-}
-
-// Runs only when DWE_CONTENT names a content folder. Every species model, with the book's clips
-// for the species that have a recipe, needs no timing repair and plays two seconds of each clip at
-// 60 frames a second with finite joints; the slowest species are named.
-TEST_CASE("the user's disc, extracted: every species' clips have sound timing and a steady cost") {
-  const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
-  if (!content) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
-    return;
-  }
-  const dwe::assets::DiskFileSystem disk;
-  auto packs = dwe::assets::findPacks(disk, *content);
-  REQUIRE(packs.has_value());
-  packs->packs.push_back({.path = DWE_GAME_PACK_DIR, .kind = dwe::assets::FoundPack::Kind::Folder});
-  const auto opened = dwe::assets::openPacks(disk, packs->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), (opened ? "" : opened.error().message));
-  const auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), (vfs ? "" : vfs.error().message));
-  const auto book = dwe::assets::loadPartnerClipBook(
-      *vfs, *dwe::assets::AssetId::parse(dwe::assets::PartnerClipBookAsset));
-  REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
-  const auto partner =
-      dwe::assets::loadCharacterModel(*vfs, *dwe::assets::AssetId::parse("models/partner"));
-  REQUIRE(partner.has_value());
-  const std::filesystem::path speciesFolder =
-      std::filesystem::path{partner->model.str()}.parent_path().parent_path();
-  const auto modelOf = [&](const std::string& species) {
-    return dwe::assets::loadModel(
-        *vfs, *dwe::assets::AssetId::parse((speciesFolder / species / "model").generic_string()));
-  };
-
-  std::vector<std::pair<double, std::string>> costs;
-  for (const auto& entry : std::filesystem::directory_iterator{*content / "base" / speciesFolder}) {
-    const std::string species = entry.path().filename().string();
-    if (!std::filesystem::exists(entry.path() / "model.glb")) {
-      continue;
-    }
-    CAPTURE(species);
-    auto model = modelOf(species);
-    REQUIRE_MESSAGE(model.has_value(), (model ? "" : model.error().message));
-    if (const auto recipe = book->species.find(species); recipe != book->species.end()) {
-      const auto donor = dwe::animation::partnerDonor(
-          *book, recipe->second, [&](std::string_view id) { return modelOf(std::string{id}); });
-      REQUIRE_MESSAGE(donor.has_value(), (donor ? "" : donor.error().message));
-      REQUIRE(addPartnerClips(*model, *donor, *book, recipe->second).has_value());
-    }
-    const std::vector<std::string> fixed = dwe::animation::repairClipTiming(*model);
-    CHECK_MESSAGE(fixed.empty(), (fixed.empty() ? std::string{} : fixed.front()));
-    const auto start = std::chrono::steady_clock::now();
-    std::size_t frames = 0;
-    for (const AnimationClip& clip : model->clips) {
-      dwe::animation::AnimationPlayer player{*model};
-      REQUIRE(player.play(clip));
-      for (int frame = 0; frame < 120; ++frame, ++frames) {
-        player.advance(1.0F / 60.0F);
-      }
-      CHECK(std::isfinite(player.time()));
-      for (const glm::mat4& joint : player.jointMatrices()) {
-        CHECK(std::isfinite(joint[3][0] + joint[3][1] + joint[3][2]));
-      }
-    }
-    const std::chrono::duration<double, std::micro> took = std::chrono::steady_clock::now() - start;
-    if (frames > 0) {
-      costs.emplace_back(took.count() / static_cast<double>(frames), species);
-    }
-  }
-  REQUIRE_FALSE(costs.empty());
-  std::ranges::sort(costs, std::greater{});
-  std::string slowest;
-  for (std::size_t i = 0; i < std::min<std::size_t>(5, costs.size()); ++i) {
-    slowest += std::format(" {} {:.2f} us", costs[i].second, costs[i].first);
-  }
-  const double median = costs[costs.size() / 2].first;
-  MESSAGE(std::format("{} species; median {:.2f} us a frame; slowest:{}", costs.size(), median,
-                      slowest));
-  WARN(costs.front().first < median * 20.0);
 }

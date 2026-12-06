@@ -1,4 +1,4 @@
-#include <dwe/input/touch/scroll/fling_scroller.hpp>
+#include <FlingScroller.hpp>
 
 #include <doctest/doctest.h>
 

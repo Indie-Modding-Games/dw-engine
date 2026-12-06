@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/effect_bank.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Audio.hpp>
+#include <EffectBank.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <cstdint>
@@ -41,7 +41,7 @@ struct MenuSoundTable {
 
 [[nodiscard]] MenuSoundTable parseMenuSounds(std::string_view yaml);
 
-// Plays the menus' sounds (docs/architecture/audio.md#64-effects-in-detail). It reads
+// Plays the menus' sounds (apps/docs/architecture/audio.md#64-effects-in-detail). It reads
 // ui/ui_sounds.yaml and loads its banks when made, and logs every problem then, once: a cue that
 // cannot play stays silent and the game goes on.
 class MenuSounds {

@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/ui/world_map.hpp>
+#include <CoreError.hpp>
+#include <FieldScriptWarps.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <UiWorldMap.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -16,11 +16,11 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_hud.hpp"
+#include "coop/hud/CoopHud.hpp"
 
 namespace dwe::app {
 
-// The island map (a dwe improvement, docs/modules/apps/game.md «Island map»): the original has
+// The island map (a dwe improvement, apps/docs/modules/apps/game.md «Island map»): the original has
 // no map of the island. M (or the pad's left shoulder) opens it over the field, which waits.
 inline constexpr std::string_view WorldMapDocument = "world_map";
 inline constexpr std::string_view WorldMapLayoutAsset = "ui/world_map/layout";

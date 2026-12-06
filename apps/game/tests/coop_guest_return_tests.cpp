@@ -1,8 +1,8 @@
 
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveFile.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
 
 #include <doctest/doctest.h>
 
@@ -11,8 +11,8 @@
 #include <string>
 #include <string_view>
 
-#include "coop_guest_profile.hpp"
-#include "coop_guest_return.hpp"
+#include "coop/lobby/CoopGuestProfile.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
 
 using namespace dwe;
 using game::save::SavedSection;

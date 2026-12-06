@@ -1,4 +1,4 @@
-#include <dwe/assets/image_palettes.hpp>
+#include <AssetsImagePalettes.hpp>
 
 #include <doctest/doctest.h>
 

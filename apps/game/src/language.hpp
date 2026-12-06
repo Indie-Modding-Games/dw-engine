@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreError.hpp>
+#include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
 
 #include <filesystem>
 #include <optional>
@@ -10,13 +10,12 @@
 #include <string>
 #include <string_view>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 
-// The UI setting with the player's language and the command that changes it.
+// The UI setting with the player's language (the language option changes it).
 inline constexpr std::string_view LanguageSetting = "language";
-inline constexpr std::string_view LanguageCommand = "language";
 // The title's setting that shows the language box before the "Press Start" screen (an addition).
 inline constexpr std::string_view LanguageFirstSetting = "title.language_first";
 

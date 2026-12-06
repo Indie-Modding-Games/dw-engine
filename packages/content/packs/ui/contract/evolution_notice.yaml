@@ -1,0 +1,14 @@
+screen: evolution_notice
+entries:
+  - kind: Setting
+    name: "evolution_notice.cancel"
+    value: Boolean
+    summary: "Whether the prompt to hold cancel and stop the evolution shows."
+  - kind: Setting
+    name: "evolution_notice.fill"
+    value: Number
+    summary: "How far the cancel hold has filled, from 0 to 1."
+  - kind: Setting
+    name: "evolution_notice.life"
+    value: Boolean
+    summary: "Whether the once-a-day warning that the partner has little life left shows."

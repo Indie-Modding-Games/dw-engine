@@ -1,7 +1,8 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/video/str.hpp>
+#include <CoreBytes.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <VideoStr.hpp>
 
 #include <doctest/doctest.h>
 
@@ -52,14 +53,6 @@ Bytes frameBitstream(bool broken = false) {
   return stream;
 }
 
-std::uint32_t wordAt(const Bytes& bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8 * i);
-  }
-  return value;
-}
-
 // A raw mode 2 sector with this subheader and user data.
 Bytes rawSector(std::span<const std::byte> data, SectorForm form, std::uint8_t mode,
                 std::uint8_t coding = 0, std::uint8_t channel = 1) {
@@ -87,8 +80,8 @@ Bytes videoSector(std::uint32_t number, const Bytes& frame, std::uint16_t sector
                                      .frameBytes = static_cast<std::uint32_t>(frame.size()),
                                      .width = size.width,
                                      .height = size.height,
-                                     .headm = wordAt(frame, 0),
-                                     .headv = wordAt(frame, 4)},
+                                     .headm = dwe::core::littleEndianAt<std::uint32_t>(frame, 0),
+                                     .headv = dwe::core::littleEndianAt<std::uint32_t>(frame, 4)},
                                     frame);
   return rawSector(data, SectorForm::Form1, VideoSubmode);
 }

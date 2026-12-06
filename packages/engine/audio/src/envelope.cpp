@@ -1,6 +1,6 @@
 #include "envelope.hpp"
 
-#include <dwe/audio/mixing.hpp>
+#include <AudioMixing.hpp>
 
 #include <algorithm>
 

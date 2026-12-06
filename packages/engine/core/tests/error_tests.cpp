@@ -1,4 +1,4 @@
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 
 #include <doctest/doctest.h>
 

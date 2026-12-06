@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -36,9 +36,9 @@ core::Result<UpscaleSummary> upscalePacks(const UpscaleRecipe& recipe,
                                           const std::filesystem::path& out,
                                           MissingImage missing = MissingImage::Fail);
 
-// The recipes dwx extract runs after it writes the base pack (content/enhance/, built into dwx),
-// each writing its pack next to the base pack, named after the recipe. Prints what each wrote to
-// `report`.
+// The recipes dwx extract runs after it writes the base pack (packages/content/enhance/, built into
+// dwx), each writing its pack next to the base pack, named after the recipe. Prints what each wrote
+// to `report`.
 core::Result<void> runBundledRecipes(const std::filesystem::path& basePack, std::FILE* report);
 
 // dwx upscale <recipe> <packs> -o <out>: reads the recipe, runs upscalePacks and prints what it

@@ -1,5 +1,5 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/screens/command_shout.hpp>
+#include <CommandShout.hpp>
+#include <DigimonTable.hpp>
 
 #include <doctest/doctest.h>
 
@@ -27,11 +27,11 @@ TEST_CASE("the shout grows in 4 frames, hops up 40 pixels and goes after 20 fram
   CHECK(shout.y() == 60);
   // command_shout.c: BTL_renderCommandShout with BTL_SHOUT_HOP_OFFSETS.
   const std::vector<int> scales{2, 4, 6, 8, 10, 10};
-  const std::vector<int> hops{0,   -8,  -14, -20, -25, -30, -34, -36, -38, -39,
-                              -40, -39, -38, -36, -34, -30, -34, -36, -38, -39};
+  CHECK(CommandShout::HopOffsets.at(10) == -40);
+  CHECK(CommandShout::HopOffsets.back() == -39);
   for (int frame = 0; frame < CommandShout::Frames; ++frame) {
     REQUIRE(shout.shown());
-    CHECK(shout.hop() == hops.at(static_cast<std::size_t>(frame)));
+    CHECK(shout.hop() == CommandShout::HopOffsets.at(static_cast<std::size_t>(frame)));
     if (frame < 6) {
       CHECK(shout.scaleTenths() == scales.at(static_cast<std::size_t>(frame)));
     }

@@ -1,5 +1,5 @@
 // The lead of a map the host is not on and the wild enemies a guest fights there (#450).
-#include <dwe/game/coop/map_lead.hpp>
+#include <CoopMapLead.hpp>
 
 #include <doctest/doctest.h>
 

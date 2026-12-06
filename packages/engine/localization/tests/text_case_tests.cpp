@@ -1,4 +1,4 @@
-#include <dwe/localization/text_case.hpp>
+#include <LocalizationTextCase.hpp>
 
 #include <doctest/doctest.h>
 

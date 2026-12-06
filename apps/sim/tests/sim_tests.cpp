@@ -1,16 +1,16 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/content/game_content.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
-#include <dwe/sim/headless_session.hpp>
-#include <dwe/sim/report.hpp>
-#include <dwe/sim/runner.hpp>
-#include <dwe/sim/scenario.hpp>
-#include <dwe/sim/sim_options.hpp>
-#include <dwe/sim/simulation.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetId.hpp>
+#include <DigimonTable.hpp>
+#include <GameContent.hpp>
+#include <PartnerSpecies.hpp>
+#include <RulesetRandom.hpp>
+#include <RulesetStore.hpp>
+#include <SimHeadlessSession.hpp>
+#include <SimOptions.hpp>
+#include <SimReport.hpp>
+#include <SimRunner.hpp>
+#include <SimScenario.hpp>
+#include <Simulation.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 
@@ -103,7 +103,7 @@ TEST_CASE("the raisings scenario needs a known form") {
   CHECK(errorOf(unknown).contains("unknown form 'nobody'"));
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE("the user's disc, extracted: the raisings scenario raises babies into later forms") {
   const std::optional<std::filesystem::path> mountedFolder = dwe::test_support::userContent();
   if (!mountedFolder) {
@@ -427,7 +427,7 @@ TEST_CASE(
   auto second = sessions->start(5);
   REQUIRE_MESSAGE(first.has_value(), errorOf(first));
   REQUIRE_MESSAGE(second.has_value(), errorOf(second));
-  CHECK((*first)->sessionRules().tamer.levelMax == 7);
+  CHECK((*first)->rules().sessionRules().tamer.levelMax == 7);
   CHECK((*first)->clock().speed() == doctest::Approx(3600.0));
   constexpr double Tick = 0.1;
   constexpr int Ticks = 60;

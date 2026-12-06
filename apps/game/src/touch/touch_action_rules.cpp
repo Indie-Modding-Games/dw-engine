@@ -7,7 +7,7 @@ namespace dwe::app::touch {
 namespace {
 
 using input::touch::TouchAction;
-using Interaction = game::field::Field::Interaction;
+using Interaction = game::field::TalkReach::Interaction;
 
 struct TouchActionRule {
   bool (*applies)(const TouchActionScene& scene);

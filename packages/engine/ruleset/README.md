@@ -1,18 +1,32 @@
 # ruleset
 
-The ruleset format: it loads the packages' `rules/<id>/`, follows `extends` and validates the rule tables that the
-game's systems read.
+The ruleset format: it loads the packs' `rules/<id>/`, follows `extends` and validates the rule tables that the game's
+systems read, and keeps the active ruleset of a running game. Target `dwe::ruleset` (`services` layer); depends on
+`assets`, `core` and `species`. Read [modules/engine/ruleset](../../../apps/docs/modules/engine/ruleset.md).
 
-- Folder: `packages/engine/ruleset`; CMake targets: `dwe::ruleset` (`services` layer).
-- Depends on: `assets`, `core`.
-- Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
-  `<dwe/...>`), `src/` and `tests/`.
-- Documentation: [modules/engine/ruleset](https://indie-modding-games.github.io/dw-engine/modules/engine/ruleset).
+## Public files
 
-Build and test only this package:
+- `GameCalendar.hpp`: the game's hours, days and years counted in frames
+- `GameClock.hpp`: the running game clock, its pace and its pause
+- `InstalledEdges.hpp`: the installed species' evolution edges over a patched evolution table
+- `Ruleset.hpp`: a loaded ruleset, its sections and its values by path
+- `RulesetMessages.hpp`: the module's error messages, as format templates
+- `RulesetRandom.hpp`: the seeded random numbers rules draw from
+- `RulesetSectionFile.hpp`: writes tuned values back into a section's file, keeping its comments
+- `RulesetStore.hpp`: the active ruleset, reloaded, switched or tuned while the game runs
+- `RulesetStrategy.hpp`: rules that are logic, picked by name from a registry
+- `RulesetValues.hpp`: value paths, one-line YAML values and value differences
+- `SpeciesExtra.hpp`: species added or patched by packs, and the tables patched with them
 
-```sh
-scripts/dev.sh build --filter ruleset
-scripts/dev.sh test --filter ruleset       # its tests (ctest label ruleset)
-scripts/dev.sh test --filter ...ruleset    # and those of everything that depends on it
+## Diagram
+
+```mermaid
+graph LR
+  Packs[packs: rules/id/] --> Manifest[RulesetManifest] --> Ruleset
+  Ruleset --> RulesetStore -->|revision| Systems[game systems]
+  SpeciesExtra -->|patched tables| Ruleset
+  GameCalendar --> GameClock
+  Tuning[tuning panel] -->|setValue| RulesetStore --> RulesetSectionFile
 ```
+
+Build and test only this package: `packages/tooling/dev.sh test --filter ruleset`.

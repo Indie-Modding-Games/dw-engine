@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <RulesetStore.hpp>
 
 #include <cstdint>
 #include <map>
@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-// The options of the options page that change the game's rules (docs/modules/apps/game.md,
+// The options of the options page that change the game's rules (apps/docs/modules/apps/game.md,
 // «Difficulty» and «Rule options»), engine improvements off by default: each one changes
 // values of the running game's ruleset, as the tuning panel does, so the systems read them as any
 // other rule.
@@ -32,7 +32,7 @@ inline constexpr std::string_view DifficultySection = "difficulty";
 inline constexpr std::string_view ChooseEggAfterLivesLostSetting = "choose_egg_after_lives_lost";
 inline constexpr std::string_view RandomEligibleEvolutionSetting = "random_eligible_evolution";
 
-// The roaming rares' chance (session::StoryAdapter::setRoamingRareChance): how often a map
+// The roaming rares' chance (session::StoryRoamingRares::setChance): how often a map
 // entry's roll places a roaming rare, with the original's single draw. percent_10 is the default;
 // original rolls as the original, 3 in 100.
 inline constexpr std::string_view RoamingRareChanceSetting = "roaming_rare_chance";

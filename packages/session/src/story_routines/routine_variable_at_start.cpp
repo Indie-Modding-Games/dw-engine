@@ -1,4 +1,4 @@
-#include <dwe/game/story/story_runner.hpp>
+#include <StoryRunner.hpp>
 
 #include "../story_scenes_context.hpp"
 #include "routines.hpp"

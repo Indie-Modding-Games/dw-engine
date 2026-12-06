@@ -1,8 +1,8 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
-#include <dwe/ruleset/strategy.hpp>
+#include <GameClock.hpp>
+#include <Ruleset.hpp>
+#include <RulesetStore.hpp>
+#include <RulesetStrategy.hpp>
+#include <YamlReader.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,5 +1,5 @@
-#include <dwe/formats/disc/boot.hpp>
-#include <dwe/formats/disc/file_table.hpp>
+#include <DiscBoot.hpp>
+#include <DiscFileTable.hpp>
 
 #include <doctest/doctest.h>
 

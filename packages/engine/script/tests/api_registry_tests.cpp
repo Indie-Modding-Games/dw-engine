@@ -1,5 +1,5 @@
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/script/api_registry.hpp>
+#include <ApiRegistry.hpp>
+#include <PackManifest.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>

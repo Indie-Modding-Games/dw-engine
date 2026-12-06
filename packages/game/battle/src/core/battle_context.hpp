@@ -1,9 +1,10 @@
 #pragma once
 
-#include <dwe/game/battle/battle.hpp>
+#include <Battle.hpp>
+#include <BattleFlights.hpp>
+#include <BattleGround.hpp>
 
 #include <cstddef>
-#include <cstdint>
 #include <optional>
 
 namespace dwe::game::battle {
@@ -41,13 +42,6 @@ struct BattleContext {
   [[nodiscard]] const PartnerCondition& conditionOf(FighterId id) const {
     const AllyState* ally = state->allyOf(id);
     return ally != nullptr ? ally->condition : *condition;
-  }
-  // The discipline a commanded fighter obeys with (vs_combat.c: VS_DISCIPLINE).
-  [[nodiscard]] std::int32_t disciplineOf(FighterId id) const {
-    if (const AllyState* ally = state->allyOf(id)) {
-      return ally->condition.discipline;
-    }
-    return id == PartnerId ? condition->discipline : state->rival->discipline;
   }
   // The rolls of the status visuals and of the hit sparks: the battle's when they are the
   // original's, else their own.

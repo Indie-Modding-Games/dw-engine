@@ -1,10 +1,10 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <ImagePng.hpp>
+#include <IndexedImage.hpp>
+#include <PackManifest.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,10 +1,10 @@
 // A new script section starts with boxes that close on confirm (script_interp.c: callScriptSection
 // sets TEXTBOX_CLOSE_MODE 0; its initializeTextbox, script_textbox.c:412, clears AUTOCLOSE_FRAMES),
-// whatever mode the last section left (docs/modules/game/story.md).
+// whatever mode the last section left (apps/docs/modules/game/story.md).
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <CoreError.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 
@@ -85,14 +85,14 @@ struct Talk {
 TEST_CASE("a section that leaves the boxes closing on their own does not pass it to the next") {
   Talk talk;
   talk.dialogue.scriptStarted();
-  REQUIRE(talk.dialogue.setMode(AutoMode, 0).has_value());
-  static_cast<void>(talk.dialogue.showText("story.first"));
+  REQUIRE(talk.dialogue.orders().setMode(AutoMode, 0).has_value());
+  static_cast<void>(talk.dialogue.orders().showText("story.first"));
   CHECK(talk.doneUnpressed()); // the auto mode closes the page by itself
   talk.dialogue.scriptStopped();
 
   // The next section: its page waits for confirm.
   talk.dialogue.scriptStarted();
-  static_cast<void>(talk.dialogue.showText("story.second"));
+  static_cast<void>(talk.dialogue.orders().showText("story.second"));
   CHECK_FALSE(talk.doneUnpressed());
   bool done = false;
   for (int i = 0; i < FramesWatched && !done; ++i) {

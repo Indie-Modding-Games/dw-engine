@@ -1,0 +1,248 @@
+#include <ApiRegistry.hpp>
+#include <CoreLog.hpp>
+#include <ScriptVm.hpp>
+#include <SessionMessages.hpp>
+#include <SessionStoryDialogue.hpp>
+#include <SessionStoryLua.hpp>
+#include <StoryLuaCalls.hpp>
+#include <YamlReader.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "dialogue_messages.hpp"
+
+namespace dwe::session {
+
+namespace {
+
+namespace msg = dialogue_messages;
+namespace api = story_dialogue_api;
+using game::story::Dialogue;
+using game::story::DialogueRules;
+using game::story::DialogueSound;
+using script::ApiCall;
+using script::ApiValue;
+
+constexpr std::string_view OpenFramesKey = "open_frames";
+constexpr std::string_view NoCancelTriggerKey = "no_cancel_trigger";
+constexpr std::string_view SpeechBoxKey = "speech_box";
+constexpr std::string_view ColumnsKey = "columns";
+constexpr std::string_view RowsKey = "rows";
+constexpr std::string_view SoundsKey = "sounds";
+constexpr std::string_view OpenKey = "open";
+constexpr std::string_view AdvanceKey = "advance";
+constexpr std::string_view CancelKey = "cancel";
+constexpr std::string_view CursorKey = "cursor";
+constexpr std::string_view RefusedKey = "refused";
+constexpr std::string_view SlotKey = "slot";
+constexpr std::string_view SoundKey = "sound";
+constexpr std::string_view NameColorsKey = "name_colors";
+constexpr std::string_view PlayerKey = "player";
+constexpr std::string_view PartnerKey = "partner";
+constexpr std::string_view CharacterKey = "character";
+constexpr std::string_view SpecialKey = "special";
+
+std::int64_t atLeast(assets::YamlReader& reader, const core::YamlNode& mapping,
+                     std::string_view key, std::int64_t least) {
+  const core::YamlNode& node = reader.field(mapping, key);
+  const auto value = reader.integer<std::int64_t>(node);
+  if (reader.ok() && value < least) {
+    reader.fail(node, messages::formatMessage(msg::RuleTooLow, key, least));
+  }
+  return value;
+}
+
+DialogueSound readSound(assets::YamlReader& reader, const core::YamlNode& sounds,
+                        std::string_view key) {
+  const core::YamlNode& node = reader.field(sounds, key);
+  if (!reader.expectKeys(node, key, {SlotKey, SoundKey})) {
+    return {};
+  }
+  return {.slot = atLeast(reader, node, SlotKey, 0), .sound = atLeast(reader, node, SoundKey, 0)};
+}
+
+using Published = std::vector<core::Result<void>>;
+
+void publishSpeakers(script::ApiRegistry& registry, Published& published) {
+  // The emitter writes the player and the partner by name (lua_emitter.hpp); another order family
+  // may have published them already.
+  for (const auto& [name, value] : {std::pair{api::Player, game::story::PlayerSpeaker},
+                                    std::pair{api::Partner, game::story::PartnerSpeaker}}) {
+    if (!registry.isPublished(StoryNamespace, name)) {
+      published.push_back(registry.publishValue(StoryNamespace, name, ApiValue{value}));
+    }
+  }
+}
+
+// What a waiting order does with its text, operand 0: the wait it starts.
+using TextOrder =
+    std::function<core::Result<game::story::Wait>(const ApiCall& call, std::string text)>;
+
+core::Result<void> publishTextWait(script::ApiRegistry& registry, std::string_view name,
+                                   std::optional<game::story::Wait>& wait, TextOrder order) {
+  return registry.publishWaiting(
+      StoryNamespace, name,
+      [&wait, order = std::move(order)](const ApiCall& call) -> core::Result<ApiValue> {
+        const auto text = call.text(0);
+        if (!text) {
+          return std::unexpected{text.error()};
+        }
+        auto started = order(call, std::string{*text});
+        if (!started) {
+          return std::unexpected{started.error()};
+        }
+        wait = std::move(*started);
+        return ApiValue{};
+      });
+}
+
+void publishTextWaits(script::ApiRegistry& registry, Published& published,
+                      std::optional<game::story::Wait>& wait, Dialogue& dialogue) {
+  published.push_back(publishTextWait(
+      registry, api::ShowTextbox, wait,
+      [&dialogue](const ApiCall& /*call*/, std::string text) -> core::Result<game::story::Wait> {
+        return dialogue.orders().showText(std::move(text));
+      }));
+  published.push_back(publishTextWait(
+      registry, api::SetSelection, wait,
+      [&dialogue](const ApiCall& call, std::string text) -> core::Result<game::story::Wait> {
+        const auto count = call.integer(1);
+        if (!count) {
+          return std::unexpected{count.error()};
+        }
+        return dialogue.orders().showSelection(std::move(text), *count);
+      }));
+}
+
+void publishBoxOrders(script::ApiRegistry& registry, Published& published, Dialogue& dialogue) {
+  published.push_back(registry.publish(StoryNamespace, api::SetDialogOwner,
+                                       [&dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                         const auto owner = call.integer(0);
+                                         if (!owner) {
+                                           return std::unexpected{owner.error()};
+                                         }
+                                         dialogue.orders().setOwner(*owner);
+                                         return ApiValue{};
+                                       }));
+  published.push_back(
+      registry.publish(StoryNamespace, api::SetTextboxMode,
+                       integerOrder<2>([&dialogue](const std::array<std::int64_t, 2>& operands) {
+                         return dialogue.orders().setMode(operands[0], operands[1]);
+                       })));
+  published.push_back(registry.publish(
+      StoryNamespace, api::SetTextboxSize,
+      integerOrder<3>([&dialogue](const std::array<std::int64_t, 3>& operands) {
+        return dialogue.orders().setSizedBox(operands[0], operands[1], operands[2]);
+      })));
+  published.push_back(registry.publish(
+      StoryNamespace, api::SetTextboxOrigin,
+      integerOrder<3>([&dialogue](const std::array<std::int64_t, 3>& operands) {
+        dialogue.orders().setOrigin({.x = operands[0], .y = operands[1], .z = operands[2]});
+        return core::Result<void>{};
+      })));
+}
+
+void publishBoxClose(script::ApiRegistry& registry, Published& published,
+                     std::optional<game::story::Wait>& wait, Dialogue& dialogue) {
+  published.push_back(
+      registry.publishWaiting(StoryNamespace, api::FadeoutHud,
+                              [&wait, &dialogue](const ApiCall& call) -> core::Result<ApiValue> {
+                                const auto box = call.integer(0);
+                                if (!box) {
+                                  return std::unexpected{box.error()};
+                                }
+                                wait = dialogue.orders().closeBox(*box);
+                                return ApiValue{};
+                              }));
+  published.push_back(
+      registry.publish(StoryNamespace, api::CancelClosesChoice,
+                       [](const ApiCall&) -> core::Result<ApiValue> { return ApiValue{true}; }));
+}
+
+} // namespace
+
+core::Result<DialogueRules> readDialogueRules(const ruleset::Section& section) {
+  assets::YamlReader reader;
+  const core::YamlNode& root = section.node;
+  if (!reader.expectKeys(
+          root, msg::SectionText,
+          {OpenFramesKey, NoCancelTriggerKey, SpeechBoxKey, SoundsKey, NameColorsKey})) {
+    return std::unexpected{reader.error(section.file)};
+  }
+  DialogueRules rules;
+  rules.openFrames = atLeast(reader, root, OpenFramesKey, 0);
+  rules.noCancelTrigger = atLeast(reader, root, NoCancelTriggerKey, 0);
+  const core::YamlNode& box = reader.field(root, SpeechBoxKey);
+  if (reader.expectKeys(box, SpeechBoxKey, {ColumnsKey, RowsKey})) {
+    rules.speechColumns = atLeast(reader, box, ColumnsKey, 1);
+    rules.speechRows = atLeast(reader, box, RowsKey, 1);
+  }
+  const core::YamlNode& sounds = reader.field(root, SoundsKey);
+  if (reader.expectKeys(sounds, SoundsKey,
+                        {OpenKey, AdvanceKey, CancelKey, CursorKey, RefusedKey})) {
+    rules.openSound = readSound(reader, sounds, OpenKey);
+    rules.advanceSound = readSound(reader, sounds, AdvanceKey);
+    rules.cancelSound = readSound(reader, sounds, CancelKey);
+    rules.cursorSound = readSound(reader, sounds, CursorKey);
+    rules.refusedSound = readSound(reader, sounds, RefusedKey);
+  }
+  const core::YamlNode& colors = reader.field(root, NameColorsKey);
+  if (reader.expectKeys(colors, NameColorsKey, {PlayerKey, PartnerKey, CharacterKey, SpecialKey})) {
+    rules.playerNameColor = atLeast(reader, colors, PlayerKey, 0);
+    rules.partnerNameColor = atLeast(reader, colors, PartnerKey, 0);
+    rules.characterNameColor = atLeast(reader, colors, CharacterKey, 0);
+    rules.specialNameColor = atLeast(reader, colors, SpecialKey, 0);
+  }
+  return reader.finish(rules, section.file);
+}
+
+StoryDialogue::StoryDialogue(game::story::StoryStatePort& state, DialogueRules rules)
+    : dialogue_{state, *this, rules} {}
+
+StoryDialogue::~StoryDialogue() = default;
+
+void StoryDialogue::attach(game::story::StoryRunner& runner) {
+  runner_ = &runner;
+  runner.listeners().add(dialogue_);
+}
+
+void StoryDialogue::freeze(std::int64_t speaker) {
+  core::logDebug("{}", messages::formatMessage(msg::PortFreeze, speaker, runner_ != nullptr));
+  if (runner_ != nullptr) {
+    runner_->freezeWorld();
+  }
+  // script_interp.c: scriptPauseGame also stops the speaker's own moves (setMovementEnabled).
+  if (holdSpeaker_) {
+    holdSpeaker_(speaker);
+  }
+}
+
+bool StoryDialogue::onMap(std::int64_t speaker) const {
+  // The player and the partner are always on the map; a character the scripts talk through stands
+  // on it, since its section runs from it.
+  return speaker != game::story::NoSpeaker;
+}
+
+core::Result<void> StoryLuaHost::publishDialogue(Dialogue& owner) {
+  script::ApiRegistry registry = vm_->api();
+  Published published;
+  publishSpeakers(registry, published);
+  publishTextWaits(registry, published, yield_.wait, owner);
+  publishBoxOrders(registry, published, owner);
+  publishBoxClose(registry, published, yield_.wait, owner);
+  if (auto done = firstFailure(published); !done) {
+    return core::fail(messages::formatMessage(msg::PublishFailed, done.error().message));
+  }
+  return {};
+}
+
+} // namespace dwe::session

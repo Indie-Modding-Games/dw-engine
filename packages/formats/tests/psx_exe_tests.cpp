@@ -1,8 +1,7 @@
-#include <dwe/formats/exe/psx_exe.hpp>
-
 #include <doctest/doctest.h>
 
 #include "disc_fixtures.hpp"
+#include "exe/ExePsxExe.hpp"
 
 using namespace dwe::formats::exe;
 using fixtures::FakeExecutable;

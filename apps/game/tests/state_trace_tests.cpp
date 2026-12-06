@@ -1,11 +1,11 @@
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
+#include <PlaceCommand.hpp>
 
 #include <doctest/doctest.h>
 
 #include <numbers>
 #include <string>
 
-#include "place_command.hpp"
 #include "state_trace.hpp"
 
 namespace {

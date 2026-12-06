@@ -1,11 +1,11 @@
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemKeeper.hpp>
+#include <ItemTable.hpp>
+#include <SaveFile.hpp>
+#include <ShopJobAdapter.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryScenes.hpp>
 
 #include <doctest/doctest.h>
 
@@ -113,7 +113,7 @@ std::unique_ptr<dwe::session::StoryScenesContext> scenesFor(Job& job) {
   auto scenes = std::make_unique<dwe::session::StoryScenesContext>(
       dwe::session::StoryScenesDesc{.story = job.story});
   scenes->session = job.session.get();
-  scenes->shopJob = job.job;
+  scenes->setup.shopJob = job.job;
   scenes->rules.shopJob = dwe::session::ShopJobRules{.map = "gcan11",
                                                      .customersVariable = Customers,
                                                      .customers = 20,
@@ -129,21 +129,21 @@ TEST_CASE("the improved shop job's line comes back the same after a save and a l
   const TestPacks packs;
   Job saving = play(packs, 21);
   REQUIRE(saving.job->rules() != nullptr);
-  saving.job->startJob(saving.session->seed());
+  saving.job->startJob(saving.session->rules().seed());
   REQUIRE(saving.job->lineup() != nullptr);
   const std::vector<shop_job::Customer> line = saving.job->lineup()->customers;
-  const auto file = saving.session->saveFile();
+  const auto file = saving.session->saves().saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
   REQUIRE(file->sections.contains(ShopJobAdapter::SaveName));
 
   Job loading = play(packs, 21);
-  const auto read = loading.session->loadFile(throughText(*file));
+  const auto read = loading.session->saves().loadFile(throughText(*file));
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   REQUIRE(loading.job->lineup() != nullptr);
   CHECK(loading.job->lineup()->customers == line);
 
   // The next job draws another line.
-  loading.job->startJob(loading.session->seed());
+  loading.job->startJob(loading.session->rules().seed());
   CHECK(loading.job->lineup()->customers != line);
 }
 
@@ -173,24 +173,24 @@ TEST_CASE("routines 256 to 259 tell the story the mode, the next customer and a 
   REQUIRE(job.story->state().setVariable(Customers, 1));
   REQUIRE(scenes->routines.call(258));
   CHECK(variable(job, Result) == static_cast<std::int64_t>(first.item));
-  REQUIRE(job.job->haggle() != nullptr);
+  REQUIRE(job.job->counter().haggle() != nullptr);
 
   // The counter waits for the app's screen.
   REQUIRE(scenes->routines.call(259));
-  REQUIRE(scenes->screenRequests.size() == 1);
-  CHECK(scenes->screenRequests.front().screen == dwe::session::StoryScreen::ShopHaggle);
-  CHECK(scenes->screenRequests.front().waits);
+  REQUIRE(scenes->requests.screenRequests.size() == 1);
+  CHECK(scenes->requests.screenRequests.front().screen == dwe::session::StoryScreen::ShopHaggle);
+  CHECK(scenes->requests.screenRequests.front().waits);
   const shop_job::Level offer = first.budget == shop_job::NoSale ? 8 : first.budget;
-  REQUIRE(job.job->play(ShopJobAction::Offer, offer));
-  CHECK_FALSE(job.job->play(ShopJobAction::Talk));
+  REQUIRE(job.job->counter().play(ShopJobAction::Offer, offer));
+  CHECK_FALSE(job.job->counter().play(ShopJobAction::Talk));
   job.story->setShopTally(100);
-  REQUIRE(job.job->finishTurn());
+  REQUIRE(job.job->counter().finishTurn());
   if (first.budget == shop_job::NoSale) {
     CHECK(variable(job, Result) != static_cast<std::int64_t>(ShopJobTurn::Sold));
   } else {
     CHECK(variable(job, Result) == static_cast<std::int64_t>(ShopJobTurn::Sold));
     CHECK(job.story->shopTally() == 100 + job.job->rules()->profit(first.item, offer));
-    CHECK(job.job->haggle() == nullptr);
+    CHECK(job.job->counter().haggle() == nullptr);
   }
   CHECK(variable(job, Level) == offer + 1);
   CHECK(variable(job, Face) >= 0);
@@ -204,14 +204,14 @@ TEST_CASE("a dismissed customer leaves at once and the original mode ignores the
   REQUIRE(scenes->routines.call(257));
   REQUIRE(job.story->state().setVariable(Customers, 1));
   REQUIRE(scenes->routines.call(258));
-  REQUIRE(job.job->play(ShopJobAction::Dismiss));
-  REQUIRE(job.job->finishTurn());
+  REQUIRE(job.job->counter().play(ShopJobAction::Dismiss));
+  REQUIRE(job.job->counter().finishTurn());
   CHECK(variable(job, Result) == static_cast<std::int64_t>(ShopJobTurn::Dismissed));
-  CHECK(job.job->haggle() == nullptr);
+  CHECK(job.job->counter().haggle() == nullptr);
 
   job.job->setImproved(false);
   REQUIRE(scenes->routines.call(259));
-  CHECK(scenes->screenRequests.empty());
+  CHECK(scenes->requests.screenRequests.empty());
   CHECK(variable(job, Result) == static_cast<std::int64_t>(ShopJobTurn::Dismissed));
 }
 
@@ -248,11 +248,11 @@ TEST_CASE("with a full bag the bonus item goes to the item keeper") {
   REQUIRE(scenes->routines.call(260));
   CHECK(variable(job, Result) == 2);
   CHECK(bag.countOf(*item) == 0);
-  CHECK(job.keeper->keptCount(*item) == 1);
+  CHECK(job.keeper->store().keptCount(*item) == 1);
 
   // A keeper already holding its most of the item: the bonus has nowhere to go.
   REQUIRE(job.keeper->keep(*item, job.keeper->rules().maxCount - 1));
   REQUIRE(scenes->routines.call(260));
   CHECK(variable(job, Result) == 3);
-  CHECK(job.keeper->keptCount(*item) == job.keeper->rules().maxCount);
+  CHECK(job.keeper->store().keptCount(*item) == job.keeper->rules().maxCount);
 }

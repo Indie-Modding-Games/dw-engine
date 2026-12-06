@@ -1,6 +1,6 @@
 #include "texts.hpp"
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include "first_run_constants.hpp"
 #include "text_tables.hpp"

@@ -1,16 +1,14 @@
 #pragma once
 
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/field/white_fade.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/story_props.hpp>
+#include <BattleRules.hpp>
+#include <SessionStoryProps.hpp>
+#include <WhiteFade.hpp>
 
-#include <cstdint>
-#include <optional>
 #include <string>
 
-#include "mood_bubble.hpp"
 #include "screen_shake.hpp"
+#include "story/props/StoryMapProps.hpp"
+#include "story/props/StoryMoodBubble.hpp"
 
 namespace dwe::assets {
 struct DigimonTable;
@@ -22,7 +20,7 @@ class StoryScenes;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 class BossArrivalScene;
 
 // The app's side of the story's props (session/story_props.hpp): it draws the Drill Tunnel's dirt
@@ -40,14 +38,14 @@ class BossArrivalScene;
 class FieldStoryProps {
 public:
   // The scene must outlive this object.
-  explicit FieldStoryProps(FieldScene& scene);
+  explicit FieldStoryProps(FieldFeature& scene);
 
   // The species table, for where a character's mood bubble hangs (its condition point); without it
   // no bubble shows.
-  void setSpecies(const assets::DigimonTable* species) { species_ = species; }
+  void setSpecies(const assets::DigimonTable* species) { bubble_.setSpecies(species); }
   // The species each variant borrows its condition point from (condition_point.hpp); without them
   // each species uses its own row.
-  void setEffectRules(const game::battle::EffectRules* effects) { effects_ = effects; }
+  void setEffectRules(const game::battle::EffectRules* effects) { bubble_.setEffectRules(effects); }
   // Where the final boss's charge goes (routine 40); without it the charge is not shown.
   void setBossArrival(BossArrivalScene* boss) { boss_ = boss; }
 
@@ -62,43 +60,18 @@ public:
 
 private:
   void take(const session::StoryPropRequest& request);
-  void placeSprite(const session::SpriteAtCharacter& sprite);
   void startWhiteFade(const session::WhiteFadeStarted& fade);
-  void takeMoodBubble(const session::MoodBubbleShown& bubble);
-  // The entity of the character with this script id on the map (script_value.c:
-  // scriptIdToEntityId): the player, the partner or an NPC.
-  [[nodiscard]] std::optional<scene::Entity> characterEntity(std::int64_t character) const;
-  void showMoodBubble();
-  // The shake's red square over the screen (tickMeramonShake's POLY_FT4).
-  void showShakeSquare();
-  void clearMapParts();
-  void advanceLids(double seconds);
 
-  FieldScene* scene_;
+  FieldFeature* scene_;
   std::string mapId_;
-  // What the story asked for on this map; nothing until it loads them.
-  std::optional<std::int32_t> cartModel_;
-  std::optional<std::int32_t> pileSize_;
-  std::optional<session::BoulderShown> boulder_;
-  std::optional<session::AngemonPedestalShown> pedestal_;
-  bool gearbox_ = false;
-  bool toyBoxes_ = false;
-  // TOY_TOWN_SELECTED_BOX, BOX_LID_PROGRESS.big/.small and the time toward the lids' next frame.
-  std::int32_t selectedBox_ = 0;
-  std::int32_t bigLid_ = 0;
-  std::int32_t smallLid_ = 0;
-  double lidSeconds_ = 0.0;
+  StoryMapProps mapProps_;
+  StoryMoodBubble bubble_;
   // The shake and the time toward its next frame.
   ScreenShake shake_;
   double shakeSeconds_ = 0.0;
   // The fade to white and the time toward its next frame.
   game::field::WhiteFade whiteFade_;
   double whiteSeconds_ = 0.0;
-  // The mood bubble and the time toward its next frame.
-  MoodBubble moodBubble_;
-  double bubbleSeconds_ = 0.0;
-  const assets::DigimonTable* species_ = nullptr;
-  const game::battle::EffectRules* effects_ = nullptr;
   BossArrivalScene* boss_ = nullptr;
 };
 

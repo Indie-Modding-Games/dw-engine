@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/strategies.hpp>
+#include <BattleStrategies.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -33,5 +33,9 @@ std::optional<std::int32_t> firstSpecial(const Fighter& fighter);
 // A weighted roll over `weights` as the original does it: a roll below the total, walked over the
 // non-zero weights. The index past the last one when nothing is picked (a total of 0).
 std::size_t weightedPick(ruleset::Random& random, std::span<const std::int32_t> weights);
+// The move a weighted roll over a fighter's slots picks: a wait when it lands on an empty slot or,
+// finding no weight, past the techniques on the finisher's slot.
+MoveDecision weightedMove(ruleset::Random& random, const Fighter& self,
+                          std::span<const std::int32_t> weights);
 
 } // namespace dwe::game::battle

@@ -1,18 +1,22 @@
 #include "content_mount.hpp"
 
-#include <dwe/assets/dev_asset_sources.hpp>
-#include <dwe/content/dev_assets.hpp>
-#include <dwe/content/user_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/platform/platform.hpp>
+#include <ContentDevAssets.hpp>
+#include <ContentUserData.hpp>
+#include <CoreLog.hpp>
+#include <DevAssetSources.hpp>
+#include <Platform.hpp>
 
 #include <filesystem>
 #include <utility>
 
-namespace dwe::app {
+#include "core/content/ModProbe.hpp"
+#include "core/content/MountReport.hpp"
 
-core::Result<std::unique_ptr<content::GameContent>> mountGameContent(const Options& options,
-                                                                     bool withUiAddons) {
+namespace dwe::app {
+namespace {
+
+core::Result<std::unique_ptr<content::GameContent>> mount(const Options& options, bool withUiAddons,
+                                                          const content::ModCheck& modCheck) {
   assets::DevAssetSources devAssets;
   if (options.devAssets) {
     auto opened = content::openDevAssets();
@@ -30,7 +34,31 @@ core::Result<std::unique_ptr<content::GameContent>> mountGameContent(const Optio
       core::logWarning("game: no UI addons from the user data folder: {}", folder.error().message);
     }
   }
-  return content::GameContent::mount(options.content, options.mods, devAssets, userData);
+  return content::GameContent::mount(options.content, options.mods, devAssets, userData,
+                                     options.species, modCheck);
+}
+
+} // namespace
+
+core::Result<std::unique_ptr<content::GameContent>> mountGameContent(const Options& options,
+                                                                     bool withUiAddons) {
+  return mount(options, withUiAddons, {});
+}
+
+core::Result<std::unique_ptr<content::GameContent>>
+mountGameContent(const Options& options, bool withUiAddons, modules::LoadReport& report) {
+  const std::string ruleset = options.ruleset;
+  auto mounted = mount(options, withUiAddons, [ruleset](const assets::VirtualFileSystem& files) {
+    return probeNewGames(files, ruleset);
+  });
+  if (!mounted) {
+    return mounted;
+  }
+  reportMount(**mounted, report, !options.loadReport.empty());
+  if (auto kept = report.keepWritten(options.loadReport); !kept) {
+    core::logWarning("game: {}", kept.error().message);
+  }
+  return mounted;
 }
 
 } // namespace dwe::app

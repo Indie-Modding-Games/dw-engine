@@ -1,0 +1,11 @@
+# The new game's ruleset page (apps/game: flow/title/TitleScreen.cpp).
+screen: new_game_rules
+entries:
+  - kind: Command
+    name: "new_game_rules"
+    value: Table
+    summary: "Starts with the ruleset the page built."
+  - kind: Command
+    name: "new_game_rules_back"
+    value: Boolean
+    summary: "Leaves the ruleset page."

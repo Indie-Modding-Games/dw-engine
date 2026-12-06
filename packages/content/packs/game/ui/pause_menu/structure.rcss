@@ -1,0 +1,195 @@
+/* How the pause menu behaves whatever the skin: each page's list wraps around, up from the first entry to the last
+   and down from the last to the first. The look is the skin's (apps/docs/architecture/ui.md#skins). */
+
+#continue { nav-up: #quit; }
+#quit { nav-down: #continue; }
+#minimap-mode { nav-up: #minimap-back; }
+#minimap-back { nav-down: #minimap-mode; }
+/* The options page (tabs.lua: show): its list wraps round as the others, through the nav-up of its first row and
+   the nav-down of Back, which the tab shown sets. The tabs and the key glyphs beside them answer clicks but are not in the
+   keyboard's order, so up and down only walk the rows. Only the parts a row's kind uses show: the arrows of a list or a number,
+   the bar of a number. The reset's question takes the input until it is answered (tabs.lua: action): the list
+   under it takes no pointer. */
+.option-tab, .tab-key { tab-index: none; }
+#page-options .option .arrow, #page-options .option .bar { display: none; }
+#page-options .option.kind-list .arrow, #page-options .option.kind-range .arrow { display: inline-block; }
+#page-options .option.kind-range .bar { display: inline-block; }
+/* Every toggle and list shows its value in one column (#453): the value sits centred in a cell as wide as the skin's
+   column, and a toggle or an info row keeps its arrows' room without showing them. A number's cell is as wide as its
+   value, beside its bar. */
+#page-options .option .control, #page-options .option .cell { flex-shrink: 0; }
+#page-options .option .cell { display: flex; justify-content: center; align-items: center; }
+#page-options .option.kind-toggle .arrow, #page-options .option.kind-info .arrow { display: inline-block; visibility: hidden; }
+#page-options .option.hidden, #option-tag.hidden, #reset-confirm.hidden { display: none; }
+#page-options .option.locked .label, #page-options .option.locked .control { opacity: 0.6; }
+#page-options .option.locked:focus .label, #page-options .option.locked:focus .control { opacity: 0.85; }
+#page-options .option.locked .arrow { visibility: hidden; }
+/* Over the title the game's save and back-to-title actions are hidden (state.lua: at_title). */
+#options-quick button.hidden { display: none; }
+#panel.on-options #prompts { display: none; }
+#panel.reset-open #option-list, #panel.reset-open #menu-tabs, #panel.reset-open #option-actions { pointer-events: none; }
+/* The change hint shows the keyboard's arrows, or on a pad the glyphs of its directions. */
+.arrow-key .glyph-art { decorator: image(/glyph/modern/@left); }
+#hint-change-more .glyph-art { decorator: image(/glyph/modern/@right); }
+#hint-change .pad-key, #hint-change.pad .arrow-key { display: none; }
+#hint-change.pad .pad-key { display: inline-block; }
+/* Sleep is greyed while the partner is not sleepy, as in the original. */
+#sleep.unavailable { opacity: 0.45; focus: none; tab-index: none; }
+#fish.unavailable { opacity: 0.45; focus: none; tab-index: none; }
+/* The date over the main page is the original look's; other skins keep the page title. */
+#title-date { display: none; }
+/* The calendar's season next to the day (the Seasons option): only the modern skin shows it. */
+#field-season.hidden { display: none; }
+.field-menu-icon { display: none; }
+.player-line { margin: 9dp 0; }
+.player-value { float: right; }
+
+.field-menu-focus { display: none; pointer-events: none; }
+
+.player-rank { display: none; }
+
+.player-native { display: none; }
+
+/* The player tabs' keys (Q/E on a keyboard, the pad's shoulders) and the Back tab: only the
+   minimal tabs (skin.yaml layout: pause_menu: tabs) show them, from the skin's sheet; the
+   document carries them hidden otherwise, so the other strips keep the original's tabs. */
+#player-tab-previous-key, #player-tab-next-key, #player-tab-back { display: none; }
+
+#chart-detail { display: none; }
+
+#chart-detail-transition { display: none; }
+
+#player-medals-view { display: none; }
+#medal-figure { display: none; }
+#player-cards-view { display: none; }
+
+/* The player page's City tab (a dwe addition): shown while the panel has the class "player-city"; each skin places it. */
+#player-city-view { display: none; }
+#panel.player-city #player-city-view { display: block; }
+.city-cell.hidden, #city-cursor.hidden, .city-icon.hidden { display: none; }
+
+/* The cursors' pictures fill the frame round them, which the logic places and a skin may draw on instead. */
+.cursor-frame .cursor-picture { display: block; width: 100%; height: 100%; }
+
+/* The options' key hints keep to one line, squeezed into their room when long (common/fit_text.lua). */
+#options-hints-row { display: inline-block; white-space: nowrap; }
+
+/* A partner the chart has no cell for is named under the chart, where the prompts were (chart/page.lua: refresh). */
+#chart-partner-note { position: absolute; top: 510dp; left: 270dp; right: 12dp; height: 36dp; font-size: 22dp; line-height: 36dp; white-space: nowrap; overflow: hidden; }
+#chart-partner-note.hidden, #player-chart.partner-outside #chart-prompts { display: none; }
+
+/* Touch layout of the options page (apps/docs/architecture/ui.md, "The options page for a finger"). */
+#scrim #panel.touch.on-options {
+	left: 20%;
+	top: 13%;
+	width: 60%;
+	margin-left: 0;
+	box-sizing: border-box;
+	padding: 12dp 16dp 12dp 16dp;
+}
+#scrim #panel.touch.on-options #title { display: none; }
+#scrim #panel.touch.on-options #prompts { display: none; }
+#scrim #panel.touch.on-options .tab-key,
+#scrim #panel.touch.on-options #options-hints { display: none; }
+
+#scrim #panel.touch.on-options #options-quick { margin: 0 0 8dp 0; }
+#scrim #panel.touch.on-options #options-quick button {
+	height: 48dp;
+	min-width: 48dp;
+	margin: 0 0 0 12dp;
+	padding: 0 18dp;
+	line-height: 48dp;
+	font-size: 22dp;
+}
+
+#scrim #panel.touch.on-options #menu-tabs {
+	position: relative;
+	left: 0;
+	top: 0;
+	right: auto;
+	width: auto;
+	height: 56dp;
+	margin: 0 0 8dp 0;
+}
+#scrim #panel.touch.on-options #menu-tabs .option-tab,
+#scrim #panel.touch.on-options #menu-tabs .option-tab.selected {
+	flex: 1 1 0;
+	width: auto;
+	height: 56dp;
+	margin: 0 4dp 0 0;
+	line-height: 56dp;
+	font-size: 26dp;
+}
+#scrim #panel.touch.on-options #menu-tabs .option-tab-label { top: 0; line-height: 56dp; }
+
+#scrim #panel.touch.on-options #option-list { max-height: 416dp; }
+#scrim #panel.touch.on-options #option-list scrollbarvertical { width: 24dp; margin-left: 8dp; }
+#scrim #panel.touch.on-options #option-list scrollbarvertical sliderbar { min-height: 48dp; }
+#scrim #panel.touch.on-options #page-options button.option {
+	height: 52dp;
+	margin-top: 0;
+	margin-bottom: 2dp;
+	line-height: 52dp;
+}
+#scrim #panel.touch.on-options #page-options .option .arrow,
+#scrim #panel.touch.on-options #page-options .option .arrow.less,
+#scrim #panel.touch.on-options #page-options .option .arrow.more {
+	width: 56dp;
+	height: 52dp;
+}
+#scrim #panel.touch.on-options #page-options .option.kind-toggle .value {
+	height: 40dp;
+	line-height: 34dp;
+	min-width: 84dp;
+}
+#scrim #panel.touch.on-options #option-info { min-height: 56dp; }
+
+#scrim #panel.touch.on-options #option-foot { padding-top: 8dp; }
+#scrim #panel.touch.on-options #option-actions { display: flex; flex: 1 1 auto; }
+#scrim #panel.touch.on-options #option-actions button {
+	flex: 1 1 0;
+	height: 52dp;
+	margin: 0 12dp 0 0;
+	padding: 0 12dp;
+	line-height: 52dp;
+	text-align: center;
+	white-space: nowrap;
+	font-size: 78%;
+	overflow: hidden;
+	border-radius: 6dp;
+	background-color: #ffffff14;
+}
+#scrim #panel.touch.on-options #option-actions button#options-back { margin-right: 0; }
+
+#scrim #panel.touch.on-options #reset-confirm { left: 16dp; right: 16dp; top: 96dp; }
+#scrim #panel.touch.on-options #reset-buttons { display: flex; }
+#scrim #panel.touch.on-options #reset-buttons button {
+	flex: 1 1 0;
+	height: 52dp;
+	margin: 0 6dp;
+	line-height: 52dp;
+	text-align: center;
+	border-radius: 6dp;
+	background-color: #ffffff14;
+}
+
+/* Narrower than 16:9: a number drops its bar so the labels keep room. */
+@media (max-width: 1000dp) {
+	#scrim #panel.touch.on-options { left: 2%; width: 96%; padding: 10dp 10dp 10dp 10dp; }
+	#scrim #panel.touch.on-options #page-options .option.kind-range .bar { display: none; }
+	#scrim #panel.touch.on-options #page-options .option .value { min-width: 0; }
+	#scrim #panel.touch.on-options #page-options .option.kind-range .value { width: 66dp; min-width: 66dp; }
+	#scrim #panel.touch.on-options #menu-tabs .option-tab,
+	#scrim #panel.touch.on-options #menu-tabs .option-tab.selected { font-size: 22dp; margin-right: 2dp; }
+}
+/* A window with less height leaves the list fewer rows, as the skins' own queries do. */
+@media (max-height: 700dp) {
+	#scrim #panel.touch.on-options #option-list { max-height: 312dp; }
+}
+@media (max-height: 600dp) {
+	#scrim #panel.touch.on-options { top: 13%; }
+	#scrim #panel.touch.on-options #option-list { max-height: 208dp; }
+}
+@media (max-height: 520dp) {
+	#scrim #panel.touch.on-options #option-list { max-height: 104dp; }
+}

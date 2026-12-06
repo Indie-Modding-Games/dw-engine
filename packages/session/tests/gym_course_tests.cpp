@@ -1,13 +1,13 @@
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/game/gym/gym_rules.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/gym_adapter.hpp>
-#include <dwe/session/gym_field_ports.hpp>
+#include <ClipMotion.hpp>
+#include <Field.hpp>
+#include <GameSession.hpp>
+#include <GymAdapter.hpp>
+#include <GymCourseFlow.hpp>
+#include <GymFieldPorts.hpp>
+#include <GymRules.hpp>
+#include <MapDocument.hpp>
+#include <PartnerState.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/geometric.hpp>
@@ -27,7 +27,7 @@
 #include "fixture.hpp"
 #include "session_fixture.hpp"
 
-// The training check's unit level (docs/guides/check-training.md): every course of the
+// The training check's unit level (apps/docs/guides/check-training.md): every course of the
 // game pack's gym.yaml runs a whole session on a real field, whose characters' clips all carry them
 // a made-up step a frame, through the field's own root motion (Field::moveByClip) and the gym's
 // ports on it (session::GymFieldPorts). The partner must go no farther than the original lets it:
@@ -79,7 +79,7 @@ public:
   using GymFieldPorts::GymFieldPorts;
 
   bool animationEnded(dwe::game::gym::Actor actor) override {
-    return !anyEntityOf(actor).has_value();
+    return !dwe::session::gymEntityOf(field(), actor).has_value();
   }
   void storeObjects(const dwe::game::gym::ObjectGroup& group) override {
     stored_.clear();
@@ -148,9 +148,9 @@ Played play(std::string_view map, std::string_view id) {
   const glm::vec3 spot = dwe::session::gymWorldOf(course.spot, 0.0F);
   field.enterMapAt(roomMap(std::string{map}), {.position = spot + glm::vec3{0.0F, 0.0F, 300.0F}});
   const auto clips = movingClips();
-  field.setPartnerClips(dwe::assets::ClipMotions{*clips});
-  world.registry().emplace_or_replace<dwe::game::field::CharacterClipMotions>(field.playerEntity(),
-                                                                              clips);
+  field.actors().partner().setClips(dwe::assets::ClipMotions{*clips});
+  world.registry().emplace_or_replace<dwe::game::field::CharacterClipMotions>(
+      field.actors().host().entity(), clips);
   FieldPorts ports{{.session = session.get(), .field = &field, .rules = &rules}};
   CourseRun run{rules, course, false};
   const double frameSeconds = 1.0 / session->clock().rules().framesPerSecond;
@@ -158,11 +158,11 @@ Played play(std::string_view map, std::string_view id) {
   for (int tick = 0; tick < MaxTicks && !run.finished(); ++tick) {
     const bool counting = run.record().award.has_value();
     const bool during = run.record().frames > 0 && !counting;
-    const glm::vec3 before = field.player().position;
+    const glm::vec3 before = field.actors().host().state().position;
     run.tick(ports, Tick, frameSeconds, GymInput{.confirm = counting && tick % ConfirmEvery == 0});
     field.tick(static_cast<float>(Tick));
     if (during) {
-      glm::vec3 moved = field.player().position - before;
+      glm::vec3 moved = field.actors().host().state().position - before;
       moved.y = 0.0F;
       played.playerPath += glm::length(moved);
     }
@@ -328,13 +328,13 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
   std::vector<std::unique_ptr<dwe::session::SessionSystem>> systems;
   systems.push_back(std::move(gym));
   const auto session = newGameWith(packs, std::move(systems));
-  session->shareClock(share);
+  session->world().shareClock(share);
   const dwe::game::gym::GymRules& rules = adapter.rules();
   const CourseRules& course = courseOf(rules, "trai00", "hp");
   dwe::scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("trai00"), {.position = dwe::session::gymWorldOf(course.spot, 0.0F)});
-  session->attachField(field);
+  session->field().attachField(field);
   for (int tick = 0; tick < 120; ++tick) {
     field.tick(static_cast<float>(Tick));
     session->tick(Tick);
@@ -343,7 +343,7 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
   CourseRun run{rules, course, false};
   const double frameSeconds = 1.0 / session->clock().rules().framesPerSecond;
   const std::int64_t before = session->clock().elapsedFrames();
-  field.holdForScript(true);
+  field.stage().holds().holdForScript(true);
   for (int tick = 0; tick < MaxTicks && !run.finished(); ++tick) {
     const bool counting = run.record().award.has_value();
     const bool skip = skipped && !counting && run.record().frames > 0;
@@ -352,10 +352,10 @@ std::int64_t clockOverCourse(dwe::session::ClockShare share, bool skipped) {
     field.tick(static_cast<float>(Tick));
     session->tick(Tick);
   }
-  field.holdForScript(false);
+  field.stage().holds().holdForScript(false);
   REQUIRE(run.finished());
   const std::int64_t ran = session->clock().elapsedFrames() - before;
-  session->detachField();
+  session->field().detachField();
   return ran;
 }
 
@@ -389,7 +389,7 @@ TEST_CASE("training check: every course of the game pack has its check here") {
   for (const CourseRules& course : adapter.rules().courses) {
     courses.push_back(course.map + " " + course.id);
   }
-  // A new course needs a test above and a route in tests/autotest/training.
+  // A new course needs a test above and a route in packages/testing/autotest/training.
   CHECK(courses ==
         std::vector<std::string>{"trai00 hp", "trai00 mp", "trai00 offense", "trai00 defense",
                                  "trai00 speed", "trai00 brain", "gias09 offense", "gias09 speed",

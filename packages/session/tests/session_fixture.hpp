@@ -1,12 +1,14 @@
 #pragma once
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreError.hpp>
+#include <FileSystem.hpp>
+#include <GameSession.hpp>
+#include <PartnerSpecies.hpp>
+#include <PartnerState.hpp>
+#include <SaveStorage.hpp>
+#include <SessionActivities.hpp>
+#include <StandInBasePacks.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -29,8 +31,7 @@ std::string errorOf(const core::Result<T>& result) {
 }
 
 // The tables the original ruleset names, by role (rules/original/ruleset.yaml).
-inline constexpr std::array<std::string_view, 8> OriginalTables{
-    "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
+inline constexpr auto OriginalTables = test_support::OriginalTableRoles;
 
 // A game loop's tick.
 inline constexpr double Tick = 1.0 / 60.0;
@@ -44,44 +45,12 @@ inline constexpr double SixtyGameHoursPerSecond = 3600.0;
 inline constexpr std::chrono::sys_seconds SaveDate{std::chrono::seconds{1'790'000'000}};
 
 // The game pack, mounted over a stand-in base pack whose tables are empty, so the tests need no
-// disc; `baseFiles` adds documents to the base pack, by path inside it. Not movable: the file
-// systems must stay where the mounted packs point.
-class TestPacks {
+// disc; `baseFiles` adds documents to the base pack, by path inside it.
+class TestPacks : public test_support::StandInBasePacks {
 public:
   explicit TestPacks(
-      std::initializer_list<std::pair<std::string_view, std::string_view>> baseFiles = {}) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : OriginalTables) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
-    for (const auto& [path, text] : baseFiles) {
-      memory_.addFile(std::format("base/{}", path), text);
-    }
-    const std::array<assets::PackLocation, 2> packs{
-        assets::PackLocation{.fileSystem = &memory_,
-                             .root = "base",
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine},
-        assets::PackLocation{.fileSystem = &disk_,
-                             .root = DWE_GAME_PACK,
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine}};
-    auto vfs = assets::VirtualFileSystem::mount(packs);
-    REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-    files_ = std::make_unique<assets::VirtualFileSystem>(std::move(*vfs));
-  }
-  TestPacks(const TestPacks&) = delete;
-  TestPacks& operator=(const TestPacks&) = delete;
-  TestPacks(TestPacks&&) = delete;
-  TestPacks& operator=(TestPacks&&) = delete;
-  ~TestPacks() = default;
-
-  [[nodiscard]] const assets::VirtualFileSystem& files() const { return *files_; }
-
-private:
-  assets::MemoryFileSystem memory_;
-  assets::DiskFileSystem disk_;
-  std::unique_ptr<assets::VirtualFileSystem> files_;
+      std::initializer_list<std::pair<std::string_view, std::string_view>> baseFiles = {})
+      : StandInBasePacks{DWE_GAME_PACK, baseFiles} {}
 };
 
 // Made-up species in the shape of the raise table, not the original's data: the new game's partner
@@ -114,22 +83,35 @@ inline std::shared_ptr<const game::partner::SpeciesTable> madeUpTable() {
   return std::make_shared<const game::partner::SpeciesTable>(std::move(table));
 }
 
-// A session on the test packs with the made-up species, saving to `storage`, its game started.
-inline std::unique_ptr<GameSession>
-newGame(const TestPacks& packs, game::save::SaveStorage* storage, std::uint64_t seed = 7) {
-  auto session = GameSession::create({.files = &packs.files(),
-                                      .rulesetId = "original",
-                                      .rules = std::nullopt,
-                                      .species = madeUpTable(),
-                                      .seed = seed,
-                                      .storage = storage,
-                                      .gameVersion = "test",
-                                      .wallClock = [] { return SaveDate; },
-                                      .systems = {}});
+// A test session's description: the original ruleset, seed 7, saves dated SaveDate, no species
+// table, no storage and no system.
+inline SessionDesc testSessionDesc(const assets::VirtualFileSystem& files) {
+  SessionDesc desc;
+  desc.files = &files;
+  desc.rulesetId = "original";
+  desc.seed = 7;
+  desc.gameVersion = "test";
+  desc.wallClock = [] { return SaveDate; };
+  return desc;
+}
+
+// The session `desc` describes, its game started.
+inline std::unique_ptr<GameSession> startedSession(SessionDesc desc) {
+  auto session = GameSession::create(std::move(desc));
   REQUIRE_MESSAGE(session.has_value(), errorOf(session));
   auto started = (*session)->startNewGame();
   REQUIRE_MESSAGE(started.has_value(), errorOf(started));
   return std::move(*session);
+}
+
+// A session on the test packs with the made-up species, saving to `storage`, its game started.
+inline std::unique_ptr<GameSession>
+newGame(const TestPacks& packs, game::save::SaveStorage* storage, std::uint64_t seed = 7) {
+  SessionDesc desc = testSessionDesc(packs.files());
+  desc.species = madeUpTable();
+  desc.seed = seed;
+  desc.storage = storage;
+  return startedSession(std::move(desc));
 }
 
 // A tamer that answers every need as soon as it shows, at the end of each tick: feeds, takes it to
@@ -143,17 +125,17 @@ inline void careFor(GameSession& session, double realSeconds, double tick = Care
     session.tick(tick);
     const game::partner::Conditions& conditions = session.partner().state().conditions;
     if (conditions.has(game::partner::Condition::Hungry)) {
-      session.feed(meal);
+      session.care().feed(meal);
     }
     if (conditions.has(game::partner::Condition::NeedsToilet)) {
-      session.useToilet();
+      session.care().useToilet();
     }
     if (conditions.has(game::partner::Condition::Sick) ||
         conditions.has(game::partner::Condition::Injured)) {
-      session.cure({.injuryPercent = 100, .sicknessPercent = 100});
+      session.care().cure({.injuryPercent = 100, .sicknessPercent = 100});
     }
-    if (session.partner().canSleep()) {
-      CHECK(session.sleep({}).has_value());
+    if (session.partner().rest().canSleep()) {
+      CHECK(session.activities().sleep({}).has_value());
     }
   }
 }

@@ -137,7 +137,7 @@ impl StoryState {
     }
 }
 
-/// A character as `live` gives it: in world space (docs/architecture/world-space.md), its yaw in
+/// A character as `live` gives it: in world space (apps/docs/architecture/world-space.md), its yaw in
 /// radians as the engine keeps it, facing `(sin yaw, cos yaw)` on the ground's (x, z).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
 #[serde(default)]

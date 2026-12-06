@@ -1,12 +1,12 @@
 #include "map_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/image/tim_packs.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/map/map_yaml.hpp>
-#include <dwe/formats/map/tfs_file.hpp>
+#include <CoreYaml.hpp>
+#include <ImagePng.hpp>
+#include <ImageTim.hpp>
+#include <ImageTimPacks.hpp>
+#include <MapFile.hpp>
+#include <MapYaml.hpp>
+#include <TfsFile.hpp>
 
 #include <algorithm>
 #include <format>
@@ -182,20 +182,6 @@ void noteEntries(const Disc& disc, const LoadedMap& loaded, Extraction& extracti
         std::format("MAP_ENTRIES[{}] ({}) names the same file; it is extracted as {}", id,
                     disc.tables()->ids.maps[id], loaded.slug));
   }
-}
-
-core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
-                                    const core::YamlNode& node) {
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  const auto text = core::emitYaml(node);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const auto bytes = std::as_bytes(std::span{*text});
-  return OutputFile{
-      .id = *id, .extension = "yaml", .bytes = std::vector<std::byte>(bytes.begin(), bytes.end())};
 }
 
 // Adds the TIMs of one image section. A section holds one TIM; anything after it that is not zero

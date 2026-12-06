@@ -1,7 +1,7 @@
-// Co-op battles (docs/architecture/coop-combat.md §4): another player's partner fights beside the
-// partner, after the enemies in the fighter list.
+// Co-op battles (apps/docs/architecture/coop-combat.md §4): another player's partner fights beside
+// the partner, after the enemies in the fighter list.
 
-#include <dwe/game/battle/battle.hpp>
+#include <Battle.hpp>
 
 #include <doctest/doctest.h>
 
@@ -167,7 +167,7 @@ TEST_CASE("allies have no place in a versus match") {
   CHECK_FALSE(Battle::start(setup, originalRules(), testCatalog(), originalStrategies(), 1));
 }
 
-// docs/architecture/coop-difficulty.md §5: the enemies grow with the partners that fight.
+// apps/docs/architecture/coop-difficulty.md §5: the enemies grow with the partners that fight.
 TEST_CASE("co-op scaling follows the ruleset's tables and leaves single player alone") {
   const BattleRules& rules = originalRules();
   REQUIRE(rules.coopScaling.has_value());

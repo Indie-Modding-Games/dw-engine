@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 
 #include <doctest/doctest.h>
 
@@ -42,8 +42,8 @@ std::string at(const YamlNode& root, std::initializer_list<std::string_view> pat
 
 BugReportState battleState() {
   BugReportState state;
-  state.commit = "4027c88c-dirty";
-  state.gameVersion = "0.1.0";
+  state.build.commit = "4027c88c-dirty";
+  state.build.gameVersion = "0.1.0";
   state.created = "2026-10-29 08:05:03";
   state.map = "mayo03";
   state.time = {.year = 0, .day = 3, .hour = 14, .minute = 30};
@@ -69,8 +69,8 @@ BugReportState battleState() {
   enemy.npc = 7;
   enemy.hp = 0;
   state.fighters.push_back(enemy);
-  state.partnerSpecies = "1";
-  state.partnerStatus = {{.name = "partner.name", .value = "Mi: compañero \"1\""}};
+  state.partnerStats.species = "1";
+  state.partnerStats.status = {{.name = "partner.name", .value = "Mi: compañero \"1\""}};
   state.overlaps = 2;
   state.save = {
       .kind = ReportSaveKind::FieldSnapshot, .secondsAgo = 3.25, .reason = "cannot save: battle"};

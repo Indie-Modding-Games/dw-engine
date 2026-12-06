@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstddef>
 
@@ -23,14 +23,14 @@ core::Result<void> registerEggBoxRoutine(StoryScenesContext& scenes) {
   return scenes.routines.registerRoutine(
       Routine,
       [&scenes](game::story::RoutineNumber routine) -> core::Result<game::story::RoutineStart> {
-        scenes.egg = FirstEgg;
+        scenes.requests.egg = FirstEgg;
         core::logDebug("[port:death] DOO2_openEggBox (doo2.c:721): the box opens on egg {}",
                        FirstEgg);
-        return scenes.openScreen({.screen = StoryScreen::EggBox,
-                                  .routine = routine,
-                                  .first = scenes.operand(),
-                                  .second = 0,
-                                  .waits = true});
+        return scenes.requests.openScreen({.screen = StoryScreen::EggBox,
+                                           .routine = routine,
+                                           .first = scenes.operand(),
+                                           .second = 0,
+                                           .waits = true});
       });
 }
 

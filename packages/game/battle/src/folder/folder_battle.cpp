@@ -1,11 +1,10 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
 
 #include "core/battle_system.hpp"
+#include "folder/BattleFormulas.hpp"
 #include "folder/defense/defense.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
@@ -20,8 +19,9 @@ namespace dwe::game::battle {
 
 namespace {
 
-// The combat design's battle (docs/architecture/folder-battle.md): the trainer's orders drive the
-// commanded fighters, the enemies decide as in the original, and the defense bar takes the hits.
+// The combat design's battle (apps/docs/architecture/folder-battle.md): the trainer's orders drive
+// the commanded fighters, the enemies decide as in the original, and the defense bar takes the
+// hits.
 class FolderBattle final : public BattleSystem {
 public:
   [[nodiscard]] BattleSystemId id() const override { return BattleSystemId::Folder; }

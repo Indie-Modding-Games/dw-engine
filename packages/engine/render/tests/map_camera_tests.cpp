@@ -1,4 +1,4 @@
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
 
 #include <doctest/doctest.h>
 

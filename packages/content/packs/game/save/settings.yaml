@@ -1,0 +1,4 @@
+# Save slots (packages/game/save, apps/docs/architecture/save.md). When it autosaves is set by the `save` section of the
+# ruleset; autosave writes the slot of the game itself, it has no slots of its own.
+# main_menu.c: SAVEGAME_SLOT_INFO: the original saved one file per slot, up to 15 per memory card.
+manual_slots: 15

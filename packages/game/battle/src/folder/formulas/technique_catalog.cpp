@@ -1,9 +1,8 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 
+#include "folder/BattleFormulas.hpp"
 #include "mechanics/movement/movement.hpp"
 
 namespace dwe::game::battle::folder {
@@ -143,13 +142,13 @@ Technique techniqueOf(const FolderRules& rules, const MoveCatalog& moves, MoveRe
 }
 
 std::int32_t coverDistanceBonus(const FolderRules& rules, std::int64_t distance) {
-  if (rules.coverFarPixels <= 0 || distance >= rules.coverFarPixels) {
-    return rules.coverFarBonusPercent;
+  if (rules.cover.farPixels <= 0 || distance >= rules.cover.farPixels) {
+    return rules.cover.farBonusPercent;
   }
-  const std::int64_t near = rules.coverNearBonusPercent;
-  const std::int64_t far = rules.coverFarBonusPercent;
+  const std::int64_t near = rules.cover.nearBonusPercent;
+  const std::int64_t far = rules.cover.farBonusPercent;
   return static_cast<std::int32_t>(
-      near + ((far - near) * std::max<std::int64_t>(distance, 0) / rules.coverFarPixels));
+      near + ((far - near) * std::max<std::int64_t>(distance, 0) / rules.cover.farPixels));
 }
 
 } // namespace dwe::game::battle::folder

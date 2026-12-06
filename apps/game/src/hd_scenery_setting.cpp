@@ -6,7 +6,7 @@
 namespace dwe::app {
 
 bool startHdScenery(const UserSettings& settings) {
-  return settings.hdScenery.value_or(true);
+  return settings.graphics.hdScenery.value_or(true);
 }
 
 HdSceneryChanger::HdSceneryChanger(UserSettings& settings,
@@ -15,7 +15,7 @@ HdSceneryChanger::HdSceneryChanger(UserSettings& settings,
 
 bool HdSceneryChanger::change(const ui::UiValue& value) {
   if (const bool* on = std::get_if<bool>(&value); on != nullptr && *on != this->on()) {
-    settings_->hdScenery = *on;
+    settings_->graphics.hdScenery = *on;
     if (settingsFile_) {
       saveUserSettings(*settingsFile_, *settings_);
     }

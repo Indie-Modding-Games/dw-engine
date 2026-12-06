@@ -1,0 +1,2 @@
+# anim.c: animateEntityTexture: the flame strip is 0x28 VRAM words of the 4-bit texture, four texels each.
+width: 160

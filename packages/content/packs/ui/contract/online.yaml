@@ -1,0 +1,524 @@
+# The online rooms (apps/game: online/rooms/OnlineRooms.cpp, online/rooms/OnlineCoopRoom.cpp): the settings the online
+# namespace reads, its queries, its steps and its event. The rooms screens (online_rooms, online_room) read and ask only
+# through it.
+screen: online
+entries:
+  - kind: Setting
+    name: "online.revision"
+    value: Number
+    summary: "Goes up each time the online state changes."
+  - kind: Setting
+    name: "online.open"
+    value: Boolean
+    summary: "Whether the rooms screens are open."
+  - kind: Setting
+    name: "online.sample"
+    value: Boolean
+    summary: "Whether the list and the room are the development sample's."
+  - kind: Setting
+    name: "online.sample_offered"
+    value: Boolean
+    summary: "Whether the switch to the sample rooms is offered (the developer tools are on)."
+  - kind: Setting
+    name: "online.list.state"
+    value: Text
+    summary: "The public room list: loading, ready or unavailable."
+  - kind: Setting
+    name: "online.list.error"
+    value: Text
+    summary: "Why the list is unavailable (an error code), or empty."
+  - kind: Setting
+    name: "online.rooms"
+    value: Number
+    summary: "How many rooms the list has."
+  - kind: Setting
+    name: "online.room.<n>.id"
+    value: Text
+    summary: "The room's id in the list."
+  - kind: Setting
+    name: "online.room.<n>.name"
+    value: Text
+    summary: "The name its host gave it, or empty."
+  - kind: Setting
+    name: "online.room.<n>.name_key"
+    value: Text
+    summary: "The text key of its name when it has no name of its own (the sample rooms)."
+  - kind: Setting
+    name: "online.room.<n>.mode"
+    value: Text
+    summary: "Its game mode: campaign, versus, training or free."
+  - kind: Setting
+    name: "online.room.<n>.players"
+    value: Number
+    summary: "How many players are in it."
+  - kind: Setting
+    name: "online.room.<n>.capacity"
+    value: Number
+    summary: "How many players fit."
+  - kind: Setting
+    name: "online.room.<n>.ping"
+    value: Number
+    summary: "The round trip to it in milliseconds; -1 when not measured."
+  - kind: Setting
+    name: "online.room.<n>.joinable"
+    value: Boolean
+    summary: "Whether it can be joined now (waiting, not full, a mode this game plays in rooms)."
+  - kind: Setting
+    name: "online.room.<n>.code"
+    value: Text
+    summary: "Its join code."
+  - kind: Setting
+    name: "online.room.<n>.message"
+    value: Text
+    summary: "The host's message, or empty."
+  - kind: Setting
+    name: "online.room.<n>.host_name"
+    value: Text
+    summary: "The host's name, or empty."
+  - kind: Setting
+    name: "online.room.<n>.state"
+    value: Text
+    summary: "waiting, full, starting or in_progress (a game under way that takes players)."
+  - kind: Setting
+    name: "online.field"
+    value: Text
+    summary: "The text field taking the keyboard: filter, code, name, or empty."
+  - kind: Setting
+    name: "online.filter"
+    value: Text
+    summary: "What is typed in the room search."
+  - kind: Setting
+    name: "online.code"
+    value: Text
+    summary: "What is typed in the room code field."
+  - kind: Setting
+    name: "online.code_length"
+    value: Number
+    summary: "How many characters a room code has."
+  - kind: Setting
+    name: "online.quick"
+    value: Text
+    summary: "none when the quick match found no room to join; else empty."
+  - kind: Setting
+    name: "online.notice"
+    value: Text
+    summary: "A step the game did not take (a notice code), or empty."
+  - kind: Setting
+    name: "online.can_retry"
+    value: Boolean
+    summary: "Whether online_retry has a room to ask for again (one was asked for)."
+  - kind: Setting
+    name: "online.profile.name"
+    value: Text
+    summary: "The name the other players see (kept in the game's settings)."
+  - kind: Setting
+    name: "online.profile.named"
+    value: Boolean
+    summary: "Whether the player chose that name (false while it is the default one)."
+  - kind: Setting
+    name: "online.profile.icon"
+    value: Text
+    summary: "The profile's icon id."
+  - kind: Setting
+    name: "online.profile.wins"
+    value: Number
+    summary: "Online versus matches won."
+  - kind: Setting
+    name: "online.profile.losses"
+    value: Number
+    summary: "Online versus matches lost."
+  - kind: Setting
+    name: "online.profile.draft"
+    value: Text
+    summary: "The name being typed on the profile screen."
+  - kind: Setting
+    name: "online.profile.relay_only"
+    value: Boolean
+    summary: "Rooms connect through the server's relay only, hiding this machine's address."
+  - kind: Setting
+    name: "online.icons"
+    value: Number
+    summary: "How many icons a profile can pick from."
+  - kind: Setting
+    name: "online.icon.<n>.id"
+    value: Text
+    summary: "An icon's id, in the screens' order."
+  - kind: Setting
+    name: "online.modes"
+    value: Number
+    summary: "How many game modes a room lists."
+  - kind: Setting
+    name: "online.mode.<n>.id"
+    value: Text
+    summary: "A mode's id, in the screens' order."
+  - kind: Setting
+    name: "online.mode.<n>.available"
+    value: Boolean
+    summary: "Whether the mode can be played in rooms now."
+  - kind: Setting
+    name: "online.current.active"
+    value: Boolean
+    summary: "Whether the player is in a room."
+  - kind: Setting
+    name: "online.current.code"
+    value: Text
+    summary: "The room's code; empty until it has one."
+  - kind: Setting
+    name: "online.current.name"
+    value: Text
+    summary: "The room's name, or empty."
+  - kind: Setting
+    name: "online.current.name_key"
+    value: Text
+    summary: "The text key of its name when it has no name of its own."
+  - kind: Setting
+    name: "online.current.host"
+    value: Boolean
+    summary: "Whether this player hosts it."
+  - kind: Setting
+    name: "online.current.listed"
+    value: Boolean
+    summary: "Whether it is public (in the list) rather than private (by code only)."
+  - kind: Setting
+    name: "online.current.phase"
+    value: Text
+    summary: "connecting, open, connected, ready, playing or closed."
+  - kind: Setting
+    name: "online.current.mode"
+    value: Text
+    summary: "The room's game mode."
+  - kind: Setting
+    name: "online.current.capacity"
+    value: Number
+    summary: "How many players fit."
+  - kind: Setting
+    name: "online.current.error"
+    value: Text
+    summary: "Why it closed or a step failed (an error code or the game's words), or empty."
+  - kind: Setting
+    name: "online.current.can_start"
+    value: Boolean
+    summary: "Whether the host can start now."
+  - kind: Setting
+    name: "online.current.can_ready"
+    value: Boolean
+    summary: "Whether this guest can mark itself ready now."
+  - kind: Setting
+    name: "online.current.ready"
+    value: Boolean
+    summary: "Whether this player is ready."
+  - kind: Setting
+    name: "online.current.members"
+    value: Number
+    summary: "How many players are in the room."
+  - kind: Setting
+    name: "online.current.in_progress"
+    value: Boolean
+    summary: "Whether the room's game is under way (a guest that readies joins it)."
+  - kind: Setting
+    name: "online.current.open_to_join"
+    value: Boolean
+    summary: "Whether the room's game, once under way, takes new players (guests coming back to their seat always get in)."
+  - kind: Setting
+    name: "online.current.coop_difficulty"
+    value: Text
+    summary: "The host's co-op difficulty: off, standard, hard, or empty until it is known."
+  - kind: Setting
+    name: "online.current.coop_roam"
+    value: Text
+    summary: "The room's roam: together, free, or empty until it is known."
+  - kind: Setting
+    name: "online.member.<n>.name"
+    value: Text
+    summary: "A member's name, or empty."
+  - kind: Setting
+    name: "online.member.<n>.name_key"
+    value: Text
+    summary: "The text key of a member's name when it has none of its own."
+  - kind: Setting
+    name: "online.member.<n>.icon"
+    value: Text
+    summary: "The member's profile icon id, or empty when it has not sent one."
+  - kind: Setting
+    name: "online.member.<n>.host"
+    value: Boolean
+    summary: "Whether the member hosts the room."
+  - kind: Setting
+    name: "online.member.<n>.ready"
+    value: Boolean
+    summary: "Whether the member is ready."
+  - kind: Setting
+    name: "online.member.<n>.local"
+    value: Boolean
+    summary: "Whether the member is the player at this machine."
+  - kind: Setting
+    name: "online.member.<n>.arriving"
+    value: Boolean
+    summary: "Whether the member's seat is taken while its connection is still being set up."
+  - kind: Command
+    name: "online_open"
+    value: None
+    summary: "The rooms screens opened: the list is asked for."
+  - kind: Command
+    name: "online_close"
+    value: None
+    summary: "The rooms screens closed."
+  - kind: Command
+    name: "online_refresh"
+    value: None
+    summary: "Asks for the room list again."
+  - kind: Command
+    name: "online_field"
+    value: Text
+    summary: "The text field that takes the keyboard: filter, code, name, or empty for none."
+  - kind: Command
+    name: "online_filter"
+    value: Text
+    summary: "Replaces the room search's text."
+  - kind: Command
+    name: "online_code"
+    value: Text
+    summary: "Replaces the code field's text."
+  - kind: Command
+    name: "online_profile_name"
+    value: Text
+    summary: "Replaces the name being typed on the profile screen."
+  - kind: Command
+    name: "online_profile_save"
+    value: None
+    summary: "Keeps the typed name as the profile's (notice name_empty when nothing is left)."
+  - kind: Command
+    name: "online_profile_icon"
+    value: Text
+    summary: "Changes the profile's icon."
+  - kind: Command
+    name: "online_profile_relay"
+    value: Boolean
+    summary: "Connects the next rooms through the server's relay only (true) or directly (false)."
+  - kind: Command
+    name: "online_retry"
+    value: None
+    summary: "Asks again for the room last asked for (hosting, joining from the list or by code)."
+  - kind: Command
+    name: "coop_host"
+    value: Boolean
+    summary: "The co-op lobby's: opens a room this player hosts, true public (listed), false private (by code only)."
+  - kind: Command
+    name: "online_join"
+    value: Text
+    summary: "Joins a listed room by its id."
+  - kind: Command
+    name: "coop_join"
+    value: Text
+    summary: "The co-op lobby's: joins a room by the code given (without one it opens the lobby's code entry)."
+  - kind: Command
+    name: "online_join_code"
+    value: None
+    summary: "Joins a room by the code typed in the code field."
+  - kind: Command
+    name: "online_quick"
+    value: None
+    summary: "Joins the first open room of a playable mode, or answers online.quick none."
+  - kind: Command
+    name: "online_mode"
+    value: Text
+    summary: "The host picks the room's mode."
+  - kind: Command
+    name: "coop_ready"
+    value: None
+    summary: "The co-op lobby's: the guest marks itself ready, or not when it was."
+  - kind: Command
+    name: "coop_start"
+    value: None
+    summary: "The co-op lobby's: the host starts the room's game."
+  - kind: Command
+    name: "online_open_to_join"
+    value: Boolean
+    summary: "The host says whether its game, once under way, takes new players (true, the default) or only guests coming back."
+  - kind: Command
+    name: "online_coop_roam"
+    value: Text
+    summary: "The host sets the room's roam before its game starts: together or free."
+  - kind: Command
+    name: "online_leave"
+    value: None
+    summary: "Leaves the room (the host closes it)."
+  - kind: Command
+    name: "online_dismiss"
+    value: None
+    summary: "Clears the notice, the quick match's answer and a room that closed."
+  - kind: Command
+    name: "online_sample"
+    value: Boolean
+    summary: "Switches to the sample rooms and back (only with the developer tools on)."
+  - kind: Query
+    name: "online.state"
+    value: Table
+    signature: "(): table"
+    summary: "The screens' state: open, sample, sample_offered, field, filter, code, code_length, quick, notice, notice_key and can_retry."
+  - kind: Query
+    name: "online.profile"
+    value: Table
+    signature: "(): table"
+    summary: "The player's online profile: name, named, icon, wins, losses, draft and relay_only."
+  - kind: Query
+    name: "online.icons"
+    value: Table
+    signature: "(): table"
+    summary: "The icons a profile can pick: id and label_key."
+  - kind: Query
+    name: "online.list"
+    value: Table
+    signature: "(): table"
+    summary: "The room list: state, error, error_key, total and the rooms matching the filter (id, code, name, message, host_name, state, mode, mode_key, players, capacity, ping, ping_level, full, in_progress, joinable)."
+  - kind: Query
+    name: "online.modes"
+    value: Table
+    signature: "(): table"
+    summary: "The game modes: id, label_key, description_key, short_key, available and selected."
+  - kind: Query
+    name: "online.room"
+    value: Table
+    signature: "(): table?"
+    summary: "The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local)."
+  - kind: Query
+    name: "online.error_key"
+    value: Text
+    signature: "(code: string?): string"
+    summary: "The text key of an error code; unknown codes give online.error.unknown."
+  - kind: Query
+    name: "online.notice_key"
+    value: Text
+    signature: "(code: string?): string"
+    summary: "The text key of a notice code."
+  - kind: Action
+    name: "online.open"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "The rooms screens opened."
+  - kind: Action
+    name: "online.close"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "The rooms screens closed."
+  - kind: Action
+    name: "online.refresh"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Asks for the list again."
+  - kind: Action
+    name: "online.edit"
+    value: Boolean
+    signature: "(field: string?): boolean, string?"
+    summary: "The text field that takes the keyboard: filter, code, name or nil."
+  - kind: Action
+    name: "online.set_filter"
+    value: Boolean
+    signature: "(value: string): boolean, string?"
+    summary: "Replaces the room search's text."
+  - kind: Action
+    name: "online.set_code"
+    value: Boolean
+    signature: "(value: string): boolean, string?"
+    summary: "Replaces the code field's text."
+  - kind: Action
+    name: "online.host"
+    value: Boolean
+    signature: "(public: boolean): boolean, string?"
+    summary: "Opens a room: public (listed) or private (by code only)."
+  - kind: Action
+    name: "online.join"
+    value: Boolean
+    signature: "(room_id: string): boolean, string?"
+    summary: "Joins a listed room."
+  - kind: Action
+    name: "online.join_by_code"
+    value: Boolean
+    signature: "(code: string?): boolean, string?"
+    summary: "Joins a room by a code, or by the typed one."
+  - kind: Action
+    name: "online.quick_match"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Joins the first open playable room, or answers quick = none."
+  - kind: Action
+    name: "online.set_mode"
+    value: Boolean
+    signature: "(id: string): boolean, string?"
+    summary: "The host picks the room's mode."
+  - kind: Action
+    name: "online.set_ready"
+    value: Boolean
+    signature: "(ready: boolean): boolean, string?"
+    summary: "The guest marks itself ready or not."
+  - kind: Action
+    name: "online.start"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "The host starts the game."
+  - kind: Action
+    name: "online.set_open_to_join"
+    value: Boolean
+    signature: "(open: boolean): boolean, string?"
+    summary: "The host says whether its game, once under way, takes new players or only guests coming back."
+  - kind: Action
+    name: "online.set_coop_roam"
+    value: Boolean
+    signature: "(roam: string): boolean, string?"
+    summary: "The host sets the room's roam before its game starts: together or free."
+  - kind: Action
+    name: "online.leave"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Leaves the room."
+  - kind: Action
+    name: "online.set_name_draft"
+    value: Boolean
+    signature: "(value: string): boolean, string?"
+    summary: "Replaces the name being typed on the profile screen."
+  - kind: Action
+    name: "online.save_name"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Keeps the typed name as the profile's."
+  - kind: Action
+    name: "online.set_icon"
+    value: Boolean
+    signature: "(id: string): boolean, string?"
+    summary: "Changes the profile's icon."
+  - kind: Action
+    name: "online.set_relay_only"
+    value: Boolean
+    signature: "(on: boolean): boolean, string?"
+    summary: "Connects the next rooms through the server's relay only, or directly when possible."
+  - kind: Action
+    name: "online.retry"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Asks again for the room last asked for, after a failure."
+  - kind: Action
+    name: "online.dismiss"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Clears the notice, the quick match's answer and a closed room."
+  - kind: Action
+    name: "online.set_sample"
+    value: Boolean
+    signature: "(on: boolean): boolean, string?"
+    summary: "Switches to the sample rooms and back."
+  - kind: Event
+    name: "online.changed"
+    source: "online.revision"
+    summary: "The list, the room or the screens' state changed."
+  - kind: Command
+    name: "coop_open"
+    value: None
+    summary: "The co-op lobby's: opens it on a fresh page, not hosting yet."
+  - kind: Command
+    name: "coop_connect"
+    value: None
+    summary: "The co-op lobby's: joins the room whose code the join page holds."
+  - kind: Command
+    name: "coop_close"
+    value: None
+    summary: "The co-op lobby's: leaves it; a connected peer stays for the save step."

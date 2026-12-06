@@ -1,9 +1,8 @@
 #pragma once
 
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/session/story_scenes.hpp>
-
-#include "field_scene.hpp"
+#include <FieldFeature.hpp>
+#include <ItemKeeper.hpp>
+#include <StoryScenes.hpp>
 
 namespace dwe::app {
 
@@ -15,7 +14,7 @@ public:
   // The keeper must outlive this object; without one the story's visits close at once.
   void attach(session::ItemKeeper* keeper) { keeper_ = keeper; }
   // Takes the story's ItemKeeper screen; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const FieldFeature& scene);
   // Tells the story that the visit it waits on is over.
   void update(session::StoryScenes& scenes);
 

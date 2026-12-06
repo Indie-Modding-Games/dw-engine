@@ -1,5 +1,6 @@
 // One room: a host, then a guest, and the messages between them until both are connected. The
 // Durable Object (worker.ts) gives it the room's sockets and storage; the tests give it fakes.
+import type { RoomListing } from "./generated/netplay.ts";
 import { Seats } from "./seats.ts";
 import type { IceServer } from "./turn.ts";
 
@@ -37,33 +38,8 @@ export interface RoomState {
   publish?(code: string, listing: DirectoryEntry | null): Promise<Published | void>;
 }
 
-/**
- * The room's state as the directory and the game name it: open (waiting for a guest), connected
- * (both in, opening their route), ready (both picked what they play), playing (hidden from the
- * list). A closed room leaves the directory.
- */
-export type RoomPhase = "open" | "connected" | "ready" | "playing";
-
-/** A room as the public list shows it (GET /v1/rooms). */
-export interface RoomListing {
-  roomId: string;
-  joinCode: string;
-  name: string;
-  message: string;
-  players: number;
-  capacity: number;
-  createdAt: number;
-  /** The first protocol's two states, kept for its readers: waiting (open) or full. */
-  state: "waiting" | "full";
-  phase: RoomPhase;
-  /** The host's nickname and profile icon ("" when it gave none). */
-  hostName: string;
-  icon: string;
-  /** Games only see rooms of their own compatibility key (protocol and content). */
-  compat: string;
-  mode: string;
-  updatedAt: number;
-}
+// The listing and its phase come from packages/protocol/netplay.yaml, which the game reads too.
+export type { RoomListing, RoomPhase } from "./generated/netplay.ts";
 
 /** A listing plus what only the directory keeps: the host's token and address. */
 export interface DirectoryEntry extends RoomListing {

@@ -1,6 +1,6 @@
-#include <dwe/assets/image.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <AssetsImage.hpp>
+#include <ImagePng.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 

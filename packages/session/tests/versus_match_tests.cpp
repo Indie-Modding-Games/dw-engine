@@ -1,13 +1,13 @@
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/sections.hpp>
-#include <dwe/game/versus/link.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/versus_match.hpp>
-#include <dwe/session/versus_series.hpp>
+#include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleRegistry.hpp>
+#include <GameSession.hpp>
+#include <NetLoopback.hpp>
+#include <SaveFile.hpp>
+#include <SaveSections.hpp>
+#include <SessionVersusMatch.hpp>
+#include <SessionVersusSeries.hpp>
+#include <VersusLink.hpp>
 
 #include <doctest/doctest.h>
 
@@ -55,10 +55,7 @@ VersusFighter fighterOf(RegisteredPartner partner) {
   return dwe::session::versusFighterOf(partner);
 }
 
-const VersusPlacement Arena{.map = "",
-                            .host = {.x = 0, .z = -300},
-                            .guest = {.x = 0, .z = 300},
-                            .bystander = {.x = 0, .z = -2000}};
+const VersusPlacement Arena = dwe::session::openVersusPlacement();
 
 // What a player presses: now and then one of its menu's commands, picked from the frame.
 std::uint32_t inputAt(const Battle& battle, dwe::game::battle::FighterId side, std::int64_t frame) {
@@ -84,8 +81,8 @@ TEST_CASE("main_menu.c registerBattleData: a registered partner travels as its r
 TEST_CASE("vs_scene.c VS_loadFighterEntities: the record at full HP and MP with its finisher") {
   const TestPacks packs;
   Machine machine{packs};
-  auto combatant =
-      machine.battle->versusCombatant(fighterOf(registered("pal", "first_kind", 300, 70)), false);
+  auto combatant = machine.battle->fighters().versusCombatant(
+      fighterOf(registered("pal", "first_kind", 300, 70)), false);
   REQUIRE_MESSAGE(combatant, errorOf(combatant));
   CHECK(combatant->stats.maxHp == 400);
   CHECK(combatant->hp == 400);
@@ -98,16 +95,16 @@ TEST_CASE("vs_scene.c VS_loadFighterEntities: the record at full HP and MP with 
   CHECK(combatant->moves.at(dwe::game::battle::FinisherSlot) == "big_finish");
 
   VersusFighter stranger = fighterOf(registered("odd", "no_such_kind", 300, 70));
-  CHECK_FALSE(machine.battle->versusCombatant(stranger, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(stranger, false));
   VersusFighter badMove = fighterOf(registered("odd", "first_kind", 300, 70));
   badMove.techniques.at(2) = "no_such_move";
-  CHECK_FALSE(machine.battle->versusCombatant(badMove, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(badMove, false));
   VersusFighter tooStrong = fighterOf(registered("odd", "first_kind", 300, 70));
   tooStrong.offense = 5000;
-  CHECK_FALSE(machine.battle->versusCombatant(tooStrong, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(tooStrong, false));
   tooStrong.offense = 100;
   tooStrong.hp = 0;
-  CHECK_FALSE(machine.battle->versusCombatant(tooStrong, false));
+  CHECK_FALSE(machine.battle->fighters().versusCombatant(tooStrong, false));
 }
 
 TEST_CASE("a versus battle: host 1P against guest 2P, each with its brain's menu and discipline") {
@@ -152,8 +149,10 @@ TEST_CASE("the content hash is the same for the same content and differs for ano
   const TestPacks packs;
   Machine one{packs};
   Machine two{packs};
-  auto first = dwe::session::versusContentHash(one.session->rules().current(), packs.files());
-  auto second = dwe::session::versusContentHash(two.session->rules().current(), packs.files());
+  auto first =
+      dwe::session::versusContentHash(one.session->rules().store().current(), packs.files());
+  auto second =
+      dwe::session::versusContentHash(two.session->rules().store().current(), packs.files());
   REQUIRE_MESSAGE(first, errorOf(first));
   REQUIRE_MESSAGE(second, errorOf(second));
   CHECK(first->size() == 40);
@@ -161,7 +160,7 @@ TEST_CASE("the content hash is the same for the same content and differs for ano
   const TestPacks otherTable{{"data/moves.yaml", "moves: []\n# another edition\n"}};
   Machine three{otherTable};
   auto third =
-      dwe::session::versusContentHash(three.session->rules().current(), otherTable.files());
+      dwe::session::versusContentHash(three.session->rules().store().current(), otherTable.files());
   REQUIRE_MESSAGE(third, errorOf(third));
   CHECK(*third != *first);
 }
@@ -170,8 +169,8 @@ TEST_CASE("a whole versus series between two machines over a bad link plays the 
   const TestPacks packs;
   Machine hostMachine{packs};
   Machine guestMachine{packs};
-  auto identity =
-      dwe::session::versusIdentity("0.1.0", hostMachine.session->rules().current(), packs.files());
+  auto identity = dwe::session::versusIdentity(
+      "0.1.0", hostMachine.session->rules().store().current(), packs.files());
   REQUIRE_MESSAGE(identity, errorOf(identity));
   LoopbackNetwork network{{.latency = Millis{30}, .jitter = Millis{40}, .lossPercent = 10}, 9};
   const SeriesSetup setup{

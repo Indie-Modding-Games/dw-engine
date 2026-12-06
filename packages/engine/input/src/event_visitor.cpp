@@ -1,77 +1,81 @@
 #include "event_visitor.hpp"
 
-#include <dwe/input/gamepad/families.hpp>
+#include <GamepadFamilies.hpp>
 
 namespace dwe::input {
 
 using namespace platform;
 
-void InputState::EventVisitor::operator()(const KeyChanged& key) const {
+void InputEventVisitor::operator()(const KeyChanged& key) const {
   if (key.repeat) {
     return;
   }
-  state_.useKeyboardMouse();
+  state_.devices_.useKeyboardMouse();
   state_.keyboardMouse_.setKey(key.key, key.down);
   if (key.down) {
-    state_.notePressed(KeyBinding{key.key}, false);
+    notePressed(KeyBinding{key.key}, false);
   }
 }
 
-void InputState::EventVisitor::operator()(const MouseButtonChanged& mouse) const {
-  state_.useKeyboardMouse();
+void InputEventVisitor::operator()(const MouseButtonChanged& mouse) const {
+  state_.devices_.useKeyboardMouse();
   state_.keyboardMouse_.setMouseButton(mouse.button, mouse.down);
   if (mouse.down) {
-    state_.notePressed(MouseBinding{mouse.button}, true);
+    notePressed(MouseBinding{mouse.button}, true);
   }
 }
 
-void InputState::EventVisitor::operator()(const MouseMoved& moved) const {
+void InputEventVisitor::operator()(const MouseMoved& moved) const {
   if (state_.keyboardMouse_.movePointer(moved)) {
-    state_.useKeyboardMouse();
+    state_.devices_.useKeyboardMouse();
   }
 }
 
-void InputState::EventVisitor::operator()(const MouseWheelMoved& /*wheel*/) const {
-  state_.useKeyboardMouse();
+void InputEventVisitor::operator()(const MouseWheelMoved& /*wheel*/) const {
+  state_.devices_.useKeyboardMouse();
 }
 
-void InputState::EventVisitor::operator()(const FocusLost& /*lost*/) const {
+void InputEventVisitor::operator()(const FocusLost& /*lost*/) const {
   state_.keyboardMouse_.releaseAll();
-  state_.gamepads_.releaseAll();
+  state_.devices_.pads().releaseAll();
 }
 
-void InputState::EventVisitor::operator()(const GamepadConnected& connected) const {
-  state_.gamepads_.connect(connected);
+void InputEventVisitor::operator()(const GamepadConnected& connected) const {
+  state_.devices_.pads().connect(connected);
   if (gamepad::familyInfo(connected.family).usedOnConnect) {
-    state_.useGamepad(connected.id);
+    state_.devices_.useGamepad(connected.id);
   }
 }
 
-void InputState::EventVisitor::operator()(const GamepadDisconnected& disconnected) const {
-  state_.gamepads_.disconnect(disconnected.id);
+void InputEventVisitor::operator()(const GamepadDisconnected& disconnected) const {
+  state_.devices_.pads().disconnect(disconnected.id);
 }
 
-void InputState::EventVisitor::operator()(const GamepadButtonChanged& button) const {
-  if (!state_.gamepads_.setButton(button)) {
+void InputEventVisitor::operator()(const GamepadButtonChanged& button) const {
+  if (!state_.devices_.pads().setButton(button)) {
     return;
   }
-  state_.useGamepad(button.id);
+  state_.devices_.useGamepad(button.id);
   if (button.down) {
-    state_.notePressed(GamepadButtonBinding{button.button}, false);
+    notePressed(GamepadButtonBinding{button.button}, false);
   }
 }
 
-void InputState::EventVisitor::operator()(const GamepadAxisMoved& axis) const {
-  const auto move = state_.gamepads_.moveAxis(axis);
+void InputEventVisitor::operator()(const GamepadAxisMoved& axis) const {
+  const auto move = state_.devices_.pads().moveAxis(axis);
   if (!move) {
     return;
   }
   if (move->active) {
-    state_.useGamepad(axis.id);
+    state_.devices_.useGamepad(axis.id);
   }
   if (move->pressed) {
-    state_.notePressed(*move->pressed, false);
+    notePressed(*move->pressed, false);
   }
+}
+
+void InputEventVisitor::notePressed(const Binding& changed, bool byMouse) const {
+  state_.presses_.note(state_.map_, changed, byMouse);
 }
 
 } // namespace dwe::input

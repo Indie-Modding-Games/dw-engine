@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
-#include <dwe/ui/ui.hpp>
+#include <InputState.hpp>
+#include <Ui.hpp>
 
 namespace dwe::app {
 

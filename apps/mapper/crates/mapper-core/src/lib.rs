@@ -11,6 +11,8 @@ pub mod overlay;
 pub mod session;
 pub mod story;
 pub mod targets;
+#[cfg(feature = "testing")]
+pub mod testing;
 pub mod text;
 pub mod timeline;
 pub mod tools;

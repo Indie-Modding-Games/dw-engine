@@ -4,8 +4,8 @@
 // same base and must get the same map, field by field; it must also read the editor's whole map as
 // it is.
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
+#include <AssetsMapPatch.hpp>
+#include <MapDocument.hpp>
 
 #include <doctest/doctest.h>
 

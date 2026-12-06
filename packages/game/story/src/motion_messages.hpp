@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include <string_view>
 

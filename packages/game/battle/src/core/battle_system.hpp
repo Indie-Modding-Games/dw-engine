@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/battle/battle_system_id.hpp>
-#include <dwe/game/battle/state.hpp>
+#include <BattleState.hpp>
+#include <BattleSystemId.hpp>
+#include <CoreError.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -12,9 +12,9 @@ namespace dwe::game::battle {
 
 struct BattleContext;
 
-// What differs between battle systems (docs/architecture/folder-battle.md): commands, decisions and
-// how a reaching attack resolves; the rest of the frame is shared (mechanics/). Each lives in
-// classic/ or folder/.
+// What differs between battle systems (apps/docs/architecture/folder-battle.md): commands,
+// decisions and how a reaching attack resolves; the rest of the frame is shared (mechanics/). Each
+// lives in classic/ or folder/.
 class BattleSystem {
 public:
   BattleSystem() = default;

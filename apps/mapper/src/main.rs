@@ -1,4 +1,4 @@
-//! dwe-mapper: the map editor of dwe (docs/modules/apps/mapper.md). It shows the field maps of a
+//! dwe-mapper: the map editor of dwe (apps/docs/modules/apps/mapper.md). It shows the field maps of a
 //! content folder (background, collision, exits, characters, doors and toilet), edits their
 //! collision, exits, NPCs, doors, toilet and story sections, and saves the changes as patches
 //! into a mod pack.

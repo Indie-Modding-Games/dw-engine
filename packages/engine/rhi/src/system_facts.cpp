@@ -1,4 +1,4 @@
-#include <dwe/rhi/gpu_diagnosis.hpp>
+#include <RhiGpuDiagnosis.hpp>
 
 #include <VkBootstrap.h>
 #include <nlohmann/json.hpp>
@@ -17,8 +17,8 @@
 #include <system_error>
 #include <vector>
 
+#include "VulkanCalls.hpp"
 #include "renderer_requirements.hpp"
-#include "vulkan_util.hpp"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -43,6 +43,124 @@ bool hasExtension(const std::vector<VkExtensionProperties>& extensions, std::str
   });
 }
 
+struct ApiLevel {
+  bool v11 = false;
+  bool v12 = false;
+  bool v13 = false;
+};
+
+ApiLevel apiLevelOf(std::uint32_t api) {
+  return {.v11 = VK_API_VERSION_MINOR(api) >= 1 || VK_API_VERSION_MAJOR(api) > 1,
+          .v12 = VK_API_VERSION_MINOR(api) >= 2 || VK_API_VERSION_MAJOR(api) > 1,
+          .v13 = VK_API_VERSION_MINOR(api) >= 3 || VK_API_VERSION_MAJOR(api) > 1};
+}
+
+std::vector<VkExtensionProperties> deviceExtensions(VkPhysicalDevice physical) {
+  std::uint32_t count = 0;
+  vkEnumerateDeviceExtensionProperties(physical, nullptr, &count, nullptr);
+  std::vector<VkExtensionProperties> extensions(count);
+  vkEnumerateDeviceExtensionProperties(physical, nullptr, &count, extensions.data());
+  extensions.resize(count);
+  return extensions;
+}
+
+std::uint32_t driverIdOf(VkPhysicalDevice physical) {
+  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
+  VkPhysicalDeviceDriverProperties driver{};
+  driver.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
+  VkPhysicalDeviceProperties2 properties2{};
+  properties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+  properties2.pNext = &driver;
+  vkGetPhysicalDeviceProperties2(physical, &properties2);
+  return static_cast<std::uint32_t>(driver.driverID);
+}
+
+void copyVulkan12Features(const VkPhysicalDeviceVulkan12Features& features12, DeviceCaps& caps) {
+  caps.descriptorIndexing = features12.descriptorIndexing == VK_TRUE;
+  caps.runtimeDescriptorArray = features12.runtimeDescriptorArray == VK_TRUE;
+  caps.descriptorBindingPartiallyBound = features12.descriptorBindingPartiallyBound == VK_TRUE;
+  caps.descriptorBindingSampledImageUpdateAfterBind =
+      features12.descriptorBindingSampledImageUpdateAfterBind == VK_TRUE;
+  caps.descriptorBindingUpdateUnusedWhilePending =
+      features12.descriptorBindingUpdateUnusedWhilePending == VK_TRUE;
+  caps.shaderSampledImageArrayNonUniformIndexing =
+      features12.shaderSampledImageArrayNonUniformIndexing == VK_TRUE;
+  caps.bufferDeviceAddress = features12.bufferDeviceAddress == VK_TRUE;
+  caps.separateDepthStencilLayouts = features12.separateDepthStencilLayouts == VK_TRUE;
+}
+
+void readFeatures2(VkPhysicalDevice physical, ApiLevel level,
+                   const std::vector<VkExtensionProperties>& extensions, DeviceCaps& caps) {
+  const bool dynamicExtension = hasExtension(extensions, VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
+  const bool sync2Extension = hasExtension(extensions, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME);
+  VkPhysicalDeviceVulkan12Features features12{};
+  features12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+  VkPhysicalDeviceVulkan13Features features13{};
+  features13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+  VkPhysicalDeviceDynamicRenderingFeatures dynamic{};
+  dynamic.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
+  VkPhysicalDeviceSynchronization2Features sync2{};
+  sync2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES;
+  VkPhysicalDeviceFeatures2 features{};
+  features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+  void** next = &features.pNext;
+  const auto chain = [&next](bool wanted, auto& structure) {
+    if (wanted) {
+      *next = &structure;
+      next = &structure.pNext;
+    }
+  };
+  chain(level.v12, features12);
+  chain(level.v13, features13);
+  chain(dynamicExtension, dynamic);
+  chain(sync2Extension, sync2);
+  vkGetPhysicalDeviceFeatures2(physical, &features);
+  caps.samplerAnisotropy = features.features.samplerAnisotropy == VK_TRUE;
+  copyVulkan12Features(features12, caps);
+  caps.dynamicRendering = features13.dynamicRendering == VK_TRUE;
+  caps.synchronization2 = features13.synchronization2 == VK_TRUE;
+  caps.dynamicRenderingExtension = dynamicExtension && dynamic.dynamicRendering == VK_TRUE;
+  caps.synchronization2Extension = sync2Extension && sync2.synchronization2 == VK_TRUE;
+}
+
+void readFeatures(VkPhysicalDevice physical, ApiLevel level,
+                  const std::vector<VkExtensionProperties>& extensions, DeviceCaps& caps) {
+  if (level.v11) {
+    readFeatures2(physical, level, extensions, caps);
+    return;
+  }
+  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
+  VkPhysicalDeviceFeatures features{};
+  vkGetPhysicalDeviceFeatures(physical, &features);
+  caps.samplerAnisotropy = features.samplerAnisotropy == VK_TRUE;
+}
+
+bool hasGraphicsQueue(VkPhysicalDevice physical) {
+  std::uint32_t families = 0;
+  vkGetPhysicalDeviceQueueFamilyProperties(physical, &families, nullptr);
+  std::vector<VkQueueFamilyProperties> queues(families);
+  vkGetPhysicalDeviceQueueFamilyProperties(physical, &families, queues.data());
+  queues.resize(families);
+  return std::ranges::any_of(queues, [](const VkQueueFamilyProperties& queue) {
+    return (queue.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
+  });
+}
+
+std::uint64_t largestDeviceLocalHeap(VkPhysicalDevice physical) {
+  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
+  VkPhysicalDeviceMemoryProperties memory{};
+  vkGetPhysicalDeviceMemoryProperties(physical, &memory);
+  std::uint64_t largest = 0;
+  for (std::uint32_t i = 0; i < memory.memoryHeapCount; ++i) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): bounded by the count.
+    const VkMemoryHeap& heap = memory.memoryHeaps[i];
+    if ((heap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) {
+      largest = std::max<std::uint64_t>(largest, heap.size);
+    }
+  }
+  return largest;
+}
+
 DeviceFacts readDevice(VkPhysicalDevice physical, std::uint32_t instanceVersion) {
   DeviceFacts facts;
   facts.gpu = describeGpu(physical);
@@ -51,103 +169,15 @@ DeviceFacts readDevice(VkPhysicalDevice physical, std::uint32_t instanceVersion)
   vkGetPhysicalDeviceProperties(physical, &properties);
   facts.deviceId = properties.deviceID;
   facts.driverVersion = properties.driverVersion;
-  const std::uint32_t api = std::min(properties.apiVersion, instanceVersion);
-  const bool v11 = VK_API_VERSION_MINOR(api) >= 1 || VK_API_VERSION_MAJOR(api) > 1;
-  const bool v12 = VK_API_VERSION_MINOR(api) >= 2 || VK_API_VERSION_MAJOR(api) > 1;
-  const bool v13 = VK_API_VERSION_MINOR(api) >= 3 || VK_API_VERSION_MAJOR(api) > 1;
-
-  std::uint32_t count = 0;
-  vkEnumerateDeviceExtensionProperties(physical, nullptr, &count, nullptr);
-  std::vector<VkExtensionProperties> extensions(count);
-  vkEnumerateDeviceExtensionProperties(physical, nullptr, &count, extensions.data());
-  extensions.resize(count);
-
-  if (v12) {
-    // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-    VkPhysicalDeviceDriverProperties driver{};
-    driver.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
-    VkPhysicalDeviceProperties2 properties2{};
-    properties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-    properties2.pNext = &driver;
-    vkGetPhysicalDeviceProperties2(physical, &properties2);
-    facts.driverId = static_cast<std::uint32_t>(driver.driverID);
+  const ApiLevel level = apiLevelOf(std::min(properties.apiVersion, instanceVersion));
+  const std::vector<VkExtensionProperties> extensions = deviceExtensions(physical);
+  if (level.v12) {
+    facts.driverId = driverIdOf(physical);
   }
-
-  DeviceCaps& caps = facts.caps;
-  caps.swapchain = hasExtension(extensions, VK_KHR_SWAPCHAIN_EXTENSION_NAME);
-  const bool dynamicExtension = hasExtension(extensions, VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
-  const bool sync2Extension = hasExtension(extensions, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME);
-  if (v11) {
-    VkPhysicalDeviceVulkan12Features features12{};
-    features12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
-    VkPhysicalDeviceVulkan13Features features13{};
-    features13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
-    VkPhysicalDeviceDynamicRenderingFeatures dynamic{};
-    dynamic.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
-    VkPhysicalDeviceSynchronization2Features sync2{};
-    sync2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES;
-    VkPhysicalDeviceFeatures2 features{};
-    features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-    void** next = &features.pNext;
-    const auto chain = [&next](auto& structure) {
-      *next = &structure;
-      next = &structure.pNext;
-    };
-    if (v12) {
-      chain(features12);
-    }
-    if (v13) {
-      chain(features13);
-    }
-    if (dynamicExtension) {
-      chain(dynamic);
-    }
-    if (sync2Extension) {
-      chain(sync2);
-    }
-    vkGetPhysicalDeviceFeatures2(physical, &features);
-    caps.samplerAnisotropy = features.features.samplerAnisotropy == VK_TRUE;
-    caps.descriptorIndexing = features12.descriptorIndexing == VK_TRUE;
-    caps.runtimeDescriptorArray = features12.runtimeDescriptorArray == VK_TRUE;
-    caps.descriptorBindingPartiallyBound = features12.descriptorBindingPartiallyBound == VK_TRUE;
-    caps.descriptorBindingSampledImageUpdateAfterBind =
-        features12.descriptorBindingSampledImageUpdateAfterBind == VK_TRUE;
-    caps.descriptorBindingUpdateUnusedWhilePending =
-        features12.descriptorBindingUpdateUnusedWhilePending == VK_TRUE;
-    caps.shaderSampledImageArrayNonUniformIndexing =
-        features12.shaderSampledImageArrayNonUniformIndexing == VK_TRUE;
-    caps.bufferDeviceAddress = features12.bufferDeviceAddress == VK_TRUE;
-    caps.separateDepthStencilLayouts = features12.separateDepthStencilLayouts == VK_TRUE;
-    caps.dynamicRendering = features13.dynamicRendering == VK_TRUE;
-    caps.synchronization2 = features13.synchronization2 == VK_TRUE;
-    caps.dynamicRenderingExtension = dynamicExtension && dynamic.dynamicRendering == VK_TRUE;
-    caps.synchronization2Extension = sync2Extension && sync2.synchronization2 == VK_TRUE;
-  } else {
-    // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-    VkPhysicalDeviceFeatures features{};
-    vkGetPhysicalDeviceFeatures(physical, &features);
-    caps.samplerAnisotropy = features.samplerAnisotropy == VK_TRUE;
-  }
-
-  std::uint32_t families = 0;
-  vkGetPhysicalDeviceQueueFamilyProperties(physical, &families, nullptr);
-  std::vector<VkQueueFamilyProperties> queues(families);
-  vkGetPhysicalDeviceQueueFamilyProperties(physical, &families, queues.data());
-  queues.resize(families);
-  caps.graphicsQueue = std::ranges::any_of(queues, [](const VkQueueFamilyProperties& queue) {
-    return (queue.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
-  });
-
-  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-  VkPhysicalDeviceMemoryProperties memory{};
-  vkGetPhysicalDeviceMemoryProperties(physical, &memory);
-  for (std::uint32_t i = 0; i < memory.memoryHeapCount; ++i) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): bounded by the count.
-    const VkMemoryHeap& heap = memory.memoryHeaps[i];
-    if ((heap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) {
-      facts.vramBytes = std::max<std::uint64_t>(facts.vramBytes, heap.size);
-    }
-  }
+  facts.caps.swapchain = hasExtension(extensions, VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+  readFeatures(physical, level, extensions, facts.caps);
+  facts.caps.graphicsQueue = hasGraphicsQueue(physical);
+  facts.vramBytes = largestDeviceLocalHeap(physical);
   return facts;
 }
 

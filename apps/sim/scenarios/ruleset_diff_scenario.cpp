@@ -2,9 +2,9 @@
 // values) differs from another one, --param against=<id> (original by default). Its report's table
 // is the comparison; each run only counts the differences.
 
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <Ruleset.hpp>
+#include <RulesetValues.hpp>
+#include <SimScenario.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -67,14 +67,16 @@ private:
   std::vector<ruleset::ValueDifference> differences_;
 };
 
-const ScenarioRegistration registration{{
-    .name = "ruleset-diff",
-    .description =
-        "Lists every value in which the ruleset (with its --set values) differs from --param against=<id> "
-        "(original by default).",
-    .create = [] { return std::make_unique<RulesetDiffScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo rulesetDiffScenario() {
+  return {
+      .name = "ruleset-diff",
+      .description =
+          "Lists every value in which the ruleset (with its --set values) differs from --param against=<id> "
+          "(original by default).",
+      .create = [] { return std::make_unique<RulesetDiffScenario>(); },
+  };
+}
 
 } // namespace dwe::sim

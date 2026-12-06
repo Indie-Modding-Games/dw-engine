@@ -22,8 +22,14 @@ dwe_add_module(dwx
         src/asset_names.cpp
         src/audio_cooker.cpp
         src/audio_extractors.cpp
+        src/SoundUsers.cpp
+        src/VabYaml.cpp
+        src/SpeciesFolders.cpp
         src/base_pack.cpp
+        src/ExtractionCoverage.cpp
         src/cook.cpp
+        src/CookCache.cpp
+        src/GlbCooker.cpp
         src/cook_pak.cpp
         src/disc_cache.cpp
         src/disc_description.cpp
@@ -37,15 +43,19 @@ dwe_add_module(dwx
         src/index_scale.cpp
         src/map_extractors.cpp
         src/map_reach.cpp
+        src/StackReach.cpp
         src/overlay_extractor.cpp
         src/padding_extractor.cpp
         src/script_extractors.cpp
+        src/ScriptWarpExtraction.cpp
         src/script_maps.cpp
         src/script_warps_command.cpp
+        src/PackStoryModules.cpp
         src/story_conversion.cpp
         src/table_extractors.cpp
         src/chart_extract.cpp
         src/model_extractors.cpp
+        src/StaticModelScenes.cpp
         src/model_textures.cpp
         src/pack.cpp
         src/text_extractors.cpp
@@ -54,16 +64,27 @@ dwe_add_module(dwx
         src/upscale.cpp
         src/upscale_recipe.cpp
         src/validate.cpp
+        src/validation/AssetReference.cpp
+        src/validation/ContractChecker.cpp
+        src/validation/DocumentChecker.cpp
+        src/validation/EntryReferenceChecker.cpp
+        src/validation/LuaChecker.cpp
+        src/validation/ManifestChecks.cpp
+        src/validation/ReferenceChecker.cpp
+        src/validation/SchemaCatalog.cpp
+        src/validation/Validator.cpp
+        src/validation/WalkTarget.cpp
+        src/validation/WarpChecker.cpp
         src/verify.cpp
         src/video_cooker.cpp
         src/video_extractors.cpp
-    DEPS core formats assets field
+    DEPS core formats assets field video
     PRIVATE_LIBS dwe_opusenc KTX::ktx AOM::aom ${LUA_LIBRARIES}
-    TEST_LIBS dwe_cgltf dwe::video)
+    TEST_LIBS dwe_cgltf)
 
-# The recipes dwx extract runs after the base pack (content/enhance), built into the tool so it needs no files beside
+# The recipes dwx extract runs after the base pack (packages/content/enhance), built into the tool so it needs no files beside
 # it. Editing a recipe reconfigures.
-set(DWE_UI_ORIGINAL_RECIPE_FILE ${PROJECT_SOURCE_DIR}/content/enhance/ui_original.recipe.yaml)
+set(DWE_UI_ORIGINAL_RECIPE_FILE ${PROJECT_SOURCE_DIR}/packages/content/enhance/ui_original.recipe.yaml)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${DWE_UI_ORIGINAL_RECIPE_FILE})
 file(READ ${DWE_UI_ORIGINAL_RECIPE_FILE} DWE_UI_ORIGINAL_RECIPE)
 configure_file(src/bundled_recipes.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/generated/bundled_recipes.hpp @ONLY)
@@ -72,7 +93,7 @@ target_include_directories(dwe_dwx SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 
 if(BUILD_TESTING)
     # The tests build synthetic discs and TIMs with the fixtures of the formats tests, use the media files of the
-    # assets tests and check the documents and the schemas of content/schemas, and the game pack on the extracted base
+    # assets tests and check the documents and the schemas of packages/content/schemas, and the game pack on the extracted base
     # pack.
     target_include_directories(dwe_dwx_tests PRIVATE
         ${PROJECT_SOURCE_DIR}/packages/formats/tests
@@ -85,14 +106,14 @@ dwe_add_app(dwx_cli
         src/main.cpp
     DEPS dwx
     OUTPUT_NAME dwx)
-# Next to the game in a package (scripts/package_linux.sh), where content::findDwx looks first.
+# Next to the game in a package (packages/tooling/package_linux.sh), where content::findDwx looks first.
 install(TARGETS dwx_cli RUNTIME DESTINATION bin)
 
 if(BUILD_TESTING)
     target_compile_definitions(dwe_dwx_tests PRIVATE
-        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/content/schemas"
-        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game"
-        DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/tests/mods/example_mod"
+        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
+        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+        DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod"
         DWE_DWX="$<TARGET_FILE:dwx_cli>")
     # The disc cache tests run the command line as the game does, through platform's process runner.
     target_link_libraries(dwe_dwx_tests PRIVATE dwe::platform)

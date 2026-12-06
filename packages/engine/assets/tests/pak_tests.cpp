@@ -1,6 +1,7 @@
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <AssetsPak.hpp>
+#include <CoreBytes.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -43,28 +44,6 @@ void writeBytes(const std::filesystem::path& file, const std::vector<std::byte>&
   std::ofstream stream{file, std::ios::binary | std::ios::trunc};
   stream.write(reinterpret_cast<const char*>(bytes.data()),
                static_cast<std::streamsize>(bytes.size()));
-}
-
-std::uint64_t u64At(const std::vector<std::byte>& bytes, std::size_t offset) {
-  std::uint64_t value = 0;
-  for (std::size_t i = 0; i < 8; ++i) {
-    value |= std::to_integer<std::uint64_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
-}
-
-std::uint32_t u32At(const std::vector<std::byte>& bytes, std::size_t offset) {
-  std::uint32_t value = 0;
-  for (std::size_t i = 0; i < 4; ++i) {
-    value |= std::to_integer<std::uint32_t>(bytes[offset + i]) << (8U * i);
-  }
-  return value;
-}
-
-void putU32(std::vector<std::byte>& bytes, std::size_t offset, std::uint32_t value) {
-  for (std::size_t i = 0; i < 4; ++i) {
-    bytes[offset + i] = static_cast<std::byte>((value >> (8U * i)) & 0xFFU);
-  }
 }
 
 // A synthetic base pack with nested folders, an empty file and a file whose size is not a multiple
@@ -226,20 +205,20 @@ TEST_CASE("a .pak is laid out as documented and written deterministically") {
   CHECK((*again)[4].compression == PakCompression::Zstd);
   CHECK((*again)[4].size == 100);
   CHECK((*again)[4].storedSize < 100);
-  CHECK(u32At(bytes, 0x08) == 2);
-  const std::uint64_t tocOffset = u64At(bytes, 0x18);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(bytes, 0x08) == 2);
+  const std::uint64_t tocOffset = dwe::core::littleEndianAt<std::uint64_t>(bytes, 0x18);
   const std::uint64_t readme = tocOffset + (4 * PakEntrySize);
-  CHECK(u64At(bytes, readme + 0x00) == (*again)[4].offset);
-  CHECK(u64At(bytes, readme + 0x08) == (*again)[4].storedSize);
-  CHECK(u64At(bytes, readme + 0x10) == 100);
-  CHECK(u32At(bytes, readme + 0x20) == 1);
+  CHECK(dwe::core::littleEndianAt<std::uint64_t>(bytes, readme + 0x00) == (*again)[4].offset);
+  CHECK(dwe::core::littleEndianAt<std::uint64_t>(bytes, readme + 0x08) == (*again)[4].storedSize);
+  CHECK(dwe::core::littleEndianAt<std::uint64_t>(bytes, readme + 0x10) == 100);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(bytes, readme + 0x20) == 1);
   // A zstd frame, starting with its magic.
-  CHECK(u32At(bytes, (*again)[4].offset) == 0xFD2FB528);
+  CHECK(dwe::core::littleEndianAt<std::uint32_t>(bytes, (*again)[4].offset) == 0xFD2FB528);
   CHECK(tocOffset % 16 == 0);
-  CHECK(u64At(bytes, 0x20) == tocOffset + (5 * PakEntrySize));
+  CHECK(dwe::core::littleEndianAt<std::uint64_t>(bytes, 0x20) == tocOffset + (5 * PakEntrySize));
   const std::string manifest = "id: base\nversion: 1.0.0\nlayer: base\n";
-  CHECK(u64At(bytes, 0x38) == manifest.size());
-  CHECK(u64At(bytes, 0x30) + manifest.size() == bytes.size());
+  CHECK(dwe::core::littleEndianAt<std::uint64_t>(bytes, 0x38) == manifest.size());
+  CHECK(dwe::core::littleEndianAt<std::uint64_t>(bytes, 0x30) + manifest.size() == bytes.size());
 }
 
 TEST_CASE("writing a .pak checks the pack") {
@@ -267,7 +246,7 @@ TEST_CASE("a damaged .pak is refused") {
     writeBytes(damaged, bytes);
     return openError(damaged);
   };
-  const std::uint64_t tocOffset = u64At(good, 0x18);
+  const std::uint64_t tocOffset = dwe::core::littleEndianAt<std::uint64_t>(good, 0x18);
 
   CHECK(openError(folder.path() / "missing.pak").starts_with("cannot open"));
   CHECK(damage([](auto& bytes) { bytes.resize(10); }).ends_with("it is shorter than its header"));
@@ -275,38 +254,39 @@ TEST_CASE("a damaged .pak is refused") {
           bytes[1] = std::byte{'X'};
         }).ends_with("it does not start with the .pak magic"));
   CHECK(damage([](auto& bytes) {
-          putU32(bytes, 0x08, 3);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, 0x08, 3);
         }).ends_with("version 3 is not supported (this build reads versions 1 to 2)"));
   CHECK(damage([](auto& bytes) {
           bytes.pop_back();
         }).ends_with("the manifest does not end the file"));
   CHECK(damage([](auto& bytes) {
-          putU32(bytes, 0x10, 1000);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, 0x10, 1000);
         }).ends_with("the names do not follow the table of contents"));
   CHECK(damage([&](auto& bytes) {
-          putU32(bytes, tocOffset + 0x20, 2);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + 0x20, 2);
         }).ends_with("entry 0 uses compression 2, which version 2 does not have"));
   // Version 1 has no compression, so its readme cannot be compressed.
   CHECK(damage([&](auto& bytes) {
-          putU32(bytes, 0x08, 1);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, 0x08, 1);
         }).ends_with("entry 4 uses compression 1, which version 1 does not have"));
   CHECK(damage([&](auto& bytes) {
-          putU32(bytes, tocOffset + (4 * PakEntrySize) + 0x14, 1);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + (4 * PakEntrySize) + 0x14,
+                                                      1);
         }).ends_with("entry 4 expands to 4294967396 bytes, more than a .pak entry may"));
   CHECK(damage([&](auto& bytes) {
-          putU32(bytes, tocOffset + 0x10, 7);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + 0x10, 7);
         }).ends_with("entry 0 is stored uncompressed but its sizes differ"));
   CHECK(damage([&](auto& bytes) {
-          putU32(bytes, tocOffset + 0x00, 0xFFFF'FFF0);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + 0x00, 0xFFFF'FFF0);
         }).ends_with("entry 0 lies outside the data"));
   CHECK(damage([&](auto& bytes) {
-          putU32(bytes, tocOffset + 0x1C, 0xFFFF);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + 0x1C, 0xFFFF);
         }).ends_with("the name of entry 0 lies outside the names"));
   // Swaps the names of the first two entries, which have the same length.
   CHECK(
       damage([&](auto& bytes) {
-        putU32(bytes, tocOffset + 0x18, 24);
-        putU32(bytes, tocOffset + PakEntrySize + 0x18, 0);
+        dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + 0x18, 24);
+        dwe::core::storeLittleEndian<std::uint32_t>(bytes, tocOffset + PakEntrySize + 0x18, 0);
       }).ends_with("entry 1 ('map/start/background.png') is out of order or repeats an asset id"));
 }
 
@@ -332,9 +312,10 @@ TEST_CASE("a compressed .pak entry that is damaged does not read") {
   const TempFolder folder;
   const std::filesystem::path archive = writeFixturePak(folder);
   const auto good = fileBytes(archive);
-  const std::uint64_t readme = u64At(good, 0x18) + (4 * PakEntrySize);
-  const std::uint64_t offset = u64At(good, readme);
-  const std::uint64_t stored = u64At(good, readme + 0x08);
+  const std::uint64_t readme =
+      dwe::core::littleEndianAt<std::uint64_t>(good, 0x18) + (4 * PakEntrySize);
+  const std::uint64_t offset = dwe::core::littleEndianAt<std::uint64_t>(good, readme);
+  const std::uint64_t stored = dwe::core::littleEndianAt<std::uint64_t>(good, readme + 0x08);
   const auto readError = [&](auto change) {
     auto bytes = good;
     change(bytes);
@@ -352,10 +333,11 @@ TEST_CASE("a compressed .pak entry that is damaged does not read") {
         }).ends_with("it is not one zstd frame of its size; the archive is damaged"));
   // The table says the file is one byte shorter than the frame does.
   CHECK(readError([&](auto& bytes) {
-          putU32(bytes, readme + 0x10, 99);
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, readme + 0x10, 99);
         }).ends_with("it is not one zstd frame of its size; the archive is damaged"));
   CHECK(readError([&](auto& bytes) {
-          putU32(bytes, readme + 0x08, static_cast<std::uint32_t>(stored - 1));
+          dwe::core::storeLittleEndian<std::uint32_t>(bytes, readme + 0x08,
+                                                      static_cast<std::uint32_t>(stored - 1));
         }).ends_with("the archive is damaged"));
   CHECK(readError([&](auto& bytes) {
           bytes[offset + stored - 1] = ~bytes[offset + stored - 1];
@@ -373,10 +355,11 @@ TEST_CASE("a compressed .pak entry that claims a huge size fails without expandi
   const std::filesystem::path archive = folder.path() / "base.pak";
   REQUIRE(writePak(DiskFileSystem{}, folder.path() / "base", archive).has_value());
   auto bytes = fileBytes(archive);
-  const std::uint64_t entry = u64At(bytes, 0x18);
-  const std::uint64_t offset = u64At(bytes, entry);
-  REQUIRE(u32At(bytes, entry + 0x20) == static_cast<std::uint32_t>(PakCompression::Zstd));
-  REQUIRE(u64At(bytes, entry + 0x08) >= 13);
+  const std::uint64_t entry = dwe::core::littleEndianAt<std::uint64_t>(bytes, 0x18);
+  const std::uint64_t offset = dwe::core::littleEndianAt<std::uint64_t>(bytes, entry);
+  REQUIRE(dwe::core::littleEndianAt<std::uint32_t>(bytes, entry + 0x20) ==
+          static_cast<std::uint32_t>(PakCompression::Zstd));
+  REQUIRE(dwe::core::littleEndianAt<std::uint64_t>(bytes, entry + 0x08) >= 13);
 
   // A 13-byte zstd frame with one block of 128 KiB of zeros that says it holds much more, and a
   // table that agrees: 1 GiB, more than zstd's window limit, and 32 MiB, which decompression finds
@@ -400,8 +383,9 @@ TEST_CASE("a compressed .pak entry that claims a huge size fails without expandi
     for (std::size_t i = 0; i < frame.size(); ++i) {
       bytes[offset + i] = std::byte{frame[i]};
     }
-    putU32(bytes, entry + 0x08, static_cast<std::uint32_t>(frame.size()));
-    putU32(bytes, entry + 0x10, claimed);
+    dwe::core::storeLittleEndian<std::uint32_t>(bytes, entry + 0x08,
+                                                static_cast<std::uint32_t>(frame.size()));
+    dwe::core::storeLittleEndian<std::uint32_t>(bytes, entry + 0x10, claimed);
     writeBytes(archive, bytes);
 
     const auto pak = PakFileSystem::open(archive);
@@ -425,7 +409,7 @@ TEST_CASE("a version 1 .pak still reads") {
     REQUIRE(entry.compression == PakCompression::None);
   }
   auto bytes = fileBytes(archive);
-  putU32(bytes, 0x08, 1);
+  dwe::core::storeLittleEndian<std::uint32_t>(bytes, 0x08, 1);
   writeBytes(archive, bytes);
 
   const auto pak = PakFileSystem::open(archive);

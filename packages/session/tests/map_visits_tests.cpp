@@ -1,5 +1,5 @@
-#include <dwe/game/save/sections.hpp>
-#include <dwe/session/map_visits.hpp>
+#include <MapVisits.hpp>
+#include <SaveSections.hpp>
 
 #include <doctest/doctest.h>
 

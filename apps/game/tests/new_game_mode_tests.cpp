@@ -1,5 +1,5 @@
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
+#include <GameMode.hpp>
+#include <ModeCatalog.hpp>
 
 #include <doctest/doctest.h>
 

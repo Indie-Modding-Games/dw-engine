@@ -1,14 +1,14 @@
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsPak.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <MapImages.hpp>
+#include <TablesYaml.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -21,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "RunReports.hpp"
 #include "base_pack.hpp"
 #include "cook.hpp"
 #include "disc_fixtures.hpp"
@@ -35,6 +36,8 @@ using dwe::formats::image::Color15;
 using dwe::formats::image::TimPixelMode;
 using dwe::formats::image::test::buildTim;
 using dwe::formats::image::test::indexedTim;
+
+using dwe::dwx::testing::reportOf;
 
 namespace {
 
@@ -103,13 +106,6 @@ struct MapDisc {
   DiscInfo info{.volumeId = "FIXTURE", .executablePath = "", .executableSha1 = "", .version = ""};
   GameTables tables;
 };
-
-const FileReport& reportOf(const ExtractionRun& run, std::string_view path) {
-  const auto found =
-      std::ranges::find(run.files, path, [](const FileReport& report) { return report.file.path; });
-  REQUIRE(found != run.files.end());
-  return *found;
-}
 
 // Loads map "field" from a pack as the game does (render::MapScene: its data, then its images),
 // after checking the pack as dwx validate and dwe-game --check-content do.

@@ -1,10 +1,10 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <GameClock.hpp>
+#include <Ruleset.hpp>
+#include <RulesetStore.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -20,7 +20,7 @@
 #include <string_view>
 #include <vector>
 
-#include "tuning_model.hpp"
+#include "tuning/TuningModel.hpp"
 
 namespace dwe::debug {
 
@@ -187,7 +187,7 @@ TEST_CASE("the model lists the rulesets, switches between them and shows the rev
   CHECK(sectionNamed(model, "clock").owner == "small");
   CHECK_FALSE(model.select("missing"));
   CHECK(model.active().id == "hard");
-  CHECK_FALSE(model.error().empty());
+  CHECK_FALSE(model.outcome().error().empty());
 }
 
 TEST_CASE("an edit goes through the store; a refused one keeps the old value and says why") {
@@ -196,13 +196,13 @@ TEST_CASE("an edit goes through the store; a refused one keeps the old value and
   const TuningNode window = nodeAt(sectionNamed(model, "care").root, "hunger.window_minutes");
   REQUIRE(model.edit("care", window, "45"));
   CHECK(model.revision() == 2);
-  CHECK(model.error().empty());
-  CHECK(model.status() == "care.hunger.window_minutes = 45");
+  CHECK(model.outcome().error().empty());
+  CHECK(model.outcome().status() == "care.hunger.window_minutes = 45");
   CHECK(nodeAt(sectionNamed(model, "care").root, "hunger.window_minutes").text == "45");
 
   // The care check refuses 0: the value stays 45 and the revision does not move.
   CHECK_FALSE(model.edit("care", window, "0"));
-  CHECK(model.error().contains("window_minutes must be more than zero"));
+  CHECK(model.outcome().error().contains("window_minutes must be more than zero"));
   CHECK(model.revision() == 2);
   CHECK(nodeAt(sectionNamed(model, "care").root, "hunger.window_minutes").text == "45");
 
@@ -211,7 +211,7 @@ TEST_CASE("an edit goes through the store; a refused one keeps the old value and
   REQUIRE(model.edit("care", quirk, std::string{FlagOffText}));
   CHECK(nodeAt(sectionNamed(model, "care").root, "quirks.sleeping_hungry_keeps_weight").text ==
         "false");
-  CHECK(model.error().empty());
+  CHECK(model.outcome().error().empty());
 }
 
 TEST_CASE("before reloading, the model shows the tuned values the files would put back") {
@@ -236,8 +236,8 @@ TEST_CASE("saving writes the tuned values into the section's file and keeps its 
       model.edit("care", nodeAt(sectionNamed(model, "care").root, "hunger.window_minutes"), "60"));
   REQUIRE(model.edit("care", nodeAt(sectionNamed(model, "care").root, "hunger.label"),
                      "Hambre fuerte"));
-  REQUIRE_MESSAGE(model.save("care"), model.error());
-  CHECK(model.status().starts_with("section care saved to "));
+  REQUIRE_MESSAGE(model.save("care"), model.outcome().error());
+  CHECK(model.outcome().status().starts_with("section care saved to "));
   CHECK(packs.fileText("rules/small/care.yaml") == R"(hunger:
   # partner_impl.c: tickHungerMechanics: an hour and a half.
   window_minutes: 60
@@ -283,7 +283,7 @@ TEST_CASE(
   REQUIRE(model.edit("save", nodeAt(root, "autosave.on_new_day"), std::string{FlagOffText}));
   CHECK(model.revision() == revision + 1);
   CHECK(nodeAt(sectionNamed(model, "save").root, "autosave.on_new_day").text == FlagOffText);
-  REQUIRE_MESSAGE(model.save("save"), model.error());
+  REQUIRE_MESSAGE(model.save("save"), model.outcome().error());
 
   std::string expected = gamePackText(GameSaveSection);
   const std::string_view before = "on_new_day: true";

@@ -1,6 +1,6 @@
 #include "model_textures.hpp"
 
-#include <dwe/formats/image/png.hpp>
+#include <ImagePng.hpp>
 
 #include <algorithm>
 #include <format>
@@ -225,53 +225,103 @@ void VramScene::addPalette(std::uint16_t x, std::uint16_t y, std::vector<Color15
   palettes_.push_back({.x = x, .y = y, .colors = std::move(colors)});
 }
 
-core::Result<ModelTextures> textureModel(const formats::model::Tmd& tmd, const VramScene& scene) {
-  ModelTextures result;
-  // What each used image is drawn with, by image; the 16-bit ones with no palette.
+namespace {
+
+// What each used image is drawn with, by image (the 16-bit ones with no palette), its indices, and
+// the unresolved primitives by page x, page y, depth, CLUT x, CLUT y and reason.
+struct TextureUses {
   std::map<std::size_t, std::set<std::optional<PaletteUse>>> uses;
   std::map<std::size_t, std::vector<std::uint8_t>> indicesOf;
-  // Unresolved primitives by page x, page y, depth, CLUT x, CLUT y and reason.
   std::map<std::tuple<int, int, int, int, int, std::string_view>, std::size_t> unresolved;
+};
 
+core::Result<void> resolvePrimitive(const TmdPrimitive& primitive, const VramScene& scene,
+                                    TextureUses& found, ModelTextures& result) {
+  ++result.texturedPrimitives;
+  const TexelBox box = texelBoxOf(primitive);
+  const bool direct = primitive.depth() == formats::model::TmdDirectColorDepth;
+  const auto image = findImage(scene, primitive, box);
+  const auto palette = image && !direct ? findPalette(scene, primitive) : std::nullopt;
+  if (!image || (!direct && !palette)) {
+    const std::string_view reason = image ? "no palette is there" : "no image holds their texels";
+    ++found.unresolved[{primitive.pageX(), primitive.pageY(), primitive.depth(), primitive.clutX(),
+                        primitive.clutY(), reason}];
+    return {};
+  }
+  const std::size_t imageIndex = *image;
+  const Resolved resolved{
+      .image = imageIndex,
+      .palette = palette ? std::optional{PaletteUse{*palette, primitive.clutX()}} : std::nullopt};
+  auto& indices = found.indicesOf[imageIndex];
+  if (palette && indices.empty()) {
+    auto read = formats::image::timIndices(scene.images()[imageIndex]);
+    if (!read) {
+      return std::unexpected{read.error()};
+    }
+    indices = std::move(*read);
+  }
+  found.uses[imageIndex].insert(resolved.palette);
+  sampleTexels(result.texels, scene, resolved, indices, primitive, box);
+  ++result.resolvedPrimitives;
+  return {};
+}
+
+core::Result<TextureUses> resolvePrimitives(const formats::model::Tmd& tmd, const VramScene& scene,
+                                            ModelTextures& result) {
+  TextureUses found;
   for (const auto& object : tmd.objects) {
     for (const TmdPrimitive& primitive : object.primitives) {
       if (!primitive.isTextured()) {
         continue;
       }
-      ++result.texturedPrimitives;
-      const TexelBox box = texelBoxOf(primitive);
-      const bool direct = primitive.depth() == formats::model::TmdDirectColorDepth;
-      const auto image = findImage(scene, primitive, box);
-      const auto palette = image && !direct ? findPalette(scene, primitive) : std::nullopt;
-      if (!image || (!direct && !palette)) {
-        const std::string_view reason =
-            image ? "no palette is there" : "no image holds their texels";
-        ++unresolved[{primitive.pageX(), primitive.pageY(), primitive.depth(), primitive.clutX(),
-                      primitive.clutY(), reason}];
-        continue;
+      if (auto resolved = resolvePrimitive(primitive, scene, found, result); !resolved) {
+        return std::unexpected{resolved.error()};
       }
-      const std::size_t imageIndex = *image;
-      const Resolved resolved{.image = imageIndex,
-                              .palette =
-                                  palette ? std::optional{PaletteUse{*palette, primitive.clutX()}}
-                                          : std::nullopt};
-      auto& indices = indicesOf[imageIndex];
-      if (palette && indices.empty()) {
-        auto read = formats::image::timIndices(scene.images()[imageIndex]);
-        if (!read) {
-          return std::unexpected{read.error()};
-        }
-        indices = std::move(*read);
-      }
-      uses[imageIndex].insert(resolved.palette);
-      sampleTexels(result.texels, scene, resolved, indices, primitive, box);
-      ++result.resolvedPrimitives;
     }
   }
+  return found;
+}
 
-  // Latest uploads first: the glTF writer takes the first texture that holds a primitive's texels
-  // and palette.
-  for (const auto& [image, palettes] : std::views::reverse(uses)) {
+// One palette of an image: its PNG, the kind of each texel and, when a semi-transparent
+// primitive reads both kinds, each kind's own image.
+core::Result<void> addPalette(ModelTextures& result, formats::model::ModelTexture& texture,
+                              const VramScene& scene, const Tim& tim,
+                              const std::vector<std::uint8_t>& indices,
+                              const std::optional<PaletteUse>& palette, std::uint8_t depth) {
+  auto png = drawImage(scene, tim, indices, palette, depth);
+  if (!png) {
+    return std::unexpected{png.error()};
+  }
+  const auto& stored = result.pngs.emplace_back(std::move(*png));
+  auto& kinds = result.kinds.emplace_back();
+  std::ranges::transform(rawTexels(scene, tim, indices, palette, depth), std::back_inserter(kinds),
+                         kindOf);
+  std::span<const std::byte> plain;
+  std::span<const std::byte> stp;
+  if (std::ranges::contains(kinds, TexelKind::Plain) &&
+      std::ranges::contains(kinds, TexelKind::Stp)) {
+    auto plainPng = drawImage(scene, tim, indices, palette, depth, TexelKind::Plain);
+    auto stpPng = drawImage(scene, tim, indices, palette, depth, TexelKind::Stp);
+    if (!plainPng || !stpPng) {
+      return std::unexpected{plainPng ? stpPng.error() : plainPng.error()};
+    }
+    plain = result.pngs.emplace_back(std::move(*plainPng));
+    stp = result.pngs.emplace_back(std::move(*stpPng));
+  }
+  const VramScene::Palette* at = palette ? &scene.palettes()[palette->first] : nullptr;
+  texture.palettes.push_back({.clutX = palette ? palette->second : std::uint16_t{0},
+                              .clutY = at != nullptr ? at->y : std::uint16_t{0},
+                              .png = stored,
+                              .kinds = kinds,
+                              .plainPng = plain,
+                              .stpPng = stp});
+  return {};
+}
+
+// Latest uploads first: the glTF writer takes the first texture that holds a primitive's texels
+// and palette.
+core::Result<void> addTextures(ModelTextures& result, const VramScene& scene, TextureUses& found) {
+  for (const auto& [image, palettes] : std::views::reverse(found.uses)) {
     const Tim& tim = scene.images()[image];
     // findImage takes only images a page can read, so every used image has a depth.
     const std::uint8_t depth = depthOf(tim).value_or(0);
@@ -283,42 +333,21 @@ core::Result<ModelTextures> textureModel(const formats::model::Tmd& tmd, const V
         .depth = depth,
         .palettes = {}};
     for (const auto& palette : palettes) {
-      const std::vector<std::uint8_t>& indices = indicesOf[image];
-      auto png = drawImage(scene, tim, indices, palette, depth);
-      if (!png) {
-        return std::unexpected{png.error()};
+      if (auto added =
+              addPalette(result, texture, scene, tim, found.indicesOf[image], palette, depth);
+          !added) {
+        return added;
       }
-      const auto& stored = result.pngs.emplace_back(std::move(*png));
-      auto& kinds = result.kinds.emplace_back();
-      std::ranges::transform(rawTexels(scene, tim, indices, palette, depth),
-                             std::back_inserter(kinds), kindOf);
-      // A semi-transparent primitive that reads both kinds draws each from its own image.
-      std::span<const std::byte> plain;
-      std::span<const std::byte> stp;
-      if (std::ranges::contains(kinds, TexelKind::Plain) &&
-          std::ranges::contains(kinds, TexelKind::Stp)) {
-        auto plainPng = drawImage(scene, tim, indices, palette, depth, TexelKind::Plain);
-        auto stpPng = drawImage(scene, tim, indices, palette, depth, TexelKind::Stp);
-        if (!plainPng || !stpPng) {
-          return std::unexpected{plainPng ? stpPng.error() : plainPng.error()};
-        }
-        plain = result.pngs.emplace_back(std::move(*plainPng));
-        stp = result.pngs.emplace_back(std::move(*stpPng));
-      }
-      const VramScene::Palette* at = palette ? &scene.palettes()[palette->first] : nullptr;
-      texture.palettes.push_back({.clutX = palette ? palette->second : std::uint16_t{0},
-                                  .clutY = at != nullptr ? at->y : std::uint16_t{0},
-                                  .png = stored,
-                                  .kinds = kinds,
-                                  .plainPng = plain,
-                                  .stpPng = stp});
     }
     result.textures.push_back(std::move(texture));
   }
+  return {};
+}
 
-  // The rest keep their UVs on their page.
+// The rest keep their UVs on their page.
+void addUnresolvedPages(ModelTextures& result, const TextureUses& found) {
   std::set<std::tuple<int, int, int>> pages;
-  for (const auto& [key, count] : unresolved) {
+  for (const auto& [key, count] : found.unresolved) {
     const auto& [pageX, pageY, depth, clutX, clutY, reason] = key;
     result.unresolved.push_back(
         std::format("{} textured primitive{} read the {}-bit page at ({}, {}) with the "
@@ -333,6 +362,20 @@ core::Result<ModelTextures> textureModel(const formats::model::Tmd& tmd, const V
                                  .palettes = {}});
     }
   }
+}
+
+} // namespace
+
+core::Result<ModelTextures> textureModel(const formats::model::Tmd& tmd, const VramScene& scene) {
+  ModelTextures result;
+  auto found = resolvePrimitives(tmd, scene, result);
+  if (!found) {
+    return std::unexpected{found.error()};
+  }
+  if (auto added = addTextures(result, scene, *found); !added) {
+    return std::unexpected{added.error()};
+  }
+  addUnresolvedPages(result, *found);
   return result;
 }
 

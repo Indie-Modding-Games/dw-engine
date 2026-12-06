@@ -1,0 +1,59 @@
+# The bird transport the story opens (packages/features/bird_transport).
+screen: bird_transport
+entries:
+  - kind: Setting
+    name: "bird.phase"
+    value: Text
+    summary: "Where the talk with the carrier is: greeting, list, confirm, choice or farewell."
+  - kind: Setting
+    name: "bird.speaker"
+    value: Text
+    summary: "The text key of the carrier's name; empty on the yes-or-no."
+  - kind: Setting
+    name: "bird.player"
+    value: Text
+    summary: "The player's name, on the yes-or-no."
+  - kind: Setting
+    name: "bird.line_key"
+    value: Text
+    summary: "The text key of what the carrier says, or of the yes-or-no's lines."
+  - kind: Setting
+    name: "bird.bits_key"
+    value: Text
+    summary: "The text key of the currency's name."
+  - kind: Setting
+    name: "bird.money"
+    value: Number
+    summary: "The player's money."
+  - kind: Setting
+    name: "bird.choice"
+    value: Number
+    summary: "The yes-or-no's answer: 0 yes, 1 no."
+  - kind: Setting
+    name: "bird.cursor"
+    value: Number
+    summary: "The destination row the cursor is on."
+  - kind: Setting
+    name: "bird.total"
+    value: Number
+    summary: "How many destinations the list has."
+  - kind: Setting
+    name: "bird.row.<n>.name"
+    value: Text
+    summary: "The text key of a destination's name."
+  - kind: Setting
+    name: "bird.row.<n>.cost"
+    value: Number
+    summary: "What the trip there costs."
+  - kind: Setting
+    name: "bird.row.<n>.affordable"
+    value: Boolean
+    summary: "Whether the player can pay for it and the story lets them go (white, not red)."
+  - kind: Setting
+    name: "bird.revision"
+    value: Number
+    summary: "Goes up each time the values above change: the screen is drawn again."
+  - kind: Command
+    name: "bird_action"
+    value: Text
+    summary: "A move on the transport: up, down, confirm or cancel."

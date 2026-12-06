@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
 
 #include <array>
 #include <format>
@@ -11,11 +11,12 @@
 #include <string_view>
 #include <vector>
 
-// Checks that the documents formats emits match content/schemas, with the engine's JSON Schema
-// validator.
+// Checks that the documents formats emits match packages/content/schemas, with the engine's JSON
+// Schema validator.
 namespace dwe::formats::test {
 
-// The annotation keywords content/schemas use; dwx validate reads them (apps/dwx/src/validate.cpp).
+// The annotation keywords packages/content/schemas use; dwx validate reads them
+// (apps/dwx/src/validate.cpp).
 inline constexpr std::array<std::string_view, 2> AnnotationKeywords = {"assetReference",
                                                                        "entryReference"};
 
@@ -26,8 +27,8 @@ inline std::string readSchemaText(std::string_view name) {
   return text.str();
 }
 
-// Checks a document against content/schemas/<name>.schema.json; returns one "path: problem" line
-// per problem, or why the schema could not be used.
+// Checks a document against packages/content/schemas/<name>.schema.json; returns one "path:
+// problem" line per problem, or why the schema could not be used.
 inline std::vector<std::string> checkAgainstSchema(const core::YamlNode& document,
                                                    std::string_view name) {
   const auto text = core::parseYaml(readSchemaText(name));

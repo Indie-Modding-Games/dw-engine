@@ -1,4 +1,4 @@
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
 
 #include <algorithm>
 #include <format>
@@ -42,7 +42,7 @@ std::size_t below(ruleset::Random& random, std::size_t limit) {
 // STD_initializeOpponent: a rival's stat, base +- the spread, scaled by its level.
 std::int32_t rolledStat(const TournamentRules& rules, std::int32_t base, const LevelScale& scale,
                         ruleset::Random& random) {
-  const std::int32_t swing = rules.statSpread - random.below((rules.statSpread * 2) + 1);
+  const std::int32_t swing = rules.stats.spread - random.below((rules.stats.spread * 2) + 1);
   return scale.multiply * (base + (base * swing / Percent)) / scale.divide;
 }
 
@@ -59,10 +59,10 @@ std::vector<std::int32_t> cupList(std::span<const std::uint8_t> bytes) {
   return species;
 }
 
-core::Result<std::array<std::int32_t, Rivals>>
-drawRivals(const TournamentRules& rules, std::int32_t cup, const CupData& data,
-           const std::function<bool(std::int32_t)>& resident, std::int32_t partnerSpecies,
-           ruleset::Random& random) {
+core::Result<RivalLineup> drawRivals(const TournamentRules& rules, std::int32_t cup,
+                                     const CupData& data,
+                                     const std::function<bool(std::int32_t)>& resident,
+                                     std::int32_t partnerSpecies, ruleset::Random& random) {
   std::vector<std::int32_t> pool;
   if (data.rivals.empty()) {
     for (std::int32_t species = 0; species < rules.speciesCount; ++species) {
@@ -78,7 +78,7 @@ drawRivals(const TournamentRules& rules, std::int32_t cup, const CupData& data,
   if (pool.empty()) {
     return core::fail(std::format("cup {} has no rival to draw", cup));
   }
-  std::array<std::int32_t, Rivals> rivals{};
+  RivalLineup rivals{};
   if (pool.size() <= Rivals) {
     // Fewer than seven: the pool as it is, then repeats drawn from it.
     const std::size_t count = pool.size();
@@ -105,8 +105,7 @@ std::int32_t standIn(const TournamentRules& rules, std::int32_t species) {
   return found != rules.standIns.end() ? found->second : species;
 }
 
-Bracket drawBracket(const TournamentRules& rules, std::array<std::int32_t, Rivals> rivals,
-                    std::int32_t partnerSpecies,
+Bracket drawBracket(const TournamentRules& rules, RivalLineup rivals, std::int32_t partnerSpecies,
                     const std::function<std::int32_t(std::int32_t)>& levelOf,
                     ruleset::Random& random) {
   for (std::int32_t& rival : rivals) {
@@ -157,27 +156,27 @@ Rival makeRival(const TournamentRules& rules, std::int32_t cup, const RivalSpeci
   const std::int32_t base = cup >= 0 && std::cmp_less(cup, rules.opponentBaseStats.size())
                                 ? rules.opponentBaseStats[static_cast<std::size_t>(cup)]
                                 : 0;
-  const auto found = std::ranges::find(rules.levels, species.level, &LevelScale::level);
-  const LevelScale scale = found != rules.levels.end() ? *found : LevelScale{};
+  const auto found = std::ranges::find(rules.stats.levels, species.level, &LevelScale::level);
+  const LevelScale scale = found != rules.stats.levels.end() ? *found : LevelScale{};
   Rival rival;
-  rival.offense = std::min(rolledStat(rules, base, scale, random), rules.statCap);
-  rival.defense = std::min(rolledStat(rules, base, scale, random), rules.statCap);
-  rival.speed = std::min(rolledStat(rules, base, scale, random), rules.statCap);
-  rival.brain = std::min(rolledStat(rules, base, scale, random), rules.statCap);
-  const std::int32_t vitality = base * rules.vitalityFactor;
-  rival.hp = std::min(rolledStat(rules, vitality, scale, random), rules.vitalityCap);
-  rival.mp = std::min(rolledStat(rules, vitality, scale, random), rules.vitalityCap);
+  rival.offense = std::min(rolledStat(rules, base, scale, random), rules.stats.cap);
+  rival.defense = std::min(rolledStat(rules, base, scale, random), rules.stats.cap);
+  rival.speed = std::min(rolledStat(rules, base, scale, random), rules.stats.cap);
+  rival.brain = std::min(rolledStat(rules, base, scale, random), rules.stats.cap);
+  const std::int32_t vitality = base * rules.stats.vitalityFactor;
+  rival.hp = std::min(rolledStat(rules, vitality, scale, random), rules.stats.vitalityCap);
+  rival.mp = std::min(rolledStat(rules, vitality, scale, random), rules.stats.vitalityCap);
 
   const auto finisher = [&](std::int32_t number) {
-    return number >= rules.finishers[0] && number < rules.finishers[1];
+    return number >= rules.moves.finishers[0] && number < rules.moves.finishers[1];
   };
   std::vector<std::size_t> wide;
   std::vector<std::size_t> usable;
-  const auto slots = std::min(static_cast<std::size_t>(rules.moveSlots), species.moves.size());
+  const auto slots = std::min(static_cast<std::size_t>(rules.moves.slots), species.moves.size());
   for (std::size_t slot = 0; slot < slots; ++slot) {
     const std::optional<SlotMove>& move = species.moves.at(slot);
     if (!move || finisher(move->number) ||
-        rival.mp / rules.mpDivisor < move->mpCost * rules.mpCostFactor) {
+        rival.mp / rules.moves.mpDivisor < move->mpCost * rules.moves.mpCostFactor) {
       continue;
     }
     if (move->range == WideRange || move->number == WideMove) {

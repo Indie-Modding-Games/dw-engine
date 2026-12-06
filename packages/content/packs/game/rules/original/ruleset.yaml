@@ -1,0 +1,63 @@
+# The original game's ruleset (ADR 0022): its rules as they are in the decomp and in the tables dwx extracts.
+# Format: apps/docs/architecture/rulesets.md. Each system adds its section here when it arrives.
+id: original
+name:
+  en: "Original"
+  es: "Original"
+version: 0.1.0
+description:
+  en: "The original game's rules, quirks included, as the starting point and the reference."
+  es: "Las reglas del juego original, con sus rarezas, como punto de partida y de comparación."
+# The per-Digimon, move or item tables are not copied: they are the base pack's that dwx extracts.
+tables:
+  digimon: data/digimon
+  evolution: data/evolution
+  raise: data/raise
+  training: data/training
+  moves: data/moves
+  items: data/items
+  item_effects: data/item_effects
+  shops: data/shops
+sections:
+  - clock
+  - care
+  - save
+  - life
+  - training
+  - new_game
+  - new_game_scene
+  - tamer
+  - item_use
+  - inventory
+  - evolution
+  - battle
+  - partner_moves
+  - boosted_moves
+  - movies
+  - story
+  - dialogue
+  - story_values
+  - story_scenes
+  - gym
+  - shop
+  - item_keeper
+  - discard_menu
+  - jukebox
+  - item_trader
+  - bird_transport
+  - calendar
+  - field_items
+  - cards
+  - card_shop
+  - merit_shop
+  - fishing
+  - story_lock
+  - poop_piles
+  - city
+  - medals
+  - tournament
+  - curling
+  - shop_job
+  - poop_care
+  - difficulty
+  - randomizer

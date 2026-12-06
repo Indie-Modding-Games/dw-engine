@@ -24,7 +24,7 @@ void retargetAfterHit(BattleContext& context, FighterId id, FighterId attacker) 
   if (context.state->isPlayerSide(id)) {
     const Fighter& partner = context.fighter(id);
     const bool turns = context.strategies->obedience->partnerTurnsToAttacker(
-        context.view(id), context.disciplineOf(id));
+        context.view(id), disciplineOf(context, id));
     if (!turns && partner.target && !context.fighter(*partner.target).defeated()) {
       return;
     }

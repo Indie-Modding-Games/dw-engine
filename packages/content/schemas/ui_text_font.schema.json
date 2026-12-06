@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Original look font",
+  "description": "ui/fonts/original_look.yaml of the game pack: the font family for text with the original's look, drawn with the original's bitmap font or a modern font as the player's text_font setting picks (apps/docs/architecture/ui.md).",
+  "type": "object",
+  "required": ["family", "default", "modern", "original"],
+  "additionalProperties": false,
+  "properties": {
+    "family": { "description": "The font-family the documents name.", "type": "string", "minLength": 1 },
+    "dialogue_family": { "description": "The font-family of the script's textboxes and their item lists: the same font, where a space advances as far as the glyph before it, as the original's textboxes draw it.", "type": "string", "minLength": 1 },
+    "default": { "description": "The choice before the player makes one.", "enum": ["modern", "original"] },
+    "modern": { "description": "The family of a font under ui/fonts/ that the modern choice draws with; it also draws the characters the bitmap font lacks.", "type": "string", "minLength": 1 },
+    "original": {
+      "type": "object",
+      "required": ["atlas", "meta", "baseline", "fallback_size"],
+      "additionalProperties": false,
+      "properties": {
+        "atlas": { "description": "Asset id of the bitmap font's atlas (font/main.png, written by dwx extract). It must live under font/: the game reads its exact pixels, so dwx cook keeps the images there as PNG.", "type": "string", "pattern": "^font/[a-z0-9_]+$" },
+        "meta": { "description": "Asset id of the atlas's glyphs (font/main_meta.yaml).", "type": "string", "minLength": 1 },
+        "baseline": { "description": "The row under the capitals, from the top of a cell.", "type": "integer", "minimum": 1 },
+        "fallback_size": { "description": "Size of the modern font that draws missing characters, as a fraction of the bitmap font's line height.", "type": "number", "exclusiveMinimum": 0 },
+        "fallback_family": { "description": "A pixel family under ui/fonts/ that draws the characters the bitmap font lacks instead of the modern one (other alphabets, parentheses); its fallback chain (ui/fonts/fallbacks.yaml) applies too.", "type": "string", "minLength": 1 },
+        "fallback_pixels": { "description": "The fallback family's em in pixels of the bitmap font, so its pixels land on the bitmap font's grid.", "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

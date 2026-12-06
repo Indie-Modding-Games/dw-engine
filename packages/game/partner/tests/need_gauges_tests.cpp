@@ -1,4 +1,4 @@
-#include <dwe/game/partner/need_gauges.hpp>
+#include <NeedGauges.hpp>
 
 #include <doctest/doctest.h>
 

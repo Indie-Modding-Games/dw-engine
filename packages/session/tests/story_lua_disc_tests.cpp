@@ -1,7 +1,7 @@
-// Runs only when DWE_CONTENT names a content folder that dwx extracted (scripts/dev.sh mounts it).
-// Plays every section of the event scripts through the StoryRunner and StoryLuaHost and checks its
-// effects against a reference interpreter of the listings. Nothing read from the disc is printed
-// but counts.
+// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh
+// mounts it). Plays every section of the event scripts through the StoryRunner and StoryLuaHost and
+// checks its effects against a reference interpreter of the listings. Nothing read from the disc is
+// printed but counts.
 //
 // The ops the story API does not publish yet are recorded stubs of this test only: each records
 // its call and gives back nil, except the reads of the IF tests and set_selection, which answer
@@ -9,16 +9,18 @@
 // other op that runs code of the original elsewhere) is a recorded call with no nested execution,
 // in Lua and in the reference alike.
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <ApiRegistry.hpp>
+#include <AssetsPak.hpp>
+#include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <OriginalIndex.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStoryApiNames.hpp>
+#include <SessionStoryLua.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -33,29 +35,32 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "LogCounter.hpp"
+#include "StoryLuaReference.hpp"
 #include "story_lua_fixture.hpp"
 #include "story_lua_harness.hpp"
 
 namespace script = dwe::formats::script;
 namespace api = dwe::session::story_api;
 using script::FlowRole;
-using script::ListingInstruction;
 using script::ScriptListing;
 using story_lua::World;
 using story_play::Played;
 using story_play::SectionRef;
 using story_play::StoryPlay;
+using story_reference::Reference;
+using story_reference::ReferenceRun;
 
 namespace {
 
 constexpr std::uint32_t Seeds = 2;
-constexpr std::size_t ReferenceSteps = 100'000;
 // The original's script stack holds 8 frames (script_interp.c: pushScriptStack).
 constexpr std::size_t OriginalStackFrames = 8;
 // The loop of the training sections: script 49 section 0x52 jumps to section 0x33 of one of
@@ -95,257 +100,6 @@ std::map<std::uint16_t, ScriptListing> readListings(const std::filesystem::path&
   }
   return listings;
 }
-
-std::string textSourceOf(std::uint16_t script) {
-  return std::format("story_{:03}", script);
-}
-
-std::vector<std::int64_t> operandsOf(const ListingInstruction& instruction) {
-  std::vector<std::int64_t> operands;
-  for (const auto& argument : instruction.arguments) {
-    if (argument.kind != script::ArgumentKind::Pad &&
-        argument.kind != script::ArgumentKind::Label) {
-      operands.push_back(argument.value);
-    }
-  }
-  return operands;
-}
-
-std::int64_t inVariableRange(std::int64_t value) {
-  return std::clamp<std::int64_t>(value, 0, story_play::OriginalRules.variableMax);
-}
-
-struct ReferenceRun {
-  story_lua::Outcome outcome;
-  std::size_t deepestStack = 0;
-  // The return frames held when a jump_to_file runs: the link depth the host must report.
-  std::size_t deepestStackAtFileJump = 0;
-  // jump_and_link calls made in MAPHEAD: their jump_return restores the map script as the base of
-  // the relative jumps (script_interp.c: scriptInstruction10to27 saves ACTIVE_MAP_SCRIPT), while
-  // Lua returns into MAPHEAD.
-  std::size_t mapheadCalls = 0;
-  // The branches MAPHEAD code took after such a return, which the original would take from the
-  // map script's base.
-  std::size_t mapheadBranchesAfterReturn = 0;
-};
-
-// The listings run as the original runs them, over a state the run changes: a stack of return
-// frames that jump_to_file leaves alone.
-class Reference {
-public:
-  Reference(const std::map<std::uint16_t, ScriptListing>& listings, World world, std::uint32_t seed,
-            std::size_t eventLimit)
-      : listings_{&listings}, world_{std::move(world)}, eventLimit_{eventLimit} {
-    random_.reset(seed);
-  }
-
-  ReferenceRun run(SectionRef start) {
-    struct Frame {
-      std::uint16_t script = 0;
-      std::size_t pc = 0;
-    };
-    std::vector<Frame> stack;
-    std::uint16_t current = start.script;
-    std::optional<std::size_t> pc = entryOf(start);
-    bool baseIsMapScript = false;
-    const auto finish = [&](std::string_view status) {
-      run_.outcome.status = status;
-      return run_;
-    };
-    if (!pc) {
-      return finish("error");
-    }
-    for (std::size_t step = 0; step < ReferenceSteps; ++step) {
-      const ScriptListing& listing = listings_->at(current);
-      if (*pc >= listing.instructions.size()) {
-        return finish("error");
-      }
-      const ListingInstruction& instruction = listing.instructions[*pc];
-      const auto at = [&](std::uint32_t offset) {
-        return listing.indexAt(offset).value_or(listing.instructions.size());
-      };
-      const bool branches =
-          instruction.role == FlowRole::Jump || instruction.role == FlowRole::If ||
-          instruction.role == FlowRole::Switch || instruction.role == FlowRole::Selection;
-      if (branches && baseIsMapScript && current == 0) {
-        ++run_.mapheadBranchesAfterReturn;
-      }
-      switch (instruction.role) {
-      case FlowRole::Plain:
-      case FlowRole::LoadScript:
-      case FlowRole::FileCall:
-        if (const auto status = apply(instruction, current)) {
-          return finish(*status);
-        }
-        ++*pc;
-        break;
-      case FlowRole::FileJump: {
-        const SectionRef target{.script = instruction.reference->script,
-                                .section = instruction.reference->section};
-        if (!record(std::format("jump_to_file({},{})", target.script, target.section))) {
-          return finish("cut");
-        }
-        run_.deepestStackAtFileJump = std::max(run_.deepestStackAtFileJump, stack.size());
-        pc = entryOf(target);
-        if (!pc) {
-          return finish("error");
-        }
-        current = target.script;
-        baseIsMapScript = false;
-        break;
-      }
-      case FlowRole::MapChange:
-        return finish(record(story_lua::callOf(instruction, textSourceOf(current))) ? "ended"
-                                                                                    : "cut");
-      case FlowRole::Call:
-        run_.mapheadCalls += current == 0 ? 1 : 0;
-        stack.push_back({.script = current, .pc = *pc + 1});
-        run_.deepestStack = std::max(run_.deepestStack, stack.size());
-        pc = at(instruction.targets.front());
-        break;
-      case FlowRole::Return:
-        if (stack.empty()) {
-          return finish("returned");
-        }
-        baseIsMapScript = stack.back().script == 0;
-        current = stack.back().script;
-        pc = stack.back().pc;
-        stack.pop_back();
-        break;
-      case FlowRole::Jump:
-        pc = at(instruction.targets.front());
-        break;
-      case FlowRole::If:
-        pc = branchOf(instruction, at).value_or(*pc + 1);
-        break;
-      case FlowRole::Switch: {
-        if (instruction.targets.empty()) {
-          return finish("error");
-        }
-        const std::size_t value =
-            world_.vars.at(story_lua::slot(instruction.argument("pstat").value_or(0)));
-        pc = at(instruction.targets[std::min(value, instruction.targets.size() - 1)]);
-        break;
-      }
-      case FlowRole::Selection: {
-        if (!record(story_lua::callOf(instruction, textSourceOf(current)))) {
-          return finish("cut");
-        }
-        const std::size_t pick =
-            world_.picks.at(picked_++ % world_.picks.size()) % (instruction.targets.size() + 1);
-        pc = pick < instruction.targets.size() ? at(instruction.targets[pick]) : *pc + 1;
-        break;
-      }
-      case FlowRole::EndSection:
-      case FlowRole::EndScript:
-        return finish("ended");
-      case FlowRole::Data:
-        return finish("error");
-      }
-    }
-    return finish("cut");
-  }
-
-private:
-  [[nodiscard]] std::optional<std::size_t> entryOf(SectionRef section) const {
-    const auto listing = listings_->find(section.script);
-    if (listing == listings_->end()) {
-      return std::nullopt;
-    }
-    const auto found =
-        std::ranges::find(listing->second.sections, section.section, &script::ListingSection::id);
-    if (found == listing->second.sections.end()) {
-      return std::nullopt;
-    }
-    return listing->second.indexAt(found->entry);
-  }
-
-  [[nodiscard]] std::optional<std::size_t> branchOf(const ListingInstruction& instruction,
-                                                    const auto& at) const {
-    bool result = false;
-    for (std::size_t index = 0; index < instruction.conditions.size(); ++index) {
-      const auto& condition = instruction.conditions[index];
-      if (condition.test == script::ConditionTest::GotoIfTrue ||
-          condition.test == script::ConditionTest::GotoIfFalse) {
-        if (result == (condition.test == script::ConditionTest::GotoIfTrue)) {
-          const auto jump = std::ranges::find(instruction.conditionalJumps, index,
-                                              &script::ConditionalJump::entry);
-          return at(jump->target);
-        }
-        continue;
-      }
-      const bool holds = story_lua::evaluate(condition, world_);
-      switch (condition.combine) {
-      case script::Combine::And:
-        result = result && holds;
-        break;
-      case script::Combine::Or:
-        result = result || holds;
-        break;
-      case script::Combine::Replace:
-        result = holds;
-        break;
-      }
-    }
-    return std::nullopt;
-  }
-
-  bool record(std::string event) {
-    if (run_.outcome.events.size() >= eventLimit_) {
-      return false;
-    }
-    run_.outcome.events.push_back(std::move(event));
-    return true;
-  }
-
-  bool writeVariable(std::int64_t variable, std::int64_t value) {
-    const std::int64_t kept = inVariableRange(value);
-    world_.vars.at(static_cast<std::size_t>(variable)) = static_cast<std::uint32_t>(kept);
-    return record(std::format("var {} = {}", variable, kept));
-  }
-
-  // Runs a plain op; the status it ends the run with, if it does.
-  std::optional<std::string_view> apply(const ListingInstruction& instruction,
-                                        std::uint16_t current) {
-    const std::string_view name = script::storyFunctionName(instruction.op);
-    const std::vector<std::int64_t> operands = operandsOf(instruction);
-    const auto variable = [&](std::size_t index) {
-      return static_cast<std::int64_t>(world_.vars.at(static_cast<std::size_t>(operands[index])));
-    };
-    bool recorded = true;
-    if (name == api::SetTrigger || name == api::UnsetTrigger) {
-      if (std::cmp_greater_equal(operands[0], world_.triggers.size())) {
-        return "error";
-      }
-      const bool set = name == api::SetTrigger;
-      world_.triggers[static_cast<std::size_t>(operands[0])] = set;
-      recorded = record(std::format("trigger {} = {}", operands[0], set ? 1 : 0));
-    } else if (name == api::SetVariable) {
-      recorded = writeVariable(operands[0], operands[1]);
-    } else if (name == api::AddToVariable) {
-      recorded = writeVariable(operands[0], variable(0) + operands[1]);
-    } else if (name == api::ReduceVariable) {
-      recorded = writeVariable(operands[0], variable(0) - operands[1]);
-    } else if (name == api::CopyVariable) {
-      recorded = writeVariable(operands[1], variable(0));
-    } else if (name == api::StoreRandom) {
-      const std::int64_t drawn = random_.next();
-      recorded = writeVariable(operands[0], ((inVariableRange(operands[1]) + 1) * drawn) >> 15);
-    } else if (name == api::Delay) {
-      recorded = record(std::format("delay({})", std::max<std::int64_t>(operands[0], 1)));
-    } else {
-      recorded = record(story_lua::callOf(instruction, textSourceOf(current)));
-    }
-    return recorded ? std::nullopt : std::optional<std::string_view>{"cut"};
-  }
-
-  const std::map<std::uint16_t, ScriptListing>* listings_;
-  World world_;
-  std::size_t eventLimit_;
-  story_play::SeededRandom random_;
-  std::size_t picked_ = 0;
-  ReferenceRun run_;
-};
 
 // The stubs of the ops the story API does not publish, and PLAYER and PARTNER.
 class Stubs {
@@ -475,6 +229,8 @@ std::string describe(const std::vector<std::string>& events, std::string_view st
 struct Mounted {
   dwe::assets::DiskFileSystem disk;
   std::unique_ptr<dwe::assets::VirtualFileSystem> files;
+  // The disc species' ids by number, as the lifter names them in the scripts.
+  std::vector<std::string> species;
 };
 
 std::unique_ptr<Mounted> mountContent(const std::filesystem::path& content) {
@@ -487,24 +243,42 @@ std::unique_ptr<Mounted> mountContent(const std::filesystem::path& content) {
   auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
   REQUIRE_MESSAGE(vfs.has_value(), story_play::errorText(vfs));
   mounted->files = std::make_unique<dwe::assets::VirtualFileSystem>(std::move(*vfs));
+  const auto table =
+      dwe::assets::loadDigimonTable(*mounted->files, *dwe::assets::AssetId::parse("data/digimon"));
+  REQUIRE_MESSAGE(table.has_value(), story_play::errorText(table));
+  const dwe::species::OriginalIndex index{*table};
+  for (std::size_t number = 0; number < index.size(); ++number) {
+    mounted->species.emplace_back(index.idOf(static_cast<std::int64_t>(number)).value_or(""));
+  }
   return mounted;
 }
 
-} // namespace
-
-TEST_CASE("the user's disc, extracted: every story section plays as its listing runs") {
-  const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
-  if (!content) {
-    MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
-    return;
+// The sections' ids, each once.
+std::set<std::uint16_t> sectionsOf(const ScriptListing& listing) {
+  std::set<std::uint16_t> sections;
+  for (const script::ListingSection& section : listing.sections) {
+    sections.insert(section.id);
   }
-  const auto listings = readListings(*content / "base");
-  const auto mounted = mountContent(*content);
-  StoryPlay play{*mounted->files};
-  Stubs stubs{play};
-  std::size_t& tooDeep = story_play::loggedLinesWith("past the guard of");
-  const std::size_t tooDeepBefore = tooDeep;
+  return sections;
+}
 
+// The extracted story played with the stubs: its listings, its packs and a count of the runs past
+// the guard of the return stack.
+struct DiscStory {
+  explicit DiscStory(const std::filesystem::path& content)
+      : listings{readListings(content / "base")}, mounted{mountContent(content)},
+        play{*mounted->files}, stubs{play},
+        tooDeep{dwe::session::testing::countLogLinesWith("past the guard of")} {}
+
+  std::map<std::uint16_t, ScriptListing> listings;
+  std::unique_ptr<Mounted> mounted;
+  StoryPlay play;
+  Stubs stubs;
+  std::shared_ptr<const std::size_t> tooDeep;
+};
+
+// What the runs of every section add up to.
+struct Tally {
   std::size_t runs = 0;
   std::size_t agreeing = 0;
   std::size_t publishedOnly = 0;
@@ -516,60 +290,76 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
   std::uint32_t deepestLink = 0;
   std::size_t mapheadCalls = 0;
   std::size_t mapheadBranches = 0;
-  std::set<std::string> namesUsed;
-  for (const auto& [id, listing] : listings) {
-    std::set<std::uint16_t> sections;
-    for (const script::ListingSection& section : listing.sections) {
-      sections.insert(section.id);
+
+  // Checks one run against the reference's and counts it.
+  void add(const Played& played, const ReferenceRun& expected, const Stubs& stubs, SectionRef ref) {
+    ++runs;
+    const bool agrees = sameEffects(played, expected.outcome, story_lua::EventLimit);
+    agreeing += agrees ? 1 : 0;
+    CHECK_MESSAGE(agrees, "lua ", describe(played.events, played.status), " (", played.failure,
+                  ")\nreference ", describe(expected.outcome.events, expected.outcome.status));
+    const bool stubbed = std::ranges::any_of(
+        played.events, [&](const std::string& event) { return stubs.isStubCall(event); });
+    (stubbed ? withStubs : publishedOnly) += 1;
+    const bool luaCut = played.status == "cut";
+    const bool referenceCut = expected.outcome.status == "cut";
+    cutOnBoth += luaCut && referenceCut ? 1 : 0;
+    cutOnOne += luaCut != referenceCut ? 1 : 0;
+    CHECK_MESSAGE(luaCut == referenceCut, "cut on one side: ", ref.script, ":", ref.section,
+                  " lua ", played.status, " (", played.failure, "), reference ",
+                  expected.outcome.status);
+    deepestStack = std::max(deepestStack, expected.deepestStack);
+    deepestStackAtFileJump = std::max(deepestStackAtFileJump, expected.deepestStackAtFileJump);
+    if (played.status != "cut" && expected.outcome.status != "cut") {
+      CHECK(played.deepestLink == expected.deepestStackAtFileJump);
     }
-    for (const std::uint16_t section : sections) {
+    deepestLink = std::max(deepestLink, played.deepestLink);
+    mapheadCalls += expected.mapheadCalls;
+    mapheadBranches += expected.mapheadBranchesAfterReturn;
+  }
+};
+
+} // namespace
+
+TEST_CASE("the user's disc, extracted: every story section plays as its listing runs") {
+  const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
+  if (!content) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
+    return;
+  }
+  DiscStory disc{*content};
+
+  Tally tally;
+  for (const auto& [id, listing] : disc.listings) {
+    for (const std::uint16_t section : sectionsOf(listing)) {
       for (std::uint32_t seed = 1; seed <= Seeds; ++seed) {
         const SectionRef ref{.script = id, .section = section};
         CAPTURE(id);
         CAPTURE(section);
         CAPTURE(seed);
         const World world = story_lua::randomWorld(seed);
-        Reference reference{listings, world, seed, story_lua::EventLimit};
+        Reference reference{disc.listings, world, seed, story_lua::EventLimit,
+                            disc.mounted->species};
         const ReferenceRun expected = reference.run(ref);
-        const Played played = playIn(play, stubs, ref, world, seed, story_lua::EventLimit);
-        ++runs;
-        const bool agrees = sameEffects(played, expected.outcome, story_lua::EventLimit);
-        agreeing += agrees ? 1 : 0;
-        CHECK_MESSAGE(agrees, "lua ", describe(played.events, played.status), " (", played.failure,
-                      ")\nreference ", describe(expected.outcome.events, expected.outcome.status));
-        const bool stubbed = std::ranges::any_of(
-            played.events, [&](const std::string& event) { return stubs.isStubCall(event); });
-        (stubbed ? withStubs : publishedOnly) += 1;
-        const bool luaCut = played.status == "cut";
-        const bool referenceCut = expected.outcome.status == "cut";
-        cutOnBoth += luaCut && referenceCut ? 1 : 0;
-        cutOnOne += luaCut != referenceCut ? 1 : 0;
-        CHECK_MESSAGE(luaCut == referenceCut, "cut on one side: ", id, ":", section, " lua ",
-                      played.status, " (", played.failure, "), reference ",
-                      expected.outcome.status);
-        deepestStack = std::max(deepestStack, expected.deepestStack);
-        deepestStackAtFileJump = std::max(deepestStackAtFileJump, expected.deepestStackAtFileJump);
-        if (played.status != "cut" && expected.outcome.status != "cut") {
-          CHECK(played.deepestLink == expected.deepestStackAtFileJump);
-        }
-        deepestLink = std::max(deepestLink, played.deepestLink);
-        mapheadCalls += expected.mapheadCalls;
-        mapheadBranches += expected.mapheadBranchesAfterReturn;
+        const Played played =
+            playIn(disc.play, disc.stubs, ref, world, seed, story_lua::EventLimit);
+        tally.add(played, expected, disc.stubs, ref);
       }
     }
   }
-  MESSAGE("story runs: ", runs, ", agreeing ", agreeing, "; (i) only published ops ", publishedOnly,
-          ", (ii) with stubs ", withStubs, "; cut on both sides ", cutOnBoth, ", on one side ",
-          cutOnOne);
-  MESSAGE("deepest return stack ", deepestStack, ", at a jump_to_file ", deepestStackAtFileJump,
-          ", deepest link of a jump ", deepestLink, "; jump_and_link in MAPHEAD ", mapheadCalls,
-          ", MAPHEAD branches after their return ", mapheadBranches);
-  CHECK(runs == agreeing);
-  CHECK(cutOnOne == 0);
-  CHECK(publishedOnly > 0);
-  CHECK(deepestStack <= OriginalStackFrames);
-  CHECK(deepestLink <= OriginalStackFrames);
-  CHECK(tooDeep == tooDeepBefore);
+  MESSAGE("story runs: ", tally.runs, ", agreeing ", tally.agreeing, "; (i) only published ops ",
+          tally.publishedOnly, ", (ii) with stubs ", tally.withStubs, "; cut on both sides ",
+          tally.cutOnBoth, ", on one side ", tally.cutOnOne);
+  MESSAGE("deepest return stack ", tally.deepestStack, ", at a jump_to_file ",
+          tally.deepestStackAtFileJump, ", deepest link of a jump ", tally.deepestLink,
+          "; jump_and_link in MAPHEAD ", tally.mapheadCalls,
+          ", MAPHEAD branches after their return ", tally.mapheadBranches);
+  CHECK(tally.runs == tally.agreeing);
+  CHECK(tally.cutOnOne == 0);
+  CHECK(tally.publishedOnly > 0);
+  CHECK(tally.deepestStack <= OriginalStackFrames);
+  CHECK(tally.deepestLink <= OriginalStackFrames);
+  CHECK(*disc.tooDeep == 0);
 }
 
 TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as tail jumps") {
@@ -578,12 +368,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
     return;
   }
-  const auto listings = readListings(*content / "base");
-  const auto mounted = mountContent(*content);
-  StoryPlay play{*mounted->files};
-  Stubs stubs{play};
-  std::size_t& tooDeep = story_play::loggedLinesWith("past the guard of");
-  const std::size_t tooDeepBefore = tooDeep;
+  DiscStory disc{*content};
   std::size_t mostRounds = 0;
   std::size_t mostJumps = 0;
   std::size_t peakSections = 0;
@@ -591,9 +376,9 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
     CAPTURE(seed);
     World world = story_lua::randomWorld(seed);
     world.vars.at(LoopCounter) = 0;
-    Reference reference{listings, world, seed, LoopEventLimit};
+    Reference reference{disc.listings, world, seed, LoopEventLimit, disc.mounted->species};
     const ReferenceRun expected = reference.run(LoopStart);
-    const Played played = playIn(play, stubs, LoopStart, world, seed, LoopEventLimit);
+    const Played played = playIn(disc.play, disc.stubs, LoopStart, world, seed, LoopEventLimit);
     CHECK(played.status != "cut");
     CHECK_MESSAGE(sameEffects(played, expected.outcome, LoopEventLimit), "lua ", played.status, " ",
                   played.failure, ", reference ", expected.outcome.status);
@@ -611,7 +396,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
           ", most sections open at once ", peakSections);
   CHECK(mostRounds == LoopRounds);
   CHECK(mostJumps >= 2 * LoopRounds);
-  CHECK(tooDeep == tooDeepBefore);
+  CHECK(*disc.tooDeep == 0);
 }
 
 // The op names are checked against the emitter's in story_lua_tests.cpp; the values and the reads

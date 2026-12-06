@@ -1,10 +1,10 @@
 #include "install_driver.hpp"
 
-#include <dwe/content/dev_disc.hpp>
-#include <dwe/content/picked_image.hpp>
-#include <dwe/content/user_data.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/platform/process.hpp>
+#include <ContentDevDisc.hpp>
+#include <ContentPickedImage.hpp>
+#include <ContentUserData.hpp>
+#include <Platform.hpp>
+#include <PlatformProcess.hpp>
 
 #include <utility>
 

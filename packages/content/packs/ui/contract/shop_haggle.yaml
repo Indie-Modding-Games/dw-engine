@@ -1,0 +1,15 @@
+# The shop job's haggle (apps/game: shop/shops/ShopHaggleScreen.cpp).
+screen: shop_haggle
+entries:
+  - kind: Command
+    name: "shop_haggle_offer"
+    value: Number
+    summary: "The price level the player offers."
+  - kind: Command
+    name: "shop_haggle_talk"
+    value: None
+    summary: "Talks the customer round."
+  - kind: Command
+    name: "shop_haggle_dismiss"
+    value: None
+    summary: "Sends the customer away."

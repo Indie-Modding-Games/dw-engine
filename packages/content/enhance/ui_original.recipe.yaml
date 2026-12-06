@@ -1,0 +1,29 @@
+# The images the original-look interface skin draws its icons from (ui/skins/original/skin.yaml), grown 4x with the
+# built-in index_scale step: pixel-art neighbour rules on palette indices, integer only, the same bytes on every
+# machine. dwx extract runs it after writing the base pack and writes the result as the remaster pack ui_original next
+# to it; dwx upscale runs it (or another recipe) by hand. Only the recipe is shared: what it writes is made from the
+# user's own disc and never leaves their machine (apps/docs/architecture/high-definition.md). The title's two pictures are
+# not here: the skin smooths them with the models' texture upscaler (skin.yaml, upscale: smooth), which starts from
+# the original's pixels; an extraction made before keeps their grown copies, drawn as they are.
+recipe: 1
+id: ui_original
+asset_type: ui
+select:
+  include:
+    - texture/etcdat/system_w
+    - texture/etcdat/fi_info
+    - texture/etcdat/bi_in
+    - texture/etcdat/btlcomnd
+    - texture/etcdat/feel_ef
+    - texture/stddat/time
+    - texture/stddat/stdtim/002
+    - texture/stddat/taisen1
+    - texture/stddat/taisen2
+    - texture/stddat/16taisen
+scale: 4
+steps:
+  - id: upscale
+    builtin: index_scale
+    scale: 4
+    params:
+      mode: edge

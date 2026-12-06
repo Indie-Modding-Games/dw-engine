@@ -1,12 +1,27 @@
 #include "partner_walk_up.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
+#include <FieldParts.hpp>
 
+#include <optional>
 #include <utility>
 
 namespace dwe::app {
 
-bool PartnerWalkUp::tick(FieldScene& scene, float seconds, session::GameSession* clock) {
+void sendPartnerToPlayer(game::field::Field& field) {
+  if (!field.actors().partnerBeside()) {
+    const game::field::PartnerRules& rules = field.rules().partner;
+    field.actors().care().walkToRange(rules.walkDistance * rules.mover.radius);
+  }
+}
+
+void releaseCareHold(FieldFeature& scene) {
+  scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
+  scene.field().stage().holds().holdForCare(false);
+}
+
+bool PartnerWalkUp::tick(FieldFeature& scene, float seconds, session::GameSession* clock) {
   if (!walking_) {
     return false;
   }
@@ -16,24 +31,21 @@ bool PartnerWalkUp::tick(FieldScene& scene, float seconds, session::GameSession*
     // already; the player stands since the menu opened (tamer.c: tamerSetState(1), then 6). The
     // field's follow stops 2.5 to 3.5 radii away, so the partner walks on its own up to the
     // player.
-    field.holdForCare(true);
-    if (!field.partnerBeside()) {
-      const game::field::PartnerRules& rules = field.rules().partner;
-      field.walkPartnerToRange(rules.walkDistance * rules.mover.radius);
-    }
+    field.stage().holds().holdForCare(true);
+    sendPartnerToPlayer(field);
   }
   scene.tick({}, seconds);
   if (clock != nullptr) {
     clock->tick(seconds);
   }
   scene.finishTick();
-  if (field.partnerWalking()) {
+  if (field.actors().care().walking()) {
     return false;
   }
   // partner.c:380-396: sub state 1, the two look at each other until getPartnerTamerCloseness
   // gives 2.
   walking_ = false;
-  field.faceEachOther();
+  field.actors().faceEachOther();
   core::logDebug("[port:partner_call] partnerTickPraiseScold (partner.c:386): the partner is "
                  "beside the player");
   return true;

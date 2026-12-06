@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/ui/ui.hpp>
+#include <GameMode.hpp>
+#include <UiFrame.hpp>
 
 #include <array>
 #include <string>
@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 
@@ -30,7 +30,7 @@ inline constexpr std::array<std::string_view, 16> FixableOptions{
 
 class ModeOptions {
 public:
-  ModeOptions(const game::modes::GameMode* mode, ui::Ui* ui);
+  ModeOptions(const game::modes::GameMode* mode, ui::UiFrame* ui);
   ~ModeOptions();
   ModeOptions(const ModeOptions&) = delete;
   ModeOptions& operator=(const ModeOptions&) = delete;
@@ -49,7 +49,7 @@ public:
 
 private:
   std::vector<game::modes::OptionPin> pins_;
-  ui::Ui* ui_ = nullptr;
+  ui::UiFrame* ui_ = nullptr;
   std::vector<std::pair<std::string, ui::UiValue>> before_;
 };
 

@@ -1,17 +1,19 @@
 // The care scenario: raises a partner for --days days at --speed with a simple scripted carer, and
 // reports how the raisings went: lifespan, care mistakes, sicknesses, deaths, final stats and
-// weight (docs/guides/simulations.md). Once every game minute the carer feeds a hungry partner,
-// takes it to the toilet, puts it to bed when it is sleepy or trains it at its hour of the day;
+// weight (apps/docs/guides/simulations.md). Once every game minute the carer feeds a hungry
+// partner, takes it to the toilet, puts it to bed when it is sleepy or trains it at its hour of the
+// day;
 // --param changes each habit. The scenario runs no evolution: the partner keeps its species until
 // it dies, and is then reborn as a baby.
 
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/training_rules.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <GameClock.hpp>
+#include <Partner.hpp>
+#include <PartnerRules.hpp>
+#include <PartnerSpecies.hpp>
+#include <SessionRules.hpp>
+#include <SimMessages.hpp>
+#include <SimScenario.hpp>
+#include <TrainingRules.hpp>
 
 #include <algorithm>
 #include <array>
@@ -49,8 +51,6 @@ constexpr std::array<std::string_view, 9> KnownParameters{
 constexpr std::string_view SwitchOn = "true";
 constexpr std::string_view SwitchOff = "false";
 
-// The original's first partner.
-constexpr std::string_view DefaultSpecies = "agum";
 constexpr std::int32_t DefaultTrainSessions = 2;
 constexpr std::int32_t MaxTrainSessions = 23;
 constexpr std::int32_t DefaultTrainHour = 10;
@@ -185,7 +185,7 @@ core::Result<CarerPolicy> readPolicy(const ScenarioParameters& parameters) {
     }
   }
   return CarerPolicy{
-      .species = textParameter(parameters, SpeciesParameter, DefaultSpecies),
+      .species = textParameter(parameters, SpeciesParameter, ""),
       .feeds = *feeds,
       .usesToilet = *toilet,
       .putsToBed = *sleeps,
@@ -289,6 +289,13 @@ public:
     if (!policy) {
       return std::unexpected{policy.error()};
     }
+    if (policy->species.empty()) {
+      auto session = session::readSessionRules(*context.rules);
+      if (!session) {
+        return std::unexpected{session.error()};
+      }
+      policy->species = session->newGame.partner;
+    }
     if (species->find(policy->species) == nullptr) {
       return core::fail(messages::formatMessage(messages::UnknownSpecies, policy->species));
     }
@@ -312,7 +319,7 @@ public:
     clock.setSpeed(speed_);
     const double turn = turnSeconds(clockRules_, speed_);
     partner::Partner raised{rules_, species_, seed};
-    if (auto started = raised.start(policy_.species, startStats(), clock); !started) {
+    if (auto started = raised.lineage().start(policy_.species, startStats(), clock); !started) {
       return std::unexpected{started.error()};
     }
     RaisingTally tally;
@@ -323,7 +330,7 @@ public:
       raised.tick(clock, clock.advance(turn), {});
       countEvents(tally, raised.takeEvents(), raised);
       if (!raised.alive()) {
-        if (auto reborn = raised.rebirth(clock, tally.tamerLevel); !reborn) {
+        if (auto reborn = raised.lineage().rebirth(clock, tally.tamerLevel); !reborn) {
           return std::unexpected{reborn.error()};
         }
       } else if (auto cared = careFor(raised, clock, lastTrainingDay); !cared) {
@@ -340,18 +347,18 @@ private:
                              std::int64_t& lastTrainingDay) const {
     const partner::Conditions& conditions = raised.state().conditions;
     if (policy_.feeds && conditions.has(partner::Condition::Hungry)) {
-      if (!raised.refuses(
+      if (!raised.hunger().refuses(
               {.item = std::string{MealItem}, .check = partner::RefusalCheck::FavoriteOnly})) {
-        raised.eat(meal(), clock);
+        raised.hunger().eat(meal(), clock);
       }
       return {};
     }
     if (policy_.usesToilet && conditions.has(partner::Condition::NeedsToilet)) {
-      raised.useToilet();
+      raised.toilet().useToilet();
       return {};
     }
-    if (policy_.putsToBed && raised.canSleep()) {
-      raised.sleep(clock, {});
+    if (policy_.putsToBed && raised.rest().canSleep()) {
+      raised.rest().sleep(clock, {});
       return {};
     }
     const std::int64_t day = clock.elapsedFrames() / framesPerDay(clockRules_);
@@ -361,8 +368,8 @@ private:
     }
     lastTrainingDay = day;
     for (std::int32_t session = 0; session < policy_.trainSessions && raised.alive(); ++session) {
-      if (auto trained =
-              raised.train({.place = policy_.trainPlace, .course = policy_.trainCourse}, clock);
+      if (auto trained = raised.activities().train(
+              {.place = policy_.trainPlace, .course = policy_.trainCourse}, clock);
           !trained) {
         return std::unexpected{trained.error()};
       }
@@ -378,15 +385,17 @@ private:
   std::int64_t days_ = 1;
 };
 
-const ScenarioRegistration registration{{
-    .name = std::string{ScenarioName},
-    .description =
-        "Raises a partner for --days days at --speed with a scripted carer (feeds, toilet, sleep, "
-        "training; --param changes each habit) and reports lifespan, care mistakes, sicknesses, deaths, "
-        "final stats and weight.",
-    .create = [] { return std::make_unique<CareScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo careScenario() {
+  return {
+      .name = std::string{ScenarioName},
+      .description =
+          "Raises a partner for --days days at --speed with a scripted carer (feeds, toilet, sleep, "
+          "training; --param changes each habit) and reports lifespan, care mistakes, sicknesses, deaths, "
+          "final stats and weight.",
+      .create = [] { return std::make_unique<CareScenario>(); },
+  };
+}
 
 } // namespace dwe::sim

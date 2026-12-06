@@ -1,4 +1,4 @@
-#include <dwe/game/fishing/view.hpp>
+#include <FishingView.hpp>
 
 #include <doctest/doctest.h>
 

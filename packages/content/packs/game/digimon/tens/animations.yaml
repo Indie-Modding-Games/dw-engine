@@ -1,0 +1,4 @@
+# Bipeds with another skeleton: trunk, arms, legs and hip to the bone that does the same in the donor.
+donor: mame
+bones: {1: 1, 2: 10, 3: 7, 4: 8, 5: 9, 6: 3, 7: 4, 8: 5, 9: 11, 10: 12, 11: 13, 12: 14, 13: 16, 14: 17, 15: 18}
+keep: [0, 2]

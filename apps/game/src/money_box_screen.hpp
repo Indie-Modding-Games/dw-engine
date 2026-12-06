@@ -1,15 +1,14 @@
 #pragma once
 
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/shop_counter.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
+#include <FieldFeature.hpp>
+#include <ScreenSettings.hpp>
+#include <ShopCounter.hpp>
+#include <StoryScenes.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <string>
 #include <string_view>
-
-#include "field_scene.hpp"
 
 namespace dwe::app {
 
@@ -35,7 +34,7 @@ public:
   explicit MoneyBoxScreen(MoneyBoxScreenDesc desc);
 
   // Takes the story's MoneyBox and CloseTextBox screens; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
+  bool take(const session::StoryScreenRequest& request, const FieldFeature& scene);
   [[nodiscard]] bool shown() const { return shown_; }
   void close();
 

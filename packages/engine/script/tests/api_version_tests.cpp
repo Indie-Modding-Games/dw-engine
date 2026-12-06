@@ -1,4 +1,4 @@
-#include <dwe/script/api_version.hpp>
+#include <ScriptApiVersion.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,14 +1,13 @@
 #include "weather_ambience.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/sound.hpp>
-#include <dwe/core/log.hpp>
+#include <AssetId.hpp>
+#include <AssetsSound.hpp>
+#include <CoreLog.hpp>
+#include <WeatherParticles.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <string_view>
-
-#include "weather_particles.hpp"
 
 namespace dwe::app {
 
@@ -78,15 +77,8 @@ void loopWithCrossfade(audio::Clip& clip) {
   clip.loop = audio::ClipLoop{.start = 0, .length = kept};
 }
 
-std::uint64_t mix(std::uint64_t value) {
-  value += 0x9E3779B97F4A7C15ULL;
-  value = (value ^ (value >> 30U)) * 0xBF58476D1CE4E5B9ULL;
-  value = (value ^ (value >> 27U)) * 0x94D049BB133111EBULL;
-  return value ^ (value >> 31U);
-}
-
 float unit(std::uint64_t value) {
-  return static_cast<float>(mix(value) >> 40U) / static_cast<float>(1U << 24U);
+  return static_cast<float>(game::weather::splitmix(value) >> 40U) / static_cast<float>(1U << 24U);
 }
 
 } // namespace
@@ -108,11 +100,11 @@ void WeatherAmbience::loadClips() {
   if (auto rain = loadClip(*files_, RainSound)) {
     loopWithCrossfade(*rain);
     if (audio::checkClip(*rain)) {
-      rain_ = std::move(rain);
+      clips_.rain = std::move(rain);
     }
   }
-  gust_ = loadClip(*files_, GustSound);
-  thunder_ = loadClip(*files_, ThunderSound);
+  clips_.gust = loadClip(*files_, GustSound);
+  clips_.thunder = loadClip(*files_, ThunderSound);
 }
 
 void WeatherAmbience::update(const game::weather::WeatherLook& look, double seconds,
@@ -126,7 +118,7 @@ void WeatherAmbience::update(const game::weather::WeatherLook& look, double seco
   // Thunder: each strike whose thunder time passed since the last frame.
   const std::optional<double> from = heardUntil_;
   heardUntil_ = weatherSeconds;
-  if (thunder_ && look.storm > 0.0F && from && weatherSeconds > *from &&
+  if (clips_.thunder && look.storm > 0.0F && from && weatherSeconds > *from &&
       weatherSeconds - *from < LongestThunderGap) {
     const auto first =
         static_cast<std::int64_t>(std::floor((*from - LongestThunderDelay) / LightningSlotSeconds));
@@ -139,27 +131,27 @@ void WeatherAmbience::update(const game::weather::WeatherLook& look, double seco
       // Far strikes are lower and quieter.
       const auto key = static_cast<std::uint64_t>(slot);
       static_cast<void>(audio_->play(
-          {.clip = thunder_,
+          {.clip = clips_.thunder,
            .gain = ThunderLoudest * look.storm * strike->strength,
            .pitch = 0.62F + (0.25F * strike->strength) + (0.08F * unit((key * 5) + 1))}));
     }
   }
   const float gain = rainGain(look.rain);
-  if (rain_ && gain != rainPlaying_) {
+  if (clips_.rain && gain != rainPlaying_) {
     if (rainVoice_) {
       audio_->stop(*rainVoice_);
       rainVoice_.reset();
     }
     rainPlaying_ = gain;
     if (gain > 0.0F) {
-      if (auto voice = audio_->play({.clip = rain_, .gain = gain})) {
+      if (auto voice = audio_->play({.clip = clips_.rain, .gain = gain})) {
         rainVoice_ = *voice;
       }
     }
   }
   // Gusts with the snow and the wind, closer together in a strong wind.
   const float blowing = std::max(look.snow, look.wind);
-  if (!gust_ || blowing <= 0.0F) {
+  if (!clips_.gust || blowing <= 0.0F) {
     return;
   }
   gustSeconds_ -= seconds;
@@ -172,7 +164,7 @@ void WeatherAmbience::update(const game::weather::WeatherLook& look, double seco
                  (1.0 - (0.55 * static_cast<double>(std::clamp(look.wind, 0.0F, 1.0F))));
   const float gustGain = GustLoudest * blowing * (0.5F + (0.5F * unit((gusts_ * 3) + 1)));
   const float pitch = 0.8F + (0.35F * unit((gusts_ * 3) + 2));
-  static_cast<void>(audio_->play({.clip = gust_, .gain = gustGain, .pitch = pitch}));
+  static_cast<void>(audio_->play({.clip = clips_.gust, .gain = gustGain, .pitch = pitch}));
 }
 
 void WeatherAmbience::stop() {

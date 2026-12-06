@@ -1,6 +1,6 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsMapPatch.hpp>
+#include <MapDocument.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 
@@ -23,6 +23,7 @@ using dwe::assets::MapWarp;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::VirtualFileSystem;
 using dwe::assets::testing::fixtureMap;
+using dwe::assets::testing::fixtureNpc;
 
 namespace {
 
@@ -53,32 +54,10 @@ constexpr std::string_view FixtureObjects = R"(
     y: 0
     flag: 1)";
 
-constexpr std::string_view FixtureNpc = R"(
-- type_id: 117
-  digimon: "species_f"
-  follow_mode: 1
-  position: {x: -161, y: 0, z: -2451}
-  rotation: {x: 0, y: 3584, z: 0}
-  tracking_range: 1000
-  unknown_12: 0
-  script_id: 5
-  hp: 500
-  mp: 500
-  current_hp: 500
-  current_mp: 500
-  off: 50
-  def: 50
-  speed: 50
-  brain: 50
-  bits: 100
-  charge_mode: 1
-  unknown_2a: 1
-  moves: [46, 51, 53, 255]
-  moves_prio: [50, 30, 20, 0]
-  flee: {x: 2718, y: 0, z: 202}
-  ai_sections: [0, -1, -1, -1, -1, -1, -1, -1]
-  waypoints:
-  - {x: 10, y: 0, z: 0})";
+const std::string FixtureNpc = fixtureNpc("species_f", {.position = "{x: -161, y: 0, z: -2451}",
+                                                        .rotation = "{x: 0, y: 3584, z: 0}",
+                                                        .flee = "{x: 2718, y: 0, z: 202}",
+                                                        .waypoints = "[{x: 10, y: 0, z: 0}]"});
 
 } // namespace
 

@@ -3,7 +3,7 @@
 // ambient plus three directional lights, where 1.0 leaves the texel as it is and the light may brighten it up to 2x.
 import dwe.bindless;
 
-// Matrices in memory are read as glm's four columns, with flat structs and untyped addresses (docs/modules/shaders.md).
+// Matrices in memory are read as glm's four columns, with flat structs and untyped addresses (apps/docs/modules/shaders.md).
 static const uint ColumnsPerMatrix = 4;
 
 float4x4 matrixOf(float4 row0, float4 row1, float4 row2, float4 row3) {

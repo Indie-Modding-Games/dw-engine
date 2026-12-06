@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <IndexedImage.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -9,7 +9,8 @@
 
 namespace dwe::dwx {
 
-// How index_scale grows an image (docs/architecture/high-definition.md, «The `index_scale` step»).
+// How index_scale grows an image (apps/docs/architecture/high-definition.md, «The `index_scale`
+// step»).
 enum class IndexScaleMode : std::uint8_t {
   // The classic pixel-art neighbour rules: each pixel splits into n x n by which neighbours share
   // its index. It

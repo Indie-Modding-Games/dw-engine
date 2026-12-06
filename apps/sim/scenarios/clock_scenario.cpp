@@ -1,11 +1,11 @@
 // The clock scenario: plays the game clock for --days days at --speed in frames of uneven length,
 // as a game loop does, and checks that it crossed as many minutes, hours, days and years as
 // advancing the same frames at once. The same days at any speed: what the rules that run every hour
-// or every day count on (docs/architecture/rulesets.md, "Reloj de juego").
+// or every day count on (apps/docs/architecture/rulesets.md, "Reloj de juego").
 
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <GameClock.hpp>
+#include <RulesetRandom.hpp>
+#include <SimScenario.hpp>
 
 #include <cmath>
 #include <cstdint>
@@ -98,14 +98,16 @@ private:
   std::int64_t frames_ = 0;
 };
 
-const ScenarioRegistration registration{{
-    .name = "clock",
-    .description =
-        "Plays the game clock for --days days at --speed in uneven frames and checks it crosses the same "
-        "minutes, hours and days as advancing those frames at once.",
-    .create = [] { return std::make_unique<ClockScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo clockScenario() {
+  return {
+      .name = "clock",
+      .description =
+          "Plays the game clock for --days days at --speed in uneven frames and checks it crosses the same "
+          "minutes, hours and days as advancing those frames at once.",
+      .create = [] { return std::make_unique<ClockScenario>(); },
+  };
+}
 
 } // namespace dwe::sim

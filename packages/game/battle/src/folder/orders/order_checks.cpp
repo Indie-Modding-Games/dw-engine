@@ -1,8 +1,7 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <cstdint>
 #include <optional>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
 #include "folder/orders/orders.hpp"
@@ -29,12 +28,12 @@ std::optional<MoveRef> moveOf(const BattleContext& context, FighterId id, std::s
 
 TechniqueTiming timingOf(const BattleContext& context, FighterId id, const Order& order) {
   if (order.slot == FinisherSlot) {
-    return folderRules(context).finisherTiming;
+    return folderRules(context).timing.finisherTiming;
   }
   const std::optional<MoveRef> move = moveOf(context, id, order.slot);
   return move ? folder::timingOf(folderRules(context), context.moves->at(*move))
-              : TechniqueTiming{.preparationFrames = folderRules(context).preparationFrames,
-                                .recoveryFrames = folderRules(context).recoveryFrames};
+              : TechniqueTiming{.preparationFrames = folderRules(context).timing.preparationFrames,
+                                .recoveryFrames = folderRules(context).timing.recoveryFrames};
 }
 
 void validate(BattleContext& context, FighterId id) {

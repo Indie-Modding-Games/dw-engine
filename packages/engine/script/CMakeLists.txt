@@ -7,7 +7,7 @@ dwe_add_module(script
         src/address_free_text.cpp
         src/api_functions.cpp
         src/api_names.cpp
-        src/api_registry.cpp
+        src/ApiRegistry.cpp
         src/budget.cpp
         src/budgeted_coroutines.cpp
         src/budgeted_error_handlers.cpp
@@ -15,21 +15,24 @@ dwe_add_module(script
         src/budgeted_tables.cpp
         src/byte_charges.cpp
         src/command_bindings.cpp
-        src/engine_code.cpp
-        src/hook_registry.cpp
+        src/ScriptEngineCode.cpp
+        src/HookRegistry.cpp
         src/input_bindings.cpp
         src/locked_tables.cpp
         src/lua_errors.cpp
         src/memory.cpp
-        src/mod_environment.cpp
+        src/ModEnvironment.cpp
         src/mod_tables.cpp
         src/pack_logs.cpp
         src/pack_random.cpp
-        src/pattern_matcher.cpp
+        src/patterns/PatternCaptures.cpp
+        src/patterns/PatternMatcher.cpp
+        src/patterns/PatternSyntax.cpp
         src/print_to_log.cpp
         src/script_assets.cpp
-        src/script_coroutine.cpp
-        src/script_vm.cpp
+        src/ScriptCoroutine.cpp
+        src/ScriptLuaStack.cpp
+        src/ScriptVm.cpp
         src/string_patterns.cpp
         src/text_bindings.cpp
         src/vm_state.cpp

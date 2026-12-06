@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/text_table.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <LocalizationCatalog.hpp>
+#include <TextTable.hpp>
 
 #include <optional>
 #include <span>

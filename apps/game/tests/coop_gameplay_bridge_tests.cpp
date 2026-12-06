@@ -1,6 +1,6 @@
-#include <dwe/game/field/field.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
+#include <Field.hpp>
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 
@@ -8,8 +8,8 @@
 #include <optional>
 #include <variant>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;
@@ -19,6 +19,15 @@ dwe::game::coop::Identity testIdentity() {
   return {.protocol = dwe::game::coop::ProtocolVersion,
           .gameVersion = "test",
           .contentHash = "content"};
+}
+
+// The partner of `owner` among the presented world's entities.
+std::optional<PresentedCoopEntity> partnerOf(const PresentedCoopWorld& world,
+                                             dwe::game::coop::PlayerId owner) {
+  const auto found = std::ranges::find_if(world.entities, [&](const auto& entity) {
+    return entity.owner == owner && entity.role == dwe::game::coop::EntityRole::Partner;
+  });
+  return found == world.entities.end() ? std::nullopt : std::optional{*found};
 }
 } // namespace
 
@@ -68,7 +77,7 @@ TEST_CASE("coop gameplay bridge routes guest movement into the host controller")
   REQUIRE(host.sendHostSnapshot(snapshot));
   network.advance(dwe::net::Millis{1});
   guest.poll(network.now());
-  const auto receivedSnapshot = guest.presentedWorld(network.now());
+  const auto receivedSnapshot = guest.hostView().presentedWorld(network.now());
   REQUIRE(receivedSnapshot);
   CHECK(receivedSnapshot->mapId == snapshot.mapId);
   REQUIRE(receivedSnapshot->entities.size() == 2);
@@ -148,8 +157,8 @@ TEST_CASE("a bridge drops what no part of the play reads instead of queueing it"
   }
   CHECK(host.ignored() == Flood * 2);
   CHECK_FALSE(host.receiveBattle());
-  CHECK_FALSE(host.receiveTrade());
-  CHECK(host.takeWorldMessages().empty());
+  CHECK_FALSE(host.receive(dwe::game::coop::MessageFeature::Trades));
+  CHECK(host.drain(dwe::game::coop::MessageFeature::World).empty());
   CHECK(hostController.latestSequence() == 5U);
 }
 
@@ -175,22 +184,18 @@ TEST_CASE("each game sees the other player's partner following them, interpolate
   dwe::game::field::Field field{world, dwe::game::field::testing::originalRules()};
   field.enterMapAt(dwe::game::field::testing::roomMap("room"),
                    {.position = {-1500.0F, 0.0F, 0.0F}, .yaw = 0.0F});
-  REQUIRE(field.addPlayer(dwe::game::coop::GuestPlayerId,
-                          {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
-  REQUIRE(field.addPartner(dwe::game::coop::GuestPlayerId, "models/guest_partner", 120.0F));
-  const glm::vec3 startedAt = field.partner(dwe::game::coop::GuestPlayerId)->position;
-  REQUIRE(field.setInput(dwe::game::coop::GuestPlayerId, {.stick = {1.0F, 0.0F}, .run = true}));
+  REQUIRE(field.actors().guests().add(dwe::game::coop::GuestPlayerId,
+                                      {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F}));
+  REQUIRE(field.actors().guests().addPartner(dwe::game::coop::GuestPlayerId, "models/guest_partner",
+                                             120.0F));
+  const glm::vec3 startedAt =
+      field.actors().guests().partner(dwe::game::coop::GuestPlayerId)->position;
+  REQUIRE(field.actors().guests().setInput(dwe::game::coop::GuestPlayerId,
+                                           {.stick = {1.0F, 0.0F}, .run = true}));
 
-  const auto partnerOf = [](const PresentedCoopWorld& world, dwe::game::coop::PlayerId owner) {
-    const auto found = std::ranges::find_if(world.entities, [&](const auto& entity) {
-      return entity.owner == owner && entity.role == EntityRole::Partner;
-    });
-    return found == world.entities.end() ? std::optional<PresentedCoopEntity>{}
-                                         : std::optional<PresentedCoopEntity>{*found};
-  };
   std::uint32_t worldTick = 0;
   const auto send = [&] {
-    auto snapshot = makeCoopSnapshot(field, field.mapId(), ++worldTick, 0);
+    auto snapshot = makeCoopSnapshot(field, field.terrain().mapId(), ++worldTick, 0);
     REQUIRE(snapshot);
     REQUIRE(host.sendHostSnapshot(*snapshot));
     network.advance(dwe::net::Millis{1});
@@ -208,9 +213,9 @@ TEST_CASE("each game sees the other player's partner following them, interpolate
   // The host stamped the snapshots 50 ms apart (world ticks 1 and 2): drawn 100 ms behind the
   // quickest delivery, `received` + 50 shows the first, + 100 the second, + 75 halfway.
   const dwe::net::Millis received = network.now();
-  const auto before = guest.presentedWorld(received + dwe::net::Millis{50});
-  const auto middle = guest.presentedWorld(received + dwe::net::Millis{75});
-  const auto after = guest.presentedWorld(received + dwe::net::Millis{100});
+  const auto before = guest.hostView().presentedWorld(received + dwe::net::Millis{50});
+  const auto middle = guest.hostView().presentedWorld(received + dwe::net::Millis{75});
+  const auto after = guest.hostView().presentedWorld(received + dwe::net::Millis{100});
   REQUIRE(before);
   REQUIRE(middle);
   REQUIRE(after);
@@ -261,7 +266,7 @@ TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own trac
   REQUIRE(guest.send(Message{npcs}));
   network.advance(dwe::net::Millis{1});
   host.poll(network.now());
-  const auto onHost = host.takeWorldMessages();
+  const auto onHost = host.drain(dwe::game::coop::MessageFeature::World);
   REQUIRE(onHost.size() == 1);
   CHECK(std::get<LeadNpcs>(onHost.front()) == npcs);
   // «Go to» goes the same way.
@@ -271,22 +276,22 @@ TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own trac
     guest.poll(network.now());
     host.poll(network.now());
   }
-  const auto asked = host.takeWorldMessages();
+  const auto asked = host.drain(dwe::game::coop::MessageFeature::World);
   REQUIRE(asked.size() == 1);
   CHECK(std::holds_alternative<TravelAsk>(asked.front()));
 
-  CHECK_FALSE(guest.presentedLeadNpcs(network.now()));
+  CHECK_FALSE(guest.hostView().presentedLeadNpcs(network.now()));
   REQUIRE(host.send(Message{npcs}));
   network.advance(dwe::net::Millis{1});
   guest.poll(network.now());
-  CHECK(guest.takeWorldMessages().empty());
-  const auto shown = guest.presentedLeadNpcs(network.now());
+  CHECK(guest.drain(dwe::game::coop::MessageFeature::World).empty());
+  const auto shown = guest.hostView().presentedLeadNpcs(network.now());
   REQUIRE(shown);
   CHECK(shown->mapId == "cave");
   CHECK(shown->npcsWhole);
   REQUIRE(shown->entities.size() == 1);
   CHECK(shown->entities.front().networkId == NpcNetworkBase + 2);
   // Without word from the lead its NPCs are no longer shown.
-  CHECK_FALSE(
-      guest.presentedLeadNpcs(network.now() + CoopGameplayBridge::LeadQuiet + dwe::net::Millis{1}));
+  CHECK_FALSE(guest.hostView().presentedLeadNpcs(network.now() + CoopHostView::LeadQuiet +
+                                                 dwe::net::Millis{1}));
 }

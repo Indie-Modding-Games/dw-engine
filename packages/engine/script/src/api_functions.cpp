@@ -1,6 +1,6 @@
 #include "api_functions.hpp"
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include <chrono>
 #include <string>
@@ -146,25 +146,6 @@ ApiValue readApiValue(lua_State* state, int index) {
   default:
     return std::monostate{};
   }
-}
-
-void pushApiValue(lua_State* state, const ApiValue& value) {
-  std::visit(
-      [state](const auto& held) {
-        using Held = std::decay_t<decltype(held)>;
-        if constexpr (std::is_same_v<Held, std::monostate>) {
-          lua_pushnil(state);
-        } else if constexpr (std::is_same_v<Held, bool>) {
-          lua_pushboolean(state, held ? 1 : 0);
-        } else if constexpr (std::is_same_v<Held, std::int64_t>) {
-          lua_pushinteger(state, static_cast<lua_Integer>(held));
-        } else if constexpr (std::is_same_v<Held, double>) {
-          lua_pushnumber(state, static_cast<lua_Number>(held));
-        } else {
-          lua_pushlstring(state, held.data(), held.size());
-        }
-      },
-      value);
 }
 
 void addApiFunction(lua_State* state, int environment, int namespaces, PublishedFunction& function,

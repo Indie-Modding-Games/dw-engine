@@ -1,9 +1,9 @@
 #include "ending_effects.hpp"
 
+#include <EvolutionEffects.hpp>
+
 #include <algorithm>
 #include <utility>
-
-#include "evolution_effects.hpp"
 
 namespace dwe::app {
 namespace {
@@ -41,12 +41,52 @@ OriginalPoint scaled(OriginalPoint offset, std::int32_t scale) {
 
 } // namespace
 
-EndingEffects::EndingEffects(std::int32_t boneCount, std::uint64_t seed)
+EndingSparks::EndingSparks(std::int32_t boneCount, std::uint64_t seed)
     : random_(seed), boneCount_(std::max(boneCount, 2)) {}
 
-std::int32_t EndingEffects::rand() {
+std::int32_t EndingSparks::rand() {
   return static_cast<std::int32_t>(random_.next() & RandMask);
 }
+
+void EndingSparks::restart() {
+  sparks_.clear();
+  released_ = false;
+  rise_ = 0;
+  velocity_ = 0;
+}
+
+void EndingSparks::spawn(std::int32_t frame) {
+  // ENDI_spawnParticle: the 80 sparks are exactly the frames 1 to 80 that spawn one.
+  if (sparks_.size() >= EndingSparkCount) {
+    return;
+  }
+  EndingSpark spark{.bone = (frame % (boneCount_ - 1)) + 1};
+  spark.offset.x = (rand() % SparkRollX) - (SparkRollX / 2);
+  spark.offset.y = (rand() % SparkRollYZ) - (SparkRollYZ / 2);
+  spark.offset.z = (rand() % SparkRollYZ) - (SparkRollYZ / 2);
+  sparks_.push_back(spark);
+}
+
+// The original keeps each point relative to the root bone's translation, read one field off
+// (t[1..3]), and adds the same value back as it draws, so only the rise moves it.
+void EndingSparks::release(const EndingSparkPlacer& place, std::int32_t scale) {
+  released_ = true;
+  for (EndingSpark& spark : sparks_) {
+    spark.offset = place(spark.bone, scaled(spark.offset, scale), scale).value_or(spark.offset);
+    spark.bone = 0;
+  }
+  velocity_ = RiseSpeed;
+}
+
+bool EndingSparks::rise() {
+  // ENDI_updateEnding: ENDI_getParticleBase, base.vy plus the speed, ENDI_setParticleBase.
+  rise_ += velocity_;
+  velocity_ += RiseBrake;
+  return velocity_ >= 0;
+}
+
+EndingEffects::EndingEffects(std::int32_t boneCount, std::uint64_t seed)
+    : sparks_(boneCount, seed) {}
 
 void EndingEffects::start() {
   // endi.c: ENDI_startParticles: ENDI_clearParticles empties the sparks, which follow the bones
@@ -55,34 +95,8 @@ void EndingEffects::start() {
   frame_ = 0;
   phase_ = 0;
   scale_ = EndingScaleOne;
-  velocity_ = 0;
-  rise_ = 0;
-  released_ = false;
-  sparks_.clear();
+  sparks_.restart();
   sounds_.push_back({.kind = EndingSound::Kind::Play, .sound = StartSound});
-}
-
-void EndingEffects::spawn() {
-  // ENDI_spawnParticle: the 80 sparks are exactly the frames 1 to 80 that spawn one.
-  if (sparks_.size() >= EndingSparkCount) {
-    return;
-  }
-  EndingSpark spark{.bone = (frame_ % (boneCount_ - 1)) + 1};
-  spark.offset.x = (rand() % SparkRollX) - (SparkRollX / 2);
-  spark.offset.y = (rand() % SparkRollYZ) - (SparkRollYZ / 2);
-  spark.offset.z = (rand() % SparkRollYZ) - (SparkRollYZ / 2);
-  sparks_.push_back(spark);
-}
-
-// ENDI_releaseParticles: every spark keeps the world point it had on its bone. The original keeps
-// it relative to the root bone's translation, read one field off (t[1..3]), and adds the same
-// value back as it draws, so only the rise moves it.
-void EndingEffects::release(const EndingSparkPlacer& place) {
-  released_ = true;
-  for (EndingSpark& spark : sparks_) {
-    spark.offset = place(spark.bone, scaled(spark.offset, scale_), scale_).value_or(spark.offset);
-    spark.bone = 0;
-  }
 }
 
 void EndingEffects::tickFrame(const EndingSparkPlacer& place) {
@@ -92,28 +106,24 @@ void EndingEffects::tickFrame(const EndingSparkPlacer& place) {
   ++frame_;
   switch (phase_) {
   case 0:
-    spawn();
+    sparks_.spawn(frame_);
     if (frame_ >= FadeTo) {
       phase_ = 1;
     }
     break;
   case 1:
-    spawn();
+    sparks_.spawn(frame_);
     scale_ = frame_ <= ShrinkTo
                  ? originalLerp(EndingScaleOne, ShrunkScale, ShrinkFrom, ShrinkTo, frame_)
                  : originalLerp(ShrunkScale, SwollenScale, ShrinkTo, SwellTo, frame_);
     if (frame_ >= SwellTo) {
       sounds_.push_back({.kind = EndingSound::Kind::Play, .sound = ReleaseSound});
       phase_ = 2;
-      release(place);
-      velocity_ = RiseSpeed;
+      sparks_.release(place, scale_);
     }
     break;
   case 2:
-    // ENDI_updateEnding: ENDI_getParticleBase, base.vy plus the speed, ENDI_setParticleBase.
-    rise_ += velocity_;
-    velocity_ += RiseBrake;
-    if (velocity_ >= 0) {
+    if (sparks_.rise()) {
       phase_ = 3;
     }
     break;
@@ -136,7 +146,7 @@ float EndingEffects::fade() const {
   return static_cast<float>(FadeTo - frame_) / static_cast<float>(FadeTo);
 }
 
-std::vector<FieldGlow> EndingEffects::glows(const EndingSparkPlacer& place) {
+std::vector<FieldGlow> EndingSparks::glows(const EndingSparkPlacer& place, std::int32_t scale) {
   std::vector<FieldGlow> out;
   out.reserve(sparks_.size());
   for (const EndingSpark& spark : sparks_) {
@@ -144,7 +154,7 @@ std::vector<FieldGlow> EndingEffects::glows(const EndingSparkPlacer& place) {
     if (released_) {
       at = spark.offset + OriginalPoint{0, rise_, 0};
     } else {
-      at = place(spark.bone, scaled(spark.offset, scale_), scale_);
+      at = place(spark.bone, scaled(spark.offset, scale), scale);
     }
     glm::ivec3 color{0};
     color.r = (rand() % ColorRoll) + ColorFrom;

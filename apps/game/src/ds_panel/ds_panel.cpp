@@ -1,15 +1,15 @@
 #include "ds_panel.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/input/touch/ds/ds_format.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <TouchDsFormat.hpp>
 
 #include <cstdint>
 
-#include "../android/device_sensors.hpp"
 #include "../common.hpp"
-#include "../messages.hpp"
-#include "../play_session.hpp"
+#include "core/ui/Messages.hpp"
+#include "platform/android/DeviceSensors.hpp"
+#include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 
@@ -47,9 +47,8 @@ void DsPanel::apply(ui::Ui& ui, input::touch::TouchControls& controls, bool touc
                .panelHeight = layout_.panelHeight});
   ui.setDirectionsFree(panelPlay);
   ui.setTouchFan(!layout_.active && controls.fanOpen());
-  controls.setPanelMenu(panelPlay && ui.capturesInput());
-  const bool home = panelPlay && play != nullptr && controls.careShown();
-  controls.setPanelHome(home);
+  const bool home = panelPlay && play != nullptr && controls.scene().careShown;
+  controls.frame().setPanel({.menu = panelPlay && ui.capturesInput(), .home = home});
   ui.setPanelHome(DigiBuddyDocument);
   showHome(ui, home);
   panelWalks_ = panelPlay && ui.capturesInput();
@@ -58,7 +57,7 @@ void DsPanel::apply(ui::Ui& ui, input::touch::TouchControls& controls, bool touc
   }
 }
 
-void DsPanel::showHome(ui::Ui& ui, bool home) {
+void DsPanel::showHome(ui::UiScreens& ui, bool home) {
   if (home && !ui.isVisible(DigiBuddyDocument)) {
     ui.show(DigiBuddyDocument);
   } else if (!home && homeShown_ && ui.isVisible(DigiBuddyDocument)) {

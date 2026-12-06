@@ -1,0 +1,13 @@
+# No similar partner form: made motions.
+donor: elec
+mode: procedural
+bones: {1: 1, 2: 3, 3: 7, 4: 9}
+keep: [0, 2]
+groups:
+  body: 1
+  head: [2]
+  left_arm: [3]
+  right_arm: [4]
+  spin: {joints: [2, 3, 4], axis: z, turns_per_second: 0.5}
+  # A wheel does not tilt: when striking and when hit it moves forward or back.
+  upright: true

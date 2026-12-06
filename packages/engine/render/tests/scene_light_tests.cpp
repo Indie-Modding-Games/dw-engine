@@ -1,7 +1,7 @@
-#include <dwe/render/ground_shadows.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/scene_grade.hpp>
-#include <dwe/render/scene_light.hpp>
+#include <MapCamera.hpp>
+#include <RenderGroundShadows.hpp>
+#include <RenderSceneLight.hpp>
+#include <SceneGrade.hpp>
 
 #include <doctest/doctest.h>
 

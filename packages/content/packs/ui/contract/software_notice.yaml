@@ -1,0 +1,18 @@
+screen: software_notice
+entries:
+  - kind: Setting
+    name: "software_mode"
+    value: Boolean
+    summary: "Whether the game draws without a graphics card (software mode); the notice shows once a run."
+  - kind: Setting
+    name: "software_notice.kind"
+    value: Text
+    summary: "software (no graphics card) or compatible (the card in the Vulkan 1.2 mode)."
+  - kind: Setting
+    name: "software_notice.reason"
+    value: Text
+    summary: "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."
+  - kind: Setting
+    name: "software_notice.<value>"
+    value: Text
+    summary: "The reason's values: gpu, adapter, dedicated, driver, minimum and api."

@@ -1,6 +1,6 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_map_edits.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <SessionStoryMapEdits.hpp>
 
 #include <array>
 #include <cstdint>
@@ -23,7 +23,7 @@ std::int32_t signedByte(std::int64_t value) {
 
 void keep(StoryGameContext& context, StoryMapEdit edit) {
   // Without a field there is no map to change; the next map loads its own objects and collision.
-  if (!context.game().currentPlace()) {
+  if (!context.game().field().currentPlace()) {
     core::logDebug("[port:story] a map edit with no field shown is dropped");
     return;
   }

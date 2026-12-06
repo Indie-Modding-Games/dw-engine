@@ -1,0 +1,94 @@
+#pragma once
+
+#include <CoreError.hpp>
+#include <CoreGenerationalKey.hpp>
+#include <RhiDevice.hpp>
+#include <RhiImage.hpp>
+#include <SlotAllocator.hpp>
+
+#include <vulkan/vulkan.h>
+
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+namespace dwe::rhi {
+
+// The fixed samplers of the bindless table, in the order of the Sampler constants of
+// packages/engine/rhi/shaders/dwe/bindless.slang.
+enum class SamplerKind : std::uint8_t {
+  NearestClamp,
+  NearestRepeat,
+  LinearClamp,
+  LinearRepeat,
+};
+
+inline constexpr std::uint32_t SamplerKindCount = 4;
+
+// A texture in the bindless table: its index in the shaders' gTextures array, which is what shaders
+// take, and the generation of that slot, which tells a live texture from an earlier one that used
+// the same index.
+using TextureId = core::GenerationalKey<struct BindlessTextureTag>;
+
+// Bytes of push constants every pipeline may use: the minimum every GPU supports. Shared by all
+// stages.
+inline constexpr std::uint32_t PushConstantBytes = 128;
+
+class BindlessDescriptors;
+
+// The one descriptor set of the engine (apps/docs/architecture/render.md): binding 0 is an array of
+// sampled images that shaders index with a TextureId, binding 1 the fixed samplers. Every pipeline
+// uses its pipeline layout: this set plus PushConstantBytes of push constants. Per-draw data goes
+// in push constants or in buffers read by device address.
+class BindlessTable {
+public:
+  // capacity is clamped to what the GPU supports.
+  static core::Result<std::unique_ptr<BindlessTable>> create(Device& device,
+                                                             std::uint32_t capacity);
+
+  BindlessTable(const BindlessTable&) = delete;
+  BindlessTable& operator=(const BindlessTable&) = delete;
+  BindlessTable(BindlessTable&&) = delete;
+  BindlessTable& operator=(BindlessTable&&) = delete;
+  ~BindlessTable();
+
+  // Registers a sampled image. The image must stay alive until remove(), and remove() must come
+  // before the image is dropped.
+  core::Result<TextureId> add(const Image& image);
+
+  // Unregisters a texture. Its index is reused only once the frames in flight, which may still
+  // sample it, finish. Returns false, and changes nothing, when the id names no registered texture
+  // (already removed, or stale).
+  bool remove(TextureId texture);
+
+  // Points a registered texture's id at another image, which must stay alive until the next
+  // replace() or remove(). No frame in flight may sample the old image: wait for the device first.
+  // Returns false, and changes nothing, when the id names no registered texture.
+  bool replace(TextureId texture, const Image& image);
+
+  // Whether the id names a registered texture, generation included.
+  [[nodiscard]] bool contains(TextureId texture) const;
+
+  [[nodiscard]] VkPipelineLayout pipelineLayout() const;
+  [[nodiscard]] VkDescriptorSet descriptorSet() const;
+  [[nodiscard]] std::uint32_t capacity() const;
+  [[nodiscard]] std::uint32_t used() const;
+  [[nodiscard]] Device& device() const { return *device_; }
+
+private:
+  // Per slot: its current generation and whether a texture is registered in it.
+  struct Registration {
+    std::uint32_t generation = 0;
+    bool live = false;
+  };
+
+  explicit BindlessTable(Device& device);
+
+  Device* device_;
+  std::unique_ptr<BindlessDescriptors> descriptors_;
+  // Shared with the deferred releases, which may run after the table is gone.
+  std::shared_ptr<SlotAllocator> slots_;
+  std::vector<Registration> registrations_;
+};
+
+} // namespace dwe::rhi

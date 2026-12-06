@@ -1,4 +1,4 @@
-#include <dwe/game/battle/messages.hpp>
+#include <BattleMessages.hpp>
 
 #include <string>
 
@@ -35,7 +35,7 @@ core::Result<void> classicCommand(BattleContext& context, Command command, Fight
   // vs_combat.c: VS___tickVSInput works the delay out and then sets it to 0.
   commands.delay = context.state->versus() ? 0
                                            : context.strategies->obedience->commandDelay(
-                                                 context.view(side), context.disciplineOf(side));
+                                                 context.view(side), disciplineOf(context, side));
   return {};
 }
 
