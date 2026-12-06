@@ -1,27 +1,38 @@
 name: Cleanup
 
 # A closed pull request's caches (ci.yml's compiler cache entries, .github/actions/pr-ccache) are
-# deleted, so they never take the repository's cache space from main's. pull_request_target, so a
-# fork's pull request is cleaned too: the job checks out nothing and runs no code of the pull
-# request.
+# deleted, so they never take the repository's cache space from main's: when one of this
+# repository's pull requests closes, and every day for all of them, since a fork's pull request
+# only gets a read-only token. GitHub blocks pull_request_target on public repositories by default,
+# and this job needs no code of the pull request anyway.
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
+  schedule:
+    - cron: '30 5 * * *'
+  workflow_dispatch:
 
 permissions:
   actions: write
+  pull-requests: read
 
 jobs:
   caches:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
-      REF: refs/pull/${{ github.event.pull_request.number }}/merge
     steps:
-      - name: Delete the pull request's caches
+      - name: Delete the caches of closed pull requests
         run: |
-          gh cache list -R "$GITHUB_REPOSITORY" --ref "$REF" --limit 100 --json id,key \
-            --jq '.[] | "\(.id) \(.key)"' | while read -r id key; do
-            echo "Deleting $key"
-            gh cache delete "$id" -R "$GITHUB_REPOSITORY" || true
-          done
+          gh cache list -R "$GITHUB_REPOSITORY" --limit 1000 --json id,key,ref \
+            --jq '.[] | select(.ref | test("^refs/pull/[0-9]+/merge$")) | "\(.id) \(.ref) \(.key)"' |
+            while read -r id ref key; do
+              number=${ref#refs/pull/}
+              number=${number%/merge}
+              state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq .state)
+              if [ "$state" = closed ]; then
+                echo "Deleting $key ($ref)"
+                gh cache delete "$id" -R "$GITHUB_REPOSITORY"
+              fi
+            done
