@@ -27,6 +27,7 @@ Read [the UI architecture](../../../apps/docs/architecture/ui.md).
 - `UiLook.hpp`: the facet of size, scale, skin, fonts and language
 - `UiMinimap.hpp`: the minimap's grid, layout and markers
 - `UiNavigation.hpp`: the menu navigation steps every device produces
+- `UiPlainName.hpp`: the plain names addon, skin and screen ids use, and how a YAML node is read as one
 - `UiPrompts.hpp`: the controls of the button prompts and their labels
 - `UiRenderer.hpp`: draws what the UI recorded, in the UI pass
 - `UiScreens.hpp`: the facet of documents and screens: load, show, hide, map, menu
