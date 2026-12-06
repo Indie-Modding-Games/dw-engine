@@ -23,9 +23,7 @@ StartingStats readStats(YamlReader& reader, const YamlNode& node) {
           {"offense", "defense", "speed", "brains", "max_hp", "max_mp", "hp", "mp"})) {
     return {};
   }
-  const auto value = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto value = reader.integerFields(node);
   return {.offense = value("offense"),
           .defense = value("defense"),
           .speed = value("speed"),

@@ -43,9 +43,7 @@ MoveEntry readMove(YamlReader& reader, const YamlNode& node) {
                          {LearnChancesKey})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = reader.integerFields(node);
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .name = reader.optionalText(reader.field(node, "name")),
