@@ -140,11 +140,13 @@ endif()
 
 if(DWE_DWX_ONLY)
     add_subdirectory(vendors)
+    add_subdirectory(packages/engine/platform/process_log)
     add_subdirectory(packages/engine/core)
     add_subdirectory(packages/engine/assets)
     add_subdirectory(packages/engine/scene)
     add_subdirectory(packages/game/field)
     add_subdirectory(packages/formats)
+    add_subdirectory(packages/engine/video)
     add_subdirectory(apps/dwx)
 else()
     # Build wrappers for external libraries first: the engine and formats link them.

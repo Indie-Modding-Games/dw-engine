@@ -77,6 +77,7 @@ LIMITS = {
     "readme": Limit("packages without the README form", 0, 0, count=True),
     "root": Limit("root entries besides apps, packages, vendors and configuration", 0, 0, True, True),
     "cycle": Limit("dependency cycles between packages", 0, 0, True, True),
+    "dwx-only": Limit("modules the dwx-only build adds before their dependencies", 0, 0, True, True),
     "take": Limit("take*() calls in apps/game and the features", 0, None, count=True),
     "take-crossing": Limit("take*() calls into another feature", 0, 0, True, True),
     "private-include": Limit("includes of another package's private files", 0, 0, count=True),
@@ -168,6 +169,7 @@ def layout_places(root: Path, texts: dict[str, str], readme_folders: set[str] | 
     findings += layout_rules.nested_findings(list(texts), packages)
     findings += layout_rules.banned_findings(list(texts))
     findings += layout_rules.duplicate_findings(root, packages) + layout_rules.cycle_findings(packages)
+    findings += layout_rules.dwx_only_findings(root)
     findings += layout_rules.take_findings({f: t for f, t in texts.items() if f.endswith(CPP_SUFFIXES)},
                                            layout_rules.flat_header_owners(root, packages))
     readmes = layout_rules.readme_findings(root, packages)

@@ -169,8 +169,9 @@ código viejo no hace ruido.
 
 Algunas reglas son error en todos lados: en la raíz solo `apps/`, `packages/`, `vendors/` y archivos de
 configuración, ningún ciclo de dependencias entre paquetes, ningún nombre de header público plano en dos paquetes,
-ninguna llamada a `take*()` de una feature a otra (las features se hablan con eventos de dominio) y ningún test que
-pase sin comprobar nada. Un archivo que registra un reporter o listener de doctest puede guardar en un static el estado
+ninguna llamada a `take*()` de una feature a otra (las features se hablan con eventos de dominio), ningún test que
+pase sin comprobar nada y ningún módulo que la build solo-dwx del `CMakeLists.txt` raíz (`DWE_DWX_ONLY`, el job host
+del release de Android) agregue antes de los módulos de los que depende. Un archivo que registra un reporter o listener de doctest puede guardar en un static el estado
 que comparte con el `main` de los tests, porque doctest los construye él mismo. El reporte también cuenta, sin límite,
 los archivos de producción de más de 500 líneas, los archivos C++ de cada carpeta y los archivos de `apps/game`.
 
