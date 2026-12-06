@@ -26,15 +26,12 @@ std::vector<std::string> readNames(YamlReader& reader, const YamlNode& root, std
 } // namespace
 
 core::Result<ShopTable> parseShopTable(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document =
+      readYamlDocument(yaml, Context, "the shop table", {"shop_maps", "shopkeeper_digimon"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the shop table", {"shop_maps", "shopkeeper_digimon"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   ShopTable table{.shopMaps = readNames(reader, root, "shop_maps"),
                   .shopkeepers = readNames(reader, root, "shopkeeper_digimon")};
   return reader.finish(std::move(table), Context);

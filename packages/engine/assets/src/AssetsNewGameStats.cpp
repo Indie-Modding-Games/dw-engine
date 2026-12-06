@@ -44,15 +44,12 @@ const StartingStats& NewGameStatsTable::statsOf(std::string_view digimon) const 
 }
 
 core::Result<NewGameStatsTable> parseNewGameStats(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document =
+      readYamlDocument(yaml, Context, "the new game stats", {"script", "at", "partners", "others"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the new game stats", {"script", "at", "partners", "others"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   NewGameStatsTable table{.script = reader.integer<std::int32_t>(reader.field(root, "script")),
                           .at = reader.integer<std::int32_t>(reader.field(root, "at")),
                           .partners = {},

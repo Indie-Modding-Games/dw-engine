@@ -6,6 +6,7 @@
 #include <cmath>
 #include <format>
 #include <system_error>
+#include <utility>
 
 namespace dwe::assets {
 
@@ -171,6 +172,25 @@ core::Error YamlReader::error(std::string_view context) const {
     return core::Error{};
   }
   return core::Error{std::format("{}: {}", context, error_->message)};
+}
+
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context) {
+  auto tree = core::parseYaml(yaml);
+  if (!tree) {
+    return std::unexpected{core::Error{std::format("{}: {}", context, tree.error().message)}};
+  }
+  return YamlDocument{.root = std::move(*tree), .reader = {}};
+}
+
+core::Result<YamlDocument> readYamlDocument(std::string_view yaml, std::string_view context,
+                                            std::string_view what,
+                                            std::initializer_list<std::string_view> required,
+                                            std::initializer_list<std::string_view> optional) {
+  auto document = readYamlDocument(yaml, context);
+  if (document && !document->reader.expectKeys(document->root, what, required, optional)) {
+    return std::unexpected{document->reader.error(context)};
+  }
+  return document;
 }
 
 } // namespace dwe::assets

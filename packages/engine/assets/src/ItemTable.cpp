@@ -86,15 +86,11 @@ const ItemEntry* ItemTable::findByOriginalIndex(std::int32_t index) const {
 
 core::Result<ItemTable> parseItemTable(std::string_view yaml,
                                        const std::set<std::string, std::less<>>& engineNumbered) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document = readYamlDocument(yaml, Context, "the item table", {"items"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the item table", {"items"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   std::vector<ItemEntry> entries;
   const std::span<const YamlNode> items = reader.sequence(reader.field(root, "items"), "items");
   for (const YamlNode& item : items) {

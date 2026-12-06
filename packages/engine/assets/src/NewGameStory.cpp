@@ -64,16 +64,13 @@ NewGameOpening opening(YamlReader& reader, const YamlNode& node) {
 } // namespace
 
 core::Result<NewGameStory> parseNewGameStory(std::string_view yaml) {
-  auto tree = core::parseYaml(yaml);
-  if (!tree) {
-    return std::unexpected{core::Error{std::format("{}: {}", Context, tree.error().message)}};
+  auto document =
+      readYamlDocument(yaml, Context, "the new game story", {"map", "script", "triggers_set"},
+                       {"agreed", "triggers_unknown", "opening"});
+  if (!document) {
+    return std::unexpected{document.error()};
   }
-  YamlReader reader;
-  const YamlNode& root = *tree;
-  if (!reader.expectKeys(root, "the new game story", {"map", "script", "triggers_set"},
-                         {"agreed", "triggers_unknown", "opening"})) {
-    return std::unexpected{reader.error(Context)};
-  }
+  auto& [root, reader] = *document;
   NewGameStory story{.map = reader.text(reader.field(root, "map")),
                      .script = reader.integer<std::int32_t>(reader.field(root, "script")),
                      .triggersSet = {},
