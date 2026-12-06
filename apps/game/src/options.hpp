@@ -2,8 +2,10 @@
 
 #include <StoryScenes.hpp>
 
+#include <array>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 #include "options/ContentOptions.hpp"
@@ -35,7 +37,7 @@ inline constexpr std::string_view Usage =
     "[--new-game-chain original|seeded] [--clock-speed <x>] "
     "[--seed <n>] [--original-rolls <state>] [--autotest <route.yaml> [--shots <folder>] [--skip-steps <kind>[,<kind>...]]] [--trace <file>] "
     "[--control <socket|tcp:port> [--control-paused]] | "
-    "--list-saves | --check-content <folder> | --check-system | --dump-signs <map>[,<map>...] --shots <folder> [--lang <language>] | --test-scene [--texture-churn] | --map <id>[,<id>...] "
+    "--list-saves | --check-content <folder> | --check-system | --launcher-flags | --dump-signs <map>[,<map>...] --shots <folder> [--lang <language>] | --test-scene [--texture-churn] | --map <id>[,<id>...] "
     "[--focus <x>,<z>] | --ui-demo [--ui-demo-fishing] [--ui-demo-player] [--ui-demo-chart <layout.yaml>] [--ui-demo-chart-detail <layout.yaml>] [--ui-demo-chart-all-raised] [--ui-demo-bag-size <10|20|30>] "
     "[--virtual-gamepad <file>] | --model-viewer [character or species model id...] [--viewer-yaw <degrees>] [--viewer-frame <units>]";
 
@@ -60,6 +62,24 @@ inline constexpr std::string_view ChibiOption = "--chibi";
 inline constexpr std::string_view LanguageOption = "--lang";
 inline constexpr std::string_view SeedOption = "--seed";
 inline constexpr std::string_view OriginalRollsOption = "--original-rolls";
+
+inline constexpr std::string_view ContentOption = "--content";
+inline constexpr std::string_view SavesOption = "--saves";
+inline constexpr std::string_view ReportsOption = "--reports";
+inline constexpr std::string_view ModsOption = "--mods";
+inline constexpr std::string_view SpeciesOption = "--species";
+inline constexpr std::string_view LoadReportOption = "--load-report";
+inline constexpr std::string_view LauncherFlagsOption = "--launcher-flags";
+
+// The options a launcher may pass. --launcher-flags prints them after LauncherFlagsHeader, so a
+// launcher passes a newer one only to a game that takes it (an older game refuses the question).
+inline constexpr std::string_view LauncherFlagsHeader = "dwe-launcher-flags 1";
+inline constexpr std::array LauncherFlags{ContentOption,    SavesOption,    ReportsOption,
+                                          ModsOption,       SpeciesOption,  LoadReportOption,
+                                          CompatibleOption, Vulkan13Option, LowPerformanceOption};
+
+// The answer to --launcher-flags: the header and one flag a line.
+std::string launcherFlagsText();
 
 // Reads the command line; logs what is wrong and gives nothing for a bad one.
 std::optional<Options> parseOptions(std::span<char* const> arguments);

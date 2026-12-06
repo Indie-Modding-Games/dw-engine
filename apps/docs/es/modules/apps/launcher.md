@@ -774,8 +774,10 @@ Los tests: `custom_images/tests.rs` y `the_players_images_are_mounted_while_they
 ## Especies
 
 La sección Especies (`src-tauri/src/species/`, `src/species_commands.rs`, `ui/js/species/`) gestiona las carpetas de
-especies de `<datos>/species/`. Cuando esa carpeta existe, «Jugar» añade `--species <datos>/species` (juegos desde
-0.1.0-beta.1157, o una compilación que no es una versión).
+especies de `<datos>/species/`. Cuando esa carpeta existe, «Jugar» añade `--species <datos>/species` si el juego lo acepta:
+antes de jugar el launcher le pregunta con `--launcher-flags`, que lista las opciones que acepta
+(`src-tauri/src/game_flags.rs`, `LauncherFlags` en `apps/game/src/options.hpp`). Un juego más viejo rechaza la pregunta y
+no recibe `--species`; una compilación que no es una versión y el juego incluido en Android aceptan todas las opciones.
 
 - **Instalar:** `species_install` toma un `.zip` con la carpeta de la especie en su raíz o como su única carpeta. Se
   descomprime en `.staging/` con los límites y comprobaciones de los complementos (`src/safe_zip.rs`: ninguna ruta
@@ -1076,6 +1078,7 @@ a la máquina de estados el siguiente paso tras cada evento.
 | `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | Las versiones a través de la pasarela beta (la clave solo va a la pasarela: `reqwest` la quita al redirigir a otro host), `game-manifest.json` y la descarga, comprobada por tamaño, SHA-256 y firma minisign (el formato de clave del actualizador de Tauri, así una clave firma el launcher y el juego) antes de descomprimir nada. |
 | `auto_update.rs`, `beta_key.rs` | Lo que hace el launcher solo cuando una búsqueda encuentra algo (nunca con el juego u otra tarea en marcha) y el resultado de la última búsqueda; la clave beta (entorno, incluida en la compilación, o la del llavero de un launcher anterior, que se borra una vez), nunca en el registro ni enviada a la página. |
 | `launch.rs`, `graphics_step.rs`, `diagnosis.rs`, `system_check/` | Arrancar `dwe-game` con su salida en `<data>/logs/game.log`; el paso gráfico que baja tras un fallo temprano; el diagnóstico gráfico del juego como pasos de la página; espacio libre, la sonda de GPU y las páginas de controladores de los fabricantes. |
+| `game_flags.rs`, `program_answer.rs` | Las opciones que acepta el juego instalado (`--launcher-flags`), preguntadas antes de jugar; la corrida corta de un programa del paquete para leer su respuesta, compartida con la comprobación del sistema. |
 | `android/`, `android_content/` | El puente con el plugin Kotlin (solo se compila para Android: entorno, documentos elegidos, dispositivo, menú de compartir, arrancar la Activity del juego) y el almacenamiento del juego (`DirectStorage`, movimientos con diario, volver atrás de los packs). |
 | `graphics_preset/`, `game_settings/`, `autostart/`, `capabilities/` | El preajuste del móvil, las claves del `settings.yaml` del juego, las reglas y la máquina de estados del inicio automático y la tabla de capacidades. |
 | `reports/` | Los reportes de bug del juego y los registros del launcher comprimidos para el menú de compartir (`cache/reports/`, 10 minutos). |

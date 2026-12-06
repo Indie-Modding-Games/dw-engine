@@ -92,17 +92,17 @@ bool readList(std::vector<std::string>& items, std::string_view value) {
 // argument is none of them, else whether its value is valid.
 std::optional<bool> readSourceOption(Options& options, std::string_view argument,
                                      std::string_view value) {
-  if (argument == "--content" || argument == "--check-content") {
+  if (argument == ContentOption || argument == "--check-content") {
     options.content = value;
     options.contentGiven = true;
     options.checkContent = options.checkContent || argument == "--check-content";
     return true;
   }
-  if (argument == "--saves") {
+  if (argument == SavesOption) {
     options.saves = std::filesystem::path{value};
     return true;
   }
-  if (argument == "--reports") {
+  if (argument == ReportsOption) {
     options.reports = std::filesystem::path{value};
     return true;
   }
@@ -110,15 +110,15 @@ std::optional<bool> readSourceOption(Options& options, std::string_view argument
     options.versusServer = value;
     return value.starts_with("ws://") || value.starts_with("wss://");
   }
-  if (argument == "--mods") {
+  if (argument == ModsOption) {
     options.mods.emplace_back(value);
     return true;
   }
-  if (argument == "--species") {
+  if (argument == SpeciesOption) {
     options.species = value;
     return !value.empty();
   }
-  if (argument == "--load-report") {
+  if (argument == LoadReportOption) {
     options.loadReport = value;
     return !value.empty();
   }
@@ -365,6 +365,8 @@ bool readFlag(Options& options, std::string_view argument) {
     options.chibi = true;
   } else if (argument == content::DevAssetsOption) {
     options.devAssets = true;
+  } else if (argument == LauncherFlagsOption) {
+    options.launcherFlags = true;
   } else {
     return false;
   }
@@ -372,6 +374,14 @@ bool readFlag(Options& options, std::string_view argument) {
 }
 
 } // namespace
+
+std::string launcherFlagsText() {
+  std::string text{LauncherFlagsHeader};
+  for (const std::string_view flag : LauncherFlags) {
+    text.append("\n").append(flag);
+  }
+  return text.append("\n");
+}
 
 std::optional<Options> parseOptions(std::span<char* const> arguments) {
   Options options;

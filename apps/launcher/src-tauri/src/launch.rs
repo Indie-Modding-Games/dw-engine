@@ -10,6 +10,7 @@ use crate::content::content_folder;
 use crate::layout;
 use crate::custom_images::CustomImages;
 use crate::failure::{code, Failure, Result};
+use crate::game_flags::{self, GameFlags};
 use crate::graphics_step::GraphicsStep;
 use crate::log::logs_folder;
 use crate::species::{species_folder, LOAD_REPORT_FILE};
@@ -33,10 +34,10 @@ pub const LOW_PERFORMANCE_FLAG: &str = "--low-performance";
 pub const VULKAN13_FLAG: &str = "--vulkan13";
 pub const SPECIES_FLAG: &str = "--species";
 pub const LOAD_REPORT_FLAG: &str = "--load-report";
-/// The first releases whose game knows each flag; an older game refuses the whole command line.
+/// The first releases whose game knows each flag; an older game refuses the whole command line. A newer
+/// flag goes only to a game that lists it on --launcher-flags (game_flags.rs).
 const FIRST_WITH_MODES: &str = "0.1.0-beta.1127";
 const FIRST_WITH_VULKAN13: &str = "0.1.0-beta.1136";
-const FIRST_WITH_SPECIES: &str = "0.1.0-beta.1157";
 
 /// A development build ("dev", or anything that is not a version) knows every flag.
 fn knows(game: &Game, since: &str) -> bool {
@@ -109,7 +110,7 @@ impl GraphicsFlags {
 /// The game's command line. A data folder the player picked also gets the saves and the reports
 /// there, so everything the player chose to move stays together; the default one leaves them in the
 /// game's own folder (settings::default_data_folder). The player's own arguments go last.
-pub fn command(game: &Game, data: &Path, own_data_folder: bool, graphics: GraphicsFlags, extra: &[String]) -> Command {
+pub fn command(game: &Game, data: &Path, own_data_folder: bool, graphics: GraphicsFlags, flags: &GameFlags, extra: &[String]) -> Command {
     let mut command = Command::new(game.game_program());
     command.arg("--content").arg(content_folder(data));
     command.args(graphics.args(game));
@@ -121,7 +122,7 @@ pub fn command(game: &Game, data: &Path, own_data_folder: bool, graphics: Graphi
         command.arg("--mods").arg(pack);
     }
     let species = species_folder(data);
-    if species.is_dir() && knows(game, FIRST_WITH_SPECIES) {
+    if species.is_dir() && flags.takes(SPECIES_FLAG) {
         command.arg(SPECIES_FLAG).arg(species);
         command.arg(LOAD_REPORT_FLAG).arg(data.join(LOAD_REPORT_FILE));
     }
@@ -139,7 +140,7 @@ pub fn start(game: &Game, data: &Path, own_data_folder: bool, env: &[(OsString, 
     }
     let out = File::create(&log)?;
     let err = out.try_clone()?;
-    let mut command = command(game, data, own_data_folder, graphics, extra_args);
+    let mut command = command(game, data, own_data_folder, graphics, &game_flags::ask(game), extra_args);
     crate::system_check::outside_appimage(&mut command);
     command.envs(env.iter().map(|(k, v)| (k, v)));
     // No console window next to the game on Windows: its output goes to the log.
@@ -173,10 +174,10 @@ mod tests {
         let game = Game { dir: "/g".into(), version: "1.0.0".into(), commit: String::new(), extractor_version: None };
         let data = Path::new("/d");
         let at = |name: &str| data.join(name).to_string_lossy().into_owned();
-        let own = command(&game, data, true, GraphicsFlags::default(), &[]);
+        let own = command(&game, data, true, GraphicsFlags::default(), &GameFlags::every(), &[]);
         let args: Vec<_> = own.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
         assert_eq!(args, ["--content".into(), at("content")]);
-        let moved = command(&game, data, false, GraphicsFlags::default(), &[]);
+        let moved = command(&game, data, false, GraphicsFlags::default(), &GameFlags::every(), &[]);
         let args: Vec<_> = moved.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
         assert_eq!(args, ["--content".into(), at("content"), "--saves".into(), at("saves"), "--reports".into(), at("reports")]);
         let program = own.get_program().to_string_lossy().into_owned();
@@ -188,7 +189,7 @@ mod tests {
         let game = Game { dir: "/g".into(), version: "1.0.0".into(), commit: String::new(), extractor_version: None };
         let data = Path::new("/d");
         let args = |graphics: GraphicsFlags| -> Vec<String> {
-            command(&game, data, true, graphics, &[]).get_args().map(|a| a.to_string_lossy().into_owned()).collect()
+            command(&game, data, true, graphics, &GameFlags::every(), &[]).get_args().map(|a| a.to_string_lossy().into_owned()).collect()
         };
         assert!(args(GraphicsFlags { compatibility: true, ..Default::default() }).contains(&"--compatible".to_string()));
         assert!(args(GraphicsFlags { low_performance: true, ..Default::default() }).contains(&"--low-performance".to_string()));
@@ -240,7 +241,7 @@ mod tests {
         let game = Game { dir: "/g".into(), version: "1.0.0".into(), commit: String::new(), extractor_version: None };
         let data = Path::new("/d");
         let extra = vec!["--manual".to_string(), "with space".to_string()];
-        let args: Vec<String> = command(&game, data, true, GraphicsFlags { compatibility: true, ..Default::default() }, &extra)
+        let args: Vec<String> = command(&game, data, true, GraphicsFlags { compatibility: true, ..Default::default() }, &GameFlags::every(), &extra)
             .get_args()
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
@@ -248,16 +249,16 @@ mod tests {
         assert!(args.windows(2).any(|pair| pair == ["--compatible", "--manual"]));
     }
 
-    fn plain_args(version: &str, data: &Path) -> Vec<String> {
-        let game = Game { dir: "/g".into(), version: version.into(), commit: String::new(), extractor_version: None };
-        command(&game, data, true, GraphicsFlags::default(), &[]).get_args().map(|a| a.to_string_lossy().into_owned()).collect()
+    fn plain_args(flags: &GameFlags, data: &Path) -> Vec<String> {
+        let game = Game { dir: "/g".into(), version: "1.0.0".into(), commit: String::new(), extractor_version: None };
+        command(&game, data, true, GraphicsFlags::default(), flags, &[]).get_args().map(|a| a.to_string_lossy().into_owned()).collect()
     }
 
     #[test]
     fn the_players_images_are_mounted_while_they_are_on() {
         let data = tempfile::tempdir().unwrap();
         let images = CustomImages::new(data.path());
-        let args = || plain_args("1.0.0", data.path());
+        let args = || plain_args(&GameFlags::every(), data.path());
         assert_eq!(args().len(), 2, "no pack, no --mods");
         let image = images.pack().join("map/mayo01/background_day.png");
         fs::create_dir_all(image.parent().unwrap()).unwrap();
@@ -268,15 +269,16 @@ mod tests {
     }
 
     #[test]
-    fn the_species_folder_is_mounted_with_its_load_report_when_there_is_one_and_the_game_knows_the_flags() {
+    fn the_species_folder_is_mounted_with_its_load_report_when_there_is_one_and_the_game_takes_the_flags() {
         let data = tempfile::tempdir().unwrap();
-        let args = |version: &str| plain_args(version, data.path());
-        assert_eq!(args("dev").len(), 2, "no species folder, no --species");
+        let takes = GameFlags::parse("dwe-launcher-flags 1\n--species\n--load-report\n");
+        let args = |flags: &GameFlags| plain_args(flags, data.path());
+        assert_eq!(args(&takes).len(), 2, "no species folder, no --species");
         fs::create_dir_all(species_folder(data.path())).unwrap();
         let report = data.path().join(LOAD_REPORT_FILE).to_string_lossy().into_owned();
-        assert_eq!(args("dev")[2..], [SPECIES_FLAG.to_string(), species_folder(data.path()).to_string_lossy().into_owned(), LOAD_REPORT_FLAG.to_string(), report]);
-        assert_eq!(args(FIRST_WITH_SPECIES).len(), 6);
-        assert_eq!(args("0.1.0-beta.1156").len(), 2, "an older game refuses the flag");
+        assert_eq!(args(&takes)[2..], [SPECIES_FLAG.to_string(), species_folder(data.path()).to_string_lossy().into_owned(), LOAD_REPORT_FLAG.to_string(), report]);
+        assert_eq!(args(&GameFlags::every()).len(), 6);
+        assert_eq!(args(&GameFlags::default()).len(), 2, "a game that does not list it refuses the flag");
     }
 
     #[test]

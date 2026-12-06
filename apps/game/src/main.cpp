@@ -22,6 +22,10 @@ int main(int argc, char** argv) {
   if (!options) {
     return EXIT_FAILURE;
   }
+  if (options->launcherFlags) {
+    std::fputs(launcherFlagsText().c_str(), stdout);
+    return EXIT_SUCCESS;
+  }
   if (options->checkSystem) {
     const auto check = dwe::rhi::checkSystem(options->compatibleMode);
     std::fputs(dwe::rhi::formatSystemCheck(check).c_str(), stdout);

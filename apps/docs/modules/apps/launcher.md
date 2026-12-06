@@ -764,8 +764,10 @@ The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_th
 ## Species
 
 The Species section (`src-tauri/src/species/`, `src/species_commands.rs`, `ui/js/species/`) manages the species folders
-in `<data>/species/`. When that folder exists, "Play" adds `--species <data>/species` (games from 0.1.0-beta.1157, or a
-build that is not a version).
+in `<data>/species/`. When that folder exists, "Play" adds `--species <data>/species` when the game takes it: before
+playing the launcher asks the game with `--launcher-flags`, which lists the options it takes (`src-tauri/src/game_flags.rs`,
+`LauncherFlags` in `apps/game/src/options.hpp`). An older game refuses the question and gets no `--species`; a build that
+is not a version and the game bundled on Android take every option.
 
 - **Install:** `species_install` takes a `.zip` with the species folder at its root or as its only folder. It is
   unpacked into `.staging/` with the add-ons' limits and checks (`src/safe_zip.rs`: no path that leaves the folder, no
@@ -1054,6 +1056,7 @@ start is a loop over `autostart::Step` that asks the state machine for the next 
 | `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | The releases through the beta gateway (the key only ever goes to the gateway: `reqwest` drops it on a redirect to another host), `game-manifest.json`, the download, checked by size, SHA-256 and minisign signature (the Tauri updater's key format, so one key signs the launcher and the game) before anything is unpacked. |
 | `auto_update.rs`, `beta_key.rs` | What the launcher does by itself when a check finds something (never while the game or another task runs) and the last check's result; the beta key (environment, built in, or an older launcher's keyring entry, removed once), never logged or sent to the page. |
 | `launch.rs`, `graphics_step.rs`, `diagnosis.rs`, `system_check/` | Starting `dwe-game` with its output in `<data>/logs/game.log`; the graphics step an early failure moves down; the game's graphics diagnosis as the page's steps; free space, the GPU probe and the makers' driver pages. |
+| `game_flags.rs`, `program_answer.rs` | The options the installed game takes (`--launcher-flags`), asked before playing; the short run of a package program for its answer, shared with the system check. |
 | `android/`, `android_content/` | The Kotlin plugin bridge (only built for Android: environment, picked documents, device, share sheet, starting the game's Activity) and the game's storage (`DirectStorage`, journaled moves, packs rollback). |
 | `graphics_preset/`, `game_settings/`, `autostart/`, `capabilities/` | The phone's preset, the keys of the game's `settings.yaml`, the automatic start's rules and state machine, and the capability table. |
 | `reports/` | The game's bug reports and the launcher's logs zipped for the share sheet (`cache/reports/`, kept 10 minutes). |

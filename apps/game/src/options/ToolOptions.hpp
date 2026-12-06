@@ -17,6 +17,8 @@ struct ToolOptions {
   // Set by --check-system: print whether this computer's GPU can run the renderer and quit,
   // without a window or content (rhi/system_check.hpp; the launcher reads it before playing).
   bool checkSystem = false;
+  // Set by --launcher-flags: print the options a launcher may pass and quit (LauncherFlags).
+  bool launcherFlags = false;
   // Set by --dump-signs <map>[,<map>...]: write the maps' images and their signs to --shots and
   // quit, without a window (sign_dump.hpp).
   std::vector<std::string> dumpSigns;
