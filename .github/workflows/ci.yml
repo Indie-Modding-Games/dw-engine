@@ -608,6 +608,9 @@ jobs:
       - name: Launcher texts in every language
         run: node apps/launcher/tools/i18n_check.mjs
 
+      - name: Launcher themes' contrast
+        run: node apps/launcher/tools/theme_contrast.mjs
+
       - name: Release scripts tests
         working-directory: packages/tooling/ci/tests
         run: |

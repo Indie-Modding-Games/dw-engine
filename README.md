@@ -1,20 +1,52 @@
 # dwe
 
-**dwe is a native C++26 reimplementation of a classic late-1990s creature-raising RPG, built for PC and modding.**
-It keeps the original game's look and behavior on a new engine, with editable content packs and Lua scripting. The
-whole original story is playable from the title screen to the credits; the project is in closed beta. `dwe` is a
-working name.
+**Play a classic late-1990s creature-raising RPG on a modern PC, from your own disc, with online play and mods.**
+
+[![Latest release](https://img.shields.io/github/v/release/Indie-Modding-Games/dw-engine?label=latest%20release)](https://github.com/Indie-Modding-Games/dw-engine/releases/latest)
+[![Discord](https://img.shields.io/badge/discord-join-5865F2)](https://discord.gg/MyJ2tMvZym)
+[![Docs](https://img.shields.io/badge/docs-online-2f855a)](https://indie-modding-games.github.io/dw-engine/)
+[![License: MIT](https://img.shields.io/github/license/Indie-Modding-Games/dw-engine)](LICENSE)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Indie-Modding-Games/dw-engine/bb1f653547528de798cfee205558278092851b40/launcher.png" alt="The dwe launcher" width="800">
+</p>
+
+dwe is a native C++26 reimplementation of the game, built for PC and modding. It keeps the original game's look and
+behavior on a new engine, with editable content packs and Lua scripting. The whole original story is playable from the
+title screen to the credits; the project is in closed beta. `dwe` is a working name.
 
 No original assets, code or data are distributed. Each player supplies their own disc, and the `dwx` tool converts
 it locally. See the [asset policy](https://indie-modding-games.github.io/dw-engine/legal/assets). This is an
 independent project, unaffiliated with and not endorsed by the original rights holders.
 
-## Play the beta
+## Play in 3 steps
 
-Install the launcher from the [releases](https://github.com/Indie-Modding-Games/dw-engine/releases) page and pick
-your disc. The launcher installs and updates the game for Linux, Windows and macOS. Details:
-[Linux beta](https://indie-modding-games.github.io/dw-engine/guides/beta-linux),
+1. **Download the launcher** from the [releases](https://github.com/Indie-Modding-Games/dw-engine/releases) page.
+2. **Pick your own disc.** The launcher reads it on your computer; nothing is uploaded.
+3. **Play.** The launcher installs the game and keeps it up to date.
+
+Details: [Linux beta](https://indie-modding-games.github.io/dw-engine/guides/beta-linux),
 [Windows and macOS beta](https://indie-modding-games.github.io/dw-engine/guides/beta-windows-macos).
+
+## What you get
+
+- The whole original story, from the title screen to the credits.
+- Nine languages: English, Spanish, Portuguese, French, German, Russian, Chinese, Korean and Japanese.
+- Four interface skins, from the original look to a modern one.
+- Online versus and online co-op for up to four players.
+- Optional improvements on top of the original game, such as extra graphics settings and a reworked shop job that can
+  be switched back to the original.
+- Mod packs with content and Lua scripts; see the
+  [modding docs](https://indie-modding-games.github.io/dw-engine/modding/).
+- Linux, Windows and macOS, plus an Android app.
+
+## Community
+
+Join the [Discord](https://discord.gg/MyJ2tMvZym) to ask for help, share your games and follow the project.
+
+To report a bug, press **F12** in the game: it saves a report with a screenshot and the game state
+([how it works](https://indie-modding-games.github.io/dw-engine/getting-started/play#report-a-bug)). Send it on the
+Discord or open an [issue](https://github.com/Indie-Modding-Games/dw-engine/issues) with the report attached.
 
 ## Develop
 
@@ -31,9 +63,9 @@ how to extract your disc.
 
 ## Documentation
 
-The documentation (in Spanish) is at <https://indie-modding-games.github.io/dw-engine/>: architecture, modules,
-formats, guides and the [roadmap](https://indie-modding-games.github.io/dw-engine/roadmap). To contribute, read
-[how to contribute](https://indie-modding-games.github.io/dw-engine/contributing).
+The documentation (in English and Spanish) is at <https://indie-modding-games.github.io/dw-engine/>: architecture,
+modules, formats, guides and the [roadmap](https://indie-modding-games.github.io/dw-engine/roadmap). To contribute,
+read [how to contribute](https://indie-modding-games.github.io/dw-engine/contributing).
 
 ## License
 

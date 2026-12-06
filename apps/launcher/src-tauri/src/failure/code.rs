@@ -100,3 +100,5 @@ pub const SPECIES_TOO_BIG: &str = "species-too-big";
 pub const SPECIES_NOT_FOUND: &str = "species-not-found";
 /// The game's load report lists the species as essential: the base game needs it.
 pub const SPECIES_ESSENTIAL: &str = "species-essential";
+/// The picked wallpaper is no PNG, JPEG or WebP image.
+pub const WALLPAPER_UNREADABLE: &str = "wallpaper-unreadable";
