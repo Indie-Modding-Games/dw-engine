@@ -60,42 +60,43 @@ local function kind_of(option)
   return option.values ~= nil and "list" or "toggle"
 end
 
+-- An option as options.list() gives it.
+local function listed(option)
+  return {
+    name = option.name,
+    kind = kind_of(option),
+    label_key = option.label,
+    help_key = option.help,
+    help_prompt = option.help_prompt,
+    tab = option.tab,
+    default = option.default,
+    original = option.original,
+    values = copy(option.values),
+    texts = option.texts,
+    min = option.range and option.range[1] or nil,
+    max = option.range and option.range[2] or nil,
+  }
+end
+
 -- Every option, in the page's order: {name, kind, label_key, help_key, help_prompt, tab, default,
 -- original, values, texts, min, max}.
 function options.list()
   local list = {}
   for index, option in ipairs(descriptors) do
-    list[index] = {
-      name = option.name,
-      kind = kind_of(option),
-      label_key = option.label,
-      help_key = option.help,
-      help_prompt = option.help_prompt,
-      tab = option.tab,
-      default = option.default,
-      original = option.original,
-      values = copy(option.values),
-      texts = option.texts,
-      min = option.range and option.range[1] or nil,
-      max = option.range and option.range[2] or nil,
-    }
+    list[index] = listed(option)
   end
   return list
 end
 
--- The option's value now: what the game published, or its default. nil for an option the game does
--- not have.
-function options.get(name)
-  local option = descriptor(name)
-  if option == nil then
-    return nil
-  end
-  local value = ui.setting(option.name)
-  if option.range ~= nil then
+-- The value an option takes for a published value, by the option's rules (its min and max, its
+-- values or on and off, as options.list() gives them): a number rounded and kept inside min and
+-- max, one of its values, or true or false; its default for any other value.
+function options.value_of(option, value)
+  if option.min ~= nil then
     if type(value) ~= "number" then
       return option.default
     end
-    return math.max(option.range[1], math.min(option.range[2], math.floor(value + 0.5)))
+    return math.max(option.min, math.min(option.max, math.floor(value + 0.5)))
   end
   if option.values ~= nil then
     for _, known in ipairs(option.values) do
@@ -109,6 +110,16 @@ function options.get(name)
     return option.default == true
   end
   return value
+end
+
+-- The option's value now: what the game published, or its default. nil for an option the game does
+-- not have.
+function options.get(name)
+  local option = descriptor(name)
+  if option == nil then
+    return nil
+  end
+  return options.value_of(listed(option), ui.setting(option.name))
 end
 
 function options.variant()

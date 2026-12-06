@@ -32,25 +32,9 @@ end
 -- The value an entry a script adds to the list itself (not an option of the UI API) has now, with
 -- the same rules as options.get: what the game published, or the entry's default.
 local function own_value(option)
-  local value = ui.setting(option.setting)
-  if option.range ~= nil then
-    if type(value) ~= "number" then
-      return option.default
-    end
-    return math.max(option.range[1], math.min(option.range[2], math.floor(value + 0.5)))
-  end
-  if option.values ~= nil then
-    for _, known in ipairs(option.values) do
-      if known == value then
-        return value
-      end
-    end
-    return option.default
-  end
-  if type(value) ~= "boolean" then
-    return option.default == true
-  end
-  return value
+  local range = option.range or {}
+  local rules = { default = option.default, values = option.values, min = range[1], max = range[2] }
+  return options.value_of(rules, ui.setting(option.setting))
 end
 
 -- The option's current value: what the game published, or its default.
