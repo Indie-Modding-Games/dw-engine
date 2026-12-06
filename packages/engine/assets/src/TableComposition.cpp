@@ -4,6 +4,7 @@
 #include <PackManifest.hpp>
 #include <TableComposition.hpp>
 #include <VirtualFileSystem.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -362,6 +363,10 @@ core::Result<std::string> readComposedTable(const VirtualFileSystem& vfs, const 
     return std::unexpected{composed.error()};
   }
   return std::move(composed->text);
+}
+
+std::optional<std::int32_t> entryIndex(YamlReader& reader, const core::YamlNode& row) {
+  return reader.optionalInteger<std::int32_t>(row, EntryIndexKey);
 }
 
 } // namespace dwe::assets

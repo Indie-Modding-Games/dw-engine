@@ -1,6 +1,7 @@
 #include <AssetsMessages.hpp>
 #include <CoreYaml.hpp>
 #include <EvolutionTable.hpp>
+#include <TableComposition.hpp>
 #include <YamlReader.hpp>
 
 #include <cstddef>
@@ -16,6 +17,11 @@ namespace {
 
 using core::YamlNode;
 
+// The entry of the target species that a row of the evolution tables belongs to.
+TableReference targetOf(YamlReader& reader, const YamlNode& row) {
+  return reader.optionalText(reader.field(row, "target"));
+}
+
 EvolutionRequirementEntry readRequirement(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, messages::RequirementText,
                          {"target", "digimon", "hp", "mp", "offense", "defense", "speed", "brain",
@@ -24,8 +30,8 @@ EvolutionRequirementEntry readRequirement(YamlReader& reader, const YamlNode& no
     return {};
   }
   const auto integer = integerFields(reader, node);
-  return {.target = reader.optionalText(reader.field(node, "target")),
-          .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey),
+  return {.target = targetOf(reader, node),
+          .index = entryIndex(reader, node),
           .digimon = reader.optionalText(reader.field(node, "digimon")),
           .hp = integer("hp"),
           .mp = integer("mp"),
@@ -50,8 +56,8 @@ EvolutionStatsGainEntry readStatsGain(YamlReader& reader, const YamlNode& node) 
     return {};
   }
   const auto integer = integerFields(reader, node);
-  return {.target = reader.optionalText(reader.field(node, "target")),
-          .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey),
+  return {.target = targetOf(reader, node),
+          .index = entryIndex(reader, node),
           .hp = integer("hp"),
           .mp = integer("mp"),
           .offense = integer("offense"),
@@ -75,7 +81,7 @@ EvolutionPathEntry readPath(YamlReader& reader, const YamlNode& node) {
     return {};
   }
   EvolutionPathEntry path{.digimon = reader.optionalText(reader.field(node, "digimon")),
-                          .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey)};
+                          .index = entryIndex(reader, node)};
   readReferences(reader, reader.field(node, "from"), "from", EvolutionPathSources, path.from);
   readReferences(reader, reader.field(node, "to"), "to", EvolutionPathTargets, path.to);
   return path;
@@ -86,8 +92,8 @@ EvolutionItemTargetEntry readItemTarget(YamlReader& reader, const YamlNode& node
     return {};
   }
   return {.item = reader.optionalText(reader.field(node, "item")),
-          .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey),
-          .target = reader.optionalText(reader.field(node, "target"))};
+          .index = entryIndex(reader, node),
+          .target = targetOf(reader, node)};
 }
 
 core::Result<EvolutionTable> readEvolutionTable(const YamlNode& root) {

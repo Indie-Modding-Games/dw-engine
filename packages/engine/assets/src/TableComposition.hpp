@@ -5,6 +5,8 @@
 #include <CoreYaml.hpp>
 #include <PackManifest.hpp>
 
+#include <cstdint>
+#include <optional>
 #include <set>
 #include <span>
 #include <string>
@@ -16,9 +18,13 @@
 namespace dwe::assets {
 
 class VirtualFileSystem;
+class YamlReader;
 
 // The key of an entry's original number: internal to the engine, which gives one to each new entry.
 inline constexpr std::string_view EntryIndexKey = "index";
+
+// A row's original number (EntryIndexKey), or none for a pack's new row that has no key.
+std::optional<std::int32_t> entryIndex(YamlReader& reader, const core::YamlNode& row);
 
 // A section of a table that is a list of entries, each named by the content id in `entryKey`
 // (ContentId).
