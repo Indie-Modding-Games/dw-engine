@@ -29,36 +29,6 @@ std::string standInTable(std::string_view role) {
   return {std::istreambuf_iterator<char>{stream}, {}};
 }
 
-// An NPC slot of a map's data, naming a species.
-std::string npc(std::string_view species) {
-  return std::format(R"(
-- type_id: 117
-  digimon: "{}"
-  follow_mode: 1
-  position: {{x: 0, y: 0, z: 0}}
-  rotation: {{x: 0, y: 0, z: 0}}
-  tracking_range: 1000
-  unknown_12: 0
-  script_id: 5
-  hp: 500
-  mp: 500
-  current_hp: 500
-  current_mp: 500
-  off: 50
-  def: 50
-  speed: 50
-  brain: 50
-  bits: 100
-  charge_mode: 1
-  unknown_2a: 1
-  moves: [46, 51, 53, 255]
-  moves_prio: [50, 30, 20, 0]
-  flee: {{x: 0, y: 0, z: 0}}
-  ai_sections: [0, -1, -1, -1, -1, -1, -1, -1]
-  waypoints: [])",
-                     species);
-}
-
 // A base pack with the made-up species, a rule and a story script naming two of them and a map
 // naming a missing one; a mod with a map patch naming one installed and one missing species.
 class ReportPacks {
@@ -69,12 +39,15 @@ public:
     memory_.addFile("base/data/maps.yaml", assets::testing::FixtureTable);
     memory_.addFile("base/rules/original/new_game.yaml", "partner: \"agum\"\n");
     memory_.addFile("base/story/opening.lua", "story.load_species_model(\"bota\")\n");
-    memory_.addFile("base/map/room08/data.yaml", assets::testing::fixtureMap("null", npc("gone")));
+    memory_.addFile("base/map/room08/data.yaml",
+                    assets::testing::fixtureMap("null", assets::testing::fixtureNpc("gone")));
     memory_.addFile("mod/pack.yaml",
                     "id: mod\nversion: 1.0.0\nlayer: mods\npriority: 1\napi: \"1.x\"\n");
     memory_.addFile("mod/rules/original/new_game.yaml", "partner: \"puni\"\n");
-    memory_.addFile("mod/map/twna01/data.yaml",
-                    assets::testing::fixtureMap("null", npc("agum") + npc("sample:gone")));
+    memory_.addFile(
+        "mod/map/twna01/data.yaml",
+        assets::testing::fixtureMap("null", assets::testing::fixtureNpc("agum") +
+                                                assets::testing::fixtureNpc("sample:gone")));
     const std::array<assets::PackLocation, 2> packs{
         assets::PackLocation{.fileSystem = &memory_,
                              .root = "base",
