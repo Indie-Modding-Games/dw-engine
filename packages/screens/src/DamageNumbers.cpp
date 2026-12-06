@@ -102,13 +102,21 @@ bool DamageNumbers::empty() const {
   return std::ranges::all_of(queues_, [](const Queue& queue) { return queue.entries.empty(); });
 }
 
+namespace {
+
+// One number in a setting's text: its anchor, x, y as `y` spells it, value, colour and icon.
+void appendNumber(std::string& text, const ShownNumber& number, std::string_view y) {
+  std::format_to(std::back_inserter(text), "{:.1f} {:.1f} {} {} {} {} {} ",
+                 rounded(number.anchor.x * Percent), rounded(number.anchor.y * Percent), number.x,
+                 y, number.value, static_cast<int>(number.colour), static_cast<int>(number.icon));
+}
+
+} // namespace
+
 ScreenSettings settingsOf(const std::vector<ShownNumber>& shown, std::string_view setting) {
   std::string text;
   for (const ShownNumber& number : shown) {
-    std::format_to(std::back_inserter(text), "{:.1f} {:.1f} {} {} {} {} {} ",
-                   rounded(number.anchor.x * Percent), rounded(number.anchor.y * Percent), number.x,
-                   number.y, number.value, static_cast<int>(number.colour),
-                   static_cast<int>(number.icon));
+    appendNumber(text, number, std::format("{}", number.y));
   }
   return {{.name = std::string{setting}, .value = std::move(text)}};
 }
@@ -123,9 +131,7 @@ ScreenSettings settingsOf(const DamageNumbers& numbers, float progress, std::str
   for (std::size_t i = 0; i < shown.size(); ++i) {
     const ShownNumber& number = shown[i];
     const double y = number.y - (numbers.moved().at(i) * behind);
-    std::format_to(std::back_inserter(text), "{:.1f} {:.1f} {} {:.2f} {} {} {} ",
-                   rounded(number.anchor.x * Percent), rounded(number.anchor.y * Percent), number.x,
-                   y, number.value, static_cast<int>(number.colour), static_cast<int>(number.icon));
+    appendNumber(text, number, std::format("{:.2f}", y));
   }
   return {{.name = std::string{setting}, .value = std::move(text)}};
 }

@@ -13,6 +13,7 @@ no rule is decided here.
 - `CommandShout.hpp`: the player's shout of a command over the battle.
 - `DamageNumbers.hpp`: the battle's floating numbers.
 - `FieldHudView.hpp`: the field HUD (clock, bars, needs, HP and MP).
+- `ItemMenuCursor.hpp`: the cursor of an item menu whose rows do not scroll.
 - `LivesBox.hpp`: the lives box of a lost life.
 - `NameKeys.hpp`: the text keys of the names the screens show (species, items, moves, maps, commands).
 - `PartnerStatusView.hpp`: the partner's status page, its extras and its technique grid.

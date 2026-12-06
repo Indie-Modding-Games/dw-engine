@@ -6,6 +6,7 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <CoreWords.hpp>
 #include <DigimonTable.hpp>
 #include <EvolutionAdapter.hpp>
 #include <FieldFeature.hpp>
@@ -305,12 +306,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
 }
 
 void PlayConsole::warpTo(std::string_view where) {
-  std::vector<std::string_view> words;
-  for (const auto word : std::views::split(where, ' ')) {
-    if (!std::ranges::empty(word)) {
-      words.emplace_back(std::ranges::begin(word), std::ranges::end(word));
-    }
-  }
+  const std::vector<std::string_view> words = core::wordsOf(where);
   std::int32_t exit = 0;
   const bool exitRead =
       words.size() < 2 ||

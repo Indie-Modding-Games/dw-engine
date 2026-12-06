@@ -23,13 +23,6 @@ constexpr std::int32_t LowestLine = 100;
 constexpr std::int32_t HighestLine = -100;
 // BTL_renderCommandShout: a shout over this line drops instead of hopping.
 constexpr std::int32_t DropOver = -40;
-// command_menu.c: BTL_SHOUT_HOP_OFFSETS and BTL_SHOUT_DROP_OFFSETS.
-constexpr std::array<std::int32_t, CommandShout::Frames> HopOffsets{
-    0, -8, -14, -20, -25, -30, -34, -36, -38, -39, -40, -39, -38, -36, -34, -30, -34, -36, -38, -39,
-};
-constexpr std::array<std::int32_t, CommandShout::Frames> DropOffsets{
-    0, 1, 2, 4, 6, 10, 15, 20, 26, 32, 40, 36, 34, 32, 31, 30, 31, 32, 34, 36,
-};
 // BTL_renderCommandShout: ((frame * 2) + 2) / 10 for the first 4 frames, then 1.
 constexpr std::int32_t GrowingFrames = 4;
 constexpr std::int32_t FullScale = 10;

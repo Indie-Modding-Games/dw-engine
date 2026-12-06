@@ -58,16 +58,22 @@ std::optional<std::int32_t> reviveSecondsOf(const battle::Battle& battle, battle
 
 namespace {
 
-// A technique's MP cost to the partner now; the other commands cost nothing.
-std::int32_t techniqueCostOf(const battle::Battle& battle, battle::Command command,
-                             battle::FighterId own) {
+// The partner's technique slot a command picks (Technique1 to Technique3); none for the others.
+std::optional<std::size_t> techniqueSlotOf(battle::Command command) {
   const auto number = static_cast<std::int32_t>(command);
   constexpr auto FirstTechnique = static_cast<std::int32_t>(battle::Command::Technique1);
   constexpr auto LastTechnique = static_cast<std::int32_t>(battle::Command::Technique3);
   if (number < FirstTechnique || number > LastTechnique) {
-    return 0;
+    return std::nullopt;
   }
-  return battle.partnerMoveCost(static_cast<std::size_t>(number - FirstTechnique), own).value_or(0);
+  return static_cast<std::size_t>(number - FirstTechnique);
+}
+
+// A technique's MP cost to the partner now; the other commands cost nothing.
+std::int32_t techniqueCostOf(const battle::Battle& battle, battle::Command command,
+                             battle::FighterId own) {
+  const std::optional<std::size_t> slot = techniqueSlotOf(command);
+  return slot ? battle.partnerMoveCost(*slot, own).value_or(0) : 0;
 }
 
 // The letter of a foe that shares its species with another foe, by their order in the battle.
@@ -93,17 +99,11 @@ std::string foeTagOf(const battle::BattleState& state, battle::FighterId own,
 
 std::string commandProblemOf(const battle::Battle& battle, battle::Command command,
                              battle::FighterId own) {
-  const auto number = static_cast<std::int32_t>(command);
-  constexpr auto FirstTechnique = static_cast<std::int32_t>(battle::Command::Technique1);
-  constexpr auto LastTechnique = static_cast<std::int32_t>(battle::Command::Technique3);
   if (command == battle::Command::Finisher) {
     return orderProblemKey(battle.orderProblem(battle::FinisherSlot, own));
   }
-  if (number < FirstTechnique || number > LastTechnique) {
-    return {};
-  }
-  return orderProblemKey(
-      battle.orderProblem(static_cast<std::size_t>(number - FirstTechnique), own));
+  const std::optional<std::size_t> slot = techniqueSlotOf(command);
+  return slot ? orderProblemKey(battle.orderProblem(*slot, own)) : std::string{};
 }
 
 std::string_view areaName(battle::AreaShape area) {
@@ -121,14 +121,11 @@ std::string_view areaName(battle::AreaShape area) {
 }
 
 void addFolderTechnique(CommandEntry& entry, const battle::Battle& battle, battle::FighterId own) {
-  const auto number = static_cast<std::int32_t>(entry.command);
-  constexpr auto FirstTechnique = static_cast<std::int32_t>(battle::Command::Technique1);
-  constexpr auto LastTechnique = static_cast<std::int32_t>(battle::Command::Technique3);
-  if (number < FirstTechnique || number > LastTechnique) {
+  const std::optional<std::size_t> slot = techniqueSlotOf(entry.command);
+  if (!slot) {
     return;
   }
-  const std::optional<battle::folder::Technique> technique =
-      battle.folderTechnique(static_cast<std::size_t>(number - FirstTechnique), own);
+  const std::optional<battle::folder::Technique> technique = battle.folderTechnique(*slot, own);
   if (technique) {
     entry.area = std::string{areaName(technique->area)};
     entry.friendlyFire = technique->friendlyFire;

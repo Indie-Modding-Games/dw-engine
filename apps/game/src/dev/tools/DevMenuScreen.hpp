@@ -37,13 +37,16 @@ inline constexpr std::string_view SceneCopyKey = "dev_menu.scene_copy";
 inline constexpr std::string_view MapCopyNumberKey = "dev_menu.map_copy_number";
 inline constexpr std::string_view SceneCopyNumberKey = "dev_menu.scene_copy_number";
 
+// The text key of a species' name, by its id.
+using SpeciesNameKey = std::function<std::string(std::string_view)>;
+
 // The evolve page's entries for `targets`. Of the targets that share a name in the table, the
 // first in it (the partner form) shows the name alone and each other is marked as a map or a scene
 // copy, as `walksOnItsOwn` says of its own model, numbered in the table's order when its kind
 // repeats.
 [[nodiscard]] std::vector<DevMenuEntry>
 devMenuSpecies(std::span<const std::string> targets, const assets::DigimonTable& table,
-               const std::function<std::string(std::string_view)>& nameKey,
+               const SpeciesNameKey& nameKey,
                const std::function<bool(std::string_view)>& walksOnItsOwn);
 
 // The lists the developer menu picks from: the items to give, the species to evolve to and the

@@ -20,13 +20,12 @@ constexpr std::string_view LabelSeparator = " ";
 constexpr std::int32_t MaxPool = 9999;
 constexpr std::int32_t MaxStat = 999;
 
-const game::save::SavedSection* sectionOf(const game::save::SaveFile& file, std::string_view name) {
+const game::save::SavedSection* sectionOf(const CoopSave& file, std::string_view name) {
   const auto found = file.sections.find(name);
   return found == file.sections.end() ? nullptr : &found->second;
 }
 
-bool sameSection(const game::save::SaveFile& a, const game::save::SaveFile& b,
-                 std::string_view name) {
+bool sameSection(const CoopSave& a, const CoopSave& b, std::string_view name) {
   const game::save::SavedSection* left = sectionOf(a, name);
   const game::save::SavedSection* right = sectionOf(b, name);
   if (left == nullptr || right == nullptr) {
@@ -88,11 +87,9 @@ core::Result<void> checkReturningPartner(const game::partner::PartnerState& part
   return {};
 }
 
-core::Result<game::save::SaveFile> coopGuestReturn(const game::save::SaveFile& home,
-                                                   const game::save::SaveFile& brought,
-                                                   const game::save::SaveFile& played,
-                                                   std::string_view host,
-                                                   std::chrono::sys_seconds now) {
+core::Result<CoopSave> coopGuestReturn(const CoopSave& home, const CoopSave& brought,
+                                       const CoopSave& played, std::string_view host,
+                                       std::chrono::sys_seconds now) {
   if (!samePlaythrough(home.header, brought.header)) {
     return core::fail("the guest's slot holds another game than the one it brought");
   }
@@ -112,7 +109,7 @@ core::Result<game::save::SaveFile> coopGuestReturn(const game::save::SaveFile& h
     return std::unexpected{checked.error()};
   }
 
-  game::save::SaveFile result = home;
+  CoopSave result = home;
   for (const std::string_view name : CoopGuestOwnSections) {
     if (const game::save::SavedSection* own = sectionOf(played, name)) {
       result.sections.insert_or_assign(std::string{name}, *own);
@@ -132,8 +129,7 @@ core::Result<game::save::SaveFile> coopGuestReturn(const game::save::SaveFile& h
   return result;
 }
 
-CoopReturnChange coopReturnChange(const game::save::SaveFile& last,
-                                  const game::save::SaveFile& played) {
+CoopReturnChange coopReturnChange(const CoopSave& last, const CoopSave& played) {
   if (!sameSection(last, played, InventorySection)) {
     return CoopReturnChange::Bag;
   }
@@ -160,7 +156,7 @@ core::Result<void> CoopGuestHome::begin(Home home, std::string host, double seco
   return {};
 }
 
-bool CoopGuestHome::due(const game::save::SaveFile& played, double seconds) const {
+bool CoopGuestHome::due(const CoopSave& played, double seconds) const {
   if (!home_ || !written_ || (failedAt_ && seconds - *failedAt_ < PartnerEverySeconds)) {
     return false;
   }
@@ -175,13 +171,13 @@ bool CoopGuestHome::due(const game::save::SaveFile& played, double seconds) cons
   return false;
 }
 
-bool CoopGuestHome::changed(const game::save::SaveFile& played) const {
+bool CoopGuestHome::changed(const CoopSave& played) const {
   return home_ && written_ && coopReturnChange(*written_, played) != CoopReturnChange::None;
 }
 
 core::Result<std::string> CoopGuestHome::bringHome(game::save::SaveStorage& storage,
                                                    const game::save::SaveSettings& settings,
-                                                   const game::save::SaveFile& played,
+                                                   const CoopSave& played,
                                                    std::chrono::sys_seconds now, double seconds) {
   if (!home_ || !brought_) {
     return core::fail("no co-op guest game to take home");

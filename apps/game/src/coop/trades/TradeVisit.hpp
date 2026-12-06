@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ItemMenuCursor.hpp>
+
 #include <cstdint>
 #include <string_view>
 
@@ -7,14 +9,8 @@
 
 namespace dwe::app {
 
-// The trade menu's cursor (ItemMenuBox of openMojyamonShop): the rows do not scroll and the
-// cursor stops at the ends (itemMenuCursorUp and itemMenuCursorDown).
-struct TradeCursor {
-  std::int32_t row = 0;
-
-  void up() { row = row > 0 ? row - 1 : 0; }
-  void down(std::int32_t count) { row = row + 1 < count ? row + 1 : row; }
-};
+// The trade menu's cursor (ItemMenuBox of openMojyamonShop).
+using TradeCursor = screens::ItemMenuCursor;
 
 // The visit's steps (openMojyamonShop's states).
 enum class TradePhase : std::uint8_t {

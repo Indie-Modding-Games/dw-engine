@@ -72,6 +72,16 @@ void addMeter(ScreenSettings& settings, std::string_view list, std::size_t index
   settings.push_back({.name = listEntryName(list, index, TwoToneField), .value = meter.twoTone});
 }
 
+// A technique as the status screen shows it: its name and the numbers of its row.
+TechniqueView techniqueViewOf(std::string nameKey, const game::battle::BattleMove& entry) {
+  return {.nameKey = std::move(nameKey),
+          .power = entry.power,
+          .mpCost = entry.mpCost,
+          .range = static_cast<std::int32_t>(entry.range),
+          .effect = static_cast<std::int32_t>(entry.status),
+          .boosted = entry.boosted};
+}
+
 } // namespace
 
 std::optional<std::int32_t> evolutionHoursLeft(std::int32_t hours,
@@ -151,12 +161,7 @@ equippedTechniqueViewsOf(const game::battle::Combatant& partner,
       continue;
     const auto variant = partner.moveVariants.find(*partner.moves[index]);
     const auto& entry = catalog.at(variant != partner.moveVariants.end() ? variant->second : *move);
-    result[index] = TechniqueView{.nameKey = names.move(*move),
-                                  .power = entry.power,
-                                  .mpCost = entry.mpCost,
-                                  .range = static_cast<std::int32_t>(entry.range),
-                                  .effect = static_cast<std::int32_t>(entry.status),
-                                  .boosted = entry.boosted};
+    result[index] = techniqueViewOf(names.move(*move), entry);
   }
   return result;
 }
@@ -265,12 +270,7 @@ void setTechniqueChoices(PartnerStatusView& view, const assets::DigimonRow& spec
     }
     const auto own = variants.find(catalog.at(*selected).id);
     const auto& entry = catalog.at(own != variants.end() ? own->second : *selected);
-    choice.technique = TechniqueView{.nameKey = names.move(*selected),
-                                     .power = entry.power,
-                                     .mpCost = entry.mpCost,
-                                     .range = static_cast<std::int32_t>(entry.range),
-                                     .effect = static_cast<std::int32_t>(entry.status),
-                                     .boosted = entry.boosted};
+    choice.technique = techniqueViewOf(names.move(*selected), entry);
     choice.special = entry.special;
     choice.available = choice.known && choice.speciesSlot >= 0;
     choice.equipped = equippedIn(cell, species, moves, catalog);

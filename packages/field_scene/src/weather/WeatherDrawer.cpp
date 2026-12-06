@@ -8,6 +8,8 @@
 #include <span>
 #include <utility>
 
+#include "effects/BlendedDraw.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -49,13 +51,9 @@ core::Result<std::unique_ptr<WeatherDrawer>> WeatherDrawer::create(render::Rende
          .name = "weather"},
         render::Pass::Scene);
   };
-  auto alpha = make(rhi::BlendMode::Alpha);
-  if (!alpha) {
-    return std::unexpected{alpha.error()};
-  }
-  auto additive = make(rhi::BlendMode::Additive);
-  if (!additive) {
-    return std::unexpected{additive.error()};
+  auto pipelines = makeBlendPipelines(make, {rhi::BlendMode::Alpha, rhi::BlendMode::Additive});
+  if (!pipelines) {
+    return std::unexpected{pipelines.error()};
   }
   std::optional<rhi::TextureId> clouds;
   const std::vector<std::byte> pixels = cloudNoisePixels(CloudSide);
@@ -64,8 +62,8 @@ core::Result<std::unique_ptr<WeatherDrawer>> WeatherDrawer::create(render::Rende
   } else {
     core::logWarning("weather: no cloud picture: {}", made.error().message);
   }
-  return std::unique_ptr<WeatherDrawer>{
-      new WeatherDrawer{renderer, std::move(*alpha), std::move(*additive), clouds}};
+  return std::unique_ptr<WeatherDrawer>{new WeatherDrawer{renderer, std::move(pipelines->at(0)),
+                                                          std::move(pipelines->at(1)), clouds}};
 }
 
 WeatherDrawer::~WeatherDrawer() {
@@ -108,16 +106,11 @@ void WeatherDrawer::draw(render::DrawContext& context) {
   if (context.pass() != render::Pass::Scene || quads_.empty()) {
     return;
   }
-  const glm::vec2 extent{static_cast<float>(context.extent().width),
-                         static_cast<float>(context.extent().height)};
+  const glm::vec2 extent = targetSize(context);
   std::vector<std::pair<WeatherBlendMode, std::uint32_t>> runs;
   const std::vector<Vertex> vertices =
       triangles(quads_, extent, clouds_ ? clouds_->index : 0U, &runs);
-  if (vertices.empty()) {
-    return;
-  }
-  const auto upload = context.upload().upload(std::span<const Vertex>{vertices});
-  if (!upload) {
+  if (!bindVertices(context, std::span<const Vertex>{vertices})) {
     return;
   }
   rhi::CommandList& commands = context.commands();
@@ -127,7 +120,6 @@ void WeatherDrawer::draw(render::DrawContext& context) {
                        .y = static_cast<std::int32_t>(from.y),
                        .width = static_cast<std::uint32_t>(to.x - from.x),
                        .height = static_cast<std::uint32_t>(to.y - from.y)});
-  commands.bindVertexBuffer(*upload);
   std::uint32_t first = 0;
   for (const auto& [blend, count] : runs) {
     commands.bindPipeline(blend == WeatherBlendMode::Additive ? additive_ : alpha_);

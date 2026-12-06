@@ -6,6 +6,8 @@
 #include <span>
 #include <utility>
 
+#include "effects/BlendedDraw.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -66,20 +68,13 @@ core::Result<std::unique_ptr<ScenePrimDrawer>> ScenePrimDrawer::create(render::R
          .name = "scene prims"},
         render::Pass::Scene);
   };
-  auto alpha = make(rhi::BlendMode::Alpha);
-  if (!alpha) {
-    return std::unexpected{alpha.error()};
+  auto pipelines = makeBlendPipelines(
+      make, {rhi::BlendMode::Alpha, rhi::BlendMode::Additive, rhi::BlendMode::Subtractive});
+  if (!pipelines) {
+    return std::unexpected{pipelines.error()};
   }
-  auto additive = make(rhi::BlendMode::Additive);
-  if (!additive) {
-    return std::unexpected{additive.error()};
-  }
-  auto subtractive = make(rhi::BlendMode::Subtractive);
-  if (!subtractive) {
-    return std::unexpected{subtractive.error()};
-  }
-  return std::unique_ptr<ScenePrimDrawer>{
-      new ScenePrimDrawer{std::move(*alpha), std::move(*additive), std::move(*subtractive)}};
+  return std::unique_ptr<ScenePrimDrawer>{new ScenePrimDrawer{
+      std::move(pipelines->at(0)), std::move(pipelines->at(1)), std::move(pipelines->at(2))}};
 }
 
 void ScenePrimDrawer::set(std::vector<ScenePrim> prims, float pixelScale) {
@@ -154,19 +149,12 @@ void ScenePrimDrawer::draw(render::DrawContext& context) {
   if (context.pass() != render::Pass::Scene || prims_.empty()) {
     return;
   }
-  const glm::vec2 extent{static_cast<float>(context.extent().width),
-                         static_cast<float>(context.extent().height)};
   std::vector<std::pair<ScenePrimBlend, std::uint32_t>> runs;
-  const std::vector<Vertex> vertices = triangles(prims_, pixelScale_, extent, &runs);
-  if (vertices.empty()) {
-    return;
-  }
-  const auto upload = context.upload().upload(std::span<const Vertex>{vertices});
-  if (!upload) {
+  const std::vector<Vertex> vertices = triangles(prims_, pixelScale_, targetSize(context), &runs);
+  if (!bindVertices(context, std::span<const Vertex>{vertices})) {
     return;
   }
   rhi::CommandList& commands = context.commands();
-  commands.bindVertexBuffer(*upload);
   std::uint32_t first = 0;
   for (const auto& [blend, count] : runs) {
     switch (blend) {
