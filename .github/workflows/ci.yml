@@ -455,11 +455,12 @@ jobs:
         include:
           - { platform: linux-x86_64, runner: ubuntu-24.04 }
           - { platform: windows-x86_64, runner: ubuntu-24.04 }
-          - { platform: darwin-aarch64, runner: macos-15, arch: arm64 }
+          - { platform: darwin-aarch64, runner: macos-15, arch: arm64, timeout: 150 }
           # Cross-compiled on Apple silicon, as in release.yml (.github/actions/macos-tools).
-          - { platform: darwin-x86_64, runner: macos-15, arch: x64 }
+          - { platform: darwin-x86_64, runner: macos-15, arch: x64, timeout: 150 }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    # A macOS build with its caches evicted compiles every vcpkg port and the whole game: about 95 minutes.
+    timeout-minutes: ${{ matrix.timeout || 90 }}
     permissions:
       contents: read
       packages: read
