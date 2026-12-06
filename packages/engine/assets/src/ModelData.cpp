@@ -100,6 +100,14 @@ core::Result<ModelData> loadModel(const VirtualFileSystem& vfs, const AssetId& i
   return model;
 }
 
+core::Result<ModelData> loadModelById(const VirtualFileSystem& vfs, std::string_view assetId) {
+  const auto id = AssetId::parse(assetId);
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  return loadModel(vfs, *id);
+}
+
 bool clipMoves(const AnimationClip& clip) {
   return std::ranges::any_of(clip.channels, [](const AnimationChannel& channel) {
     return std::ranges::any_of(

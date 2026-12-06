@@ -11,31 +11,15 @@
 #include <optional>
 #include <utility>
 
+#include "UiPlainName.hpp"
 #include "messages.hpp"
 
 namespace dwe::ui {
 namespace {
 
-constexpr std::size_t MaxIdLength = 64;
 constexpr std::size_t MaxNameLength = 64;
 constexpr std::size_t MaxVersionLength = 32;
 constexpr std::size_t MaxDocuments = 64;
-
-// An addon id, a screen name: lowercase letters, digits and underscores, as the asset ids they
-// become part of.
-bool isPlainName(std::string_view name) {
-  return !name.empty() && name.size() <= MaxIdLength && std::ranges::all_of(name, [](char c) {
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
-  });
-}
-
-std::string plainName(assets::YamlReader& reader, const core::YamlNode& node) {
-  std::string name = reader.text(node);
-  if (reader.ok() && !isPlainName(name)) {
-    reader.fail(node, messages::BadUiAddonId);
-  }
-  return name;
-}
 
 // A text shown to the player: one line, not empty, at most `most` bytes.
 std::string shownText(assets::YamlReader& reader, const core::YamlNode& node, std::size_t most) {
@@ -227,7 +211,7 @@ core::Result<UiAddon> parseUiAddon(std::string_view yaml, std::string_view folde
   addon.folder = folder;
   reader.expectKeys(*tree, messages::UiAddonWhat, {"id", "name", "version", "ui_api", "type"},
                     {"screens", "documents"});
-  addon.id = plainName(reader, reader.field(*tree, "id"));
+  addon.id = plainName(reader, reader.field(*tree, "id"), messages::BadUiAddonId);
   addon.name = shownText(reader, reader.field(*tree, "name"), MaxNameLength);
   addon.version = shownText(reader, reader.field(*tree, "version"), MaxVersionLength);
   readUiApi(reader, reader.field(*tree, "ui_api"), addon);

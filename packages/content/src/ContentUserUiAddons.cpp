@@ -261,6 +261,19 @@ UserUiAddonsFileSystem::archiveFile(std::string_view addonFile) const {
   return found == archiveFiles_.end() ? nullptr : &found->second;
 }
 
+bool UserUiAddonsFileSystem::isManifest(const std::filesystem::path& file) const {
+  return file.lexically_normal() == (root_ / ManifestFile).lexically_normal();
+}
+
+core::Result<const UserUiAddonsFileSystem::ArchiveFile*>
+UserUiAddonsFileSystem::sourceOf(const std::filesystem::path& file) const {
+  const std::string relative = addonFile(file);
+  if (relative.empty()) {
+    return core::fail(std::format("{} has no file {}", UserUiAddonsPack, file.generic_string()));
+  }
+  return archiveFile(relative);
+}
+
 core::Result<std::vector<std::string>>
 UserUiAddonsFileSystem::listFiles(const std::filesystem::path& folder) const {
   if (folder.lexically_normal() != root_.lexically_normal()) {
@@ -290,32 +303,32 @@ UserUiAddonsFileSystem::listFiles(const std::filesystem::path& folder) const {
 
 core::Result<std::vector<std::byte>>
 UserUiAddonsFileSystem::readFile(const std::filesystem::path& file) const {
-  if (file.lexically_normal() == (root_ / ManifestFile).lexically_normal()) {
+  if (isManifest(file)) {
     const auto bytes = bytesOf(manifest_);
     return std::vector<std::byte>{bytes.begin(), bytes.end()};
   }
-  const std::string relative = addonFile(file);
-  if (relative.empty()) {
-    return core::fail(std::format("{} has no file {}", UserUiAddonsPack, file.generic_string()));
+  const auto inArchive = sourceOf(file);
+  if (!inArchive) {
+    return std::unexpected{inArchive.error()};
   }
-  if (const ArchiveFile* inArchive = archiveFile(relative); inArchive != nullptr) {
-    const ZipArchive& zip = archives_[inArchive->archive];
-    return zip.read(zip.entries()[inArchive->entry]);
+  if (*inArchive != nullptr) {
+    const ZipArchive& zip = archives_[(*inArchive)->archive];
+    return zip.read(zip.entries()[(*inArchive)->entry]);
   }
   return disk_.readFile(file);
 }
 
 core::Result<std::uint64_t>
 UserUiAddonsFileSystem::fileSize(const std::filesystem::path& file) const {
-  if (file.lexically_normal() == (root_ / ManifestFile).lexically_normal()) {
+  if (isManifest(file)) {
     return manifest_.size();
   }
-  const std::string relative = addonFile(file);
-  if (relative.empty()) {
-    return core::fail(std::format("{} has no file {}", UserUiAddonsPack, file.generic_string()));
+  const auto inArchive = sourceOf(file);
+  if (!inArchive) {
+    return std::unexpected{inArchive.error()};
   }
-  if (const ArchiveFile* inArchive = archiveFile(relative); inArchive != nullptr) {
-    return archives_[inArchive->archive].entries()[inArchive->entry].size;
+  if (*inArchive != nullptr) {
+    return archives_[(*inArchive)->archive].entries()[(*inArchive)->entry].size;
   }
   return disk_.fileSize(file);
 }

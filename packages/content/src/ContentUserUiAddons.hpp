@@ -74,6 +74,10 @@ private:
   [[nodiscard]] std::string addonFile(const std::filesystem::path& file) const;
   // The archive file a path under ui/addons/ names, or nullptr for a file on disk.
   [[nodiscard]] const ArchiveFile* archiveFile(std::string_view addonFile) const;
+  [[nodiscard]] bool isManifest(const std::filesystem::path& file) const;
+  // The archive file a file of ui/addons/ is read from (nullptr for one on disk), or an error for a
+  // file outside ui/addons/.
+  [[nodiscard]] core::Result<const ArchiveFile*> sourceOf(const std::filesystem::path& file) const;
 
   std::filesystem::path root_;
   std::string manifest_;

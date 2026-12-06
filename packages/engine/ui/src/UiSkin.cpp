@@ -9,6 +9,7 @@
 #include <span>
 #include <utility>
 
+#include "UiPlainName.hpp"
 #include "messages.hpp"
 
 namespace dwe::ui {
@@ -18,28 +19,12 @@ constexpr std::size_t MaxNameLength = 64;
 constexpr std::size_t RectangleValues = 4;
 constexpr std::size_t SizeValues = 2;
 
-// A skin id, a screen name: lowercase letters, digits and underscores, as the asset ids they become
-// part of.
-bool isPlainName(std::string_view name) {
-  return !name.empty() && name.size() <= MaxNameLength && std::ranges::all_of(name, [](char c) {
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
-  });
-}
-
 // A name the style sheets use (a sprite sheet, a sprite): an RCSS identifier.
 bool isStyleName(std::string_view name) {
   return !name.empty() && name.size() <= MaxNameLength && name.front() >= 'a' &&
          name.front() <= 'z' && std::ranges::all_of(name, [](char c) {
            return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
          });
-}
-
-std::string plainName(assets::YamlReader& reader, const core::YamlNode& node) {
-  std::string name = reader.text(node);
-  if (reader.ok() && !isPlainName(name)) {
-    reader.fail(node, messages::BadSkinName);
-  }
-  return name;
 }
 
 std::string styleName(assets::YamlReader& reader, const core::YamlNode& node) {
@@ -237,7 +222,7 @@ SkinScreenLayout readScreenLayout(assets::YamlReader& reader, const core::YamlNo
     if (!isPlainName(entry.key)) {
       reader.fail(entry.value, messages::BadSkinName);
     }
-    options.insert_or_assign(entry.key, plainName(reader, entry.value));
+    options.insert_or_assign(entry.key, plainName(reader, entry.value, messages::BadSkinName));
   }
   return options;
 }
@@ -332,10 +317,10 @@ core::Result<Skin> parseSkin(std::string_view yaml) {
   reader.expectKeys(*tree, messages::SkinWhat, {"id", "name"},
                     {"extends", "theme", "screens", "sprite_sheets", "document_classes", "layout",
                      "cursor", "cursor_hotspot", "hidden"});
-  skin.id = plainName(reader, reader.field(*tree, "id"));
+  skin.id = plainName(reader, reader.field(*tree, "id"), messages::BadSkinName);
   skin.nameKey = reader.text(reader.field(*tree, "name"));
   if (const core::YamlNode* extends = tree->find("extends")) {
-    skin.extends = plainName(reader, *extends);
+    skin.extends = plainName(reader, *extends, messages::BadSkinName);
   }
   if (const core::YamlNode* hidden = tree->find("hidden")) {
     skin.hidden = reader.boolean(*hidden);
@@ -372,10 +357,11 @@ core::Result<SkinChoice> parseSkinChoice(std::string_view yaml) {
   }
   assets::YamlReader reader;
   reader.expectKeys(*tree, messages::SkinChoiceContext, {"default"}, {"fallback"});
-  SkinChoice choice{.preferred = plainName(reader, reader.field(*tree, "default")),
+  SkinChoice choice{.preferred =
+                        plainName(reader, reader.field(*tree, "default"), messages::BadSkinName),
                     .fallback = std::nullopt};
   if (const core::YamlNode* fallback = tree->find("fallback")) {
-    choice.fallback = plainName(reader, *fallback);
+    choice.fallback = plainName(reader, *fallback, messages::BadSkinName);
   }
   return reader.finish(std::move(choice), messages::SkinChoiceContext);
 }

@@ -74,11 +74,7 @@ MedalFigure::MedalFigure(std::unique_ptr<FigureTexture> figure) : figure_(std::m
 MedalFigure::~MedalFigure() = default;
 
 core::Result<void> MedalFigure::load(const assets::VirtualFileSystem& files) {
-  const auto id = assets::AssetId::parse(MedalModel);
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  auto data = assets::loadModel(files, *id);
+  auto data = assets::loadModelById(files, MedalModel);
   if (!data) {
     return std::unexpected{data.error()};
   }

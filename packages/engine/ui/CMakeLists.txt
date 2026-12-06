@@ -73,6 +73,7 @@ dwe_add_module(ui
         src/scripting/TextApi.cpp
         src/scripting/UiApiScripts.cpp
         src/scripting/UiLuaApi.cpp
+        src/UiPlainName.cpp
         src/UiSkin.cpp
         src/SkinCatalog.cpp
         src/skin_styler.cpp

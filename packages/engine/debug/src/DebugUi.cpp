@@ -1,4 +1,5 @@
 #include <CoreLog.hpp>
+#include <DebugImGuiVulkan.hpp>
 #include <DebugMessages.hpp>
 #include <DebugUi.hpp>
 #include <GamepadFamilies.hpp>
@@ -110,23 +111,7 @@ core::Result<std::unique_ptr<DebugUi>> DebugUi::create(const platform::Window& w
   }
 
   const rhi::NativeHandles handles = device.nativeHandles();
-  ImGui_ImplVulkan_InitInfo info{};
-  info.ApiVersion = handles.apiVersion;
-  info.Instance = handles.instance;
-  info.PhysicalDevice = handles.physicalDevice;
-  info.Device = handles.device;
-  info.QueueFamily = handles.queueFamily;
-  info.Queue = handles.queue;
-  info.DescriptorPoolSize = TextureDescriptors;
-  info.MinImageCount = 2;
-  info.ImageCount = std::max(handles.imageCount, info.MinImageCount);
-  info.UseDynamicRendering = true;
-  info.PipelineInfoMain.PipelineRenderingCreateInfo.sType =
-      VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
-  info.PipelineInfoMain.PipelineRenderingCreateInfo.colorAttachmentCount = 1;
-  info.PipelineInfoMain.PipelineRenderingCreateInfo.pColorAttachmentFormats =
-      &handles.swapchainFormat;
-  info.CheckVkResultFn = checkVulkan;
+  ImGui_ImplVulkan_InitInfo info = imguiVulkanInfo(handles, TextureDescriptors, 2, checkVulkan);
   if (!ImGui_ImplVulkan_Init(&info)) {
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();

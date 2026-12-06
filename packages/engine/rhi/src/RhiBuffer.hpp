@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <RhiAllocatedBuffer.hpp>
 #include <RhiDevice.hpp>
 #include <RhiTypes.hpp>
 
@@ -9,8 +10,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
-
-VK_DEFINE_HANDLE(VmaAllocation)
 
 namespace dwe::rhi {
 
@@ -59,9 +58,9 @@ public:
   Buffer& operator=(const Buffer&) = delete;
   Buffer(Buffer&& other) noexcept;
   Buffer& operator=(Buffer&& other) noexcept;
-  ~Buffer();
+  ~Buffer() = default;
 
-  [[nodiscard]] VkBuffer native() const { return buffer_; }
+  [[nodiscard]] VkBuffer native() const { return buffer_.native(); }
   [[nodiscard]] std::size_t size() const { return size_; }
   // The address shaders read the buffer at, through a pointer passed in push constants.
   [[nodiscard]] std::uint64_t address() const { return address_; }
@@ -69,13 +68,9 @@ public:
   [[nodiscard]] std::span<std::byte> mapped() const { return mapped_; }
 
 private:
-  explicit Buffer(Device& device) : device_(&device) {}
+  Buffer() = default;
 
-  void release();
-
-  Device* device_ = nullptr;
-  VkBuffer buffer_ = VK_NULL_HANDLE;
-  VmaAllocation allocation_ = VK_NULL_HANDLE;
+  AllocatedBuffer buffer_;
   std::size_t size_ = 0;
   std::uint64_t address_ = 0;
   std::span<std::byte> mapped_;

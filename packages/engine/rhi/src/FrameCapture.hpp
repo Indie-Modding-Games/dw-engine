@@ -1,13 +1,12 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <RhiAllocatedBuffer.hpp>
 #include <RhiDevice.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <vector>
-
-VK_DEFINE_HANDLE(VmaAllocation)
 
 namespace dwe::rhi {
 
@@ -33,9 +32,9 @@ public:
 
   FrameCapture(const FrameCapture&) = delete;
   FrameCapture& operator=(const FrameCapture&) = delete;
-  FrameCapture(FrameCapture&& other) noexcept;
-  FrameCapture& operator=(FrameCapture&& other) noexcept;
-  ~FrameCapture();
+  FrameCapture(FrameCapture&& other) noexcept = default;
+  FrameCapture& operator=(FrameCapture&& other) noexcept = default;
+  ~FrameCapture() = default;
 
   // Waits until the GPU has finished every submitted frame, then converts the copy to RGBA. Call it
   // after the frame was submitted (Device::endFrame).
@@ -44,11 +43,8 @@ public:
 private:
   explicit FrameCapture(Device& device) : device_(&device) {}
 
-  void release();
-
   Device* device_ = nullptr;
-  VkBuffer buffer_ = VK_NULL_HANDLE;
-  VmaAllocation allocation_ = VK_NULL_HANDLE;
+  AllocatedBuffer buffer_;
   VkFormat format_ = VK_FORMAT_UNDEFINED;
   std::uint32_t width_ = 0;
   std::uint32_t height_ = 0;

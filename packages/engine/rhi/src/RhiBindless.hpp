@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <CoreGenerationalKey.hpp>
 #include <RhiDevice.hpp>
 #include <RhiImage.hpp>
 #include <SlotAllocator.hpp>
@@ -8,7 +9,6 @@
 #include <vulkan/vulkan.h>
 
 #include <cstdint>
-#include <limits>
 #include <memory>
 #include <vector>
 
@@ -28,15 +28,7 @@ inline constexpr std::uint32_t SamplerKindCount = 4;
 // A texture in the bindless table: its index in the shaders' gTextures array, which is what shaders
 // take, and the generation of that slot, which tells a live texture from an earlier one that used
 // the same index.
-struct TextureId {
-  static constexpr std::uint32_t InvalidIndex = std::numeric_limits<std::uint32_t>::max();
-
-  std::uint32_t index = InvalidIndex;
-  std::uint32_t generation = 0;
-
-  [[nodiscard]] bool valid() const { return index != InvalidIndex; }
-  friend bool operator==(const TextureId&, const TextureId&) = default;
-};
+using TextureId = core::GenerationalKey<struct BindlessTextureTag>;
 
 // Bytes of push constants every pipeline may use: the minimum every GPU supports. Shared by all
 // stages.

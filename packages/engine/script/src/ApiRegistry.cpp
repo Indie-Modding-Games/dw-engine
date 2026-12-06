@@ -129,24 +129,30 @@ core::Result<std::string_view> ApiCall::text(std::size_t index) const {
   return badArgument(index, messages::TextKind);
 }
 
+namespace {
+
+detail::PublishedFunction functionEntry(std::string_view apiNamespace, std::string_view name,
+                                        ApiFunction function, detail::PublishedKind kind) {
+  return {.apiNamespace = std::string{apiNamespace},
+          .name = std::string{name},
+          .qualifiedName = {},
+          .run = std::move(function),
+          .kind = kind,
+          .value = {}};
+}
+
+} // namespace
+
 core::Result<void> ApiRegistry::publish(std::string_view apiNamespace, std::string_view name,
                                         ApiFunction function) {
-  return publishEntry(detail::PublishedFunction{.apiNamespace = std::string{apiNamespace},
-                                                .name = std::string{name},
-                                                .qualifiedName = {},
-                                                .run = std::move(function),
-                                                .kind = detail::PublishedKind::Function,
-                                                .value = {}});
+  return publishEntry(
+      functionEntry(apiNamespace, name, std::move(function), detail::PublishedKind::Function));
 }
 
 core::Result<void> ApiRegistry::publishWaiting(std::string_view apiNamespace, std::string_view name,
                                                ApiFunction function) {
-  return publishEntry(detail::PublishedFunction{.apiNamespace = std::string{apiNamespace},
-                                                .name = std::string{name},
-                                                .qualifiedName = {},
-                                                .run = std::move(function),
-                                                .kind = detail::PublishedKind::WaitingFunction,
-                                                .value = {}});
+  return publishEntry(functionEntry(apiNamespace, name, std::move(function),
+                                    detail::PublishedKind::WaitingFunction));
 }
 
 core::Result<void> ApiRegistry::publishValue(std::string_view apiNamespace, std::string_view name,

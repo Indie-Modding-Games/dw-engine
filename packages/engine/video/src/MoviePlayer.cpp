@@ -10,6 +10,7 @@
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace dwe::video {
 
@@ -18,6 +19,25 @@ namespace {
 // The files of a movie in the packs: movie/<name>/<file>.
 core::Result<assets::AssetId> movieAsset(std::string_view name, std::string_view file) {
   return assets::AssetId::parse(std::format("movie/{}/{}", name, file));
+}
+
+// A file of a movie, read whole, and its asset id.
+struct MovieFile {
+  assets::AssetId id;
+  std::vector<std::byte> bytes;
+};
+
+core::Result<MovieFile> readMovieFile(const assets::VirtualFileSystem& files, std::string_view name,
+                                      std::string_view file) {
+  auto id = movieAsset(name, file);
+  if (!id) {
+    return std::unexpected{id.error()};
+  }
+  auto bytes = files.read(*id);
+  if (!bytes) {
+    return std::unexpected{bytes.error()};
+  }
+  return MovieFile{.id = std::move(*id), .bytes = std::move(*bytes)};
 }
 
 // The frames shown, from the video's frames and the table's stop frame (playback.frame_count,
@@ -69,16 +89,13 @@ core::Result<MovieInfo> parseMovieInfo(std::string_view text, std::string_view n
 
 core::Result<MovieInfo> readMovieInfo(const assets::VirtualFileSystem& files,
                                       std::string_view name) {
-  auto id = movieAsset(name, "movie");
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
+  auto movie = readMovieFile(files, name, "movie");
+  if (!movie) {
+    return std::unexpected{movie.error()};
   }
   return parseMovieInfo(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()}, name);
+      std::string_view{reinterpret_cast<const char*>(movie->bytes.data()), movie->bytes.size()},
+      name);
 }
 
 core::Result<MoviePlayer> MoviePlayer::open(const assets::VirtualFileSystem& files,
@@ -128,19 +145,16 @@ MoviePlayer::loadSound(const assets::VirtualFileSystem& files, std::string_view 
   if (!info->hasSound) {
     return std::optional<assets::Sound>{};
   }
-  auto id = movieAsset(name, "audio");
-  if (!id) {
-    return std::unexpected{id.error()};
-  }
-  auto bytes = files.read(*id);
-  if (!bytes) {
-    return std::unexpected{bytes.error()};
+  auto audio = readMovieFile(files, name, "audio");
+  if (!audio) {
+    return std::unexpected{audio.error()};
   }
   // The WAV dwx extract writes, or the Ogg Opus dwx cook makes of it (at 48 kHz: the clock follows
   // the decoded sound's own rate).
-  const assets::AssetSource* source = files.resolve(*id);
-  auto sound = source != nullptr && source->file.extension() == ".wav" ? assets::decodeWav(*bytes)
-                                                                       : assets::decodeOpus(*bytes);
+  const assets::AssetSource* source = files.resolve(audio->id);
+  auto sound = source != nullptr && source->file.extension() == ".wav"
+                   ? assets::decodeWav(audio->bytes)
+                   : assets::decodeOpus(audio->bytes);
   if (!sound) {
     return core::fail(std::format("the sound of the movie '{}': {}", name, sound.error().message));
   }

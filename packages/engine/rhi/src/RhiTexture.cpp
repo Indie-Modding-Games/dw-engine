@@ -54,6 +54,23 @@ VkExtent3D levelExtent(std::uint32_t width, std::uint32_t height, std::uint32_t 
       .width = std::max(width >> level, 1U), .height = std::max(height >> level, 1U), .depth = 1};
 }
 
+// One copy region per mip level of desc, each made by make from the level, its color layers and
+// its size.
+template <typename Region, typename Make>
+std::vector<Region> levelRegions(const TextureDesc& desc, const Make& make) {
+  std::vector<Region> regions;
+  regions.reserve(desc.levels.size());
+  for (std::uint32_t level = 0; level < desc.levels.size(); ++level) {
+    regions.push_back(make(level,
+                           VkImageSubresourceLayers{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                                                    .mipLevel = level,
+                                                    .baseArrayLayer = 0,
+                                                    .layerCount = 1},
+                           levelExtent(desc.width, desc.height, level)));
+  }
+  return regions;
+}
+
 std::optional<std::uint32_t> findMemoryType(VkPhysicalDevice physicalDevice,
                                             std::uint32_t allowedTypes,
                                             VkMemoryPropertyFlags properties) {
@@ -219,21 +236,15 @@ core::Result<void> copyToImage(const NativeHandles& gpu, const Sync2Calls& calls
   transitionImage(calls, commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
                   VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_NONE, VK_ACCESS_2_NONE,
                   VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-  std::vector<VkBufferImageCopy> regions;
-  regions.reserve(desc.levels.size());
-  for (std::uint32_t level = 0; level < desc.levels.size(); ++level) {
-    regions.push_back(VkBufferImageCopy{
-        .bufferOffset = offsets[level],
-        .bufferRowLength = 0,
-        .bufferImageHeight = 0,
-        .imageSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                             .mipLevel = level,
-                             .baseArrayLayer = 0,
-                             .layerCount = 1},
-        .imageOffset = {.x = 0, .y = 0, .z = 0},
-        .imageExtent = levelExtent(desc.width, desc.height, level),
-    });
-  }
+  const auto regions = levelRegions<VkBufferImageCopy>(
+      desc, [&](std::uint32_t level, VkImageSubresourceLayers layers, VkExtent3D extent) {
+        return VkBufferImageCopy{.bufferOffset = offsets[level],
+                                 .bufferRowLength = 0,
+                                 .bufferImageHeight = 0,
+                                 .imageSubresource = layers,
+                                 .imageOffset = {.x = 0, .y = 0, .z = 0},
+                                 .imageExtent = extent};
+      });
   vkCmdCopyBufferToImage(commands, upload.buffer, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                          static_cast<std::uint32_t>(regions.size()), regions.data());
   // Later submissions come after this barrier in submission order, so the frames that sample the
@@ -265,23 +276,17 @@ core::Result<void> copyToImage(const NativeHandles& gpu, const Sync2Calls& calls
 
 core::Result<void> hostCopyToImage(const NativeHandles& gpu, const HostImageCopy& host,
                                    const TextureDesc& desc, VkImage image) {
-  std::vector<VkMemoryToImageCopy> regions;
-  regions.reserve(desc.levels.size());
-  for (std::uint32_t level = 0; level < desc.levels.size(); ++level) {
-    regions.push_back(VkMemoryToImageCopy{
-        .sType = VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY,
-        .pNext = nullptr,
-        .pHostPointer = desc.levels[level].data(),
-        .memoryRowLength = 0,
-        .memoryImageHeight = 0,
-        .imageSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                             .mipLevel = level,
-                             .baseArrayLayer = 0,
-                             .layerCount = 1},
-        .imageOffset = {.x = 0, .y = 0, .z = 0},
-        .imageExtent = levelExtent(desc.width, desc.height, level),
-    });
-  }
+  const auto regions = levelRegions<VkMemoryToImageCopy>(
+      desc, [&](std::uint32_t level, VkImageSubresourceLayers layers, VkExtent3D extent) {
+        return VkMemoryToImageCopy{.sType = VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY,
+                                   .pNext = nullptr,
+                                   .pHostPointer = desc.levels[level].data(),
+                                   .memoryRowLength = 0,
+                                   .memoryImageHeight = 0,
+                                   .imageSubresource = layers,
+                                   .imageOffset = {.x = 0, .y = 0, .z = 0},
+                                   .imageExtent = extent};
+      });
   return hostWriteImage(gpu.device, host, image, static_cast<std::uint32_t>(regions.size()),
                         regions);
 }
