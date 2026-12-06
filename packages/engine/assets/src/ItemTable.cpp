@@ -28,7 +28,7 @@ ItemEntry readItem(YamlReader& reader, const YamlNode& node) {
     const YamlNode* value = node.find(key);
     return value != nullptr ? reader.optionalText(*value) : std::nullopt;
   };
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .value = integer("value"),

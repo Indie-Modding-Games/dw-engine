@@ -82,9 +82,7 @@ DigimonRow readRow(YamlReader& reader, const YamlNode& node) {
                          {ConditionFxKey})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.id = reader.text(reader.field(node, IdKey)),
           .index = integer(EntryIndexKey),
           .name = reader.text(reader.field(node, NameKey)),

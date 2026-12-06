@@ -23,9 +23,7 @@ EvolutionRequirementEntry readRequirement(YamlReader& reader, const YamlNode& no
                          {EntryIndexKey})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.target = reader.optionalText(reader.field(node, "target")),
           .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey),
           .digimon = reader.optionalText(reader.field(node, "digimon")),
@@ -51,9 +49,7 @@ EvolutionStatsGainEntry readStatsGain(YamlReader& reader, const YamlNode& node) 
           {EntryIndexKey})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.target = reader.optionalText(reader.field(node, "target")),
           .index = reader.optionalInteger<std::int32_t>(node, EntryIndexKey),
           .hp = integer("hp"),

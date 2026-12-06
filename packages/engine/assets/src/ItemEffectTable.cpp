@@ -58,9 +58,7 @@ FoodValues readFood(YamlReader& reader, const YamlNode& node) {
                           "training_boost_hours", "sickness_chance"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.energy = integer("energy"),
           .tirednessRelief = integer("tiredness_relief"),
           .happiness = integer("happiness"),
@@ -87,9 +85,7 @@ ChipValues readChip(YamlReader& reader, const YamlNode& node) {
           {"max_hp", "max_mp", "offense", "defense", "speed", "brain", "lifetime"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = integerFields(reader, node);
   return {.maxHp = integer("max_hp"),
           .maxMp = integer("max_mp"),
           .offense = integer("offense"),
