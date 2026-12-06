@@ -4,6 +4,7 @@
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
 	<script src="../common/text_field_prompts.lua"></script>
+	<script src="../common/value_line.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>

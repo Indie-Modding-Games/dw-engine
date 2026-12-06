@@ -21,7 +21,6 @@
 -- original shows a save's details only after its card is chosen.
 
 local PageSize = 6
-local page = 1
 local chosen = nil
 
 local Visible = 8
@@ -38,18 +37,7 @@ local function new_game()
   return ui.setting("save.slots.mode") == "new"
 end
 
-local function pages()
-  return math.max(1, math.ceil(count() / PageSize))
-end
-
--- The entry of a row of the current page, from 0, or nil when the row is empty.
-local function entry_of(row)
-  local entry = (page - 1) * PageSize + row - 1
-  if entry < count() then
-    return entry
-  end
-  return nil
-end
+local entries = paged_list.new(PageSize, count)
 
 local function field(entry, name)
   return ui.setting("save.slot." .. entry .. "." .. name) or ""
@@ -317,25 +305,16 @@ local function refresh(document)
     document:get(id):set_class("hidden", id ~= "title" and id ~= "back")
   end
   document:get("no-save"):set_text(t("save.slots.no_save"))
-  page = math.min(page, pages())
+  entries.page = math.min(entries.page, entries:pages())
   document
     :get("title")
     :set_text(t(new_game() and "save.slots.title_new" or "save.slots.title_continue"))
   document:get("full"):set_class("hidden", not (new_game() and count() == 0))
   document:get("no-save"):set_class("hidden", not new_game())
-  for row = 1, PageSize do
-    local entry = entry_of(row)
-    local button = document:get("slot-" .. row)
-    button:set_class("hidden", entry == nil)
-    if entry ~= nil then
-      button:set_text(label_of(entry))
-    end
-  end
-  local several = pages() > 1
-  document:get("previous"):set_class("hidden", not several)
-  document:get("next"):set_class("hidden", not several)
-  document:get("page"):set_class("hidden", not several)
-  document:get("page"):set_text(t("exploration.page", { page = page, pages = pages() }))
+  entries:draw_rows(document, "slot", function(button, entry)
+    button:set_text(label_of(entry))
+  end)
+  entries:draw_turns(document)
 end
 
 local function refresh_prompts(document)
@@ -347,7 +326,7 @@ end
 local function focus_first(document)
   local newest = newest_entry()
   if newest ~= nil then
-    page = (newest // PageSize) + 1
+    entries.page = (newest // PageSize) + 1
     refresh(document)
     document:get("slot-" .. ((newest % PageSize) + 1)):focus()
     return
@@ -360,7 +339,7 @@ local function focus_chosen(document)
     focus_item(document, chosen_item or first_item())
     return
   end
-  if chosen ~= nil and entry_of(chosen) ~= nil then
+  if chosen ~= nil and entries:item_of(chosen) ~= nil then
     document:get("slot-" .. chosen):focus()
   else
     focus_first(document)
@@ -376,7 +355,7 @@ function choose(_document, row)
     end
     return
   end
-  local entry = entry_of(row)
+  local entry = entries:item_of(row)
   if entry ~= nil then
     chosen = row
     ui.send(commands.ChooseSlot, entry)
@@ -390,7 +369,7 @@ end
 
 -- The list starts over: the first page, no row chosen.
 local function start_over()
-  page = 1
+  entries.page = 1
   chosen = nil
   top = 0
   chosen_item = nil
@@ -402,7 +381,7 @@ function back()
 end
 
 function turn(document, step)
-  page = ((page - 1 + step) % pages()) + 1
+  entries:turn(step)
   refresh(document)
   document:get("slot-1"):focus()
 end
@@ -474,9 +453,9 @@ function on_action(document, action)
     focus_first(document)
     return true
   end
-  if (action == "left" or action == "right") and pages() > 1 then
-    turn(document, action == "left" and -1 or 1)
-    return true
+  local step = entries:turn_step(action)
+  if step ~= 0 then
+    turn(document, step)
   end
-  return false
+  return step ~= 0
 end

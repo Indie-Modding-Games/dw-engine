@@ -1,5 +1,5 @@
 {
-  "version": "0.41.0",
+  "version": "0.42.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -661,6 +661,7 @@
     "options": [
       {"name": "options.list", "kind": "query", "value": "table", "summary": "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max.", "signature": "(): table"},
       {"name": "options.get", "kind": "query", "value": "any", "summary": "An option's value now (or its default value); nil if it does not exist.", "signature": "(name: string): any"},
+      {"name": "options.value_of", "kind": "query", "value": "any", "summary": "The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value.", "signature": "(option: table, value: any): any"},
       {"name": "options.set", "kind": "action", "value": "boolean", "summary": "Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes.", "signature": "(name: string, value: any): boolean, string?"},
       {"name": "options.variant", "kind": "query", "value": "text", "summary": "The name key of the game variant (the game mode) of the game being played; nil at the title.", "signature": "(): string?"},
       {"name": "options.locked", "kind": "query", "value": "boolean", "summary": "Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts.", "signature": "(name: string): boolean"},

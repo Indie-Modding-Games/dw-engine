@@ -9,27 +9,8 @@
 -- confirm presses one and cancel closes the menu, calls the challenge off or refuses it. The
 -- banner takes no input.
 
-local function number(name)
-  local value = ui.setting(name)
-  return type(value) == "number" and math.floor(value) or 0
-end
-
-local function text(name)
-  local value = ui.setting(name)
-  return type(value) == "string" and value or ""
-end
-
-local function player_name(prefix)
-  local name = text(prefix .. ".name")
-  if name ~= "" then
-    return name
-  end
-  local key = text(prefix .. ".name_key")
-  if key == "" then
-    return ""
-  end
-  return (string.gsub(t(key), "{number}", tostring(number(prefix .. ".number"))))
-end
+local number, text = coop_screen.number, coop_screen.text
+local player_name = coop_screen.player_name
 
 local choice = 0
 

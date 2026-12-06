@@ -118,4 +118,33 @@ TEST_CASE("the developer switches are in no player menu: options in a game and o
   }
 }
 
+TEST_CASE("options.value_of keeps a value inside the option's rules, else gives its default") {
+  constexpr std::string_view Probe = R"(<rml><head><script>
+function probe()
+  local range = { min = 1, max = 9, default = 4 }
+  ui.send("rounded", options.value_of(range, 3.6))
+  ui.send("clamped", options.value_of(range, 12))
+  ui.send("range_default", options.value_of(range, "high"))
+  local list = { values = { "off", "sun" }, default = "sun" }
+  ui.send("known", options.value_of(list, "off"))
+  ui.send("unknown", options.value_of(list, "moon"))
+  local toggle = { default = true }
+  ui.send("switch", options.value_of(toggle, false))
+  ui.send("toggle_default", options.value_of(toggle, 7))
+end
+</script></head><body/></rml>)";
+  Screen screen{"option_rules", "en", [&](assets::MemoryFileSystem& memory) {
+                  memory.addFile("packs/game/ui/option_rules/document.rml", std::string{Probe});
+                }};
+  REQUIRE(screen.ui->callScript("option_rules", "probe"));
+  const std::vector<UiCommand> commands = screen.ui->takeCommands();
+  CHECK(sent(commands, "rounded", UiValue{4.0}));
+  CHECK(sent(commands, "clamped", UiValue{9.0}));
+  CHECK(sent(commands, "range_default", UiValue{4.0}));
+  CHECK(sent(commands, "known", UiValue{std::string{"off"}}));
+  CHECK(sent(commands, "unknown", UiValue{std::string{"sun"}}));
+  CHECK(sent(commands, "switch", UiValue{false}));
+  CHECK(sent(commands, "toggle_default", UiValue{true}));
+}
+
 } // namespace dwe::ui::optionstest

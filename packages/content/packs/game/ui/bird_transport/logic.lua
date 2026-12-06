@@ -11,35 +11,7 @@ local Rows = 6
 -- and 4).
 local MenuPhases = { list = true, confirm = true, choice = true }
 
-local function number(name)
-  return math.floor(tonumber(ui.setting(name)) or 0)
-end
-
-local function text(name)
-  local key = ui.setting(name) or ""
-  if key == "" then
-    return ""
-  end
-  return t(key)
-end
-
-local function lines_of(value)
-  local lines = {}
-  for line in string.gmatch(value, "[^\n]+") do
-    lines[#lines + 1] = line
-  end
-  return lines
-end
-
--- renderShopBitsBox: the line's word on the first row, the money right-aligned on the second.
-local function draw_bits(document)
-  local money = number("bird.money")
-  local key = ui.setting("bird.bits_key") or ""
-  local bits = key ~= "" and t(key, { bits = money }) or tostring(money)
-  local label, value = string.match(bits, "^(.-)%s*(%S+)$")
-  document:get("bits-label"):set_text(label or "")
-  document:get("bits-value"):set_text(value or bits)
-end
+local number, text, lines_of = game_menu.number, game_menu.text, game_menu.lines_of
 
 local function draw_menu(document)
   local total = number("bird.total")
@@ -62,26 +34,10 @@ end
 local function draw_talk(document, phase)
   local choice = phase == "choice"
   local speaker = choice and (ui.setting("bird.player") or "") or text("bird.speaker")
-  document:get("speaker"):set_text(speaker)
-  document:get("speaker"):set_class("hidden", speaker == "")
-  document:get("speaker"):set_class("player", choice)
+  game_menu.draw_speaker(document, speaker, choice)
   local rows = lines_of(text("bird.line_key"))
   local selected = choice and number("bird.choice") or nil
-  -- showMapheadSelection: the bar is as wide as the longest choice, GLYPH_WIDTH (12 px) a letter
-  -- plus 2 px.
-  local widest = 0
-  for _, value in ipairs(rows) do
-    widest = math.max(widest, (utf8 and utf8.len(value)) or #value)
-  end
-  for index = 0, 2 do
-    local value = rows[index + 1]
-    local row = document:get("talk-" .. index)
-    row:set_class("hidden", value == nil)
-    row:set_class("selected", selected == index)
-    local run = document:get("talk-run-" .. index)
-    run:set_text(value or "")
-    run:set_property("width", choice and string.format("%ddp", widest * 36 + 6) or "auto")
-  end
+  game_menu.draw_talk_rows(document, rows, choice, selected)
 end
 
 local function refresh(document)
@@ -89,7 +45,7 @@ local function refresh(document)
   -- The talk only waits for the player to go on here (common/talk_wait.lua).
   talk_wait.draw(document, phase == "greeting" or phase == "farewell")
   document:get("frame"):set_class("menu", MenuPhases[phase] == true)
-  draw_bits(document)
+  game_menu.draw_bits(document, number("bird.money"), ui.setting("bird.bits_key") or "")
   draw_menu(document)
   draw_talk(document, phase)
 end

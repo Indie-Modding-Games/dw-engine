@@ -17,33 +17,8 @@ local ThumbTrack = 270
 -- calculateCardMenuStrings: the inks of a buy row.
 local Inks = { "new", "stuck" }
 
-local function number(name)
-  return math.floor(tonumber(ui.setting(name)) or 0)
-end
-
-local function text(name)
-  local key = ui.setting(name) or ""
-  if key == "" then
-    return ""
-  end
-  return t(key)
-end
-
-local function lines_of(value)
-  local lines = {}
-  for line in string.gmatch(value, "[^\n]+") do
-    lines[#lines + 1] = line
-  end
-  return lines
-end
-
--- renderCardSprite: the rarity's 12 x 12 card of SYSTEM_W.
-local function set_rarity(element, rarity)
-  for value = 0, 4 do
-    element:set_class("rarity-" .. value, rarity == value)
-  end
-  element:set_class("hidden", rarity < 0)
-end
+local number, text, lines_of = game_menu.number, game_menu.text, game_menu.lines_of
+local set_rarity = game_menu.set_rarity
 
 local function draw_list(document)
   local total = number("card_shop.total")
@@ -53,11 +28,9 @@ local function draw_list(document)
   local counted = mode == "sell" or mode == "packs"
   local priced = mode ~= "packs"
   for row = 0, Rows - 1 do
-    local prefix = "card_shop.row." .. row .. "."
-    local name = ui.setting(prefix .. "name") or ""
+    local prefix = game_menu.draw_row_name(document, "card_shop", row)
     local rarity = number(prefix .. "rarity")
     local shown = rarity >= 0
-    document:get("name-" .. row):set_text(name ~= "" and t(name) or "")
     document
       :get("price-" .. row)
       :set_text((shown and priced) and tostring(number(prefix .. "price")) or "")
@@ -73,15 +46,7 @@ local function draw_list(document)
   document
     :get("cursor")
     :set_property("top", string.format("%ddp", 48 + 54 * number("card_shop.cursor")))
-  local height = ThumbTrack
-  local offset = 0
-  if total > Rows then
-    height = ThumbTrack * Rows / total
-    offset = ThumbTrack * top / total
-  end
-  local thumb = document:get("thumb")
-  thumb:set_property("height", string.format("%.2fdp", height))
-  thumb:set_property("top", string.format("%.2fdp", offset))
+  game_menu.draw_thumb(document:get("thumb"), total, top, Rows, ThumbTrack)
 end
 
 -- The bulk purchase's own lines: how many packs, then what they gave.
@@ -97,29 +62,13 @@ local function packs_line(phase)
 end
 
 local function draw_talk(document, phase)
-  local speaker = text("card_shop.speaker")
-  document:get("speaker"):set_text(speaker)
-  document:get("speaker"):set_class("hidden", speaker == "")
+  game_menu.draw_speaker(document, text("card_shop.speaker"))
   local line = ui.setting("card_shop.mode") == "packs" and packs_line(phase)
     or text("card_shop.line_key")
   local rows = lines_of(line)
   for index = 0, 2 do
     document:get("talk-" .. index):set_text(rows[index + 1] or "")
   end
-end
-
-local function draw_confirm(document)
-  local lines = lines_of(text("card_shop.confirm_key"))
-  document:get("question"):set_text(lines[1] or "")
-  local answers = {}
-  for answer in string.gmatch(lines[2] or "", "%S+") do
-    answers[#answers + 1] = answer
-  end
-  document:get("yes"):set_text(answers[1] or t("common.yes"))
-  document:get("no"):set_text(answers[2] or t("common.no"))
-  local choice = number("card_shop.choice")
-  document:get("yes"):set_class("selected", choice == 0)
-  document:get("no"):set_class("selected", choice == 1)
 end
 
 local function draw_packs(document)
@@ -146,9 +95,7 @@ local function refresh(document)
   -- The talk only waits for the player to go on here (common/talk_wait.lua).
   talk_wait.draw(document, phase == "talk")
   local frame = document:get("frame")
-  for _, name in ipairs({ "talk", "list", "confirm", "amount", "packs", "summary" }) do
-    frame:set_class("phase-" .. name, phase == name)
-  end
+  game_menu.mark_phase(frame, { "talk", "list", "confirm", "amount", "packs", "summary" }, phase)
   frame:set_class("mode-sell", ui.setting("card_shop.mode") == "sell")
   frame:set_class("mode-packs", ui.setting("card_shop.mode") == "packs")
   -- The summary's columns are titled in words; the other lists keep the skin's labels (which the
@@ -156,16 +103,10 @@ local function refresh(document)
   local packs = ui.setting("card_shop.mode") == "packs"
   document:get("label-menu-text"):set_text(t(packs and "bulk.card" or "list_labels.menu"))
   document:get("label-count-text"):set_text(t(packs and "bulk.copies" or "list_labels.count"))
-  for _, id in ipairs(ColumnLabels) do
-    local column = document:get(id)
-    fit_text.fit(document:get(id .. "-text"), nil, function()
-      local _, _, width = column:rect()
-      return width
-    end)
-  end
+  game_menu.fit_labels(document, ColumnLabels)
   draw_list(document)
   draw_talk(document, phase)
-  draw_confirm(document)
+  game_menu.draw_confirm(document, "card_shop.confirm_key", "card_shop.choice")
   if phase == "amount" then
     draw_amount(document)
   elseif phase == "packs" then

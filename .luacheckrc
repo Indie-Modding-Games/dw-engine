@@ -19,7 +19,7 @@ files["packages/content/packs/*/ui/**/*.lua"] = {
     "hooks",
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
     "naming", "online", "talk_wait", "carer", "text_field_prompts", "commands", "option_ids",
-    "lists", "battle_widgets",
+    "lists", "battle_widgets", "game_menu", "paged_list", "value_line", "online_screen", "tournament_screen", "coop_screen",
   },
 }
 

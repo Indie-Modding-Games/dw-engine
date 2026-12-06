@@ -12,35 +12,7 @@ local Rows = 5
 local ThumbTrack = 240
 local Lists = { kept = "item_keeper.kept", bag = "item_keeper.bag" }
 
-local function number(name)
-  return math.floor(tonumber(ui.setting(name)) or 0)
-end
-
-local function text(name)
-  local key = ui.setting(name) or ""
-  if key == "" then
-    return ""
-  end
-  return t(key)
-end
-
--- A description's text; its {species} placeholder shows the species whose name key comes with it.
-local function described(name, species_name)
-  local species_key = ui.setting(species_name) or ""
-  if species_key == "" then
-    return text(name)
-  end
-  local key = ui.setting(name) or ""
-  return key == "" and "" or t(key, { species = t(species_key) })
-end
-
-local function lines_of(value)
-  local lines = {}
-  for line in string.gmatch(value, "[^\n]+") do
-    lines[#lines + 1] = line
-  end
-  return lines
-end
+local number, text, lines_of = game_menu.number, game_menu.text, game_menu.lines_of
 
 local function draw_list(document, side)
   local list = Lists[side]
@@ -59,21 +31,11 @@ local function draw_list(document, side)
   local cursor = document:get(side .. "-cursor")
   cursor:set_class("hidden", total == 0)
   cursor:set_property("top", string.format("%.2fdp", 102 + 57.75 * number(list .. ".cursor")))
-  local height = ThumbTrack
-  local offset = 0
-  if total > Rows then
-    height = ThumbTrack * Rows / total
-    offset = ThumbTrack * top / total
-  end
-  local thumb = document:get(side .. "-thumb")
-  thumb:set_property("height", string.format("%.2fdp", height))
-  thumb:set_property("top", string.format("%.2fdp", offset))
+  game_menu.draw_thumb(document:get(side .. "-thumb"), total, top, Rows, ThumbTrack)
 end
 
 local function draw_talk(document, phase)
-  local speaker = text("item_keeper.speaker")
-  document:get("speaker"):set_text(speaker)
-  document:get("speaker"):set_class("hidden", speaker == "")
+  game_menu.draw_speaker(document, text("item_keeper.speaker"))
   local windows = phase == "windows" or phase == "description"
   document:get("help"):set_class("hidden", not windows)
   local rows = {}
@@ -97,19 +59,17 @@ local function refresh(document)
   local phase = ui.setting("item_keeper.phase") or "closed"
   -- The talk only waits for the player to go on here (common/talk_wait.lua).
   talk_wait.draw(document, phase == "ask" or phase == "farewell")
-  local frame = document:get("frame")
-  for _, name in ipairs({ "ask", "choice", "windows", "description", "farewell" }) do
-    frame:set_class("phase-" .. name, phase == name)
-  end
+  local phases = { "ask", "choice", "windows", "description", "farewell" }
+  game_menu.mark_phase(document:get("frame"), phases, phase)
   local side = number("item_keeper.side")
   document:get("kept-window"):set_class("active", side == 0)
   document:get("bag-window"):set_class("active", side == 1)
   draw_list(document, "kept")
   draw_list(document, "bag")
   draw_talk(document, phase)
-  document
-    :get("description-text")
-    :set_text(described("item_keeper.description_key", "item_keeper.description_species_key"))
+  document:get("description-text"):set_text(
+    game_menu.described("item_keeper.description_key", "item_keeper.description_species_key")
+  )
 end
 
 -- The help names the keys of the device in use: confirm moves one, alt ten and extra the stack.

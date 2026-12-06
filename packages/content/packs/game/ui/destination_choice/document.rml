@@ -3,6 +3,7 @@
 	<title>Destination choice</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/paged_list.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>

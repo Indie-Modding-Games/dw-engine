@@ -41,26 +41,7 @@ local rooms = {}
 -- The quick match's and the room's answers already shown, so each opens its box once.
 local quick_shown = false
 
-local function say(key, values)
-  return (
-    string.gsub(t(key), "{([%w_]+)}", function(name)
-      local value = values and values[name]
-      return value ~= nil and tostring(value) or ""
-    end)
-  )
-end
-
-local function show(document, id, visible)
-  document:get(id):set_class("hidden", not visible)
-end
-
--- The room a name has: the width of the column round it, once laid out (common/fit_text.lua).
-local function column_width(column)
-  return function()
-    local _, _, width = column:rect()
-    return width
-  end
-end
+local say, show, column_width = online_screen.say, online_screen.show, online_screen.column_width
 
 local function code_letters(state)
   return math.min(MaxCells, state.code_length)
@@ -406,11 +387,7 @@ function on_show(document)
   refresh(document)
 end
 
-hooks.on("online.changed", function(_, document)
-  if ui.is_visible(document_name) then
-    refresh(document)
-  end
-end)
+online_screen.refresh_on_change(refresh)
 
 function on_language(document)
   refresh_prompts(document)
@@ -426,8 +403,7 @@ function on_tick(document, seconds)
   if settle > 0 then
     settle = math.max(0, settle - seconds)
   end
-  fit_text.tick()
-  screen_fit.apply(document, document:get("stage"))
+  online_screen.tick(document, "stage")
 end
 
 function on_action(document, action)

@@ -3,26 +3,10 @@
 -- (coop_battle.waiting).
 -- Everything redraws when coop_battle.revision counts up.
 
-local function number(name)
-  local value = ui.setting(name)
-  return type(value) == "number" and math.floor(value) or 0
-end
-
-local function text(name)
-  local value = ui.setting(name)
-  return type(value) == "string" and value or ""
-end
+local text = coop_screen.text
 
 local function starter_name()
-  local name = text("coop_battle.starter.name")
-  if name ~= "" then
-    return name
-  end
-  local key = text("coop_battle.starter.name_key")
-  if key == "" then
-    return ""
-  end
-  return (string.gsub(t(key), "{number}", tostring(number("coop_battle.starter.number"))))
+  return coop_screen.player_name("coop_battle.starter")
 end
 
 local function phase_text(phase)

@@ -7,21 +7,12 @@ local Entries = { "versus", "rooms", "profile", "back" }
 
 local current = 1
 
-local function say(key, values)
-  return (
-    string.gsub(t(key), "{([%w_]+)}", function(name)
-      local value = values and values[name]
-      return value ~= nil and tostring(value) or ""
-    end)
-  )
-end
-
-local function refresh_prompts(document)
-  document:get("prompt-confirm"):set_prompt("confirm")
-  document:get("prompt-cancel"):set_prompt("cancel")
-end
+local say = online_screen.say
 
 local function refresh(document)
+  -- The prompts name the keys of the device in use.
+  document:get("prompt-confirm"):set_prompt("confirm")
+  document:get("prompt-cancel"):set_prompt("cancel")
   local profile = online.profile()
   local icon = document:get("player-icon")
   for _, choice in ipairs(online.icons()) do
@@ -84,28 +75,21 @@ function pick(_document, entry)
 end
 
 function on_show(document)
-  refresh_prompts(document)
   refresh(document)
 end
 
-hooks.on("online.changed", function(_, document)
-  if ui.is_visible(document_name) then
-    refresh(document)
-  end
-end)
+online_screen.refresh_on_change(refresh)
 
 function on_language(document)
-  refresh_prompts(document)
   refresh(document)
 end
 
 function on_device(document)
-  refresh_prompts(document)
+  refresh(document)
 end
 
 function on_tick(document, _seconds)
-  fit_text.tick()
-  screen_fit.apply(document, document:get("panel"))
+  online_screen.tick(document, "panel")
 end
 
 function on_action(document, action)

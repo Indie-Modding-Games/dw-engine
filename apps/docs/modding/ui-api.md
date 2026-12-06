@@ -69,6 +69,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.42.0 | `options.value_of(option, value)`: the value an option takes for a published value, by its rules as `options.list()` gives them, the rules `options.get` applies; a screen that lists rows of its own beside the game's options reads them alike |
 | 0.41.0 | Every command the game's screens send joins the contract, each on its screen: the title (`main_menu`: `play`, `continue`, `erase`, `versus`, `title_options`, `title_skin_picker`, `title_landing`; `save_slots`, `new_game_mode`, `new_game_rules`, `new_game_randomizer`), the field's boxes (`sleep_menu`, `save_machine`, `egg_box`, `destination_choice`, `fishing_bait`, `world_map`), the shops (`shop_menu`, `shop_haggle`, `shop_job_rules`, `card_shop`, `merit_shop`, `item_keeper`, `jukebox`, `trade_menu`, `discard_menu`, `tournament_schedule`), the touch console's `ds_settings` and the hidden `dev_menu` (`dev_menu_run`, `dev_menu_close` and the switches `dev_tools` and `free_exploration`); the co-op lobby's `coop_open`, `coop_connect` and `coop_close`, the battle's `battle_throw` and the old `minimap_visible` option. An addon's `ui.send` now lets them through too. `ui/api/commands.lua` also names every option by its id in the `option_ids` table: `ui.send(option_ids.Vsync, true)` |
 | 0.40.0 | The `bird_transport` screen joins the contract: its `bird.*` settings and the `bird_action` command. The `commands` table (`ui/api/commands.lua`, generated) names every command by its id: `ui.send(commands.BirdAction, "up")` |
 | 0.39.0 | `set_prompt` takes `key:<name>` (`key:enter`, `key:backspace`): that key itself, on the keyboard only; `help_prompt` in `options.list()`: the action whose control `{key}` in the option's help names |
@@ -120,7 +121,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.41.0**.
+UI API version: **0.42.0**.
 
 ### `ui`
 
@@ -878,6 +879,7 @@ UI API version: **0.41.0**.
 |---|---|---|---|
 | `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. |
 | `options.get(name: string): any` | query | number or text | An option's value now (or its default value); nil if it does not exist. |
+| `options.value_of(option: table, value: any): any` | query | number or text | The value an option takes for a published value, by its rules as options.list() gives them (min and max, values, or on and off): a number rounded and kept from min to max, one of its values, or true or false; its default for any other value. |
 | `options.set(name: string, value: any): boolean, string?` | action | yes/no | Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. |
 | `options.variant(): string?` | query | text | The name key of the game variant (the game mode) of the game being played; nil at the title. |
 | `options.locked(name: string): boolean` | query | yes/no | Whether the game being played fixes the option at one value (Classic Enhanced fixes those that change the rules); set refuses it while the game lasts. |

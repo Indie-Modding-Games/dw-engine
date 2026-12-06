@@ -12,25 +12,7 @@ local Rows = 3
 -- The menu stays up while the trader asks about the offered item (states 3 and 4).
 local MenuPhases = { list = true, confirm = true, choice = true, amount = true }
 
-local function number(name)
-  return math.floor(tonumber(ui.setting(name)) or 0)
-end
-
-local function text(name)
-  local key = ui.setting(name) or ""
-  if key == "" then
-    return ""
-  end
-  return t(key)
-end
-
-local function lines_of(value)
-  local lines = {}
-  for line in string.gmatch(value, "[^\n]+") do
-    lines[#lines + 1] = line
-  end
-  return lines
-end
+local number, text, lines_of = game_menu.number, game_menu.text, game_menu.lines_of
 
 -- renderMojyaTradeMenu cuts one string in two columns. A run of two or more spaces splits it;
 -- else its words are halved, the first half for the first column.
@@ -76,9 +58,7 @@ end
 local function draw_talk(document, phase)
   local choice = phase == "choice"
   local speaker = choice and (ui.setting("trade.player") or "") or text("trade.speaker")
-  document:get("speaker"):set_text(speaker)
-  document:get("speaker"):set_class("hidden", speaker == "")
-  document:get("speaker"):set_class("player", choice)
+  game_menu.draw_speaker(document, speaker, choice)
   local line = text("trade.line_key")
   -- showTextbox writes the item variable 249 names (tickMojyaTradeMenu wrote the offered one).
   local offered = text("trade.offered_key")
@@ -87,21 +67,7 @@ local function draw_talk(document, phase)
   end)
   local rows = lines_of(line)
   local selected = choice and number("trade.choice") or nil
-  -- showMapheadSelection: the bar is as wide as the longest choice, GLYPH_WIDTH (12 px) a letter
-  -- plus 2 px.
-  local widest = 0
-  for _, value in ipairs(rows) do
-    widest = math.max(widest, (utf8 and utf8.len(value)) or #value)
-  end
-  for index = 0, 2 do
-    local value = rows[index + 1]
-    local row = document:get("talk-" .. index)
-    row:set_class("hidden", value == nil)
-    row:set_class("selected", selected == index)
-    local run = document:get("talk-run-" .. index)
-    run:set_text(value or "")
-    run:set_property("width", choice and string.format("%ddp", widest * 36 + 6) or "auto")
-  end
+  game_menu.draw_talk_rows(document, rows, choice, selected)
 end
 
 -- The bulk trade's box: the row under the cursor, times the count.
