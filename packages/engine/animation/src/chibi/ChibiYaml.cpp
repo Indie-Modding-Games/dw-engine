@@ -4,16 +4,11 @@
 
 #include <algorithm>
 #include <array>
-#include <format>
 #include <string>
 #include <system_error>
 #include <utility>
 
 namespace dwe::animation::chibi {
-
-std::unexpected<core::Error> failAt(const core::YamlNode& node, std::string_view problem) {
-  return core::fail(std::format("line {}, column {}: {}", node.line(), node.column(), problem));
-}
 
 std::optional<float> scalarNumber(const core::YamlNode& node) {
   if (!node.isScalar()) {

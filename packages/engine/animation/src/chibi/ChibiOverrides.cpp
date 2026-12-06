@@ -13,8 +13,6 @@ namespace dwe::animation {
 
 namespace {
 
-using chibi::failAt;
-
 constexpr float MinFactor = 0.25F;
 constexpr float MaxFactor = 4.0F;
 
@@ -23,7 +21,8 @@ core::Result<float> readFactor(const core::YamlNode& node) {
       value && *value >= MinFactor && *value <= MaxFactor) {
     return *value;
   }
-  return failAt(node, std::format("a factor must be a number from {} to {}", MinFactor, MaxFactor));
+  return core::failAt(node,
+                      std::format("a factor must be a number from {} to {}", MinFactor, MaxFactor));
 }
 
 core::Result<std::uint32_t> readBone(const core::YamlNode& node, std::string_view text) {
@@ -33,12 +32,12 @@ core::Result<std::uint32_t> readBone(const core::YamlNode& node, std::string_vie
   if (parsed.ec == std::errc{} && parsed.ptr == last && !text.empty() && value < 256) {
     return value;
   }
-  return failAt(node, "a bone must be a whole number from 0 to 255");
+  return core::failAt(node, "a bone must be a whole number from 0 to 255");
 }
 
 core::Result<void> readOff(ChibiOverride& override, const core::YamlNode& value) {
   if (!value.isScalar() || (value.text() != "true" && value.text() != "false")) {
-    return failAt(value, "'off' must be true or false");
+    return core::failAt(value, "'off' must be true or false");
   }
   override.off = value.text() == "true";
   return {};
@@ -47,7 +46,7 @@ core::Result<void> readOff(ChibiOverride& override, const core::YamlNode& value)
 core::Result<void> readShape(ChibiOverride& override, const core::YamlNode& value) {
   override.shape = value.isScalar() ? bodyShapeNamed(value.text()) : std::nullopt;
   if (!override.shape) {
-    return failAt(value, "'shape' must be biped, quadruped, winged, serpent or unknown");
+    return core::failAt(value, "'shape' must be biped, quadruped, winged, serpent or unknown");
   }
   return {};
 }
@@ -63,7 +62,7 @@ core::Result<void> readHead(ChibiOverride& override, const core::YamlNode& value
 
 core::Result<void> readParts(ChibiOverride& override, const core::YamlNode& value) {
   if (!value.isMapping()) {
-    return failAt(value, "'parts' must map bones to parts");
+    return core::failAt(value, "'parts' must map bones to parts");
   }
   for (const core::YamlEntry& part : value.entries()) {
     auto bone = readBone(part.value, part.key);
@@ -72,7 +71,7 @@ core::Result<void> readParts(ChibiOverride& override, const core::YamlNode& valu
     }
     const auto named = part.value.isScalar() ? bodyPartNamed(part.value.text()) : std::nullopt;
     if (!named) {
-      return failAt(part.value, "a part must be head, neck, arm, leg, tail, wing or other");
+      return core::failAt(part.value, "a part must be head, neck, arm, leg, tail, wing or other");
     }
     override.parts[*bone] = *named;
   }
@@ -81,12 +80,12 @@ core::Result<void> readParts(ChibiOverride& override, const core::YamlNode& valu
 
 core::Result<void> readScale(ChibiOverride& override, const core::YamlNode& value) {
   if (!value.isMapping()) {
-    return failAt(value, "'scale' must map parts to factors");
+    return core::failAt(value, "'scale' must map parts to factors");
   }
   ChibiProportions known;
   for (const core::YamlEntry& factor : value.entries()) {
     if (chibi::proportionNamed(known, factor.key) == nullptr) {
-      return failAt(factor.value, std::format("unknown proportion '{}'", factor.key));
+      return core::failAt(factor.value, std::format("unknown proportion '{}'", factor.key));
     }
     auto number = readFactor(factor.value);
     if (!number) {
@@ -113,12 +112,12 @@ core::Result<void> readEntry(ChibiOverride& override, const core::YamlEntry& ent
   if (entry.key == "scale") {
     return readScale(override, entry.value);
   }
-  return failAt(entry.value, std::format("unknown key '{}'", entry.key));
+  return core::failAt(entry.value, std::format("unknown key '{}'", entry.key));
 }
 
 core::Result<ChibiOverride> readOverride(const core::YamlNode& node) {
   if (!node.isMapping()) {
-    return failAt(node, "a species' override must be a mapping");
+    return core::failAt(node, "a species' override must be a mapping");
   }
   ChibiOverride override;
   for (const core::YamlEntry& entry : node.entries()) {
@@ -138,14 +137,14 @@ core::Result<ChibiOverrides> parseChibiOverrides(std::string_view yaml) {
   }
   ChibiOverrides overrides;
   if (!root->isMapping()) {
-    return failAt(*root, "the chibi overrides must be a mapping with 'species'");
+    return core::failAt(*root, "the chibi overrides must be a mapping with 'species'");
   }
   for (const core::YamlEntry& entry : root->entries()) {
     if (entry.key != "species") {
-      return failAt(entry.value, std::format("unknown key '{}'", entry.key));
+      return core::failAt(entry.value, std::format("unknown key '{}'", entry.key));
     }
     if (!entry.value.isMapping()) {
-      return failAt(entry.value, "'species' must map model folders to overrides");
+      return core::failAt(entry.value, "'species' must map model folders to overrides");
     }
     for (const core::YamlEntry& species : entry.value.entries()) {
       auto override = readOverride(species.value);

@@ -16,8 +16,6 @@ namespace dwe::animation {
 
 namespace {
 
-using chibi::failAt;
-
 float quantile(const std::vector<float>& sorted, float share) {
   const float at = share * static_cast<float>(sorted.size() - 1);
   const auto below = static_cast<std::size_t>(std::floor(at));
@@ -30,7 +28,7 @@ core::Result<float> readNumber(const core::YamlNode& node) {
   if (const auto value = chibi::scalarNumber(node); value && *value >= 0.0F) {
     return *value;
   }
-  return failAt(node, "a profile value must be a number of zero or more");
+  return core::failAt(node, "a profile value must be a number of zero or more");
 }
 
 // The low, median and high of a ratio, and how many models gave them.
@@ -40,7 +38,7 @@ core::Result<ChibiRange> readRange(const core::YamlEntry& field) {
            {{"low", &range.low}, {"median", &range.median}, {"high", &range.high}}}) {
     const core::YamlNode* node = field.value.find(name);
     if (node == nullptr) {
-      return failAt(field.value, std::format("'{}' needs '{}'", field.key, name));
+      return core::failAt(field.value, std::format("'{}' needs '{}'", field.key, name));
     }
     auto number = readNumber(*node);
     if (!number) {
@@ -56,7 +54,8 @@ core::Result<ChibiRange> readRange(const core::YamlEntry& field) {
     range.samples = static_cast<std::uint32_t>(*number);
   }
   if (range.low <= 0.0F || range.low > range.median || range.median > range.high) {
-    return failAt(field.value, std::format("'{}' must have 0 < low <= median <= high", field.key));
+    return core::failAt(field.value,
+                        std::format("'{}' must have 0 < low <= median <= high", field.key));
   }
   return range;
 }
@@ -72,7 +71,7 @@ core::Result<void> readShapeField(ChibiProfile::Shape& read, const core::YamlEnt
   }
   const auto ratio = bodyRatioNamed(field.key);
   if (!ratio || !field.value.isMapping()) {
-    return failAt(field.value, std::format("unknown ratio '{}'", field.key));
+    return core::failAt(field.value, std::format("unknown ratio '{}'", field.key));
   }
   auto range = readRange(field);
   if (!range) {
@@ -122,13 +121,14 @@ core::Result<ChibiProfile> parseChibiProfile(std::string_view yaml) {
   }
   const core::YamlNode* shapes = root->isMapping() ? root->find("shapes") : nullptr;
   if (shapes == nullptr || !shapes->isMapping()) {
-    return failAt(*root, "the chibi profile must be a mapping with 'shapes'");
+    return core::failAt(*root, "the chibi profile must be a mapping with 'shapes'");
   }
   ChibiProfile profile;
   for (const core::YamlEntry& entry : shapes->entries()) {
     const auto shape = bodyShapeNamed(entry.key);
     if (!shape || *shape == BodyShape::Unknown || !entry.value.isMapping()) {
-      return failAt(entry.value, std::format("'{}' is not a body shape with ratios", entry.key));
+      return core::failAt(entry.value,
+                          std::format("'{}' is not a body shape with ratios", entry.key));
     }
     ChibiProfile::Shape& read = profile.shapes[*shape];
     for (const core::YamlEntry& field : entry.value.entries()) {
