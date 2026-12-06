@@ -17,11 +17,7 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view LinesSectionKey = "lines_section";
-constexpr std::string_view LinesKey = "lines";
-constexpr std::string_view AskKey = "ask";
 constexpr std::string_view ChoicesKey = "choices";
-constexpr std::string_view FarewellKey = "farewell";
 constexpr std::string_view MaxCountKey = "max_count";
 constexpr std::string_view StepKey = "step";
 // The save section of what the keeper holds.

@@ -19,9 +19,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view LinesSectionKey = "lines_section";
-constexpr std::string_view LinesKey = "lines";
-constexpr std::string_view GreetingKey = "greeting";
 constexpr std::string_view ChoicesKey = "choices";
 constexpr std::string_view GiveCardKey = "give_card";
 constexpr std::string_view TakeItemKey = "take_item";

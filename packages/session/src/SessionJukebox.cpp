@@ -3,6 +3,7 @@
 #include <CoreAssert.hpp>
 #include <CoreLog.hpp>
 #include <SessionJukebox.hpp>
+#include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <VirtualFileSystem.hpp>
 #include <YamlReader.hpp>
@@ -10,7 +11,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
-#include <limits>
 #include <map>
 #include <utility>
 
@@ -21,12 +21,7 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view LinesSectionKey = "lines_section";
-constexpr std::string_view LinesKey = "lines";
-constexpr std::string_view GreetingKey = "greeting";
-constexpr std::string_view AskKey = "ask";
 constexpr std::string_view ChosenKey = "chosen";
-constexpr std::string_view FarewellKey = "farewell";
 constexpr std::string_view UnlockTriggerKey = "unlock_trigger";
 constexpr std::string_view LockedTracksKey = "locked_tracks";
 constexpr std::string_view ChosenVariableKey = "chosen_variable";
@@ -37,16 +32,6 @@ constexpr std::string_view MusicTableId = "data/music";
 // menu's entries in their fonts' font_meta (used_by.jukebox).
 constexpr std::int64_t FirstFont = 1;
 constexpr std::int64_t LastFont = 0x21;
-
-std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_view key,
-                     std::int32_t most = std::numeric_limits<std::int32_t>::max()) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && (value < 0 || value > most)) {
-    reader.fail(node, std::format("{} must be from 0 to {}", key, most));
-  }
-  return value;
-}
 
 std::optional<std::string> readText(const assets::VirtualFileSystem& files, std::string id) {
   auto parsed = assets::AssetId::parse(id);
@@ -100,15 +85,15 @@ core::Result<JukeboxRules> readJukeboxRules(const ruleset::Section& section) {
       !reader.expectKeys(lines, LinesKey, {GreetingKey, AskKey, ChosenKey, FarewellKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  JukeboxRules rules{.linesSection = inRange(reader, root, LinesSectionKey),
-                     .lines = {.greeting = inRange(reader, lines, GreetingKey),
-                               .ask = inRange(reader, lines, AskKey),
-                               .chosen = inRange(reader, lines, ChosenKey),
-                               .farewell = inRange(reader, lines, FarewellKey)},
-                     .unlockTrigger = inRange(reader, root, UnlockTriggerKey),
+  JukeboxRules rules{.linesSection = integerInRange(reader, root, LinesSectionKey),
+                     .lines = {.greeting = integerInRange(reader, lines, GreetingKey),
+                               .ask = integerInRange(reader, lines, AskKey),
+                               .chosen = integerInRange(reader, lines, ChosenKey),
+                               .farewell = integerInRange(reader, lines, FarewellKey)},
+                     .unlockTrigger = integerInRange(reader, root, UnlockTriggerKey),
                      .lockedTracks = {},
-                     .chosenVariable = inRange(reader, root, ChosenVariableKey, ByteMost),
-                     .noTrack = inRange(reader, root, NoTrackKey, ByteMost)};
+                     .chosenVariable = integerInRange(reader, root, ChosenVariableKey, ByteMost),
+                     .noTrack = integerInRange(reader, root, NoTrackKey, ByteMost)};
   for (const YamlNode& track :
        reader.sequence(reader.field(root, LockedTracksKey), LockedTracksKey)) {
     const auto value = reader.integer<std::int32_t>(track);

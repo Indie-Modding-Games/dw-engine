@@ -1,6 +1,7 @@
 #include <SessionMessages.hpp>
 #include <SessionYamlFields.hpp>
 
+#include <format>
 #include <utility>
 
 namespace dwe::session {
@@ -40,6 +41,16 @@ std::int32_t nonNegativeField(assets::YamlReader& reader, const core::YamlNode& 
 std::int32_t positiveField(assets::YamlReader& reader, const core::YamlNode& parent,
                            std::string_view key) {
   return fieldAtLeast(reader, parent, key, 1, messages::NotPositive);
+}
+
+std::int32_t integerInRange(assets::YamlReader& reader, const core::YamlNode& parent,
+                            std::string_view key, std::int32_t most) {
+  const core::YamlNode& node = reader.field(parent, key);
+  const auto value = reader.integer<std::int32_t>(node);
+  if (reader.ok() && (value < 0 || value > most)) {
+    reader.fail(node, std::format("{} must be from 0 to {}", key, most));
+  }
+  return value;
 }
 
 ShopSounds readShopSounds(assets::YamlReader& reader, const core::YamlNode& root) {

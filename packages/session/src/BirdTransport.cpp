@@ -3,12 +3,12 @@
 #include <CoreLog.hpp>
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
+#include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
 #include <YamlReader.hpp>
 
 #include <format>
-#include <limits>
 #include <utility>
 
 namespace dwe::session {
@@ -18,10 +18,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view LinesSectionKey = "lines_section";
-constexpr std::string_view LinesKey = "lines";
-constexpr std::string_view GreetingKey = "greeting";
-constexpr std::string_view FarewellKey = "farewell";
 constexpr std::string_view ConfirmKey = "confirm";
 constexpr std::string_view ChoicesKey = "choices";
 constexpr std::string_view BitsKey = "bits";
@@ -31,8 +27,6 @@ constexpr std::string_view EntryVariableKey = "entry_variable";
 constexpr std::string_view TravelSectionKey = "travel_section";
 constexpr std::string_view ChoiceLockKey = "choice_lock_trigger";
 constexpr std::string_view RefuseSoundKey = "refuse_sound";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
 constexpr std::string_view DestinationsKey = "destinations";
 constexpr std::string_view MapKey = "map";
 constexpr std::string_view EntryKey = "entry";
@@ -46,16 +40,6 @@ constexpr std::int32_t SectionMost = 0xFFFF;
 constexpr std::int32_t CostMost = 9999;
 // birdraFillTargetList keeps a destination's index in seven bits.
 constexpr std::size_t DestinationsMost = 0x7F;
-
-std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_view key,
-                     std::int32_t most = std::numeric_limits<std::int32_t>::max()) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && (value < 0 || value > most)) {
-    reader.fail(node, std::format("{} must be from 0 to {}", key, most));
-  }
-  return value;
-}
 
 void setVariable(game::story::StoryState& story, std::int32_t variable, std::int32_t value) {
   if (auto set = story.setVariable(variable, static_cast<std::uint8_t>(value)); !set) {
@@ -74,36 +58,34 @@ core::Result<BirdTransportRules> readBirdTransportRules(const ruleset::Section& 
                           DestinationsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  BirdTransportRules rules{.linesSection = inRange(reader, root, LinesSectionKey),
-                           .bitsSection = inRange(reader, root, BitsSectionKey),
-                           .lines = {},
-                           .mapVariable = inRange(reader, root, MapVariableKey, ByteMost),
-                           .entryVariable = inRange(reader, root, EntryVariableKey, ByteMost),
-                           .travelSection = inRange(reader, root, TravelSectionKey, SectionMost),
-                           .choiceLockTrigger = inRange(reader, root, ChoiceLockKey, TriggerMost),
-                           .refuseSound = {},
-                           .destinations = {}};
+  BirdTransportRules rules{
+      .linesSection = integerInRange(reader, root, LinesSectionKey),
+      .bitsSection = integerInRange(reader, root, BitsSectionKey),
+      .lines = {},
+      .mapVariable = integerInRange(reader, root, MapVariableKey, ByteMost),
+      .entryVariable = integerInRange(reader, root, EntryVariableKey, ByteMost),
+      .travelSection = integerInRange(reader, root, TravelSectionKey, SectionMost),
+      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, TriggerMost),
+      .refuseSound = {},
+      .destinations = {}};
   const YamlNode& lines = reader.field(root, LinesKey);
   if (reader.expectKeys(lines, LinesKey,
                         {GreetingKey, FarewellKey, ConfirmKey, ChoicesKey, BitsKey})) {
-    rules.lines = {.greeting = inRange(reader, lines, GreetingKey),
-                   .farewell = inRange(reader, lines, FarewellKey),
-                   .confirm = inRange(reader, lines, ConfirmKey),
-                   .choices = inRange(reader, lines, ChoicesKey),
-                   .bits = inRange(reader, lines, BitsKey)};
+    rules.lines = {.greeting = integerInRange(reader, lines, GreetingKey),
+                   .farewell = integerInRange(reader, lines, FarewellKey),
+                   .confirm = integerInRange(reader, lines, ConfirmKey),
+                   .choices = integerInRange(reader, lines, ChoicesKey),
+                   .bits = integerInRange(reader, lines, BitsKey)};
   }
-  const YamlNode& sound = reader.field(root, RefuseSoundKey);
-  if (reader.expectKeys(sound, RefuseSoundKey, {SlotKey, SoundKey})) {
-    rules.refuseSound = {.slot = inRange(reader, sound, SlotKey),
-                         .sound = inRange(reader, sound, SoundKey)};
-  }
+  readSound(reader, root, RefuseSoundKey, rules.refuseSound);
   const YamlNode& destinations = reader.field(root, DestinationsKey);
   for (const YamlNode& place : reader.sequence(destinations, DestinationsKey)) {
     if (reader.expectKeys(place, DestinationsKey, {MapKey, EntryKey, TriggerKey, CostKey})) {
-      rules.destinations.push_back({.map = inRange(reader, place, MapKey, ByteMost),
-                                    .entry = inRange(reader, place, EntryKey, ByteMost),
-                                    .trigger = inRange(reader, place, TriggerKey, TriggerMost),
-                                    .cost = inRange(reader, place, CostKey, CostMost)});
+      rules.destinations.push_back(
+          {.map = integerInRange(reader, place, MapKey, ByteMost),
+           .entry = integerInRange(reader, place, EntryKey, ByteMost),
+           .trigger = integerInRange(reader, place, TriggerKey, TriggerMost),
+           .cost = integerInRange(reader, place, CostKey, CostMost)});
     }
   }
   if (reader.ok() && rules.destinations.size() > DestinationsMost) {

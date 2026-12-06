@@ -3,12 +3,12 @@
 #include <Inventory.hpp>
 #include <InventoryAdapter.hpp>
 #include <ItemTrader.hpp>
+#include <SessionYamlFields.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryState.hpp>
 #include <YamlReader.hpp>
 
 #include <format>
-#include <limits>
 #include <utility>
 
 namespace dwe::session {
@@ -18,11 +18,6 @@ namespace {
 using assets::YamlReader;
 using core::YamlNode;
 
-constexpr std::string_view LinesSectionKey = "lines_section";
-constexpr std::string_view LinesKey = "lines";
-constexpr std::string_view GreetingKey = "greeting";
-constexpr std::string_view AskKey = "ask";
-constexpr std::string_view FarewellKey = "farewell";
 constexpr std::string_view ConfirmKey = "confirm";
 constexpr std::string_view ChoicesKey = "choices";
 constexpr std::string_view ThanksKey = "thanks";
@@ -33,24 +28,12 @@ constexpr std::string_view FirstTradedKey = "first_traded_trigger";
 constexpr std::string_view AllTradedKey = "all_traded_trigger";
 constexpr std::string_view ChoiceLockKey = "choice_lock_trigger";
 constexpr std::string_view RefuseSoundKey = "refuse_sound";
-constexpr std::string_view SlotKey = "slot";
-constexpr std::string_view SoundKey = "sound";
 constexpr std::string_view TablesKey = "tables";
 constexpr std::string_view GiveKey = "give";
 constexpr std::string_view GetKey = "get";
 
 constexpr std::int32_t ByteMost = 0xFF;
 constexpr std::int32_t TriggerMost = 799;
-
-std::int32_t inRange(YamlReader& reader, const YamlNode& parent, std::string_view key,
-                     std::int32_t most = std::numeric_limits<std::int32_t>::max()) {
-  const YamlNode& node = reader.field(parent, key);
-  const auto value = reader.integer<std::int32_t>(node);
-  if (reader.ok() && (value < 0 || value > most)) {
-    reader.fail(node, std::format("{} must be from 0 to {}", key, most));
-  }
-  return value;
-}
 
 // The trade's place across the tables: ITEM_MENU_TYPE (the table times its length) plus the row.
 std::size_t tradeNumber(const ItemTraderRules& rules, std::size_t table, std::size_t row) {
@@ -75,32 +58,29 @@ core::Result<ItemTraderRules> readItemTraderRules(const ruleset::Section& sectio
                           AllTradedKey, ChoiceLockKey, RefuseSoundKey, TablesKey})) {
     return std::unexpected{reader.error(section.file)};
   }
-  ItemTraderRules rules{.linesSection = inRange(reader, root, LinesSectionKey),
-                        .lines = {},
-                        .tableVariable = inRange(reader, root, TableVariableKey, ByteMost),
-                        .noItem = inRange(reader, root, NoItemKey, ByteMost),
-                        .firstTradedTrigger = inRange(reader, root, FirstTradedKey, TriggerMost),
-                        .allTradedTrigger = inRange(reader, root, AllTradedKey, TriggerMost),
-                        .choiceLockTrigger = inRange(reader, root, ChoiceLockKey, TriggerMost),
-                        .refuseSound = {},
-                        .tables = {}};
+  ItemTraderRules rules{
+      .linesSection = integerInRange(reader, root, LinesSectionKey),
+      .lines = {},
+      .tableVariable = integerInRange(reader, root, TableVariableKey, ByteMost),
+      .noItem = integerInRange(reader, root, NoItemKey, ByteMost),
+      .firstTradedTrigger = integerInRange(reader, root, FirstTradedKey, TriggerMost),
+      .allTradedTrigger = integerInRange(reader, root, AllTradedKey, TriggerMost),
+      .choiceLockTrigger = integerInRange(reader, root, ChoiceLockKey, TriggerMost),
+      .refuseSound = {},
+      .tables = {}};
   const YamlNode& lines = reader.field(root, LinesKey);
   if (reader.expectKeys(
           lines, LinesKey,
           {GreetingKey, AskKey, FarewellKey, ConfirmKey, ChoicesKey, ThanksKey, BagFullKey})) {
-    rules.lines = {.greeting = inRange(reader, lines, GreetingKey),
-                   .ask = inRange(reader, lines, AskKey),
-                   .farewell = inRange(reader, lines, FarewellKey),
-                   .confirm = inRange(reader, lines, ConfirmKey),
-                   .choices = inRange(reader, lines, ChoicesKey),
-                   .thanks = inRange(reader, lines, ThanksKey),
-                   .bagFull = inRange(reader, lines, BagFullKey)};
+    rules.lines = {.greeting = integerInRange(reader, lines, GreetingKey),
+                   .ask = integerInRange(reader, lines, AskKey),
+                   .farewell = integerInRange(reader, lines, FarewellKey),
+                   .confirm = integerInRange(reader, lines, ConfirmKey),
+                   .choices = integerInRange(reader, lines, ChoicesKey),
+                   .thanks = integerInRange(reader, lines, ThanksKey),
+                   .bagFull = integerInRange(reader, lines, BagFullKey)};
   }
-  const YamlNode& sound = reader.field(root, RefuseSoundKey);
-  if (reader.expectKeys(sound, RefuseSoundKey, {SlotKey, SoundKey})) {
-    rules.refuseSound = {.slot = inRange(reader, sound, SlotKey),
-                         .sound = inRange(reader, sound, SoundKey)};
-  }
+  readSound(reader, root, RefuseSoundKey, rules.refuseSound);
   std::size_t trades = 0;
   for (const YamlNode& table : reader.sequence(reader.field(root, TablesKey), TablesKey)) {
     std::vector<TradeOffer>& offers = rules.tables.emplace_back();
