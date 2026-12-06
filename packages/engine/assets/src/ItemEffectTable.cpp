@@ -50,6 +50,33 @@ ItemHandler readHandler(YamlReader& reader, const YamlNode& node) {
   return found->handler;
 }
 
+struct FoodField {
+  std::string_view key;
+  std::int32_t FoodValues::* value;
+};
+
+// The keys of data/item_effects' food values, in the order they are read.
+constexpr std::array<FoodField, 18> FoodFields{{
+    {.key = "energy", .value = &FoodValues::energy},
+    {.key = "tiredness_relief", .value = &FoodValues::tirednessRelief},
+    {.key = "happiness", .value = &FoodValues::happiness},
+    {.key = "discipline", .value = &FoodValues::discipline},
+    {.key = "weight", .value = &FoodValues::weight},
+    {.key = "lifetime", .value = &FoodValues::lifetime},
+    {.key = "max_hp", .value = &FoodValues::maxHp},
+    {.key = "max_mp", .value = &FoodValues::maxMp},
+    {.key = "hp", .value = &FoodValues::hp},
+    {.key = "mp", .value = &FoodValues::mp},
+    {.key = "offense", .value = &FoodValues::offense},
+    {.key = "defense", .value = &FoodValues::defense},
+    {.key = "speed", .value = &FoodValues::speed},
+    {.key = "brain", .value = &FoodValues::brain},
+    {.key = "training_boost_flag", .value = &FoodValues::trainingBoostFlag},
+    {.key = "training_boost_value", .value = &FoodValues::trainingBoostValue},
+    {.key = "training_boost_hours", .value = &FoodValues::trainingBoostHours},
+    {.key = "sickness_chance", .value = &FoodValues::sicknessChance},
+}};
+
 FoodValues readFood(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "food values",
                          {"energy", "tiredness_relief", "happiness", "discipline", "weight",
@@ -58,27 +85,12 @@ FoodValues readFood(YamlReader& reader, const YamlNode& node) {
                           "training_boost_hours", "sickness_chance"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
-  return {.energy = integer("energy"),
-          .tirednessRelief = integer("tiredness_relief"),
-          .happiness = integer("happiness"),
-          .discipline = integer("discipline"),
-          .weight = integer("weight"),
-          .lifetime = integer("lifetime"),
-          .maxHp = integer("max_hp"),
-          .maxMp = integer("max_mp"),
-          .hp = integer("hp"),
-          .mp = integer("mp"),
-          .offense = integer("offense"),
-          .defense = integer("defense"),
-          .speed = integer("speed"),
-          .brain = integer("brain"),
-          .trainingBoostFlag = integer("training_boost_flag"),
-          .trainingBoostValue = integer("training_boost_value"),
-          .trainingBoostHours = integer("training_boost_hours"),
-          .sicknessChance = integer("sickness_chance")};
+  const auto integer = reader.integerFields(node);
+  FoodValues food;
+  for (const FoodField& field : FoodFields) {
+    food.*field.value = integer(field.key);
+  }
+  return food;
 }
 
 ChipValues readChip(YamlReader& reader, const YamlNode& node) {
@@ -87,9 +99,7 @@ ChipValues readChip(YamlReader& reader, const YamlNode& node) {
           {"max_hp", "max_mp", "offense", "defense", "speed", "brain", "lifetime"})) {
     return {};
   }
-  const auto integer = [&](std::string_view key) {
-    return reader.integer<std::int32_t>(reader.field(node, key));
-  };
+  const auto integer = reader.integerFields(node);
   return {.maxHp = integer("max_hp"),
           .maxMp = integer("max_mp"),
           .offense = integer("offense"),
