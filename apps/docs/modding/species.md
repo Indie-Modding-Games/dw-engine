@@ -3,6 +3,7 @@
 A species is one folder: its data, its model, its texts and its evolution edges travel together, and the launcher
 installs it from a zip. The base game's species use the same folders (phase A5, below). The sample is
 `packages/content/examples/species/sample.pebblemon`, a made-up champion that the base rookie can evolve into.
+To make your own from zero to playing, follow [a new species, step by step](new-species.md).
 
 A species brings only its own work. It never carries data, images or texts from the original
 ([asset policy](../legal/assets.md)); it may name a base species by its id (`agum`) to evolve from it.

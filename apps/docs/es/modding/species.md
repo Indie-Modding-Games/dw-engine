@@ -4,6 +4,7 @@ Una especie es una carpeta: sus datos, su modelo, sus textos y sus aristas de ev
 la instala desde un zip. Las especies del juego base usan las mismas carpetas (fase A5, abajo). El
 ejemplo es `packages/content/examples/species/sample.pebblemon`, un campeón inventado al que el rookie base puede
 evolucionar.
+Para hacer la tuya de cero a jugarla, sigue [una especie nueva, paso a paso](new-species.md).
 
 Una especie trae solo su propio trabajo. Nunca lleva datos, imágenes ni textos del original
 ([política de assets](../legal/assets.md)); puede nombrar una especie base por su id (`agum`) para evolucionar desde
