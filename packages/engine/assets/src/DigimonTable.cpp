@@ -73,7 +73,7 @@ DigimonRow readRow(YamlReader& reader, const YamlNode& node) {
                          {ConditionFxKey})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.id = reader.text(reader.field(node, IdKey)),
           .index = integer(EntryIndexKey),
           .name = reader.text(reader.field(node, NameKey)),

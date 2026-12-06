@@ -24,7 +24,7 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
                           "loading_name"})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .filename = reader.text(reader.field(node, "filename")),
@@ -61,7 +61,7 @@ MapToilet readToilet(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a toilet", {"index", "x1", "z1", "x2", "z2"})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.index = integer("index"),
           .x1 = integer("x1"),
           .z1 = integer("z1"),
@@ -73,7 +73,7 @@ MapLightUpdate readLightUpdate(YamlReader& reader, const YamlNode& node) {
   if (!reader.expectKeys(node, "a light update", {"map", "mode", "start_id", "count", "trigger"})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.map = reader.text(reader.field(node, "map")),
           .mode = integer("mode"),
           .startId = integer("start_id"),

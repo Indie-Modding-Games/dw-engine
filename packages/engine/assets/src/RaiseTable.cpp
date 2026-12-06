@@ -65,7 +65,7 @@ RaiseRow readRow(YamlReader& reader, const YamlNode& node) {
                          {EntryIndexKey})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.digimon = reader.optionalText(reader.field(node, DigimonKey)),
           .index = entryIndex(reader, node),
           .hungerTimes = readHungerTimes(reader, reader.field(node, HungerTimesKey)),

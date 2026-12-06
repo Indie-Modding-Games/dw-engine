@@ -295,7 +295,7 @@ core::Result<MusicTable> readMusicTable(std::string_view yaml) {
     }
   }
   if (const YamlNode* battle = root.find("battle"); battle != nullptr) {
-    const auto at = reader.integerFields<std::int64_t>(*battle);
+    const auto at = integerFields<std::int64_t>(reader, *battle);
     table.battle = BattleMusic{.font = at("font"),
                                .boss = reader.text(reader.field(*battle, "boss")),
                                .bossTrack = at("boss_track"),

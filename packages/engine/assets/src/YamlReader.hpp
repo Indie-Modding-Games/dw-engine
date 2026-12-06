@@ -79,23 +79,6 @@ public:
     return optionalInteger<T>(*value);
   }
 
-  // The numbers of the sequence at a key of a mapping, each one as integer() reads it.
-  template <std::integral T>
-  std::vector<T> integers(const core::YamlNode& mapping, std::string_view key) {
-    std::vector<T> values;
-    for (const core::YamlNode& item : sequence(field(mapping, key), key)) {
-      values.push_back(integer<T>(item));
-    }
-    return values;
-  }
-
-  // A function that reads the number at a key of this mapping, as integer() does:
-  // `const auto integer = reader.integerFields(row); integer("hp")`.
-  template <std::integral T = std::int32_t>
-  [[nodiscard]] auto integerFields(const core::YamlNode& mapping) {
-    return [this, &mapping](std::string_view key) { return integer<T>(field(mapping, key)); };
-  }
-
   // A decimal number, whole or with a fraction (tunables such as speeds); 0 on error.
   float number(const core::YamlNode& node);
 
@@ -148,6 +131,25 @@ inline std::int32_t positiveInteger(YamlReader& reader, const core::YamlNode& ma
     reader.fail(value, core::formatMessage(problem, key));
   }
   return number;
+}
+
+// The numbers of the sequence at a key of a mapping, each one as YamlReader::integer reads it.
+template <std::integral T>
+std::vector<T> integers(YamlReader& reader, const core::YamlNode& mapping, std::string_view key) {
+  std::vector<T> values;
+  for (const core::YamlNode& item : reader.sequence(reader.field(mapping, key), key)) {
+    values.push_back(reader.integer<T>(item));
+  }
+  return values;
+}
+
+// A function that reads the number at a key of one mapping, as YamlReader::integer does:
+// `const auto integer = integerFields(reader, row); integer("hp")`.
+template <std::integral T = std::int32_t>
+[[nodiscard]] auto integerFields(YamlReader& reader, const core::YamlNode& mapping) {
+  return [&reader, &mapping](std::string_view key) {
+    return reader.integer<T>(reader.field(mapping, key));
+  };
 }
 
 // A parsed YAML document and the reader of its values.

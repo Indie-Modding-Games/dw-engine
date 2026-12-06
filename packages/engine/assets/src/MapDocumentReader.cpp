@@ -204,7 +204,7 @@ MapNpc readNpc(YamlReader& reader, const YamlNode& node) {
                           "moves_prio",     "flee",       "ai_sections", "waypoints"})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   MapNpc npc{
       .typeId = integer("type_id"),
       .digimon = reader.optionalText(reader.field(node, "digimon")),

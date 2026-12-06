@@ -29,7 +29,7 @@ EvolutionRequirementEntry readRequirement(YamlReader& reader, const YamlNode& no
                          {EntryIndexKey})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.target = targetOf(reader, node),
           .index = entryIndex(reader, node),
           .digimon = reader.optionalText(reader.field(node, "digimon")),
@@ -55,7 +55,7 @@ EvolutionStatsGainEntry readStatsGain(YamlReader& reader, const YamlNode& node) 
           {EntryIndexKey})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.target = targetOf(reader, node),
           .index = entryIndex(reader, node),
           .hp = integer("hp"),

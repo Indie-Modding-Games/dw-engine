@@ -85,7 +85,7 @@ FoodValues readFood(YamlReader& reader, const YamlNode& node) {
                           "training_boost_hours", "sickness_chance"})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   FoodValues food;
   for (const FoodField& field : FoodFields) {
     food.*field.value = integer(field.key);
@@ -99,7 +99,7 @@ ChipValues readChip(YamlReader& reader, const YamlNode& node) {
           {"max_hp", "max_mp", "offense", "defense", "speed", "brain", "lifetime"})) {
     return {};
   }
-  const auto integer = reader.integerFields(node);
+  const auto integer = integerFields(reader, node);
   return {.maxHp = integer("max_hp"),
           .maxMp = integer("max_mp"),
           .offense = integer("offense"),
