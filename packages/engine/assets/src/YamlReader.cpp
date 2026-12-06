@@ -2,10 +2,8 @@
 #include <YamlReader.hpp>
 
 #include <algorithm>
-#include <charconv>
 #include <cmath>
 #include <format>
-#include <system_error>
 #include <utility>
 
 namespace dwe::assets {
@@ -112,14 +110,12 @@ float YamlReader::number(const YamlNode& node) {
     return 0.0F;
   }
   const std::string& text = node.text();
-  float value = 0.0F;
-  const auto [end, error] = core::fromChars(text.data(), text.data() + text.size(), value);
-  if (error != std::errc{} || end != text.data() + text.size() || text.empty() ||
-      !std::isfinite(value)) {
+  const std::optional<float> value = core::wholeNumber<float>(text);
+  if (!value || text.empty() || !std::isfinite(*value)) {
     fail(node, std::format("'{}' is not a number", text));
     return 0.0F;
   }
-  return value;
+  return *value;
 }
 
 bool YamlReader::boolean(const YamlNode& node) {
@@ -163,7 +159,7 @@ bool YamlReader::isNull(const YamlNode& node) {
 
 void YamlReader::fail(const YamlNode& at, std::string_view problem) {
   if (!error_) {
-    error_ = core::Error{std::format("line {}, column {}: {}", at.line(), at.column(), problem)};
+    error_ = core::failAt(at, problem).error();
   }
 }
 

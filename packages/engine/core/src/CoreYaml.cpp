@@ -353,6 +353,10 @@ private:
 
 } // namespace
 
+std::unexpected<Error> failAt(const YamlNode& node, std::string_view problem) {
+  return fail(std::format("line {}, column {}: {}", node.line(), node.column(), problem));
+}
+
 Result<YamlNode> parseYaml(std::string_view text, const YamlLimits& limits) {
   if (text.size() > limits.maxBytes) {
     return fail(std::format("the text is {} bytes, more than the limit of {}", text.size(),

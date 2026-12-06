@@ -37,10 +37,6 @@ constexpr std::array<std::pair<std::string_view, Layer>, 4> LayerNames = {{
     {"user", Layer::User},
 }};
 
-std::unexpected<core::Error> failAt(const YamlNode& node, std::string_view problem) {
-  return core::fail(std::format("line {}, column {}: {}", node.line(), node.column(), problem));
-}
-
 // Reads a whole decimal number; leading zeros are refused, as semver does.
 template <typename T>
 std::optional<T> parseNumber(std::string_view text) {
@@ -52,7 +48,7 @@ std::optional<T> parseNumber(std::string_view text) {
 
 core::Result<std::string> readText(const YamlNode& node, std::string_view key) {
   if (!node.isScalar()) {
-    return failAt(node, std::format("'{}' must be a single value", key));
+    return core::failAt(node, std::format("'{}' must be a single value", key));
   }
   return node.text();
 }
@@ -71,7 +67,7 @@ core::Result<Version> readVersion(const YamlNode& node, std::string_view key) {
   }
   auto version = parseVersion(*text);
   if (!version) {
-    return failAt(node, version.error().message);
+    return core::failAt(node, version.error().message);
   }
   return *version;
 }
@@ -83,7 +79,7 @@ core::Result<ApiRequirement> readApiRequirement(const YamlNode& node, std::strin
   }
   auto requirement = parseApiRequirement(*text);
   if (!requirement) {
-    return failAt(node, requirement.error().message);
+    return core::failAt(node, requirement.error().message);
   }
   return *requirement;
 }
@@ -94,14 +90,14 @@ core::Result<std::string> readPackId(const YamlNode& node, std::string_view key)
     return id;
   }
   if (auto checked = checkPackId(*id); !checked) {
-    return failAt(node, checked.error().message);
+    return core::failAt(node, checked.error().message);
   }
   return id;
 }
 
 core::Result<PackDependency> readDependency(const YamlNode& node) {
   if (!node.isMapping()) {
-    return failAt(node, "a dependency must be a mapping with 'id' and 'min_version'");
+    return core::failAt(node, "a dependency must be a mapping with 'id' and 'min_version'");
   }
   PackDependency dependency;
   bool hasId = false;
@@ -122,11 +118,11 @@ core::Result<PackDependency> readDependency(const YamlNode& node) {
       dependency.minVersion = *version;
       hasMinVersion = true;
     } else {
-      return failAt(entry.value, std::format("unknown dependency key '{}'", entry.key));
+      return core::failAt(entry.value, std::format("unknown dependency key '{}'", entry.key));
     }
   }
   if (!hasId || !hasMinVersion) {
-    return failAt(node, "a dependency needs 'id' and 'min_version'");
+    return core::failAt(node, "a dependency needs 'id' and 'min_version'");
   }
   return dependency;
 }
@@ -134,7 +130,7 @@ core::Result<PackDependency> readDependency(const YamlNode& node) {
 core::Result<std::vector<PackDependency>> readDependencies(const YamlNode& node,
                                                            std::string_view packId) {
   if (!node.isSequence()) {
-    return failAt(node, "'dependencies' must be a list");
+    return core::failAt(node, "'dependencies' must be a list");
   }
   std::vector<PackDependency> dependencies;
   for (const YamlNode& item : node.items()) {
@@ -143,11 +139,11 @@ core::Result<std::vector<PackDependency>> readDependencies(const YamlNode& node,
       return std::unexpected{dependency.error()};
     }
     if (dependency->id == packId) {
-      return failAt(item, "a pack cannot depend on itself");
+      return core::failAt(item, "a pack cannot depend on itself");
     }
     for (const PackDependency& other : dependencies) {
       if (other.id == dependency->id) {
-        return failAt(item, std::format("pack '{}' is listed twice", other.id));
+        return core::failAt(item, std::format("pack '{}' is listed twice", other.id));
       }
     }
     dependencies.push_back(std::move(*dependency));
@@ -158,23 +154,25 @@ core::Result<std::vector<PackDependency>> readDependencies(const YamlNode& node,
 // `schemas`: a mapping from schema names to lists of id patterns.
 core::Result<std::vector<SchemaRule>> readSchemaRules(const YamlNode& node) {
   if (!node.isMapping()) {
-    return failAt(node, "'schemas' must be a mapping from schema names to lists of id patterns");
+    return core::failAt(node,
+                        "'schemas' must be a mapping from schema names to lists of id patterns");
   }
   std::vector<SchemaRule> rules;
   for (const core::YamlEntry& entry : node.entries()) {
     if (auto name = checkSchemaName(entry.key); !name) {
-      return failAt(entry.value, name.error().message);
+      return core::failAt(entry.value, name.error().message);
     }
     if (!entry.value.isSequence() || entry.value.items().empty()) {
-      return failAt(entry.value, std::format("schema '{}' needs a list of id patterns", entry.key));
+      return core::failAt(entry.value,
+                          std::format("schema '{}' needs a list of id patterns", entry.key));
     }
     SchemaRule rule{.schema = entry.key, .ids = {}};
     for (const YamlNode& item : entry.value.items()) {
       if (!item.isScalar()) {
-        return failAt(item, "an id pattern must be a single value");
+        return core::failAt(item, "an id pattern must be a single value");
       }
       if (auto pattern = checkIdPattern(item.text()); !pattern) {
-        return failAt(item, pattern.error().message);
+        return core::failAt(item, pattern.error().message);
       }
       rule.ids.push_back(item.text());
     }
@@ -215,8 +213,8 @@ core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest&
     }
     const auto layer = parseLayer(*name);
     if (!layer) {
-      return failAt(value,
-                    std::format("unknown layer '{}': use base, remaster, mods or user", *name));
+      return core::failAt(
+          value, std::format("unknown layer '{}': use base, remaster, mods or user", *name));
     }
     manifest.layer = *layer;
     seen.layer = true;
@@ -227,7 +225,7 @@ core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest&
     }
     const auto priority = parseNumber<std::int32_t>(*number);
     if (!priority) {
-      return failAt(value, std::format("priority '{}' is not a whole number", *number));
+      return core::failAt(value, std::format("priority '{}' is not a whole number", *number));
     }
     manifest.priority = *priority;
   } else if (entry.key == "name") {
@@ -257,7 +255,7 @@ core::Result<void> readManifestEntry(const core::YamlEntry& entry, PackManifest&
     }
     manifest.schemas = std::move(*rules);
   } else {
-    return failAt(value, std::format("unknown key '{}'", entry.key));
+    return core::failAt(value, std::format("unknown key '{}'", entry.key));
   }
   return {};
 }
@@ -378,7 +376,7 @@ core::Result<PackManifest> parsePackManifest(std::string_view text) {
     return std::unexpected{root.error()};
   }
   if (!root->isMapping()) {
-    return failAt(*root, "a manifest must be a mapping");
+    return core::failAt(*root, "a manifest must be a mapping");
   }
   PackManifest manifest;
   ManifestKeys seen;
@@ -388,7 +386,7 @@ core::Result<PackManifest> parsePackManifest(std::string_view text) {
     }
   }
   if (!seen.id || !seen.version || !seen.layer) {
-    return failAt(*root, "a manifest needs 'id', 'version' and 'layer'");
+    return core::failAt(*root, "a manifest needs 'id', 'version' and 'layer'");
   }
   if (seen.dependencies != nullptr) {
     auto list = readDependencies(*seen.dependencies, manifest.id);
