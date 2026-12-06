@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the made-up state traces of test_oracle_compare.py next to this file (run it again after changing it).
+"""Writes the made-up state traces of test_oracle_compare.py into a folder (the test writes them into a temporary one).
 
 walk: a field walk; the reference samples every vblank (60 Hz), dwe every logic tick (20 Hz) and starts later.
   walk-dwe.jsonl follows the reference; walk-dwe-drift.jsonl puts the player 30 units off from 1 s after the input.
@@ -7,17 +7,17 @@ fight: a battle; the reference plays a battle frame every 3 vblanks, dwe one per
   fight-dwe.jsonl follows the reference; in fight-dwe-hp.jsonl the enemy's second hit takes 15 HP instead of 10.
 """
 import json
+import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
 DPAD_UP = 0x1000
 SPEED = 600.0  # units a second
 START_DELAY = 2 / 60  # the player starts moving two vblanks after the input
 
 
-def write(name, hz, frames):
+def write(folder, name, hz, frames):
     lines = [json.dumps({"meta": True, "hz": hz})] + [json.dumps(frame, separators=(",", ":")) for frame in frames]
-    (HERE / name).write_text("\n".join(lines) + "\n")
+    (Path(folder) / name).write_text("\n".join(lines) + "\n")
 
 
 def walker(t_input, t, drift_from=None):
@@ -76,10 +76,16 @@ def dwe_fight(second_hit):
     return frames
 
 
+def write_all(folder):
+    write(folder, "walk-reference.jsonl", 60, walk(60, 120, 10))
+    write(folder, "walk-dwe.jsonl", 20, walk(20, 40, 10))
+    write(folder, "walk-dwe-drift.jsonl", 20, walk(20, 40, 10, drift_from=1.0))
+    write(folder, "fight-reference.jsonl", 60, reference_fight())
+    write(folder, "fight-dwe.jsonl", 20, dwe_fight(10))
+    write(folder, "fight-dwe-hp.jsonl", 20, dwe_fight(15))
+
+
 if __name__ == "__main__":
-    write("walk-reference.jsonl", 60, walk(60, 120, 10))
-    write("walk-dwe.jsonl", 20, walk(20, 40, 10))
-    write("walk-dwe-drift.jsonl", 20, walk(20, 40, 10, drift_from=1.0))
-    write("fight-reference.jsonl", 60, reference_fight())
-    write("fight-dwe.jsonl", 20, dwe_fight(10))
-    write("fight-dwe-hp.jsonl", 20, dwe_fight(15))
+    if len(sys.argv) != 2:
+        sys.exit("usage: make_fixtures.py <folder>")
+    write_all(sys.argv[1])

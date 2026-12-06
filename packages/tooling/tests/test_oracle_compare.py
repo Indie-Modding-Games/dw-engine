@@ -1,6 +1,6 @@
 """Tests of the oracle's comparison of state traces (packages/tooling/oracle_compare.py) on made-up traces.
 
-The traces in oracle/ are made up by oracle/make_fixtures.py: no capture of the original goes in the repository. The
+The traces are made up by oracle/make_fixtures.py into a temporary folder: no trace goes in the repository. The
 comparison on the saved captures of the original runs in the local gate (test_oracle_saved_traces.py).
 """
 
@@ -14,11 +14,22 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "oracle"))
 
+import make_fixtures  # noqa: E402
 import oracle_compare  # noqa: E402
 
-FIXTURES = Path(__file__).resolve().parent / "oracle"
+TRACES = tempfile.TemporaryDirectory()
+FIXTURES = Path(TRACES.name)
 SCRIPT = Path(oracle_compare.__file__)
+
+
+def setUpModule():
+    make_fixtures.write_all(FIXTURES)
+
+
+def tearDownModule():
+    TRACES.cleanup()
 
 
 def frames(name):
