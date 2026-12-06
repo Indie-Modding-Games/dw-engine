@@ -9,21 +9,20 @@
 namespace dwe::assets {
 
 core::Result<IndexedImage> decodeIndexedPng(std::span<const std::byte> png) {
+  const auto header = inspectPng(png);
+  if (!header) {
+    return std::unexpected{header.error()};
+  }
+  if (!header->indexed) {
+    return core::fail("the PNG has no palette");
+  }
+  if (auto side = checkPngSide(*header); !side) {
+    return std::unexpected{side.error()};
+  }
   const auto* data = reinterpret_cast<const unsigned char*>(png.data());
   unsigned width = 0;
   unsigned height = 0;
   lodepng::State state;
-  if (const unsigned error = lodepng_inspect(&width, &height, &state, data, png.size());
-      error != 0) {
-    return core::fail(std::format("not a PNG: {}", lodepng_error_text(error)));
-  }
-  if (state.info_png.color.colortype != LCT_PALETTE) {
-    return core::fail("the PNG has no palette");
-  }
-  if (width > MaxImageSide || height > MaxImageSide) {
-    return core::fail(
-        std::format("the PNG is {}x{}, larger than {} on a side", width, height, MaxImageSide));
-  }
   // Asking for 8-bit palette output with an empty output palette makes lodepng unpack the indices
   // as they are.
   state.info_raw.colortype = LCT_PALETTE;

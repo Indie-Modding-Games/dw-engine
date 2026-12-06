@@ -31,6 +31,9 @@ struct PngHeader {
 // Reads the header of a PNG. Fails if the bytes do not start with a valid one.
 core::Result<PngHeader> inspectPng(std::span<const std::byte> png);
 
+// Fails when a PNG is larger than MaxImageSide on a side.
+core::Result<void> checkPngSide(const PngHeader& header);
+
 // Decodes a PNG of any colour type and bit depth to 8-bit RGBA.
 core::Result<Image> decodePng(std::span<const std::byte> png);
 
