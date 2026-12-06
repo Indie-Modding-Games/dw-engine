@@ -23,7 +23,7 @@ A mod must not hand out data, images or texts from the original either; it bring
 | [Interface API](ui-api.md) | What each screen reads from the game and sends to it: settings, commands and options |
 | [Story API](story.md) | The event scripts, their patches per section and the capacity of triggers and variables |
 | [Edit a map](maps.md) and [add one](new-maps.md) | The mapper |
-| [Species](species.md) | Add a species as one folder the launcher installs from a zip |
+| [Species](species.md) and [a new one, step by step](new-species.md) | Add a species as one folder the launcher installs from a zip |
 
 ## What to know first
 
