@@ -89,6 +89,13 @@ public:
     return values;
   }
 
+  // A function that reads the number at a key of this mapping, as integer() does:
+  // `const auto integer = reader.integerFields(row); integer("hp")`.
+  template <std::integral T = std::int32_t>
+  [[nodiscard]] auto integerFields(const core::YamlNode& mapping) {
+    return [this, &mapping](std::string_view key) { return integer<T>(field(mapping, key)); };
+  }
+
   // A decimal number, whole or with a fraction (tunables such as speeds); 0 on error.
   float number(const core::YamlNode& node);
 
