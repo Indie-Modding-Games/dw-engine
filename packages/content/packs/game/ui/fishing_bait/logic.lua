@@ -4,24 +4,12 @@
 -- sends choose_bait with the bait, from 0, or no_bait. Pages of eight, turned with left and right.
 
 local PageSize = 8
-local page = 1
 
 local function count()
   return math.floor(ui.setting("fishing_baits") or 0)
 end
 
-local function pages()
-  return math.max(1, math.ceil(count() / PageSize))
-end
-
--- The bait of a slot of the current page, from 0, or nil when the slot is empty.
-local function bait_of(slot)
-  local bait = (page - 1) * PageSize + slot - 1
-  if bait < count() then
-    return bait
-  end
-  return nil
-end
+local baits = paged_list.new(PageSize, count)
 
 -- FISH_renderBaitMenu draws an 8-pixel "x" and then the count in two digit cells, right-aligned
 -- (renderItemAmount(0, 2, ...)): "x 3", "x12". The original font has a plain x and no
@@ -36,28 +24,17 @@ local function label_of(bait)
 end
 
 local function refresh(document)
-  for slot = 1, PageSize do
-    local bait = bait_of(slot)
-    local entry = document:get("bait-" .. slot)
-    entry:set_class("hidden", bait == nil)
-    if bait ~= nil then
-      entry:set_text(label_of(bait))
-    end
-  end
-  local several = pages() > 1
-  document:get("previous"):set_class("hidden", not several)
-  document:get("next"):set_class("hidden", not several)
-  document:get("page"):set_class("hidden", not several)
-  document:get("page"):set_text(t("exploration.page", { page = page, pages = pages() }))
-end
-
-local function refresh_prompts(document)
+  baits:draw_rows(document, "bait", function(entry, bait)
+    entry:set_text(label_of(bait))
+  end)
+  baits:draw_turns(document)
+  -- The prompts name the keys of the device in use.
   document:get("prompt-confirm"):set_prompt("confirm")
   document:get("prompt-cancel"):set_prompt("cancel")
 end
 
 function choose(slot)
-  local bait = bait_of(slot)
+  local bait = baits:item_of(slot)
   if bait ~= nil then
     ui.send(commands.ChooseBait, bait)
   end
@@ -68,15 +45,14 @@ function none()
 end
 
 function turn(document, step)
-  page = ((page - 1 + step) % pages()) + 1
+  baits:turn(step)
   refresh(document)
   document:get("bait-1"):focus()
 end
 
 function on_show(document)
-  page = 1
+  baits.page = 1
   refresh(document)
-  refresh_prompts(document)
   document:get(count() > 0 and "bait-1" or "none"):focus()
 end
 
@@ -86,22 +62,15 @@ end
 
 function on_language(document)
   refresh(document)
-  refresh_prompts(document)
 end
 
 function on_device(document)
-  refresh_prompts(document)
+  refresh(document)
 end
 
 -- Cancel and menu put the rod away; left and right turn the page.
 function on_action(document, action)
-  if action == "cancel" or action == "menu" then
-    none()
-    return true
-  end
-  if (action == "left" or action == "right") and pages() > 1 then
-    turn(document, action == "left" and -1 or 1)
-    return true
-  end
-  return false
+  return baits:act(action, none, function(step)
+    turn(document, step)
+  end)
 end
