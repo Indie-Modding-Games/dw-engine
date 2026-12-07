@@ -1,14 +1,15 @@
-/* The field HUD in the original look: the dial clock at the top left, the happiness and discipline bars at the bottom
-   right, the need bubble over the partner and the map's name; nothing else, as the original.
+/* The field HUD in the original look: the need cards at the bottom right (this skin's own hud
+   document, below), the need bubble over the partner and the map's name; nothing else, as the
+   original.
 
    Positions are the captures' (field_hud_day, field_clock_day, field_partner_bars): the decompilation's screen
    coordinates plus 6 lines, the constant offset between where the original draws and the picture it shows. On a
-   wide screen the clock keeps to the left edge and the bars to the right one, at the original's distances.
+   wide screen the clock keeps to the left edge and the cards to the right one, at the original's distances.
 
-   The panels the original lacks are hidden here: the date in figures, the bars' numbers and labels, the needs
-   panel, HP and MP. The menu button, the minimap and the time in digits stay as documented deltas: the button is how
-   the pointer opens the menu, the round minimap is an option, on by default, laid out as the modern skin's and drawn in
-   the original's look (see below), and the time in digits is an option, on by default, in a small box under the dial. */
+   The panels the original lacks are hidden here: the date in figures, the needs panel, HP and MP. The menu button,
+   the minimap and the time in digits stay as documented deltas: the button is how the pointer opens the menu, the
+   round minimap is an option, on by default, laid out as the modern skin's and drawn in the original's look (see
+   below), and the time in digits is an option, on by default, in a small box under the dial. */
 
 body {
 	pointer-events: none;
@@ -176,8 +177,7 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 /* While a menu or a battle stops the field, the original slides the clock out to the left and the bars out to the
    right, 50 pixels a frame each, and back when the field runs again. The clock (clock.c: renderGameClock) moves
    CLOCK_OFFSET_X between -135, where it shows (its left bell at screen x 23, 69dp), and -220, 85 pixels further left
-   (-186dp): about
-   2 frames, 0.1 s. The bars (partner_impl.c: renderStatusBars) move STATUS_UI_OFFSET_X between 75, where they show
+   (-186dp): about 2 frames, 0.1 s. The cards move STATUS_UI_OFFSET_X between 75, where they show
    (screen x 235, 30dp from the right edge), and 240, 165 pixels further right (right: -465dp): about 3 frames,
    0.17 s. On a wide screen they leave from the edges they keep to. */
 #field-status #field-clock {
@@ -198,109 +198,151 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   The bars (partner_impl.c: renderStatusBars). Each is the 75 x 8 frame of SYSTEM_W at x 235, y 211 and 223 (the
-   decompilation's 205 and 217 plus 6), the icon (11 x 11) at the frame's (3, -2), and 25 pips of 2 pixels from the
-   frame's (18, 3), 2 pixels tall: their top line light, their bottom line dark. Pink (#f0b8d0 over #e05890) fills to
-   the middle of the range, blue (#90c8f0 over #0080d0) over it from the middle: the script sizes both in whole pips
-   (the class pips, which this skin puts on the bars in skin.yaml) and marks the row "low" below the middle, where the
-   icon changes. On a wide screen the bars keep the original's 10 pixels to the right edge. */
+   The need cards (this skin's own hud document, ui/skins/devvago/hud): the design's row of four cards at the bottom
+   right, where the original's happiness and discipline bars were: hunger, the toilet, happiness and discipline, each
+   with its icon (the meat, the toilet, the sunglasses face and the whistle of the design's proposals) at the left, a
+   vertical tube at the right and the percent under both. The gauges (hunger and the toilet; the tiredness gauge has
+   no card in this look, its need shows over the partner as always) hide with the option need_meters (the class
+   "hidden" on #field-gauges); the happiness and discipline cards stay.
 
-.field-meter {
-	display: block;
+   The fill climbs a .bar laid on its back: turned -90 degrees from its top left corner, the bar's width is the tube's
+   inside height (the script's percent), its height the tube's inside width (14dp), and the fill grows from the
+   bottom up. The shared view.lua's own fills (.bar-fed) and raw numbers (#field-meter-N-value) draw nothing here;
+   values.lua, this folder's script, sets every card's fill and its number from the same published percent, so a bar
+   and its number always agree. */
+
+#need-cards {
 	position: absolute;
-	right: 30dp;
-	width: 225dp;
-	height: 24dp;
-	margin: 0;
-	decorator: image(field-bar-frame);
+	right: -465dp;
+	bottom: 27dp;
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
 	transition: right 0.17s linear-in-out;
 }
 
-#field-meter-0 { bottom: 63dp; }
-#field-meter-1 { bottom: 27dp; }
-
-#field-status .field-meter {
-	right: -465dp;
-}
-
-#field-status.shown .field-meter {
+#field-status.shown #need-cards {
 	right: 30dp;
 }
 
-/* The icon hangs over the frame's left end; the label and the number are not drawn. */
-#field-status .field-meter .label {
-	display: block;
-	position: absolute;
-	left: 9dp;
-	top: -6dp;
-	width: 33dp;
-	height: 33dp;
-	font-size: 0;
-	color: transparent;
+/* The gauges are their own row inside the cards, so the option need_meters hides exactly them. */
+#need-cards #field-gauges {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
 }
 
-#field-meter-0 .label { decorator: image(face-happy); }
-#field-meter-0.low .label { decorator: image(face-sad); }
-
-/* In an area the partner likes or dislikes (hud.partner.area, which the script puts on the status as the class
-   area-liked or area-disliked), the face alternates with the one 11 pixels to its left (liked) or right (disliked) in
-   SYSTEM_W: that face for 5 of every 10 of the original's 20 frames a second, then the usual one for the other 5
-   (partner_impl.c: renderStatusBars, PLAYTIME_FRAMES % 10 < 5). */
-#field-status.area-liked #field-meter-0 .label { animation: 0.5s linear infinite face-happy-liked-flicker; }
-#field-status.area-liked #field-meter-0.low .label { animation: 0.5s linear infinite face-sad-liked-flicker; }
-#field-status.area-disliked #field-meter-0 .label { animation: 0.5s linear infinite face-happy-disliked-flicker; }
-#field-status.area-disliked #field-meter-0.low .label { animation: 0.5s linear infinite face-sad-disliked-flicker; }
-
-@keyframes face-happy-liked-flicker {
-	0%, 49.9% { decorator: image(face-happy-liked); }
-	50%, 100% { decorator: image(face-happy); }
-}
-
-@keyframes face-sad-liked-flicker {
-	0%, 49.9% { decorator: image(face-sad-liked); }
-	50%, 100% { decorator: image(face-sad); }
-}
-
-@keyframes face-happy-disliked-flicker {
-	0%, 49.9% { decorator: image(face-happy-disliked); }
-	50%, 100% { decorator: image(face-happy); }
-}
-
-@keyframes face-sad-disliked-flicker {
-	0%, 49.9% { decorator: image(face-sad-disliked); }
-	50%, 100% { decorator: image(face-sad); }
-}
-#field-meter-1 .label { decorator: image(discipline-high); }
-#field-meter-1.low .label { decorator: image(discipline-low); }
-
-#field-status .field-meter .value {
+/* The tiredness gauge has no card in the design's row (the bubble over the partner shows it). */
+#field-gauge-2 {
 	display: none;
 }
 
-#field-status .field-meter .bar {
-	position: absolute;
-	left: 54dp;
-	top: 9dp;
-	width: 150dp;
-	height: 6dp;
+#need-cards .field-gauge,
+#need-cards .field-meter {
+	position: relative;
+	display: block;
+	width: 96dp;
+	height: 112dp;
 	margin: 0;
+	decorator: image(card-frame);
 	border-radius: 0;
 	background-color: transparent;
 }
 
-#field-status .field-meter .fill {
+/* The row's steps: between the cards, and between the gauges' row and the first meter. */
+#need-cards .field-meter,
+#field-gauge-1,
+#field-gauge-2 {
+	margin-left: 8dp;
+}
+
+/* The cards' icon; the needs' names (written by the shared script), its own bars (.bar-fed) and the meters' raw
+   numbers (#field-meter-N-value) draw nothing here: values.lua writes the cards' percent instead. */
+#need-cards .label,
+#need-cards .bar-fed,
+#field-meter-0-value,
+#field-meter-1-value {
+	display: none;
+}
+
+#need-cards .icon {
+	position: absolute;
+	left: 8dp;
+	top: 16dp;
+	width: 48dp;
+	height: 48dp;
+}
+
+#field-gauge-0 .icon { decorator: image(card-icon-hunger); }
+#field-gauge-1 .icon { decorator: image(card-icon-toilet); }
+#field-meter-0 .icon { decorator: image(card-icon-happy); }
+#field-meter-1 .icon { decorator: image(card-icon-whistle); }
+
+/* The tube on the card's right and the fill inside it. */
+#need-cards .tube {
+	position: absolute;
+	left: 66dp;
+	top: 8dp;
+	width: 22dp;
+	height: 82dp;
+	decorator: image(card-tube);
+}
+
+#need-cards .bar {
+	position: absolute;
+	left: 70dp;
+	top: 86dp;
+	width: 74dp;
+	height: 14dp;
+	margin: 0;
+	transform: rotate(-90deg);
+	transform-origin: 0 0;
+	border-radius: 0;
+	background-color: transparent;
+}
+
+#need-cards .bar .fill {
 	position: absolute;
 	left: 0;
 	top: 0;
-	height: 3dp;
+	width: 0%;
+	height: 100%;
 	border-radius: 0;
-	border-top: 3dp #f0b8d0;
-	background-color: #e05890;
 }
 
-#field-status .field-meter .fill.high {
-	border-top-color: #90c8f0;
-	background-color: #0080d0;
+/* Yellow fills for hunger and discipline, blue ones for the toilet and happiness, as the design's row; the light
+   line on the fill's growing end (its right edge, which the turn puts at the tube's top) is each colour's cap. */
+#card-hunger-fill,
+#card-discipline-fill {
+	border-right: 2dp #ffe622;
+	background-color: #ffd431;
+}
+
+#card-toilet-fill,
+#card-happy-fill {
+	border-right: 2dp #6fb6e4;
+	background-color: #2f7cb0;
+}
+
+/* The percent, under the icon and the tube, in this skin's light cyan. While the field is stopped
+   the row parks past the window's right edge (above), so the numbers only read while it shows: a
+   text off the window is not one the player reads, as the field's own digital time. */
+#field-status:not(.shown) #need-cards .value {
+	display: none;
+}
+
+#need-cards .value {
+	position: absolute;
+	display: block;
+	left: 0;
+	right: 0;
+	bottom: 2dp;
+	width: auto;
+	height: 20dp;
+	line-height: 20dp;
+	text-align: center;
+	font-size: 18dp;
+	color: #d8f1ff;
 }
 
 /* HP, MP and the needs panel are not on the original's field: the needs show as the bubble below. */

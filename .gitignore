@@ -43,3 +43,5 @@ __pycache__/
 # Local Cargo build output when building the launcher directly (launcher.sh uses CARGO_TARGET_DIR; packages/tooling/android.sh
 # sends it to build/launcher-android)
 /apps/launcher/src-tauri/target/
+.opencode
+design-proposals

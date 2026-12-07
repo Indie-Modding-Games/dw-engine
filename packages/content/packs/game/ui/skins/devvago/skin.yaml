@@ -16,6 +16,9 @@ theme:
 screens:
   hud:
     styles: [hud/style]
+    # This look lays the field status out with its own document: the happiness and discipline bars
+    # and the need meters become the four need cards (hud/values.lua draws their numbers).
+    document: hud/document
   pause_menu:
     styles: [pause_menu/style]
   # The DS panel's home takes this skin's menu icons.
@@ -309,6 +312,21 @@ sprite_sheets:
       menu-scold-icon: [512, 0, 128, 128]
       menu-settings-icon: [640, 0, 128, 128]
       menu-sleep-icon: [768, 0, 128, 128]
+  # The four need cards of the field (this skin's hud document): the card's frame, the bar's tube
+  # and the icons from the design's proposals (the meat, the toilet, the sunglasses face and the
+  # whistle), built into ui/skins/devvago/assets/needs_cards.png. Two dp per pixel: the card is
+  # 96 x 112 dp, the tube 22 x 82 and the icons 48 x 48.
+  - name: needs-cards
+    image: ui/skins/devvago/assets/needs_cards
+    original_size: [120, 56]
+    dp_per_pixel: 2
+    sprites:
+      card-frame: [0, 0, 48, 56]
+      card-tube: [50, 0, 11, 41]
+      card-icon-hunger: [64, 0, 24, 24]
+      card-icon-toilet: [90, 0, 24, 24]
+      card-icon-happy: [64, 28, 24, 24]
+      card-icon-whistle: [90, 28, 24, 24]
   - name: gym-slot-symbols
     image: map/trai00/texture4/001
     palette: 3
