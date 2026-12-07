@@ -9,6 +9,7 @@ The partner's evolution: when it changes form, into which, and what it takes alo
 - `EvolutionExtra.hpp`: the gates, fallback targets and Mega step of a ruleset's species patches
 - `EvolutionInputs.hpp`: what the evolution check reads of the partner
 - `EvolutionMessages.hpp`: the error messages of the evolution module
+- `EvolutionMega.hpp`: the Mega level and the Mega step: who is a Mega and which Ultimates check for one
 - `EvolutionNaturalTargets.hpp`: the natural evolution's choice of target and the run's natural map
 - `EvolutionReferences.hpp`: the reference stats of the targets and of the developer's evolve
 - `EvolutionReport.hpp`: how each candidate's requirements compare

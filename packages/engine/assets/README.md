@@ -26,6 +26,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `AssetsPngOnlyImages.hpp`: the images the game decodes from PNG instead of loading as textures
 - `AssetsSound.hpp`: the sound effects and their Opus decoding
 - `AssetsSpeciesFiles.hpp`: the data files of one species folder in the mounted packs
+- `AssetsSpeciesSounds.hpp`: the sound keys a species folder names and the bank slot and value each one plays
 - `AssetsSpeciesTablesPack.hpp`: the pack that serves the disc species' rows to the typed tables
 - `AssetsTableKinds.hpp`: which assets are content tables that compose entry by entry
 - `AssetsTexture.hpp`: a loaded texture and its transcoding

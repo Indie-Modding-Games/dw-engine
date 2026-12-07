@@ -18,6 +18,8 @@ evolution edges they declare, pruning the ones whose other end is not installed 
 - `SpeciesLoadReport.hpp`: what loading left out and why, written for the launcher
 - `ChartLayout.hpp`: places the installed species' cells on the evolution chart by level and hint
 - `SpeciesHandle.hpp`: a species by its place in the catalog
+- `SpeciesEgg.hpp`: the baby an egg hatches into and the catalog's eggs
+- `SpeciesSounds.hpp`: a folder's own sounds by key, their limits and the base species that give the rest
 - `CatalogNote.hpp`: what was pruned, left out or overridden, for the load report
 - `OriginalIndex.hpp`: the disc's species numbers and the ids they map to
 
