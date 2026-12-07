@@ -33,7 +33,8 @@ In this order, per clip:
    species' first technique (46), and where the donor lacks the rebirth (28), or has it as a still pose, it plays the
    cheer (11). A stand-in also replaces a clip of the species' own that holds still (Meteormon's rebirth).
 
-No clip is left to the field's idle or walk fallback, and none is a frozen frame: the content test below checks it.
+No clip is left to the field's fallback (the nearest of the five clips every partner has), and none is a frozen
+frame: the content test below checks it.
 
 ## Inventory
 

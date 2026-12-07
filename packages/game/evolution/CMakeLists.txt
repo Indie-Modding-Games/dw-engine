@@ -8,6 +8,7 @@ dwe_add_module(evolution
         src/EvolutionRoutes.cpp
         src/EvolutionReferences.cpp
         src/EvolutionExtra.cpp
+        src/EvolutionMega.cpp
         src/tables/TableResolver.cpp
         src/EvolutionStrategies.cpp
         src/EvolutionState.cpp

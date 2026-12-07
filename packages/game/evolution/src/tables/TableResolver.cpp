@@ -80,7 +80,7 @@ std::optional<Species> ownerOf(std::optional<Species> named, std::optional<std::
 
 Level levelFrom(std::int32_t level) {
   if (level < static_cast<std::int32_t>(Level::None) ||
-      level > static_cast<std::int32_t>(Level::Ultimate)) {
+      level > static_cast<std::int32_t>(Level::Mega)) {
     return Level::None;
   }
   return static_cast<Level>(level);

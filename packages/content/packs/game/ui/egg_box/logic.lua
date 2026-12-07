@@ -1,8 +1,10 @@
 -- The egg box after a death (doo2.c: DOO2_openEggBox, DOO2_tickEggInput). The game publishes the
--- number of eggs (egg_box_eggs) and shows this document; it sends egg_box_move with the egg, from
--- 0, when the egg changes, and egg_box_choose with the egg taken. Right moves to the next egg and
--- left to the one before, around the box; the box opens on the first egg and cannot be left
--- without one. Once the egg is taken and the box has shrunk away it sends egg_box_closed.
+-- number of eggs (egg_box_eggs) and each one's look, from 1: egg_box_egg_<n>_shell, the base egg
+-- it looks like (0 to 3), and egg_box_egg_<n>_icon, its skin's icon or "". It shows this document;
+-- it sends egg_box_move with the egg, from 0, when the egg changes, and egg_box_choose with the egg
+-- taken. Right moves to the next egg and left to the one before, around the box; the box opens on
+-- the first egg and cannot be left without one. Once the egg is taken and the box has shrunk away
+-- it sends egg_box_closed.
 --
 -- In the original look (ui/common/original_box.lua) the box grows out of the 16-pixel square in
 -- the middle of the screen (DOO2_openEggBox: MAIN_D_80134B98) and shrinks back into it once an egg
@@ -11,6 +13,8 @@
 -- the document is own-sounds, so moving and taking an egg sound only the game's egg box sounds.
 
 local Slots = 8
+-- The original look holds four eggs a row (skins/original/egg_box).
+local RowSlots = 4
 local egg = 0
 local taken = false
 -- One pixel of the original is 3dp.
@@ -22,14 +26,39 @@ local function middle_square(document)
   return { width / 2 - 8 * dp, height / 2 - 8 * dp, 16 * dp, 16 * dp }
 end
 
+-- The base eggs' icons in TAMA.TIM, by shell: the rect and the palette (EGG_ICONS).
+local ShellIcons = {
+  [0] = { rect = "96 0 32 32", palette = 4 },
+  [1] = { rect = "160 0 32 32", palette = 5 },
+  [2] = { rect = "192 0 32 32", palette = 6 },
+  [3] = { rect = "128 0 32 32", palette = 7 },
+}
+-- An egg's skin icon: the shared egg painted by its skin, a base egg's 32 pixels at 3 texels each.
+local OwnIconRect = "0 0 96 96"
+
 local function count()
   return math.min(Slots, math.floor(ui.setting("egg_box_eggs") or 0))
 end
 
+local function refresh_icon(document, slot)
+  local own = ui.setting("egg_box_egg_" .. slot .. "_icon") or ""
+  local shell = ShellIcons[math.floor(ui.setting("egg_box_egg_" .. slot .. "_shell") or -1)]
+  local icon = document:get("egg-" .. slot .. "-icon")
+  if own ~= "" then
+    icon:set_attribute("src", own)
+    icon:set_attribute("rect", OwnIconRect)
+  elseif shell then
+    icon:set_attribute("src", "/texture/etcdat/tama?palette=" .. shell.palette)
+    icon:set_attribute("rect", shell.rect)
+  end
+end
+
 local function refresh(document)
+  document:get("panel"):set_class("two-rows", count() > RowSlots)
   for slot = 1, Slots do
     local entry = document:get("egg-" .. slot)
     entry:set_class("hidden", slot > count())
+    refresh_icon(document, slot)
     document:get("egg-" .. slot .. "-name"):set_text(t("egg_box.egg", { number = slot }))
   end
 end

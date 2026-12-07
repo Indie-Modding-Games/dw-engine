@@ -146,12 +146,6 @@ core::Result<TextureId> Renderer::queueTexture(rhi::Extent extent,
         !valid) {
       return std::unexpected{valid.error()};
     }
-    if (pixels.size() > parts_->upload.bytesPerFrame()) {
-      return core::fail(
-          std::format("a {}x{} texture does not fit in a frame's {} bytes of uploads; create it "
-                      "at load time with createTexture",
-                      extent.width, extent.height, parts_->upload.bytesPerFrame()));
-    }
   }
   auto image = rhi::Image::create(parts_->device, {.extent = extent,
                                                    .format = rhi::Format::Rgba8Unorm,
@@ -163,7 +157,7 @@ core::Result<TextureId> Renderer::queueTexture(rhi::Extent extent,
   }
   auto texture = parts_->textures.add(std::move(*image));
   if (texture) {
-    parts_->uploads.queue(*texture, whole, pixels, true);
+    parts_->uploads.queue(*texture, whole, pixels, true, parts_->upload.bytesPerFrame());
   }
   return texture;
 }
@@ -178,11 +172,7 @@ core::Result<void> Renderer::queueTextureUpdate(TextureId texture, const rhi::Re
       !valid) {
     return valid;
   }
-  if (pixels.size() > parts_->upload.bytesPerFrame()) {
-    return core::fail(std::format("a {}x{} update does not fit in a frame's {} bytes of uploads",
-                                  region.width, region.height, parts_->upload.bytesPerFrame()));
-  }
-  parts_->uploads.queue(texture, region, pixels, false);
+  parts_->uploads.queue(texture, region, pixels, false, parts_->upload.bytesPerFrame());
   return {};
 }
 

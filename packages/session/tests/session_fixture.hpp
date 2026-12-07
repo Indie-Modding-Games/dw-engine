@@ -71,6 +71,7 @@ inline game::partner::SpeciesCare madeUpSpecies(std::string id, game::partner::L
           .defaultWeight = 20};
 }
 
+// Each baby with an egg that hatches into it.
 inline std::shared_ptr<const game::partner::SpeciesTable> madeUpTable() {
   game::partner::SpeciesTable table;
   table.add(madeUpSpecies("agum", game::partner::Level::Rookie));
@@ -79,6 +80,11 @@ inline std::shared_ptr<const game::partner::SpeciesTable> madeUpTable() {
     care.hungerHours = {-1, -1, -1, -1, -1, -1, -1, -1};
     care.sleepPattern = 6;
     table.add(std::move(care));
+    table.addEgg({.id = std::format("test:{}_egg", baby),
+                  .baby = std::string{baby},
+                  .stats = {{100, 100, 10, 10, 10, 10}},
+                  .shell = 0,
+                  .skin = {}});
   }
   return std::make_shared<const game::partner::SpeciesTable>(std::move(table));
 }

@@ -145,6 +145,15 @@ struct MoveRules {
   [[nodiscard]] std::optional<assets::EntryClass> specialtyBlock(std::int32_t specialty) const;
 };
 
+// The Mega level (6, which only community species have): an Ultimate whose paths lead to a Mega
+// checks again from these hours, and reaching one gives these hours of life and this player level
+// chance. A ruleset's Mega step (mega_step) gives its own numbers instead.
+struct MegaRules {
+  std::int32_t checkHours = 0;
+  std::int32_t lifetimeHours = 0;
+  std::int32_t tamerLevelChance = 0;
+};
+
 struct RebirthRules {
   std::vector<std::string> babies;
 };
@@ -215,6 +224,8 @@ struct EvolutionRules {
   StatGainRules statGains;
   MoveRules moves;
   RebirthRules rebirth;
+  // Nothing: no Ultimate checks again for a Mega of the Mega level.
+  std::optional<MegaRules> mega;
   // Nothing: the partner takes its new form at once, with no scene.
   std::optional<EvolutionSceneRules> scene;
   ruleset::Quirks quirks;

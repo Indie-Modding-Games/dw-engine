@@ -1,6 +1,7 @@
 #include "chart_requirements.hpp"
 
 #include <EvolutionAdapter.hpp>
+#include <EvolutionMega.hpp>
 #include <EvolutionTables.hpp>
 #include <GameSession.hpp>
 #include <Ui.hpp>
@@ -203,10 +204,15 @@ void ChartRequirements::publishRequirements(const game::evolution::Evolution& ev
       set(std::format("{}{}", RequirementPrefix, species), encodeRanges(requirementRows(*report)));
     }
   }
-  // The hours each level checks from, by level (1 baby to 4 champion).
+  // The hours each level checks from, by level (1 baby to 4 champion, and 5 an Ultimate's step to
+  // a Mega when the rules have one).
   const game::evolution::CheckHours& hours = evolution.rules().checkHours;
-  set("evoreq.hours",
-      std::format("{},{},{},{}", hours.baby, hours.inTraining, hours.rookie, hours.champion));
+  std::string byLevel =
+      std::format("{},{},{},{}", hours.baby, hours.inTraining, hours.rookie, hours.champion);
+  if (const auto mega = game::evolution::megaRules(evolution.tables(), evolution.rules().mega)) {
+    byLevel += std::format(",{}", mega->checkHours);
+  }
+  set("evoreq.hours", std::move(byLevel));
   ui_->setSetting(ReadySetting, true);
 }
 

@@ -23,7 +23,6 @@ inline constexpr std::string_view TrainingSectionText = "the training section";
 inline constexpr std::string_view GroupText = "{}";
 inline constexpr std::string_view SleepPatternText = "a sleep pattern";
 inline constexpr std::string_view PoopMealText = "a poop meal";
-inline constexpr std::string_view RebirthBabyText = "a rebirth baby";
 inline constexpr std::string_view RatioText = "a ratio";
 inline constexpr std::string_view StatsText = "stats";
 inline constexpr std::string_view PlaceText = "a training place";
@@ -62,8 +61,8 @@ inline constexpr std::string_view UnknownPlace = "unknown training place '{}'";
 inline constexpr std::string_view UnknownCourse = "training place '{}' has no course '{}'";
 inline constexpr std::string_view NotAlive = "the partner is not alive";
 inline constexpr std::string_view StillAlive = "the partner is still alive";
-inline constexpr std::string_view NoBabies = "the life section lists no rebirth babies";
-inline constexpr std::string_view BadBabyPick = "the rebirth choice picked baby {} of {}";
+inline constexpr std::string_view NoEggs = "no egg hatches into an installed baby";
+inline constexpr std::string_view BadEggPick = "the rebirth choice picked egg {} of {}";
 
 // The saved state.
 inline constexpr std::string_view StateText = "the partner state";

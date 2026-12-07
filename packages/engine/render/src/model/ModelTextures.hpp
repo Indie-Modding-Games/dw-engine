@@ -15,8 +15,16 @@
 
 namespace dwe::render {
 
-// The models' textures: uploaded for the texture filter, again when it changes, and upscaled on a
-// thread of their own when asked to (ModelRenderer::setUpscaleInBackground).
+// One of a model's images as a texture: its pixels, of this size.
+struct ImageTexture {
+  std::size_t image = 0;
+  rhi::Extent size;
+  std::vector<std::byte> pixels;
+};
+
+// The models' textures: uploaded for the texture filter, again when it changes, and upscaled (or,
+// when large, filled) on a thread of their own when asked to
+// (ModelRenderer::setUpscaleInBackground).
 class ModelTextures {
 public:
   explicit ModelTextures(Renderer& renderer) : renderer_(&renderer) {}
@@ -37,8 +45,11 @@ public:
   void release(GpuModel& model);
 
 private:
-  core::Result<void> replace(GpuModel& model, std::span<const std::vector<std::byte>> pixels,
-                             std::uint32_t scale);
+  // Replaces the textures of the images given, all of them or none.
+  core::Result<void> replace(GpuModel& model, std::span<const ImageTexture> textures);
+  // Textures the GPU did not take: the images as they are, then halved until it takes them, so the
+  // model never draws without its textures.
+  core::Result<void> fallBack(GpuModel& model, const core::Error& error);
   core::Result<void> uploadRegion(GpuModel& model, std::size_t image, const rhi::Rect& region,
                                   std::span<const std::byte> pixels);
   void startUpscale(GpuModel& model);

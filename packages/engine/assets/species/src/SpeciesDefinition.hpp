@@ -2,8 +2,10 @@
 
 #include <AssetsOriginalSpeciesTables.hpp>
 #include <SpeciesId.hpp>
+#include <SpeciesSounds.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -14,6 +16,14 @@ namespace dwe::species {
 
 // The format of a species folder that this engine reads (species.yaml `format`).
 inline constexpr std::int32_t SpeciesFormat = assets::SpeciesFolderFormat;
+// The level of an egg: a species of no disc whose one `to:` edge is the baby it hatches into.
+inline constexpr std::int32_t EggLevel = 0;
+// The level of the baby an egg hatches into.
+inline constexpr std::int32_t BabyLevel = 1;
+// The base game's eggs an egg without its own model can look like (`shell`).
+inline constexpr std::int32_t EggShells = 4;
+// The eggs the egg box holds: the base game's four and four installed ones.
+inline constexpr std::size_t MaxEggs = 8;
 
 // The six battle stats, as the evolution's reference stats and requirements name them.
 struct SpeciesStats {
@@ -47,17 +57,28 @@ struct SpeciesCare {
 // species.yaml: who the species is and how it fights and is raised.
 struct SpeciesDefinition {
   SpeciesId id;
-  // 1 baby, 2 in-training, 3 rookie, 4 champion, 5 ultimate (assets::DigimonRow::level).
+  // 0 egg, 1 baby, 2 in-training, 3 rookie, 4 champion, 5 ultimate, 6 mega (community species
+  // only; assets::DigimonRow::level).
   std::int32_t level = 0;
+  // A disc species (its `original` block), whose level 0 is a character and not an egg.
+  bool disc = false;
   std::int32_t type = 0;
   std::int32_t radius = 90;
   std::int32_t height = 180;
-  // What it gets on evolving into it (the evolution's reference stats).
+  // What it gets on evolving into it (the evolution's reference stats); an egg's baby starts with
+  // them.
   SpeciesStats stats{};
   SpeciesCare care{};
   std::vector<std::string> moves{};
   // The species it needs installed, by species id.
   std::vector<SpeciesId> dependencies{};
+  // The base game's egg an egg without a model looks like.
+  std::optional<std::int32_t> shell{};
+  // False keeps its model out of the chibi style (an already stylised one).
+  bool chibi = true;
+  SpeciesSounds sounds{};
+
+  [[nodiscard]] bool egg() const { return level == EggLevel && !disc; }
 };
 
 // What a partner needs to take an edge; every field is optional.

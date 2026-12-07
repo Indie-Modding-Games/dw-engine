@@ -71,8 +71,10 @@ void computeChibiJointMatrices(const ModelData& model, const ChibiRig& rig,
              rig.nodes.size() == model.nodes.size() && out.size() == jointCount(model) &&
              rig.mesh.size() == out.size());
   poseNodes(model, rig, pose, nodeWorld);
+  const glm::mat4 size = glm::scale(glm::mat4{1.0F}, glm::vec3{rig.size});
   for (std::size_t j = 0; j < out.size(); ++j) {
-    out[j] = nodeWorld[model.skin->joints[j]] * rig.mesh[j] * model.skin->inverseBindMatrices[j];
+    out[j] =
+        size * nodeWorld[model.skin->joints[j]] * rig.mesh[j] * model.skin->inverseBindMatrices[j];
   }
   if (rig.lift) {
     liftBy(out, *rig.lift);

@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <Evolution.hpp>
+#include <EvolutionMega.hpp>
 #include <EvolutionMessages.hpp>
 #include <Ruleset.hpp>
 
@@ -65,6 +66,7 @@ std::optional<std::int32_t> checkHours(const EvolutionRules& rules, Level level)
     return rules.checkHours.champion;
   case Level::None:
   case Level::Ultimate:
+  case Level::Mega:
     return std::nullopt;
   }
   return std::nullopt;
@@ -119,12 +121,8 @@ core::Result<Evolution> Evolution::load(const assets::VirtualFileSystem& vfs,
 std::optional<std::int32_t> Evolution::checkHoursFor(Species species) const {
   const Level level = tables_.levelOf(species);
   if (level == Level::Ultimate) {
-    // The Mega step (an option): an Ultimate that is not a Mega checks again from its hours.
-    const ruleset::MegaStep* step = tables_.extra().megaStep();
-    if (step != nullptr && !tables_.extra().isMega(species)) {
-      return step->checkHours;
-    }
-    return std::nullopt;
+    const auto step = megaCheckOf(tables_, species, rules_.mega);
+    return step ? std::optional{step->checkHours} : std::nullopt;
   }
   return checkHours(rules_, level);
 }

@@ -37,6 +37,9 @@ void reportSpecies(const content::GameContent& content, modules::LoadReport& rep
     case Kind::Fallback:
       report.add(modules::Reference::PartnerSpecies, note.what, note.why);
       break;
+    case Kind::Sound:
+      report.add(modules::Reference::SpeciesSound, note.what, note.why);
+      break;
     }
   }
 }

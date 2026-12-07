@@ -140,6 +140,7 @@ chart_level.2: "Training"
 chart_level.3: "Rookie"
 chart_level.4: "Champion"
 chart_level.5: "Ultimate"
+chart_level.6: "Mega"
 # The stages with the canonical stages on (chart_stage.<stage>; egg and ultra have no species yet).
 chart_stage.egg: "Digi-Egg"
 chart_stage.fresh: "Fresh"

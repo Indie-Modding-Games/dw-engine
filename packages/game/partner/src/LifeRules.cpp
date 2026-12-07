@@ -26,10 +26,8 @@ constexpr std::string_view HappinessDivisorKey = "happiness_divisor";
 constexpr std::string_view ExtraHoursKey = "extra_hours";
 constexpr std::string_view RebirthKey = "rebirth";
 constexpr std::string_view BabyChoiceKey = "baby_choice";
-constexpr std::string_view BabiesKey = "babies";
 constexpr std::string_view InheritKey = "inherit_percent_per_tamer_level";
 constexpr std::string_view RandomEggKey = "random_egg_without_lives";
-constexpr std::string_view DigimonKey = "digimon";
 
 constexpr std::string_view ScenesKey = "scenes";
 constexpr std::string_view LostLifeKey = "lost_life";
@@ -84,40 +82,14 @@ UnhappyLifetime readUnhappyLifetime(YamlReader& reader, const YamlNode& root) {
           .extraHours = nonNegative(reader, *node, ExtraHoursKey)};
 }
 
-RebirthBaby readBaby(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, messages::RebirthBabyText,
-                         {DigimonKey, statName(Stat::Hp), statName(Stat::Mp),
-                          statName(Stat::Offense), statName(Stat::Defense), statName(Stat::Speed),
-                          statName(Stat::Brain)})) {
-    return {};
-  }
-  RebirthBaby baby;
-  const YamlNode& digimon = reader.field(node, DigimonKey);
-  baby.digimon = reader.ok() ? reader.text(digimon) : std::string{};
-  for (const Stat stat : AllStats) {
-    baby.stats[stat] = positive(reader, node, statName(stat));
-  }
-  return baby;
-}
-
 RebirthRules readRebirth(YamlReader& reader, const YamlNode& root) {
   const YamlNode* node = nullptr;
-  if (!group(reader, root, RebirthKey, {BabyChoiceKey, BabiesKey, InheritKey, RandomEggKey},
-             node)) {
+  if (!group(reader, root, RebirthKey, {BabyChoiceKey, InheritKey, RandomEggKey}, node)) {
     return {};
   }
   RebirthRules rules;
   const YamlNode& choice = reader.field(*node, BabyChoiceKey);
   rules.babyChoice = reader.ok() ? reader.text(choice) : std::string{};
-  const YamlNode& babies = reader.field(*node, BabiesKey);
-  if (reader.ok()) {
-    for (const YamlNode& baby : reader.sequence(babies, BabiesKey)) {
-      rules.babies.push_back(readBaby(reader, baby));
-    }
-    if (reader.ok() && rules.babies.empty()) {
-      reader.fail(babies, formatMessage(messages::NoneListed, BabiesKey));
-    }
-  }
   rules.inheritPercentPerTamerLevel = nonNegative(reader, *node, InheritKey);
   const YamlNode& randomEgg = reader.field(*node, RandomEggKey);
   if (reader.ok()) {

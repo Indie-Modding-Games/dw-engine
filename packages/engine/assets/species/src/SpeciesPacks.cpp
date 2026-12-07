@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <SpeciesPacks.hpp>
+#include <SpeciesSounds.hpp>
 
 #include <algorithm>
 #include <format>
@@ -55,7 +56,10 @@ void SpeciesPacks::readSpecies(std::span<const std::string> ids,
       continue;
     }
     auto read = SpeciesFolder::read(disk_, folder_ / id, limits);
-    auto bones = read.and_then([&](const SpeciesFolder&) {
+    auto bones = read.and_then([&](const SpeciesFolder& folder) -> core::Result<std::int32_t> {
+      if (folder.definition().egg()) {
+        return 0;
+      }
       return disk_.readFile(folder_ / id / "contract.yaml").and_then([](const auto& bytes) {
         return contractBoneCount(textOf(bytes));
       });
@@ -124,6 +128,11 @@ void SpeciesPacks::addPack(std::string_view author, std::span<const SpeciesFolde
         continue;
       }
       files_.addFile(root / folder->id().assetFolder() / file, std::move(*bytes));
+    }
+    if (const SpeciesSounds& sounds = folder->definition().sounds;
+        sounds.like || !sounds.files.empty()) {
+      files_.addFile(root / folder->id().assetFolder() / SpeciesSoundBankFile,
+                     speciesSoundBank(folder->sounds().files, sounds.like));
     }
   }
   packRoots_.push_back(root);

@@ -70,6 +70,10 @@ public:
 
   // Whether the rig gets factors, after comparing the model's ratios with the profile's.
   [[nodiscard]] bool compare() {
+    if (standsOnFeet()) {
+      rig_.classification.shape = BodyShape::Unknown;
+      return false;
+    }
     // The ratios the model and the original's profile both have, against its range; how far out
     // the model is, by its farthest ratio (0 within the range, 1 from twice or half an end of it
     // on).
@@ -115,6 +119,14 @@ public:
   }
 
 private:
+  // Legs shorter than every original's of its shape (past the profile's rounding) are feet under a
+  // round body, as the original's fresh and in-training ones stand on: no shape of the profile
+  // describes it.
+  [[nodiscard]] bool standsOnFeet() const {
+    const auto legs = measuredRatio(BodyRatio::Leg);
+    return legs && legs->own < legs->range.low && !legs->range.contains(legs->own);
+  }
+
   // A ratio the model and the profile both have.
   struct Measured {
     std::size_t index;
@@ -212,6 +224,24 @@ private:
   float outBy_ = 0.0F;
 };
 
+// A body along the ground (on four legs, a serpent) reads as big by its length as much as by its
+// height; an upright one by its height.
+bool liesAlong(BodyShape shape) {
+  return shape == BodyShape::Quadruped || shape == BodyShape::Serpent;
+}
+
+// The size that draws the reshaped model as big as the model was.
+void keepSize(const ModelData& model, const Detected& found, ChibiRig& rig, RestPose& pose) {
+  rig.size = 1.0F;
+  const BodyMeasure unsized = measure(model, found.skeleton, rig.classification, pose.draw(rig));
+  float size = rig.measure.height / unsized.height;
+  if (liesAlong(rig.classification.shape)) {
+    size = std::sqrt(size * rig.measure.length / unsized.length);
+  }
+  rig.size = std::clamp(size, ChibiMinFactor, ChibiMaxFactor);
+  rig.drawn = measure(model, found.skeleton, rig.classification, pose.draw(rig));
+}
+
 } // namespace
 
 void fitChibiRig(const ModelData& model, const Detected& found, const ChibiOverride* override,
@@ -229,7 +259,11 @@ void fitChibiRig(const ModelData& model, const Detected& found, const ChibiOverr
     return;
   }
   fit.fit();
+  keepSize(model, found, rig, pose);
   settleOnFloor(model, found, rig, pose);
+  if (!rig.lift) {
+    keepSize(model, found, rig, pose);
+  }
 }
 
 } // namespace dwe::animation::chibi

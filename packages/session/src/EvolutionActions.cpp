@@ -168,16 +168,19 @@ EvolutionActions::outlook(const GameSession& session) const {
   return catalog_->evolution()->outlook(*inputs, record_->syncedCopy());
 }
 
-void EvolutionActions::commitHeld(GameSession& session) {
-  if (auto result = hold_->take()) {
-    apply(session, *result);
+bool EvolutionActions::commitHeld(GameSession& session) {
+  auto result = hold_->take();
+  if (!result || !apply(session, *result)) {
+    return false;
   }
+  session.care().afterCommand();
+  return true;
 }
 
-void EvolutionActions::apply(GameSession& session, const EvolutionResult& result) {
+bool EvolutionActions::apply(GameSession& session, const EvolutionResult& result) {
   const game::evolution::Evolution* evolution = catalog_->evolution();
   if (evolution == nullptr) {
-    return;
+    return false;
   }
   hold_->clear();
   game::partner::Partner& partner = session.partner();
@@ -187,7 +190,7 @@ void EvolutionActions::apply(GameSession& session, const EvolutionResult& result
   if (auto changed = partner.lineage().changeSpecies(target, session.clock()); !changed) {
     core::logError("{}",
                    formatMessage(messages::EvolutionNotApplied, target, changed.error().message));
-    return;
+    return false;
   }
   applyStats(session, result);
   sources_->evolveMoves(result);
@@ -196,6 +199,7 @@ void EvolutionActions::apply(GameSession& session, const EvolutionResult& result
   session.autosave().requestAutosave(game::save::AutosaveReason::Evolution);
   session.hooks().evolved(from, target);
   record_->queueShown(result);
+  return true;
 }
 
 } // namespace dwe::session

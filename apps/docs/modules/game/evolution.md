@@ -154,8 +154,9 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
 - **Raised.** Species from 0x3f on do not fit in the original's raised triggers (200 + species up to 0x3e):
   `StoryAdapter` keeps them in its own list, which goes in the game's evolution section and which a new game empties.
   The tree counts them as discovered with it; the medal for the 61 still counts only those of the original.
-- **Hours.** `Evolution::checkHoursFor(species)` gives a form's check hours (those of its level, or those of the Mega
-  step for an ultimate when the ruleset has it).
+- **Hours.** `Evolution::checkHoursFor(species)` gives a form's check hours (those of its level, or for an ultimate
+  those of the Mega step when the ruleset has it, else those of the Mega level when its paths lead to a Mega:
+  `megaCheckOf` (`EvolutionMega.hpp`)).
 
 Tests: `packages/game/evolution/tests/hidden_tests.cpp` (trigger and hour gate, cup gate, Mega step),
 `clip stand-ins fill only the clips a model lacks, with copies of ones it has` (`packages/engine/assets/tests/model_data_tests.cpp`),
@@ -195,6 +196,34 @@ Tests: `a partner's move variant replaces the table's move for it alone` (`packa
 
 The canonical stages (Mega for `species_v`, `species_bd`, `species_o` and `species_t`) are UI only: the rules still see
 level 5 ([game.md](../apps/game.md#canonical-stages)).
+
+### Mega level (community species)
+
+The original's levels stop at 5. An installed species may be level 6, a Mega
+([species.md](../../modding/species.md#levels), [ADR 0029](../../adr/0029-mega-level-for-community-species.md)); no
+base species is one, and the species loader refuses a disc species above 5. `Level::Mega` (6) is in both
+`evolution::Level` and `partner::Level`. `EvolutionMega.hpp` holds the rest: `isMega` is true for a level 6 species and
+for the Mega step's Megas (which stay level 5).
+
+- **The step.** The `mega` block of `evolution.yaml` (`check_hours: 120`, `lifetime_hours: 72`,
+  `tamer_level_chance: 100`, the Mega step's numbers) is read into `EvolutionRules::mega`. An ultimate that is not a
+  Mega checks again from those hours only when one of its path targets is a Mega (`megaCheckOf`), and picks like a
+  champion (`originalFirst` with the best average). With the Mega step on, its section's numbers win and
+  every ultimate checks, as before. Without the block no ultimate checks for a Mega.
+- **Effects.** Becoming a Mega restarts the counter, gives `lifetime_hours` instead of `ultimate_lifetime_hours` and
+  uses `tamer_level_chance`. A Mega never checks again. The randomizer keeps Megas out of its pools.
+- **Tables by level.** A Mega takes the ultimate's value where the original has one per level: the training
+  `level_tenths` (the index is capped), the tournament `win_chances` (`winChance` caps the row and column), the
+  stand-in rows of `standInRow`. Rules that compare levels (young partner, care schedule, praise clip, item refusal)
+  read 6 as above ultimate. The chart publishes level 6 species in `player.chart.mega`, so they go to the Mega box, and
+  `evoreq.hours` gets a fifth value, the ultimate's Mega hours.
+- **Base game.** No base ultimate has a Mega target, so none checks again and every table keeps its values.
+
+Tests: `an ultimate whose path leads to a Mega (level 6) ...` and `an ultimate keeps its form while its Mega's
+requirements are not met, ...` (`hidden_tests.cpp`), `a community species may be a Mega (level 6); a disc species
+stops at Ultimate (5)` (`SpeciesFolderTests.cpp`), `an installed Mega (level 6) takes a place of the Mega box`
+(`ChartLayoutTests.cpp`), `a Mega (level 6) in a bracket counts as an Ultimate for the win chances`
+(`tournament_tests.cpp`) and the launcher's `a_mega_species_installs`.
 
 ### Rare evolution items
 

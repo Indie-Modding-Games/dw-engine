@@ -99,13 +99,13 @@ std::span<const glm::mat4> ActorPoses::drawnJoints(const FieldActor& actor) cons
   // the fighter (the victory pose) moves the player alone, so the player draws it.
   if (core_.frame.drawAhead && actor.fighter && core_.field->actors().timing().smoothMotion() &&
       actor.clipTween.follows(*actor.player)) {
-    return drawsChibi(state_.chibiMode, actor.originalModel)
+    return drawsChibi(state_.chibiMode, actor.originalModel, actor.chibiOptOut)
                ? state_.chibiJoints.of(*actor.model, actor.chibi, actor.clipTween.nodes(),
                                        actor.clipTween.joints())
                : actor.clipTween.joints();
   }
   // The chibi style reshapes the drawing only (chibi_style.hpp).
-  return drawsChibi(state_.chibiMode, actor.originalModel)
+  return drawsChibi(state_.chibiMode, actor.originalModel, actor.chibiOptOut)
              ? state_.chibiJoints.of(*actor.model, actor.chibi, *actor.player)
              : actor.player->jointMatrices();
 }

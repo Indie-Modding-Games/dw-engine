@@ -22,6 +22,7 @@ Content names other content by id. Each kind of reference has one written plan B
 | `ui_addon` | The default skin is used | `fallback` |
 | `optional_feature` | Its null object runs and its menu is hidden | `disabled` |
 | `save_data` | The save keeps it untouched and writes it back | `kept` |
+| `species_sound` | The sound of the species it is `like` plays, or the generic one | `fallback` |
 
 Two contents that declare the same reference differently are a `conflict`: the later one wins.
 
@@ -68,6 +69,8 @@ A save keeps what this game cannot read, both ways:
 
 - Sections no system registers (a mod's, a newer game's) are kept and written back unchanged.
 - A partner whose species is not installed plays as a stand-in; the save keeps the species and its line.
+- An egg is never saved: the egg box offers the eggs installed now, and the baby that hatched is the partner's
+  species like any other. An egg whose baby is missing is left out of the box (`disabled`).
 - Bag stacks whose items no pack has wait in the `items_set_aside` section, which an older game leaves untouched,
   and go back into the bag once the item is there again.
 

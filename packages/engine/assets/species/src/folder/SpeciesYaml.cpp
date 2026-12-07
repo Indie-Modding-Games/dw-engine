@@ -4,6 +4,7 @@
 #include <format>
 
 #include "folder/FolderYaml.hpp"
+#include "folder/SoundsYaml.hpp"
 
 namespace dwe::species {
 
@@ -11,8 +12,8 @@ namespace {
 
 using core::YamlNode;
 
-constexpr std::int32_t FirstLevel = 1;
-constexpr std::int32_t LastLevel = 5;
+constexpr std::int32_t LastLevel = 6;
+constexpr std::int32_t LastDiscLevel = 5;
 constexpr std::size_t MaxMoves = 16;
 
 std::int32_t intOf(assets::YamlReader& reader, const YamlNode& node, std::string_view key) {
@@ -105,7 +106,8 @@ std::vector<SpeciesId> readDependencies(assets::YamlReader& reader, const YamlNo
 core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const YamlNode& root,
                                             std::string_view file) {
   reader.expectKeys(root, "species", {"format", "id", "level"},
-                    {"type", "size", "stats", "care", "moves", "requires", "original", "battle"});
+                    {"type", "size", "stats", "care", "moves", "requires", "chibi", "original",
+                     "battle", "shell", "sounds"});
   if (intOf(reader, root, "format") != SpeciesFormat && reader.ok()) {
     reader.fail(*root.find("format"), std::format("this engine reads format {}", SpeciesFormat));
   }
@@ -119,10 +121,19 @@ core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const Ya
   }
   SpeciesDefinition species{.id = *id};
   species.level = intOf(reader, root, "level");
-  // A disc species that is no partner (a character, a boss's form) has level 0.
-  const std::int32_t lowest = root.find("original") != nullptr ? 0 : FirstLevel;
-  if (reader.ok() && (species.level < lowest || species.level > LastLevel)) {
-    reader.fail(*root.find("level"), "the level goes from 1 (baby) to 5 (ultimate)");
+  species.disc = root.find("original") != nullptr;
+  const std::int32_t highest = species.disc ? LastDiscLevel : LastLevel;
+  if (reader.ok() && (species.level < EggLevel || species.level > highest)) {
+    reader.fail(*root.find("level"), std::format("the level goes from 0 (egg) to {}",
+                                                 species.disc ? "5 (ultimate)" : "6 (mega)"));
+  }
+  if (const YamlNode* shell = root.find("shell"); shell != nullptr && reader.ok()) {
+    species.shell = reader.integer<std::int32_t>(*shell);
+    if (reader.ok() && !species.egg()) {
+      reader.fail(*shell, "only an egg (level 0) has a shell");
+    } else if (reader.ok() && (*species.shell < 0 || *species.shell >= EggShells)) {
+      reader.fail(*shell, std::format("the shell goes from 0 to {}", EggShells - 1));
+    }
   }
   species.type = optionalInt(reader, root, "type", 0);
   if (const YamlNode* size = root.find("size");
@@ -141,6 +152,12 @@ core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const Ya
     reader.fail(*root.find("moves"), "at most 16 moves for now");
   }
   species.dependencies = readDependencies(reader, root);
+  if (const YamlNode* chibi = root.find("chibi")) {
+    species.chibi = reader.boolean(*chibi);
+  }
+  if (const YamlNode* sounds = root.find("sounds")) {
+    species.sounds = readSpeciesSounds(reader, *sounds);
+  }
   return species;
 }
 

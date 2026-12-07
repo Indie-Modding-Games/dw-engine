@@ -72,20 +72,34 @@ EvolutionParts::EvolutionParts(const EvolutionSceneDesc& sceneDesc) : desc(scene
 
 EvolutionScene::EvolutionScene(const EvolutionSceneDesc& desc) : parts_(desc) {}
 
+bool EvolutionScene::takeEvent(const PartnerEvent& event) {
+  const EvolutionSceneDesc& desc = parts_.desc;
+  const std::string species = desc.session->care().partnerView().species;
+  if (event.kind == EventKind::Reborn) {
+    parts_.run.drawn = species;
+    return false;
+  }
+  if (event.kind != EventKind::Evolved) {
+    return false;
+  }
+  if (std::exchange(parts_.cancel.committed, false)) {
+    return true;
+  }
+  if (desc.evolution == nullptr || desc.evolution->parts().catalog.sceneRules() == nullptr ||
+      desc.frameSeconds <= 0.0) {
+    return false;
+  }
+  start(species);
+  return true;
+}
+
 std::vector<PartnerEvent> EvolutionScene::take(std::span<const PartnerEvent> events) {
   const EvolutionSceneDesc& desc = parts_.desc;
   std::vector<PartnerEvent> rest;
   for (const PartnerEvent& event : events) {
-    const std::string species = desc.session->care().partnerView().species;
-    if (event.kind == EventKind::Evolved && desc.evolution != nullptr &&
-        desc.evolution->parts().catalog.sceneRules() != nullptr && desc.frameSeconds > 0.0) {
-      start(species);
-      continue;
+    if (!takeEvent(event)) {
+      rest.push_back(event);
     }
-    if (event.kind == EventKind::Reborn) {
-      parts_.run.drawn = species;
-    }
-    rest.push_back(event);
   }
   if (active() || desc.evolution == nullptr) {
     return rest;

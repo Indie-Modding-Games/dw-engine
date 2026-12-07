@@ -238,6 +238,11 @@ std::vector<std::byte> upscaleRgba(std::uint32_t width, std::uint32_t height,
   std::vector<assets::PaletteColor> colours(count);
   std::memcpy(colours.data(), pixels.data(), pixels.size());
   TexelGrid{.colours = colours, .width = width, .height = height}.fillTransparent();
+  if (doublings == 0) {
+    std::vector<std::byte> filled(pixels.size());
+    std::memcpy(filled.data(), colours.data(), filled.size());
+    return filled;
+  }
 
   FloatImage image = floatImageOf(colours, width, height);
   UpscaleGuide guide = guideFromColors(width, height, outlinedColours(colours), false);

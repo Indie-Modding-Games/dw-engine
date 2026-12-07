@@ -1,4 +1,5 @@
 #include <Evolution.hpp>
+#include <EvolutionMega.hpp>
 #include <EvolutionStrategies.hpp>
 #include <SpeciesExtra.hpp>
 
@@ -10,7 +11,7 @@
 #include "fixture.hpp"
 
 // The species patches' rules (apps/docs/modules/game/evolution.md, «Hidden content»): gates before
-// a target scores, and the optional Ultimate to Mega step.
+// a target scores, the optional Ultimate to Mega step, and the Mega level (6) of community species.
 namespace dwe::game::evolution {
 
 namespace {
@@ -36,6 +37,16 @@ Evolution evolutionWith(const TableFixture& fixture, const ruleset::SpeciesExtra
                         std::make_unique<OriginalSelection>(), std::make_unique<OriginalScoring>());
   REQUIRE_MESSAGE(built.has_value(), testing::errorOf(built));
   return std::move(*built);
+}
+
+// An ultimate (veda) whose one target is a Mega of level 6 (species_e) that asks for offense.
+TableFixture megaFixture(std::int32_t offense) {
+  TableFixture fixture;
+  fixture.form("species_e").level = 6;
+  fixture.setPath("veda", {"species_e"});
+  fixture.requirement("species_e").offense = offense;
+  fixture.requirement("veda").offense = 0;
+  return fixture;
 }
 
 NaturalCheck checkAt(const Evolution& evolution, const EvolutionInputs& inputs) {
@@ -124,6 +135,40 @@ TEST_CASE("without the Mega step an ultimate never checks; with it, it checks fr
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).evolutionTimer == 0);
   CHECK(valueOf(check.evolution).lifetimeBonusHours == 72);
+}
+
+TEST_CASE("an ultimate whose path leads to a Mega (level 6) checks again from the Mega level's "
+          "hours and takes the edge once its requirements are met") {
+  const Evolution evolution = megaFixture(0).makeEvolution();
+  const MegaRules& mega = valueOf(evolution.rules().mega);
+  const Species megaForm = TableFixture::index("species_e");
+  CHECK(evolution.tables().levelOf(megaForm) == Level::Mega);
+  CHECK(isMega(evolution.tables(), megaForm));
+  CHECK(evolution.outlook(inputsOf("veda", 0), {}).checkHours == mega.checkHours);
+  // An ultimate with no Mega among its targets never checks, as in the original.
+  CHECK_FALSE(evolution.outlook(inputsOf("ggdr", 1000), {}).checkHours);
+  CHECK_FALSE(checkAt(evolution, inputsOf("veda", mega.checkHours - 1)).evolution);
+
+  const NaturalCheck check = checkAt(evolution, inputsOf("veda", mega.checkHours));
+  REQUIRE(check.evolution);
+  CHECK(valueOf(check.evolution).target == megaForm);
+  CHECK(valueOf(check.evolution).evolutionTimer == 0);
+  CHECK(valueOf(check.evolution).lifetimeBonusHours == mega.lifetimeHours);
+  // A Mega is the last step.
+  CHECK_FALSE(evolution.outlook(inputsOf("species_e", 1000), {}).checkHours);
+}
+
+TEST_CASE("an ultimate keeps its form while its Mega's requirements are not met, or without the "
+          "Mega level's rules") {
+  const Evolution unmet = megaFixture(900).makeEvolution();
+  const std::int32_t hours = valueOf(unmet.rules().mega).checkHours;
+  CHECK_FALSE(checkAt(unmet, inputsOf("veda", hours)).evolution);
+
+  EvolutionRules rules = testing::originalRules();
+  rules.mega.reset();
+  const Evolution without = megaFixture(0).makeEvolution(std::move(rules));
+  CHECK_FALSE(without.outlook(inputsOf("veda", 1000), {}).checkHours);
+  CHECK_FALSE(checkAt(without, inputsOf("veda", 1000)).evolution);
 }
 
 } // namespace dwe::game::evolution

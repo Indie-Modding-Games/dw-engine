@@ -1,6 +1,9 @@
 #pragma once
 
+#include <BodyFace.hpp>
 #include <LivesBox.hpp>
+
+#include <vector>
 
 #include "death/death/DeathCamera.hpp"
 #include "death/death/DeathEffects.hpp"
@@ -19,6 +22,8 @@ struct DeathParts {
   // The death's and the rebirth's effects, with their own rand() state for each scene.
   DeathEffects effects;
   screens::LivesBox livesBox;
+  // The shared egg painted by the reborn egg's skin, made on the rebirth's first frame.
+  std::vector<std::vector<BodyFace>> skinnedEgg;
 };
 
 // MURD_tickScene (murd.c:188), with MURD_renderIris drawn over the field until it is closed.

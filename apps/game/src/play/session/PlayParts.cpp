@@ -146,7 +146,7 @@ PlayStory::PlayStory(PlayCore& core)
                    .species = core.species.table(),
                    .frameSeconds = core.scene->field().rules().transition.frameSeconds,
                    .events = &core.composition.modules().events}),
-      eggBoxScreen(*core.game.session, core.ui) {}
+      eggBoxScreen(*core.game.session, core.ui, core.files) {}
 
 PlayMenus::PlayMenus(PlayCore& core)
     : shopJobRules({.ui = &core.ui,

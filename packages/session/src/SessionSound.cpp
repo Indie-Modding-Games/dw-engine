@@ -1,3 +1,5 @@
+#include <AssetsSpeciesSounds.hpp>
+#include <CoreLog.hpp>
 #include <SessionSound.hpp>
 
 #include <set>
@@ -65,28 +67,46 @@ void SessionSound::useSpeciesBank(std::int64_t slot, std::int32_t type) {
 }
 
 void SessionSound::playSound(std::int64_t slot, std::int64_t sound) {
-  effects_.play(slot, sound, folderOf(slot));
+  const Cue cue = resolved(slot, sound);
+  effects_.play(cue.slot, cue.sound, folderOf(cue.slot));
 }
 
 std::optional<std::int64_t> SessionSound::playHeldSound(std::int64_t slot, std::int64_t sound) {
-  return effects_.playHeld(slot, sound, folderOf(slot));
+  const Cue cue = resolved(slot, sound);
+  return effects_.playHeld(cue.slot, cue.sound, folderOf(cue.slot));
 }
 
 void SessionSound::stopHeldSound(std::int64_t held) {
   effects_.stopHeld(held);
 }
 
-std::optional<std::string> SessionSound::folderOf(std::int64_t slot) {
+BankChain SessionSound::folderOf(std::int64_t slot) {
   switch (slot) {
   case SystemSlot:
-    return std::string{SystemBank};
+    return {std::string{SystemBank}};
   case SecondSystemSlot:
-    return std::string{SecondSystemBank};
-  case MapSlot:
-    return stage_.folder();
-  default:
-    return species_.folder(slot);
+    return {std::string{SecondSystemBank}};
+  case MapSlot: {
+    std::optional<std::string> map = stage_.folder();
+    return map ? BankChain{std::move(*map)} : BankChain{};
   }
+  default:
+    return species_.folders(slot);
+  }
+}
+
+SessionSound::Cue SessionSound::resolved(std::int64_t slot, std::int64_t sound) {
+  if (slot == SystemSlot || slot == SecondSystemSlot || slot == MapSlot) {
+    return {.slot = slot, .sound = sound};
+  }
+  const assets::SpeciesSoundEvent* event =
+      assets::speciesSoundEventAt(assets::SpeciesBodySlot, sound);
+  if (event == nullptr || !event->shared || effects_.has(folderOf(slot), sound)) {
+    return {.slot = slot, .sound = sound};
+  }
+  core::logDebug("[port:sound] species sound {} of slot {}: the shared one, slot {} sound {}",
+                 event->key, slot, assets::SharedSoundSlot, *event->shared);
+  return {.slot = assets::SharedSoundSlot, .sound = *event->shared};
 }
 
 void SessionSound::dropUnusedBanks() {

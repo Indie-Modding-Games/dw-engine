@@ -3,6 +3,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <future>
@@ -70,4 +71,29 @@ TEST_CASE("a model texture is doubled when upscaled and keeps its size when smoo
   const Image source = image(3, 2, std::byte{0x80});
   CHECK(modelTexturePixels(source, 1, nullptr).size() == source.pixels.size() * 4);
   CHECK(modelTexturePixels(source, 0, nullptr).size() == source.pixels.size());
+}
+
+TEST_CASE("the upscale doubles the original's small textures and leaves large ones as they are") {
+  using dwe::render::doubledWhenUpscaled;
+  CHECK(doubledWhenUpscaled(256, 128));
+  CHECK(doubledWhenUpscaled(768, 256));
+  CHECK(doubledWhenUpscaled(512, 512));
+  CHECK_FALSE(doubledWhenUpscaled(513, 512));
+  CHECK_FALSE(doubledWhenUpscaled(1024, 1024));
+  CHECK_FALSE(doubledWhenUpscaled(2048, 2048));
+}
+
+TEST_CASE("a smooth model texture keeps its texels and fills the transparent ones' colour") {
+  Image source = image(2, 1, std::byte{0});
+  source.pixels[0] = std::byte{200};
+  source.pixels[1] = std::byte{100};
+  source.pixels[2] = std::byte{50};
+  source.pixels[3] = std::byte{255};
+  const std::vector<std::byte> smooth = modelTexturePixels(source, 0, nullptr);
+  REQUIRE(smooth.size() == source.pixels.size());
+  CHECK(std::equal(smooth.begin(), smooth.begin() + 4, source.pixels.begin()));
+  CHECK(smooth[4] == std::byte{200});
+  CHECK(smooth[5] == std::byte{100});
+  CHECK(smooth[6] == std::byte{50});
+  CHECK(smooth[7] == std::byte{0});
 }

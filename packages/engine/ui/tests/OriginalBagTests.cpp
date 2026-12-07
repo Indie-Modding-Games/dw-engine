@@ -68,6 +68,15 @@ void settle(Ui& ui, input::InputState& input) {
   }
 }
 
+// The original skin's egg box with this many eggs, on its first frame.
+void showOriginalEggBox(Ui& ui, input::InputState& input, double eggs) {
+  REQUIRE(ui.loadDocument("egg_box", idOf("ui/egg_box/document")));
+  useSkin(ui, "original");
+  ui.setSetting("egg_box_eggs", eggs);
+  ui.show("egg_box", true);
+  frame(ui, input);
+}
+
 } // namespace
 
 TEST_CASE("the original bag describes the slot under the cursor, also while an item moves") {
@@ -232,12 +241,8 @@ TEST_CASE("the original egg box grows before its eggs move and shrinks before it
   Content content;
   content.addOriginalArt();
   auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("egg_box", idOf("ui/egg_box/document")));
-  useSkin(*ui, "original");
-  ui->setSetting("egg_box_eggs", 4.0);
   input::InputState input{input::defaultActionMap()};
-  ui->show("egg_box", true);
-  frame(*ui, input);
+  showOriginalEggBox(*ui, input, 4.0);
   CHECK(ui->takeCues().empty());
   CHECK_FALSE(ui->elementHasClass("egg_box", "box-outline", "hidden"));
   CHECK(ui->elementHasClass("egg_box", "panel", "box-animating"));
@@ -269,6 +274,28 @@ TEST_CASE("the original egg box grows before its eggs move and shrinks before it
   CHECK(ui->takeCommands().empty());
   settle(*ui, input);
   CHECK(commandNames(*ui) == std::vector<std::string>{"egg_box_closed"});
+}
+
+TEST_CASE("the original egg box puts the installed eggs past the fourth on a second row") {
+  Content content;
+  content.addOriginalArt();
+  auto ui = createUi(content.mount());
+  input::InputState input{input::defaultActionMap()};
+  showOriginalEggBox(*ui, input, 4.0);
+  settle(*ui, input);
+  CHECK_FALSE(ui->elementHasClass("egg_box", "panel", "two-rows"));
+  CHECK_FALSE(ui->elementShown("egg_box", "egg-5"));
+
+  ui->setSetting("egg_box_eggs", 5.0);
+  settle(*ui, input);
+  CHECK(ui->elementHasClass("egg_box", "panel", "two-rows"));
+  REQUIRE(ui->elementShown("egg_box", "egg-5"));
+  const auto first = ui->elementCenter("egg_box", "egg-1");
+  const auto fifth = ui->elementCenter("egg_box", "egg-5");
+  REQUIRE(first.has_value());
+  REQUIRE(fifth.has_value());
+  CHECK(fifth->x == doctest::Approx(first->x));
+  CHECK(fifth->y > first->y);
 }
 
 TEST_CASE("the modern egg box takes the egg and closes at once") {

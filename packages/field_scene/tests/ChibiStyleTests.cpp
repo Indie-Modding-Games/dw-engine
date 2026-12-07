@@ -8,6 +8,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -204,6 +205,13 @@ struct Packs {
     memory.addFile("mod/pack.yaml", "id: hero_mod\nversion: 0.1.0\nlayer: mods\npriority: 0\n");
     memory.addFile("mod/hero_mod/hero/model.glb", humanoid);
     memory.addFile("mod/digimon/agum/model.glb", humanoid);
+    // Installed species: one that keeps its model out of the style and one that says nothing.
+    using Says = std::pair<std::string_view, std::string_view>;
+    for (const auto& [name, says] : {Says{"still", "chibi: false\n"}, Says{"tall", ""}}) {
+      memory.addFile(std::format("mod/digimon/tester/{}/species.yaml", name),
+                     std::format("format: 1\nid: tester.{}\nlevel: 3\n{}", name, says));
+      memory.addFile(std::format("mod/digimon/tester/{}/model.glb", name), humanoid);
+    }
     const auto at = [this](std::string_view root, assets::PackOrigin origin) {
       return assets::PackLocation{
           .fileSystem = &memory, .root = std::string{root}, .origin = origin};
@@ -234,10 +242,13 @@ TEST_CASE("the chibi style's modes read and write by name, external models by de
   CHECK(startChibiMode(std::string{"sideways"}) == ChibiMode::External);
   // The development mode (--chibi) is never saved as such.
   CHECK(chibiModeName(ChibiMode::EveryModel) == "external");
-  CHECK_FALSE(drawsChibi(ChibiMode::External, true));
-  CHECK(drawsChibi(ChibiMode::External, false));
-  CHECK(drawsChibi(ChibiMode::EveryModel, true));
-  CHECK_FALSE(drawsChibi(ChibiMode::Off, false));
+  CHECK_FALSE(drawsChibi(ChibiMode::External, true, false));
+  CHECK(drawsChibi(ChibiMode::External, false, false));
+  CHECK(drawsChibi(ChibiMode::EveryModel, true, false));
+  CHECK_FALSE(drawsChibi(ChibiMode::Off, false, false));
+  // A species that opts out (species.yaml `chibi: false`) is never drawn chibi.
+  CHECK_FALSE(drawsChibi(ChibiMode::External, false, true));
+  CHECK_FALSE(drawsChibi(ChibiMode::EveryModel, false, true));
 }
 
 TEST_CASE("a mod's model is drawn chibi by default, the original game's models are not") {
@@ -270,7 +281,8 @@ TEST_CASE("a mod's model is drawn chibi by default, the original game's models a
   CHECK_FALSE(head->contains(*rig.measure[animation::BodyRatio::Head]));
   CHECK(head->contains(*rig.drawn[animation::BodyRatio::Head]));
 
-  // Drawn chibi: the head is bigger, the hips lower (shorter legs), the feet still on the floor.
+  // Drawn chibi: the head is bigger, the hips lower (shorter legs), the feet still on the floor,
+  // and the model as tall as it was.
   std::vector<assets::NodeTransform> rest(model->nodes.size());
   animation::restPose(*model, rest);
   std::vector<glm::mat4> world(model->nodes.size());
@@ -282,9 +294,45 @@ TEST_CASE("a mod's model is drawn chibi by default, the original game's models a
   const auto hips = [&](std::span<const glm::mat4> joints) {
     return (joints[1] * glm::vec4{0.0F, 95.0F, 0.0F, 1.0F}).y;
   };
-  CHECK(hips(chibi) < 0.7F * hips(original));
+  const auto top = [&](std::span<const glm::mat4> joints) {
+    float high = -1e9F;
+    for (const auto& primitive : model->primitives) {
+      for (const auto& vertex : primitive.vertices) {
+        high = std::max(high, (joints[vertex.joints[0]] * glm::vec4{vertex.position, 1.0F}).y);
+      }
+    }
+    return high;
+  };
+  CHECK(top(chibi) == doctest::Approx(top(original)).epsilon(0.02));
+  CHECK(hips(chibi) / top(chibi) < 0.7F * hips(original) / top(original));
   const float headSize = glm::length(glm::vec3{chibi[5][1]});
-  CHECK(headSize == doctest::Approx(rig.proportions.head));
+  CHECK(headSize == doctest::Approx(rig.proportions.head * rig.size));
+}
+
+TEST_CASE("an installed species that says chibi: false is drawn as it is; one that says nothing "
+          "is reshaped, as tall as it was") {
+  Packs packs;
+  const assets::VirtualFileSystem& files = *packs.files;
+  const ChibiStyleData style = loadChibiStyleData(files);
+  CHECK(optsOutOfChibi(style, id("digimon/tester/still/model")));
+  CHECK_FALSE(optsOutOfChibi(style, id("digimon/tester/tall/model")));
+  CHECK_FALSE(optsOutOfChibi(style, id("hero_mod/hero/model")));
+  CHECK_FALSE(isOriginalModel(files, id("digimon/tester/still/model")));
+  CHECK_FALSE(drawsChibi(ChibiMode::External, false,
+                         optsOutOfChibi(style, id("digimon/tester/still/model"))));
+  CHECK(drawsChibi(ChibiMode::External, false,
+                   optsOutOfChibi(style, id("digimon/tester/tall/model"))));
+
+  const auto rigOf = [&](std::string_view name) {
+    auto data = assets::loadModel(files, id(name));
+    REQUIRE_MESSAGE(data.has_value(), data.error().message);
+    return std::pair{chibiRigOf(id(name), *data, style), std::move(*data)};
+  };
+  CHECK_FALSE(rigOf("digimon/tester/still/model").first.active);
+  const auto [tall, model] = rigOf("digimon/tester/tall/model");
+  REQUIRE(tall.active);
+  CHECK(tall.classification.shape == animation::BodyShape::Biped);
+  CHECK(tall.drawn.height == doctest::Approx(tall.measure.height).epsilon(0.02));
 }
 
 } // namespace dwe::app

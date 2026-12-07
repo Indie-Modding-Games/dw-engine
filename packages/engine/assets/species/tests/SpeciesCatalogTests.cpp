@@ -72,6 +72,20 @@ TEST_CASE(
   CHECK(pruned[0].why == "gone:away is not installed");
 }
 
+TEST_CASE("the installed species' definitions are found by the folder of their model") {
+  const TempFolder folder;
+  test::writeSpecies(folder, "sample.pebble", {}, "chibi: false\n");
+  test::writeSpecies(folder, "sample.stone");
+  const test::SpeciesMount mount{folder};
+  REQUIRE_MESSAGE(mount.files, mount.error);
+  const auto installed = installedDefinitions(*mount.files);
+  REQUIRE(installed.size() == 2);
+  REQUIRE(installed.contains("sample/pebble"));
+  CHECK(installed.at("sample/pebble").id.str() == "sample.pebble");
+  CHECK_FALSE(installed.at("sample/pebble").chibi);
+  CHECK(installed.at("sample/stone").chibi);
+}
+
 TEST_CASE("an edge two species declare differently is the later one's, with a conflict note") {
   const TempFolder folder;
   test::writeSpecies(folder, "sample.pebble", "to:\n  - species: other.leaf\n    priority: 1\n");

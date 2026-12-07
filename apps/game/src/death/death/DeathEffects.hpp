@@ -51,8 +51,8 @@ public:
   // the wireframe waves and their shards (0x69 to 0x8C), the light coming down (0xD2 to 0x135)
   // and the flicker of the shards (0x135).
   void dissolveStep(std::int32_t frame, const EvolutionBody& body, const DeathPartner& partner);
-  // DOOA_tickRebirth on this frame of the rebirth; `eggSlot` picks the egg of TAMA.TMD (the
-  // baby's place among REINCARNATE_BABY_TYPE).
+  // DOOA_tickRebirth on this frame of the rebirth; `eggSlot` picks the egg of the model, six pieces
+  // each: a base egg of TAMA.TMD (REINCARNATE_BABY_TYPE's), or 0 for an egg with its own model.
   void rebirthStep(std::int32_t frame, std::int32_t eggSlot,
                    const std::vector<std::vector<BodyFace>>* egg);
   // The objects the scene made tick: the shards (DOOA_updateShards), the flashes (tickEFEFlash)

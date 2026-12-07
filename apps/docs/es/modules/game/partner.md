@@ -93,14 +93,17 @@ partner.growth().addStatGains(evolutionGains);                                  
 - `rules/original/care.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_care.schema.json)): todos los números del
   cuidado, cada uno con la función del decomp de la que sale, los nombres de las estrategias y las `quirks`.
 - `rules/original/life.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_life.schema.json)): vida, vidas, infelicidad y
-  renacer (bebés, stats fijos y herencia).
+  renacer (cómo se elige el huevo y la herencia).
 - `rules/original/training.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_training.schema.json)): aptitudes, niveles,
   bonus, lugares y cursos.
 - Tablas del disco del usuario, por rol del ruleset: `digimon` (nivel) y `raise` (horario de comida, energía, baño,
   comida favorita, patrón de sueño, aptitud y peso), leídas con `assets::loadDigimonTable` y `loadRaiseTable`.
+- Los huevos, especies de nivel 0 ([especies](../../modding/species.md#huevos)): `loadSpeciesTable` añade a la tabla de
+  especies cada huevo del catálogo cuyo bebé es una especie de nivel 1, primero los cuatro del paquete del juego y ocho
+  como mucho; `PartnerLineage::eggs` se los da a la caja de huevos y a la escena del renacer.
 
-Las tablas pequeñas que en el original están en el código (`SLEEP_PATTERN`, los stats de los bebés al renacer) son
-constantes de reglas en los YAML, con su cita.
+Las tablas pequeñas que en el original están en el código (`SLEEP_PATTERN`) son constantes de reglas en los YAML, con
+su cita. Los stats de los bebés al renacer son los stats de las especies huevo del paquete del juego.
 
 ## Estrategias
 
@@ -208,7 +211,7 @@ Igual: hace lo mismo que el decomp. Corregido: un bug del original que dwe arreg
 | Hora de entrenamiento | `trn_reward.c: TRN_advanceTrainingTime` | `passTrainingHour` | `training_tests`: takes an hour | Igual |
 | Año de 31 días al entrenar | `trn_reward.c: TRN_advanceTrainingTime` (el día vuelve a 0 en 31; el reloj, en 30) | — (usa el reloj, 30) | — | Hueco conocido (2026-10-20): se queda así, sin bandera |
 | Patrones de sueño | `partner_impl.c: SLEEP_PATTERN` | `care.sleep.patterns`, con su cita | `rules_tests`: the original's numbers | Igual (2026-10-20): constantes del ruleset |
-| Stats fijos de los bebés del renacer | `partner_impl.c: initializeReincarnatedPartner`; `dooa.c: REINCARNATE_BABY_TYPE` | `life.rebirth.babies`, con su cita | `rules_tests`: the original's numbers | Igual (2026-10-20): constantes del ruleset |
+| Stats fijos de los bebés del renacer | `partner_impl.c: initializeReincarnatedPartner`; `dooa.c: REINCARNATE_BABY_TYPE` | los huevos del paquete del juego `game:egg_1` a `game:egg_4` (`stats` y `to:`), con su cita | `species_tests`: los números y el orden del original | Mejora (2026-12-06): los huevos son especies, así que un huevo instalado se suma |
 | Evoluciones al despertar | `partner_impl.c: handleSleeping` | — (`packages/game/evolution`: `Evolution::wakeUp`, que la sesión llama al despertar) | — | Fuera de este módulo |
 | Técnicas tras renacer | `evolution.c: reincarnatePartner` | — (`packages/session`: `BattleAdapter` con el evento `Reborn`, `partner_moves.reborn_slot`) | — | Fuera de este módulo |
 
@@ -227,4 +230,4 @@ ruleset `original` del paquete `game`. Además:
   pasa nada).
 - `state_yaml_tests.cpp`, `species_tests.cpp` (tablas `digimon` y `raise`).
 - `the user's disc, extracted: ...` (lento): con `DWE_CONTENT`, todas las especies del disco cargan, sus patrones de
-  sueño existen, cada novato pasa un día y los bebés del renacer son bebés.
+  sueño existen, cada novato pasa un día y los cuatro huevos dan bebés con los stats del original.

@@ -117,14 +117,15 @@ CharacterState FieldPartner::state() const {
 }
 
 void FieldPartner::setClips(assets::ClipMotions clips) {
+  const MoverRules& mover = bodies_->rules.partner.mover;
+  const float frameSeconds = bodies_->rules.transition.frameSeconds;
   // A script's clip carries the partner by the same root motion (moveByClip).
   if (!clips.empty()) {
+    clips = withPartnerWalkSteps(std::move(clips), mover, frameSeconds);
     bodies_->world->registry().emplace_or_replace<CharacterClipMotions>(
         bodies_->partner, std::make_shared<const assets::ClipMotions>(clips));
   }
-  follow().setClips(clips.empty() ? defaultPartnerClips(bodies_->rules.partner.mover,
-                                                        bodies_->rules.transition.frameSeconds)
-                                  : std::move(clips));
+  follow().setClips(clips.empty() ? defaultPartnerClips(mover, frameSeconds) : std::move(clips));
 }
 
 std::optional<PartnerClip> FieldPartner::followClip() const {

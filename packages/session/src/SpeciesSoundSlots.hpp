@@ -32,7 +32,7 @@ public:
   void useAllyBanks(std::span<const std::string> species);
   // False for a slot other than 5 to 7.
   bool useSpeciesBank(std::int64_t slot, std::int32_t type);
-  std::optional<std::string> folder(std::int64_t slot);
+  BankChain folders(std::int64_t slot);
   void addUsed(std::set<std::string, std::less<>>& used);
 
 private:
@@ -40,9 +40,9 @@ private:
   std::function<std::string()> partnerSpecies_;
   // The species slots 3 and 4 keep instead of the partner's (keepPartnerBank), empty to follow it.
   std::array<std::optional<std::string>, 2> keptPartnerBanks_;
-  // The vball folders in slots 5 to 7, empty for a slot nothing loaded.
-  std::array<std::optional<std::string>, 3> enemyBanks_;
-  std::array<std::optional<std::string>, AllySoundSlots> allyBanks_;
+  // The vball banks in slots 5 to 7, empty for a slot nothing loaded.
+  std::array<BankChain, 3> enemyBanks_;
+  std::array<BankChain, AllySoundSlots> allyBanks_;
 };
 
 } // namespace dwe::session

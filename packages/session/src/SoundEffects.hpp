@@ -9,6 +9,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -21,18 +22,24 @@ class SoundEffects {
 public:
   SoundEffects(audio::Audio* audio, const assets::VirtualFileSystem* files);
 
-  // Plays `sound` of the bank in `folder` (the folder of `slot`, empty for none).
+  // Plays `sound` of the first bank in `folders` (the banks of `slot`, empty for none) that has
+  // it; when none has it, the first one that loads warns.
   std::optional<std::vector<audio::VoiceId>> play(std::int64_t slot, std::int64_t sound,
-                                                  const std::optional<std::string>& folder);
+                                                  std::span<const std::string> folders);
   // Plays a sound that stopHeld can cut, returning its handle.
   std::optional<std::int64_t> playHeld(std::int64_t slot, std::int64_t sound,
-                                       const std::optional<std::string>& folder);
+                                       std::span<const std::string> folders);
+  // Whether a bank in `folders` has `sound`.
+  [[nodiscard]] bool has(std::span<const std::string> folders, std::int64_t sound);
   void stopHeld(std::int64_t held);
   // Lets go of the banks not in `used`.
   void keepOnly(const std::set<std::string, std::less<>>& used);
 
 private:
   const audio::EffectBank* bank(const std::string& folder);
+  // The first bank in `folders` that has `sound`, else the first one that loads, with its folder.
+  std::pair<const std::string*, const audio::EffectBank*>
+  bankWith(std::span<const std::string> folders, std::int64_t sound);
   // Whether a sound has not warned yet; marks it as warned.
   bool firstWarning(std::int64_t slot, std::int64_t sound);
 

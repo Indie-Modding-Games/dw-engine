@@ -101,7 +101,8 @@ public:
   // Like createTexture, without waiting: the id is usable at once and the pixels (a copy is kept)
   // are uploaded in the next frame, before its passes. Called between frames or in Drawer::prepare,
   // the texture can be drawn in that next frame; called in Drawer::draw, only from the frame after.
-  // pixels may be at most RendererDesc::uploadBytesPerFrame.
+  // Pixels larger than a frame's upload memory (textureBandRows) go up in bands of rows
+  // over the next frames: textureWritePending says when the last one is in.
   core::Result<TextureId> queueTexture(rhi::Extent extent, std::span<const std::byte> pixels = {},
                                        bool mipmapped = false);
 

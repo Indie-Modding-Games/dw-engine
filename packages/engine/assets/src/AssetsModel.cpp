@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <format>
 #include <memory>
+#include <span>
 #include <string_view>
 
 namespace dwe::assets {
@@ -38,6 +39,18 @@ void addExternalUri(ModelSummary& summary, const char* uri) {
   if (uri != nullptr && !std::string_view{uri}.starts_with("data:")) {
     summary.externalUris.emplace_back(uri);
   }
+}
+
+// The bytes of an image in the .glb's binary chunk (the first buffer, without a URI), if it is
+// there.
+std::span<const std::byte> embeddedBytes(const cgltf_data& data, const cgltf_image& image) {
+  const cgltf_buffer_view* view = image.buffer_view;
+  if (view == nullptr || data.bin == nullptr || data.buffers_count == 0 ||
+      view->buffer != data.buffers || view->buffer->uri != nullptr ||
+      view->offset + view->size > data.bin_size) {
+    return {};
+  }
+  return std::span{static_cast<const std::byte*>(data.bin) + view->offset, view->size};
 }
 
 // The parent of each joint as an index into the skin's joints: the closest ancestor node that is a
@@ -79,6 +92,9 @@ core::Result<ModelSummary> readModel(std::span<const std::byte> bytes) {
   }
   for (const cgltf_image& image : std::span{data->images, data->images_count}) {
     addExternalUri(summary, image.uri);
+    if (auto header = inspectPng(embeddedBytes(*data, image))) {
+      summary.embeddedImages.push_back(*header);
+    }
   }
   for (const cgltf_skin& skin : std::span{data->skins, data->skins_count}) {
     summary.skins.push_back(jointParents(skin));

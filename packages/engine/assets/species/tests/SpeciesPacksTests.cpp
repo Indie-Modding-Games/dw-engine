@@ -13,11 +13,6 @@ namespace {
 
 using test_support::TempFolder;
 
-std::string textAsset(const assets::VirtualFileSystem& files, std::string_view id) {
-  auto bytes = files.read(*assets::AssetId::parse(id));
-  return bytes ? std::string{reinterpret_cast<const char*>(bytes->data()), bytes->size()} : "";
-}
-
 } // namespace
 
 TEST_CASE("installed species mount as one pack per author, with their table rows and names") {
@@ -40,7 +35,7 @@ TEST_CASE("installed species mount as one pack per author, with their table rows
   const auto raise = assets::loadRaiseTable(*mount.files, *assets::AssetId::parse("data/raise"));
   REQUIRE_MESSAGE(raise, raise.error().message);
   CHECK(raise->find("sample:stone") != nullptr);
-  CHECK(textAsset(*mount.files, "text/es/sample").find("pebble es") != std::string::npos);
+  CHECK(test::textAsset(*mount.files, "text/es/sample").find("pebble es") != std::string::npos);
   CHECK(mount.files->resolve(*assets::AssetId::parse("digimon/sample/pebble/model")) != nullptr);
 }
 

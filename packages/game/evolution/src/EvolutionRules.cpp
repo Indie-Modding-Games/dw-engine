@@ -84,6 +84,11 @@ constexpr std::string_view MasteredMoveIdsKey = "mastered_move_ids";
 
 constexpr std::string_view BabiesKey = "babies";
 
+constexpr std::string_view MegaKey = "mega";
+constexpr std::string_view MegaCheckHoursKey = "check_hours";
+constexpr std::string_view MegaLifetimeHoursKey = "lifetime_hours";
+constexpr std::string_view MegaTamerLevelChanceKey = "tamer_level_chance";
+
 constexpr std::string_view SceneKey = "scene";
 
 struct SpecialFieldName {
@@ -338,6 +343,17 @@ RebirthRules readRebirth(YamlReader& reader, const YamlNode& node) {
   return {.babies = readIds(reader, reader.field(node, BabiesKey), BabiesKey)};
 }
 
+std::optional<MegaRules> readMega(YamlReader& reader, const YamlNode* node) {
+  if (node == nullptr ||
+      !reader.expectKeys(*node, messages::MegaText,
+                         {MegaCheckHoursKey, MegaLifetimeHoursKey, MegaTamerLevelChanceKey})) {
+    return std::nullopt;
+  }
+  return MegaRules{.checkHours = readPositive(reader, *node, MegaCheckHoursKey),
+                   .lifetimeHours = readNumber(reader, *node, MegaLifetimeHoursKey),
+                   .tamerLevelChance = readNumber(reader, *node, MegaTamerLevelChanceKey)};
+}
+
 } // namespace
 
 core::Result<EvolutionRules> readEvolutionRules(const ruleset::Section& section) {
@@ -347,7 +363,7 @@ core::Result<EvolutionRules> readEvolutionRules(const ruleset::Section& section)
                          {SelectionKey, ScoringKey, CheckHoursKey, BabyTargetsKey, RequirementsKey,
                           FallbackKey, SpecialsKey, ItemsKey, StatGainsKey, MovesKey, RebirthKey,
                           ruleset::QuirksKey},
-                         {SceneKey})) {
+                         {SceneKey, MegaKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   EvolutionRules rules{
@@ -362,6 +378,7 @@ core::Result<EvolutionRules> readEvolutionRules(const ruleset::Section& section)
       .statGains = readStatGains(reader, reader.field(root, StatGainsKey)),
       .moves = readMoves(reader, reader.field(root, MovesKey)),
       .rebirth = readRebirth(reader, reader.field(root, RebirthKey)),
+      .mega = readMega(reader, root.find(MegaKey)),
       .scene = readScene(reader, root.find(SceneKey)),
       .quirks = ruleset::readQuirks(reader, reader.field(root, ruleset::QuirksKey),
                                     {RookieStatTiePicksLast})};

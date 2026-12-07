@@ -1173,17 +1173,20 @@ NPCs and the battle's fighters, which are the same field actors.
 Each external model leaves its decision in the log (info level; the originals in debug): shape, whether it is already chibi or is
 changed and with which factors, and each proportion that fell outside its range and how it ends up drawn.
 
-Only the drawing changes: the animations are the same, the feet stay on the ground on every frame and the collisions,
-speeds and sizes the logic reads are the original's. The effect points that come from a bone
+Only the drawing changes: the animations are the same, the model is as big as it was (only its proportions change),
+the feet stay on the ground on every frame and the collisions, speeds and sizes the logic reads are the original's. The effect points that come from a bone
 (`nodePoint`, `bonePoint`) and the faces of the partner and the NPCs follow the chibi silhouette (`drawnJoints`). Each
 model computes its shape on loading; a body the detection does not recognize stays as it is, and `models/chibi.yaml`
-of the game pack corrects a species (turning it off, its shape, a bone's part or its factors).
+of the game pack corrects a species (turning it off, its shape, a bone's part or its factors). An installed species
+whose `species.yaml` says `chibi: false` ([species folders](../../modding/species.md)) is never drawn chibi
+(`optsOutOfChibi`, the third argument of `drawsChibi`); the setting decides for the rest.
 
 `--model-viewer <species>/model --chibi [--viewer-yaw <degrees>] [--viewer-frame <units>]` shows a species
 still and walking, original and chibi side by side, from the front (0) or the side (90); `--viewer-frame` fixes the framed
 height to compare models at the same scale. The shadows and the
-portraits do not follow the chibi silhouette. Isolated tests in `tests/chibi_style_tests.cpp` (a tall humanoid made of boxes in a mod pack is not chibi, it is
-drawn within the profile with its feet on the ground, and one from the original does not change).
+portraits do not follow the chibi silhouette. Isolated tests in `tests/ChibiStyleTests.cpp` (a tall humanoid made of boxes in a mod pack is not chibi, it is
+drawn within the profile, as tall as it was and with its feet on the ground, one from the original does not change, and
+an installed species with `chibi: false` is drawn as it is).
 
 ## Save notice
 
@@ -2462,7 +2465,9 @@ notices); the original has none of them.
 **Hold to cancel** (`hold_to_cancel_evolution`, row "Hold cancel to stop evolving", on by default). An evolution the
 hours chose (`EvolutionReason::Normal`, the rookie fallback included) is held back by `session::EvolutionAdapter`
 instead of applied: the scene starts with the old form and the evolution is committed when the cancel window closes
-(the camera's close-in and the burst up to `grow.from`, frame 0xCC), or when the scene ends or is skipped. Holding cancel
+(the camera's close-in and the burst up to `grow.from`, frame 0xCC), or when the scene ends or is skipped. The commit
+routes the partner's events at once (`EvolutionActions::commitHeld`) and the scene takes the `Evolved` that follows as its
+own, so a held evolution plays one scene, never a second one from the new form into itself. Holding cancel
 (Ctrl or Backspace on the keyboard, the pad's East) for 20 scene frames (about 1 s; it drains twice as fast when let go) fades to black over
 16 frames and ends the scene: the partner stays as it was and the hours' check pauses until it sleeps
 (`PartnerEvent::Slept`, a wake-up or a rebirth), so it can evolve after its next sleep. Story, item, praise-time and

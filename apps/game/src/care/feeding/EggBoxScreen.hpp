@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <FileSystem.hpp>
 #include <GameSession.hpp>
 #include <RouteTable.hpp>
 #include <StoryScenes.hpp>
@@ -8,6 +9,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <string_view>
 
 namespace dwe::app {
@@ -16,12 +18,12 @@ inline constexpr std::string_view EggBoxDocument = "egg_box";
 
 // The egg box after a death (doo2.c: DOO2_openEggBox, DOO2_tickEggInput): the player takes the egg
 // the partner is reborn from, one per baby of the rebirth, and the story goes on once one is taken.
-// The document grows and shrinks the box (ui/egg_box/logic.lua); the eggs' sprites are not drawn:
-// it lists the eggs.
+// The document grows and shrinks the box (ui/egg_box/logic.lua) and lists the eggs: a base egg's
+// drawn icon, or the shared egg painted by the egg's skin (paintEggIcon).
 class EggBoxScreen {
 public:
-  // The session and the UI must outlive the screen.
-  EggBoxScreen(session::GameSession& session, ui::Ui& ui);
+  // The session, the UI and the files must outlive the screen.
+  EggBoxScreen(session::GameSession& session, ui::Ui& ui, const assets::VirtualFileSystem& files);
 
   // Takes the story's EggBox screen and opens the box; false for any other screen.
   bool take(const session::StoryScreenRequest& request, const session::StoryScenes& scenes);
@@ -46,9 +48,12 @@ public:
 
 private:
   void playSound(const std::optional<session::StorySceneSound>& sound) const;
+  // The generated icons of the eggs with a skin, published as each egg's icon.
+  void publishLooks(std::span<const game::partner::RebirthEgg> eggs);
 
   session::GameSession* session_;
   ui::Ui* ui_;
+  const assets::VirtualFileSystem* files_;
   std::optional<session::StoryEggBoxRules> sounds_;
   std::size_t eggs_ = 0;
   bool open_ = false;

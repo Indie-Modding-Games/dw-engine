@@ -60,8 +60,11 @@ struct GpuModel {
   std::vector<rhi::TextureId> textures;
   // The textures' pixels as the model has them, to upload again for another filter.
   std::vector<assets::Image> images;
-  // Texels of the uploaded textures per texel of images (2 when upscaled).
-  std::uint32_t textureScale = 1;
+  // The size of each uploaded texture: its image's, doubled when upscaled, smaller when the GPU
+  // took no larger one (ModelTextures::fallBack).
+  std::vector<rhi::Extent> textureSizes;
+  // Whether the log has said its textures went up smaller than asked.
+  bool fallbackReported = false;
   std::vector<glm::mat4> restJoints;
   bool hasTranslucent = false;
   // Its textures being upscaled in the background (ModelRenderer::setUpscaleInBackground).

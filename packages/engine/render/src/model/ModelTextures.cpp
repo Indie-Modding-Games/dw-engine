@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <format>
+#include <string>
 #include <utility>
 
 namespace dwe::render {
@@ -42,6 +44,85 @@ bool sameRegion(const StaleRegion& stale, std::size_t image, const rhi::Rect& re
          stale.region.width == region.width && stale.region.height == region.height;
 }
 
+bool doubled(const assets::Image& image) {
+  return doubledWhenUpscaled(image.width, image.height);
+}
+
+// The mean of a channel over the 2 x 2 texels from (x, y), clamped to the image.
+std::byte meanOf(const assets::Image& image, std::uint32_t x, std::uint32_t y,
+                 std::size_t channel) {
+  unsigned sum = 0;
+  for (const std::uint32_t texel : {0U, 1U, 2U, 3U}) {
+    const std::size_t sx = std::min(x + (texel % 2), image.width - 1);
+    const std::size_t sy = std::min(y + (texel / 2), image.height - 1);
+    sum += std::to_integer<unsigned>(image.pixels[(((sy * image.width) + sx) * 4) + channel]);
+  }
+  return static_cast<std::byte>((sum + 2) / 4);
+}
+
+// The image at half its size (a side of 1 stays): each texel the mean of the 2 x 2 it covers.
+assets::Image halved(const assets::Image& image) {
+  assets::Image half{.width = std::max(1U, image.width / 2),
+                     .height = std::max(1U, image.height / 2),
+                     .pixels = {}};
+  half.pixels.resize(std::size_t{half.width} * half.height * 4);
+  for (std::uint32_t y = 0; y < half.height; ++y) {
+    for (std::uint32_t x = 0; x < half.width; ++x) {
+      for (std::size_t channel = 0; channel < 4; ++channel) {
+        half.pixels[(((std::size_t{y} * half.width) + x) * 4) + channel] =
+            meanOf(image, x * 2, y * 2, channel);
+      }
+    }
+  }
+  return half;
+}
+
+// The image halved until it is no larger than `size`.
+assets::Image shrunk(const assets::Image& image, const rhi::Extent& size) {
+  assets::Image shown = image;
+  while (shown.width > size.width || shown.height > size.height) {
+    shown = halved(shown);
+  }
+  return shown;
+}
+
+// Whether, in the background, the image's texture is finished by the job: doubled, or filled when
+// it is too large to fill on the frame.
+bool madeLater(const assets::Image& image, TextureFilter filter) {
+  return filter == TextureFilter::Upscaled || (filter == TextureFilter::Smooth && !doubled(image));
+}
+
+// The image's texture as `filter` shows it: doubled when upscaled and small enough.
+ImageTexture textureOf(const assets::Image& source, std::size_t image, TextureFilter filter,
+                       const UpscaleCache* cache) {
+  if (filter == TextureFilter::Nearest) {
+    return {.image = image,
+            .size = {.width = source.width, .height = source.height},
+            .pixels = source.pixels};
+  }
+  const std::uint32_t doublings = filter == TextureFilter::Upscaled && doubled(source) ? 1 : 0;
+  return {.image = image,
+          .size = {.width = source.width << doublings, .height = source.height << doublings},
+          .pixels = modelTexturePixels(source, doublings, cache)};
+}
+
+// The image's texture as it is, filtered unless nearest.
+ImageTexture smallTexture(const assets::Image& image, std::size_t index, TextureFilter filter) {
+  return {.image = index,
+          .size = {.width = image.width, .height = image.height},
+          .pixels = filter == TextureFilter::Nearest ? image.pixels
+                                                     : modelTexturePixels(image, 0, nullptr)};
+}
+
+std::string sizesOf(std::span<const ImageTexture> textures) {
+  std::string sizes;
+  for (const ImageTexture& texture : textures) {
+    sizes +=
+        std::format("{}{}x{}", sizes.empty() ? "" : ", ", texture.size.width, texture.size.height);
+  }
+  return sizes;
+}
+
 } // namespace
 
 void ModelTextures::setFilter(TextureFilter filter, SlotMap<GpuModel>& models) {
@@ -59,19 +140,25 @@ void ModelTextures::setFilter(TextureFilter filter, SlotMap<GpuModel>& models) {
 
 core::Result<void> ModelTextures::upload(GpuModel& model) {
   abandon(model);
-  // In the background the textures go up smooth now and doubled once the job is done.
-  const bool later = inBackground_ && filter_ == TextureFilter::Upscaled;
-  const TextureFilter now = later ? TextureFilter::Smooth : filter_;
-  std::vector<std::vector<std::byte>> pixels;
-  pixels.reserve(model.images.size());
-  for (const assets::Image& image : model.images) {
-    pixels.push_back(
-        now == TextureFilter::Nearest
-            ? image.pixels
-            : modelTexturePixels(image, now == TextureFilter::Upscaled ? 1 : 0, cache_.get()));
+  // In the background the textures that take long to make go up plain now and finished once the
+  // job is done.
+  const bool later =
+      inBackground_ && std::ranges::any_of(model.images, [this](const assets::Image& image) {
+        return madeLater(image, filter_);
+      });
+  std::vector<ImageTexture> textures;
+  textures.reserve(model.images.size());
+  for (std::size_t image = 0; image < model.images.size(); ++image) {
+    const assets::Image& source = model.images[image];
+    TextureFilter now = filter_;
+    if (later) {
+      now = madeLater(source, filter_) && !doubled(source) ? TextureFilter::Nearest
+                                                           : TextureFilter::Smooth;
+    }
+    textures.push_back(textureOf(source, image, now, cache_.get()));
   }
-  if (auto replaced = replace(model, pixels, now == TextureFilter::Upscaled ? 2 : 1); !replaced) {
-    return replaced;
+  if (auto replaced = replace(model, textures); !replaced) {
+    return fallBack(model, replaced.error());
   }
   if (later) {
     startUpscale(model);
@@ -85,39 +172,72 @@ void ModelTextures::startUpscale(GpuModel& model) {
     return;
   }
   model.upscale = std::make_unique<TextureUpscaleJob>(
-      model.images, [cache = cache_](const assets::Image& image) {
-        return modelTexturePixels(image, 1, cache.get());
+      model.images, [cache = cache_, filter = filter_](const assets::Image& image) {
+        if (!doubled(image)) {
+          return modelTexturePixels(image, 0, nullptr);
+        }
+        return filter == TextureFilter::Upscaled ? modelTexturePixels(image, 1, cache.get())
+                                                 : std::vector<std::byte>{};
       });
 }
 
-core::Result<void> ModelTextures::replace(GpuModel& model,
-                                          std::span<const std::vector<std::byte>> pixels,
-                                          std::uint32_t scale) {
+core::Result<void> ModelTextures::replace(GpuModel& model, std::span<const ImageTexture> textures) {
   std::vector<rhi::TextureId> made;
-  for (std::size_t i = 0; i < model.images.size() && i < pixels.size(); ++i) {
-    const assets::Image& image = model.images[i];
-    auto texture =
-        renderer_->queueTexture({.width = image.width * scale, .height = image.height * scale},
-                                pixels[i], filter_ != TextureFilter::Nearest);
-    if (!texture) {
+  for (const ImageTexture& texture : textures) {
+    auto queued =
+        renderer_->queueTexture(texture.size, texture.pixels, filter_ != TextureFilter::Nearest);
+    if (!queued) {
       for (const rhi::TextureId other : made) {
         renderer_->destroyTexture(other);
       }
-      return std::unexpected{texture.error()};
+      return std::unexpected{queued.error()};
     }
-    made.push_back(*texture);
+    made.push_back(*queued);
   }
-  for (const rhi::TextureId old : model.textures) {
-    renderer_->destroyTexture(old);
+  const std::size_t had = model.textures.size();
+  model.textures.resize(model.images.size());
+  model.textureSizes.resize(model.images.size());
+  for (std::size_t i = 0; i < textures.size(); ++i) {
+    const std::size_t image = textures[i].image;
+    if (image < had) {
+      renderer_->destroyTexture(model.textures[image]);
+    }
+    model.textures[image] = made[i];
+    model.textureSizes[image] = textures[i].size;
   }
-  model.textures = std::move(made);
-  model.textureScale = scale;
   for (GpuMaterial& material : model.materials) {
     if (material.image) {
       material.texture = model.textures[*material.image];
     }
   }
   return {};
+}
+
+core::Result<void> ModelTextures::fallBack(GpuModel& model, const core::Error& error) {
+  std::vector<assets::Image> shown = model.images;
+  for (;;) {
+    std::vector<ImageTexture> textures;
+    textures.reserve(shown.size());
+    for (std::size_t image = 0; image < shown.size(); ++image) {
+      textures.push_back(smallTexture(shown[image], image, filter_));
+    }
+    if (replace(model, textures)) {
+      if (!std::exchange(model.fallbackReported, true)) {
+        core::logWarning("model renderer: a model's textures could not be made ({}); it draws "
+                         "them at {}",
+                         error.message, sizesOf(textures));
+      }
+      return {};
+    }
+    if (std::ranges::all_of(shown, [](const assets::Image& image) {
+          return image.width <= 1 && image.height <= 1;
+        })) {
+      return std::unexpected{error};
+    }
+    for (assets::Image& image : shown) {
+      image = halved(image);
+    }
+  }
 }
 
 void ModelTextures::abandon(GpuModel& model) {
@@ -144,9 +264,21 @@ void ModelTextures::takeUpscaled(GpuModel& model) {
   if (!pixels || pixels->size() != model.images.size()) {
     return;
   }
-  if (auto replaced = replace(model, *pixels, 2); !replaced) {
-    core::logWarning("model renderer: cannot upload the upscaled textures: {}",
+  std::vector<ImageTexture> textures;
+  for (std::size_t image = 0; image < pixels->size(); ++image) {
+    if (!(*pixels)[image].empty()) {
+      const assets::Image& source = model.images[image];
+      const std::uint32_t scale = doubled(source) ? 2 : 1;
+      textures.push_back({.image = image,
+                          .size = {.width = source.width * scale, .height = source.height * scale},
+                          .pixels = std::move((*pixels)[image])});
+    }
+  }
+  if (auto replaced = replace(model, textures); !replaced) {
+    core::logWarning("model renderer: the model keeps the textures it has, the finished ones "
+                     "could not be made: {}",
                      replaced.error().message);
+    model.staleRegions.clear();
     return;
   }
   // The regions updated while it ran, from the pixels the model has now.
@@ -185,18 +317,28 @@ core::Result<void> ModelTextures::updateImage(GpuModel& model, std::size_t image
 core::Result<void> ModelTextures::uploadRegion(GpuModel& model, std::size_t image,
                                                const rhi::Rect& region,
                                                std::span<const std::byte> pixels) {
+  const assets::Image& source = model.images[image];
+  const rhi::Extent size = model.textureSizes[image];
+  if (size.width < source.width || size.height < source.height) {
+    // Made smaller (fallBack): the whole image again, at the texture's size.
+    const ImageTexture texture = smallTexture(shrunk(source, size), image, filter_);
+    return renderer_->queueTextureUpdate(
+        model.textures[image], {.x = 0, .y = 0, .width = size.width, .height = size.height},
+        texture.pixels);
+  }
   if (filter_ == TextureFilter::Nearest) {
     return renderer_->queueTextureUpdate(model.textures[image], region, pixels);
   }
   // The region alone through the filter: its edges see no neighbours, a texel at most.
-  const std::uint32_t doublings = model.textureScale > 1 ? 1 : 0;
-  const std::vector<std::byte> shown = upscaleRgba(region.width, region.height, pixels, doublings);
-  const auto scale = static_cast<std::int32_t>(model.textureScale);
+  const std::uint32_t scale = size.width / source.width;
+  const std::vector<std::byte> shown =
+      upscaleRgba(region.width, region.height, pixels, scale > 1 ? 1 : 0);
+  const auto offset = static_cast<std::int32_t>(scale);
   return renderer_->queueTextureUpdate(model.textures[image],
-                                       {.x = region.x * scale,
-                                        .y = region.y * scale,
-                                        .width = region.width * model.textureScale,
-                                        .height = region.height * model.textureScale},
+                                       {.x = region.x * offset,
+                                        .y = region.y * offset,
+                                        .width = region.width * scale,
+                                        .height = region.height * scale},
                                        shown);
 }
 

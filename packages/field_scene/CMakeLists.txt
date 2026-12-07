@@ -85,8 +85,8 @@ dwe_add_module(field_scene
         src/weather/WeatherDrawer.cpp
         src/weather/WeatherDrift.cpp
         src/weather/WeatherNoise.cpp
-    DEPS core platform rhi render animation assets localization scene signs ui ruleset ui_contract field partner battle
-         weather story session screens field_feature
+    DEPS core platform rhi render animation assets species localization scene signs ui ruleset ui_contract field partner
+         battle weather story session screens field_feature
     NESTED_TESTS)
 
 dwe_add_shaders(dwe_field_scene FILES shaders/scene_prims.slang shaders/weather.slang)

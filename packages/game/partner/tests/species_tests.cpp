@@ -19,6 +19,7 @@
 #include <ostream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "partner_fixture.hpp"
@@ -50,20 +51,25 @@ std::string raiseRow(std::string_view digimon, std::int32_t sleepCycle) {
       digimon, sleepCycle);
 }
 
+// The species table of these digimon and raise rows.
+SpeciesTable speciesTableOf(const std::string& digimonRows, const std::string& raiseRows) {
+  const auto digimon = assets::parseDigimonTable("digimon:\n" + digimonRows);
+  REQUIRE_MESSAGE(digimon.has_value(), testing::errorOf(digimon));
+  const auto raise = assets::parseRaiseTable("raise:\n" + raiseRows);
+  REQUIRE_MESSAGE(raise.has_value(), testing::errorOf(raise));
+  auto table = buildSpeciesTable(*digimon, *raise);
+  REQUIRE_MESSAGE(table.has_value(), testing::errorOf(table));
+  return std::move(*table);
+}
+
 } // namespace
 
 TEST_CASE("the species table joins the raise rows with the level of their digimon") {
-  const auto digimon =
-      assets::parseDigimonTable("digimon:\n" + digimonRow("hero", 0) + digimonRow("tama", 3));
-  REQUIRE_MESSAGE(digimon.has_value(), testing::errorOf(digimon));
-  const auto raise =
-      assets::parseRaiseTable("raise:\n" + raiseRow("null", 0) + raiseRow("\"tama\"", 2));
-  REQUIRE_MESSAGE(raise.has_value(), testing::errorOf(raise));
-  const auto table = buildSpeciesTable(*digimon, *raise);
-  REQUIRE_MESSAGE(table.has_value(), testing::errorOf(table));
+  const SpeciesTable table = speciesTableOf(digimonRow("hero", 0) + digimonRow("tama", 3),
+                                            raiseRow("null", 0) + raiseRow("\"tama\"", 2));
   // A row with no digimon is skipped.
-  CHECK(table->species().size() == 1);
-  const SpeciesCare* tama = table->find("tama");
+  CHECK(table.species().size() == 1);
+  const SpeciesCare* tama = table.find("tama");
   REQUIRE(tama != nullptr);
   CHECK(tama->level == Level::Rookie);
   CHECK(tama->hungerHours[1] == 12);
@@ -75,24 +81,29 @@ TEST_CASE("the species table joins the raise rows with the level of their digimo
   CHECK(tama->defaultWeight == 15);
 }
 
+TEST_CASE("a community species of level 6 is a Mega, a grown-up; past it the level is none") {
+  const SpeciesTable table = speciesTableOf(digimonRow("summit", 6) + digimonRow("beyond", 7),
+                                            raiseRow("\"summit\"", 2) + raiseRow("\"beyond\"", 2));
+  REQUIRE(table.find("summit") != nullptr);
+  CHECK(table.find("summit")->level == Level::Mega);
+  CHECK(table.find("summit")->level > Level::Rookie);
+  REQUIRE(table.find("beyond") != nullptr);
+  CHECK(table.find("beyond")->level == Level::None);
+}
+
 TEST_CASE("a species with a model and no raise row borrows its stand-in's care") {
   // The developer's evolve makes an enemy's form the partner: it cares as the rookie it stands in
   // for, with its own id and level, and only its own rows count as the table's species.
-  const auto digimon =
-      assets::parseDigimonTable("digimon:\n" + digimonRow("tama", 3) + digimonRow("enemy", 4));
-  REQUIRE_MESSAGE(digimon.has_value(), testing::errorOf(digimon));
-  const auto raise = assets::parseRaiseTable("raise:\n" + raiseRow("\"tama\"", 2));
-  REQUIRE_MESSAGE(raise.has_value(), testing::errorOf(raise));
-  const auto table = buildSpeciesTable(*digimon, *raise);
-  REQUIRE_MESSAGE(table.has_value(), testing::errorOf(table));
-  CHECK(table->species().size() == 1);
-  const SpeciesCare* enemy = table->find("enemy");
+  const SpeciesTable table =
+      speciesTableOf(digimonRow("tama", 3) + digimonRow("enemy", 4), raiseRow("\"tama\"", 2));
+  CHECK(table.species().size() == 1);
+  const SpeciesCare* enemy = table.find("enemy");
   REQUIRE(enemy != nullptr);
   CHECK(enemy->id == "enemy");
   CHECK(enemy->level == Level::Champion);
   CHECK(enemy->sleepPattern == 2);
   CHECK(enemy->favoriteFood == "fish");
-  CHECK(table->find("nobody") == nullptr);
+  CHECK(table.find("nobody") == nullptr);
 }
 
 TEST_CASE("a raise row for a digimon that is not in the table is an error") {
@@ -171,13 +182,22 @@ TEST_CASE(
     CHECK(partner.state().life.age == 1);
   }
   CHECK(rookies > 0);
-  // The rebirth babies are partner species.
-  for (const RebirthBaby& baby : rules->life.rebirth.babies) {
-    CAPTURE(baby.digimon);
-    const SpeciesCare* found = table->find(baby.digimon);
+  // The four eggs of the rebirth are the game pack's level 0 species, in the original's order
+  // (REINCARNATE_BABY_TYPE), each hatching into a baby with setReincarnateStats' stats.
+  REQUIRE(table->eggs().size() == 4);
+  for (std::size_t egg = 0; egg < table->eggs().size(); ++egg) {
+    const RebirthEgg& one = table->eggs()[egg];
+    CAPTURE(one.id);
+    CHECK(one.id == std::format("game:egg_{}", egg + 1));
+    CHECK(one.shell == static_cast<std::int32_t>(egg));
+    CHECK(one.skin.empty());
+    const SpeciesCare* found = table->find(one.baby);
     REQUIRE(found != nullptr);
     CHECK(found->level == Level::Baby);
   }
+  CHECK(table->eggs().front().baby == "bota");
+  CHECK(table->eggs().front().stats.values ==
+        std::array<std::int32_t, StatCount>{90, 110, 10, 11, 9, 10});
 }
 
 } // namespace dwe::game::partner

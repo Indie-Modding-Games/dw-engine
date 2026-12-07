@@ -91,6 +91,34 @@ TEST_CASE("a fighter with clips walks by its walk clip and a hit pushes it back 
   CHECK(steps.pushed > 0);
 }
 
+TEST_CASE("a fighter whose model moves no root on its walks walks at the rules' walk speed") {
+  const std::int32_t speed = originalRules().timing.walkSpeed;
+  Battle battle = startBattle(clippedDuel(), 1);
+  FighterClips clips = madeUpClips();
+  for (const std::int32_t walk : {Walk, WeakWalk}) {
+    clips.at(walk) = {.steps = std::vector<RootStep>(12), .repeatFrom = 0, .rootless = true};
+  }
+  clips.at(Block).rootless = true;
+  for (FighterId id = 0; id < battle.state().fighters.size(); ++id) {
+    battle.setClips(id, clips);
+  }
+  const FighterClips& shown = *battle.state().fighters[PartnerId].clips;
+  CHECK(shown.at(Walk).steps == std::vector<RootStep>(12, {.side = 0, .forward = speed}));
+  CHECK(shown.at(WeakWalk).steps.front().forward == speed);
+  CHECK(shown.at(Block).steps == std::vector<RootStep>(9));
+  CHECK(shown.at(motion_test::Stance).steps == std::vector<RootStep>(1));
+
+  const double apart = length(duelPositions(battle)[0], duelPositions(battle)[1]);
+  while (!battle.finished() && battle.state().frame < 600 &&
+         battle.state().fighters[PartnerId].shown.clip != Walk) {
+    battle.step();
+  }
+  for (int frame = 0; frame < 10; ++frame) {
+    battle.step();
+  }
+  CHECK(length(duelPositions(battle)[0], duelPositions(battle)[1]) < apart);
+}
+
 TEST_CASE("fighters face each other at the original's angles and walk its fixed-point steps") {
   // The forest fight of the oracle: the enemy at (243, 2565) looks at the partner at (272, 3129) at
   // 2081 (_atan's table), and its first walk steps of 30 and 20 end at z 2594 and 2614, as

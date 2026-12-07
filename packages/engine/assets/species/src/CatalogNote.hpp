@@ -15,6 +15,9 @@ enum class CatalogNoteKind : std::uint8_t {
   Conflict,
   // A saved partner whose species is not installed, played by the last installed form of its line.
   Fallback,
+  // A species' sound file that does not play, or a `like` that names no base species: the borrowed
+  // or the generic sound plays instead.
+  Sound,
 };
 
 struct CatalogNote {

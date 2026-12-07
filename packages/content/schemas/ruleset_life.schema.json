@@ -45,7 +45,6 @@
       "type": "object",
       "required": [
         "baby_choice",
-        "babies",
         "inherit_percent_per_tamer_level",
         "random_egg_without_lives"
       ],
@@ -54,47 +53,6 @@
         "baby_choice": {
           "type": "string",
           "minLength": 1
-        },
-        "babies": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "required": [
-              "digimon",
-              "hp",
-              "mp",
-              "offense",
-              "defense",
-              "speed",
-              "brain"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "digimon": {
-                "type": "string",
-                "minLength": 1
-              },
-              "hp": {
-                "type": "integer"
-              },
-              "mp": {
-                "type": "integer"
-              },
-              "offense": {
-                "type": "integer"
-              },
-              "defense": {
-                "type": "integer"
-              },
-              "speed": {
-                "type": "integer"
-              },
-              "brain": {
-                "type": "integer"
-              }
-            }
-          }
         },
         "inherit_percent_per_tamer_level": {
           "type": "integer"

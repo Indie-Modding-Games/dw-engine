@@ -136,6 +136,16 @@ moves:
   finisher_first: 58
   finisher_end: 113
 
+# The Mega level (6), which the original has not and only community species use (apps/docs/modding/species.md,
+# "Levels"). Our own design numbers, the same as the Mega step's (rules/oculto_mega/mega_step.yaml): an Ultimate whose
+# paths lead to a Mega checks again at 120 hours with the usual score, like a Champion; reaching the Mega resets the
+# counter, gives 72 hours of life and raises the player level. No base Ultimate has a Mega, so the original does not
+# change.
+mega:
+  check_hours: 120
+  lifetime_hours: 72
+  tamer_level_chance: 100
+
 # dooa.c: REINCARNATE_BABY_TYPE, with the egg picked at random (rand() % 4); evolution.c: reincarnatePartner.
 rebirth:
   babies: [bota, puni, poyo, yura]
