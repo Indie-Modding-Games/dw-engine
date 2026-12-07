@@ -199,17 +199,19 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 
 /* ------------------------------------------------------------------------------------------------------------------
    The need cards (this skin's own hud document, ui/skins/devvago/hud): the design's row of four cards at the bottom
-   right, where the original's happiness and discipline bars were: hunger, the toilet, happiness and discipline, each
-   with its icon (the meat, the toilet, the sunglasses face and the whistle of the design's proposals) at the left, a
-   vertical tube at the right and the percent under both. The gauges (hunger and the toilet; the tiredness gauge has
-   no card in this look, its need shows over the partner as always) hide with the option need_meters (the class
-   "hidden" on #field-gauges); the happiness and discipline cards stay.
+   right, where the original's happiness and discipline bars were: hunger, the toilet, happiness and discipline. Each
+   84 x 76 card is wider than tall, as the design's: its left half carries the icon (the meat, the toilet, the
+   sunglasses face and the whistle of the design's proposals) over the percent, and its right one the tube the whole
+   inner height with a padding. The gauges (hunger and the toilet; the tiredness gauge has no card in this look, its
+   need shows over the partner as always) hide with the option need_meters (the class "hidden" on #field-gauges);
+   the happiness and discipline cards stay.
 
    The fill climbs a .bar laid on its back: turned -90 degrees from its top left corner, the bar's width is the tube's
    inside height (the script's percent), its height the tube's inside width (14dp), and the fill grows from the
-   bottom up. The shared view.lua's own fills (.bar-fed) and raw numbers (#field-meter-N-value) draw nothing here;
-   values.lua, this folder's script, sets every card's fill and its number from the same published percent, so a bar
-   and its number always agree. */
+   bottom up; it is blue under 60 and yellow over it (the class high, which values.lua sets from the same percent).
+   The shared view.lua's own fills (.bar-fed) and raw numbers (#field-meter-N-value) draw nothing here; values.lua,
+   this folder's script, sets every card's fill and its number from the same published percent, so a bar and its
+   number always agree. */
 
 #need-cards {
 	position: absolute;
@@ -232,45 +234,35 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	align-items: flex-end;
 }
 
-/* The tiredness gauge has no card in the design's row (the bubble over the partner shows it). */
-#field-gauge-2 {
-	display: none;
-}
-
 #need-cards .field-gauge,
 #need-cards .field-meter {
 	position: relative;
 	display: block;
-	width: 96dp;
-	height: 112dp;
-	margin: 0;
+	width: 84dp;
+	height: 76dp;
+	margin: 0 0 0 6dp;
 	decorator: image(card-frame);
 	border-radius: 0;
 	background-color: transparent;
 }
 
-/* The row's steps: between the cards, and between the gauges' row and the first meter. */
-#need-cards .field-meter,
-#field-gauge-1,
-#field-gauge-2 {
-	margin-left: 8dp;
-}
-
-/* The cards' icon; the needs' names (written by the shared script), its own bars (.bar-fed) and the meters' raw
-   numbers (#field-meter-N-value) draw nothing here: values.lua writes the cards' percent instead. */
+/* The cards' icon; the needs' names (written by the shared script), its own bars (.bar-fed), the meters' raw
+   numbers (#field-meter-N-value) and the tiredness gauge (no card in this look) draw nothing here: the last
+   three by two ids each, over the cards' own rules below. */
 #need-cards .label,
 #need-cards .bar-fed,
-#field-meter-0-value,
-#field-meter-1-value {
+#need-cards #field-meter-0-value,
+#need-cards #field-meter-1-value,
+#need-cards #field-gauge-2 {
 	display: none;
 }
 
 #need-cards .icon {
 	position: absolute;
 	left: 8dp;
-	top: 16dp;
-	width: 48dp;
-	height: 48dp;
+	top: 4dp;
+	width: 40dp;
+	height: 40dp;
 }
 
 #field-gauge-0 .icon { decorator: image(card-icon-hunger); }
@@ -278,22 +270,23 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 #field-meter-0 .icon { decorator: image(card-icon-happy); }
 #field-meter-1 .icon { decorator: image(card-icon-whistle); }
 
-/* The tube on the card's right and the fill inside it. */
+/* The tube on the card's right, the full inner height with a padding so it does not touch the frame, and the fill
+   inside it. */
 #need-cards .tube {
 	position: absolute;
-	left: 66dp;
-	top: 8dp;
-	width: 22dp;
-	height: 82dp;
+	left: 58dp;
+	top: 7dp;
+	width: 18dp;
+	height: 62dp;
 	decorator: image(card-tube);
 }
 
 #need-cards .bar {
 	position: absolute;
-	left: 70dp;
-	top: 86dp;
-	width: 74dp;
-	height: 14dp;
+	left: 62dp;
+	top: 65dp;
+	width: 54dp;
+	height: 10dp;
 	margin: 0;
 	transform: rotate(-90deg);
 	transform-origin: 0 0;
@@ -308,24 +301,20 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	width: 0%;
 	height: 100%;
 	border-radius: 0;
-}
-
-/* Yellow fills for hunger and discipline, blue ones for the toilet and happiness, as the design's row; the light
-   line on the fill's growing end (its right edge, which the turn puts at the tube's top) is each colour's cap. */
-#card-hunger-fill,
-#card-discipline-fill {
-	border-right: 2dp #ffe622;
-	background-color: #ffd431;
-}
-
-#card-toilet-fill,
-#card-happy-fill {
-	border-right: 2dp #6fb6e4;
+	border-right: 1dp #6fb6e4;
 	background-color: #2f7cb0;
 }
 
-/* The percent, under the icon and the tube, in this skin's light cyan. While the field is stopped
-   the row parks past the window's right edge (above), so the numbers only read while it shows: a
+/* The colour tells the crossing: blue under 60, yellow over it, so the yellow stands out when a
+   need builds past it (values.lua sets the class from the same percent the fill and the number
+   read). */
+#need-cards .bar .fill.high {
+	border-right-color: #ffe622;
+	background-color: #ffd431;
+}
+
+/* The percent, exactly under the icon (the left half's centre) in this skin's light cyan. While the field is
+   stopped the row parks past the window's right edge (above), so the numbers only read while it shows: a
    text off the window is not one the player reads, as the field's own digital time. */
 #field-status:not(.shown) #need-cards .value {
 	display: none;
@@ -335,13 +324,12 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	position: absolute;
 	display: block;
 	left: 0;
-	right: 0;
-	bottom: 2dp;
-	width: auto;
+	width: 56dp;
+	bottom: 6dp;
 	height: 20dp;
 	line-height: 20dp;
 	text-align: center;
-	font-size: 18dp;
+	font-size: 16dp;
 	color: #d8f1ff;
 }
 
@@ -829,11 +817,22 @@ body #shop-job-rules:focus { border-color: #ffd51e; background-color: #153653; c
 	left: 30dp;
 	top: auto;
 	bottom: 27dp;
-	padding: 0 9dp;
-	font-size: 22dp;
-	line-height: 30dp;
+	padding: 0 7dp;
+	font-size: 18dp;
+	line-height: 24dp;
 	border: 3dp transparent;
 	background-color: #2d384080;
+}
+
+/* The prompt's key cap, a fifth smaller with the button: the Pixel Small font at 10 pixels of its
+   own grid (20dp at 2dp a pixel), so it stays sharp. */
+#menu-button .key {
+	min-width: 21dp;
+	height: 28dp;
+	padding: 0 7dp;
+	margin-right: 7dp;
+	font-size: 20dp;
+	line-height: 24dp;
 }
 
 #menu-button:hover {

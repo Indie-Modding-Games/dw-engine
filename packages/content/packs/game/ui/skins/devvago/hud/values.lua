@@ -38,6 +38,8 @@ local function draw(document)
     local fill = document:get("card-" .. card.id .. "-fill")
     if fill ~= nil then
       fill:set_property("width", percent .. "%")
+      -- The colour tells the crossing: blue under 60, yellow over it.
+      fill:set_class("high", percent > 60)
     end
     local value = document:get("card-" .. card.id .. "-value")
     if value ~= nil then
