@@ -28,6 +28,9 @@
 -- (ui/hud/structure.rcss). #field-gauges takes "hidden" with the option need_meters off. The
 -- danger marks (#field-danger-<n>, one per NPC slot) hang over the wild monsters the game names
 -- and take the class "shown"; a skin draws their icon and how it bobs.
+--
+-- The meters' bars also fill a card of the meter's whole share (#field-meter-<i>-overall, hidden
+-- unless a skin shows it), at the rounding its percent readout shows.
 
 local function refresh(document)
   local state = hud.minimap()
@@ -195,7 +198,7 @@ local function draw_field_gauges(document, gauges)
     local element = document:get("field-gauge-" .. index)
     element:set_class(gauge.id, true)
     element:set_class("active", gauge.active)
-    -- The meter's colour crossing (a skin may paint the bar yellow past 60): the class "over" says it.
+    -- The bar's colour crossing (a skin may paint it yellow past 60): the class "over" says it.
     element:set_class("over", gauge.fill > 60)
     document
       :get("field-gauge-" .. index .. "-fill")
