@@ -16,9 +16,6 @@ theme:
 screens:
   hud:
     styles: [hud/style]
-    # This look lays the field status out with its own document: the happiness and discipline bars
-    # and the need meters become the four need cards (hud/values.lua draws their numbers).
-    document: hud/document
   pause_menu:
     styles: [pause_menu/style]
   # The DS panel's home takes this skin's menu icons.

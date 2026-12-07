@@ -21,10 +21,13 @@
 -- original does.
 --
 -- The need meters (#field-gauge-<i>: hunger, the toilet and tiredness) carry the need's id as a
--- class for the skin's icon, fill as the need comes due and take the class "active" once the
--- partner has it; #field-gauges takes "hidden" with the option need_meters off. The danger marks
--- (#field-danger-<n>, one per NPC slot) hang over the wild monsters the game names and take the
--- class "shown"; a skin draws their icon and how it bobs.
+-- class for the skin's icon, fill as the need comes due, take the classes "active" once the
+-- partner has it and "over" past 60 of their fill, and write their percent
+-- (#field-gauge-<i>-value, a readout a skin may show). The bars' percents
+-- (#field-meter-<i>-percent) work the same way; both hide unless a skin shows them
+-- (ui/hud/structure.rcss). #field-gauges takes "hidden" with the option need_meters off. The
+-- danger marks (#field-danger-<n>, one per NPC slot) hang over the wild monsters the game names
+-- and take the class "shown"; a skin draws their icon and how it bobs.
 
 local function refresh(document)
   local state = hud.minimap()
@@ -166,8 +169,16 @@ local function draw_field_meter(document, index, meter)
   end
   document:get(prefix .. "-fill"):set_property("width", fill .. "%")
   document:get(prefix .. "-high"):set_property("width", high .. "%")
-  document:get(prefix):set_class("low", meter.low)
+  local element = document:get(prefix)
+  element:set_class("low", meter.low)
+  -- The bar's colour crossing (a skin may paint it yellow past 60), as the gauges'.
+  element:set_class("over", percent(meter.value, meter.min, meter.max) > 60)
   document:get(prefix .. "-value"):set_text(tostring(meter.value))
+  -- The card's own fill (a skin may draw the meter as one bar of the meter's whole share) and its
+  -- percent, at the rounding the readout shows, so a bar and its number agree.
+  local share = math.floor(percent(meter.value, meter.min, meter.max) + 0.5)
+  document:get(prefix .. "-overall"):set_property("width", share .. "%")
+  document:get(prefix .. "-percent"):set_text(share .. "%")
 end
 
 local function draw_field_pool(document, index, pool)
@@ -184,9 +195,12 @@ local function draw_field_gauges(document, gauges)
     local element = document:get("field-gauge-" .. index)
     element:set_class(gauge.id, true)
     element:set_class("active", gauge.active)
+    -- The meter's colour crossing (a skin may paint the bar yellow past 60): the class "over" says it.
+    element:set_class("over", gauge.fill > 60)
     document
       :get("field-gauge-" .. index .. "-fill")
       :set_property("width", bar_fill(gauge.fill, 0, 100) .. "%")
+    document:get("field-gauge-" .. index .. "-value"):set_text(math.floor(gauge.fill + 0.5) .. "%")
   end
 end
 

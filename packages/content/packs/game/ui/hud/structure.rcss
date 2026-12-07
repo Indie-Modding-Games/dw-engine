@@ -158,6 +158,17 @@
 	display: none;
 }
 
+/* The meters' tube (round the bar, for a skin that draws the meters as cards), their percent readouts (the script
+   writes each meter's share into them) and the card's own fill (the meter's whole share, where the two-tone bars
+   fill in halves): hidden unless a skin shows them. */
+.field-gauge .tube,
+.field-meter .tube,
+.field-gauge .value,
+.field-meter .percent,
+.field-meter .overall {
+	display: none;
+}
+
 /* The danger marks (the option danger_alert): each hangs from the point the game places it at (over a wild monster's
    head, hud.danger.<n>.x and .y), by the middle of its bottom edge, only while it has the class shown; its icon bobs
    gently. A skin gives the icon a size and a picture. */
