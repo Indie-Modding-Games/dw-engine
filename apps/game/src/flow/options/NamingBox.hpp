@@ -17,18 +17,18 @@
 namespace dwe::app {
 
 // What the keyboard and the UI's naming commands gave since the last tick.
-struct NamingKeys {
-  struct Asked {
-    std::string text;
-    std::size_t erases = 0;
-    bool accept = false;
-  };
+struct NamingAsked {
+  std::string text;
+  std::size_t erases = 0;
+  bool accept = false;
+};
 
+struct NamingKeys {
   std::string typed;
   bool enter = false;
   // Whether the keyboard typed since the cursor last moved: Return then takes the name.
   bool typing = false;
-  std::optional<Asked> asked;
+  std::optional<NamingAsked> asked;
 };
 
 // The naming box (script_menu.c: setupNameSelectorBox, setupNameDisplayBox, tickNamingBox): two
