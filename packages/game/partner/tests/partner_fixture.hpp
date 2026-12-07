@@ -76,6 +76,23 @@ private:
   std::unique_ptr<ruleset::Ruleset> ruleset_;
 };
 
+// Eggs in the shape of the base ones (game:egg_1 to game:egg_4), each hatching into one baby.
+inline void addTestEggs(SpeciesTable& table) {
+  const std::array<std::pair<std::string_view, StatBlock>, 4> eggs{
+      std::pair{std::string_view{"bota"}, StatBlock{{90, 110, 10, 11, 9, 10}}},
+      std::pair{std::string_view{"puni"}, StatBlock{{120, 100, 16, 8, 8, 6}}},
+      std::pair{std::string_view{"poyo"}, StatBlock{{100, 140, 12, 6, 6, 8}}},
+      std::pair{std::string_view{"yura"}, StatBlock{{100, 120, 8, 8, 8, 8}}}};
+  std::int32_t shell = 0;
+  for (const auto& [baby, stats] : eggs) {
+    table.addEgg({.id = std::format("test:{}_egg", baby),
+                  .baby = std::string{baby},
+                  .stats = stats,
+                  .shell = shell++,
+                  .skin = {}});
+  }
+}
+
 // Made-up species for the tests, in the shape of the raise table: not the original's data.
 inline SpeciesCare babySpecies(std::string id) {
   return {.id = std::move(id),
@@ -114,6 +131,7 @@ inline SpeciesTable testSpecies() {
   for (const std::string_view baby : {"bota", "puni", "poyo", "yura"}) {
     table.add(babySpecies(std::string{baby}));
   }
+  addTestEggs(table);
   SpeciesCare inTraining = babySpecies("koro");
   inTraining.level = Level::InTraining;
   inTraining.sleepPattern = 7;
@@ -177,6 +195,7 @@ public:
   [[nodiscard]] const PartnerState& state() const { return partner_.state(); }
   [[nodiscard]] ruleset::GameClock& clock() { return clock_; }
   [[nodiscard]] PartnerRules& rules() { return rules_; }
+  [[nodiscard]] const SpeciesTable& species() const { return species_; }
 
   // Plays this many frames, then the events they gave.
   std::vector<PartnerEvent> playFrames(std::int64_t frames, const CareContext& context = {}) {
@@ -257,11 +276,11 @@ inline BattleConsequences lostBattle(bool hourCrossed, std::int32_t lifetimeHour
           .lifetimeHoursLost = lifetimeHoursLost};
 }
 
-// Rebirth at this tamer level; gives the baby it came back as.
-inline const RebirthBaby& rebirthBaby(Raising& raising, std::int32_t tamerLevel) {
+// Rebirth at this tamer level; gives the egg it hatched from.
+inline const RebirthEgg& rebirthEgg(Raising& raising, std::int32_t tamerLevel) {
   REQUIRE(raising.partner().lineage().rebirth(raising.clock(), tamerLevel).has_value());
   const std::int32_t reborn = valueOf(raising.partner().takeEvents(), EventKind::Reborn);
-  return raising.rules().life.rebirth.babies.at(static_cast<std::size_t>(reborn));
+  return raising.species().eggs().at(static_cast<std::size_t>(reborn));
 }
 
 } // namespace dwe::game::partner::testing

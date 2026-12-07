@@ -18,7 +18,8 @@ evoluciona a la mejor.
 ## Niveles y contador de evolución
 
 Hay cinco niveles: **bebé**, **entrenamiento**, **novato**, **campeón** y **definitivo** (en el árbol del menú,
-«Ultra»). Los nombres son los habituales en la comunidad **(suposición)**; el número de nivel sí sale de las tablas.
+«Ultra»). Las especies instaladas pueden añadir un sexto, **Mega**, que el original no tiene. Los nombres son los
+habituales en la comunidad **(suposición)**; el número de nivel sí sale de las tablas.
 
 El **contador de evolución** cuenta horas de juego desde el último cambio de nivel. Sube:
 
@@ -36,7 +37,8 @@ conserva el contador.
 | Entrenamiento | 24 horas | El destino con más puntos |
 | Novato | 72 horas | Entre los que aprueban, la mejor media de stats |
 | Campeón | 144 horas | Entre los que aprueban, la mejor media de stats |
-| Definitivo | — | No evoluciona de forma natural |
+| Definitivo | — (120 horas cuando un Mega instalado está entre sus destinos) | No evoluciona de forma natural; hacia un Mega, la mejor media de stats entre los que pasan |
+| Mega | — | Último paso. Solo las especies instaladas son Mega ([niveles](../modding/species.md#niveles)) |
 
 ```mermaid
 flowchart TD

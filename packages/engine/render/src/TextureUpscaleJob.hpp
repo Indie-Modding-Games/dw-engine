@@ -14,6 +14,15 @@
 
 namespace dwe::render {
 
+// The largest model texture TextureFilter::Upscaled doubles, in texels. The original's are at most
+// 768 x 256; a larger one (a community model's) is sharp already, and doubled it would take four
+// times the memory and the upload (apps/docs/architecture/render.md).
+inline constexpr std::size_t MaxDoubledTexels = std::size_t{512} * 512;
+
+[[nodiscard]] constexpr bool doubledWhenUpscaled(std::uint32_t width, std::uint32_t height) {
+  return std::size_t{width} * height <= MaxDoubledTexels;
+}
+
 // A model texture's RGBA pixels as TextureFilter::Smooth (doublings 0: transparent texels take
 // their neighbours' colour) or Upscaled (1: doubled by the edge-directed upscaler) uploads them,
 // kept in the cache when there is one (only doubled ones are kept).

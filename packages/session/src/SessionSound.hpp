@@ -21,8 +21,11 @@ namespace dwe::session {
 // slots 3 and 4 the partner's banks (sound/vlall and sound/vball of its species), slots 5 to 7 the
 // banks of the last battle's enemies (sound/vball of their species) and slot 8 the bank of the map,
 // sound/esall/<sound_id of data/maps>. Which vlall or vball entry a species uses comes from the
-// used_by of each bank_meta. Banks load the first time a slot needs them. A bank that does not load
-// leaves its slot silent, with one warning, and a sound that does not play warns once.
+// used_by of each bank_meta; an installed species plays its own bank first, then the one it is
+// like, then the generic one (SpeciesSoundBanks), and a shared sound its banks lack plays from
+// slot 1 (assets::SpeciesSoundEvent::shared). Banks load the first time a slot needs them. A bank
+// that does not load leaves its slot silent, with one warning, and a sound that does not play
+// warns once.
 class SessionSound final : public game::story::SoundPort {
 public:
   // Both must outlive the session.
@@ -66,7 +69,15 @@ public:
   void stopHeldSound(std::int64_t held) override;
 
 private:
-  [[nodiscard]] std::optional<std::string> folderOf(std::int64_t slot);
+  struct Cue {
+    std::int64_t slot = 0;
+    std::int64_t sound = 0;
+  };
+
+  [[nodiscard]] BankChain folderOf(std::int64_t slot);
+  // The slot and sound a cue plays from: a species' shared sound its banks lack plays the second
+  // system bank's.
+  [[nodiscard]] Cue resolved(std::int64_t slot, std::int64_t sound);
   // Lets go of the banks no slot uses.
   void dropUnusedBanks();
 

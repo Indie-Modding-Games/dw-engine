@@ -41,9 +41,9 @@ local mega_box = pause_chart_layout.mega_box
 -- The canonical stages (an engine improvement, apps/docs/modules/apps/game.md, «Canonical stages»;
 -- the option canonical_stages, off by default): the species the series calls Mega leave the
 -- Ultimate box for the Mega box, in this order, as the Mega step's Megas (player.chart.mega). The
--- rules still count them as Ultimates.
+-- rules still count them as Ultimates. The species of level 6 are in player.chart.mega too.
 local mega_order = { houo = 1, hkab = 2, mtet = 3, muge = 4 }
-local stage_keys = { "fresh", "in_training", "rookie", "champion", "ultimate" }
+local stage_keys = { "fresh", "in_training", "rookie", "champion", "ultimate", "mega" }
 
 function pause_chart_layout.canonical_stages()
   return options.get("canonical_stages") == true

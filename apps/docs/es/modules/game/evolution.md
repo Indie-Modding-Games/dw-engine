@@ -159,8 +159,9 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
   0x3e): `StoryAdapter` las guarda en su propia lista, que va en la sección de evolución de la partida y que una
   partida nueva vacía. El árbol las da por descubiertas con ella; la medalla de las 61 sigue contando solo las del
   original.
-- **Horas.** `Evolution::checkHoursFor(especie)` da las horas de revisión de una forma (las de su nivel, o las del
-  paso Mega para una ultra cuando el ruleset lo trae).
+- **Horas.** `Evolution::checkHoursFor(especie)` da las horas de revisión de una forma (las de su nivel, o para un
+  ultra las del paso Mega cuando el ruleset lo trae, si no las del nivel Mega cuando sus caminos llevan a un Mega:
+  `megaCheckOf` (`EvolutionMega.hpp`)).
 
 Tests: `packages/game/evolution/tests/hidden_tests.cpp` (puerta de disparadores y hora, puerta de copa, paso Mega),
 `clip stand-ins fill only the clips a model lacks, with copies of ones it has` (`packages/engine/assets/tests/model_data_tests.cpp`),
@@ -200,6 +201,36 @@ Tests: `a partner's move variant replaces the table's move for it alone` (`packa
 
 Las etapas canónicas (Supremo/Mega para `species_v`, `species_bd`, `species_o` y `species_t`) son solo de la
 UI: las reglas siguen viendo nivel 5 ([game.md](../apps/game.md#etapas-canónicas)).
+
+### Nivel Mega (especies de la comunidad)
+
+Los niveles del original terminan en 5. Una especie instalada puede ser nivel 6, un Mega
+([species.md](../../modding/species.md#niveles), [ADR 0029](../../adr/0029-mega-level-for-community-species.md));
+ninguna especie base lo es, y el cargador de especies rechaza una especie del disco por encima de 5. `Level::Mega` (6)
+está en `evolution::Level` y en `partner::Level`. `EvolutionMega.hpp` tiene el resto: `isMega` es verdadero para una
+especie de nivel 6 y para los Megas del paso Mega (que siguen en nivel 5).
+
+- **El paso.** El bloque `mega` de `evolution.yaml` (`check_hours: 120`, `lifetime_hours: 72`,
+  `tamer_level_chance: 100`, los números del paso Mega) se lee en `EvolutionRules::mega`. Un ultra que no es Mega
+  vuelve a revisar desde esas horas solo cuando uno de los destinos de su camino es un Mega
+  (`megaCheckOf`), y elige como un campeón (`originalFirst` con la mejor media). Con el paso Mega
+  activo ganan los números de su sección y revisa todo ultra, como antes. Sin el bloque ningún ultra revisa por un
+  Mega.
+- **Efectos.** Llegar a Mega reinicia el contador, da `lifetime_hours` en vez de `ultimate_lifetime_hours` y usa
+  `tamer_level_chance`. Un Mega nunca vuelve a revisar. El aleatorizador deja los Megas fuera de sus grupos.
+- **Tablas por nivel.** Un Mega toma el valor del ultra donde el original tiene uno por nivel: los `level_tenths` del
+  entrenamiento (el índice se limita), los `win_chances` del torneo (`winChance` limita fila y columna) y las filas
+  prestadas de `standInRow`. Las reglas que comparan niveles (compañero joven, horario de cuidados, clip de elogio,
+  rechazo de objetos) leen 6 como por encima de ultra. El árbol publica las especies de nivel 6 en
+  `player.chart.mega`, así van a la caja Mega, y `evoreq.hours` lleva un quinto valor, las horas Mega del ultra.
+- **Juego base.** Ningún ultra base tiene un destino Mega, así que ninguno vuelve a revisar y todas las tablas guardan
+  sus valores.
+
+Tests: `an ultimate whose path leads to a Mega (level 6) ...` y `an ultimate keeps its form while its Mega's
+requirements are not met, ...` (`hidden_tests.cpp`), `a community species may be a Mega (level 6); a disc species
+stops at Ultimate (5)` (`SpeciesFolderTests.cpp`), `an installed Mega (level 6) takes a place of the Mega box`
+(`ChartLayoutTests.cpp`), `a Mega (level 6) in a bracket counts as an Ultimate for the win chances`
+(`tournament_tests.cpp`) y `a_mega_species_installs` del launcher.
 
 ### Objetos raros de evolución
 

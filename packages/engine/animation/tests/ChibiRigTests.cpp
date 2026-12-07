@@ -27,9 +27,11 @@ using dwe::animation::fixtures::gameProfile;
 using dwe::animation::fixtures::heightOf;
 using dwe::animation::fixtures::jointsOf;
 using dwe::animation::fixtures::longLeggedQuadruped;
+using dwe::animation::fixtures::longWingedBody;
 using dwe::animation::fixtures::madeUpBiped;
 using dwe::animation::fixtures::Poses;
 using dwe::animation::fixtures::RigWalk;
+using dwe::animation::fixtures::roundBodyOnFeet;
 using dwe::animation::fixtures::tallThinHumanoid;
 using dwe::animation::fixtures::walkGroundError;
 using dwe::assets::ModelData;
@@ -45,12 +47,12 @@ TEST_CASE("chibi: a tall, thin humanoid: the head grows, the legs shrink and the
   const Poses at = jointsOf(model, rig, rest);
   CHECK(lowestPoint(model, at.chibi) == doctest::Approx(lowestPoint(model, at.original)));
   CHECK(heightOf(model, at.chibi, 4) ==
-        doctest::Approx(heightOf(model, at.original, 4) * rig.proportions.head));
+        doctest::Approx(heightOf(model, at.original, 4) * rig.proportions.head * rig.size));
   CHECK(heightOf(model, at.chibi, 12) ==
-        doctest::Approx(heightOf(model, at.original, 12) * rig.proportions.leg));
+        doctest::Approx(heightOf(model, at.original, 12) * rig.proportions.leg * rig.size));
   CHECK(heightOf(model, at.chibi, 3) ==
-        doctest::Approx(heightOf(model, at.original, 3) * rig.proportions.torso));
-  // The whole model is shorter than the original but the head is a bigger share of it.
+        doctest::Approx(heightOf(model, at.original, 3) * rig.proportions.torso * rig.size));
+  // The head is a bigger share of the whole model.
   const auto top = [&](std::span<const glm::mat4> joints) {
     float high = -1e9F;
     for (const auto& vertex : model.primitives.front().vertices) {
@@ -116,6 +118,87 @@ TEST_CASE("chibi: external models outside the original's range are brought into 
     // Walking, the feet stay on the ground on every frame.
     CHECK(walkGroundError(test.model, rig) < 0.01F);
   }
+}
+
+namespace {
+
+// A model's height and its length front to back, skinned with these matrices.
+glm::vec2 extentOf(const ModelData& model, std::span<const glm::mat4> joints) {
+  glm::vec3 low{1e9F};
+  glm::vec3 high{-1e9F};
+  for (const auto& vertex : model.primitives.front().vertices) {
+    const glm::vec3 at{joints[vertex.joints[0]] * glm::vec4{vertex.position, 1.0F}};
+    low = glm::min(low, at);
+    high = glm::max(high, at);
+  }
+  return {high.y - low.y, high.z - low.z};
+}
+
+} // namespace
+
+TEST_CASE("chibi: a reshaped model keeps its size: as tall upright, as tall and long on average on "
+          "four legs") {
+  struct Case {
+    const char* name;
+    ModelData model;
+    BodyShape shape;
+  };
+  for (const Case& test :
+       {Case{"tall thin humanoid", tallThinHumanoid(), BodyShape::Biped},
+        Case{"long-winged body", longWingedBody(), BodyShape::Winged},
+        Case{"long-legged quadruped", longLeggedQuadruped(), BodyShape::Quadruped}}) {
+    CAPTURE(test.name);
+    const ChibiRig rig = buildChibiRig(test.model, gameProfile());
+    MESSAGE(std::format("{}: size x{:.2f}, {}", test.name, rig.size, describe(rig)));
+    REQUIRE(rig.classification.shape == test.shape);
+    REQUIRE(rig.active);
+    std::vector<NodeTransform> rest(test.model.nodes.size());
+    dwe::animation::restPose(test.model, rest);
+    const Poses at = jointsOf(test.model, rig, rest);
+    const glm::vec2 before = extentOf(test.model, at.original);
+    const glm::vec2 after = extentOf(test.model, at.chibi);
+    if (test.shape == BodyShape::Quadruped) {
+      CHECK(std::sqrt(after.x * after.y) ==
+            doctest::Approx(std::sqrt(before.x * before.y)).epsilon(0.02));
+    } else {
+      CHECK(after.x == doctest::Approx(before.x).epsilon(0.02));
+    }
+    CHECK(rig.drawn.height == doctest::Approx(after.x).epsilon(0.001));
+    // The proportions change all the same: the head is a bigger share of the height.
+    CHECK(*rig.drawn[dwe::animation::BodyRatio::Head] >
+          1.2F * *rig.measure[dwe::animation::BodyRatio::Head]);
+    CHECK(lowestPoint(test.model, at.chibi) ==
+          doctest::Approx(lowestPoint(test.model, at.original)));
+    CHECK(walkGroundError(test.model, rig) < 0.01F);
+  }
+}
+
+TEST_CASE("chibi: a long-winged body is winged: its head grows and its legs and wings shorten") {
+  const ModelData model = longWingedBody();
+  const ChibiRig rig = buildChibiRig(model, gameProfile());
+  MESSAGE(describe(rig));
+  CHECK(rig.classification.shape == BodyShape::Winged);
+  CHECK(rig.classification.wings == 2);
+  CHECK(rig.classification.legs == 2);
+  CHECK(rig.classification.arms == 0);
+  REQUIRE(rig.active);
+  CHECK(rig.proportions.head > 1.2F);
+  CHECK(rig.proportions.leg < 1.0F);
+  CHECK(rig.proportions.wing < 1.0F);
+  CHECK(rig.size > 1.0F);
+}
+
+TEST_CASE("chibi: a round body on short two-bone legs stands on feet: it is left as it is") {
+  const ModelData model = roundBodyOnFeet();
+  // The skeleton alone reads as two legs...
+  const auto parts = dwe::animation::classifyChibi(model);
+  CHECK(parts.legs == 2);
+  CHECK(parts.shape == BodyShape::Biped);
+  // ...too short to be a biped's: no shape of the original's describes it, nothing is stretched.
+  const ChibiRig rig = buildChibiRig(model, gameProfile());
+  MESSAGE(describe(rig));
+  CHECK(rig.classification.shape == BodyShape::Unknown);
+  CHECK_FALSE(rig.active);
 }
 
 TEST_CASE("chibi: walking, the feet stay on the ground and the animation and root motion are the "

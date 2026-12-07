@@ -177,7 +177,9 @@ void MenuFigures::followPartner(PlaySession& play, const assets::VirtualFileSyst
     return;
   }
   const double loadStart = platform.nowSeconds();
-  if (auto loaded = portrait_->load(files, species, *raise, play.speciesScale(species)); !loaded)
+  if (auto loaded = portrait_->load(files, species, *raise, play.speciesScale(species),
+                                    portraitClips_ ? &*portraitClips_ : nullptr);
+      !loaded)
     core::logWarning("Status portrait {}: {}", species, loaded.error().message);
   else
     core::logInfo("Status portrait {}: loaded in {:.1f} ms", species,

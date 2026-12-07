@@ -123,15 +123,14 @@ core::Result<void> PartnerLineage::changeSpecies(std::string_view species,
   return {};
 }
 
-std::size_t PartnerLineage::babyIndex(std::optional<std::size_t> egg) {
+std::size_t PartnerLineage::eggIndex(std::optional<std::size_t> egg) {
   // dooa.c: DOOA_getSequenceState: the egg box's egg, but a partner with no lives left gets a
   // random one (unless the rules let the egg box choose then too).
   if (egg.has_value() &&
       (core_->state.life.lives > 0 || !core_->life().rebirth.randomEggWithoutLives)) {
     return *egg;
   }
-  return core_->strategies().rebirthChoice->pick(core_->life().rebirth.babies, core_->state,
-                                                 core_->random);
+  return core_->strategies().rebirthChoice->pick(core_->table->eggs(), core_->state, core_->random);
 }
 
 StatBlock PartnerLineage::inheritedStats(std::int32_t tamerLevel) const {
@@ -151,16 +150,16 @@ core::Result<void> PartnerLineage::rebirth(const ruleset::GameClock& clock, std:
   if (core_->alive()) {
     return core::fail(std::string{messages::StillAlive});
   }
-  const std::vector<RebirthBaby>& babies = core_->life().rebirth.babies;
-  if (babies.empty()) {
-    return core::fail(std::string{messages::NoBabies});
+  const std::vector<RebirthEgg>& eggs = core_->table->eggs();
+  if (eggs.empty()) {
+    return core::fail(std::string{messages::NoEggs});
   }
-  const std::size_t index = babyIndex(egg);
-  if (index >= babies.size()) {
-    return core::fail(formatMessage(messages::BadBabyPick, index, babies.size()));
+  const std::size_t index = eggIndex(egg);
+  if (index >= eggs.size()) {
+    return core::fail(formatMessage(messages::BadEggPick, index, eggs.size()));
   }
-  const RebirthBaby& baby = babies[index];
-  auto found = findSpecies(baby.digimon);
+  const RebirthEgg& hatched = eggs[index];
+  auto found = findSpecies(hatched.baby);
   if (!found) {
     return std::unexpected{found.error()};
   }
@@ -172,7 +171,7 @@ core::Result<void> PartnerLineage::rebirth(const ruleset::GameClock& clock, std:
   state.species = core_->species->id;
   state.line.clear();
   core_->standIn.reset();
-  state.stats = {.base = baby.stats};
+  state.stats = {.base = hatched.stats};
   PartnerGrowth{*core_}.addStatGains(inherited);
   state.stats.currentHp = state.stats.base[Stat::Hp];
   state.stats.currentMp = state.stats.base[Stat::Mp];

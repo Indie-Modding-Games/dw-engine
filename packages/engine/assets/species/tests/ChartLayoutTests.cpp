@@ -37,6 +37,17 @@ const assets::ChartCell& cellOf(const assets::EvolutionChart& chart, std::string
   return *std::ranges::find(chart.entries, id, &assets::ChartCell::digimon);
 }
 
+// The chart laid out with the species installed in `folder`.
+assets::EvolutionChart layoutWith(const TempFolder& folder, const assets::EvolutionChart& base,
+                                  ChartLayoutInput input) {
+  const test::SpeciesMount mount{folder};
+  REQUIRE_MESSAGE(mount.files, mount.error);
+  const auto catalog = SpeciesCatalog::read(*mount.files);
+  REQUIRE_MESSAGE(catalog, catalog.error().message);
+  input.catalog = &*catalog;
+  return layoutChart(base, input);
+}
+
 } // namespace
 
 TEST_CASE("an installed species takes the free place of its level's box nearest to its hint, "
@@ -46,17 +57,14 @@ TEST_CASE("an installed species takes the free place of its level's box nearest 
   folder.write("sample.pebble/chart.yaml", "near: species_a\n");
   folder.write("sample.pebble/icon.png", "png");
   test::writeSpecies(folder, "sample.unreached");
-  const test::SpeciesMount mount{folder};
-  REQUIRE_MESSAGE(mount.files, mount.error);
-  const auto catalog = SpeciesCatalog::read(*mount.files);
-  REQUIRE_MESSAGE(catalog, catalog.error().message);
 
   const assets::EvolutionChart base = fullChampionBox();
   const assets::EvolutionChart chart =
-      layoutChart(base, {.catalog = &*catalog,
-                         .species = nullptr,
-                         .reached = [](std::string_view id) { return id == "sample:pebble"; },
-                         .hasAsset = [](std::string_view) { return true; }});
+      layoutWith(folder, base,
+                 {.catalog = nullptr,
+                  .species = nullptr,
+                  .reached = [](std::string_view id) { return id == "sample:pebble"; },
+                  .hasAsset = [](std::string_view) { return true; }});
   REQUIRE(chart.entries.size() == base.entries.size() + 1);
   CHECK(std::ranges::equal(base.entries | std::views::transform(&assets::ChartCell::digimon),
                            chart.entries | std::views::take(base.entries.size()) |
@@ -71,23 +79,35 @@ TEST_CASE("an installed species with no icon borrows the one of the cell it is n
   const TempFolder folder;
   test::writeSpecies(folder, "sample.pebble");
   folder.write("sample.pebble/chart.yaml", "near: species_a\n");
-  const test::SpeciesMount mount{folder};
-  REQUIRE_MESSAGE(mount.files, mount.error);
-  const auto catalog = SpeciesCatalog::read(*mount.files);
-  REQUIRE_MESSAGE(catalog, catalog.error().message);
 
   assets::EvolutionChart base = fullChampionBox();
   base.entries.front().u = 64;
   base.entries.front().v = 128;
-  const assets::EvolutionChart chart = layoutChart(
-      base,
-      {.catalog = &*catalog, .species = nullptr, .reached = {}, .hasAsset = [](std::string_view) {
+  const assets::EvolutionChart chart = layoutWith(
+      folder, base,
+      {.catalog = nullptr, .species = nullptr, .reached = {}, .hasAsset = [](std::string_view) {
          return false;
        }});
   const assets::ChartCell& pebble = cellOf(chart, "sample:pebble");
   CHECK(pebble.image.empty());
   CHECK(pebble.u == 64);
   CHECK(pebble.v == 128);
+}
+
+TEST_CASE("an installed Mega (level 6) takes a place of the Mega box, right of the Ultimate one") {
+  const TempFolder folder;
+  test::writeSpecies(folder, "sample.summit");
+  folder.write("sample.summit/species.yaml", "format: 1\nid: sample.summit\nlevel: 6\n");
+  folder.write("sample.summit/chart.yaml", "near: species_a\n");
+
+  const assets::EvolutionChart chart =
+      layoutWith(folder, fullChampionBox(),
+                 {.catalog = nullptr, .species = nullptr, .reached = {}, .hasAsset = {}});
+  const assets::ChartCell& summit = cellOf(chart, "sample:summit");
+  const ChartBox& megas = originalChartGrid().at(5);
+  CHECK(summit.x == megas.columns.front());
+  CHECK(summit.x > originalChartGrid().at(4).columns.back());
+  CHECK(summit.y == megas.rows.front());
 }
 
 } // namespace dwe::species

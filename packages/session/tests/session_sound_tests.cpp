@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
 #include <SessionSound.hpp>
+#include <SpeciesSounds.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -348,4 +349,82 @@ TEST_CASE("a map the table did not have when it was read is looked up again") {
   sound.enterMap("base:twna02");
   sound.playSound(8, 5);
   CHECK(rig.audio.activeVoiceCount() == 1);
+}
+
+namespace {
+
+// The sample species' own sound file, an Ogg Opus one.
+std::vector<std::byte> sampleOgg() {
+  const assets::DiskFileSystem disk;
+  return disk
+      .readFile(std::filesystem::path{DWE_SPECIES_EXAMPLES} / "sample.pebblemon/sounds/happy.ogg")
+      .value();
+}
+
+// An installed species' own bank, as its pack gives it (species::speciesSoundBank).
+void addInstalledBank(assets::MemoryFileSystem& memory, std::string_view folder,
+                      const std::vector<species::SpeciesSoundFile>& files,
+                      const std::optional<std::string>& like) {
+  memory.addFile(std::format("pack/digimon/{}/bank_meta.yaml", folder),
+                 species::speciesSoundBank(files, like));
+  for (const species::SpeciesSoundFile& file : files) {
+    memory.addFile(std::format("pack/digimon/{}/{}", folder, file.file), sampleOgg());
+  }
+}
+
+} // namespace
+
+TEST_CASE("an installed species plays its own sounds, then the base species it is like, then the "
+          "generic ones") {
+  assets::MemoryFileSystem memory;
+  addSpeciesBank(memory, "vball/014", 53, "  - {type: 14, id: \"monz\"}\n");
+  addBank(memory, "sl", 16);
+  addInstalledBank(memory, "rivarux/pteromon",
+                   {{.key = "complain", .file = "sounds/complain.ogg", .rate = 48000},
+                    {.key = "step", .file = "step.ogg", .rate = 48000}},
+                   "agum");
+  addInstalledBank(memory, "rivarux/fluffymon", {}, "agum");
+  const assets::VirtualFileSystem files = speciesPack(memory);
+  audio::Audio audio{std::make_unique<audio::NullOutput>()};
+  session::SessionSound sound{audio, files};
+  std::string partner = "rivarux:pteromon";
+  sound.attachPartner([&partner] { return partner; });
+  std::size_t played = 0;
+  const auto plays = [&](std::int64_t slot, std::int64_t value) {
+    sound.playSound(slot, value);
+    const bool more = audio.activeVoiceCount() > played;
+    played = audio.activeVoiceCount();
+    return more;
+  };
+
+  // Its own complain and step; agum's happy and vball sound; the fallback voice; the body bank of
+  // the species the fallback voice names (monz); eat, which it lacks, from the second system bank.
+  CHECK(plays(3, 52));
+  CHECK(plays(3, 49));
+  CHECK(plays(3, 7));
+  CHECK(plays(4, 96));
+  CHECK(plays(4, 50));
+  CHECK(plays(4, 53));
+  CHECK_FALSE(plays(4, 51));
+  // As an enemy and as a co-op ally it plays from its own banks too.
+  const std::vector<std::string> pteromon{"rivarux:pteromon"};
+  sound.useEnemyBanks(pteromon);
+  sound.useAllyBanks(pteromon);
+  CHECK(plays(5, 96));
+  CHECK(plays(session::FirstAllySoundSlot, 50));
+
+  // `like` alone: agum's sounds and the generic ones, nothing of its own.
+  partner = "rivarux:fluffymon";
+  CHECK(plays(3, 49));
+  CHECK_FALSE(plays(3, 52));
+  // No sounds at all: the generic ones, and the second system bank's step.
+  partner = "rivarux:plainmon";
+  CHECK(plays(3, 7));
+  CHECK(plays(4, 53));
+  CHECK(plays(4, 96));
+  CHECK_FALSE(plays(4, 50));
+  // A base species keeps the original's banks: no generic body bank.
+  partner = "gabu";
+  CHECK_FALSE(plays(4, 53));
+  CHECK(plays(4, 51));
 }

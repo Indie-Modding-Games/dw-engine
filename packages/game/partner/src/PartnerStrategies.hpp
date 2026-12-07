@@ -59,10 +59,10 @@ public:
                                      ruleset::Random& random) const = 0;
 };
 
-// Which baby the partner is reborn as: an index into the babies.
+// Which egg the partner is reborn from: an index into the eggs.
 class RebirthChoice : public PartnerStrategy {
 public:
-  [[nodiscard]] virtual std::size_t pick(std::span<const RebirthBaby> babies,
+  [[nodiscard]] virtual std::size_t pick(std::span<const RebirthEgg> eggs,
                                          const PartnerState& deceased,
                                          ruleset::Random& random) const = 0;
 };

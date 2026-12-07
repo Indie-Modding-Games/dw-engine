@@ -12,18 +12,18 @@ SoundEffects::SoundEffects(audio::Audio* audio, const assets::VirtualFileSystem*
     : audio_(audio), files_(files) {}
 
 std::optional<std::vector<audio::VoiceId>>
-SoundEffects::play(std::int64_t slot, std::int64_t sound,
-                   const std::optional<std::string>& folder) {
-  core::logDebug("[port:audio] playSound (sound.c:641): slot={} sound={} bank={}", slot, sound,
-                 folder.value_or("none"));
-  if (!folder) {
+SoundEffects::play(std::int64_t slot, std::int64_t sound, std::span<const std::string> folders) {
+  if (folders.empty()) {
+    core::logDebug("[port:audio] playSound (sound.c:641): slot={} sound={} bank=none", slot, sound);
     if (!firstWarning(slot, sound)) {
       return std::nullopt;
     }
     core::logWarning("{}", core::formatMessage(messages::SoundNoSlot, slot, sound));
     return std::nullopt;
   }
-  const audio::EffectBank* effects = bank(*folder);
+  const auto [folder, effects] = bankWith(folders, sound);
+  core::logDebug("[port:audio] playSound (sound.c:641): slot={} sound={} bank={}", slot, sound,
+                 folder != nullptr ? *folder : folders.front());
   if (effects == nullptr) {
     return std::nullopt;
   }
@@ -46,14 +46,22 @@ SoundEffects::play(std::int64_t slot, std::int64_t sound,
   return std::move(*played);
 }
 
+bool SoundEffects::has(std::span<const std::string> folders, std::int64_t sound) {
+  return std::in_range<std::uint32_t>(sound) &&
+         std::ranges::any_of(folders, [&](const std::string& folder) {
+           const audio::EffectBank* effects = bank(folder);
+           return effects != nullptr && effects->has(static_cast<std::uint32_t>(sound));
+         });
+}
+
 std::optional<std::int64_t> SoundEffects::playHeld(std::int64_t slot, std::int64_t sound,
-                                                   const std::optional<std::string>& folder) {
+                                                   std::span<const std::string> folders) {
   // Held sounds that ended on their own are let go first, so the map does not grow.
   std::erase_if(held_, [this](const auto& entry) {
     return std::ranges::none_of(entry.second,
                                 [this](audio::VoiceId voice) { return audio_->isActive(voice); });
   });
-  std::optional<std::vector<audio::VoiceId>> voices = play(slot, sound, folder);
+  std::optional<std::vector<audio::VoiceId>> voices = play(slot, sound, folders);
   if (!voices) {
     return std::nullopt;
   }
@@ -95,6 +103,24 @@ const audio::EffectBank* SoundEffects::bank(const std::string& folder) {
     return nullptr;
   }
   return &banks_.emplace(folder, std::move(*loaded)).first->second;
+}
+
+std::pair<const std::string*, const audio::EffectBank*>
+SoundEffects::bankWith(std::span<const std::string> folders, std::int64_t sound) {
+  std::pair<const std::string*, const audio::EffectBank*> first{nullptr, nullptr};
+  for (const std::string& folder : folders) {
+    const audio::EffectBank* effects = bank(folder);
+    if (effects == nullptr) {
+      continue;
+    }
+    if (std::in_range<std::uint32_t>(sound) && effects->has(static_cast<std::uint32_t>(sound))) {
+      return {&folder, effects};
+    }
+    if (first.second == nullptr) {
+      first = {&folder, effects};
+    }
+  }
+  return first;
 }
 
 bool SoundEffects::firstWarning(std::int64_t slot, std::int64_t sound) {

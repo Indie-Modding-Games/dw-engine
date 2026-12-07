@@ -1,3 +1,6 @@
+#include <AssetsImage.hpp>
+#include <AssetsModel.hpp>
+#include <SpeciesEgg.hpp>
 #include <SpeciesFolder.hpp>
 
 #include <algorithm>
@@ -20,6 +23,16 @@ std::string textOf(std::span<const std::byte> bytes) {
 core::Result<std::string> readText(const assets::FileSystem& files,
                                    const std::filesystem::path& root, std::string_view file) {
   return files.readFile(root / file).transform(textOf);
+}
+
+core::Result<void> requireFiles(std::span<const std::string> listed,
+                                std::span<const std::string_view> required) {
+  for (std::string_view file : required) {
+    if (!std::ranges::contains(listed, file)) {
+      return core::fail(std::format("{} is missing", file));
+    }
+  }
+  return {};
 }
 
 core::Result<void> checkFiles(const assets::FileSystem& files, const std::filesystem::path& root,
@@ -46,15 +59,11 @@ core::Result<void> checkFiles(const assets::FileSystem& files, const std::filesy
   if (total > limits.maxTotalBytes) {
     return core::fail(std::format("bigger than {} bytes in all", limits.maxTotalBytes));
   }
-  for (std::string_view required : RequiredSpeciesFiles) {
-    if (!std::ranges::contains(listed, required)) {
-      return core::fail(std::format("{} is missing", required));
-    }
-  }
-  return {};
+  return requireFiles(listed, RequiredSpeciesFiles);
 }
 
-core::Result<void> checkModel(const assets::FileSystem& files, const std::filesystem::path& root) {
+core::Result<void> checkModel(const assets::FileSystem& files, const std::filesystem::path& root,
+                              const SpeciesFolderLimits& limits) {
   auto model = files.readFile(root / "model.glb");
   if (!model) {
     return std::unexpected{model.error()};
@@ -62,7 +71,53 @@ core::Result<void> checkModel(const assets::FileSystem& files, const std::filesy
   if (model->size() < GlbMagic.size() || !textOf(*model).starts_with(GlbMagic)) {
     return core::fail("model.glb: no binary glTF");
   }
+  // The rest of the model is checked when it loads.
+  const auto summary = assets::readModel(*model);
+  if (!summary) {
+    return {};
+  }
+  for (const assets::PngHeader& image : summary->embeddedImages) {
+    if (image.width > limits.maxTextureSide || image.height > limits.maxTextureSide) {
+      return core::fail(std::format("model.glb: a {}x{} texture, larger than {}x{}", image.width,
+                                    image.height, limits.maxTextureSide, limits.maxTextureSide));
+    }
+  }
   return {};
+}
+
+core::Result<void> checkEgg(const assets::FileSystem& files, const std::filesystem::path& root,
+                            std::span<const std::string> listed) {
+  for (std::string_view file : ModelSpeciesFiles) {
+    if (std::ranges::contains(listed, file)) {
+      return core::fail(std::format("{}: an egg has none, it is the shared egg painted by {}", file,
+                                    EggSkinFile));
+    }
+  }
+  if (!std::ranges::contains(listed, EggSkinFile)) {
+    return {};
+  }
+  auto header = files.readFile(root / EggSkinFile).and_then([](const std::vector<std::byte>& png) {
+    return assets::inspectPng(png);
+  });
+  if (!header) {
+    return core::fail(std::format("{}: {}", EggSkinFile, header.error().message));
+  }
+  if (header->width != EggSkinWidth || header->height != EggSkinHeight) {
+    return core::fail(std::format("{}: {}x{}, it must be {}x{}", EggSkinFile, header->width,
+                                  header->height, EggSkinWidth, EggSkinHeight));
+  }
+  return {};
+}
+
+core::Result<void> checkLook(const assets::FileSystem& files, const std::filesystem::path& root,
+                             std::span<const std::string> listed, bool egg,
+                             const SpeciesFolderLimits& limits) {
+  if (egg) {
+    return checkEgg(files, root, listed);
+  }
+  return requireFiles(listed, ModelSpeciesFiles).and_then([&] {
+    return checkModel(files, root, limits);
+  });
 }
 
 } // namespace
@@ -70,33 +125,36 @@ core::Result<void> checkModel(const assets::FileSystem& files, const std::filesy
 core::Result<SpeciesFolder> SpeciesFolder::read(const assets::FileSystem& files,
                                                 const std::filesystem::path& root,
                                                 const SpeciesFolderLimits& limits) {
-  const auto failed = [&](const core::Error& error) {
-    return core::fail(std::format("species {}: {}", root.filename().string(), error.message));
-  };
   auto listed = files.listFiles(root);
   if (!listed) {
-    return failed(listed.error());
+    return std::unexpected{listed.error()};
   }
   std::ranges::sort(*listed);
   if (auto checked = checkFiles(files, root, *listed, limits); !checked) {
-    return failed(checked.error());
-  }
-  if (auto checked = checkModel(files, root); !checked) {
-    return failed(checked.error());
+    return std::unexpected{checked.error()};
   }
   auto species = readText(files, root, "species.yaml").and_then([](const std::string& text) {
     return parseSpeciesYaml(text, "species.yaml");
   });
   if (!species) {
-    return failed(species.error());
+    return std::unexpected{species.error()};
   }
   if (species->id.str() != root.filename().string()) {
-    return failed(core::Error{std::format("the folder must be named {}", species->id.str())});
+    return core::fail(std::format("the folder must be named {}", species->id.str()));
+  }
+  const bool egg = species->egg();
+  if (auto checked = checkLook(files, root, *listed, egg, limits); !checked) {
+    return std::unexpected{checked.error()};
   }
   SpeciesFolder folder{root, std::move(*species), std::move(*listed)};
   if (auto read = folder.readExtras(files); !read) {
-    return failed(read.error());
+    return std::unexpected{read.error()};
   }
+  if (auto hatch = egg ? hatchOf(folder.definition_, folder.edges_) : core::Result<std::string>{};
+      !hatch) {
+    return core::fail(std::format("{}: {}", HatchSpeciesFile, hatch.error().message));
+  }
+  folder.sounds_ = checkSpeciesSounds(files, root, folder.files_, folder.definition_.sounds);
   return folder;
 }
 

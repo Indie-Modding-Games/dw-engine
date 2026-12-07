@@ -95,6 +95,7 @@ const ChartGrid& originalChartGrid() {
       ChartBox{.columns = {104}, .rows = rowsFrom(9, RowStep)},
       ChartBox{.columns = {141, 165, 189, 213}, .rows = rowsFrom(8, RowStep)},
       ChartBox{.columns = {250, 274}, .rows = rowsFrom(8, RowStep)},
+      ChartBox{.columns = {297}, .rows = rowsFrom(8, RowStep)},
   };
   return grid;
 }
@@ -110,7 +111,7 @@ assets::EvolutionChart layoutChart(assets::EvolutionChart chart, const ChartLayo
   for (const CatalogSpecies& species : input.catalog->species()) {
     const std::string id = species.definition.id.contentId();
     const bool onChart = std::ranges::contains(chart.entries, id, &assets::ChartCell::digimon);
-    if (species.original || onChart || (input.reached && !input.reached(id))) {
+    if (species.original || species.hatch || onChart || (input.reached && !input.reached(id))) {
       continue;
     }
     const auto level = static_cast<std::size_t>(species.definition.level - 1);

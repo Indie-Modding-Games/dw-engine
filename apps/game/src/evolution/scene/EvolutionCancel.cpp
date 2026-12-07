@@ -53,7 +53,7 @@ void commitHeld(EvolutionParts& parts) {
     return;
   }
   parts.cancel.hold.reset();
-  parts.desc.evolution->parts().actions.commitHeld(*parts.desc.session);
+  parts.cancel.committed = parts.desc.evolution->parts().actions.commitHeld(*parts.desc.session);
 }
 
 void stepCancelling(EvolutionParts& parts) {

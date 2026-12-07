@@ -129,6 +129,7 @@ dwe_add_app_core(game_core
         src/death/death/DeathScene.cpp
         src/death/death/DeathShards.cpp
         src/death/death/DeathStage.cpp
+        src/death/death/EggSkin.cpp
         src/death/death/RebirthEgg.cpp
         src/dev_assets_banner.cpp
         src/dev_views.cpp

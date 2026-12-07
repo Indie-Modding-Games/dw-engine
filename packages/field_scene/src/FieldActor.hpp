@@ -52,10 +52,11 @@ struct FieldActor {
   bool shownWhenHeld = false;
   // The slot of its own species bank (stats.current.vabId), where its clips' bank 4 sounds play.
   std::int64_t soundSlot = 0;
-  // How the chibi style draws it (chibi_style.hpp), and whether its model is the original
-  // game's, which the style leaves as it is.
+  // How the chibi style draws it (chibi_style.hpp), whether its model is the original game's,
+  // which the style leaves as it is, and whether its species keeps it out of the style.
   animation::ChibiRig chibi{};
   bool originalModel = true;
+  bool chibiOptOut = false;
   // The partner made with clips of another species' skeleton (animations/partner_clips): its
   // technique effects name that species' joints, and they go on these of its own.
   std::map<std::int32_t, std::int32_t> effectJoints{};

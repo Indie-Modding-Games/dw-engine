@@ -127,6 +127,18 @@ TEST_CASE("std_main.c STD_setupParticipants: the partner meets its pair, the nex
   }
 }
 
+TEST_CASE("a Mega (level 6) in a bracket counts as an Ultimate for the win chances") {
+  TournamentRules rules = originalRules();
+  rules.winChances = {{0, 0, 0}, {0, 0, 0}, {0, 0, 100}};
+  const auto level = [](std::int32_t /*species*/) { return 6; };
+  for (std::uint64_t seed = 1; seed < 20; ++seed) {
+    Random random{seed};
+    const Bracket bracket = drawBracket(rules, {64, 21, 22, 23, 24, 25, 26}, 1, level, random);
+    const std::size_t half = bracket.playerSlot < 4 ? 4 : 0;
+    CHECK(bracket.opponents[2] == bracket.entrants.at(half));
+  }
+}
+
 TEST_CASE("std_setup.c STD_initializeOpponent: stats by cup and level, moves it can pay") {
   TournamentRules rules = originalRules();
   rules.stats.spread = 0;

@@ -142,6 +142,7 @@ chart_level.2: "Entrenamiento"
 chart_level.3: "Novato"
 chart_level.4: "Campeón"
 chart_level.5: "Ultra"
+chart_level.6: "Supremo"
 # The stages with canonical stages on (chart_stage.<stage>; egg and ultra have no species yet). Glossary:
 # apps/docs/guides/spanish-glossary.md.
 chart_stage.egg: "Digihuevo"

@@ -37,7 +37,8 @@ struct DigimonRow {
   std::int32_t radius = 0;
   std::int32_t height = 0;
   std::int32_t type = 0;
-  // 1 baby, 2 in-training, 3 rookie, 4 champion, 5 ultimate; 0 for the entries that are no partner.
+  // 1 baby, 2 in-training, 3 rookie, 4 champion, 5 ultimate, 6 mega (community species only); 0 for
+  // the entries that are no partner.
   std::int32_t level = 0;
   std::array<std::optional<std::int32_t>, 3> special{};
   std::optional<std::string> dropItem;
@@ -54,14 +55,17 @@ struct DigimonTable {
   [[nodiscard]] const DigimonRow* find(std::string_view id) const;
 };
 
-// The level of the rookies (DigimonRow::level).
+// The levels of the rookies, the ultimates and the Megas (DigimonRow::level), the last only of
+// community species.
 inline constexpr std::int32_t RookieLevel = 3;
+inline constexpr std::int32_t UltimateLevel = 5;
+inline constexpr std::int32_t MegaLevel = 6;
 
 // The species whose rows of another table (care, evolution stats) stand in for one that has none,
 // for the developer's evolve into a species only enemies or characters use: the first row with
 // rows (`hasRows`) among those of the same name (an enemy's copy of a partner form), then of the
-// same level and type, then of the same level, then the rookies. nullptr when none has rows; the
-// species itself when it has its own.
+// same level and type, then of the same level (an Ultimate's for a Mega), then the rookies. nullptr
+// when none has rows; the species itself when it has its own.
 [[nodiscard]] const DigimonRow* standInRow(const DigimonTable& table, const DigimonRow& species,
                                            const std::function<bool(const DigimonRow&)>& hasRows);
 

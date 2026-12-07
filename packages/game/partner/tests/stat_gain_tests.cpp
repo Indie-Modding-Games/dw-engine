@@ -104,10 +104,10 @@ TEST_CASE("stat gains: the stats a reborn baby inherits stop at 999") {
   Raising raising(original.rules());
   raising.quiet();
   dieNaturally(raising);
-  const RebirthBaby& baby = testing::rebirthBaby(raising, 10);
+  const RebirthEgg& egg = testing::rebirthEgg(raising, 10);
   // HP 1000 × 5 is capped; offense 100 × 5 is not.
-  CHECK(raising.state().stats.base[Stat::Hp] == baby.stats[Stat::Hp] + 999);
-  CHECK(raising.state().stats.base[Stat::Offense] == baby.stats[Stat::Offense] + 500);
+  CHECK(raising.state().stats.base[Stat::Hp] == egg.stats[Stat::Hp] + 999);
+  CHECK(raising.state().stats.base[Stat::Offense] == egg.stats[Stat::Offense] + 500);
   CHECK(raising.state().stats.currentHp == raising.state().stats.base[Stat::Hp]);
 }
 

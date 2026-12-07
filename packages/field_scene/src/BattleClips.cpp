@@ -24,6 +24,7 @@ game::battle::FighterClips battleClipsOf(const assets::ModelData& model) {
     }
     const auto tick = static_cast<double>(clip.ticksPerSecond);
     game::battle::ClipMotion motion;
+    motion.rootless = !clip.rootMotionNode;
     glm::vec3 before{0.0F};
     for (std::uint32_t frame = 0; frame < clip.tickCount; ++frame) {
       const glm::vec3 after = animation::rootMotion(model, clip, frame / tick);

@@ -89,6 +89,8 @@ inline constexpr std::array<BodyRatio, BodyRatioCount> BodyRatios{
 struct BodyMeasure {
   std::array<std::optional<float>, BodyRatioCount> ratios{};
   float height = 0.0F;
+  // The extent front to back.
+  float length = 0.0F;
   float torso = 0.0F;
 
   [[nodiscard]] std::optional<float> operator[](BodyRatio ratio) const {
@@ -211,6 +213,9 @@ struct ChibiRig {
   // The proportions once drawn chibi.
   BodyMeasure drawn;
   ChibiProportions proportions;
+  // The whole drawing's scale, around the model's origin, that keeps the reshaped model as big as
+  // the model: as tall (an upright body) or as tall and long on average (one along the ground).
+  float size = 1.0F;
   std::vector<Node> nodes;
   // Per joint, in the joint's space.
   std::vector<glm::mat4> mesh;
@@ -236,10 +241,11 @@ struct ChibiRig {
 
 // Builds the rig of a model. The detector measures it: a model whose every ratio is within the
 // profile's range for its shape (already chibi) gets an inactive rig, drawn exactly as it is; any
-// other gets factors for its head, limbs, hands and feet (the torso is the unit and stays) that
-// bring each ratio into the range, and toward the original's middle as far as the model was out
+// other gets factors for its head, limbs, hands and feet (the torso is the unit) that bring each
+// ratio into the range, and toward the original's middle as far as the model was out
 // of it (fully from twice or half an end on), each factor between ChibiMinFactor and
-// ChibiMaxFactor (a neck only shrinks, a hand or foot grows up to ChibiMaxExtremity). A species'
+// ChibiMaxFactor (a neck only shrinks, a hand or foot grows up to ChibiMaxExtremity), and then a
+// size that keeps it as big as it was: the proportions change, the size does not. A species'
 // override can turn it off, fix its parts or give factors of its own.
 inline constexpr float ChibiMinFactor = 0.35F;
 inline constexpr float ChibiMaxFactor = 3.0F;

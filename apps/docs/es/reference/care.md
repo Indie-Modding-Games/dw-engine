@@ -168,7 +168,8 @@ se acaba, muere y renace como bebé con parte de sus stats.
   **(comprobado)**.
 - También baja: las horas dormidas, cada combate (adelanta 20 minutos), cada entrenamiento (adelanta 1 hora), la
   infelicidad (ver arriba) y algunos objetos (−24 horas) **(comprobado)**.
-- Sube: al evolucionar a definitivo sin objeto (+96 horas) y con algunas comidas **(comprobado)**.
+- Sube: al evolucionar a definitivo sin objeto (+96 horas) y con algunas comidas **(comprobado)**. En dwe, al
+  evolucionar a un Mega (nivel 6 de una especie instalada) sube 72 horas en su lugar.
 - **Edad:** días vividos; sube a medianoche, también si se llega a ella saltando horas o entrenando
   **(comprobado)**.
 - **Descansar o saltar horas** (`skipHours`, lo usan los guiones): suma las horas al contador de evolución, las
@@ -203,7 +204,7 @@ Es parte del cuidado porque gasta tiempo, cansa y baja la felicidad (`src/trn/`)
   ver [entrenar en un mundo compartido](../architecture/coop-training.md).
 - **Ganancia** (`TRN_calculateTrainingMultiplier`): una base por gimnasio, multiplicada por:
   - aptitud de la especie para ese stat: ×0,8 a ×1,1 (`trainingType` en `RAISE_DATA`);
-  - nivel: ×0,9 (bebé y entrenamiento), ×1,0 (novato), ×1,1 (campeón), ×1,2 (definitivo);
+  - nivel: ×0,9 (bebé y entrenamiento), ×1,0 (novato), ×1,1 (campeón), ×1,2 (definitivo; en dwe también un Mega);
   - gimnasio mejorado: ×1,2;
   - 10 o más sesiones de ese stat entrenadas como bebé o en entrenamiento (en el primer gimnasio; los `TRN_setup*`
     las cuentan con nivel menor que 3): ×1,2 **(comprobado)**;

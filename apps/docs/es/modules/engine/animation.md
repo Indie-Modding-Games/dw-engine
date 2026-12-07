@@ -121,8 +121,15 @@ mayor desvío, en escala logarítmica, hasta el doble del extremo del rango) y c
 mediana: desde el extremo del rango más cercano hasta la mediana, más cerca cuanto más se sale. Unas rondas de ajuste
 buscan los factores (cabeza, brazos, piernas, cuello, cola, alas, manos y pies; el torso no cambia y hace de unidad)
 que dan esas proporciones, con límites para que el modelo no se deforme: entre ×0,35 y ×3, manos y pies hasta ×2 y el
-cuello nunca crece. `ChibiRig` guarda la medida, el rango, qué proporciones se salían y cómo quedan dibujadas. Un
-cuerpo de forma desconocida, o sin perfil para su forma, se queda sin cambios. Los factores se aplican sobre la pose
+cuello nunca crece. Cambian las proporciones, no el tamaño: como el torso es la unidad, una cabeza o unas piernas que
+encogen dejarían el modelo más pequeño, así que, hallados los factores, `ChibiRig::size` escala todo el dibujo desde el
+origen del modelo hasta que mide lo mismo de alto que el modelo (un cuerpo erguido: bípedo, alado) o, en un cuerpo a
+lo largo del suelo (cuadrúpedo, serpiente), lo mismo de alto y de largo en promedio (la media geométrica de ambos),
+entre ×0,35 y ×3. Las proporciones no cambian con él. `ChibiRig` guarda la medida, el rango, qué proporciones se
+salían y cómo quedan dibujadas. Un cuerpo de forma desconocida, o sin perfil para su forma, se queda sin cambios; también
+uno cuyas piernas son más cortas que las más cortas del original para su forma: son pies bajo un cuerpo
+redondo, como los de las bebé y en entrenamiento del original (que `models/chibi.yaml` deja fuera), no piernas que
+estirar. Los factores se aplican sobre la pose
 animada en `computeChibiJointMatrices`: acerca los huesos de cada miembro, aplasta cada segmento a lo largo y lo
 ensancha un poco, escala la cabeza entera desde su hueso y acorta el tronco por su eje (arriba en un cuerpo erguido,
 adelante en uno a cuatro patas). En cada fotograma sube o baja el modelo para que el punto más bajo de las piernas
@@ -133,6 +140,6 @@ un poco hasta que no. Las matrices de la lógica (`AnimationPlayer::jointMatrice
 Coste: una pasada más por los nodos y, por fotograma, los puntos de apoyo de las piernas (entre 86 y 296, sin
 repetir) de cada modelo; con la compilación de depuración, el avance de la animación tarda una vez y media más.
 Pruebas aisladas en `tests/Chibi*Tests.cpp`: modelos de cajas hechos en la prueba (un humanoide alto y delgado y un
-cuadrúpedo de patas largas entran en el rango sin despegar los pies del suelo; uno ya chibi queda igual bit a bit
-durante un paso), los bordes del detector, el perfil escrito y leído de nuevo y, con el contenido extraído, el perfil
+cuadrúpedo de patas largas entran en el rango sin despegar los pies del suelo; ellos y un cuerpo de alas largas
+conservan su tamaño con un 2 % de margen; uno ya chibi queda igual bit a bit durante un paso), los bordes del detector, el perfil escrito y leído de nuevo y, con el contenido extraído, el perfil
 del disco y que ningún original cambia.

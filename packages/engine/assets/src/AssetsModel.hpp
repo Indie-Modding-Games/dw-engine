@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <CoreError.hpp>
 
 #include <cstddef>
@@ -20,6 +21,9 @@ struct ModelSummary {
   std::vector<std::vector<std::int32_t>> skins;
   // The names of the animations, in order; an unnamed one is empty.
   std::vector<std::string> animations;
+  // The size of each image stored in a .glb's binary chunk as a PNG, from its header, in order;
+  // images in other files or in other formats are left out.
+  std::vector<PngHeader> embeddedImages;
 };
 
 // Parses a glTF model, JSON (.gltf) or binary (.glb), and checks it with cgltf's validation.

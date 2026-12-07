@@ -25,15 +25,8 @@ struct UnhappyLifetime {
   std::int32_t extraHours = 0;
 };
 
-// A baby the partner can be reborn as, with its starting stats (initializeReincarnatedPartner).
-struct RebirthBaby {
-  std::string digimon;
-  StatBlock stats;
-};
-
 struct RebirthRules {
   std::string babyChoice;
-  std::vector<RebirthBaby> babies;
   std::int32_t inheritPercentPerTamerLevel = 0;
   // dooa.c: DOOA_getSequenceState: a partner with no lives left gets a random egg, whatever the
   // egg box said. Off (the option choose_egg_after_lives_lost), the egg box's egg counts too.

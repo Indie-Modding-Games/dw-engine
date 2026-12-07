@@ -14,6 +14,8 @@
 #include <format>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "glb_builder.hpp"
@@ -129,6 +131,17 @@ std::vector<unsigned char> pngClaiming(std::uint32_t width, std::uint32_t height
   return png;
 }
 
+// Clip 2 of a model whose clip has these extras.
+dwe::assets::AnimationClip clipOf(std::string extras) {
+  Fixture fixture;
+  fixture.clipExtras = std::move(extras);
+  const auto model = parseModel(fixture.glb());
+  REQUIRE_MESSAGE(model.has_value(), (model ? "" : model.error().message));
+  const auto* clip = model->findClip(2U);
+  REQUIRE(clip != nullptr);
+  return *clip;
+}
+
 } // namespace
 
 TEST_CASE("a skinned glb loads with its mesh, material, image, skin and clips") {
@@ -239,16 +252,11 @@ TEST_CASE("a glb that breaks the model's rules is refused with the reason") {
     CHECK(model.error().message.find("loop") != std::string::npos);
   }
   SUBCASE("a loop that runs a number of times") {
-    Fixture fixture;
-    fixture.clipExtras = R"({"id":2,"ticksPerSecond":20,"tickCount":4,"endsInLoop":false,)"
-                         R"("loops":[{"firstTick":0,"lastTick":2,"count":3}]})";
-    const auto model = parseModel(fixture.glb());
-    REQUIRE_MESSAGE(model.has_value(), (model ? "" : model.error().message));
-    const auto* clip = model->findClip(2U);
-    REQUIRE(clip != nullptr);
-    REQUIRE(clip->loops.size() == 1);
-    CHECK(clip->loops[0].firstTick == 0);
-    CHECK(clip->loops[0].count == 3U);
+    const auto clip = clipOf(R"({"id":2,"ticksPerSecond":20,"tickCount":4,"endsInLoop":false,)"
+                             R"("loops":[{"firstTick":0,"lastTick":2,"count":3}]})");
+    REQUIRE(clip.loops.size() == 1);
+    CHECK(clip.loops[0].firstTick == 0);
+    CHECK(clip.loops[0].count == 3U);
   }
   SUBCASE("a sound past the clip's ticks") {
     Fixture fixture;
@@ -275,17 +283,31 @@ TEST_CASE("a glb that breaks the model's rules is refused with the reason") {
 }
 
 TEST_CASE("a clip keeps the sounds its stream plays, in tick order") {
-  Fixture fixture;
-  fixture.clipExtras =
-      R"({"id":2,"ticksPerSecond":20,"tickCount":4,"endsInLoop":true,)"
-      R"("loops":[{"firstTick":1,"lastTick":3,"count":255}],)"
-      R"("sounds":[{"tick":3,"bank":4,"sound":53},{"tick":2,"bank":1,"sound":27}]})";
-  const auto model = parseModel(fixture.glb());
-  REQUIRE_MESSAGE(model.has_value(), (model ? "" : model.error().message));
-  const auto* clip = model->findClip(2U);
-  REQUIRE(clip != nullptr);
-  CHECK(clip->sounds == std::vector<dwe::assets::ClipSound>{{.tick = 2, .bank = 1, .sound = 27},
-                                                            {.tick = 3, .bank = 4, .sound = 53}});
+  CHECK(clipOf(R"({"id":2,"ticksPerSecond":20,"tickCount":4,"endsInLoop":true,)"
+               R"("loops":[{"firstTick":1,"lastTick":3,"count":255}],)"
+               R"("sounds":[{"tick":3,"bank":4,"sound":53},{"tick":2,"bank":1,"sound":27}]})")
+            .sounds == std::vector<dwe::assets::ClipSound>{{.tick = 2, .bank = 1, .sound = 27},
+                                                           {.tick = 3, .bank = 4, .sound = 53}});
+}
+
+TEST_CASE("a clip names a species sound by its key: a voice in slot 3, a body sound in slot 4") {
+  CHECK(clipOf(R"({"id":2,"ticksPerSecond":20,"tickCount":8,)"
+               R"("sounds":[{"tick":6,"sound":"step"},{"tick":1,"sound":"happy"},)"
+               R"({"tick":3,"sound":"cry"}]})")
+            .sounds == std::vector<dwe::assets::ClipSound>{{.tick = 1, .bank = 3, .sound = 49},
+                                                           {.tick = 3, .bank = 4, .sound = 53},
+                                                           {.tick = 6, .bank = 4, .sound = 96}});
+  SUBCASE("an unknown key, or a key with a bank, does not read") {
+    for (const std::string_view sound :
+         {R"({"tick":1,"sound":"stomp"})", R"({"tick":1,"bank":1,"sound":"step"})"}) {
+      Fixture bad;
+      bad.clipExtras = std::string{R"({"id":2,"ticksPerSecond":20,"tickCount":8,"sounds":[)"} +
+                       std::string{sound} + "]}";
+      const auto read = parseModel(bad.glb());
+      REQUIRE_FALSE(read.has_value());
+      CHECK(read.error().message.find("sound") != std::string::npos);
+    }
+  }
 }
 
 TEST_CASE(

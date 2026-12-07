@@ -62,3 +62,4 @@ sustituido.
 | [0026](0026-game-variants-as-modes.md) | Variantes de juego como modos de juego con opciones fijas | Aceptada |
 | [0027](0027-android-as-a-target.md) | El launcher en Android, leyendo el disco en el dispositivo | Propuesta |
 | [0028](0028-co-op-free-roam.md) | Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión | Propuesta |
+| [0029](0029-mega-level-for-community-species.md) | Un sexto nivel, Mega, solo para especies de la comunidad | Propuesta |

@@ -1,0 +1,7 @@
+# Egg 4 of the rebirth (dooa/dooa.c: REINCARNATE_BABY_TYPE[3]; partner_impl.c: setReincarnateStats, code
+# constants): a level 0 species whose baby hatches with these stats (apps/docs/modding/species.md, "Eggs").
+format: 1
+id: game.egg_4
+level: 0
+shell: 3
+stats: { hp: 100, mp: 120, offense: 8, defense: 8, speed: 8, brains: 8 }

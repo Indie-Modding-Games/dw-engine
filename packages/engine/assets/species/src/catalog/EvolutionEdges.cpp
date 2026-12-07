@@ -80,7 +80,7 @@ std::vector<CatalogNote> applyEdges(const SpeciesCatalog& catalog,
                                     const assets::DigimonTable& installed,
                                     assets::EvolutionTable& table) {
   for (const CatalogSpecies& species : catalog.species()) {
-    if (species.original) {
+    if (species.original || species.hatch) {
       continue;
     }
     const std::string id = species.definition.id.contentId();

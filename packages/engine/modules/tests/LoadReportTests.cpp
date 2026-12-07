@@ -38,7 +38,7 @@ TEST_CASE("every kind of reference has a written plan B, in the order of the enu
     CHECK_FALSE(fallbacks[index].name.empty());
     CHECK_FALSE(fallbacks[index].fallback.empty());
   }
-  CHECK(fallbacks.back().reference == Reference::SaveData);
+  CHECK(fallbacks.back().reference == Reference::SpeciesSound);
 }
 
 TEST_CASE("a kept report rewrites its file after each note, naming the plan B") {

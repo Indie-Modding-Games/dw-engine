@@ -2,6 +2,7 @@
 
 #include <ContentId.hpp>
 #include <ModelData.hpp>
+#include <PartnerClipFallbacks.hpp>
 #include <RenderCamera.hpp>
 
 #include <cmath>
@@ -41,7 +42,7 @@ PartnerPortrait::PartnerPortrait(std::unique_ptr<FigureTexture> figure)
 
 core::Result<void> PartnerPortrait::load(const assets::VirtualFileSystem& files,
                                          std::string_view species, const assets::RaiseRow& raise,
-                                         float scale) {
+                                         float scale, const assets::CharacterModel* partnerClips) {
   clear();
   const auto id =
       assets::AssetId::parse(std::format("digimon/{}/model", assets::contentAssetPath(species)));
@@ -50,6 +51,11 @@ core::Result<void> PartnerPortrait::load(const assets::VirtualFileSystem& files,
   auto data = assets::loadModel(files, *id);
   if (!data)
     return std::unexpected{data.error()};
+  if (partnerClips != nullptr)
+    static_cast<void>(
+        assets::addClipStandIns(*data, partnerClipFallbacks(*partnerClips, [&](std::uint32_t clip) {
+          return data->findClip(clip) != nullptr;
+        })));
   data_ = std::make_unique<assets::ModelData>(std::move(*data));
   pose_.emplace(*data_);
   clip_ = 0;

@@ -1,5 +1,6 @@
 #include <ChibiStyle.hpp>
 #include <CoreLog.hpp>
+#include <SpeciesCatalog.hpp>
 
 #include <algorithm>
 #include <format>
@@ -100,6 +101,11 @@ ChibiStyleData loadChibiStyleData(const assets::VirtualFileSystem& files) {
       core::logWarning("chibi style: models/chibi: {}", overrides.error().message);
     }
   }
+  for (const auto& [folder, definition] : species::installedDefinitions(files)) {
+    if (!definition.chibi) {
+      data.optedOut.insert(folder);
+    }
+  }
   return data;
 }
 
@@ -114,6 +120,11 @@ std::string_view chibiSpeciesOf(const assets::AssetId& model) {
   return path.substr(Prefix.size(), path.size() - Prefix.size() - Suffix.size());
 }
 
+bool optsOutOfChibi(const ChibiStyleData& style, const assets::AssetId& model) {
+  const std::string_view folder = chibiSpeciesOf(model);
+  return !folder.empty() && style.optedOut.contains(folder);
+}
+
 std::string chibiDecision(const assets::AssetId& id, const animation::ChibiRig& rig) {
   const animation::ChibiClassification& found = rig.classification;
   std::string line =
@@ -123,11 +134,12 @@ std::string chibiDecision(const assets::AssetId& id, const animation::ChibiRig& 
   if (rig.alreadyChibi) {
     line += ": chibi already, drawn as it is";
   } else if (rig.active) {
-    line += std::format(
-        ": not chibi, reshaped (head x{:.2f}, arm x{:.2f}, leg x{:.2f}, hand x{:.2f}, "
-        "foot x{:.2f}, neck x{:.2f}, tail x{:.2f}, wing x{:.2f})",
-        rig.proportions.head, rig.proportions.arm, rig.proportions.leg, rig.proportions.hand,
-        rig.proportions.foot, rig.proportions.neck, rig.proportions.tail, rig.proportions.wing);
+    line +=
+        std::format(": not chibi, reshaped (head x{:.2f}, arm x{:.2f}, leg x{:.2f}, hand x{:.2f}, "
+                    "foot x{:.2f}, neck x{:.2f}, tail x{:.2f}, wing x{:.2f}; size x{:.2f})",
+                    rig.proportions.head, rig.proportions.arm, rig.proportions.leg,
+                    rig.proportions.hand, rig.proportions.foot, rig.proportions.neck,
+                    rig.proportions.tail, rig.proportions.wing, rig.size);
   } else {
     line += ": not measured, drawn as it is";
   }
@@ -149,6 +161,10 @@ std::string chibiDecision(const assets::AssetId& id, const animation::ChibiRig& 
 
 animation::ChibiRig chibiRigOf(const assets::AssetId& id, const assets::ModelData& model,
                                const ChibiStyleData& style, bool original) {
+  if (optsOutOfChibi(style, id)) {
+    core::logInfo("chibi style: {}: its species says chibi: false, drawn as it is", id.str());
+    return {};
+  }
   const auto found = style.overrides.find(chibiSpeciesOf(id));
   animation::ChibiRig rig = animation::buildChibiRig(
       model, style.profile, found != style.overrides.end() ? &found->second : nullptr);

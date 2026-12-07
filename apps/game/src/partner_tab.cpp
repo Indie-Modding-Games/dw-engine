@@ -24,8 +24,8 @@ constexpr std::string_view NoneText = "-";
 constexpr std::string_view ListSeparator = ", ";
 constexpr std::string_view MeterFormat = "{} / {}";
 
-constexpr std::array<std::string_view, 6> LevelNames{"none",   "baby",     "in training",
-                                                     "rookie", "champion", "ultimate"};
+constexpr std::array<std::string_view, 7> LevelNames{
+    "none", "baby", "in training", "rookie", "champion", "ultimate", "mega"};
 constexpr std::array<std::string_view, game::partner::ConditionCount> ConditionNames{
     "sleepy", "tired", "hungry", "needs toilet", "sulking", "injured", "sick"};
 constexpr std::array<std::string_view, game::partner::StatCount> StatNames{

@@ -72,6 +72,9 @@ public:
   void skip();
 
 private:
+  // Whether the scene takes the event: a new form's starts it, the one of the held evolution it
+  // applied is its own.
+  bool takeEvent(const game::partner::PartnerEvent& event);
   void start(const std::string& target);
   // partnerTickEvolving sub state 1: the field holds the player with the game time stopped and the
   // partner walks up to it; once it is near, glow().

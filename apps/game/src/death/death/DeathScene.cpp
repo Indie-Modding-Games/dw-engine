@@ -116,11 +116,10 @@ std::vector<PartnerEvent> DeathScene::take(std::span<const PartnerEvent> events)
       rest.push_back(event);
       break;
     case EventKind::Reborn:
-      // The new baby is drawn on the rebirth's frame, not now; its egg is the baby's place.
+      // The new baby is drawn on the rebirth's frame, not now; the event names its egg.
       parts_.run.baby = desc.session->care().partnerView().species;
-      parts_.run.eggSlot = static_cast<std::int32_t>(event.value);
-      core::logDebug("[port:death] reborn as '{}' from egg {}", parts_.run.baby,
-                     parts_.run.eggSlot);
+      parts_.run.egg = static_cast<std::int32_t>(event.value);
+      core::logDebug("[port:death] reborn as '{}' from egg {}", parts_.run.baby, parts_.run.egg);
       break;
     default:
       rest.push_back(event);

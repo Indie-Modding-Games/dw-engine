@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
@@ -42,24 +43,32 @@ enum class ChibiMode : std::uint8_t { Off, External, EveryModel };
 [[nodiscard]] bool isOriginalModel(const assets::VirtualFileSystem& files,
                                    const assets::AssetId& model);
 
-// Whether a model is drawn chibi in this mode.
-[[nodiscard]] constexpr bool drawsChibi(ChibiMode mode, bool originalModel) {
-  return mode == ChibiMode::EveryModel || (mode == ChibiMode::External && !originalModel);
+// Whether a model is drawn chibi in this mode; never one whose species keeps it out
+// (species.yaml `chibi: false`).
+[[nodiscard]] constexpr bool drawsChibi(ChibiMode mode, bool originalModel, bool speciesOptsOut) {
+  return !speciesOptsOut &&
+         (mode == ChibiMode::EveryModel || (mode == ChibiMode::External && !originalModel));
 }
 
-// What the style reads from the game pack: the original's proportions (models/chibi_profile.yaml)
-// and the per-species corrections (models/chibi.yaml). Either is empty when its file is missing or
-// wrong (logged); without a profile no model is reshaped.
+// What the style reads: the original's proportions (models/chibi_profile.yaml) and the
+// per-species corrections (models/chibi.yaml) of the game pack, and the installed species that
+// keep their model out of it (species.yaml `chibi: false`), by the folder of their model. Either
+// file is empty when it is missing or wrong (logged); without a profile no model is reshaped.
 struct ChibiStyleData {
   animation::ChibiProfile profile;
   animation::ChibiOverrides overrides;
+  std::set<std::string, std::less<>> optedOut;
 };
 [[nodiscard]] ChibiStyleData loadChibiStyleData(const assets::VirtualFileSystem& files);
 
 // The species folder of a species model id (<species folder>/model), or empty.
 [[nodiscard]] std::string_view chibiSpeciesOf(const assets::AssetId& model);
 
-// The rig of a model with its species' override, if any. It logs the detector's decision (the
+// Whether a model's species keeps it out of the style.
+[[nodiscard]] bool optsOutOfChibi(const ChibiStyleData& style, const assets::AssetId& model);
+
+// The rig of a model with its species' override, if any; an inactive one for a species that opts
+// out. It logs the detector's decision (the
 // model's ratios and whether it is chibi already or is reshaped): as information for a model from
 // elsewhere, for the original's (`original`) only when debugging.
 [[nodiscard]] animation::ChibiRig chibiRigOf(const assets::AssetId& id,

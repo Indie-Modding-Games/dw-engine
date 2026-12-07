@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Species",
-  "description": "digimon/<id>/species.yaml of a disc species folder (written by dwx) or <author.name>/species.yaml of an installed one (apps/docs/modding/species.md): its id, level, stats and care. A disc species also has `original` and `battle`. SpeciesFolder reads it (packages/engine/assets/species).",
+  "description": "digimon/<id>/species.yaml of a disc species folder (written by dwx) or <author.name>/species.yaml of an installed one (apps/docs/modding/species.md): its id, level, stats and care. A disc species also has `original` and `battle`; an egg (level 0, no `original`) has no model and may have `shell`. SpeciesFolder reads it (packages/engine/assets/species).",
   "type": "object",
   "required": [
     "format",
@@ -17,6 +17,11 @@
     "stat": {
       "type": "integer",
       "minimum": 0
+    },
+    "soundFile": {
+      "description": "An .ogg file of the folder (Ogg Opus, at most 1 MB and 10 seconds), named with a-z, 0-9, _ and /.",
+      "type": "string",
+      "pattern": "^[a-z0-9_/]+\\.ogg$"
     },
     "point": {
       "type": "object",
@@ -44,10 +49,16 @@
       "$ref": "#/$defs/speciesId"
     },
     "level": {
-      "description": "1 Fresh, 2 In-Training, 3 Rookie, 4 Champion, 5 Ultimate; 0 for a disc species that is no partner.",
+      "description": "0 Egg, 1 Fresh, 2 In-Training, 3 Rookie, 4 Champion, 5 Ultimate, 6 Mega (an installed species only; a disc species stops at 5); 0 is also a disc species that is no partner (one with `original`).",
       "type": "integer",
       "minimum": 0,
-      "maximum": 5
+      "maximum": 6
+    },
+    "shell": {
+      "description": "An egg without egg.png: which of the base game's four eggs it looks like (0 to 3, 0 when left out). Every egg is the shared egg mesh; egg.png (128 x 64) paints its shell instead.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
     },
     "type": {
       "description": "The species type, as the base table numbers it.",
@@ -67,7 +78,7 @@
       }
     },
     "stats": {
-      "description": "The stats an evolution into it raises toward.",
+      "description": "The stats an evolution into it raises toward; for an egg, the stats its baby hatches with.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -171,6 +182,61 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/speciesId"
+      }
+    },
+    "chibi": {
+      "description": "false keeps the species' model out of the chibi style (an already stylised model); by default the style reshapes it when the user's chibi_style setting asks for it.",
+      "type": "boolean"
+    },
+    "sounds": {
+      "description": "Its own sounds (apps/docs/modding/species.md#sounds): an Ogg Opus file of the folder for any sound key, and `like`, the base species whose sounds play where it has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "like": {
+          "description": "A base species by its bare id, such as piyo.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,64}$"
+        },
+        "sleep": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "happy": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "scolded": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "refuse": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "complain": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "cry": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "charge": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "attack": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "step": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "eat": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "hit": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "fall": {
+          "$ref": "#/$defs/soundFile"
+        },
+        "poop": {
+          "$ref": "#/$defs/soundFile"
+        }
       }
     },
     "original": {

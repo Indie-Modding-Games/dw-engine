@@ -200,6 +200,7 @@ private:
   void setBodyRatios() {
     const Boxes& b = boxes_;
     out_.height = std::max(b.all.size().y, 1.0F);
+    out_.length = std::max(b.all.size().z, 1.0F);
     const glm::vec3 trunkSize = b.trunk.size();
     out_.torso = std::max(shape_.shape == BodyShape::Quadruped ? trunkSize.z
                           : shape_.shape == BodyShape::Serpent ? b.trunk.largest()
