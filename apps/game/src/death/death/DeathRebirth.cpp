@@ -5,29 +5,57 @@
 #include <MapDocument.hpp>
 
 #include <algorithm>
+#include <optional>
+#include <span>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "core/ui/Messages.hpp"
 #include "death/death/DeathSteps.hpp"
+#include "death/death/EggSkin.hpp"
 
 namespace dwe::app {
 namespace {
 
 // fadeoutCLUT1's full level: the palettes are black.
 constexpr float PaletteLevelMax = 255.0F;
-// TAMA.TMD: the four eggs, six pieces each.
-constexpr std::string_view EggModel = "model/etcdat/tama";
 
 void pickEgg(DeathParts& parts) {
-  // The story's rebirth (partnerTickDying2) has already made the partner the new baby; its egg
-  // is the baby's place among the rebirth's babies.
+  // The story's rebirth (partnerTickDying2) has already made the partner the new baby; with no
+  // Reborn event seen, its egg is the first that hatches into it.
   DeathRun& run = parts.run;
   session::GameSession& session = *parts.stage.desc().session;
   run.baby = session.care().partnerView().species;
-  const std::vector<game::partner::RebirthBaby>& babies =
-      session.rules().partnerRules().life.rebirth.babies;
-  const auto found = std::ranges::find(babies, run.baby, &game::partner::RebirthBaby::digimon);
-  run.eggSlot = found != babies.end() ? static_cast<std::int32_t>(found - babies.begin()) : 0;
+  const std::span<const game::partner::RebirthEgg> eggs = session.partner().lineage().eggs();
+  const auto found = std::ranges::find(eggs, run.baby, &game::partner::RebirthEgg::baby);
+  run.egg = found != eggs.end() ? static_cast<std::int32_t>(found - eggs.begin()) : 0;
+  parts.skinnedEgg.clear();
+}
+
+// The pieces of the egg the rebirth shows and which egg of them: a base egg of TAMA.TMD, or the
+// first one's painted by the egg's skin.
+std::pair<const std::vector<std::vector<BodyFace>>*, std::int32_t> eggPieces(DeathParts& parts) {
+  const std::span<const game::partner::RebirthEgg> eggs =
+      parts.stage.desc().session->partner().lineage().eggs();
+  SceneImages& images = parts.stage.desc().scene->parts().overlays.sceneImages;
+  const std::vector<std::vector<BodyFace>>* pieces = images.sceneModelFaces(EggModel);
+  const auto index = static_cast<std::size_t>(parts.run.egg);
+  if (pieces == nullptr || index >= eggs.size()) {
+    return {pieces, 0};
+  }
+  const game::partner::RebirthEgg& egg = eggs[index];
+  if (egg.skin.empty()) {
+    return {pieces, egg.shell};
+  }
+  if (parts.skinnedEgg.empty()) {
+    const std::optional<rhi::TextureId> skin = images.sceneImage(egg.skin);
+    if (!skin) {
+      return {pieces, egg.shell};
+    }
+    parts.skinnedEgg = skinEggPieces(*pieces, *skin);
+  }
+  return {&parts.skinnedEgg, 0};
 }
 
 void swapInBaby(DeathParts& parts) {
@@ -106,8 +134,8 @@ void stepRebirth(DeathParts& parts) {
     stage.stage() = {};
     scene.parts().actors.partnerSceneClip.playPartnerClip(rules.clips.reborn);
   }
-  parts.effects.rebirthStep(run.frame, run.eggSlot,
-                            scene.parts().overlays.sceneImages.sceneModelFaces(EggModel));
+  const auto [pieces, slot] = eggPieces(parts);
+  parts.effects.rebirthStep(run.frame, slot, pieces);
   parts.effects.tickObjects();
   // Each egg piece that breaks plays the sparkle (DOOA_tickRebirth: playSound(8, 7)).
   for (std::int32_t piece = parts.effects.takePieceBreaks(); piece > 0; --piece) {

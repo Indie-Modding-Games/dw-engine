@@ -5,13 +5,16 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <optional>
 #include <ostream>
 #include <string>
+#include <vector>
 
 #include "EvolutionRig.hpp"
 
 using dwe::game::partner::EventKind;
+using dwe::game::partner::PartnerEvent;
 using dwe::session::testing::errorOf;
 using namespace evolution_rig;
 
@@ -20,7 +23,7 @@ namespace {
 // The evolution into koro the check held, applied.
 void commitHeldKoro(EvolutionGame& game) {
   CHECK(game.adapter->parts().hold.heldTarget() == std::optional<std::string>{"koro"});
-  game.adapter->parts().actions.commitHeld(*game.session);
+  CHECK(game.adapter->parts().actions.commitHeld(*game.session));
   CHECK(game.session->partner().state().species == "koro");
 }
 
@@ -38,6 +41,25 @@ TEST_CASE("hold to cancel: the periodic check's evolution waits for its scene to
   commitHeldKoro(game);
   CHECK_FALSE(game.adapter->parts().hold.heldTarget());
   CHECK(game.adapter->parts().record.takeEvolutions().size() == 1);
+}
+
+TEST_CASE(
+    "hold to cancel: the held evolution's Evolved event reaches its scene once, at the commit") {
+  EvolutionGame game;
+  game.adapter->parts().hold.setHoldNaturalEvolutions(true);
+  dueBaby(*game.session);
+  playTenth(*game.session);
+  (void)game.session->care().takePartnerEvents();
+  const auto evolvedCount = [](const std::vector<PartnerEvent>& events) {
+    return std::ranges::count(events, EventKind::Evolved, &PartnerEvent::kind);
+  };
+  // The scene applies it while the field is held: no session tick routes the partner's events.
+  CHECK(game.adapter->parts().actions.commitHeld(*game.session));
+  CHECK(evolvedCount(game.session->care().takePartnerEvents()) == 1);
+  // The field goes on after the scene: the evolution is not shown again.
+  game.session->tick(0.1);
+  CHECK(evolvedCount(game.session->care().takePartnerEvents()) == 0);
+  CHECK_FALSE(game.adapter->parts().actions.commitHeld(*game.session));
 }
 
 TEST_CASE("hold to cancel: a stopped evolution keeps the partner and comes back after a sleep") {

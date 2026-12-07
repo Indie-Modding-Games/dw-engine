@@ -1,5 +1,6 @@
 #include <CoreLog.hpp>
 #include <EvolutionCatalog.hpp>
+#include <EvolutionMega.hpp>
 #include <EvolutionStrategies.hpp>
 #include <Randomizer.hpp>
 #include <Ruleset.hpp>
@@ -49,7 +50,7 @@ StagePools stagePoolsOf(const EvolutionTables& tables) {
   StagePools pools;
   for (const game::evolution::Species from : tables.allSpecies()) {
     for (const game::evolution::Species target : tables.pathTargets(from)) {
-      if (!tables.extra().isMega(target) && tables.statReference(target) != nullptr) {
+      if (!game::evolution::isMega(tables, target) && tables.statReference(target) != nullptr) {
         pools[tables.levelOf(target)].emplace_back(tables.idOf(target));
       }
     }

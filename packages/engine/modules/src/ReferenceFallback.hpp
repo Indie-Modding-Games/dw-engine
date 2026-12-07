@@ -34,6 +34,7 @@ enum class Reference : std::uint8_t {
   UiAddon,
   OptionalFeature,
   SaveData,
+  SpeciesSound,
 };
 
 // The plan B of one kind of reference, as the load report and the docs name it

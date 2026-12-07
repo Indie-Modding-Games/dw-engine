@@ -93,14 +93,17 @@ partner.growth().addStatGains(evolutionGains);                                  
 - `rules/original/care.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_care.schema.json)): all the numbers of
   care, each with the decomp function it comes from, the names of the strategies and the `quirks`.
 - `rules/original/life.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_life.schema.json)): lifetime, lives, unhappiness and
-  rebirth (babies, fixed stats and inheritance).
+  rebirth (how the egg is chosen and the inheritance).
 - `rules/original/training.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_training.schema.json)): aptitudes, levels,
   bonuses, places and courses.
 - Tables from the user's disc, by ruleset role: `digimon` (level) and `raise` (meal schedule, energy, toilet,
   favorite food, sleep pattern, aptitude and weight), read with `assets::loadDigimonTable` and `loadRaiseTable`.
+- The eggs, level 0 species ([species](../../modding/species.md#eggs)): `loadSpeciesTable` adds to the species table
+  every egg of the species catalog whose baby is a level 1 species, the game pack's four first and eight at most;
+  `PartnerLineage::eggs` gives them to the egg box and the rebirth scene.
 
-The small tables that in the original are in the code (`SLEEP_PATTERN`, the babies' stats on rebirth) are
-ruleset constants in the YAML files, with their citation.
+The small tables that in the original are in the code (`SLEEP_PATTERN`) are ruleset constants in the YAML files,
+with their citation. The babies' stats on rebirth are the stats of the game pack's egg species.
 
 ## Strategies
 
@@ -208,7 +211,7 @@ Same: does the same as the decomp. Fixed: an original bug dwe corrects. Approved
 | Training hour | `trn_reward.c: TRN_advanceTrainingTime` | `passTrainingHour` | `training_tests`: takes an hour | Same |
 | 31-day year when training | `trn_reward.c: TRN_advanceTrainingTime` (the day goes back to 0 at 31; the clock, at 30) | — (uses the clock, 30) | — | Known gap (2026-10-20): it stays like this, without a flag |
 | Sleep patterns | `partner_impl.c: SLEEP_PATTERN` | `care.sleep.patterns`, with its citation | `rules_tests`: the original's numbers | Same (2026-10-20): ruleset constants |
-| Fixed stats of the rebirth babies | `partner_impl.c: initializeReincarnatedPartner`; `dooa.c: REINCARNATE_BABY_TYPE` | `life.rebirth.babies`, with its citation | `rules_tests`: the original's numbers | Same (2026-10-20): ruleset constants |
+| Fixed stats of the rebirth babies | `partner_impl.c: initializeReincarnatedPartner`; `dooa.c: REINCARNATE_BABY_TYPE` | the game pack's eggs `game:egg_1` to `game:egg_4` (`stats` and `to:`), with their citation | `species_tests`: the original's numbers and order | Improvement (2026-12-06): eggs are species, so an installed egg joins them |
 | Evolutions on waking up | `partner_impl.c: handleSleeping` | — (`packages/game/evolution`: `Evolution::wakeUp`, which the session calls on waking up) | — | Outside this module |
 | Techniques after rebirth | `evolution.c: reincarnatePartner` | — (`packages/session`: `BattleAdapter` with the `Reborn` event, `partner_moves.reborn_slot`) | — | Outside this module |
 
@@ -227,4 +230,4 @@ each gain, for each path that raises a stat), with invented test species (`partn
   nothing happens).
 - `state_yaml_tests.cpp`, `species_tests.cpp` (`digimon` and `raise` tables).
 - `the user's disc, extracted: ...` (slow): with `DWE_CONTENT`, all the disc's species load, their sleep
-  patterns exist, each rookie goes through a day and the rebirth babies are babies.
+  patterns exist, each rookie goes through a day and the four eggs hatch into babies with the original's stats.

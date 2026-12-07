@@ -10,9 +10,6 @@ namespace dwe::render {
 
 namespace {
 
-// The alignment of a texture copy's source in the upload memory: one RGBA8 pixel.
-constexpr std::size_t PixelAlignment = 4;
-
 // A texture's pixels kept until the upload: from plain pointers, a single block copy also in debug
 // builds, where the checked iterators copied a sprite sheet byte by byte.
 std::vector<std::byte> copied(std::span<const std::byte> pixels) {
@@ -20,20 +17,32 @@ std::vector<std::byte> copied(std::span<const std::byte> pixels) {
 }
 
 // The copies leave a share of the memory to the passes, which upload their vertices after them:
-// filling it all once left a map's first frame without room for its vertices. One larger than a
-// whole frame's memory never fits: the upload says so.
+// filling it all once left a map's first frame without room for its vertices.
 bool copyFits(const rhi::UploadRing& upload, std::size_t bytes, bool firstCopy) {
   return textureCopyFits(upload.used(), bytes + PixelAlignment, upload.bytesPerFrame(),
-                         upload.bytesPerFrame() / DrawUploadShare, firstCopy) ||
-         bytes > upload.bytesPerFrame();
+                         upload.bytesPerFrame() / DrawUploadShare, firstCopy);
 }
 
 } // namespace
 
 void TextureUploads::queue(rhi::TextureId texture, const rhi::Rect& region,
-                           std::span<const std::byte> pixels, bool initialize) {
-  pending_.push_back(
-      {.texture = texture, .region = region, .pixels = copied(pixels), .initialize = initialize});
+                           std::span<const std::byte> pixels, bool initialize,
+                           std::size_t perFrame) {
+  if (pixels.empty() || region.height == 0) {
+    pending_.push_back(
+        {.texture = texture, .region = region, .pixels = copied(pixels), .initialize = initialize});
+    return;
+  }
+  const std::size_t rowBytes = pixels.size() / region.height;
+  std::size_t offset = 0;
+  for (const rhi::Rect& band : textureBands(region, rowBytes, perFrame)) {
+    const std::size_t bytes = rowBytes * band.height;
+    pending_.push_back({.texture = texture,
+                        .region = band,
+                        .pixels = copied(pixels.subspan(offset, bytes)),
+                        .initialize = initialize && offset == 0});
+    offset += bytes;
+  }
 }
 
 bool TextureUploads::pending(rhi::TextureId texture) const {

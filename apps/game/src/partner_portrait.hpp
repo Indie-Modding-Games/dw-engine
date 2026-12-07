@@ -1,6 +1,7 @@
 #pragma once
 
 #include <AnimationPlayer.hpp>
+#include <CharacterModel.hpp>
 #include <ModelData.hpp>
 #include <RaiseTable.hpp>
 
@@ -20,9 +21,11 @@ namespace dwe::app {
 class PartnerPortrait {
 public:
   static core::Result<std::unique_ptr<PartnerPortrait>> create(render::Renderer& renderer);
-  // `scale` is the species' size in the field (a ruleset's species patches: field_scale).
+  // `scale` is the species' size in the field (a ruleset's species patches: field_scale). With the
+  // partner's animations, a clip the model lacks plays the nearest it has, as on the field.
   core::Result<void> load(const assets::VirtualFileSystem& files, std::string_view species,
-                          const assets::RaiseRow& raise, float scale = 1.0F);
+                          const assets::RaiseRow& raise, float scale = 1.0F,
+                          const assets::CharacterModel* partnerClips = nullptr);
   // Its texture and models (the graphics options' texture filter: applyTextureFilter).
   [[nodiscard]] auto& figure(this auto& self) { return *self.figure_; }
   // Plays this clip (an original animation id) from now on, from its start when it changes; a clip

@@ -119,8 +119,14 @@ largest deviation, on a logarithmic scale, up to double the range's end) and eac
 median: from the nearest end of the range to the median, closer the further outside it is. A few rounds of adjustment
 look for the factors (head, arms, legs, neck, tail, wings, hands and feet; the torso does not change and acts as the unit)
 that give those proportions, with limits so the model does not deform: between ×0.35 and ×3, hands and feet up to ×2 and the
-neck never grows. `ChibiRig` keeps the measurement, the range, which proportions were outside and how they end up drawn. A
-body of unknown shape, or without a profile for its shape, is left unchanged. The factors are applied on the animated
+neck never grows. The proportions change, the size does not: since the torso is the unit, a head or legs that shrink
+would leave the model smaller, so once the factors are found `ChibiRig::size` scales the whole drawing around the
+model's origin until it is as tall as the model was (an upright body: biped, winged) or, for a body along the ground
+(quadruped, serpent), as tall and as long on average (the geometric mean of the two), between ×0.35 and ×3. The ratios
+do not change with it. `ChibiRig` keeps the measurement, the range, which proportions were outside and how they end up
+drawn. A body of unknown shape, or without a profile for its shape, is left unchanged; so is one whose legs are shorter
+than the shortest of the original's for its shape: those are feet under a round body, like the original's fresh
+and in-training ones (which `models/chibi.yaml` leaves out), not legs to stretch. The factors are applied on the animated
 pose in `computeChibiJointMatrices`: it brings the bones of each limb closer, squashes each segment lengthwise and
 widens it a little, scales the whole head from its bone and shortens the trunk along its axis (upward in an upright body,
 forward in one on four legs). On each frame it raises or lowers the model so the lowest point of the legs
@@ -131,6 +137,6 @@ a little until it no longer does. The logic's matrices (`AnimationPlayer::jointM
 Cost: one more pass over the nodes and, per frame, the legs' support points (between 86 and 296, without
 repeats) of each model; with the debug build, the animation advance takes one and a half times longer.
 Isolated tests in `tests/Chibi*Tests.cpp`: box models made in the test (a tall thin humanoid and a
-long-legged quadruped fall within the range without lifting the feet off the ground; one already chibi stays the same bit for bit
-during a step), the detector's edges, the profile written and read back and, with the extracted content, the disc's
+long-legged quadruped fall within the range without lifting the feet off the ground; they and a long-winged body keep
+their size within 2%; one already chibi stays the same bit for bit during a step), the detector's edges, the profile written and read back and, with the extracted content, the disc's
 profile and that no original changes.

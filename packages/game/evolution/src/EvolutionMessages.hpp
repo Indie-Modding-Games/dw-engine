@@ -24,6 +24,7 @@ inline constexpr std::string_view ItemsText = "items";
 inline constexpr std::string_view StatGainsText = "stat_gains";
 inline constexpr std::string_view MovesText = "moves";
 inline constexpr std::string_view RebirthText = "rebirth";
+inline constexpr std::string_view MegaText = "mega";
 inline constexpr std::string_view SceneText = "scene";
 inline constexpr std::string_view SceneCameraText = "scene.camera";
 inline constexpr std::string_view SceneClipsText = "scene.clips";

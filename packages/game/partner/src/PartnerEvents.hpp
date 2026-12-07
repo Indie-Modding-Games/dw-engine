@@ -42,7 +42,7 @@ enum class EventKind : std::uint8_t {
   // plays the death
   // and calls Partner::rebirth.
   Died,
-  // value: the index of the baby in the life section's rebirth babies.
+  // value: the index of the egg among the species table's eggs.
   Reborn,
   // The partner became another species (changeSpecies: an evolution, the virus form or its way
   // back).

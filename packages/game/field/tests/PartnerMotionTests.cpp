@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <optional>
+#include <vector>
 
 #include "FieldTestSupport.hpp"
 #include "fixture.hpp"
@@ -106,6 +107,28 @@ TEST_CASE("a partner that cannot step for a second is placed behind the player")
   CHECK(partnerDistance(field) < 400.0F);
   // Behind the player, who faces +Z.
   CHECK(field.actors().partner().state().position.z < field.actors().host().state().position.z);
+}
+
+TEST_CASE("a partner whose model moves no root on its walks and run goes at its rules' speeds") {
+  scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
+  assets::ClipMotions clips = stillPartnerClips();
+  clips[3] = clips[2];
+  clips[0] = {.steps = std::vector<assets::RootStep>(20), .repeatFrom = 0, .rootless = true};
+  for (auto& [clip, motion] : clips) {
+    motion.rootless = true;
+  }
+  field.actors().partner().setClips(clips);
+  placeAt(world, field.actors().partner().entity(), -1150.0F, -1150.0F);
+  bool walked = false;
+  for (int i = 0; i < 300; ++i) {
+    field.tick(Tick);
+    walked = walked || field.actors().partner().state().motion == Motion::Walk;
+  }
+  CHECK(field.actors().partner().placement().teleports() == 0);
+  CHECK(walked);
+  CHECK(partnerDistance(field) < partnerWalkRange(field) + 1.0F);
 }
 
 TEST_CASE("a partner left too far comes back from the first cell out of view toward it") {

@@ -1,4 +1,6 @@
+#include <AssetsSpeciesSounds.hpp>
 #include <CoreMath.hpp>
+#include <CoreNumberText.hpp>
 #include <CoreYaml.hpp>
 
 #include <cgltf.h>
@@ -65,6 +67,24 @@ core::Result<void> readClipLoops(const YamlNode& node, AnimationClip& clip,
   return {};
 }
 
+// extras.sounds[].sound given as a species sound's key (AssetsSpeciesSounds.hpp) instead of a bank
+// and a value: nothing for a number.
+core::Result<std::optional<ClipSound>> namedClipSound(const YamlNode& sound,
+                                                      const std::string& owner) {
+  const YamlNode* key = sound.find("sound");
+  if (key == nullptr || !key->isScalar() || core::wholeNumber<std::uint32_t>(key->text())) {
+    return std::nullopt;
+  }
+  const SpeciesSoundEvent* event = findSpeciesSoundEvent(key->text());
+  if (event == nullptr) {
+    return core::fail(std::format("{}: no species sound is named {}", owner, key->text()));
+  }
+  if (sound.find("bank") != nullptr) {
+    return core::fail(std::format("{}: the sound {} takes no bank", owner, key->text()));
+  }
+  return ClipSound{.tick = 0, .bank = event->slot, .sound = event->value};
+}
+
 core::Result<ClipSound> readClipSound(const YamlNode& sound, const AnimationClip& clip,
                                       const std::string& owner) {
   constexpr std::uint32_t MaxByte = 0xFF;
@@ -72,23 +92,38 @@ core::Result<ClipSound> readClipSound(const YamlNode& sound, const AnimationClip
     return core::fail(std::format("{}: every extras.sounds entry must be an object", owner));
   }
   const auto tick = extrasNumber(sound, "tick", MaxCount, owner);
-  const auto bank = extrasNumber(sound, "bank", MaxByte, owner);
-  const auto value = extrasNumber(sound, "sound", MaxByte, owner);
-  for (const auto* result : {&tick, &bank, &value}) {
-    if (!*result) {
-      return std::unexpected{result->error()};
+  if (!tick) {
+    return std::unexpected{tick.error()};
+  }
+  auto named = namedClipSound(sound, owner);
+  if (!named) {
+    return std::unexpected{named.error()};
+  }
+  std::optional<ClipSound> read = *named;
+  if (!read) {
+    const auto bank = extrasNumber(sound, "bank", MaxByte, owner);
+    const auto value = extrasNumber(sound, "sound", MaxByte, owner);
+    for (const auto* result : {&bank, &value}) {
+      if (!*result) {
+        return std::unexpected{result->error()};
+      }
+    }
+    if (*bank && *value) {
+      read = ClipSound{.tick = 0,
+                       .bank = static_cast<std::uint8_t>(**bank),
+                       .sound = static_cast<std::uint8_t>(**value)};
     }
   }
-  if (!*tick || !*bank || !*value) {
-    return core::fail(std::format("{}: a sound needs tick, bank and sound", owner));
+  if (!*tick || !read) {
+    return core::fail(
+        std::format("{}: a sound needs tick and either a sound key or bank and sound", owner));
   }
   if (clip.tickCount != 0 && **tick >= clip.tickCount) {
     return core::fail(std::format("{}: the sound at tick {} is outside its {} ticks", owner, **tick,
                                   clip.tickCount));
   }
-  return ClipSound{.tick = **tick,
-                   .bank = static_cast<std::uint8_t>(**bank),
-                   .sound = static_cast<std::uint8_t>(**value)};
+  read->tick = **tick;
+  return *read;
 }
 
 core::Result<void> readClipSounds(const YamlNode& node, AnimationClip& clip,

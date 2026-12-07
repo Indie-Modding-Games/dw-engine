@@ -138,6 +138,7 @@ chart_level.2: "유년기"
 chart_level.3: "성장기"
 chart_level.4: "성숙기"
 chart_level.5: "완전체"
+chart_level.6: "궁극체"
 # The stages with the canonical stages on (chart_stage.<stage>; egg and ultra have no species yet).
 chart_stage.egg: "디지타마"
 chart_stage.fresh: "유년기 I"

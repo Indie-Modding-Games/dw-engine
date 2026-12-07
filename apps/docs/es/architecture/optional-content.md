@@ -22,6 +22,7 @@ El contenido nombra otro contenido por id. Cada tipo de referencia tiene un plan
 | `ui_addon` | Se usa la skin por defecto | `fallback` |
 | `optional_feature` | Corre su objeto nulo y su menú se oculta | `disabled` |
 | `save_data` | La partida lo guarda intacto y lo vuelve a escribir | `kept` |
+| `species_sound` | Suena el sonido de la especie a la que se parece (`like`) o el genérico | `fallback` |
 
 Dos contenidos que declaran la misma referencia de forma distinta son un `conflict`: gana el que carga después.
 
@@ -68,6 +69,8 @@ Una partida conserva lo que este juego no sabe leer, en ambos sentidos:
 
 - Las secciones que ningún sistema registra (de un mod, de un juego más nuevo) se conservan y se escriben sin cambios.
 - Un compañero cuya especie no está instalada juega con un suplente; la partida conserva la especie y su línea.
+- Un huevo nunca se guarda: la caja de huevos ofrece los huevos instalados ahora, y el bebé que nació es la especie
+  del compañero como cualquier otra. Un huevo cuyo bebé falta se deja fuera de la caja (`disabled`).
 - Las pilas de la bolsa cuyos objetos no tiene ningún paquete esperan en la sección `items_set_aside`, que un juego
   más viejo deja intacta, y vuelven a la bolsa cuando el objeto vuelve a estar.
 

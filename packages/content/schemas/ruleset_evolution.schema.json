@@ -124,6 +124,17 @@
         "babies": { "description": "The baby of each egg; the egg is picked at random.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
       }
     },
+    "mega": {
+      "description": "The Mega level (6, which only community species have; apps/docs/modding/species.md): an Ultimate whose paths lead to a Mega checks again from check_hours, and reaching a Mega gives lifetime_hours of life and a chance of a player level. A ruleset's mega_step gives its own numbers instead. Without it no Ultimate checks again for a Mega.",
+      "type": "object",
+      "required": ["check_hours", "lifetime_hours", "tamer_level_chance"],
+      "additionalProperties": false,
+      "properties": {
+        "check_hours": { "description": "Hours of the counter from which an Ultimate checks its Mega targets.", "type": "integer", "minimum": 1 },
+        "lifetime_hours": { "description": "Hours of life added on reaching a Mega.", "type": "integer", "minimum": 0 },
+        "tamer_level_chance": { "description": "Percent chance of a player level on reaching a Mega.", "$ref": "#/$defs/percent" }
+      }
+    },
     "scene": {
       "description": "The evolution scene on the field, in frames of the original (main/evl.c, evl.c). Without it the partner takes its new form at once.",
       "type": "object",

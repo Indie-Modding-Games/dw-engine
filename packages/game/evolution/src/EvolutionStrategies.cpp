@@ -1,3 +1,4 @@
+#include <EvolutionMega.hpp>
 #include <EvolutionMessages.hpp>
 #include <EvolutionStrategies.hpp>
 
@@ -350,14 +351,14 @@ std::optional<Species> OriginalSelection::select(const EvolutionQuery& query,
   case Level::Champion:
     return originalFirst(query, scoring, bestAverage);
   case Level::Ultimate:
-    // The Mega step (an option): an Ultimate that is not a Mega picks among its Mega targets as a
-    // champion picks among its own.
-    if (query.tables->extra().megaStep() != nullptr &&
-        !query.tables->extra().isMega(query.inputs->species)) {
+    // The step to a Mega: an Ultimate that checks again picks among its targets as a champion
+    // picks among its own.
+    if (megaCheckOf(*query.tables, query.inputs->species, query.rules->mega)) {
       return originalFirst(query, scoring, bestAverage);
     }
     return std::nullopt;
   case Level::None:
+  case Level::Mega:
     return std::nullopt;
   }
   return std::nullopt;
@@ -371,14 +372,14 @@ std::optional<Species> RandomEligibleSelection::select(const EvolutionQuery& que
   case Level::Champion:
     return originalFirst(query, scoring, drawQualifying);
   case Level::Ultimate:
-    if (query.tables->extra().megaStep() != nullptr &&
-        !query.tables->extra().isMega(query.inputs->species)) {
+    if (megaCheckOf(*query.tables, query.inputs->species, query.rules->mega)) {
       return originalFirst(query, scoring, drawQualifying);
     }
     return std::nullopt;
   case Level::Baby:
   case Level::InTraining:
   case Level::None:
+  case Level::Mega:
     break;
   }
   return OriginalSelection{}.select(query, scoring);

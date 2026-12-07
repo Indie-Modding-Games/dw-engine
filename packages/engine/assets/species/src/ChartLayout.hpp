@@ -12,13 +12,13 @@
 
 namespace dwe::species {
 
-// The chart's stage boxes by level, in the chart's pixels: the columns and rows of their cells, as
-// the pause menu's chart draws them (ui/pause_menu/chart/layout.lua).
+// The chart's stage boxes by level, Fresh to Mega, in the chart's pixels: the columns and rows of
+// their cells, as the pause menu's chart draws them (ui/pause_menu/chart/layout.lua).
 struct ChartBox {
   std::vector<std::int32_t> columns{};
   std::vector<std::int32_t> rows{};
 };
-using ChartGrid = std::array<ChartBox, 5>;
+using ChartGrid = std::array<ChartBox, 6>;
 [[nodiscard]] const ChartGrid& originalChartGrid();
 
 // What the layout needs to place an installed species' cell.

@@ -3,6 +3,7 @@
 #include <CardTable.hpp>
 #include <ChartLayout.hpp>
 #include <CoreLog.hpp>
+#include <DigimonTable.hpp>
 #include <EvolutionTable.hpp>
 #include <MedalTable.hpp>
 #include <NameKeys.hpp>
@@ -212,11 +213,19 @@ void publishRulesetChart(ui::Ui& ui, const assets::VirtualFileSystem& files,
            }});
   publishPlayerChart(ui, cells, table);
   publishChartPaths(ui, cells, *evolution);
-  // The Mega step's Megas (its mega list): the chart draws them in a Mega box of their own.
+  // The Megas, the Mega step's (its mega list) and the species of level 6: the chart draws them in
+  // a Mega box of their own.
   std::string megas;
+  const auto addMega = [&](std::string_view mega) {
+    megas += std::format("{}{}", megas.empty() ? "" : ",", mega);
+  };
   if (extra->megaStep) {
-    for (const std::string& mega : extra->megaStep->mega) {
-      megas += (megas.empty() ? "" : ",") + mega;
+    std::ranges::for_each(extra->megaStep->mega, addMega);
+  }
+  for (const assets::ChartCell& cell : cells.entries) {
+    const auto* row = table != nullptr ? table->find(cell.digimon) : nullptr;
+    if (row != nullptr && row->level == assets::MegaLevel) {
+      addMega(cell.digimon);
     }
   }
   ui.setSetting("player.chart.mega", megas);

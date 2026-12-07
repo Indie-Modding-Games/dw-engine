@@ -29,7 +29,7 @@ dwe_add_module(partner
         src/FieldAnimation.cpp
         src/PartnerStateYaml.cpp
         src/PartnerStateYamlWriter.cpp
-    DEPS core assets ruleset)
+    DEPS core assets ruleset species)
 
 # The tests read the game pack and its schemas from the source tree.
 if(TARGET dwe_partner_tests)

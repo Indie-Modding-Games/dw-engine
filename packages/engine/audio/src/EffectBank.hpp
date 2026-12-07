@@ -33,6 +33,8 @@ public:
   static core::Result<EffectBank> load(const assets::VirtualFileSystem& files,
                                        std::string_view folder);
 
+  [[nodiscard]] bool has(std::uint32_t value) const { return bank_.sound(value) != nullptr; }
+
   // The voices of an effect: each tone at its gain, pan, pitch and envelope.
   [[nodiscard]] core::Result<std::vector<PlayRequest>> requests(std::uint32_t value) const;
 

@@ -3,6 +3,7 @@
 #include <CoreError.hpp>
 #include <FileSystem.hpp>
 #include <SpeciesDefinition.hpp>
+#include <SpeciesSounds.hpp>
 
 #include <array>
 #include <cstdint>
@@ -20,10 +21,20 @@ struct SpeciesFolderLimits {
   std::size_t maxFiles = 256;
   std::uint64_t maxFileBytes = std::uint64_t{32} * 1024 * 1024;
   std::uint64_t maxTotalBytes = std::uint64_t{64} * 1024 * 1024;
+  // The longest side of a texture in model.glb: the renderer draws it as it is, with mipmaps.
+  std::uint32_t maxTextureSide = 2048;
 };
 
-inline constexpr std::array<std::string_view, 4> RequiredSpeciesFiles{
-    "species.yaml", "model.glb", "contract.yaml", "text/en.yaml"};
+inline constexpr std::array<std::string_view, 2> RequiredSpeciesFiles{"species.yaml",
+                                                                      "text/en.yaml"};
+// Required too, except in an egg, which has neither: every egg is the shared egg mesh.
+inline constexpr std::array<std::string_view, 2> ModelSpeciesFiles{"model.glb", "contract.yaml"};
+// An egg's own look: the shell painted over the shared egg mesh (EggSkinWidth x EggSkinHeight).
+inline constexpr std::string_view EggSkinFile = "egg.png";
+inline constexpr std::uint32_t EggSkinWidth = 128;
+inline constexpr std::uint32_t EggSkinHeight = 64;
+// An egg's file: the baby it hatches into.
+inline constexpr std::string_view HatchSpeciesFile = "evolution.yaml";
 inline constexpr std::array<std::string_view, 4> SpeciesFileExtensions{".yaml", ".glb", ".png",
                                                                        ".ogg"};
 // The language a species must have its text in, and the one a missing language falls back to.
@@ -48,6 +59,8 @@ public:
   [[nodiscard]] std::span<const std::string> files() const { return files_; }
   [[nodiscard]] bool has(std::string_view file) const;
   [[nodiscard]] const std::filesystem::path& root() const { return root_; }
+  // Its sound files that play, and the ones left out.
+  [[nodiscard]] const CheckedSpeciesSounds& sounds() const { return sounds_; }
 
 private:
   SpeciesFolder(std::filesystem::path root, SpeciesDefinition definition,
@@ -63,6 +76,7 @@ private:
   ChartHint chart_;
   SpeciesTexts texts_;
   std::vector<std::string> files_;
+  CheckedSpeciesSounds sounds_;
 };
 
 } // namespace dwe::species

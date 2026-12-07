@@ -1182,17 +1182,21 @@ PNJ del campo y a los luchadores del combate, que son los mismos actores del cam
 Cada modelo externo deja en el registro (nivel info; los originales en debug) la decisión: forma, si ya es chibi o se
 cambia y con qué factores, y cada proporción que se salía con su rango y cómo queda dibujada.
 
-Solo cambia el dibujo: las animaciones son las mismas, los pies siguen en el suelo en cada fotograma y las colisiones,
-velocidades y tamaños que lee la lógica son los del original. Los puntos de los efectos que salen de un hueso
+Solo cambia el dibujo: las animaciones son las mismas, el modelo mide lo mismo que antes (solo cambian sus
+proporciones), los pies siguen en el suelo en cada fotograma y las colisiones, velocidades y tamaños que lee la lógica
+son los del original. Los puntos de los efectos que salen de un hueso
 (`nodePoint`, `bonePoint`) y las caras del compañero y de los PNJ siguen la silueta chibi (`drawnJoints`). Cada
 modelo calcula su forma al cargarse; un cuerpo que la detección no reconoce se queda como está, y `models/chibi.yaml`
-del paquete del juego corrige una especie (apagarla, su forma, la parte de un hueso o sus factores).
+del paquete del juego corrige una especie (apagarla, su forma, la parte de un hueso o sus factores). Una especie
+instalada cuyo `species.yaml` dice `chibi: false` ([carpetas de especies](../../modding/species.md)) nunca se dibuja
+chibi (`optsOutOfChibi`, el tercer argumento de `drawsChibi`); el ajuste decide para el resto.
 
 `--model-viewer <especie>/model --chibi [--viewer-yaw <grados>] [--viewer-frame <unidades>]` enseña una especie
 quieta y andando, original y chibi una al lado de otra, de frente (0) o de lado (90); `--viewer-frame` fija la altura
 encuadrada para comparar modelos a la misma escala. Quedan sin seguir la silueta chibi las sombras y los
-retratos. Pruebas aisladas en `tests/chibi_style_tests.cpp` (un humanoide alto de cajas en un paquete de mod no es chibi, se
-dibuja dentro del perfil con los pies en el suelo, y uno del original no cambia).
+retratos. Pruebas aisladas en `tests/ChibiStyleTests.cpp` (un humanoide alto de cajas en un paquete de mod no es chibi, se
+dibuja dentro del perfil, igual de alto y con los pies en el suelo, uno del original no cambia, y una especie instalada
+con `chibi: false` se dibuja como está).
 
 ## Aviso de guardado
 
@@ -2486,7 +2490,9 @@ terceros del paquete); el original no tiene ninguna.
 defecto). Una evolución que eligieron las horas (`EvolutionReason::Normal`, con la de respaldo del novato) la retiene
 `session::EvolutionAdapter` en vez de aplicarla: la escena empieza con la forma vieja y la evolución se aplica cuando se
 cierra la ventana de cancelar (el acercamiento de la cámara y el estallido hasta `grow.from`, cuadro 0xCC), o cuando la
-escena acaba o se salta. Mantener cancelar (Ctrl o Retroceso en el teclado, el botón Este del mando) 20 cuadros de la escena (cerca de 1 s; se
+escena acaba o se salta. Al aplicarla se reparten al momento los eventos del compañero
+(`EvolutionActions::commitHeld`) y la escena toma como suyo el `Evolved` que sigue, así que una evolución retenida
+reproduce una sola escena, nunca una segunda de la forma nueva a sí misma. Mantener cancelar (Ctrl o Retroceso en el teclado, el botón Este del mando) 20 cuadros de la escena (cerca de 1 s; se
 vacía al doble de rápido al soltar) funde a negro en 16 cuadros y acaba la escena: el compañero se queda como estaba y la
 comprobación de las horas espera a que duerma (`PartnerEvent::Slept`, un despertar o un renacer), así que puede
 evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, de la hora del elogio y del virus se

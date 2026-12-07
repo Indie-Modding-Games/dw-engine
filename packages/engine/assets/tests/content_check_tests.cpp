@@ -1,9 +1,11 @@
 #include <AssetsContentCheck.hpp>
+#include <AssetsImage.hpp>
 #include <AssetsMediaHeaders.hpp>
 #include <AssetsModel.hpp>
 #include <AssetsPak.hpp>
 #include <CoreBytes.hpp>
 #include <TempFolder.hpp>
+#include <TestSupportGlb.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>
@@ -152,6 +154,18 @@ TEST_CASE("a glTF model gives its external files, the parents of its joints and 
   CHECK(errorOf(readModel(bytesOf(R"({"asset": {"version": "2.0"}, "buffers": [{"byteLength": 4}],
         "bufferViews": [{"buffer": 0, "byteLength": 8}]})")))
             .contains("does not validate"));
+}
+
+TEST_CASE("a .glb gives the size of each PNG image in its binary chunk") {
+  const Image image{.width = 3, .height = 2, .pixels = std::vector<std::byte>(3 * 2 * 4)};
+  const auto png = encodePng(image);
+  REQUIRE(png.has_value());
+  const auto model = readModel(dwe::test_support::glbWithPng(*png));
+  REQUIRE_MESSAGE(model.has_value(), errorOf(model));
+  REQUIRE(model->embeddedImages.size() == 1);
+  CHECK(model->embeddedImages[0].width == 3);
+  CHECK(model->embeddedImages[0].height == 2);
+  CHECK(readModel(bytesOf(testing::skinnedGltf()))->embeddedImages.empty());
 }
 
 TEST_CASE("every asset of a stack is opened with the reader of its type") {

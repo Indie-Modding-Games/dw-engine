@@ -15,3 +15,7 @@ care:
   favorite_food: meat
   weight: 25
   view: { x: 600, y: 200, z: -2000 }
+# Its own happy voice; the rest are those of the base species grey.
+sounds:
+  like: grey
+  happy: sounds/happy.ogg

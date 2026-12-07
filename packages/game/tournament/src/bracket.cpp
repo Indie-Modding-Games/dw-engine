@@ -18,13 +18,20 @@ constexpr std::int32_t WideRange = 4;
 constexpr std::int32_t WideFinisherRoll = 10;
 constexpr std::int32_t Percent = 100;
 
+// A level past the table (a Mega) counts as its last one (Ultimate).
 std::int32_t winChance(const TournamentRules& rules, std::int32_t first, std::int32_t second) {
-  const auto row = static_cast<std::size_t>(std::max(first - rules.firstLevel, 0));
-  const auto column = static_cast<std::size_t>(std::max(second - rules.firstLevel, 0));
-  if (row >= rules.winChances.size() || column >= rules.winChances[row].size()) {
+  if (rules.winChances.empty()) {
     return Percent / 2;
   }
-  return rules.winChances[row][column];
+  const auto row = std::min(static_cast<std::size_t>(std::max(first - rules.firstLevel, 0)),
+                            rules.winChances.size() - 1);
+  const auto& chances = rules.winChances[row];
+  if (chances.empty()) {
+    return Percent / 2;
+  }
+  const auto column = std::min(static_cast<std::size_t>(std::max(second - rules.firstLevel, 0)),
+                               chances.size() - 1);
+  return chances[column];
 }
 
 // STD_setupParticipants: whether the first of two slots wins their match.

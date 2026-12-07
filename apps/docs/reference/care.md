@@ -166,7 +166,8 @@ lifespan in hours: when it runs out, it dies and is reborn as a Fresh Digimon wi
   **(verified)**.
 - It also drops: the hours slept, each battle (it advances 20 minutes), each training (it advances 1 hour),
   unhappiness (see above) and some items (−24 hours) **(verified)**.
-- It goes up: on evolving to Ultimate without an item (+96 hours) and with some foods **(verified)**.
+- It goes up: on evolving to Ultimate without an item (+96 hours) and with some foods **(verified)**. In dwe, on
+  evolving to a Mega (an installed species' level 6) it goes up 72 hours instead.
 - **Age:** days lived; it goes up at midnight, also if it is reached by skipping hours or training **(verified)**.
 - **Resting or skipping hours** (`skipHours`, used by scripts): it adds the hours to the evolution counter,
   subtracts them from life, advances food, bathroom and hunger window, and drops energy **only once** by the
@@ -200,7 +201,7 @@ It is part of care because it spends time, tires and lowers happiness (`src/trn/
   [training in a shared world](../architecture/coop-training.md).
 - **Gain** (`TRN_calculateTrainingMultiplier`): a base per gym, multiplied by:
   - the species' aptitude for that stat: ×0.8 to ×1.1 (`trainingType` in `RAISE_DATA`);
-  - level: ×0.9 (Fresh and In-Training), ×1.0 (Rookie), ×1.1 (Champion), ×1.2 (Ultimate);
+  - level: ×0.9 (Fresh and In-Training), ×1.0 (Rookie), ×1.1 (Champion), ×1.2 (Ultimate; in dwe also a Mega);
   - upgraded gym: ×1.2;
   - 10 or more sessions of that stat trained as Fresh or In-Training (in the first gym; the `TRN_setup*` count them
     with level lower than 3): ×1.2 **(verified)**;

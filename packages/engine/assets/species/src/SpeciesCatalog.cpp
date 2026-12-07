@@ -1,6 +1,7 @@
 #include <AssetsSpeciesFiles.hpp>
 #include <AssetsSpeciesTablesPack.hpp>
 #include <SpeciesCatalog.hpp>
+#include <SpeciesEgg.hpp>
 
 #include <algorithm>
 #include <format>
@@ -62,12 +63,22 @@ core::Result<CatalogSpecies> readSpecies(const assets::VirtualFileSystem& files,
   if (!original) {
     return std::unexpected{original.error()};
   }
-  edges = std::move(*declared);
-  return CatalogSpecies{
-      .definition = std::move(*definition),
-      .chart = std::move(*hint),
-      .pack = files.packs()[set.pack].manifest.id,
-      .original = original->empty() ? std::nullopt : std::optional{std::move(original->front())}};
+  std::optional<std::string> hatch;
+  if (definition->egg()) {
+    auto baby = hatchOf(*definition, *declared);
+    if (!baby) {
+      return std::unexpected{baby.error()};
+    }
+    hatch = std::move(*baby);
+  } else {
+    edges = std::move(*declared);
+  }
+  return CatalogSpecies{.definition = std::move(*definition),
+                        .chart = std::move(*hint),
+                        .pack = files.packs()[set.pack].manifest.id,
+                        .original = original->empty() ? std::nullopt
+                                                      : std::optional{std::move(original->front())},
+                        .hatch = std::move(hatch)};
 }
 
 } // namespace
@@ -120,6 +131,28 @@ void SpeciesCatalog::addEdges(std::span<const SpeciesEdge> edges) {
   }
 }
 
+std::map<std::string, SpeciesDefinition, std::less<>>
+installedDefinitions(const assets::VirtualFileSystem& files) {
+  std::map<std::string, SpeciesDefinition, std::less<>> definitions;
+  for (const assets::SpeciesFileSet& set : assets::findSpeciesFiles(files)) {
+    if (set.original) {
+      continue;
+    }
+    const auto text = assets::readSpeciesFile(files, set, "species");
+    if (!text || !*text) {
+      continue;
+    }
+    auto definition = parseSpeciesYaml(**text, set.folder);
+    if (!definition) {
+      continue;
+    }
+    std::string folder = set.folder;
+    std::ranges::replace(folder, '.', '/');
+    definitions.insert_or_assign(std::move(folder), std::move(*definition));
+  }
+  return definitions;
+}
+
 std::optional<SpeciesHandle> SpeciesCatalog::find(std::string_view contentId) const {
   const auto found = handles_.find(contentId);
   return found == handles_.end() ? std::nullopt : std::optional{found->second};
@@ -142,6 +175,33 @@ SpeciesCatalog::activeEdges(const std::function<bool(std::string_view)>& install
         {.kind = CatalogNoteKind::Pruned,
          .what = edgeName(edge),
          .why = std::format("{} is not installed", fromThere ? edge.to : edge.from)});
+  }
+  return selection;
+}
+
+EggSelection SpeciesCatalog::eggs(const std::function<bool(std::string_view)>& baby) const {
+  EggSelection selection;
+  for (std::uint32_t index = 0; index < species_.size(); ++index) {
+    const CatalogSpecies& species = species_[index];
+    const std::string id = species.definition.id.contentId();
+    if (!species.hatch || find(id) != SpeciesHandle{index}) {
+      continue;
+    }
+    if (!baby(*species.hatch)) {
+      selection.leftOut.push_back(
+          {.kind = CatalogNoteKind::Disabled,
+           .what = id,
+           .why = std::format("it hatches into {}, which is no installed baby", *species.hatch)});
+      continue;
+    }
+    if (selection.eggs.size() == MaxEggs) {
+      selection.leftOut.push_back(
+          {.kind = CatalogNoteKind::Disabled,
+           .what = id,
+           .why = std::format("the egg box is full: it holds {} eggs", MaxEggs)});
+      continue;
+    }
+    selection.eggs.push_back(&species);
   }
   return selection;
 }

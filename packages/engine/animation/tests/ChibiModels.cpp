@@ -227,4 +227,78 @@ ModelData longLeggedQuadruped() {
   return b.model;
 }
 
+ModelData roundBodyOnFeet() {
+  Builder b;
+  b.model.skin = dwe::assets::ModelSkin{};
+  b.model.primitives.emplace_back();
+  const glm::vec3 none{0.0F};
+  constexpr float Feet = 8.0F;
+  constexpr float Ball = 44.0F;
+  const auto root = b.bone(std::nullopt, {0, 0, 0}, none, none);
+  const auto body =
+      b.bone(root, {0, Feet, 0}, {-Ball / 2, Feet, -Ball / 2}, {Ball / 2, Feet + Ball, Ball / 2});
+  b.bone(body, {0, Feet + (Ball / 3), Ball / 2}, {-8, Feet + 8, Ball / 2},
+         {8, Feet + (Ball / 3), (Ball / 2) + 10});
+  b.bone(body, {0, Feet + (Ball / 3), -Ball / 2}, {-4, Feet + 10, (-Ball / 2) - 20},
+         {4, Feet + 18, -Ball / 2});
+  for (const float side : {1.0F, -1.0F}) {
+    const float x = side * Ball / 4;
+    const auto thigh = b.bone(body, {x, Feet, 0}, {x - 4, Feet / 2, -4}, {x + 4, Feet + 2, 4});
+    b.bone(thigh, {x, Feet / 2, 0}, {x - 5, 0, -6}, {x + 5, Feet / 2, 8});
+  }
+  return b.model;
+}
+
+ModelData longWingedBody() {
+  Builder b;
+  b.model.skin = dwe::assets::ModelSkin{};
+  b.model.primitives.emplace_back();
+  const glm::vec3 none{0.0F};
+  constexpr float Hip = 110.0F;
+  constexpr float Torso = 60.0F;
+  constexpr float Head = 22.0F;
+  constexpr float Half = 22.0F;
+  constexpr float Limb = 4.0F;
+  constexpr float Wing = 100.0F;
+  constexpr float Waist = Hip + (Torso / 3.0F);
+  constexpr float Top = Hip + Torso;
+  constexpr float BodyAt = Hip + (0.2F * Torso);
+  const auto root = b.bone(std::nullopt, {0, 0, 0}, none, none);
+  const auto body = b.bone(root, {0, BodyAt, 0}, none, none);
+  const auto pelvis = b.bone(body, {0, BodyAt, 0}, {-0.85F * Half, Hip, -Half / 2},
+                             {0.85F * Half, Waist, Half / 2});
+  const auto chest = b.bone(body, {0, BodyAt, 0}, {-Half, Waist, -Half / 2}, {Half, Top, Half / 2});
+  b.bone(chest, {0, Top, 0}, {-Head / 2, Top, -Head / 2}, {Head / 2, Top + Head, Head * 0.8F});
+  for (const float side : {1.0F, -1.0F}) {
+    const float shoulderY = Top - 8.0F;
+    const float in = side * Half;
+    const float mid = side * (Half + Wing);
+    const float tip = side * (Half + (2 * Wing));
+    const auto inner = b.bone(chest, {in, shoulderY, 0}, {std::min(in, mid), shoulderY - Limb, -16},
+                              {std::max(in, mid), shoulderY + Limb, 6});
+    b.bone(inner, {mid, shoulderY, 0}, {std::min(mid, tip), shoulderY - Limb, -12},
+           {std::max(mid, tip), shoulderY + Limb, 4});
+  }
+  for (const float side : {1.0F, -1.0F}) {
+    const float x = side * Half / 2;
+    const float low = x - Limb;
+    const float high = x + Limb;
+    const float knee = 0.53F * Hip;
+    const float ankle = 0.12F * Hip;
+    const auto thigh = b.bone(pelvis, {x, Hip, 0}, {std::min(low, high), knee, -Limb},
+                              {std::max(low, high), Hip, Limb});
+    const auto shin = b.bone(thigh, {x, knee, 0}, {std::min(low, high), ankle, -Limb},
+                             {std::max(low, high), knee, Limb});
+    b.bone(shin, {x, ankle, 0}, {std::min(low, high) - 2, 0, -6},
+           {std::max(low, high) + 2, ankle, 18});
+  }
+  const glm::vec3 tailAt{0, Hip + 8, -Half / 2};
+  const glm::vec3 tailMid = tailAt + glm::vec3{0, 2, -28};
+  const auto tail =
+      b.bone(pelvis, tailAt, tailAt + glm::vec3{-4, -4, -28}, tailAt + glm::vec3{4, 4, 0});
+  b.bone(tail, tailMid, tailMid + glm::vec3{-3, -3, -28}, tailMid + glm::vec3{3, 3, 0});
+  addWalk(b.model, BodyAt, 9, 12);
+  return b.model;
+}
+
 } // namespace dwe::animation::fixtures

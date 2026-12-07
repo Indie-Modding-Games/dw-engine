@@ -24,7 +24,7 @@ using testing::Raising;
 // A rebirth that always brings back the first baby, to show that the choice is a strategy.
 class FirstBaby final : public RebirthChoice {
 public:
-  [[nodiscard]] std::size_t pick(std::span<const RebirthBaby> /*babies*/,
+  [[nodiscard]] std::size_t pick(std::span<const RebirthEgg> /*eggs*/,
                                  const PartnerState& /*deceased*/,
                                  ruleset::Random& /*random*/) const override {
     return 0;
@@ -153,18 +153,18 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "care.md rebirth: one of the four babies, with a part of the stats of a partner that died naturally") {
+    "care.md rebirth: the baby of one of the eggs, with a part of the stats of a partner that died naturally") {
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
   dieNaturally(raising);
   const StatBlock before = raising.state().stats.base;
-  const RebirthBaby& baby = testing::rebirthBaby(raising, 5);
-  CHECK(raising.state().species == baby.digimon);
+  const RebirthEgg& egg = testing::rebirthEgg(raising, 5);
+  CHECK(raising.state().species == egg.baby);
   for (const Stat stat : AllStats) {
     CAPTURE(static_cast<int>(stat));
     // Tamer level 5: 5 % of each stat.
-    CHECK(raising.state().stats.base[stat] == baby.stats[stat] + (before[stat] * 5 / 100));
+    CHECK(raising.state().stats.base[stat] == egg.stats[stat] + (before[stat] * 5 / 100));
   }
   CHECK(raising.partner().alive());
   CHECK(raising.state().life.age == 0);
@@ -178,8 +178,8 @@ TEST_CASE("care.md rebirth: a partner that did not die naturally passes nothing 
   Raising raising(original.rules());
   raising.edit([](PartnerState& state) { state.life.lives = 1; });
   loseBattle(raising);
-  const RebirthBaby& baby = testing::rebirthBaby(raising, 10);
-  CHECK(raising.state().stats.base == baby.stats);
+  const RebirthEgg& egg = testing::rebirthEgg(raising, 10);
+  CHECK(raising.state().stats.base == egg.stats);
 }
 
 TEST_CASE("care.md rebirth: a living partner is not reborn") {
@@ -213,12 +213,12 @@ TEST_CASE("care.md rebirth: the egg box's egg counts only while the partner has 
   natural.quiet();
   dieNaturally(natural);
   REQUIRE(natural.partner().lineage().rebirth(natural.clock(), 0, ThirdEgg).has_value());
-  CHECK(natural.state().species == natural.rules().life.rebirth.babies.at(ThirdEgg).digimon);
+  CHECK(natural.state().species == natural.species().eggs().at(ThirdEgg).baby);
   Raising lastLife(original.rules());
   lastLife.edit([](PartnerState& state) { state.life.lives = 1; });
   loseBattle(lastLife);
   REQUIRE(lastLife.partner().lineage().rebirth(lastLife.clock(), 0, ThirdEgg).has_value());
-  CHECK(lastLife.state().species == lastLife.rules().life.rebirth.babies.front().digimon);
+  CHECK(lastLife.state().species == lastLife.species().eggs().front().baby);
 }
 
 TEST_CASE("care.md rebirth: without the random egg, the egg box's egg counts with no lives left") {

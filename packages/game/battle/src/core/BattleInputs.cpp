@@ -293,6 +293,9 @@ std::int32_t BattleInterventions::deathFramesOf(FighterId id) const {
 }
 
 void BattleSurroundings::setClips(FighterId fighter, FighterClips clips) {
+  for (const std::int32_t walk : {WeakWalkClip, WalkClip}) {
+    assets::carryRootless(clips, walk, core().rules->timing.walkSpeed);
+  }
   core().state.fighters.at(fighter).clips = std::make_shared<const FighterClips>(std::move(clips));
 }
 

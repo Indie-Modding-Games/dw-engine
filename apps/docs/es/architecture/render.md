@@ -187,8 +187,10 @@ Hay dos momentos: **la carga**, donde se puede esperar a la GPU, y **el juego en
 - Las de cola devuelven el id al momento y guardan una copia de los píxeles. Se graban al empezar el siguiente frame,
   antes de sus pases: llamadas entre frames o en `prepare` se ven en ese frame; llamadas en `draw`, en el siguiente
   (una textura creada en `draw` no se dibuja hasta entonces). Se aplican en orden; si una no cabe en el anillo de ese
-  frame espera al siguiente con las que vienen detrás. Una sola subida no puede pasar de
-  `RendererDesc::uploadBytesPerFrame`.
+  frame espera al siguiente con las que vienen detrás. Una mayor que el anillo entero, que ningún frame podría
+  tomar (una textura de 2048 × 2048 son 16 MiB), se pone en cola en bandas de filas de lo que cabe en un frame junto a
+  la cuarta parte de los pases (`textureBands` en `<RenderUploadBudget.hpp>`), que suben en los frames siguientes, una
+  por frame; `textureWritePending` dice cuándo entra la última. Las escrituras menores van enteras, como antes.
 - El anillo (16 MiB por frame por defecto, alineado a 16) solo existe durante un frame: el `Renderer` lo da a los
   drawers en `prepare` y `draw`; asignar fuera del frame aborta. Si se llena, devuelve vacío y lo registra en el log.
 
@@ -241,8 +243,12 @@ medidas están en [Nitidez](high-definition.md#nitidez)):
   texels transparentes con el de sus vecinos dibujados para que el filtrado no meta un borde oscuro; `Upscaled`, el
   valor por defecto, filtra las texturas dobladas al subir el modelo por el escalador del motor (`upscaleRgba`,
   [Nitidez](high-definition.md#nitidez)), con el alfa interpolado: los recortes por alfa dan contornos suaves. Las
-  texturas que se reescriben en juego (`updateImage`, las caras) se doblan igual. Cambiar el filtro vuelve a subir
-  las texturas de cada modelo.
+  texturas que se reescriben en juego (`updateImage`, las caras) se doblan igual. Solo se doblan las texturas de
+  hasta 512 × 512 texels (`MaxDoubledTexels`): las del original miden como mucho 768 × 256, y una mayor, de un modelo
+  de la comunidad, ya es nítida y doblada ocuparía cuatro veces la memoria y la subida; se dibuja como `Smooth`.
+  Cambiar el filtro vuelve a subir las texturas de cada modelo. Si la GPU no puede crear las texturas de un modelo
+  (le falta memoria), el modelo las dibuja tal cual, o a la mitad hasta que caben, y el log lo dice una vez: un modelo
+  nunca se dibuja sin ellas.
 
 ## Comprobar un fotograma
 

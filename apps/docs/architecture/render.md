@@ -207,8 +207,10 @@ should wait.
 - The queued ones return the id immediately and keep a copy of the pixels. They are recorded at the start of the next
   frame, before its passes: calls between frames or in `prepare` are seen in that frame; calls in `draw`, in the next
   one (a texture created in `draw` is not drawn until then). They are applied in order; if one does not fit in that
-  frame's ring it waits for the next one along with those that come after it. A single upload cannot exceed
-  `RendererDesc::uploadBytesPerFrame`.
+  frame's ring it waits for the next one along with those that come after it. One larger than the whole ring, which no
+  frame could take (a 2048 × 2048 texture is 16 MiB), is queued as bands of rows of what a frame holds next to the
+  passes' quarter (`textureBands` in `<RenderUploadBudget.hpp>`), which go up over the next frames, one per frame;
+  `textureWritePending` says when the last band is in. Smaller writes go whole, as before.
 - The ring (16 MiB per frame by default, aligned to 16) only exists during a frame: the `Renderer` gives it to the
   drawers in `prepare` and `draw`; allocating outside the frame aborts. If it fills up, it returns empty and logs it.
 
@@ -261,8 +263,12 @@ are in [Sharpness](high-definition.md#sharpness)):
   the transparent texels with that of their drawn neighbors so that the filtering does not bring in a dark edge;
   `Upscaled`, the default, filters the textures doubled when the model is uploaded by the engine's scaler
   (`upscaleRgba`, [Sharpness](high-definition.md#sharpness)), with the alpha interpolated: alpha cutouts give smooth
-  outlines. The textures that are rewritten in game (`updateImage`, the faces) are doubled the same way. Changing the
-  filter re-uploads each model's textures.
+  outlines. Only textures of up to 512 × 512 texels are doubled (`MaxDoubledTexels`): the original's are at most
+  768 × 256, and a larger one, from a community model, is sharp already and doubled would take four times the memory
+  and the upload; it is drawn as `Smooth`. The textures that are rewritten in game (`updateImage`, the faces) are
+  doubled the same way. Changing the filter re-uploads each model's textures. If the GPU cannot make a model's
+  textures (it lacks the memory), the model draws them as they are, or halved until they fit, and the log says so
+  once: a model is never drawn without them.
 
 ## Checking a frame
 

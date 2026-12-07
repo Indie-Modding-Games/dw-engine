@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -24,6 +25,8 @@ struct RootStep {
 struct ClipMotion {
   std::vector<RootStep> steps;
   std::optional<std::size_t> repeatFrom;
+  // The model moves no root on this clip: whoever plays it carries the character (carryRootless).
+  bool rootless = false;
 
   [[nodiscard]] std::size_t length() const { return steps.size(); }
   // The step of frame `frame`; nothing once a clip that does not repeat has ended.
@@ -42,5 +45,14 @@ struct ClipMotion {
 
 // Every clip of a character's model, by the original's animation id.
 using ClipMotions = std::map<std::int32_t, ClipMotion>;
+
+// Gives a clip with no root motion a step of `forward` a frame, so its character still goes at its
+// own speed; a clip that moves, or one the model lacks, stays as it is.
+inline void carryRootless(ClipMotions& clips, std::int32_t clip, std::int32_t forward) {
+  const auto found = clips.find(clip);
+  if (found != clips.end() && found->second.rootless) {
+    std::ranges::fill(found->second.steps, RootStep{.side = 0, .forward = forward});
+  }
+}
 
 } // namespace dwe::assets

@@ -95,8 +95,8 @@ struct DeathRun {
   bool storyScene = false;
   // The effects' rand() state for the next scene.
   std::uint32_t effectSeed = 0;
-  // The egg of TAMA.TMD the rebirth shows (the baby's place among the rebirth's babies).
-  std::int32_t eggSlot = 0;
+  // The egg the rebirth shows: its place among the session's eggs.
+  std::int32_t egg = 0;
   // Where the partner stood when the death started (DOOA_SAVED_LOCATION and its rotation).
   glm::vec3 savedFeet{0.0F};
   float savedYaw = 0.0F;

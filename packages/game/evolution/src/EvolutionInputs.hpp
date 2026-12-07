@@ -19,6 +19,7 @@ enum class Level : std::uint8_t {
   Rookie = 3,
   Champion = 4,
   Ultimate = 5,
+  Mega = 6,
 };
 
 // The partner's base stats (the original's BaseStats).

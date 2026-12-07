@@ -104,7 +104,7 @@ do not store data.
 | `unhappy_lifetime.happiness_divisor` | 50 | a | Divisor of a formula. |
 | `unhappy_lifetime.extra_hours` | 1 | a | Term of the life formula. |
 | `rebirth.baby_choice` | `original` | a | Strategy name. |
-| `rebirth.babies` | table of 4 entries per species (id + 6 stats) | **b** | Fixed stats per species. In the executable: `REINCARNATE_BABY_TYPE` (8-byte datum; dooa.c) and the immediate arguments of the four calls to `setReincarnateStats` in `initializeReincarnatedPartner` (partner_impl.c). Target: `data/rebirth`. |
+| `rebirth.babies`, now the egg species `game:egg_1` to `game:egg_4` (`stats` in their `species.yaml`, the baby in their `evolution.yaml`) | table of 4 entries per species (id + 6 stats) | **b** | Fixed stats per species. In the executable: `REINCARNATE_BABY_TYPE` (8-byte datum; dooa.c) and the immediate arguments of the four calls to `setReincarnateStats` in `initializeReincarnatedPartner` (partner_impl.c). Target: `data/rebirth`. |
 | `rebirth.inherit_percent_per_tamer_level` | 1 | a | Factor of the inheritance formula. |
 | `rebirth.random_egg_without_lives` | `true` | a | Game rule (yes or no). |
 | `scenes.lost_life.*` | 35, 95, 135, 145, 185 frames; shadows 160 and 255 | a | Timer or duration; fade level. |
@@ -353,6 +353,8 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `moves.basic_slot_below_level` | 3 | a | Threshold. |
 | `moves.finisher_first` | 58 | a | Range limit as a mechanic; a range over the original's indices. |
 | `moves.finisher_end` | 113 | a | Range limit as a mechanic; a range over the original's indices. |
+| `mega.check_hours`, `mega.lifetime_hours` | 120, 72 | a | Timer or duration. Our own design (the Mega level, which the original has not). |
+| `mega.tamer_level_chance` | 100 | a | Percentage or probability. Our own design. |
 | `rebirth.babies` | 4 species | **b** | `REINCARNATE_BABY_TYPE` (dooa.c, 8-byte datum). Target: `data/rebirth`. Duplicates the list in `life.yaml`. |
 | `scene.sound_bank` | 18 | a | Reference to a sound bank (`loadMapSounds2`). |
 | `scene.wait_frames`, `scene.dim_frames` | 56, 32 | a | Timer or duration. |
@@ -855,8 +857,8 @@ None is copied here. "File" says which file of the user's disc it comes from (th
 
 | Value | File | Where | How | Target in the base pack |
 |---|---|---|---|---|
-| `life.yaml: rebirth.babies` (stats) | main executable | arguments of `setReincarnateStats` in `initializeReincarnatedPartner` (partner_impl.c) | code constants | `data/rebirth`: stats per baby |
-| `life.yaml: rebirth.babies` (species) and `evolution.yaml: rebirth.babies` | main executable (small data; declared by dooa.c and read by the DOOA_REL code) | `REINCARNATE_BABY_TYPE` (8 bytes) | data table | `data/rebirth`: species per baby |
+| `life.yaml: rebirth.babies` (stats), now the eggs' `species.yaml` | main executable | arguments of `setReincarnateStats` in `initializeReincarnatedPartner` (partner_impl.c) | code constants | `data/rebirth`: stats per baby |
+| `life.yaml: rebirth.babies` (species), now the eggs' `evolution.yaml`, and `evolution.yaml: rebirth.babies` | main executable (small data; declared by dooa.c and read by the DOOA_REL code) | `REINCARNATE_BABY_TYPE` (8 bytes) | data table | `data/rebirth`: species per baby |
 | `evolution.yaml: baby_targets` | main executable | switch of `getFreshEvolutionTarget` (evolution.c) | constant switch | `data/evolution`: `fresh_targets` |
 | `evolution.yaml: items.fixed` and `inventory.yaml: effects.evolution.fixed` | main executable | `handleEvoItems` (item.c), items ≥ 0x7d | code constants | `data/item_effects`: `evolves_to` |
 | `item_use.yaml: refusal.fixed_level_evolutions` | main executable | `partnerWillRefuseItem` (partner_impl.c) | code constants | `data/item_effects`: `accepted_level` |

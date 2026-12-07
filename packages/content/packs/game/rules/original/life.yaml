@@ -13,15 +13,9 @@ unhappy_lifetime:
   extra_hours: 1
 rebirth:
   # dooa/dooa.c: the egg is chosen with rand() % 4 among REINCARNATE_BABY_TYPE: original = a random one with the same
-  # probability.
+  # probability. The eggs are level 0 species (apps/docs/modding/species.md, "Eggs"): the four of the original are
+  # the species game:egg_1 to game:egg_4 of this pack, then every installed egg.
   baby_choice: original
-  # dooa/dooa.c: REINCARNATE_BABY_TYPE, the four babies; partner_impl.c: initializeReincarnatedPartner, the fixed
-  # stats of each one (setReincarnateStats). Code constants, not a disc table.
-  babies:
-    - { digimon: "bota", hp: 90, mp: 110, offense: 10, defense: 11, speed: 9, brain: 10 }
-    - { digimon: "puni", hp: 120, mp: 100, offense: 16, defense: 8, speed: 8, brain: 6 }
-    - { digimon: "poyo", hp: 100, mp: 140, offense: 12, defense: 6, speed: 6, brain: 8 }
-    - { digimon: "yura", hp: 100, mp: 120, offense: 8, defense: 8, speed: 8, brain: 8 }
   # setReincarnateStats: after a natural death it inherits a % of each stat of the dead partner equal to the Tamer
   # level; otherwise, nothing.
   inherit_percent_per_tamer_level: 1

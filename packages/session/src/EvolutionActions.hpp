@@ -42,10 +42,12 @@ public:
   // its form is not in the tables.
   [[nodiscard]] std::optional<game::evolution::EvolutionOutlook>
   outlook(const GameSession& session) const;
-  // Applies the evolution that waits for its scene (EvolutionHold).
-  void commitHeld(GameSession& session);
+  // Applies the evolution that waits for its scene (EvolutionHold) and routes the partner's events
+  // at once, so its Evolved reaches the scene that applied it. Whether the partner evolved.
+  bool commitHeld(GameSession& session);
   // Applies the result to the partner (evl.c: EVL_applyEvolution's effects) and records it.
-  void apply(GameSession& session, const game::evolution::EvolutionResult& result);
+  // Whether the partner changed form.
+  bool apply(GameSession& session, const game::evolution::EvolutionResult& result);
 
 private:
   using IntoForm = std::optional<game::evolution::EvolutionResult> (game::evolution::Evolution::*)(

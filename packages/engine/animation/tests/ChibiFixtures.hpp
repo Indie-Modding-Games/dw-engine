@@ -54,6 +54,16 @@ assets::ModelData chibiBiped();
 // A made-up body on four legs, facing +Z, with long legs, a long neck and a small head. It walks.
 assets::ModelData longLeggedQuadruped();
 
+// A made-up winged body, facing +Z: bone 0 the entity's root, 1 the body's root, 2 the pelvis, 3
+// the chest, 4 the head, 5-6 and 7-8 the wings (spread sideways), 9-11 and 12-14 the legs (thigh,
+// shin, foot), 15-16 the tail. A small head, long legs and long wings. It walks.
+assets::ModelData longWingedBody();
+
+// A made-up round body on two short legs of two bones each (thigh, foot), facing +Z, like the
+// original's in-training ones: bone 0 the entity's root, 1 the body (a ball), 2 the mouth, 3 the
+// tail, 4-5 and 6-7 the legs.
+assets::ModelData roundBodyOnFeet();
+
 struct Poses {
   std::vector<glm::mat4> original;
   std::vector<glm::mat4> chibi;

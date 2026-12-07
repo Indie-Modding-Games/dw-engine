@@ -46,6 +46,36 @@ namespace {
 constexpr std::string_view SpeciesModelFolder = "digimon/";
 constexpr std::string_view SpeciesModelName = "/model";
 
+// A species a pack or the player adds, whose model has only the clips its contract asks for.
+bool addedSpecies(std::string_view species) {
+  const auto id = assets::ContentId::parse(species);
+  return id && id->isNamespaced();
+}
+
+// The clips the model still lacks, each a copy of the nearest it has: the scene clips for an added
+// species, then the field's.
+void addNearestClips(const assets::CharacterModel& character, assets::ModelData& model,
+                     bool added) {
+  std::vector<std::uint32_t> standIns;
+  if (added) {
+    standIns = addSceneClipStandIns(model);
+    for (const std::uint32_t clip : standIns) {
+      core::logDebug("field: {} has no clip {}: the partner plays {} instead",
+                     character.model.str(), clip, model.findClip(clip)->name);
+    }
+  }
+  const auto fallbacks = partnerClipFallbacks(
+      character, [&](std::uint32_t clip) { return model.findClip(clip) != nullptr; });
+  for (const std::uint32_t clip : assets::addClipStandIns(model, fallbacks)) {
+    core::logDebug("field: {} has no clip {}: the partner plays {} instead", character.model.str(),
+                   clip, fallbacks.at(clip));
+    standIns.push_back(clip);
+  }
+  if (added) {
+    markStandInSounds(model, standIns);
+  }
+}
+
 } // namespace
 
 std::string speciesModelOf(std::string_view species) {
@@ -117,12 +147,7 @@ core::Result<std::unique_ptr<FieldActor>> SpeciesModels::loadActor(
                    standIns.at(clip));
   }
   if (missingClips == MissingClips::StandIn) {
-    const auto fallbacks = partnerClipFallbacks(
-        *character, [&](std::uint32_t clip) { return model->findClip(clip) != nullptr; });
-    for (const std::uint32_t clip : assets::addClipStandIns(*model, fallbacks)) {
-      core::logDebug("field: {} has no clip {}: the partner plays {} instead",
-                     character->model.str(), clip, fallbacks.at(clip));
-    }
+    addNearestClips(*character, *model, addedSpecies(species));
   }
   for (const std::string& fix : animation::repairClipTiming(*model)) {
     core::logWarning("field: {}: {}", character->model.str(), fix);
@@ -159,6 +184,7 @@ core::Result<std::unique_ptr<FieldActor>> SpeciesModels::loadActor(
   });
   actor->player = std::make_unique<animation::AnimationPlayer>(*actor->model);
   actor->originalModel = isOriginalModel(*core_.files, actor->character.model);
+  actor->chibiOptOut = optsOutOfChibi(actorPosesState_.chibiStyle, actor->character.model);
   actor->chibi = chibiRigOf(actor->character.model, *actor->model, actorPosesState_.chibiStyle,
                             actor->originalModel);
   actor->effectJoints = std::move(effectJoints);

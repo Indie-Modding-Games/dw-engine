@@ -1,19 +1,39 @@
 #include "care/feeding/EggBoxScreen.hpp"
 
 #include <CoreLog.hpp>
+#include <ImageReference.hpp>
+#include <ModelData.hpp>
 
+#include <format>
+#include <span>
+#include <string>
 #include <variant>
+
+#include "death/death/EggSkin.hpp"
 
 namespace dwe::app {
 
 namespace {
 
 constexpr std::string_view EggsSetting = "egg_box_eggs";
+// Each egg's look, from 1: the base egg it looks like and its skin's icon, if it has one.
+constexpr std::string_view ShellSetting = "egg_box_egg_{}_shell";
+constexpr std::string_view IconSetting = "egg_box_egg_{}_icon";
+constexpr std::string_view IconImage = "egg_box_egg_{}";
+
+core::Result<assets::Image> skinIcon(const assets::VirtualFileSystem& files,
+                                     const assets::ModelData& egg, std::string_view skin) {
+  return ui::parseImageReference(skin)
+      .and_then(
+          [&](const ui::ImageReference& reference) { return ui::loadImage(files, reference); })
+      .transform([&](const assets::Image& image) { return paintEggIcon(egg, image); });
+}
 
 } // namespace
 
-EggBoxScreen::EggBoxScreen(session::GameSession& session, ui::Ui& ui)
-    : session_{&session}, ui_{&ui} {}
+EggBoxScreen::EggBoxScreen(session::GameSession& session, ui::Ui& ui,
+                           const assets::VirtualFileSystem& files)
+    : session_{&session}, ui_{&ui}, files_{&files} {}
 
 bool EggBoxScreen::take(const session::StoryScreenRequest& request,
                         const session::StoryScenes& scenes) {
@@ -24,7 +44,8 @@ bool EggBoxScreen::take(const session::StoryScreenRequest& request,
   if (const auto& death = scenes.rules().death; death.has_value()) {
     sounds_ = death->eggBox;
   }
-  eggs_ = session_->rules().partnerRules().life.rebirth.babies.size();
+  const std::span<const game::partner::RebirthEgg> eggs = session_->partner().lineage().eggs();
+  eggs_ = eggs.size();
   chosen_.reset();
   if (eggs_ == 0 || !request.waits) {
     core::logWarning("[port:death] DOO2_openEggBox (doo2.c:721): no egg to take, the box closes");
@@ -32,11 +53,34 @@ bool EggBoxScreen::take(const session::StoryScreenRequest& request,
     return true;
   }
   core::logDebug("[port:death] DOO2_openEggBox (doo2.c:721): {} eggs", eggs_);
+  publishLooks(eggs);
   ui_->setSetting(EggsSetting, static_cast<double>(eggs_));
   ui_->show(EggBoxDocument, true);
   open_ = true;
   playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.open; }));
   return true;
+}
+
+void EggBoxScreen::publishLooks(std::span<const game::partner::RebirthEgg> eggs) {
+  std::optional<core::Result<assets::ModelData>> egg;
+  for (std::size_t slot = 0; slot < eggs.size(); ++slot) {
+    const game::partner::RebirthEgg& look = eggs[slot];
+    ui_->setSetting(std::format(ShellSetting, slot + 1), static_cast<double>(look.shell));
+    std::string icon;
+    if (!look.skin.empty()) {
+      if (!egg) {
+        egg = assets::loadModelById(*files_, EggModel);
+      }
+      auto painted = egg->and_then(
+          [&](const assets::ModelData& model) { return skinIcon(*files_, model, look.skin); });
+      if (painted) {
+        icon = ui_->setGeneratedImage(std::format(IconImage, slot + 1), std::move(*painted));
+      } else {
+        core::logWarning("egg box: no icon for {}: {}", look.id, painted.error().message);
+      }
+    }
+    ui_->setSetting(std::format(IconSetting, slot + 1), icon);
+  }
 }
 
 void EggBoxScreen::closed() {

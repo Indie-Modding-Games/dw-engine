@@ -18,7 +18,8 @@ evolves into the best one.
 ## Levels and the evolution counter
 
 There are five levels: **Fresh**, **In-Training**, **Rookie**, **Champion** and **Ultimate** (in the menu tree,
-"Ultra"). The names are the usual ones in the community **(assumption)**; the level number does come from the tables.
+"Ultra"). Installed species may add a sixth, **Mega**, which the original has not. The names are the usual ones in
+the community **(assumption)**; the level number does come from the tables.
 
 The **evolution counter** counts hours of play since the last level change. It goes up:
 
@@ -36,7 +37,8 @@ one) keeps the counter.
 | In-Training | 24 hours | The target with the most points |
 | Rookie | 72 hours | Among those that pass, the best stat average |
 | Champion | 144 hours | Among those that pass, the best stat average |
-| Ultimate | — | Does not evolve naturally |
+| Ultimate | — (120 hours when an installed Mega is among its targets) | Does not evolve naturally; toward a Mega, the best stat average among those that pass |
+| Mega | — | Last step. Only installed species are Megas ([levels](../modding/species.md#levels)) |
 
 ```mermaid
 flowchart TD

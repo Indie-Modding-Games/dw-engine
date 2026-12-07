@@ -157,6 +157,9 @@ core::Result<PackTexts> packTables(std::string_view author, std::int32_t priorit
   YamlNode raise = YamlNode::sequence();
   for (std::size_t i = 0; i < species.size(); ++i) {
     const SpeciesDefinition& definition = species[i]->definition();
+    if (definition.egg()) {
+      continue;
+    }
     digimon.append(
         digimonRow(definition, boneCounts[i], species[i]->text(SpeciesFallbackLanguage).name));
     raise.append(raiseRow(definition));

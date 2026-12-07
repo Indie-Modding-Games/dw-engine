@@ -1,6 +1,12 @@
+#include <AssetsImage.hpp>
 #include <SpeciesFolder.hpp>
+#include <TestSupportGlb.hpp>
 
 #include <doctest/doctest.h>
+
+#include <cstddef>
+#include <string_view>
+#include <vector>
 
 #include "SpeciesFixture.hpp"
 
@@ -80,6 +86,25 @@ TEST_CASE("a species folder holds data only, within its limits") {
   CHECK(tooBig.error().message.find("bigger than 8 bytes") != std::string::npos);
 }
 
+TEST_CASE("a species model with a texture over the largest side does not read") {
+  const TempFolder root;
+  test::writeSpecies(root, "sample.pebble");
+  const assets::Image image{.width = 4, .height = 2, .pixels = std::vector<std::byte>(4 * 2 * 4)};
+  const auto png = assets::encodePng(image);
+  REQUIRE(png.has_value());
+  const std::vector<std::byte> glb = test_support::glbWithPng(*png);
+  root.write("sample.pebble/model.glb",
+             std::string_view{reinterpret_cast<const char*>(glb.data()), glb.size()});
+  const assets::DiskFileSystem disk;
+  const auto large =
+      SpeciesFolder::read(disk, root.path() / "sample.pebble", {.maxTextureSide = 3});
+  REQUIRE_FALSE(large);
+  CHECK(large.error().message.find("model.glb: a 4x2 texture, larger than 3x3") !=
+        std::string::npos);
+  CHECK(SpeciesFolder::read(disk, root.path() / "sample.pebble", {.maxTextureSide = 4}));
+  CHECK(SpeciesFolderLimits{}.maxTextureSide == 2048);
+}
+
 TEST_CASE("a species of another format or level, or an edge to itself, does not read") {
   const TempFolder root;
   test::writeSpecies(root, "sample.pebble");
@@ -87,8 +112,40 @@ TEST_CASE("a species of another format or level, or an edge to itself, does not 
   CHECK_FALSE(readFolder(root, "sample.pebble"));
   root.write("sample.pebble/species.yaml", "format: 1\nid: sample.pebble\nlevel: 9\n");
   CHECK_FALSE(readFolder(root, "sample.pebble"));
+  root.write("sample.pebble/species.yaml", "format: 1\nid: sample.pebble\nlevel: 7\n");
+  CHECK_FALSE(readFolder(root, "sample.pebble"));
   root.write("sample.pebble/species.yaml", test::speciesYaml("sample.pebble"));
   root.write("sample.pebble/evolution.yaml", "to:\n  - species: sample.pebble\n");
+  CHECK_FALSE(readFolder(root, "sample.pebble"));
+}
+
+TEST_CASE("a community species may be a Mega (level 6); a disc species stops at Ultimate (5)") {
+  const TempFolder root;
+  test::writeSpecies(root, "sample.pebble");
+  root.write("sample.pebble/species.yaml", "format: 1\nid: sample.pebble\nlevel: 6\n");
+  const auto mega = readFolder(root, "sample.pebble");
+  REQUIRE_MESSAGE(mega, mega.error().message);
+  CHECK(mega->definition().level == 6);
+
+  test::writeSpecies(root, "species_z");
+  root.write("species_z/species.yaml", "format: 1\nid: species_z\nlevel: 5\noriginal: {}\n");
+  const auto ultimate = readFolder(root, "species_z");
+  REQUIRE_MESSAGE(ultimate, ultimate.error().message);
+  root.write("species_z/species.yaml", "format: 1\nid: species_z\nlevel: 6\noriginal: {}\n");
+  CHECK_FALSE(readFolder(root, "species_z"));
+}
+
+TEST_CASE("a species may keep its model out of the chibi style") {
+  const TempFolder root;
+  test::writeSpecies(root, "sample.pebble");
+  const auto unsaid = readFolder(root, "sample.pebble");
+  REQUIRE_MESSAGE(unsaid, unsaid.error().message);
+  CHECK(unsaid->definition().chibi);
+  root.write("sample.pebble/species.yaml", test::speciesYaml("sample.pebble", "chibi: false\n"));
+  const auto out = readFolder(root, "sample.pebble");
+  REQUIRE_MESSAGE(out, out.error().message);
+  CHECK_FALSE(out->definition().chibi);
+  root.write("sample.pebble/species.yaml", test::speciesYaml("sample.pebble", "chibi: off\n"));
   CHECK_FALSE(readFolder(root, "sample.pebble"));
 }
 

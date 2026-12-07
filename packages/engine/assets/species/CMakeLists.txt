@@ -5,13 +5,16 @@ dwe_add_module(species
     SOURCES
         src/OriginalIndex.cpp
         src/SpeciesCatalog.cpp
+        src/SpeciesEgg.cpp
         src/SpeciesFolder.cpp
         src/SpeciesId.cpp
         src/SpeciesLoadReport.cpp
         src/SpeciesPacks.cpp
+        src/SpeciesSounds.cpp
         src/catalog/EvolutionEdges.cpp
         src/chart/ChartLayout.cpp
         src/folder/EdgesYaml.cpp
+        src/folder/SoundsYaml.cpp
         src/folder/SpeciesYaml.cpp
         src/packs/LoadOrder.cpp
         src/packs/PackTables.cpp

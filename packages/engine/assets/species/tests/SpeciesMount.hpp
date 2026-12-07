@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetId.hpp>
 #include <SpeciesPacks.hpp>
 #include <VirtualFileSystem.hpp>
 
@@ -7,10 +8,17 @@
 #include <format>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "SpeciesFixture.hpp"
 
 namespace dwe::species::test {
+
+// A text asset of the mounted files, or "" when there is none.
+inline std::string textAsset(const assets::VirtualFileSystem& files, std::string_view id) {
+  auto bytes = files.read(*assets::AssetId::parse(id));
+  return bytes ? std::string{reinterpret_cast<const char*>(bytes->data()), bytes->size()} : "";
+}
 
 // A made-up row of data/digimon, in flow style.
 inline std::string baseRow(std::string_view id, int index, int level) {

@@ -51,6 +51,15 @@
 #egg-3, #egg-7 { left: 243dp; }
 #egg-4, #egg-8 { left: 351dp; }
 
+/* Installed eggs past the fourth take a second row, 36 pixels under the first; the box grows to hold it and moves up
+   so it stays clear of the dialogue. */
+#egg-5, #egg-6, #egg-7, #egg-8 { top: 165dp; }
+
+#panel.two-rows {
+	top: 96dp;
+	height: 348dp;
+}
+
 .egg-icon {
 	position: absolute;
 	left: 12dp;

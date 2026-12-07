@@ -111,10 +111,11 @@ const DigimonRow* standInRow(const DigimonTable& table, const DigimonRow& specie
   if (hasRows(species)) {
     return &species;
   }
+  const std::int32_t level = std::min(species.level, UltimateLevel);
   const std::array<std::function<bool(const DigimonRow&)>, 4> choices{
       [&](const DigimonRow& row) { return !species.name.empty() && row.name == species.name; },
-      [&](const DigimonRow& row) { return row.level == species.level && row.type == species.type; },
-      [&](const DigimonRow& row) { return row.level == species.level; },
+      [&](const DigimonRow& row) { return row.level == level && row.type == species.type; },
+      [&](const DigimonRow& row) { return row.level == level; },
       [](const DigimonRow& row) { return row.level == RookieLevel; }};
   for (const auto& choice : choices) {
     const auto found = std::ranges::find_if(

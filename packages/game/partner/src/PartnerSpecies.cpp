@@ -1,7 +1,11 @@
+#include <ContentId.hpp>
 #include <PartnerMessages.hpp>
 #include <PartnerSpecies.hpp>
+#include <SpeciesCatalog.hpp>
+#include <SpeciesEgg.hpp>
 #include <SpeciesExtra.hpp>
 
+#include <format>
 #include <functional>
 #include <map>
 #include <string>
@@ -13,7 +17,7 @@ namespace {
 
 using messages::formatMessage;
 
-constexpr auto HighestLevel = static_cast<std::int32_t>(Level::Ultimate);
+constexpr auto HighestLevel = static_cast<std::int32_t>(Level::Mega);
 
 SpeciesCare careOf(const assets::RaiseRow& raise, const assets::DigimonRow& digimon) {
   const std::int32_t level = digimon.level < 0 || digimon.level > HighestLevel ? 0 : digimon.level;
@@ -30,6 +34,33 @@ SpeciesCare careOf(const assets::RaiseRow& raise, const assets::DigimonRow& digi
           .favoredRegion = raise.favoredRegion,
           .trainingAptitude = raise.trainingType,
           .defaultWeight = raise.defaultWeight};
+}
+
+// A species' asset, when the packs have it.
+std::string speciesAsset(const assets::VirtualFileSystem& vfs, std::string_view species,
+                         std::string_view leaf) {
+  std::string id =
+      std::format("{}/{}/{}", assets::SpeciesFolder, assets::contentAssetPath(species), leaf);
+  const auto asset = assets::AssetId::parse(id);
+  return asset && vfs.resolve(*asset) != nullptr ? id : std::string{};
+}
+
+RebirthEgg eggOf(const assets::VirtualFileSystem& vfs, const species::CatalogSpecies& egg) {
+  const species::SpeciesDefinition& definition = egg.definition;
+  const std::string id = definition.id.contentId();
+  RebirthEgg made{.id = id,
+                  .baby = egg.hatch.value_or(std::string{}),
+                  .stats = {},
+                  .shell = definition.shell.value_or(0),
+                  .skin = speciesAsset(vfs, id, "egg")};
+  const species::SpeciesStats& stats = definition.stats;
+  made.stats[Stat::Hp] = stats.hp;
+  made.stats[Stat::Mp] = stats.mp;
+  made.stats[Stat::Offense] = stats.offense;
+  made.stats[Stat::Defense] = stats.defense;
+  made.stats[Stat::Speed] = stats.speed;
+  made.stats[Stat::Brain] = stats.brains;
+  return made;
 }
 
 } // namespace
@@ -50,6 +81,10 @@ void SpeciesTable::add(SpeciesCare species) {
 void SpeciesTable::addBorrowed(SpeciesCare species) {
   std::string id = species.id;
   borrowed_.insert_or_assign(std::move(id), std::move(species));
+}
+
+void SpeciesTable::addEgg(RebirthEgg egg) {
+  eggs_.push_back(std::move(egg));
 }
 
 core::Result<SpeciesTable> buildSpeciesTable(const assets::DigimonTable& digimon,
@@ -99,7 +134,16 @@ core::Result<SpeciesTable> loadSpeciesTable(const assets::VirtualFileSystem& vfs
   if (!species) {
     return std::unexpected{species.error()};
   }
-  return buildSpeciesTable(species->digimon, species->raise);
+  auto table = buildSpeciesTable(species->digimon, species->raise);
+  auto catalog = species::SpeciesCatalog::read(vfs);
+  if (!table || !catalog) {
+    return !table ? table : std::unexpected{catalog.error()};
+  }
+  for (const species::CatalogSpecies* egg :
+       species::installedEggs(*catalog, species->digimon).eggs) {
+    table->addEgg(eggOf(vfs, *egg));
+  }
+  return table;
 }
 
 } // namespace dwe::game::partner

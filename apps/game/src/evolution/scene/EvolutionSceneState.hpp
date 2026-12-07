@@ -87,6 +87,9 @@ struct EvolutionRun {
 // held and the frames of the fade out once full.
 struct EvolutionCancel {
   bool heldScene = false;
+  // The scene applied the held evolution: the Evolved event that follows is its own, not a new
+  // evolution to show.
+  bool committed = false;
   bool down = false;
   CancelHold hold;
   std::int32_t fade = 0;

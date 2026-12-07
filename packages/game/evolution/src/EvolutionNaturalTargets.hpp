@@ -1,6 +1,7 @@
 #pragma once
 
 #include <EvolutionInputs.hpp>
+#include <EvolutionMega.hpp>
 #include <EvolutionReport.hpp>
 #include <EvolutionStrategies.hpp>
 #include <EvolutionTables.hpp>
@@ -39,7 +40,7 @@ public:
 
   // The target through the map; Megas keep their forms, and an empty map plays the chart as it is.
   [[nodiscard]] Species mapped(const EvolutionTables& tables, Species from, Species target) const {
-    if (!map_ || tables.extra().isMega(target)) {
+    if (!map_ || isMega(tables, target)) {
       return target;
     }
     return map_(from, target);

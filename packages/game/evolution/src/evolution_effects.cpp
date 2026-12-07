@@ -1,5 +1,7 @@
 #include "evolution_effects.hpp"
 
+#include <EvolutionMega.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <vector>
@@ -73,15 +75,15 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, Species t
     result.statChange = changeOf(inputs.stats, gainedStats(inputs.stats, reference.stats));
     result.tamerLevelChance = inputs.scriptPaused ? tamerLevelChance(formData.level) : 0;
   }
-  // The Mega step (an option): a Mega counts as Ultimate, with its own life bonus and tamer level
-  // chance, and its counter starts again as on a change of level.
-  const ruleset::MegaStep* mega = tables_->extra().megaStep();
-  const bool becomesMega =
-      mega != nullptr && tables_->extra().isMega(form) && !tables_->extra().isMega(inputs.species);
+  // The step to a Mega (the Mega step's or the Mega level's): its own life bonus and player level
+  // chance, and its counter starts again as on a change of level. Without those rules a Mega
+  // counts as Ultimate.
+  const auto mega = megaRules(*tables_, rules_->mega);
+  const bool becomesMega = mega && isMega(*tables_, form) && !isMega(*tables_, inputs.species);
   if (becomesMega && result.tamerLevelChance != 0) {
     result.tamerLevelChance = mega->tamerLevelChance;
   }
-  if (formData.level == Level::Ultimate && !suppressed) {
+  if ((formData.level == Level::Ultimate || formData.level == Level::Mega) && !suppressed) {
     result.lifetimeBonusHours =
         becomesMega ? mega->lifetimeHours : rules_->statGains.ultimateLifetimeHours;
   }
@@ -172,6 +174,7 @@ std::int32_t EvolutionEffects::tamerLevelChance(Level level) const {
   case Level::Champion:
     return rules_->statGains.championTamerLevelChance;
   case Level::Ultimate:
+  case Level::Mega:
     return rules_->statGains.ultimateTamerLevelChance;
   case Level::None:
   case Level::Baby:

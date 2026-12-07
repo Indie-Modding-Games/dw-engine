@@ -54,6 +54,10 @@ constexpr std::array Fallbacks{
                       .name = "save_data",
                       .outcome = LoadOutcome::Kept,
                       .fallback = "the save keeps it untouched and writes it back"},
+    ReferenceFallback{.reference = Reference::SpeciesSound,
+                      .name = "species_sound",
+                      .outcome = LoadOutcome::Replaced,
+                      .fallback = "the sound of the species it is like plays, or the generic one"},
 };
 
 } // namespace

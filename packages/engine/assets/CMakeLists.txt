@@ -45,6 +45,7 @@ dwe_add_module(assets
         src/text/SourcesLock.cpp
         src/ogg.cpp
         src/AssetsSound.cpp
+        src/AssetsSpeciesSounds.cpp
         src/SoundBank.cpp
         src/EffectScript.cpp
         src/effect/EffectYaml.cpp

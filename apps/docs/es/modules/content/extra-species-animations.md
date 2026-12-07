@@ -37,8 +37,8 @@ En este orden, por clip:
    quieta, toca la alegría (11). Un sustituto también reemplaza un clip propio de la especie que no se mueve (el
    renacer de Meteormon).
 
-Ningún clip queda para la espera o el caminar de respaldo del campo, y ninguno es un fotograma congelado: lo comprueba
-la prueba de contenido de abajo.
+Ningún clip queda para el respaldo del campo (el más cercano de los cinco clips que tiene todo compañero), y ninguno
+es un fotograma congelado: lo comprueba la prueba de contenido de abajo.
 
 ## Inventario
 

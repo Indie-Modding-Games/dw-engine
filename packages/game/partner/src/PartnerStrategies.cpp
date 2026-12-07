@@ -98,13 +98,12 @@ private:
   }
 };
 
-// The original (dooa.c: the egg is `rand() % 4`): any baby, evenly.
+// The original (dooa.c: the egg is `rand() % 4` of its four): any egg, evenly.
 class OriginalRebirthChoice final : public RebirthChoice {
 public:
-  [[nodiscard]] std::size_t pick(std::span<const RebirthBaby> babies,
-                                 const PartnerState& /*deceased*/,
+  [[nodiscard]] std::size_t pick(std::span<const RebirthEgg> eggs, const PartnerState& /*deceased*/,
                                  ruleset::Random& random) const override {
-    return static_cast<std::size_t>(random.below(static_cast<std::int32_t>(babies.size())));
+    return static_cast<std::size_t>(random.below(static_cast<std::int32_t>(eggs.size())));
   }
 };
 
