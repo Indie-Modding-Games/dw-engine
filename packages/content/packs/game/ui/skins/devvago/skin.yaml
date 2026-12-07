@@ -309,6 +309,21 @@ sprite_sheets:
       menu-scold-icon: [512, 0, 128, 128]
       menu-settings-icon: [640, 0, 128, 128]
       menu-sleep-icon: [768, 0, 128, 128]
+  # The four need cards of the field (this skin's hud document): the card's frame, the bar's tube
+  # and the icons from the design's proposals (the meat, the toilet, the sunglasses face and the
+  # whistle), built into ui/skins/devvago/assets/needs_cards.png. Two dp per pixel: the card is
+  # 84 x 76 dp, the tube 18 x 62 and the icons 40 x 40.
+  - name: needs-cards
+    image: ui/skins/devvago/assets/needs_cards
+    original_size: [100, 44]
+    dp_per_pixel: 2
+    sprites:
+      card-frame: [0, 0, 42, 38]
+      card-tube: [44, 0, 9, 31]
+      card-icon-hunger: [56, 0, 20, 20]
+      card-icon-toilet: [78, 0, 20, 20]
+      card-icon-happy: [56, 22, 20, 20]
+      card-icon-whistle: [78, 22, 20, 20]
   - name: gym-slot-symbols
     image: map/trai00/texture4/001
     palette: 3

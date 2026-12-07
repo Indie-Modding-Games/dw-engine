@@ -28,15 +28,15 @@
 			<span id="field-time"></span>
 			<span id="field-date"></span>
 		</div>
-		<div class="field-meter" id="field-meter-0"><span class="label" id="field-meter-0-label"></span><div class="bar" id="field-meter-0-bar"><div class="fill" id="field-meter-0-fill"></div><div class="fill high" id="field-meter-0-high"></div></div><span class="value" id="field-meter-0-value"></span></div>
-		<div class="field-meter" id="field-meter-1"><span class="label" id="field-meter-1-label"></span><div class="bar" id="field-meter-1-bar"><div class="fill" id="field-meter-1-fill"></div><div class="fill high" id="field-meter-1-high"></div></div><span class="value" id="field-meter-1-value"></span></div>
+		<div class="field-meter" id="field-meter-0"><span class="label" id="field-meter-0-label"></span><div class="bar" id="field-meter-0-bar"><div class="fill" id="field-meter-0-fill"></div><div class="fill high" id="field-meter-0-high"></div><div class="overall" id="field-meter-0-overall"></div></div><div class="tube"></div><span class="value" id="field-meter-0-value"></span><span class="value percent" id="field-meter-0-percent"></span></div>
+		<div class="field-meter" id="field-meter-1"><span class="label" id="field-meter-1-label"></span><div class="bar" id="field-meter-1-bar"><div class="fill" id="field-meter-1-fill"></div><div class="fill high" id="field-meter-1-high"></div><div class="overall" id="field-meter-1-overall"></div></div><div class="tube"></div><span class="value" id="field-meter-1-value"></span><span class="value percent" id="field-meter-1-percent"></span></div>
 		<div id="field-needs">
 			<span class="need" id="field-need-0"></span><span class="need" id="field-need-1"></span><span class="need" id="field-need-2"></span><span class="need" id="field-need-3"></span><span class="need" id="field-need-4"></span><span class="need" id="field-need-5"></span>
 		</div>
 		<div id="field-gauges">
-			<div class="field-gauge" id="field-gauge-0"><span class="label" id="field-gauge-0-label"></span><div class="icon"></div><div class="bar"><div class="fill" id="field-gauge-0-fill"></div></div></div>
-			<div class="field-gauge" id="field-gauge-1"><span class="label" id="field-gauge-1-label"></span><div class="icon"></div><div class="bar"><div class="fill" id="field-gauge-1-fill"></div></div></div>
-			<div class="field-gauge" id="field-gauge-2"><span class="label" id="field-gauge-2-label"></span><div class="icon"></div><div class="bar"><div class="fill" id="field-gauge-2-fill"></div></div></div>
+			<div class="field-gauge" id="field-gauge-0"><span class="label" id="field-gauge-0-label"></span><div class="icon"></div><div class="bar"><div class="fill" id="field-gauge-0-fill"></div></div><div class="tube"></div><span class="value" id="field-gauge-0-value"></span></div>
+			<div class="field-gauge" id="field-gauge-1"><span class="label" id="field-gauge-1-label"></span><div class="icon"></div><div class="bar"><div class="fill" id="field-gauge-1-fill"></div></div><div class="tube"></div><span class="value" id="field-gauge-1-value"></span></div>
+			<div class="field-gauge" id="field-gauge-2"><span class="label" id="field-gauge-2-label"></span><div class="icon"></div><div class="bar"><div class="fill" id="field-gauge-2-fill"></div></div><div class="tube"></div><span class="value" id="field-gauge-2-value"></span></div>
 		</div>
 		<div id="field-pools">
 			<div class="field-pool"><span class="label" id="field-pool-0-label"></span><div class="bar" id="field-pool-0-bar"><div class="fill" id="field-pool-0-fill"></div></div><span class="value" id="field-pool-0-value"></span></div>

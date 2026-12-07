@@ -50,6 +50,12 @@ files["packages/content/packs/*/ui/hud/presenter.lua"] = {
   globals = { "hud" },
 }
 
+-- The DevVago skin's need cards: the only script a skin brings, this one's own hud document links
+-- it after the shared view's to draw its percentages over the panels (it wraps on_show).
+files["packages/content/packs/*/ui/skins/devvago/hud/values.lua"] = {
+  read_globals = { "on_show" },
+}
+
 -- The skin entry the main menu and the pause menu share, loaded into both documents.
 files["packages/content/packs/*/ui/common/ui_skin_choice.lua"] = {
   globals = { "skin_choice" },
