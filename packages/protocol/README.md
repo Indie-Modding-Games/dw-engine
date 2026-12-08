@@ -28,8 +28,12 @@ graph LR
   goldens[tests/codec/goldens] -->|VersionTests| messages
 ```
 
-Compatibility: co-op protocol 22 only adds the hello's trailing catalog hash, so its messages without one are protocol 21's bytes; versus protocol 3 is unchanged. `tests/codec/goldens` holds the
-bytes the previous, hand-written codec wrote for each sample message; keep each file when a version changes, so the
-tests show what an older peer still reads.
+Compatibility: co-op protocol 24 adds the plate's stance delay seconds; protocol 23 carried the fourth technique's place
+in a fighter's equipped moves. From 23 on the battle messages are not the previous release's bytes, and a co-op of mixed
+versions reads no battle of it; co-op protocol 22 only added the hello's trailing catalog hash, so its messages without
+one are protocol 21's bytes (`coop-v21.txt` keeps those). `tests/codec/goldens` holds the bytes a release's codec wrote
+for each sample message; keep each file
+when a version changes, so the tests show what a peer of each release reads (`DWE_WRITE_GOLDENS=1` on the protocol
+tests rewrites the current release's file from the samples).
 
 Build and test only this package: `packages/tooling/dev.sh test --filter protocol`.

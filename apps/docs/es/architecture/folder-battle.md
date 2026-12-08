@@ -41,7 +41,7 @@ cada luchador comandado tiene todas las entradas, sea cual sea su cerebro, y cad
 
 | Entrada de la tira | Folder |
 |---|---|
-| Técnica 1–3, remate | Una orden de esa técnica al objetivo actual, que la orden conserva aunque Cambiar pase a otro |
+| Técnica 1–4, remate | Una orden de esa técnica al objetivo actual, que la orden conserva aunque Cambiar pase a otro |
 | `Attack`, `Moderate`, `Distance`, `Defend` | Las posturas Agresiva, Mantener, Alejarse y Protegerse; la actual aparece resaltada |
 | `Change` | Pasa al siguiente enemigo: la postura lo sigue y las órdenes siguientes lo apuntan; el botón lo nombra («Objetivo: Goburimon A») |
 | `YourCall` | Anula la cola: descarta las órdenes en espera; la que se está ejecutando continúa |
@@ -54,6 +54,17 @@ tira ya acepta las posturas: izquierda y derecha las recorren y confirmar elige 
 empiece la pelea. La entrada de Classic sigue sin leer botones, como la del original. En el cooperativo cada compañero
 empieza en la postura de su jugador: el del anfitrión, y el de cada invitado según el perfil que envía.
 
+**Una técnica lanzada desde Protegerse deja de proteger** (decisión dwe): ordenar una técnica con la postura Protegerse
+activa la pasa a Agresiva si la técnica cierra distancias (cuerpo a cuerpo) y a Mantener en los demás casos, así la
+cobertura no regala la técnica. El cambio se aplica enseguida, también mientras corre el retardo de postura de abajo, y
+reinicia ese retardo.
+
+**El retardo de postura** (decisión dwe): un cambio de postura no puede seguir al anterior hasta pasados
+`folder.stance_delay_frames` (1 s), que la VEL acorta hasta `stance_delay_cut_percent` (30 % con 1000 VEL); así
+marcar la cruz a lo loco y volver a Protegerse tras una técnica tienen coste: durante los segundos del retardo la ficha
+de postura de la placa cuenta atrás («Mantener · 2 s») y un comando de postura no se aplica. Pedir la postura en la que
+ya está ni aplica ni reinicia el retardo; la Mantener forzada de una defensa rota no es un cambio.
+
 La skin moderna agrupa la tira en tres bloques: las técnicas con su coste de MP, las cuatro posturas juntas como un solo
 control, y después el objetivo, anular la cola, la bolsa y la huida. Las skins con la tira de iconos del original
 (`strip: icons`) conservan sus sitios y tiñen aparte los marcos de las posturas. Una técnica para la que el partner no
@@ -64,23 +75,25 @@ Los enemigos de la misma especie llevan una letra (A, B...) en su tarjeta y sobr
 de cada enemigo se ve todo el combate; la tarjeta del enemigo al que apuntan las próximas órdenes se ilumina, y la de
 uno al que apunta una orden en espera tiene un borde naranja.
 
-Una placa abajo a la izquierda (`battle.folder()` en la API de la interfaz) tiene cuatro filas de altura fija, así que
-nunca crece sobre los luchadores: la barra de defensa del partner junto a su postura («Mantener · forzada 3 s» mientras
-una ruptura la fuerza); un mensaje, primero la ruptura, si no, durante cinco segundos, cómo terminó la última orden
-cuando no se completó, y si no, el estado alterado del partner; la técnica y el enemigo de la orden activa junto a sus
-cinco fases (procesar, posicionarse, preparar, ejecutar, recuperar), con un candado al empezar a ejecutar que se
-enciende cuando la técnica ya se ha comprometido y un golpe ya no la para (o el enemigo al que apuntan las próximas
-órdenes mientras no corre ninguna); y las órdenes en espera, una ficha cada una («1 Escupefuego > A»). Una orden
-termina con una palabra fija: reemplazada (y por cuál), anulada (por el jugador), cancelada (su enemigo cayó), inválida
-(sin MP, fuera de alcance...) o interrumpida (un golpe). La línea bajo la tira dice por qué la técnica enfocada o el
-remate no se pueden ordenar ahora; en la skin moderna, cuyos botones ya nombran los comandos y cuyo nombre de técnica
-se anuncia al empezar, esa línea solo muestra el motivo. El medidor del remate dice cuánto lleva o que está listo.
+Una placa en la esquina superior izquierda (design-proposals/devvago-needs 28, `battle.folder()` en la API de la
+interfaz) tiene dos filas compactas: la barra de defensa del partner junto a su postura («Mantener · forzada 3 s» mientras
+una ruptura la fuerza); y la técnica y el enemigo de la orden activa junto a sus cinco fases (procesar, posicionarse,
+preparar, ejecutar, recuperar), con un candado al empezar a ejecutar que se enciende cuando la técnica ya se ha
+comprometido y un golpe ya no la para (o el enemigo al que apuntan las próximas órdenes mientras no corre ninguna), con
+las órdenes en espera como fichas a su derecha («1 Escupefuego > A»). El aviso — una orden terminada de otra forma que
+hecha, el estado de la defensa rota o el estado alterado del partner — es una banda estrecha un paso encima de la placa,
+solo mientras hay algo que decir. Una orden termina con una palabra fija: reemplazada (y por cuál), anulada (por el
+jugador), cancelada (su enemigo cayó), inválida (sin MP, fuera de alcance...) o interrumpida (un golpe). La tarjeta bajo
+la barra dice por qué la técnica enfocada o el remate no se pueden ordenar ahora, y su nombre. El medidor del remate dice
+cuánto lleva o que está listo.
 
-La placa se queda en su propia región para no tapar nunca otro recuadro: en la skin moderna está entre la tarjeta del
-partner y las ayudas de teclas, bajo las tarjetas de los enemigos; en las skins original, pixel y DevVago ocupa la
-esquina inferior izquierda y sube sobre la tira de un combate de copa. En todas las skins se aparta mientras la bolsa
-está abierta, y todo el HUD se va al abrirse los resultados. Los números, las barras de los enemigos y los gritos sobre
-los luchadores se apartan de los recuadros del HUD.
+Las tarjetas de los enemigos van bajo la placa, compactas: letra, nombre y estado en una línea, la barra de vida y su
+valor en la otra.
+
+La placa no tapa otro recuadro: la barra de acciones ocupa el pie de la pantalla, la tarjeta del partner arriba a la
+derecha y las tarjetas de los enemigos van bajo la placa. En todas las skins la placa y su aviso se apartan mientras la
+bolsa está abierta, y todo el HUD se va al abrirse los resultados. Los números, las barras de los enemigos y los gritos
+sobre los luchadores se apartan de los recuadros del HUD.
 
 ## Arquitectura
 
@@ -154,15 +167,15 @@ no hay nada parecido; **contradicts**: hace lo contrario. La última columna ind
 | 2.9 | Barra de defensa y ruptura | Missing | — | Daño |
 | 3.2 | Funciones de técnica | Partial | Alcance (cuerpo a cuerpo, a distancia, área, uno mismo), buffs, estado, contraataque, remate | Datos de técnicas |
 | 3.6 | Efectos | Partial | Veneno, confusión, aturdimiento, aplastamiento, buffs; sin ralentización, derribo, escudos ni regeneración | Los efectos del original; los nuevos esperan técnicas nuevas |
-| 3.8 | Elemental 1 a 1 ±20 % y STAB | Contradicts | La tabla 7×7 del original en décimas, multiplicada por la especialidad de cada defensor | Daño |
-| 3.8 | Vaccine/Data/Virus ±25 % | Missing | El tipo existe en los datos, pero el daño del original lo ignora | Daño |
+| 3.8 | Elemental 1 a 1 ±15 % y STAB | Contradicts | La tabla 7×7 del original en décimas, multiplicada por la especialidad de cada defensor | Daño |
+| 3.8 | Vaccine/Data/Virus ±20 % | Missing | El tipo existe en los datos, pero el daño del original lo ignora | Daño |
 | 3.10 | Datos de técnica | Partial | Poder, MP, distancia, alcance, estado, precisión, iframes; sin tiempo de ejecución ni de recuperación, tamaño de área ni funciones | Tiempos, catálogo |
 | 4.2 | Ciclo de la orden | Missing | Los comandos fijan un comportamiento persistente | Ciclo de ejecución |
 | 4.3 | Estados de ejecución | Partial | Indicadores internos (planificado, cargando, enfriando, atacando) pero ningún estado que el jugador vea | Ciclo de ejecución |
 | 4.5 | Interrupción, cancelación, reemplazo | Partial | Un golpe cancela la técnica hasta que se compromete (el punto de compromiso del original); el veneno nunca interrumpe; nada se lo indica al jugador | Ciclo de ejecución |
 | 4.6 | Resolución de orden inválida | Partial | Los ataques a distancia se rinden tras una paciencia; sin aviso | Ciclo de ejecución |
 | 6.2 | Un solo atributo de velocidad (VEL) | Implemented | El combate solo tiene velocidad | — |
-| 6.2 | Resta plana de DEF | Contradicts | `(ataque − defensa)` escala el poder, acotado | Daño |
+| 6.2 | Curva de DEF, plana al cubrirse | Contradicts | `(ataque − defensa)` escala el poder, acotado | Daño |
 | 6.4 | Multiplicador de movimiento de VEL | Missing | Los clips mueven al luchador a la velocidad del original | Fórmulas |
 | 6.4 | Multiplicador de ejecución de VEL | Missing | — | Fórmulas |
 | 6.5 | Multiplicador de procesamiento de INT | Partial | El cerebro decide los menús, el descuento de MP y el uso de buffs; la disciplina decide el retraso del comando | Fórmulas |
@@ -209,10 +222,13 @@ una función pequeña, así que puede cambiar sin tocar el resto.
 | Agresivo y alcance | Agresivo persigue a su objetivo hasta quemarropa durante `folder.chase_frames` y luego usa la técnica desde su alcance, así un objetivo que se aleja también recibe el golpe (§2.9 deja abiertas las tolerancias). La técnica sale al terminar la preparación si el objetivo sigue a su alcance; una a distancia conserva la banda de Classic alrededor de su distancia. |
 | Tiempos de técnica | Cada técnica prepara y se recupera según su coste de MP en los tramos de `folder.timings` (cuanto más cara, más lenta), los remates según `folder.finisher_timing`, y `folder.techniques` le da a una técnica los suyos; la VEL sigue acortando la preparación (§5, §6.4). Los tramos leen el coste de la tabla de movimientos, no el de Folder, así que los tiempos no cambiaron al cambiar los costes. |
 | Alcance inalcanzable | Tras `folder.give_up_frames` posicionándose sin llegar al alcance, la orden falla por inalcanzable (§4.6). Un remate nunca se abandona: uno a distancia dispara desde donde está, como el compañero del original cuando se le acaba la paciencia, y uno cuerpo a cuerpo sigue acercándose. El remate solo se ordena con el medidor lleno y de uno en uno; otra pulsación mientras espera no hace nada. |
-| Modificador de atributo (ATK) | `ATK × folder.attack_percent / 100`, provisional 200 %: con 100 % la DEF pesa más que el ATK y un enemigo algo más fuerte siempre gana. La sonda de balance de `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) juega 40 duelos con semilla por enfrentamiento en Classic y en Folder; con 200 % las probabilidades de Folder quedan más cerca de las de Classic y, con la parte del daño al 65 %, un duelo dura cerca de la mitad. |
-| Parte del daño | Un golpe hace el `folder.damage_percent` (65 %) del daño de la fórmula. El ATK entra dos veces en la fórmula (por sí mismo y por el modificador de atributo), así que al 100 % un novato salvaje de los primeros (ATK 110, Water Blit 211) le hace 351 a un compañero recién empezado (DEF 80, 700 HP) y la pelea acaba en dos golpes, donde la fórmula de Classic hace 223. Al 65 % los primeros combates duran los tres o cuatro golpes de Classic y las probabilidades de la sonda no cambian (escalan los dos bandos); los combates posteriores siguen algo más rápidos que en Classic. |
-| Base elemental | Los pasos de ±20 % y el STAB se calculan sobre el poder de la técnica (§3.8 "daño base"). |
+| Modificador de atributo (ATK) | `ATK × folder.attack_percent / 100`, provisional 160 %: con 100 % la DEF pesa más que el ATK y un enemigo algo más fuerte siempre gana. La sonda de balance de `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) juega 40 duelos con semilla por enfrentamiento en Classic y en Folder; vuelve a ejecutarla para revisar las probabilidades tras el reajuste, con la parte del daño al 65 %. |
+| Curva de defensa | Un golpe normal escala su daño base por `folder.defense_curve_scale / (folder.defense_curve_scale + DEF)`, redondeado al entero más cercano. Provisional 400: 400 DEF reducen a la mitad un golpe normal. Un golpe cubierto conserva la resta plana `DEF × folder.cover_defense_times` y puede quedar en 0. |
+| Parte del daño | Un golpe normal hace el `folder.damage_percent` (65 %) del daño de la fórmula. El ATK entra dos veces en la fórmula (por sí mismo y por el modificador de atributo), así que al 100 % un novato salvaje de los primeros (ATK 110, Water Blit 211) le hace 323 a un compañero recién empezado (DEF 80, 700 HP), donde la fórmula de Classic hace 223. Al 65 % cada golpe hace 209, cerca de los 223 de Classic, así que los primeros combates duran parecido (escalan los dos bandos); los posteriores mantienen el mismo escalado. |
+| Base elemental | Los pasos de ±15 % y el STAB se calculan sobre el poder de la técnica (§3.8 "daño base"). |
 | Daño mínimo | 1 para un golpe, 0 para un golpe cubierto (§2.9 "puede quedar en 0" al cubrirse). |
+| Protegerse lanzando una técnica | Ordenar una técnica desde Protegerse pasa la postura a Agresiva (si es cuerpo a cuerpo) o Mantener (el resto), al momento y también durante el retardo de postura, que reinicia (dwe, §6). |
+| Retardo de postura | Un cambio de postura espera `folder.stance_delay_frames` (1 s), que la VEL acorta hasta `folder.stance_delay_cut_percent` (30 % con 1000 VEL); la ficha de la placa cuenta los segundos que quedan. Provisional. |
 | Probabilidad de acierto | Todo ataque que alcanza a un luchador acierta; la tirada defensiva es la cobertura. No se usa la evasión del original. |
 | Descanso antes de vaciarse | La barra de defensa empieza a vaciarse `folder.bar_rest_frames` después del último golpe. |
 | Base de ejecución y procesamiento | `folder.preparation_frames` (VEL) y `folder.processing_frames` (INT). |
@@ -239,7 +255,7 @@ Cada fase se entrega con tests y, donde se ve, con capturas de pantalla.
 | 2 | Órdenes: cola de 2, técnica y objetivo, validación, reemplazo | Hecha |
 | 3 | Ciclo de ejecución: procesamiento, posicionamiento, preparación, ejecución, recuperación, interrumpida, inválida, cancelada | Hecha |
 | 4 | Fórmulas de estadísticas: movimiento y ejecución de VEL, procesamiento de INT, centralizadas en `folder_formulas` | Hecha |
-| 5 | Daño: elemental 1 a 1, STAB, tipo ±25 %, DEF plana, cobertura, Guardia, barra de defensa, ruptura | Hecha |
+| 5 | Daño: elemental 1 a 1, STAB, tipo ±20 %, curva de DEF, DEF plana al cubrirse, cobertura, Guardia, barra de defensa, ruptura | Hecha |
 | 6 | Posturas: `Aggressive`, `Hold`, `Distance`, `Guard`; la ruptura pasa por defecto a `Hold` | Hecha |
 | 7 | IA: ejecuta órdenes, nunca cambia de técnica ni de objetivo; los enemigos conservan la IA original | Hecha |
 | 8 | Co-op: la tira del invitado se convierte en órdenes en el anfitrión; acciones de combate `Order` y `Stance`; una cola por partner; la tira del invitado muestra las etiquetas de Folder | Hecha |
@@ -340,7 +356,7 @@ El escalado del co-op que existe ([dificultad del co-op](coop-difficulty.md) §5
 la meta del remate máximos de los enemigos al empezar el combate, sea cual sea el sistema, así que un combate Folder
 recibe los mismos enemigos (test "co-op difficulty scales a folder battle's enemies as it scales a classic one's"). En
 Folder la subida de ofensiva pesa algo más que en Classic, porque el ATK entra en el daño de forma aditiva a
-`attack_percent` (200 %): +10 % de ATK es cerca de +20 % de la parte del ATK en un golpe. El escalado de MP alimenta la
+`attack_percent` (160 %): +10 % de ATK es cerca de +20 % de la parte del ATK en un golpe. El escalado de MP alimenta la
 IA y los costes originales de los enemigos, como en Classic.
 
 Lo que Folder añade al co-op es el fuego amigo: una técnica ofensiva de área de un partner golpea a los partners que
@@ -352,9 +368,9 @@ aplicaría a Folder así, si se elige:
 
 - **HP:** la misma columna (120/140/160 %), al empezar el combate, como hoy.
 - **Daño:** multiplicar el daño de Folder de un atacante enemigo (`damageOf` en `folder/defense/defense.cpp`) por el
-  factor después de la DEF y la cobertura y antes del tope de daño. La fórmula de Folder resta la DEF de forma plana,
-  así que escalar el ATK daría mucho más de +20 % contra defensores débiles y menos contra fuertes; escalar el resultado
-  mantiene una regla que el jugador puede leer. Un golpe cubierto que queda en 0 sigue en 0.
+  factor después de la DEF y la cobertura y antes del tope de daño. La fórmula de Folder usa una curva en los golpes
+  normales y una resta plana solo al cubrirse; escalar el ATK no subiría el poder fijo y cambiaría la proporción, así que
+  escalar el resultado mantiene una regla que el jugador puede leer. Un golpe cubierto que queda en 0 sigue en 0.
 - **Barra de defensa:** se llena con el daño escalado, así que con más jugadores la defensa de un partner se rompe
   antes. Es la presión buscada; la capacidad de la barra (`6 × DEF`) no se escala.
 - **Tirada de unión y alcance de contacto:** reglas del campo, iguales en ambos sistemas.
@@ -363,8 +379,9 @@ Nada de la alternativa se construye en Folder hasta que se elija ese modelo.
 
 ## Balance pendiente
 
-- La escala del modificador de atributo (`attack_percent`) y la parte del daño (`damage_percent`), ajustadas con las
-  técnicas de prueba y los primeros combates salvajes; las técnicas reales y los combates posteriores pueden moverlas.
+- La escala del modificador de atributo (`attack_percent`), la parte del daño (`damage_percent`) y la escala de la curva
+  de defensa (`defense_curve_scale`), ajustadas con las técnicas de prueba y los primeros combates salvajes; las
+  técnicas reales y los combates posteriores pueden moverlas.
 - El bonus de bloqueo por distancia (§7.4): dirección y tamaño (`cover_near_bonus_percent`, `cover_far_bonus_percent`,
   `cover_far_pixels`).
 - Los tramos de tiempos y el tiempo de los remates (`folder.timings`, `folder.finisher_timing`), y las entradas por técnica.

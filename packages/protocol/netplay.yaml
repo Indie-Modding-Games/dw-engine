@@ -31,7 +31,7 @@ protocols:
       Co-op play between a host and up to three guests (apps/docs/architecture/multiplayer.md). Kinds below 0x60
       belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
       another version's and is ignored.
-    version: 22
+    version: 24
     history: >
       3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
       #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
@@ -43,6 +43,7 @@ protocols:
       host's weather (#455), robust training sessions (#460), battle cues and sparks, friendly duels (#458), pile
       scoops (#461), the Folder starting stance (#406). 18: free roam's map leads (#450). 20: the lobby's free roam.
       21: teleport counts in the entity and player states (#439). 22: the species catalog's hash in the hello.
+      23: a fighter's equipped moves carry the fourth technique's place. 24: the plate's stance delay's seconds.
 
     constants:
       - TeleportWrap: std::uint8_t 32
@@ -78,7 +79,7 @@ protocols:
       - MaxBattleText: std::size_t 64
       - MaxEquippedSlot: std::int8_t 15
       - MaxStartStance: std::uint8_t 3
-      - LastBattleCommand: std::uint8_t 11
+      - LastBattleCommand: std::uint8_t 12
       - LastMenuEntry: std::uint8_t 8
       - LastDeparture: std::uint8_t 2
       - MaxSparkType: std::uint8_t 2
@@ -125,8 +126,8 @@ protocols:
 
     aliases:
       - PlayerId: u8
-      - BattleMoveIds: array<text,4>
-        doc: A fighter's equipped move ids, "" for an empty place.
+      - BattleMoveIds: array<text,5>
+        doc: A fighter's equipped move ids, "" for an empty place (the fifth is the finisher).
       - TradeItems: list<TradeItem> items=MaxTradeItems unique=item
         doc: A side's items on a trade's table, no id twice.
       - PlayerPair: array<PlayerId,2> player unique
@@ -405,8 +406,9 @@ protocols:
         doc: >
           The visiting partner as the guest's game has it, for the host to build its fighter from its own tables
           (session::VisitingPartner): its species, the stats in the original's order (HP, MP, offense, defense,
-          speed, brain), HP and MP now, charge mode, the move slots of its species' row equipped in the four places
-          (-1 for none), the care values the battle reads, what it knows and the stance its player starts a Folder
+          speed, brain), HP and MP now, charge mode, the move slots of its species' row equipped in the five places
+          (-1 for none: three techniques, the fourth technique the design adds and the finisher), the care values the
+          battle reads, what it knows and the stance its player starts a Folder
           battle in (game::battle::Stance).
         fields:
           species: text nonempty len=MaxBattleText
@@ -414,7 +416,7 @@ protocols:
           hp: i32 min=0
           mp: i32 min=0
           chargeMode: u8 init=1 max=2
-          equipped: array<i8,4> init={-1,-1,-1,-1} min=-1 max=MaxEquippedSlot
+          equipped: array<i8,5> init={-1,-1,-1,-1,-1} min=-1 max=MaxEquippedSlot
           discipline: i32
           tiredness: i32
           sick: bool
@@ -455,7 +457,7 @@ protocols:
           enemyNpcs: std::vector<std::int16_t>{2}
           species: std::vector<std::string>{"partner", "enemy", "ally"}
           allies: std::vector<PlayerId>{2}
-          moves: std::vector<BattleMoveIds>(3, BattleMoveIds{"m1", "", "m3", ""})
+          moves: std::vector<BattleMoveIds>(3, BattleMoveIds{"m1", "", "m3", "", ""})
           duelRival: std::nullopt
         kind: "0x65"
         check: true
@@ -551,8 +553,8 @@ protocols:
 
       - struct: BattleFolderPlate
         doc: >
-          The Folder plate of a frame's partner (game::battle::FolderFighter as the HUD reads it); `brokenSeconds` is
-          0 when not broken.
+          The Folder plate of a frame's partner (game::battle::FolderFighter as the HUD reads it); `brokenSeconds` and
+          `stanceDelaySeconds` are 0 when their wait does not run.
         fields:
           active: optional<BattleOrderShown>
           phase: u8 max=LastOrderPhase
@@ -564,6 +566,7 @@ protocols:
           bar: u16
           barMax: u16
           brokenSeconds: u8
+          stanceDelaySeconds: u8
           notice: optional<BattleOrderNotice>
 
       - struct: BattleCue
@@ -606,7 +609,7 @@ protocols:
           frame: u32
           phase: BattlePhase
           command: u8 max=LastBattleCommand
-          menu: list<u8> items=LastBattleCommand min=1 max=LastBattleCommand
+          menu: list<u8> items=13 min=1 max=LastBattleCommand
           bagAvailable: bool
           finisherCharging: bool
           fighters: list<BattleFighterState> items=MaxBattleFighters

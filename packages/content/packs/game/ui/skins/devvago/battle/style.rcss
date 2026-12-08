@@ -335,6 +335,7 @@
 .command.place-9 { left: 441dp; }
 .command.place-10 { left: 483dp; }
 .command.place-11 { left: 525dp; }
+.command.place-12 { left: 567dp; }
 #command-cursor.place-0 { left: 51dp; }
 #command-cursor.place-1 { left: 93dp; }
 #command-cursor.place-2 { left: 135dp; }
@@ -345,6 +346,9 @@
 #command-cursor.place-7 { left: 345dp; }
 #command-cursor.place-8 { left: 387dp; }
 #command-cursor.place-9 { left: 429dp; }
+#command-cursor.place-10 { left: 471dp; }
+#command-cursor.place-11 { left: 513dp; }
+#command-cursor.place-12 { left: 555dp; }
 
 .command.icon-command-1 { decorator: image(command-1 scale-none center center); }
 .command.icon-command-1.blink { decorator: image(command-1-blink scale-none center center); }
@@ -418,6 +422,8 @@
 #command-frame-8 { left: 378dp; }
 #command-frame-9 { left: 420dp; }
 #command-frame-10 { left: 462dp; }
+#command-frame-11 { left: 504dp; }
+#command-frame-12 { left: 546dp; }
 
 #command-name {
 	position: absolute;
@@ -492,6 +498,168 @@
 
 #fight.after #command-cursor, #fight.after #command-name {
 	display: none;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   The Folder action bar (the strip's cards layout, ui/battle/commands/strip.lua): the four stances in a cross at the
+   left, the target and the queue's clearing beside it, the techniques as numbered slots, the bag, and the flee apart at
+   the screen's right edge (folder-battle.md). */
+
+#command-row.bar {
+	position: absolute;
+	left: 30dp;
+	right: 30dp;
+	bottom: 26dp;
+	height: 100dp;
+	display: block;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	border-width: 0;
+	background-color: transparent;
+}
+
+#command-row.bar .command,
+#command-row.bar .command:focus,
+#command-row.bar .command.current {
+	position: absolute;
+	width: 24dp;
+	height: 24dp;
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	white-space: nowrap;
+	border-radius: 12dp;
+	border: 2dp #72c7ff;
+	background-color: #0b1c2df2;
+	color: transparent;
+}
+
+#command-row.bar .command:focus {
+	border-color: #d8f1ff;
+}
+
+/* The current stance reads at a glance: its frame in the headings' yellow. */
+#command-row.bar .command.current {
+	border-color: #ffd51e;
+}
+
+/* The techniques' slots: square, a step wider than the round buttons, the strip's small icon
+   inside. */
+#command-row.bar .command.kind-technique {
+	width: 32dp;
+	height: 32dp;
+	border-radius: 4dp;
+}
+
+/* The stances' cross: the atlas' faces in their round frames. */
+#command-row.bar .command.kind-stance {
+	width: 34dp;
+	height: 34dp;
+}
+
+#command-row.bar .command.no-icon,
+#command-row.bar .command.no-icon:focus {
+	color: #d8f1ff;
+	font-size: 12dp;
+	line-height: 20dp;
+	text-align: center;
+}
+
+/* The target and the queue's clearing: a round button each. */
+#command-row.bar .command.kind-action {
+	width: 26dp;
+	height: 26dp;
+}
+
+/* The bag: the wide button with its name. */
+#command-row.bar #open-bag,
+#command-row.bar #open-bag:focus {
+	display: block;
+	position: absolute;
+	width: 84dp;
+	height: 24dp;
+	border-radius: 4dp;
+	font-size: 14dp;
+	line-height: 20dp;
+	text-align: center;
+	color: #d8f1ff;
+}
+
+/* The flee: apart at the screen's right edge, in the warning's red so it is never a stray press;
+   its name reads instead of the strip's running icon. */
+#command-row.bar .command.flee {
+	width: 76dp;
+	height: 22dp;
+	border-radius: 4dp;
+	border-color: #e07a5f;
+	decorator: none;
+	font-size: 14dp;
+	line-height: 18dp;
+	text-align: center;
+	color: #ffb4a0;
+}
+
+#command-row.bar .command.flee:focus,
+#command-row.bar .command.flee.current {
+	border-color: #ff9078;
+}
+
+/* The bar's icons: the commands' sprites at their 16 dp size. */
+#command-row.bar .command.icon-command-1 { decorator: image(small-command-1 scale-none center center); }
+#command-row.bar .command.icon-command-1.blink { decorator: image(small-command-1-blink scale-none center center); }
+#command-row.bar .command.icon-command-2 { decorator: image(small-command-2 scale-none center center); }
+#command-row.bar .command.icon-command-2.blink { decorator: image(small-command-2-blink scale-none center center); }
+#command-row.bar .command.icon-command-3 { decorator: image(small-command-3 scale-none center center); }
+#command-row.bar .command.icon-command-3.blink { decorator: image(small-command-3-blink scale-none center center); }
+#command-row.bar .command.icon-command-4 { decorator: image(small-command-4 scale-none center center); }
+#command-row.bar .command.icon-command-4.blink { decorator: image(small-command-4-blink scale-none center center); }
+#command-row.bar .command.icon-command-5 { decorator: image(small-command-5 scale-none center center); }
+#command-row.bar .command.icon-command-5.blink { decorator: image(small-command-5-blink scale-none center center); }
+#command-row.bar .command.icon-command-6 { decorator: image(small-command-6 scale-none center center); }
+#command-row.bar .command.icon-command-6.blink { decorator: image(small-command-6-blink scale-none center center); }
+#command-row.bar .command.icon-command-7 { decorator: image(small-command-7 scale-none center center); }
+#command-row.bar .command.icon-command-7.blink { decorator: image(small-command-7-blink scale-none center center); }
+#command-row.bar .command.icon-special-0 { decorator: image(small-special-0 scale-none center center); }
+#command-row.bar .command.icon-special-0.blink { decorator: image(small-special-0-blink scale-none center center); }
+#command-row.bar .command.icon-special-1 { decorator: image(small-special-1 scale-none center center); }
+#command-row.bar .command.icon-special-1.blink { decorator: image(small-special-1-blink scale-none center center); }
+#command-row.bar .command.icon-special-2 { decorator: image(small-special-2 scale-none center center); }
+#command-row.bar .command.icon-special-2.blink { decorator: image(small-special-2-blink scale-none center center); }
+#command-row.bar .command.icon-special-3 { decorator: image(small-special-3 scale-none center center); }
+#command-row.bar .command.icon-special-3.blink { decorator: image(small-special-3-blink scale-none center center); }
+#command-row.bar .command.icon-special-4 { decorator: image(small-special-4 scale-none center center); }
+#command-row.bar .command.icon-special-4.blink { decorator: image(small-special-4-blink scale-none center center); }
+#command-row.bar .command.icon-special-5 { decorator: image(small-special-5 scale-none center center); }
+#command-row.bar .command.icon-special-5.blink { decorator: image(small-special-5-blink scale-none center center); }
+#command-row.bar .command.icon-special-6 { decorator: image(small-special-6 scale-none center center); }
+#command-row.bar .command.icon-special-6.blink { decorator: image(small-special-6-blink scale-none center center); }
+
+/* The buttons with a key keep their sprite and name their key small in the corner (ui.prompt, by
+   the last device). */
+#command-row.bar .command.capped {
+	color: #d8f1ff;
+	font-size: 11dp;
+	line-height: 12dp;
+	text-align: left;
+	font-effect: shadow(1dp 1dp #071522);
+}
+
+/* The focused command's name in its own card at the bar's foot: the box hugs the word (a floor
+   keeps a short name legible). */
+#commands.bar #command-name {
+	left: 30dp;
+	right: auto;
+	top: auto;
+	bottom: 2dp;
+	width: auto;
+	min-width: 140dp;
+	padding: 2dp 10dp;
+	border: 1dp #345875;
+	border-radius: 0;
+	background-color: #0b1c2df2;
+	font-size: 16dp;
+	line-height: 18dp;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -1236,6 +1404,12 @@
 	background-color: #72c7ff;
 }
 
+/* The enemies' bars a step smaller (30 %): the whole bar scales toward its anchor point, digits and
+   line included. */
+.hb {
+	transform: scale(0.7);
+}
+
 .hb-value .dd {
 	image-color: #d8f1ff;
 }
@@ -1273,6 +1447,14 @@
 @media (max-width: 760dp) {
 	#partner-panel { right: 12dp; }
 	#command-name { max-width: 70%; overflow: hidden; }
+	/* The Folder panel and its notice keep off the partner's panel; the notice wraps. */
+	#folder-notice, #folder-panel {
+		left: 12dp;
+		right: 336dp;
+		width: auto;
+	}
+	.folder-track { width: 140dp; }
+	#fight.folder #enemies { left: 12dp; }
 }
 
 /* Keep the battle gauge and partner panel aligned with the same terminal palette. */
@@ -1337,27 +1519,54 @@ body #partner-panel { border-color: #72c7ff; background-color: #0b1c2df2; }
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   The Folder battle: the charge box's navy panel at the bottom left, as far from the edges as the partner's panel
-   is from the right; its bars sit in the charge bar's sunk well. */
+   The Folder battle: the compact panel at the top left corner, the notice a band a step above it,
+   the enemies' plates under the panel and the action bar at the screen's foot (folder-battle.md,
+   the design's mockup 28-hud-folder-compacta). */
 #folder-panel {
+	position: absolute;
 	left: 30dp;
-	bottom: 30dp;
+	top: 72dp;
+	right: auto;
+	bottom: auto;
 	box-sizing: border-box;
-	width: 580dp;
-	padding: 9dp 15dp;
+	width: 560dp;
+	padding: 3dp 12dp;
 	border: 2dp #72c7ff;
 	border-radius: 0;
 	background-color: #0b1c2df2;
 	decorator: vertical-gradient(#153653 #0a1929);
 	font-family: "Pixel Small";
-	font-size: 26dp;
-	line-height: 30dp;
+	font-size: 24dp;
+	line-height: 28dp;
 	color: #d8f1ff;
 }
 
-/* A cup match's strip stands at the bottom left (#commands.match, top 504dp): the box goes up over its name. */
-#commands.match ~ #folder-panel {
-	bottom: 228dp;
+/* The notice: a narrow band a step above the panel, gone while there is nothing to say. */
+#folder-notice {
+	position: absolute;
+	left: 30dp;
+	top: 30dp;
+	right: auto;
+	bottom: auto;
+	box-sizing: border-box;
+	max-width: 560dp;
+	padding: 0 10dp;
+	border-left: 3dp #ffd51e;
+	background-color: #0b1c2df2;
+	font-family: "Pixel Small";
+	font-size: 22dp;
+	line-height: 28dp;
+	color: #ffb347;
+}
+
+#folder-notice.hidden {
+	display: none;
+}
+
+#folder-notice #folder-message {
+	height: auto;
+	min-height: 26dp;
+	white-space: normal;
 }
 
 .folder-row {
@@ -1373,6 +1582,8 @@ body #partner-panel { border-color: #72c7ff; background-color: #0b1c2df2; }
 }
 
 .folder-track {
+	flex: 0 0 auto;
+	width: 224dp;
 	height: 9dp;
 	border: 3dp #071522;
 	border-right-color: #72c7ff;
@@ -1441,17 +1652,17 @@ body #partner-panel { border-color: #72c7ff; background-color: #0b1c2df2; }
 	display: none;
 }
 
+/* The chips live in the order's row, at its right, and go when the queue is empty. */
 #folder-panel {
-	height: 156dp;
+	height: auto;
 	box-sizing: border-box;
 	overflow: hidden;
 }
 
 #folder-message,
-#folder-active,
-#folder-queue {
-	height: 30dp;
-	line-height: 30dp;
+#folder-active {
+	height: 28dp;
+	line-height: 28dp;
 	white-space: nowrap;
 	overflow: hidden;
 }
@@ -1459,7 +1670,16 @@ body #partner-panel { border-color: #72c7ff; background-color: #0b1c2df2; }
 #folder-message.status { color: #72c7ff; }
 #folder-message.notice { color: #ffb347; }
 #folder-message.broken { color: #ff7775; }
-#folder-queue { color: #a8c7d9; }
+
+#folder-queue {
+	flex: 0 0 auto;
+	margin-left: auto;
+	height: 26dp;
+	line-height: 26dp;
+	white-space: nowrap;
+	overflow: hidden;
+	color: #a8c7d9;
+}
 
 #folder-active {
 	flex: 0 0 auto;
@@ -1524,28 +1744,88 @@ body #partner-panel { border-color: #72c7ff; background-color: #0b1c2df2; }
 	max-width: 100%;
 }
 
-/* A Folder battle lists its foes by letter at the left under the strip: bars of high foes can sit past the top. */
+/* A Folder battle lists its foes by letter under the panel at the left. */
 #fight.folder #enemies {
 	display: block;
 	position: absolute;
 	left: 30dp;
-	top: 210dp;
-	width: 300dp;
-}
-
-#fight.folder.reach #enemies {
-	top: 240dp;
+	top: 168dp;
+	width: 320dp;
 }
 
 #fight.folder .fighter.enemy {
-	padding: 4dp 10dp;
-	margin: 0 0 6dp 0;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 2dp 8dp;
+	margin: 0 0 4dp 0;
+	border: 1dp #397ca4;
 	background-color: #0b1c2de8;
 	color: #d8f1ff;
 }
 
+#fight.folder .fighter.enemy .fighter-head {
+	height: 24dp;
+	margin: 0 0 2dp 0;
+	font-size: 20dp;
+	line-height: 24dp;
+}
+
 #fight.folder .fighter.enemy .fighter-name {
-	font-size: 22dp;
+	font-size: 20dp;
+	line-height: 24dp;
+}
+
+#fight.folder .fighter.enemy .fighter-status {
+	float: right;
+	font-size: 18dp;
+	line-height: 24dp;
+	color: #ffb347;
+}
+
+#fight.folder .fighter.enemy .bar-row {
+	display: flex;
+	align-items: center;
+	position: relative;
+	width: 100%;
+	height: 20dp;
+	margin: 0;
+}
+
+#fight.folder .fighter.enemy .bar-label {
+	display: block;
+	width: 30dp;
+	font-family: "Pixel Small";
+	font-size: 16dp;
+	line-height: 20dp;
+	color: #72c7ff;
+}
+
+#fight.folder .fighter.enemy .bar {
+	position: relative;
+	flex: 1;
+	left: auto;
+	top: auto;
+	height: 6dp;
+	margin: 0 6dp 0 0;
+	border-radius: 0;
+	border-width: 0;
+	background-color: #071522;
+}
+
+#fight.folder .fighter.enemy .hp .fill {
+	height: 3dp;
+	border-radius: 0;
+	border-top: 3dp #69c25a;
+	background-color: #1d5a30;
+}
+
+#fight.folder .fighter.enemy .bar-value {
+	position: static;
+	width: 84dp;
+	font-size: 20dp;
+	line-height: 20dp;
+	text-align: right;
+	color: #d8f1ff;
 }
 
 /* A co-op guest's next item flies to this ally. */

@@ -117,8 +117,22 @@ TEST_CASE("the pause menu works with a gamepad alone, and the prompts follow it"
   CHECK(ui->elementText("pause_menu", "prompt-confirm").contains("glyph-art"));
   CHECK(ui->elementHasClass("pause_menu", "prompt-cancel", "shape-circle"));
 
-  press(*ui, input, GamepadButton::DpadDown);
-  press(*ui, input, GamepadButton::DpadDown);
+  // The pad's D-pad picks the battle's stances, so the menus navigate with the stick
+  // (apps/docs/architecture/controls.md): two presses down go along the menu.
+  const auto pressStick = [&](float x, float y) {
+    input.handle(
+        platform::GamepadAxisMoved{.id = Pad, .axis = platform::GamepadAxis::LeftX, .value = x});
+    input.handle(
+        platform::GamepadAxisMoved{.id = Pad, .axis = platform::GamepadAxis::LeftY, .value = y});
+    frame(*ui, input);
+    input.handle(
+        platform::GamepadAxisMoved{.id = Pad, .axis = platform::GamepadAxis::LeftX, .value = 0.0F});
+    input.handle(
+        platform::GamepadAxisMoved{.id = Pad, .axis = platform::GamepadAxis::LeftY, .value = 0.0F});
+    frame(*ui, input);
+  };
+  pressStick(0.0F, 1.0F);
+  pressStick(0.0F, 1.0F);
   CHECK(ui->focusedElementId("pause_menu") == "open-options");
   press(*ui, input, GamepadButton::South);
   CHECK(ui->focusedElementId("pause_menu") == "walk-control");
@@ -137,12 +151,11 @@ TEST_CASE("the pause menu works with a gamepad alone, and the prompts follow it"
   CHECK(ui->focusedElementId("pause_menu") == "ui-scale");
   // The options' keys name the pad's: the shoulders for the tabs.
   CHECK(ui->elementHasClass("pause_menu", "hint-tab-next", "glyph-button"));
-  press(*ui, input, GamepadButton::DpadRight);
+  pressStick(1.0F, 0.0F);
   auto commands = ui->takeCommands();
   REQUIRE(commands.size() == 1);
   CHECK(commands[0].name == "ui_scale");
   CHECK(commands[0].value == UiValue{1.15});
-
   // Touching the keyboard switches the prompts back.
   input.handle(platform::KeyChanged{.key = input::keys::Q, .down = true, .repeat = false});
   frame(*ui, input);

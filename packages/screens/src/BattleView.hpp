@@ -60,6 +60,8 @@ inline constexpr std::string_view FolderActiveTagSetting = "battle.folder.active
 inline constexpr std::string_view FolderTargetTagSetting = "battle.folder.target_tag";
 inline constexpr std::string_view FolderStanceSetting = "battle.folder.stance";
 inline constexpr std::string_view FolderBrokenSecondsSetting = "battle.folder.broken_seconds";
+inline constexpr std::string_view FolderStanceDelaySecondsSetting =
+    "battle.folder.stance_delay_seconds";
 inline constexpr std::string_view FolderCommittedSetting = "battle.folder.committed";
 
 // A command's label: a technique's or the finisher's move name, the others the original's command
@@ -196,9 +198,10 @@ struct BattleView {
     std::string targetKey;
     std::string targetTag;
     // The stance the partner moves by now ("aggressive", "hold", "distance", "guard"); the break
-    // holds it, for brokenSeconds more seconds.
+    // holds it, for brokenSeconds more seconds, and the stance delay counts its own.
     std::string stance;
     std::int32_t brokenSeconds = 0;
+    std::int32_t stanceDelaySeconds = 0;
     // The active order's technique has thrown what lands: a hit no longer stops it.
     bool committed = false;
     std::int32_t bar = 0;

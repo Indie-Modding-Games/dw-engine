@@ -118,6 +118,9 @@ struct FolderDamageRules {
   // The share of the formula's damage a hit does (dwe balance): fights last about as many hits as
   // Classic's early on.
   std::int32_t damagePercent = 0;
+  // §6.2: normal hits scale their base damage by this scale / (scale + DEF); covered hits keep
+  // the flat subtraction of `FolderCoverRules::defenseTimes`.
+  std::int32_t defenseCurveScale = 0;
   // §3.8: each elemental advantage or resistance, STAB, and the type layer.
   std::int32_t elementPercent = 0;
   std::int32_t stabPercent = 0;
@@ -152,6 +155,13 @@ struct FolderBarRules {
   std::int32_t statCutCapPercent = 0;
 };
 
+// The stances' pace (dwe, folder-battle.md §6): the delay between changes, and how much VEL cuts
+// from it.
+struct FolderStanceRules {
+  std::int32_t delayFrames = 0;
+  std::int32_t cutPercent = 0;
+};
+
 struct FolderRules {
   std::int32_t statScale = 1000;
   FolderTimingRules timing;
@@ -159,6 +169,7 @@ struct FolderRules {
   FolderDamageRules damage;
   FolderCoverRules cover;
   FolderBarRules bar;
+  FolderStanceRules stance;
   // costo-mp.md: the MP the trainer's techniques cost; enemies keep the move table's.
   MpCostRules mpCosts;
   // §3.10: per technique, by move id, what differs from the reading of the move table.

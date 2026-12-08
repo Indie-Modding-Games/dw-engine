@@ -176,7 +176,8 @@ TEST_CASE("only learned techniques are equipped, at positions the species has a 
   auto session = sessionWithBattle(packs, adapters);
   CHECK_FALSE(adapters.battle->moveBook().equip(*session, 1, ShotPosition).has_value());
   CHECK_FALSE(adapters.battle->moveBook().equip(*session, 1, 5).has_value());
-  CHECK_FALSE(adapters.battle->moveBook().equip(*session, 4, 0).has_value());
+  // Only the places of the equipped moves exist: the fifth technique's place is none's.
+  CHECK_FALSE(adapters.battle->moveBook().equip(*session, 5, 0).has_value());
   REQUIRE(adapters.battle->finish(*session, victory()).has_value());
   REQUIRE(adapters.battle->moveBook().equip(*session, 1, 2).has_value());
   REQUIRE(adapters.battle->moveBook().equip(*session, 2, std::nullopt).has_value());

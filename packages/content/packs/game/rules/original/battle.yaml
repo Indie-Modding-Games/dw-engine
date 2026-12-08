@@ -634,22 +634,26 @@ folder:
   execution_cut_percent: 40
   # §6.5: ResponseMultiplier = 1 - 0.5 x INT / 1000.
   processing_cut_percent: 50
-  # §6.2: the attribute modifier is ATK times this percent. Provisional: 200 keeps the duels' odds closest to Classic's
-  # (the balance probe in folder/balance_probe_tests.cpp); at 100 DEF outweighs ATK and any stronger foe always wins.
-  attack_percent: 200
-  # What share of the damage above a hit does. The formula adds ATK twice, so at 100 an early wild rookie (ATK 110,
-  # Water Blit 211) does 351 to a starting partner (DEF 80, 700 HP) and fights end in two hits; Classic's formula does
-  # 223 there. 65 brings the early fights back to Classic's three or four hits and keeps the odds (both sides scale).
+  # §6.2: the attribute modifier is ATK times this percent. Provisional: 160; the balance probe in
+  # folder/balance_probe_tests.cpp is the tool to re-check the duels' odds. At 100 DEF outweighs ATK and any stronger
+  # foe always wins.
+  attack_percent: 160
+  # What share of the damage above a hit does. With the defense curve, at 100 an early wild rookie (ATK 110, Water Blit
+  # 211) does 323 to a starting partner (DEF 80, 700 HP); Classic's formula does 223 there. 65 leaves 209 a hit, close
+  # to Classic's 223, so the early fights last about as long (both sides scale).
   damage_percent: 65
-  # §3.8: every elemental advantage or resistance is worth 20 % of the technique's power, STAB 20 % more, and the
-  # Vaccine, Data and Virus cycle 25 %.
-  element_percent: 20
-  stab_percent: 20
-  type_percent: 25
+  # §6.2: a normal hit scales its base damage by K / (K + DEF). Provisional: 400 makes 400 DEF halve the hit.
+  # A covered hit keeps the flat subtraction below.
+  defense_curve_scale: 400
+  # §3.8: every elemental advantage or resistance is worth 15 % of the technique's power, STAB 15 % more, and the
+  # Vaccine, Data and Virus cycle 20 %.
+  element_percent: 15
+  stab_percent: 15
+  type_percent: 20
   # §3.8: the specialty each specialty beats (0 fire, 1 battle, 2 air, 3 earth, 4 ice, 5 mech, 6 filth): fire > earth >
   # air > fire, ice > filth > mech > battle > ice.
   beats: [3, 4, 0, 2, 6, 1, 5]
-  # §2.9: outside Guard a hit is covered with a chance of DEF / 1000 x 30 %; Guard and cover subtract DEF twice.
+  # §2.9: outside Guard a hit is covered with a chance of DEF / 1000 x 30 %; a covered hit subtracts DEF twice.
   cover_max_percent: 30
   cover_defense_times: 2
   # §7.4: damage does not fall off with distance; instead the cover chance gains points by the attacker's distance. The
@@ -668,6 +672,10 @@ folder:
   break_debuff_percent: 50
   per_stat_cut_percent: 15
   stat_cut_cap_percent: 30
+  # dwe (folder-battle.md §6): a change of stance waits 1 s after the previous one, and VEL shortens it by up to 30 %,
+  # so firing a technique from Guard leaves its cover for a window the speed prices. Provisional.
+  stance_delay_frames: 60
+  stance_delay_cut_percent: 30
   # costo-mp.md v0.2: what the trainer's techniques cost in a Folder battle (enemies keep the move table's).
   # MP = ceil(power x 30 % + status cost x chance x duration + boost + reach + area). A ranged technique's reach class
   # comes from its distance (up to 200 px short, up to 500 medium, farther long), a melee one is short, a support one

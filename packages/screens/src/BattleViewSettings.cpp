@@ -143,6 +143,8 @@ void addFolder(ScreenSettings& settings, const std::optional<BattleView::Folder>
   settings.push_back({.name = std::string{FolderStanceSetting}, .value = folder.stance});
   settings.push_back({.name = std::string{FolderBrokenSecondsSetting},
                       .value = static_cast<double>(folder.brokenSeconds)});
+  settings.push_back({.name = std::string{FolderStanceDelaySecondsSetting},
+                      .value = static_cast<double>(folder.stanceDelaySeconds)});
   settings.push_back({.name = std::string{FolderCommittedSetting}, .value = folder.committed});
 }
 

@@ -54,25 +54,65 @@ void bindMenuKeys(ActionMap& map) {
 }
 
 void bindMovement(ActionMap& map) {
+  // The field's movement. The pad's D-pad does not walk: in a Folder battle it picks the stances
+  // (bindBattleKeys), and on the field the left stick walks (apps/docs/architecture/controls.md).
   map.bind(actions::MoveLeft, KeyBinding{keys::A});
   map.bind(actions::MoveLeft, KeyBinding{keys::Left});
-  map.bind(actions::MoveLeft, GamepadButtonBinding{GamepadButton::DpadLeft});
   map.bind(actions::MoveLeft, GamepadAxisBinding{.axis = GamepadAxis::LeftX, .direction = -1.0F});
 
   map.bind(actions::MoveRight, KeyBinding{keys::D});
   map.bind(actions::MoveRight, KeyBinding{keys::Right});
-  map.bind(actions::MoveRight, GamepadButtonBinding{GamepadButton::DpadRight});
   map.bind(actions::MoveRight, GamepadAxisBinding{.axis = GamepadAxis::LeftX, .direction = 1.0F});
 
   map.bind(actions::MoveUp, KeyBinding{keys::W});
   map.bind(actions::MoveUp, KeyBinding{keys::Up});
-  map.bind(actions::MoveUp, GamepadButtonBinding{GamepadButton::DpadUp});
   map.bind(actions::MoveUp, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = -1.0F});
 
   map.bind(actions::MoveDown, KeyBinding{keys::S});
   map.bind(actions::MoveDown, KeyBinding{keys::Down});
-  map.bind(actions::MoveDown, GamepadButtonBinding{GamepadButton::DpadDown});
   map.bind(actions::MoveDown, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = 1.0F});
+}
+
+// The menus' navigation directions: the arrows, the pad's D-pad and the left stick. The letters
+// (WASD) stay with the field's movement and, in a Folder battle, pick the stances, so the menus
+// navigate with these and a keyboard player keeps the arrows (apps/docs/architecture/controls.md).
+void bindNavDirections(ActionMap& map) {
+  map.bind(actions::NavUp, KeyBinding{keys::Up});
+  map.bind(actions::NavUp, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = -1.0F});
+
+  map.bind(actions::NavDown, KeyBinding{keys::Down});
+  map.bind(actions::NavDown, GamepadAxisBinding{.axis = GamepadAxis::LeftY, .direction = 1.0F});
+
+  map.bind(actions::NavLeft, KeyBinding{keys::Left});
+  map.bind(actions::NavLeft, GamepadAxisBinding{.axis = GamepadAxis::LeftX, .direction = -1.0F});
+
+  map.bind(actions::NavRight, KeyBinding{keys::Right});
+  map.bind(actions::NavRight, GamepadAxisBinding{.axis = GamepadAxis::LeftX, .direction = 1.0F});
+}
+
+// A Folder battle's quick commands (apps/docs/architecture/controls.md): the stances on the letters
+// and the pad's D-pad (the cross of the action bar), the techniques' slots on the number keys, and
+// the next foe on E and the pad's right shoulder, whose walk is the field's alone.
+void bindBattleKeys(ActionMap& map) {
+  map.bind(actions::BattleStanceAggressive, KeyBinding{keys::W});
+  map.bind(actions::BattleStanceAggressive, GamepadButtonBinding{GamepadButton::DpadUp});
+  map.bind(actions::BattleStanceHold, KeyBinding{keys::A});
+  map.bind(actions::BattleStanceHold, GamepadButtonBinding{GamepadButton::DpadLeft});
+  map.bind(actions::BattleStanceDistance, KeyBinding{keys::D});
+  map.bind(actions::BattleStanceDistance, GamepadButtonBinding{GamepadButton::DpadRight});
+  map.bind(actions::BattleStanceDefend, KeyBinding{keys::S});
+  map.bind(actions::BattleStanceDefend, GamepadButtonBinding{GamepadButton::DpadDown});
+
+  map.bind(actions::BattleSlot1, KeyBinding{keys::Digit1});
+  map.bind(actions::BattleSlot2, KeyBinding{keys::Digit2});
+  map.bind(actions::BattleSlot3, KeyBinding{keys::Digit3});
+  map.bind(actions::BattleSlot4, KeyBinding{keys::Digit4});
+  map.bind(actions::BattleSlot4, KeyBinding{keys::Digit4});
+
+  // The next foe: G, a key with no other binding (E is the options' tabs', Q the finisher's), and
+  // the pad's right shoulder, whose walk is the field's alone.
+  map.bind(actions::BattleTarget, KeyBinding{keys::G});
+  map.bind(actions::BattleTarget, GamepadButtonBinding{GamepadButton::RightShoulder});
 }
 
 void bindFaceButtons(ActionMap& map) {
@@ -158,6 +198,8 @@ ActionMap defaultActionMap() {
   ActionMap map;
   bindMenuKeys(map);
   bindMovement(map);
+  bindNavDirections(map);
+  bindBattleKeys(map);
   bindFaceButtons(map);
   bindImprovements(map);
   bindDebugKeys(map);

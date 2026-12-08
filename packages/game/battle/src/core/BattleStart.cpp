@@ -186,7 +186,7 @@ std::vector<Command> buildMenu(const BattleRules& rules, const Fighter& partner,
   for (const MenuEntry entry : entries) {
     if (entry == MenuEntry::Techniques) {
       for (const Command technique :
-           {Command::Technique3, Command::Technique2, Command::Technique1}) {
+           {Command::Technique4, Command::Technique3, Command::Technique2, Command::Technique1}) {
         const auto slot =
             static_cast<std::size_t>(technique) - static_cast<std::size_t>(Command::Technique1);
         if (partner.moves.at(slot)) {

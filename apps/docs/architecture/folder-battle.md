@@ -37,7 +37,7 @@ strip has every entry, whatever its brain, and each entry means something else.
 
 | Strip entry | Folder |
 |---|---|
-| Technique 1–3, finisher | An order of that technique at the current target, which the order keeps even if Change moves on |
+| Technique 1–4, finisher | An order of that technique at the current target, which the order keeps even if Change moves on |
 | Attack, Moderate, Distance, Defend | The Aggressive, Hold, Distance and Guard stances; the current one is highlighted |
 | Change | Turns to the next foe: the stance follows it and the next orders aim at it; the button names it ("Target: Goburimon A") |
 | Your call | Clears the queue: drops the waiting orders; the one being executed goes on |
@@ -50,32 +50,55 @@ takes the stances: left and right move along them and confirm picks one, so the 
 starts. Classic's opening still reads no buttons, as the original's. In co-op each partner starts in its own player's
 stance: the host's, and every guest's from the profile the guest sends.
 
+**A technique fired from Guard stops protecting** (dwe decision): ordering a technique while the stance is Guard makes
+it Aggressive when the technique closes in (melee) and Hold otherwise, so the cover does not price the technique. The
+drop applies at once, even while the stance delay below runs, and restarts it.
+
+**The stance delay** (dwe decision): a change of stance may not follow the previous one for `folder.stance_delay_frames`
+(1 s), which VEL shortens by up to `stance_delay_cut_percent` (30 % at 1000 VEL), so spamming the cross and coming back
+to Guard after a technique have a cost: for the delay's seconds the plate's stance chip counts down ("Hold · 2 s") and
+a stance command does not apply. Asking for the stance it already moves by neither applies nor restarts the delay; a
+broken defense's forced Hold is no change.
+
 The modern skin groups the strip in three blocks: the techniques with their MP cost, the four stances side by side as
 one control, then the target, clearing the queue, the bag and fleeing. The skins with the original's icon strip
 (`strip: icons`) keep its places and tint the stances' frames apart. A technique the partner has not the MP for is
 greyed with its cost in red before it is pressed, and the reason shows under it. The focused technique's name also
 says what it reaches besides its target (around itself, around the target, the whole field) and whether it hits allies.
 
+The `cards` layout (all four shipped skins) draws the Folder strip as the design's action bar instead: the four stances
+in a cross cluster at the left (Aggressive above, Hold to its left, Distance to its right, Guard below), the target and
+the queue's clearing beside it, the techniques as numbered slots (one per equipped technique, up to four), the bag with
+its key, and the flee apart at the end, past a gap of its own so no stray press runs from the fight. Each button keeps
+the strip's icon and its command, and where the device names a key it draws it small in the button's corner; the
+pointer clicks them and left and right walk the bar in its own order, and the focused command's name, its reason and
+its reach show in the card under the bar. The finisher is not on the bar: its gauge and its key stand on their own at
+the right.
+
+The Folder panel stands at the screen's top left corner (design-proposals/devvago-needs 28), in two rows: the defense
+and its stance, then the order under way with its phase and the queue's chips at its right. The notice — a replaced or
+failed order, a broken defense — is a narrow band a step above the panel, shown only while there is something to say.
+The foes' plates stand under the panel, compact: letter, name and status on one line, the HP bar and its value on the
+next.
+
 Foes of the same species carry a letter (A, B...) on their card and over them in the world, and every foe's HP bar
 stays on through the battle; the card of the foe the next orders aim at is lit, and one that a waiting order aims at
 has an orange edge.
 
-A plate at the bottom left (`battle.folder()` in the UI API) has four rows of a fixed height, so it never grows over
-the fighters: the partner's defense bar beside its stance ("Hold · forced 3s" while a break forces it); one message,
-the break first, else, for five seconds, how the last order ended when it did not finish, else the partner's altered
-state; the active order's technique and foe beside its five phases (processing, positioning, preparing, executing,
-recovering), with a lock at the start of executing that lights once the technique has committed, from where a hit no
-longer stops it (or the foe the next orders aim at while none runs); and the waiting orders, one chip each ("1
-Fire Breath > A"). An order ends with a fixed word: replaced (by which move), annulled (the player cleared it),
-cancelled (its foe fell), invalid (not enough MP, out of reach...) or interrupted (a hit). The line under the strip says
-why the focused technique or the finisher cannot be ordered now; in the modern skin, whose buttons already name the
-commands and whose move name shouts when it starts, that line shows only the reason. The finisher gauge shows how full
-it is, or that it is ready.
+A panel at the screen's top left corner (design-proposals/devvago-needs 28; `battle.folder()` in the UI API) keeps two
+compact rows: the partner's defense bar beside its stance ("Hold · forced 3s" while a break forces it); and the active
+order's technique and foe beside its five phases (processing, positioning, preparing, executing, recovering), with a
+lock at the start of executing that lights once the technique has committed, from where a hit no longer stops it (or
+the foe the next orders aim at while none runs), with the waiting orders as chips at its right ("1 Fire Breath > A").
+The notice — an order that ended other than done, a broken defense or the partner's altered state — is a narrow band a
+step above the panel, shown only while there is something to say. An order ends with a fixed word: replaced (by which
+move), annulled (the player cleared it), cancelled (its foe fell), invalid (not enough MP, out of reach...) or
+interrupted (a hit). The card under the bar says why the focused technique or the finisher cannot be ordered now, and
+its name. The finisher gauge shows how full it is, or that it is ready.
 
-The plate keeps to its own region so it never covers another box: in the modern skin it sits between the partner's
-card and the key hints, under the enemies' cards; in the original, pixel and DevVago skins it takes the bottom left and
-moves up over a cup match's strip. In every skin it gives way while the bag is open, and the whole HUD goes when the
-results open. The numbers, foes' bars and shouts over the fighters move out of the HUD's boxes.
+The panel never covers another box: the action bar takes the screen's foot, the partner's card stands at the top right
+and the foes' cards under the panel. In every skin the panel and its notice give way while the bag is open, and the
+whole HUD goes when the results open. The numbers, foes' bars and shouts over the fighters move out of the HUD's boxes.
 
 ## Architecture
 
@@ -148,15 +171,15 @@ by mechanic. **Implemented**: the current battle does it as designed; **partial*
 | 2.9 | Defense bar and break | Missing | — | Damage |
 | 3.2 | Technique functions | Partial | Range (melee, ranged, area, self), buffs, status, counter, finisher | Technique data |
 | 3.6 | Effects | Partial | Poison, confusion, stun, flatten, buffs; no slow, knockdown, shields, regeneration | The original's effects; new ones wait for new techniques |
-| 3.8 | Elemental 1-to-1 ±20 % and STAB | Contradicts | The original's 7×7 table in tenths, multiplied per defender specialty | Damage |
-| 3.8 | Vaccine/Data/Virus ±25 % | Missing | The type exists in the data but the original's damage ignores it | Damage |
+| 3.8 | Elemental 1-to-1 ±15 % and STAB | Contradicts | The original's 7×7 table in tenths, multiplied per defender specialty | Damage |
+| 3.8 | Vaccine/Data/Virus ±20 % | Missing | The type exists in the data but the original's damage ignores it | Damage |
 | 3.10 | Technique data | Partial | Power, MP, distance, range, status, accuracy, iframes; no execution or recovery time, area size, functions | Timings, catalog |
 | 4.2 | Order cycle | Missing | Commands set a standing behaviour | Execution cycle |
 | 4.3 | Execution states | Partial | Internal flags (planned, charging, cooling down, attacking) but no states the player sees | Execution cycle |
 | 4.5 | Interruption, cancellation, replacement | Partial | A hit cancels the technique until it commits (the original's commit point); poison never interrupts; nothing tells the player | Execution cycle |
 | 4.6 | Invalid order resolves | Partial | Ranged attacks give up after a patience; no notice | Execution cycle |
 | 6.2 | One speed attribute (VEL) | Implemented | The battle only has speed | — |
-| 6.2 | DEF flat subtraction | Contradicts | `(offense − defense)` scales power, clamped | Damage |
+| 6.2 | DEF curve, flat when covering | Contradicts | `(offense − defense)` scales power, clamped | Damage |
 | 6.4 | VEL movement multiplier | Missing | Clips move the fighter at the original's speed | Formulas |
 | 6.4 | VEL execution multiplier | Missing | — | Formulas |
 | 6.5 | INT processing multiplier | Partial | Brain decides menus, MP discount and buff uses; discipline decides the command delay | Formulas |
@@ -202,10 +225,13 @@ small function, so it can change without touching the rest.
 | Aggressive and range | Aggressive chases its target to point-blank for `folder.chase_frames`, then uses the technique from its reach, so a target that keeps away still gets hit (§2.9 leaves the tolerances open). The technique goes off when its preparation ends if the target is still in reach; a ranged one keeps the Classic band around its distance. |
 | Technique timings | Each technique prepares and recovers by its MP cost in `folder.timings` tiers (the dearer the slower), the finishers by `folder.finisher_timing`, and `folder.techniques` gives one technique its own; VEL still cuts the preparation (§5, §6.4). The tiers read the move table's cost, not the Folder cost, so the timings did not move when the costs did. |
 | Unreachable range | After `folder.give_up_frames` positioning without reaching range the order fails as unreachable (§4.6). A finisher is never given up: a ranged one shoots from where it stands, as the original's partner does once its patience runs out, and a melee one keeps closing in. The finisher is ordered only with a full gauge and once at a time; another press while it waits does nothing. |
-| Attribute modifier (ATK) | `ATK × folder.attack_percent / 100`, provisional 200 %: at 100 % DEF outweighs ATK and a slightly stronger foe always wins. The balance probe in `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) plays 40 seeded duels per matchup in Classic and in Folder; at 200 % Folder's odds stay closest to Classic's and with the damage share at 65 % a duel lasts about half as long. |
-| Damage share | A hit does `folder.damage_percent` (65 %) of the formula's damage. ATK enters the formula twice (as itself and through the attribute modifier), so at 100 % an early wild rookie (ATK 110, Water Blit 211) does 351 to a starting partner (DEF 80, 700 HP) and the fight ends in two hits, where Classic's formula does 223. At 65 % the early fights take Classic's three or four hits and the probe's odds stay as they were (both sides scale); later fights stay a little faster than Classic's. |
-| Elemental base | The ±20 % steps and STAB are computed on the technique's power (§3.8 "base damage"). |
+| Attribute modifier (ATK) | `ATK × folder.attack_percent / 100`, provisional 160 %: at 100 % DEF outweighs ATK and a slightly stronger foe always wins. The balance probe in `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) plays 40 seeded duels per matchup in Classic and in Folder; re-run it to re-check the odds after retuning, with the damage share at 65 %. |
+| Defense curve | A normal hit scales its base damage by `folder.defense_curve_scale / (folder.defense_curve_scale + DEF)`, rounded to the nearest integer. Provisional 400: 400 DEF halves a normal hit. A covered hit keeps the flat subtraction of `DEF × folder.cover_defense_times` and may reach 0. |
+| Damage share | A normal hit does `folder.damage_percent` (65 %) of the formula's damage. ATK enters the formula twice (as itself and through the attribute modifier), so at 100 % an early wild rookie (ATK 110, Water Blit 211) does 323 to a starting partner (DEF 80, 700 HP), where Classic's formula does 223. At 65 % each hit does 209, close to Classic's 223, so the early fights last about as long (both sides scale); later fights keep the same scaling. |
+| Elemental base | The ±15 % steps and STAB are computed on the technique's power (§3.8 "base damage"). |
 | Minimum damage | 1 for a hit, 0 for a covered hit (§2.9 "may reach 0" when covering). |
+| Guard firing a technique | Ordering a technique from Guard makes the stance Aggressive (a melee one) or Hold (the rest), at once and even during the stance delay, which it restarts (dwe, §6). |
+| Stance delay | A change of stance waits `folder.stance_delay_frames` (1 s), VEL shortening it by up to `folder.stance_delay_cut_percent` (30 % at 1000 VEL); the plate's chip counts the seconds left. Provisional. |
 | Hit chance | Every attack that reaches a fighter lands; the defensive roll is cover. The original's evasion is not used. |
 | Rest before draining | The defense bar starts draining `folder.bar_rest_frames` after the last hit. |
 | Execution and processing base | `folder.preparation_frames` (VEL) and `folder.processing_frames` (INT). |
@@ -232,7 +258,7 @@ Each phase ships with tests, and with screenshots where it shows.
 | 2 | Orders: queue of 2, technique and target, validation, replacement | Done |
 | 3 | Execution cycle: processing, positioning, preparing, executing, recovering, interrupted, invalid, cancelled | Done |
 | 4 | Stat formulas: VEL movement and execution, INT processing, centralized in `folder_formulas` | Done |
-| 5 | Damage: elemental 1-to-1, STAB, type ±25 %, flat DEF, cover, Guard, defense bar, break | Done |
+| 5 | Damage: elemental 1-to-1, STAB, type ±20 %, DEF curve, flat DEF when covering, cover, Guard, defense bar, break | Done |
 | 6 | Stances: Aggressive, Hold, Distance, Guard; break defaults to Hold | Done |
 | 7 | AI: executes orders, never swaps technique or target; enemies keep the original AI | Done |
 | 8 | Co-op: the guest's strip becomes orders on the host; `Order` and `Stance` battle actions; one queue per partner; the guest's strip shows the Folder labels | Done |
@@ -332,7 +358,7 @@ are costo-mp.md's v0.2 and pending its balance (§11 there).
 The co-op scaling that shipped ([co-op difficulty](coop-difficulty.md) §5, §9) scales the enemies' max HP, MP, offense
 and finisher goal when the battle starts, whatever the battle system, so a Folder battle gets the same enemies
 (test "co-op difficulty scales a folder battle's enemies as it scales a classic one's"). In Folder the offense bump
-weighs a little more than in Classic, because ATK enters the damage additively at `attack_percent` (200 %): +10 % ATK
+weighs a little more than in Classic, because ATK enters the damage additively at `attack_percent` (160 %): +10 % ATK
 is about +20 % of ATK's share of a hit. MP scaling feeds the enemies' original AI and costs, as in Classic.
 
 What Folder adds to co-op is friendly fire: an offensive area technique of one partner hits the partners beside it. The
@@ -344,9 +370,9 @@ like this, if it is chosen:
 
 - **HP:** the same column (120/140/160 %), at battle start, as today.
 - **Damage:** multiply the Folder damage of an enemy attacker (`damageOf` in `folder/defense/defense.cpp`) by the factor
-  after DEF and cover and before the damage cap. The Folder formula subtracts DEF flatly, so scaling ATK instead would
-  give far more than +20 % against weak defenders and less against strong ones; scaling the result keeps the rule a
-  player can read. A covered hit that comes to 0 stays 0.
+  after DEF and cover and before the damage cap. The Folder formula uses a curve on normal hits and a flat subtraction
+  only when covering; scaling ATK would not raise the fixed power and would change the proportion, so scaling the
+  result keeps a rule the player can read. A covered hit that comes to 0 stays 0.
 - **Defense bar:** it fills with the scaled damage, so with more players a partner's defense breaks sooner. That is the
   intended pressure; the bar's capacity (`6 × DEF`) is not scaled.
 - **Join roll and contact reach:** field rules, the same for both systems.
@@ -355,8 +381,9 @@ Nothing of the alternative is built in Folder until that model is chosen.
 
 ## Pending balance
 
-- The attribute modifier's scale (`attack_percent`) and the damage share (`damage_percent`), tuned against the test
-  moves and the first wild fights; real techniques and later fights may move them.
+- The attribute modifier's scale (`attack_percent`), the damage share (`damage_percent`) and the defense curve's scale
+  (`defense_curve_scale`), tuned against the test moves and the first wild fights; real techniques and later fights may
+  move them.
 - The block chance bonus by distance (§7.4): direction and size (`cover_near_bonus_percent`, `cover_far_bonus_percent`,
   `cover_far_pixels`).
 - The timing tiers and the finisher's timing (`folder.timings`, `folder.finisher_timing`), and per-technique entries.

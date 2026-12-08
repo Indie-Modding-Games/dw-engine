@@ -28,19 +28,30 @@ TEST_CASE("the folder formulas follow the ruleset's numbers") {
   const folder::Specials air{2, std::nullopt, std::nullopt};
   const folder::Specials none{};
   // Fire beats earth, air beats fire; fire on a fire user adds STAB.
-  CHECK(folder::elementPercent(rules, 0, none, earth) == 20);
-  CHECK(folder::elementPercent(rules, 0, none, air) == -20);
-  CHECK(folder::elementPercent(rules, 0, fire, earth) == 40);
+  CHECK(folder::elementPercent(rules, 0, none, earth) == 15);
+  CHECK(folder::elementPercent(rules, 0, none, air) == -15);
+  CHECK(folder::elementPercent(rules, 0, fire, earth) == 30);
   CHECK(folder::elementPercent(rules, 0, none, none) == 0);
 
-  CHECK(folder::typePercent(rules, DigimonType::Vaccine, DigimonType::Virus) == 25);
-  CHECK(folder::typePercent(rules, DigimonType::Virus, DigimonType::Vaccine) == -25);
+  CHECK(folder::typePercent(rules, DigimonType::Vaccine, DigimonType::Virus) == 20);
+  CHECK(folder::typePercent(rules, DigimonType::Virus, DigimonType::Vaccine) == -20);
   CHECK(folder::typePercent(rules, DigimonType::None, DigimonType::Data) == 0);
 
+  // A normal hit scales its base damage: 239 x 400 / (400 + 50), rounded.
   CHECK(folder::damage(rules, {.power = 66, .attack = 100, .modifierPercent = 20, .defense = 50}) ==
-        66 + 2 * 100 + 13 - 50);
+        212);
   CHECK(folder::damage(rules, {.power = 10, .attack = 0, .modifierPercent = 0, .defense = 500}) ==
-        1);
+        4);
+  // The curve halves a normal hit at DEF = scale, rounds to the nearest integer and keeps a minimum
+  // of 1.
+  CHECK(folder::damage(rules, {.power = 100, .defense = 400}) == 50);
+  CHECK(folder::damage(rules, {.power = 100, .defense = 500}) == 44);
+  CHECK(folder::damage(rules, {.power = 1, .defense = 9999}) == 1);
+  // Cover keeps the flat subtraction, so it may reach 0.
+  CHECK(folder::damage(
+            rules,
+            {.power = 100, .attack = 0, .modifierPercent = 0, .defense = 400, .covered = true}) ==
+        0);
   CHECK(folder::damage(
             rules,
             {.power = 10, .attack = 0, .modifierPercent = 0, .defense = 500, .covered = true}) ==
@@ -48,7 +59,7 @@ TEST_CASE("the folder formulas follow the ruleset's numbers") {
   CHECK(folder::damage(
             rules,
             {.power = 100, .attack = 100, .modifierPercent = 0, .defense = 50, .covered = true}) ==
-        100 + 2 * 100 - 2 * 50);
+        100 + 160 - 2 * 50);
 
   CHECK(folder::coverPercent(rules, 1000) == 30);
   CHECK(folder::coverPercent(rules, 500) == 15);
@@ -60,6 +71,11 @@ TEST_CASE("the folder formulas follow the ruleset's numbers") {
   CHECK(folder::breakFrames(rules, 1000, 1000) == 56);
   CHECK(folder::barDrain(rules, 600, 0, 0) == 5);
   CHECK(folder::brokenStat(rules, 300) == 150);
+  // The stance delay: VEL alone shortens it, by up to its own cut (dwe, folder-battle.md §6).
+  CHECK(folder::stanceDelayFrames(rules, 0) == 60);
+  CHECK(folder::stanceDelayFrames(rules, 500) == 51);
+  CHECK(folder::stanceDelayFrames(rules, 1000) == 42);
+  CHECK(folder::stanceDelayFrames(rules, 2000) == 42);
 }
 
 TEST_CASE("a technique's timing comes from its own entry, the finisher's or its MP tier") {

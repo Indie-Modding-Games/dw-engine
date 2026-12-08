@@ -31,6 +31,22 @@ std::string_view actionName(NavCommand command) {
     return "tab_previous";
   case NavCommand::TabNext:
     return "tab_next";
+  case NavCommand::BattleStanceAggressive:
+    return "battle_stance_aggressive";
+  case NavCommand::BattleStanceHold:
+    return "battle_stance_hold";
+  case NavCommand::BattleStanceDistance:
+    return "battle_stance_distance";
+  case NavCommand::BattleStanceDefend:
+    return "battle_stance_defend";
+  case NavCommand::BattleSlot1:
+    return "battle_slot_1";
+  case NavCommand::BattleSlot2:
+    return "battle_slot_2";
+  case NavCommand::BattleSlot3:
+    return "battle_slot_3";
+  case NavCommand::BattleTarget:
+    return "battle_target";
   }
   return "";
 }
@@ -51,13 +67,22 @@ std::optional<Rml::Input::KeyIdentifier> keyOf(NavCommand command) {
   case NavCommand::Menu:
   case NavCommand::TabPrevious:
   case NavCommand::TabNext:
+  case NavCommand::BattleStanceAggressive:
+  case NavCommand::BattleStanceHold:
+  case NavCommand::BattleStanceDistance:
+  case NavCommand::BattleStanceDefend:
+  case NavCommand::BattleSlot1:
+  case NavCommand::BattleSlot2:
+  case NavCommand::BattleSlot3:
+  case NavCommand::BattleTarget:
     break;
   }
   return std::nullopt;
 }
 
 // As the original's menus (main_menu.c: tickMenuInput): confirm and cancel always sound, a move
-// only when the cursor moved, and opening the menu is silent (main_menu.c: tickMainMenu).
+// only when the cursor moved, and opening the menu is silent (main_menu.c: tickMainMenu). The
+// battle's quick steps sound with their confirm, as the orders they stand for.
 std::optional<UiCue> pressCue(NavCommand command) {
   switch (command) {
   case NavCommand::Confirm:
@@ -71,6 +96,14 @@ std::optional<UiCue> pressCue(NavCommand command) {
   case NavCommand::Right:
   case NavCommand::TabPrevious:
   case NavCommand::TabNext:
+  case NavCommand::BattleStanceAggressive:
+  case NavCommand::BattleStanceHold:
+  case NavCommand::BattleStanceDistance:
+  case NavCommand::BattleStanceDefend:
+  case NavCommand::BattleSlot1:
+  case NavCommand::BattleSlot2:
+  case NavCommand::BattleSlot3:
+  case NavCommand::BattleTarget:
     break;
   }
   return std::nullopt;

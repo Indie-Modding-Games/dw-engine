@@ -93,6 +93,9 @@ struct FolderFighter {
   // A hit came after the technique of the order committed (its effect already threw what lands):
   // the order counts as done instead of going back to positioning.
   bool committed = false;
+  // The frames left before another change of stance may apply, of `stanceDelayLength` (§6 there).
+  std::int32_t stanceDelayFrames = 0;
+  std::int32_t stanceDelayLength = 0;
 
   [[nodiscard]] bool broken() const { return brokenFrames > 0; }
   // The stance it moves by now: the break keeps it holding (§2.9).

@@ -46,6 +46,8 @@ local function draw_stance(document, folder)
     if folder.broken_seconds > 0 then
       stance = stance .. " " .. t("battle.folder.seconds", { seconds = folder.broken_seconds })
     end
+  elseif folder.stance_delay_seconds > 0 and stance ~= "" then
+    stance = stance .. " · " .. t("battle.folder.seconds", { seconds = folder.stance_delay_seconds })
   end
   painter.set_text(document, "folder-stance", stance)
   set_class(document, "folder-stance", "forced", folder.broken)
@@ -61,6 +63,9 @@ local function draw_message(document, folder)
   elseif notice ~= "" then
     message, kind = notice, "notice"
   end
+  -- The band above the panel carries it while there is something to say, and goes when there is
+  -- not, so it never holds a row of its own for nothing.
+  set_class(document, "folder-notice", "hidden", message == "")
   painter.set_text(document, "folder-message", message)
   for _, each in ipairs({ "broken", "notice", "status" }) do
     set_class(document, "folder-message", each, kind == each)
@@ -80,7 +85,8 @@ local function active_text(folder)
   return active
 end
 
--- A long target is drawn narrower rather than losing its letter at the plate's edge.
+-- A long target is drawn narrower rather than losing its letter at the plate's edge; the queue's
+-- chips share the row when they wait, so the active text keeps clear of them too.
 local function draw_active(document, folder)
   local active = active_text(folder)
   local alone = folder.phase == ""
@@ -88,7 +94,8 @@ local function draw_active(document, folder)
   if painter.set_text(document, "folder-active-text", active) then
     local room = function()
       local _, _, row = lookup(document, "folder-order"):rect()
-      return row * (alone and 1 or 0.56)
+      local _, _, chips = lookup(document, "folder-queue"):rect()
+      return row * (alone and 1 or 0.56) - (chips > 0 and chips or 0)
     end
     fit_text.fit(
       lookup(document, "folder-active"),

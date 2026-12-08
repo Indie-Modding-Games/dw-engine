@@ -67,7 +67,8 @@ bool followCommand(BattleContext& context, FighterId id, const std::vector<Fight
     return true;
   case Command::Technique1:
   case Command::Technique2:
-  case Command::Technique3: {
+  case Command::Technique3:
+  case Command::Technique4: {
     const auto slot =
         static_cast<std::size_t>(commands.current) - static_cast<std::size_t>(Command::Technique1);
     if (!moveUsable(context.view(id), id, slot)) {

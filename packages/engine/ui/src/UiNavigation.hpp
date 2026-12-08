@@ -11,7 +11,9 @@ namespace dwe::ui {
 
 // One step of menu navigation. Every device produces the same steps, so a menu works the same with
 // each. TabPrevious and TabNext switch the tabs of a page that has them (the options' Q and E, the
-// pad's shoulders); a page without tabs ignores them.
+// pad's shoulders); a page without tabs ignores them. The battle's quick steps (the Folder stance
+// commands, the techniques' slots and the next foe) reach only the battle screen's own handler: the
+// other documents ignore them (apps/docs/architecture/controls.md).
 enum class NavCommand : std::uint8_t {
   Up,
   Down,
@@ -21,7 +23,15 @@ enum class NavCommand : std::uint8_t {
   Cancel,
   Menu,
   TabPrevious,
-  TabNext
+  TabNext,
+  BattleStanceAggressive,
+  BattleStanceHold,
+  BattleStanceDistance,
+  BattleStanceDefend,
+  BattleSlot1,
+  BattleSlot2,
+  BattleSlot3,
+  BattleTarget
 };
 
 // The action of each step: the menus use the same actions as the game, so rebinding them rebinds

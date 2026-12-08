@@ -173,6 +173,7 @@ void addFolderOf(screens::BattleView& view, const CoopBattleViewSource& source,
   folder.barMax = plate.barMax;
   folder.broken = plate.brokenSeconds > 0;
   folder.brokenSeconds = plate.brokenSeconds;
+  folder.stanceDelaySeconds = plate.stanceDelaySeconds;
   if (const auto& notice = plate.notice) {
     const auto problem = static_cast<game::battle::OrderProblem>(notice->problem);
     folder.noticeKey =
@@ -214,6 +215,8 @@ std::string coopOrderLabelKey(Command command, bool folder) {
     return "battle.command.technique_2";
   case Command::Technique3:
     return "battle.command.technique_3";
+  case Command::Technique4:
+    return "battle.command.technique_4";
   case Command::Finisher:
     return "battle.command.finisher";
   default:

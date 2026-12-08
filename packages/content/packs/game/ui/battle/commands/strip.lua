@@ -27,15 +27,17 @@ function battle_strip.place(index, count)
 end
 
 -- A Folder strip's three blocks; the bag's entry counts among the other actions.
+local ids = battle_commands.ids
 battle_strip.kinds = {
-  [2] = "stance",
-  [4] = "stance",
-  [5] = "stance",
-  [6] = "stance",
-  [8] = "technique",
-  [9] = "technique",
-  [10] = "technique",
-  [11] = "technique",
+  [ids.attack] = "stance",
+  [ids.moderate] = "stance",
+  [ids.distance] = "stance",
+  [ids.defend] = "stance",
+  [ids.technique1] = "technique",
+  [ids.technique2] = "technique",
+  [ids.technique3] = "technique",
+  [ids.technique4] = "technique",
+  [ids.finisher] = "technique",
 }
 
 local function command_kind(entry)
@@ -51,7 +53,7 @@ local function command_text(entry)
   if entry.mp_cost > 0 then
     return label .. " " .. t("battle.mp_cost", { mp = entry.mp_cost })
   end
-  if entry.command == 7 and folder.target_key ~= "" then
+  if entry.command == ids.change and folder.target_key ~= "" then
     local foe = text(folder.target_key)
     if folder.target_tag ~= "" then
       foe = foe .. " " .. folder.target_tag
@@ -66,44 +68,65 @@ local function short_of_mp(entry)
   return entry.mp_cost > 0 and (partner ~= nil and partner.mp or 0) < entry.mp_cost
 end
 
--- One command's button and frame piece; returns its Folder block's kind.
-local function draw_command(document, index, count, last_kind)
+-- One command's button and frame piece; returns its Folder block's kind. In the cards bar the
+-- buttons with a key name it small in their corner, beside the icon they keep; the keys come from
+-- `battle_commands.quick_actions`, the one map the scripts read (see apps/docs/architecture/
+-- controls.md).
+local function draw_command(document, index, count, last_kind, cards)
   local id = "command-" .. index
   local button = lookup(document, id)
   local frame_id = "command-frame-" .. index
   local entry = battle_state.command(index)
   local folder_active = battle_state.folder.active
-  painter.set_text(document, id, command_text(entry))
+  local kind = folder_active and command_kind(entry) or nil
+  local text = command_text(entry)
+  local cap = cards and battle_commands.quick_actions[entry.command] or nil
+  if cap ~= nil then
+    text = ui.prompt(cap)
+  end
+  painter.set_text(document, id, text)
   button:set_class("unavailable", not entry.available)
   button:set_class("short", folder_active and short_of_mp(entry))
-  local kind = folder_active and command_kind(entry) or nil
   painter.swap_class(document, id, "kind", kind and ("kind-" .. kind) or nil)
   painter.swap_class(document, frame_id, "kind", kind and ("kind-" .. kind) or nil)
   button:set_class("group-start", kind ~= nil and last_kind ~= nil and kind ~= last_kind)
   button:set_class("current", entry.current)
+  -- The cards bar's own hooks: the flee stands apart and paints apart; the buttons with a key keep
+  -- their icon and name the key small in a corner.
+  button:set_class("flee", cards and entry.command == ids.flee)
+  button:set_class("capped", cap ~= nil)
   local icon = entry.icon
   button:set_class("no-icon", icon == "")
   painter.swap_class(document, id, "icon", icon ~= "" and ("icon-" .. icon) or nil)
   local place, up = battle_strip.place(index, count)
-  painter.swap_class(document, id, "frame", icon ~= "" and place or nil)
-  button:set_class("up", icon ~= "" and up)
-  button:set_class("down", icon ~= "" and not up)
-  painter.swap_class(document, frame_id, "frame", battle_widgets.frame_kind(index, count))
+  painter.swap_class(document, id, "frame", not cards and icon ~= "" and place or nil)
+  button:set_class("up", not cards and icon ~= "" and up)
+  button:set_class("down", not cards and icon ~= "" and not up)
+  painter.swap_class(
+    document,
+    frame_id,
+    "frame",
+    (not cards and battle_widgets.frame_kind(index, count) or nil)
+  )
   return kind
 end
 
 function battle_strip.draw(document)
+  local cards = battle_state.folder.active and ui.layout("strip") == "cards"
   local count = battle_state.command_count()
   local last_kind = nil
   for index = 0, battle_state.max_commands - 1 do
-    lookup(document, "command-" .. index):set_class("hidden", index >= count)
-    lookup(document, "command-frame-" .. index):set_class("hidden", index >= count)
-    if index < count then
-      last_kind = draw_command(document, index, count, last_kind)
+    local entry = battle_state.command(index)
+    -- The cards bar leaves the finisher off: its gauge names its key at the right.
+    local finisher = cards and entry ~= nil and entry.command == ids.finisher
+    lookup(document, "command-" .. index):set_class("hidden", index >= count or finisher)
+    lookup(document, "command-frame-" .. index):set_class("hidden", index >= count or cards)
+    if index < count and not finisher then
+      last_kind = draw_command(document, index, count, cards and nil or last_kind, cards)
     end
   end
   -- The bag's entry follows the strip, where a skin that draws it wants it.
-  painter.swap_class(document, "open-bag", "frame", "place-" .. count)
+  painter.swap_class(document, "open-bag", "frame", not cards and "place-" .. count or nil)
 end
 
 -- The modern layout places the Folder strip's three blocks on rows where they fit whole; buttons
@@ -219,12 +242,203 @@ local function place_rows(document, rows, widest, gap)
   set_property(document, "command-row", "height", string.format("%.0fdp", top))
 end
 
-function battle_strip.lay_out(document)
-  local grouped = battle_state.folder.active and ui.layout("strip") ~= "icons"
-  set_class(document, "command-row", "grouped", grouped)
+-- The cards bar's buttons: the stances in the cross's walking order, the techniques as slots, the
+-- other actions and the bag, and the flee apart. The finisher is not on the bar: its gauge and its
+-- key stand on their own at the right (the finisher panel).
+local function bar_buttons()
+  local stances, slots, actions, flee = {}, {}, {}, nil
+  for index = 0, battle_state.command_count() - 1 do
+    local entry = battle_state.command(index)
+    local item = { id = "command-" .. index, command = entry.command }
+    if entry.command == ids.flee then
+      flee = item
+    elseif entry.command == ids.finisher then
+      -- The finisher: its gauge names its key at the right; the bar repeats it not.
+    elseif battle_strip.kinds[entry.command] == "stance" then
+      stances[#stances + 1] = item
+    elseif battle_strip.kinds[entry.command] == "technique" then
+      -- The first technique reads at the bar's left, the design's slots 1 to 4.
+      table.insert(slots, 1, item)
+    else
+      actions[#actions + 1] = item
+    end
+  end
+  local stances_ordered = {}
+  for _, command in ipairs(battle_commands.stances) do
+    for _, item in ipairs(stances) do
+      if item.command == command then
+        stances_ordered[#stances_ordered + 1] = item
+      end
+    end
+  end
+  local bag = { id = "open-bag" }
+  return stances_ordered, slots, actions, bag, flee
+end
+
+-- The action bar (the layout cards): the stances in a cross at the left (Aggressive above, Hold to
+-- its left, Distance to its right and Guard below, as the design's drawing), then the target and
+-- the queue's clearing, the techniques as slots, the bag, and the flee apart at the bar's right
+-- edge. The row is the bar's frame (its skin positions it at the screen's foot) and every button
+-- hangs inside it by its `bottom`, so the layout never depends on the row's measured box. The
+-- walking order follows the bar from the left. The finisher is not on the bar: its gauge and its
+-- key stand on their own at the right.
+local function dp(value)
+  return string.format("%.0fdp", value)
+end
+
+local function lay_out_bar(document)
+  local stances, slots, actions, bag, flee = bar_buttons()
+  local function measure(item)
+    local _, _, w, h = lookup(document, item.id):rect()
+    item.w, item.h = w, h
+  end
+  for _, item in ipairs(stances) do
+    measure(item)
+  end
+  for _, item in ipairs(slots) do
+    measure(item)
+  end
+  for _, item in ipairs(actions) do
+    measure(item)
+  end
+  if flee ~= nil then
+    measure(flee)
+  end
+  measure(bag)
+  local max_w, max_h = 0, 0
+  for _, item in ipairs(stances) do
+    max_w, max_h = math.max(max_w, item.w), math.max(max_h, item.h)
+  end
+  local tall = math.max(max_h, bag.h, flee ~= nil and flee.h or 0)
+  for _, item in ipairs(slots) do
+    tall = math.max(tall, item.h)
+  end
+  for _, item in ipairs(actions) do
+    tall = math.max(tall, item.h)
+  end
+  -- The cross over the row's foot, lifted clear of the focused command's card that sits under it
+  -- (the bar's skin draws that card at the foot): Aggressive above, Hold to its left, Distance to
+  -- its right and the last stance (Guard) on the foot. The cluster's spacing comes from the
+  -- stances' own size, and the whole cluster shifts so nothing leaves the frame's left edge.
+  -- Without stances the bar is a single row of the rest.
+  local cluster_gap = max_h * 0.25
+  local middle = 0
+  local base = tall * 0.45
+  local left = 30
+  if #stances > 0 then
+    middle = base + (stances[#stances].h or max_h) + cluster_gap + max_h / 2
+    local cluster_cx = max_w / 2
+    -- A button's `bottom` is its centre's height over the foot less half its height; the cross's
+    -- places in the walking order: above, left, right and, for the last, on the foot.
+    local places = {
+      { above = true },
+      { left = true },
+      { right = true },
+      { foot = true },
+    }
+    for index, item in ipairs(stances) do
+      local place = places[index] or places[#places]
+      if place.foot then
+        item.bottom = base
+      elseif place.above then
+        item.bottom = middle + max_h / 2 + cluster_gap + item.h / 2
+      else
+        item.bottom = middle - item.h / 2
+      end
+      if place.left then
+        item.x = cluster_cx - (max_w + cluster_gap) / 2 - item.w / 2
+      elseif place.right then
+        item.x = cluster_cx + (max_w + cluster_gap) / 2 - item.w / 2
+      else
+        item.x = cluster_cx - item.w / 2
+      end
+    end
+    local cluster_min_x = math.huge
+    local cluster_right = 0
+    for _, item in ipairs(stances) do
+      cluster_min_x = math.min(cluster_min_x, item.x)
+      cluster_right = math.max(cluster_right, item.x + item.w)
+    end
+    if cluster_min_x < 0 then
+      local shift = -cluster_min_x
+      for _, item in ipairs(stances) do
+        item.x = item.x + shift
+      end
+      cluster_right = cluster_right + shift
+    end
+    left = cluster_right + tall * 0.3
+  end
+  for _, item in ipairs(actions) do
+    item.x, item.bottom = left, middle - item.h / 2
+    left = left + item.w + tall * 0.12
+  end
+  for _, item in ipairs(slots) do
+    item.x, item.bottom = left, middle - item.h / 2
+    left = left + item.w + tall * 0.1
+  end
+  bag.x, bag.bottom = left, middle - bag.h / 2
+  if flee ~= nil then
+    -- The flee apart: at the frame's right edge, never beside the buttons a stray press is
+    -- travelling to.
+    flee.right, flee.bottom = 0, middle - flee.h / 2
+  end
+  -- The walking order follows the bar from the left.
   strip_order = {}
-  strip_sizes = grouped and measured_strip(document) or nil
-  if not grouped then
+  for _, item in ipairs(stances) do
+    strip_order[#strip_order + 1] = item.id
+  end
+  for _, item in ipairs(actions) do
+    strip_order[#strip_order + 1] = item.id
+  end
+  for _, item in ipairs(slots) do
+    strip_order[#strip_order + 1] = item.id
+  end
+  strip_order[#strip_order + 1] = bag.id
+  if flee ~= nil then
+    strip_order[#strip_order + 1] = flee.id
+  end
+  for _, item in ipairs(stances) do
+    set_property(document, item.id, "left", dp(item.x))
+    set_property(document, item.id, "bottom", dp(item.bottom))
+    set_property(document, item.id, "top", "auto")
+    set_property(document, item.id, "right", "auto")
+  end
+  for _, item in ipairs(slots) do
+    set_property(document, item.id, "left", dp(item.x))
+    set_property(document, item.id, "bottom", dp(item.bottom))
+    set_property(document, item.id, "top", "auto")
+    set_property(document, item.id, "right", "auto")
+  end
+  for _, item in ipairs(actions) do
+    set_property(document, item.id, "left", dp(item.x))
+    set_property(document, item.id, "bottom", dp(item.bottom))
+    set_property(document, item.id, "top", "auto")
+    set_property(document, item.id, "right", "auto")
+  end
+  set_property(document, bag.id, "left", dp(bag.x))
+  set_property(document, bag.id, "bottom", dp(bag.bottom))
+  set_property(document, bag.id, "top", "auto")
+  set_property(document, bag.id, "right", "auto")
+  if flee ~= nil then
+    set_property(document, flee.id, "left", "auto")
+    set_property(document, flee.id, "right", dp(flee.right))
+    set_property(document, flee.id, "bottom", dp(flee.bottom))
+    set_property(document, flee.id, "top", "auto")
+  end
+end
+
+function battle_strip.lay_out(document)
+  local mode = battle_state.folder.active and ui.layout("strip") or nil
+  set_class(document, "commands", "bar", mode == "cards")
+  set_class(document, "command-row", "grouped", mode == "text")
+  set_class(document, "command-row", "bar", mode == "cards")
+  strip_order = {}
+  strip_sizes = mode ~= nil and measured_strip(document) or nil
+  if mode == "cards" then
+    lay_out_bar(document)
+    return
+  end
+  if mode == nil then
     return
   end
   local _, _, room = lookup(document, "commands"):rect()
@@ -263,7 +477,10 @@ end
 -- stretched and settles. The game moves the edges (packages/screens: command_menu.hpp); the cursor
 -- and the name stay where they are. Only the original look slides it.
 function battle_strip.draw_motion(document)
-  if ui.layout("menu") ~= "original" then
+  -- The bar of the cards layout stands still: it is not the original's sliding icon strip. A
+  -- Classic battle keeps the icon strip and its slide whatever the layout says.
+  if (battle_state.folder.active and ui.layout("strip") == "cards")
+    or ui.layout("menu") ~= "original" then
     drop_slide(document)
     return
   end

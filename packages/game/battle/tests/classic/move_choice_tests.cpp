@@ -19,7 +19,7 @@ namespace battle_test {
 // BTL_countLivingEnemies, BTL_resetFlatten, BTL_addBlockedAttack and BTL_clearBlockedAttacks.
 
 TEST_CASE("a random usable move is one roll over the usable slots, in slot order") {
-  const std::array<bool, EquippedSlots> usable{false, true, false, true};
+  const std::array<bool, EquippedSlots> usable{false, true, false, true, false};
   dwe::ruleset::Random random = dwe::ruleset::Random::original(0x1234U);
   dwe::ruleset::Random expected = random;
   const std::int32_t roll = expected.below(2);
@@ -61,8 +61,8 @@ TEST_CASE("a confused fighter picks one of its usable moves at random") {
 }
 
 TEST_CASE("the longest reach counts every equipped move, the finisher's too") {
-  Bench bench{
-      duel(evenStats(1000, 100), evenStats(500, 100), {"punch"}, {"punch", "", "", "big_finish"})};
+  Bench bench{duel(evenStats(1000, 100), evenStats(500, 100), {"punch"},
+                   {"punch", "", "", "", "big_finish"})};
   BattleContext context = bench.context();
   CHECK(longestReach(context, 1) == 0);
   bench.fighter(1).moves.at(FinisherSlot) = Bench::move("shot");

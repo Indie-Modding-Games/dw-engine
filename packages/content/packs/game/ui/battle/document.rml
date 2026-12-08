@@ -7,6 +7,7 @@
 	<script src="../common/battle/widgets.lua"></script>
 	<script src="state.lua"></script>
 	<script src="zones.lua"></script>
+	<script src="commands/mapping.lua"></script>
 	<script src="commands/strip.lua"></script>
 	<script src="commands/cursor.lua"></script>
 	<script src="commands/stance.lua"></script>
@@ -88,6 +89,8 @@
 			<div id="command-frame-8" class="command-frame hidden"></div>
 			<div id="command-frame-9" class="command-frame hidden"></div>
 			<div id="command-frame-10" class="command-frame hidden"></div>
+			<div id="command-frame-11" class="command-frame hidden"></div>
+			<div id="command-frame-12" class="command-frame hidden"></div>
 			<div id="command-row">
 				<button id="command-0" class="command original-look hidden" onclick="choose(0)"></button>
 				<button id="command-1" class="command original-look hidden" onclick="choose(1)"></button>
@@ -100,6 +103,8 @@
 				<button id="command-8" class="command original-look hidden" onclick="choose(8)"></button>
 				<button id="command-9" class="command original-look hidden" onclick="choose(9)"></button>
 				<button id="command-10" class="command original-look hidden" onclick="choose(10)"></button>
+			<button id="command-11" class="command original-look hidden" onclick="choose(11)"></button>
+			<button id="command-12" class="command original-look hidden" onclick="choose(12)"></button>
 				<button id="open-bag" class="command bag-button" onclick="open_bag()" text-key="battle.bag.open"></button>
 			</div>
 			<div id="command-cursor" class="hidden"></div>
@@ -168,12 +173,12 @@
 		<div id="match-clock" class="hidden"><div id="mc-side-1" class="mc-side"></div><div id="mc-side-2" class="mc-side"></div><div id="mc-d-0" class="mc-digit hidden"></div><div id="mc-d-1" class="mc-digit hidden"></div></div>
 
 
-		<!-- The Folder battle (battle.folder): four rows of a fixed height. -->
+		<!-- The Folder battle: the notice band above the panel, and the panel's two rows (see
+		     folder.lua). -->
+		<div id="folder-notice" class="hidden"><p id="folder-message"></p></div>
 		<div id="folder-panel" class="hidden">
 			<div class="folder-row"><span class="folder-label" text-key="battle.folder.guard"></span><div class="folder-track"><div class="folder-fill" id="folder-bar-fill"></div></div><span id="folder-stance"></span></div>
-			<p id="folder-message"></p>
-			<div class="folder-row" id="folder-order"><p id="folder-active"><span id="folder-active-text"></span></p><div id="folder-phase"><div class="folder-step" id="folder-step-0"></div><div class="folder-step" id="folder-step-1"></div><div class="folder-step" id="folder-step-2"></div><div class="folder-step" id="folder-step-3"><div id="folder-lock"></div></div><div class="folder-step" id="folder-step-4"></div></div></div>
-			<div id="folder-queue"><span class="folder-chip hidden" id="folder-chip-0"></span><span class="folder-chip hidden" id="folder-chip-1"></span></div>
+			<div class="folder-row" id="folder-order"><p id="folder-active"><span id="folder-active-text"></span></p><div id="folder-phase"><div class="folder-step" id="folder-step-0"></div><div class="folder-step" id="folder-step-1"></div><div class="folder-step" id="folder-step-2"></div><div class="folder-step" id="folder-step-3"><div id="folder-lock"></div></div><div class="folder-step" id="folder-step-4"></div></div><div id="folder-queue"><span class="folder-chip hidden" id="folder-chip-0"></span><span class="folder-chip hidden" id="folder-chip-1"></span></div></div>
 		</div>
 
 		<div id="speed-plate" class="hidden"><span text-key="battle.fast"></span></div>

@@ -49,7 +49,7 @@ Combatant speciesFighter(const dwe::assets::DigimonRow& species, const MoveCatal
       combatant.moves.at(slot++) = *move;
     }
   }
-  combatant.movePriorities = {10, 10, 10, 0};
+  combatant.movePriorities = {10, 10, 10, 0, 10};
   combatant.position = at;
   return combatant;
 }

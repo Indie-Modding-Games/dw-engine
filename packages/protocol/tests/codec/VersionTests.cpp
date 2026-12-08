@@ -8,6 +8,8 @@
 
 #include <charconv>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <span>
@@ -60,9 +62,35 @@ std::string_view nameOf(const Message& message) {
   return std::visit([]<class T>(const T&) { return Traits<T>::name; }, message);
 }
 
+// Writes the release file when the protocol's bytes changed on purpose (DWE_WRITE_GOLDENS=1), so
+// the new release's file can be made from the samples once and kept.
+template <template <class> class Traits, class Message>void writeRelease(std::string_view file, const std::vector<Message>& samples, auto encode,
+                  auto asReleased) {
+  std::ofstream out{std::filesystem::path{DWE_PROTOCOL_GOLDENS} / file, std::ios::binary};
+  REQUIRE(out);
+  out << "# The messages' samples as this release's codec wrote them, one line each: the message's\n"
+         "# name and its bytes in hex. Keep this file when the version changes, so the tests show\n"
+         "# what a peer of this release reads.\n";
+  for (const Message& sample : samples) {
+    out << nameOf<Traits>(asReleased(sample)) << ' ';
+    for (const std::uint8_t byte : encode(asReleased(sample))) {
+      char hex[3] = {};
+      std::snprintf(hex, sizeof(hex), "%02x", byte);
+      out << hex;
+    }
+    out << '\n';
+  }
+}
+
+// Writes the release file when the protocol's bytes changed on purpose (DWE_WRITE_GOLDENS=1), so
+// the new release's file can be made from the samples once and kept; `mayWrite` is false when the
+// protocol's bytes did not change, whose golden keeps its own header.
 template <template <class> class Traits, class Message>
 void checkRelease(std::string_view file, const std::vector<Message>& samples, auto encode,
-                  auto decode, auto asReleased) {
+                  auto decode, auto asReleased, bool mayWrite) {
+  if (mayWrite && std::getenv("DWE_WRITE_GOLDENS") != nullptr) {
+    writeRelease<Traits>(file, samples, encode, asReleased);
+  }
   const std::vector<Golden> release = goldens(file);
   REQUIRE(release.size() == samples.size());
   for (std::size_t at = 0; at < samples.size(); ++at) {
@@ -75,14 +103,6 @@ void checkRelease(std::string_view file, const std::vector<Message>& samples, au
     REQUIRE(decoded->has_value());
     CHECK(**decoded == sample);
   }
-}
-
-// A sample as protocol 21 had it: no catalog hash in the hello.
-coop::Message withoutCatalog(coop::Message message) {
-  if (auto* hello = std::get_if<coop::Hello>(&message)) {
-    hello->catalogHash.clear();
-  }
-  return message;
 }
 
 void putIdentity(net::WireWriter& out) {
@@ -113,11 +133,11 @@ net::Bytes lobbyBefore(std::size_t version) {
 
 } // namespace
 
-TEST_CASE("the co-op messages without a catalog hash are byte for byte what protocol 21 wrote") {
+TEST_CASE("the co-op messages are byte for byte what protocol 24 wrote, and read back") {
   checkRelease<coop::MessageTraits>(
-      "coop-v21.txt", coop::samples::sampleMessages(),
+      "coop-v24.txt", coop::samples::sampleMessages(),
       [](const auto& m) { return coop::encode(m); }, [](auto bytes) { return coop::decode(bytes); },
-      withoutCatalog);
+      [](const coop::Message& message) { return message; }, true);
 }
 
 TEST_CASE("the versus messages are byte for byte what protocol 3 wrote, and read back") {
@@ -125,7 +145,7 @@ TEST_CASE("the versus messages are byte for byte what protocol 3 wrote, and read
       "versus-v3.txt", versus::samples::sampleMessages(),
       [](const auto& m) { return versus::encode(m); },
       [](auto bytes) { return versus::decode(bytes); },
-      [](const versus::Message& message) { return message; });
+      [](const versus::Message& message) { return message; }, false);
 }
 
 TEST_CASE("an older peer's handshake reads with the defaults of what it leaves out") {

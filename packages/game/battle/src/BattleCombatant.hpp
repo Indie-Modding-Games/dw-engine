@@ -17,10 +17,11 @@ struct MapNpc;
 
 namespace dwe::game::battle {
 
-// The equipped moves of a fighter: three techniques and, in the fourth slot, the finisher.
-inline constexpr std::size_t TechniqueSlots = 3;
-inline constexpr std::size_t EquippedSlots = 4;
-inline constexpr std::size_t FinisherSlot = 3;
+// The equipped moves of a fighter: four techniques and, in the fifth slot, the finisher (the
+// design's four techniques, folder-battle.md §1; the original's data fills only the first three).
+inline constexpr std::size_t TechniqueSlots = 4;
+inline constexpr std::size_t EquippedSlots = 5;
+inline constexpr std::size_t FinisherSlot = 4;
 inline constexpr std::size_t SpeciesSpecials = 3;
 inline constexpr std::size_t SpeciesMoves = 16;
 

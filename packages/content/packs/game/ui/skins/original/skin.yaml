@@ -174,7 +174,7 @@ screens:
 layout:
   pause_menu: {menu: original, box: original}
   partner_menu: {menu: original, box: original, pages: original}
-  battle: {menu: original, strip: icons}
+  battle: {menu: original, strip: cards}
   main_menu: {menu: original, picture: original}
   save_slots: {menu: original, picture: original}
   new_game_rules: {menu: original, picture: original}

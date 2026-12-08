@@ -128,6 +128,9 @@ core::Result<void> folderOrder(BattleContext& context, std::size_t slot,
               static_cast<std::int32_t>(OrderProblem::Stunned));
     return core::fail(std::string{messages::StunnedRefuses});
   }
+  // A technique ordered from Guard stops protecting (folder-battle.md §6), and the stance's delay
+  // restarts.
+  folderDropGuard(context, side, context.moves->at(*moveOf(context, side, slot)));
   if (own.queue.size() >= OrderQueueSize) {
     const Order replaced = own.queue.back();
     remember(own, replaced, OrderEnd::Replaced, OrderProblem::ByTrainer);

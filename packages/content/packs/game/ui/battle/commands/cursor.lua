@@ -23,6 +23,9 @@ function battle_cursor.draw(document)
   local cursor = lookup(document, "command-cursor")
   local count = battle_state.command_count()
   local blink_on = battle.strip().blink
+  -- The cards bar's buttons show their own focus: the icon strip's cursor sprite stays hidden, in
+  -- a Folder battle only (a Classic one keeps the icon strip and its cursor).
+  local cards = battle_state.folder.active and ui.layout("strip") == "cards"
   local hovered = nil
   for index = 0, count - 1 do
     local button = lookup(document, "command-" .. index)
@@ -33,8 +36,8 @@ function battle_cursor.draw(document)
     end
   end
   local fighting = battle_state.phase == "fight" or battle_state.picking_stance()
-  cursor:set_class("hidden", hovered == nil or not fighting)
-  if hovered ~= nil then
+  cursor:set_class("hidden", cards or hovered == nil or not fighting)
+  if hovered ~= nil and not cards then
     local place, up = battle_strip.place(hovered, count)
     painter.swap_class(document, "command-cursor", "frame", place)
     cursor:set_class("up", up)
@@ -84,14 +87,12 @@ local function place_name(document)
   for index = 0, battle_state.command_count() - 1 do
     local button = lookup(document, "command-" .. index)
     if button:has_focus() then
-      local left, _, width = button:rect()
+      local left, top, width, height = button:rect()
       local from_left, from_top = lookup(document, "commands"):rect()
-      local _, row_top, _, row_height = lookup(document, "command-row"):rect()
       local _, _, own = lookup(document, "command-name"):rect()
       local x = left + width / 2 - own / 2 - from_left
       set_property(document, "command-name", "left", string.format("%.0fdp", math.max(0, x)))
-      local top = string.format("%.0fdp", row_top + row_height - from_top + 4)
-      set_property(document, "command-name", "top", top)
+      set_property(document, "command-name", "top", string.format("%.0fdp", top + height - from_top + 4))
     end
   end
 end
@@ -102,9 +103,11 @@ end
 function battle_cursor.draw_name(document)
   local shown = focused_name(document)
   local problem, reach = shown.problem, shown.reach
-  -- A text strip already names the focused button; only an icon strip needs the name under it.
+  -- A text strip already names the focused button; an icon strip or the cards bar needs the name
+  -- under the row.
   local icons = ui.layout("strip") == "icons"
-  lookup(document, "command-label"):set_text(icons and shown.name or "")
+  local named = icons or (battle_state.folder.active and ui.layout("strip") == "cards")
+  lookup(document, "command-label"):set_text(named and shown.name or "")
   draw_line(
     document,
     "command-cost",
@@ -116,7 +119,12 @@ function battle_cursor.draw_name(document)
   lookup(document, "fight"):set_class("reach", reach ~= "")
   set_class(document, "command-name", "short", shown.short or problem ~= "")
   set_class(document, "command-name", "problem", problem ~= "")
-  if (problem ~= "" or reach ~= "") and battle_state.folder.active and not icons then
+  -- The cards bar's sheet places the name in its own card at the bar's foot; the per-button place
+  -- would ride over the Guard button below the middle row.
+  if battle_state.folder.active and ui.layout("strip") == "cards" then
+    return
+  end
+  if (problem ~= "" or reach ~= "" or named) and battle_state.folder.active and not icons then
     place_name(document)
   end
 end

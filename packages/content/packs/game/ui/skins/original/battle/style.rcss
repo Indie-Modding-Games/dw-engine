@@ -273,6 +273,22 @@
 	background-color: transparent;
 }
 
+/* The cards bar: the row is the bar's frame at the screen's foot, and the buttons hang inside it by
+   their `bottom` (strip.lua). */
+#command-row.bar {
+	position: absolute;
+	left: 30dp;
+	right: 30dp;
+	bottom: 26dp;
+	height: 265dp;
+	display: block;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	border-width: 0;
+	background-color: transparent;
+}
+
 .command {
 	display: block;
 }
@@ -336,6 +352,7 @@
 .command.place-9 { left: 441dp; }
 .command.place-10 { left: 483dp; }
 .command.place-11 { left: 525dp; }
+.command.place-12 { left: 567dp; }
 #command-cursor.place-0 { left: 51dp; }
 #command-cursor.place-1 { left: 93dp; }
 #command-cursor.place-2 { left: 135dp; }
@@ -346,6 +363,9 @@
 #command-cursor.place-7 { left: 345dp; }
 #command-cursor.place-8 { left: 387dp; }
 #command-cursor.place-9 { left: 429dp; }
+#command-cursor.place-10 { left: 471dp; }
+#command-cursor.place-11 { left: 513dp; }
+#command-cursor.place-12 { left: 555dp; }
 
 .command.icon-command-1 { decorator: image(command-1 scale-none center center); }
 .command.icon-command-1.blink { decorator: image(command-1-blink scale-none center center); }
@@ -419,6 +439,8 @@
 #command-frame-8 { left: 378dp; }
 #command-frame-9 { left: 420dp; }
 #command-frame-10 { left: 462dp; }
+#command-frame-11 { left: 504dp; }
+#command-frame-12 { left: 546dp; }
 
 /* The hovered command's name, white in a black outline so it reads over the bright sand too. */
 #command-name {
@@ -1312,14 +1334,18 @@
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   The Folder battle (not in the original): one of this skin's boxes (theme.rcss: .original-box) at the bottom left,
-   10 pixels from the edges as the partner's bars are; the bars are this skin's gauge (fishing_hud). */
+   The Folder battle (not in the original): one of this skin's boxes (theme.rcss: .original-box) at the top left corner,
+   the design's composition (28-hud-folder-compacta): the panel of two rows under its notice band, the enemies' plates
+   under the panel and the action bar at the screen's foot; the bars are this skin's gauge (fishing_hud). */
 #folder-panel {
+	position: absolute;
 	left: 30dp;
-	bottom: 30dp;
+	top: 72dp;
+	right: auto;
+	bottom: auto;
 	box-sizing: border-box;
 	width: 580dp;
-	padding: 9dp 18dp;
+	padding: 6dp 18dp;
 	border: 3dp transparent;
 	border-radius: 0;
 	background-color: #10161cdc;
@@ -1330,9 +1356,31 @@
 	color: #d0d0d0;
 }
 
-/* A cup match's strip stands at the bottom left (#commands.match, top 504dp): the box goes up over its name. */
-#commands.match ~ #folder-panel {
-	bottom: 228dp;
+/* The notice: a narrow band a step above the panel, gone while there is nothing to say. */
+#folder-notice {
+	position: absolute;
+	left: 30dp;
+	top: 30dp;
+	right: auto;
+	bottom: auto;
+	box-sizing: border-box;
+	max-width: 580dp;
+	padding: 0 10dp;
+	border-left: 3dp #e8d048;
+	background-color: #10161cdc;
+	font-size: 20dp;
+	line-height: 26dp;
+	color: #f0a040;
+}
+
+#folder-notice.hidden {
+	display: none;
+}
+
+#folder-notice #folder-message {
+	height: auto;
+	min-height: 26dp;
+	white-space: normal;
 }
 
 .folder-row {
@@ -1413,7 +1461,7 @@
 }
 
 #folder-panel {
-	height: 156dp;
+	height: auto;
 	box-sizing: border-box;
 	overflow: hidden;
 }
@@ -1430,7 +1478,12 @@
 #folder-message.status { color: #b2b2b2; }
 #folder-message.notice { color: #f0a040; }
 #folder-message.broken { color: #e03028; }
-#folder-queue { color: #b2b2b2; }
+
+#folder-queue {
+	flex: 0 0 auto;
+	margin-left: auto;
+	color: #b2b2b2;
+}
 
 #folder-active {
 	flex: 0 0 auto;
@@ -1491,17 +1544,13 @@
 	max-width: 100%;
 }
 
-/* A Folder battle lists its foes by letter at the left under the strip: bars of high foes can sit past the top. */
+/* A Folder battle lists its foes by letter at the left under the panel: bars of high foes can sit past the top. */
 #fight.folder #enemies {
 	display: block;
 	position: absolute;
 	left: 30dp;
-	top: 210dp;
+	top: 172dp;
 	width: 300dp;
-}
-
-#fight.folder.reach #enemies {
-	top: 240dp;
 }
 
 #fight.folder .fighter.enemy {

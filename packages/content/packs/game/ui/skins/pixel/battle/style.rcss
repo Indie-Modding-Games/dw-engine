@@ -450,11 +450,13 @@
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   The Folder battle (not in the concept): the half window with brackets at the stage's bottom left, 40 and 24 from its
-   edges as the menu button; the bars are the line gauge's (fishing_hud). */
+   The Folder battle (not in the concept): the half window with brackets at the stage's top left corner, the design's
+   composition (28-hud-folder-compacta): the panel of two rows under its notice band, the action bar at the screen's
+   foot; the bars are the line gauge's (fishing_hud). */
 #folder-panel {
 	left: 40dp;
-	bottom: 24dp;
+	top: 72dp;
+	bottom: auto;
 	width: 580dp;
 	padding: 18dp 24dp;
 	background-color: transparent;
@@ -518,11 +520,40 @@
 
 #folder-panel {
 	left: 30dp;
-	bottom: 30dp;
+	top: 72dp;
+	bottom: auto;
 	padding: 12dp 24dp;
-	height: 168dp;
+	height: auto;
 	box-sizing: border-box;
 	overflow: hidden;
+}
+
+/* The notice: a narrow band a step above the panel, gone while there is nothing to say. */
+#folder-notice {
+	position: absolute;
+	left: 30dp;
+	top: 30dp;
+	right: auto;
+	bottom: auto;
+	box-sizing: border-box;
+	max-width: 580dp;
+	padding: 0 10dp;
+	background-color: #0b1424e0;
+	border-left: 3dp #efc63c;
+	font-family: "Pixel Small";
+	font-size: 22dp;
+	line-height: 28dp;
+	color: #efc63c;
+}
+
+#folder-notice.hidden {
+	display: none;
+}
+
+#folder-notice #folder-message {
+	height: auto;
+	min-height: 28dp;
+	white-space: normal;
 }
 
 #folder-message,
@@ -537,7 +568,12 @@
 #folder-message.status { color: #93a6bc; }
 #folder-message.notice { color: #efc63c; }
 #folder-message.broken { color: #e2483d; }
-#folder-queue { color: #93a6bc; }
+
+#folder-queue {
+	flex: 0 0 auto;
+	margin-left: auto;
+	color: #93a6bc;
+}
 
 #folder-active {
 	flex: 0 0 auto;

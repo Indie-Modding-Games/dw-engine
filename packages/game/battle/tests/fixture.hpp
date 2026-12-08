@@ -170,7 +170,9 @@ inline Combatant fighterWith(std::string species, CombatStats stats, std::vector
       combatant.moves.at(slot) = moves[slot];
     }
   }
-  combatant.movePriorities = {10, 10, 10, 10};
+  // The priorities keep the original's shape: the fourth technique's place is the addition and
+  // starts at no weight, the finisher's stays the fifth's (BattleCombatant.hpp).
+  combatant.movePriorities = {10, 10, 10, 0, 10};
   combatant.position = at;
   combatant.bits = 50;
   return combatant;
@@ -232,7 +234,7 @@ inline BattleSetup shootingDuel(std::vector<std::string> partnerMoves) {
 // for 5000 frames.
 inline Battle finisherDuel() {
   Battle battle = startBattle(
-      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "big_finish"}), 11);
+      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "", "big_finish"}), 11);
   while (battle.state().partner().finisherProgress < battle.state().partner().finisherGoal &&
          battle.state().frame < 5000) {
     battle.step();

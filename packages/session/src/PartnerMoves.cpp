@@ -87,13 +87,17 @@ core::Result<PartnerMoves> partnerMovesFromYaml(const YamlNode& node) {
     learn(moves, reader.text(move));
   }
   const auto equipped = reader.sequence(reader.field(node, EquippedKey), EquippedKey);
-  if (reader.ok() && equipped.size() != moves.equipped.size()) {
+  // A save of either shape loads: the original's four entries keep their places, the finisher into
+  // the fifth slot; the new five read as they are.
+  const bool legacy = equipped.size() == moves.equipped.size() - 1;
+  if (reader.ok() && !legacy && equipped.size() != moves.equipped.size()) {
     reader.fail(node,
                 formatMessage(messages::EquippedCount, equipped.size(), moves.equipped.size()));
   }
   for (std::size_t index = 0; reader.ok() && index < equipped.size(); ++index) {
+    const std::size_t into = legacy && index == 3 ? game::battle::FinisherSlot : index;
     if (!YamlReader::isNull(equipped[index])) {
-      moves.equipped.at(index) = slotOf(reader, equipped[index]);
+      moves.equipped.at(into) = slotOf(reader, equipped[index]);
     }
   }
   return reader.finish(std::move(moves), messages::PartnerMovesStateText);

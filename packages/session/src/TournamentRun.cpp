@@ -50,12 +50,19 @@ game::battle::Combatant rivalCombatant(const assets::DigimonRow& row,
                  .brain = made.brain};
   enemy.hp = made.hp;
   enemy.mp = made.mp;
+  // The rival's four places keep the original's order: three techniques and, in the fourth, the
+  // finisher, which enters the battle's finisher slot.
   for (std::size_t place = 0; place < made.slots.size(); ++place) {
     if (const std::optional<std::size_t> slot = made.slots.at(place)) {
-      enemy.moves.at(place) = row.moves.at(*slot);
+      enemy.moves.at(place == 3 ? game::battle::FinisherSlot : place) = row.moves.at(*slot);
     }
   }
-  enemy.movePriorities = rules.moves.priorities;
+  // The rules' priorities keep the original's four places: the fourth is the finisher's, which
+  // enters the fifth slot.
+  for (std::size_t place = 0; place < rules.moves.priorities.size(); ++place) {
+    enemy.movePriorities.at(place == 3 ? game::battle::FinisherSlot : place) =
+        rules.moves.priorities.at(place);
+  }
   enemy.focusesPartner = true;
   enemy.position = rival;
   return enemy;

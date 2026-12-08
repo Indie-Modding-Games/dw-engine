@@ -60,8 +60,11 @@ core::Result<Combatant> enemyFromMap(const assets::DigimonRow& species, const as
   if (enemy.stats.maxHp < 1) {
     return std::unexpected{core::Error{messages::formatMessage(messages::NoMaxHp, species.id)}};
   }
-  for (std::size_t slot = 0; slot < EquippedSlots; ++slot) {
-    enemy.movePriorities.at(slot) = npc.movesPriority.at(slot);
+  // The record's four places are the equipped moves in the original's order: three techniques and,
+  // in the fourth, the finisher, which enters the battle's finisher slot.
+  for (std::size_t slot = 0; slot < npc.moves.size(); ++slot) {
+    const std::size_t into = slot == 3 ? FinisherSlot : slot;
+    enemy.movePriorities.at(into) = npc.movesPriority.at(slot);
     const std::int32_t animation = npc.moves.at(slot);
     if (animation == EmptyMoveAnimation) {
       continue;
@@ -75,7 +78,7 @@ core::Result<Combatant> enemyFromMap(const assets::DigimonRow& species, const as
                                                                  species.id, index, animation));
       continue;
     }
-    enemy.moves.at(slot) = species.moves.at(static_cast<std::size_t>(index));
+    enemy.moves.at(into) = species.moves.at(static_cast<std::size_t>(index));
   }
   return enemy;
 }

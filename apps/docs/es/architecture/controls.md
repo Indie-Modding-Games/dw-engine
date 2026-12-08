@@ -49,7 +49,11 @@ que muestran los avisos.
 | `pause` | P | — | Start | Congela el tiempo; la caja de pausa se abre también desde batalla. Se quitó la tecla multimedia «Pausa». |
 | `settings` | Esc, F10 | — | Back | Opciones en partida: abren el menú de pausa directo en su página de opciones, y lo cierran si ya estaba ahí. El aviso bajo la caja de pausa nombra la tecla del dispositivo. |
 | `world_map` | M | — | LeftShoulder | Mapa de la isla. Mejora de dwe; sin uso en el original. |
-| `move_left/right/up/down` | A/D/W/S o flechas | — | Cruceta o stick izq. | Movimiento del jugador y navegación de la UI. |
+| `move_left/right/up/down` | A/D/W/S o flechas | - | Stick izq. | El movimiento del campo. La cruceta del pad no anda: en un combate Folder elige las posturas (`battle_stance_*`), y en el campo el stick izquierdo anda. La navegación de la UI pasó a `nav_*`. |
+| `nav_up/down/left/right` | Flechas | - | Stick izq. | Las direcciones de los menús (la pausa, los diálogos, el cursor de la barra de batalla). Las letras no navegan menús: en un combate Folder W/A/S/D eligen las posturas, y quien use teclado conserva las flechas. |
+| `battle_stance_aggressive/hold/distance/defend` | W/A/S/D | - | Cruceta ↑/←/→/↓ | Las posturas de un combate Folder, en las direcciones de la cruz (Agresiva arriba, Mantener a la izquierda, Distancia a la derecha, Protegerse abajo). Dan la orden de la tira directamente; con un menú abierto no hacen nada. |
+| `battle_slot_1/2/3/4` | 1 / 2 / 3 / 4 | - | - | Las ranuras de las técnicas de un combate Folder, en el orden equipado (el botón de la ranura nombra su número). Comparten teclas con `debug_time_*`, cuyas vistas están en otra parte. |
+| `battle_target` | G | - | **RightShoulder (R1)** | El siguiente enemigo de un combate Folder (el Cambiar de la tira). G no comparte tecla; el `walk` de R1 es del campo. |
 | `walk` | Mayús. izq./der. | — | **RightShoulder (R1)** | Mantener para andar en vez de correr. Ya no comparte el oeste con `extra`. |
 | `alt` | **E** | — | **Norte (△)** | Botón ○ del original. Baja la cámara durante la pesca, comprar 10 en la tienda de cartas, cursor a «Atrás» en la caja de nombres (mando). Comparte norte con `menu`. |
 | `extra` | **Q** | — | Oeste (□) | Botón □ del original. Dispara el remate en batalla; borra todo en la caja de nombres (mando); avanza fases en tiendas. |
@@ -129,6 +133,10 @@ En batalla (`packages/content/packs/game/ui/battle/main.lua:on_action` y `apps/g
 - `cancel` **no** abre la bolsa: se consume
   porque si no, el `cancel` por defecto cerraría el documento de batalla y la terminaría.
 - `extra` (**Q**) dispara el remate (`BattleScreen::pressFinisher`) cuando el medidor está lleno.
+- Los comandos rápidos de un combate Folder (`main.lua:choose_command`): `battle_stance_*` (W/A/S/D, la cruceta del
+  pad), `battle_slot_1/2/3/4` (1/2/3/4) y `battle_target` (G, R1) dan la orden de la tira directamente, sin navegación
+  ni foco; los botones de la barra nombran su tecla, y en la entrada las teclas de postura también la toman
+  (`main.lua:on_stance_action`). Con un menú abierto los pasos van a este, que los ignora.
 - `up`/`down` se consumen para navegación y no llegan a abrir la pausa.
 - El documento de batalla no responde durante `intro`, `victory` ni `closing` (las poses y el cierre).
 

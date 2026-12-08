@@ -33,7 +33,8 @@ Sources: the decomp functions named below and dwe's port in `packages/game/battl
 ### 1.2 Orders: indirect control
 
 The player never picks a move directly until Brains 500. Commands (`handleCommands`): 1 Run, 2 Attack, 3 Your Call,
-4 Moderate, 5 Distance, 6 Defensive, 7 Change target, 8–10 technique 1–3, 11 Finisher. The menu grows with Brains:
+4 Moderate, 5 Distance, 6 Defensive, 7 Change target, 8–11 technique 1–4 (the fourth technique is the dwe addition;
+the original's data equips three and the finisher sat at 11, which here is 12). The menu grows with Brains:
 
 | Brains | Commands |
 |---|---|
@@ -42,7 +43,7 @@ The player never picks a move directly until Brains 500. Commands (`handleComman
 | 200+ | + Moderate |
 | 300+ | + Change, Distance |
 | 400+ | + Defensive |
-| 500+ | the three techniques (Attack and Moderate go) |
+| 500+ | the equipped techniques, up to four (Attack and Moderate go) |
 
 Below 301 Brains the partner may ignore orders for 100 ticks, with chance `70 − discipline` %. Orders apply at once
 (the original's delay code is dead).

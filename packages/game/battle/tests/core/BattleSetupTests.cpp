@@ -54,9 +54,17 @@ TEST_CASE("a battle needs one to three enemies and valid slots") {
   BattleSetup finisherFirst = duel(evenStats(100, 100), evenStats(100, 100), {"big_finish"});
   CHECK(
       errorOf(Battle::start(finisherFirst, originalRules(), testCatalog(), originalStrategies(), 1))
-          .find("fourth slot") != std::string::npos);
+          .find("finisher") != std::string::npos);
+  // A finisher in a technique's slot: since the fourth technique's (BattleCombatant.hpp) the
+  // finisher's own slot is the fifth, and no technique's slot may hold it.
+  BattleSetup finisherInSlot =
+      duel(evenStats(100, 100), evenStats(100, 100), {"punch", "", "", "big_finish"});
+  CHECK(errorOf(
+            Battle::start(finisherInSlot, originalRules(), testCatalog(), originalStrategies(), 1))
+            .find("finisher") != std::string::npos);
+  // The same hold the other way round: the finisher's own slot takes a technique from nobody.
   BattleSetup techniqueLast =
-      duel(evenStats(100, 100), evenStats(100, 100), {"punch", "", "", "shot"});
+      duel(evenStats(100, 100), evenStats(100, 100), {"punch", "", "", "", "shot"});
   CHECK_FALSE(
       Battle::start(techniqueLast, originalRules(), testCatalog(), originalStrategies(), 1));
   BattleSetup unknown = duel(evenStats(100, 100), evenStats(100, 100), {"nothing"});

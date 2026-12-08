@@ -170,6 +170,7 @@ FolderSpeedRules readFolderSpeed(ValueReader& in, const YamlNode& node) {
 FolderDamageRules readFolderDamage(ValueReader& in, const YamlNode& node) {
   FolderDamageRules damage{.attackPercent = in.count(node, "attack_percent"),
                            .damagePercent = in.positive(node, "damage_percent"),
+                           .defenseCurveScale = in.positive(node, "defense_curve_scale"),
                            .elementPercent = in.percent(node, "element_percent"),
                            .stabPercent = in.percent(node, "stab_percent"),
                            .typePercent = in.percent(node, "type_percent"),
@@ -202,6 +203,11 @@ FolderBarRules readFolderBar(ValueReader& in, const YamlNode& node) {
           .statCutCapPercent = in.percent(node, "stat_cut_cap_percent")};
 }
 
+FolderStanceRules readFolderStance(ValueReader& in, const YamlNode& node) {
+  return {.delayFrames = in.positive(node, "stance_delay_frames"),
+          .cutPercent = in.percent(node, "stance_delay_cut_percent")};
+}
+
 } // namespace
 
 FolderRules readFolder(ValueReader& in, const YamlNode& node) {
@@ -218,6 +224,7 @@ FolderRules readFolder(ValueReader& in, const YamlNode& node) {
                  "processing_cut_percent",
                  "attack_percent",
                  "damage_percent",
+                 "defense_curve_scale",
                  "element_percent",
                  "stab_percent",
                  "type_percent",
@@ -234,6 +241,8 @@ FolderRules readFolder(ValueReader& in, const YamlNode& node) {
                  "break_debuff_percent",
                  "per_stat_cut_percent",
                  "stat_cut_cap_percent",
+                 "stance_delay_frames",
+                 "stance_delay_cut_percent",
                  "timings",
                  "finisher_timing",
                  "techniques",
@@ -247,6 +256,7 @@ FolderRules readFolder(ValueReader& in, const YamlNode& node) {
                      .damage = readFolderDamage(in, node),
                      .cover = readFolderCover(in, node),
                      .bar = readFolderBar(in, node),
+                     .stance = readFolderStance(in, node),
                      .mpCosts = readMpCosts(in, in.field(node, "mp_costs")),
                      .catalog = {}};
   for (const core::YamlEntry& entry : in.field(node, "catalog").entries()) {

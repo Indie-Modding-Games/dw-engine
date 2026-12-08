@@ -16,7 +16,7 @@ namespace dwe::ui {
 namespace {
 
 constexpr std::string_view Battle = "battle";
-constexpr double FinisherCommand = 11.0;
+constexpr double FinisherCommand = 12.0;
 constexpr double FleeCommand = 1.0;
 constexpr double YourCallCommand = 3.0;
 
@@ -128,7 +128,8 @@ TEST_CASE("a Folder battle's opening takes a stance in every skin, a Classic one
         REQUIRE(stance != Entries.end());
         CHECK(ui.focusedElementId(Battle) == "command-" + std::to_string(stance - Entries.begin()));
         CHECK(ui.elementHasClass(Battle, "fight", "picking"));
-        CHECK_FALSE(ui.elementHasClass(Battle, "command-cursor", "hidden"));
+        // The cards bar's buttons show their own focus: the icon strip's cursor stays hidden.
+        CHECK(ui.elementHasClass(Battle, "command-cursor", "hidden"));
       } else {
         CHECK(ui.focusedElementId(Battle) == "command-1");
         CHECK(given.empty());
@@ -169,7 +170,7 @@ TEST_CASE(
     screen.input.endTick();
   }
   screen.frames(10);
-  REQUIRE(ui.elementHasClass(Battle, "command-row", "grouped"));
+  REQUIRE(ui.elementHasClass(Battle, "command-row", "bar"));
   for (std::size_t first = 0; first < Entries.size(); ++first) {
     for (std::size_t second = first + 1; second < Entries.size(); ++second) {
       CAPTURE(first);

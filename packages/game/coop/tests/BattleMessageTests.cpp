@@ -108,7 +108,7 @@ TEST_CASE("cooperative battle messages reject what the battle cannot be") {
   // A frame of no battle, a command past the strip's.
   rejects(frame(0, 1));
   BattleFrame strange = frame(1, 1);
-  strange.command = 12;
+  strange.command = LastBattleCommand + 1;
   rejects(strange);
   strange = frame(1, 1);
   strange.figures.resize(MaxBattleFigures + 1);
@@ -265,7 +265,7 @@ TEST_CASE("a battle's begin and frames carry the guests' HUD: moves, orders, gau
     change(bad.fighters.front());
     return Message{bad};
   };
-  rejects(withFighter([](BattleFighterState& fighter) { fighter.order = 12; }));
+  rejects(withFighter([](BattleFighterState& fighter) { fighter.order = LastBattleCommand + 1; }));
   rejects(withFighter([](BattleFighterState& fighter) { fighter.stance = LastStance + 1; }));
   rejects(withFighter([](BattleFighterState& fighter) { fighter.status = LastBattleStatus + 1; }));
   const auto withPlate = [](auto change) {

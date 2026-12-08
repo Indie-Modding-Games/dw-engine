@@ -3,7 +3,9 @@
 
 battle_state = {
   painter = battle_widgets.painter(),
-  max_commands = 11,
+  -- The Folder strip's commands at most: the finisher, the flee, the change, the four stances, the
+  -- four techniques and the call of one's own.
+  max_commands = 13,
   stat_count = 6,
   -- The original's labels (main.stat_labels: HP, MP, offense, defense, speed, brain).
   stat_label_keys = {},
@@ -25,7 +27,7 @@ for index = 0, battle_state.stat_count - 1 do
   battle_state.stat_label_keys[index] = string.format("main.stat_labels.%04d", index)
 end
 
--- The strip's commands, no more than the document has (command-0..10).
+-- The strip's commands, no more than the document has (command-0..12).
 function battle_state.command_count()
   return math.min(#battle_state.commands, battle_state.max_commands)
 end

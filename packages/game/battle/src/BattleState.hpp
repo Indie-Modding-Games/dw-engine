@@ -17,7 +17,8 @@
 
 namespace dwe::game::battle {
 
-// The player's commands, numbered as the original's (battle_tick.c: handleCommands).
+// The player's commands, numbered as the original's (battle_tick.c: handleCommands); Technique4
+// carries the fourth equipped technique (BattleCombatant.hpp), so the finisher moved to 12.
 enum class Command : std::uint8_t {
   None = 0,
   Flee = 1,
@@ -30,7 +31,8 @@ enum class Command : std::uint8_t {
   Technique1 = 8,
   Technique2 = 9,
   Technique3 = 10,
-  Finisher = 11,
+  Technique4 = 11,
+  Finisher = 12,
 };
 
 // What the battle needs to know about the partner beyond its combatant: the care values the rules

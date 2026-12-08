@@ -106,11 +106,17 @@ std::int32_t damage(const FolderRules& rules, const DamageInputs& inputs) {
       static_cast<std::int64_t>(inputs.attack) * rules.damage.attackPercent / Hundred;
   const std::int64_t modifiers =
       static_cast<std::int64_t>(inputs.power) * inputs.modifierPercent / Hundred;
-  const std::int64_t times = inputs.covered ? rules.cover.defenseTimes : 1;
-  const std::int64_t total = inputs.power + attackModifier + modifiers -
-                             (static_cast<std::int64_t>(inputs.defense) * times);
-  const std::int64_t floor = inputs.covered ? 0 : 1;
-  return static_cast<std::int32_t>(std::max(total, floor));
+  const std::int64_t base =
+      static_cast<std::int64_t>(inputs.power) + attackModifier + modifiers;
+  const std::int64_t defense = scaled(rules, inputs.defense);
+  if (inputs.covered) {
+    const std::int64_t total = base - defense * rules.cover.defenseTimes;
+    return static_cast<std::int32_t>(std::max(total, std::int64_t{0}));
+  }
+  const std::int64_t scale = std::max<std::int64_t>(rules.damage.defenseCurveScale, 1);
+  const std::int64_t divisor = scale + defense;
+  const std::int64_t total = (base * scale + divisor / 2) / divisor;
+  return static_cast<std::int32_t>(std::max(total, std::int64_t{1}));
 }
 
 std::int32_t coverPercent(const FolderRules& rules, std::int32_t defense) {
@@ -130,6 +136,13 @@ std::int32_t statCutPercent(const FolderRules& rules, std::int32_t vel, std::int
 
 std::int32_t breakFrames(const FolderRules& rules, std::int32_t vel, std::int32_t defense) {
   return rules.bar.breakFrames * (Hundred - statCutPercent(rules, vel, defense)) / Hundred;
+}
+
+std::int32_t stanceDelayFrames(const FolderRules& rules, std::int32_t vel) {
+  const std::int64_t cut =
+      std::min<std::int64_t>(rules.stance.cutPercent * scaled(rules, vel) / rules.statScale,
+                             rules.stance.cutPercent);
+  return std::max(rules.stance.delayFrames * (Hundred - static_cast<std::int32_t>(cut)) / Hundred, 1);
 }
 
 std::int32_t barDrain(const FolderRules& rules, std::int32_t capacity, std::int32_t vel,

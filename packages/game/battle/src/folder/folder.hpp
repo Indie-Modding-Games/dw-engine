@@ -1,6 +1,7 @@
 #pragma once
 
 #include <BattleFolderState.hpp>
+#include <BattleMoves.hpp>
 #include <CoreError.hpp>
 
 #include <cstddef>
@@ -34,5 +35,8 @@ void folderCancelOrders(BattleContext& context, FighterId side);
 void folderSetStance(BattleContext& context, Stance stance, FighterId side);
 // The stance `side` opens the battle in, with no event: nothing changed it.
 void folderStartStance(BattleContext& context, Stance stance, FighterId side);
+// A technique ordered from Guard stops protecting: a melee one makes it aggressive, the rest hold
+// their ground (folder-battle.md §6).
+void folderDropGuard(BattleContext& context, FighterId side, const BattleMove& move);
 
 } // namespace dwe::game::battle

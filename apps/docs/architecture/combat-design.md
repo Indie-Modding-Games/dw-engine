@@ -119,8 +119,8 @@ Direct selection lets players plan actions together: control while another prepa
 Interaction with the rest of the system:
 
 - An ordered technique always resolves its own positioning: the stance tunes the preferred distance during execution, but never blocks the technique when its conditions require another distance.
-- DEF always mitigates: flat DEF is subtracted from the damage after all modifiers are applied (§6.2). With the **Guard** stance active, that subtraction applies twice (×2 DEF). The result may reach 0: guarding fully absorbs the damage when the defense covers it all.
-- In stances other than **Guard**, there is a passive chance to cover based on DEF: `DEF / 1000 × 30 %` (at DEF 1000, 30 %; the cap is 30 %). If it applies, the hit resolves as if guarding (×2 DEF); otherwise normal damage applies (×1 DEF).
+- DEF mitigates normal hits with a curve: their base damage is scaled by `K / (K + DEF)` (§6.2), where `K` is the defense curve's scale. With the **Guard** stance active, or when the passive cover applies, the hit instead subtracts `DEF × 2` flat; the result may reach 0, so guarding fully absorbs the damage when the defense covers it all.
+- In stances other than **Guard**, there is a passive chance to cover based on DEF: `DEF / 1000 × 30 %` (at DEF 1000, 30 %; the cap is 30 %). If it applies, the hit resolves with the covered mitigation (flat ×2 DEF); otherwise it takes the normal curve.
 - **Guard depletion and break:** every hit taken adds its final damage to a **defense bar** whose capacity is `6 × DEF` using the **current defense**, recomputed continuously. When the bar fills, the defense **breaks**: the Digimon suffers **−50 % ATK, −50 % VEL and −50 % DEF** debuffs for **4 seconds**, cannot cover (no doubled Guard mitigation, no passive cover) and its stance defaults to **Hold position** while the break lasts, unless an ordered technique requires another positioning.
 - The bar empties with rest: without taking damage it falls from full back toward 0 in about **6 seconds**. The same VEL/DEF modifier (up to a combined 30 %) can accelerate the drain to ≈ 4.2 seconds. During the break the bar **drains uninterruptedly** and is drawn the same way, with a **red area** marking the broken state: cover is not recovered until the Defense-broken debuff ends.
 - The lockout is shortened **proportionally** by VEL and DEF, up to **15 % per stat and a combined 30 %** (with both at 1000, "the limit", which may change; 4 s become ≈ 2.8 s). The reduction uses the base values: the break's debuffs never alter the recovery calculation, but they do affect behaviour.
@@ -129,7 +129,7 @@ Interaction with the rest of the system:
 - Changing stance never cuts an execution or recovery in progress: it applies from the next moment where positioning is resolved.
 - The stance belongs to the own Digimon and never replaces the selected target. In multiplayer each player issues the stance of their own Digimon.
 
-**Pending:** positioning tolerances and navigation rules per stance (chapter 7) and whether support needs its own stance (stay near whoever must be helped). It is **decided** (§6.2, §2.9, §3.8, §7.4): the effective subtraction `(Damage + Attribute modifier + Element modifier) − DEF − (extra DEF when covering; may reach 0)`, with the modifiers stacking additively on base damage: elemental in 20 % steps under a 1-to-1 structure (advantage, resistance and STAB) and the Vaccine/Data/Virus type ±25 % with Free neutral (§3.8); passive cover `DEF / 1000 × 30 %` outside Guard; a bar of capacity `6 × DEF` on the current defense that drains in about 6 s of rest, accelerable up to 30 % by VEL/DEF, and that during the break drains uninterruptedly shown with a red area; a 4 s break, proportionally reducible up to 30 % (15 % per stat), with −50 % ATK, −50 % VEL and −50 % DEF debuffs that never affect the recovery calculation; during the break the stance defaults to Hold position and cover returns when the debuff ends; stances take the equipped technique's maximum range as their preferred distance, Aggressive excepted, which always closes to point-blank; damage does not fall off with distance; and only one speed attribute exists (VEL, §6.2). Pending: the attribute modifier scale and the distance-based block chance bonus (§6.2, §7.4).
+**Pending:** positioning tolerances and navigation rules per stance (chapter 7) and whether support needs its own stance (stay near whoever must be helped). It is **decided** (§6.2, §2.9, §3.8, §7.4): normal hits scale `(Damage + Attribute modifier + Element modifier) × K / (K + DEF)`, and covered hits subtract `DEF × 2` flat (may reach 0), with the modifiers stacking additively on base damage: elemental in 15 % steps under a 1-to-1 structure (advantage, resistance and STAB) and the Vaccine/Data/Virus type ±20 % with Free neutral (§3.8); passive cover `DEF / 1000 × 30 %` outside Guard; a bar of capacity `6 × DEF` on the current defense that drains in about 6 s of rest, accelerable up to 30 % by VEL/DEF, and that during the break drains uninterruptedly shown with a red area; a 4 s break, proportionally reducible up to 30 % (15 % per stat), with −50 % ATK, −50 % VEL and −50 % DEF debuffs that never affect the recovery calculation; during the break the stance defaults to Hold position and cover returns when the debuff ends; stances take the equipped technique's maximum range as their preferred distance, Aggressive excepted, which always closes to point-blank; damage does not fall off with distance; and only one speed attribute exists (VEL, §6.2). Pending: the attribute modifier scale, the defense curve's scale (`K`) and the distance-based block chance bonus (§6.2, §7.4).
 
 ---
 
@@ -240,15 +240,15 @@ Every technique has one elemental attribute and every Digimon has up to three el
 
 Fire > Earth > Air > Fire forms a triangle; Ice > Filth > Mech > Battle > Ice forms a square; Holy and Dark are a **mutual pair**, like Light and Dark in modern games: they hit each other with advantage and receive it in both directions. Four links are backed by the ×2 of the original PS1 table (Fire > Earth, Earth > Air, Ice > Filth, Filth > Mech); the rest were adapted to close the 1-to-1 structure.
 
-The modifiers are **decided** and always worth 20 %:
+The modifiers are **decided** and always worth 15 %:
 
 | Situation | Modifier |
 |---|---|
-| The technique's attribute beats one of the target's attributes | Damage **+20 %** |
-| The technique's attribute beats two of the target's attributes | Damage **+40 %** |
-| One of the target's attributes resists (beats) the technique's | Damage **−20 %** |
-| Advantages and disadvantages crossed | they add up algebraically (e.g. +20 % − 20 % = 0 %) |
-| **STAB:** the Digimon using the technique possesses that elemental attribute | **+20 %** extra, applied once |
+| The technique's attribute beats one of the target's attributes | Damage **+15 %** |
+| The technique's attribute beats two of the target's attributes | Damage **+30 %** |
+| One of the target's attributes resists (beats) the technique's | Damage **−15 %** |
+| Advantages and disadvantages crossed | they add up algebraically (e.g. +15 % − 15 % = 0 %) |
+| **STAB:** the Digimon using the technique possesses that elemental attribute | **+15 %** extra, applied once |
 
 The percentages are computed on base damage and enter the formula (§6.2) as the elemental-modifier term, stacking **additively** with each other and with the type layer.
 
@@ -258,18 +258,18 @@ The classic cycle (decided):
 **Vaccine > Virus > Data > Vaccine**
 ![Affinities](afinity.png)
 
-- When the attacker's type beats the defender's type: **+25 % additional damage** on top of the modifier stack.
-- When the defender's type beats the attacker's: the same 25 % applies in reverse as a reduction, **symmetrically** (decided).
+- When the attacker's type beats the defender's type: **+20 % additional damage** on top of the modifier stack.
+- When the defender's type beats the attacker's: the same 20 % applies in reverse as a reduction, **symmetrically** (decided).
 - **Free** is neutral against everyone: it neither applies nor receives a type modifier.
 
 | Attacker ↓ \ Defender → | Vaccine | Virus | Data | Free |
 |---|---|---|---|---|
-| **Vaccine** | 0 % | **+25 %** | −25 % | 0 % |
-| **Virus** | −25 % | 0 % | **+25 %** | 0 % |
-| **Data** | **+25 %** | −25 % | 0 % | 0 % |
+| **Vaccine** | 0 % | **+20 %** | −20 % | 0 % |
+| **Virus** | −20 % | 0 % | **+20 %** | 0 % |
+| **Data** | **+20 %** | −20 % | 0 % | 0 % |
 | **Free** | 0 % | 0 % | 0 % | 0 % |
 
-This layer adds to the elemental one (±20 % and STAB) within the same formula term (§6.2), stacking additively: the three affinity sources can combine in a single hit. As before: no absolute immunities or automatic outcomes; no layer must replace stats, techniques, positioning, composition or tactical decisions.
+This layer adds to the elemental one (±15 % and STAB) within the same formula term (§6.2), stacking additively: the three affinity sources can combine in a single hit. As before: no absolute immunities or automatic outcomes; no layer must replace stats, techniques, positioning, composition or tactical decisions.
 ## 3.9 Balance and MP cost
 
 Original MP costs are not definitive. Cost should reflect the technique's performance, not only its damage.
@@ -437,7 +437,7 @@ The proposal includes the traditional statistics and the system's specific attri
 | HP | Capacity to take damage before being defeated |
 | MP | Resource used to execute techniques |
 | ATK | Influence on the damage of certain offensive actions |
-| DEF | Flat damage mitigation: `Final damage = (Damage + Attribute modifier + Element modifier) − DEF − (extra DEF when covering; may reach 0)` (§2.9), where the elemental modifier is computed on base damage per §3.8 (±20 %, STAB and type +25 %). In other stances, DEF grants a passive chance to cover of `DEF / 1000 × 30 %`. DEF also sets the capacity of the depletion bar (`6 × DEF` on the current defense), takes part — with VEL — in the proportional break reduction (15 % each) and receives its own −50 % debuff while the defense is broken (§2.9). Structure decided; the scale of the attribute modifier remains pending balance |
+| DEF | Damage mitigation: normal hits scale their base damage by `K / (K + DEF)` (DEF = K halves it), while covered hits subtract `DEF × 2` flat and may reach 0 (§2.9), where the elemental modifier is computed on base damage per §3.8 (±15 %, STAB and type +20 %). In other stances, DEF grants a passive chance to cover of `DEF / 1000 × 30 %`. DEF also sets the capacity of the depletion bar (`6 × DEF` on the current defense), takes part — with VEL — in the proportional break reduction (15 % each) and receives its own −50 % debuff while the defense is broken (§2.9). Structure decided; the scales of the attribute modifier and the defense curve remain pending balance |
 | SPD | Original stat that **no longer exists as a separate attribute**: it is merged into VEL (see the decision under the table) |
 | VEL | The system's only speed attribute: physical movement, physical reaction, technique execution speed, and the target of every "speed" effect in buffs, debuffs and the break |
 | INT | Order processing, condition evaluation and adaptation |
@@ -529,7 +529,7 @@ Example for a base processing time of 0.8 seconds:
 INT may influence processing new orders, evaluating conditions, detecting changes, updating routes, responding to interruptions and resolving invalid orders. Implementation must avoid INT causing excessive checks or unnecessary reevaluations.
 ## 6.6 Attributes and affinities
 
-Chapter 3.8 defines two layers with decided values and tables: elemental attributes in a **1-to-1** structure (triangle, square and the Holy-Dark mutual pair) with ±20 % steps and STAB, and the Vaccine, Data and Virus type at symmetric **±25 %** (Free neutral). Neither layer must replace the Digimon's stats.
+Chapter 3.8 defines two layers with decided values and tables: elemental attributes in a **1-to-1** structure (triangle, square and the Holy-Dark mutual pair) with ±15 % steps and STAB, and the Vaccine, Data and Virus type at symmetric **±20 %** (Free neutral). Neither layer must replace the Digimon's stats.
 ## 6.7 Attribute balance principles
 
 - No attribute should be mandatory for a strategy to be viable.

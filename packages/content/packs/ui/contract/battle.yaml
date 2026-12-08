@@ -26,7 +26,7 @@ entries:
   - kind: Setting
     name: "battle.menu.<n>.command"
     value: Number
-    summary: "The command's number (1 run... 8 to 10 the moves, 11 the finisher)."
+    summary: "The command's number (1 run... 8 to 11 the moves, 12 the finisher)."
   - kind: Setting
     name: "battle.menu.<n>.label"
     value: Text
@@ -275,6 +275,10 @@ entries:
     name: "battle.folder.broken_seconds"
     value: Number
     summary: "The seconds the broken defense lasts yet."
+  - kind: Setting
+    name: "battle.folder.stance_delay_seconds"
+    value: Number
+    summary: "The seconds before another change of stance may apply (0 when none waits); a technique fired from Guard starts it."
   - kind: Setting
     name: "battle.folder.bar"
     value: Number
@@ -540,7 +544,7 @@ entries:
     name: "battle.folder"
     value: Table
     signature: "(): table"
-    summary: "The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil)."
+    summary: "The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds, stance_delay_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil)."
   - kind: Query
     name: "battle.strip"
     value: Table
