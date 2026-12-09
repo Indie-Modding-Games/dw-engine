@@ -1680,17 +1680,6 @@
           "minimum": 0,
           "maximum": 100
         },
-        "stance_delay_frames": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "The frames a stance change waits after the previous one, before VEL (dwe: folder-battle.md §6)."
-        },
-        "stance_delay_cut_percent": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "How much of the stance delay VEL shortens, at full stat scale."
-        },
         "timings": {
           "type": "array",
           "description": "Preparation and recovery by MP cost, the cheapest tier first.",
