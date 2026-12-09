@@ -7,12 +7,19 @@ namespace {
 
 constexpr std::array Directions{NavCommand::Up, NavCommand::Down, NavCommand::Left,
                                 NavCommand::Right};
-constexpr std::array Presses{NavCommand::Confirm, NavCommand::Cancel, NavCommand::Menu,
-                             NavCommand::TabPrevious, NavCommand::TabNext,
-                             NavCommand::BattleStanceAggressive, NavCommand::BattleStanceHold,
-                             NavCommand::BattleStanceDistance, NavCommand::BattleStanceDefend,
-                             NavCommand::BattleSlot1, NavCommand::BattleSlot2,
-                             NavCommand::BattleSlot3, NavCommand::BattleTarget};
+constexpr std::array Presses{NavCommand::Confirm,
+                             NavCommand::Cancel,
+                             NavCommand::Menu,
+                             NavCommand::TabPrevious,
+                             NavCommand::TabNext,
+                             NavCommand::BattleStanceAggressive,
+                             NavCommand::BattleStanceHold,
+                             NavCommand::BattleStanceDistance,
+                             NavCommand::BattleStanceDefend,
+                             NavCommand::BattleSlot1,
+                             NavCommand::BattleSlot2,
+                             NavCommand::BattleSlot3,
+                             NavCommand::BattleTarget};
 
 } // namespace
 
