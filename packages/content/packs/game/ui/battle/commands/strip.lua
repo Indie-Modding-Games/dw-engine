@@ -1,5 +1,4 @@
 -- Battle command strip and its Folder layouts.
-
 battle_strip = {}
 
 local painter = battle_state.painter
