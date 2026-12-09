@@ -64,7 +64,8 @@ std::string_view nameOf(const Message& message) {
 
 // Writes the release file when the protocol's bytes changed on purpose (DWE_WRITE_GOLDENS=1), so
 // the new release's file can be made from the samples once and kept.
-template <template <class> class Traits, class Message>void writeRelease(std::string_view file, const std::vector<Message>& samples, auto encode,
+template <template <class> class Traits, class Message>
+void writeRelease(std::string_view file, const std::vector<Message>& samples, auto encode,
                   auto asReleased) {
   std::ofstream out{std::filesystem::path{DWE_PROTOCOL_GOLDENS} / file, std::ios::binary};
   REQUIRE(out);

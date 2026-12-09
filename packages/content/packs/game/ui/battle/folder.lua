@@ -47,7 +47,9 @@ local function draw_stance(document, folder)
       stance = stance .. " " .. t("battle.folder.seconds", { seconds = folder.broken_seconds })
     end
   elseif folder.stance_delay_seconds > 0 and stance ~= "" then
-    stance = stance .. " · " .. t("battle.folder.seconds", { seconds = folder.stance_delay_seconds })
+    stance = stance
+      .. " · "
+      .. t("battle.folder.seconds", { seconds = folder.stance_delay_seconds })
   end
   painter.set_text(document, "folder-stance", stance)
   set_class(document, "folder-stance", "forced", folder.broken)

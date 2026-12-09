@@ -11,8 +11,8 @@ constexpr std::array Presses{NavCommand::Confirm, NavCommand::Cancel, NavCommand
                              NavCommand::TabPrevious, NavCommand::TabNext,
                              NavCommand::BattleStanceAggressive, NavCommand::BattleStanceHold,
                              NavCommand::BattleStanceDistance, NavCommand::BattleStanceDefend,
-                             NavCommand::BattleSlot1,          NavCommand::BattleSlot2,
-                             NavCommand::BattleSlot3,          NavCommand::BattleTarget};
+                             NavCommand::BattleSlot1, NavCommand::BattleSlot2,
+                             NavCommand::BattleSlot3, NavCommand::BattleTarget};
 
 } // namespace
 

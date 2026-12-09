@@ -479,8 +479,10 @@ end
 function battle_strip.draw_motion(document)
   -- The bar of the cards layout stands still: it is not the original's sliding icon strip. A
   -- Classic battle keeps the icon strip and its slide whatever the layout says.
-  if (battle_state.folder.active and ui.layout("strip") == "cards")
-    or ui.layout("menu") ~= "original" then
+  if
+    (battle_state.folder.active and ui.layout("strip") == "cards")
+    or ui.layout("menu") ~= "original"
+  then
     drop_slide(document)
     return
   end

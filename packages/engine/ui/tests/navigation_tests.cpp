@@ -33,7 +33,8 @@ input::InputState withGamepad() {
 
 } // namespace
 
-TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-pad picks a stance") {
+TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-pad picks a "
+          "stance") {
   Navigation navigation;
   input::InputState input = withGamepad();
 

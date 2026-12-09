@@ -106,8 +106,8 @@ std::int32_t damage(const FolderRules& rules, const DamageInputs& inputs) {
       static_cast<std::int64_t>(inputs.attack) * rules.damage.attackPercent / Hundred;
   const std::int64_t modifiers =
       static_cast<std::int64_t>(inputs.power) * inputs.modifierPercent / Hundred;
-  const std::int64_t base =
-      static_cast<std::int64_t>(inputs.power) + attackModifier + modifiers;
+  const std::int64_t base = static_cast<std::int64_t>(inputs.power) +
+                            attackModifier + modifiers;
   const std::int64_t defense = scaled(rules, inputs.defense);
   if (inputs.covered) {
     const std::int64_t total = base - defense * rules.cover.defenseTimes;
@@ -142,7 +142,8 @@ std::int32_t stanceDelayFrames(const FolderRules& rules, std::int32_t vel) {
   const std::int64_t cut =
       std::min<std::int64_t>(rules.stance.cutPercent * scaled(rules, vel) / rules.statScale,
                              rules.stance.cutPercent);
-  return std::max(rules.stance.delayFrames * (Hundred - static_cast<std::int32_t>(cut)) / Hundred, 1);
+  return std::max(rules.stance.delayFrames * (Hundred - static_cast<std::int32_t>(cut)) / Hundred,
+                  1);
 }
 
 std::int32_t barDrain(const FolderRules& rules, std::int32_t capacity, std::int32_t vel,

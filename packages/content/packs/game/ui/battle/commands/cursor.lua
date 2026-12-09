@@ -92,7 +92,12 @@ local function place_name(document)
       local _, _, own = lookup(document, "command-name"):rect()
       local x = left + width / 2 - own / 2 - from_left
       set_property(document, "command-name", "left", string.format("%.0fdp", math.max(0, x)))
-      set_property(document, "command-name", "top", string.format("%.0fdp", top + height - from_top + 4))
+      set_property(
+        document,
+        "command-name",
+        "top",
+        string.format("%.0fdp", top + height - from_top + 4)
+      )
     end
   end
 end
