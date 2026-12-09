@@ -12,43 +12,8 @@ namespace dwe::ui {
 namespace {
 
 std::string_view actionName(NavCommand command) {
-  switch (command) {
-  case NavCommand::Up:
-    return "up";
-  case NavCommand::Down:
-    return "down";
-  case NavCommand::Left:
-    return "left";
-  case NavCommand::Right:
-    return "right";
-  case NavCommand::Confirm:
-    return "confirm";
-  case NavCommand::Cancel:
-    return "cancel";
-  case NavCommand::Menu:
-    return "menu";
-  case NavCommand::TabPrevious:
-    return "tab_previous";
-  case NavCommand::TabNext:
-    return "tab_next";
-  case NavCommand::BattleStanceAggressive:
-    return "battle_stance_aggressive";
-  case NavCommand::BattleStanceHold:
-    return "battle_stance_hold";
-  case NavCommand::BattleStanceDistance:
-    return "battle_stance_distance";
-  case NavCommand::BattleStanceDefend:
-    return "battle_stance_defend";
-  case NavCommand::BattleSlot1:
-    return "battle_slot_1";
-  case NavCommand::BattleSlot2:
-    return "battle_slot_2";
-  case NavCommand::BattleSlot3:
-    return "battle_slot_3";
-  case NavCommand::BattleTarget:
-    return "battle_target";
-  }
-  return "";
+  const std::string_view action = actionOf(command);
+  return action.starts_with("nav_") ? action.substr(4) : action;
 }
 
 std::optional<Rml::Input::KeyIdentifier> keyOf(NavCommand command) {
@@ -63,21 +28,9 @@ std::optional<Rml::Input::KeyIdentifier> keyOf(NavCommand command) {
     return Rml::Input::KI_RIGHT;
   case NavCommand::Confirm:
     return Rml::Input::KI_RETURN;
-  case NavCommand::Cancel:
-  case NavCommand::Menu:
-  case NavCommand::TabPrevious:
-  case NavCommand::TabNext:
-  case NavCommand::BattleStanceAggressive:
-  case NavCommand::BattleStanceHold:
-  case NavCommand::BattleStanceDistance:
-  case NavCommand::BattleStanceDefend:
-  case NavCommand::BattleSlot1:
-  case NavCommand::BattleSlot2:
-  case NavCommand::BattleSlot3:
-  case NavCommand::BattleTarget:
-    break;
+  default:
+    return std::nullopt;
   }
-  return std::nullopt;
 }
 
 // As the original's menus (main_menu.c: tickMenuInput): confirm and cancel always sound, a move
@@ -90,23 +43,9 @@ std::optional<UiCue> pressCue(NavCommand command) {
   case NavCommand::Cancel:
   case NavCommand::Menu:
     return UiCue::Cancel;
-  case NavCommand::Up:
-  case NavCommand::Down:
-  case NavCommand::Left:
-  case NavCommand::Right:
-  case NavCommand::TabPrevious:
-  case NavCommand::TabNext:
-  case NavCommand::BattleStanceAggressive:
-  case NavCommand::BattleStanceHold:
-  case NavCommand::BattleStanceDistance:
-  case NavCommand::BattleStanceDefend:
-  case NavCommand::BattleSlot1:
-  case NavCommand::BattleSlot2:
-  case NavCommand::BattleSlot3:
-  case NavCommand::BattleTarget:
-    break;
+  default:
+    return std::nullopt;
   }
-  return std::nullopt;
 }
 
 bool isDirection(NavCommand command) {

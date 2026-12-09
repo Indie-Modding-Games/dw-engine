@@ -12,6 +12,7 @@
 #include "core/BattleCore.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
+#include "TechniqueCommands.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "folder/folder.hpp"
 #include "mechanics/actions/actions.hpp"
@@ -185,14 +186,8 @@ std::vector<Command> buildMenu(const BattleRules& rules, const Fighter& partner,
   std::vector<Command> menu;
   for (const MenuEntry entry : entries) {
     if (entry == MenuEntry::Techniques) {
-      for (const Command technique :
-           {Command::Technique4, Command::Technique3, Command::Technique2, Command::Technique1}) {
-        const auto slot =
-            static_cast<std::size_t>(technique) - static_cast<std::size_t>(Command::Technique1);
-        if (partner.moves.at(slot)) {
-          menu.push_back(technique);
-        }
-      }
+      const auto techniques = techniqueCommands(partner.moves);
+      menu.insert(menu.end(), techniques.begin(), techniques.end());
     } else if (versus && (entry == MenuEntry::Flee || entry == MenuEntry::Change)) {
       continue;
     } else if (entry != MenuEntry::Flee || !scripted) {

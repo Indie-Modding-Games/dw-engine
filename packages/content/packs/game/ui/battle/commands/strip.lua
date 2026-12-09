@@ -70,12 +70,12 @@ local function draw_command(document, index, count, last_kind, cards)
   local entry = battle_state.command(index)
   local folder_active = battle_state.folder.active
   local kind = folder_active and command_kind(entry) or nil
-  local text = command_text(entry)
+  local label = command_text(entry)
   local cap = cards and battle_commands.quick_actions[entry.command] or nil
   if cap ~= nil then
-    text = ui.prompt(cap)
+    label = ui.prompt(cap)
   end
-  painter.set_text(document, id, text)
+  painter.set_text(document, id, label)
   button:set_class("unavailable", not entry.available)
   button:set_class("short", folder_active and short_of_mp(entry))
   painter.swap_class(document, id, "kind", kind and ("kind-" .. kind) or nil)
@@ -130,11 +130,11 @@ function battle_strip.order()
 end
 
 local function strip_ids()
-  local ids = { "commands", "open-bag" }
+  local button_ids = { "commands", "open-bag" }
   for index = 0, battle_state.command_count() - 1 do
-    ids[#ids + 1] = "command-" .. index
+    button_ids[#button_ids + 1] = "command-" .. index
   end
-  return ids
+  return button_ids
 end
 
 local function measured_strip(document)
@@ -233,18 +233,18 @@ local function bar_buttons()
   local stances, slots, actions, flee = {}, {}, {}, nil
   for index = 0, battle_state.command_count() - 1 do
     local entry = battle_state.command(index)
-    local item = { id = "command-" .. index, command = entry.command }
-    if entry.command == ids.flee then
-      flee = item
-    elseif entry.command == ids.finisher then
-      -- The finisher: its gauge names its key at the right; the bar repeats it not.
-    elseif battle_strip.kinds[entry.command] == "stance" then
-      stances[#stances + 1] = item
-    elseif battle_strip.kinds[entry.command] == "technique" then
-      -- The first technique reads at the bar's left, the design's slots 1 to 4.
-      table.insert(slots, 1, item)
-    else
-      actions[#actions + 1] = item
+    if entry.command ~= ids.finisher then
+      local item = { id = "command-" .. index, command = entry.command }
+      if entry.command == ids.flee then
+        flee = item
+      elseif battle_strip.kinds[entry.command] == "stance" then
+        stances[#stances + 1] = item
+      elseif battle_strip.kinds[entry.command] == "technique" then
+        -- The first technique reads at the bar's left, the design's slots 1 to 4.
+        table.insert(slots, 1, item)
+      else
+        actions[#actions + 1] = item
+      end
     end
   end
   local stances_ordered = {}
