@@ -191,11 +191,11 @@ BattleView::Folder folderViewOf(const battle::Battle& battle, const battle::Fold
   view.stanceDelaySeconds =
       (folder.stanceDelayFrames + battle::FramesPerSecond - 1) / battle::FramesPerSecond;
   if (folder.notice) {
-    view.noticeKey = orderEndKey(folder.notice->end, folder.notice->problem);
-    view.noticeMoveKey = orderMoveKey(battle, own, folder.notice->order, names);
-    view.noticeReasonKey = orderProblemKey(folder.notice->problem);
+    view.notice.key = orderEndKey(folder.notice->end, folder.notice->problem);
+    view.notice.moveKey = orderMoveKey(battle, own, folder.notice->order, names);
+    view.notice.reasonKey = orderProblemKey(folder.notice->problem);
     if (folder.notice->by) {
-      view.noticeByKey = orderMoveKey(battle, own, *folder.notice->by, names);
+      view.notice.byKey = orderMoveKey(battle, own, *folder.notice->by, names);
     }
   }
   return view;

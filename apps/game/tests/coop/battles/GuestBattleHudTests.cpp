@@ -59,7 +59,7 @@ TEST_CASE("a guest's battle HUD shows its partner's Folder plate as the host rea
   REQUIRE(battle.setStance(dwe::game::battle::Stance::Guard));
   host = dwe::screens::battleViewOf(battle, names, ally);
   seen = guest.see(battle, ally, names);
-  CHECK_FALSE(host.folder->noticeKey.empty());
+  CHECK_FALSE(host.folder->notice.key.empty());
   CHECK(seen.folder == host.folder);
   checkSameOrders(seen, host);
 }

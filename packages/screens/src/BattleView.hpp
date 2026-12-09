@@ -207,13 +207,16 @@ struct BattleView {
     std::int32_t bar = 0;
     std::int32_t barMax = 0;
     bool broken = false;
-    // After an order ends other than done, for a few seconds: the text key of how, its move's name
-    // key and the key of why (empty when the ending says it all).
-    std::string noticeKey;
-    std::string noticeMoveKey;
-    std::string noticeReasonKey;
-    // A replaced order's notice: the move of the order that took its place.
-    std::string noticeByKey;
+    struct Notice {
+      // After an order ends other than done: its result, move and optional reason.
+      std::string key;
+      std::string moveKey;
+      std::string reasonKey;
+      // A replaced order's notice: the move of the order that took its place.
+      std::string byKey;
+
+      friend bool operator==(const Notice&, const Notice&) = default;
+    } notice;
 
     friend bool operator==(const Folder&, const Folder&) = default;
   };

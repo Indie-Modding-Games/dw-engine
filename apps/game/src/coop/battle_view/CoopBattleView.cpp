@@ -176,12 +176,12 @@ void addFolderOf(screens::BattleView& view, const CoopBattleViewSource& source,
   folder.stanceDelaySeconds = plate.stanceDelaySeconds;
   if (const auto& notice = plate.notice) {
     const auto problem = static_cast<game::battle::OrderProblem>(notice->problem);
-    folder.noticeKey =
+    folder.notice.key =
         screens::orderEndKey(static_cast<game::battle::OrderEnd>(notice->end), problem);
-    folder.noticeMoveKey = moveOf(notice->slot);
-    folder.noticeReasonKey = screens::orderProblemKey(problem);
+    folder.notice.moveKey = moveOf(notice->slot);
+    folder.notice.reasonKey = screens::orderProblemKey(problem);
     if (notice->by) {
-      folder.noticeByKey = moveOf(*notice->by);
+      folder.notice.byKey = moveOf(*notice->by);
     }
   }
   view.folder = std::move(folder);

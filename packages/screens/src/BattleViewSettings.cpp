@@ -130,11 +130,12 @@ void addFolder(ScreenSettings& settings, const std::optional<BattleView::Folder>
       {.name = std::string{FolderBarMaxSetting}, .value = static_cast<double>(folder.barMax)});
   settings.push_back({.name = std::string{FolderBrokenSetting}, .value = folder.broken});
   settings.push_back({.name = std::string{FolderTargetSetting}, .value = folder.targetKey});
-  settings.push_back({.name = std::string{FolderNoticeSetting}, .value = folder.noticeKey});
-  settings.push_back({.name = std::string{FolderNoticeMoveSetting}, .value = folder.noticeMoveKey});
+  settings.push_back({.name = std::string{FolderNoticeSetting}, .value = folder.notice.key});
   settings.push_back(
-      {.name = std::string{FolderNoticeReasonSetting}, .value = folder.noticeReasonKey});
-  settings.push_back({.name = std::string{FolderNoticeBySetting}, .value = folder.noticeByKey});
+      {.name = std::string{FolderNoticeMoveSetting}, .value = folder.notice.moveKey});
+  settings.push_back(
+      {.name = std::string{FolderNoticeReasonSetting}, .value = folder.notice.reasonKey});
+  settings.push_back({.name = std::string{FolderNoticeBySetting}, .value = folder.notice.byKey});
   settings.push_back(
       {.name = std::string{FolderActiveTargetSetting}, .value = folder.activeTargetKey});
   settings.push_back(
