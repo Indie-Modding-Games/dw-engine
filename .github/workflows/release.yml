@@ -331,35 +331,28 @@ jobs:
       - name: Save the MSVC libraries and the Windows SDK
         if: matrix.platform == 'windows-x86_64' && steps.xwin-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/xwin
+          prefix: xwin-
           key: xwin-${{ hashFiles('.devcontainer/Dockerfile') }}
+          path: ${{ runner.temp }}/xwin
 
-      # Only after a whole build: then the installed packages are all the ones it needs.
-      - name: Delete the packages this build no longer uses from the vcpkg binary cache
-        if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
-
-      # One copy per computer: a copy for older dependencies next to the new one would overfill the
-      # repository's cache space and evict another computer's.
-      - name: Delete the older vcpkg binary caches
-        if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: ./.github/actions/trim-caches
-        with:
-          prefix: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}
-          keep: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+      # The packages only after a whole build: then the installed ones are all the ones it needs.
+      - name: Delete what the next run does not need from the vcpkg binary cache
+        if: ${{ !cancelled() && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true' }}
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" ${{ job.status == 'success' && 'build' || '' }}
 
       # Not from a cancelled run: its half-installed dependencies would take the exact key, and no
-      # later run would save the whole set again.
+      # later run would save the whole set again. One copy per computer: a copy for older
+      # dependencies next to the new one would overfill the repository's cache space.
       - name: Save the vcpkg binary cache
         if: ${{ !cancelled() && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/vcpkg-cache
+          prefix: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}
           key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          path: ${{ runner.temp }}/vcpkg-cache
 
       # Only what this job compiled or hit is saved (as in pr-caches below), then the statistics.
       # Only after a whole build: a cancelled or failed one has used part of the cache, and keeping
@@ -374,24 +367,15 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then ccache $keep; ccache --show-stats || true
           else packages/tooling/dev.sh shell -c "ccache $keep; ccache --show-stats" || true; fi
 
-      # The older copies go first: saving the new one next to them overfills the repository's
-      # cache space for a moment, and the space is freed by evicting the vcpkg caches.
-      - name: Delete the older compiler caches
-        if: success()
-        continue-on-error: true
-        uses: ./.github/actions/trim-caches
-        with:
-          prefix: ccache-release-${{ matrix.platform }}-
-          keep: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
-
       - name: Save the compiler cache
         id: ccache-save
         if: success()
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/ccache
+          prefix: ccache-release-${{ matrix.platform }}-
           key: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/ccache
 
   # The compiler caches of ci.yml's Linux and Windows package jobs, when the merge was promoted
   # and the game job built nothing: without this job they would only be refreshed by a full
@@ -413,6 +397,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Restore the MSVC libraries and the Windows SDK
+        id: xwin-cache
         if: matrix.platform == 'windows-x86_64'
         uses: actions/cache/restore@v4
         with:
@@ -420,6 +405,7 @@ jobs:
           key: xwin-${{ hashFiles('.devcontainer/Dockerfile') }}
 
       - name: Restore the vcpkg binary cache
+        id: vcpkg-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
@@ -446,19 +432,38 @@ jobs:
           keep="--evict-older-than $(($(date +%s) - DWE_JOB_START + 60))s"
           packages/tooling/dev.sh shell -c "ccache $keep; ccache --show-stats"
 
-      - name: Delete the older compiler caches
-        continue-on-error: true
-        uses: ./.github/actions/trim-caches
-        with:
-          prefix: ccache-release-${{ matrix.platform }}-
-          keep: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
-
       - name: Save the compiler cache
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/ccache
+          prefix: ccache-release-${{ matrix.platform }}-
           key: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/ccache
+
+      # The dependencies and the Windows libraries too, when they were missing (as the game job's):
+      # otherwise only the next full build would bring them back, and until then every pull request's
+      # windows and package jobs built them from their sources.
+      - name: Save the MSVC libraries and the Windows SDK
+        if: matrix.platform == 'windows-x86_64' && steps.xwin-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: ./.github/actions/save-cache
+        with:
+          prefix: xwin-
+          key: xwin-${{ hashFiles('.devcontainer/Dockerfile') }}
+          path: ${{ runner.temp }}/xwin
+
+      - name: Delete what the next run does not need from the vcpkg binary cache
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
+
+      - name: Save the vcpkg binary cache
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: ./.github/actions/save-cache
+        with:
+          prefix: vcpkg-release-${{ matrix.platform }}-
+          key: vcpkg-release-${{ matrix.platform }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          path: ${{ runner.temp }}/vcpkg-cache
 
   # The launcher's installers, unsigned (DWE_LAUNCHER_UNSIGNED): the publish job signs them. Only
   # when plan says it changed since the previous release, and every Monday.
@@ -607,15 +612,16 @@ jobs:
       - name: Save the launcher's build cache
         if: steps.launcher-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
+          prefix: launcher-${{ matrix.system }}-
+          key: launcher-${{ matrix.system }}-${{ hashFiles('apps/launcher/src-tauri/Cargo.lock', '.devcontainer/launcher.Dockerfile') }}
           path: |
             ${{ runner.temp }}/launcher-cargo
             ${{ runner.temp }}/launcher-xwin
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
-          key: launcher-${{ matrix.system }}-${{ hashFiles('apps/launcher/src-tauri/Cargo.lock', '.devcontainer/launcher.Dockerfile') }}
 
   # The APKs, signed with the debug key: the publish job signs them with the release key. On ubuntu,
   # beside the other jobs. Only when plan says they changed since the previous release, and every
@@ -637,15 +643,12 @@ jobs:
       matrix:
         include:
           # ci's Linux dependencies use a triplet of their own (x64-linux-libcxx-release), so this job
-          # keeps them in a cache of their own; windows-cross's are the release's.
+          # keeps them in a cache of their own; the others are the packages' (the game and
+          # release-caches jobs save them).
           - { preset: ci, cache: ccache-ci-linux, vcpkg: vcpkg-ci-linux-x86_64 }
           - { preset: windows-cross, cache: ccache-ci-windows, vcpkg: vcpkg-release-windows-x86_64 }
           # ci.yml's perf job: only the programs it measures, optimized, on the Linux package's dependencies.
           - { preset: linux-clang-release, cache: ccache-perf-linux, vcpkg: vcpkg-release-linux-x86_64, targets: game sim_cli }
-          # Only the Linux package's dependencies, no build: the game job saves them only in full
-          # builds, so once the cache space evicted them every pull request's package job built
-          # them again from their sources until the next one. Here they come back on the next merge.
-          - { preset: linux-clang-package, vcpkg: vcpkg-release-linux-x86_64, deps-only: true }
     runs-on: ubuntu-24.04
     env:
       PRESET: ${{ matrix.preset }}
@@ -690,22 +693,15 @@ jobs:
           restore-keys: ${{ matrix.vcpkg }}-
 
       - name: Restore the compiler cache
-        if: ${{ !matrix.deps-only }}
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/ccache
           key: ${{ matrix.cache }}-${{ github.run_id }}
           restore-keys: ${{ matrix.cache }}-
 
-      # The configure installs the dependencies (vcpkg's manifest), as packages/tooling/package_linux.sh's.
-      - name: Dependencies
-        if: matrix.deps-only && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: packages/tooling/dev.sh configure
-
       # The same configure as ci.yml's job of this preset.
       - name: Build
         id: build
-        if: ${{ !matrix.deps-only }}
         run: |
           packages/tooling/dev.sh shell -c 'ccache --zero-stats'
           if [ "$PRESET" = ci ]; then
@@ -723,28 +719,20 @@ jobs:
             packages/tooling/dev.sh build
           fi
 
-      - name: Delete the packages this build no longer uses from the vcpkg binary cache
-        if: success() && matrix.preset != 'windows-cross' && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
+      - name: Delete what the next run does not need from the vcpkg binary cache
+        if: ${{ !cancelled() && matrix.preset == 'ci' && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true' }}
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" ${{ job.status == 'success' && 'build' || '' }}
 
-      # One copy per key prefix: a copy for older dependencies next to the new one would overfill the
-      # repository's cache space and evict another computer's.
-      - name: Delete the older vcpkg binary caches
-        if: success() && matrix.preset != 'windows-cross' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+      # Saved even when the build failed after its dependencies, as in the game job. One copy per
+      # key prefix: a copy for older dependencies next to the new one would overfill the space.
+      - name: Save the vcpkg binary cache
+        if: ${{ !cancelled() && matrix.preset == 'ci' && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
-        uses: ./.github/actions/trim-caches
+        uses: ./.github/actions/save-cache
         with:
           prefix: ${{ matrix.vcpkg }}-
-          keep: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
-
-      # Saved even when the build failed after its dependencies, as in the game job.
-      - name: Save the vcpkg binary cache
-        if: always() && matrix.preset != 'windows-cross' && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/vcpkg-cache
           key: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          path: ${{ runner.temp }}/vcpkg-cache
 
       # Only what this job compiled or hit is saved: the objects of older commits that the restored copy
       # still holds would fill the size limit and push out other caches. ccache marks an entry used on
@@ -756,24 +744,15 @@ jobs:
           keep="--evict-older-than $(($(date +%s) - DWE_JOB_START + 60))s"
           packages/tooling/dev.sh shell -c "ccache $keep; ccache --cleanup; ccache --show-stats"
 
-      # The older copies go first: saving the new one next to them overfills the repository's
-      # cache space for a moment, and the space is freed by evicting the vcpkg caches.
-      - name: Delete the older compiler caches
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        continue-on-error: true
-        uses: ./.github/actions/trim-caches
-        with:
-          prefix: ${{ matrix.cache }}-
-          keep: ${{ matrix.cache }}-${{ github.run_id }}
-
       - name: Save the compiler cache
         id: ccache-save
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/ccache
+          prefix: ${{ matrix.cache }}-
           key: ${{ matrix.cache }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/ccache
 
       # Every test, after the caches are saved: a pull request's linux check runs only the tests of
       # the packages it changes (ci.yml), so main runs them all after each merge.

@@ -23,6 +23,12 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # Only the budget's script, from main: a closed pull request's merge branch may be gone.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: packages/tooling/ci
+
       - name: Delete the caches of closed pull requests
         run: |
           gh cache list -R "$GITHUB_REPOSITORY" --limit 1000 --json id,key,ref \
@@ -36,3 +42,10 @@ jobs:
                 gh cache delete "$id" -R "$GITHUB_REPOSITORY"
               fi
             done
+
+      # Then whatever does not fit in the cache budget (packages/tooling/ci/cache_budget.py), and the
+      # caches that are left go to the summary.
+      - name: Keep the caches within the budget
+        run: |
+          python3 -B packages/tooling/ci/cache_budget.py sweep
+          python3 -B packages/tooling/ci/cache_budget.py report >> "$GITHUB_STEP_SUMMARY"
