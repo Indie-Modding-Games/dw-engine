@@ -119,8 +119,8 @@ La selección directa permite planificar acciones entre jugadores: control mient
 Interacción con el resto del sistema:
 
 - Una técnica ordenada siempre resuelve su propio posicionamiento: la postura ajusta la distancia preferida en la ejecución, pero nunca impide la técnica si sus condiciones exigen otra distancia.
-- La Defensa siempre mitiga: al daño, después de aplicar todos los modificadores, se le resta la Defensa plana (§6.2). Con la postura **Protegerse** activa, esa resta se aplica doble (×2 DEF). El resultado puede quedar en 0: cubrirse anula por completo el daño cuando la defensa lo absorbe todo.
-- En las posturas que no son **Protegerse** existe una probabilidad de cubrirse pasivamente basada en la Defensa: `DEF / 1000 × 30 %` (con DEF 1000, un 30 %; máximo 30 %). Si se cumple, ese golpe se resuelve como si estuvieras cubriéndote (×2 DEF); si no, se aplica el daño normal (×1 DEF).
+- La Defensa mitiga los golpes normales con una curva: su daño base se escala por `K / (K + DEF)` (§6.2), donde `K` es la escala de la curva de defensa. Con la postura **Protegerse** activa, o cuando se aplica la cobertura pasiva, el golpe resta en cambio `DEF × 2` de forma plana; el resultado puede quedar en 0, así que cubrirse anula por completo el daño cuando la defensa lo absorbe todo.
+- En las posturas que no son **Protegerse** existe una probabilidad de cubrirse pasivamente basada en la Defensa: `DEF / 1000 × 30 %` (con DEF 1000, un 30 %; máximo 30 %). Si se cumple, ese golpe se resuelve con la mitigación de cobertura (×2 DEF plana); si no, usa la curva normal.
 - **Agotamiento y rotura de defensa:** cada golpe recibido suma su daño final a una **barra de defensa** cuya capacidad es `6 × DEF` usando siempre la **defensa actual**, recalculada de forma continua. Cuando la barra se llena, la defensa **se rompe**: el Digimon sufre los debuffs **−50 % ATK, −50 % VEL y −50 % DEF** durante **4 segundos**, no puede cubrirse (sin mitigación doble de Protegerse ni cobertura pasiva) y su postura pasa por defecto a **Mantener posición** mientras dura la rotura, salvo que una técnica ordenada exija otro posicionamiento.
 - La barra se vacía con el descanso: sin recibir daño, vuelve hacia 0 en unos **6 segundos** desde llena. El mismo modificador VEL/DEF (hasta 30 % conjunto) puede acelerar el vaciado hasta ≈ 4,2 segundos. Durante la rotura la barra **baja de forma ininterrumpida** y se representa igual, con un **área roja** que indica el estado roto: la cobertura no se recupera hasta que desaparece el debuff de defensa rota.
 - La inhabilitación se reduce de forma **proporcional** según VEL y DEF, hasta un **15 % cada estadística y un 30 % conjunto** (con ambas en 1000, "el límite", que puede cambiar; 4 s quedan en ≈ 2,8 s). La reducción usa los valores base: los debuffs de la rotura no alteran el cálculo de recuperación, pero sí el comportamiento.
@@ -129,7 +129,7 @@ Interacción con el resto del sistema:
 - Cambiar de postura no corta una ejecución o recuperación en curso: se aplica desde el siguiente momento en que se resuelve posicionamiento.
 - La postura es del Digimon propio y no reemplaza el objetivo seleccionado. En multiplayer cada jugador emite la postura de su propio Digimon.
 
-**Pendiente:** tolerancias y reglas de navegación por postura (capítulo 7) y si el soporte necesita una postura propia (permanecer cerca de quien debe ayudar). Está **decidido** (§6.2, §2.9, §3.8, §7.4): la resta efectiva `(Daño + Modificador de atributo + Modificador elemental) − Defensa − (Defensa adicional si se cubre; puede quedar en 0)`, con modificadores acumulados aditivamente sobre el daño base: elementales en pasos de 20 % con estructura 1 a 1 (ventaja, resistencia y STAB) y tipo Vaccine/Data/Virus ±25 % con Free neutro (§3.8); la cobertura pasiva `DEF / 1000 × 30 %` fuera de Protegerse; la barra con capacidad `6 × DEF` sobre la defensa actual, que se vacía en unos 6 s de descanso, acelerable hasta 30 % por VEL/DEF, y que durante la rotura baja de forma ininterrumpida mostrándose con un área roja; la rotura de 4 s, reducible de forma proporcional hasta 30 % (15 % por estadística), con debuffs −50 % ATK, −50 % VEL y −50 % DEF que no afectan al cálculo de recuperación; durante la rotura la postura pasa por defecto a Mantener posición y la cobertura vuelve al desaparecer el debuff; las posturas usan como distancia preferida el rango máximo de la técnica equipada, salvo Agresiva, que siempre busca quemarropa; el daño no atenúa con la distancia; y solo existe un atributo de velocidad (VEL, §6.2). Pendientes: la escala del modificador de atributo y el bonus de probabilidad de bloqueo por distancia (§6.2, §7.4).
+**Pendiente:** tolerancias y reglas de navegación por postura (capítulo 7) y si el soporte necesita una postura propia (permanecer cerca de quien debe ayudar). Está **decidido** (§6.2, §2.9, §3.8, §7.4): los golpes normales escalan `(Daño + Modificador de atributo + Modificador elemental) × K / (K + DEF)` y los cubiertos restan `DEF × 2` de forma plana (puede quedar en 0), con modificadores acumulados aditivamente sobre el daño base: elementales en pasos de 15 % con estructura 1 a 1 (ventaja, resistencia y STAB) y tipo Vaccine/Data/Virus ±20 % con Free neutro (§3.8); la cobertura pasiva `DEF / 1000 × 30 %` fuera de Protegerse; la barra con capacidad `6 × DEF` sobre la defensa actual, que se vacía en unos 6 s de descanso, acelerable hasta 30 % por VEL/DEF, y que durante la rotura baja de forma ininterrumpida mostrándose con un área roja; la rotura de 4 s, reducible de forma proporcional hasta 30 % (15 % por estadística), con debuffs −50 % ATK, −50 % VEL y −50 % DEF que no afectan al cálculo de recuperación; durante la rotura la postura pasa por defecto a Mantener posición y la cobertura vuelve al desaparecer el debuff; las posturas usan como distancia preferida el rango máximo de la técnica equipada, salvo Agresiva, que siempre busca quemarropa; el daño no atenúa con la distancia; y solo existe un atributo de velocidad (VEL, §6.2). Pendientes: la escala del modificador de atributo, la escala de la curva de defensa (`K`) y el bonus de probabilidad de bloqueo por distancia (§6.2, §7.4).
 
 ---
 
@@ -240,15 +240,15 @@ Cada técnica posee un atributo elemental y cada Digimon posee hasta tres atribu
 
 Fire > Earth > Air > Fire forma un triángulo; Ice > Filth > Mech > Battle > Ice forma un cuadrado; Holy y Dark son un **par mutuo**, como Luz y Oscuridad en los juegos modernos: se golpean con ventaja y la reciben en ambos sentidos. Cuatro vínculos están respaldados por el ×2 de la tabla original de PS1 (Fire > Earth, Earth > Air, Ice > Filth, Filth > Mech); los demás se adaptaron para cerrar la estructura 1 a 1.
 
-Los modificadores quedan **decididos** y valen siempre 20 %:
+Los modificadores quedan **decididos** y valen siempre 15 %:
 
 | Situación | Modificador |
 |---|---|
-| El atributo de la técnica vence a un atributo del objetivo | Daño **+20 %** |
-| El atributo de la técnica vence a dos atributos del objetivo | Daño **+40 %** |
-| Un atributo del objetivo resiste (vence) al de la técnica | Daño **−20 %** |
-| Ventajas y desventajas cruzadas | se suman algebraicamente (ej. +20 % − 20 % = 0 %) |
-| **STAB:** el Digimon que usa la técnica posee ese atributo elemental | **+20 %** adicional, una sola vez |
+| El atributo de la técnica vence a un atributo del objetivo | Daño **+15 %** |
+| El atributo de la técnica vence a dos atributos del objetivo | Daño **+30 %** |
+| Un atributo del objetivo resiste (vence) al de la técnica | Daño **−15 %** |
+| Ventajas y desventajas cruzadas | se suman algebraicamente (ej. +15 % − 15 % = 0 %) |
+| **STAB:** el Digimon que usa la técnica posee ese atributo elemental | **+15 %** adicional, una sola vez |
 
 Los porcentajes se calculan sobre el daño base y entran en la fórmula (§6.2) como término de modificador elemental, acumulándose **de forma aditiva** entre sí y con la capa de tipo.
 
@@ -258,18 +258,18 @@ Ciclo clásico (decidido):
 **Vaccine > Virus > Data > Vaccine**
 ![Afinidades](afinity.png)
 
-- Cuando el tipo del atacante vence al del defensor: **+25 % de daño adicional** sobre el conjunto de modificadores.
-- Cuando el tipo del defensor vence al del atacante: se aplica el mismo 25 % en sentido inverso como reducción, de forma **simétrica** (decidido).
+- Cuando el tipo del atacante vence al del defensor: **+20 % de daño adicional** sobre el conjunto de modificadores.
+- Cuando el tipo del defensor vence al del atacante: se aplica el mismo 20 % en sentido inverso como reducción, de forma **simétrica** (decidido).
 - **Free** es neutro contra todos: no aplica ni recibe modificador de tipo.
 
 | Atacante ↓ \ Defensor → | Vaccine | Virus | Data | Free |
 |---|---|---|---|---|
-| **Vaccine** | 0 % | **+25 %** | −25 % | 0 % |
-| **Virus** | −25 % | 0 % | **+25 %** | 0 % |
-| **Data** | **+25 %** | −25 % | 0 % | 0 % |
+| **Vaccine** | 0 % | **+20 %** | −20 % | 0 % |
+| **Virus** | −20 % | 0 % | **+20 %** | 0 % |
+| **Data** | **+20 %** | −20 % | 0 % | 0 % |
 | **Free** | 0 % | 0 % | 0 % | 0 % |
 
-Esta capa se suma a la elemental (±20 % y STAB) dentro del mismo término de la fórmula (§6.2), acumulándose de forma aditiva: las tres fuentes de afinidad pueden componerse en un mismo golpe. Como antes: sin inmunidades absolutas ni resultados automáticos; ninguna capa debe sustituir estadísticas, técnicas, posicionamiento, composición o decisiones tácticas.
+Esta capa se suma a la elemental (±15 % y STAB) dentro del mismo término de la fórmula (§6.2), acumulándose de forma aditiva: las tres fuentes de afinidad pueden componerse en un mismo golpe. Como antes: sin inmunidades absolutas ni resultados automáticos; ninguna capa debe sustituir estadísticas, técnicas, posicionamiento, composición o decisiones tácticas.
 ## 3.9 Balance y consumo de MP
 
 Los costes originales de MP no son definitivos. El coste debe reflejar el rendimiento de la técnica, no solamente el daño.
@@ -437,7 +437,7 @@ La propuesta contempla las estadísticas tradicionales y los atributos específi
 | HP | Capacidad de recibir daño antes de quedar derrotado |
 | MP | Recurso utilizado para ejecutar técnicas |
 | ATK | Influencia en el daño de determinadas acciones ofensivas |
-| DEF | Mitigación plana del daño: `Daño final = (Daño + Modificador de atributo + Modificador elemental) − DEF − (DEF adicional si se cubre; puede quedar en 0)` (§2.9), donde el modificador elemental se calcula sobre el daño base según §3.8 (±20 %, STAB y tipo +25 %). En las demás posturas, DEF otorga cobertura pasiva con probabilidad `DEF / 1000 × 30 %`. DEF define también la capacidad de la barra de agotamiento (`6 × DEF` sobre la defensa actual), participa, con VEL, en la reducción proporcional de la rotura (15 % cada una) y recibe su propio debuff −50 % mientras la defensa está rota (§2.9). Estructura decidida; la escala del modificador de atributo queda pendiente de balance |
+| DEF | Mitigación del daño: los golpes normales escalan su daño base por `K / (K + DEF)` (con DEF = K se reduce a la mitad), mientras que los cubiertos restan `DEF × 2` de forma plana y pueden quedar en 0 (§2.9), donde el modificador elemental se calcula sobre el daño base según §3.8 (±15 %, STAB y tipo +20 %). En las demás posturas, DEF otorga cobertura pasiva con probabilidad `DEF / 1000 × 30 %`. DEF define también la capacidad de la barra de agotamiento (`6 × DEF` sobre la defensa actual), participa, con VEL, en la reducción proporcional de la rotura (15 % cada una) y recibe su propio debuff −50 % mientras la defensa está rota (§2.9). Estructura decidida; las escalas del modificador de atributo y de la curva de defensa quedan pendientes de balance |
 | SPD | Estadística original que **deja de existir como atributo separado**: se integra en VEL (ver la decisión bajo la tabla) |
 | VEL | Único atributo de velocidad del sistema: movimiento físico, reacción física, velocidad de ejecución de técnicas y destino de los efectos de «velocidad» de buffs, debuffs y rotura |
 | INT | Procesamiento de órdenes, evaluación de condiciones y adaptación |
@@ -529,7 +529,7 @@ Ejemplo para un tiempo base de procesamiento de 0.8 segundos:
 INT podrá influir en el procesamiento de nuevas órdenes, evaluación de condiciones, detección de cambios, actualización de rutas, respuesta a interrupciones y resolución de órdenes inválidas. La implementación deberá evitar que INT provoque comprobaciones excesivas o reevaluaciones innecesarias.
 ## 6.6 Atributos y afinidades
 
-El capítulo 3.8 define dos capas con valores y tablas ya decididos: los atributos elementales en estructura **1 a 1** (triángulo, cuadrado y par mutuo Holy-Dark) con pasos de ±20 % y STAB, y el tipo Vaccine, Data, Virus con **±25 %** simétricos (Free neutro). Ninguna capa debe sustituir las estadísticas del Digimon.
+El capítulo 3.8 define dos capas con valores y tablas ya decididos: los atributos elementales en estructura **1 a 1** (triángulo, cuadrado y par mutuo Holy-Dark) con pasos de ±15 % y STAB, y el tipo Vaccine, Data, Virus con **±20 %** simétricos (Free neutro). Ninguna capa debe sustituir las estadísticas del Digimon.
 ## 6.7 Principios de balance de atributos
 
 - Ningún atributo debe ser obligatorio para que una estrategia sea viable.

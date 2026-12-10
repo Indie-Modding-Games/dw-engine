@@ -1,7 +1,7 @@
 # The Folder battle's HUD next to the rest of the battle screen (apps/docs/architecture/folder-battle.md): three enemies,
-# two orders in the strip, a replaced order's notice, a finisher that cannot be ordered yet and the bag open, on a wide
+# two orders in the strip, a replaced order's notice, the finisher's gauge not ready yet and the bag open, on a wide
 # and a 4:3 window. Run it once per look with --battle folder and --ui-skin <look> (the gate runs the default look);
-# the original, pixel and DevVago looks stop before the finisher, which has no icon on their strip. How to run it:
+# the action bar is every look's (the layout cards). How to run it:
 # apps/docs/guides/vertical-slice.md.
 name: folder-battle-hud
 device: keyboard
@@ -44,7 +44,7 @@ steps:
   - tap: {key: tab}
   - wait: {hidden: partner_menu, seconds: 3}
   - screenshot: folder-later
-  # Last, as the original look's strip has no icon for the finisher to hover.
-  - menu_select: command-0
+  # The finisher is not on the action bar (its gauge and its key stand on their own at the right):
+  # the gauge shows how full it is, or that it is ready.
   - wait: {seconds: 0.2}
   - screenshot: folder-problem

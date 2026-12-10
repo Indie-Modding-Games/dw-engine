@@ -3,6 +3,7 @@
 #include <BattleMoves.hpp>
 #include <CoreError.hpp>
 #include <CoreYaml.hpp>
+#include <EvolutionResult.hpp>
 #include <PartnerMoves.hpp>
 #include <SaveSections.hpp>
 
@@ -59,10 +60,10 @@ public:
   // without a row.
   std::vector<std::string> learnAllMoves(const GameSession& session);
   // The new form's moves after an evolution (evl.c: EVL_applyEvolution): it learns `learned` and
-  // the moves learned with it (utils2.c: learnMove), and the four places become `equipped`.
-  void
-  evolveMoves(const std::optional<std::string>& learned,
-              const std::array<std::optional<MoveSlot>, game::battle::EquippedSlots>& equipped);
+  // the moves learned with it (utils2.c: learnMove), and the original's four places become
+  // `equipped`.
+  void evolveMoves(const std::optional<std::string>& learned,
+                   const game::evolution::EquippedMoves& equipped);
   // A story order: the partner learns the move with this original number and the ones learned
   // with it (utils2.c: learnMove), and whether it knows one (story_orders_partner.cpp).
   core::Result<void> learnMoveNumber(std::int64_t number);

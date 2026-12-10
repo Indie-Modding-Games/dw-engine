@@ -33,7 +33,8 @@ input::InputState withGamepad() {
 
 } // namespace
 
-TEST_CASE("keys, the D-pad and the stick all step the same way") {
+TEST_CASE("keys, the stick and the pad's D-pad step: the arrows navigate, the D-pad picks a "
+          "stance") {
   Navigation navigation;
   input::InputState input = withGamepad();
 
@@ -42,9 +43,10 @@ TEST_CASE("keys, the D-pad and the stick all step the same way") {
   input.handle(platform::KeyChanged{.key = input::keys::Down, .down = false, .repeat = false});
   CHECK(tick(navigation, input).empty());
 
+  // The pad's D-pad picks the battle's quick stances (apps/docs/architecture/controls.md).
   input.handle(
       platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::DpadUp, .down = true});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::Up});
+  CHECK(tick(navigation, input) == std::vector{NavCommand::BattleStanceAggressive});
   input.handle(
       platform::GamepadButtonChanged{.id = Pad, .button = GamepadButton::DpadUp, .down = false});
   CHECK(tick(navigation, input).empty());
@@ -100,7 +102,9 @@ TEST_CASE("Q and E, and the pad's shoulders, step a page's tabs once per press")
   CHECK(tick(navigation, input) == std::vector{NavCommand::TabPrevious});
   input.handle(platform::GamepadButtonChanged{
       .id = Pad, .button = GamepadButton::RightShoulder, .down = true});
-  CHECK(tick(navigation, input) == std::vector{NavCommand::TabNext});
+  // The pad's right shoulder is the battle's next-foe key too: a page with tabs ignores that step,
+  // as the battle ignores the tab's (apps/docs/architecture/controls.md).
+  CHECK(tick(navigation, input) == std::vector{NavCommand::TabNext, NavCommand::BattleTarget});
   CHECK(actionOf(NavCommand::TabPrevious) == "tab_previous");
   CHECK(actionOf(NavCommand::TabNext) == "tab_next");
 }
@@ -108,7 +112,7 @@ TEST_CASE("Q and E, and the pad's shoulders, step a page's tabs once per press")
 TEST_CASE("a held direction repeats after a delay, then at a steady rate") {
   Navigation navigation{NavigationTiming{.firstRepeatSeconds = 0.24, .repeatSeconds = 0.1}};
   input::InputState input{input::defaultActionMap()};
-  input.handle(platform::KeyChanged{.key = input::keys::S, .down = true, .repeat = false});
+  input.handle(platform::KeyChanged{.key = input::keys::Down, .down = true, .repeat = false});
 
   int steps = 0;
   std::vector<int> stepTicks;
@@ -138,15 +142,15 @@ TEST_CASE("a tap shorter than a tick still steps") {
 TEST_CASE("after a reset a direction held from before does nothing until released") {
   Navigation navigation;
   input::InputState input{input::defaultActionMap()};
-  input.handle(platform::KeyChanged{.key = input::keys::W, .down = true, .repeat = false});
+  input.handle(platform::KeyChanged{.key = input::keys::Up, .down = true, .repeat = false});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Up});
   navigation.reset();
   for (int index = 0; index < 60; ++index) {
     CHECK(tick(navigation, input).empty());
   }
-  input.handle(platform::KeyChanged{.key = input::keys::W, .down = false, .repeat = false});
+  input.handle(platform::KeyChanged{.key = input::keys::Up, .down = false, .repeat = false});
   CHECK(tick(navigation, input).empty());
-  input.handle(platform::KeyChanged{.key = input::keys::W, .down = true, .repeat = false});
+  input.handle(platform::KeyChanged{.key = input::keys::Up, .down = true, .repeat = false});
   CHECK(tick(navigation, input) == std::vector{NavCommand::Up});
 }
 

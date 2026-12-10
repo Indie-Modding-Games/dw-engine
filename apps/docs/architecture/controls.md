@@ -49,7 +49,11 @@ one the prompts show.
 | `pause` | P | — | Start | Freezes time; the pause box also opens from battle. The "Pause" media key was removed. |
 | `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. The prompt under the pause box names the device's key. |
 | `world_map` | M | — | LeftShoulder | Island map. A dwe improvement; unused in the original. |
-| `move_left/right/up/down` | A/D/W/S or arrows | — | D-pad or left stick | Player movement and UI navigation. |
+| `move_left/right/up/down` | A/D/W/S or arrows | — | Left stick | The field's movement. The pad's D-pad does not walk: in a Folder battle it picks the stances (`battle_stance_*`), and on the field the left stick walks. UI navigation went to `nav_*`. |
+| `nav_up/down/left/right` | Arrows | — | Left stick | The menus' directions (the pause menu, the dialogs, the battle bar's cursor). The letters do not navigate menus: in a Folder battle W/A/S/D pick the stances, and a keyboard player keeps the arrows. |
+| `battle_stance_aggressive/hold/distance/defend` | W/A/S/D | — | D-pad ↑/←/→/↓ | A Folder battle's stances, in the cross's directions (Aggressive above, Hold to the left, Distance to the right, Guard below). They order the strip's command directly; while a menu is open they do nothing. |
+| `battle_slot_1/2/3/4` | 1 / 2 / 3 / 4 | — | — | A Folder battle's techniques' slots, in the equipped order (the slot's button names its number). They share keys with `debug_time_*`, whose views are elsewhere. |
+| `battle_target` | G | — | RightShoulder (R1) | A Folder battle's next foe (the strip's Change). G has no other binding; R1's `walk` is the field's alone. |
 | `walk` | Left/Right Shift | — | **RightShoulder (R1)** | Hold to walk instead of run. It no longer shares west with `extra`. |
 | `alt` | **E** | — | **North (△)** | The original's ○ button. Lowers the camera while fishing, buy 10 in the card shop, cursor to "Back" in the name box (gamepad). Shares north with `menu`. |
 | `extra` | **Q** | — | West (□) | The original's □ button. Triggers the finisher in battle; clears everything in the name box (gamepad); advances phases in shops. |
@@ -129,6 +133,10 @@ In battle (`packages/content/packs/game/ui/battle/main.lua:on_action` and `apps/
 - `cancel` does **not** open the bag: it is consumed
   because otherwise the default `cancel` would close the battle document and end it.
 - `extra` (**Q**) triggers the finisher (`BattleScreen::pressFinisher`) when the meter is full.
+- A Folder battle's quick commands (`main.lua:choose_command`): `battle_stance_*` (W/A/S/D, the pad's D-pad), `battle_slot_1/2/3/4`
+  (1/2/3/4) and `battle_target` (G, R1) order the strip's command directly, with no navigation and no focus; the bar's
+  buttons name their key, and in the opening the stance keys also take the stance (`main.lua:on_stance_action`). While a
+  menu is open the steps go to it, which ignores them.
 - `up`/`down` are consumed for navigation and do not end up opening the pause.
 - The battle document does not respond during `intro`, `victory` or `closing` (the poses and the closing).
 

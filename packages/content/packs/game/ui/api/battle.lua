@@ -174,6 +174,7 @@ function battle.folder()
     queue_tags = queue_tags,
     stance = value("battle.folder.stance", ""),
     broken_seconds = whole("battle.folder.broken_seconds"),
+    stance_delay_seconds = whole("battle.folder.stance_delay_seconds"),
     target_tag = value("battle.folder.target_tag", ""),
     bar = whole("battle.folder.bar"),
     bar_max = whole("battle.folder.bar_max"),

@@ -34,9 +34,9 @@ TEST_CASE("folder balance probe" * doctest::skip()) {
     BattleRules rules;
   };
   std::vector<Variant> variants{{"classic", BattleSystemId::Classic, originalRules()}};
-  for (const int percent : {100, 150, 200, 300}) {
+  for (const int percent : {100, 140, 160, 180, 200, 220, 300}) {
     variants.push_back({"folder atk " + std::to_string(percent), BattleSystemId::Folder,
-                        rulesOf(originalWith("attack_percent: 200",
+                        rulesOf(originalWith("attack_percent: 160",
                                              "attack_percent: " + std::to_string(percent)))});
   }
   for (const int percent : {50, 65, 100}) {

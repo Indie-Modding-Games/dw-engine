@@ -64,14 +64,14 @@ TEST_CASE("a folder battle's view says why a move cannot be ordered and how an o
   };
   REQUIRE(technique(Command::Technique2) != view.menu.end());
   CHECK(technique(Command::Technique2)->problemKey == "battle.folder.problem.not_enough_mp");
-  CHECK(view.folder->noticeKey.empty());
+  CHECK(view.folder->notice.key.empty());
 
   REQUIRE(battle.order(1, 1));
   REQUIRE(battle.cancelOrders());
   view = dwe::screens::battleViewOf(battle, names);
-  CHECK(view.folder->noticeKey == "battle.folder.end.annulled");
-  CHECK_FALSE(view.folder->noticeMoveKey.empty());
-  CHECK(view.folder->noticeReasonKey.empty());
+  CHECK(view.folder->notice.key == "battle.folder.end.annulled");
+  CHECK_FALSE(view.folder->notice.moveKey.empty());
+  CHECK(view.folder->notice.reasonKey.empty());
   const auto settings = dwe::screens::settingsOf(view);
   const auto* notice = settingNamed(settings, dwe::screens::FolderNoticeSetting);
   REQUIRE(notice != nullptr);
@@ -133,8 +133,8 @@ TEST_CASE(
 
   REQUIRE(battle.order(1, 1));
   view = dwe::screens::battleViewOf(battle, names);
-  CHECK(view.folder->noticeKey == "battle.folder.end.replaced");
-  CHECK_FALSE(view.folder->noticeByKey.empty());
-  CHECK(view.folder->noticeByKey != view.folder->noticeMoveKey);
+  CHECK(view.folder->notice.key == "battle.folder.end.replaced");
+  CHECK_FALSE(view.folder->notice.byKey.empty());
+  CHECK(view.folder->notice.byKey != view.folder->notice.moveKey);
   CHECK(view.fighters[1].queued);
 }

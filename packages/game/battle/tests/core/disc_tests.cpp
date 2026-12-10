@@ -22,40 +22,6 @@
 
 using namespace battle_test;
 
-namespace {
-
-constexpr std::int32_t StatsPerLevel = 100;
-constexpr std::int32_t OutOfReachMp = 9999;
-
-// A fighter of a species with the first moves of its list and stats by its level (made up for the
-// test).
-Combatant speciesFighter(const dwe::assets::DigimonRow& species, const MoveCatalog& moves,
-                         Point at) {
-  Combatant combatant = combatantOf(species);
-  const std::int32_t value = StatsPerLevel * std::max(species.level, 1);
-  combatant.stats = evenStats(value * 3, value);
-  // Plenty of MP: in the original a fighter out of MP waits for good, so two of them never end the
-  // battle.
-  combatant.stats.maxMp = OutOfReachMp;
-  combatant.hp = combatant.stats.maxHp;
-  combatant.mp = combatant.stats.maxMp;
-  std::size_t slot = 0;
-  for (const std::optional<std::string>& move : combatant.speciesMoves) {
-    if (!move || slot == FinisherSlot) {
-      continue;
-    }
-    const auto ref = moves.find(*move);
-    if (ref && !moves.at(*ref).finisher && !moves.at(*ref).counter) {
-      combatant.moves.at(slot++) = *move;
-    }
-  }
-  combatant.movePriorities = {10, 10, 10, 0};
-  combatant.position = at;
-  return combatant;
-}
-
-} // namespace
-
 TEST_CASE("the user's disc, extracted: every move builds into the battle catalog") {
   const auto tables = extractedTables();
   if (!tables) {

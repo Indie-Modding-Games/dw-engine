@@ -233,7 +233,7 @@ document_classes:
 layout:
   pause_menu: {menu: original, tabs: minimal, medals: profile}
   partner_menu: {pages: compact, pool: current}
-  battle: {strip: icons}
+  battle: {strip: cards}
   main_menu: {menu: original}
   save_slots: {menu: original}
   new_game_rules: {menu: original}
@@ -927,6 +927,42 @@ sprite_sheets:
       special-5-blink: [176, 16, 16, 16]
       special-6: [192, 16, 16, 16]
       special-6-blink: [208, 16, 16, 16]
+  # The same battle commands' icons at the cards bar's size: the sheet again at 1 dp per pixel, so
+  # its 16-pixel sprites draw 16 dp and fit the bar's small buttons.
+  - name: ow-command-icons-small
+    image: texture/etcdat/btlcomnd
+    palette: 0
+    original_size: [256, 64]
+    dp_per_pixel: 1
+    sprites:
+      small-command-1: [0, 0, 16, 15]
+      small-command-1-blink: [16, 0, 16, 15]
+      small-command-2: [32, 0, 16, 15]
+      small-command-2-blink: [48, 0, 16, 15]
+      small-command-3: [64, 0, 16, 15]
+      small-command-3-blink: [80, 0, 16, 15]
+      small-command-4: [96, 0, 16, 15]
+      small-command-4-blink: [112, 0, 16, 15]
+      small-command-5: [128, 0, 16, 15]
+      small-command-5-blink: [144, 0, 16, 15]
+      small-command-6: [160, 0, 16, 15]
+      small-command-6-blink: [176, 0, 16, 15]
+      small-command-7: [192, 0, 16, 15]
+      small-command-7-blink: [208, 0, 16, 15]
+      small-special-0: [0, 16, 16, 16]
+      small-special-0-blink: [16, 16, 16, 16]
+      small-special-1: [32, 16, 16, 16]
+      small-special-1-blink: [48, 16, 16, 16]
+      small-special-2: [64, 16, 16, 16]
+      small-special-2-blink: [80, 16, 16, 16]
+      small-special-3: [96, 16, 16, 16]
+      small-special-3-blink: [112, 16, 16, 16]
+      small-special-4: [128, 16, 16, 16]
+      small-special-4-blink: [144, 16, 16, 16]
+      small-special-5: [160, 16, 16, 16]
+      small-special-5-blink: [176, 16, 16, 16]
+      small-special-6: [192, 16, 16, 16]
+      small-special-6-blink: [208, 16, 16, 16]
   # The versus score screen (vs_scene.c: VS_renderVersusIntro; STDDAT\TAISEN1.TIM with the CLUT rows 0x1e8 and 0x1e9):
   # each side's row bar played (v 0xec) and to play (v 0xd8), 134 pixels wide, "1P" and "2P", the number boxes and the
   # frame's pieces (VS_VERSUS_TEXT_PIECES 11 to 20).

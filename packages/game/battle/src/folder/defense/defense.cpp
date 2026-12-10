@@ -186,6 +186,9 @@ void tickDefense(BattleContext& context, FighterId id) {
   if (own.notice && --own.notice->frames <= 0) {
     own.notice.reset();
   }
+  if (own.stanceDelayFrames > 0 && --own.stanceDelayFrames == 0) {
+    own.stanceDelayLength = 0;
+  }
   if (own.broken() && --own.brokenFrames == 0) {
     own.brokenLength = 0;
     emitFor(context, EventKind::DefenseRestored, id, 0);

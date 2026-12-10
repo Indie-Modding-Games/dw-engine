@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "core/TechniqueCommands.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
 #include "mechanics/decisions/decisions.hpp"
@@ -23,13 +24,8 @@ std::vector<Command> folderMenu(const BattleState& state, FighterId id) {
        {Command::Change, Command::Defend, Command::Distance, Command::Moderate, Command::Attack}) {
     menu.push_back(command);
   }
-  for (const Command technique : {Command::Technique3, Command::Technique2, Command::Technique1}) {
-    const auto slot =
-        static_cast<std::size_t>(technique) - static_cast<std::size_t>(Command::Technique1);
-    if (fighter.moves.at(slot)) {
-      menu.push_back(technique);
-    }
-  }
+  const auto techniques = techniqueCommands(fighter.moves);
+  menu.insert(menu.end(), techniques.begin(), techniques.end());
   menu.push_back(Command::YourCall);
   return menu;
 }
@@ -39,6 +35,7 @@ core::Result<void> folderCommand(BattleContext& context, Command command, Fighte
   case Command::Technique1:
   case Command::Technique2:
   case Command::Technique3:
+  case Command::Technique4:
     return folderOrder(
         context, static_cast<std::size_t>(command) - static_cast<std::size_t>(Command::Technique1),
         aimOf(context, side), side);

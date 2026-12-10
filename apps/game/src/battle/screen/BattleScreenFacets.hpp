@@ -23,7 +23,7 @@ class BattleOrders {
 public:
   explicit BattleOrders(BattleScreenState& state) : state_(&state) {}
 
-  // The strip's command by its number (1 run... 8 to 10 the moves, 11 the finisher).
+  // The strip's command by its number (1 run... 8 to 11 the moves, 12 the finisher).
   void command(const ui::UiValue& number);
   // The finisher's charge, or a cheer for another player's.
   void charge();

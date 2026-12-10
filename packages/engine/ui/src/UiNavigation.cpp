@@ -7,21 +7,32 @@ namespace {
 
 constexpr std::array Directions{NavCommand::Up, NavCommand::Down, NavCommand::Left,
                                 NavCommand::Right};
-constexpr std::array Presses{NavCommand::Confirm, NavCommand::Cancel, NavCommand::Menu,
-                             NavCommand::TabPrevious, NavCommand::TabNext};
+constexpr std::array Presses{NavCommand::Confirm,
+                             NavCommand::Cancel,
+                             NavCommand::Menu,
+                             NavCommand::TabPrevious,
+                             NavCommand::TabNext,
+                             NavCommand::BattleStanceAggressive,
+                             NavCommand::BattleStanceHold,
+                             NavCommand::BattleStanceDistance,
+                             NavCommand::BattleStanceDefend,
+                             NavCommand::BattleSlot1,
+                             NavCommand::BattleSlot2,
+                             NavCommand::BattleSlot3,
+                             NavCommand::BattleTarget};
 
 } // namespace
 
 std::string_view actionOf(NavCommand command) {
   switch (command) {
   case NavCommand::Up:
-    return "move_up";
+    return "nav_up";
   case NavCommand::Down:
-    return "move_down";
+    return "nav_down";
   case NavCommand::Left:
-    return "move_left";
+    return "nav_left";
   case NavCommand::Right:
-    return "move_right";
+    return "nav_right";
   case NavCommand::Confirm:
     return "confirm";
   case NavCommand::Cancel:
@@ -32,6 +43,22 @@ std::string_view actionOf(NavCommand command) {
     return "tab_previous";
   case NavCommand::TabNext:
     return "tab_next";
+  case NavCommand::BattleStanceAggressive:
+    return "battle_stance_aggressive";
+  case NavCommand::BattleStanceHold:
+    return "battle_stance_hold";
+  case NavCommand::BattleStanceDistance:
+    return "battle_stance_distance";
+  case NavCommand::BattleStanceDefend:
+    return "battle_stance_defend";
+  case NavCommand::BattleSlot1:
+    return "battle_slot_1";
+  case NavCommand::BattleSlot2:
+    return "battle_slot_2";
+  case NavCommand::BattleSlot3:
+    return "battle_slot_3";
+  case NavCommand::BattleTarget:
+    return "battle_target";
   }
   return "";
 }

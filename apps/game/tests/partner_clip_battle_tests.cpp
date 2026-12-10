@@ -33,43 +33,19 @@ namespace {
 
 using namespace dwe;
 using namespace dwe::game::battle;
-using battle_test::evenStats;
 using battle_test::originalRules;
+using battle_test::speciesFighter;
 
 // The ruleset whose all_species section adds the character models as partners.
 constexpr std::string_view AllSpeciesRuleset = "todas";
-constexpr std::int32_t StatsPerLevel = 100;
-constexpr std::int32_t OutOfReachMp = 9999;
 constexpr std::uint64_t Seed = 7;
 // The enemy both partners fight.
 constexpr std::string_view Enemy = "agum";
 // The original's filler move list of the character rows: one move in every slot.
 constexpr std::size_t FillerMoves = 16;
 
-// A fighter of a species with the first moves of its list and stats by its level (as the battle's
-// disc tests make them).
-Combatant speciesFighter(const assets::DigimonRow& species, const MoveCatalog& moves, Point at) {
-  Combatant combatant = combatantOf(species);
-  const std::int32_t value = StatsPerLevel * std::max(species.level, 1);
-  combatant.stats = evenStats(value * 3, value);
-  combatant.stats.maxMp = OutOfReachMp;
-  combatant.hp = combatant.stats.maxHp;
-  combatant.mp = combatant.stats.maxMp;
-  std::size_t slot = 0;
-  for (const std::optional<std::string>& move : combatant.speciesMoves) {
-    if (!move || slot == FinisherSlot) {
-      continue;
-    }
-    const auto ref = moves.find(*move);
-    if (ref && !moves.at(*ref).finisher && !moves.at(*ref).counter) {
-      combatant.moves.at(slot++) = *move;
-    }
-  }
-  combatant.movePriorities = {10, 10, 10, 0};
-  combatant.position = at;
-  return combatant;
-}
-
+// What a fight of a partner form shows: whether it ended, and the frames from the start of each
+// move the partner began to its release, the first time.
 struct Fought {
   bool finished = false;
   // Each move the partner started: the frames from its start to its release, the first time.

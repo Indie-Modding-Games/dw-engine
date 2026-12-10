@@ -58,11 +58,11 @@ std::optional<std::int32_t> reviveSecondsOf(const battle::Battle& battle, battle
 
 namespace {
 
-// The partner's technique slot a command picks (Technique1 to Technique3); none for the others.
+// The partner's technique slot a command picks (Technique1 to Technique4); none for the others.
 std::optional<std::size_t> techniqueSlotOf(battle::Command command) {
   const auto number = static_cast<std::int32_t>(command);
   constexpr auto FirstTechnique = static_cast<std::int32_t>(battle::Command::Technique1);
-  constexpr auto LastTechnique = static_cast<std::int32_t>(battle::Command::Technique3);
+  constexpr auto LastTechnique = static_cast<std::int32_t>(battle::Command::Technique4);
   if (number < FirstTechnique || number > LastTechnique) {
     return std::nullopt;
   }
@@ -188,12 +188,14 @@ BattleView::Folder folderViewOf(const battle::Battle& battle, const battle::Fold
   view.broken = folder.broken();
   view.brokenSeconds =
       (folder.brokenFrames + battle::FramesPerSecond - 1) / battle::FramesPerSecond;
+  view.stanceDelaySeconds =
+      (folder.stanceDelayFrames + battle::FramesPerSecond - 1) / battle::FramesPerSecond;
   if (folder.notice) {
-    view.noticeKey = orderEndKey(folder.notice->end, folder.notice->problem);
-    view.noticeMoveKey = orderMoveKey(battle, own, folder.notice->order, names);
-    view.noticeReasonKey = orderProblemKey(folder.notice->problem);
+    view.notice.key = orderEndKey(folder.notice->end, folder.notice->problem);
+    view.notice.moveKey = orderMoveKey(battle, own, folder.notice->order, names);
+    view.notice.reasonKey = orderProblemKey(folder.notice->problem);
     if (folder.notice->by) {
-      view.noticeByKey = orderMoveKey(battle, own, *folder.notice->by, names);
+      view.notice.byKey = orderMoveKey(battle, own, *folder.notice->by, names);
     }
   }
   return view;

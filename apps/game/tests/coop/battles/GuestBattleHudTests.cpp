@@ -59,7 +59,7 @@ TEST_CASE("a guest's battle HUD shows its partner's Folder plate as the host rea
   REQUIRE(battle.setStance(dwe::game::battle::Stance::Guard));
   host = dwe::screens::battleViewOf(battle, names, ally);
   seen = guest.see(battle, ally, names);
-  CHECK_FALSE(host.folder->noticeKey.empty());
+  CHECK_FALSE(host.folder->notice.key.empty());
   CHECK(seen.folder == host.folder);
   checkSameOrders(seen, host);
 }
@@ -174,12 +174,12 @@ TEST_CASE("a guest's strip stays the host's while its partner lies fallen") {
   const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
   BattleSetup setup =
       battle_test::duel(battle_test::evenStats(900, 100), battle_test::evenStats(700, 400),
-                        {"punch", "shot", "", "big_finish"});
+                        {"punch", "shot", "", "", "big_finish"});
   setup.system = BattleSystemId::Folder;
-  setup.allies.push_back(
-      coopAlly(battle_test::fighterWith("buddy", battle_test::evenStats(800, 10),
-                                        {"punch", "shot", "", "big_finish"}, {.x = 0, .z = 400}),
-               Guest));
+  setup.allies.push_back(coopAlly(battle_test::fighterWith("buddy", battle_test::evenStats(800, 10),
+                                                           {"punch", "shot", "", "", "big_finish"},
+                                                           {.x = 0, .z = 400}),
+                                  Guest));
   setup.allies.back().partner.hp = 1;
   Battle battle = battle_test::startBattle(std::move(setup), 9);
   const FighterId ally = battle.state().allies.front().id;

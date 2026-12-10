@@ -78,6 +78,9 @@ coop::BattleFolderPlate plateOf(const game::battle::Battle& battle,
   plate.barMax = clampedTo<std::uint16_t>(battle.defenseBarCapacity(own));
   plate.brokenSeconds = clampedTo<std::uint8_t>(
       (folder.brokenFrames + game::battle::FramesPerSecond - 1) / game::battle::FramesPerSecond);
+  plate.stanceDelaySeconds =
+      clampedTo<std::uint8_t>((folder.stanceDelayFrames + game::battle::FramesPerSecond - 1) /
+                              game::battle::FramesPerSecond);
   if (const auto& notice = folder.notice) {
     plate.notice = coop::BattleOrderNotice{
         .slot = static_cast<std::uint8_t>(notice->order.slot),

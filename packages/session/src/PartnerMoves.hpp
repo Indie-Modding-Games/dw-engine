@@ -28,7 +28,8 @@ using MoveSlot = std::int32_t;
 // The partner's moves, as the original keeps them: the learned ones by move id (utils2.c:
 // learnMove, the learnedMoves bits) and the equipped ones by their position in the species' move
 // list (stats.base.moves, 0x2E plus the position), so after an evolution each position names the
-// new species' move. The fourth is the finisher.
+// new species' move. The fifth place is the finisher; the fourth technique is the design's
+// (BattleCombatant.hpp).
 struct PartnerMoves {
   // Sorted, without repeats.
   std::vector<std::string> learned;
@@ -68,7 +69,7 @@ struct PartnerMoveRules {
 
 core::Result<PartnerMoveRules> readPartnerMoveRules(const ruleset::Section& section);
 
-// The moves' save form: {learned: [ids], equipped: [position or null, x4]}.
+// The moves' save form: {learned: [ids], equipped: [position or null, x5]}.
 core::YamlNode toYaml(const PartnerMoves& moves);
 core::Result<PartnerMoves> partnerMovesFromYaml(const core::YamlNode& node);
 

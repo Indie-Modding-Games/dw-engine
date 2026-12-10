@@ -153,6 +153,31 @@ inline CombatStats evenStats(std::int32_t hp, std::int32_t value) {
           .brain = value};
 }
 
+template <typename Species>
+inline Combatant speciesFighter(const Species& species, const MoveCatalog& moves, Point at) {
+  Combatant combatant = combatantOf(species);
+  const std::int32_t value = 100 * std::max(species.level, 1);
+  combatant.stats = evenStats(value * 3, value);
+  combatant.stats.maxMp = 9999;
+  combatant.hp = combatant.stats.maxHp;
+  combatant.mp = combatant.stats.maxMp;
+  std::size_t slot = 0;
+  for (const std::optional<std::string>& move : combatant.speciesMoves) {
+    if (slot == FinisherSlot) {
+      break;
+    }
+    if (move) {
+      const auto ref = moves.find(*move);
+      if (ref.has_value() && moves.at(*ref).finisher == false && moves.at(*ref).counter == false) {
+        combatant.moves.at(slot++) = *move;
+      }
+    }
+  }
+  combatant.movePriorities = {10, 10, 10, 0, 10};
+  combatant.position = at;
+  return combatant;
+}
+
 // A fighter with the given moves (empty strings leave a slot empty) at a point.
 inline Combatant fighterWith(std::string species, CombatStats stats, std::vector<std::string> moves,
                              Point at) {
@@ -170,7 +195,9 @@ inline Combatant fighterWith(std::string species, CombatStats stats, std::vector
       combatant.moves.at(slot) = moves[slot];
     }
   }
-  combatant.movePriorities = {10, 10, 10, 10};
+  // The priorities keep the original's shape: the fourth technique's place is the addition and
+  // starts at no weight, the finisher's stays the fifth's (BattleCombatant.hpp).
+  combatant.movePriorities = {10, 10, 10, 0, 10};
   combatant.position = at;
   combatant.bits = 50;
   return combatant;
@@ -232,7 +259,7 @@ inline BattleSetup shootingDuel(std::vector<std::string> partnerMoves) {
 // for 5000 frames.
 inline Battle finisherDuel() {
   Battle battle = startBattle(
-      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "big_finish"}), 11);
+      duel(evenStats(2000, 300), evenStats(2000, 100), {"punch", "", "", "", "big_finish"}), 11);
   while (battle.state().partner().finisherProgress < battle.state().partner().finisherGoal &&
          battle.state().frame < 5000) {
     battle.step();

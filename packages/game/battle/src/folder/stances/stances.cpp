@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
 #include "mechanics/actions/actions.hpp"
@@ -41,6 +42,27 @@ std::optional<FighterId> threatTo(const BattleContext& context, FighterId ward) 
     }
   }
   return threat ? threat : nearestFoe(context, ward);
+}
+
+// The stance goes to `stance`, with the change's event and the delay before the next one.
+void applyStance(BattleContext& context, FighterId side, Stance stance) {
+  FolderFighter& own = folderFighter(context, side);
+  own.stance = stance;
+  context.state->commandsOf(side).current = stanceCommand(stance);
+  own.stanceDelayFrames = own.stanceDelayLength =
+      folder::stanceDelayFrames(folderRules(context), context.fighter(side).stats.speed);
+  context.emit({.kind = EventKind::StanceChanged,
+                .fighter = side,
+                .other = std::nullopt,
+                .move = std::nullopt,
+                .amount = static_cast<std::int32_t>(stance),
+                .status = StatusEffect::None,
+                .command = Command::None});
+}
+
+// The stance a technique leaves Guard at: a melee one walks in, the rest hold their ground.
+Stance stanceOfTechnique(const BattleMove& move) {
+  return move.range == MoveRange::Melee ? Stance::Aggressive : Stance::Hold;
 }
 
 } // namespace
@@ -166,18 +188,22 @@ void folderStartStance(BattleContext& context, Stance stance, FighterId side) {
 
 void folderSetStance(BattleContext& context, Stance stance, FighterId side) {
   FolderFighter& own = folderFighter(context, side);
-  if (own.stance == stance) {
+  // The same stance asks for nothing, and while the last change's delay runs the next does not
+  // apply yet.
+  if (own.stance == stance || own.stanceDelayFrames > 0) {
     return;
   }
-  own.stance = stance;
-  context.state->commandsOf(side).current = stanceCommand(stance);
-  context.emit({.kind = EventKind::StanceChanged,
-                .fighter = side,
-                .other = std::nullopt,
-                .move = std::nullopt,
-                .amount = static_cast<std::int32_t>(stance),
-                .status = StatusEffect::None,
-                .command = Command::None});
+  applyStance(context, side, stance);
+}
+
+// The drop applies even while the delay runs — it is the technique's cost — and restarts it.
+void folderDropGuard(BattleContext& context, FighterId side, const BattleMove& move) {
+  FolderFighter& own = folderFighter(context, side);
+  const Stance stance = stanceOfTechnique(move);
+  if (own.stance != Stance::Guard || own.stance == stance) {
+    return;
+  }
+  applyStance(context, side, stance);
 }
 
 } // namespace dwe::game::battle

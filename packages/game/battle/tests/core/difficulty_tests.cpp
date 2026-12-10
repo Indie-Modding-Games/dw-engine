@@ -181,7 +181,13 @@ TEST_CASE("on hard an enemy's hit on a strong partner does at least 15 % of it a
     REQUIRE_FALSE(before.empty());
     REQUIRE_FALSE(after.empty());
     for (const BattleEvent& hit : before) {
-      CHECK(hit.amount <= 5);
+      // Classic subtracts DEF flatly, so a strong partner can absorb the hit. Folder's curve
+      // never reaches 0, so it only keeps its normal minimum.
+      if (system == BattleSystemId::Classic) {
+        CHECK(hit.amount <= 5);
+      } else {
+        CHECK(hit.amount >= 1);
+      }
     }
     for (const BattleEvent& hit : after) {
       CHECK(hit.amount >= 5);

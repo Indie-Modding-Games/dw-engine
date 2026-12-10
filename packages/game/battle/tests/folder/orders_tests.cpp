@@ -242,7 +242,7 @@ TEST_CASE("a finisher from a full gauge lands its hit through hits, stuns and re
   for (std::uint64_t seed = 1; seed <= 12; ++seed) {
     CAPTURE(seed);
     BattleSetup setup = folderDuel(evenStats(9999, 100), evenStats(9999, 100),
-                                   {"punch", "shot", "", "big_finish"}, {"punch", "stun_slap"});
+                                   {"punch", "shot", "", "", "big_finish"}, {"punch", "stun_slap"});
     for (const std::int32_t x : {300, -300}) {
       setup.enemies.push_back(
           fighterWith("foe", evenStats(9999, 100), {"punch", "shot"}, {.x = x, .z = 500}));

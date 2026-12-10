@@ -100,9 +100,8 @@ std::vector<std::string> BattleMoveBook::learnAllMoves(const GameSession& sessio
   return learned;
 }
 
-void BattleMoveBook::evolveMoves(
-    const std::optional<std::string>& learned,
-    const std::array<std::optional<MoveSlot>, game::battle::EquippedSlots>& equipped) {
+void BattleMoveBook::evolveMoves(const std::optional<std::string>& learned,
+                                 const game::evolution::EquippedMoves& equipped) {
   if (learned) {
     learn(moves_, *learned);
     const game::battle::MoveCatalog* moves = catalog();
@@ -114,13 +113,18 @@ void BattleMoveBook::evolveMoves(
       }
     }
   }
-  moves_.equipped = equipped;
+  // The result's four places keep the original's order: the fourth is the finisher, which enters
+  // the fifth slot.
+  for (std::size_t place = 0; place < equipped.size(); ++place) {
+    moves_.equipped.at(place == 3 ? game::battle::FinisherSlot : place) = equipped.at(place);
+  }
   const auto place = [&](std::size_t index) {
     const std::optional<MoveSlot>& slot = moves_.equipped.at(index);
     return slot ? std::to_string(*slot) : std::string{"-"};
   };
-  core::logDebug("[port:evolution] EVL_applyEvolution (evl.c:1449): learns {}, equips {} {} {} {}",
-                 learned.value_or("nothing"), place(0), place(1), place(2), place(3));
+  core::logDebug(
+      "[port:evolution] EVL_applyEvolution (evl.c:1449): learns {}, equips {} {} {} {} {}",
+      learned.value_or("nothing"), place(0), place(1), place(2), place(3), place(4));
 }
 
 core::Result<void> BattleMoveBook::equip(const GameSession& session, std::size_t place,

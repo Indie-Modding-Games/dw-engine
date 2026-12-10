@@ -40,9 +40,9 @@ inline constexpr std::string_view NoSpeciesMove =
     "loadBattleData (btl.c:466): {} has no move {} in its list, the slot equipped as {} is empty";
 inline constexpr std::string_view NoEnemies = "a battle needs from 1 to {} enemies, not {}";
 inline constexpr std::string_view NotFinisherSlot =
-    "{}: the fourth slot is for a finisher, not '{}'";
+    "{}: the finisher's slot is for a finisher, not '{}'";
 inline constexpr std::string_view FinisherInTechniqueSlot =
-    "{}: '{}' is a finisher and can only go in the fourth slot";
+    "{}: '{}' is a finisher and only the finisher's slot may hold it";
 inline constexpr std::string_view NoMaxHp = "{} needs a maximum HP of at least 1";
 
 // The commands.

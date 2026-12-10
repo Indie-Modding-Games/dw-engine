@@ -26,6 +26,8 @@ std::string_view commandTextKey(Command command) {
     return "battle.command.technique_2";
   case Command::Technique3:
     return "battle.command.technique_3";
+  case Command::Technique4:
+    return "battle.command.technique_4";
   case Command::Finisher:
     return "battle.command.finisher";
   }

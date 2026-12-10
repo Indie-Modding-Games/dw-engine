@@ -91,6 +91,7 @@ inline BattleFolderPlate fullPlate() {
           .bar = 0xFFFF,
           .barMax = 0xFFFF,
           .brokenSeconds = 255,
+          .stanceDelaySeconds = 200,
           .notice = BattleOrderNotice{
               .slot = 1, .end = LastOrderEnd, .problem = LastOrderProblem, .by = 3}};
 }

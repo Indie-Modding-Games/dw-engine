@@ -896,7 +896,7 @@ UI API version: **0.42.0**.
 | `battle.frame_seconds` | setting | number | How long a battle frame lasts, for the pace of the end box. |
 | `battle.fast` | setting | yes/no | Whether the battle runs at double speed. |
 | `battle.menu.count` | setting | number | How many commands the strip has. |
-| `battle.menu.<n>.command` | setting | number | The command's number (1 run... 8 to 10 the moves, 11 the finisher). |
+| `battle.menu.<n>.command` | setting | number | The command's number (1 run... 8 to 11 the moves, 12 the finisher). |
 | `battle.menu.<n>.label` | setting | text | The text key of the command's or move's name. |
 | `battle.menu.<n>.icon` | setting | text | The command's icon in the skin's sheets; empty for the finisher. |
 | `battle.menu.<n>.available` | setting | yes/no | Whether the command can be given now. |
@@ -959,6 +959,7 @@ UI API version: **0.42.0**.
 | `battle.folder.committed` | setting | yes/no | Whether the active order's technique has thrown what lands: a hit no longer stops it. |
 | `battle.folder.stance` | setting | text | The stance the partner moves by now: aggressive, hold, distance or guard (hold while the defense is broken). |
 | `battle.folder.broken_seconds` | setting | number | The seconds the broken defense lasts yet. |
+| `battle.folder.stance_delay_seconds` | setting | number | The seconds before another change of stance may apply (0 when none waits); a technique fired from Guard starts it. |
 | `battle.folder.bar` | setting | number | The partner's defense bar: the damage taken lately. |
 | `battle.folder.bar_max` | setting | number | The defense bar's capacity; full, the defense breaks. |
 | `battle.folder.broken` | setting | yes/no | Whether the partner's defense is broken now. |
@@ -1023,7 +1024,7 @@ UI API version: **0.42.0**.
 | `battle.allies(): table` | query | table | The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil). |
 | `battle.commands(): table` | query | table | The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies). |
 | `battle.finisher(): table` | query | table | The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil). |
-| `battle.folder(): table` | query | table | The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil). |
+| `battle.folder(): table` | query | table | The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds, stance_delay_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil). |
 | `battle.strip(): table` | query | table | Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil). |
 | `battle.intro(): table` | query | table | The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key). |
 | `battle.numbers(): table` | query | table | The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison) and icon. |

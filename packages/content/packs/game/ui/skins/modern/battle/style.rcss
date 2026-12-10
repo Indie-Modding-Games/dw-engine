@@ -722,17 +722,48 @@
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   The Folder battle (not in the original): a card like the fighters' beside the partner's panel at the bottom left; an
-   empty line takes no room. The other skins only change the look and the place. */
+   The Folder battle (not in the original): a card like the fighters' at the top left corner, the design's composition
+   (28-hud-folder-compacta): the panel of two rows under its notice band, the action bar at the screen's foot. An
+   empty line takes no room. */ 
 #folder-panel {
 	position: absolute;
-	left: 396dp;
-	bottom: 56dp;
-	width: 330dp;
-	padding: 8dp 12dp;
+	left: 30dp;
+	top: 72dp;
+	right: auto;
+	bottom: auto;
+	width: 470dp;
+	padding: 6dp 12dp;
 	background-color: #10161ee0;
 	border: 1dp #3a4a5e;
 	border-radius: 8dp;
+}
+
+/* The notice: a narrow band a step above the panel, gone while there is nothing to say. */
+#folder-notice {
+	position: absolute;
+	left: 30dp;
+	top: 30dp;
+	right: auto;
+	bottom: auto;
+	box-sizing: border-box;
+	max-width: 470dp;
+	padding: 0 10dp;
+	border-left: 3dp #ffd34f;
+	border-radius: 4dp;
+	background-color: #10161ee0;
+	font-size: 18dp;
+	line-height: 24dp;
+	color: #ffb347;
+}
+
+#folder-notice.hidden {
+	display: none;
+}
+
+#folder-notice #folder-message {
+	height: auto;
+	min-height: 24dp;
+	white-space: normal;
 }
 
 .folder-row {
@@ -812,8 +843,9 @@
 	margin-left: 10dp;
 }
 
-/* The open bag covers down to the panel (and the bottom in boxed skins): the panel hides meanwhile. */
-#fight.bag-open #folder-panel {
+/* The open bag covers down to the panel (and the bottom in boxed skins): the panel and its notice hide meanwhile. */
+#fight.bag-open #folder-panel,
+#fight.bag-open #folder-notice {
 	display: none;
 }
 
@@ -830,7 +862,7 @@
 
 #folder-panel {
 	width: 470dp;
-	height: 136dp;
+	height: auto;
 	box-sizing: border-box;
 	overflow: hidden;
 }
@@ -847,11 +879,16 @@
 #folder-message.status { color: #c9a3ff; }
 #folder-message.notice { color: #ffb347; }
 #folder-message.broken { color: #ff5a48; }
-#folder-queue { color: #9aa7b6; }
+
+#folder-queue {
+	flex: 0 0 auto;
+	margin-left: auto;
+	color: #9aa7b6;
+}
 
 #folder-active {
 	flex: 0 0 auto;
-	width: 58%;
+	max-width: 58%;
 	margin-right: 10dp;
 }
 
@@ -870,6 +907,26 @@
 #command-row.grouped {
 	position: static;
 	padding: 0;
+}
+
+/* The cards bar: the row is the bar's frame at the screen's foot, and the buttons hang inside it by
+   their `bottom` (strip.lua). */
+#command-row.bar {
+	position: absolute;
+	left: 30dp;
+	right: 30dp;
+	bottom: 26dp;
+	height: 110dp;
+	display: block;
+	padding: 0;
+	border-width: 0;
+	border-radius: 0;
+	background-color: transparent;
+}
+
+#command-row.bar .command {
+	position: absolute;
+	margin: 0;
 }
 
 #command-row.grouped .command {

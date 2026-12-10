@@ -63,10 +63,10 @@ inline dwe::game::battle::AllySetup coopAlly(dwe::game::battle::Combatant partne
 inline Battle allyBattle(BattleSystemId system) {
   using namespace battle_test;
   BattleSetup setup =
-      duel(evenStats(900, 100), evenStats(700, 80), {"punch", "shot", "", "big_finish"});
+      duel(evenStats(900, 100), evenStats(700, 80), {"punch", "shot", "", "", "big_finish"});
   setup.system = system;
   setup.allies.push_back(
-      coopAlly(fighterWith("buddy", evenStats(800, 300), {"punch", "shot", "", "big_finish"},
+      coopAlly(fighterWith("buddy", evenStats(800, 300), {"punch", "shot", "", "", "big_finish"},
                            {.x = 300, .z = 0}),
                Guest));
   return startBattle(std::move(setup), 9);

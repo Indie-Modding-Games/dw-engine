@@ -31,8 +31,8 @@ using Specials = std::array<std::optional<std::int32_t>, SpeciesSpecials>;
 [[nodiscard]] std::int32_t typePercent(const FolderRules& rules, DigimonType attacker,
                                        DigimonType defender);
 
-// §6.2: (power + ATK modifier + power x modifiers%) - DEF x (cover ? cover_defense_times : 1); at
-// least 1, or 0 for a covered hit.
+// §6.2: normal hits take (power + ATK modifier + power x modifiers%) x scale/(scale + DEF),
+// rounded; covered hits subtract DEF x cover_defense_times flat. At least 1, or 0 when covered.
 struct DamageInputs {
   std::int32_t power = 0;
   std::int32_t attack = 0;
@@ -51,6 +51,9 @@ struct DamageInputs {
                                           std::int32_t defense);
 [[nodiscard]] std::int32_t breakFrames(const FolderRules& rules, std::int32_t vel,
                                        std::int32_t defense);
+
+// The frames a change of stance waits after the previous one, before VEL.
+[[nodiscard]] std::int32_t stanceDelayFrames(const FolderRules& rules, std::int32_t vel);
 // §2.9: what the bar drains each frame, so that a full bar empties in the cut drain time.
 [[nodiscard]] std::int32_t barDrain(const FolderRules& rules, std::int32_t capacity,
                                     std::int32_t vel, std::int32_t defense);

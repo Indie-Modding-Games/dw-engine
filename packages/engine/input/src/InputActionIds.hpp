@@ -32,5 +32,23 @@ inline constexpr std::string_view DebugTimeDay = "debug_time_day";
 inline constexpr std::string_view DebugTimeDusk = "debug_time_dusk";
 inline constexpr std::string_view DebugTimeNight = "debug_time_night";
 inline constexpr std::string_view DebugNextMap = "debug_next_map";
+// The menus' navigation directions, from the arrows, the left stick and the pad's D-pad: the
+// letters stay with the field's movement and, in a Folder battle, pick the stances
+// (apps/docs/architecture/controls.md).
+inline constexpr std::string_view NavUp = "nav_up";
+inline constexpr std::string_view NavDown = "nav_down";
+inline constexpr std::string_view NavLeft = "nav_left";
+inline constexpr std::string_view NavRight = "nav_right";
+// A Folder battle's quick commands: the stances on the letters and the pad's D-pad, the
+// techniques' slots on the number keys, and the next foe on E and the pad's right shoulder.
+inline constexpr std::string_view BattleStanceAggressive = "battle_stance_aggressive";
+inline constexpr std::string_view BattleStanceHold = "battle_stance_hold";
+inline constexpr std::string_view BattleStanceDistance = "battle_stance_distance";
+inline constexpr std::string_view BattleStanceDefend = "battle_stance_defend";
+inline constexpr std::string_view BattleSlot1 = "battle_slot_1";
+inline constexpr std::string_view BattleSlot2 = "battle_slot_2";
+inline constexpr std::string_view BattleSlot3 = "battle_slot_3";
+inline constexpr std::string_view BattleSlot4 = "battle_slot_4";
+inline constexpr std::string_view BattleTarget = "battle_target";
 
 } // namespace dwe::input::actions

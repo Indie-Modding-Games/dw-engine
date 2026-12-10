@@ -226,8 +226,31 @@ function on_language(document)
   draw(document)
 end
 
--- A Folder battle's opening: left and right go along the stances, confirm takes the focused one.
+-- The quick controls reach the strip's commands directly, with no navigation and no focus; the
+-- mapping (the stances' letters and the pad's D-pad, the techniques' slots, the next foe) is the
+-- one in `mapping.lua` (apps/docs/architecture/controls.md). Orders the command when the strip
+-- carries it and it is available.
+local function choose_command(command)
+  for index = 0, battle_state.max_commands - 1 do
+    local entry = battle_state.command(index)
+    if entry ~= nil and entry.command == command then
+      if entry.available then
+        battle.command(command)
+      end
+      return true
+    end
+  end
+  return false
+end
+
+-- A Folder battle's opening: left and right go along the stances, confirm takes the focused one,
+-- and the quick stances take theirs directly.
 local function on_stance_action(document, action)
+  local pick = battle_commands.actions[action]
+  if pick ~= nil and battle_commands.is_stance[pick] then
+    choose_command(pick)
+    return true
+  end
   if action == "left" or action == "right" then
     battle_stance.step(document, action == "right" and 1 or -1)
   elseif action == "confirm" then
@@ -246,6 +269,11 @@ local function on_fight_action(document, action)
   end
   -- The bag's own document takes the buttons while it is open.
   if battle_state.bag_open then
+    return true
+  end
+  local quick = battle_commands.actions[action]
+  if quick ~= nil then
+    choose_command(quick)
     return true
   end
   if action == "menu" then

@@ -1507,6 +1507,7 @@
         "processing_cut_percent",
         "attack_percent",
         "damage_percent",
+        "defense_curve_scale",
         "element_percent",
         "stab_percent",
         "type_percent",
@@ -1523,6 +1524,8 @@
         "break_debuff_percent",
         "per_stat_cut_percent",
         "stat_cut_cap_percent",
+        "stance_delay_frames",
+        "stance_delay_cut_percent",
         "timings",
         "finisher_timing",
         "techniques",
@@ -1580,6 +1583,22 @@
         "damage_percent": {
           "type": "integer",
           "minimum": 1
+        },
+        "defense_curve_scale": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Normal hits scale base damage by this value / (this value + DEF); covered hits subtract DEF flatly (combat-design.md §6.2)."
+        },
+        "stance_delay_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The frames a stance change waits after the previous one, before VEL (dwe: folder-battle.md §6)."
+        },
+        "stance_delay_cut_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "How much of the stance delay VEL shortens, at full stat scale (dwe: folder-battle.md §6)."
         },
         "element_percent": {
           "type": "integer",

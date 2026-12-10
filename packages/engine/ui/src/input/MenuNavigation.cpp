@@ -12,27 +12,8 @@ namespace dwe::ui {
 namespace {
 
 std::string_view actionName(NavCommand command) {
-  switch (command) {
-  case NavCommand::Up:
-    return "up";
-  case NavCommand::Down:
-    return "down";
-  case NavCommand::Left:
-    return "left";
-  case NavCommand::Right:
-    return "right";
-  case NavCommand::Confirm:
-    return "confirm";
-  case NavCommand::Cancel:
-    return "cancel";
-  case NavCommand::Menu:
-    return "menu";
-  case NavCommand::TabPrevious:
-    return "tab_previous";
-  case NavCommand::TabNext:
-    return "tab_next";
-  }
-  return "";
+  const std::string_view action = actionOf(command);
+  return action.starts_with("nav_") ? action.substr(4) : action;
 }
 
 std::optional<Rml::Input::KeyIdentifier> keyOf(NavCommand command) {
@@ -47,17 +28,14 @@ std::optional<Rml::Input::KeyIdentifier> keyOf(NavCommand command) {
     return Rml::Input::KI_RIGHT;
   case NavCommand::Confirm:
     return Rml::Input::KI_RETURN;
-  case NavCommand::Cancel:
-  case NavCommand::Menu:
-  case NavCommand::TabPrevious:
-  case NavCommand::TabNext:
-    break;
+  default:
+    return std::nullopt;
   }
-  return std::nullopt;
 }
 
 // As the original's menus (main_menu.c: tickMenuInput): confirm and cancel always sound, a move
-// only when the cursor moved, and opening the menu is silent (main_menu.c: tickMainMenu).
+// only when the cursor moved, and opening the menu is silent (main_menu.c: tickMainMenu). The
+// battle's quick steps sound with their confirm, as the orders they stand for.
 std::optional<UiCue> pressCue(NavCommand command) {
   switch (command) {
   case NavCommand::Confirm:
@@ -65,15 +43,9 @@ std::optional<UiCue> pressCue(NavCommand command) {
   case NavCommand::Cancel:
   case NavCommand::Menu:
     return UiCue::Cancel;
-  case NavCommand::Up:
-  case NavCommand::Down:
-  case NavCommand::Left:
-  case NavCommand::Right:
-  case NavCommand::TabPrevious:
-  case NavCommand::TabNext:
-    break;
+  default:
+    return std::nullopt;
   }
-  return std::nullopt;
 }
 
 bool isDirection(NavCommand command) {

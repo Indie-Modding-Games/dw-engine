@@ -57,7 +57,9 @@ TEST_CASE("a visiting partner fights instead of the session's and leaves it unto
   visitor.stats[Stat::Offense] = 333;
   visitor.hp = 1500;
   visitor.mp = 12;
-  visitor.equipped = {2, 40, std::nullopt, FinisherPosition};
+  // The visiting partner's equipped places keep the original's shape: the finisher's position in
+  // the fifth slot, the fourth technique's place empty (BattleCombatant.hpp).
+  visitor.equipped = {2, 40, std::nullopt, std::nullopt, FinisherPosition};
   visitor.condition.knownMoves = {"dynamite_kick"};
   const auto fighter = adapters.battle->fighters().visitingCombatant(visitor);
   REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));

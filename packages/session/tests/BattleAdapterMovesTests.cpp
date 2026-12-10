@@ -72,17 +72,20 @@ TEST_CASE("utils2.c unlearnMove: the partner forgets only that move and its plac
 }
 
 TEST_CASE("an evolution teaches the new form's move and sets the four places again") {
-  // evl.c: EVL_applyEvolution: learnMove, then moves[0..3].
+  // evl.c: EVL_applyEvolution: learnMove, then moves[0..3]; the result's fourth place (the
+  // finisher) enters the fifth slot (BattleCombatant.hpp).
+  using dwe::session::MoveSlot;
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
-  const std::array<std::optional<dwe::session::MoveSlot>, dwe::game::battle::EquippedSlots>
+  const std::array<std::optional<dwe::session::MoveSlot>, dwe::game::evolution::EquippedMoveSlots>
       equipped{2, std::nullopt, std::nullopt, 5};
   adapters.battle->moveBook().evolveMoves(std::string{"dynamite_kick"}, equipped);
   const PartnerMoves& moves = adapters.battle->moveBook().moves();
   CHECK(dwe::session::knows(moves, "dynamite_kick"));
   CHECK(dwe::session::knows(moves, "punch"));
-  CHECK(moves.equipped == equipped);
+  CHECK(moves.equipped.at(0) == MoveSlot{2});
+  CHECK(moves.equipped.at(dwe::game::battle::FinisherSlot) == MoveSlot{5});
 
   // A form that learns nothing (an in-training one) only has its places set.
   const std::vector<std::string> learned = moves.learned;
@@ -103,7 +106,7 @@ TEST_CASE("confirming a technique clears its slot when equipped, else takes the 
   const DigimonRow species =
       madeUpRow("made_up", 3, {"punch", "shot", "poison_bite", "dizzy_ray", "stun_slap"});
   PartnerMoves moves;
-  moves.learned = {"dizzy_ray", "poison_bite", "punch", "shot"};
+  moves.learned = {"dizzy_ray", "poison_bite", "punch", "shot", "stun_slap"};
   const auto equipped = [&](std::size_t place) { return moves.equipped.at(place); };
 
   CHECK(toggleTechnique(moves, species, catalog, 0) == TechniqueToggle::Equipped);
@@ -111,16 +114,18 @@ TEST_CASE("confirming a technique clears its slot when equipped, else takes the 
   CHECK(toggleTechnique(moves, species, catalog, 0) == TechniqueToggle::Removed);
   CHECK_FALSE(equipped(0).has_value());
   // Not learned, or no move in the species' slot: nothing changes.
-  CHECK(toggleTechnique(moves, species, catalog, 4) == TechniqueToggle::Unavailable);
   CHECK(toggleTechnique(moves, species, catalog, 7) == TechniqueToggle::Unavailable);
   CHECK(moves.equipped == PartnerMoves{}.equipped);
 
-  for (const MoveSlot slot : {1, 2, 3}) {
+  // The four techniques' places take the four learned ones; with every one taken, a further
+  // technique refuses (Full).
+  for (const MoveSlot slot : {1, 2, 3, 0}) {
     CHECK(toggleTechnique(moves, species, catalog, slot) == TechniqueToggle::Equipped);
   }
-  CHECK(toggleTechnique(moves, species, catalog, 0) == TechniqueToggle::Full);
+  CHECK(toggleTechnique(moves, species, catalog, 4) == TechniqueToggle::Full);
   // A cleared slot in the middle is the first free one.
   CHECK(toggleTechnique(moves, species, catalog, 2) == TechniqueToggle::Removed);
-  CHECK(toggleTechnique(moves, species, catalog, 0) == TechniqueToggle::Equipped);
-  CHECK(equipped(1) == MoveSlot{0});
+  CHECK(toggleTechnique(moves, species, catalog, 2) == TechniqueToggle::Equipped);
+  CHECK(equipped(1) == MoveSlot{2});
+  CHECK(equipped(3) == MoveSlot{0});
 }
