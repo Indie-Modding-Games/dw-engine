@@ -168,8 +168,7 @@ inline Combatant speciesFighter(const Species& species, const MoveCatalog& moves
     }
     if (move) {
       const auto ref = moves.find(*move);
-      if (ref.has_value() && moves.at(*ref).finisher == false &&
-          moves.at(*ref).counter == false) {
+      if (ref.has_value() && moves.at(*ref).finisher == false && moves.at(*ref).counter == false) {
         combatant.moves.at(slot++) = *move;
       }
     }

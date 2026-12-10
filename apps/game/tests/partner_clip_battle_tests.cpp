@@ -33,8 +33,8 @@ namespace {
 
 using namespace dwe;
 using namespace dwe::game::battle;
-using battle_test::evenStats;
 using battle_test::originalRules;
+using battle_test::speciesFighter;
 
 // The ruleset whose all_species section adds the character models as partners.
 constexpr std::string_view AllSpeciesRuleset = "todas";
@@ -44,8 +44,8 @@ constexpr std::string_view Enemy = "agum";
 // The original's filler move list of the character rows: one move in every slot.
 constexpr std::size_t FillerMoves = 16;
 
-// A fighter of a species with the first moves of its list and stats by its level (as the battle's
-// disc tests make them).
+// What a fight of a partner form shows: whether it ended, and the frames from the start of each
+// move the partner began to its release, the first time.
 struct Fought {
   bool finished = false;
   // Each move the partner started: the frames from its start to its release, the first time.

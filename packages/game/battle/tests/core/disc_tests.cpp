@@ -22,10 +22,6 @@
 
 using namespace battle_test;
 
-namespace {
-
-} // namespace
-
 TEST_CASE("the user's disc, extracted: every move builds into the battle catalog") {
   const auto tables = extractedTables();
   if (!tables) {
