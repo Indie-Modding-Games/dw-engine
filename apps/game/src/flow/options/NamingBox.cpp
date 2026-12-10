@@ -25,7 +25,7 @@ bool takeTyping(NamingEditor& editor, NamingKeys& keys) {
   return enter && keys.typing && editor.accept();
 }
 
-bool takeAsked(NamingEditor& editor, const NamingKeys::Asked& asked) {
+bool takeAsked(NamingEditor& editor, const NamingAsked& asked) {
   for (const std::string& letter : namingLettersOf(asked.text)) {
     if (!editor.grid().knows(letter)) {
       editor.refuse();
@@ -144,7 +144,7 @@ bool NamingBox::ask(const NamingAsk& ask) {
   if (!setup_.open) {
     return false;
   }
-  NamingKeys::Asked& asked = keys_.asked ? *keys_.asked : keys_.asked.emplace();
+  NamingAsked& asked = keys_.asked ? *keys_.asked : keys_.asked.emplace();
   asked.text += ask.text;
   asked.erases += ask.erase ? 1U : 0U;
   asked.accept = asked.accept || ask.accept;
