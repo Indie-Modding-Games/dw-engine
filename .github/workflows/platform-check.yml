@@ -37,6 +37,14 @@ jobs:
       - name: Set up the MSVC environment
         uses: ilammy/msvc-dev-cmd@v1
 
+      # clang-cl from LLVM pinned to the development image's major (.devcontainer/Dockerfile
+      # LLVM_VERSION), not the older one Visual Studio bundles: the runner's MSVC STL refuses it.
+      - name: Install the pinned LLVM
+        shell: pwsh
+        run: |
+          choco install llvm --version 22.1.8 --force -y --no-progress
+          "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
+
       - name: Set up vcpkg
         shell: pwsh
         run: |
