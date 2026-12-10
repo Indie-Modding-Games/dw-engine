@@ -3,7 +3,7 @@ description: >-
   The compiler cache entries a pull request compiled itself, kept from one of its runs to the next
   on top of main's cache (packages/tooling/ci/ccache_delta.sh). restore runs after main's cache is restored
   into runner.temp/ccache, save after the build. Only for pull_request runs; the job needs
-  actions: write to delete the pull request's older copy (a fork's run cannot, and keeps going).
+  actions: write to delete the pull request's older copy and make room (a fork's run cannot, and keeps going).
 inputs:
   mode:
     description: restore or save
@@ -35,18 +35,11 @@ runs:
         packages/tooling/ci/ccache_delta.sh split "$RUNNER_TEMP/ccache" "$RUNNER_TEMP/ccache-pr"
         echo "entries=$(find "$RUNNER_TEMP/ccache-pr" -type f | wc -l | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
-    - name: Delete the pull request's older copies
-      if: inputs.mode == 'save'
-      continue-on-error: true
-      uses: ./.github/actions/trim-caches
-      with:
-        prefix: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-
-        keep: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
-
     - name: Save the pull request's compiler cache entries
       if: inputs.mode == 'save' && steps.split.outputs.entries != '0'
       continue-on-error: true
-      uses: actions/cache/save@v4
+      uses: ./.github/actions/save-cache
       with:
-        path: ${{ runner.temp }}/ccache-pr
+        prefix: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-
         key: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/ccache-pr

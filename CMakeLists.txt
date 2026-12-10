@@ -89,6 +89,9 @@ if(BUILD_TESTING)
         add_test(NAME "release scripts: the versions, the launcher's version and the notes"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
+        add_test(NAME "release scripts: the Actions caches stay within the budget, the checks' first"
+            COMMAND ${DWE_PYTHON3} -B -m unittest -v test_cache_budget
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
         add_test(NAME "release scripts: latest.json names every computer, and installers only of them"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_release_manifest
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/package/tests)

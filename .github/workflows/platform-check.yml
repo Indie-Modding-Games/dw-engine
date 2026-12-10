@@ -26,6 +26,8 @@ on:
 
 permissions:
   contents: read
+  # Making room for the caches it saves (.github/actions/save-cache).
+  actions: write
 
 jobs:
   windows:
@@ -74,10 +76,11 @@ jobs:
       - name: Save the vcpkg binary cache
         if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/vcpkg-cache
+          prefix: vcpkg-platform-windows-
           key: vcpkg-platform-windows-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/cmake/toolchains/**') }}
+          path: ${{ runner.temp }}/vcpkg-cache
 
       - name: Build
         run: cmake --build --preset windows-ci
@@ -140,10 +143,11 @@ jobs:
       - name: Save the vcpkg binary cache
         if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
-          path: ${{ runner.temp }}/vcpkg-cache
+          prefix: vcpkg-platform-macos-
           key: vcpkg-platform-macos-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**') }}
+          path: ${{ runner.temp }}/vcpkg-cache
 
       - name: Build
         run: cmake --build --preset macos-arm64-release
@@ -207,14 +211,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Delete the packages this build no longer uses from the vcpkg binary cache
-        if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
+      - name: Delete what the next run does not need from the vcpkg binary cache
+        if: always() && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" ${{ job.status == 'success' && 'build' || '' }}
 
       - name: Save the vcpkg binary cache
         if: always() && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-cache
         with:
+          prefix: vcpkg-release-darwin-x86_64-llvm22-
           path: ${{ runner.temp }}/vcpkg-cache
           key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
