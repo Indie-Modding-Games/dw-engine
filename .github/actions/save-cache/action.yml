@@ -1,0 +1,42 @@
+name: Save a cache within the budget
+description: >-
+  Saves a cache only when it fits in the repository's cache budget (packages/tooling/ci/cache_budget.py), after
+  deleting the caches that matter less than it to make room. Then this branch's older copies (keys starting with
+  prefix) are deleted before saving it, so each cache keeps one copy; when it does not fit, the older copy stays.
+  The job needs actions: write.
+inputs:
+  prefix:
+    description: The prefix of this cache's keys
+    required: true
+  key:
+    description: The key to save
+    required: true
+  path:
+    description: What to save, as actions/cache's path
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Make room in the budget
+      id: room
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KEY: ${{ inputs.key }}
+        PREFIX: ${{ inputs.prefix }}
+        CACHE_PATH: ${{ inputs.path }}
+      run: python3 -B packages/tooling/ci/cache_budget.py room "$KEY" "$PREFIX" >> "$GITHUB_OUTPUT"
+
+    - name: Delete the older copies
+      if: steps.room.outputs.fits == 'true'
+      uses: ./.github/actions/trim-caches
+      with:
+        prefix: ${{ inputs.prefix }}
+        keep: ${{ inputs.key }}
+
+    - name: Save
+      if: steps.room.outputs.fits == 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.key }}
