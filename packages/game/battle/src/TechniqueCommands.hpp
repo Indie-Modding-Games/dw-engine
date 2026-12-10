@@ -7,7 +7,7 @@
 namespace dwe::game::battle {
 
 inline std::vector<Command> techniqueCommands(
-    const std::array<std::optional<std::string>, EquippedSlots>& moves) {
+    const std::array<std::optional<MoveRef>, EquippedSlots>& moves) {
   std::vector<Command> commands;
   for (const Command technique :
        {Command::Technique4, Command::Technique3, Command::Technique2, Command::Technique1}) {
