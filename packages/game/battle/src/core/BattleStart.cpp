@@ -12,7 +12,7 @@
 #include "core/BattleCore.hpp"
 #include "core/aftermath.hpp"
 #include "core/battle_system.hpp"
-#include "TechniqueCommands.hpp"
+#include "core/TechniqueCommands.hpp"
 #include "folder/BattleFormulas.hpp"
 #include "folder/folder.hpp"
 #include "mechanics/actions/actions.hpp"

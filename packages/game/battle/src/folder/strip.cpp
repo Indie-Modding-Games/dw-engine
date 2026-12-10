@@ -7,10 +7,10 @@
 #include <string>
 #include <vector>
 
+#include "core/TechniqueCommands.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
 #include "mechanics/decisions/decisions.hpp"
-#include "TechniqueCommands.hpp"
 
 namespace dwe::game::battle {
 
