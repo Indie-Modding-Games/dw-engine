@@ -62,6 +62,7 @@ class PlanTest(unittest.TestCase):
     def test_tiers(self) -> None:
         self.assertEqual(cache_budget.tier_of("ccache-ci-linux-123"), 0)
         self.assertEqual(cache_budget.tier_of("ccache-pr-ci-linux-527-1-1"), 2)
+        self.assertEqual(cache_budget.tier_of("gradle-android-abc"), 5)
         self.assertEqual(cache_budget.tier_of("setup-java-Linux-x64-gradle-a"), cache_budget.OTHER_TIER)
 
 
