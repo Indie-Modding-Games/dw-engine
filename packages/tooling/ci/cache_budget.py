@@ -57,6 +57,7 @@ TIERS = [
     # Android is only built when it changed, and on Mondays.
     ("vcpkg-android-", 5, 0),
     ("ccache-android-", 5, 0),
+    ("gradle-android-", 5, 0),
 ]
 # The weekly platform check's and any other.
 OTHER_TIER = 6

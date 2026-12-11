@@ -778,6 +778,17 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DWE_SIGNING_KEY_PASSWORD }}
     steps:
+      # A re-run after main changed a workflow can't publish: GitHub refuses this run's token a tag on a commit
+      # whose workflows differ from main's (HTTP 403 when the draft is created), after the builds were waited on.
+      - name: Check that the commit can still be tagged
+        run: |
+          changed="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" \
+            --jq '[.files[]?.filename | select(startswith(".github/workflows/"))] | join(" ")')"
+          if [ -n "$changed" ]; then
+            echo "::error::main changed $changed after this commit, so this run's token can't tag it. Run Release on main instead (Actions > Release > Run workflow)."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       # What this run built: the full build's game packages, a launcher or APKs that changed. The
